@@ -3,6 +3,7 @@
  * it must not count, for the scanner check in
  * tests/repo/hand-built-state.test.ts. Not imported by anything.
  */
+import { expect } from "vitest";
 import type { GameState } from "../../src/state/types/game.js";
 import type { RunState } from "../../src/state/types/run.js";
 
@@ -27,4 +28,34 @@ export function sampleSetup(state: GameState, saved: RunState): void {
   if (state.cards["other"]!.zone === "corp:hq") state.run = undefined as never;
   const zone = "corp:hq";
   void zone;
+  // Run fields written by hand: a field, a field under the encounter, an
+  // index, a counter, and an array changed in place.
+  state.run!.phase = "encounter";
+  state.run!.encounter!.broken = [true];
+  state.run!.encounter!.broken[0] = false;
+  state.run!.netDamageWould! += 1;
+  state.run!.accessedCardIds.push("sample");
+  // Zone lists written directly: changed in place, replaced, by index, by
+  // length, through Object.assign, and a card's hosted list.
+  state.corp.hand.push("sample");
+  state.servers.hq.ice.unshift("sample");
+  state.runner.deck.splice(0, 1);
+  state.runner.installed = ["sample"];
+  state.corp.deck[0] = "sample";
+  state.runner.discardPile.length = 0;
+  Object.assign(state.corp, { scoreArea: ["sample"] });
+  state.cards["sample"]!.hostedCardIds = ["other"];
+  // Not counted: reading a run field or a list, a sorted copy, a list sorted
+  // for an assertion, a variable bound to a list, and a server built whole.
+  if (state.run!.phase === "encounter") void state.corp.hand.includes("x");
+  void [...state.corp.deck].sort();
+  expect(state.runner.hand.sort()).toEqual([]);
+  const ice = state.servers.hq.ice;
+  ice.push("sample");
+  state.servers["remote-1"] = {
+    id: "remote-1",
+    kind: "remote",
+    ice: [],
+    root: [],
+  };
 }
