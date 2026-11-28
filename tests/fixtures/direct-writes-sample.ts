@@ -11,6 +11,9 @@ export function sampleWrites(state: GameState): void {
   if (state.run && state.run.position !== null) state.run.position -= 1;
   // A write through a non-null assertion.
   state.run!.attackedServerId = "hq";
+  // A card's location written by hand, not through moveCard.
+  state.cards["sample"]!.zone = "corp:hq";
+  state.corp.hand.push("sample");
   // An untracked property on an untracked type is not counted.
   const view = { label: "" };
   view.label = "x";

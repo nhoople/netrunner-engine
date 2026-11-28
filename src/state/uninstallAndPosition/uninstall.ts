@@ -45,6 +45,13 @@ import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
 import { shuffleInPlace } from "../rng.js";
 import { notePositionsCeased } from "./runPosition.js";
 import { unhostCard } from "../hostingAndTrash/host.js";
+import {
+  moveCard,
+  removeIcePositions,
+  zoneIdForDeck,
+  zoneIdForHand,
+  zoneIdForScoreArea,
+} from "../zones.js";
 
 /** Where an uninstalled card goes. */
 export type UninstallDestination =
@@ -123,17 +130,20 @@ export function uninstallCard(
 /**
  * Remove `cardId` from the game (CR 4.9.2): it moves from its current zone to
  * the removed-from-game zone, faceup (CR 4.9.6). An installed card is
- * uninstalled as it goes (CR 8.5.1b).
+ * uninstalled as it goes (CR 8.5.1b). Returns false when it did not move:
+ * it is not a card, or it cannot leave its zone (Blacklist, CR 1.2.1).
  */
-export function removeCardFromGame(state: GameState, cardId: string): void {
+export function removeCardFromGame(state: GameState, cardId: string): boolean {
   const card = state.cards[cardId];
-  if (!card) return;
-  if (uninstallCard(state, cardId, "removed-from-game")) return;
-  removeCardFromCurrentZone(state, cardId);
+  if (!card) return false;
+  if (uninstallCard(state, cardId, "removed-from-game")) return true;
+  // A card that cannot leave its zone stays (Blacklist, CR 1.2.1).
+  if (!removeCardFromCurrentZone(state, cardId)) return false;
   endEffectsOnPreviousObject(state, cardId);
   unhostCard(state, cardId);
   card.rezzed = false;
   place(state, card, "removed-from-game", card.side);
+  return true;
 }
 
 function clearCounters(card: CardInstance): void {
@@ -152,38 +162,35 @@ function place(
   to: UninstallDestination,
   scoreSide: "corp" | "runner",
 ): void {
-  const owner = card.side === "runner" ? state.runner : state.corp;
   const id = card.id;
   switch (to) {
     case "hand":
-      owner.hand.push(id);
-      card.zone = card.side === "runner" ? "runner:grip" : "corp:hq";
+      moveCard(state, id, zoneIdForHand(card.side));
       // The Runner's grip is shown to the Runner; HQ is facedown.
       card.faceup = card.side === "runner";
       return;
     case "deck-top":
     case "deck-bottom":
-    case "deck-shuffle":
-      if (to === "deck-top") owner.deck.unshift(id);
-      else owner.deck.push(id);
-      card.zone = card.side === "runner" ? "runner:stack" : "corp:rd";
+    case "deck-shuffle": {
+      const deck = zoneIdForDeck(card.side);
+      // The top of a deck is index 0 (CR 4.1.7a).
+      moveCard(state, id, deck, to === "deck-top" ? { index: 0 } : {});
       card.faceup = false;
-      if (to === "deck-shuffle") shuffleInPlace(state, owner.deck);
+      if (to === "deck-shuffle") {
+        const owner = card.side === "runner" ? state.runner : state.corp;
+        shuffleInPlace(state, owner.deck);
+      }
       return;
+    }
     case "removed-from-game":
-      state.removedFromGame ??= [];
-      if (!state.removedFromGame.includes(id)) state.removedFromGame.push(id);
-      card.zone = "removed-from-game";
+      moveCard(state, id, "removed-from-game");
       // Removed-from-game cards are open information (CR 4.9.6).
       card.faceup = true;
       return;
-    case "score-area": {
-      const player = scoreSide === "runner" ? state.runner : state.corp;
-      player.scoreArea.push(id);
-      card.zone = scoreSide === "runner" ? "runner:score" : "corp:score";
+    case "score-area":
+      moveCard(state, id, zoneIdForScoreArea(scoreSide));
       card.faceup = true;
       return;
-    }
   }
 }
 
@@ -208,7 +215,7 @@ export function ceaseVacantPositions(state: GameState): number {
       );
     });
     if (gone.length === 0) continue;
-    server.ice = server.ice.filter((_, index) => !gone.includes(index));
+    removeIcePositions(state, server.id as ServerId, gone);
     notePositionsCeased(state, server.id as ServerId, gone);
     ceased += gone.length;
   }

@@ -19,6 +19,7 @@
  */
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import type { GameState } from "../types/game.js";
+import { moveCard } from "../zones.js";
 
 export interface HostOptions {
   /**
@@ -44,11 +45,12 @@ export function hostCard(
   const card = state.cards[cardId];
   const host = state.cards[hostId];
   if (!card || !host) return;
-  if (card.hostId && card.hostId !== hostId) unhostCard(state, cardId);
   if (!options.installed) {
-    removeCardFromCurrentZone(state, cardId);
-    card.zone = `hosted:${hostId}`;
+    // A card that cannot leave its zone is not hosted (Blacklist, CR 1.2.1).
+    if (!removeCardFromCurrentZone(state, cardId)) return;
+    moveCard(state, cardId, `hosted:${hostId}`);
   }
+  if (card.hostId && card.hostId !== hostId) unhostCard(state, cardId);
   card.hostId = hostId;
   if (!host.hostedCardIds) host.hostedCardIds = [];
   if (!host.hostedCardIds.includes(cardId)) host.hostedCardIds.push(cardId);

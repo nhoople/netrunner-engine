@@ -395,22 +395,11 @@
       "hand": 2
     },
     "src/state/turnAndActions/scoring.ts": {
-      "deck": 2,
-      "discardPile": 2,
-      "hand": 2,
-      "ice": 1,
-      "installed": 1,
       "removedFromGame": 2,
       "rezzed": 3,
-      "root": 2,
-      "scoreArea": 6,
+      "root": 1,
+      "scoreArea": 4,
       "zone": 3
-    },
-    "src/state/uninstallAndPosition/runPosition.ts": {
-      "ice": 1
-    },
-    "src/state/zones.ts": {
-      "zone": 2
     },
     "src/timing/graph/corpTurnSteps.ts": {
       "rezzed": 1

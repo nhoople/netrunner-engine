@@ -16,6 +16,7 @@ import type { GameState } from "../types/game.js";
 import type { Side } from "../types/shared.js";
 import { CR } from "../../timing/labels.js";
 import { noteIceUninstalled } from "../uninstallAndPosition/runPosition.js";
+import { leaveZoneLists } from "../zones.js";
 import {
   onAgendaScored,
   runnerHeapLocked,
@@ -416,13 +417,24 @@ export function moveForfeitedAgendaOutOfGame(
     state.removedFromGame.push(cardId);
 }
 
+/**
+ * The steps of a card leaving its zone: the Runner's position when ice
+ * leaves (CR 6.2.4), agendas leaving a score area, hosts that stop being
+ * installed (CR 8.5.1b, 1.13.13), and taking it out of every zone list. The
+ * caller then places it with `moveCard` (`state/zones.ts`), so it is never
+ * in two zones (CR 4.1.1c).
+ *
+ * Returns false and changes nothing when the card cannot leave: Blacklist,
+ * "Cards cannot leave the Runner's heap for any reason" (CR 1.2.1). A caller
+ * that would place the card stops there.
+ */
 export function removeCardFromCurrentZone(
   state: GameState,
   cardId: string,
-): void {
+): boolean {
   if (state.runner.discardPile.includes(cardId) && runnerHeapLocked(state)) {
     log(state, `Cards cannot leave the Runner's heap.`);
-    return;
+    return false;
   }
   const card = state.cards[cardId];
   // A revealed card stays visible only until it moves (CR 1.21.6).
@@ -461,37 +473,9 @@ export function removeCardFromCurrentZone(
       `${card.title} — return ${take} hosted bad publicity → player BP ${state.corp.badPublicity}.`,
     );
   }
-  state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
-  state.corp.deck = state.corp.deck.filter((id) => id !== cardId);
-  state.corp.discardPile = state.corp.discardPile.filter((id) => id !== cardId);
-  state.runner.hand = state.runner.hand.filter((id) => id !== cardId);
-  state.runner.deck = state.runner.deck.filter((id) => id !== cardId);
-  state.runner.discardPile = state.runner.discardPile.filter(
-    (id) => id !== cardId,
-  );
-  state.runner.installed = state.runner.installed.filter((id) => id !== cardId);
-  state.runner.scoreArea = state.runner.scoreArea.filter((id) => id !== cardId);
-  state.corp.scoreArea = state.corp.scoreArea.filter((id) => id !== cardId);
-  state.corp.playArea = (state.corp.playArea ?? []).filter(
-    (id) => id !== cardId,
-  );
-  state.runner.playArea = (state.runner.playArea ?? []).filter(
-    (id) => id !== cardId,
-  );
-  if (state.runner.setAside) {
-    state.runner.setAside = state.runner.setAside.filter((id) => id !== cardId);
-  }
-  if (state.corp.setAside) {
-    state.corp.setAside = state.corp.setAside.filter((id) => id !== cardId);
-  }
-  if (state.corp.corpSetAside) {
-    state.corp.corpSetAside = state.corp.corpSetAside.filter(
-      (id) => id !== cardId,
-    );
-  }
+  // Leave every zone list, so no stale listing remains (CR 4.1.1c). The
+  // caller places it.
+  leaveZoneLists(state, cardId);
   if (card) card.setAsideGroupId = undefined;
-  for (const server of Object.values(state.servers)) {
-    server.root = server.root.filter((id) => id !== cardId);
-    server.ice = server.ice.filter((id) => id !== cardId);
-  }
+  return true;
 }

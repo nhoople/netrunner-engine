@@ -1,8 +1,226 @@
-/** CR zone display names and ZoneId helpers (CR chapter 4). */
+/**
+ * Game zones (CR chapter 4): CR display names, ZoneId helpers, and
+ * `moveCard`, the one function that moves a card between zones.
+ *
+ * A card's location is stored twice: its `zone` field and the list that
+ * holds its id (a player's deck, hand, discard pile, score area, installed
+ * cards, play area or set-aside list; a server's ice or root; the
+ * removed-from-game list). `moveCard` writes both together, so they always
+ * agree: each card is in exactly 1 zone (CR 4.1.1c), and a move leaves it
+ * neither in both zones nor in none (CR 4.1.2b). Only this module writes
+ * `zone` or a zone list. `tests/state/procedure-write-guard.test.ts` checks
+ * `zone`, hand, deck, discard pile, score area, installed, server ice and
+ * root, and the removed-from-game list, and holds every other writer in its
+ * baseline until its area routes it here. It does not yet track the play
+ * area, set-aside and outside-game identity lists.
+ */
 
 import type { CardInstance } from "./types/card.js";
 import type { GameState } from "./types/game.js";
+import type { PlayerState } from "./types/players.js";
+import type { ServerId } from "./types/servers.js";
 import type { Side, ZoneId } from "./types/shared.js";
+
+/** A player's zone lists, by `PlayerState` field. */
+type PlayerZoneList =
+  | "deck"
+  | "hand"
+  | "discardPile"
+  | "scoreArea"
+  | "installed"
+  | "playArea"
+  | "setAside"
+  | "corpSetAside"
+  | "additionalIdentities";
+
+/**
+ * The one table from a player's `ZoneId` to the list that holds its cards.
+ * Server zones (`server:<id>:ice`, `server:<id>:root`), the removed-from-game
+ * zone and hosted zones are handled by `zoneListOf`.
+ */
+const PLAYER_ZONE_LISTS: Readonly<
+  Record<string, readonly [Side, PlayerZoneList]>
+> = {
+  "corp:rd": ["corp", "deck"],
+  "corp:hq": ["corp", "hand"],
+  "corp:archives": ["corp", "discardPile"],
+  "corp:score": ["corp", "scoreArea"],
+  "corp:play-area": ["corp", "playArea"],
+  "corp:set-aside": ["corp", "corpSetAside"],
+  "runner:stack": ["runner", "deck"],
+  "runner:grip": ["runner", "hand"],
+  "runner:heap": ["runner", "discardPile"],
+  "runner:score": ["runner", "scoreArea"],
+  "runner:installed": ["runner", "installed"],
+  "runner:play-area": ["runner", "playArea"],
+  "runner:set-aside": ["runner", "setAside"],
+  "runner:outside-game-identities": ["runner", "additionalIdentities"],
+};
+
+/**
+ * Every list a card id can sit in on a player. Includes the Corp's legacy
+ * `setAside` list and `installed`, which no Corp zone names, so a stray id
+ * there is cleaned too.
+ */
+const ALL_PLAYER_LISTS: readonly PlayerZoneList[] = [
+  "deck",
+  "hand",
+  "discardPile",
+  "scoreArea",
+  "installed",
+  "playArea",
+  "setAside",
+  "corpSetAside",
+  "additionalIdentities",
+];
+
+const SERVER_ZONE = /^server:(.+):(ice|root)$/;
+
+/** Where a zone's list lives, so it can be read and written in one place. */
+type ZoneListRef =
+  | { kind: "player"; player: PlayerState; key: PlayerZoneList }
+  | { kind: "server"; serverId: ServerId; key: "ice" | "root" }
+  | { kind: "removed-from-game" }
+  /** A hosted zone: its list is the host's `hostedCardIds`, which only `hostingAndTrash/host.ts` writes (CR 4.1.7c, 1.13). */
+  | { kind: "hosted" };
+
+/** The list that holds `zone`'s cards, or null when the zone does not exist (a server that is gone, a host that is not a card). */
+function zoneListOf(state: GameState, zone: ZoneId): ZoneListRef | null {
+  const player = PLAYER_ZONE_LISTS[zone];
+  if (player) {
+    return { kind: "player", player: state[player[0]], key: player[1] };
+  }
+  if (zone === "removed-from-game") return { kind: "removed-from-game" };
+  if (zone.startsWith("hosted:")) {
+    return state.cards[zone.slice("hosted:".length)]
+      ? { kind: "hosted" }
+      : null;
+  }
+  const server = SERVER_ZONE.exec(zone);
+  if (server && state.servers[server[1] as ServerId]) {
+    return {
+      kind: "server",
+      serverId: server[1] as ServerId,
+      key: server[2] as "ice" | "root",
+    };
+  }
+  return null;
+}
+
+/** The ids in `zone`'s list, in order (empty for a hosted zone). */
+export function cardsInZone(state: GameState, zone: ZoneId): string[] {
+  const ref = zoneListOf(state, zone);
+  if (!ref) return [];
+  switch (ref.kind) {
+    case "player":
+      return [...(ref.player[ref.key] ?? [])];
+    case "server":
+      return [...state.servers[ref.serverId][ref.key]];
+    case "removed-from-game":
+      return [...(state.removedFromGame ?? [])];
+    case "hosted":
+      return [];
+  }
+}
+
+/**
+ * Take `cardId` out of every zone list that holds it. Each list it leaves is
+ * replaced with a filtered copy, so a caller iterating the old list is not
+ * disturbed. Does not write `zone`: `moveCard` does, right after.
+ *
+ * Exported for `removeCardFromCurrentZone` (`turnAndActions/scoring.ts`),
+ * which runs the leave-a-zone steps before its callers place the card.
+ * Everything else moves a card with `moveCard`.
+ */
+export function leaveZoneLists(state: GameState, cardId: string): void {
+  const without = (ids: readonly string[]) => ids.filter((id) => id !== cardId);
+  for (const player of [state.corp, state.runner]) {
+    for (const key of ALL_PLAYER_LISTS) {
+      const ids = player[key];
+      if (ids?.includes(cardId)) player[key] = without(ids);
+    }
+  }
+  if (state.removedFromGame?.includes(cardId)) {
+    state.removedFromGame = without(state.removedFromGame);
+  }
+  for (const server of Object.values(state.servers)) {
+    if (server.ice.includes(cardId)) server.ice = without(server.ice);
+    if (server.root.includes(cardId)) server.root = without(server.root);
+  }
+}
+
+export interface MoveCardOptions {
+  /**
+   * The card's location in the new zone (CR 4.1.7): its index in the zone's
+   * list. In a deck, 0 is the top (CR 4.1.7a); in a server's ice, 0 is the
+   * outermost position (CR 4.6.9a, 4.6.9b). Omitted, or past the end, the
+   * card goes last: the bottom of a deck, the innermost ice. Other zones are
+   * not ordered (CR 4.4.2).
+   */
+  index?: number;
+}
+
+/**
+ * Move `cardId` to `to` (CR 4.1.2). Its `zone` and the list it sits in are
+ * written together: it leaves every list that held it and joins `to`'s list
+ * at `index`, so it is in exactly 1 zone (CR 4.1.1c) and never in both or
+ * neither (CR 4.1.2b). A move within one zone reorders it.
+ *
+ * Only the location changes. Face, rez state, counters, host links
+ * (`hostingAndTrash/host.ts`), the Runner's position (`runPosition.ts`) and
+ * the leave-a-zone steps (`removeCardFromCurrentZone`) are the caller's.
+ * For a hosted zone (`hosted:<host>`) only `zone` is written: the host's
+ * `hostedCardIds` belongs to `hostCard` (CR 4.1.7c, 1.13).
+ *
+ * Returns false and changes nothing when the card or the zone does not
+ * exist.
+ */
+export function moveCard(
+  state: GameState,
+  cardId: string,
+  to: ZoneId,
+  options: MoveCardOptions = {},
+): boolean {
+  const card = state.cards[cardId];
+  const ref = zoneListOf(state, to);
+  if (!card || !ref) return false;
+  leaveZoneLists(state, cardId);
+  const insert = (ids: string[]) => {
+    const at = options.index;
+    if (at === undefined || at >= ids.length) ids.push(cardId);
+    else ids.splice(Math.max(0, at), 0, cardId);
+  };
+  switch (ref.kind) {
+    case "player":
+      insert((ref.player[ref.key] ??= []));
+      break;
+    case "server":
+      insert(state.servers[ref.serverId][ref.key]);
+      break;
+    case "removed-from-game":
+      insert((state.removedFromGame ??= []));
+      break;
+    case "hosted":
+      break;
+  }
+  card.zone = to;
+  return true;
+}
+
+/**
+ * Checkpoint step 10.3.1i: drop the ice positions at `indexes` from
+ * `serverId`'s ice (positions no ice occupies; `ceaseVacantPositions`
+ * decides which). No card moves.
+ */
+export function removeIcePositions(
+  state: GameState,
+  serverId: ServerId,
+  indexes: readonly number[],
+): void {
+  const server = state.servers[serverId];
+  if (!server || indexes.length === 0) return;
+  server.ice = server.ice.filter((_, index) => !indexes.includes(index));
+}
 
 /** CR display name for a side's hand (HQ / Grip). */
 export function handName(side: Side): "HQ" | "Grip" {

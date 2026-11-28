@@ -24,6 +24,7 @@
  */
 import type { GameState } from "../types/game.js";
 import type { ServerId } from "../types/servers.js";
+import { moveCard } from "../zones.js";
 import {
   addOutermostIce,
   followEncounteredIce,
@@ -73,12 +74,11 @@ export function rearrangeIce(
       ? state.run.encounter.iceId
       : null;
   for (const [serverId, order] of Object.entries(arrangement)) {
-    const server = state.servers[serverId as ServerId]!;
-    server.ice = [...order!];
-    for (const id of server.ice) {
-      const card = state.cards[id];
-      if (card) card.zone = `server:${serverId}:ice`;
-    }
+    // Each ice in turn takes its new position (CR 4.6.9a); once all have,
+    // the list is `order`.
+    order!.forEach((id, index) => {
+      moveCard(state, id, `server:${serverId}:ice`, { index });
+    });
   }
   if (encountered) followEncounteredIce(state, encountered);
   return true;
@@ -111,11 +111,8 @@ export function moveIce(
   // Leaving the old position: as for an uninstall, unless the Runner goes
   // with it (CR 6.2.4, 6.2.7a, 6.2.7d).
   if (!encountering) noteIceUninstalled(state, iceId);
-  from.ice = from.ice.filter((id) => id !== iceId);
   if (placement === "outermost") addOutermostIce(state, serverId, iceId);
-  else to.ice.push(iceId);
-  const card = state.cards[iceId];
-  if (card) card.zone = `server:${serverId}:ice`;
+  else moveCard(state, iceId, `server:${serverId}:ice`);
   if (encountering) followEncounteredIce(state, iceId);
   return true;
 }

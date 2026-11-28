@@ -50,10 +50,8 @@ export function trashRandomGripForPersonalityProfiles(
   );
 }
 
-function rfgCard(state: EffectCtx["state"], cardId: string): void {
-  const card = state.cards[cardId];
-  if (!card) return;
-  removeCardFromGame(state, cardId);
+function rfgCard(state: EffectCtx["state"], cardId: string): boolean {
+  return removeCardFromGame(state, cardId);
 }
 
 export function applyRunnerHandAndDeckTrashKinds(
@@ -701,11 +699,12 @@ export function applyRunnerHandAndDeckTrashKinds(
       }
       if (viruses.length === 1) {
         const id = viruses[0]!;
-        rfgCard(state, id);
-        log(
-          state,
-          `Macrophage — RFG virus ${state.cards[id]!.title} from heap.`,
-        );
+        if (rfgCard(state, id)) {
+          log(
+            state,
+            `Macrophage — RFG virus ${state.cards[id]!.title} from heap.`,
+          );
+        }
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -724,11 +723,12 @@ export function applyRunnerHandAndDeckTrashKinds(
       const cardId = action.cardId;
       if (!cardId || !state.runner.discardPile.includes(cardId))
         return { ok: true };
-      rfgCard(state, cardId);
-      log(
-        state,
-        `Macrophage — RFG virus ${state.cards[cardId]!.title} from heap.`,
-      );
+      if (rfgCard(state, cardId)) {
+        log(
+          state,
+          `Macrophage — RFG virus ${state.cards[cardId]!.title} from heap.`,
+        );
+      }
       return { ok: true };
     }
 
