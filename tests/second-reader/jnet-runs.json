@@ -132,7 +132,7 @@
       "position": "Runner's turn. A remote server holds PAD Campaign and is protected by an unrezzed Tollbooth. Self-modifying Code is installed and Corroder is in the stack. The Runner has 4 credits and the Corp 10.",
       "steps": [
         {
-          "label": "approach",
+          "label": "approach ice",
           "do": "The Runner runs the remote server. While the Runner approaches Tollbooth the Corp rezzes it, and the Runner uses Self-modifying Code to find Corroder and install it."
         },
         {
@@ -142,18 +142,18 @@
       ],
       "expect": [
         {
-          "at": "approach",
+          "at": "approach ice",
           "observe": "runner.credits",
           "equals": 0,
           "why": "2 for Self-modifying Code and 2 for Corroder."
         },
         {
-          "at": "approach",
+          "at": "approach ice",
           "observe": "installed(Corroder)",
           "equals": true
         },
         {
-          "at": "approach",
+          "at": "approach ice",
           "observe": "run.active",
           "equals": true
         },

@@ -146,7 +146,7 @@ Every top-level folder and every folder under `src/` is listed here; `tests/repo
 ```
 data/                     # pins: cr-pin.json (CR tag), cards-pin.json (cards-data tag); cr-term-map.json
 docs/                     # Effect IR grammar and generated kind reference, CR adherence gate, pin bump checklist, mutation scores
-scripts/                  # fetch the pinned data, seeded playouts, generators for baselines and the kind reference
+scripts/                  # fetch the pinned data, seeded playouts, generators for baselines and the kind reference, the term check matcher
 stryker/                  # mutation-test configs, one per CR audit area (local runs only)
 src/                      # index.ts: the package entry; cli.ts: the development host
   actions/                # apply.ts: applyAction; chooseOption.ts: choice dispatch; accessActions.ts: the access and breach actions; install, run, rez, break, play, score, access, phase

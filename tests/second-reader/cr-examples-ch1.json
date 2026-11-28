@@ -755,7 +755,7 @@
       "rules": ["1.16.2b", "1.18.4"],
       "cards": ["Cayambe Grid", "GameNET: Where Dreams are Real", "Ice Wall"],
       "position": "Runner's turn, 10 credits. The Corp's identity is GameNET: Where Dreams are Real, with 5 credits. A remote server is protected by 3 unrezzed copies of Ice Wall, each with 1 advancement counter, and has a rezzed Cayambe Grid in its root.",
-      "steps": [{ "label": "approach", "do": "The Runner runs the remote server. The Corp rezzes no ice. When the Runner approaches the server, the Runner pays for Cayambe Grid's ability." }],
+      "steps": [{ "label": "approach server", "do": "The Runner runs the remote server. The Corp rezzes no ice. When the Runner approaches the server, the Runner pays for Cayambe Grid's ability." }],
       "expect": [
         { "observe": "runner.credits", "equals": 4, "why": "One payment of 6 (2 for each of 3 advanced ice)." },
         { "observe": "corp.credits", "equals": 6, "why": "One payment, so GameNET gains 1 credit once." },

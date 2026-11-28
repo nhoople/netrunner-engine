@@ -2145,7 +2145,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     };
     s.run = {
       attackedServerId: "remote-1",
-      position: "approach",
+      phase: "initiation",
+      position: 0,
       successful: null,
     } as never;
     const grip0 = s.runner.hand.length;

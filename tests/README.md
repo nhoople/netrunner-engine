@@ -55,7 +55,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | `tests/confidence/` | Confidence checks across many cards: "cannot" legality, cross-pack stress, fail-closed probes, interaction smoke, regression goldens |
 | `tests/cr-citations/` | CR citation checks (CR audit tools 1.5, 1.13, 1.17, 1.19): the cite map, citation topics, cited rule text, section owners (`cr-section-owners.json`) and subrule coverage. `cr-citations.ts` and `cr-owners.ts` are the scanners they share |
 | `tests/cr-examples/` | The Comprehensive Rules examples, one file per chapter, and the check that every example is covered (CR audit tool 1.6) |
-| `tests/fixtures/` | Fixtures the tests read: playout seeds and the direct-writes sample |
+| `tests/fixtures/` | Fixtures the tests read: playout seeds, the direct-writes sample and the term check samples |
 | `tests/fixtures/game-exports/` | Matches exported from the game's debug page, replayed by `tests/game-export/` |
 | `tests/fixtures/goldens/` | Regression transcripts for `tests/confidence/confidence-regression-goldens.test.ts` |
 | `tests/game-export/` | Replays the game exports in `tests/fixtures/game-exports/`; `loader.ts` reads them |
@@ -65,7 +65,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | `tests/packs/` | Card tests by pack or release wave, one file per pack, named after it |
 | `tests/playout/` | Seeded playouts of every format (CR audit tool 1.3), their harness, legality agreement in the playouts, the playout blockers, and the timing walk (CR audit tool 1.15) |
 | `tests/printed/` | Printed text: the printed-text sweep record and its fixes (PF-S1 to PF-S3), the kind and phrase check (CR audit tool 1.12), printed procedures |
-| `tests/repo/` | Checks on the repository itself: the README layout map, test placement, the `src/` file size limit, the CR term denylist, the mutation-test areas |
+| `tests/repo/` | Checks on the repository itself: the README layout map, test placement, the `src/` file size limit, the CR term check (glossary `code` entries and banned names, CR audit tool 1.20; `term-codes.ts` resolves the entries), the mutation-test areas |
 | `tests/rulings/` | Official rulings as tests (CR audit tool 1.14), one file per card type, and the board helpers they and other tests share (`rulings-helpers.ts`) |
 | `tests/second-reader/` | The second reader (CR audit tool 1.16): blind readings of CR examples, rulings and jnet runs, with drivers that play them |
 | `tests/setup/` | Vitest setup files that run around every test: the ability fire recorder, the state invariants, and (when asked) legality agreement |
