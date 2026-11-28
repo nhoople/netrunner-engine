@@ -12,7 +12,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | area 2 | 62 | 40 | 22 |
 | area 3 | 9 | 6 | 3 |
 | area 4 | 33 | 13 | 20 |
-| area 5 | 81 | 27 | 54 |
+| area 5 | 81 | 28 | 53 |
 | area 6 | 25 | 7 | 18 |
 | area 7 | 11 | 5 | 6 |
 | area 8 | 60 | 24 | 36 |
@@ -20,13 +20,13 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | area 11 | 345 | 114 | 231 |
 | area 12 | 22 | 2 | 20 |
 | area 13 | 40 | 14 | 26 |
-| area 14 | 91 | 37 | 54 |
+| area 14 | 91 | 40 | 51 |
 | area 15 | 51 | 20 | 31 |
 | area 16 | 55 | 13 | 42 |
 | fidelity | 248 | 123 | 125 |
 | standardization | 47 | 28 | 19 |
 | reference | 280 | 42 | 238 |
-| **Total** | 1512 | 539 | 973 |
+| **Total** | 1512 | 543 | 969 |
 
 ## area 1
 
@@ -34,8 +34,8 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 |---|---|---|
 | 1.13.1 | 1.13 | tests/debug/invariants.test.ts › hostId naming no card (CR 1.13.1): HOST_MISSING |
 | 1.13.1a | 1.13 | tests/debug/invariants.test.ts › a host that is no longer installed (CR 1.13.1a, 10.3.1g): HOST_NOT_IN_PLAY<br>tests/debug/invariants.test.ts › a host in a score area is allowed (CR 1.13.1a) |
-| 1.13.2 | 1.13 | tests/debug/invariants.test.ts › a card installed onto a host is in one zone (CR 1.13.2) |
-| 1.13.2a | 1.13 | tests/printed/sweep-fixes-s1.test.ts › offers only installed Runner cards, not a card Read-Write Share hosts without installing (CR 1.13.2a)<br>tests/printed/sweep-fixes-s1.test.ts › hosts only the programs the Runner chooses, faceup and not installed (CR 1.15.2, 1.13.2a) |
+| 1.13.2 | 1.13 | tests/debug/invariants.test.ts › a card installed onto a host is in one zone (CR 1.13.2)<br>tests/helpers/setup.test.ts › a Runner card installed onto its host keeps its install zone and is hosted, as the engine's install onto Dinosaurus leaves it (CR 1.13.2, 8.5.16b) |
+| 1.13.2a | 1.13 | tests/helpers/setup.test.ts › a card hosted without being installed leaves its zone for its host, the way the engine's hostCard hosts it (CR 1.13.2a, 4.1.7c)<br>tests/printed/sweep-fixes-s1.test.ts › offers only installed Runner cards, not a card Read-Write Share hosts without installing (CR 1.13.2a)<br>tests/printed/sweep-fixes-s1.test.ts › hosts only the programs the Runner chooses, faceup and not installed (CR 1.15.2, 1.13.2a) |
 | 1.13.2b | 1.13 | — |
 | 1.13.2c | 1.13 | — |
 | 1.13.3 | 1.13 | tests/cr-examples/cr-examples-ch1.test.ts › does not lose hosted credits when the credit pool is emptied (CR 1.13.3.ex1)<br>tests/cr-examples/cr-examples-ch1.test.ts › fills the bad publicity fund from the Corp's bad publicity, not hosted counters (CR 1.13.3.ex2)<br>tests/cr-examples/cr-examples-ch1.test.ts › removes Corp bad publicity and leaves hosted bad publicity counters (CR 1.13.3.ex3) |
@@ -276,7 +276,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 8.5.15a | 8.5 | — |
 | 8.5.16 | 8.5 | — |
 | 8.5.16a | 8.5 | — |
-| 8.5.16b | 8.5 | — |
+| 8.5.16b | 8.5 | tests/helpers/setup.test.ts › a Runner card installed onto its host keeps its install zone and is hosted, as the engine's install onto Dinosaurus leaves it (CR 1.13.2, 8.5.16b) |
 | 8.5.16c | 8.5 | — |
 | 8.5.16d | 8.5 | tests/timing/timing-fixes-rf1.test.ts › Astrolabe's draw waits until the install is complete: after the install cost's checkpoint and the card entering the new server (CR 8.5.16d, 8.5.16e, 9.11.2a.ex1)<br>tests/timing/timing-reaudit.test.ts › runs a checkpoint right after the Runner pays Corroder's install cost, before Corroder is installed (CR 8.5.16d, 10.3.4)<br>tests/timing/timing-reaudit.test.ts › Order of Sol gains 1 credit when the Runner spends their last 5 credits installing Professional Contacts (CR 8.5.16d, 10.3.4) |
 | 8.5.16e | 8.5 | tests/timing/timing-fixes-rf1.test.ts › Astrolabe's draw waits until the install is complete: after the install cost's checkpoint and the card entering the new server (CR 8.5.16d, 8.5.16e, 9.11.2a.ex1) |
@@ -833,7 +833,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | Rule | Section | Cited by |
 |---|---|---|
 | 4.6.8e | 4.6 | tests/debug/invariants.test.ts › a run on a server that doesn't exist (CR 4.6.8e): RUN_SERVER_MISSING<br>tests/jnet-scenarios/jnet-interactions-runs.test.ts › when Knifed trashes the only card in a remote, the server ceases to exist and the run ends (CR 4.6.8e)<br>tests/legality/instruction-checkpoints.test.ts › ends a run on a remote that ceased to exist, and waits for an open paid ability window (CR 4.6.8e) |
-| 6.1.1 | 6.1 | — |
+| 6.1.1 | 6.1 | tests/helpers/setup.test.ts › startRunAt needs the Runner's action: it does not start a run in the Corp's turn (CR 6.1.1) |
 | 6.1.2 | 6.1 | — |
 | 6.1.2a | 6.1 | — |
 | 6.1.2b | 6.1 | — |
@@ -892,13 +892,13 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 6.9.1a | 6.9 | — |
 | 6.9.1b | 6.9 | — |
 | 6.9.1c | 6.9 | tests/rulings/rulings-program.test.ts › Cezve: the run is in progress when Masterwork's run-begin install resolves, so Cezve's credits pay for it (ruling 1; filed, area 15, CR 6.9.1c: Cezve's credits are not counted for the run-begin install) |
-| 6.9.1d | 6.9 | — |
+| 6.9.1d | 6.9 | tests/helpers/setup.test.ts › a card put at index 0 of a deck is its top card, and at index 0 of a server's ice its outermost (CR 4.1.7a, 6.9.1d)<br>tests/helpers/setup.test.ts › a run on a server with no ice has no position and goes from initiation to movement (CR 6.9.1d, 6.9.1f) |
 | 6.9.1e | 6.9 | — |
-| 6.9.1f | 6.9 | tests/legality/instruction-checkpoints.test.ts › checkpoints outside the initiation phase after the run begins, before the Movement Phase (CR 10.3.6, 9.2.2b, 6.9.1f)<br>tests/playout/timing-walk.test.ts › lets a run with no ice go from the Initiation Phase to the Movement Phase's paid ability window (CR 6.9.1f, 6.9.4a) |
+| 6.9.1f | 6.9 | tests/helpers/setup.test.ts › a run on a server with no ice has no position and goes from initiation to movement (CR 6.9.1d, 6.9.1f)<br>tests/legality/instruction-checkpoints.test.ts › checkpoints outside the initiation phase after the run begins, before the Movement Phase (CR 10.3.6, 9.2.2b, 6.9.1f)<br>tests/playout/timing-walk.test.ts › lets a run with no ice go from the Initiation Phase to the Movement Phase's paid ability window (CR 6.9.1f, 6.9.4a) |
 | 6.9.2 | 6.9 | — |
 | 6.9.2a | 6.9 | — |
 | 6.9.2b | 6.9 | tests/jnet-scenarios/jnet-interactions-runs.test.ts › credits spent in the approach window are gone when Tollbooth asks for 3, so it ends the run (CR 6.9.2b, 1.2.3) |
-| 6.9.2c | 6.9 | — |
+| 6.9.2c | 6.9 | tests/helpers/setup.test.ts › startRunAt will not set up an encounter with unrezzed ice: the Runner passes it and the walk reaches the breach (CR 6.9.2c) |
 | 6.9.3 | 6.9 | — |
 | 6.9.3a | 6.9 | — |
 | 6.9.3b | 6.9 | — |
@@ -912,11 +912,11 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 6.9.4d | 6.9 | — |
 | 6.9.4e | 6.9 | tests/state/run/run-movement-phase.test.ts › lets the Corp rez in the root at 6.9.4e after the Runner commits<br>tests/state/run/run-movement-phase.test.ts › does not stop for a scored Nisei MK II; its last window is 6.9.4e<br>tests/state/run/run-movement-phase.test.ts › ends the run when Nisei MK II is used at 6.9.4e |
 | 6.9.4f | 6.9 | — |
-| 6.9.4g | 6.9 | tests/state/run/approach-server-open-information.test.ts › with no unrezzed ice installed, the run goes straight to success (CR 6.9.4g is not a paid ability window) |
+| 6.9.4g | 6.9 | tests/helpers/setup.test.ts › a run set up at the approach to the server or the breach is the same state as a run played to it (CR 6.9.4g, 6.9.5b)<br>tests/state/run/approach-server-open-information.test.ts › with no unrezzed ice installed, the run goes straight to success (CR 6.9.4g is not a paid ability window) |
 | 6.9.4h | 6.9 | tests/state/run/approach-server-open-information.test.ts › after the approach-server stop, the checkpoint outside the movement phase still occurs (CR 10.3.6, 6.9.4h) |
 | 6.9.5 | 6.9 | — |
 | 6.9.5a | 6.9 | tests/printed/sweep-fixes-s3gh.test.ts › the 12 credits come when the run ends, after the breach, so they cannot pay a trash cost in it (CR 6.8.5, 6.9.5a)<br>tests/rulings/rulings-program.test.ts › Sneakdoor Beta: with Crisium Grid in Archives the run stays on Archives, is not successful, and the Runner breaches Archives (ruling 2; filed, area 14, CR 6.9.5a: the run is moved to HQ and declared successful)<br>tests/rulings/rulings-upgrade.test.ts › Crisium Grid: with Crisium Grid in Archives, a Sneakdoor Beta run stays on Archives, is not successful, and breaches Archives (ruling 5; filed, area 14, CR 6.9.5a: the run is moved to HQ and declared successful) |
-| 6.9.5b | 6.9 | tests/playout/timing-walk.test.ts › fails a breach that begins outside the Success Phase (CR 6.9.5b)<br>tests/rulings/rulings-program.test.ts › Sneakdoor Beta: with Crisium Grid in HQ the attacked server still changes to HQ; the run is not successful, but the Runner breaches HQ (ruling 1; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/rulings/rulings-upgrade.test.ts › Crisium Grid: a Jailbreak run on HQ breaches HQ but gets no extra access and no card drawn (ruling 1; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/rulings/rulings-upgrade.test.ts › Crisium Grid: trashed during the breach of HQ, the run still was not successful, so Emergency Shutdown cannot be played (ruling 2; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/rulings/rulings-upgrade.test.ts › Crisium Grid: the Runner still breaches the server and accesses cards as normal (ruling 3; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/rulings/rulings-upgrade.test.ts › Crisium Grid: with Crisium Grid in HQ, a Sneakdoor Beta run moves to HQ, is not successful, and breaches HQ (ruling 4; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/state/visibility/fx-view.test.ts › declining breaches Archives as usual (CR 6.9.5b)<br>tests/state/visibility/fx-view.test.ts › with no faceup card in Archives there is nothing to choose, and the Runner breaches (CR 6.9.5b) |
+| 6.9.5b | 6.9 | tests/helpers/setup.test.ts › a run set up at the approach to the server or the breach is the same state as a run played to it (CR 6.9.4g, 6.9.5b)<br>tests/playout/timing-walk.test.ts › fails a breach that begins outside the Success Phase (CR 6.9.5b)<br>tests/rulings/rulings-program.test.ts › Sneakdoor Beta: with Crisium Grid in HQ the attacked server still changes to HQ; the run is not successful, but the Runner breaches HQ (ruling 1; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/rulings/rulings-upgrade.test.ts › Crisium Grid: a Jailbreak run on HQ breaches HQ but gets no extra access and no card drawn (ruling 1; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/rulings/rulings-upgrade.test.ts › Crisium Grid: trashed during the breach of HQ, the run still was not successful, so Emergency Shutdown cannot be played (ruling 2; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/rulings/rulings-upgrade.test.ts › Crisium Grid: the Runner still breaches the server and accesses cards as normal (ruling 3; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/rulings/rulings-upgrade.test.ts › Crisium Grid: with Crisium Grid in HQ, a Sneakdoor Beta run moves to HQ, is not successful, and breaches HQ (ruling 4; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)<br>tests/state/visibility/fx-view.test.ts › declining breaches Archives as usual (CR 6.9.5b)<br>tests/state/visibility/fx-view.test.ts › with no faceup card in Archives there is nothing to choose, and the Runner breaches (CR 6.9.5b) |
 | 6.9.5c | 6.9 | — |
 | 6.9.6 | 6.9 | — |
 | 6.9.6a | 6.9 | — |
@@ -1497,7 +1497,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 4.1.1 | 4.1 | — |
 | 4.1.1a | 4.1 | — |
 | 4.1.1b | 4.1 | — |
-| 4.1.1c | 4.1 | tests/state/move-card.test.ts › a card listed in two zones by a stray write ends up in exactly the one it moves to (CR 4.1.1c)<br>tests/state/move-card.test.ts › a card leaving the removed-from-game list or the outside-game pile is not left listed there (CR 4.1.1c)<br>tests/state/procedure-write-guard.test.ts › a card's zone or zone list written outside zones.ts fails the guard, even in a helper module (CR 4.1.1c, 4.1.2b) |
+| 4.1.1c | 4.1 | tests/repo/hand-built-state.test.ts › a new hand-built run object or zone write fails the check and names the helper to use (CR 6.9, 4.1.1c)<br>tests/state/move-card.test.ts › a card listed in two zones by a stray write ends up in exactly the one it moves to (CR 4.1.1c)<br>tests/state/move-card.test.ts › a card leaving the removed-from-game list or the outside-game pile is not left listed there (CR 4.1.1c)<br>tests/state/procedure-write-guard.test.ts › a card's zone or zone list written outside zones.ts fails the guard, even in a helper module (CR 4.1.1c, 4.1.2b) |
 | 4.1.2 | 4.1 | — |
 | 4.1.2a | 4.1 | tests/cr-examples/cr-examples-ch4.test.ts › reveals facedown Fast Break before Clone Suffrage Movement adds it to HQ (CR 4.1.2a.ex1) |
 | 4.1.2b | 4.1 | tests/rulings/rulings-identity.test.ts › Zahya Sadeghi: a card the Runner accesses again after Bacterial Programming rearranges R&D counts again (ruling 1; filed, area 13, CR 4.1.2b: Bacterial Programming leaves a card outside R&D's list)<br>tests/state/procedure-write-guard.test.ts › a card's zone or zone list written outside zones.ts fails the guard, even in a helper module (CR 4.1.1c, 4.1.2b) |
@@ -1506,9 +1506,9 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 4.1.5 | 4.1 | tests/state/visibility/visibility-scenario-fixes.test.ts › Read-Write Share [trash] shuffles the facedown hosted cards into the stack, not the heap (CR 9.5.5, 4.1.5) |
 | 4.1.6 | 4.1 | — |
 | 4.1.7 | 4.1 | — |
-| 4.1.7a | 4.1 | tests/state/move-card.test.ts › index 0 is the top of a deck (CR 4.1.7a); no index puts the card at the bottom |
+| 4.1.7a | 4.1 | tests/helpers/setup.test.ts › a card put at index 0 of a deck is its top card, and at index 0 of a server's ice its outermost (CR 4.1.7a, 6.9.1d)<br>tests/state/move-card.test.ts › index 0 is the top of a deck (CR 4.1.7a); no index puts the card at the bottom |
 | 4.1.7b | 4.1 | — |
-| 4.1.7c | 4.1 | tests/state/move-card.test.ts › a card hosted without being installed has its host as its location, and is in no zone list (CR 4.1.7c) |
+| 4.1.7c | 4.1 | tests/helpers/setup.test.ts › a card hosted without being installed leaves its zone for its host, the way the engine's hostCard hosts it (CR 1.13.2a, 4.1.7c)<br>tests/state/move-card.test.ts › a card hosted without being installed has its host as its location, and is in no zone list (CR 4.1.7c) |
 | 4.1.7d | 4.1 | — |
 | 4.7.1 | 4.7 | — |
 | 4.7.2 | 4.7 | — |
