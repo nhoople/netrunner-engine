@@ -1,387 +1,824 @@
 {
-  "_comment": "Hand-built state in tests (CR audit tool 1.21): run objects written to `run` by hand and direct `zone` writes, by file. Shrink only: tests/repo/hand-built-state.test.ts. Each CR audit area converts its own tests to tests/helpers/setup.ts and lowers its entries.",
+  "_comment": "Hand-built state in tests (CR audit tool 1.21): run objects written to `run` by hand, run fields written by hand, direct `zone` writes and direct zone list writes, by file. Shrink only: tests/repo/hand-built-state.test.ts. Each CR audit area converts its own tests to tests/helpers/setup.ts and lowers its entries.",
   "counts": {
+    "tests/ability-fire/ability-fire-coverage.test.ts": {
+      "zoneList": 1
+    },
+    "tests/actions/click-action-window.test.ts": {
+      "zoneList": 2
+    },
+    "tests/actions/operation-from-archives-not-play-action.test.ts": {
+      "zoneList": 5
+    },
     "tests/api/short-game.test.ts": {
-      "zone": 2
+      "zone": 2,
+      "zoneList": 3
     },
     "tests/blanked/blanked-aesop-oberth-anson.test.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 9
+    },
+    "tests/blanked/blanked-aiz-lampades.test.ts": {
+      "zoneList": 6
+    },
+    "tests/blanked/blanked-aumakua-expose.test.ts": {
+      "zoneList": 2
     },
     "tests/blanked/blanked-bonus-access.test.ts": {
-      "run": 1
+      "run": 1,
+      "runField": 4,
+      "zoneList": 13
+    },
+    "tests/blanked/blanked-breaker-static-strength.test.ts": {
+      "zoneList": 3
     },
     "tests/blanked/blanked-clot-interdiction.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 9
     },
     "tests/blanked/blanked-comet-gpi-engolo.test.ts": {
-      "run": 3
+      "run": 3,
+      "zoneList": 8
+    },
+    "tests/blanked/blanked-continuous-numerics.test.ts": {
+      "zoneList": 9
     },
     "tests/blanked/blanked-currents-click-phase.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 1
+    },
+    "tests/blanked/blanked-damage-hosted-gte.test.ts": {
+      "zoneList": 9
+    },
+    "tests/blanked/blanked-damage-jackout.test.ts": {
+      "zoneList": 9
     },
     "tests/blanked/blanked-draw-trace-access.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 3
+    },
+    "tests/blanked/blanked-fenris-film-cpc-lti.test.ts": {
+      "zoneList": 5
+    },
+    "tests/blanked/blanked-friday-chip-progenitor.test.ts": {
+      "zoneList": 3
+    },
+    "tests/blanked/blanked-grimoire-virus-install.test.ts": {
+      "zoneList": 1
     },
     "tests/blanked/blanked-hosted-credits.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 4
+    },
+    "tests/blanked/blanked-ice-break-scored.test.ts": {
+      "zoneList": 8
+    },
+    "tests/blanked/blanked-ice-rez-bypass.test.ts": {
+      "zoneList": 2
+    },
+    "tests/blanked/blanked-ice-static-strength.test.ts": {
+      "zoneList": 7
+    },
+    "tests/blanked/blanked-keiko-bling.test.ts": {
+      "zoneList": 9
     },
     "tests/blanked/blanked-khumalo-maw-hippo.test.ts": {
       "run": 2,
-      "zone": 1
+      "zone": 1,
+      "zoneList": 14
     },
     "tests/blanked/blanked-lifecycle-ice-rez.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 3
+    },
+    "tests/blanked/blanked-link-corp-install.test.ts": {
+      "zoneList": 16
     },
     "tests/blanked/blanked-maui-ashigaru-host.test.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 8
     },
     "tests/blanked/blanked-pad-tap-sweep-expose.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 6
+    },
+    "tests/blanked/blanked-paid-ability-gain.test.ts": {
+      "zoneList": 2
     },
     "tests/blanked/blanked-patchwork-access.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 9
+    },
+    "tests/blanked/blanked-power-counters.test.ts": {
+      "zoneList": 8
     },
     "tests/blanked/blanked-psi-tag-starlight.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 3
+    },
+    "tests/blanked/blanked-recurring-server-locks.test.ts": {
+      "zoneList": 5
     },
     "tests/blanked/blanked-recurring-spend.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 5
+    },
+    "tests/blanked/blanked-rez-cost-continuous.test.ts": {
+      "zoneList": 6
+    },
+    "tests/blanked/blanked-run-tax-advancement.test.ts": {
+      "zoneList": 5
     },
     "tests/blanked/blanked-static-locks.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 6
+    },
+    "tests/blanked/blanked-steal-play-costs.test.ts": {
+      "zoneList": 2
+    },
+    "tests/blanked/blanked-steal-score-locks.test.ts": {
+      "zoneList": 2
+    },
+    "tests/blanked/blanked-sundew-awakening-llds.test.ts": {
+      "zoneList": 4
+    },
+    "tests/blanked/blanked-trashhooks-first-star.test.ts": {
+      "zoneList": 2
+    },
+    "tests/blanked/blanked-tyrs-mumbad.test.ts": {
+      "zoneList": 3
+    },
+    "tests/blanked/blanked-underway-tour-sync.test.ts": {
+      "zoneList": 6
+    },
+    "tests/blanked/blanked-wage-workers-pass.test.ts": {
+      "zoneList": 5
+    },
+    "tests/blanked/blanked-wasteland-zamba-technoco.test.ts": {
+      "zoneList": 5
     },
     "tests/blanked/blanking-mayfly.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 1
     },
     "tests/cards/card-executes.test.ts": {
       "run": 1,
-      "zone": 6
+      "runField": 3,
+      "zone": 6,
+      "zoneList": 23
     },
     "tests/confidence/confidence-cannot-legality-sweep.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 2
     },
     "tests/confidence/confidence-cross-pack-stress.test.ts": {
-      "run": 3
+      "run": 3,
+      "zoneList": 5
+    },
+    "tests/confidence/confidence-fail-closed-probes.test.ts": {
+      "zoneList": 2
     },
     "tests/confidence/confidence-interaction-smoke.test.ts": {
-      "run": 3
+      "run": 3,
+      "zoneList": 12
+    },
+    "tests/confidence/confidence-regression-goldens.test.ts": {
+      "zoneList": 2
     },
     "tests/cr-examples/cr-examples-ch1.test.ts": {
-      "run": 16
+      "run": 16,
+      "zoneList": 88
     },
     "tests/cr-examples/cr-examples-ch10.test.ts": {
       "run": 10,
-      "zone": 2
+      "runField": 1,
+      "zone": 2,
+      "zoneList": 41
+    },
+    "tests/cr-examples/cr-examples-ch2.test.ts": {
+      "zoneList": 2
     },
     "tests/cr-examples/cr-examples-ch3.test.ts": {
-      "run": 3
+      "run": 3,
+      "zoneList": 6
     },
     "tests/cr-examples/cr-examples-ch4.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 11
     },
     "tests/cr-examples/cr-examples-ch5.test.ts": {
       "run": 1,
-      "zone": 1
+      "zone": 1,
+      "zoneList": 5
     },
     "tests/cr-examples/cr-examples-ch6.test.ts": {
-      "run": 18
+      "run": 18,
+      "runField": 4,
+      "zoneList": 50
     },
     "tests/cr-examples/cr-examples-ch7.test.ts": {
-      "run": 1
+      "run": 1,
+      "runField": 7,
+      "zoneList": 26
+    },
+    "tests/cr-examples/cr-examples-ch8.test.ts": {
+      "zoneList": 35
     },
     "tests/cr-examples/cr-examples-ch9.test.ts": {
       "run": 48,
-      "zone": 9
+      "runField": 4,
+      "zone": 9,
+      "zoneList": 199
     },
     "tests/debug/invariants.test.ts": {
       "run": 1,
-      "zone": 11
+      "runField": 10,
+      "zone": 11,
+      "zoneList": 24
+    },
+    "tests/effects/ability-record.test.ts": {
+      "zoneList": 1
     },
     "tests/effects/continuous/breaker-strength-9121a-order.test.ts": {
-      "run": 2
+      "run": 2,
+      "runField": 1,
+      "zoneList": 6
     },
     "tests/effects/continuous/breaker-strength-unify.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 1
     },
     "tests/effects/continuous/ice-strength-9121a-order.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 5
     },
     "tests/effects/continuous/ice-strength-unify.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 2
     },
     "tests/effects/continuous/icebreaker-pump.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 3
     },
     "tests/effects/continuous/sifr-strength-set.test.ts": {
-      "run": 4
+      "run": 4,
+      "zoneList": 9
+    },
+    "tests/effects/keywordsAndCredits/ability-credit-gain.test.ts": {
+      "zoneList": 4
     },
     "tests/effects/keywordsAndCredits/credit-tally-and-search.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 14
     },
     "tests/effects/one-off-kind-outcomes.test.ts": {
-      "run": 98
+      "run": 98,
+      "runField": 2,
+      "zoneList": 573
+    },
+    "tests/effects/swap/approach-swap-uninstall.test.ts": {
+      "zoneList": 9
+    },
+    "tests/effects/swap/yagi-uda-swap.test.ts": {
+      "zoneList": 5
+    },
+    "tests/effects/triggers/choose-card.test.ts": {
+      "zoneList": 1
+    },
+    "tests/effects/triggers/player-chooses-cards.test.ts": {
+      "zoneList": 17
     },
     "tests/effects/triggers/player-chooses-effect-cards.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 16
+    },
+    "tests/effects/visibility/looks-and-reveals.test.ts": {
+      "zoneList": 13
+    },
+    "tests/jnet-scenarios/jnet-boards.ts": {
+      "zoneList": 14
     },
     "tests/jnet-scenarios/jnet-interactions-cards.test.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 2
+    },
+    "tests/jnet/helpers.ts": {
+      "zoneList": 14
     },
     "tests/legality/advance-legality.test.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 2
+    },
+    "tests/legality/agenda-point-draw.test.ts": {
+      "zoneList": 1
     },
     "tests/legality/basic-action-legality.test.ts": {
-      "zone": 7
+      "zone": 7,
+      "zoneList": 9
     },
     "tests/legality/illegal-intent-refusals.test.ts": {
-      "zone": 5
+      "zone": 5,
+      "zoneList": 11
     },
     "tests/legality/instruction-checkpoints.test.ts": {
       "run": 12,
-      "zone": 6
+      "zone": 6,
+      "zoneList": 95
+    },
+    "tests/legality/legality-agreement.test.ts": {
+      "zoneList": 3
+    },
+    "tests/legality/priority-no-skip.test.ts": {
+      "zoneList": 1
     },
     "tests/legality/uniqueness-and-archives-facing.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 11
     },
     "tests/packs/core.test.ts": {
-      "run": 3
+      "run": 3,
+      "zoneList": 9
     },
     "tests/packs/creation-and-control.test.ts": {
-      "run": 3
+      "run": 3,
+      "zoneList": 8
     },
     "tests/packs/downfall.test.ts": {
-      "run": 9
+      "run": 9,
+      "zoneList": 29
+    },
+    "tests/packs/elevation.test.ts": {
+      "zoneList": 4
+    },
+    "tests/packs/future-proof.test.ts": {
+      "zoneList": 1
+    },
+    "tests/packs/gateway-closures.test.ts": {
+      "zoneList": 8
+    },
+    "tests/packs/gateway-harden.test.ts": {
+      "zoneList": 5
     },
     "tests/packs/harden-unsupported.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 4
     },
     "tests/packs/magnum-opus.test.ts": {
-      "run": 2
+      "run": 2,
+      "runField": 1,
+      "zoneList": 9
     },
     "tests/packs/midnight-sun.test.ts": {
       "run": 10,
-      "zone": 1
+      "runField": 6,
+      "zone": 1,
+      "zoneList": 256
     },
     "tests/packs/parhelion.test.ts": {
-      "run": 13
+      "run": 13,
+      "runField": 2,
+      "zoneList": 110
     },
     "tests/packs/rebellion-without-rehearsal.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 6
     },
     "tests/packs/reign-and-reverie.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 7
     },
     "tests/packs/su21-closures.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 7
     },
     "tests/packs/system-core-2019.test.ts": {
-      "run": 8
+      "run": 8,
+      "runField": 2,
+      "zoneList": 30
+    },
+    "tests/packs/system-gateway.test.ts": {
+      "zoneList": 4
     },
     "tests/packs/system-update-2021.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 2
     },
     "tests/packs/the-automata-initiative.test.ts": {
-      "run": 12
+      "run": 12,
+      "zoneList": 65
     },
     "tests/packs/trace-amount.test.ts": {
-      "run": 4
+      "run": 4,
+      "runField": 1,
+      "zoneList": 10
+    },
+    "tests/packs/up-and-over.test.ts": {
+      "zoneList": 1
     },
     "tests/packs/uprising.test.ts": {
       "run": 7,
-      "zone": 2
+      "zone": 2,
+      "zoneList": 25
     },
     "tests/packs/what-lies-ahead.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 12
     },
     "tests/playout/harness.ts": {
-      "zone": 2
+      "zone": 2,
+      "zoneList": 8
     },
     "tests/playout/timing-walk.test.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 2
     },
     "tests/printed/printed-board.test.ts": {
       "run": 1,
-      "zone": 1
+      "runField": 1,
+      "zone": 1,
+      "zoneList": 3
     },
     "tests/printed/sweep-fixes-s1.test.ts": {
-      "run": 4
+      "run": 4,
+      "runField": 4,
+      "zoneList": 38
     },
     "tests/printed/sweep-fixes-s2.test.ts": {
-      "run": 4
+      "run": 4,
+      "zoneList": 27
     },
     "tests/printed/sweep-fixes-s3a.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 5
     },
     "tests/printed/sweep-fixes-s3cd.test.ts": {
-      "run": 1
+      "run": 1,
+      "runField": 2,
+      "zoneList": 19
     },
     "tests/printed/sweep-fixes-s3ef.test.ts": {
       "run": 1,
-      "zone": 1
+      "runField": 17,
+      "zone": 1,
+      "zoneList": 31
     },
     "tests/printed/sweep-fixes-s3gh.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 11
+    },
+    "tests/rulings/rulings-agenda.test.ts": {
+      "zoneList": 6
+    },
+    "tests/rulings/rulings-asset.test.ts": {
+      "zoneList": 1
+    },
+    "tests/rulings/rulings-event.test.ts": {
+      "zoneList": 31
+    },
+    "tests/rulings/rulings-hardware.test.ts": {
+      "zoneList": 10
+    },
+    "tests/rulings/rulings-helpers.ts": {
+      "zoneList": 7
+    },
+    "tests/rulings/rulings-ice.test.ts": {
+      "zoneList": 25
+    },
+    "tests/rulings/rulings-identity.test.ts": {
+      "zoneList": 26
+    },
+    "tests/rulings/rulings-operation.test.ts": {
+      "zoneList": 1
+    },
+    "tests/rulings/rulings-program.test.ts": {
+      "zoneList": 19
+    },
+    "tests/rulings/rulings-resource.test.ts": {
+      "zoneList": 22
+    },
+    "tests/rulings/rulings-upgrade.test.ts": {
+      "zoneList": 11
     },
     "tests/second-reader/cr-examples-ch1.drivers.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 3
     },
     "tests/second-reader/cr-examples-ch10.drivers.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 5
     },
     "tests/second-reader/cr-examples-ch6.drivers.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 2
+    },
+    "tests/second-reader/cr-examples-ch8.drivers.ts": {
+      "zoneList": 1
+    },
+    "tests/second-reader/cr-examples-ch9.drivers.ts": {
+      "zoneList": 1
     },
     "tests/second-reader/harness.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 8
+    },
+    "tests/second-reader/rulings-sample-1.drivers.ts": {
+      "zoneList": 1
     },
     "tests/state/access/access-a-card.test.ts": {
       "run": 1
     },
     "tests/state/access/basic-trash-in-archives.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 6
     },
     "tests/state/access/docklands-pass.test.ts": {
-      "run": 4
+      "run": 4,
+      "zoneList": 4
     },
     "tests/state/access/encounter-from-hidden-zone.test.ts": {
       "run": 1,
-      "zone": 1
+      "runField": 2,
+      "zone": 1,
+      "zoneList": 8
+    },
+    "tests/state/access/fx-salem.test.ts": {
+      "zoneList": 6
     },
     "tests/state/cardFlags/card-declarations.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 25
+    },
+    "tests/state/cardFlags/static-flags.test.ts": {
+      "zoneList": 9
+    },
+    "tests/state/continuous/blanking-solver.test.ts": {
+      "zoneList": 5
+    },
+    "tests/state/continuous/continuous-costs-layer.test.ts": {
+      "zoneList": 2
     },
     "tests/state/continuous/continuous-effects-reaudit.test.ts": {
       "run": 3,
-      "zone": 1
+      "zone": 1,
+      "zoneList": 9
     },
     "tests/state/continuous/continuous-effects-rf2.test.ts": {
-      "run": 1
+      "run": 1,
+      "runField": 2,
+      "zoneList": 7
+    },
+    "tests/state/continuous/continuous-gained-subs.test.ts": {
+      "zoneList": 12
+    },
+    "tests/state/continuous/continuous-subtype-layer.test.ts": {
+      "zoneList": 8
+    },
+    "tests/state/continuous/current-statics.test.ts": {
+      "zoneList": 3
+    },
+    "tests/state/continuous/currents.test.ts": {
+      "zoneList": 2
     },
     "tests/state/continuous/sifr-hand-size.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 2
     },
     "tests/state/continuous/targeted-marketing.test.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 6
+    },
+    "tests/state/counters/placed-counters-grip-costs-search.test.ts": {
+      "zoneList": 11
+    },
+    "tests/state/damageAndPrevention/damage-interrupt.test.ts": {
+      "zoneList": 3
+    },
+    "tests/state/damageAndPrevention/damage-selection.test.ts": {
+      "zoneList": 2
+    },
+    "tests/state/damageAndPrevention/plascrete-prevent.test.ts": {
+      "zoneList": 4
+    },
+    "tests/state/damageAndPrevention/snare-tag-interrupt.test.ts": {
+      "zoneList": 3
     },
     "tests/state/hostingAndTrash/hosting-and-trash.test.ts": {
-      "run": 3
+      "run": 3,
+      "zoneList": 45
+    },
+    "tests/state/hostingAndTrash/unregistered-s-w-35.test.ts": {
+      "zoneList": 3
     },
     "tests/state/hostingAndTrash/who-trashes.test.ts": {
-      "run": 1
+      "run": 1,
+      "runField": 1,
+      "zoneList": 18
     },
     "tests/state/install/corp-install-process.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 20
     },
     "tests/state/install/ice-installed-outermost.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 11
+    },
+    "tests/state/install/program-install-memory.test.ts": {
+      "zoneList": 1
     },
     "tests/state/keywordsAndCredits/bad-publicity.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 1
     },
     "tests/state/keywordsAndCredits/cost-card-choices.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 14
+    },
+    "tests/state/keywordsAndCredits/forfeit-self-cost.test.ts": {
+      "zoneList": 4
     },
     "tests/state/keywordsAndCredits/funhouse-nested-cost.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 1
+    },
+    "tests/state/keywordsAndCredits/hosted-credits.test.ts": {
+      "zoneList": 1
     },
     "tests/state/keywordsAndCredits/lose-click-cost.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 1
     },
     "tests/state/keywordsAndCredits/nested-unless.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 5
     },
     "tests/state/keywordsAndCredits/pay-or-penalty-cards.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 8
     },
     "tests/state/keywordsAndCredits/stealth-costs.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 3
     },
     "tests/state/move-card.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 10
+    },
+    "tests/state/rng-determinism.test.ts": {
+      "zoneList": 2
+    },
+    "tests/state/run/approach-server-open-information.test.ts": {
+      "zoneList": 1
     },
     "tests/state/run/brainstorm-run-scope.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 5
+    },
+    "tests/state/run/deeper-run.test.ts": {
+      "zoneList": 1
     },
     "tests/state/run/formicary.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 1
     },
     "tests/state/run/ice-uninstalled-during-run.test.ts": {
       "run": 1,
-      "zone": 3
+      "zone": 3,
+      "zoneList": 6
     },
     "tests/state/run/interrupt-window-run-goes-on.test.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 1
+    },
+    "tests/state/run/jeitinho-bypass-inline.test.ts": {
+      "zoneList": 6
     },
     "tests/state/run/run-ends-phase.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 2
     },
     "tests/state/run/run-ends-windows.test.ts": {
       "run": 1
     },
     "tests/state/run/run-movement-phase.test.ts": {
       "run": 3,
-      "zone": 1
+      "zone": 1,
+      "zoneList": 11
+    },
+    "tests/state/run/run-windows.test.ts": {
+      "zoneList": 3
     },
     "tests/state/run/security-nexus.test.ts": {
-      "run": 2
+      "run": 2,
+      "runField": 3,
+      "zoneList": 3
     },
     "tests/state/run/success-phase.test.ts": {
-      "run": 2
+      "run": 2,
+      "zoneList": 4
+    },
+    "tests/state/searchAndDeck/search-and-trash-hidden-information.test.ts": {
+      "zoneList": 2
     },
     "tests/state/setupAndEnd/mulligan.test.ts": {
-      "zone": 2
+      "zone": 2,
+      "zoneList": 6
     },
     "tests/state/triggers/gamedragon-duration-replacement.test.ts": {
-      "run": 1
+      "run": 1,
+      "runField": 2,
+      "zoneList": 3
     },
     "tests/state/triggers/gebrselassie-encounter-boost.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 1
     },
     "tests/state/triggers/pending-abilities.test.ts": {
       "run": 18,
-      "zone": 6
+      "zone": 6,
+      "zoneList": 124
+    },
+    "tests/state/triggers/reaction-window-order.test.ts": {
+      "zoneList": 2
     },
     "tests/state/triggers/stored-triggers.test.ts": {
-      "run": 1
+      "run": 1,
+      "runField": 6,
+      "zoneList": 23
     },
     "tests/state/triggers/system-seizure-duration-replacement.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 6
     },
     "tests/state/turnAndActions/icebreaker-strength.test.ts": {
-      "run": 1
+      "run": 1,
+      "runField": 2,
+      "zoneList": 2
     },
     "tests/state/turnAndActions/mirrormorph-extra-action.test.ts": {
-      "zone": 1
+      "zone": 1,
+      "zoneList": 3
     },
     "tests/state/turnAndActions/runner-break-on-corp-ice.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 1
+    },
+    "tests/state/turnAndActions/trace-tie.test.ts": {
+      "zoneList": 1
     },
     "tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts": {
       "run": 25,
-      "zone": 2
+      "runField": 8,
+      "zone": 2,
+      "zoneList": 38
     },
     "tests/state/visibility/fx-faceup.test.ts": {
-      "zone": 1
+      "runField": 4,
+      "zone": 1,
+      "zoneList": 3
+    },
+    "tests/state/visibility/fx-view.test.ts": {
+      "zoneList": 6
+    },
+    "tests/state/visibility/play-area-public-view.test.ts": {
+      "zoneList": 6
+    },
+    "tests/state/visibility/visibility-scenario-fixes.test.ts": {
+      "zoneList": 10
+    },
+    "tests/timing/action-phase-windows.test.ts": {
+      "zoneList": 1
     },
     "tests/timing/choice-timing.test.ts": {
       "run": 1,
-      "zone": 14
+      "runField": 16,
+      "zone": 14,
+      "zoneList": 42
     },
     "tests/timing/paid-ability-windows.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 5
+    },
+    "tests/timing/timing-appendix.test.ts": {
+      "zoneList": 2
     },
     "tests/timing/timing-chart.test.ts": {
       "run": 4,
-      "zone": 8
+      "runField": 25,
+      "zone": 8,
+      "zoneList": 24
     },
     "tests/timing/timing-fixes-rf1.test.ts": {
-      "run": 4
+      "run": 4,
+      "zoneList": 16
     },
     "tests/timing/timing-fixes-rf1b.test.ts": {
-      "run": 1
+      "run": 1,
+      "zoneList": 4
     },
     "tests/timing/timing-reaudit.test.ts": {
-      "run": 3
+      "run": 3,
+      "runField": 3,
+      "zoneList": 16
     }
   }
 }
