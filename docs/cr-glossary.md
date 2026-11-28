@@ -48,12 +48,12 @@ Helpers: `isPlayAreaZone`, `isInPlayArea`, `playAreaCardIds`, `lingeringPlayArea
 
 | CR term | Cite | Code |
 |---------|------|------|
-| Priority window | 9.2.4 | `pass_window`, etc. |
-| Action window | 9.2.6 | take-action steps (no pass) |
-| Paid ability window (PAW) | 9.2.7 | `PaidAbilityWindow` / `*.actionPaw` |
-| Reaction window | 9.2.8 | reaction close helpers |
-| Interrupt window | 9.2.9 | `InterruptWindow` (`*_interrupt`, not `*_interrupt_paw`) |
-| Mid-access ability window | 9.2.10 | `access.midAccess`; pass via `finish_access` |
+| Priority window | 9.2.4 | `PriorityWindowFrame`, `Action.pass_window` |
+| Action window | 9.2.6 | `CORP_STEPS.takeAction`, `RUNNER_STEPS.takeAction` (no pass) |
+| Paid ability window (PAW) | 9.2.7 | `PaidAbilityWindow`, `CORP_STEPS.actionPaw`, `RUNNER_STEPS.actionPaw` |
+| Reaction window | 9.2.8 | `ReactionWindowFrame`, `openReactionWindow` |
+| Interrupt window | 9.2.9 | `InterruptWindow` (each `*_interrupt`, not `*_interrupt_paw`) |
+| Mid-access ability window | 9.2.10 | `BREACH_STEPS.midAccess`; pass with `Action.finish_access` |
 
 **Pass** (**9.2.4b**, **9.2.10**): player-facing label is **Pass**, not “Continue” / “Finish accessing”.
 
@@ -63,13 +63,13 @@ Action window ≠ PAW. Convenience aliases must be named `actionPaw`, not `actio
 
 | CR term | Cite | Code | Banned |
 |---------|------|------|--------|
-| Advancement counters | 1.9.5f | `advancementCounters`, `source_advancement_counters` | `advancementTokens`, `source_advancement_tokens` |
-| Random access limit | 7.3.5 | `run.randomAccessLimit` | `accessRemaining` |
+| Advancement counters | 1.9.5f | `CardInstance.advancementCounters`, `CostSpec.advancementCounters` | `advancementTokens`, `source_advancement_tokens` |
+| Random access limit | 7.3.5 | `RunState.randomAccessLimit` | `accessRemaining` |
 | Core damage | 10.4.2b | `PlayerState.coreDamage` | `PlayerState.brainDamage` |
-| Brain (alias of core) | 10.4.2c | `DamageType "brain"` | — |
+| Brain (alias of core) | 10.4.2c | `DamageType.brain` | — |
 | Link value | 10.7.1 | `PlayerState.link` (UI: Link value) | — |
-| Link strength | 10.8.3 | trace path | — |
-| Agenda points | 1.17 | score totals / UI | stat label “Score” for points |
+| Link strength | 10.8.3 | `TraceState.runnerLinkSpent`, `runnerTraceLink` | — |
+| Agenda points | 1.17 | `agendaPointsFor` (UI: Agenda points) | stat label “Score” for points |
 
 ## Ability flags (CR 9.3.6)
 
@@ -79,9 +79,26 @@ Printed on each ability as `flag` / `flagRule` (`AbilityFlag` on `AbilityRecord`
 
 Effect IR `dividends` with `{ n }` places **N** agenda counters for each hosted advancement past the advancement requirement at score begin (**10.13.1**, **10.13.2**). `scoreAgenda` snapshots counters and the effective requirement, then clears advancements when the agenda moves to the score area. Printed “past N” overadvance (not Dividends) uses `place_agenda_counters_past` `{ past, per? }` (e.g. Project Beale).
 
-## Denylist
+## Code entries
 
-CI: [`tests/repo/term-denylist.test.ts`](../tests/term-denylist.test.ts) fails if banned aliases from `cr-term-map.json` reappear in `src/`.
+Each `code` entry in [`data/cr-term-map.json`](../data/cr-term-map.json), and each name in a **Code** column above, is one of:
+
+- a top-level name declared in `src/`: a type, interface, function or constant (`PaidAbilityWindow`, `moveCard`);
+- a path from such a name through its members: a property (`PlayerState.discardPile`, `RunState.phase`), a string literal of a union (`RunPhase.approach_ice`, `DamageType.core`), or the `type`, `kind` or `op` of one case of a union (`Action.pass_window`, `Primitive.gain_credits`, `Effect.choose`);
+- a `ZoneId` (`corp:hq`, `server:${id}:root`, `hosted:${hostId}`); a `${…}` part stands for any id.
+
+A term with no engine counterpart gets no made-up name: it is `unmodeled` with an empty `code`, its notes say so, and the test's unmodeled allowlist names it with a tracked follow-up. A name with `*` in a **Code** column is a pattern for a family of names and is not checked.
+
+## Term check (CR audit tool 1.20)
+
+CI: [`tests/repo/term-denylist.test.ts`](../tests/repo/term-denylist.test.ts) fails when
+
+- a `code` entry, or a name in a **Code** column above, names nothing in `src/` (it resolves each one against the TypeScript types);
+- a banned alias from `aliasesBanned` appears in `src/` or `tests/`, including the `.json` fixtures and a value cast past `tsc`.
+
+The matcher is [`scripts/term-check.mjs`](../scripts/term-check.mjs). netrunner-game imports it from its pinned engine and runs it on its match and UI strings with this map. An alias of lowercase words joined by `-` or `:`, or a single lowercase word, is a string value (a zone or run phase) and matches only as a whole quoted string, so `"hq:ice"` is banned while `"server:hq:ice"` is not, and `"approach"` is banned while `"approach_ice"` is not. An alias of lowercase words joined by `_` only (a kind or run phase) matches as a whole word anywhere, quoted or as an object key, so `encounter_ice` is banned while `trash_encounter_ice_if_strength_lte` is not. A server zone without its `server:` prefix (`"hq:ice"`, `"remote-1:root"`) is matched by pattern. An alias with a `.` is a member path, which must name nothing in `src/`. Any other alias is an identifier and matches anywhere.
+
+Made-up names that tests once used are banned under the term they misname: `corp:hand` and `runner:hand` (hand: `corp:hq`, `runner:grip`), `corp:play`, `runner:play`, `corp:identity` and `runner:identity` (play area), `corp:score-area` and `corp:scored` (score area: `corp:score`), `corp:discard` (discard pile: `corp:archives`), `hq:ice` (server: `server:hq:ice`), `corp:hosted` and `runner:hosted` (hosted: `hosted:${hostId}`), and the run phases `approach` (`RunPhase.approach_ice`), `encounter_ice` (`RunPhase.encounter`), `approach_server` and `approach-server` (approaching the server is a step of the movement phase, CR 6.9.4g).
 
 Cards pin **`v1.147.5+`** ships CR interrupt windows, advancement counters, Elevation `dividends`, Beale-style `place_agenda_counters_past`, and open-location public fields (`playArea`, set-aside `groupId`, `badPublicityFund`, nested `hostedCards`). Older card tags are unsupported by this pin.
 

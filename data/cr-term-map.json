@@ -47,13 +47,12 @@
       "type": "subtype",
       "status": "aligned",
       "code": [
-        "restrictions",
-        "CostSpec",
-        "Cond"
+        "Primitive.host_self_as_condition",
+        "Primitive.host_on_ice_as_condition"
       ],
       "aliasesBanned": [],
-      "notes": "CR 9.3.3 conditions; AbilityRecord.restrictions and Cond / CostSpec.",
-      "cite": "9.3.3"
+      "notes": "Operation and event subtype (CR 3.5.1a, 3.7.1a): the card hosts itself as a condition counter.",
+      "cite": "3.5.1a"
     },
     {
       "term": "connection",
@@ -150,12 +149,11 @@
       "type": "subtype",
       "status": "aligned",
       "code": [
-        "timing.priority",
-        "pass_window"
+        "CardInstance.playRequiresFirstClick"
       ],
       "aliasesBanned": [],
-      "notes": "Priority window holder",
-      "cite": "9.2.4"
+      "notes": "Subtype \"Play only as your first click\" (CR 1.11.4).",
+      "cite": "1.11.4"
     },
     {
       "term": "region",
@@ -216,7 +214,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "abilities"
+        "AbilityRecord",
+        "CardInstance.abilities"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -227,9 +226,9 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "flag",
         "AbilityFlag",
-        "hasAbilityFlag"
+        "AbilityRecord.flag",
+        "PaidAbility.flag"
       ],
       "aliasesBanned": [],
       "notes": "Printed flag on AbilityRecord / PaidAbility (CR 9.3.6). Paid checks read flag only; load folds legacy oncePerTurn / requiresThreat into flag.",
@@ -240,8 +239,9 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "access",
-        "access.midAccess"
+        "RunPhase.access",
+        "BREACH_STEPS.access",
+        "Action.access_card"
       ],
       "aliasesBanned": [],
       "notes": "Access procedure / mid-access window",
@@ -252,11 +252,12 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "basic actions",
-        "takeAction"
+        "CORP_STEPS.takeAction",
+        "RUNNER_STEPS.takeAction",
+        "PaidAbility.clickCost"
       ],
       "aliasesBanned": [],
-      "notes": "",
+      "notes": "A paid ability whose cost begins with a click (CR 5.2.1). The engine's `Action` type is every seat intent, not only CR actions.",
       "cite": "5"
     },
     {
@@ -264,7 +265,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "action phase"
+        "TurnPhase.corp_action",
+        "TurnPhase.runner_action"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -275,7 +277,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "takeAction steps"
+        "CORP_STEPS.takeAction",
+        "RUNNER_STEPS.takeAction"
       ],
       "aliasesBanned": [],
       "notes": "Distinct from PAW",
@@ -286,19 +289,19 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "activeSide",
-        "rezzed"
+        "installedCardActive",
+        "CardInstance.rezzed"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1"
+      "cite": "1.8.3"
     },
     {
       "term": "active player",
       "type": "term",
       "status": "aligned",
       "code": [
-        "activeSide"
+        "GameState.activeSide"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -309,19 +312,22 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "additional cost",
-        "CostSpec"
+        "CardInstance.playAdditionalCost",
+        "CardInstance.rezAdditionalCost",
+        "CardInstance.scoreAdditionalCost",
+        "CardInstance.stealAdditionalCost",
+        "CardInstance.trashAdditionalCost"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.16"
+      "cite": "1.16.10"
     },
     {
       "term": "advance",
       "type": "term",
       "status": "aligned",
       "code": [
-        "advance"
+        "Action.advance"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -332,11 +338,13 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "advancementCounters",
-        "source_advancement_counters"
+        "CardInstance.advancementCounters",
+        "CostSpec.advancementCounters"
       ],
       "aliasesBanned": [
-        "advancementTokens"
+        "advancementTokens",
+        "source_advancement_tokens",
+        "iceProtectingThisServerAdditionalAdvancementTokens"
       ],
       "notes": "",
       "cite": "1.9.5f"
@@ -346,7 +354,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "advancementRequirement"
+        "CardInstance.advancementRequirement",
+        "effectiveAdvancementRequirement"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -357,7 +366,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "agendaCounters"
+        "CardInstance.agendaCounters"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -368,20 +377,22 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "announce"
+        "Primitive.choose_card"
       ],
       "aliasesBanned": [],
-      "notes": "",
-      "cite": ""
+      "notes": "Targets are announced by `choose_card` before the instruction becomes imminent.",
+      "cite": "1.15.2"
     },
     {
       "term": "approach ice phase",
       "type": "term",
       "status": "aligned",
       "code": [
+        "RunPhase.approach_ice"
+      ],
+      "aliasesBanned": [
         "approach"
       ],
-      "aliasesBanned": [],
       "notes": "",
       "cite": "6.4"
     },
@@ -390,7 +401,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "corp:archives"
+        "corp:archives",
+        "ServerId.archives"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -401,32 +413,35 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "arrange / rearrange effects"
+        "rearrangeIce",
+        "Primitive.arrange_looked",
+        "Primitive.rearrange_ice"
       ],
       "aliasesBanned": [],
       "notes": "Deck/archives arrange primitives",
-      "cite": "8"
+      "cite": "8.3.1"
     },
     {
       "term": "attacked server",
       "type": "term",
       "status": "aligned",
       "code": [
-        "run.server"
+        "RunState.attackedServerId"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "6"
+      "cite": "6.1.2"
     },
     {
       "term": "avoid",
       "type": "term",
       "status": "aligned",
       "code": [
-        "prevent/avoid"
+        "Primitive.prevent_pending_damage",
+        "Primitive.prevent_pending_tags"
       ],
       "aliasesBanned": [],
-      "notes": "",
+      "notes": "CR 9.9.5: prevent and avoid are synonyms.",
       "cite": "9.9.5"
     },
     {
@@ -434,7 +449,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "badPublicity"
+        "PlayerState.badPublicity"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -445,7 +460,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "badPublicity"
+        "PlayerState.badPublicity",
+        "CardInstance.badPublicityCounters"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -456,7 +472,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "badPublicityFund",
+        "GameState.badPublicityFund",
         "PublicView.badPublicityFund"
       ],
       "aliasesBanned": [],
@@ -477,84 +493,96 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "trace"
+        "TraceState.baseStrength"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "10.8"
+      "cite": "10.8.1"
     },
     {
       "term": "basic actions",
       "type": "term",
       "status": "aligned",
       "code": [
-        "basic_* intents"
+        "Action.basic_gain_credit",
+        "Action.basic_draw",
+        "Action.basic_install",
+        "Action.basic_run",
+        "Action.basic_remove_tag",
+        "Action.basic_purge_virus",
+        "Action.basic_trash_resource"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "5"
+      "cite": "5.2.6a"
     },
     {
       "term": "basic trash ability",
       "type": "term",
       "status": "aligned",
       "code": [
-        "basic trash"
+        "Action.trash_accessed"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.19"
+      "cite": "7.1.5"
     },
     {
       "term": "bid",
       "type": "term",
       "status": "aligned",
       "code": [
-        "psi / bid"
+        "PsiState.corpBid",
+        "PsiState.runnerBid",
+        "Action.psi_corp_bid",
+        "Action.psi_runner_bid"
       ],
       "aliasesBanned": [],
       "notes": "Psi game bid path",
-      "cite": ""
+      "cite": "10.14.1"
     },
     {
       "term": "Breaching",
       "type": "term",
       "status": "aligned",
       "code": [
-        "breach"
+        "RunPhase.breach",
+        "breach",
+        "BREACH_STEPS.begin"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "7"
+      "cite": "7.3.1"
     },
     {
       "term": "break",
       "type": "term",
       "status": "aligned",
       "code": [
-        "break_subroutine"
+        "Action.break_subroutine"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "6.5"
+      "cite": "9.8.5"
     },
     {
       "term": "broken",
       "type": "term",
       "status": "aligned",
       "code": [
-        "broken"
+        "EncounterState.broken"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "6.5"
+      "cite": "9.8.4"
     },
     {
       "term": "bypass",
       "type": "term",
       "status": "aligned",
       "code": [
-        "bypass"
+        "Primitive.bypass_current_ice",
+        "RunState.bypassedIceIds"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -565,7 +593,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "accessCandidates"
+        "RunState.accessCandidates"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -576,9 +604,10 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "hq",
-        "rd",
-        "archives"
+        "ServerId.hq",
+        "ServerId.rd",
+        "ServerId.archives",
+        "isCentral"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -589,7 +618,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "charge"
+        "Primitive.charge",
+        "chargeCard"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -600,7 +630,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "checkpoint"
+        "GameState.checkpoints",
+        "CheckpointFrame"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -611,7 +642,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "clicks"
+        "PlayerState.clicks"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -622,7 +653,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "click counters"
+        "PlayerState.clicks"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -633,68 +664,69 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "priority window closes"
+        "closePriorityWindow"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.2"
+      "cite": "9.2.4"
     },
     {
       "term": "condition",
       "type": "term",
       "status": "aligned",
       "code": [
-        "restrictions",
-        "CostSpec",
+        "AbilityRecord.condition",
         "Cond"
       ],
       "aliasesBanned": [],
-      "notes": "CR 9.3.3 conditions; AbilityRecord.restrictions and Cond / CostSpec.",
-      "cite": "9.3.3"
+      "notes": "CR 9.3.2 conditions: the ability's `condition` and the Effect IR `Cond`.",
+      "cite": "9.3.2"
     },
     {
       "term": "Condition counters",
       "type": "term",
       "status": "aligned",
       "code": [
-        "conditionCounters / hosted counters"
+        "Primitive.host_self_as_condition",
+        "Primitive.host_on_ice_as_condition"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.9"
+      "cite": "1.9.5j"
     },
     {
       "term": "conditional ability",
       "type": "term",
       "status": "aligned",
       "code": [
-        "conditional"
+        "AbilityClass.conditional"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.7c"
+      "cite": "9.6.1"
     },
     {
       "term": "controller of an ability",
       "type": "term",
       "status": "aligned",
       "code": [
-        "control"
+        "controllerOf",
+        "PendingAbilityInstance.controller"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.14"
+      "cite": "1.14.4"
     },
     {
       "term": "controller of an object",
       "type": "term",
       "status": "aligned",
       "code": [
-        "control"
+        "controllerOf"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.14"
+      "cite": "1.14.2"
     },
     {
       "term": "core damage",
@@ -726,30 +758,33 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "CostSpec",
-        "restrictions"
+        "CostSpec"
       ],
       "aliasesBanned": [],
-      "notes": "CR 1.16 cost conditions; CostSpec and ability restrictions.",
-      "cite": "1.16"
+      "notes": "CR 9.3.2a: the nested or trigger cost an effect requires.",
+      "cite": "9.3.2a"
     },
     {
       "term": "Counters",
       "type": "term",
       "status": "aligned",
       "code": [
-        "counters"
+        "CardInstance.advancementCounters",
+        "CardInstance.agendaCounters",
+        "CardInstance.powerCounters",
+        "CardInstance.virusCounters",
+        "CardInstance.hostedCredits"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.9"
+      "cite": "1.9.1"
     },
     {
       "term": "credit",
       "type": "term",
       "status": "aligned",
       "code": [
-        "credits"
+        "PlayerState.credits"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -760,88 +795,91 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "hosted credits"
+        "PlayerState.credits",
+        "CardInstance.hostedCredits"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.10"
+      "cite": "1.9.5a"
     },
     {
       "term": "credit pool",
       "type": "term",
       "status": "aligned",
       "code": [
-        "credits"
+        "PlayerState.credits"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.10"
+      "cite": "1.10.2"
     },
     {
       "term": "declaration",
       "type": "term",
       "status": "aligned",
       "code": [
-        "static declaration"
+        "AbilityRecord.declaration",
+        "resolveDeclaration"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.7a"
+      "cite": "9.3.5"
     },
     {
       "term": "delayed conditional ability",
       "type": "term",
       "status": "aligned",
       "code": [
-        "pending",
-        "conditional triggers",
-        "onScore",
-        "InterruptWindow"
+        "RunState.onSuccessfulRunEffect",
+        "RunState.onRunEndEffect"
       ],
       "aliasesBanned": [],
-      "notes": "CR 9.6 delayed conditional abilities; pending frames and conditional hooks.",
-      "cite": "9.6"
+      "notes": "Run-scoped delayed conditional abilities; no general type for them yet.",
+      "cite": "9.6.13"
     },
     {
       "term": "depends on",
       "type": "term",
       "status": "aligned",
       "code": [
-        "continuousEffects dependence"
+        "orderByDependency",
+        "blankingEffectDependsOn",
+        "subtypeStepDependsOn"
       ],
       "aliasesBanned": [],
       "notes": "Blanking / continuous-effect dependence",
-      "cite": "9.12"
+      "cite": "9.12.1d"
     },
     {
       "term": "derez",
       "type": "term",
       "status": "aligned",
       "code": [
-        "derez"
+        "Primitive.derez_card"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8"
+      "cite": "8.1.3"
     },
     {
       "term": "destination",
       "type": "term",
       "status": "aligned",
       "code": [
-        "ZoneId",
-        "install destination"
+        "InstallDestination",
+        "destinationFor"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8.5"
+      "cite": "4.1.7"
     },
     {
       "term": "discard phase",
       "type": "term",
       "status": "aligned",
       "code": [
-        "discard phase"
+        "TurnPhase.corp_discard",
+        "TurnPhase.runner_discard"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -858,7 +896,8 @@
       ],
       "aliasesBanned": [
         "PlayerState.discard",
-        ".discard"
+        ".discard",
+        "corp:discard"
       ],
       "notes": "",
       "cite": "4.4.1"
@@ -868,31 +907,32 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "discard step"
+        "CORP_STEPS.discard",
+        "RUNNER_STEPS.discard"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "5"
+      "cite": "5.5.4"
     },
     {
       "term": "discarding",
       "type": "term",
       "status": "aligned",
       "code": [
-        "discard_to_hand_size"
+        "Action.discard_to_hand_size"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "5"
+      "cite": "5.5.2"
     },
     {
       "term": "Dividends",
       "type": "term",
       "status": "aligned",
       "code": [
-        "dividends",
-        "scoreBeginAdvancementCounters",
-        "scoreBeginAdvancementRequirement"
+        "Primitive.dividends",
+        "CardInstance.scoreBeginAdvancementCounters",
+        "CardInstance.scoreBeginAdvancementRequirement"
       ],
       "aliasesBanned": [],
       "notes": "CR 10.13.1 Dividends N; timing snapshot at score begin (10.13.2). Non-keyword past-N overadvance is place_agenda_counters_past.",
@@ -903,7 +943,9 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "draw"
+        "drawCards",
+        "Primitive.draw",
+        "Action.basic_draw"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -914,7 +956,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "draw phase"
+        "TurnPhase.corp_draw"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -925,43 +967,45 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "draw"
+        "drawCards"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8"
+      "cite": "8.4.1"
     },
     {
       "term": "effect",
       "type": "term",
       "status": "aligned",
       "code": [
-        "Effect IR"
+        "Effect"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9"
+      "cite": "9.1.5"
     },
     {
       "term": "empty",
       "type": "term",
       "status": "aligned",
       "code": [
-        "length===0",
-        "zone emptiness"
+        "CardInstance.trashWhenHostedCreditsEmpty",
+        "CardInstance.trashWhenPowerCountersEmpty"
       ],
       "aliasesBanned": [],
-      "notes": "CR empty; emptiness checks on zones and pools.",
-      "cite": ""
+      "notes": "A loaded card is empty once it hosts no counters of the loaded type. Modelled per card; no general load procedure.",
+      "cite": "10.9.1"
     },
     {
       "term": "encounter ice phase",
       "type": "term",
       "status": "aligned",
       "code": [
-        "encounter"
+        "RunPhase.encounter"
       ],
-      "aliasesBanned": [],
+      "aliasesBanned": [
+        "encounter_ice"
+      ],
       "notes": "",
       "cite": "6.5"
     },
@@ -970,7 +1014,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "end_the_run"
+        "Primitive.end_the_run",
+        "endTheRun"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -981,33 +1026,34 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "Effect IR",
-        "evalEffect"
+        "PendingDamage.expectedEffects",
+        "listActiveExpectedReplacements"
       ],
       "aliasesBanned": [],
-      "notes": "CR expected effects while resolving; Effect IR evaluation.",
-      "cite": "9"
+      "notes": "What an imminent instruction will do, as its interrupts see it (CR 9.9.2).",
+      "cite": "9.9.2"
     },
     {
       "term": "expose",
       "type": "term",
       "status": "aligned",
       "code": [
-        "expose"
+        "Primitive.expose",
+        "beginExpose"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8"
+      "cite": "1.21.4"
     },
     {
       "term": "facedown",
       "type": "term",
       "status": "aligned",
       "code": [
-        "faceup:false"
+        "CardInstance.faceup"
       ],
       "aliasesBanned": [],
-      "notes": "",
+      "notes": "Facedown is `faceup: false`.",
       "cite": "1.21"
     },
     {
@@ -1015,7 +1061,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "faceup"
+        "CardInstance.faceup"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1026,22 +1072,22 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "search / find primitives"
+        "Primitive.search_zone"
       ],
       "aliasesBanned": [],
-      "notes": "",
-      "cite": "8"
+      "notes": "Finding is the part of a search that sets cards aside.",
+      "cite": "8.7.2"
     },
     {
       "term": "flatlined",
       "type": "term",
       "status": "aligned",
       "code": [
-        "flatline"
+        "GameState.winReason.flatline"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.7"
+      "cite": "1.7.2b"
     },
     {
       "term": "flavor text",
@@ -1057,46 +1103,48 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "forced encounter / encounter ice"
+        "RunState.encounterOutsideRun"
       ],
       "aliasesBanned": [],
-      "notes": "",
-      "cite": "6.5"
+      "notes": "Set when the forced encounter happens outside a run (Detente, Ganked!).",
+      "cite": "6.5.9a"
     },
     {
       "term": "forfeit",
       "type": "term",
       "status": "aligned",
       "code": [
-        "forfeit"
+        "forfeitAgenda",
+        "Primitive.forfeit_scored_agenda",
+        "CostSpec.forfeitAgenda"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.17"
+      "cite": "8.2.5"
     },
     {
       "term": "fully breaks",
       "type": "term",
       "status": "aligned",
       "code": [
-        "fully broken"
+        "EncounterState.fullyBrokenByRunner",
+        "encounterFullyBrokenByRunner"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "6.5"
+      "cite": "6.5.7a"
     },
     {
       "term": "gains",
       "type": "term",
       "status": "aligned",
       "code": [
-        "gain_credits",
-        "gain_clicks",
-        "gain_*"
+        "Primitive.gain_credits",
+        "Primitive.gain_clicks"
       ],
       "aliasesBanned": [],
-      "notes": "CR gain verb; Effect IR gain_* kinds (procedure name).",
-      "cite": "1"
+      "notes": "CR gain verb; Effect IR gain_* kinds.",
+      "cite": "1.10.3a"
     },
     {
       "term": "grip",
@@ -1118,7 +1166,10 @@
         "corp:hq",
         "runner:grip"
       ],
-      "aliasesBanned": [],
+      "aliasesBanned": [
+        "corp:hand",
+        "runner:hand"
+      ],
       "notes": "",
       "cite": "4.3.1"
     },
@@ -1138,30 +1189,32 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "hidden"
+        "mayLookAtHiddenZone"
       ],
       "aliasesBanned": [],
-      "notes": "",
-      "cite": "1.21"
+      "notes": "Each deck is a hidden zone.",
+      "cite": "4.1.5"
     },
     {
       "term": "hidden information",
       "type": "term",
       "status": "aligned",
       "code": [
-        "seat view"
+        "getPublicView",
+        "idsHiddenFrom"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.21"
+      "cite": "10.2.2a"
     },
     {
       "term": "host",
       "type": "term",
       "status": "aligned",
       "code": [
-        "hostId",
-        "hosted"
+        "CardInstance.hostId",
+        "CardInstance.hostedCardIds",
+        "hostCard"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1172,9 +1225,13 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "hosted"
+        "CardInstance.hostId",
+        "hosted:${hostId}"
       ],
-      "aliasesBanned": [],
+      "aliasesBanned": [
+        "corp:hosted",
+        "runner:hosted"
+      ],
       "notes": "",
       "cite": "1.13"
     },
@@ -1183,7 +1240,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "host"
+        "hostCard"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1194,7 +1251,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "corp:hq"
+        "corp:hq",
+        "ServerId.hq"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1205,37 +1263,36 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "pending damage",
-        "pending tags",
-        "InterruptWindow"
+        "PendingAbilityStatus.imminent",
+        "InterruptWindow",
+        "GameState.pendingDamage",
+        "GameState.pendingTags"
       ],
       "aliasesBanned": [],
-      "notes": "CR imminent instruction; pending interrupt frames.",
-      "cite": "9"
+      "notes": "An instruction about to resolve, open to interrupts (CR 9.1.1g, 9.9).",
+      "cite": "9.1.1g"
     },
     {
       "term": "inactive",
       "type": "term",
       "status": "aligned",
       "code": [
-        "rezzed",
-        "faceup",
-        "active"
+        "installedCardActive",
+        "cancelPendingIfSourceInactive"
       ],
       "aliasesBanned": [],
-      "notes": "CR inactive; opposite of active via rezzed/faceup tracking.",
-      "cite": "1"
+      "notes": "Inactive is the negation of active.",
+      "cite": "1.8.4"
     },
     {
       "term": "inactive player",
       "type": "term",
       "status": "aligned",
       "code": [
-        "activeSide",
-        "opponent seat"
+        "GameState.activeSide"
       ],
       "aliasesBanned": [],
-      "notes": "CR 9.2.1 inactive player; seat that is not activeSide.",
+      "notes": "The side that is not `activeSide`.",
       "cite": "9.2.1"
     },
     {
@@ -1243,18 +1300,18 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "playingLingeringEffects"
+        "orderByDependency"
       ],
       "aliasesBanned": [],
-      "notes": "Lingering effects independent of source",
-      "cite": "8.6.4"
+      "notes": "An effect waiting to apply that depends on no other waiting effect.",
+      "cite": "9.12.1e"
     },
     {
       "term": "initiation phase",
       "type": "term",
       "status": "aligned",
       "code": [
-        "run initiate"
+        "RunPhase.initiation"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1265,52 +1322,55 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "install"
+        "Action.basic_install",
+        "installCorp",
+        "installRunner"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8.5"
+      "cite": "8.2.6"
     },
     {
       "term": "install cost",
       "type": "term",
       "status": "aligned",
       "code": [
-        "installCost"
+        "CardInstance.installCost"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "2.3"
+      "cite": "1.16.6"
     },
     {
       "term": "Installing",
       "type": "term",
       "status": "aligned",
       "code": [
-        "install"
+        "installCorp",
+        "installRunner"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8.5"
+      "cite": "8.5.1"
     },
     {
       "term": "instances",
       "type": "term",
       "status": "aligned",
       "code": [
-        "CardInstance",
-        "card id"
+        "PendingAbilityInstance"
       ],
       "aliasesBanned": [],
-      "notes": "CR 1.12 card instances; CardInstance ids.",
-      "cite": "1.12"
+      "notes": "Pending instances of a conditional ability (CR 9.6.2), not card instances.",
+      "cite": "9.6.2"
     },
     {
       "term": "instruction",
       "type": "term",
       "status": "aligned",
       "code": [
-        "instructions"
+        "AbilityRecord.instructions",
+        "checkpointAfterInstruction"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1321,33 +1381,34 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "instructions"
+        "AbilityRecord.instructions"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.4"
+      "cite": "9.1.1g"
     },
     {
       "term": "interface",
       "type": "term",
       "status": "aligned",
       "code": [
-        "icebreaker interface"
+        "AbilityFlag.interface"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.6"
+      "cite": "3.9.5e"
     },
     {
       "term": "interrupt",
       "type": "term",
       "status": "aligned",
       "code": [
-        "InterruptWindow"
+        "InterruptWindow",
+        "AbilityFlag.interrupt"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.2.9"
+      "cite": "9.9.1"
     },
     {
       "term": "interrupt window",
@@ -1374,30 +1435,33 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "jack_out"
+        "Action.jack_out",
+        "jackOut"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "6.6.3"
+      "cite": "6.1.5"
     },
     {
       "term": "lingering effects",
       "type": "term",
       "status": "aligned",
       "code": [
-        "CR.playingLingeringEffects",
-        "continuousEffects"
+        "LingeringEffect",
+        "GameState.lingeringEffects",
+        "addLingeringEffect"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8.6.4 / 9.10"
+      "cite": "9.10.1"
     },
     {
       "term": "link strength",
       "type": "term",
       "status": "aligned",
       "code": [
-        "trace linkStrength"
+        "TraceState.runnerLinkSpent",
+        "runnerTraceLink"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1419,11 +1483,12 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "load cards"
+        "CardInstance.powerCountersOnInstall",
+        "CardInstance.hostedCreditsOnInstall"
       ],
       "aliasesBanned": [],
-      "notes": "",
-      "cite": ""
+      "notes": "To load a card is to place counters on it. Modelled per card; no general load procedure.",
+      "cite": "10.9.1"
     },
     {
       "term": "location",
@@ -1431,77 +1496,78 @@
       "status": "aligned",
       "code": [
         "ZoneId",
-        "server positions"
+        "inPlayLocation"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "4"
+      "cite": "4.1.7"
     },
     {
       "term": "looks",
       "type": "term",
       "status": "aligned",
       "code": [
-        "look at"
+        "lookAtCards",
+        "GameState.looks"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8"
+      "cite": "1.21.2"
     },
     {
       "term": "lose",
       "type": "term",
       "status": "aligned",
       "code": [
-        "lose_credits",
-        "lose_clicks",
-        "lose_*"
+        "Primitive.lose_credits",
+        "Primitive.lose_clicks"
       ],
       "aliasesBanned": [],
       "notes": "CR lose verb; Effect IR lose_* kinds.",
-      "cite": "1"
+      "cite": "1.10.3b"
     },
     {
       "term": "loses",
       "type": "term",
       "status": "aligned",
       "code": [
-        "lose_credits",
-        "lose_clicks",
-        "lose_*"
+        "Primitive.lose_credits",
+        "Primitive.lose_clicks"
       ],
       "aliasesBanned": [],
       "notes": "CR lose verb (third person); Effect IR lose_* kinds.",
-      "cite": "1"
+      "cite": "1.11.3b"
     },
     {
       "term": "mandatory conditional ability",
       "type": "term",
       "status": "aligned",
       "code": [
-        "conditional abilities without may"
+        "PendingAbilityInstance.mandatory"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.7c"
+      "cite": "9.6.9"
     },
     {
       "term": "mandatory draw",
       "type": "term",
       "status": "aligned",
       "code": [
-        "mandatory draw"
+        "CORP_STEPS.mandatoryDraw"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "5"
+      "cite": "5.3.2"
     },
     {
       "term": "mark",
       "type": "term",
       "status": "aligned",
       "code": [
-        "mark"
+        "mark",
+        "currentMark",
+        "identifyMark"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1512,11 +1578,12 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "maxHandSize"
+        "PlayerState.maxHandSize",
+        "effectiveMaxHandSize"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.20"
+      "cite": "5.5.3"
     },
     {
       "term": "meat damage",
@@ -1534,29 +1601,31 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "memoryCost"
+        "CardInstance.memoryCost",
+        "effectiveMemoryCost"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.20"
+      "cite": "1.20.3"
     },
     {
       "term": "memory limit",
       "type": "term",
       "status": "aligned",
       "code": [
-        "memoryLimit"
+        "PlayerState.memoryLimit"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.20"
+      "cite": "1.20.2"
     },
     {
       "term": "memory unit",
       "type": "term",
       "status": "aligned",
       "code": [
-        "MU"
+        "PlayerState.memoryLimit",
+        "usedMemory"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1567,8 +1636,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "access.midAccess",
-        "finish_access"
+        "BREACH_STEPS.midAccess",
+        "Action.finish_access"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1579,43 +1648,46 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "choose / modal Effect IR"
+        "Effect.choose",
+        "ChoiceOption"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9"
+      "cite": "9.12.6a"
     },
     {
       "term": "mode",
       "type": "term",
       "status": "aligned",
       "code": [
-        "choose",
         "ChoiceOption"
       ],
       "aliasesBanned": [],
       "notes": "CR ability modes; choose options in Effect IR.",
-      "cite": "9"
+      "cite": "9.12.6a"
     },
     {
       "term": "movement",
       "type": "term",
       "status": "aligned",
       "code": [
-        "movement phase"
+        "moveCard"
       ],
       "aliasesBanned": [],
-      "notes": "",
-      "cite": "6.6"
+      "notes": "A movement is a way cards change zone or location (arrange, draw, forfeit, install, play, search, score, steal, swap, trash); not the run's movement phase.",
+      "cite": "8.2.1"
     },
     {
       "term": "movement phase",
       "type": "term",
       "status": "aligned",
       "code": [
-        "movement"
+        "RunPhase.movement"
       ],
-      "aliasesBanned": [],
+      "aliasesBanned": [
+        "approach_server",
+        "approach-server"
+      ],
       "notes": "",
       "cite": "6.6"
     },
@@ -1624,7 +1696,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "card.title"
+        "CardInstance.title"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1635,11 +1707,12 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "nested cost"
+        "offerNestedUnless",
+        "canPayTakeTagsNestedCost"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.16"
+      "cite": "1.16.11"
     },
     {
       "term": "net damage",
@@ -1657,43 +1730,46 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "cards/counters"
+        "CardInstance",
+        "endEffectsOnPreviousObject"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.12"
+      "cite": "1.12.1"
     },
     {
       "term": "open",
       "type": "term",
       "status": "aligned",
       "code": [
-        "priority window open"
+        "ensurePriorityWindow",
+        "PriorityWindowFrame"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.2"
+      "cite": "9.2.4"
     },
     {
       "term": "open information",
       "type": "term",
       "status": "aligned",
       "code": [
-        "public view"
+        "getPublicView",
+        "PublicView"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.21"
+      "cite": "10.2.3a"
     },
     {
       "term": "optional conditional ability",
       "type": "term",
       "status": "aligned",
       "code": [
-        "may_ / prevent / choose decline"
+        "PendingAbilityInstance.mandatory"
       ],
       "aliasesBanned": [],
-      "notes": "",
+      "notes": "Optional when `mandatory` is false.",
       "cite": "9.3.7c"
     },
     {
@@ -1701,10 +1777,10 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "owner"
+        "CardInstance.side"
       ],
       "aliasesBanned": [],
-      "notes": "",
+      "notes": "The owner is the side that provided the card (CR 1.14.1).",
       "cite": "1.14"
     },
     {
@@ -1712,7 +1788,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "PaidAbility"
+        "PaidAbility",
+        "AbilityClass.paid"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1724,7 +1801,8 @@
       "status": "aligned",
       "code": [
         "PaidAbilityWindow",
-        "*.actionPaw"
+        "CORP_STEPS.actionPaw",
+        "RUNNER_STEPS.actionPaw"
       ],
       "aliasesBanned": [
         "CORP_STEPS.actionWindow",
@@ -1738,8 +1816,9 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "pass_window",
-        "finish_access"
+        "Action.pass_window",
+        "Action.finish_access",
+        "recordPriorityPass"
       ],
       "aliasesBanned": [],
       "notes": "UI must say Pass not Continue",
@@ -1750,53 +1829,55 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "pay cost"
+        "payCost"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.16"
+      "cite": "1.10.3c"
     },
     {
       "term": "pending",
       "type": "term",
       "status": "aligned",
       "code": [
-        "pending"
+        "PendingAbilityStatus.pending",
+        "GameState.pendingAbilities"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9"
+      "cite": "9.6.2"
     },
     {
       "term": "persist",
       "type": "term",
       "status": "aligned",
       "code": [
-        "persistent",
-        "flag: persistent"
+        "AbilityFlag.persistent",
+        "CardInstance.persistent"
       ],
       "aliasesBanned": [],
       "notes": "Verb form of the persistent ability flag (CR 9.3.6e); flag is first-class.",
-      "cite": "9.3.6 / 9.12.5"
+      "cite": "9.12.5a"
     },
     {
       "term": "persistent",
       "type": "term",
       "status": "aligned",
       "code": [
-        "persistent"
+        "AbilityFlag.persistent",
+        "CardInstance.persistent"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.6"
+      "cite": "9.12.5a"
     },
     {
       "term": "play",
       "type": "term",
       "status": "aligned",
       "code": [
-        "play_operation",
-        "play_event"
+        "Action.play_operation",
+        "Action.play_event"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1807,7 +1888,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "play ability"
+        "AbilityClass.play"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1824,12 +1905,17 @@
         "corp:play-area",
         "runner:play-area",
         "runner:installed",
-        "hosted:",
-        "server:"
+        "hosted:${hostId}",
+        "server:${id}:root",
+        "server:${id}:ice"
       ],
       "aliasesBanned": [
         "runner:rig",
-        "PlayerState.rig"
+        "PlayerState.rig",
+        "corp:play",
+        "runner:play",
+        "corp:identity",
+        "runner:identity"
       ],
       "notes": "One CR 4.6 zone; partitions are indexes/views. Hosted cards are play area (4.6.5g/h). Public view exposes lingering playArea + hostedCards.",
       "cite": "4.6"
@@ -1839,18 +1925,21 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "playCost"
+        "CardInstance.playCost"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "2.3"
+      "cite": "1.16.7"
     },
     {
       "term": "Playing",
       "type": "term",
       "status": "aligned",
       "code": [
-        "play"
+        "Action.play_operation",
+        "Action.play_event",
+        "placeOperationInPlayArea",
+        "placeEventInPlayArea"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1861,18 +1950,19 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "ice index / server positions"
+        "RunState.position",
+        "removeIcePositions"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "4.6.9 / 6.2"
+      "cite": "6.2.1"
     },
     {
       "term": "Power counters",
       "type": "term",
       "status": "aligned",
       "code": [
-        "powerCounters"
+        "CardInstance.powerCounters"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1883,7 +1973,9 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "prevent"
+        "Primitive.prevent_pending_damage",
+        "Primitive.prevent_pending_tags",
+        "Primitive.prevent_pending_expose"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1894,20 +1986,21 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "timing.priority",
-        "pass_window"
+        "PriorityWindowFrame.priorityHolder",
+        "priorityFor"
       ],
       "aliasesBanned": [],
-      "notes": "Priority window holder",
-      "cite": "9.2.4"
+      "notes": "The player who holds priority in the current priority window.",
+      "cite": "9.2.3"
     },
     {
       "term": "priority window",
       "type": "term",
       "status": "aligned",
       "code": [
-        "pass_window",
-        "other_priority_window"
+        "PriorityWindowFrame",
+        "GameState.priorityStack",
+        "PaidAbilityWindow.other_priority_window"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1918,42 +2011,44 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "psi"
+        "PsiState",
+        "GameState.psi"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": ""
+      "cite": "10.14.6a"
     },
     {
       "term": "public",
       "type": "term",
       "status": "aligned",
       "code": [
-        "open information",
-        "faceup",
-        "seat view"
+        "getPublicView"
       ],
       "aliasesBanned": [],
-      "notes": "CR 1.21 public information; open/faceup seat views.",
-      "cite": "1.21"
+      "notes": "A public zone's faceup cards are in every seat's view.",
+      "cite": "4.1.4"
     },
     {
       "term": "purge virus counters",
       "type": "term",
       "status": "aligned",
       "code": [
-        "purge"
+        "Action.basic_purge_virus",
+        "purgeVirusCounters",
+        "Primitive.purge_virus_counters"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": ""
+      "cite": "10.1.2"
     },
     {
       "term": "R&D",
       "type": "term",
       "status": "aligned",
       "code": [
-        "corp:rd"
+        "corp:rd",
+        "ServerId.rd"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1964,7 +2059,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "run.randomAccessLimit"
+        "RunState.randomAccessLimit"
       ],
       "aliasesBanned": [
         "accessRemaining"
@@ -1977,7 +2072,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "reaction window"
+        "ReactionWindowFrame",
+        "openReactionWindow"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -1988,18 +2084,20 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "rearrange / arrange effects"
+        "rearrangeIce",
+        "Primitive.rearrange_ice",
+        "Primitive.arrange_looked"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8"
+      "cite": "8.3.1"
     },
     {
       "term": "Recurring Credits",
       "type": "term",
       "status": "aligned",
       "code": [
-        "recurringCredits"
+        "CardInstance.recurringCredits"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2010,12 +2108,12 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "legality filters",
-        "queryLegality"
+        "trashInterruptRelevant",
+        "allButNDamageRelevant"
       ],
       "aliasesBanned": [],
-      "notes": "CR relevance for abilities; legality filters.",
-      "cite": "9"
+      "notes": "Whether an interrupt is relevant to an imminent instruction (CR 9.9.3).",
+      "cite": "9.9.3"
     },
     {
       "term": "reminder text",
@@ -2031,7 +2129,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "remote-N"
+        "createRemote",
+        "nextRemoteId"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2042,7 +2141,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "removed-from-game"
+        "removed-from-game",
+        "GameState.removedFromGame"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2053,45 +2153,46 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "prevent / instead Effect IR"
+        "tryApplyReplacement",
+        "noteReplacementApplied"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.9"
+      "cite": "9.9.8"
     },
     {
       "term": "resolve an ability",
       "type": "term",
       "status": "aligned",
       "code": [
-        "applyIntent",
-        "paid ability resolution"
+        "usePaidAbility",
+        "PendingAbilityStatus.resolving"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.5"
+      "cite": "9.1.2"
     },
     {
       "term": "resolve an instruction",
       "type": "term",
       "status": "aligned",
       "code": [
-        "evalEffect / Effect IR"
+        "evalEffect"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.4"
+      "cite": "9.1.2"
     },
     {
       "term": "resolving",
       "type": "term",
       "status": "aligned",
       "code": [
-        "applyAction",
+        "PendingAbilityStatus.resolving",
         "evalEffect"
       ],
       "aliasesBanned": [],
-      "notes": "CR resolving; applyAction / evalEffect (same as resolve an instruction / resolve an ability).",
+      "notes": "Same as resolve an ability / resolve an instruction.",
       "cite": "9"
     },
     {
@@ -2099,7 +2200,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "PaidAbility restrictions"
+        "AbilityRecord.restrictions",
+        "Restriction"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2110,40 +2212,44 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "reveal"
+        "revealCards",
+        "GameState.reveals"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8"
+      "cite": "1.21.3"
     },
     {
       "term": "rez",
       "type": "term",
       "status": "aligned",
       "code": [
-        "rez"
+        "Action.rez_ice",
+        "Action.rez_asset",
+        "rezIce",
+        "rezAsset"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8.1"
+      "cite": "8.1.2"
     },
     {
       "term": "rez cost",
       "type": "term",
       "status": "aligned",
       "code": [
-        "rezCost"
+        "CardInstance.rezCost"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "2.3"
+      "cite": "1.16.8"
     },
     {
       "term": "rezzed",
       "type": "term",
       "status": "aligned",
       "code": [
-        "rezzed"
+        "CardInstance.rezzed"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2154,18 +2260,20 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "server root"
+        "server:${id}:root"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "4.6"
+      "cite": "4.6.6e"
     },
     {
       "term": "run",
       "type": "term",
       "status": "aligned",
       "code": [
-        "run"
+        "GameState.run",
+        "RunState",
+        "Action.basic_run"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2176,7 +2284,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "run ends"
+        "RunPhase.ends"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2187,7 +2295,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "sabotage"
+        "Primitive.sabotage",
+        "GameState.pendingSabotage"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2198,11 +2307,13 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "score agenda"
+        "scoreAgenda",
+        "Action.score_agenda",
+        "agendaPointsFor"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.17"
+      "cite": "8.2.9"
     },
     {
       "term": "score area",
@@ -2213,7 +2324,10 @@
         "corp:score",
         "runner:score"
       ],
-      "aliasesBanned": [],
+      "aliasesBanned": [
+        "corp:score-area",
+        "corp:scored"
+      ],
       "notes": "",
       "cite": "4.5"
     },
@@ -2222,33 +2336,35 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "score"
+        "scoreAgenda",
+        "Action.score_agenda"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.17"
+      "cite": "1.17.3"
     },
     {
       "term": "search",
       "type": "term",
       "status": "aligned",
       "code": [
-        "search"
+        "Primitive.search_zone"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8"
+      "cite": "8.7.1"
     },
     {
       "term": "secret",
       "type": "term",
       "status": "aligned",
       "code": [
-        "secretIds / cloak"
+        "corp:hq",
+        "runner:grip"
       ],
       "aliasesBanned": [],
-      "notes": "Hidden information filtering",
-      "cite": "1.21"
+      "notes": "Each hand is a secret zone.",
+      "cite": "4.1.6"
     },
     {
       "term": "server",
@@ -2258,7 +2374,9 @@
         "server:${id}:root",
         "server:${id}:ice"
       ],
-      "aliasesBanned": [],
+      "aliasesBanned": [
+        "hq:ice"
+      ],
       "notes": "",
       "cite": "4.6.6"
     },
@@ -2269,7 +2387,7 @@
       "code": [
         "corp:set-aside",
         "runner:set-aside",
-        "setAside",
+        "PlayerState.setAside",
         "PublicView.setAside"
       ],
       "aliasesBanned": [],
@@ -2281,35 +2399,38 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "ability source / card id"
+        "PendingAbilityInstance.sourceId",
+        "TraceState.sourceId"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9"
+      "cite": "9.1.3"
     },
     {
       "term": "spend",
       "type": "term",
       "status": "aligned",
       "code": [
-        "CostSpec payment",
-        "spend_*"
+        "payCost",
+        "CostSpec.credits",
+        "CostSpec.clicks"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.16"
+      "cite": "1.10.3c"
     },
     {
       "term": "spends",
       "type": "term",
       "status": "aligned",
       "code": [
-        "CostSpec payment",
-        "spend_*"
+        "payCost",
+        "CostSpec.credits",
+        "CostSpec.clicks"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.16"
+      "cite": "1.11.3b"
     },
     {
       "term": "stack",
@@ -2327,40 +2448,42 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "static"
+        "AbilityClass.static"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.7a"
+      "cite": "9.4.1"
     },
     {
       "term": "static condition",
       "type": "term",
       "status": "aligned",
       "code": [
-        "static declaration / continuous"
+        "Cond"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.4"
+      "cite": "9.3.2c"
     },
     {
       "term": "steal",
       "type": "term",
       "status": "aligned",
       "code": [
-        "steal"
+        "stealAgenda",
+        "Action.steal_agenda"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.17"
+      "cite": "8.2.10"
     },
     {
       "term": "stealing",
       "type": "term",
       "status": "aligned",
       "code": [
-        "steal"
+        "stealAgenda",
+        "Action.steal_agenda"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2371,18 +2494,19 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "subroutines"
+        "CardInstance.subroutines",
+        "AbilityClass.subroutine"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.7e"
+      "cite": "9.8.1"
     },
     {
       "term": "success phase",
       "type": "term",
       "status": "aligned",
       "code": [
-        "success"
+        "RunPhase.success"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2393,40 +2517,42 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "successful"
+        "RunState.successful",
+        "TurnBookkeeping.successfulRunThisTurn"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "6.8"
+      "cite": "6.7.2"
     },
     {
       "term": "suffers",
       "type": "term",
       "status": "aligned",
       "code": [
-        "dealDamage / suffer damage"
+        "dealDamage"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "10.4"
+      "cite": "10.4.1"
     },
     {
       "term": "swap",
       "type": "term",
       "status": "aligned",
       "code": [
-        "swap primitives"
+        "swapIcePositions",
+        "swapTwoInstalledIce"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8"
+      "cite": "8.8.1"
     },
     {
       "term": "tag",
       "type": "term",
       "status": "aligned",
       "code": [
-        "tags"
+        "PlayerState.tags"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2437,60 +2563,58 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "tags"
+        "PlayerState.tags"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "10.5"
+      "cite": "1.9.5c"
     },
     {
       "term": "tagged",
       "type": "term",
       "status": "aligned",
       "code": [
-        "tags"
+        "PlayerState.tags",
+        "effectiveRunnerTags"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "10.5"
+      "cite": "10.5.2"
     },
     {
       "term": "take",
       "type": "term",
       "status": "aligned",
       "code": [
-        "give_tags",
-        "deal damage",
-        "take_hosted_credits"
+        "Primitive.take_hosted_credits",
+        "takeHostedCredits"
       ],
       "aliasesBanned": [],
-      "notes": "CR take verb for receiving tags/damage/hosted credits; Effect IR / damage path.",
-      "cite": "10"
+      "notes": "Take credits from a card (CR 1.10.4a).",
+      "cite": "1.10.4a"
     },
     {
       "term": "takes",
       "type": "term",
       "status": "aligned",
       "code": [
-        "give_tags",
-        "deal damage",
-        "take_hosted_credits"
+        "dealDamage",
+        "Primitive.give_tags"
       ],
       "aliasesBanned": [],
-      "notes": "CR take verb (third person); Effect IR / damage path.",
-      "cite": "10"
+      "notes": "Suffer damage (CR 10.4.1: \"takes\" damage) or receive tags.",
+      "cite": "10.4.1"
     },
     {
       "term": "target",
       "type": "term",
       "status": "aligned",
       "code": [
-        "CR 1.15 targets",
-        "choose_card"
+        "Primitive.choose_card"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.15"
+      "cite": "1.15.1"
     },
     {
       "term": "text box",
@@ -2506,31 +2630,33 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "requiresThreat",
-        "threat"
+        "threatValue",
+        "PaidAbility.requiresThreat",
+        "AbilityFlag.threat"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.6"
+      "cite": "1.17.1a"
     },
     {
       "term": "timing structure",
       "type": "term",
       "status": "aligned",
       "code": [
-        "timing graph"
+        "TimingCursor.structure",
+        "STEPS"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "11"
+      "cite": "9.2.2"
     },
     {
       "term": "tokens",
       "type": "term",
       "status": "aligned",
       "code": [
-        "counters",
-        "CR 1.9.1a"
+        "CardInstance.advancementCounters",
+        "CardInstance.powerCounters"
       ],
       "aliasesBanned": [
         "advancementTokens"
@@ -2543,7 +2669,10 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "trace"
+        "TraceState",
+        "GameState.trace",
+        "startTrace",
+        "Primitive.trace"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2554,7 +2683,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "trace"
+        "TraceState",
+        "startTrace"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2565,44 +2695,45 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "trace strength"
+        "traceStrength",
+        "TraceState.corpSpent"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "10.8"
+      "cite": "10.8.2"
     },
     {
       "term": "trash",
       "type": "term",
       "status": "aligned",
       "code": [
-        "trash"
+        "trashCard"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.19"
+      "cite": "8.2.12"
     },
     {
       "term": "Trashing",
       "type": "term",
       "status": "aligned",
       "code": [
-        "trash"
+        "trashCard"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "1.19"
+      "cite": "1.19.1"
     },
     {
       "term": "trigger condition",
       "type": "term",
       "status": "aligned",
       "code": [
-        "trigger"
+        "AbilityRecord.trigger"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.3.7c"
+      "cite": "9.3.2b"
     },
     {
       "term": "trigger cost",
@@ -2621,65 +2752,68 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "conditional trigger / pending"
+        "createPendingAbilityInstance"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "9.6"
+      "cite": "9.2.4a"
     },
     {
       "term": "turn",
       "type": "term",
       "status": "aligned",
       "code": [
-        "turnNumber"
+        "GameState.turnNumber",
+        "GameState.activeSide"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "5"
+      "cite": "5.1.1"
     },
     {
       "term": "unbroken",
       "type": "term",
       "status": "aligned",
       "code": [
-        "unbroken"
+        "EncounterState.broken",
+        "unbrokenIndexes"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "6.5"
+      "cite": "9.8.4"
     },
     {
       "term": "uninstalled",
       "type": "term",
       "status": "aligned",
       "code": [
-        "uninstall"
+        "uninstallCard"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "8"
+      "cite": "8.5.1b"
     },
     {
       "term": "unique",
       "type": "term",
       "status": "aligned",
       "code": [
-        "unique"
+        "CardInstance.unique",
+        "checkUniqueness"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "2.2"
+      "cite": "10.1.1"
     },
     {
       "term": "unrezzed",
       "type": "term",
       "status": "aligned",
       "code": [
-        "!rezzed"
+        "CardInstance.rezzed"
       ],
       "aliasesBanned": [],
-      "notes": "",
+      "notes": "Unrezzed is installed with `rezzed` false.",
       "cite": "8.1"
     },
     {
@@ -2687,29 +2821,31 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "unsuccessful"
+        "TurnBookkeeping.unsuccessfulRunThisTurn",
+        "RUN_STEPS.declareUnsuccessful"
       ],
       "aliasesBanned": [],
       "notes": "",
-      "cite": "6.8"
+      "cite": "6.8.4"
     },
     {
       "term": "using",
       "type": "term",
       "status": "aligned",
       "code": [
-        "use_paid_ability"
+        "Action.use_paid_ability",
+        "usePaidAbility"
       ],
       "aliasesBanned": [],
       "notes": "CR using a paid ability; intent use_paid_ability (CR 9.5).",
-      "cite": "9"
+      "cite": "9.1.6"
     },
     {
       "term": "Virus counters",
       "type": "term",
       "status": "aligned",
       "code": [
-        "virusCounters"
+        "CardInstance.virusCounters"
       ],
       "aliasesBanned": [],
       "notes": "",
@@ -2720,7 +2856,9 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "ZoneId"
+        "ZoneId",
+        "CardInstance.zone",
+        "moveCard"
       ],
       "aliasesBanned": [],
       "notes": "",

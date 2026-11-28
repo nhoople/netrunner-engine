@@ -247,7 +247,7 @@ export const drivers: Record<string, Driver> = {
     debug("smc:", what(s));
     const use = offered(s, "use_paid_ability", smc)[0];
     if (use) s = go(raw(s, use), (x) => !x.pendingChoice, [corroder!]);
-    r.snap("approach", s);
+    r.snap("approach ice", s);
     r.snap(
       "encounter",
       go(s, (x) => idle(x) || atEncounter(x), ["pay"]),

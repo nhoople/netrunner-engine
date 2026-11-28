@@ -772,7 +772,7 @@ export const drivers: Record<string, Driver> = {
         offered(x, "access_card").length > 0,
       ["pay"],
     );
-    r.snap("approach", s);
+    r.snap("approach server", s);
   },
 
   "1.16.2c.ex1": (r) => {

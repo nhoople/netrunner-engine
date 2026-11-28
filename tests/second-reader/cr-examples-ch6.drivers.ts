@@ -429,7 +429,7 @@ export const drivers: Record<string, Driver> = {
       s = must(s, { type: "rez_ice", cardId: eli });
     }
     s = toAction(through(s, runOver));
-    r.snap("approach", s);
+    r.snap("approach ice", s);
   },
 
   "6.2.7e.ex2": (r) => {
@@ -739,7 +739,7 @@ export const drivers: Record<string, Driver> = {
     s = toAction(
       through(s, atAction, [ant, "formicary", "accept", "yes", "rez"]),
     );
-    r.snap("approach", s);
+    r.snap("approach server", s);
   },
 
   "6.8.4a.ex1": (r) => {

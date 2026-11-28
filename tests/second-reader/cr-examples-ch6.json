@@ -233,16 +233,16 @@
       "position": "Runner's turn. Project Yagi-Uda is in the Corp's score area with 1 agenda counter. A rezzed Wall of Static is the only ice protecting R&D. HQ holds exactly one card, Eli 1.0. The Corp has 5 credits. The Runner has no icebreakers.",
       "steps": [
         { "label": "swap", "do": "The Runner runs R&D. In the paid ability window of the initiation phase (step 6.9.1e), before the approach, the Corp spends the agenda counter to swap Eli 1.0 from HQ with Wall of Static. The Runner does not jack out." },
-        { "label": "approach", "do": "The Runner approaches the ice now in that position and the Corp rezzes it. The Runner encounters it, loses no clicks and breaks nothing." }
+        { "label": "approach ice", "do": "The Runner approaches the ice now in that position and the Corp rezzes it. The Runner encounters it, loses no clicks and breaks nothing." }
       ],
       "expect": [
         { "at": "swap", "observe": "zone(Eli 1.0)", "equals": "ice:R&D" },
         { "at": "swap", "observe": "zone(Wall of Static)", "equals": "hq" },
         { "at": "swap", "observe": "rezzed(Eli 1.0)", "equals": false, "why": "A Corp card swapped into the play area enters unrezzed." },
         { "at": "swap", "observe": "counters(Project Yagi-Uda,agenda)", "equals": 0 },
-        { "at": "approach", "observe": "rezzed(Eli 1.0)", "equals": true, "why": "The Runner approaches the new ice, and an approach is the only time the Corp can rez it." },
-        { "at": "approach", "observe": "corp.credits", "equals": 2 },
-        { "at": "approach", "observe": "run.outcome", "equals": "unsuccessful" }
+        { "at": "approach ice", "observe": "rezzed(Eli 1.0)", "equals": true, "why": "The Runner approaches the new ice, and an approach is the only time the Corp can rez it." },
+        { "at": "approach ice", "observe": "corp.credits", "equals": 2 },
+        { "at": "approach ice", "observe": "run.outcome", "equals": "unsuccessful" }
       ]
     },
     {
@@ -517,7 +517,7 @@
       "cards": ["Formicary", "Nanisivik Grid", "Wall of Static"],
       "position": "Runner's turn, 3 cards in the grip. A rezzed Nanisivik Grid is alone in the root of a remote server with no ice. Archives holds exactly one card, a facedown Wall of Static. An unrezzed Formicary is the only ice protecting HQ. The Corp has 5 credits.",
       "steps": [
-        { "label": "approach", "do": "The Runner runs the remote server and approaches it. Both Corp abilities are pending. The Corp resolves Nanisivik Grid first: it turns Wall of Static faceup and resolves its subroutine, ending the run. The Corp then uses Formicary's ability, which is still pending: it rezzes Formicary and moves it to the innermost position protecting the remote server." }
+        { "label": "approach server", "do": "The Runner runs the remote server and approaches it. Both Corp abilities are pending. The Corp resolves Nanisivik Grid first: it turns Wall of Static faceup and resolves its subroutine, ending the run. The Corp then uses Formicary's ability, which is still pending: it rezzes Formicary and moves it to the innermost position protecting the remote server." }
       ],
       "expect": [
         { "observe": "offered(Formicary)", "equals": true, "why": "Not a standard key: whether Formicary's ability can still be used after the run was ended. The reaction window that was open is completed normally." },
