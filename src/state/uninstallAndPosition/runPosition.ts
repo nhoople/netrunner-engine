@@ -11,6 +11,7 @@
 import type { GameState } from "../types/game.js";
 import type { RunState } from "../types/run.js";
 import type { ServerId } from "../types/servers.js";
+import { moveCard } from "../zones.js";
 
 /**
  * The ice in the Runner's position. Null when the Runner has no position or
@@ -183,9 +184,8 @@ export function addOutermostIce(
   serverId: ServerId,
   cardId: string,
 ): void {
-  const server = state.servers[serverId];
-  if (!server) return;
-  server.ice.unshift(cardId);
+  // The outermost position is index 0 (CR 4.6.9b, 6.2.2a).
+  if (!moveCard(state, cardId, `server:${serverId}:ice`, { index: 0 })) return;
   const run = state.run;
   if (
     run &&

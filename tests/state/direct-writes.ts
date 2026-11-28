@@ -31,6 +31,11 @@ const TRACKED: Record<string, readonly string[]> = {
   RunState: ["position", "attackedServerId"],
 };
 
+/** Every tracked property, once. */
+export const TRACKED_PROPERTIES: readonly string[] = [
+  ...new Set(Object.values(TRACKED).flat()),
+];
+
 const PROPERTY_OWNERS = new Map<string, Set<string>>();
 for (const [owner, props] of Object.entries(TRACKED)) {
   for (const p of props) {

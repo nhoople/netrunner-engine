@@ -61,6 +61,7 @@ import { shuffleInPlace } from "../rng.js";
 import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
 import { unhostCard } from "./host.js";
 import { runnerSeesAccessedCard } from "../visibility/seatVisibility.js";
+import { moveCard, zoneIdForDiscardPile } from "../zones.js";
 
 export type TrashBy = "corp" | "runner";
 
@@ -171,10 +172,7 @@ function placeInDiscardPile(
   card: CardInstance,
   faceup: boolean,
 ): void {
-  const pile =
-    card.side === "runner" ? state.runner.discardPile : state.corp.discardPile;
-  if (!pile.includes(card.id)) pile.push(card.id);
-  card.zone = card.side === "runner" ? "runner:heap" : "corp:archives";
+  moveCard(state, card.id, zoneIdForDiscardPile(card.side));
   card.faceup = faceup;
   card.rezzed = false;
 }
@@ -248,11 +246,8 @@ function arriveInHeap(
 }
 
 function removeFromGame(state: GameState, card: CardInstance): void {
-  card.zone = "removed-from-game";
+  moveCard(state, card.id, "removed-from-game");
   card.faceup = true;
-  if (!state.removedFromGame.includes(card.id)) {
-    state.removedFromGame.push(card.id);
-  }
 }
 
 /** Skorpios chose the destination of a trashed Runner card (CR 9.1.8b). */
@@ -324,8 +319,7 @@ function trashCorpCard(
     endEffectsOnPreviousObject(state, cardId);
     // CR 9.6.10: still-pending instances for this source die when it leaves play.
     cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
-    state.corp.deck.push(cardId);
-    card.zone = "corp:rd";
+    moveCard(state, cardId, "corp:rd");
     card.faceup = false;
     card.rezzed = false;
     card.hostedCredits = undefined;

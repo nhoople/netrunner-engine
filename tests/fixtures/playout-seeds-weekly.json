@@ -627,14 +627,6 @@
     },
     {
       "format": "standard",
-      "deckSeed": 159,
-      "step": 105,
-      "code": "MULTIPLE_ZONES",
-      "recorded": "2026-11-28",
-      "detail": "corp:nightmare-archive:19 (Nightmare Archive) is in corp:archives, removed-from-game"
-    },
-    {
-      "format": "standard",
       "deckSeed": 182,
       "step": 67,
       "code": "NO_ZONE",

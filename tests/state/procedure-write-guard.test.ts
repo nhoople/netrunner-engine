@@ -17,6 +17,10 @@
  * Raising a count needs a hand edit of the baseline and a dated reason in
  * its `raised` list.
  *
+ * A card's location (`zone` and the zone lists) is written only by `moveCard`
+ * in src/state/zones.ts (slice MV, CR 4.1.1c, 4.1.2b): no other helper module
+ * may write it, and each area removes its own entries from the baseline.
+ *
  * The allowlist names the helper modules. A Phase 3 area adds its helper
  * module here, from its area folder (`src/state/<area>/<procedure>.ts`), and
  * the area's entries leave the baseline.
@@ -31,6 +35,7 @@ import {
   countWrites,
   ROOT,
   scanDirectWrites,
+  TRACKED_PROPERTIES,
   type WriteCounts,
 } from "./direct-writes.js";
 
@@ -38,35 +43,63 @@ const BASELINE_PATH = join(ROOT, "tests/baselines/direct-writes.json");
 const REGENERATE =
   "UPDATE_DIRECT_WRITES=1 npx vitest run tests/state/procedure-write-guard.test.ts";
 
-/** Helper modules allowed to write the listed properties ("*" = every tracked property). */
+/**
+ * A card's location: its `zone` and the zone lists that hold its id. Only
+ * `moveCard` in src/state/zones.ts writes them, so the two always agree
+ * (CR 4.1.1c, 4.1.2b). No other helper module is allowed these; every other
+ * writer stays in the baseline until its area routes it through `moveCard`.
+ */
+const LOCATION_PROPERTIES: readonly string[] = [
+  "zone",
+  "hand",
+  "deck",
+  "discardPile",
+  "scoreArea",
+  "installed",
+  "ice",
+  "root",
+  "removedFromGame",
+];
+
+/** Every tracked property except a card's location. */
+const ALL_BUT_LOCATION = TRACKED_PROPERTIES.filter(
+  (p) => !LOCATION_PROPERTIES.includes(p),
+);
+
+/** Helper modules allowed to write the listed properties. */
 const ALLOWLIST: Array<{
   path: string;
-  properties: readonly string[] | "*";
+  properties: readonly string[];
   why: string;
 }> = [
   {
+    path: "src/state/zones.ts",
+    properties: LOCATION_PROPERTIES,
+    why: "moveCard, the one writer of a card's location (CR 4.1.1c, 4.1.2b)",
+  },
+  {
     path: "src/state/turnAndActions/break.ts",
-    properties: "*",
+    properties: ALL_BUT_LOCATION,
     why: "the break helper (area 11)",
   },
   {
     path: "src/state/uninstallAndPosition/uninstall.ts",
-    properties: "*",
+    properties: ALL_BUT_LOCATION,
     why: "the uninstall helper (area 2)",
   },
   {
     path: "src/state/uninstallAndPosition/rearrange.ts",
-    properties: "*",
+    properties: ALL_BUT_LOCATION,
     why: "the rearrange helper (area 2)",
   },
   {
     path: "src/state/hostingAndTrash/host.ts",
-    properties: "*",
+    properties: ALL_BUT_LOCATION,
     why: "the hosting helper (area 1)",
   },
   {
     path: "src/state/hostingAndTrash/trash.ts",
-    properties: "*",
+    properties: ALL_BUT_LOCATION,
     why: "the trash helper (area 1)",
   },
   {
@@ -80,7 +113,7 @@ function allowed(file: string, property: string): boolean {
   return ALLOWLIST.some(
     (a) =>
       (a.path.endsWith("/") ? file.startsWith(a.path) : file === a.path) &&
-      (a.properties === "*" || a.properties.includes(property)),
+      a.properties.includes(property),
   );
 }
 
@@ -153,6 +186,37 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     expect(
       writes.some((w) => w.kind === "assign" && /\.filter\(/.test(w.text)),
     ).toBe(true);
+  });
+
+  it("a card's zone or zone list written outside zones.ts fails the guard, even in a helper module (CR 4.1.1c, 4.1.2b)", () => {
+    const sample = scanDirectWrites(SAMPLE);
+    const location = sample.filter((w) =>
+      LOCATION_PROPERTIES.includes(w.property),
+    );
+    expect(location.map((w) => w.property).sort()).toEqual(["hand", "zone"]);
+    for (const w of location) {
+      expect(allowed("src/state/zones.ts", w.property)).toBe(true);
+      expect(allowed("src/effects/sample.ts", w.property)).toBe(false);
+      for (const helper of ALLOWLIST) {
+        if (helper.path === "src/state/zones.ts") continue;
+        expect(allowed(helper.path, w.property), helper.path).toBe(false);
+      }
+    }
+    // A helper module still writes what it owns: host.ts the host links.
+    expect(allowed("src/state/hostingAndTrash/host.ts", "hostId")).toBe(true);
+    expect(allowed("src/state/hostingAndTrash/host.ts", "hostedCardIds")).toBe(
+      true,
+    );
+    // And no helper module writes a location today.
+    const helperLocationWrites = writes
+      .filter(
+        (w) =>
+          w.file !== "src/state/zones.ts" &&
+          ALLOWLIST.some((a) => a.path === w.file) &&
+          LOCATION_PROPERTIES.includes(w.property),
+      )
+      .map((w) => `${w.file}:${w.line} ${w.text}`);
+    expect(helperLocationWrites).toEqual([]);
   });
 
   it("does not count a public-view object's fields", () => {
