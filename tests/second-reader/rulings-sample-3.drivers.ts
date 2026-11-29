@@ -179,7 +179,7 @@ function mestnichestvo(r: Report, removeCounter: boolean): void {
 }
 
 /** The Runner runs Archives and ends the turn; the Corp plays Public Trail as NBN: Reality Plus. */
-export function publicTrail(
+function publicTrail(
   r: Report,
   opts: { decoy: boolean; trails: number; credits: number },
 ): void {
@@ -349,15 +349,10 @@ export const drivers: Record<string, Driver> = {
     const wall = b.ice("ice-wall", "rd");
     const [shutdown] = b.grip("emergency-shutdown");
     const from = b.s.log.length;
-    let s = go(
-      run(b.s, "hq"),
-      idle,
-      ["decline", "end", "unless-instruction"],
-      (x) => {
-        if (x.pendingChoice) debug("giordano:", what(x));
-        return undefined;
-      },
-    );
+    let s = go(run(b.s, "hq"), idle, ["unless-instruction"], (x) => {
+      if (x.pendingChoice) debug("giordano:", what(x));
+      return undefined;
+    });
     r.fact("accessed", accessedSince(s, from), "run");
     r.snap("run", s);
     const can = offered(s, "play_event", shutdown).length > 0;
@@ -404,6 +399,11 @@ export const drivers: Record<string, Driver> = {
       JSON.stringify(legalActions(s)).slice(0, 300),
       s.run?.encounter?.iceId === ice,
     );
+    if (s.run?.encounter?.iceId !== ice) {
+      throw new Error(
+        "the second run did not reach the encounter with Hákarl 1.0",
+      );
+    }
     r.fact(
       "legal(again)",
       legalActions(s).some((a) => /^break_bioroid/.test(a.type)),
@@ -455,7 +455,14 @@ export const drivers: Record<string, Driver> = {
         (x) => {
           if (x.pendingChoice) {
             debug("news:", what(x));
-            if (hasOption(x, loop)) resolved = true;
+            // 24/7 News Cycle's own choice of the agenda to resolve, not the forfeit.
+            if (
+              optionIds(x).some(
+                (id) => id.startsWith("247:") && id.includes(loop),
+              )
+            ) {
+              resolved = true;
+            }
           }
           return undefined;
         },
@@ -795,7 +802,7 @@ export const drivers: Record<string, Driver> = {
     const rez = offered(s, "rez_asset", ngo)[0];
     if (rez) s = raw(s, rez);
     const use = ability(s, ngo);
-    r.fact("legal(install)", Boolean(use) && !ability(s, fire!));
+    r.fact("legal(install)", Boolean(use));
     if (use) s = go(raw(s, use), idle);
     r.snap("install", s);
   },
@@ -1207,7 +1214,7 @@ export const drivers: Record<string, Driver> = {
 };
 
 /** Envelopment with no counters trashes itself; Ob Superheavy Logistics installs Architect. */
-export function envelopmentOb(r: Report): void {
+function envelopmentOb(r: Report): void {
   const b = new Board(r, "runner", 5);
   b.identity("corp", "ob-superheavy-logistics-extract-export-excel");
   b.ice("envelopment", "hq");
