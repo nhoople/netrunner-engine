@@ -81,7 +81,7 @@ function esa(
 }
 
 /** A remote with Send a Message behind one unrezzed ice: stolen, and the ice rezzed. */
-function stolenMessage(r: Report, iceDef: string, build?: (b: Board) => void) {
+export function stolenMessage(r: Report, iceDef: string, build?: (b: Board) => void) {
   const b = new Board(r, "runner", 5);
   const [, remote] = b.remote("send-a-message");
   const ice = b.ice(iceDef, remote, false);
@@ -179,7 +179,7 @@ function mestnichestvo(r: Report, removeCounter: boolean): void {
 }
 
 /** The Runner runs Archives and ends the turn; the Corp plays Public Trail as NBN: Reality Plus. */
-function publicTrail(
+export function publicTrail(
   r: Report,
   opts: { decoy: boolean; trails: number; credits: number },
 ): void {
@@ -1217,7 +1217,7 @@ export const drivers: Record<string, Driver> = {
 };
 
 /** Envelopment with no counters trashes itself; Ob Superheavy Logistics installs Architect. */
-function envelopmentOb(r: Report): void {
+export function envelopmentOb(r: Report): void {
   const b = new Board(r, "runner", 5);
   b.identity("corp", "ob-superheavy-logistics-extract-export-excel");
   b.ice("envelopment", "hq");

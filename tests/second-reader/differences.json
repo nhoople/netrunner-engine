@@ -2304,5 +2304,237 @@
     "rule": "7.1.7",
     "note": "If a card moves to another location while it is being accessed, the access ends at once. After NBN: Reality Plus draws the accessed Snare! into HQ, the engine still offers to trash it. The same root as the skipped test in tests/rulings/rulings-identity.test.ts.",
     "area": "area 8"
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "ob-superheavy-logistics-extract-export-excel#2",
+    "observations": [
+      {
+        "key": "second::counters(Hostile Takeover,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.3.6",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "ob-superheavy-logistics-extract-export-excel#4",
+    "observations": [
+      {
+        "key": "::rezzed(Daily Quest)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.5.13d",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "ob-superheavy-logistics-extract-export-excel#5",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 1,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.10c",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "ob-superheavy-logistics-extract-export-excel#6",
+    "observations": [
+      {
+        "key": "::counters(Hostile Takeover,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.5.11",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "ob-superheavy-logistics-extract-export-excel#15",
+    "observations": [
+      {
+        "key": "::rezzed(Bladderwort)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::zone(Azef Protocol)",
+        "expected": "archives",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.10c",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "ob-superheavy-logistics-extract-export-excel#16",
+    "observations": [
+      {
+        "key": "::counters(NGO Front,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.10c",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "ob-superheavy-logistics-extract-export-excel#16#b",
+    "observations": [
+      {
+        "key": "::legal(trash)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.5",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "ob-superheavy-logistics-extract-export-excel#17",
+    "observations": [
+      {
+        "key": "::counters(PAD Campaign,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.10c",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "ob-superheavy-logistics-extract-export-excel#18",
+    "observations": [
+      {
+        "key": "::counters(Ice Wall,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "4.6.8e",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "pharos#1",
+    "observations": [
+      {
+        "key": "::legal(advance)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::counters(Pharos,advancement)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "::corp.credits",
+        "expected": 4,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.1.8f",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "psych-mike#1",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Hedge Fund"
+        ],
+        "engine": [
+          "Hedge Fund",
+          "corp-fill-1"
+        ]
+      },
+      {
+        "key": "::runner.credits",
+        "expected": 7,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "7.2",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "reina-roja-freedom-fighter#1",
+    "observations": [
+      {
+        "key": "::legal(rez)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::rezzed(Tithonium)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::corp.score",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.10",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "running-hot#2",
+    "observations": [
+      {
+        "key": "::legal(play)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-4",
+    "case": "running-hot#4",
+    "observations": [
+      {
+        "key": "end::winner",
+        "expected": "corp",
+        "engine": "none"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.7",
+    "note": "Not yet read by cr-checker."
   }
 ]
