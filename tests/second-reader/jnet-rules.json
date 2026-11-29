@@ -1,0 +1,1081 @@
+{
+  "batch": "jnet-rules",
+  "title": "The jinteki rules scenarios (rules_test, engine_test and costs_test)",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.0"
+  },
+  "scenarios": [
+    "installing-second-unique-on-off-campus-apartment-trashes-first-test",
+    "installing-second-hivemind-trashes-hosted-hivemind-test",
+    "deactivate-program",
+    "agenda-forfeit-runner",
+    "agenda-forfeit-corp",
+    "refresh-recurring-credits-hosted",
+    "invalid-score-attempt",
+    "trash-corp-hosted",
+    "reinstall-seen-asset",
+    "run-bad-publicity-credits",
+    "purge-nested",
+    "purge-corp",
+    "end-the-run-test",
+    "simultaneous-trash-effects",
+    "events-after-derez",
+    "trash-existing-programs-test",
+    "trash-existing-programs-not-enough-test",
+    "trash-previous-consoles-test",
+    "expend-costs-reveal-the-discarded-card"
+  ],
+  "blind": "The scenario list is the 15 rules_test names and the 4 engine_test and costs_test names in engine #965's PR body. Each scenario's cards and steps were read from jinteki's own test source (test/clj/game/core/rules_test.clj, engine_test.clj and costs_test.clj in the upstream reference clone), which is a reference and not an authority (CR 1.2.1). Each outcome was then written from the CR and the printed card text (the lookup skill, with the modelled abilities, the 'unsupported' line and the other model fields filtered out); where jinteki asserts something the CR reads differently, the CR's reading is written and the entry says so. Which cards are unique is not in the pinned card data; it was read from the upstream catalog clone (netrunner-cards-json), also a reference. The engine's ports of these scenarios (tests/jnet-scenarios), its jnet manifest, its code, its other tests and baselines, and every drivers file, the harness and the comparison test of this folder were not opened before this file was committed; it was written straight after the four rulings files of this slice, before any driver of the slice existed. What the session had already seen, and does not lean on: #965's PR body, which names the class it gave each scenario (ported or engine bug, with a rule) and lists its findings, among them no Corp install onto a host card (trash-corp-hosted), the bad publicity fund not paying a trash cost (run-bad-publicity-credits), a daemon refused on a daemon (purge-nested), Marilyn Campaign's interrupt and the Corp's ordering (simultaneous-trash-effects), Saker left in the rig (events-after-derez), facedown Box-E read as a console (trash-previous-consoles-test) and the reveal cost (expend-costs-reveal-the-discarded-card). Where jinteki uses a test hook in place of a card, the entry names the card or step used instead, or has the state placed by hand and says so. '#a', '#b', '#c' mark the positions of one scenario.",
+  "defaults": "Unless a case says otherwise: the Runner has the default 4 MU and no link, both identities are blank, servers have no ice, the Corp has 5 credits and the Runner 5, the Runner has 4 clicks and the Corp 3 at the start of their turn, zones not mentioned hold only cards with no relevant abilities, neither player spends credits on a trace, the Runner trashes no accessed card, and the Corp declines to rez or use anything not listed in the steps. 'accessed' lists every card accessed during the steps, in order.",
+  "cases": [
+    {
+      "id": "installing-second-unique-on-off-campus-apartment-trashes-first-test#a",
+      "example": "installing-second-unique-on-off-campus-apartment-trashes-first-test",
+      "confidence": "derived",
+      "rules": [
+        "10.1.1",
+        "10.3.1d"
+      ],
+      "cards": [
+        "Kati Jones",
+        "Off-Campus Apartment"
+      ],
+      "position": "Runner's turn, 4 clicks. Off-Campus Apartment is installed. The grip holds 2 copies of Kati Jones (unique) and the stack is not empty. The Runner has 10 credits. The heap is empty.",
+      "steps": [
+        {
+          "label": "rig",
+          "do": "The Runner installs the first Kati Jones, not on Off-Campus Apartment."
+        },
+        {
+          "label": "hosted",
+          "do": "The Runner installs the second Kati Jones on Off-Campus Apartment."
+        }
+      ],
+      "expect": [
+        {
+          "at": "hosted",
+          "observe": "hostedCards(Off-Campus Apartment)",
+          "equals": 1,
+          "why": "The copy that became active most recently stays (10.3.1d)."
+        },
+        {
+          "at": "hosted",
+          "observe": "runner.heap",
+          "equals": 1
+        },
+        {
+          "at": "hosted",
+          "observe": "runner.credits",
+          "equals": 6
+        },
+        {
+          "at": "hosted",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Off-Campus Apartment draws 1 card for the connection installed on it."
+        }
+      ]
+    },
+    {
+      "id": "installing-second-unique-on-off-campus-apartment-trashes-first-test#b",
+      "example": "installing-second-unique-on-off-campus-apartment-trashes-first-test",
+      "confidence": "derived",
+      "rules": [
+        "10.1.1",
+        "10.3.1d",
+        "10.3.1g"
+      ],
+      "cards": [
+        "Kati Jones",
+        "Off-Campus Apartment"
+      ],
+      "position": "The same as the first position.",
+      "steps": [
+        {
+          "label": "hosted",
+          "do": "The Runner installs the first Kati Jones on Off-Campus Apartment."
+        },
+        {
+          "label": "rig",
+          "do": "The Runner installs the second Kati Jones, not on Off-Campus Apartment."
+        }
+      ],
+      "expect": [
+        {
+          "at": "hosted",
+          "observe": "hostedCards(Off-Campus Apartment)",
+          "equals": 1
+        },
+        {
+          "at": "rig",
+          "observe": "hostedCards(Off-Campus Apartment)",
+          "equals": 0,
+          "why": "The hosted copy is the older one and is trashed."
+        },
+        {
+          "at": "rig",
+          "observe": "runner.heap",
+          "equals": 1
+        },
+        {
+          "at": "rig",
+          "observe": "installed(Kati Jones)",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "installing-second-unique-on-off-campus-apartment-trashes-first-test#c",
+      "example": "installing-second-unique-on-off-campus-apartment-trashes-first-test",
+      "confidence": "derived",
+      "rules": [
+        "10.1.1",
+        "10.3.1d"
+      ],
+      "cards": [
+        "Kati Jones",
+        "Off-Campus Apartment"
+      ],
+      "position": "The same as the first position.",
+      "steps": [
+        {
+          "label": "load",
+          "do": "The Runner installs the first Kati Jones on Off-Campus Apartment and uses it to place 3 credits on itself."
+        },
+        {
+          "label": "second",
+          "do": "The Runner installs the second Kati Jones on Off-Campus Apartment."
+        }
+      ],
+      "expect": [
+        {
+          "at": "load",
+          "observe": "counters(Kati Jones,credit)",
+          "equals": 3
+        },
+        {
+          "at": "second",
+          "observe": "hostedCards(Off-Campus Apartment)",
+          "equals": 1
+        },
+        {
+          "at": "second",
+          "observe": "counters(Kati Jones,credit)",
+          "equals": 0,
+          "why": "The loaded copy is the one trashed; the new copy has no credits."
+        },
+        {
+          "at": "second",
+          "observe": "runner.heap",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "installing-second-hivemind-trashes-hosted-hivemind-test",
+      "example": "installing-second-hivemind-trashes-hosted-hivemind-test",
+      "confidence": "derived",
+      "rules": [
+        "10.1.1",
+        "10.3.1d"
+      ],
+      "cards": [
+        "Hivemind",
+        "Scheherazade"
+      ],
+      "position": "Runner's turn, 4 clicks. Scheherazade is installed. The grip holds 2 copies of Hivemind (unique). The Runner has 10 credits and 4 MU. The heap is empty.",
+      "steps": [
+        {
+          "label": "hosted",
+          "do": "The Runner installs the first Hivemind on Scheherazade."
+        },
+        {
+          "label": "rig",
+          "do": "The Runner installs the second Hivemind, not on Scheherazade."
+        }
+      ],
+      "expect": [
+        {
+          "at": "hosted",
+          "observe": "hostedCards(Scheherazade)",
+          "equals": 1
+        },
+        {
+          "at": "hosted",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "10, less 3, plus 1 from Scheherazade."
+        },
+        {
+          "at": "rig",
+          "observe": "hostedCards(Scheherazade)",
+          "equals": 0
+        },
+        {
+          "at": "rig",
+          "observe": "runner.heap",
+          "equals": 1
+        },
+        {
+          "at": "rig",
+          "observe": "runner.memoryUsed",
+          "equals": 2
+        },
+        {
+          "at": "rig",
+          "observe": "runner.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "deactivate-program",
+      "example": "deactivate-program",
+      "confidence": "derived",
+      "rules": [
+        "1.20.3",
+        "8.5.6c"
+      ],
+      "cards": [
+        "Gordian Blade",
+        "Corroder"
+      ],
+      "position": "Runner's turn. Gordian Blade is installed. Corroder is in the grip. The Runner has 5 credits and 4 MU.",
+      "steps": [
+        {
+          "label": "replace",
+          "do": "The Runner installs Corroder, choosing to trash Gordian Blade as part of the install."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Gordian Blade)",
+          "equals": "heap"
+        },
+        {
+          "observe": "runner.memoryUsed",
+          "equals": 1,
+          "why": "The trashed program's memory cost no longer counts."
+        },
+        {
+          "observe": "runner.memoryLimit",
+          "equals": 4
+        }
+      ],
+      "note": "jinteki trashes the program with a test hook; here the Runner trashes it while installing another program (8.5.6c)."
+    },
+    {
+      "id": "agenda-forfeit-runner",
+      "example": "agenda-forfeit-runner",
+      "confidence": "derived",
+      "rules": [
+        "3.2.3",
+        "8.2.5",
+        "4.9.3"
+      ],
+      "cards": [
+        "Mandatory Upgrades",
+        "Data Dealer"
+      ],
+      "position": "Runner's turn, 4 clicks. HQ has no ice and holds 1 card, Mandatory Upgrades. Data Dealer is in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner installs Data Dealer, then runs HQ and steals Mandatory Upgrades."
+        },
+        {
+          "label": "forfeit",
+          "do": "The Runner uses Data Dealer, forfeiting Mandatory Upgrades."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 2
+        },
+        {
+          "at": "forfeit",
+          "observe": "runner.score",
+          "equals": 0
+        },
+        {
+          "at": "forfeit",
+          "observe": "zone(Mandatory Upgrades)",
+          "equals": "removed"
+        },
+        {
+          "at": "forfeit",
+          "observe": "runner.credits",
+          "equals": 14
+        },
+        {
+          "at": "forfeit",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "The agenda was never active in the Runner's score area, so forfeiting it takes no click away."
+        }
+      ]
+    },
+    {
+      "id": "agenda-forfeit-corp",
+      "example": "agenda-forfeit-corp",
+      "confidence": "derived",
+      "rules": [
+        "3.2.3",
+        "8.2.5",
+        "1.16.10"
+      ],
+      "cards": [
+        "Mandatory Upgrades",
+        "Corporate Town"
+      ],
+      "position": "The Corp's turn is about to begin. Mandatory Upgrades is in the Corp's score area. An unrezzed Corporate Town is installed in a remote server. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "first",
+          "do": "The Corp's turn begins and the Corp makes its mandatory draw."
+        },
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Corporate Town, forfeiting Mandatory Upgrades."
+        },
+        {
+          "label": "next",
+          "do": "The Corp spends its clicks gaining credits and ends the turn. The Runner takes a turn, gaining credits only. The Corp's next turn begins."
+        }
+      ],
+      "expect": [
+        {
+          "at": "first",
+          "observe": "corp.clicks",
+          "equals": 4
+        },
+        {
+          "at": "rez",
+          "observe": "rezzed(Corporate Town)",
+          "equals": true
+        },
+        {
+          "at": "rez",
+          "observe": "corp.score",
+          "equals": 0
+        },
+        {
+          "at": "rez",
+          "observe": "zone(Mandatory Upgrades)",
+          "equals": "removed"
+        },
+        {
+          "at": "next",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "The forfeited agenda's ability is gone."
+        }
+      ]
+    },
+    {
+      "id": "refresh-recurring-credits-hosted",
+      "example": "refresh-recurring-credits-hosted",
+      "confidence": "derived",
+      "rules": [
+        "1.10.5b",
+        "1.10.5c",
+        "1.10.5d"
+      ],
+      "cards": [
+        "Compromised Employee",
+        "Off-Campus Apartment",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn, 4 clicks. HQ is protected by one unrezzed Ice Wall. The grip holds Off-Campus Apartment and Compromised Employee, and the stack is not empty. The Corp has 5 credits and the Runner 5. The Runner has no icebreakers.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Off-Campus Apartment, then installs Compromised Employee on it."
+        },
+        {
+          "label": "rez",
+          "do": "The Runner runs HQ. The Corp rezzes Ice Wall when the Runner approaches it. The Runner breaks nothing and the run ends."
+        },
+        {
+          "label": "next",
+          "do": "The Runner ends the turn. The Corp takes a turn, installing and playing nothing. The Runner's next turn begins."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "zone(Compromised Employee)",
+          "equals": "hosted:Off-Campus Apartment"
+        },
+        {
+          "at": "install",
+          "observe": "counters(Compromised Employee,credit)",
+          "equals": 1,
+          "why": "Recurring credits are placed when the card becomes active (1.10.5b), hosted or not."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 3
+        },
+        {
+          "at": "rez",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Compromised Employee pays 1 credit when the Corp rezzes ice."
+        },
+        {
+          "at": "next",
+          "observe": "counters(Compromised Employee,credit)",
+          "equals": 1,
+          "why": "Refilled up to 1, never above it (1.10.5d)."
+        }
+      ],
+      "note": "jinteki takes the recurring credit with a test hook so that the refill shows. The printed credit can only be spent during a trace, so here it is not spent."
+    },
+    {
+      "id": "invalid-score-attempt",
+      "example": "invalid-score-attempt",
+      "confidence": "derived",
+      "rules": [
+        "1.17.3a"
+      ],
+      "cards": [
+        "Ancestral Imager"
+      ],
+      "position": "Corp's turn, 3 clicks. Ancestral Imager (advancement requirement 3) is installed in a remote server with no advancement counters. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "none",
+          "do": "The Corp tries to score Ancestral Imager."
+        },
+        {
+          "label": "one",
+          "do": "The Corp advances Ancestral Imager once and tries to score it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "none",
+          "observe": "legal(none)",
+          "equals": false
+        },
+        {
+          "at": "one",
+          "observe": "legal(one)",
+          "equals": false,
+          "why": "1 counter is fewer than the requirement of 3."
+        },
+        {
+          "at": "one",
+          "observe": "installed(Ancestral Imager)",
+          "equals": true
+        },
+        {
+          "at": "one",
+          "observe": "corp.score",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "trash-corp-hosted",
+      "example": "trash-corp-hosted",
+      "confidence": "derived",
+      "rules": [
+        "1.13",
+        "10.1.3",
+        "4.6.6"
+      ],
+      "cards": [
+        "Full Immersion RecStudio",
+        "Worlds Plaza",
+        "Director Haas"
+      ],
+      "position": "Runner's turn. Remote server 1 has no ice. In its root is a rezzed Full Immersion RecStudio, which hosts a rezzed Worlds Plaza, which hosts a rezzed Director Haas. The Runner has 10 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs server 1 and breaches it. The Runner accesses Director Haas first and pays 5 credits to trash it, then accesses Worlds Plaza and Full Immersion RecStudio, trashing neither."
+        },
+        {
+          "label": "next",
+          "do": "The Runner ends the turn. The Corp's next turn begins."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "accessed",
+          "equals": [
+            "Director Haas",
+            "Worlds Plaza",
+            "Full Immersion RecStudio"
+          ],
+          "why": "Hosted cards are in the root of the server and are accessed with it."
+        },
+        {
+          "at": "run",
+          "observe": "zone(Director Haas)",
+          "equals": "runner-score"
+        },
+        {
+          "at": "run",
+          "observe": "runner.score",
+          "equals": 2
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 5
+        },
+        {
+          "at": "next",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "Director Haas has left play, so the Corp is back to 3 clicks."
+        }
+      ]
+    },
+    {
+      "id": "reinstall-seen-asset",
+      "example": "reinstall-seen-asset",
+      "confidence": "derived",
+      "rules": [
+        "1.12.2",
+        "1.21.1",
+        "8.5.2"
+      ],
+      "cards": [
+        "PAD Campaign",
+        "Interns"
+      ],
+      "position": "Runner's turn. A remote server holds an unrezzed PAD Campaign and has no ice. Interns is in HQ. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner runs the remote server, accesses PAD Campaign and pays 4 credits to trash it."
+        },
+        {
+          "label": "interns",
+          "do": "The Runner ends the turn. On the Corp's turn the Corp plays Interns and installs PAD Campaign from Archives in a new remote server."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives"
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(PAD Campaign)",
+          "equals": true,
+          "why": "A card the Runner trashes while accessing it enters Archives faceup."
+        },
+        {
+          "at": "interns",
+          "observe": "installed(PAD Campaign)",
+          "equals": true
+        },
+        {
+          "at": "interns",
+          "observe": "rezzed(PAD Campaign)",
+          "equals": false,
+          "why": "Corp cards are installed facedown and unrezzed, whatever they were in Archives."
+        },
+        {
+          "at": "interns",
+          "observe": "faceup(PAD Campaign)",
+          "equals": false
+        },
+        {
+          "at": "interns",
+          "observe": "corp.clicks",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "run-bad-publicity-credits",
+      "example": "run-bad-publicity-credits",
+      "confidence": "derived",
+      "rules": [
+        "10.6.2",
+        "10.6.3a",
+        "10.6.3b"
+      ],
+      "cards": [
+        "Cyberdex Virus Suite",
+        "Valencia Estevez: The Angel of Cayambe"
+      ],
+      "position": "Runner's turn, 4 clicks. The Runner's identity is Valencia Estevez: The Angel of Cayambe and the Corp has 1 bad publicity. No server has ice. An unrezzed Cyberdex Virus Suite is in the root of a remote server, another in the root of HQ, and another in the root of R&D. HQ holds 1 card and R&D is not empty. Archives is empty. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "remote",
+          "do": "The Runner runs the remote server and accesses Cyberdex Virus Suite. The Corp does not purge. The Runner pays its trash cost of 1 with the bad publicity credit."
+        },
+        {
+          "label": "hq",
+          "do": "The Runner runs HQ, accesses the Cyberdex Virus Suite there first, and pays its trash cost with the bad publicity credit. The Corp does not purge."
+        },
+        {
+          "label": "rd",
+          "do": "The Runner runs R&D, accesses the Cyberdex Virus Suite there first, and pays its trash cost with the bad publicity credit. The Corp does not purge."
+        }
+      ],
+      "expect": [
+        {
+          "at": "remote",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "A trash cost paid during a run can be paid from the bad publicity fund (10.6.2)."
+        },
+        {
+          "at": "hq",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The fund is refilled for each run (10.6.3a)."
+        },
+        {
+          "at": "rd",
+          "observe": "runner.credits",
+          "equals": 5
+        },
+        {
+          "at": "rd",
+          "observe": "corp.archives",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "purge-nested",
+      "example": "purge-nested",
+      "confidence": "derived",
+      "rules": [
+        "10.1.2",
+        "1.13.5"
+      ],
+      "cards": [
+        "Leprechaun",
+        "Djinn",
+        "Imp",
+        "Cyberdex Trial"
+      ],
+      "position": "Runner's turn, 4 clicks. The grip holds Leprechaun, Djinn and Imp. The Runner has 15 credits. Cyberdex Trial is in HQ.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Leprechaun, then Djinn on Leprechaun, then Imp on Djinn."
+        },
+        {
+          "label": "purge",
+          "do": "The Runner ends the turn. On the Corp's turn the Corp plays Cyberdex Trial."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "zone(Djinn)",
+          "equals": "hosted:Leprechaun",
+          "why": "Nothing printed on either card forbids hosting one daemon on another."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Imp)",
+          "equals": "hosted:Djinn"
+        },
+        {
+          "at": "install",
+          "observe": "counters(Imp,virus)",
+          "equals": 2
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 9
+        },
+        {
+          "at": "purge",
+          "observe": "counters(Imp,virus)",
+          "equals": 0,
+          "why": "A purge removes every virus counter hosted on a card, however deep the hosting."
+        }
+      ]
+    },
+    {
+      "id": "purge-corp",
+      "example": "purge-corp",
+      "confidence": "derived",
+      "rules": [
+        "10.1.2"
+      ],
+      "cards": [
+        "Cyberdex Trial",
+        "Ice Wall"
+      ],
+      "position": "Corp's turn. HQ is protected by one Ice Wall, which has 2 virus counters on it. Cyberdex Trial is in HQ.",
+      "steps": [
+        {
+          "label": "purge",
+          "do": "The Corp plays Cyberdex Trial."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "counters(Ice Wall,virus)",
+          "equals": 0,
+          "why": "A purge removes all virus counters hosted on cards, Corp cards included."
+        }
+      ],
+      "note": "jinteki places the counters with a debug command; no card in the scenario puts virus counters on a Corp card, so the position has them placed by hand."
+    },
+    {
+      "id": "end-the-run-test",
+      "example": "end-the-run-test",
+      "confidence": "derived",
+      "rules": [
+        "6.1.4",
+        "6.9.6"
+      ],
+      "cards": [
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. HQ is protected by one unrezzed Ice Wall. The Corp has 5 credits. The Runner has no icebreakers.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ. The Corp rezzes Ice Wall when the Runner approaches it. The Runner encounters it and breaks nothing."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "run.active",
+          "equals": false
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "unsuccessful"
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "simultaneous-trash-effects",
+      "example": "simultaneous-trash-effects",
+      "confidence": "derived",
+      "rules": [
+        "9.2.8d",
+        "9.9.4",
+        "9.6.9"
+      ],
+      "cards": [
+        "Apocalypse",
+        "Hostile Infrastructure",
+        "Marilyn Campaign",
+        "Calvin B4L3Y"
+      ],
+      "position": "Runner's turn, 4 clicks. Three remote servers hold, one each, a rezzed Hostile Infrastructure, a rezzed Marilyn Campaign and a rezzed Calvin B4L3Y; these are the Corp's only installed cards. No server has ice. HQ holds 1 card, Hedge Fund; R&D holds only copies of Hedge Fund; Archives is empty. The grip holds Apocalypse and 4 other cards. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "runs",
+          "do": "The Runner runs Archives, R&D and HQ, each successfully, trashing nothing."
+        },
+        {
+          "label": "apocalypse",
+          "do": "The Runner plays Apocalypse. The Corp uses Marilyn Campaign's interrupt to shuffle it into R&D, then orders its abilities, and uses Calvin B4L3Y to draw 2 cards."
+        }
+      ],
+      "expect": [
+        {
+          "at": "apocalypse",
+          "observe": "legal(apocalypse)",
+          "equals": true,
+          "why": "Marilyn Campaign's interrupt is offered while the trash is about to happen. Reads whether it is offered."
+        },
+        {
+          "at": "apocalypse",
+          "observe": "zone(Marilyn Campaign)",
+          "equals": "rd"
+        },
+        {
+          "at": "apocalypse",
+          "observe": "zone(Hostile Infrastructure)",
+          "equals": "archives"
+        },
+        {
+          "at": "apocalypse",
+          "observe": "zone(Calvin B4L3Y)",
+          "equals": "archives"
+        },
+        {
+          "at": "apocalypse",
+          "observe": "chooser(apocalypse)",
+          "equals": "corp",
+          "why": "The Corp orders Hostile Infrastructure's and Calvin B4L3Y's pending abilities (9.2.8d)."
+        },
+        {
+          "at": "apocalypse",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "The Runner trashed 3 Corp cards, Marilyn Campaign included (it is still considered trashed): 3 net damage from 4 cards."
+        },
+        {
+          "at": "apocalypse",
+          "observe": "corp.hq",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "events-after-derez",
+      "example": "events-after-derez",
+      "confidence": "derived",
+      "rules": [
+        "9.1.5",
+        "9.6"
+      ],
+      "cards": [
+        "Kakugo",
+        "Saker"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Kakugo and holds 1 card, Hedge Fund. Saker is installed and is the Runner's only card: the grip is empty. The Runner has 10 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Kakugo, pays 1 credit to break its subroutine with Saker, then pays 2 credits and adds Saker to the grip to derez Kakugo. The Runner passes Kakugo and the run continues."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Kakugo)",
+          "equals": false
+        },
+        {
+          "observe": "zone(Saker)",
+          "equals": "grip"
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Kakugo is not active when the Runner passes it, so it does no net damage."
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 7
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "successful"
+        }
+      ]
+    },
+    {
+      "id": "trash-existing-programs-test",
+      "example": "trash-existing-programs-test",
+      "confidence": "derived",
+      "rules": [
+        "10.3.1e",
+        "1.20.3"
+      ],
+      "cards": [
+        "Akamatsu Mem Chip",
+        "Endless Hunger",
+        "Corroder",
+        "Ansel 1.0"
+      ],
+      "position": "Runner's turn. Akamatsu Mem Chip, Endless Hunger (4 MU) and Corroder (1 MU) are installed: 5 of 5 MU used. HQ is protected by one rezzed Ansel 1.0.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner runs HQ, encounters Ansel 1.0 and breaks nothing. With the first subroutine the Corp trashes Akamatsu Mem Chip. The Runner, now over the memory limit, chooses to trash Corroder."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Akamatsu Mem Chip)",
+          "equals": "heap"
+        },
+        {
+          "observe": "chooser(trash)",
+          "equals": "runner",
+          "why": "The Runner controls every program that could go, so the Runner chooses the set (10.3.1e)."
+        },
+        {
+          "observe": "zone(Corroder)",
+          "equals": "heap"
+        },
+        {
+          "observe": "installed(Endless Hunger)",
+          "equals": true
+        },
+        {
+          "observe": "runner.memoryLimit",
+          "equals": 4
+        },
+        {
+          "observe": "runner.memoryUsed",
+          "equals": 4
+        }
+      ],
+      "note": "jinteki trashes the hardware with a test hook; here Ansel 1.0's first subroutine trashes it."
+    },
+    {
+      "id": "trash-existing-programs-not-enough-test",
+      "example": "trash-existing-programs-not-enough-test",
+      "confidence": "derived",
+      "rules": [
+        "10.3.1e",
+        "1.20.3"
+      ],
+      "cards": [
+        "Box-E",
+        "Endless Hunger",
+        "Corroder",
+        "Dagger",
+        "Ansel 1.0"
+      ],
+      "position": "Runner's turn. Box-E, Endless Hunger (4 MU), Corroder (1 MU) and Dagger (1 MU) are installed: 6 of 6 MU used. HQ is protected by one rezzed Ansel 1.0.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner runs HQ, encounters Ansel 1.0 and breaks nothing. With the first subroutine the Corp trashes Box-E. The Runner, now 2 MU over the memory limit, chooses to trash Corroder and Dagger."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Box-E)",
+          "equals": "heap"
+        },
+        {
+          "observe": "zone(Corroder)",
+          "equals": "heap"
+        },
+        {
+          "observe": "zone(Dagger)",
+          "equals": "heap"
+        },
+        {
+          "observe": "installed(Endless Hunger)",
+          "equals": true
+        },
+        {
+          "observe": "runner.memoryLimit",
+          "equals": 4
+        },
+        {
+          "observe": "runner.memoryUsed",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "trash-previous-consoles-test",
+      "example": "trash-previous-consoles-test",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "8.1.4e",
+        "10.3.1d"
+      ],
+      "cards": [
+        "Mirror",
+        "Assimilator",
+        "Hunting Grounds",
+        "Box-E"
+      ],
+      "position": "Runner's turn, 4 clicks. Mirror, Assimilator and Hunting Grounds are installed. The top 3 cards of the stack are copies of Box-E.",
+      "steps": [
+        {
+          "label": "facedown",
+          "do": "The Runner uses Hunting Grounds' trash ability, installing the top 3 cards of the stack facedown."
+        },
+        {
+          "label": "faceup",
+          "do": "The Runner uses Assimilator to turn one of the facedown cards faceup."
+        }
+      ],
+      "expect": [
+        {
+          "at": "facedown",
+          "observe": "installed(Mirror)",
+          "equals": true,
+          "why": "Facedown Runner cards have no subtypes (8.1.4a), so none is a console yet."
+        },
+        {
+          "at": "facedown",
+          "observe": "runner.memoryLimit",
+          "equals": 6
+        },
+        {
+          "at": "faceup",
+          "observe": "zone(Mirror)",
+          "equals": "heap",
+          "why": "Box-E is now the console that became active most recently; Mirror is trashed (10.3.1d)."
+        },
+        {
+          "at": "faceup",
+          "observe": "runner.memoryLimit",
+          "equals": 6,
+          "why": "4, plus 2 from the faceup Box-E."
+        },
+        {
+          "at": "faceup",
+          "observe": "runner.clicks",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "expend-costs-reveal-the-discarded-card",
+      "example": "expend-costs-reveal-the-discarded-card",
+      "confidence": "derived",
+      "rules": [
+        "1.21.3",
+        "1.16"
+      ],
+      "cards": [
+        "Hyoubu Institute: Absolute Clarity",
+        "Slash and Burn Agriculture",
+        "Ice Wall"
+      ],
+      "position": "Corp's turn, 3 clicks. The Corp's identity is Hyoubu Institute: Absolute Clarity. HQ is protected by one unrezzed Ice Wall with no counters. Slash and Burn Agriculture is in HQ. The Corp has 5 credits and has revealed no card this turn.",
+      "steps": [
+        {
+          "label": "expend",
+          "do": "The Corp uses Slash and Burn Agriculture's ability from HQ, choosing Ice Wall."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Slash and Burn Agriculture)",
+          "equals": "archives"
+        },
+        {
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 2
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "5, less 1, plus 1 from Hyoubu Institute: the cost reveals the card."
+        },
+        {
+          "observe": "corp.clicks",
+          "equals": 2
+        }
+      ]
+    }
+  ]
+}
