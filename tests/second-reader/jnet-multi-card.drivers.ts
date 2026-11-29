@@ -117,7 +117,7 @@ function masterwork(r: Report, order: string[]): void {
   r.snap("install", s);
   const use = usable(s);
   r.fact("legal(use)", Boolean(use), "use");
-  if (use) s = go(raw(s, use), (x) => !x.pendingChoice, ["done"], spy);
+  if (use) s = go(raw(s, use), (x) => !x.pendingChoice, [], spy);
   r.snap("use", s);
 }
 
@@ -207,7 +207,7 @@ export const drivers: Record<string, Driver> = {
     s = go(
       raw(s, { type: "play_event", cardId: labor! }),
       idle,
-      [meeting!, gamble!, "done"],
+      [meeting!, gamble!],
       spy,
     );
     r.fact("runner.stack", s.runner.deck.length, "first");
@@ -243,12 +243,7 @@ export const drivers: Record<string, Driver> = {
     debug("at mill:", what(s));
     const steal = legal(s, "steal_agenda");
     if (steal)
-      s = go(
-        raw(s, steal),
-        (x) => !x.pendingChoice,
-        [chip, other, "done"],
-        spy,
-      );
+      s = go(raw(s, steal), (x) => !x.pendingChoice, [chip, other], spy);
     s = toAccessOf(s, suite, ["accept"]);
     s = go(s, idle, ["accept"], spy);
     if (s.cards[chip]?.zone !== s.cards[other]?.zone) {
