@@ -13,6 +13,7 @@ import {
   noteCorpCardAddedToArchives,
   noteFirstCorpCardTrashEachTurn,
   noteTrashMatchingRunnerIdentityFaction,
+  noteFirstInstalledTrashForReaver,
 } from "../../state/hostingAndTrash/trashHooks.js";
 import type { GameState } from "../../state/types/game.js";
 import { onInstalledCorpCardTrashed } from "../../state/cardFlags/staticFlags.js";
@@ -261,6 +262,9 @@ export function noteCorpCardTrashedToArchives(
   }
   if (wasInstalled) {
     onInstalledCorpCardTrashed(state, card, wasRezzed);
+    // Reaver: "you trash an installed card" includes the Corp's installed
+    // cards the Runner trashes (CR 1.14.5a).
+    if (trashedBy === "runner") noteFirstInstalledTrashForReaver(state);
     if (trashedBy === "runner") {
       const serverId = zoneBefore.split(
         ":",

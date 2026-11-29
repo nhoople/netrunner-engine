@@ -4,6 +4,7 @@
  * `base` is added before count × per.
  * A total of 0 or less does not happen; the caller skips it.
  */
+import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import type { GameState } from "../../state/types/game.js";
 import type { Side } from "../../state/types/shared.js";
 import { badPublicityConsidered } from "../../state/cardFlags/cardDeclarations.js";
@@ -68,8 +69,10 @@ function tallyCount(
     }
     case "hq_cards":
       return state.corp.hand.length;
+    // "Tags the Runner has" counts tags they are considered to have
+    // (CR 1.9.4; MCA Informant).
     case "runner_tags":
-      return state.runner.tags;
+      return effectiveRunnerTags(state);
     case "runner_grip":
       return state.runner.hand.length;
     case "runner_score":
@@ -122,6 +125,24 @@ function tallyCount(
         for (const id of server.ice) {
           const c = state.cards[id];
           if (c?.rezzed && (c.subtypes ?? []).includes(tally.subtype ?? "")) {
+            n += 1;
+          }
+        }
+      }
+      return n;
+    }
+    case "rezzed_subtype": {
+      // CFC Excavation Contract: "each rezzed bioroid" is any rezzed Corp
+      // card with the subtype, ice, assets and upgrades alike (CR 1.2.1).
+      const sub = (tally.subtype ?? "").toLowerCase();
+      let n = 0;
+      for (const server of Object.values(state.servers)) {
+        for (const id of [...server.ice, ...server.root]) {
+          const c = state.cards[id];
+          if (
+            c?.rezzed &&
+            (c.subtypes ?? []).some((s) => s.toLowerCase() === sub)
+          ) {
             n += 1;
           }
         }

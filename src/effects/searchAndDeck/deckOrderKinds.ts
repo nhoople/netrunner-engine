@@ -18,8 +18,8 @@ import { CR } from "../../timing/labels.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
-import { runnerWinsOnEmptyRnd } from "../../state/setupAndEnd/emptyRnd.js";
 import { random } from "../../state/rng.js";
+import { moveCard } from "../../state/zones.js";
 import {
   trashCard,
   controllerOf,
@@ -579,26 +579,27 @@ export function applyDeckOrderKinds(
     }
 
     case "resolve_reeducation": {
-      const cardIds = (action as { cardIds: string[] }).cardIds ?? [];
-      const x = cardIds.length;
-      for (const id of cardIds) {
-        if (!state.corp.hand.includes(id)) continue;
-        state.corp.hand = state.corp.hand.filter((h) => h !== id);
-        const c = state.cards[id]!;
-        c.zone = "corp:rd";
-        state.corp.deck.push(id);
+      if (action.runnerX === undefined) {
+        const cardIds = (action.cardIds ?? []).filter((id) =>
+          state.corp.hand.includes(id),
+        );
+        for (const id of cardIds) moveCard(state, id, "corp:rd");
+        const n = cardIds.length;
+        log(
+          state,
+          `Reeducation — Corp adds ${n} to R&D bottom and draws ${n}.`,
+        );
+        // Draw through the draw procedure (CR 8.4.2). Drawing from an empty
+        // R&D loses the game (CR 1.7.2c). Then the Runner's part.
+        return evalEffect(
+          ctx,
+          fx.seq(
+            ...(n > 0 ? [fx.draw("corp", n)] : []),
+            fx.do({ kind: "resolve_reeducation", cardIds: [], runnerX: n }),
+          ),
+        );
       }
-      let drawn = 0;
-      for (let i = 0; i < x; i++) {
-        if (state.corp.deck.length === 0) break;
-        const top = state.corp.deck.shift()!;
-        const c = state.cards[top]!;
-        c.zone = "corp:hq";
-        state.corp.hand.push(top);
-        drawn += 1;
-      }
-      log(state, `Reeducation — Corp adds ${x} to R&D bottom and draws ${x}.`);
-      if (drawn < x) runnerWinsOnEmptyRnd(state);
+      const x = action.runnerX;
       if (x > 0 && state.runner.hand.length >= x) {
         // Runner adds X random grip to bottom of stack.
         const grip = [...state.runner.hand];
@@ -641,14 +642,9 @@ export function applyDeckOrderKinds(
       const source = state.cards[sourceId];
       if (!source) return { ok: true };
       const n = source.powerCounters ?? 0;
-      for (let i = 0; i < n; i++) {
-        if (state.runner.deck.length === 0) break;
-        const top = state.runner.deck.shift()!;
-        const c = state.cards[top]!;
-        c.zone = "runner:grip";
-        state.runner.hand.push(top);
-      }
-      log(state, `Bug-Out Bag — draw ${n}, then trash.`);
+      // The draw goes through the draw procedure (CR 8.4.2).
+      const drew = n > 0 ? drawCards(state, "runner", n) : 0;
+      log(state, `Bug-Out Bag — draw ${drew}, then trash.`);
       if (state.runner.installed.includes(sourceId)) {
         trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       }

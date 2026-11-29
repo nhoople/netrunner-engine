@@ -25,6 +25,7 @@ const CREDIT_TALLY_COUNTS = [
   "installed_corp_advanced",
   "installed_resource_subtype",
   "rezzed_ice_subtype",
+  "rezzed_subtype",
   "copies_in_runner_heap",
   "ice_protecting_source_server",
   "clicks_remaining",

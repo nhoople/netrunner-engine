@@ -608,12 +608,12 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         // Mass-Driver: first N subs of this encounter do not resolve.
         if (
-          typeof s.turn.massDriverSkipSubsNextEncounter === "number" &&
-          s.turn.massDriverSkipSubsNextEncounter > 0 &&
+          typeof runState.massDriverSkipSubsNextEncounter === "number" &&
+          runState.massDriverSkipSubsNextEncounter > 0 &&
           runState.encounter
         ) {
-          const n = s.turn.massDriverSkipSubsNextEncounter;
-          s.turn.massDriverSkipSubsNextEncounter = 0;
+          const n = runState.massDriverSkipSubsNextEncounter;
+          runState.massDriverSkipSubsNextEncounter = 0;
           const broken = runState.encounter.broken ?? [];
           runState.encounter.broken = broken;
           for (let i = 0; i < Math.min(n, broken.length); i++) {

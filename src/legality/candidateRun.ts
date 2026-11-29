@@ -45,6 +45,7 @@ import {
   subroutineBreakBlock,
   subroutineBrokenByRunner,
   subroutinesBrokenByRunnerCount,
+  encounterFullyBrokenBy,
 } from "../state/turnAndActions/break.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import type { PaidAbilityWindow } from "../state/types/abilities.js";
@@ -264,6 +265,12 @@ export function addPaidWindowCandidates(
         if (ab.requireFullyBrokenThisEncounter) {
           const enc = state.run?.encounter;
           if (!enc?.fullyBrokenByRunner) continue;
+        }
+        if (
+          ab.requireFullyBrokenBySourceThisEncounter &&
+          !encounterFullyBrokenBy(state.run?.encounter, cardId)
+        ) {
+          continue;
         }
         if (ab.requireInstalledThisTurn) {
           if (!(state.turn.installedThisTurn ?? []).includes(cardId)) continue;

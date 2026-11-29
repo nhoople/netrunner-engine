@@ -88,6 +88,8 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
       requireAttackingMark: a.requireAttackingMark,
       requireBrokenSubThisEncounter: a.requireBrokenSubThisEncounter,
       requireFullyBrokenThisEncounter: a.requireFullyBrokenThisEncounter,
+      requireFullyBrokenBySourceThisEncounter:
+        a.requireFullyBrokenBySourceThisEncounter,
       requireSufferedCorpDamageThisTurn: a.requireSufferedCorpDamageThisTurn,
       requireSufferedMeatDamageThisTurn: a.requireSufferedMeatDamageThisTurn,
       requireSufferedAnyDamageThisTurn: a.requireSufferedAnyDamageThisTurn,
@@ -556,6 +558,9 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
     card.onCorpBasicClickForCreditOrDraw = structuredClone(
       def.onCorpBasicClickForCreditOrDraw,
     );
+  }
+  if (def.onSuccessfulRunOnServer) {
+    card.onSuccessfulRunOnServer = def.onSuccessfulRunOnServer;
   }
   if (def.onSuccessfulRunOncePerTurn) {
     card.onSuccessfulRunOncePerTurn = true;

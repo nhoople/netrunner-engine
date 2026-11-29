@@ -199,6 +199,9 @@ export function emptyTurnBookkeeping(
       prev?.runnerStoleOrTrashedCorpCardLastTurn ?? false,
     runnerTrashedCorpCardThisTurn: false,
     runnerTrashedCorpCardLastTurn: prev?.runnerTrashedCorpCardLastTurn ?? false,
+    runnerTrashedAccessedCardThisTurn: false,
+    runnerTrashedAccessedCardLastTurn:
+      prev?.runnerTrashedAccessedCardLastTurn ?? false,
     firstRunnerStoleOrTrashedUsedThisTurn: false,
     firstRunnerStoleOrTrashedMetPending: false,
     firstAgendaScoredOrStolenUsedThisTurn: false,
@@ -449,6 +452,8 @@ export function beginCorpTurnFlags(state: GameState): void {
     runnerStoleOrTrashedCorpCardLastTurn:
       state.turn.runnerStoleOrTrashedCorpCardThisTurn,
     runnerTrashedCorpCardLastTurn: state.turn.runnerTrashedCorpCardThisTurn,
+    runnerTrashedAccessedCardLastTurn:
+      state.turn.runnerTrashedAccessedCardThisTurn ?? false,
     pendingBioroidRezDiscount: 0,
     skipDiscardThisTurn: false,
     lastAdvancementTargetId: null,
@@ -545,6 +550,8 @@ export function beginRunnerTurnFlags(state: GameState): void {
     runnerStoleOrTrashedCorpCardLastTurn:
       state.turn.runnerStoleOrTrashedCorpCardThisTurn,
     runnerTrashedCorpCardLastTurn: state.turn.runnerTrashedCorpCardThisTurn,
+    runnerTrashedAccessedCardLastTurn:
+      state.turn.runnerTrashedAccessedCardThisTurn ?? false,
     lastRunPassedUnrezzedIceIds: state.turn.lastRunPassedUnrezzedIceIds,
     runnerMadeRunLastTurn: state.turn.runnerMadeRunThisTurn,
     runnerInstalledResourceLastTurn: state.turn.runnerInstalledResourceThisTurn,

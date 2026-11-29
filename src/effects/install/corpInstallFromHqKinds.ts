@@ -1205,7 +1205,9 @@ export function applyCorpInstallFromHqKinds(
       const looked = state.turn.rdLookedCards.filter((id) => id !== cardId);
       state.turn.rdLookedCards = [];
       const card = state.cards[cardId]!;
-      card.faceup = card.type === "agenda" ? false : true;
+      // A Corp card is installed facedown and unrezzed, so the Runner does
+      // not see it (CR 8.5.2, 10.2.2a).
+      card.faceup = false;
       card.zone = `server:${serverId}:root`;
       state.servers[serverId]!.root.push(cardId);
       for (const id of looked.reverse()) {
@@ -1215,7 +1217,8 @@ export function applyCorpInstallFromHqKinds(
       }
       log(
         state,
-        `Psychokinesis — install ${card.title} in ${serverId}; return rest to R&D.`,
+        // Both seats read the log; the card is facedown (CR 10.2.2a).
+        `Psychokinesis — install a card in ${serverId}; return rest to R&D.`,
       );
       return { ok: true };
     }

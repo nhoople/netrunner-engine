@@ -320,6 +320,12 @@ export type OtherPrimitive =
       thenIfBroke?: Effect;
     }
   | {
+      /** Make a run on one of `servers`, with no Decline (Deuces Wild). */
+      kind: "run_server";
+      servers:
+        "any" | "central" | "hq_rd" | "rd" | "hq" | "archives" | "remote";
+    }
+  | {
       kind: "may_start_run";
       servers:
         "any" | "central" | "hq_rd" | "rd" | "hq" | "archives" | "remote";

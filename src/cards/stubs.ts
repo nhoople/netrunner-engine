@@ -983,13 +983,22 @@ function hostServerRezSpenders(
   if (!host || !target || payCost <= 0) return [];
   const inRoot = host.root.includes(cardId);
   if (inRoot ? target.type !== "asset" : target.type !== "ice") return [];
+  // Khondi Plaza: "Use these credits to rez ice protecting this server"
+  // (CR 1.10.4b): ice only, not an asset in the root.
+  const iceProtecting = !inRoot && target.type === "ice";
   const spenders: CardInstance[] = [];
   for (const id of host.root) {
     if (abilitiesSuppressed(state, id)) continue;
     const up = state.cards[id];
-    if (!up?.recurringSpendFor?.includes("rez_host_server")) continue;
-    if (!up.rezzed) continue;
-    spenders.push(up);
+    const purposes = up?.recurringSpendFor ?? [];
+    if (
+      !purposes.includes("rez_host_server") &&
+      !(iceProtecting && purposes.includes("rez_ice_protecting_this_server"))
+    ) {
+      continue;
+    }
+    if (!up!.rezzed) continue;
+    spenders.push(up!);
   }
   return spenders;
 }

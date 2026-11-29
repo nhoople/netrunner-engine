@@ -52,7 +52,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.0");
+  assertCardsPinnedTag("v1.148.1");
 });
 
 describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
@@ -1526,7 +1526,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       accessingCardId: null,
     };
     noteEncounterAnyIceOncePerTurn(s);
-    expect(s.turn.encounterAnyIceHookFiredThisTurn).toBe(true);
+    // Marking does not use it; resolving its optional part does (CR 9.6.9d).
+    expect(s.turn.encounterAnyIceUsedIds ?? []).toEqual([]);
     expect(s.run?.firstEncounteredIceId).toBe("iw-1");
     expect(s.turn.encounterAbilityPending).toEqual([
       expect.objectContaining({

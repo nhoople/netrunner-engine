@@ -5,8 +5,12 @@
  */
 export type ShufflePrimitive =
   | { kind: "shuffle_hq_to_rd"; amount: number }
-  /** The Corp chooses up to `amount` cards in Archives; R&D is shuffled. */
-  | { kind: "shuffle_archives_to_rd"; amount: number }
+  /**
+   * The Corp chooses up to `amount` cards in Archives; R&D is shuffled.
+   * `exactly`: the text names no "up to", so the Corp shuffles `amount`, or
+   * as many as Archives holds (Preemptive Action; CR 1.15.2e).
+   */
+  | { kind: "shuffle_archives_to_rd"; amount: number; exactly?: boolean }
   /**
    * Internal: shuffle up to `remaining` installed Runner cards into the stack
    * (Corp chooses; Neurostasis).

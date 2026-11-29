@@ -440,6 +440,7 @@ export function installRunner(
     });
     return ok(state);
   }
+  if (card.installCostX) card.installCostXPaid = state.turn.installCostX ?? 0;
   let cost = card.installCostX
     ? (state.turn.installCostX ?? 0)
     : runnerInstallCost(state, card, destination);

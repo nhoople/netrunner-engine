@@ -7,6 +7,7 @@ import { CR } from "../labels.js";
 import {
   printedSubroutineBrokenByRunner,
   encounterFullyBrokenByRunner,
+  encounterFullyBrokenBy,
   subroutinesBrokenByRunnerCount,
 } from "../../state/turnAndActions/break.js";
 import {
@@ -221,13 +222,19 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
             } else if (ice.rezzed && !passReplaced) {
               runState.lastPassedRezzedIceId = iceId;
               notePassRezzedIce(s);
-              // Mass-Driver: fully break → next encounter first N subs do not resolve.
-              if (runState.encounter?.fullyBrokenByRunner) {
+              // Mass-Driver: when this program fully breaks a piece of ice,
+              // the first N subs of the next encounter this run do not
+              // resolve (CR 6.5.7b: only when it broke every subroutine).
+              {
                 for (const rid of [...s.runner.installed]) {
                   const br = s.cards[rid];
                   const n = br?.fullyBreakNextEncounterFirstNSubsDoNotResolve;
-                  if (typeof n === "number" && n > 0) {
-                    s.turn.massDriverSkipSubsNextEncounter = n;
+                  if (
+                    typeof n === "number" &&
+                    n > 0 &&
+                    encounterFullyBrokenBy(runState.encounter, rid)
+                  ) {
+                    runState.massDriverSkipSubsNextEncounter = n;
                     s.log.push(
                       `${br!.title} — first ${n} sub(s) of next encounter this run do not resolve.`,
                     );
@@ -239,12 +246,15 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 !runState.passReplacedByEncounterEnd &&
                 !s.turn.inversificatorSwapUsedThisTurn &&
                 !s.pendingChoice &&
-                runState.encounter?.fullyBrokenByRunner &&
-                runState.encounter.iceId === iceId
+                runState.encounter?.iceId === iceId
               ) {
                 for (const rid of [...s.runner.installed]) {
                   const br = s.cards[rid];
                   if (!br?.inversificatorSwapIceAfterFullyBrokeOncePerTurn) {
+                    continue;
+                  }
+                  // "this program fully broke that ice" (CR 6.5.7b).
+                  if (!encounterFullyBrokenBy(runState.encounter, rid)) {
                     continue;
                   }
                   if (abilitiesSuppressed(s, rid)) continue;

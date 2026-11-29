@@ -1,21 +1,21 @@
 {
-  "cardsPin": "v1.148.0",
+  "cardsPin": "v1.148.1",
   "counts": {
-    "cardDefFlags": 603,
-    "cardDefBoolean": 333,
+    "cardDefFlags": 604,
+    "cardDefBoolean": 334,
     "cardDefNumber": 270,
-    "schemaProperties": 857,
+    "schemaProperties": 859,
     "schemaByType": {
       "$ref": 1,
-      "any": 3,
+      "any": 4,
       "array": 16,
-      "boolean": 332,
+      "boolean": 333,
       "integer": 269,
       "object": 222,
       "oneOf": 1,
       "string": 13
     },
-    "entries": 866,
+    "entries": 868,
     "withKindBuildingReader": 52,
     "unread": 14,
     "unset": 18
@@ -2153,6 +2153,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/programHardwareInstall.ts#noteInstalledThisTurn",
+          "kinds": []
+        },
+        {
           "site": "src/state/turnAndActions/break.ts#breakActionCost",
           "kinds": []
         },
@@ -3430,13 +3434,14 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 15,
+      "cardCount": 16,
       "cards": [
         "another-day-another-paycheck",
         "corporate-grant",
         "corporate-scandal",
         "employee-strike",
         "freedom-through-equality",
+        "government-investigations",
         "hacktivist-meeting",
         "interdiction",
         "itinerant-protesters",
@@ -3463,7 +3468,7 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 20,
+      "cardCount": 19,
       "cards": [
         "cerebral-static",
         "clones-are-not-people",
@@ -3472,7 +3477,6 @@
         "door-to-door",
         "enforced-curfew",
         "enhanced-login-protocol",
-        "government-investigations",
         "housekeeping",
         "kill-switch",
         "lag-time",
@@ -10910,12 +10914,11 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 5,
+      "cardCount": 4,
       "cards": [
         "aggressive-trendsetting",
         "ar-enhanced-security",
         "demolisher",
-        "nbn-controlling-the-message",
         "solidarity-badge"
       ],
       "setVia": [],
@@ -13099,6 +13102,25 @@
       ],
       "kinds": []
     },
+    "onSuccessfulRunOnServer": {
+      "cardDef": "other",
+      "schema": "any",
+      "flag": false,
+      "cardCount": 1,
+      "cards": [
+        "alice-merchant-clan-agitator"
+      ],
+      "setVia": [
+        "declaration"
+      ],
+      "readers": [
+        {
+          "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve.queueSuccessfulRun",
+          "kinds": []
+        }
+      ],
+      "kinds": []
+    },
     "onSuccessfulRunOnThisServer": {
       "cardDef": "other",
       "schema": "object",
@@ -15272,14 +15294,36 @@
       ],
       "kinds": []
     },
+    "playRequiresRunnerTrashedAccessedCardLastTurn": {
+      "cardDef": "boolean",
+      "schema": "boolean",
+      "flag": true,
+      "cardCount": 1,
+      "cards": [
+        "hellion-beta-test"
+      ],
+      "setVia": [
+        "declaration"
+      ],
+      "readers": [
+        {
+          "site": "src/actions/play.ts#playOperation",
+          "kinds": []
+        },
+        {
+          "site": "src/legality/candidateClicks.ts#playRestrictionOk",
+          "kinds": []
+        }
+      ],
+      "kinds": []
+    },
     "playRequiresRunnerTrashedCorpCardLastTurn": {
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 5,
+      "cardCount": 4,
       "cards": [
         "hangeki",
-        "hellion-beta-test",
         "riot-suppression",
         "threat-assessment",
         "wake-up-call"
@@ -16225,6 +16269,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/cardFlags/cardDeclarations.ts#resolveDeclaration",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits",
           "kinds": []
         },
@@ -16778,10 +16826,6 @@
       "readers": [
         {
           "site": "src/legality/checkpointHookMarks.ts#markDrawConditionals",
-          "kinds": []
-        },
-        {
-          "site": "src/timing/graph/runEndsSteps.ts#RUN_ENDS_STEP_DEFS.onResolve",
           "kinds": []
         }
       ],
@@ -18095,6 +18139,10 @@
         },
         {
           "site": "src/actions/installRunner.ts#installRunner",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/paidAbility.ts#noteProgramUsedThisRun",
           "kinds": []
         },
         {
@@ -19921,6 +19969,10 @@
           "kinds": []
         },
         {
+          "site": "src/actions/rez.ts#bioroidRezDiscount",
+          "kinds": []
+        },
+        {
           "site": "src/actions/rez.ts#derezCostTargets",
           "kinds": []
         },
@@ -20291,10 +20343,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onFullBreak",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
           "kinds": []
         },
@@ -20536,7 +20584,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onFullBreak",
+          "site": "src/state/cardFlags/cardDeclarations.ts#noteSubroutineBrokenOnApIce",
           "kinds": []
         }
       ],
@@ -21973,11 +22021,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#noteApproachIce",
+          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
+          "site": "src/state/cardFlags/cardDeclarations.ts#noteSubroutineBrokenOnApIce",
           "kinds": []
         },
         {
@@ -23573,6 +23621,10 @@
         },
         {
           "site": "src/actions/installRunner.ts#runnerInstallCost",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/paidAbility.ts#noteProgramUsedThisRun",
           "kinds": []
         },
         {

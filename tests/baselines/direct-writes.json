@@ -136,7 +136,7 @@
     "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts": {
       "deck": 2,
       "discardPile": 2,
-      "hand": 3,
+      "hand": 2,
       "removedFromGame": 6,
       "zone": 3
     },
@@ -251,10 +251,10 @@
       "zone": 10
     },
     "src/effects/searchAndDeck/deckOrderKinds.ts": {
-      "deck": 43,
+      "deck": 40,
       "discardPile": 1,
-      "hand": 19,
-      "zone": 31
+      "hand": 16,
+      "zone": 28
     },
     "src/effects/searchAndDeck/draw.ts": {
       "deck": 3,
@@ -269,12 +269,12 @@
       "zone": 4
     },
     "src/effects/searchAndDeck/searchAndShuffleKinds.ts": {
-      "deck": 23,
+      "deck": 21,
       "discardPile": 7,
-      "hand": 10,
+      "hand": 8,
       "rezzed": 1,
       "root": 1,
-      "zone": 19
+      "zone": 17
     },
     "src/effects/searchAndDeck/searchKinds.ts": {
       "deck": 17,
@@ -405,10 +405,7 @@
       "rezzed": 1
     },
     "src/timing/graph/runEndsSteps.ts": {
-      "deck": 1,
-      "hand": 1,
-      "rezzed": 1,
-      "zone": 1
+      "rezzed": 1
     },
     "src/timing/graph/runnerTurnSteps.ts": {
       "rezzed": 1

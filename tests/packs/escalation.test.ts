@@ -17,7 +17,7 @@ describe("escalation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.0");
+      assertCardsPinnedTag("v1.148.1");
     });
 
     describe("Escalation v1.124.0 set-complete", () => {
@@ -52,7 +52,7 @@ describe("escalation", () => {
         expect(getCardDef("fairchild-3-0").bioroidBreakMaxSubs).toBe(3);
         expect(
           getCardDef("hellion-beta-test")
-            .playRequiresRunnerTrashedCorpCardLastTurn,
+            .playRequiresRunnerTrashedAccessedCardLastTurn,
         ).toBe(true);
         expect(
           getCardDef("jinteki-potential-unleashed")

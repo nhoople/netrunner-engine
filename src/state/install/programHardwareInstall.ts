@@ -6,6 +6,7 @@
 import { evalEffect } from "../../effects/eval.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
+import { addBreakerStrengthBoostThisRun } from "../continuous/lingeringEffects.js";
 import { maybeFireCompanionInstallOrSpendCredits } from "../triggers/companionHooks.js";
 import { noteJobConnectionOrHardwareInstalled } from "./firstInstallDiscount.js";
 import type { GameState } from "../types/game.js";
@@ -60,6 +61,19 @@ export function noteInstalledThisTurn(
   state.turn.installedThisTurn.push(installedId);
   const card = state.cards[installedId];
   if (!card || card.side !== "runner") return;
+  // Lean and Mean: "all icebreakers have +2 strength during this run"
+  // covers an icebreaker installed during the run (CR 9.10.1, 1.2.1).
+  const allBreakers = state.run?.allIcebreakersStrengthBonus;
+  if (
+    allBreakers &&
+    (Boolean(card.breaker) || (card.subtypes ?? []).includes("icebreaker"))
+  ) {
+    addBreakerStrengthBoostThisRun(state, {
+      createdBy: allBreakers.createdBy,
+      breakerId: installedId,
+      amount: allBreakers.amount,
+    });
+  }
   if (!["program", "hardware", "resource"].includes(card.type)) return;
 
   // Corporate Grant: first Runner install each turn → Corp loses N¢.

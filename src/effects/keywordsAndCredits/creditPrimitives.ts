@@ -3,6 +3,7 @@
  * and then add credits stay in eval.ts.
  */
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { noteCorpAbilityCausedRunnerCreditLossOrSpend } from "../../state/keywordsAndCredits/corpCausedCreditLoss.js";
 import {
   emptyRunnerCreditPool,
@@ -57,15 +58,17 @@ export function applyCreditPrimitive(
       if (amount > 0 && side === "corp") {
         maybeFireZwickyCreditsGained(state, sourceId);
         onCorpAbilityGainedCredits(state);
-        // NASX: whenever the Corp gains credits through a card ability,
-        // including NASX's own (printed text; CR 1.2.1). One offer per
-        // gain instance (CR 9.12.2b when the gain is a single instruction).
+        // NASX: whenever the Corp gains credits through a card ability
+        // other than NASX's own (CR 1.2.1). One offer per gain instance
+        // (CR 9.12.2b when the gain is a single instruction).
         for (const server of Object.values(state.servers)) {
           for (const id of server.root) {
             const nasx = state.cards[id];
             if (
+              id === sourceId ||
               !nasx?.rezzed ||
-              !nasx.nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower
+              !nasx.nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower ||
+              abilitiesSuppressed(state, id)
             ) {
               continue;
             }

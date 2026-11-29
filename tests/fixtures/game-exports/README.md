@@ -57,3 +57,5 @@ Engine PF-S3c records two new turn facts: that the Runner took the basic run act
 encountered a piece of ice this turn (Scrubbed's first ice each turn). The fixture's HQ run
 sets both, so the replayed state differs from the one before only in those two fields;
 only the hash was updated.
+
+Engine PF-S3e (the printed-text sweep S3i and S3j fixes) records "the first time each turn" for Obelus (`esObelusRunEndUsed`, the first successful HQ or R&D run end) and MaW (`mawFiredThisTurn`, the first access the Runner leaves alone) when that event happens, whether or not the card is installed (CR 9.3.2b, 9.6.5b). The fixture's HQ run sets both to true; with those two fields set back, the replayed state hashes to the old final hash, so only the hash was updated.

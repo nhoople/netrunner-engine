@@ -110,6 +110,17 @@
         "cardDefFlags": 603
       },
       "reason": "PF-S3d: Advanced Assembly Lines prints a mandatory install from HQ, and may_install_from_hq_paying_costs offers a Decline, so it gets install_from_hq_paying_costs (a one-card kind for now; Bioroid Work Crew and Red Level Clearance print the same mandatory install and can use it when area 5 takes them). Jesminder Sareen's field is renamed (preventFirstTagEachRun). Known kinds: take_copies and resolve_mumbad_city_hall_alliance are gone (Localized Product Line and Mumbad City Hall search through chooseCards), and one engine follow-up, resolve_ice_subroutine, is new: a subroutine resolved by Ravana 1.0, Orion, Wormhole, Upayoga or Mycoweb now resolves as its own ice's (net 1526, as before)."
+    },
+    {
+      "date": "2026-11-28",
+      "engine": "v1.148.3",
+      "cards": "v1.148.1",
+      "counts": {
+        "knownPrimitiveKinds": 1527,
+        "oneCardKinds": 749,
+        "cardDefFlags": 604
+      },
+      "reason": "PF-S3e: Deuces Wild, Injection Attack and Spot the Prey print a mandatory run ('make a run', 'run any server'), and may_start_run offers a Decline, so they get run_server, the same server choice with no Decline (an engine kind their own kinds call; no card JSON names it yet). Hellion Beta Test's play condition is 'the Runner trashed a card while accessing it', which Hangeki's, Threat Assessment's and Riot Suppression's playRequiresRunnerTrashedCorpCardLastTurn does not say, so it gets playRequiresRunnerTrashedAccessedCardLastTurn. Alice Merchant's onSuccessfulRunOnServer (a server, not a flag) is not counted here. oneCardKinds falls to 749: Bioroid Work Crew now uses install_from_hq_paying_costs beside Advanced Assembly Lines."
     }
   ]
 }

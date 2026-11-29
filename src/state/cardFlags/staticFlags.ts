@@ -14,6 +14,7 @@ import { fireWouldTakeBadPublicity } from "../triggers/storedTriggers.js";
 import { fireFirstBadPublicityTake } from "../keywordsAndCredits/badPublicityHooks.js";
 import { onIceRezzed } from "./cardDeclarations.js";
 import {
+  activeRunnerCurrentIds,
   corpIceInstalledThisTurn,
   corpMaxIceInstallsPerTurnFromCurrents,
 } from "../continuous/currents.js";
@@ -61,10 +62,16 @@ export function onCorpDrew(state: GameState, count: number): void {
   const draws = (state.turn.corpDrawsThisTurn ?? 0) + 1;
   state.turn.corpDrawsThisTurn = draws;
   if (draws === 1) return;
-  for (const card of rezzedWith(
-    state,
-    "corpLosesCreditsOnNonFirstDrawThisTurn",
-  )) {
+  // System Outage is a Runner current, active in the play area (CR 1.8.3a,
+  // 3.7.1b), not a card in a server.
+  const sources = [
+    ...rezzedWith(state, "corpLosesCreditsOnNonFirstDrawThisTurn"),
+    ...activeRunnerCurrentIds(state)
+      .filter((id) => !abilitiesSuppressed(state, id))
+      .map((id) => state.cards[id]!)
+      .filter((card) => card.corpLosesCreditsOnNonFirstDrawThisTurn),
+  ];
+  for (const card of sources) {
     const n = card.corpLosesCreditsOnNonFirstDrawThisTurn ?? 0;
     if (n <= 0) continue;
     state.corp.credits = Math.max(0, state.corp.credits - n);

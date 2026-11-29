@@ -174,6 +174,8 @@ export function instantiateCard(
       def.playRequiresRunnerStoleOrTrashedCorpCardLastTurn,
     playRequiresRunnerTrashedCorpCardLastTurn:
       def.playRequiresRunnerTrashedCorpCardLastTurn,
+    playRequiresRunnerTrashedAccessedCardLastTurn:
+      def.playRequiresRunnerTrashedAccessedCardLastTurn,
     playRequiresCorpHasInstalledCard: def.playRequiresCorpHasInstalledCard,
     playRequiresAgendaStolenThisTurn: def.playRequiresAgendaStolenThisTurn,
     playRequiresFirstClick: def.playRequiresFirstClick,

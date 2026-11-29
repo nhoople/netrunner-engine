@@ -144,6 +144,11 @@ export interface CardTriggerHooks {
    */
   onSuccessfulRunOncePerTurn?: boolean;
   /**
+   * `onSuccessfulRun` is met only by a successful run on this server
+   * (Alice Merchant: Archives; CR 9.6.5c).
+   */
+  onSuccessfulRunOnServer?: "hq" | "rd" | "archives";
+  /**
    * Spinal Modem: when Corp succeeds a trace during a run, fire this Effect
    * (Runner identity / installed cards).
    */

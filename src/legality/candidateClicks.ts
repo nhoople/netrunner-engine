@@ -206,6 +206,12 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
   ) {
     return false;
   }
+  if (
+    card.playRequiresRunnerTrashedAccessedCardLastTurn &&
+    !state.turn.runnerTrashedAccessedCardLastTurn
+  ) {
+    return false;
+  }
   if (card.playRequiresRunnerHasInstalledHardwareOrNonVirtualResource) {
     const okTarget = state.runner.installed.some((id) => {
       const c = state.cards[id];
@@ -338,10 +344,12 @@ function corpIceInstallCost(
     const extra = diwan?.additionalCreditCostToInstallInChosenServer ?? 0;
     if (extra > 0 && diwan?.chosenServerId === server.id) cost += extra;
   }
+  // Network Exchange: only an installed, active copy raises the cost
+  // (CR 1.8.3a, 1.8.4a).
   if (server.ice.length > 0) {
-    for (const other of Object.values(state.cards)) {
-      if (!other || abilitiesSuppressed(state, other.id)) continue;
-      cost += other.iceNotInnermostInstallCostIncrease ?? 0;
+    for (const id of state.runner.installed) {
+      if (abilitiesSuppressed(state, id)) continue;
+      cost += state.cards[id]?.iceNotInnermostInstallCostIncrease ?? 0;
     }
   }
   if (

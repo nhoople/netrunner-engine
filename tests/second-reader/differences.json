@@ -1122,26 +1122,6 @@
   },
   {
     "batch": "cr-examples-ch9",
-    "case": "9.12.2b.ex3",
-    "observations": [
-      {
-        "key": "::counters(NASX,power)",
-        "expected": 4,
-        "engine": 3
-      },
-      {
-        "key": "::corp.credits",
-        "expected": 5,
-        "engine": 6
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "area": "area 11",
-    "note": "NASX lets the Corp spend up to 2 credits each time it gains credits from another card's ability. After the 1 credit gained for Ice Wall the engine offers a spend of 1 only, with 6 credits in the pool. Both instances do resolve separately, as the example says"
-  },
-  {
-    "batch": "cr-examples-ch9",
     "case": "9.12.3e.ex1",
     "observations": [
       {

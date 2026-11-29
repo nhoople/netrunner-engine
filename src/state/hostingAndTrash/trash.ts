@@ -305,6 +305,11 @@ function trashCorpCard(
     return;
   }
   maybeFireThreatOnTrash(state, cardId, trashedBy);
+  // Hellion Beta Test: "the Runner trashed a card while accessing it"
+  // (CR 7.1.5: a card the Runner is accessing may be trashed).
+  if (trashedBy === "runner" && state.run?.accessingCardId === cardId) {
+    state.turn.runnerTrashedAccessedCardThisTurn = true;
+  }
   const origin = {
     trashedBy,
     zoneBefore,

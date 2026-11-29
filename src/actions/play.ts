@@ -588,6 +588,15 @@ export function playOperation(
       [CR.playOperation],
     );
   }
+  if (
+    card.playRequiresRunnerTrashedAccessedCardLastTurn &&
+    !state.turn.runnerTrashedAccessedCardLastTurn
+  ) {
+    return fail(
+      "Play requires the Runner to have trashed a card while accessing it last turn.",
+      [CR.playOperation],
+    );
+  }
   if (card.playRequiresRunnerHasInstalledHardwareOrNonVirtualResource) {
     const okTarget = state.runner.installed.some((id) => {
       const c = state.cards[id];

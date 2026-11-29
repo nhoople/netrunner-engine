@@ -242,16 +242,21 @@ export function noteRunnerCardTrashedToHeap(
   }
   if (wasInstalled) {
     recomputeRunnerLink(state);
-    noteFirstInstalledTrashForReaver(state);
+    // Reaver: "you trash" is the Runner's trash only (CR 1.14.5a).
+    if (by === "runner") noteFirstInstalledTrashForReaver(state);
   }
 }
 
 /**
- * Reaver: first trash of an installed card each turn. Records the condition
- * for the next 10.3.1a scanner pass (phase 3). Does not mark pending here.
+ * Reaver: the Runner trashed an installed card, Runner or Corp. Only the
+ * first such trash each turn meets the condition, whether or not Reaver was
+ * installed then (CR 9.3.2b). Records the condition for the next 10.3.1a
+ * scanner pass (phase 3). Does not mark pending here.
  */
 export function noteFirstInstalledTrashForReaver(state: GameState): void {
-  if (state.turn.mlReaverDrawUsedThisTurn) return;
+  const first = !state.turn.runnerTrashedInstalledCardThisTurn;
+  state.turn.runnerTrashedInstalledCardThisTurn = true;
+  if (!first || state.turn.mlReaverDrawUsedThisTurn) return;
   if (state.turn.firstInstalledTrashMetPending) return;
   for (const rid of state.runner.installed) {
     if (abilitiesSuppressed(state, rid)) continue;

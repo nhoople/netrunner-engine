@@ -4,7 +4,10 @@
 import { noteRunnerClickDuringRun } from "../state/turnAndActions/clickHooks.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import { onFullBreak } from "../state/cardFlags/cardDeclarations.js";
+import {
+  noteSubroutineBrokenOnApIce,
+  onFullBreak,
+} from "../state/cardFlags/cardDeclarations.js";
 import { noteVacuousFullBreak } from "../timing/vacuousBreak.js";
 import { withCostCheckpoint } from "../legality/checkpoints.js";
 import {
@@ -418,6 +421,7 @@ export function finalizePendingSubroutineBreak(
     return ok(state);
   }
   markSubroutineBrokenByRunner(run.encounter, pending.subIndex);
+  noteSubroutineBrokenOnApIce(state, pending.iceId);
   log(
     state,
     `Break "${ice.subroutines?.[pending.subIndex]?.text ?? ""}" on bioroid ${ice.title} (CR ${CR.encounterBreakPaw.number}).`,
@@ -498,6 +502,7 @@ export function breakBioroidSubroutine(
     return ok(state);
   }
   markSubroutineBrokenByRunner(run.encounter, subIndex);
+  noteSubroutineBrokenOnApIce(state, run.encounter.iceId);
   log(
     state,
     `Runner spends [click] to break "${subs[subIndex].text}" on bioroid ${ice.title} (CR ${CR.encounterBreakPaw.number}, ${CR.spendClicks.number}).`,
@@ -592,6 +597,7 @@ export function breakBioroidSubroutines(
   for (const subIndex of uniq) {
     markSubroutineBrokenByRunner(run.encounter, subIndex);
   }
+  noteSubroutineBrokenOnApIce(state, run.encounter.iceId);
   run.lostClickToBreakThisRun = true;
   log(
     state,

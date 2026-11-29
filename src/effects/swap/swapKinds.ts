@@ -1060,7 +1060,11 @@ export function applySwapKinds(
           {
             id: "meta-ice",
             label: "Swap 2 other installed ice",
-            effect: fx.do({ kind: "may_swap_two_installed_ice" }),
+            // "2 other installed pieces of ice": not Metamorph (CR 1.2.1).
+            effect: fx.do({
+              kind: "may_swap_two_installed_ice",
+              otherThanSource: true,
+            }),
           },
           {
             id: "meta-nonice",
@@ -1148,28 +1152,36 @@ export function applySwapKinds(
         log(state, `Reshape — need 2 unrezzed ice.`);
         return { ok: true };
       }
-      const opts: { id: string; label: string; effect: Effect }[] = [];
-      for (let i = 0; i < ice.length; i++) {
-        for (let j = i + 1; j < ice.length; j++) {
-          const a = ice[i]!;
-          const b = ice[j]!;
-          opts.push({
-            id: `reshape:${a}:${b}`,
-            label: `Swap ${state.cards[a]!.title} and ${state.cards[b]!.title}`,
-            effect: fx.do({
-              kind: "swap_2_unrezzed_ice_resolve",
-              iceIdA: a,
-              iceIdB: b,
-            }),
-          });
+      // The Runner picks the two pieces of ice one at a time, each named by
+      // its place: unrezzed ice is facedown to the Runner (CR 10.2.2a).
+      const chosen = (action.cardIds ?? []).filter((id) => ice.includes(id));
+      if (chosen.length !== 2) {
+        if (ice.length === 2) {
+          return evalEffect(
+            ctx,
+            fx.do({ kind: "swap_2_unrezzed_ice", cardIds: ice }),
+          );
         }
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: ice,
+            count: 2,
+            purpose: "resume",
+            label: "swap",
+            resume: { kind: "swap_2_unrezzed_ice" },
+          }),
+        );
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: opts.slice(0, 24),
-      });
-      return { ok: true };
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "swap_2_unrezzed_ice_resolve",
+          iceIdA: chosen[0]!,
+          iceIdB: chosen[1]!,
+        }),
+      );
     }
 
     case "swap_2_unrezzed_ice_resolve": {
@@ -1181,7 +1193,8 @@ export function applySwapKinds(
       }
       log(
         state,
-        `Reshape — swap ${state.cards[a]?.title ?? a} and ${state.cards[b]?.title ?? b}.`,
+        // Both seats read the log; the ice is facedown to the Runner.
+        `Reshape — swap 2 pieces of unrezzed ice.`,
       );
       return { ok: true };
     }
@@ -1375,7 +1388,9 @@ export function applySwapKinds(
       return { ok: true };
     }
     case "may_swap_two_installed_ice": {
-      const ice = installedIceIds(state);
+      const ice = installedIceIds(state).filter(
+        (id) => !(action.otherThanSource && id === sourceId),
+      );
       if (ice.length < 2) {
         log(state, `Tenma Line — need 2 installed ice.`);
         return { ok: true };
@@ -1399,6 +1414,7 @@ export function applySwapKinds(
               effect: fx.do({
                 kind: "may_swap_two_installed_ice",
                 cardIds: [...picked, id],
+                ...(action.otherThanSource ? { otherThanSource: true } : {}),
               }),
             };
           }),

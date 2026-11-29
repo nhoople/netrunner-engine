@@ -1339,13 +1339,8 @@ export const drivers: Record<string, Driver> = {
     const enigma = b.ice("enigma", "rd");
     const [realloc] = b.hq("realloc");
     let s = raw(b.s, { type: "play_operation", cardId: realloc! });
-    // Each time NASX asks, the Corp spends as much as the engine allows, up to 2.
-    const spend = [
-      "nasx-power:2",
-      "nasx-power:1",
-      "nasx-power:2",
-      "nasx-power:1",
-    ];
+    // Each time NASX asks, the Corp spends 2, the most it may (CR 1.2.1).
+    const spend = ["nasx-power:2", "nasx-power:2"];
     s = go(s, idle, [wall, enigma, ...spend], (x) => {
       if (x.pendingChoice) debug("realloc:", what(x));
       return undefined;

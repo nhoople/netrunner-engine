@@ -42,13 +42,14 @@ export function noteEncounterAnyIceOncePerTurn(state: GameState): void {
     state.turn.iceEncounteredThisTurn = true;
     state.run.firstEncounteredIceId = encountered;
   }
-  if (state.turn.encounterAnyIceHookFiredThisTurn) return;
-  let noted = false;
+  const used = state.turn.encounterAnyIceUsedIds ?? [];
   const ids = [state.runner.identityId, ...state.runner.installed];
   for (const id of ids) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card?.onEncounterAnyIceOncePerTurn) continue;
+    // Used only once its optional part is carried out (CR 9.6.9d).
+    if (used.includes(id)) continue;
     pushMark(state, {
       cardId: id,
       abilityKey: "on-encounter-any-ice-once",
@@ -56,9 +57,18 @@ export function noteEncounterAnyIceOncePerTurn(state: GameState): void {
       mandatory: false,
       logLine: `${card.title} becomes pending — encounter ice, once this turn (CR 6.5).`,
     });
-    noted = true;
   }
-  if (noted) state.turn.encounterAnyIceHookFiredThisTurn = true;
+}
+
+/** The once-per-turn encounter ability of `cardId` was used (CR 9.6.9d). */
+export function noteEncounterAnyIceAbilityUsed(
+  state: GameState,
+  cardId: string,
+): void {
+  const used = state.turn.encounterAnyIceUsedIds ?? [];
+  if (!used.includes(cardId)) {
+    state.turn.encounterAnyIceUsedIds = [...used, cardId];
+  }
 }
 
 /** Queue Compile-class runEvent.onFirstEncounterThisRun. */

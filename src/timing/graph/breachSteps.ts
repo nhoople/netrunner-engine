@@ -145,6 +145,9 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     {
       onResolve: (s) => {
         endAccessVisibility(s, s.run?.accessingCardId);
+        if (s.run?.accessingCardId) {
+          onAccessFinishedWithoutStealOrTrash(s, s.run.accessingCardId);
+        }
         noteFinishAccessRdOncePerTurn(s);
         if ((s.turn.accessAbilityPending ?? []).length > 0) {
           checkpointAfterInstruction(s, "access.complete");
@@ -310,10 +313,6 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           }
         }
         s.log.push(`Breach complete (appendix 11.5_7).`);
-        const lastAccessed = s.run?.accessedCardIds?.at(-1);
-        if (lastAccessed && !s.run?.breachStoleOrTrashed) {
-          onAccessFinishedWithoutStealOrTrash(s, lastAccessed);
-        }
         breachCreditGain(s);
         // Aumakua: finish breach with no steal/trash → place virus.
         if (s.run && !s.run.breachStoleOrTrashed) {

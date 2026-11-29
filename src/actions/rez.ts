@@ -48,6 +48,7 @@ import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentiti
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
+import type { CardInstance } from "../state/types/card.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import { CR } from "../timing/labels.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
@@ -69,6 +70,18 @@ function ok(state: GameState): ApplyResult {
 }
 
 /** Hernando Cortez-class: ice rez +subroutine-count when Corp credits ≥ threshold. */
+/**
+ * Haas-Bioroid: Architects of Tomorrow's "rez 1 bioroid card, paying 4
+ * less": the pending discount applies only to a bioroid card (CR 1.2.1).
+ */
+function bioroidRezDiscount(state: GameState, card: CardInstance): number {
+  const pending = state.turn.pendingBioroidRezDiscount ?? 0;
+  if (pending <= 0) return 0;
+  return (card.subtypes ?? []).some((t) => t.toLowerCase() === "bioroid")
+    ? pending
+    : 0;
+}
+
 export function hernandoIceRezSurcharge(
   state: GameState,
   cardId: string,
@@ -316,7 +329,7 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
     firstIceRezIncrease(state) +
     hernandoIceRezSurcharge(state, cardId) +
     iqIncrease -
-    (state.turn.pendingBioroidRezDiscount ?? 0) -
+    bioroidRezDiscount(state, card) -
     watchdogFirstIceRezReduction(state);
   const discount =
     rezCostDiscountPerRezzedSubtype(state, cardId) +
@@ -478,7 +491,11 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
       );
     }
   });
-  state.turn.pendingBioroidRezDiscount = 0;
+  // Haas-Bioroid: Architects of Tomorrow: only a bioroid card is rezzed
+  // paying 4 less (CR 1.2.1), so only that rez uses the discount.
+  if (bioroidRezDiscount(state, card) > 0) {
+    state.turn.pendingBioroidRezDiscount = 0;
+  }
   card.rezzed = true;
   card.faceup = true;
   trashCardsOnForbiddenHosts(state);

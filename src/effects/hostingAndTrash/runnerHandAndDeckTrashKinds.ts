@@ -16,6 +16,7 @@ import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
 import { drawCards } from "../searchAndDeck/draw.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
+import { noteEncounterAnyIceAbilityUsed } from "../../state/run/encounterAbilityHooks.js";
 import { type Primitive } from "../ir/primitive.js";
 import { pickRandomSubset, random } from "../../state/rng.js";
 import { chooseCards } from "../triggers/chooseCards.js";
@@ -613,8 +614,8 @@ export function applyRunnerHandAndDeckTrashKinds(
       }
       const idx = Math.floor(random(state) * state.runner.hand.length);
       const id = state.runner.hand[idx]!;
-      state.runner.hand.splice(idx, 1);
-      trashCard(state, id, { by: controllerOf(state, sourceId) });
+      // "The Runner may trash": the Runner carries out the trash (CR 1.14.5a).
+      trashCard(state, id, { by: "runner" });
       log(
         state,
         `O₂ Shortage — Runner trashes ${state.cards[id]?.title ?? id} at random.`,
@@ -814,7 +815,10 @@ export function applyRunnerHandAndDeckTrashKinds(
         return { ok: true };
       }
       const apply = (cardId: string): PrimResult => {
-        trashCard(state, cardId);
+        // Null trashes its own grip card (CR 1.14.5a); carrying out the
+        // optional part uses the once-per-turn ability (CR 9.6.9d).
+        trashCard(state, cardId, { by: "runner" });
+        noteEncounterAnyIceAbilityUsed(state, sourceId);
         const iceId = state.run?.encounter?.iceId;
         if (iceId && state.run) {
           addIceStrengthBoostThisRun(state, {
@@ -852,7 +856,8 @@ export function applyRunnerHandAndDeckTrashKinds(
       const cardId = action.cardId;
       const amount = action.amount ?? 2;
       if (!state.runner.hand.includes(cardId)) return { ok: true };
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: "runner" });
+      noteEncounterAnyIceAbilityUsed(state, sourceId);
       const iceId = state.run?.encounter?.iceId;
       if (iceId && state.run) {
         addIceStrengthBoostThisRun(state, {
