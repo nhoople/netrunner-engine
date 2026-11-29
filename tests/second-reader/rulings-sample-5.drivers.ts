@@ -492,14 +492,19 @@ export const drivers: Record<string, Driver> = {
       [
         ...order.map((id) => `rd-arrange:${id}`),
         "breach",
-        "accept",
-        "swap",
-        shiro,
-        wall,
+        // The option's id, not the word "swap": the decline's label holds that word too.
+        `swap-${wall}-${shiro}`,
+        `swap-${shiro}-${wall}`,
       ],
       (x) => {
-        if (x.pendingChoice && (hasOption(x, shiro) || hasOption(x, "swap")))
+        if (
+          optionIds(x).some(
+            (id) =>
+              id.startsWith("swap-") && id.includes(shiro) && id.includes(wall),
+          )
+        ) {
           asked = true;
+        }
         if (x.pendingChoice) debug("choice:", what(x));
         return (
           !x.pendingChoice && (!x.run || x.timingKey === "run.jackOutWindow")

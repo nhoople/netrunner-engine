@@ -173,23 +173,17 @@ export function encounters(title: string): number {
   return count;
 }
 
-/** The titles the engine's log says were accessed, from log line `from` on. */
+/**
+ * The titles the engine's log says were accessed, from log line `from` on.
+ * Only the line the access itself writes counts. "<source> — Runner accesses
+ * <card>." is written when an ability names a card to access (Otoroshi), which
+ * only makes it a candidate: if the access then never happens, nothing was
+ * accessed.
+ */
 export function accessedSince(s: GameState, from: number): string[] {
-  // An access logged in both shapes, one line after the other, is one access.
   return s.log
     .slice(from)
-    .filter(
-      (line, i, all) =>
-        !(
-          / — Runner accesses /.test(line) &&
-          /^Accessed /.test(all[i + 1] ?? "")
-        ),
-    )
-    .map(
-      (line) =>
-        /^Accessed (.+?) (\(CR 7\.2\.1|in HQ at random)/.exec(line) ??
-        / — Runner accesses (.+)\.$/.exec(line),
-    )
+    .map((line) => /^Accessed (.+?) (\(CR 7\.2\.1|in HQ at random)/.exec(line))
     .filter(Boolean)
     .map((m) => m![1]!);
 }
