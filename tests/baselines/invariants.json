@@ -2972,6 +2972,9 @@
     "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": [
       "NO_ZONE"
     ],
+    "the engine agrees with a blind reading of The jinteki multi-card scenarios (scenarios_test) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": [
+      "NO_ZONE"
+    ],
     "the engine agrees with a blind reading of The jinteki rules scenarios (rules_test, engine_test and costs_test) (read by Claude Fable 5.2) > Scenario events-after-derez: Saker is added to the grip to derez Kakugo during the encounter, and the run goes on": [
       "MULTIPLE_ZONES"
     ],
