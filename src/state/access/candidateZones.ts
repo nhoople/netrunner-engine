@@ -27,6 +27,22 @@ import { log } from "../setupAndEnd/createGame.js";
 import type { GameState } from "../types/game.js";
 import type { ZoneId } from "../types/shared.js";
 
+/** The zone the breach noted for `cardId`, if any. */
+function notedZone(state: GameState, cardId: string): ZoneId | undefined {
+  return state.run?.accessCandidateZones?.find((n) => n.cardId === cardId)
+    ?.zone;
+}
+
+/** Note `cardId` as a candidate in `zone`, replacing an older note. */
+function noteZone(state: GameState, cardId: string, zone: ZoneId): void {
+  const run = state.run;
+  if (!run) return;
+  run.accessCandidateZones = [
+    ...(run.accessCandidateZones ?? []).filter((n) => n.cardId !== cardId),
+    { cardId, zone },
+  ];
+}
+
 /** Whether a card that just entered `zone` is a candidate of this breach as a new object (CR 7.4.6c, 7.4.6d, 7.4.7a). */
 function entersAsCandidate(state: GameState, zone: ZoneId): boolean {
   const run = state.run;
@@ -46,7 +62,7 @@ export function isStillCandidate(state: GameState, cardId: string): boolean {
   const run = state.run;
   const card = state.cards[cardId];
   if (!run || !card) return false;
-  const noted = run.accessCandidateZones?.[cardId];
+  const noted = notedZone(state, cardId);
   if (noted === undefined || noted === card.zone) return true;
   return entersAsCandidate(state, card.zone);
 }
@@ -61,7 +77,7 @@ export function noteCandidateAdded(state: GameState, cardId: string): void {
   const card = state.cards[cardId];
   if (!run || !card) return;
   if (!run.accessCandidates.includes(cardId)) run.accessCandidates.push(cardId);
-  (run.accessCandidateZones ??= {})[cardId] = card.zone;
+  noteZone(state, cardId, card.zone);
 }
 
 /**
@@ -91,7 +107,7 @@ function redrawHqCandidates(state: GameState, count: number): void {
   const drawn = pickRandomSubset(state, pool, count);
   for (const id of drawn) {
     run.accessCandidates.push(id);
-    run.accessCandidateZones![id] = "corp:hq";
+    noteZone(state, id, "corp:hq");
   }
 }
 
@@ -107,8 +123,7 @@ function redrawHqCandidates(state: GameState, count: number): void {
 export function pruneDepartedCandidates(state: GameState): void {
   const run = state.run;
   if (!run) return;
-  const before = run.accessCandidateZones ?? {};
-  const noted: Record<string, ZoneId> = {};
+  const noted: { cardId: string; zone: ZoneId }[] = [];
   const kept: string[] = [];
   let dropped = 0;
   let droppedFromHq = 0;
@@ -116,7 +131,7 @@ export function pruneDepartedCandidates(state: GameState): void {
     const card = state.cards[id];
     if (!card) continue;
     if (!isStillCandidate(state, id)) {
-      if (run.hqCandidatesDrawnAtRandom && before[id] === "corp:hq") {
+      if (run.hqCandidatesDrawnAtRandom && notedZone(state, id) === "corp:hq") {
         droppedFromHq += 1;
       } else {
         dropped += 1;
@@ -124,7 +139,7 @@ export function pruneDepartedCandidates(state: GameState): void {
       continue;
     }
     kept.push(id);
-    noted[id] = card.zone;
+    noted.push({ cardId: id, zone: card.zone });
   }
   run.accessCandidates = kept;
   run.accessCandidateZones = noted;

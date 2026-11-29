@@ -186,4 +186,27 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
       [s.cards[drawn]!.title, s.cards[other]!.title].sort(),
     );
   });
+
+  for (const server of ["hq", "rd"] as const) {
+    it(`the run state holds card ids only as values, never as keys, so a seat view that hides the ids of cards in HQ and R&D hides them all (${server}; CR 10.2.2a)`, () => {
+      const b = new Board(new Report(), "runner", 5);
+      b.root("hokusai-grid", server);
+      if (server === "hq") b.hq("hedge-fund", "pad-campaign", "ice-wall");
+      else b.rd("hedge-fund", "pad-campaign", "ice-wall");
+      const s = toAccessChoice(run(b.s, server));
+      expect(s.run!.accessCandidateZones?.length).toBeGreaterThan(0);
+      const keys: string[] = [];
+      const walk = (v: unknown): void => {
+        if (Array.isArray(v)) v.forEach(walk);
+        else if (v && typeof v === "object") {
+          for (const [k, x] of Object.entries(v)) {
+            keys.push(k);
+            walk(x);
+          }
+        }
+      };
+      walk(s.run);
+      expect(keys.filter((k) => k in s.cards)).toEqual([]);
+    });
+  }
 });
