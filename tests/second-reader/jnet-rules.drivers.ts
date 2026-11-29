@@ -122,12 +122,7 @@ function anselTrashes(
   let s = go(run(b.s, "hq"), encounterOrOver, [], spy);
   if (!atEncounter(s))
     throw new Error(`no encounter with Ansel 1.0: ${what(s)}`);
-  s = go(
-    raw(s, { type: "pass_window" }),
-    idle,
-    ["decline", "skip", "none", "done"],
-    choices,
-  );
+  s = go(raw(s, { type: "pass_window" }), idle, [], choices);
   r.fact("chooser(trash)", chooser ?? "nobody: no choice was opened");
   r.snap("trash", s);
 }
@@ -199,10 +194,7 @@ export const drivers: Record<string, Driver> = {
     const withTrash = all.find((a) => JSON.stringify(a).includes(blade));
     if (!withTrash && !all[0])
       throw new Error(`Corroder cannot be installed: ${what(b.s)}`);
-    r.snap(
-      "replace",
-      go(raw(b.s, withTrash ?? all[0]!), idle, [blade, "done", "confirm"], spy),
-    );
+    r.snap("replace", go(raw(b.s, withTrash ?? all[0]!), idle, [blade], spy));
   },
 
   "agenda-forfeit-runner": (r) => {
