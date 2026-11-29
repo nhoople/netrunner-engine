@@ -2882,5 +2882,110 @@
     "rule": "7.1.1",
     "note": "Otoroshi's subroutine has the Runner access the card when it resolves. access_installed_card (src/effects/access/accessKinds.ts) only makes the card a candidate; when Ice Wall then ends the run PAD Campaign is never accessed, so Zahya Sadeghi has nothing to pay for. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
     "area": "area 8"
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "installing-second-hivemind-trashes-hosted-hivemind-test",
+    "observations": [
+      {
+        "key": "hosted::hostedCards(Scheherazade)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "hosted::runner.credits",
+        "expected": 8,
+        "engine": 10
+      },
+      {
+        "key": "rig::runner.heap",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "rig::runner.credits",
+        "expected": 5,
+        "engine": 7
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.13.6a",
+    "note": "Scheherazade can host any number of programs, so it is an install destination for one. installRunner.ts accepts that install, but the legal-action list (src/legality/candidateClicks.ts) offers a host only for daemonHost, hostNonAiIcebreaker and connection hosts, so the install is never offered. The heap and credit numbers follow from that: the first Hivemind stays in the grip, so the second trashes nothing (10.1.1).",
+    "area": "area 1"
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "deactivate-program",
+    "observations": [
+      {
+        "key": "::zone(Gordian Blade)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "::runner.memoryUsed",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "8.5.6c",
+    "note": "The same root as 8.2.2.ex1: when installing a program the Runner may first trash any number of installed programs. installRunner.ts opens that choice only when the memory limit would be exceeded, so Gordian Blade cannot be trashed.",
+    "area": "area 6"
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "run-bad-publicity-credits",
+    "observations": [
+      {
+        "key": "remote::runner.credits",
+        "expected": 5,
+        "engine": 4
+      },
+      {
+        "key": "hq::runner.credits",
+        "expected": 5,
+        "engine": 3
+      },
+      {
+        "key": "rd::runner.credits",
+        "expected": 5,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "10.6.2",
+    "note": "The Runner can spend bad publicity credits during a run, and chooses which credits pay (1.10.3c). trash_accessed pays with spendRunnerCreditsFor (src/state/keywordsAndCredits/runnerCredits.ts), which never reads the bad publicity fund: the pool pays and the fund goes back unspent. Already a skipped test in tests/jnet/jnet-interactions-rules.test.ts.",
+    "area": "area 15"
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "purge-nested",
+    "observations": [
+      {
+        "key": "install::zone(Djinn)",
+        "expected": "hosted:Leprechaun",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.13.5",
+    "note": "Nothing printed stops Leprechaun hosting Djinn. The engine refuses a daemon on a daemon host in the legal-action list (src/legality/candidateClicks.ts) and in installRunner.ts, so Djinn is installed in the rig. The purge itself was then played on the nested position built with the setup helper, and agrees. Already a skipped test in tests/jnet/jnet-interactions-rules.test.ts.",
+    "area": "area 6"
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "expend-costs-reveal-the-discarded-card",
+    "observations": [
+      {
+        "key": "::corp.credits",
+        "expected": 5,
+        "engine": 4
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.21.3",
+    "note": "Slash and Burn Agriculture's printed cost says to reveal and trash it from HQ (card text, 1.2.1). Its model's cost is a click, 1 credit and trashSelf, with no reveal, so Hyoubu Institute never sees its first reveal of the turn and gives no credit. Already a skipped test in tests/jnet/jnet-interactions-rules.test.ts.",
+    "area": "area 4"
   }
 ]
