@@ -495,10 +495,6 @@ export const legalAction = (
 export const atApproach = (s: GameState): boolean =>
   s.timingKey === "run.approachPaw";
 
-/** Idle, with no tags or damage still waiting to be taken or prevented. */
-export const settled = (s: GameState): boolean =>
-  idle(s) && !s.pendingTags && !s.pendingDamage;
-
 /** Run on to the access of one card, taking the obvious steps on the way. */
 export function toAccessOf(
   s: GameState,
@@ -514,42 +510,6 @@ export function toAccessOf(
     s = raw(s, { type: "access_card", cardId });
   }
   return s;
-}
-
-/**
- * Play on to the approach of a piece of ice and rez it there, if the engine
- * offers the rez. The Runner hands priority over where the Corp needs it.
- */
-export function rezOnApproach(s: GameState, iceId: string): GameState {
-  s = go(
-    s,
-    (x) => offered(x, "rez_ice", iceId).length > 0 || idle(x),
-    [],
-    (x) =>
-      x.run &&
-      atApproach(x) &&
-      !offered(x, "rez_ice", iceId).length &&
-      legalAction(x, "pass_window")
-        ? handOver(x)
-        : undefined,
-  );
-  const rez = offered(s, "rez_ice", iceId)[0];
-  return rez ? raw(s, rez) : s;
-}
-
-/**
- * The Runner breaks nothing: the encountered ice's subroutines resolve, with
- * `answers` for the choices they open. Stops once the encounter is over.
- */
-export function letSubsFire(
-  s: GameState,
-  answers: string[] = [],
-  stop: (s: GameState) => boolean = (x) =>
-    !x.pendingChoice && (!x.run || !atEncounter(x)),
-): GameState {
-  return s.run && atEncounter(s)
-    ? go(raw(s, { type: "pass_window" }), stop, answers)
-    : s;
 }
 
 /**

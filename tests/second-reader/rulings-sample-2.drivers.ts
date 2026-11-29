@@ -54,9 +54,9 @@ function amazeAccess(r: Report, rezzed: boolean): void {
 /** Ansel 1.0 on R&D: its last subroutine resolves, then PAD Campaign is accessed. */
 function anselCarnivore(r: Report, alsoTrashCost: boolean): void {
   const b = new Board(r, "runner", 5);
-  const ansel = b.ice("ansel-1-0", "rd");
+  b.ice("ansel-1-0", "rd");
   const [pad] = b.rd("pad-campaign");
-  const carnivore = b.rig("carnivore");
+  b.rig("carnivore");
   b.grip("sure-gamble", "sure-gamble", "sure-gamble");
   let s = go(run(b.s, "rd"), encounterOrOver);
   debug("ansel:", JSON.stringify(legalActions(s)).slice(0, 500));
@@ -76,8 +76,6 @@ function anselCarnivore(r: Report, alsoTrashCost: boolean): void {
   const pay = offered(s, "trash_accessed", pad).length > 0;
   r.fact("legal(access)", alsoTrashCost ? eat || pay : eat, "access");
   r.snap("access", go(s, idle));
-  void ansel;
-  void carnivore;
 }
 
 /** Rezzed copies of Bladderwort when the Corp's turn begins. */
@@ -180,7 +178,7 @@ function commission(r: Report, clicks: number): void {
 }
 
 /** HQ with a rezzed Crisium Grid is run and the grid trashed; then Emergency Shutdown. */
-export function crisiumShutdown(r: Report): void {
+function crisiumShutdown(r: Report): void {
   const b = new Board(r, "runner", 5);
   const grid = b.root("crisium-grid", "hq", true);
   b.hq("hedge-fund");
@@ -398,9 +396,7 @@ export const drivers: Record<string, Driver> = {
     const wall = b.ice("ice-wall", "hq", false);
     const ansel = b.ice("ansel-1-0", "hq");
     const [enigma] = b.hq("enigma", "hedge-fund");
-    let s = go(run(b.s, "hq"), encounterOrOver, [], (x) =>
-      atApproach(x) && legal(x, "continue_run") ? undefined : undefined,
-    );
+    let s = go(run(b.s, "hq"), encounterOrOver);
     s = go(
       raw(s, { type: "pass_window" }),
       (x) => !x.pendingChoice && (!x.run || !atEncounter(x)),
@@ -493,6 +489,9 @@ export const drivers: Record<string, Driver> = {
       ...offered(s, "break_subroutine", hunger),
       ...offered(s, "use_paid_ability", hunger),
     ];
+    if (ways.length === 0) {
+      throw new Error("the engine offers Endless Hunger nothing here");
+    }
     r.fact(
       "legal(encounter)",
       ways.some((a) => aside.some((id) => JSON.stringify(a).includes(id))) ||
@@ -557,7 +556,14 @@ export const drivers: Record<string, Driver> = {
         },
       );
     } catch (error) {
-      debug("azef#2:", (error as Error).message.slice(0, 300), what(s));
+      // Only the engine's refusal of the Corp's choice is reported; anything else is a driver fault.
+      const message = (error as Error).message;
+      if (
+        !/Only an agenda installed in a server root can be scored/.test(message)
+      ) {
+        throw error;
+      }
+      debug("azef#2:", message.slice(0, 300), what(s));
     }
     r.snap("score", s);
   },
@@ -672,31 +678,18 @@ export const drivers: Record<string, Driver> = {
     const corroder = b.rig("corroder");
     b.s.runner.credits = 5;
     const w = corpWindow(b.s);
-    let base: number | null = null;
     const s = go(
       raw(w, legal(w, "score_agenda", blood)!),
       idle,
       ["accept", "Amani", corroder],
       (x) => {
-        if (!x.trace) return undefined;
-        if (base === null) {
-          base =
-            (x.trace as { baseStrength?: number; base?: number })
-              .baseStrength ??
-            (x.trace as { base?: number }).base ??
-            null;
-          debug("trace:", JSON.stringify(x.trace));
+        // The engine resolves this trace at once. If it ever stops in one,
+        // the Runner's 2 credits have to be driven here.
+        if (x.trace && legalActions(x).some((a) => a.type === "boost_trace")) {
+          throw new Error(
+            "the engine stops in the trace: drive the Runner's spend of 2",
+          );
         }
-        const boost = legalActions(x).filter((a) => a.type === "boost_trace");
-        // The Corp spends nothing; the Runner spends 2.
-        const two = boost.find((a) => (a as { credits: number }).credits === 2);
-        const zero = boost.find(
-          (a) => (a as { credits: number }).credits === 0,
-        );
-        const runnerToBoost =
-          Boolean((x.trace as { corpBoosted?: boolean }).corpBoosted) ||
-          JSON.stringify(x.trace).includes('"phase":"runner');
-        if (boost.length) return raw(x, runnerToBoost && two ? two : zero!);
         return undefined;
       },
     );
@@ -705,7 +698,7 @@ export const drivers: Record<string, Driver> = {
       .map((l) => /^Trace initiated strength (\d+)/.exec(l))
       .filter(Boolean)
       .pop();
-    r.fact("trace.base", base ?? (started ? Number(started[1]) : null));
+    r.fact("trace.base", started ? Number(started[1]) : null);
     r.snap("score", s);
   },
 
@@ -919,7 +912,7 @@ export const drivers: Record<string, Driver> = {
   "clot#1": (r) => {
     const b = new Board(r, "corp", 5);
     const [takeover] = b.hq("hostile-takeover");
-    b.rig("simulchip");
+    const chip = b.rig("simulchip");
     b.rig("corroder");
     b.heap("clot");
     b.s.runner.credits = 5;
@@ -938,14 +931,14 @@ export const drivers: Record<string, Driver> = {
       s.timingKey,
       JSON.stringify(legalActions(s)).slice(0, 300),
     );
-    const corpFirst =
-      Boolean(legal(s, "score_agenda", takeover!)) ||
-      !legalActions(s).some((a) => a.type === "use_paid_ability");
-    r.fact("priority", corpFirst ? "corp" : "runner", "advance");
+    // Who may act in the state the advance lands in, read from what is offered there.
+    const score = legal(s, "score_agenda", takeover!);
+    r.fact(
+      "priority",
+      score ? "corp" : ability(s, chip) ? "runner" : "neither",
+      "advance",
+    );
     r.snap("advance", s);
-    const score =
-      legal(s, "score_agenda", takeover!) ??
-      legal(corpWindow(s), "score_agenda", takeover!);
     r.fact("legal(score)", Boolean(score), "score");
     r.snap("score", score ? go(raw(s, score), idle) : s);
   },
@@ -1120,17 +1113,16 @@ export const drivers: Record<string, Driver> = {
     let s = b.s;
     for (const server of CENTRALS) s = go(run(s, server), idle);
     r.snap("runs", s);
+    const before = s.runner.clicks;
     s = go(raw(s, { type: "play_event", cardId: dive! }), idle, [
       "accept",
       "decline",
     ]);
-    // The engine spends the clicks itself; its log says for how many accesses.
-    const spent = s.log
-      .map((l) => /Deep Dive — spend (\d+) \[click\]/.exec(l))
-      .filter(Boolean)
-      .pop();
-    debug("dive:", spent?.[0], s.runner.clicks);
-    r.fact("legal(third)", Number(spent?.[1] ?? 0) >= 2, "third");
+    // The engine asks nothing and spends the clicks itself: one to play the
+    // event, the rest for more accesses. Two or more is the case's third card.
+    const extra = before - 1 - s.runner.clicks;
+    debug("dive:", before, s.runner.clicks, extra);
+    r.fact("legal(third)", extra >= 2, "third");
     r.snap("dive", s);
     r.snap("third", s);
   },
