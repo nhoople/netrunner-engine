@@ -78,15 +78,6 @@ function ordered(zone: ZoneId): boolean {
   return zone.endsWith(":ice") || zone === "corp:rd" || zone === "runner:stack";
 }
 
-/** Ice installed onto an installed host (Awakening Center, CR 8.5.1a). */
-function installedOntoHost(state: GameState, card: CardInstance): boolean {
-  return (
-    card.zone.startsWith("hosted:") &&
-    card.type === "ice" &&
-    card.hostId !== undefined &&
-    isInstalled(state, card.hostId)
-  );
-}
 
 /** Where `cardId` is, or null when it is not a card or not in its zone. */
 export function swapLocationOf(
@@ -100,7 +91,8 @@ export function swapLocationOf(
     return {
       zone: card.zone,
       index: -1,
-      installed: installedOntoHost(state, card),
+      // Ice installed onto an installed host (Awakening Center, CR 8.5.1a).
+      installed: card.type === "ice" && isInstalled(state, card.hostId),
       hostId: card.hostId,
     };
   }
@@ -183,10 +175,13 @@ function canOccupy(
   const incoming = state.cards[incomingId];
   const outgoing = state.cards[outgoingId];
   if (!incoming || !outgoing) return false;
-  if (at.hostId && at.zone.startsWith("hosted:")) {
-    return (
-      at.installed && hostAccepts(state, at.hostId, incoming, outgoing, chooser)
-    );
+  // A hosted place keeps its host's rule, installed onto it or not
+  // (CR 8.8.2, 1.13).
+  if (at.hostId) {
+    if (!hostAccepts(state, at.hostId, incoming, outgoing, chooser)) {
+      return false;
+    }
+    if (at.zone.startsWith("hosted:")) return at.installed;
   }
   const server = SERVER_ZONE.exec(at.zone);
   if (server) {
@@ -387,8 +382,9 @@ function indexOption(at: SwapLocation): { index?: number } {
 
 /**
  * Move `a` to `bt` and `b` to `at`, each into the other's place in its list
- * (CR 8.8.3, 8.8.4). In one list the card further in moves first, so each
- * lands on the other's index.
+ * (CR 8.8.3, 8.8.4). `a` goes in at `b`'s index, which pushes `b` one place
+ * along; `b` then leaves and goes in at `a`'s old index, which puts `a` back
+ * on `b`'s. This holds in one list as in two.
  */
 function exchangePlaces(
   state: GameState,
@@ -397,14 +393,6 @@ function exchangePlaces(
   b: string,
   bt: SwapLocation,
 ): void {
-  if (at.zone === bt.zone && at.index >= 0 && bt.index >= 0) {
-    const [low, high] = at.index < bt.index ? [a, b] : [b, a];
-    const lowAt = Math.min(at.index, bt.index);
-    const highAt = Math.max(at.index, bt.index);
-    moveCard(state, high, at.zone, { index: lowAt });
-    moveCard(state, low, at.zone, { index: highAt });
-    return;
-  }
   moveCard(state, a, bt.zone, indexOption(bt));
   moveCard(state, b, at.zone, indexOption(at));
 }
@@ -514,6 +502,12 @@ function swapBetweenZones(
     );
     return { swapped: true, choiceOpened: false };
   }
+  // Two cards in one zone only trade places (CR 8.8.1).
+  if (at.zone === bt.zone) {
+    exchangePlaces(state, a, at, b, bt);
+    log(state, `Swap ${names} (CR ${CR.swapSimultaneous.number}).`);
+    return { swapped: true, choiceOpened: false };
+  }
   const heapLocked = runnerHeapLocked(state);
   if (
     heapLocked &&
@@ -535,18 +529,9 @@ function swapBetweenZones(
   removeCardFromCurrentZone(state, b);
   endEffectsOnPreviousObject(state, a);
   endEffectsOnPreviousObject(state, b);
-  // Both lists have lost their card, so each index is the place left free;
-  // in one list the lower index is filled first.
-  const first = at.zone === bt.zone && bt.index > at.index;
-  const place = (id: string, to: SwapLocation) =>
-    moveCard(state, id, to.zone, indexOption(to));
-  if (first) {
-    place(b, at);
-    place(a, bt);
-  } else {
-    place(a, bt);
-    place(b, at);
-  }
+  // Both lists have lost their card, so each index is the place left free.
+  moveCard(state, a, bt.zone, indexOption(bt));
+  moveCard(state, b, at.zone, indexOption(at));
   cardA.faceup = faceA;
   cardB.faceup = faceB;
   log(state, `Swap ${names} (CR ${CR.swapSimultaneous.number}).`);
