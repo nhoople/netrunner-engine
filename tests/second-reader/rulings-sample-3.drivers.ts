@@ -81,7 +81,11 @@ function esa(
 }
 
 /** A remote with Send a Message behind one unrezzed ice: stolen, and the ice rezzed. */
-export function stolenMessage(r: Report, iceDef: string, build?: (b: Board) => void) {
+export function stolenMessage(
+  r: Report,
+  iceDef: string,
+  build?: (b: Board) => void,
+) {
   const b = new Board(r, "runner", 5);
   const [, remote] = b.remote("send-a-message");
   const ice = b.ice(iceDef, remote, false);

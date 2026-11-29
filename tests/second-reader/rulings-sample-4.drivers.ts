@@ -222,16 +222,21 @@ function regenesis(
   const w = corpWindow(s);
   const score = legal(w, "score_agenda", regen);
   let asked = false;
+  let listed = false;
   if (score) {
     s = go(raw(w, score), idle, ["accept", takeover], (x) => {
       if (x.pendingChoice) {
         debug("regenesis:", what(x));
         if (hasOption(x, takeover) || hasOption(x, "accept")) asked = true;
+        if (hasOption(x, takeover)) listed = true;
       }
       return undefined;
     });
   }
-  r.fact("legal(score)", asked, "score");
+  // A yes/no alone is not enough: the ability counts as offered when a choice
+  // listed the agenda, or the agenda ended up in the score area.
+  const used = s.cards[takeover]?.zone === "corp:score";
+  r.fact("legal(score)", asked && (used || listed), "score");
   r.snap("score", s);
 }
 
@@ -302,7 +307,8 @@ function riggingUp(r: Report, defId: string): void {
     (x) => {
       if (x.pendingChoice && !hasOption(x, card!)) {
         debug("rigging up:", what(x));
-        if (hasOption(x, "charge") || hasOption(x, "accept")) charge = true;
+        // Only the charge itself counts, not another yes/no.
+        if (hasOption(x, "charge")) charge = true;
       }
       return undefined;
     },
