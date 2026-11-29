@@ -801,3 +801,200 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
     expect(ending.run?.encounter?.iceUninstalled).toBe(true);
   });
 });
+
+describe("swapCards, the edges of each rule (CR 8.8.2, 8.8.4b–d, 6.2.7)", () => {
+  it("a root with an agenda takes no asset; two cards in one root trade places whatever they are; a remote takes a remote-only upgrade (CR 8.8.2, 8.5.2c)", () => {
+    const s = board();
+    const remote = newRemote(s, "hostile-takeover", "ht-1");
+    putCard(s, "manta-grid", `server:${remote}:root`, { id: "manta-1" });
+    putCard(s, "sundew", "corp:hq", { id: "sun-1" });
+    putCard(s, "bio-vault", "corp:hq", { id: "vault-1" });
+    expect(canSwapCards(s, "manta-1", "sun-1")).toBe(false);
+    expect(canSwapCards(s, "manta-1", "vault-1")).toBe(true);
+    expect(canSwapCards(s, "ht-1", "manta-1")).toBe(true);
+    putCard(s, "crisium-grid", "server:hq:root", { id: "cris-1" });
+    putCard(s, "cayambe-grid", "server:hq:root", { id: "cay-1" });
+    // Two regions already share HQ's root here; trading their places adds none.
+    expect(canSwapCards(s, "cris-1", "cay-1")).toBe(true);
+  });
+
+  it("ice installed on Awakening Center takes the place of no asset and no ice but a bioroid (CR 8.8.2)", () => {
+    const s = board();
+    newRemote(s, "awakening-center", "ac-1");
+    rez(s, "ac-1");
+    putCard(s, "ansel-1-0", "corp:hq", { id: "ansel-1" });
+    installCorp(
+      s,
+      "ansel-1",
+      { kind: "host_upgrade", hostId: "ac-1" },
+      { byAbility: true, ignoreInstallCost: true },
+    );
+    newRemote(s, "pad-campaign", "pad-1");
+    putCard(s, "ice-wall", "server:hq:ice", { id: "iw-1" });
+    rez(s, "iw-1");
+    expect(canSwapCards(s, "ansel-1", "pad-1")).toBe(false);
+    expect(canSwapCards(s, "ansel-1", "iw-1", { chooser: "corp" })).toBe(false);
+    // A card hosted without being installed has no installed place to give.
+    putCard(s, "ice-wall", "server:rd:ice", { id: "host-ice" });
+    hostCard(s, "sure-gamble", "host-ice", { id: "hosted-sg" });
+    putCard(s, "sure-gamble", "runner:grip", { id: "sg-2" });
+    expect(canSwapCards(s, "sg-2", "hosted-sg")).toBe(false);
+  });
+
+  it("a program hosted on Dinosaurus and one in the rig trade places and hosts; a hardware may not take the hosted place (CR 8.8.3, 8.8.2)", () => {
+    const s = board();
+    putCard(s, "dinosaurus", "runner:installed", { id: "dino-1" });
+    hostCard(s, "aghora", "dino-1", { id: "ag-1", installed: true });
+    putCard(s, "corroder", "runner:installed", { id: "cor-1" });
+    putCard(s, "akamatsu-mem-chip", "runner:installed", { id: "mem-1" });
+    expect(canSwapCards(s, "ag-1", "mem-1")).toBe(false);
+    const before = snapshot(s);
+    expect(swapCards(s, "ag-1", "cor-1")).toEqual({
+      swapped: true,
+      choiceOpened: false,
+    });
+    expectStateDelta(before, s, {
+      "cards.cor-1.hostId": { to: "dino-1" },
+      "cards.ag-1.hostId": { from: "dino-1", to: undefined },
+    });
+    expect(s.cards["cor-1"]?.zone).toBe("runner:installed");
+    expect(s.cards["ag-1"]?.zone).toBe("runner:installed");
+  });
+
+  it("a deva swapped in onto a host stays in the rig, installed on it (CR 8.8.4b)", () => {
+    const s = board();
+    putCard(s, "dinosaurus", "runner:installed", { id: "dino-1" });
+    hostCard(s, "aghora", "dino-1", { id: "ag-1", installed: true });
+    putCard(s, "vamadeva", "runner:grip", { id: "va-1" });
+    swapCards(s, "ag-1", "va-1");
+    expect(s.cards["va-1"]?.zone).toBe("runner:installed");
+    expect(s.runner.installed).toContain("va-1");
+    expect(s.cards["va-1"]?.hostId).toBe("dino-1");
+  });
+
+  it("an installed agenda swapped with one in the Corp's score area goes to the Corp's (CR 8.8.4b)", () => {
+    const s = board();
+    const remote = newRemote(s, "hostile-takeover", "ht-1");
+    putCard(s, "priority-requisition", "corp:score", { id: "pr-1" });
+    swapCards(s, "ht-1", "pr-1");
+    expect(s.cards["ht-1"]?.zone).toBe("corp:score");
+    expect(s.cards["pr-1"]?.zone).toBe(`server:${remote}:root`);
+  });
+
+  it("a scored agenda and an agenda in HQ trade zones: HQ takes it facedown, the score area faceup (CR 8.8.4, 8.8.4a)", () => {
+    const s = board();
+    putCard(s, "priority-requisition", "corp:score", { id: "pr-1" });
+    s.cards["pr-1"]!.faceup = true;
+    putCard(s, "hostile-takeover", "corp:hq", { id: "ht-1" });
+    expect(swapCards(s, "pr-1", "ht-1")).toEqual({
+      swapped: true,
+      choiceOpened: false,
+    });
+    expect(s.cards["pr-1"]?.zone).toBe("corp:hq");
+    expect(s.cards["pr-1"]?.faceup).toBe(false);
+    expect(s.cards["ht-1"]?.zone).toBe("corp:score");
+    expect(s.cards["ht-1"]?.faceup).toBe(true);
+  });
+
+  it("without Blacklist a heap card may be swapped, and with it cards outside the heap still may (CR 8.8.2)", () => {
+    const s = board();
+    putCard(s, "aghora", "runner:installed", { id: "ag-1" });
+    putCard(s, "vamadeva", "runner:heap", { id: "va-1" });
+    putCard(s, "sadyojata", "runner:stack", { id: "sa-1" });
+    putCard(s, "corroder", "runner:grip", { id: "cor-1" });
+    expect(swapCards(s, "sa-1", "va-1").swapped).toBe(true);
+    newRemote(s, "blacklist", "bl-1");
+    rez(s, "bl-1");
+    expect(swapCards(s, "ag-1", "cor-1").swapped).toBe(true);
+    // Vamadeva is in the stack now, Sadyojata in the heap Blacklist locks.
+    expect(swapCards(s, "va-1", "ag-1").swapped).toBe(true);
+  });
+
+  it("A Teia with no other remote to install in: the swap's 4 credits follow at once and the swap trigger is cleared (CR 8.8.4b)", () => {
+    const s = board();
+    newRemote(s, "tatu-bola", "tb-1");
+    rez(s, "tb-1");
+    putCard(s, "palisade", "corp:hq", { id: "pal-1" });
+    setIdentity(s, "corp", "a-teia-ip-recovery");
+    s.turn.firstRemoteInstallThisTurnUsed = false;
+    s.corp.credits = 0;
+    const r = evalEffect(
+      { state: s, sourceId: "tb-1" },
+      fx.do({
+        kind: "swap_cards",
+        cardId: "tb-1",
+        otherCardId: "pal-1",
+        then: fx.gainCredits("corp", 4),
+      }),
+    );
+    expect(r.ok).toBe(true);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.corp.credits).toBe(4);
+    expect(s.turn.firstRemoteInstallThisTurnUsed).toBe(true);
+    expect(s.pendingAbilities.every((p) => p.status !== "done")).toBe(true);
+    expect(
+      s.pendingAbilities.some(
+        (p) => p.payload?.kind === "swap_install_trigger",
+      ),
+    ).toBe(false);
+  });
+
+  it("a card swapped into a set-aside group from either side joins it, and a set-aside card outside a draw swaps plainly (CR 8.8.4d)", () => {
+    const s = board();
+    putCard(s, "hedge-fund", "corp:set-aside", { id: "drawn-1" });
+    s.cards["drawn-1"]!.setAsideGroupId = "draw";
+    s.pendingDrawSetAside = { side: "corp", cardIds: ["drawn-1"] };
+    putCard(s, "beanstalk-royalties", "corp:archives", { id: "arch-1" });
+    const from = s.log.length;
+    swapCards(s, "arch-1", "drawn-1");
+    expect(s.pendingDrawSetAside?.cardIds).toEqual(["arch-1"]);
+    expect(s.cards["arch-1"]?.setAsideGroupId).toBe("draw");
+    const joined = s.log
+      .slice(from)
+      .filter((l) => l.includes("joins the set-aside"));
+    expect(joined).toHaveLength(1);
+    expect(s.log.slice(from).join("\n")).toContain(
+      "A card enters Archives facedown",
+    );
+    const t = board();
+    putCard(t, "hedge-fund", "corp:set-aside", { id: "aside-1" });
+    putCard(t, "beanstalk-royalties", "corp:archives", { id: "arch-2" });
+    expect(swapCards(t, "aside-1", "arch-2").swapped).toBe(true);
+    expect(t.cards["arch-2"]?.zone).toBe("corp:set-aside");
+  });
+
+  it("a revealed Archives card swapped into HQ is no longer revealed, and the HQ card enters Archives facedown (CR 1.21.6, 8.8.4a)", () => {
+    const s = board();
+    putCard(s, "hedge-fund", "corp:hq", { id: "hf-1" });
+    putCard(s, "ice-wall", "corp:archives", { id: "iw-1" });
+    s.cards["iw-1"]!.revealing = true;
+    swapCards(s, "hf-1", "iw-1");
+    expect(s.cards["iw-1"]?.revealing).toBeUndefined();
+    expect(s.cards["hf-1"]?.faceup).toBe(false);
+    expect(s.log.join("\n")).toContain("A card enters Archives facedown");
+  });
+
+  it("the run rule follows the encountered ice whichever card is named first, and none is named for other ice (CR 6.2.7d)", () => {
+    const base = board();
+    putCard(base, "ice-wall", "server:hq:ice", { id: "outer" });
+    putCard(base, "enigma", "server:hq:ice", { id: "inner" });
+    putCard(base, "ice-wall", "server:rd:ice", { id: "rd-ice" });
+    base.corp.credits = 20;
+    const s = startRunAt(playToRunnerAction(base), "hq", "encounter", 0, {
+      rez: ["outer"],
+    });
+    let from = s.log.length;
+    swapCards(s, "inner", "rd-ice");
+    const quiet = s.log.slice(from).join("\n");
+    expect(quiet).not.toContain("6.2.7");
+    expect(quiet).not.toContain("undefined");
+    from = s.log.length;
+    // Enigma is on R&D now; the encountered Ice Wall goes there.
+    swapCards(s, "inner", "outer");
+    expect(s.log.slice(from).join("\n")).toContain(
+      CR.encounteredIceMoves.number,
+    );
+    expect(s.run?.attackedServerId).toBe("rd");
+    expect(s.run?.encounter?.iceId).toBe("outer");
+  });
+});
