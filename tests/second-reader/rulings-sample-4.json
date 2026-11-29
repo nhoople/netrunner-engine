@@ -1,0 +1,2465 @@
+{
+  "batch": "rulings-sample-4",
+  "title": "The official rulings, part 4 (Ob Superheavy Logistics to Smartware Distributor)",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.0"
+  },
+  "sample": "The 107 cards with rulings at the cards pin that rulings-sample-1 did not cover, in alphabetical order of card id, are split over four batches. This is the third: 21 cards, ob-superheavy-logistics-extract-export-excel to smartware-distributor, 52 rulings. Every ruling on those cards has an entry. A ruling is named <card id>#<n>, n counting from 1 in the order the data lists them; '#b' marks a second position for the same ruling. A ruling that says nothing about play has no position.",
+  "cards": [
+    "ob-superheavy-logistics-extract-export-excel",
+    "overclock",
+    "paricia",
+    "patchwork",
+    "pharos",
+    "ping",
+    "pravdivost-consulting-political-solutions",
+    "predictive-planogram",
+    "psych-mike",
+    "public-trail",
+    "ravana-1-0",
+    "red-team",
+    "regenesis",
+    "reina-roja-freedom-fighter",
+    "revolver",
+    "rigging-up",
+    "running-hot",
+    "scrubber",
+    "security-testing",
+    "send-a-message",
+    "smartware-distributor"
+  ],
+  "blind": "Written from the rulings data, the printed card text and the CR only (the lookup skill, with the modelled abilities, the 'unsupported' line and the other model fields filtered out of its card view). The engine's code, its tests (the tool 1.14 rulings tests among them), the baselines, and every drivers file, the harness and the comparison test of this folder were not opened before this file was committed; it was written straight after rulings-sample-2.json and rulings-sample-3.json, before any driver of this slice existed. The session had read: this folder's README, the head of rulings-sample-1.json and jnet-runs.json (the format and the card list), the plan, and engine #965's PR body, which names the class P1-l gave each jinteki scenario and lists its findings. Those that touch cards used here are not leaned on: Hernando Cortez's additional cost folded into the rez cost, and Marilyn Campaign's interrupt. Each outcome is the ruling's own answer.",
+  "defaults": "Unless a case says otherwise: the Runner has the default 4 MU and no link, both identities are blank, servers have no ice, the Corp has 5 credits and the Runner 5, the Runner has 4 clicks and the Corp 3 at the start of their turn, zones not mentioned hold only cards with no relevant abilities, neither player spends credits on a trace, the Runner trashes no accessed card, and the Corp declines to rez or use anything not listed in the steps. 'accessed' lists every card accessed during the steps, in order.",
+  "cases": [
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#1",
+      "example": "ob-superheavy-logistics-extract-export-excel#1",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "10.3.4",
+        "9.5"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Border Control",
+        "Anemone",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn. The Corp's identity is Ob Superheavy Logistics. HQ is protected by one rezzed Border Control and holds 2 copies of Hedge Fund. R&D holds Anemone among other cards. The Corp has 5 credits. The Runner has 3 cards in the grip.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner runs HQ and encounters Border Control. In the paid ability window of the encounter the Corp uses Border Control's trash ability, then uses Ob Superheavy Logistics to find Anemone and installs it protecting HQ, rezzed, and uses Anemone's ability, trashing 1 Hedge Fund from HQ."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Border Control)",
+          "equals": "archives"
+        },
+        {
+          "observe": "zone(Anemone)",
+          "equals": "ice:HQ"
+        },
+        {
+          "observe": "rezzed(Anemone)",
+          "equals": true
+        },
+        {
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "Ob's install resolves after the cost is paid and before 'End the run', so the run is still in progress when Anemone is rezzed. Reads whether Anemone's ability is accepted."
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 1
+        },
+        {
+          "observe": "corp.hq",
+          "equals": 1
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "unsuccessful"
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#2",
+      "example": "ob-superheavy-logistics-extract-export-excel#2",
+      "confidence": "stated",
+      "rules": [
+        "9.3.6",
+        "8.2"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "NGO Front",
+        "Calibration Testing",
+        "Hostile Takeover",
+        "PAD Campaign"
+      ],
+      "position": "Corp's turn. The Corp's identity is Ob Superheavy Logistics. Remote server A holds a rezzed NGO Front with 1 advancement counter. Remote server B holds a rezzed Calibration Testing and Hostile Takeover in its root. R&D holds PAD Campaign among other cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "ngo",
+          "do": "The Corp uses NGO Front's first ability, then uses Ob Superheavy Logistics."
+        },
+        {
+          "label": "second",
+          "do": "The Corp uses Calibration Testing's ability, placing the counter on Hostile Takeover, and tries to use Ob Superheavy Logistics to find PAD Campaign."
+        }
+      ],
+      "expect": [
+        {
+          "at": "ngo",
+          "observe": "legal(ngo)",
+          "equals": true,
+          "why": "Reads whether Ob's ability is offered for a trashed card with rez cost 0."
+        },
+        {
+          "at": "ngo",
+          "observe": "corp.credits",
+          "equals": 10
+        },
+        {
+          "at": "second",
+          "observe": "legal(second)",
+          "equals": false,
+          "why": "The ability was used this turn, although it found nothing. Reads whether Ob's ability is offered again."
+        },
+        {
+          "at": "second",
+          "observe": "zone(PAD Campaign)",
+          "equals": "rd"
+        },
+        {
+          "at": "second",
+          "observe": "counters(Hostile Takeover,advancement)",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#3",
+      "example": "ob-superheavy-logistics-extract-export-excel#3",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "10.3.4"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Rashida Jaheem"
+      ],
+      "position": "The Corp's turn is about to begin. The Corp's identity is Ob Superheavy Logistics. A rezzed Rashida Jaheem is installed in a remote server. HQ holds 2 cards and R&D at least 10. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "offer",
+          "do": "The Corp's turn begins and the Corp trashes Rashida Jaheem for her ability. Read when Ob Superheavy Logistics' ability is offered, before the Corp answers."
+        },
+        {
+          "label": "after",
+          "do": "The Corp uses Ob Superheavy Logistics, finding nothing. Rashida Jaheem's ability resolves, and the Corp makes its mandatory draw."
+        }
+      ],
+      "expect": [
+        {
+          "at": "offer",
+          "observe": "legal(offer)",
+          "equals": true,
+          "why": "Reads whether Ob's ability is offered at this point."
+        },
+        {
+          "at": "offer",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Ob's search and shuffle come before the rest of Rashida Jaheem's ability."
+        },
+        {
+          "at": "offer",
+          "observe": "corp.hq",
+          "equals": 2
+        },
+        {
+          "at": "after",
+          "observe": "corp.credits",
+          "equals": 8
+        },
+        {
+          "at": "after",
+          "observe": "corp.hq",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#4",
+      "example": "ob-superheavy-logistics-extract-export-excel#4",
+      "confidence": "stated",
+      "rules": [
+        "8.5.13d",
+        "8.5.15"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Svyatogor Excavator",
+        "Hokusai Grid",
+        "Daily Quest"
+      ],
+      "position": "The Corp's turn is about to begin. The Corp's identity is Ob Superheavy Logistics. A rezzed Svyatogor Excavator is installed in a remote server, and a rezzed Hokusai Grid is in the root of HQ. R&D holds Daily Quest among other cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn begins. The Corp uses Svyatogor Excavator to trash Hokusai Grid, then uses Ob Superheavy Logistics to find Daily Quest and installs it in a new remote server."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Hokusai Grid)",
+          "equals": "archives"
+        },
+        {
+          "observe": "installed(Daily Quest)",
+          "equals": true
+        },
+        {
+          "observe": "rezzed(Daily Quest)",
+          "equals": false,
+          "why": "It is not the Corp's action phase, so Daily Quest cannot be rezzed and stays unrezzed."
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#5",
+      "example": "ob-superheavy-logistics-extract-export-excel#5",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "10.3.4"
+      ],
+      "cards": [
+        "Azef Protocol",
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Malapert Data Vault",
+        "PAD Campaign",
+        "Hedge Fund"
+      ],
+      "position": "The same as azef-protocol#1 in rulings-sample-2. Corp's turn. The Corp's identity is Ob Superheavy Logistics. Azef Protocol is installed in remote server A with 3 advancement counters. A rezzed PAD Campaign is in remote server B. R&D holds Malapert Data Vault and Hedge Fund among other cards. The Corp has 5 credits. The Runner has 3 cards in the grip.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Azef Protocol, trashing PAD Campaign as the additional cost. The Corp uses Ob Superheavy Logistics to find Malapert Data Vault and installs it in the root of server A, rezzed. When the agenda is scored the Corp uses Malapert Data Vault to find Hedge Fund."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Malapert Data Vault)",
+          "equals": true
+        },
+        {
+          "observe": "corp.score",
+          "equals": 2
+        },
+        {
+          "observe": "zone(Hedge Fund)",
+          "equals": "hq"
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#6",
+      "example": "ob-superheavy-logistics-extract-export-excel#6",
+      "confidence": "stated",
+      "rules": [
+        "8.5.11"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Calibration Testing",
+        "Hostile Takeover",
+        "Ping",
+        "Ice Wall"
+      ],
+      "position": "Corp's turn. The Corp's identity is Ob Superheavy Logistics. HQ is protected by 2 unrezzed copies of Ice Wall. A remote server holds a rezzed Calibration Testing and Hostile Takeover in its root. R&D holds Ping among other cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp uses Calibration Testing's ability, placing the counter on Hostile Takeover, then uses Ob Superheavy Logistics to find Ping and installs it protecting HQ, rezzed."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Ping)",
+          "equals": "ice:HQ"
+        },
+        {
+          "observe": "rezzed(Ping)",
+          "equals": true
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The install cost of 2 and the rez cost of 2 are both ignored."
+        },
+        {
+          "observe": "counters(Hostile Takeover,advancement)",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#7",
+      "example": "ob-superheavy-logistics-extract-export-excel#7",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10",
+        "8.3"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Tread Lightly",
+        "Hernando Cortez",
+        "Border Control",
+        "Anemone"
+      ],
+      "position": "Runner's turn. The Corp's identity is Ob Superheavy Logistics. Hernando Cortez is installed and Tread Lightly is in the grip. HQ is protected by one rezzed Border Control. R&D holds Anemone among other cards. The Corp has 10 credits.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner plays Tread Lightly, running HQ, and encounters Border Control. In the paid ability window of the encounter the Corp uses Border Control's trash ability, then uses Ob Superheavy Logistics to find Anemone and installs it protecting HQ, rezzed. The Corp does not use Anemone's ability."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Anemone)",
+          "equals": true
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "Ignoring credit costs covers Tread Lightly's increase and Hernando Cortez's additional cost."
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "unsuccessful"
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#8",
+      "example": "ob-superheavy-logistics-extract-export-excel#8",
+      "confidence": "stated",
+      "rules": [
+        "8.5.6a",
+        "8.5.16c"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "PAD Campaign",
+        "Nico Campaign",
+        "Malapert Data Vault"
+      ],
+      "position": "Corp's turn, 3 clicks. The Corp's identity is Ob Superheavy Logistics. A remote server holds a rezzed PAD Campaign. HQ holds Nico Campaign. R&D holds Malapert Data Vault among other cards.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp installs Nico Campaign in the root of that remote server, which trashes PAD Campaign, and tries to use Ob Superheavy Logistics."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives"
+        },
+        {
+          "observe": "legal(install)",
+          "equals": false,
+          "why": "A card trashed during installation does not meet the trigger. Reads whether Ob's ability is offered."
+        },
+        {
+          "observe": "zone(Malapert Data Vault)",
+          "equals": "rd"
+        },
+        {
+          "observe": "corp.clicks",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#9",
+      "example": "ob-superheavy-logistics-extract-export-excel#9",
+      "confidence": "stated",
+      "rules": [
+        "3.2",
+        "8.2"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Svyatogor Excavator",
+        "Malapert Data Vault",
+        "Hostile Takeover"
+      ],
+      "position": "The Corp's turn is about to begin. The Corp's identity is Ob Superheavy Logistics. A rezzed Svyatogor Excavator is installed in a remote server, and a rezzed Malapert Data Vault is in the root of HQ. R&D holds only copies of Hostile Takeover. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn begins. The Corp uses Svyatogor Excavator to trash Malapert Data Vault, then uses Ob Superheavy Logistics."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "installed(Hostile Takeover)",
+          "equals": false,
+          "why": "An agenda has no rez cost, so none can be found."
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#10",
+      "example": "ob-superheavy-logistics-extract-export-excel#10",
+      "confidence": "stated",
+      "rules": [
+        "10.1.1",
+        "10.3.1"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Alexa Belsky",
+        "NGO Front"
+      ],
+      "position": "Corp's turn. The Corp's identity is Ob Superheavy Logistics. A rezzed Alexa Belsky is in remote server A and an unrezzed Alexa Belsky is in remote server B. R&D holds NGO Front among other cards. Archives is empty. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp rezzes the second Alexa Belsky. The first is trashed, and the Corp tries to use Ob Superheavy Logistics."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.archives",
+          "equals": 1
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 4
+        },
+        {
+          "observe": "legal(rez)",
+          "equals": false,
+          "why": "The game rules trashed the card, not the Corp. Reads whether Ob's ability is offered."
+        },
+        {
+          "observe": "zone(NGO Front)",
+          "equals": "rd"
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#11",
+      "example": "ob-superheavy-logistics-extract-export-excel#11",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10a",
+        "8.5.13d"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Envelopment",
+        "Archer",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn. The Corp's identity is Ob Superheavy Logistics. HQ is protected by one rezzed Envelopment that has no power counters left, so its only subroutine is 'Trash this ice'. Hostile Takeover is in the Corp's score area. R&D holds Archer among other cards. The Runner has no icebreakers.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner runs HQ, encounters Envelopment and breaks nothing. Envelopment trashes itself. The Corp uses Ob Superheavy Logistics to find Archer, installs it protecting HQ, and declines to forfeit an agenda."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Archer)",
+          "equals": "ice:HQ"
+        },
+        {
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "An additional cost that is not credits may be declined. Reads whether declining is accepted."
+        },
+        {
+          "observe": "rezzed(Archer)",
+          "equals": false
+        },
+        {
+          "observe": "corp.score",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#11#b",
+      "example": "ob-superheavy-logistics-extract-export-excel#11",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Envelopment",
+        "Archer",
+        "Hostile Takeover"
+      ],
+      "position": "The same as ob-superheavy-logistics-extract-export-excel#11.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner runs HQ, encounters Envelopment and breaks nothing. Envelopment trashes itself. The Corp uses Ob Superheavy Logistics to find Archer, installs it protecting HQ, and forfeits Hostile Takeover to rez it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Archer)",
+          "equals": true
+        },
+        {
+          "observe": "corp.score",
+          "equals": 0
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#12",
+      "example": "ob-superheavy-logistics-extract-export-excel#12",
+      "confidence": "stated",
+      "rules": [
+        "6.2.7",
+        "8.5.2d",
+        "8.5.10"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Envelopment",
+        "Architect",
+        "Hedge Fund"
+      ],
+      "position": "The same as envelopment#1 in rulings-sample-3. Runner's turn. The Corp's identity is Ob Superheavy Logistics. HQ is protected by one rezzed Envelopment that has no power counters left. HQ holds 1 card, Hedge Fund. R&D holds Architect among other cards. The Corp has 5 credits. The Runner has no icebreakers.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner runs HQ, encounters Envelopment and breaks nothing. Envelopment trashes itself. The Corp uses Ob Superheavy Logistics to find Architect and installs it protecting HQ, rezzed."
+        },
+        {
+          "label": "on",
+          "do": "The run continues and the Runner does not jack out."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "rezzed(Architect)",
+          "equals": true
+        },
+        {
+          "at": "on",
+          "observe": "run.outcome",
+          "equals": "successful"
+        },
+        {
+          "at": "on",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#13",
+      "example": "ob-superheavy-logistics-extract-export-excel#13",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "10.3.4"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Alexa Belsky",
+        "Vanilla",
+        "Hedge Fund",
+        "PAD Campaign"
+      ],
+      "position": "Corp's turn. The Corp's identity is Ob Superheavy Logistics. A rezzed Alexa Belsky is installed in a remote server. HQ holds Vanilla (rez cost 0) and Hedge Fund. R&D holds only copies of PAD Campaign. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp uses Alexa Belsky's ability and uses Ob Superheavy Logistics, wanting Vanilla. The Runner pays nothing, and HQ is shuffled into R&D."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "installed(Vanilla)",
+          "equals": false,
+          "why": "Ob's search comes right after the cost is paid, before HQ is shuffled into R&D."
+        },
+        {
+          "observe": "zone(Vanilla)",
+          "equals": "rd"
+        },
+        {
+          "observe": "corp.hq",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#14",
+      "example": "ob-superheavy-logistics-extract-export-excel#14",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "10.3.4"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Daruma",
+        "Hostile Takeover",
+        "NGO Front"
+      ],
+      "position": "Runner's turn. The Corp's identity is Ob Superheavy Logistics. Remote server A has no ice and holds a rezzed Daruma and Hostile Takeover in its root. R&D holds NGO Front among other cards.",
+      "steps": [
+        {
+          "label": "swap",
+          "do": "The Runner runs server A. When the Runner approaches the server the Corp trashes Daruma, uses Ob Superheavy Logistics to find NGO Front and installs it in a new remote server, rezzed, then chooses that NGO Front for Daruma and swaps it with Hostile Takeover."
+        },
+        {
+          "label": "breach",
+          "do": "The Runner does not jack out, and breaches server A."
+        }
+      ],
+      "expect": [
+        {
+          "at": "swap",
+          "observe": "legal(swap)",
+          "equals": true,
+          "why": "The card Ob installed is there to be chosen when Daruma's swap resolves."
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": [
+            "NGO Front"
+          ]
+        },
+        {
+          "at": "breach",
+          "observe": "runner.score",
+          "equals": 0
+        },
+        {
+          "at": "breach",
+          "observe": "installed(Hostile Takeover)",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#15",
+      "example": "ob-superheavy-logistics-extract-export-excel#15",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "8.5.6a"
+      ],
+      "cards": [
+        "Azef Protocol",
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Bladderwort",
+        "PAD Campaign"
+      ],
+      "position": "The same as azef-protocol#2 in rulings-sample-2. Corp's turn. The Corp's identity is Ob Superheavy Logistics. Azef Protocol is installed in remote server A with 3 advancement counters. A rezzed PAD Campaign is in remote server B. R&D holds Bladderwort among other cards. The Runner has 3 cards in the grip.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp starts to score Azef Protocol, trashing PAD Campaign as the additional cost. The Corp uses Ob Superheavy Logistics to find Bladderwort and installs it in the root of server A, rezzed."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Bladderwort)",
+          "equals": true
+        },
+        {
+          "observe": "zone(Azef Protocol)",
+          "equals": "archives"
+        },
+        {
+          "observe": "corp.score",
+          "equals": 0
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#16",
+      "example": "ob-superheavy-logistics-extract-export-excel#16",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "9.5"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Reconstruction Contract",
+        "NGO Front",
+        "Ice Wall"
+      ],
+      "position": "Corp's turn. The Corp's identity is Ob Superheavy Logistics. A rezzed Reconstruction Contract with 1 advancement counter is installed in a remote server. HQ is protected by one unrezzed Ice Wall with no counters. R&D holds NGO Front among other cards.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp uses Reconstruction Contract's trash ability, uses Ob Superheavy Logistics to find NGO Front and installs it in a new remote server, rezzed, then moves the advancement counter to that NGO Front."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(trash)",
+          "equals": true
+        },
+        {
+          "observe": "rezzed(NGO Front)",
+          "equals": true
+        },
+        {
+          "observe": "counters(NGO Front,advancement)",
+          "equals": 1
+        },
+        {
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#16#b",
+      "example": "ob-superheavy-logistics-extract-export-excel#16",
+      "confidence": "stated",
+      "rules": [
+        "9.5"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Reconstruction Contract",
+        "NGO Front"
+      ],
+      "position": "Corp's turn. The Corp's identity is Ob Superheavy Logistics. A rezzed Reconstruction Contract with 1 advancement counter is installed in a remote server and is the Corp's only installed card. R&D holds NGO Front among other cards.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp tries to use Reconstruction Contract's trash ability."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(trash)",
+          "equals": false,
+          "why": "With no installed card that can be advanced, the ability could not change the game state."
+        },
+        {
+          "observe": "installed(Reconstruction Contract)",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#17",
+      "example": "ob-superheavy-logistics-extract-export-excel#17",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "9.5"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Calibration Testing",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "Corp's turn. The Corp's identity is Ob Superheavy Logistics. A remote server holds a rezzed Calibration Testing, alone in its root, and is protected by one unrezzed Ice Wall. R&D holds PAD Campaign among other cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp uses Calibration Testing's ability, uses Ob Superheavy Logistics to find PAD Campaign and installs it in the root of the same server, rezzed, then places the advancement counter on that PAD Campaign."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "Calibration Testing itself is a possible target when the ability is checked."
+        },
+        {
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote"
+        },
+        {
+          "observe": "rezzed(PAD Campaign)",
+          "equals": true
+        },
+        {
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 1
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#18",
+      "example": "ob-superheavy-logistics-extract-export-excel#18",
+      "confidence": "stated",
+      "rules": [
+        "4.6.8e",
+        "10.3.1h",
+        "8.5.14"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Reconstruction Contract",
+        "NGO Front",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Corp's identity is Ob Superheavy Logistics. Remote server A has no ice and holds only a rezzed Reconstruction Contract with 1 advancement counter. HQ is protected by one unrezzed Ice Wall. R&D holds NGO Front among other cards.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner runs server A. In a paid ability window of the run the Corp uses Reconstruction Contract's trash ability, moving the counter to Ice Wall, uses Ob Superheavy Logistics to find NGO Front, and tries to install it in the root of server A."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(trash)",
+          "equals": false,
+          "why": "Server A ceased to exist in the checkpoint after the trash, before Ob resolves. Reads whether the root of the attacked server is offered as the destination."
+        },
+        {
+          "observe": "run.active",
+          "equals": false
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "neither",
+          "why": "A run ends when its server ceases to exist (4.6.8e)."
+        },
+        {
+          "observe": "accessed",
+          "equals": []
+        },
+        {
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#19",
+      "example": "ob-superheavy-logistics-extract-export-excel#19",
+      "confidence": "stated",
+      "rules": [
+        "9.6.6",
+        "9.2.8"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Svyatogor Excavator",
+        "Malapert Data Vault",
+        "Rashida Jaheem"
+      ],
+      "position": "The Corp's turn is about to begin. The Corp's identity is Ob Superheavy Logistics. A rezzed Svyatogor Excavator is installed in a remote server, and a rezzed Malapert Data Vault is in the root of HQ. R&D holds Rashida Jaheem among other cards. HQ holds 2 cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn begins. The Corp uses Svyatogor Excavator to trash Malapert Data Vault, uses Ob Superheavy Logistics to find Rashida Jaheem and installs it in a new remote server, rezzed, and tries to use Rashida Jaheem's ability. The Corp makes its mandatory draw."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Rashida Jaheem)",
+          "equals": true
+        },
+        {
+          "observe": "legal(begin)",
+          "equals": false,
+          "why": "Rashida Jaheem was not active when the turn began, so her ability is not pending. Reads whether her ability is offered."
+        },
+        {
+          "observe": "installed(Rashida Jaheem)",
+          "equals": true
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 8
+        },
+        {
+          "observe": "corp.hq",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#20",
+      "example": "ob-superheavy-logistics-extract-export-excel#20",
+      "confidence": "stated",
+      "rules": [],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Endurance"
+      ],
+      "run": false,
+      "skip": "The ruling compares the size of the ships in the two cards' art. It has no board position."
+    },
+    {
+      "id": "ob-superheavy-logistics-extract-export-excel#21",
+      "example": "ob-superheavy-logistics-extract-export-excel#21",
+      "confidence": "stated",
+      "rules": [
+        "8.5.15"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Svyatogor Excavator",
+        "Malapert Data Vault",
+        "Spin Doctor"
+      ],
+      "position": "The Corp's turn is about to begin. The Corp's identity is Ob Superheavy Logistics. A rezzed Svyatogor Excavator is installed in a remote server, and a rezzed Malapert Data Vault is in the root of HQ. R&D holds Spin Doctor and at least 10 other cards. HQ holds 2 cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn begins. The Corp uses Svyatogor Excavator to trash Malapert Data Vault, uses Ob Superheavy Logistics to find Spin Doctor and installs it in a new remote server, rezzed. The Corp makes its mandatory draw."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Spin Doctor)",
+          "equals": true
+        },
+        {
+          "observe": "order(shuffle R&D,Spin Doctor draw)",
+          "equals": "shuffle first",
+          "why": "Other key: which comes first. R&D is shuffled when the search ends, before Spin Doctor is installed and rezzed."
+        },
+        {
+          "observe": "corp.hq",
+          "equals": 5,
+          "why": "2, plus 2 from Spin Doctor, plus the mandatory draw."
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "id": "overclock#1",
+      "example": "overclock#1",
+      "confidence": "stated",
+      "rules": [
+        "1.10.2",
+        "1.10.4"
+      ],
+      "cards": [
+        "Overclock",
+        "Whitespace"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Whitespace. Overclock is in the grip. The Runner has 3 credits and no icebreakers.",
+      "steps": [
+        {
+          "label": "sub",
+          "do": "The Runner plays Overclock, running HQ, encounters Whitespace and breaks nothing. Read after the first subroutine resolves."
+        },
+        {
+          "label": "end",
+          "do": "The second subroutine resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "sub",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "3, less 1 for Overclock, then the 2 left in the credit pool are lost."
+        },
+        {
+          "at": "sub",
+          "observe": "counters(Overclock,credit)",
+          "equals": 5,
+          "why": "Credits are lost from the credit pool only."
+        },
+        {
+          "at": "end",
+          "observe": "run.outcome",
+          "equals": "unsuccessful"
+        }
+      ]
+    },
+    {
+      "id": "paricia#1",
+      "example": "paricia#1",
+      "confidence": "stated",
+      "rules": [
+        "1.10.5"
+      ],
+      "cards": [
+        "Paricia",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn, 4 clicks. Paricia is in the grip. A remote server holds a rezzed PAD Campaign (trash cost 4) and has no ice. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Paricia."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner runs the remote server, accesses PAD Campaign and pays its trash cost with both of Paricia's credits and 2 credits from the credit pool."
+        },
+        {
+          "label": "next",
+          "do": "The Runner ends the turn. The Corp takes a turn, installing and playing nothing. The Runner's next turn begins."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "counters(Paricia,credit)",
+          "equals": 2
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 5
+        },
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives"
+        },
+        {
+          "at": "trash",
+          "observe": "counters(Paricia,credit)",
+          "equals": 0
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 3
+        },
+        {
+          "at": "next",
+          "observe": "counters(Paricia,credit)",
+          "equals": 2,
+          "why": "Refilled just before the Runner's turn begins."
+        }
+      ]
+    },
+    {
+      "id": "paricia#2",
+      "example": "paricia#2",
+      "confidence": "stated",
+      "rules": [
+        "1.10.5"
+      ],
+      "cards": [
+        "Paricia",
+        "Political Operative",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. Paricia is installed with 2 credits and Political Operative is installed. A remote server holds a rezzed PAD Campaign (trash cost 4) and has no ice. The Runner has 3 credits.",
+      "steps": [
+        {
+          "label": "operative",
+          "do": "The Runner tries to use Political Operative on PAD Campaign, paying 2 of the 4 credits from Paricia."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(operative)",
+          "equals": false,
+          "why": "Political Operative's cost is not a payment of a trash cost, so Paricia's credits cannot pay it, and 3 credits are not enough."
+        },
+        {
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote"
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 3
+        },
+        {
+          "observe": "counters(Paricia,credit)",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "paricia#2#b",
+      "example": "paricia#2",
+      "confidence": "stated",
+      "rules": [
+        "1.10.5"
+      ],
+      "cards": [
+        "Paricia",
+        "Salsette Slums",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. Paricia is installed with 2 credits and Salsette Slums is installed. A remote server holds a rezzed PAD Campaign (trash cost 4) and has no ice. The Runner has 3 credits.",
+      "steps": [
+        {
+          "label": "slums",
+          "do": "The Runner runs the remote server, accesses PAD Campaign and uses Salsette Slums, paying 2 of the 4 credits from Paricia."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(slums)",
+          "equals": true,
+          "why": "Salsette Slums' cost is the asset's trash cost, which Paricia's credits can pay."
+        },
+        {
+          "observe": "zone(PAD Campaign)",
+          "equals": "removed"
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 1
+        },
+        {
+          "observe": "counters(Paricia,credit)",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "patchwork#1",
+      "example": "patchwork#1",
+      "confidence": "stated",
+      "rules": [
+        "9.9",
+        "1.16"
+      ],
+      "cards": [
+        "Patchwork",
+        "Sure Gamble",
+        "Easy Mark"
+      ],
+      "position": "Runner's turn. Patchwork is installed. The grip holds Sure Gamble and Easy Mark. The Runner has 3 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Sure Gamble, using Patchwork and trashing Easy Mark."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(play)",
+          "equals": true
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 9
+        },
+        {
+          "observe": "zone(Easy Mark)",
+          "equals": "heap"
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "pharos#1",
+      "example": "pharos#1",
+      "confidence": "stated",
+      "rules": [
+        "9.1.8f"
+      ],
+      "cards": [
+        "Pharos"
+      ],
+      "position": "Corp's turn, 3 clicks. HQ is protected by one unrezzed Pharos. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "advance",
+          "do": "The Corp advances Pharos."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(advance)",
+          "equals": true
+        },
+        {
+          "observe": "counters(Pharos,advancement)",
+          "equals": 1
+        },
+        {
+          "observe": "rezzed(Pharos)",
+          "equals": false
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "ping#1",
+      "example": "ping#1",
+      "confidence": "stated",
+      "rules": [
+        "9.6.2"
+      ],
+      "cards": [
+        "Ping",
+        "Send a Message"
+      ],
+      "position": "Runner's turn. A remote server holds Send a Message in its root and is protected by one unrezzed Ping. The Corp has 5 credits. The Runner has no tags.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner runs the remote server. The Corp does not rez Ping while the Runner approaches it. The Runner passes it, breaches the server, accesses Send a Message and steals it. The Corp uses Send a Message to rez Ping, ignoring all costs."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Ping)",
+          "equals": true
+        },
+        {
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "A run is in progress and Ping protects the attacked server."
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        },
+        {
+          "observe": "runner.score",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "pravdivost-consulting-political-solutions#1",
+      "example": "pravdivost-consulting-political-solutions#1",
+      "confidence": "stated",
+      "rules": [
+        "6.9.5a",
+        "6.9.5b"
+      ],
+      "cards": [
+        "Pravdivost Consulting: Political Solutions",
+        "Chekist Scion"
+      ],
+      "position": "Runner's turn. The Corp's identity is Pravdivost Consulting: Political Solutions. A remote server holds an unrezzed Chekist Scion with no advancement counters and has no ice. The Runner has no tags.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. When the run is successful the Corp places 1 advancement counter on Chekist Scion. The Runner breaches the server and accesses Chekist Scion."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(run)",
+          "equals": true,
+          "why": "Reads whether the Corp may choose the card about to be accessed."
+        },
+        {
+          "observe": "counters(Chekist Scion,advancement)",
+          "equals": 1
+        },
+        {
+          "observe": "runner.tags",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "pravdivost-consulting-political-solutions#2",
+      "example": "pravdivost-consulting-political-solutions#2",
+      "confidence": "stated",
+      "rules": [
+        "6.9.4c",
+        "6.9.5a"
+      ],
+      "cards": [
+        "Pravdivost Consulting: Political Solutions",
+        "Chekist Scion"
+      ],
+      "position": "Runner's turn. The Corp's identity is Pravdivost Consulting: Political Solutions. A remote server holds an unrezzed Chekist Scion with no advancement counters and has no ice. The Runner has no tags.",
+      "steps": [
+        {
+          "label": "counter",
+          "do": "The Runner runs the remote server. When the run is successful the Corp places 1 advancement counter on Chekist Scion. The Runner then tries to jack out."
+        },
+        {
+          "label": "breach",
+          "do": "The Runner breaches the server and accesses Chekist Scion."
+        }
+      ],
+      "expect": [
+        {
+          "at": "counter",
+          "observe": "legal(counter)",
+          "equals": false,
+          "why": "The last chance to jack out was before the run was declared successful."
+        },
+        {
+          "at": "breach",
+          "observe": "runner.tags",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "pravdivost-consulting-political-solutions#3",
+      "example": "pravdivost-consulting-political-solutions#3",
+      "confidence": "stated",
+      "rules": [
+        "6.9.5",
+        "9.2.4"
+      ],
+      "cards": [
+        "Pravdivost Consulting: Political Solutions",
+        "NGO Front"
+      ],
+      "position": "Runner's turn. The Corp's identity is Pravdivost Consulting: Political Solutions. A remote server holds a rezzed NGO Front with no advancement counters and has no ice. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "counter",
+          "do": "The Runner runs the remote server. When the run is successful the Corp places 1 advancement counter on NGO Front, then tries to use NGO Front's ability before the breach."
+        },
+        {
+          "label": "breach",
+          "do": "The Runner breaches the server and accesses NGO Front."
+        }
+      ],
+      "expect": [
+        {
+          "at": "counter",
+          "observe": "counters(NGO Front,advancement)",
+          "equals": 1
+        },
+        {
+          "at": "counter",
+          "observe": "legal(counter)",
+          "equals": false,
+          "why": "There is no paid ability window between the run being declared successful and the breach."
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": [
+            "NGO Front"
+          ]
+        },
+        {
+          "at": "breach",
+          "observe": "corp.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "predictive-planogram#1",
+      "example": "predictive-planogram#1",
+      "confidence": "stated",
+      "rules": [
+        "9.12"
+      ],
+      "cards": [
+        "Predictive Planogram"
+      ],
+      "position": "Corp's turn. The Runner has 1 tag. Predictive Planogram is the only card in HQ and R&D holds at least 5 cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Predictive Planogram and chooses to resolve only 'Draw 3 cards'."
+        },
+        {
+          "label": "more",
+          "do": "Having seen the cards, the Corp tries to resolve 'Gain 3 credits' as well."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.hq",
+          "equals": 3
+        },
+        {
+          "at": "more",
+          "observe": "legal(more)",
+          "equals": false,
+          "why": "Whether to resolve one or both is decided before either resolves."
+        },
+        {
+          "at": "more",
+          "observe": "corp.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "predictive-planogram#1#b",
+      "example": "predictive-planogram#1",
+      "confidence": "stated",
+      "rules": [
+        "9.12"
+      ],
+      "cards": [
+        "Predictive Planogram"
+      ],
+      "position": "The same as predictive-planogram#1.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Predictive Planogram and chooses to resolve both, drawing 3 cards first and gaining 3 credits second."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "The Corp chooses the order."
+        },
+        {
+          "observe": "corp.hq",
+          "equals": 3
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "id": "psych-mike#1",
+      "example": "psych-mike#1",
+      "confidence": "stated",
+      "rules": [
+        "7.2"
+      ],
+      "cards": [
+        "Psych Mike",
+        "Shiro",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn. Psych Mike is installed. R&D is protected by one rezzed Shiro; its top card is Hedge Fund. The Corp has 5 credits. The Runner has 5 credits and no icebreakers.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D, encounters Shiro and breaks nothing. The Corp leaves the top 3 cards in order and does not pay 1 credit, so the Runner breaches R&D and accesses Hedge Fund. The Runner passes Shiro, the run is successful, the Runner breaches R&D and accesses Hedge Fund again. The run ends and the Runner uses Psych Mike."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "Hedge Fund"
+          ]
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Psych Mike counts accesses, not different cards."
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "public-trail#1",
+      "example": "public-trail#1",
+      "confidence": "stated",
+      "rules": [
+        "10.5"
+      ],
+      "cards": [
+        "Public Trail",
+        "NBN: Reality Plus"
+      ],
+      "position": "The same as nbn-reality-plus#1 in rulings-sample-3. Runner's turn, 4 clicks. The Corp's identity is NBN: Reality Plus. No server has ice and Archives is empty. HQ holds Public Trail. The Corp has 5 credits and the Runner 5, and the Runner has no tags.",
+      "steps": [
+        {
+          "label": "runner",
+          "do": "The Runner runs Archives successfully, then spends the other clicks gaining credits and ends the turn. The Corp's turn begins and the Corp draws."
+        },
+        {
+          "label": "trail",
+          "do": "The Corp plays Public Trail. The Runner does not pay 8 credits. The Corp chooses to gain 2 credits with NBN: Reality Plus."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trail",
+          "observe": "legal(trail)",
+          "equals": true,
+          "why": "Reads whether Public Trail can be played after a successful run last turn."
+        },
+        {
+          "at": "trail",
+          "observe": "runner.tags",
+          "equals": 1
+        },
+        {
+          "at": "trail",
+          "observe": "corp.credits",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "ravana-1-0#1",
+      "example": "ravana-1-0#1",
+      "confidence": "stated",
+      "rules": [
+        "9.2.10"
+      ],
+      "cards": [
+        "Ravana 1.0",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn, 4 clicks. HQ is protected by 2 rezzed copies of Ravana 1.0, and no other bioroid ice is rezzed. HQ holds 1 card, Hedge Fund. The Runner has 5 credits, 3 cards in the grip and no icebreakers.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters each Ravana 1.0 in turn and breaks nothing. The run continues if it can."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The subroutines only point at each other: a loop with no effect, however many times it goes round."
+        },
+        {
+          "observe": "runner.clicks",
+          "equals": 3
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 5
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 3
+        },
+        {
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "red-team#1",
+      "example": "red-team#1",
+      "confidence": "stated",
+      "rules": [
+        "6.9.1"
+      ],
+      "cards": [
+        "Red Team",
+        "Sneakdoor Beta"
+      ],
+      "position": "Runner's turn, 4 clicks. Red Team is installed with 12 credits, and Sneakdoor Beta is installed. No server has ice. HQ holds 1 card. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "sneak",
+          "do": "The Runner uses Sneakdoor Beta. The attacked server changes to HQ and the run is successful."
+        },
+        {
+          "label": "archives",
+          "do": "The Runner tries to use Red Team to run Archives."
+        },
+        {
+          "label": "hq",
+          "do": "The Runner uses Red Team to run HQ. The run is successful."
+        }
+      ],
+      "expect": [
+        {
+          "at": "archives",
+          "observe": "legal(archives)",
+          "equals": false,
+          "why": "The Sneakdoor Beta run counts as a run on Archives, the server declared when it began."
+        },
+        {
+          "at": "hq",
+          "observe": "legal(hq)",
+          "equals": true,
+          "why": "And so it was not a run on HQ. Derived from the same answer."
+        },
+        {
+          "at": "hq",
+          "observe": "runner.credits",
+          "equals": 8
+        },
+        {
+          "at": "hq",
+          "observe": "counters(Red Team,credit)",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "id": "regenesis#1",
+      "example": "regenesis#1",
+      "confidence": "stated",
+      "rules": [
+        "8.6",
+        "9.2.4"
+      ],
+      "cards": [
+        "Regenesis",
+        "Seamless Launch",
+        "Hostile Takeover"
+      ],
+      "position": "Corp's turn. Regenesis was installed in a remote server on an earlier turn and has 1 advancement counter. Seamless Launch is in HQ. Archives holds 1 facedown card, Hostile Takeover. No Corp card has been added to Archives this turn.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp plays Seamless Launch on Regenesis, then scores Regenesis and tries to use its ability."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(score)",
+          "equals": false,
+          "why": "Seamless Launch is in Archives before the Corp can score. Reads whether Regenesis's ability is offered."
+        },
+        {
+          "observe": "corp.score",
+          "equals": 1
+        },
+        {
+          "observe": "zone(Hostile Takeover)",
+          "equals": "archives"
+        }
+      ]
+    },
+    {
+      "id": "regenesis#1#b",
+      "example": "regenesis#1",
+      "confidence": "derived",
+      "rules": [
+        "9.6"
+      ],
+      "cards": [
+        "Regenesis",
+        "Hostile Takeover"
+      ],
+      "position": "Corp's turn. Regenesis is installed in a remote server with 3 advancement counters. Archives holds 1 facedown card, Hostile Takeover. No Corp card has been added to Archives this turn.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Regenesis and uses its ability on Hostile Takeover."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(score)",
+          "equals": true
+        },
+        {
+          "observe": "zone(Hostile Takeover)",
+          "equals": "corp-score"
+        },
+        {
+          "observe": "corp.score",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "regenesis#2",
+      "example": "regenesis#2",
+      "confidence": "stated",
+      "rules": [
+        "4.9"
+      ],
+      "cards": [
+        "Regenesis",
+        "Moon Pool",
+        "Hostile Takeover",
+        "Hedge Fund"
+      ],
+      "position": "Corp's turn. Regenesis is installed in a remote server with 3 advancement counters. A rezzed Moon Pool is installed in another remote server. Archives holds 2 facedown cards, Hostile Takeover and Hedge Fund. No Corp card has been added to Archives this turn.",
+      "steps": [
+        {
+          "label": "pool",
+          "do": "The Corp uses Moon Pool, trashing no cards from HQ, and reveals only Hedge Fund, shuffling it into R&D."
+        },
+        {
+          "label": "score",
+          "do": "The Corp scores Regenesis and uses its ability on Hostile Takeover."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pool",
+          "observe": "zone(Moon Pool)",
+          "equals": "removed"
+        },
+        {
+          "at": "pool",
+          "observe": "zone(Hedge Fund)",
+          "equals": "rd"
+        },
+        {
+          "at": "score",
+          "observe": "legal(score)",
+          "equals": true,
+          "why": "Moon Pool was removed from the game, so no card entered Archives this turn."
+        },
+        {
+          "at": "score",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "corp-score"
+        },
+        {
+          "at": "score",
+          "observe": "corp.score",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "reina-roja-freedom-fighter#1",
+      "example": "reina-roja-freedom-fighter#1",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10",
+        "8.3"
+      ],
+      "cards": [
+        "Reina Roja: Freedom Fighter",
+        "Tithonium",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn. The Runner's identity is Reina Roja: Freedom Fighter. HQ is protected by one unrezzed Tithonium. Hostile Takeover is in the Corp's score area. The Corp has 0 credits and has rezzed no ice this turn.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Runner runs HQ. When the Runner approaches Tithonium the Corp forfeits Hostile Takeover to rez it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(rez)",
+          "equals": true,
+          "why": "Reina raises the rez cost, which is not being paid; it is not an additional cost."
+        },
+        {
+          "observe": "rezzed(Tithonium)",
+          "equals": true
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 0
+        },
+        {
+          "observe": "corp.score",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "reina-roja-freedom-fighter#1#b",
+      "example": "reina-roja-freedom-fighter#1",
+      "confidence": "derived",
+      "rules": [
+        "8.3"
+      ],
+      "cards": [
+        "Reina Roja: Freedom Fighter",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Runner's identity is Reina Roja: Freedom Fighter. HQ is protected by one unrezzed Ice Wall. The Corp has 5 credits and has rezzed no ice this turn.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Runner runs HQ. The Corp rezzes Ice Wall when the Runner approaches it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Ice Wall)",
+          "equals": true
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "revolver#1",
+      "example": "revolver#1",
+      "confidence": "stated",
+      "rules": [
+        "9.5"
+      ],
+      "cards": [
+        "Revolver",
+        "Tech Trader",
+        "Anemone"
+      ],
+      "position": "Runner's turn. Revolver is installed with 6 power counters and Tech Trader is installed. HQ is protected by one rezzed Anemone (strength 2). HQ holds 1 card. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner runs HQ, encounters Anemone, pays 2 credits to give Revolver +3 strength and spends 1 power counter to break the subroutine."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "counters(Revolver,power)",
+          "equals": 5
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Spending a power counter is not a trash ability, so Tech Trader gives nothing."
+        },
+        {
+          "observe": "installed(Revolver)",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "revolver#1#b",
+      "example": "revolver#1",
+      "confidence": "derived",
+      "rules": [
+        "9.5"
+      ],
+      "cards": [
+        "Revolver",
+        "Tech Trader",
+        "Anemone"
+      ],
+      "position": "The same as revolver#1.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner runs HQ, encounters Anemone, pays 2 credits to give Revolver +3 strength and trashes Revolver to break the subroutine."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Revolver)",
+          "equals": "heap"
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Trashing Revolver as the cost is a trash ability: 1 credit from Tech Trader."
+        }
+      ]
+    },
+    {
+      "id": "rigging-up#1",
+      "example": "rigging-up#1",
+      "confidence": "stated",
+      "rules": [
+        "10.10.3",
+        "9.6"
+      ],
+      "cards": [
+        "Rigging Up",
+        "Hyperbaric"
+      ],
+      "position": "Runner's turn. The grip holds Rigging Up and Hyperbaric. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Rigging Up, installs Hyperbaric and charges it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Hyperbaric's own 'when you install' counter is placed before the charge is offered."
+        },
+        {
+          "observe": "counters(Hyperbaric,power)",
+          "equals": 2
+        },
+        {
+          "observe": "strength(Hyperbaric)",
+          "equals": 2
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "rigging-up#2",
+      "example": "rigging-up#2",
+      "confidence": "stated",
+      "rules": [
+        "10.10.1"
+      ],
+      "cards": [
+        "Rigging Up",
+        "Corroder"
+      ],
+      "position": "Runner's turn. The grip holds Rigging Up and Corroder. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Rigging Up, installs Corroder and tries to charge it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "installed(Corroder)",
+          "equals": true
+        },
+        {
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "A card with no power counter cannot be charged. Reads whether the charge is offered."
+        },
+        {
+          "observe": "counters(Corroder,power)",
+          "equals": 0
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "rigging-up#3",
+      "example": "rigging-up#3",
+      "confidence": "stated",
+      "rules": [
+        "10.10.1"
+      ],
+      "cards": [
+        "Rigging Up",
+        "Revolver"
+      ],
+      "position": "Runner's turn. The grip holds Rigging Up and Revolver. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Rigging Up, installs Revolver and charges it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "counters(Revolver,power)",
+          "equals": 7,
+          "why": "Six from its own install ability, then the charge."
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "running-hot#1",
+      "example": "running-hot#1",
+      "confidence": "stated",
+      "rules": [
+        "8.6",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Running Hot",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, 4 clicks. The grip holds Running Hot and Sure Gamble. The heap is empty. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Running Hot."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "Running Hot is already in the play area when the damage is suffered, so the damage takes the other card."
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 0
+        },
+        {
+          "observe": "runner.clicks",
+          "equals": 6
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 4
+        },
+        {
+          "observe": "winner",
+          "equals": "none",
+          "why": "Other key: who has won the game."
+        }
+      ]
+    },
+    {
+      "id": "running-hot#2",
+      "example": "running-hot#2",
+      "confidence": "stated",
+      "rules": [
+        "1.16",
+        "9.9.4"
+      ],
+      "cards": [
+        "Running Hot",
+        "Feedback Filter",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, 4 clicks. Feedback Filter is installed. The grip holds Running Hot and Sure Gamble. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Running Hot and tries to use Feedback Filter to prevent the core damage."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "Costs cannot be prevented. Reads whether Feedback Filter's prevention is offered."
+        },
+        {
+          "observe": "installed(Feedback Filter)",
+          "equals": true
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 0
+        },
+        {
+          "observe": "runner.clicks",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "id": "running-hot#3",
+      "example": "running-hot#3",
+      "confidence": "stated",
+      "rules": [
+        "1.7",
+        "8.6"
+      ],
+      "cards": [
+        "Running Hot"
+      ],
+      "position": "Runner's turn, 4 clicks. Running Hot is the only card in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Running Hot."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(play)",
+          "equals": true
+        },
+        {
+          "observe": "winner",
+          "equals": "corp",
+          "why": "Other key: who has won the game. The damage finds no card in the grip, so the Runner is flatlined."
+        }
+      ]
+    },
+    {
+      "id": "running-hot#4",
+      "example": "running-hot#4",
+      "confidence": "stated",
+      "rules": [
+        "1.7",
+        "5.5"
+      ],
+      "cards": [
+        "Running Hot",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, 4 clicks. The Runner has already suffered 5 core damage, so the maximum hand size is 0. The grip holds Running Hot and Sure Gamble. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Running Hot."
+        },
+        {
+          "label": "end",
+          "do": "The Runner spends every click gaining credits and the turn ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true
+        },
+        {
+          "at": "play",
+          "observe": "winner",
+          "equals": "none",
+          "why": "Other key: who has won the game."
+        },
+        {
+          "at": "end",
+          "observe": "winner",
+          "equals": "corp",
+          "why": "The maximum hand size is below 0 at the end of the Runner's turn."
+        }
+      ]
+    },
+    {
+      "id": "scrubber#1",
+      "example": "scrubber#1",
+      "confidence": "stated",
+      "rules": [
+        "1.10.5"
+      ],
+      "cards": [
+        "Scrubber",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn, 4 clicks. Scrubber is in the grip. A remote server holds a rezzed PAD Campaign (trash cost 4) and has no ice. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Scrubber."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner runs the remote server, accesses PAD Campaign and pays its trash cost with both of Scrubber's credits and 2 credits from the credit pool."
+        },
+        {
+          "label": "next",
+          "do": "The Runner ends the turn. The Corp takes a turn, installing and playing nothing. The Runner's next turn begins."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "counters(Scrubber,credit)",
+          "equals": 2
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 3
+        },
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives"
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 1
+        },
+        {
+          "at": "next",
+          "observe": "counters(Scrubber,credit)",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "scrubber#2",
+      "example": "scrubber#2",
+      "confidence": "stated",
+      "rules": [
+        "1.10.5"
+      ],
+      "cards": [
+        "Scrubber",
+        "Political Operative",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. Scrubber is installed with 2 credits and Political Operative is installed. A remote server holds a rezzed PAD Campaign (trash cost 4) and has no ice. The Runner has 3 credits.",
+      "steps": [
+        {
+          "label": "operative",
+          "do": "The Runner tries to use Political Operative on PAD Campaign, paying 2 of the 4 credits from Scrubber."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(operative)",
+          "equals": false
+        },
+        {
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote"
+        },
+        {
+          "observe": "counters(Scrubber,credit)",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "scrubber#2#b",
+      "example": "scrubber#2",
+      "confidence": "stated",
+      "rules": [
+        "1.10.5"
+      ],
+      "cards": [
+        "Scrubber",
+        "Salsette Slums",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. Scrubber is installed with 2 credits and Salsette Slums is installed. A remote server holds a rezzed PAD Campaign (trash cost 4) and has no ice. The Runner has 3 credits.",
+      "steps": [
+        {
+          "label": "slums",
+          "do": "The Runner runs the remote server, accesses PAD Campaign and uses Salsette Slums, paying 2 of the 4 credits from Scrubber."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(slums)",
+          "equals": true
+        },
+        {
+          "observe": "zone(PAD Campaign)",
+          "equals": "removed"
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "security-testing#1",
+      "example": "security-testing#1",
+      "confidence": "stated",
+      "rules": [
+        "9.1.5",
+        "9.9"
+      ],
+      "cards": [
+        "Security Testing",
+        "Ansel 1.0",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn is about to begin. Security Testing is installed and is the Runner's only installed card. HQ is protected by one rezzed Ansel 1.0 and holds 1 card, Hedge Fund. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Runner's turn begins and the Runner chooses HQ for Security Testing."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Ansel 1.0 and breaks nothing. The Corp trashes Security Testing with the first subroutine and installs nothing with the second; the third resolves. The Runner passes Ansel 1.0 and the run is successful."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "zone(Security Testing)",
+          "equals": "heap"
+        },
+        {
+          "at": "run",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ],
+          "why": "Security Testing is not active when the run is successful, so the breach is not replaced."
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "security-testing#2",
+      "example": "security-testing#2",
+      "confidence": "stated",
+      "rules": [
+        "9.9",
+        "7.1"
+      ],
+      "cards": [
+        "Security Testing",
+        "Docklands Pass",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn is about to begin. Security Testing and Docklands Pass are installed. HQ has no ice and holds 2 copies of Hedge Fund. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Runner's turn begins and the Runner chooses HQ for Security Testing."
+        },
+        {
+          "label": "first",
+          "do": "The Runner runs HQ. The run is successful and Security Testing replaces the breach."
+        },
+        {
+          "label": "second",
+          "do": "The Runner runs HQ again. The run is successful and the Runner breaches HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "first",
+          "observe": "runner.credits",
+          "equals": 7
+        },
+        {
+          "at": "first",
+          "observe": "accessed",
+          "equals": []
+        },
+        {
+          "at": "second",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "Hedge Fund"
+          ],
+          "why": "This is the first breach of HQ this turn, so Docklands Pass adds a card."
+        }
+      ]
+    },
+    {
+      "id": "send-a-message#1",
+      "example": "send-a-message#1",
+      "confidence": "stated",
+      "rules": [
+        "1.16.5c"
+      ],
+      "cards": [
+        "Send a Message",
+        "Archer",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn. A remote server holds Send a Message in its root and is protected by one unrezzed Archer. Hostile Takeover is in the Corp's score area. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner runs the remote server. The Corp does not rez Archer while the Runner approaches it. The Runner passes it, breaches the server, accesses Send a Message and steals it. The Corp uses Send a Message to rez Archer."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "rezzed(Archer)",
+          "equals": true
+        },
+        {
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "No agenda is forfeited: ignoring all costs covers the additional cost."
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        },
+        {
+          "observe": "runner.score",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "smartware-distributor#1",
+      "example": "smartware-distributor#1",
+      "confidence": "stated",
+      "rules": [
+        "9.5"
+      ],
+      "cards": [
+        "Smartware Distributor"
+      ],
+      "position": "Runner's turn, 4 clicks. Smartware Distributor is installed with 2 credits on it.",
+      "steps": [
+        {
+          "label": "click",
+          "do": "The Runner uses Smartware Distributor's click ability."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(click)",
+          "equals": true
+        },
+        {
+          "observe": "counters(Smartware Distributor,credit)",
+          "equals": 5
+        },
+        {
+          "observe": "runner.clicks",
+          "equals": 3
+        }
+      ]
+    }
+  ]
+}

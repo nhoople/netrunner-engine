@@ -35,6 +35,7 @@ import { drivers as rulings1 } from "./rulings-sample-1.drivers.js";
 import { drivers as jnetRuns } from "./jnet-runs.drivers.js";
 import { drivers as rulings2 } from "./rulings-sample-2.drivers.js";
 import { drivers as rulings3 } from "./rulings-sample-3.drivers.js";
+import { drivers as rulings4 } from "./rulings-sample-4.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -62,6 +63,7 @@ const BATCHES: Array<{
   { name: "jnet-runs", drivers: jnetRuns },
   { name: "rulings-sample-2", drivers: rulings2 },
   { name: "rulings-sample-3", drivers: rulings3 },
+  { name: "rulings-sample-4", drivers: rulings4 },
 ];
 
 /**
@@ -141,6 +143,8 @@ const UNOBSERVED: Record<string, string[]> = {
     "light-the-fire#3 accessed",
     "light-the-fire#3 runner.score",
   ],
+  // Both happen inside one engine step, so nothing can be read between them.
+  "rulings-sample-4": ["overclock#1 counters(Overclock,credit)"],
   "jnet-runs": [
     "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 zone(Ice Wall)",
     "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 run.active",

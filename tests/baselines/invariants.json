@@ -2986,6 +2986,9 @@
     ],
     "the engine agrees with a blind reading of The official rulings, part 3 (DZMZ Optimizer to Oaktown Renovation) (read by Claude Fable 5.2) > Ruling networking#1: Networking added back to the grip is not trashed, so Aniccam does not draw": [
       "MULTIPLE_ZONES"
+    ],
+    "the engine agrees with a blind reading of The official rulings, part 4 (Ob Superheavy Logistics to Smartware Distributor) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": [
+      "NO_ZONE"
     ]
   },
   "tests/state/access/access-a-card.test.ts": {
