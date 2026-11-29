@@ -4,6 +4,7 @@
   "rules": {
     "1": "Game Concepts",
     "6": "Runs",
+    "7": "Accessing Cards and Breaching Servers",
     "11": "Appendix: Timing Structure Reference",
     "1.1.3": "All numbers used in the game are integers. Unless otherwise stated, a given value can be positive, negative, or zero.",
     "1.2.1": "If the text of a card directly contradicts these rules, the text of the card takes precedence.",
@@ -432,6 +433,9 @@
     "7.4.2b": "Some abilities state that the Runner \"cannot access more than 1 card\" during a particular run. The effect of this ability is that as long as the Runner has accessed a card during the indicated run, they are prohibited from accessing other cards during that run. The ability has no effect on breaches or candidates until a card has been accessed, and for breaches of HQ and R&D, it never affects the random access limit, even if a card was accessed before the breach began.",
     "7.4.3": "Once the Runner chooses a candidate for access, it ceases to be a candidate for the remainder of that breach. It does not matter whether the chosen candidate is actually accessed. As long as the card is chosen, it ceases to be a candidate.",
     "7.4.5": "If a candidate leaves the breached server, it ceases to be a candidate. Note that the moved card could be a new object, which could be eligible to become a new candidate if appropriate.",
+    "7.4.6": "Cards entering a server while a breach is in progress can become candidates.",
+    "7.4.6a": "If a card enters the root of a server during a breach of that server, the Runner decides whether that card becomes a candidate during step 10.3.1j of the next checkpoint. If the Runner chooses for the card not to become a candidate, then that object cannot be a candidate for the remainder of the breach.",
+    "7.4.6c": "If a card enters the Corp's deck during a breach of R&D, that card could become a candidate (either at that time or later in the breach), depending on the random access limit and its position within the deck. See section 7.4.7.",
     "7.4.6d": "If a card enters the Corp's discard pile during a breach of Archives, that card becomes a candidate. See also rule 7.3.2a.",
     "7.4.7a": "After the Runner chooses a candidate from the Corp's deck and whenever any cards enter, leave, or are reordered within the Corp's deck, all cards in the Corp's deck cease to be candidates. Then, if the random access limit has not been reached, the topmost eligible card in the deck becomes a candidate. A card is eligible for this purpose if the Runner has not already chosen to access that object and is not prohibited from accessing that object in this breach.",
     "7.5": "Steps of Breaching a Server",

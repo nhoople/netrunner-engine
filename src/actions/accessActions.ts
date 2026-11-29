@@ -29,6 +29,7 @@ import {
   accessLimitEndsBreach,
 } from "../state/access/access.js";
 import { applyRunAccessRestrictions } from "../state/access/accessFilter.js";
+import { isStillCandidate } from "../state/access/candidateZones.js";
 import { fireOnAccessFaceupInstalledAgenda } from "../state/triggers/miscConditionalHooks.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { noteInlineConditional } from "../state/triggers/inlineConditionalHooks.js";
@@ -87,6 +88,15 @@ export function applyAccessAction(
       const gate = actionAllowedHere(next, action.type);
       if (!gate.ok) return fail("No breach access window.", gate.cites);
       if (!next.run) return fail("No breach in progress.", [CR.breach]);
+      if (
+        next.run.accessCandidates.includes(action.cardId) &&
+        !isStillCandidate(next, action.cardId)
+      ) {
+        return fail("Card left the breached server; it is not a candidate.", [
+          CR.candidatesLeavingServer,
+          CR.newObject,
+        ]);
+      }
       const idx = next.run.accessCandidates.indexOf(action.cardId);
       if (idx < 0) {
         return fail("Card is not an access candidate.", [CR.remoteCandidates]);
@@ -939,7 +949,7 @@ export function applyAccessAction(
         return fail("Finish current access first.", [CR.breach]);
       }
       if (
-        next.run.accessCandidates.length > 0 &&
+        next.run.accessCandidates.some((id) => isStillCandidate(next, id)) &&
         !accessLimitEndsBreach(next)
       ) {
         return fail("Candidates remain.", [CR.remoteCandidates]);
