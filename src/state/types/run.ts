@@ -3,7 +3,7 @@
 import type { Effect } from "../../effects/ir/effect.js";
 import type { StartsRunSpec } from "./abilities.js";
 import type { ServerId } from "./servers.js";
-import type { CardType } from "./shared.js";
+import type { CardType, ZoneId } from "./shared.js";
 
 type RunPhase =
   | "initiation"
@@ -156,6 +156,18 @@ export interface RunState {
   breachStoleOrTrashed?: boolean;
   /** Cards still available to access during breach. */
   accessCandidates: string[];
+  /**
+   * The zone each current candidate was in when the breach noted it; a
+   * candidate whose zone changes ceases to be one (CR 7.4.5). Written only in
+   * `src/state/access/candidateZones.ts`, and reset as each breach begins
+   * (`beginBreachAccess`).
+   */
+  accessCandidateZones?: Record<string, ZoneId>;
+  /**
+   * This breach of HQ drew its hand candidates at random as it began; one
+   * that leaves HQ is replaced by another drawn the same way (CR 7.3.4a).
+   */
+  hqCandidatesDrawnAtRandom?: boolean;
   /**
    * Cards that entered the breached server's root since the previous
    * checkpoint (CR 10.3.1j). Filled from the zone diff at 10.3.1a; also

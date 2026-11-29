@@ -93,11 +93,14 @@ export function applyMaxAccessOtherThanSelf(state: GameState): void {
     for (const id of pool) {
       if (run.accessedCardIds.includes(id) || run.accessCandidates.includes(id))
         continue;
+      // Only a card in or in the root of the breached server becomes a
+      // candidate again (CR 7.4.2a); one that left it ceased (CR 7.4.5).
       const stillHere =
-        state.corp.hand.includes(id) ||
         server.root.includes(id) ||
-        state.corp.discardPile.includes(id) ||
-        state.corp.deck.includes(id);
+        (run.attackedServerId === "hq" && state.corp.hand.includes(id)) ||
+        (run.attackedServerId === "archives" &&
+          state.corp.discardPile.includes(id)) ||
+        (run.attackedServerId === "rd" && state.corp.deck.includes(id));
       if (!stillHere) continue;
       run.accessCandidates.push(id);
       restored.push(id);

@@ -4,6 +4,7 @@ import {
   refreshRdDeckCandidate,
   accessLimitEndsBreach,
 } from "../../state/access/access.js";
+import { pruneDepartedCandidates } from "../../state/access/candidateZones.js";
 import { breach, endAccessVisibility } from "./stepHelpers.js";
 import {
   onAccessed,
@@ -49,6 +50,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     "branch",
     (s) => {
       refreshRdDeckCandidate(s);
+      pruneDepartedCandidates(s);
       const cands = s.run!.accessCandidates;
       if (cands.length === 0 || accessLimitEndsBreach(s)) {
         s.log.push(

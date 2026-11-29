@@ -1935,7 +1935,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/access/access.ts#beginBreachAccess",
+          "site": "src/state/access/access.ts#buildBreachCandidates",
           "kinds": []
         }
       ],
@@ -1975,7 +1975,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/access/access.ts#beginBreachAccess",
+          "site": "src/state/access/access.ts#buildBreachCandidates",
           "kinds": []
         }
       ],
@@ -9931,7 +9931,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/access/access.ts#beginBreachAccess",
+          "site": "src/state/access/access.ts#buildBreachCandidates",
           "kinds": []
         },
         {
@@ -17532,7 +17532,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/access/access.ts#beginBreachAccess",
+          "site": "src/state/access/access.ts#buildBreachCandidates",
           "kinds": []
         },
         {
@@ -21963,7 +21963,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/access/access.ts#beginBreachAccess",
+          "site": "src/state/access/access.ts#buildBreachCandidates",
           "kinds": []
         },
         {

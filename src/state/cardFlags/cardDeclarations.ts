@@ -684,14 +684,9 @@ export function onAccessFinishedWithoutStealOrTrash(
     const pick = pickRandomSubset(state, hq, 1)[0]!;
     // "Force the Corp to trash": the Corp carries it out (CR 1.14.5).
     // Not visible to the Runner when trashed: facedown (CR 4.4.6b).
+    // MaW resolves mid-breach: if the trashed card was a candidate, the
+    // breach drops it at its next step (CR 7.4.5, candidateZones.ts).
     trashCard(state, pick, { by: "corp" });
-    // MaW resolves mid-breach: a candidate that leaves the breached server
-    // ceases to be a candidate (CR 7.4.5).
-    if (state.run) {
-      state.run.accessCandidates = state.run.accessCandidates.filter(
-        (cid) => cid !== pick,
-      );
-    }
     log(state, `${maw.title} — Corp trashes 1 card from HQ at random.`);
     return;
   }

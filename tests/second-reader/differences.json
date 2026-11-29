@@ -832,11 +832,21 @@
         "key": "::chooser(declare)",
         "expected": "runner",
         "engine": "nobody"
+      },
+      {
+        "key": "declare::accessed",
+        "expected": [
+          "Ganked!",
+          "Georgia Emelyov"
+        ],
+        "engine": [
+          "Ganked!"
+        ]
       }
     ],
     "verdict": "engine-wrong",
     "rule": "10.3.1j",
-    "note": "The Runner declares whether a card that entered the root during the breach becomes a candidate. The engine asks nothing and makes it one.",
+    "note": "The Runner declares whether a card that entered the root during the breach becomes a candidate. The engine asks nothing about the card installed in the root during Ganked!'s encounter. Since FX-breach, Georgia Emelyov ceases to be a candidate when she leaves HQ (CR 7.4.5), so without the declaration she is not accessed; before, her stale HQ candidacy made her accessed by accident.",
     "area": "fidelity"
   },
   {
@@ -847,21 +857,11 @@
         "key": "::legal(declare)",
         "expected": true,
         "engine": false
-      },
-      {
-        "key": "declare::accessed",
-        "expected": [
-          "Ganked!"
-        ],
-        "engine": [
-          "Ganked!",
-          "Georgia Emelyov"
-        ]
       }
     ],
     "verdict": "engine-wrong",
     "rule": "10.3.1j",
-    "note": "The Runner may declare that a card that entered the root during the breach does not become a candidate. The engine asks nothing and the card is accessed.",
+    "note": "The Runner may declare that a card that entered the root during the breach does not become a candidate. The engine asks nothing about the card installed in the root during Ganked!'s encounter. Since FX-breach the card is no longer accessed, because it ceased to be a candidate when it left HQ (CR 7.4.5).",
     "area": "fidelity"
   },
   {
@@ -3117,25 +3117,5 @@
     "rule": "6.9.4a",
     "note": "Ice is passed once in a Movement Phase. The run.movement step opens Caprice Nisei's Psi Game from inside its own resolution; after the bids the engine walks on by resolving the same step again (src/timing/machine.ts), so the ice is passed again and a new Psi Game opens instead of the run ending. Already filed.",
     "area": "area 14"
-  },
-  {
-    "batch": "jnet-multi-card",
-    "case": "poetri-hidden-info-game#a",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hostile Takeover"
-        ],
-        "engine": [
-          "Hostile Takeover",
-          "Ice Wall"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.4.5",
-    "note": "A candidate that leaves the breached server stops being a candidate. The breach's candidates are a list of ids built when it starts (src/state/access/access.ts), and access_card checks only that list, not where the card is. Ice Wall, installed from HQ by Poétrï Luxury Brands, is still offered and accessed.",
-    "area": "area 8"
   }
 ]

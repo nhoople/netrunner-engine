@@ -21,6 +21,7 @@ import { runnerAvailableCredits } from "../state/keywordsAndCredits/runnerCredit
 import { directHostedTakeFromEmpty } from "../state/keywordsAndCredits/hostedCredits.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import { accessLimitEndsBreach } from "../state/access/access.js";
+import { isStillCandidate } from "../state/access/candidateZones.js";
 import { additionalRunInitiateTax } from "../state/run/runInitiateTax.js";
 import {
   isServerAllowedForSpec,
@@ -775,7 +776,9 @@ export function addBreachAccessCandidates(
   state: GameState,
   actions: Action[],
 ): void {
-  const cands = state.run?.accessCandidates ?? [];
+  const cands = (state.run?.accessCandidates ?? []).filter((id) =>
+    isStillCandidate(state, id),
+  );
   const limitReached = accessLimitEndsBreach(state);
   if (!limitReached) {
     for (const id of cands) actions.push({ type: "access_card", cardId: id });

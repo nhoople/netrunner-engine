@@ -16,6 +16,7 @@ import { fireOnArchivesFacedownTurnedFaceupGte } from "../triggers/miscCondition
 import { shuffleInPlace } from "../rng.js";
 import { memoryLimit, usedMemory } from "../turnAndActions/turn.js";
 import { setAttackedServer } from "../uninstallAndPosition/runPosition.js";
+import { pruneDepartedCandidates } from "./candidateZones.js";
 
 /** The Twinning: remove power for bonus HQ/R&D access at breach begin. */
 /**
@@ -489,6 +490,12 @@ function offerOnBreachRd(state: GameState, serverId: ServerId): boolean {
  * are allowed (default 1 for HQ/R&D; Archives = all).
  */
 export function beginBreachAccess(state: GameState): void {
+  buildBreachCandidates(state);
+  // Note where each candidate is as the breach begins (CR 7.4.5).
+  pruneDepartedCandidates(state);
+}
+
+function buildBreachCandidates(state: GameState): void {
   const run = state.run;
   if (!run) return;
   const serverId = run.attackedServerId;
@@ -497,6 +504,9 @@ export function beginBreachAccess(state: GameState): void {
   run.breached = true;
   run.accessingCardId = null;
   run.randomAccessLimitDeckOnly = false;
+  // Each breach notes its own candidates' zones (CR 7.4.5).
+  run.accessCandidateZones = {};
+  run.hqCandidatesDrawnAtRandom = false;
 
   if (run.accessCandidatesPreset) {
     run.accessCandidatesPreset = false;
@@ -656,6 +666,7 @@ export function beginBreachAccess(state: GameState): void {
     shuffleInPlace(state, hqCards);
     const primary = hqCards.length > 0 ? hqCards[hqCards.length - 1]! : null;
     run.accessCandidates = primary ? [primary, ...upgrades] : [...upgrades];
+    run.hqCandidatesDrawnAtRandom = true;
     let remaining = primary ? 1 + upgrades.length : upgrades.length;
 
     // First HQ breach each turn → +N access (Docklands Pass; CR 7.4.2).

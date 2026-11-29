@@ -1146,6 +1146,7 @@ export const CR = {
     number: "7.4.5",
     id: "rule_candidates_leaving_server",
   },
+  newObject: { number: "1.12.1", id: "rule_object" },
   rdTopmostEligible: {
     number: "7.4.7a",
     id: "rule_rnd_topmost_eligibile_candidate",
