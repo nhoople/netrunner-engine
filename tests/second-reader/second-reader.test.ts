@@ -32,6 +32,7 @@ import { drivers as ch8 } from "./cr-examples-ch8.drivers.js";
 import { drivers as ch9 } from "./cr-examples-ch9.drivers.js";
 import { drivers as ch10 } from "./cr-examples-ch10.drivers.js";
 import { drivers as rulings1 } from "./rulings-sample-1.drivers.js";
+import { drivers as jnetMultiCard } from "./jnet-multi-card.drivers.js";
 import { drivers as jnetRules } from "./jnet-rules.drivers.js";
 import { drivers as jnetRuns } from "./jnet-runs.drivers.js";
 import { drivers as rulings2 } from "./rulings-sample-2.drivers.js";
@@ -64,6 +65,7 @@ const BATCHES: Array<{
   { name: "rulings-sample-1", drivers: rulings1 },
   { name: "jnet-runs", drivers: jnetRuns },
   { name: "jnet-rules", drivers: jnetRules },
+  { name: "jnet-multi-card", drivers: jnetMultiCard },
   { name: "rulings-sample-2", drivers: rulings2 },
   { name: "rulings-sample-3", drivers: rulings3 },
   { name: "rulings-sample-4", drivers: rulings4 },
@@ -163,6 +165,7 @@ const UNOBSERVED: Record<string, string[]> = {
     "tao-salonga-telepresence-magician#2 zone(Ravana 1.0)",
     "whitespace#2 counters(Overclock,credit)",
   ],
+  "jnet-multi-card": ["hb-glacier run.outcome"],
   "jnet-rules": [
     "trash-corp-hosted accessed",
     "trash-corp-hosted zone(Director Haas)",

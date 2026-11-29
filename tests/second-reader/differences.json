@@ -2987,5 +2987,175 @@
     "rule": "1.21.3",
     "note": "Slash and Burn Agriculture's printed cost says to reveal and trash it from HQ (card text, 1.2.1). Its model's cost is a click, 1 credit and trashSelf, with no reveal, so Hyoubu Institute never sees its first reveal of the turn and gives no credit. Already a skipped test in tests/jnet/jnet-interactions-rules.test.ts.",
     "area": "area 4"
+  },
+  {
+    "batch": "jnet-multi-card",
+    "case": "mantle-cupellation-interaction-zero-credits",
+    "observations": [
+      {
+        "key": "host::legal(host)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "host::zone(Hedge Fund)",
+        "expected": "hosted:Cupellation",
+        "engine": "hq"
+      },
+      {
+        "key": "host::counters(Mantle,credit)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.10.4d",
+    "note": "Paying a program's paid ability is using that program (9.1.6a), so Mantle's credit can pay Cupellation's 1 credit. The offer (src/legality/candidatePending.ts) and the payment (src/actions/accessActions.ts) read only the credit pool, so with an empty pool the ability is not offered. Already filed by P1-l.",
+    "area": "area 15"
+  },
+  {
+    "batch": "jnet-multi-card",
+    "case": "hernando-cortez-vovo-combine-not-well",
+    "observations": [
+      {
+        "key": "::corp.credits",
+        "expected": 18,
+        "engine": 19
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.2b",
+    "note": "An additional cost is not added to the cost it comes with. src/actions/rez.ts adds Hernando Cortez's 2 credits to the rez cost before Vovô Ozetti lowers it, so the Corp pays 1 in all. The rez cost of 1 is lowered to 0 and the additional 2 credits stay: 20 to 18. Already filed.",
+    "area": "area 11"
+  },
+  {
+    "batch": "jnet-multi-card",
+    "case": "masterwork-overinstall-boomerang-complex-case#a",
+    "observations": [
+      {
+        "key": "use::legal(use)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::zone(Boomerang)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "use::runner.heap",
+        "expected": 2,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "note": "Boomerang says to choose a piece of ice when it is installed. Masterwork's install goes through installGripCardDiscounted (src/effects/install/runnerInstall.ts), which never opens the choice a normal install opens, so the new Boomerang has no chosen ice and cannot be used on Tree Line. With no choice pending the Runner is offered no order between the two abilities, so both orders play the same way. Already filed.",
+    "area": "area 6"
+  },
+  {
+    "batch": "jnet-multi-card",
+    "case": "masterwork-overinstall-boomerang-complex-case#b",
+    "observations": [
+      {
+        "key": "use::legal(use)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::zone(Boomerang)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "use::runner.heap",
+        "expected": 2,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "note": "Same root as masterwork-overinstall-boomerang-complex-case#a. Boomerang says to choose a piece of ice when it is installed. Masterwork's install goes through installGripCardDiscounted (src/effects/install/runnerInstall.ts), which never opens the choice a normal install opens, so the new Boomerang has no chosen ice and cannot be used on Tree Line. With no choice pending the Runner is offered no order between the two abilities, so both orders play the same way. Already filed.",
+    "area": "area 6"
+  },
+  {
+    "batch": "jnet-multi-card",
+    "case": "maxx-annicam-buffer-drive-one-card-in-stack",
+    "observations": [
+      {
+        "key": "first::zone(Labor Rights)",
+        "expected": "removed",
+        "engine": "heap"
+      },
+      {
+        "key": "first::runner.grip",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "first::runner.stack",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "note": "Labor Rights says to remove it from the game instead of trashing it. trashPlayedEvent (src/actions/play.ts) ignores that for events, so it goes to the heap, counts as the first event trashed and Aniccam draws the second card: grip 2, stack 0. The second step was then played on the described position built with the setup helpers, and agrees. Already filed by P1-l.",
+    "area": "area 1"
+  },
+  {
+    "batch": "jnet-multi-card",
+    "case": "minigame-prevent-netdmg-resourcetrash",
+    "observations": [
+      {
+        "key": "sea::corp.credits",
+        "expected": 7,
+        "engine": 10
+      },
+      {
+        "key": "trash::corp.credits",
+        "expected": 3,
+        "engine": 6
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "10.8.6c",
+    "note": "The Corp may spend credits to raise the trace strength. SEA Source's trace is not marked interactive, so the engine resolves it at once (src/effects/turnAndActions/tracePrimitives.ts) and the Corp is never offered the spend: 3 credits too many at this step and the next. The tag still lands. Already filed.",
+    "area": "area 11"
+  },
+  {
+    "batch": "jnet-multi-card",
+    "case": "hb-glacier",
+    "observations": [
+      {
+        "key": "caprice::run.active",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.9.4a",
+    "note": "Ice is passed once in a Movement Phase. The run.movement step opens Caprice Nisei's Psi Game from inside its own resolution; after the bids the engine walks on by resolving the same step again (src/timing/machine.ts), so the ice is passed again and a new Psi Game opens instead of the run ending. Already filed.",
+    "area": "area 14"
+  },
+  {
+    "batch": "jnet-multi-card",
+    "case": "poetri-hidden-info-game#a",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hostile Takeover"
+        ],
+        "engine": [
+          "Hostile Takeover",
+          "Ice Wall"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "7.4.5",
+    "note": "A candidate that leaves the breached server stops being a candidate. The breach's candidates are a list of ids built when it starts (src/state/access/access.ts), and access_card checks only that list, not where the card is. Ice Wall, installed from HQ by Poétrï Luxury Brands, is still offered and accessed.",
+    "area": "area 8"
   }
 ]
