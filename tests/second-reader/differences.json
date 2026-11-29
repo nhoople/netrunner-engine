@@ -2052,5 +2052,257 @@
     "rule": "1.2.1",
     "note": "Same root as diviner#1#b: the engine reads the number of cards left in the grip, not the trashed Sure Gamble's printed play cost of 5.",
     "area": "area 9"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "emergency-shutdown#1",
+    "observations": [
+      {
+        "key": "run::zone(Crisium Grid)",
+        "expected": "archives",
+        "engine": "root:HQ"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.9.5b",
+    "note": "Same root as 6.8.4a.ex1 and crisium-grid#2: the Runner breaches the attacked server whether or not the run was declared successful. Under Crisium Grid the engine skips the breach, so Crisium Grid is never accessed and cannot be trashed.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "fast-break#1",
+    "observations": [
+      {
+        "key": "play::corp.hq",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "more::corp.hq",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "note": "'Draw up to X cards', and the ruling, let the Corp choose a number from 0 to X before drawing. draw_up_to (src/effects/searchAndDeck/draw.ts) asks nothing and draws as many as it can, so both cards are drawn. The same root as the skipped Fast Break test in tests/rulings/rulings-operation.test.ts.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "giordano-memorial-field#1",
+    "observations": [
+      {
+        "key": "run::run.outcome",
+        "expected": "successful",
+        "engine": "both kinds of run happened this turn"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.8.4a",
+    "note": "A run that reached the Success Phase is not declared unsuccessful. When Giordano Memorial Field ends the run, end_the_run sets run.successful to false and the run.declareUnsuccessful step (src/timing/graph/runEndsSteps.ts) then declares the run unsuccessful too, which sets turn.unsuccessfulRunThisTurn and fires the unsuccessful-run abilities. The same root as the skipped test in tests/rulings/rulings-upgrade.test.ts.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "hyperloop-extension#1",
+    "observations": [
+      {
+        "key": "::legal(score)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::corp.credits",
+        "expected": 8,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.14c",
+    "note": "A 'when scored' ability is any agenda ability that could meet its trigger condition when the Corp scores that agenda, and the ruling says Bifrost Array can resolve Hyperloop Extension's. whenScoredEffect (src/state/turnAndActions/whenScored.ts) reads only onScore and two flags, so Hyperloop Extension's scored-or-stolen ability is not a candidate: no choice is offered and no 3 credits come.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "hyperloop-extension#1#b",
+    "observations": [
+      {
+        "key": "::legal(play)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::corp.credits",
+        "expected": 8,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.14c",
+    "note": "Same root as hyperloop-extension#1: 24/7 News Cycle uses whenScoredEffect too, so after Hostile Takeover is forfeited it finds no agenda to resolve and the Corp gains nothing.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "jailbreak#2",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Crisium Grid"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.9.5b",
+    "note": "Same root as 6.8.4a.ex1 and crisium-grid#1: the Runner breaches the attacked server whether or not the run was declared successful. Under Crisium Grid the engine skips the breach (the run.success step in src/timing/graph/successSteps.ts), so neither Hedge Fund nor Crisium Grid is accessed.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "jinteki-personal-evolution#1",
+    "observations": [
+      {
+        "key": "::winner",
+        "expected": "runner",
+        "engine": "corp"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.7.1",
+    "note": "The game ends when a player meets a win condition: the Runner reaches 7 agenda points at the checkpoint after the steal (10.3.1c), before Personal Evolution's pending damage could resolve. The engine logs the Runner's win, goes on resolving, and the net damage flatlines the empty grip, which overwrites the winner with the Corp. The same root as the skipped test in tests/rulings/rulings-identity.test.ts.",
+    "area": "area 16"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "karuna#1",
+    "observations": [
+      {
+        "key": "ganked::legal(ganked)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "ganked::runner.grip",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "ganked::run.active",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "ganked::run.outcome",
+        "expected": "successful",
+        "engine": "in-progress"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.1.5",
+    "note": "A card ability can offer a jack out during a breach, and jacking out ends the run and the breach with it. offer_jack_out (src/effects/run/runKinds.ts) returns early once the run is successful, so Karunā's first subroutine offers no jack out in the encounter Ganked! forces; the second subroutine resolves and flatlines the Runner.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "leech#1#b",
+    "observations": [
+      {
+        "key": "::legal(encounter)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "::strength(Archangel)",
+        "expected": 6,
+        "engine": 5
+      },
+      {
+        "key": "::counters(Datasucker,virus)",
+        "expected": 2,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "8.1.1",
+    "note": "Datasucker's printed text needs a rezzed piece of ice, and an ice in HQ is not installed, so it is not rezzed. The forced encounter with the accessed Archangel marks it rezzed, so Datasucker's ability is offered and used.",
+    "area": "area 7"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "light-the-fire#4",
+    "observations": [
+      {
+        "key": "::zone(SanSan City Grid)",
+        "expected": "archives",
+        "engine": "root:Archives"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.7.4a",
+    "note": "Light the Fire!'s 'when that run is successful' is not tied to the server the run began on, and the ruling says the upgrades in the root of the new attacked server are trashed. The engine ties it to the remote server, so after Susanoo-no-Mikoto moves the run to Archives nothing is trashed and SanSan City Grid is accessed in the root.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "mestnichestvo#1#b",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.1.4",
+    "note": "An encounter ended by 'End the run' has still ended, here with Mestnichestvo advanced, so Builder of Nations' condition is met. The engine marks that ability only in the pass-ice step (src/timing/graph/movementSteps.ts), so an encounter ended by a subroutine never triggers it and no meat damage is done. Knowledge Seeker, Anansi and Chief Slee's encounter-end hooks sit in the same block.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "mitosis#1",
+    "observations": [
+      {
+        "key": "::zone(PAD Campaign)",
+        "expected": "hq",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2",
+    "note": "'Install up to 2 cards from HQ' is the Corp's choice of 0 to 2 cards, and the ruling allows 0. install_hq_new_remotes_with_advancements installs PAD Campaign without asking. The same root as the skipped Mitosis test in tests/rulings/rulings-operation.test.ts.",
+    "area": "area 5"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "mitosis#1#b",
+    "observations": [
+      {
+        "key": "::legal(play)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "cr-open",
+    "rule": "8.6.7",
+    "note": "The ruling says Mitosis can be played only with at least 1 card in HQ that could be installed. CR v26.03 has no such rule: 8.6.7 needs only the play cost and the card's own restrictions, and 1.15.2e reads the other way (with too few valid targets, choose as many as possible). The engine follows the CR and offers the play. The same open question as spin-doctor#2-b and divert-power#1#b. Recommended: adopt the three rulings as one rule."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "nbn-reality-plus#4",
+    "observations": [
+      {
+        "key": "::legal(access)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "7.1.7",
+    "note": "If a card moves to another location while it is being accessed, the access ends at once. After NBN: Reality Plus draws the accessed Snare! into HQ, the engine still offers to trash it. The same root as the skipped test in tests/rulings/rulings-identity.test.ts.",
+    "area": "area 8"
   }
 ]

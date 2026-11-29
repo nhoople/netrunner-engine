@@ -178,7 +178,7 @@ function commission(r: Report, clicks: number): void {
 }
 
 /** HQ with a rezzed Crisium Grid is run and the grid trashed; then Emergency Shutdown. */
-function crisiumShutdown(r: Report): void {
+export function crisiumShutdown(r: Report): void {
   const b = new Board(r, "runner", 5);
   const grid = b.root("crisium-grid", "hq", true);
   b.hq("hedge-fund");
