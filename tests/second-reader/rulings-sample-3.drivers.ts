@@ -326,18 +326,17 @@ export const drivers: Record<string, Driver> = {
     const fermenter = b.rig("fermenter");
     b.card(fermenter).virusCounters = 2;
     const [suite] = b.remote("cyberdex-virus-suite", true);
-    // The ability is applied without walking on, to see whether the Corp may act before it resolves.
-    const s = raw(b.s, ability(b.s, fermenter)!);
-    debug(
-      "fermenter:",
-      what(s),
-      s.runner.credits,
-      JSON.stringify(legalActions(s)).slice(0, 300),
-    );
-    r.fact(
-      "legal(corp purge)",
-      s.runner.credits === 5 && Boolean(ability(s, suite)),
-    );
+    // The ability is applied without walking on. While the credits are not
+    // yet gained, priority is handed round to see whether the Corp may purge.
+    let s = raw(b.s, ability(b.s, fermenter)!);
+    let corpMay = false;
+    for (let i = 0; i < 4 && s.runner.credits === 5; i++) {
+      debug("fermenter:", what(s));
+      if (ability(s, suite)) corpMay = true;
+      if (!legal(s, "pass_window")) break;
+      s = handOver(s);
+    }
+    r.fact("legal(corp purge)", corpMay);
     r.snap("use", go(s, idle));
   },
 
@@ -430,7 +429,8 @@ export const drivers: Record<string, Driver> = {
       (x) => {
         if (x.pendingChoice) {
           debug("bifrost:", what(x));
-          if (hasOption(x, loop) || hasOption(x, "accept")) asked = true;
+          // Only a choice that lists Hyperloop Extension counts.
+          if (hasOption(x, loop)) asked = true;
         }
         return undefined;
       },
@@ -1057,6 +1057,9 @@ export const drivers: Record<string, Driver> = {
         return undefined;
       },
     );
+    // The engine asks for no destination here, so this is false unless a
+    // choice ever lists the existing server; `sameServer` below reads where
+    // the cards went.
     r.fact("legal(existing)", existingOffered, "existing");
     r.snap("existing", s);
     r.fact(
