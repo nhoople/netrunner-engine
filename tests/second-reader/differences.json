@@ -1608,5 +1608,449 @@
     "verdict": "reader-wrong",
     "rule": "3.9.5c",
     "note": "The reader had Gordian Blade's '+1 strength for the remainder of this run' expire at once when used in an encounter with no run in progress (CR 9.10.4). CR 3.9.5c's example names this case: the increase lasts for that encounter. The expectation was corrected to 3 during the encounter and 2 after it, which the engine shows"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "amaze-amusements#1",
+    "observations": [
+      {
+        "key": "steal::runner.tags",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.12.5a",
+    "note": "A persistent ability persists only when the Runner trashes the rezzed card while accessing it, and the ruling says it does not persist when Political Operative trashes it. The engine records AMAZE Amusements' 2 tags when the run begins (collectPersistentAmazeTags in src/state/run/runStart.ts), so they are given although the card was trashed before the breach.",
+    "area": "standardization"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "ansel-1-0#3",
+    "observations": [
+      {
+        "key": "access::legal(access)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.2",
+    "note": "Ansel 1.0's last subroutine says the Runner cannot steal or trash Corp cards for the rest of the run, and a 'cannot' wins over the ability that would allow it; the ruling names Carnivore. The engine still offers Carnivore: the access_trash_from_grip branch in src/legality/candidatePending.ts never checks stealOrTrashBlocked.",
+    "area": "area 8"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "azef-protocol#1",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 1,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.17.6",
+    "note": "A when-scored ability becomes pending once the agenda is in the score area. Azef Protocol's 2 meat damage never happens when Malapert Data Vault also triggers: scoreAgendaAction (src/actions/score.ts) returns at Malapert's choice before Azef Protocol's own ability is marked, and nothing picks it up later.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "azef-protocol#2",
+    "observations": [
+      {
+        "key": "::zone(Bladderwort)",
+        "expected": "root:remote",
+        "engine": "rd"
+      },
+      {
+        "key": "::rezzed(Bladderwort)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::zone(Azef Protocol)",
+        "expected": "archives",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.11.1a",
+    "note": "The ruling says installing an asset in Azef Protocol's root with Ob Superheavy Logistics is legal and trashes the agenda; the score then finds no agenda and does not happen. The engine refuses the choice: the score resume in src/actions/chooseOption.ts fails with 'Only an agenda installed in a server root can be scored', so the install is rolled back.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "big-deal#1",
+    "observations": [
+      {
+        "key": "play::corp.credits",
+        "expected": 10,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.17.6",
+    "note": "An agenda scored through Big Deal gets its when-scored ability, but Offworld Office's 7 credits never come: the score_agenda_card kind (src/effects/turnAndActions/scoreAndForfeitKinds.ts) only moves the card, and the when-scored handling lives only in scoreAgendaAction.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "big-deal#1",
+    "observations": [
+      {
+        "key": "play::counters(Offworld Office,advancement)",
+        "expected": 4,
+        "engine": 0
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.17.5",
+    "note": "The reader expected Offworld Office to keep the 4 advancement counters Big Deal placed after it was scored. CR 1.17.5: any advancement counters on the scored agenda are returned to the bank. The expectation was corrected to 0.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "blood-in-the-water#1",
+    "observations": [
+      {
+        "key": "::trace.base",
+        "expected": 3,
+        "engine": 0
+      },
+      {
+        "key": "::runner.credits",
+        "expected": 3,
+        "engine": 5
+      },
+      {
+        "key": "::zone(Corroder)",
+        "expected": "grip",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.1.8e",
+    "note": "The ability that defines Blood in the Water's requirement as the Runner's grip size is active in the score area too. Amani Senai's trace reads the printed field (lastAgendaAdvancementRequirement in src/effects/turnAndActions/turnAndActionKinds.ts), so it traces at 0 and fails. The trace also resolves at once with no chance to spend (CR 10.8.6d, already filed as 10.8.5.ex1#c), which is why the Runner's 2 credits are not spent.",
+    "area": "area 12"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "blood-in-the-water#2",
+    "observations": [
+      {
+        "key": "access::runner.credits",
+        "expected": 8,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.1.8e",
+    "note": "Blood in the Water's requirement is the Runner's grip size, 3 after Hokusai Grid's damage. RNG Key's match in src/actions/accessActions.ts compares the named number with the printed advancementRequirement, so it never matches and nothing is gained.",
+    "area": "area 12"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "bran-1-0#1",
+    "observations": [
+      {
+        "key": "install::zone(Brân 1.0)",
+        "expected": "archives",
+        "engine": "ice:HQ"
+      },
+      {
+        "key": "install::run.active",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "approaches::rezzed(Ice Wall)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "approaches::corp.credits",
+        "expected": 4,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "8.5.6b",
+    "note": "When installing ice the Corp may first trash any ice already protecting that server, and the ruling says Brân 1.0 itself may be trashed, ending the encounter. install_ice_inward_free (src/effects/install/corpIceInstallKinds.ts) offers only the install or a decline, with no trash step, so Brân 1.0 stays and its subroutines end the run.",
+    "area": "area 5"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "carnivore#1",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "::runner.credits",
+        "expected": 6,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "note": "Same root as rene-loup-arcemont-party-animal#1: Loup's ability triggers the first time each turn the Runner trashes a card they are accessing, by any means. The engine does not trigger it when Carnivore trashes the card: no credit, no draw.",
+    "area": "area 8"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "carnivore#4",
+    "observations": [
+      {
+        "key": "access::legal(access)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.2",
+    "note": "Same root as ansel-1-0#3: after Ansel 1.0's third subroutine the engine still offers Carnivore, because access_trash_from_grip in src/legality/candidatePending.ts skips the stealOrTrashBlocked check.",
+    "area": "area 8"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "clearinghouse#1",
+    "observations": [
+      {
+        "key": "::legal(advance)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::counters(Clearinghouse,advancement)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "::corp.credits",
+        "expected": 4,
+        "engine": 5
+      },
+      {
+        "key": "::corp.clicks",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.1.8f",
+    "note": "'You can advance this asset' lets Clearinghouse be advanced while unrezzed (the same cause as urtica-cipher#1). The card model has no can-advance declaration, so canAdvance (src/effects/counters/counterKinds.ts) is false and the engine never offers the advance.",
+    "area": "fidelity"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "conduit#2",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund"
+        ],
+        "engine": [
+          "Hedge Fund",
+          "PAD Campaign",
+          "Ice Wall"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "7.3.5b",
+    "note": "An 'access additional cards' ability applies when the breach begins, and the ruling says a Conduit trashed before the breach gives none. bonusAccessFromVirus (src/state/run/runStart.ts) reads Conduit's virus counters when the run starts, so the Runner still accesses 3 cards.",
+    "area": "area 8"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "conduit#3",
+    "observations": [
+      {
+        "key": "end::counters(Conduit,virus)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.8.5",
+    "note": "'Whenever a successful run on R&D ends' is met at step 6.9.6d, after the breach. The card model triggers it when the run is declared successful, so the counter goes on before the breach and Cyberdex Virus Suite's purge removes it: 0 at the end of the run where the ruling has 1.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#1",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Crisium Grid"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.9.5b",
+    "note": "Same root as 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful (6.9.5b). Under Crisium Grid the engine skips the breach (the run.success step in src/timing/graph/successSteps.ts goes straight to closing the run), so nothing is accessed.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#2",
+    "observations": [
+      {
+        "key": "run::zone(Crisium Grid)",
+        "expected": "archives",
+        "engine": "root:HQ"
+      },
+      {
+        "key": "run::runner.credits",
+        "expected": 0,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.9.5b",
+    "note": "Same root as 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful (6.9.5b). Under Crisium Grid the engine skips the breach, so Crisium Grid is never accessed and cannot be trashed.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#3",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hostile Takeover",
+          "Crisium Grid"
+        ],
+        "engine": []
+      },
+      {
+        "key": "::runner.score",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.9.5b",
+    "note": "Same root as 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful (6.9.5b). Under Crisium Grid the engine skips the breach, so Hostile Takeover is not accessed or stolen.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#4",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Crisium Grid"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.9.5b",
+    "note": "Same root as 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful (6.9.5b). Under Crisium Grid the engine skips the breach: after Sneakdoor Beta changes the attacked server to HQ the outcome agrees, but HQ is not breached.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#5",
+    "observations": [
+      {
+        "key": "::run.outcome",
+        "expected": "neither",
+        "engine": "successful"
+      },
+      {
+        "key": "::accessed",
+        "expected": [
+          "PAD Campaign",
+          "Crisium Grid"
+        ],
+        "engine": [
+          "Hedge Fund"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.9.3d",
+    "note": "Crisium Grid on Archives is a static ability, so declaring the run successful is never among the expected effects of step 6.9.5a and Sneakdoor Beta's 'would be declared successful' is never met: Archives stays the attacked server. The run.success step in src/timing/graph/successSteps.ts applies the redirect before the Crisium Grid check, so the run moves to HQ, is declared successful and HQ is breached.",
+    "area": "fidelity"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "deep-dive#1",
+    "observations": [
+      {
+        "key": "dive::runner.clicks",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "third::legal(third)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "third::runner.clicks",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "note": "Deep Dive gives one optional chance to spend a click for one more access (printed text and ruling). resolve_deep_dive (src/effects/triggers/resolveKinds.ts) spends every remaining click without asking, 2 clicks for 2 more accesses here, and picks the set-aside cards itself.",
+    "area": "area 8"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "divert-power#1#b",
+    "observations": [
+      {
+        "key": "::legal(play)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "cr-open",
+    "rule": "8.6.7",
+    "note": "The ruling says Divert Power can be played only if at least one card could be derezzed or rezzed, because it must be able to change the game state. CR v26.03 has no such rule for playing an operation: 8.6.7 needs only the play cost and the card's own restrictions. The engine follows the CR and lets the Corp play it. The same question as spin-doctor#2-b. Recommended: adopt the two rulings as one rule."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "diviner#1#b",
+    "observations": [
+      {
+        "key": "::run.outcome",
+        "expected": "unsuccessful",
+        "engine": "successful"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "note": "Diviner ends the run if the card its net damage trashed has an odd printed play or install cost. The card model's condition is grip_count_odd, read after the damage (0 cards, even), not Sure Gamble's cost of 5, so the run goes on.",
+    "area": "area 9"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "diviner#3",
+    "observations": [
+      {
+        "key": "::run.outcome",
+        "expected": "unsuccessful",
+        "engine": "successful"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "note": "Same root as diviner#1#b: the engine reads the number of cards left in the grip, not the trashed Sure Gamble's printed play cost of 5.",
+    "area": "area 9"
   }
 ]

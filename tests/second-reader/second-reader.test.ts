@@ -33,6 +33,7 @@ import { drivers as ch9 } from "./cr-examples-ch9.drivers.js";
 import { drivers as ch10 } from "./cr-examples-ch10.drivers.js";
 import { drivers as rulings1 } from "./rulings-sample-1.drivers.js";
 import { drivers as jnetRuns } from "./jnet-runs.drivers.js";
+import { drivers as rulings2 } from "./rulings-sample-2.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -58,6 +59,7 @@ const BATCHES: Array<{
   { name: "cr-examples-ch10", chapter: "10", drivers: ch10 },
   { name: "rulings-sample-1", drivers: rulings1 },
   { name: "jnet-runs", drivers: jnetRuns },
+  { name: "rulings-sample-2", drivers: rulings2 },
 ];
 
 /**
@@ -115,6 +117,15 @@ const UNOBSERVED: Record<string, string[]> = {
     "9.5.3a.ex1 legal(imp)",
     "9.5.3a.ex1 legal(decline)",
     "9.5.3a.ex1#b legal(imp)",
+  ],
+  // The engine deals the starting hands before a driver can set the identity.
+  "rulings-sample-2": [
+    "ayla-bios-rahim-simulant-specialist#1 runner.grip",
+    "ayla-bios-rahim-simulant-specialist#1 runner.stack",
+    "ayla-bios-rahim-simulant-specialist#1 setAside(Ayla)",
+    "ayla-bios-rahim-simulant-specialist#1 runner.grip",
+    "ayla-bios-rahim-simulant-specialist#1 runner.stack",
+    "ayla-bios-rahim-simulant-specialist#1 setAside(Ayla)",
   ],
   "jnet-runs": [
     "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 zone(Ice Wall)",

@@ -16,7 +16,7 @@ import type { Action, GameState } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { approachedIceId } from "../../src/actions/rez.js";
 import { must, optionIds, pick } from "../rulings/rulings-helpers.js";
-import { offered } from "./harness.js";
+import { accepts, offered } from "./harness.js";
 import type { Report } from "./harness.js";
 
 export type Driver = (r: Report) => void;
@@ -471,3 +471,76 @@ export function pump(s: GameState, cardId: string, times: number): GameState {
   }
   return s;
 }
+
+/** The three central servers, as the engine names them. */
+export const CENTRALS = ["hq", "rd", "archives"];
+
+/** A paid ability of a card, if the engine offers it; `part` narrows it. */
+export const ability = (s: GameState, cardId: string, part = "") =>
+  offered(s, "use_paid_ability", cardId).find((a) =>
+    JSON.stringify(a).includes(part),
+  );
+
+/** The first legal action of a type whose JSON holds every `parts` entry. */
+export const legalAction = (
+  s: GameState,
+  type: Action["type"],
+  ...parts: string[]
+) =>
+  legalActions(s).find(
+    (a) => a.type === type && parts.every((p) => JSON.stringify(a).includes(p)),
+  );
+
+/** The window in which the Corp may rez the ice being approached (CR 6.9.2). */
+export const atApproach = (s: GameState): boolean =>
+  s.timingKey === "run.approachPaw";
+
+/** Run on to the access of one card, taking the obvious steps on the way. */
+export function toAccessOf(
+  s: GameState,
+  cardId: string,
+  answers: string[] = [],
+): GameState {
+  s = go(
+    s,
+    (x) => offered(x, "access_card", cardId).length > 0 || idle(x),
+    answers,
+  );
+  if (offered(s, "access_card", cardId).length > 0) {
+    s = raw(s, { type: "access_card", cardId });
+  }
+  return s;
+}
+
+/**
+ * A hook that resolves a sabotage (CR 10.12.2) with the Corp taking the named
+ * HQ cards and no others; with `fewest`, as few of them as the engine
+ * accepts. Where the engine asks card by card and offers no way to stop, the
+ * first card it offers is taken.
+ */
+export const sabotage =
+  (hqCardIds: string[], fewest = false): Hook =>
+  (s) => {
+    if (legalAction(s, "resolve_sabotage")) {
+      const sets = fewest
+        ? hqCardIds.map((_, n) => hqCardIds.slice(0, n)).concat([hqCardIds])
+        : [hqCardIds];
+      const ok = sets.find((ids) =>
+        accepts(s, { type: "resolve_sabotage", hqCardIds: ids }),
+      );
+      return raw(s, { type: "resolve_sabotage", hqCardIds: ok ?? hqCardIds });
+    }
+    const ids = optionIds(s);
+    if (!ids.some((id) => id.startsWith("sabotage-"))) return undefined;
+    debug("sabotage:", ids.join(" | "));
+    const want = fewest
+      ? undefined
+      : hqCardIds
+          .map((id) => `sabotage-hq:${id}`)
+          .find((id) => ids.includes(id));
+    const stop = ids.find((id) => !id.startsWith("sabotage-hq:"));
+    return raw(s, {
+      type: "choose_option",
+      optionId: want ?? stop ?? ids[0]!,
+    });
+  };
