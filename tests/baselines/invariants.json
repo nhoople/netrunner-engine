@@ -2977,6 +2977,9 @@
     ],
     "the engine agrees with a blind reading of The jinteki run scenarios (runs_test) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": [
       "ENCOUNTER_ICE_MISMATCH"
+    ],
+    "the engine agrees with a blind reading of The official rulings, part 2 (AMAZE Amusements to DJ Fenris) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": [
+      "NO_ZONE"
     ]
   },
   "tests/state/access/access-a-card.test.ts": {

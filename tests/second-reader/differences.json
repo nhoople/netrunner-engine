@@ -1608,5 +1608,418 @@
     "verdict": "reader-wrong",
     "rule": "3.9.5c",
     "note": "The reader had Gordian Blade's '+1 strength for the remainder of this run' expire at once when used in an encounter with no run in progress (CR 9.10.4). CR 3.9.5c's example names this case: the increase lasts for that encounter. The expectation was corrected to 3 during the encounter and 2 after it, which the engine shows"
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "amaze-amusements#1",
+    "observations": [
+      {
+        "key": "steal::runner.tags",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.12.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "ansel-1-0#3",
+    "observations": [
+      {
+        "key": "access::legal(access)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.8.5",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "azef-protocol#1",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 1,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.10c",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "azef-protocol#2",
+    "observations": [
+      {
+        "key": "::zone(Bladderwort)",
+        "expected": "root:remote",
+        "engine": "rd"
+      },
+      {
+        "key": "::rezzed(Bladderwort)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::zone(Azef Protocol)",
+        "expected": "archives",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.10c",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "big-deal#1",
+    "observations": [
+      {
+        "key": "play::counters(Offworld Office,advancement)",
+        "expected": 4,
+        "engine": 0
+      },
+      {
+        "key": "play::corp.credits",
+        "expected": 10,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.17.3a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "blood-in-the-water#1",
+    "observations": [
+      {
+        "key": "::trace.base",
+        "expected": 3,
+        "engine": 0
+      },
+      {
+        "key": "::runner.credits",
+        "expected": 3,
+        "engine": 5
+      },
+      {
+        "key": "::zone(Corroder)",
+        "expected": "grip",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.8",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "blood-in-the-water#2",
+    "observations": [
+      {
+        "key": "access::runner.credits",
+        "expected": 8,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "bran-1-0#1",
+    "observations": [
+      {
+        "key": "install::zone(Brân 1.0)",
+        "expected": "archives",
+        "engine": "ice:HQ"
+      },
+      {
+        "key": "install::run.active",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "approach::rezzed(Ice Wall)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "approach::corp.credits",
+        "expected": 4,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.5.6b",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "carnivore#1",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "::runner.credits",
+        "expected": 6,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.3",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "carnivore#4",
+    "observations": [
+      {
+        "key": "access::legal(access)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.8.5",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "clearinghouse#1",
+    "observations": [
+      {
+        "key": "::legal(advance)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::counters(Clearinghouse,advancement)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "::corp.credits",
+        "expected": 4,
+        "engine": 5
+      },
+      {
+        "key": "::corp.clicks",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.1.8f",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "conduit#2",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund"
+        ],
+        "engine": [
+          "Hedge Fund",
+          "PAD Campaign",
+          "Ice Wall"
+        ]
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "conduit#3",
+    "observations": [
+      {
+        "key": "end::counters(Conduit,virus)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "7.2",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#1",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Crisium Grid"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#2",
+    "observations": [
+      {
+        "key": "run::zone(Crisium Grid)",
+        "expected": "archives",
+        "engine": "root:HQ"
+      },
+      {
+        "key": "run::runner.credits",
+        "expected": 0,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#3",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hostile Takeover",
+          "Crisium Grid"
+        ],
+        "engine": []
+      },
+      {
+        "key": "::runner.score",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5b",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#4",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Crisium Grid"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "crisium-grid#5",
+    "observations": [
+      {
+        "key": "::run.outcome",
+        "expected": "neither",
+        "engine": "successful"
+      },
+      {
+        "key": "::accessed",
+        "expected": [
+          "PAD Campaign",
+          "Crisium Grid"
+        ],
+        "engine": [
+          "Hedge Fund"
+        ]
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "deep-dive#1",
+    "observations": [
+      {
+        "key": "dive::runner.clicks",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "third::legal(third)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "third::runner.clicks",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.5",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "divert-power#1#b",
+    "observations": [
+      {
+        "key": "::legal(play)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.6",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "diviner#1#b",
+    "observations": [
+      {
+        "key": "::run.outcome",
+        "expected": "unsuccessful",
+        "engine": "successful"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.3",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-2",
+    "case": "diviner#3",
+    "observations": [
+      {
+        "key": "::run.outcome",
+        "expected": "unsuccessful",
+        "engine": "successful"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.3",
+    "note": "Not yet read by cr-checker."
   }
 ]
