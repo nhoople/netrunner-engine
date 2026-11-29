@@ -1044,7 +1044,7 @@
         "1.2.1",
         "1.21.6"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "an agenda revealed with Attitude Adjustment is shuffled into R&D even when the Corp stops after 1 (CR 1.2.1)"
     },
     "au-co-the-gold-standard-in-clones": {
@@ -1162,7 +1162,7 @@
         "1.2.1",
         "1.8.3a"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Azmari EdTech offers to name a card type when the Corp's turn ends (CR 1.8.3a)"
     },
     "b-1001": {
@@ -1541,7 +1541,7 @@
         "1.2.1",
         "7.3.5b"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "after an unsuccessful trace, each HQ or R&D breach that turn accesses 2 more cards, and a second Black Hat adds 2 more (CR 1.2.1)"
     },
     "black-level-clearance": {
@@ -1703,7 +1703,7 @@
         "4.6.6i",
         "9.5.2f"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Border Control's trash ability is offered during a run on its server, not during a run on another server (CR 9.5.2f)"
     },
     "borrowed-goods": {
@@ -2110,7 +2110,7 @@
         "1.2.2",
         "8.1.2"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "the chosen card cannot be rezzed for the rest of the turn (CR 1.2.2)"
     },
     "carmen": {
@@ -2302,7 +2302,7 @@
         "6.5.8a",
         "1.2.1"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Charlatan's Runner may pay the first approached rezzed ice's strength to bypass it (CR 6.5.8a)"
     },
     "charlotte-cacador": {
@@ -2719,7 +2719,7 @@
       "cr": [
         "1.14.5a"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Consume and Friday Chip gain a virus counter only when the Runner trashes a Corp card, not when the Corp does (CR 1.14.5a)"
     },
     "contaminate": {
@@ -3338,7 +3338,7 @@
         "1.2.1",
         "1.14.5a"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Death and Taxes gains when the Runner trashes an installed card of either side, not when the Corp trashes the Runner's (CR 1.14.5a)"
     },
     "debbie-downtown-moreira": {
@@ -3415,7 +3415,7 @@
         "7.3.5b",
         "1.20"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "the R&D breach accesses additional cards equal to unused MU, at most 4 (CR 7.3.5b)"
     },
     "deep-dive": {
@@ -4132,7 +4132,7 @@
         "4.6.6i",
         "9.5.2f"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Embolus's end-the-run ability is offered during a run on its server, not during a run on another server (CR 9.5.2f)"
     },
     "emergency-shutdown": {
@@ -4263,7 +4263,7 @@
         "9.3.6g",
         "9.10.1"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "declining Engolo's offer does not use its once per turn, so the next ice encountered that turn offers it again (CR 9.1.6b)"
     },
     "engram-flush": {
@@ -4633,7 +4633,7 @@
         "1.2.1",
         "1.21.4"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Falsified Credentials gains its 5 credits only after the expose happens, not while the Corp holds it open (CR 1.21.4)"
     },
     "fan-site": {
@@ -4797,7 +4797,7 @@
         "1.2.1",
         "1.10.3c"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "credits spent from Flame-out are recorded, so its hosted program is trashed when the turn ends (CR 1.2.1)"
     },
     "flare": {
@@ -5013,7 +5013,7 @@
       "cr": [
         "1.14.5a"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Consume and Friday Chip gain a virus counter only when the Runner trashes a Corp card, not when the Corp does (CR 1.14.5a)"
     },
     "friend-of-a-friend": {
@@ -5178,7 +5178,7 @@
         "1.2.1",
         "1.21.6"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Gatekeeper's Corp chooses how many cards to draw, up to 3 (CR 1.2.1)"
     },
     "gauss": {
@@ -6300,7 +6300,7 @@
         "1.14.5a",
         "1.2.1"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Illegal Arms Factory gives bad publicity only when the Runner trashes it while rezzed (CR 1.14.5a)"
     },
     "illicit-sales": {
@@ -6878,7 +6878,7 @@
         "1.16.1",
         "1.16.11b"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "the Runner chooses which resource to trash for Kamali 1.0 (CR 1.14.5)"
     },
     "karuna": {
@@ -6898,7 +6898,7 @@
         "9.6.5c",
         "9.6.9"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "trashing the accessed card does not stop Kasi String's counter (CR 1.2.1)"
     },
     "kate-mac-mccaffrey-digital-tinker": {
@@ -7097,7 +7097,7 @@
         "1.2.1",
         "9.8.2"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Kongamato breaks only the first subroutine and does nothing when it is already broken (CR 9.8.2)"
     },
     "konjin": {
@@ -7144,7 +7144,7 @@
         "9.3.6g",
         "9.10.1"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Laamb's barrier lasts only for that encounter and is not written onto the ice (CR 9.10.1)"
     },
     "lab-dog": {
@@ -7197,7 +7197,7 @@
         "1.2.1",
         "1.17.3e"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "only an HQ agenda worth exactly the hosted power counters can be added, it keeps its points, and it is not scored (CR 1.17.3e)"
     },
     "lag-time": {
@@ -7408,7 +7408,7 @@
         "8.3.3",
         "1.2.1"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "the Runner orders the rest of Levy's cards on the bottom of the stack (CR 1.2.1)"
     },
     "levy-ar-lab-access": {
@@ -7931,7 +7931,7 @@
       "cr": [
         "1.2.1"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "after an unsuccessful Marathon run the Runner still cannot run that server again this turn (CR 1.2.1)"
     },
     "marcus-batty": {
@@ -8474,7 +8474,7 @@
         "1.10.4b",
         "9.6.7"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Miss Bones' credits pay to trash an installed card the Runner accesses, not a card accessed in HQ (CR 1.10.4b)"
     },
     "mitosis": {
@@ -8598,7 +8598,7 @@
         "9.1.6b",
         "9.3.6g"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Mti Mwekundu offers its install when the Runner approaches a server, and declining does not use its once per turn (CR 9.1.6b)"
     },
     "mu-safecracker": {
@@ -9031,7 +9031,7 @@
         "1.2.1",
         "1.13.13"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Neurostasis's Corp chooses every card before any is shuffled into the stack (CR 1.2.1)"
     },
     "neutralize-all-threats": {
@@ -9213,7 +9213,7 @@
         "9.3.2b",
         "9.3.6g"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "No One Home answers only the first time this turn the Runner would take tags or suffer net damage (CR 9.3.2b)"
     },
     "noise-hacker-extraordinaire": {
@@ -9415,7 +9415,7 @@
         "1.19.3",
         "1.16.1c"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Officer Frank can be used only after the Runner suffered meat damage this turn, and the Corp then trashes 2 random HQ cards (CR 1.16.1c)"
     },
     "offworld-office": {
@@ -10705,7 +10705,7 @@
         "6.7.4",
         "8.6.6a"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Reboot is removed from the game after an unsuccessful run (CR 1.2.1)"
     },
     "rebranding-team": {
@@ -10924,7 +10924,7 @@
         "1.2.1",
         "4.5.4"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Remote Enforcement's ability is its own score trigger, not a trigger on every agenda scored (CR 1.2.1)"
     },
     "rene-loup-arcemont-party-animal": {
@@ -11078,7 +11078,7 @@
         "1.2.1",
         "10.1.2"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Reverse Infection purges through the purge procedure, so Clot is trashed, and mills 1 per 3 counters (CR 10.1.2)"
     },
     "reversed-accounts": {
@@ -11563,7 +11563,7 @@
         "9.3.6c",
         "1.2.1"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "on ice that is both a sentry and a code gate the Runner chooses 1 sentry or 2 code gate subroutines (CR 9.8.5)"
     },
     "savoir-faire": {
@@ -12433,7 +12433,7 @@
         "1.2.1",
         "1.8.3a"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "SSO Industries offers to place advancements when the Corp's turn ends (CR 1.8.3a)"
     },
     "standard-procedure": {
@@ -12521,7 +12521,7 @@
         "9.6.9",
         "1.14.5"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "the Corp chooses which of the Runner's 2 heap cards is removed from the game (CR 1.14.5)"
     },
     "stick-and-poke": {
@@ -12792,7 +12792,7 @@
         "1.2.1",
         "9.12.2e"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Surveyor's trace is X, twice the ice protecting its server, not its strength after other bonuses (CR 9.12.2e)"
     },
     "susanoo-no-mikoto": {
@@ -14505,7 +14505,7 @@
         "1.21.3",
         "1.21.4"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "Wari offers only ice that can be exposed and sends a code gate it exposed to HQ (CR 1.21.4)"
     },
     "warm-reception": {
@@ -14779,7 +14779,7 @@
         "1.16.11b",
         "1.16.1c"
       ],
-      "fixedIn": "engine#PFS3F",
+      "fixedIn": "engine#1088",
       "test": "with no installed program, Wotan's third subroutine ends the run (CR 1.16.11b)"
     },
     "wraparound": {
