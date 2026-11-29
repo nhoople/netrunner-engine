@@ -187,6 +187,7 @@ src/                      # index.ts: the package entry; cli.ts: the development
     run/                  # run flow (CR ch. 6): starting a run and its legality and taxes, the hooks each run step fires (run begin, approach, encounter, pass, bypass, success, end), end the run
     searchAndDeck/        # searching and deck order (CR 8.7): when a seat may look at a hidden zone during a search
     setupAndEnd/          # game setup and end (CR 1.4–1.7): createGame, starting hands, identity faces and additional identities (CR 1.5.4), before-first-turn hooks, the empty R&D loss
+    swap/                 # swapping cards (CR 8.8): swapCards, the one swap procedure, and its legality check
     triggers/             # conditional abilities and their machinery (CR 9.6): pending abilities, stored triggers, trigger predicates over checkpoint facts, the conditional collectors that span several areas; interrupts and replacements (9.9); pending choices
     turnAndActions/       # turn structure and actions (CR ch. 5): per-turn bookkeeping, turn begin and end and phase-end hooks, clicks, scoring and stealing agendas, breaking subroutines (break.ts), psi games and traces
     types/                # the game state types, one file per thing they describe: shared words, card (with its hooks and costs), abilities, servers, players, turn, run, restrictions, checkpoints, pending abilities, windows, lingering effects, pending choices, game, actions, public view

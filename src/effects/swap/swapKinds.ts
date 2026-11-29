@@ -1,98 +1,78 @@
 /**
- * Primitive kinds whose procedure is swap.
+ * Primitive kinds whose procedure is swap (CR 8.8).
  * The effect switch in eval.ts dispatches here.
+ *
+ * Each kind finds the cards its text names and asks the player to choose;
+ * the swap itself is always `swapCards` (`state/swap/swap.ts`), reached
+ * through the one leaf kind `swap_cards`. A card's own swap rule is a field
+ * on that leaf (`keepAdvancements`, `then`), not a copy of the procedure.
  */
 import { openCardName } from "../../state/visibility/seatVisibility.js";
-import {
-  type EffectCtx,
-  type EvalResult,
-  evalEffect,
-  applyPrimitive,
-} from "../eval.js";
-import {
-  iceAtRunnerPosition,
-  setRunnerPosition,
-} from "../../state/uninstallAndPosition/runPosition.js";
+import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
+import { iceAtRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import type { GameState } from "../../state/types/game.js";
-import type { Server, ServerId } from "../../state/types/servers.js";
-import { type Effect } from "../ir/effect.js";
+import type { Side } from "../../state/types/shared.js";
+import { type ChoiceOption, type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import { occurCheckpoint } from "../../legality/checkpoints.js";
-import { commitCheckpointSnapshot } from "../../state/triggers/checkpointSnapshot.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
-import { fireOnFirstRemoteInstallThisTurn } from "../../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { serverIdForIce } from "../../cards/stubs.js";
-import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
-import { fireOnAgendaAddedToRunnerScore } from "../../state/hostingAndTrash/trashHooks.js";
-import { installedIce } from "../rez/rezKinds.js";
+import {
+  canSwapCards,
+  swapCards,
+  swapLocationOf,
+} from "../../state/swap/swap.js";
+import { deferContinuationBefore } from "../continuation.js";
 
-function serverHoldingRootCard(
-  state: EffectCtx["state"],
-  cardId: string,
-): Server | undefined {
-  for (const server of Object.values(state.servers)) {
-    if (server.root.includes(cardId)) return server;
-  }
-  return undefined;
-}
-
-/** CR 4.6.6e. A remote root holds one asset or agenda. A central root holds upgrades. */
-function rootCanHold(
-  server: Server,
-  state: EffectCtx["state"],
-  ids: string[],
-): boolean {
-  const types = ids.map((id) => state.cards[id]?.type);
-  if (server.kind === "central") return types.every((t) => t === "upgrade");
-  const agendaOrAsset = types.filter(
-    (t) => t === "agenda" || t === "asset",
-  ).length;
-  return agendaOrAsset <= 1;
-}
-
-function installedIceIds(state: EffectCtx["state"]): string[] {
+/**
+ * Every piece of installed ice: protecting a server, or installed onto an
+ * installed host (Awakening Center, CR 8.5.1a).
+ */
+function installedIceIds(state: GameState): string[] {
   const out: string[] = [];
   for (const server of Object.values(state.servers)) {
-    out.push(...server.ice);
+    for (const id of server.ice) if (state.cards[id]) out.push(id);
+  }
+  for (const card of Object.values(state.cards)) {
+    if (card.type !== "ice" || !card.zone.startsWith("hosted:")) continue;
+    if (swapLocationOf(state, card.id)?.installed) out.push(card.id);
   }
   return out;
 }
 
-function swapIcePositions(
-  state: EffectCtx["state"],
-  a: string,
-  b: string,
-): boolean {
-  let aServer: ServerId | null = null;
-  let aIdx = -1;
-  let bServer: ServerId | null = null;
-  let bIdx = -1;
-  for (const server of Object.values(state.servers)) {
-    const ia = server.ice.indexOf(a);
-    if (ia >= 0) {
-      aServer = server.id;
-      aIdx = ia;
-    }
-    const ib = server.ice.indexOf(b);
-    if (ib >= 0) {
-      bServer = server.id;
-      bIdx = ib;
-    }
-  }
-  if (!aServer || aIdx < 0 || !bServer || bIdx < 0) return false;
-  const ca = state.cards[a]!;
-  const cb = state.cards[b]!;
-  state.servers[aServer]!.ice[aIdx] = b;
-  state.servers[bServer]!.ice[bIdx] = a;
-  ca.zone = `server:${bServer}:ice`;
-  cb.zone = `server:${aServer}:ice`;
-  return true;
+/** A choice option that swaps `cardId` and `otherCardId` (CR 8.8.1). */
+function swapOption(
+  id: string,
+  label: string,
+  cardId: string,
+  otherCardId: string,
+  extra: {
+    chooser?: Side;
+    keepAdvancements?: boolean;
+    then?: Effect;
+  } = {},
+): ChoiceOption {
+  return {
+    id,
+    label,
+    effect: fx.do({
+      kind: "swap_cards",
+      cardId,
+      otherCardId,
+      ...(extra.chooser ? { chooser: extra.chooser } : {}),
+      ...(extra.keepAdvancements ? { keepAdvancements: true } : {}),
+      ...(extra.then ? { then: extra.then } : {}),
+    }),
+  };
+}
+
+function declineOption(side: Side, label = "Decline"): ChoiceOption {
+  return { id: "decline", label, effect: fx.gainCredits(side, 0) };
 }
 
 /**
@@ -112,7 +92,7 @@ export function offerRamanRaiSwapWhileSetAside(
       card.onDrawMayLoseClickRevealSwapArchivesSameTypeOncePerTurn,
   );
   if (!raman) return false;
-  const options = [];
+  const options: ChoiceOption[] = [];
   for (const drawnId of setAside) {
     const drawn = state.cards[drawnId];
     if (!drawn) continue;
@@ -126,7 +106,7 @@ export function offerRamanRaiSwapWhileSetAside(
         id: `raman:${drawnId}:${archId}`,
         label: `Lose [click]: reveal ${drawn.title} and swap with ${archName}`,
         effect: fx.do({
-          kind: "swap_raman_rai_resolve" as const,
+          kind: "swap_drawn_card",
           drawnId,
           archivesId: archId,
         }),
@@ -137,13 +117,15 @@ export function offerRamanRaiSwapWhileSetAside(
   options.push({
     id: "raman:decline",
     label: "Decline",
-    effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
+    effect: fx.gainCredits("corp", 0),
   });
   openPendingChoose(state, {
     sourceId: raman.id,
     chooser: "corp",
     options,
     logLine: `Reaction window (CR ${CR.checkpointReaction.number}); ${raman.title} may swap a drawn card.`,
+    // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
+    optionCountHidden: true,
   });
   return true;
 }
@@ -174,34 +156,29 @@ export function ramanRaiCanOfferSwap(
   return false;
 }
 
-function swapTwoInstalledIce(
-  state: EffectCtx["state"],
-  a: string,
-  b: string,
-): void {
-  let aServer: ServerId | null = null;
-  let bServer: ServerId | null = null;
-  let aIdx = -1;
-  let bIdx = -1;
-  for (const [sid, server] of Object.entries(state.servers)) {
-    const ai = server.ice.indexOf(a);
-    if (ai >= 0) {
-      aServer = sid as ServerId;
-      aIdx = ai;
-    }
-    const bi = server.ice.indexOf(b);
-    if (bi >= 0) {
-      bServer = sid as ServerId;
-      bIdx = bi;
-    }
-  }
-  if (!aServer || !bServer || aIdx < 0 || bIdx < 0) return;
-  state.servers[aServer]!.ice[aIdx] = b;
-  state.servers[bServer]!.ice[bIdx] = a;
-  const ca = state.cards[a]!;
-  const cb = state.cards[b]!;
-  ca.zone = `server:${aServer}:ice`;
-  cb.zone = `server:${bServer}:ice`;
+/**
+ * The options to swap `firstId` with each other installed ice it may
+ * legally swap with (CR 8.8.2), named as `chooser` may see them.
+ */
+function swapWithOtherIceOptions(
+  state: GameState,
+  firstId: string,
+  chooser: Side,
+  idPrefix: string,
+): ChoiceOption[] {
+  return installedIceIds(state)
+    .filter(
+      (id) => id !== firstId && canSwapCards(state, firstId, id, { chooser }),
+    )
+    .map((id) =>
+      swapOption(
+        `${idPrefix}${id}`,
+        `Swap with ${openCardName(state, id, chooser)}`,
+        firstId,
+        id,
+        { chooser },
+      ),
+    );
 }
 
 export function applySwapKinds(
@@ -211,67 +188,63 @@ export function applySwapKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
-    case "may_swap_approached_ice_with_hq": {
-      const run = state.run;
-      if (!run || run.position === null) {
-        log(state, `Midori — no approached ice.`);
+    case "swap_cards": {
+      const result = swapCards(state, action.cardId, action.otherCardId, {
+        sourceId,
+        ...(action.chooser ? { chooser: action.chooser } : {}),
+        ...(action.keepAdvancements ? { keepAdvancements: true } : {}),
+      });
+      if (!result.swapped || !action.then) return { ok: true };
+      // "If you do": the rest of the ability follows the swap, after any
+      // choice its checkpoint opened (CR 8.8.4b).
+      if (result.choiceOpened) {
+        deferContinuationBefore(state, { sourceId, effects: [action.then] });
         return { ok: true };
       }
+      return evalEffect(ctx, action.then);
+    }
+
+    case "may_swap_approached_ice_with_hq": {
       const approachedId = iceAtRunnerPosition(state);
-      if (!approachedId) {
+      if (!state.run || !approachedId) {
         log(state, `Midori — no approached ice.`);
         return { ok: true };
       }
       const hqIce = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "ice",
+        (id) =>
+          state.cards[id]?.type === "ice" &&
+          canSwapCards(state, approachedId, id),
       );
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-        ...hqIce.map((iceId) => ({
-          id: iceId,
-          label: `Swap with ${state.cards[iceId]!.title} from HQ`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "swap_approached_ice_with_hq" as const,
-              replacementIceId: iceId,
-            },
-          },
-        })),
-      ];
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options,
+        options: [
+          declineOption("corp"),
+          ...hqIce.map((iceId) => ({
+            id: iceId,
+            label: `Swap with ${state.cards[iceId]!.title} from HQ`,
+            effect: fx.do({
+              kind: "swap_approached_ice_with_hq",
+              replacementIceId: iceId,
+            }),
+          })),
+        ],
         logLine: `Midori — may swap approached ice with ice from HQ.`,
+        // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
+        optionCountHidden: true,
       });
       return { ok: true };
     }
 
     case "swap_approached_ice_with_hq": {
-      const run = state.run;
-      if (!run || run.position === null) {
-        log(state, `Midori swap — no run.`);
-        return { ok: true };
-      }
-      const serverId = run.attackedServerId;
       const approachedId = iceAtRunnerPosition(state);
       const replacementId = action.replacementIceId;
-      const replacement = state.cards[replacementId];
-      const approached = approachedId ? state.cards[approachedId] : undefined;
       if (
+        !state.run ||
         !approachedId ||
-        !approached ||
-        !replacement ||
-        replacement.type !== "ice" ||
-        !state.corp.hand.includes(replacementId)
+        state.cards[replacementId]?.type !== "ice" ||
+        !state.corp.hand.includes(replacementId) ||
+        !canSwapCards(state, approachedId, replacementId)
       ) {
         log(state, `Midori swap — invalid ice.`);
         return { ok: true };
@@ -280,28 +253,19 @@ export function applySwapKinds(
       // optional part is carried out, as here (CR 9.6.9d). Declining did not
       // use it.
       if (state.cards[sourceId]?.onApproachIceOncePerRun) {
-        run.approachIceTriggersFiredIds = [
-          ...(run.approachIceTriggersFiredIds ?? []),
+        state.run.approachIceTriggersFiredIds = [
+          ...(state.run.approachIceTriggersFiredIds ?? []),
           sourceId,
         ];
       }
-      // The approached ice leaves play: it is uninstalled (CR 8.8.4b).
-      trashHostedOnSwapOut(state, approachedId);
-      state.corp.hand = state.corp.hand.filter((id) => id !== replacementId);
-      state.servers[serverId]!.ice[run.position!] = replacementId;
-      replacement.zone = `server:${serverId}:ice`;
-      replacement.rezzed = false;
-      replacement.faceup = false;
-      state.corp.hand.push(approachedId);
-      approached.zone = "corp:hq";
-      approached.rezzed = false;
-      approached.faceup = false;
-      log(
-        state,
-        `Midori — swap ${approached.title} with ${replacement.title} from HQ (unrezzed). The Runner approaches the new ice (CR ${CR.swapBecomeInstalled.number}, 6.2.7b).`,
-      );
-      if (occurSwapCheckpoint(state, sourceId)) return { ok: true };
-      return applyPrimitive(ctx, { kind: "offer_jack_out" });
+      // The Runner now approaches the new ice (CR 6.2.7b); "if you do, the
+      // Runner may jack out".
+      return applySwapKinds(ctx, {
+        kind: "swap_cards",
+        cardId: approachedId,
+        otherCardId: replacementId,
+        then: fx.do({ kind: "offer_jack_out" }),
+      });
     }
 
     case "swap_yagi_hq_with_attacked_root_or_ice": {
@@ -315,28 +279,18 @@ export function applySwapKinds(
         log(state, `Yagi swap — attacked server missing.`);
         return { ok: true };
       }
-      const hq = [...state.corp.hand];
-      const targets = [...server.root, ...server.ice];
-      if (hq.length === 0 || targets.length === 0) {
-        log(state, `Yagi swap — need HQ card and attacked root/ice.`);
-        return { ok: true };
-      }
-      const options: import("../ir/effect.js").ChoiceOption[] = [];
-      for (const hqId of hq) {
-        for (const srvId of targets) {
-          if (!canSwapIntoPlaceOf(state, server, hqId, srvId)) continue;
-          options.push({
-            id: `yagi:${hqId}:${srvId}`,
-            label: `Swap ${state.cards[hqId]!.title} (HQ) with ${state.cards[srvId]!.title}`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "swap_yagi_hq_with_attacked_pick",
-                hqCardId: hqId,
-                serverCardId: srvId,
-              },
-            },
-          });
+      const options: ChoiceOption[] = [];
+      for (const hqId of state.corp.hand) {
+        for (const srvId of [...server.root, ...server.ice]) {
+          if (!canSwapCards(state, hqId, srvId)) continue;
+          options.push(
+            swapOption(
+              `yagi:${hqId}:${srvId}`,
+              `Swap ${state.cards[hqId]!.title} (HQ) with ${state.cards[srvId]!.title}`,
+              hqId,
+              srvId,
+            ),
+          );
         }
       }
       if (options.length === 0) {
@@ -351,78 +305,9 @@ export function applySwapKinds(
         chooser: "corp",
         options,
         logLine: `${source.title} — swap HQ with attacked root/ice.`,
+        // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
+        optionCountHidden: true,
       });
-      return { ok: true };
-    }
-
-    case "swap_yagi_hq_with_attacked_pick": {
-      if (!state.run) {
-        log(state, `Yagi swap pick — not during a run.`);
-        return { ok: true };
-      }
-      const hqId = action.hqCardId;
-      const srvId = action.serverCardId;
-      const hqCard = state.cards[hqId];
-      const srvCard = state.cards[srvId];
-      const sid = state.run.attackedServerId;
-      const server = state.servers[sid];
-      if (
-        !hqCard ||
-        !srvCard ||
-        !server ||
-        !state.corp.hand.includes(hqId) ||
-        (!server.root.includes(srvId) && !server.ice.includes(srvId))
-      ) {
-        log(state, `Yagi swap pick — invalid targets.`);
-        return { ok: true };
-      }
-      if (!canSwapIntoPlaceOf(state, server, hqId, srvId)) {
-        log(
-          state,
-          `Yagi swap pick — ${hqCard.title} cannot take the place of ${srvCard.title} (CR ${CR.swapOnlyToValidLocation.number}).`,
-        );
-        return { ok: true };
-      }
-      const run = state.run;
-      const encounteredOut = run.encounter?.iceId === srvId;
-      const wasIce = server.ice.includes(srvId);
-      const iceIdx = wasIce ? server.ice.indexOf(srvId) : -1;
-      const rootIdx = !wasIce ? server.root.indexOf(srvId) : -1;
-      // The card leaving the server is uninstalled (CR 8.8.4b).
-      trashHostedOnSwapOut(state, srvId);
-      state.corp.hand = state.corp.hand.filter((id) => id !== hqId);
-      if (wasIce) {
-        server.ice[iceIdx] = hqId;
-        hqCard.zone = `server:${sid}:ice`;
-      } else {
-        server.root[rootIdx] = hqId;
-        hqCard.zone = `server:${sid}:root`;
-      }
-      hqCard.rezzed = false;
-      hqCard.faceup = false;
-      state.corp.hand.push(srvId);
-      srvCard.zone = "corp:hq";
-      srvCard.rezzed = false;
-      srvCard.faceup = false;
-      const swapped = `Swap ${hqCard.title} from HQ with ${srvCard.title} on ${sid}.`;
-      if (encounteredOut) {
-        // The encountered ice was uninstalled: the encounter ends once the
-        // open window completes (CR 6.2.7c). The HQ card fills its position,
-        // so the position still exists (CR 6.2.4).
-        run.encounter!.iceUninstalled = true;
-        log(
-          state,
-          `${swapped} ${srvCard.title} is uninstalled, so the encounter ends (CR ${CR.swapBecomeInstalled.number}, ${CR.encounteredIceLeaves.number}).`,
-        );
-      } else if (run.phase === "initiation" || run.phase === "movement") {
-        log(
-          state,
-          `${swapped} The Runner stays in position (CR ${CR.iceChangeDuringMovement.number}).`,
-        );
-      } else {
-        log(state, `${swapped} (CR ${CR.swapBecomeInstalled.number}).`);
-      }
-      occurSwapCheckpoint(state, sourceId);
       return { ok: true };
     }
 
@@ -437,341 +322,133 @@ export function applySwapKinds(
         log(state, `Daruma swap — approached server missing.`);
         return { ok: true };
       }
-      const thisRoot = [...server.root];
-      if (thisRoot.length === 0) {
-        log(state, `Daruma swap — no cards in this server root.`);
-        return { ok: true };
-      }
       const otherTargets: string[] = [];
       for (const [oid, srv] of Object.entries(state.servers)) {
         if (oid === sid) continue;
-        for (const id of srv.root) otherTargets.push(id);
+        otherTargets.push(...srv.root);
       }
       for (const id of state.corp.hand) {
-        const c = state.cards[id];
-        if (!c) continue;
-        if (c.type === "agenda" || c.type === "asset" || c.type === "upgrade") {
+        const type = state.cards[id]?.type;
+        if (type === "agenda" || type === "asset" || type === "upgrade") {
           otherTargets.push(id);
         }
       }
-      if (otherTargets.length === 0) {
-        log(state, `Daruma swap — no other root or HQ targets.`);
-        return { ok: true };
-      }
-      const options: import("../ir/effect.js").ChoiceOption[] = [];
-      for (const rootId of thisRoot) {
+      const options: ChoiceOption[] = [];
+      for (const rootId of server.root) {
         for (const otherId of otherTargets) {
-          options.push({
-            id: `daruma:${rootId}:${otherId}`,
-            label: `Swap ${state.cards[rootId]!.title} with ${state.cards[otherId]!.title}`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "swap_pick",
-                thisRootCardId: rootId,
-                otherCardId: otherId,
-                ...(action.onSuccess ? { onSuccess: action.onSuccess } : {}),
-              },
-            },
-          });
+          if (!canSwapCards(state, rootId, otherId)) continue;
+          options.push(
+            swapOption(
+              `daruma:${rootId}:${otherId}`,
+              `Swap ${state.cards[rootId]!.title} with ${state.cards[otherId]!.title}`,
+              rootId,
+              otherId,
+              action.onSuccess ? { then: action.onSuccess } : {},
+            ),
+          );
         }
+      }
+      if (options.length === 0) {
+        log(
+          state,
+          `Daruma swap — no legal swap with this root (CR ${CR.swapOnlyToValidLocation.number}).`,
+        );
+        return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
         options,
         logLine: `${source.title} — swap this root with other root or HQ.`,
-      });
-      return { ok: true };
-    }
-
-    case "swap_pick": {
-      if (!state.run) {
-        log(state, `Daruma swap pick — not during a run.`);
-        return { ok: true };
-      }
-      const thisId = action.thisRootCardId;
-      const otherId = action.otherCardId;
-      const thisCard = state.cards[thisId];
-      const otherCard = state.cards[otherId];
-      const sid = state.run.attackedServerId;
-      const thisServer = state.servers[sid];
-      if (
-        !thisCard ||
-        !otherCard ||
-        !thisServer ||
-        !thisServer.root.includes(thisId)
-      ) {
-        log(state, `Daruma swap pick — invalid this-root card.`);
-        return { ok: true };
-      }
-      const thisRootIdx = thisServer.root.indexOf(thisId);
-      const otherInHq = state.corp.hand.includes(otherId);
-      let otherServerId: string | null = null;
-      let otherRootIdx = -1;
-      if (!otherInHq) {
-        for (const [oid, srv] of Object.entries(state.servers)) {
-          const idx = srv.root.indexOf(otherId);
-          if (idx >= 0) {
-            otherServerId = oid;
-            otherRootIdx = idx;
-            break;
-          }
-        }
-        if (!otherServerId) {
-          log(state, `Daruma swap pick — other card not in root or HQ.`);
-          return { ok: true };
-        }
-      } else if (
-        otherCard.type !== "agenda" &&
-        otherCard.type !== "asset" &&
-        otherCard.type !== "upgrade"
-      ) {
-        log(
-          state,
-          `Daruma swap pick — HQ target must be agenda/asset/upgrade.`,
-        );
-        return { ok: true };
-      }
-
-      thisServer.root.splice(thisRootIdx, 1);
-      if (otherInHq) {
-        state.corp.hand = state.corp.hand.filter((id) => id !== otherId);
-        thisServer.root.splice(thisRootIdx, 0, otherId);
-        otherCard.zone = `server:${sid}:root`;
-        otherCard.rezzed = false;
-        otherCard.faceup = false;
-        state.corp.hand.push(thisId);
-        thisCard.zone = "corp:hq";
-        thisCard.rezzed = false;
-        thisCard.faceup = false;
-        log(
-          state,
-          `Daruma swap ${thisCard.title} (root) with ${otherCard.title} (HQ).`,
-        );
-      } else {
-        const otherSid =
-          otherServerId as import("../../state/types/servers.js").ServerId;
-        const otherSrv = state.servers[otherSid]!;
-        otherSrv.root.splice(otherRootIdx, 1);
-        thisServer.root.splice(thisRootIdx, 0, otherId);
-        otherCard.zone = `server:${sid}:root`;
-        otherSrv.root.splice(otherRootIdx, 0, thisId);
-        thisCard.zone = `server:${otherSid}:root`;
-        log(
-          state,
-          `Daruma swap ${thisCard.title} (${sid}) with ${otherCard.title} (${otherSid}).`,
-        );
-      }
-      if (action.onSuccess) {
-        return evalEffect({ state, sourceId }, action.onSuccess);
-      }
-      return { ok: true };
-    }
-
-    case "swap_two_ice": {
-      const allIce: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        allIce.push(...server.ice);
-      }
-      if (allIce.length < 2) {
-        log(state, `Swap ice — fewer than 2 ice installed.`);
-        return { ok: true };
-      }
-      const options: Array<{
-        id: string;
-        label: string;
-        effect: Effect;
-      }> = [
-        {
-          id: "decline",
-          label: "Decline to swap ice",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "runner", amount: 0 },
-          },
-        },
-      ];
-      // Offer swap of first with each other ice (bounded).
-      const a = allIce[0]!;
-      for (let i = 1; i < allIce.length; i++) {
-        const b = allIce[i]!;
-        options.push({
-          id: `swap-${a}-${b}`,
-          label: `Swap ${state.cards[a].title} with ${state.cards[b].title}`,
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "runner", amount: 0 },
-          },
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options,
-        logLine: `Tāo Salonga — may swap two ice.`,
+        // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
+        optionCountHidden: true,
       });
       return { ok: true };
     }
 
     case "swap_ice_with_hq": {
-      let serverId: import("../../state/types/servers.js").ServerId | null =
-        null;
-      let iceIndex = -1;
-      for (const server of Object.values(state.servers)) {
-        const idx = server.ice.indexOf(sourceId);
-        if (idx >= 0) {
-          serverId = server.id;
-          iceIndex = idx;
-          break;
-        }
-      }
-      if (!serverId || iceIndex < 0) {
+      if (
+        !swapLocationOf(state, sourceId)?.installed ||
+        source.type !== "ice"
+      ) {
         log(state, `Swap ice with HQ — ${source.title} not installed as ice.`);
         return { ok: true };
       }
-      const hqIce = state.corp.hand.find(
-        (id) => state.cards[id]?.type === "ice",
+      // "A piece of ice from HQ": the Corp picks which (CR 1.2.1).
+      const hqIce = state.corp.hand.filter(
+        (id) =>
+          state.cards[id]?.type === "ice" && canSwapCards(state, sourceId, id),
       );
-      if (!hqIce) {
+      if (hqIce.length === 0) {
         log(state, `Swap ice with HQ — no ice in HQ.`);
         return { ok: true };
       }
-      const incoming = state.cards[hqIce];
-      const outgoingTitle = source.title;
-      trashHostedOnSwapOut(state, sourceId);
-      state.corp.hand = state.corp.hand.filter((id) => id !== hqIce);
-      // Replace in-place so position is preserved; move outgoing to HQ.
-      state.servers[serverId]!.ice[iceIndex] = hqIce;
-      incoming.zone = `server:${serverId}:ice`;
-      incoming.rezzed = false;
-      incoming.faceup = false;
-      state.corp.hand.push(sourceId);
-      source.zone = "corp:hq";
-      source.rezzed = false;
-      source.faceup = false;
       const gain = action.gainCredits ?? 0;
-      log(state, `Swap ${outgoingTitle} with ${incoming.title} from HQ.`);
-      if (occurSwapCheckpoint(state, sourceId)) return { ok: true };
-      if (state.pendingChoice && gain > 0) {
-        state.turn.pendingSwapContinuationCredits = gain;
-        return { ok: true };
-      }
-      if (gain > 0) {
-        state.corp.credits += gain;
-        log(state, `Corp gains ${gain}¢.`);
-      }
+      const then = gain > 0 ? fx.gainCredits("corp", gain) : undefined;
+      // Always a choice, its size hidden: a shortcut for one ice would tell
+      // the Runner what HQ holds (CR 10.2.2a).
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "corp",
+        options: hqIce.map((id) =>
+          swapOption(
+            `swap-hq:${id}`,
+            `Swap with ${state.cards[id]!.title} from HQ`,
+            sourceId,
+            id,
+            then ? { then } : {},
+          ),
+        ),
+        logLine: `${source.title} — choose the ice from HQ to swap in.`,
+        // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
+        optionCountHidden: true,
+      });
       return { ok: true };
     }
 
     case "swap_approached_ice_with_hq_or_archives": {
-      const run = state.run;
-      if (!run || run.position === null) {
-        log(state, `Swap approached ice — no run.`);
-        return { ok: true };
-      }
-      const serverId = run.attackedServerId;
       const approachedId = iceAtRunnerPosition(state);
       const replacementId = action.replacementIceId;
-      const replacement = state.cards[replacementId];
-      const approached = approachedId ? state.cards[approachedId] : undefined;
       if (
+        !state.run ||
         !approachedId ||
-        !approached ||
-        !replacement ||
-        replacement.type !== "ice"
+        state.cards[replacementId]?.type !== "ice" ||
+        (!state.corp.hand.includes(replacementId) &&
+          !state.corp.discardPile.includes(replacementId))
       ) {
         log(state, `Swap approached ice — invalid ice.`);
         return { ok: true };
       }
-      const fromHq = state.corp.hand.includes(replacementId);
-      const fromArchives = state.corp.discardPile.includes(replacementId);
-      if (!fromHq && !fromArchives) {
-        log(state, `Swap approached ice — replacement not in HQ/Archives.`);
-        return { ok: true };
-      }
-      const visibleToRunner = Boolean(approached.rezzed || approached.faceup);
-      // The approached ice leaves play: it is uninstalled (CR 8.8.4b).
-      trashHostedOnSwapOut(state, approachedId);
-      if (fromHq) {
-        state.corp.hand = state.corp.hand.filter((id) => id !== replacementId);
-      } else {
-        state.corp.discardPile = state.corp.discardPile.filter(
-          (id) => id !== replacementId,
-        );
-      }
-      state.servers[serverId]!.ice[run.position!] = replacementId;
-      replacement.zone = `server:${serverId}:ice`;
-      replacement.rezzed = false;
-      replacement.faceup = false;
-      if (fromHq) {
-        state.corp.hand.push(approachedId);
-        approached.zone = "corp:hq";
-        approached.rezzed = false;
-        approached.faceup = false;
-      } else {
-        state.corp.discardPile.push(approachedId);
-        approached.zone = "corp:archives";
-        approached.rezzed = false;
-        approached.faceup = visibleToRunner;
-        log(
-          state,
-          visibleToRunner
-            ? `${approached.title} enters Archives faceup (CR ${CR.swapIntoZone.number}).`
-            : `A card enters Archives facedown (CR ${CR.swapIntoZone.number}).`,
-        );
-      }
-      log(
-        state,
-        `Swap approached ${approached.title} with ${replacement.title}. The Runner approaches the new ice (CR ${CR.swapBecomeInstalled.number}, 6.2.7b).`,
-      );
-      occurSwapCheckpoint(state, sourceId);
-      return { ok: true };
+      return applySwapKinds(ctx, {
+        kind: "swap_cards",
+        cardId: approachedId,
+        otherCardId: replacementId,
+      });
     }
 
     case "swap_source_ice_with_other": {
-      let sourceServerId:
-        import("../../state/types/servers.js").ServerId | null = null;
-      let sourceIdx = -1;
-      const others: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        const idx = server.ice.indexOf(sourceId);
-        if (idx >= 0) {
-          sourceServerId = server.id;
-          sourceIdx = idx;
-        }
-        for (const id of server.ice) {
-          if (id !== sourceId) others.push(id);
-        }
-      }
-      if (!sourceServerId || sourceIdx < 0) {
+      if (
+        !swapLocationOf(state, sourceId)?.installed ||
+        source.type !== "ice"
+      ) {
         log(state, `Swap source ice — ${source.title} not installed as ice.`);
         return { ok: true };
       }
-      if (others.length === 0) {
+      const options = swapWithOtherIceOptions(
+        state,
+        sourceId,
+        "corp",
+        "swap-ice:",
+      );
+      if (options.length === 0) {
         log(state, `Swap source ice — no other installed ice.`);
         return { ok: true };
       }
-      if (others.length === 1) {
-        return applyPrimitive(ctx, {
-          kind: "swap_two_installed_ice",
-          otherIceId: others[0]!,
-        });
-      }
+      if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: others.map((id) => ({
-          id: `swap-ice:${id}`,
-          label: `Swap with ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "swap_two_installed_ice" as const,
-              otherIceId: id,
-            },
-          },
-        })),
+        options,
         logLine: `${source.title} — choose another ice to swap with.`,
       });
       return { ok: true };
@@ -781,53 +458,26 @@ export function applySwapKinds(
       // The ice to swap is the source, or the ice the ability names (Sipa:
       // the ice the Runner just passed).
       const firstId = action.iceId ?? sourceId;
-      const others: string[] = [];
-      let installed = false;
-      for (const server of Object.values(state.servers)) {
-        if (server.ice.includes(firstId)) installed = true;
-        for (const id of server.ice) {
-          if (id !== firstId) others.push(id);
-        }
-      }
-      if (!installed) {
+      if (!installedIceIds(state).includes(firstId)) {
         log(state, `May swap ice — source not installed as ice.`);
         return { ok: true };
       }
-      if (others.length === 0) {
+      const chooser: Side = source.side === "corp" ? "corp" : "runner";
+      const options = swapWithOtherIceOptions(
+        state,
+        firstId,
+        chooser,
+        "swap-ice:",
+      );
+      if (options.length === 0) {
         log(state, `May swap ice — no other installed ice.`);
         return { ok: true };
       }
-      const chooser = source.side === "corp" ? "corp" : "runner";
       openPendingChoose(state, {
         sourceId,
         chooser,
-        options: [
-          {
-            id: "decline",
-            label: "Decline",
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "gain_credits" as const,
-                side: chooser,
-                amount: 0,
-              },
-            },
-          },
-          ...others.map((id) => ({
-            id: `swap-ice:${id}`,
-            label: `Swap with ${openCardName(state, id, chooser)}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "swap_two_installed_ice" as const,
-                otherIceId: id,
-                ...(action.iceId ? { iceId: action.iceId } : {}),
-              },
-            },
-          })),
-        ],
-        logLine: `May swap ${state.cards[firstId]!.title} with another installed ice.`,
+        options: [declineOption(chooser), ...options],
+        logLine: `May swap ${openCardName(state, firstId, "runner")} with another installed ice.`,
       });
       return { ok: true };
     }
@@ -838,15 +488,10 @@ export function applySwapKinds(
         log(state, `May swap protecting ice — no attacked server.`);
         return { ok: true };
       }
-      const protecting = [...(state.servers[sid]?.ice ?? [])];
-      const allIce: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) allIce.push(id);
-      }
-      const eligibleProtecting = protecting.filter((pid) =>
-        allIce.some((oid) => oid !== pid),
+      const eligible = (state.servers[sid]?.ice ?? []).filter(
+        (pid) => swapWithOtherIceOptions(state, pid, "runner", "").length > 0,
       );
-      if (eligibleProtecting.length === 0) {
+      if (eligible.length === 0) {
         log(
           state,
           `May swap protecting ice — no eligible pair (protecting + other).`,
@@ -857,28 +502,14 @@ export function applySwapKinds(
         sourceId,
         chooser: "runner",
         options: [
-          {
-            id: "decline",
-            label: "Decline",
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "gain_credits" as const,
-                side: "runner" as const,
-                amount: 0,
-              },
-            },
-          },
-          ...eligibleProtecting.map((pid) => ({
+          declineOption("runner"),
+          ...eligible.map((pid) => ({
             id: `swap-protecting:${pid}`,
             label: `Swap ${openCardName(state, pid, "runner")} (protecting)`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "swap_protecting_attacked_ice_pick_other" as const,
-                protectingIceId: pid,
-              },
-            },
+            effect: fx.do({
+              kind: "swap_protecting_attacked_ice_pick_other",
+              protectingIceId: pid,
+            }),
           })),
         ],
         logLine: `${source.title} — may swap ice protecting attacked server with another installed ice.`,
@@ -888,111 +519,23 @@ export function applySwapKinds(
 
     case "swap_protecting_attacked_ice_pick_other": {
       const protectingIceId = action.protectingIceId;
-      const others: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) {
-          if (id !== protectingIceId) others.push(id);
-        }
-      }
-      if (others.length === 0) {
+      const options = swapWithOtherIceOptions(
+        state,
+        protectingIceId,
+        "runner",
+        "swap-other:",
+      );
+      if (options.length === 0) {
         log(state, `Swap protecting ice — no other installed ice.`);
         return { ok: true };
       }
-      if (others.length === 1) {
-        return applyPrimitive(ctx, {
-          kind: "swap_protecting_attacked_ice_with",
-          protectingIceId,
-          otherIceId: others[0]!,
-        });
-      }
+      if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: others.map((id) => ({
-          id: `swap-other:${id}`,
-          label: `Swap with ${openCardName(state, id, "runner")}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "swap_protecting_attacked_ice_with" as const,
-              protectingIceId,
-              otherIceId: id,
-            },
-          },
-        })),
-        logLine: `Choose another installed ice to swap with ${state.cards[protectingIceId]?.title ?? protectingIceId}.`,
+        options,
+        logLine: `Choose another installed ice to swap with ${openCardName(state, protectingIceId, "runner")}.`,
       });
-      return { ok: true };
-    }
-
-    case "swap_protecting_attacked_ice_with": {
-      let aServer: import("../../state/types/servers.js").ServerId | null =
-        null;
-      let aIdx = -1;
-      let bServer: import("../../state/types/servers.js").ServerId | null =
-        null;
-      let bIdx = -1;
-      for (const server of Object.values(state.servers)) {
-        const ia = server.ice.indexOf(action.protectingIceId);
-        if (ia >= 0) {
-          aServer = server.id;
-          aIdx = ia;
-        }
-        const ib = server.ice.indexOf(action.otherIceId);
-        if (ib >= 0) {
-          bServer = server.id;
-          bIdx = ib;
-        }
-      }
-      if (!aServer || aIdx < 0 || !bServer || bIdx < 0) {
-        log(state, `Swap protecting ice — one or both ice not installed.`);
-        return { ok: true };
-      }
-      const a = state.cards[action.protectingIceId]!;
-      const b = state.cards[action.otherIceId]!;
-      state.servers[aServer]!.ice[aIdx] = action.otherIceId;
-      state.servers[bServer]!.ice[bIdx] = action.protectingIceId;
-      b.zone = `server:${aServer}:ice`;
-      a.zone = `server:${bServer}:ice`;
-      log(state, `Swap ${a.title} with ${b.title}.`);
-      return { ok: true };
-    }
-
-    case "swap_two_installed_ice": {
-      // The first ice defaults to the source (cards that swap themselves);
-      // Tenma Line swaps two other ice and names the first via iceId,
-      // since its own source is not ice.
-      const firstId = action.iceId ?? sourceId;
-      const first = state.cards[firstId];
-      if (!first) return { ok: true };
-      let aServer: import("../../state/types/servers.js").ServerId | null =
-        null;
-      let aIdx = -1;
-      let bServer: import("../../state/types/servers.js").ServerId | null =
-        null;
-      let bIdx = -1;
-      for (const server of Object.values(state.servers)) {
-        const ia = server.ice.indexOf(firstId);
-        if (ia >= 0) {
-          aServer = server.id;
-          aIdx = ia;
-        }
-        const ib = server.ice.indexOf(action.otherIceId);
-        if (ib >= 0) {
-          bServer = server.id;
-          bIdx = ib;
-        }
-      }
-      if (!aServer || aIdx < 0 || !bServer || bIdx < 0) {
-        log(state, `Swap ice — one or both ice not installed.`);
-        return { ok: true };
-      }
-      const other = state.cards[action.otherIceId]!;
-      state.servers[aServer]!.ice[aIdx] = action.otherIceId;
-      state.servers[bServer]!.ice[bIdx] = firstId;
-      other.zone = `server:${aServer}:ice`;
-      first.zone = `server:${bServer}:ice`;
-      log(state, `Swap ${first.title} with ${other.title}.`);
       return { ok: true };
     }
 
@@ -1001,53 +544,37 @@ export function applySwapKinds(
       trashCard(state, sourceId, { by: "corp", cause: "cost" });
       state.corp.credits += 3;
       log(state, `Mitra Aman trashed → gain 3¢ (${state.corp.credits}¢).`);
-      const run = state.run;
-      if (!run || run.position === null) {
-        log(state, `Mitra Aman — no approached ice.`);
-        return { ok: true };
-      }
       const approachedId = iceAtRunnerPosition(state);
-      if (!approachedId) {
+      if (!state.run || !approachedId) {
         log(state, `Mitra Aman — no approached ice.`);
         return { ok: true };
       }
-      const candidates: string[] = [];
-      for (const id of state.corp.hand) {
-        if (state.cards[id]?.type === "ice") candidates.push(id);
-      }
-      for (const id of state.corp.discardPile) {
-        if (state.cards[id]?.type === "ice") candidates.push(id);
-      }
+      const candidates = [...state.corp.hand, ...state.corp.discardPile].filter(
+        (id) =>
+          state.cards[id]?.type === "ice" &&
+          canSwapCards(state, approachedId, id),
+      );
       if (candidates.length === 0) {
         log(state, `Mitra Aman — no ice in HQ or Archives to swap.`);
         return { ok: true };
       }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline",
-          label: "Decline swap",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-        ...candidates.map((iceId) => ({
-          id: `mitra-swap:${iceId}`,
-          label: `Swap with ${state.cards[iceId]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "swap_approached_ice_with_hq_or_archives" as const,
-              replacementIceId: iceId,
-            },
-          },
-        })),
-      ];
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options,
+        options: [
+          declineOption("corp", "Decline swap"),
+          ...candidates.map((iceId) => ({
+            id: `mitra-swap:${iceId}`,
+            label: `Swap with ${state.cards[iceId]!.title}`,
+            effect: fx.do({
+              kind: "swap_approached_ice_with_hq_or_archives",
+              replacementIceId: iceId,
+            }),
+          })),
+        ],
         logLine: `Mitra Aman — may swap approached ice.`,
+        // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
+        optionCountHidden: true,
       });
       return { ok: true };
     }
@@ -1077,6 +604,7 @@ export function applySwapKinds(
     }
 
     case "swap_2_non_ice": {
+      // "2 of your installed non-ice cards": the Corp's cards in roots.
       const cards: string[] = [];
       for (const server of Object.values(state.servers)) {
         for (const id of server.root) {
@@ -1084,63 +612,46 @@ export function applySwapKinds(
           if (c && c.type !== "ice") cards.push(id);
         }
       }
-      if (cards.length < 2) {
-        log(state, `Metamorph — fewer than 2 installed non-ice cards.`);
-        return { ok: true };
-      }
-      // The Corp picks the two cards (CR 1.15.2).
-      if (!action.cardIds && cards.length > 2) {
-        return evalEffect(
-          ctx,
-          chooseCards({
-            chooser: "corp",
-            candidates: cards,
-            count: 2,
-            purpose: "resume",
-            label: "swap",
-            resume: { kind: "swap_2_non_ice" },
-          }),
-        );
-      }
       const chosen = (action.cardIds ?? []).filter((id) => cards.includes(id));
-      const [a, b] = chosen.length === 2 ? chosen : cards;
-      const ca = state.cards[a!]!;
-      const cb = state.cards[b!]!;
-      const serverA = serverHoldingRootCard(state, a!);
-      const serverB = serverHoldingRootCard(state, b!);
-      if (
-        serverA &&
-        serverB &&
-        serverA.id !== serverB.id &&
-        (!rootCanHold(
-          serverA,
-          state,
-          serverA.root.map((id) => (id === a ? b! : id)),
-        ) ||
-          !rootCanHold(
-            serverB,
-            state,
-            serverB.root.map((id) => (id === b ? a! : id)),
-          ))
-      ) {
+      if (chosen.length === 2) {
+        return applySwapKinds(ctx, {
+          kind: "swap_cards",
+          cardId: chosen[0]!,
+          otherCardId: chosen[1]!,
+        });
+      }
+      // The Corp picks a pair it may swap (CR 1.14.5, 8.8.2).
+      const options: ChoiceOption[] = [];
+      for (let i = 0; i < cards.length; i++) {
+        for (let j = i + 1; j < cards.length; j++) {
+          const a = cards[i]!;
+          const b = cards[j]!;
+          if (!canSwapCards(state, a, b)) continue;
+          options.push(
+            swapOption(
+              `swap:${a}:${b}`,
+              `Swap ${state.cards[a]!.title} and ${state.cards[b]!.title}`,
+              a,
+              b,
+            ),
+          );
+        }
+      }
+      if (options.length === 0) {
         log(
           state,
-          `Metamorph — that swap does nothing (CR ${CR.swapOnlyToValidLocation.number}).`,
+          `Metamorph — no 2 installed non-ice cards can be swapped, so the swap does nothing (CR ${CR.swapOnlyToValidLocation.number}).`,
         );
         return { ok: true };
       }
-      const zoneA = ca.zone;
-      const zoneB = cb.zone;
-      // Swap zones and server root membership.
-      for (const server of Object.values(state.servers)) {
-        const ia = server.root.indexOf(a!);
-        const ib = server.root.indexOf(b!);
-        if (ia >= 0) server.root[ia] = b!;
-        if (ib >= 0) server.root[ib] = a!;
-      }
-      ca.zone = zoneB;
-      cb.zone = zoneA;
-      log(state, `Metamorph — swap ${ca.title} and ${cb.title}.`);
+      // Which root cards may trade places depends on facedown cards' types,
+      // so the choice is always offered and its size hidden (CR 10.2.2a).
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "corp",
+        options,
+        optionCountHidden: true,
+      });
       return { ok: true };
     }
 
@@ -1155,291 +666,161 @@ export function applySwapKinds(
       // The Runner picks the two pieces of ice one at a time, each named by
       // its place: unrezzed ice is facedown to the Runner (CR 10.2.2a).
       const chosen = (action.cardIds ?? []).filter((id) => ice.includes(id));
-      if (chosen.length !== 2) {
-        if (ice.length === 2) {
-          return evalEffect(
-            ctx,
-            fx.do({ kind: "swap_2_unrezzed_ice", cardIds: ice }),
-          );
-        }
-        return evalEffect(
-          ctx,
-          chooseCards({
-            chooser: "runner",
-            candidates: ice,
-            count: 2,
-            purpose: "resume",
-            label: "swap",
-            resume: { kind: "swap_2_unrezzed_ice" },
-          }),
-        );
+      if (chosen.length === 2 || ice.length === 2) {
+        const [a, b] = chosen.length === 2 ? chosen : ice;
+        return applySwapKinds(ctx, {
+          kind: "swap_cards",
+          cardId: a!,
+          otherCardId: b!,
+          chooser: "runner",
+        });
       }
       return evalEffect(
         ctx,
-        fx.do({
-          kind: "swap_2_unrezzed_ice_resolve",
-          iceIdA: chosen[0]!,
-          iceIdB: chosen[1]!,
+        chooseCards({
+          chooser: "runner",
+          candidates: ice,
+          count: 2,
+          purpose: "resume",
+          label: "swap",
+          resume: { kind: "swap_2_unrezzed_ice" },
         }),
       );
     }
 
-    case "swap_2_unrezzed_ice_resolve": {
-      const a = action.iceIdA;
-      const b = action.iceIdB;
-      if (!swapIcePositions(state, a, b)) {
-        log(state, `Reshape — swap failed.`);
-        return { ok: true };
-      }
-      log(
-        state,
-        // Both seats read the log; the ice is facedown to the Runner.
-        `Reshape — swap 2 pieces of unrezzed ice.`,
-      );
-      return { ok: true };
-    }
-
     case "swap_with_grip_subtype": {
       const subtype = action.subtype;
-      if (!source || !state.runner.installed.includes(sourceId)) {
-        return { ok: true };
-      }
-      const grip = state.runner.hand.filter((id) =>
-        (state.cards[id]?.subtypes ?? []).includes(subtype),
+      if (!swapLocationOf(state, sourceId)?.installed) return { ok: true };
+      const grip = state.runner.hand.filter(
+        (id) =>
+          (state.cards[id]?.subtypes ?? []).includes(subtype) &&
+          canSwapCards(state, sourceId, id),
       );
       if (grip.length === 0) {
         log(state, `${source.title} — no ${subtype} in grip.`);
         return { ok: true };
       }
-      if (grip.length === 1) {
-        return applySwapKinds(ctx, {
-          kind: "swap_with_grip_subtype_resolve",
-          cardId: grip[0]!,
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: grip.map((cardId) => ({
-          id: `swap:${cardId}`,
-          label: `Swap with ${state.cards[cardId]!.title}`,
-          effect: fx.do({
-            kind: "swap_with_grip_subtype_resolve",
-            cardId,
-          }),
-        })),
-      });
-      return { ok: true };
-    }
-
-    case "swap_with_grip_subtype_resolve": {
-      const gripId = action.cardId;
-      if (!source || !state.runner.installed.includes(sourceId))
-        return { ok: true };
-      if (!state.runner.hand.includes(gripId)) return { ok: true };
-      const gripCard = state.cards[gripId]!;
-      // Uninstall source → grip
-      state.runner.installed = state.runner.installed.filter(
-        (id) => id !== sourceId,
+      const options = grip.map((cardId) =>
+        swapOption(
+          `swap:${cardId}`,
+          `Swap with ${state.cards[cardId]!.title}`,
+          sourceId,
+          cardId,
+        ),
       );
-      state.runner.hand.push(sourceId);
-      source.zone = "runner:grip";
-      source.faceup = true;
-      // Install grip card into rig (same MU slot)
-      state.runner.hand = state.runner.hand.filter((id) => id !== gripId);
-      state.runner.installed.push(gripId);
-      gripCard.zone = "runner:installed";
-      gripCard.faceup = true;
-      log(state, `${source.title} — swap with ${gripCard.title} from grip.`);
+      if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
+      openPendingChoose(state, { sourceId, chooser: "runner", options });
       return { ok: true };
     }
 
-    case "may_swap_drawn": {
-      const drawnId = action.cardId;
-      const drawn = state.cards[drawnId];
-      if (!drawn || !state.corp.hand.includes(drawnId)) return { ok: true };
-      if ((state.corp.clicks ?? 0) < 1) {
-        log(state, `Raman Rai — no click to lose.`);
-        return { ok: true };
-      }
-      const archives = state.corp.discardPile.filter(
-        (id) => state.cards[id]?.type === drawn.type,
-      );
-      if (archives.length === 0) {
-        log(state, `Raman Rai — no same-type card in Archives.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          ...archives.map((archId) => ({
-            id: `raman:${archId}`,
-            label: `Lose [click]: swap with ${state.cards[archId]!.title}`,
-            effect: fx.do({
-              kind: "swap_raman_rai_resolve",
-              drawnId,
-              archivesId: archId,
-            }),
-          })),
-          {
-            id: "raman:decline",
-            label: "Decline",
-            effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
-          },
-        ],
-      });
-      return { ok: true };
-    }
-
-    case "swap_raman_rai_resolve": {
+    case "swap_drawn_card": {
+      // Raman Rai: "you may lose [click]. If you do, reveal that card and 1
+      // card in Archives of the same type. Swap those cards."
       if ((state.corp.clicks ?? 0) < 1) return { ok: true };
-      const drawnId = action.drawnId;
-      const archivesId = action.archivesId;
-      const pending = state.pendingDrawSetAside;
-      const inSetAside = pending?.cardIds.includes(drawnId) ?? false;
+      const { drawnId, archivesId } = action;
+      const inSetAside =
+        state.pendingDrawSetAside?.cardIds.includes(drawnId) ?? false;
       if (
         (!inSetAside && !state.corp.hand.includes(drawnId)) ||
-        !state.corp.discardPile.includes(archivesId)
+        !state.corp.discardPile.includes(archivesId) ||
+        !canSwapCards(state, drawnId, archivesId)
       ) {
         return { ok: true };
       }
       state.corp.clicks -= 1;
       const drawn = state.cards[drawnId]!;
       const arch = state.cards[archivesId]!;
-      revealCards(state, [drawn.id, arch.id], sourceId);
+      revealCards(state, [drawnId, archivesId], sourceId);
       log(
         state,
         `Raman Rai — reveal ${drawn.title} and ${arch.title}; lose [click].`,
       );
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== archivesId,
-      );
-      if (inSetAside && pending) {
-        const idx = pending.cardIds.indexOf(drawnId);
-        pending.cardIds[idx] = archivesId;
-        state.corp.discardPile.push(drawnId);
-        drawn.zone = "corp:archives";
-        drawn.faceup = true;
-        arch.zone = "corp:set-aside";
-        arch.faceup = true;
-        log(
-          state,
-          `${arch.title} joins the set-aside cards (CR ${CR.swapToSetAside.number}).`,
-        );
-      } else {
-        state.corp.hand = state.corp.hand.filter((id) => id !== drawnId);
-        state.corp.hand.push(archivesId);
-        state.corp.discardPile.push(drawnId);
-        arch.zone = "corp:hq";
-        arch.faceup = false;
-        drawn.zone = "corp:archives";
-        drawn.faceup = true;
-      }
       state.turn.siRamanRaiUsedThisTurn = true;
-      log(state, `Raman Rai — swap ${drawn.title} ↔ ${arch.title}.`);
-      return { ok: true };
+      return applySwapKinds(ctx, {
+        kind: "swap_cards",
+        cardId: drawnId,
+        otherCardId: archivesId,
+      });
     }
 
-    case "swap_mumbad_passed_ice": {
-      const iceId = action.iceId;
-      const otherId = action.otherIceId;
-      const ice = state.cards[iceId];
-      const other = state.cards[otherId];
-      if (!ice || !other) return { ok: true };
-      let serverId: string | null = null;
-      for (const [sid, server] of Object.entries(state.servers)) {
-        if (server.ice.includes(iceId) && server.ice.includes(otherId)) {
-          serverId = sid;
-          const a = server.ice.indexOf(iceId);
-          const b = server.ice.indexOf(otherId);
-          server.ice[a] = otherId;
-          server.ice[b] = iceId;
-          break;
-        }
-      }
-      if (serverId) {
-        log(
-          state,
-          `Mumbad City Grid — swap ${ice.title} with ${other.title} on ${serverId}.`,
-        );
-      }
-      return { ok: true };
-    }
-
-    case "swap_nihongai_resolve": {
-      const rdCardId = action.rdCardId;
-      const hqCardId = action.hqCardId;
-      if (!rdCardId || !hqCardId) return { ok: true };
-      const rdIdx = state.corp.deck.indexOf(rdCardId);
-      const hqIdx = state.corp.hand.indexOf(hqCardId);
-      if (rdIdx < 0 || hqIdx < 0) {
-        log(state, `Nihongai Grid — cards no longer available.`);
-        return { ok: true };
-      }
-      state.corp.deck[rdIdx] = hqCardId;
-      state.corp.hand[hqIdx] = rdCardId;
-      state.cards[hqCardId]!.zone = "corp:rd";
-      state.cards[rdCardId]!.zone = "corp:hq";
-      log(
-        state,
-        `Nihongai Grid — swap ${state.cards[rdCardId]!.title} ↔ ${state.cards[hqCardId]!.title}.`,
-      );
-      return { ok: true };
-    }
     case "may_swap_two_installed_ice": {
+      const chooser: Side = action.chooser ?? "corp";
       const ice = installedIceIds(state).filter(
         (id) => !(action.otherThanSource && id === sourceId),
       );
-      if (ice.length < 2) {
-        log(state, `Tenma Line — need 2 installed ice.`);
-        return { ok: true };
-      }
-      // The Corp makes the choices of its own ability: any 2 pieces of
-      // installed ice, one at a time (CR 1.15.2).
-      //
-      // Two copies of the same ice in different places are different picks.
       const picked = action.cardIds ?? [];
-      if (picked.length < 2) {
-        const left = ice.filter((id) => !picked.includes(id));
-        openPendingChoose(state, {
-          sourceId,
-          chooser: "corp",
-          options: left.map((id) => {
-            const sid = serverIdForIce(state, id);
-            const at = sid ? state.servers[sid]!.ice.indexOf(id) + 1 : 0;
-            return {
-              id: `tenma:${id}`,
-              label: `${picked.length === 0 ? "Swap" : "With"} ${state.cards[id]!.title} (${sid}, position ${at} from the outermost)`,
-              effect: fx.do({
-                kind: "may_swap_two_installed_ice",
-                cardIds: [...picked, id],
-                ...(action.otherThanSource ? { otherThanSource: true } : {}),
-              }),
-            };
-          }),
-          hiddenFromOpponent: left.some((id) => !state.cards[id]?.rezzed),
-          logLine:
-            picked.length === 0
-              ? `Tenma Line — the Corp chooses 2 pieces of installed ice to swap.`
-              : undefined,
+      if (picked.length === 2) {
+        return applySwapKinds(ctx, {
+          kind: "swap_cards",
+          cardId: picked[0]!,
+          otherCardId: picked[1]!,
+          chooser,
         });
+      }
+      // Each first pick must have a legal partner (CR 8.8.2); "2 installed
+      // pieces of ice", chosen one at a time by the player making the swap
+      // (CR 1.14.5, 8.8.1). Two copies of the same ice in different places are
+      // different picks, so each is named by its place.
+      const left =
+        picked.length === 0
+          ? ice.filter((id) =>
+              ice.some(
+                (other) =>
+                  other !== id && canSwapCards(state, id, other, { chooser }),
+              ),
+            )
+          : ice.filter(
+              (id) =>
+                id !== picked[0] &&
+                canSwapCards(state, picked[0]!, id, { chooser }),
+            );
+      if (left.length === 0 || (picked.length === 0 && ice.length < 2)) {
+        log(state, `Swap 2 pieces of installed ice — no legal swap.`);
         return { ok: true };
       }
-      const [a, b] = picked;
-      if (!a || !b) return { ok: true };
-      return evalEffect(
-        ctx,
-        fx.do({ kind: "swap_two_installed_ice", iceId: a, otherIceId: b }),
-      );
+      const name = (id: string) => {
+        const sid = serverIdForIce(state, id);
+        const seen = openCardName(state, id, chooser);
+        if (!sid || seen !== state.cards[id]!.title) return seen;
+        const at = state.servers[sid]!.ice.indexOf(id) + 1;
+        return `${seen} (${sid}, position ${at} from the outermost)`;
+      };
+      const mayDecline = action.mayDecline && picked.length === 0;
+      openPendingChoose(state, {
+        sourceId,
+        chooser,
+        options: [
+          ...(mayDecline ? [declineOption(chooser)] : []),
+          ...left.map((id) => ({
+            id: `tenma:${id}`,
+            label: `${picked.length === 0 ? "Swap" : "With"} ${name(id)}`,
+            effect: fx.do({
+              kind: "may_swap_two_installed_ice",
+              cardIds: [...picked, id],
+              ...(action.otherThanSource ? { otherThanSource: true } : {}),
+              ...(action.chooser ? { chooser: action.chooser } : {}),
+            }),
+          })),
+        ],
+        hiddenFromOpponent:
+          chooser === "corp" && left.some((id) => !state.cards[id]?.rezzed),
+        logLine:
+          picked.length === 0
+            ? `${source?.title ?? "Swap"} — the ${chooser === "corp" ? "Corp" : "Runner"} chooses 2 pieces of installed ice to swap.`
+            : undefined,
+      });
+      return { ok: true };
     }
+
     case "swap_stolen_with_corp_scored": {
       const stolenId = state.turn.lastStolenAgendaId;
       if (!stolenId || !state.runner.scoreArea.includes(stolenId)) {
         log(state, `Turntable — no stolen agenda to swap.`);
         return { ok: true };
       }
-      const corpScored = state.corp.scoreArea.filter((id) => id !== stolenId);
+      const corpScored = state.corp.scoreArea.filter(
+        (id) => id !== stolenId && canSwapCards(state, stolenId, id),
+      );
       if (corpScored.length === 0) {
         log(state, `Turntable — Corp score area empty.`);
         return { ok: true };
@@ -1447,111 +828,56 @@ export function applySwapKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: corpScored.map((id) => ({
-          id: `tt-swap:${id}`,
-          label: `Swap with ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "swap_turntable_resolve" as const,
-              corpAgendaId: id,
-            },
-          },
-        })),
+        options: corpScored.map((id) =>
+          swapOption(
+            `tt-swap:${id}`,
+            `Swap with ${state.cards[id]!.title}`,
+            stolenId,
+            id,
+          ),
+        ),
         logLine: `Turntable — choose Corp scored agenda to swap.`,
       });
       return { ok: true };
     }
 
-    case "swap_turntable_resolve": {
-      const stolenId = state.turn.lastStolenAgendaId;
-      const corpId = action.corpAgendaId;
-      if (
-        !stolenId ||
-        !state.runner.scoreArea.includes(stolenId) ||
-        !state.corp.scoreArea.includes(corpId)
-      ) {
-        return {
-          ok: false,
-          error: "Turntable swap — agendas not in score areas.",
-          cites: [],
-        };
-      }
-      state.runner.scoreArea = state.runner.scoreArea.filter(
-        (id) => id !== stolenId,
-      );
-      state.corp.scoreArea = state.corp.scoreArea.filter((id) => id !== corpId);
-      state.corp.scoreArea.push(stolenId);
-      state.runner.scoreArea.push(corpId);
-      const stolen = state.cards[stolenId];
-      const corpAg = state.cards[corpId];
-      if (stolen) stolen.zone = "corp:score";
-      if (corpAg) corpAg.zone = "runner:score";
-      fireOnAgendaAddedToRunnerScore(state);
-      log(
-        state,
-        `Turntable — swap ${stolen?.title ?? stolenId} with ${corpAg?.title ?? corpId}.`,
-      );
-      return { ok: true };
-    }
     case "may_swap_with_hq": {
+      if (!swapLocationOf(state, sourceId)?.installed) {
+        log(state, `Toshiyuki Sakai — not installed.`);
+        return { ok: true };
+      }
       const hqAgendaAsset = state.corp.hand.filter((id) => {
         const c = state.cards[id]!;
-        return c.type === "agenda" || c.type === "asset";
+        return (
+          (c.type === "agenda" || c.type === "asset") &&
+          canSwapCards(state, sourceId, id)
+        );
       });
       if (hqAgendaAsset.length === 0) {
         log(state, `Toshiyuki Sakai — no agenda/asset in HQ to swap.`);
         return { ok: true };
       }
-      // Printed "you may": the Corp may decline (CR 9.6.9).
+      // Printed "you may": the Corp may decline (CR 9.6.9). The new card
+      // keeps Sakai's advancement tokens (CR 1.2.1).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
         options: [
-          ...hqAgendaAsset.map((id) => ({
-            id: `toshiyuki-swap:${id}`,
-            label: `Swap with ${state.cards[id]!.title} from HQ`,
-            effect: fx.do({
-              kind: "swap_execute",
-              hqCardId: id,
-            }),
-          })),
-          {
-            id: "decline",
-            label: "Decline",
-            effect: fx.gainCredits("corp", 0),
-          },
+          ...hqAgendaAsset.map((id) =>
+            swapOption(
+              `toshiyuki-swap:${id}`,
+              `Swap with ${state.cards[id]!.title} from HQ`,
+              sourceId,
+              id,
+              { keepAdvancements: true },
+            ),
+          ),
+          declineOption("corp"),
         ],
         logLine: `Toshiyuki Sakai — may swap with agenda/asset from HQ.`,
+        // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
+        optionCountHidden: true,
       });
-      return { ok: true };
-    }
-    case "swap_execute": {
-      const hqId = action.hqCardId;
-      const sakai = state.cards[sourceId];
-      const incoming = state.cards[hqId];
-      if (!sakai || !incoming) return { ok: true };
-      const zoneParts = sakai.zone.split(":");
-      const serverId = zoneParts[1] as ServerId;
-      const server = state.servers[serverId];
-      if (!server) return { ok: true };
-      const adv = sakai.advancementCounters ?? 0;
-      removeCardFromCurrentZone(state, sourceId);
-      removeCardFromCurrentZone(state, hqId);
-      state.corp.hand = state.corp.hand.filter((x: string) => x !== hqId);
-      server.root = server.root.filter((x: string) => x !== sourceId);
-      incoming.zone = sakai.zone;
-      incoming.rezzed = false;
-      incoming.faceup = false;
-      incoming.advancementCounters = adv;
-      server.root.push(incoming.id);
-      state.corp.hand.push(sourceId);
-      state.cards[sourceId]!.zone = "corp:hq";
-      state.cards[sourceId]!.faceup = false;
-      log(
-        state,
-        `Toshiyuki Sakai — swap with ${incoming.title}; new card installed unrezzed with ${adv} advancement(s).`,
-      );
       return { ok: true };
     }
 
@@ -1562,64 +888,28 @@ export function applySwapKinds(
       const runnerAgendas = state.runner.scoreArea.filter(
         (id) => state.cards[id]?.type === "agenda",
       );
-      if (corpAgendas.length === 0 || runnerAgendas.length === 0) {
+      const options: ChoiceOption[] = [];
+      for (const cId of corpAgendas) {
+        for (const rId of runnerAgendas) {
+          options.push(
+            swapOption(
+              `swap:${cId}:${rId}`,
+              `Swap ${state.cards[cId]!.title} ↔ ${state.cards[rId]!.title}`,
+              cId,
+              rId,
+            ),
+          );
+        }
+      }
+      if (options.length === 0) {
         log(
           state,
           `Exchange of Information — both score areas need an agenda.`,
         );
         return { ok: true };
       }
-      if (corpAgendas.length === 1 && runnerAgendas.length === 1) {
-        return applySwapKinds(ctx, {
-          kind: "swap_resolve",
-          corpAgendaId: corpAgendas[0]!,
-          runnerAgendaId: runnerAgendas[0]!,
-        });
-      }
-      const options = [];
-      for (const cId of corpAgendas) {
-        for (const rId of runnerAgendas) {
-          options.push({
-            id: `swap:${cId}:${rId}`,
-            label: `Swap ${state.cards[cId]!.title} ↔ ${state.cards[rId]!.title}`,
-            effect: fx.do({
-              kind: "swap_resolve",
-              corpAgendaId: cId,
-              runnerAgendaId: rId,
-            }),
-          });
-        }
-      }
+      if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
       openPendingChoose(state, { sourceId, chooser: "corp", options });
-      return { ok: true };
-    }
-
-    case "swap_resolve": {
-      const cId = action.corpAgendaId;
-      const rId = action.runnerAgendaId;
-      if (
-        !state.corp.scoreArea.includes(cId) ||
-        !state.runner.scoreArea.includes(rId)
-      ) {
-        log(
-          state,
-          `Exchange of Information — agendas no longer in score areas.`,
-        );
-        return { ok: true };
-      }
-      state.corp.scoreArea = state.corp.scoreArea.filter((x) => x !== cId);
-      state.runner.scoreArea = state.runner.scoreArea.filter((x) => x !== rId);
-      state.corp.scoreArea.push(rId);
-      state.runner.scoreArea.push(cId);
-      const cCard = state.cards[cId]!;
-      const rCard = state.cards[rId]!;
-      cCard.zone = "runner:score";
-      rCard.zone = "corp:score";
-      fireOnAgendaAddedToRunnerScore(state);
-      log(
-        state,
-        `Exchange of Information — swap ${cCard.title} ↔ ${rCard.title}.`,
-      );
       return { ok: true };
     }
 
@@ -1629,161 +919,21 @@ export function applySwapKinds(
         log(state, `Inversificator — no ice to swap.`);
         return { ok: true };
       }
-      const others = installedIce(state).filter((id) => id !== iceId);
-      if (others.length === 0) {
+      const options = swapWithOtherIceOptions(state, iceId, "runner", "swap:");
+      if (options.length === 0) {
         log(state, `Inversificator — no other installed ice.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: [
-          {
-            id: "decline",
-            label: "Decline",
-            effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
-          },
-          ...others.map((id) => ({
-            id: `swap:${id}`,
-            label: `Swap with ${state.cards[id]!.title}`,
-            effect: fx.do({
-              kind: "swap_inversificator_resolve",
-              iceId,
-              otherId: id,
-            }),
-          })),
-        ],
+        options: [declineOption("runner"), ...options],
       });
-      return { ok: true };
-    }
-
-    case "swap_inversificator_resolve": {
-      const a = action.iceId;
-      const b = action.otherId;
-      if (!a || !b) return { ok: true };
-      swapTwoInstalledIce(state, a, b);
-      log(
-        state,
-        `Inversificator — swap ${state.cards[a]?.title} with ${state.cards[b]?.title}.`,
-      );
       return { ok: true };
     }
     default:
       return null;
   }
-}
-
-/**
- * May `incomingId` take the place of `outgoingId` in `server` (CR 8.8.2)?
- * Ice takes an ice position. A root takes an upgrade, or an agenda or asset
- * on a remote, holding no other agenda or asset (CR 3.3.1, 8.5.2b, 8.5.2c).
- * A card limited to particular servers keeps that limit when swapped
- * (CR 8.5.12), and a root holds at most one region (CR 3.6.5).
- */
-function canSwapIntoPlaceOf(
-  state: GameState,
-  server: Server,
-  incomingId: string,
-  outgoingId: string,
-): boolean {
-  const incoming = state.cards[incomingId];
-  if (!incoming) return false;
-  if (server.ice.includes(outgoingId)) return incoming.type === "ice";
-  if (!server.root.includes(outgoingId)) return false;
-  const named = incoming.installServers ?? [];
-  if (named.length && !named.includes(server.id as "hq" | "rd" | "archives")) {
-    return false;
-  }
-  if (incoming.remoteOnly && server.kind !== "remote") return false;
-  const others = server.root
-    .filter((id) => id !== outgoingId)
-    .map((id) => state.cards[id]);
-  if (incoming.type === "upgrade") {
-    const oneOfAKind = (c: (typeof others)[number]) =>
-      (c?.subtypes ?? []).includes("region") || Boolean(c?.limitOnePerServer);
-    return !(oneOfAKind(incoming) && others.some(oneOfAKind));
-  }
-  if (incoming.type !== "agenda" && incoming.type !== "asset") return false;
-  if (server.kind !== "remote" && !named.length) return false;
-  return !others.some((c) => c?.type === "agenda" || c?.type === "asset");
-}
-
-/**
- * A card swapped out of play is uninstalled: trash the cards and counters it
- * hosted, and set a checkpoint baseline so 10.3.1a sees the zone change
- * (CR 8.8.4b). Call before the swap moves the card.
- */
-function trashHostedOnSwapOut(state: GameState, cardId: string): void {
-  const card = state.cards[cardId];
-  if (!card) return;
-  const hosted = new Set<string>(card.hostedCardIds ?? []);
-  for (const [id, other] of Object.entries(state.cards)) {
-    if (other.hostId === cardId) hosted.add(id);
-  }
-  for (const id of hosted) {
-    const other = state.cards[id];
-    if (!other) continue;
-    // The hosted cards keep their link; the next checkpoint trashes them
-    // (CR 8.8.4b, 1.13.13, 10.3.1g).
-    log(
-      state,
-      `${other.title} will be trashed at the next checkpoint (CR ${CR.swapBecomeInstalled.number}).`,
-    );
-  }
-  const hostedCounters =
-    (card.advancementCounters ?? 0) +
-    (card.virusCounters ?? 0) +
-    (card.powerCounters ?? 0) +
-    (card.hostedCredits ?? 0);
-  if (hostedCounters > 0) {
-    card.advancementCounters = 0;
-    card.virusCounters = 0;
-    card.powerCounters = 0;
-    card.hostedCredits = 0;
-    log(
-      state,
-      `${hostedCounters} hosted counter(s) trashed (CR ${CR.swapBecomeInstalled.number}).`,
-    );
-  }
-  if (!state.previousCheckpointSnapshot) {
-    commitCheckpointSnapshot(state, null);
-  }
-}
-
-/**
- * Install and uninstall conditions of a swap are met at the next checkpoint,
- * before the rest of the ability (CR 8.8.4b). Zone diff at 10.3.1a marks
- * first-remote-install when the incoming card landed on a remote. Returns
- * true when a choice from that trigger is now open.
- */
-function occurSwapCheckpoint(state: GameState, sourceId: string): boolean {
-  occurCheckpoint(
-    state,
-    "instruction",
-    "Swap",
-    [CR.swapBecomeInstalled],
-    sourceId,
-  );
-  const swapPending = state.pendingAbilities.find(
-    (p) => p.status === "pending" && p.payload?.kind === "swap_install_trigger",
-  );
-  if (!swapPending) return false;
-  state.turn.firstRemoteInstallThisTurnUsed = true;
-  swapPending.status = "resolving";
-  swapPending.independentOfSource = true;
-  const idCard = state.cards[state.corp.identityId];
-  if (idCard?.onFirstRemoteInstallThisTurn) {
-    fireOnFirstRemoteInstallThisTurn(state, idCard.id);
-    if (state.pendingChoice) return true;
-  }
-  swapPending.status = "done";
-  state.pendingAbilities = state.pendingAbilities.filter(
-    (p) =>
-      p.status === "pending" ||
-      p.status === "imminent" ||
-      p.status === "resolving",
-  );
-  return false;
 }
 
 export function applySwapKindsWhenSourceExists(
@@ -1809,14 +959,14 @@ export function applySwapKindsWhenSourceExists(
         log(state, `Surfer — not encountering barrier.`);
         return { ok: true };
       }
-      const sid = run.attackedServerId;
-      const server = state.servers[sid];
-      if (!server) return { ok: true };
-      const pos = server.ice.indexOf(iceId);
-      if (pos < 0) return { ok: true };
-      const neighbors: number[] = [];
-      if (pos > 0) neighbors.push(pos - 1);
-      if (pos < server.ice.length - 1) neighbors.push(pos + 1);
+      const server = state.servers[run.attackedServerId];
+      const pos = server ? server.ice.indexOf(iceId) : -1;
+      if (!server || pos < 0) return { ok: true };
+      // "A piece of ice directly before or after it". The Runner stays with
+      // the barrier and goes on from its new position (CR 6.2.7d).
+      const neighbors = [server.ice[pos - 1], server.ice[pos + 1]].filter(
+        (id): id is string => id !== undefined,
+      );
       if (neighbors.length === 0) {
         log(state, `Surfer — no adjacent ice.`);
         return { ok: true };
@@ -1824,45 +974,17 @@ export function applySwapKindsWhenSourceExists(
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: neighbors.map((nPos) => {
-          const otherId = server.ice[nPos]!;
-          return {
-            id: `surfer-swap:${otherId}`,
-            label: `Swap with ${openCardName(state, otherId, "runner")}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "swap_surfer_resolve" as const,
-                otherIceId: otherId,
-              },
-            },
-          };
-        }),
+        options: neighbors.map((otherId) =>
+          swapOption(
+            `surfer-swap:${otherId}`,
+            `Swap with ${openCardName(state, otherId, "runner")}`,
+            iceId,
+            otherId,
+            { chooser: "runner" },
+          ),
+        ),
         logLine: `Surfer — choose adjacent ice to swap.`,
       });
-      return { ok: true };
-    }
-
-    case "swap_surfer_resolve": {
-      const run = state.run;
-      const iceId = run?.encounter?.iceId;
-      if (!run || !iceId) return { ok: true };
-      const otherId = action.otherIceId;
-      const sid = run.attackedServerId;
-      const server = state.servers[sid];
-      if (!server) return { ok: true };
-      const a = server.ice.indexOf(iceId);
-      const b = server.ice.indexOf(otherId);
-      if (a < 0 || b < 0) return { ok: true };
-      server.ice[a] = otherId;
-      server.ice[b] = iceId;
-      setRunnerPosition(run, b);
-      // Printed: still encountering that ice (the barrier), from its new
-      // position — do not switch the encounter onto the other ice (CR 1.2.1).
-      log(
-        state,
-        `Surfer — swap ${state.cards[iceId]!.title} with ${state.cards[otherId]!.title}; still encountering.`,
-      );
       return { ok: true };
     }
 
@@ -1879,82 +1001,47 @@ export function applySwapKindsWhenSourceExists(
         `${source.title} — swap HQ↔Archives for each of ${n} advancement(s).`,
       );
       return applySwapKindsWhenSourceExists(ctx, {
-        kind: "swap_allele_step",
+        kind: "swap_hq_card_with_archives_card",
         remaining: n,
       });
     }
 
-    case "swap_allele_step": {
+    case "swap_hq_card_with_archives_card": {
       const remaining = action.remaining;
       if (remaining <= 0) return { ok: true };
-      const hq = [...state.corp.hand];
-      const archives = [...state.corp.discardPile];
-      if (hq.length === 0 || archives.length === 0) {
+      const options: ChoiceOption[] = [];
+      const next: Effect | undefined =
+        remaining > 1
+          ? fx.do({
+              kind: "swap_hq_card_with_archives_card",
+              remaining: remaining - 1,
+            })
+          : undefined;
+      for (const hqId of state.corp.hand) {
+        for (const archId of state.corp.discardPile) {
+          if (!canSwapCards(state, hqId, archId)) continue;
+          options.push(
+            swapOption(
+              `allele:${hqId}:${archId}`,
+              `Swap ${state.cards[hqId]!.title} ↔ ${state.cards[archId]!.title}`,
+              hqId,
+              archId,
+              next ? { then: next } : {},
+            ),
+          );
+        }
+      }
+      if (options.length === 0) {
         log(state, `Allele Repression — HQ or Archives empty.`);
         return { ok: true };
       }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      for (const hqId of hq) {
-        for (const archId of archives) {
-          options.push({
-            id: `allele:${hqId}:${archId}`,
-            label: `Swap ${state.cards[hqId]!.title} ↔ ${state.cards[archId]!.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "swap_allele_resolve" as const,
-                hqCardId: hqId,
-                archivesCardId: archId,
-                remaining: remaining - 1,
-              },
-            },
-          });
-        }
-      }
-      options.push({
-        id: "stop",
-        label: "Stop swapping",
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: 0 },
-        },
+      // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "corp",
+        options,
+        optionCountHidden: true,
       });
-      openPendingChoose(state, { sourceId, chooser: "corp", options });
-      return { ok: true };
-    }
-
-    case "swap_allele_resolve": {
-      const hqId = action.hqCardId;
-      const archId = action.archivesCardId;
-      if (
-        !state.corp.hand.includes(hqId) ||
-        !state.corp.discardPile.includes(archId)
-      ) {
-        return { ok: true };
-      }
-      state.corp.hand = state.corp.hand.filter((id) => id !== hqId);
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== archId,
-      );
-      state.corp.hand.push(archId);
-      state.corp.discardPile.push(hqId);
-      const hqCard = state.cards[hqId]!;
-      const archCard = state.cards[archId]!;
-      hqCard.zone = "corp:archives";
-      // Not visible to the Runner when trashed: facedown (CR 4.4.6b).
-      hqCard.faceup = false;
-      archCard.zone = "corp:hq";
-      archCard.faceup = false;
-      log(
-        state,
-        `Allele Repression — swap ${hqCard.title} (HQ) ↔ ${archCard.title} (Archives).`,
-      );
-      if (action.remaining > 0) {
-        return applySwapKindsWhenSourceExists(ctx, {
-          kind: "swap_allele_step",
-          remaining: action.remaining,
-        });
-      }
       return { ok: true };
     }
     default:

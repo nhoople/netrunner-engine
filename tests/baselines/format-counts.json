@@ -132,6 +132,17 @@
         "cardDefFlags": 604
       },
       "reason": "PF-S3f: three kinds the printed text needs and no kind does. Marathon's 'You may not make another run on that server for the remainder of this turn' is its own sentence, not under 'if the run was successful', so the run restriction leaves resolve_marathon for forbid_runs_on_attacked_server_this_turn (Marathon's JSON). Steve Cambridge's 'choose 2 cards in your heap ... the Corp removes 1 of those cards from the game' needs the Runner's pick and then the Corp's, choose_heap_cards_corp_removes_one (built by the steveCambridge flag's reader). GPI Net Tap's jack-out after an expose the Corp holds open is queued as an engine follow-up, offer_trash_source_to_jack_out (engine-built). The one-card count rises by Marathon's kind and Steve's."
+    },
+    {
+      "date": "2026-11-29",
+      "engine": "v1.148.7",
+      "cards": "v1.148.2",
+      "counts": {
+        "knownPrimitiveKinds": 1515,
+        "oneCardKinds": 751,
+        "cardDefFlags": 604
+      },
+      "reason": "CR audit area 3: every swap resolves through one leaf kind, swap_cards (swapCards). Sixteen engine-built swap leaves leave (swap_two_ice, swap_pick, swap_execute, swap_resolve, swap_turntable_resolve, swap_surfer_resolve, swap_mumbad_passed_ice, swap_nihongai_resolve, swap_inversificator_resolve, swap_2_unrezzed_ice_resolve, swap_with_grip_subtype_resolve, swap_protecting_attacked_ice_with, swap_two_installed_ice, swap_yagi_hq_with_attacked_pick, swap_allele_resolve, the dead may_swap_drawn); swap_raman_rai_resolve and swap_allele_step are renamed swap_drawn_card and swap_hq_card_with_archives_card."
     }
   ]
 }

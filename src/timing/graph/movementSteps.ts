@@ -603,12 +603,13 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                       ...others.map((oid) => ({
                         id: `mumbad-swap:${oid}`,
                         label: `Swap with ${s.cards[oid]!.title}`,
+                        // The swap is `swapCards` (CR 8.8.3).
                         effect: {
                           op: "do" as const,
                           action: {
-                            kind: "swap_mumbad_passed_ice" as const,
-                            iceId,
-                            otherIceId: oid,
+                            kind: "swap_cards" as const,
+                            cardId: iceId,
+                            otherCardId: oid,
                           },
                         },
                       })),

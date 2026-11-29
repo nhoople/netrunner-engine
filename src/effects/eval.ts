@@ -792,15 +792,6 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   };
 }
 
-/** Pay a swap's remaining credit gain once its install trigger has resolved (CR 8.8.4b). */
-export function payPendingSwapContinuation(state: GameState): void {
-  const gain = state.turn.pendingSwapContinuationCredits ?? 0;
-  if (gain <= 0 || state.pendingChoice) return;
-  state.turn.pendingSwapContinuationCredits = undefined;
-  state.corp.credits += gain;
-  log(state, `Corp gains ${gain}¢.`);
-}
-
 /** Resume a seq that paused on pendingDamage / pendingTags / pendingChoice. */
 export function resumePendingEffectContinuation(state: GameState): void {
   const cont = state.pendingEffectContinuation;

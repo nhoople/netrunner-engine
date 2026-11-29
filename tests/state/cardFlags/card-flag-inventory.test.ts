@@ -5,7 +5,7 @@
  * and turns into an effect. The effect kind then appears nowhere in card JSON,
  * so a search of the JSON cannot see it. Tāo Salonga's
  * `maySwapIceOnAgendaScoredOrStolen` is the reference case: `src/actions/score.ts`
- * reads it and builds `swap_two_ice`.
+ * reads it and builds `may_swap_two_installed_ice`.
  *
  * This test lists every entry of two kinds:
  *   - each optional boolean or number field on `CardDef` (`src/cards/cardDef.ts`;
@@ -44,7 +44,7 @@
  *     },
  *     // entry name -> sorted effect kinds its readers build. Only entries with
  *     // at least one kind appear. This is the flag-to-kind map.
- *     "flagKinds": { "maySwapIceOnAgendaScoredOrStolen": ["swap_two_ice"], ... },
+ *     "flagKinds": { "maySwapIceOnAgendaScoredOrStolen": ["may_swap_two_installed_ice"], ... },
  *     "unread": [names],            // no site in src/ reads it
  *     "unset": [names],             // no card in the pinned catalog sets it
  *     "entries": {
@@ -955,7 +955,7 @@ describe("card flag inventory (CR audit tool 1.10)", () => {
     baseline = readBaseline();
   }, 300_000);
 
-  it("maps Tāo Salonga's maySwapIceOnAgendaScoredOrStolen to swap_two_ice", () => {
+  it("maps Tāo Salonga's maySwapIceOnAgendaScoredOrStolen to may_swap_two_installed_ice", () => {
     const e = inv.entries.maySwapIceOnAgendaScoredOrStolen;
     expect(e).toBeDefined();
     expect(e.cardDef).toBe("boolean");
@@ -963,11 +963,11 @@ describe("card flag inventory (CR audit tool 1.10)", () => {
     expect(e.setVia).toContain("declaration");
     expect(e.readers).toContainEqual({
       site: "src/actions/score.ts#fireScoreOrStealSideEffects",
-      kinds: ["swap_two_ice"],
+      kinds: ["may_swap_two_installed_ice"],
     });
-    expect(e.kinds).toContain("swap_two_ice");
+    expect(e.kinds).toContain("may_swap_two_installed_ice");
     expect(inv.flagKinds.maySwapIceOnAgendaScoredOrStolen).toContain(
-      "swap_two_ice",
+      "may_swap_two_installed_ice",
     );
   });
 

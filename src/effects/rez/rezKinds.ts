@@ -72,7 +72,7 @@ function applyShootTheMoonPick(ctx: EffectCtx): PrimResult {
   return { ok: true };
 }
 
-export function installedIce(state: EffectCtx["state"]): string[] {
+function installedIce(state: EffectCtx["state"]): string[] {
   const out: string[] = [];
   for (const server of Object.values(state.servers)) {
     for (const id of server.ice) {

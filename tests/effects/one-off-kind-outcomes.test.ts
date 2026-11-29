@@ -7873,10 +7873,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.hand = ["hq-1"];
     s.corp.discardPile = ["arch-1"];
     runKind(s, "ar-1", "swap_hq_archives_per_advancement_on_self");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
-      expect.arrayContaining(["allele:hq-1:arch-1", "stop"]),
-    );
-    expect(s.pendingChoice?.options.map((o) => o.id)).not.toContain("decline");
+    // "Swap … for each advancement token": no "you may", so no way to stop
+    // early (CR 1.2.1).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "allele:hq-1:arch-1",
+    ]);
     const after = applyAction(s, {
       type: "choose_option",
       optionId: "allele:hq-1:arch-1",

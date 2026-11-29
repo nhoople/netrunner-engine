@@ -116,7 +116,17 @@ export function notePositionsCeased(
  */
 export function followEncounteredIce(state: GameState, iceId: string): void {
   const run = state.run;
-  if (!run || run.encounter?.iceId !== iceId) return;
+  if (!run) return;
+  // A breach in the middle of the encounter (Shiro) holds the encounter
+  // until it is done; the run then goes on from the ice's new position.
+  if (run.nestedBreachFromEncounter && run.resumeEncounterIceId === iceId) {
+    const server = Object.values(state.servers).find((srv) =>
+      srv.ice.includes(iceId),
+    );
+    if (server) run.attackedServerIdBeforeNestedBreach = server.id;
+    return;
+  }
+  if (run.encounter?.iceId !== iceId) return;
   // An encounter during the breach (Ganked!) gives the Runner no position
   // (CR 6.2.5d).
   if (!runnerCanMoveToPosition(state)) return;
@@ -127,6 +137,33 @@ export function followEncounteredIce(state: GameState, iceId: string): void {
     setRunnerPosition(run, at);
     return;
   }
+}
+
+/**
+ * Keep the Runner where they are through a swap (`swapCards`,
+ * `state/swap/swap.ts`). Call before the swap moves any card, and call the
+ * function it returns once both cards are in place.
+ *
+ * Ice that leaves its position by being swapped with another piece of ice
+ * does not end that position (CR 6.2.4): the ice swapped in occupies it.
+ * The Runner stays in their position (CR 6.2.7b, 6.2.7e), and an approach
+ * goes on with the new ice (CR 6.2.7b), so what `noteIceUninstalled` wrote
+ * while the swapped-out ice was uninstalled is undone here. An encounter of
+ * the swapped-out ice still ends (CR 6.2.7c): that mark is on the encounter
+ * and stays. A run that ended meanwhile is left alone.
+ */
+export function holdRunnerPositionThroughSwap(state: GameState): () => void {
+  const run = state.run;
+  if (!run) return () => {};
+  const position = run.position;
+  const positionVacated = run.positionVacated;
+  const approachedIceUninstalled = run.approachedIceUninstalled;
+  return () => {
+    if (state.run !== run) return;
+    run.position = position;
+    run.positionVacated = positionVacated;
+    run.approachedIceUninstalled = approachedIceUninstalled;
+  };
 }
 
 /**

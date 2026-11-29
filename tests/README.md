@@ -37,6 +37,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | `tests/state/run/` | Tests for `src/state/run/`: run flow (CR ch. 6), its phases and windows, approach, encounter, bypass, success and run end |
 | `tests/state/searchAndDeck/` | Tests for `src/state/searchAndDeck/`: searching and what a seat sees of a hidden zone during a search |
 | `tests/state/setupAndEnd/` | Tests for `src/state/setupAndEnd/`: the mulligan and identity faces |
+| `tests/state/swap/` | Tests for `src/state/swap/`: swapping cards (CR 8.8), the run position after a swap (6.2.7) |
 | `tests/state/triggers/` | Tests for `src/state/triggers/`: pending abilities, stored triggers, reaction windows, replacements (CR 9.9) |
 | `tests/state/turnAndActions/` | Tests for `src/state/turnAndActions/`: basic actions, breaking subroutines, traces, MirrorMorph's action count |
 | `tests/state/types/` | Tests for `src/state/types/`: which file each `CardInstance` field sits in |

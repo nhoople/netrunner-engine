@@ -182,9 +182,13 @@ describe("effect IR names", () => {
 
   it("sees engine-built kinds that carry a card title", () => {
     const titled = titledEngineKinds();
-    // Raman Rai's follow-up passes the verb rule but names the card.
-    expect(titled).toContain("swap_raman_rai_resolve");
-    expect(primitiveNameFollowsStandard("swap_raman_rai_resolve")).toBe(true);
+    // Sealed Vault's credit move passes the verb rule but names the card.
+    expect(titled).toContain("move_credits_to_sealed_vault");
+    expect(primitiveNameFollowsStandard("move_credits_to_sealed_vault")).toBe(
+      true,
+    );
+    // Area 3 renamed Raman Rai's follow-up: it no longer names the card.
+    expect(titled).not.toContain("swap_drawn_card");
     // A card kind is not an engine-built one.
     expect(titled.every((k) => !catalog().cardKinds.has(k))).toBe(true);
   }, 60_000);

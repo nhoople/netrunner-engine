@@ -858,8 +858,6 @@ export interface TurnBookkeeping {
    * timing step. They stay quiet until a later step (CR 9.6.7d).
    */
   staticConditionNoEffect?: { timingKey: string; sourceIds: string[] };
-  /** Credits a swap still has to gain after that install trigger resolves. */
-  pendingSwapContinuationCredits?: number;
   /**
    * Server that hosted the Corp card most recently trashed (for onTrash
    * effects that exclude installing into that server's root — Vaporframe).

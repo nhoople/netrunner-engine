@@ -342,7 +342,7 @@ export function fireScoreOrStealSideEffects(
       abilityKey: "may-swap-ice-on-agenda-scored-or-stolen",
       controller: "runner",
       mandatory: true,
-      effect: fx.swapTwoIce(),
+      effect: fx.runnerMaySwapTwoInstalledIce(),
       logLine: `${runnerId.title} becomes pending — agenda scored or stolen (may swap ice).`,
     });
   }

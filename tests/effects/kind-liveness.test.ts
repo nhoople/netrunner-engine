@@ -344,14 +344,15 @@ describe("kind liveness (CR audit 1.2)", () => {
 
   it("(b) no choice has only no-op options", () => {
     const builders = noOpChoiceBuilders();
-    // Tāo Salonga's flag maySwapIceOnAgendaScoredOrStolen builds this kind
-    // from src/actions/score.ts; no card JSON names it. Keep the sweep honest.
+    // The root-entry offer is resolved by option id, so its options are
+    // no-ops in the IR. Keep the sweep honest. (Tāo Salonga's swap_two_ice
+    // was the first example; area 3 gave Tāo a real swap.)
     expect(
-      builders.has("src/effects/swap/swapKinds.ts#case swap_two_ice"),
-      "sweep no longer sees swap_two_ice; check the matcher before trusting it",
+      builders.has("src/legality/checkpointRules.ts#function offerRootEntry"),
+      "sweep no longer sees offerRootEntry; check the matcher before trusting it",
     ).toBe(
       readBaseline().noOpChoices.includes(
-        "src/effects/swap/swapKinds.ts#case swap_two_ice",
+        "src/legality/checkpointRules.ts#function offerRootEntry",
       ),
     );
     const found = [...builders.keys(), ...noOpCardChoices()].sort();
@@ -370,8 +371,12 @@ describe("kind liveness (CR audit 1.2)", () => {
 
   it("(c) no card flag's consumer builds a no-op kind", () => {
     const found = noOpFlags(noOpChoiceBuilders());
-    // Tāo Salonga: the flag builds swap_two_ice, whose options are all no-ops.
+    // A flag read inside a no-op choice function. Tāo Salonga's flag no
+    // longer builds a no-op kind (area 3).
     expect(found).toContain(
+      "flag:trashAfterBreakingThisRun -> src/timing/graph/stepHelpers.ts#offerDelayedRunEndOrder",
+    );
+    expect(found).not.toContain(
       "flag:maySwapIceOnAgendaScoredOrStolen -> kind swap_two_ice",
     );
     shrinkOnly(found, readBaseline().noOpFlags, "no-op flag consumer(s)");

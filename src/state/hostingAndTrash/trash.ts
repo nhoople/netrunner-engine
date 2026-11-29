@@ -182,7 +182,7 @@ function placeInDiscardPile(
  * rezzed card, and a faceup card outside HQ and R&D. A card in HQ or R&D is
  * hidden even if it was revealed earlier (CR 1.21.3, 4.4.6b, 7.1.2, 7.3.1a).
  */
-function visibleToRunnerBeforeMove(
+export function visibleToRunnerBeforeMove(
   state: GameState,
   card: CardInstance,
 ): boolean {

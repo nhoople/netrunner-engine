@@ -1235,11 +1235,9 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
 // ---------------------------------------------------------------------------
 
 describe("Tāo Salonga: Telepresence Magician", () => {
-  // Filed under area 2: swapping the encountered ice to R&D leaves the run
-  // on HQ and the encounter on the ice now at HQ's position (the invariant
-  // reports ENCOUNTER_ICE_MISMATCH). The Runner stays with the encountered
+  // Fixed in area 3 (`swapCards`): the Runner stays with the encountered
   // ice and the run goes on from its new position (CR 6.2.7d).
-  it.skip("Tāo Salonga: swapping the ice being encountered to another server moves the Runner and the run with it (ruling 1; filed, area 2, CR 6.2.7d: the run stays on the old server)", () => {
+  it("Tāo Salonga: swapping the ice being encountered to another server moves the Runner and the run with it (ruling 1; CR 6.2.7d)", () => {
     let s = runnerTurn(fresh());
     setIdentity(s, "runner", "tao-salonga-telepresence-magician");
     s.servers.hq.ice = [];
@@ -1253,15 +1251,16 @@ describe("Tāo Salonga: Telepresence Magician", () => {
     s.runner.scoreArea.push("ht-1");
     fireScoreOrStealSideEffects(s, "ht-1", "steal");
     s = passIdle(s);
-    s = pick(s, "swap-iw-hq-en-rd");
+    s = pick(s, "tenma:iw-hq");
+    s = pick(s, "tenma:en-rd");
     expect(s.servers.rd.ice).toEqual(["iw-hq"]);
     expect(s.run?.attackedServerId).toBe("rd");
     expect(s.run?.encounter?.iceId).toBe("iw-hq");
   });
 
-  // Filed under area 3: `swap_two_ice` lists only ice protecting servers,
-  // never ice hosted on Awakening Center (CR 8.8.2).
-  it.skip("Tāo Salonga: ice hosted on Awakening Center can be swapped with a rezzed bioroid protecting a server, not with other ice (ruling 2; filed, area 3, CR 8.8.2: hosted ice is never offered)", () => {
+  // Fixed in area 3: ice installed on Awakening Center is installed ice, and
+  // only a bioroid the Runner can see may take its place (CR 8.8.2).
+  it("Tāo Salonga: ice hosted on Awakening Center can be swapped with a rezzed bioroid protecting a server, not with other ice (ruling 2; CR 8.8.2)", () => {
     let s = runnerTurn(fresh());
     setIdentity(s, "runner", "tao-salonga-telepresence-magician");
     s.servers.hq.ice = [];
@@ -1276,10 +1275,11 @@ describe("Tāo Salonga: Telepresence Magician", () => {
     s.runner.scoreArea.push("ht-1");
     fireScoreOrStealSideEffects(s, "ht-1", "steal");
     s = passIdle(s);
-    const pairs = optionIds(s).filter((id) => id.includes("ansel-1"));
-    expect(pairs.some((id) => id.includes("bran-1"))).toBe(true);
-    expect(pairs.some((id) => id.includes("iw-1"))).toBe(false);
-    expect(pairs.some((id) => id.includes("rav-1"))).toBe(false);
+    s = pick(s, "tenma:ansel-1");
+    const partners = optionIds(s);
+    expect(partners.some((id) => id.includes("bran-1"))).toBe(true);
+    expect(partners.some((id) => id.includes("iw-1"))).toBe(false);
+    expect(partners.some((id) => id.includes("rav-1"))).toBe(false);
   });
 });
 
@@ -1354,11 +1354,9 @@ describe("Decoy", () => {
 });
 
 describe("Tāo Salonga: Telepresence Magician (swap choices)", () => {
-  // Filed, fix-now: `swap_two_ice` offers only the first installed ice
-  // paired with each other ice (swapKinds.ts), so two pieces of ice that
-  // are not the first can never be swapped. Tāo's text lets the Runner swap
-  // any 2 installed pieces of ice (CR 1.2.1, 8.8.1).
-  it.skip("the Runner may swap any 2 installed pieces of ice, not only the first one (CR 1.2.1, 8.8.1)", () => {
+  // Fixed in area 3: Tāo's text lets the Runner swap any 2 installed pieces
+  // of ice, chosen one at a time (CR 1.2.1, 8.8.1).
+  it("the Runner may swap any 2 installed pieces of ice, not only the first one (CR 1.2.1, 8.8.1)", () => {
     let s = runnerTurn(fresh());
     setIdentity(s, "runner", "tao-salonga-telepresence-magician");
     s.servers.hq.ice = [];
@@ -1370,8 +1368,10 @@ describe("Tāo Salonga: Telepresence Magician (swap choices)", () => {
     s.runner.scoreArea.push("ht-1");
     fireScoreOrStealSideEffects(s, "ht-1", "steal");
     s = passIdle(s);
-    expect(
-      optionIds(s).some((id) => id.includes("iw-rd") && id.includes("en-arc")),
-    ).toBe(true);
+    s = pick(s, "tenma:iw-rd");
+    expect(optionIds(s)).toContain("tenma:en-arc");
+    s = pick(s, "tenma:en-arc");
+    expect(s.servers.rd.ice).toEqual(["en-arc"]);
+    expect(s.servers.archives.ice).toEqual(["iw-rd"]);
   });
 });

@@ -10,13 +10,13 @@ Card counts are from cards `v1.148.2` (2016 cards).
 
 | Measure | Count |
 | --- | ---: |
-| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1530 |
+| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1515 |
 | Kinds used by card JSON | 891 |
 | Kinds used by exactly one card | 740 |
-| Kinds built by the engine | 744 |
+| Kinds built by the engine | 730 |
 | Kinds built by both cards and the engine | 121 |
-| Engine-only kinds (no card uses them; the engine builds them) | 623 |
-| Kinds neither a card nor the engine builds | 16 |
+| Engine-only kinds (no card uses them; the engine builds them) | 609 |
+| Kinds neither a card nor the engine builds | 15 |
 | Verb groups | 74 |
 | Kinds with no standard verb | 210 |
 
@@ -30,7 +30,7 @@ Card counts are from cards `v1.148.2` (2016 cards).
 
 ## Verbs
 
-[access](#verb-access) (7) · [add](#verb-add) (54) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (25) · [break](#verb-break) (19) · [bypass](#verb-bypass) (4) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (45) · [core](#verb-core) (3) · [derez](#verb-derez) (25) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (10) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (154) · [jack](#verb-jack) (1) · [look](#verb-look) (28) · [lose](#verb-lose) (9) · [mark](#verb-mark) (3) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (6) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (36) · [play](#verb-play) (21) · [prevent](#verb-prevent) (21) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (49) · [rez](#verb-rez) (34) · [rfg](#verb-rfg) (13) · [run](#verb-run) (2) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (53) · [set](#verb-set) (11) · [shuffle](#verb-shuffle) (46) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (39) · [tag](#verb-tag) (1) · [take](#verb-take) (11) · [top](#verb-top) (2) · [trace](#verb-trace) (18) · [trash](#verb-trash) (162) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (210)
+[access](#verb-access) (7) · [add](#verb-add) (54) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (25) · [break](#verb-break) (19) · [bypass](#verb-bypass) (4) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (45) · [core](#verb-core) (3) · [derez](#verb-derez) (25) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (10) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (154) · [jack](#verb-jack) (1) · [look](#verb-look) (28) · [lose](#verb-lose) (9) · [mark](#verb-mark) (3) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (6) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (36) · [play](#verb-play) (21) · [prevent](#verb-prevent) (21) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (49) · [rez](#verb-rez) (34) · [rfg](#verb-rfg) (13) · [run](#verb-run) (2) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (53) · [set](#verb-set) (11) · [shuffle](#verb-shuffle) (46) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (24) · [tag](#verb-tag) (1) · [take](#verb-take) (11) · [top](#verb-top) (2) · [trace](#verb-trace) (18) · [trash](#verb-trash) (162) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (210)
 
 <a id="verb-access"></a>
 
@@ -1688,48 +1688,33 @@ Card counts are from cards `v1.148.2` (2016 cards).
 
 ## `swap`
 
-39 kinds: 16 used by cards, 25 built by the engine.
+24 kinds: 16 used by cards, 11 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
 | `may_swap_approached_ice_with_hq` | — | 1 | card |
-| `may_swap_drawn` | `cardId: string` | 0 | none |
 | `may_swap_ice_with_other_installed` | `iceId?: string` | 1 | card, engine |
 | `may_swap_passed_ice` | `iceId?: string` | 0 | engine |
 | `may_swap_protecting_attacked_ice_with_other_installed` | — | 1 | card |
-| `may_swap_two_installed_ice` | `cardIds?: string[]`, `otherThanSource?: boolean` | 1 | card, engine |
+| `may_swap_two_installed_ice` | `cardIds?: string[]`, `otherThanSource?: boolean`, `chooser?: "corp" \| "runner"`, `mayDecline?: boolean` | 1 | card, engine |
 | `may_swap_with_hq` | — | 1 | card |
 | `swap_2_non_ice` | `cardIds?: string[]` | 0 | engine |
 | `swap_2_other_ice_or_2_non_ice` | — | 1 | card |
 | `swap_2_unrezzed_ice` | `cardIds?: string[]` | 1 | card, engine |
-| `swap_2_unrezzed_ice_resolve` | `iceIdA: string`, `iceIdB: string` | 0 | engine |
-| `swap_allele_resolve` | `hqCardId: string`, `archivesCardId: string`, `remaining: number` | 0 | engine |
-| `swap_allele_step` | `remaining: number` | 0 | engine |
 | `swap_approached_ice_with_hq` | `replacementIceId: string` | 0 | engine |
 | `swap_approached_ice_with_hq_or_archives` | `replacementIceId: string` | 0 | engine |
+| `swap_cards` | `cardId: string`, `otherCardId: string`, `chooser?: "corp" \| "runner"`, `keepAdvancements?: boolean`, `then?: Effect` | 0 | engine |
+| `swap_drawn_card` | `drawnId: string`, `archivesId: string` | 0 | engine |
 | `swap_encounter_barrier_adjacent` | — | 1 | card |
-| `swap_execute` | `hqCardId: string` | 0 | engine |
 | `swap_hq_archives_per_advancement_on_self` | — | 1 | card |
+| `swap_hq_card_with_archives_card` | `remaining: number` | 0 | engine |
 | `swap_ice_with_hq` | `gainCredits?: number` | 1 | card |
-| `swap_inversificator_resolve` | `iceId: string`, `otherId: string` | 0 | engine |
-| `swap_mumbad_passed_ice` | `iceId: string`, `otherIceId: string` | 0 | engine |
-| `swap_nihongai_resolve` | `rdCardId: string`, `hqCardId: string` | 0 | engine |
-| `swap_pick` | `thisRootCardId: string`, `otherCardId: string`, `onSuccess?: Effect` | 0 | engine |
 | `swap_protecting_attacked_ice_pick_other` | `protectingIceId: string` | 0 | engine |
-| `swap_protecting_attacked_ice_with` | `protectingIceId: string`, `otherIceId: string` | 0 | engine |
-| `swap_raman_rai_resolve` | `drawnId: string`, `archivesId: string` | 0 | engine |
-| `swap_resolve` | `corpAgendaId: string`, `runnerAgendaId: string` | 0 | engine |
 | `swap_scored_agendas` | — | 1 | card |
 | `swap_source_ice_with_other` | — | 1 | card |
 | `swap_stolen_with_corp_scored` | — | 1 | card |
-| `swap_surfer_resolve` | `otherIceId: string` | 0 | engine |
 | `swap_this_root_with_other_root_or_hq` | `onSuccess?: Effect` | 1 | card |
-| `swap_turntable_resolve` | `corpAgendaId: string` | 0 | engine |
-| `swap_two_ice` | — | 0 | engine |
-| `swap_two_installed_ice` | `otherIceId: string`, `iceId?: string` | 0 | engine |
 | `swap_with_grip_subtype` | `subtype: string` | 3 | card |
-| `swap_with_grip_subtype_resolve` | `cardId: string` | 0 | engine |
-| `swap_yagi_hq_with_attacked_pick` | `hqCardId: string`, `serverCardId: string` | 0 | engine |
 | `swap_yagi_hq_with_attacked_root_or_ice` | — | 1 | card |
 
 <a id="verb-tag"></a>

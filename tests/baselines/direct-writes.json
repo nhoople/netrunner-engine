@@ -44,7 +44,7 @@
       "discardPile": 1,
       "removedFromGame": 1,
       "rezzed": 1,
-      "zone": 3
+      "zone": 1
     },
     "src/actions/installCorp.ts": {
       "deck": 2,
@@ -254,10 +254,9 @@
       "zone": 26
     },
     "src/effects/searchAndDeck/draw.ts": {
-      "deck": 3,
-      "discardPile": 1,
-      "hand": 3,
-      "zone": 4
+      "deck": 1,
+      "hand": 1,
+      "zone": 2
     },
     "src/effects/searchAndDeck/searchAndArrange.ts": {
       "deck": 3,
@@ -288,15 +287,6 @@
       "hand": 4,
       "rezzed": 2,
       "zone": 12
-    },
-    "src/effects/swap/swapKinds.ts": {
-      "discardPile": 7,
-      "hand": 18,
-      "installed": 2,
-      "rezzed": 12,
-      "root": 7,
-      "scoreArea": 8,
-      "zone": 40
     },
     "src/effects/triggers/chooseCards.ts": {
       "deck": 2,
