@@ -378,9 +378,18 @@ export function applyTurnAndActionKinds(
         !source?.rezzed ||
         source.zone === "corp:archives" ||
         abilitiesSuppressed(state, sourceId);
+      // Surveyor: "X is twice the number of ice protecting this server", and
+      // Trace[X] is that X, not the ice's strength after other modifiers
+      // (CR 9.12.2e, 1.2.1).
+      const perIce = source?.strengthBonusPerIceProtectingThisServer ?? 0;
+      const server = Object.values(state.servers).find((sv) =>
+        sv.ice.includes(sourceId),
+      );
       const strength = definingAbilityInactive
         ? 0
-        : effectiveIceStrength(state, sourceId);
+        : perIce > 0
+          ? perIce * (server?.ice.length ?? 0)
+          : effectiveIceStrength(state, sourceId);
       if (definingAbilityInactive) {
         log(
           state,

@@ -856,10 +856,15 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
         // Nanisivik Grid-class: rezzed root onApproachServer — queue for 10.3.1a.
         // Note even when a tax already opened pendingChoice; the checkpoint
         // marks, and the reaction window waits on the open choice (CR 10.3.2).
-        for (const id of server.root) {
+        // The Corp's identity is active too (CR 1.8.3a): Mti Mwekundu.
+        for (const id of [...server.root, s.corp.identityId]) {
           const card = s.cards[id];
-          if (!card.rezzed || !card.onApproachServer) continue;
+          if (!card) continue;
+          const active = card.rezzed || id === s.corp.identityId;
+          if (!active || !card.onApproachServer) continue;
           if (abilitiesSuppressed(s, id)) continue;
+          // Once per turn counts a use, not an offer: the install kind marks
+          // it when the Corp accepts (CR 9.1.6b, 9.3.6g).
           if (
             card.onApproachServerOncePerTurn &&
             s.turn.mtiApproachFiredThisTurn
@@ -871,9 +876,6 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
             if (fired.includes(id)) continue;
           }
           noteApproachServer(s, id);
-          if (card.onApproachServerOncePerTurn) {
-            s.turn.mtiApproachFiredThisTurn = true;
-          }
           if (card.onApproachServerOncePerRun && s.run) {
             s.run.approachServerTriggersFiredIds = [
               ...(s.run.approachServerTriggersFiredIds ?? []),

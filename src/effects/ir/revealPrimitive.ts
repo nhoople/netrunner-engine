@@ -48,7 +48,8 @@ export type RevealPrimitive =
     }
   | {
       kind: "reveal_shuffle_agenda_into_rd";
-      cardId: string;
+      /** The agenda picked; absent on Done, which shuffles the picks so far. */
+      cardId?: string;
       remainingAfter: number;
       exclude: string[];
       creditsEach?: number;

@@ -31,7 +31,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.75.0 kickoff", () => {
@@ -101,7 +101,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.76.0 A-slice", () => {
@@ -204,7 +204,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.77.0 B-slice", () => {
@@ -256,7 +256,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.78.0 C-slice", () => {
@@ -337,7 +337,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.81.0 D-slice", () => {
@@ -401,7 +401,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.81.0 E-slice", () => {
@@ -492,7 +492,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.81.0 F-slice", () => {
@@ -577,7 +577,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.82.0 G-slice", () => {
@@ -656,7 +656,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.83.0 H-slice", () => {
@@ -696,14 +696,17 @@ describe("reign-and-reverie", () => {
         expect(JSON.stringify(ab?.effect)).toContain("draw");
       });
 
-      it("Reboot installs up to 5 from heap facedown then RFGs", () => {
+      it("Reboot installs up to 5 from heap facedown and is removed from the game when the run ends", () => {
         const def = getCardDef("reboot");
         expect(def.runEvent?.servers).toBe("archives");
         expect(def.runEvent?.skipBreach).toBe(true);
         expect(JSON.stringify(def.runEvent?.onSuccessfulRun)).toContain(
           "install_up_to_from_heap_facedown",
         );
-        expect(JSON.stringify(def.runEvent?.onSuccessfulRun)).toContain(
+        // "Remove this event from the game" is its own sentence, so it is
+        // removed when the run ends, successful or not (PF-S3f).
+        expect(def.rfgSelfOnRunEnd).toBe(true);
+        expect(JSON.stringify(def.runEvent?.onSuccessfulRun)).not.toContain(
           "rfg_self",
         );
         expect(validateEffectTree(def.runEvent!.onSuccessfulRun!)).toBeNull();
@@ -727,7 +730,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.84.0 I-slice", () => {
@@ -790,7 +793,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("Reign and Reverie v1.85.0 J-slice", () => {
@@ -863,7 +866,7 @@ describe("reign-and-reverie", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     function seedFenrisWithOutsideIdentity(

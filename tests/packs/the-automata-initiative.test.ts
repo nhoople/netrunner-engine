@@ -45,6 +45,7 @@ import {
 import { noteCorpActionType } from "../../src/state/turnAndActions/corpActionHooks.js";
 import type { ApplyResult } from "../../src/state/types/actions.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { putCard } from "../helpers/setup.js";
 
 describe("the-automata-initiative", () => {
   describe("tai-b1001-umbrella-pichacao-cybersand-urban", () => {
@@ -52,7 +53,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI B-1001 / Umbrella / Pichação / Cybersand / Urban Art", () => {
@@ -210,7 +211,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI Banner / Curupira / Debbie / VSA / Mercury", () => {
@@ -306,7 +307,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI Beatriz / Laser Pointer / M.I.C.", () => {
@@ -358,7 +359,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     function must(
@@ -474,7 +475,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     const frontIr = {
@@ -728,7 +729,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI Hermes / Salvo / Monkeywrench / Capybara / Ablative", () => {
@@ -883,7 +884,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI LilyPAD / Hannah / Armed / Saci / Tatu-Bola", () => {
@@ -1043,7 +1044,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI Oppo / Epiphany / Pivot / Federal / Wage Workers", () => {
@@ -1303,7 +1304,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     function must<T extends { ok: boolean }>(
@@ -1448,6 +1449,9 @@ describe("the-automata-initiative", () => {
       it("hosted credits spend for trash includes heap run source", () => {
         let s = createInitialState();
         s = structuredClone(s);
+        // Hosted trash credits pay only to trash an installed card being
+        // accessed (Miss Bones, CR 1.10.4b).
+        putCard(s, "pad-campaign", "server:hq:root", { id: "pad-1" });
         const ev = instantiateCard("sure-gamble", "ev-1", "runner:heap");
         ev.hostedCredits = 4;
         ev.hostedCreditsSpendFor = ["trash"];
@@ -1464,7 +1468,7 @@ describe("the-automata-initiative", () => {
           encounter: null,
           endedTheRun: false,
           cannotJackOut: false,
-          accessingCardId: null,
+          accessingCardId: "pad-1",
           runSourceId: "ev-1",
         };
         expect(runnerCreditsFor(s, "trash")).toBeGreaterThanOrEqual(4);
@@ -1596,7 +1600,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI Slash / Audrey / Price / Lago / Angelique", () => {
@@ -1745,7 +1749,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI Solidarity / Eru / Valentão / S-Dobrado", () => {
@@ -1890,7 +1894,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI threat + Mindscaping / Shibboleth / Jaguarundi", () => {
@@ -1981,7 +1985,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     describe("TAI Tree Line / Phoneutria / Slap Vandal / Attini", () => {
@@ -2103,7 +2107,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.1");
+      assertCardsPinnedTag("v1.148.2");
     });
 
     function must(

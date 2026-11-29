@@ -38,4 +38,6 @@ export type ForbidPrimitive =
   /** Inazuma: cannot jack out this run until after the next ice encounter begins. */
   | { kind: "forbid_jack_out_until_next_encounter" }
   /** Uroboros: Runner cannot initiate another run this turn. */
-  | { kind: "forbid_runner_runs_this_turn" };
+  | { kind: "forbid_runner_runs_this_turn" }
+  /** Marathon: no other run on the attacked server for the rest of the turn. */
+  | { kind: "forbid_runs_on_attacked_server_this_turn" };

@@ -15,6 +15,7 @@ import {
   noteApproachIce,
   noteEncounterIce,
   onRunnerEventPlayed,
+  noteKasiStringOnRunEnd,
   onSuccessfulRunEnded,
 } from "../../src/state/cardFlags/cardDeclarations.js";
 import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
@@ -25,7 +26,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.1");
+  assertCardsPinnedTag("v1.148.2");
 });
 
 describe("blanked GPI / Engolo / Comet (CR 9.12.1d)", () => {
@@ -63,7 +64,6 @@ describe("blanked GPI / Engolo / Comet (CR 9.12.1d)", () => {
     expect(s.pendingChoice?.sourceId).toBe("eng-1");
 
     s.pendingChoice = null;
-    s.turn.engoloUsedThisTurn = false;
     suppressAbilities(s, eng.id);
     noteEncounterIce(s, "ice-1");
     expect(s.pendingChoice).toBeNull();
@@ -150,13 +150,13 @@ describe("blanked GPI / Engolo / Comet (CR 9.12.1d)", () => {
       breachStoleOrTrashed: false,
     });
 
-    onSuccessfulRunEnded(s);
+    noteKasiStringOnRunEnd(s, s.run!);
     expect(kasi.powerCounters ?? 0).toBeGreaterThan(0);
 
     kasi.powerCounters = 0;
     s.turn.kasiFiredThisTurn = false;
     suppressAbilities(s, kasi.id);
-    onSuccessfulRunEnded(s);
+    noteKasiStringOnRunEnd(s, s.run!);
     expect(kasi.powerCounters ?? 0).toBe(0);
   });
 });

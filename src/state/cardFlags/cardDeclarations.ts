@@ -2,6 +2,7 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import type { RunState } from "../types/run.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
 import { noteTargetedMarketing } from "../continuous/currents.js";
@@ -16,6 +17,12 @@ import { CR } from "../../timing/labels.js";
 import { openCardName } from "../visibility/seatVisibility.js";
 import { beginExpose, exposeLegalTargets } from "../visibility/expose.js";
 import { resolveIceSubtypes } from "../continuous/continuousEffects.js";
+import { iceStrength } from "../../effects/continuous/iceStrength.js";
+import { evalEffect } from "../../effects/eval.js";
+import { chooseCards } from "../../effects/triggers/chooseCards.js";
+import { moveCard } from "../zones.js";
+import { deferContinuationAfter } from "../../effects/continuation.js";
+import { currentReactionWindow } from "../triggers/pendingAbilities.js";
 import { dealDamage } from "../damageAndPrevention/damage.js";
 import { fx } from "../../effects/ir/fx.js";
 import { startTrace } from "../turnAndActions/trace.js";
@@ -238,9 +245,59 @@ function ensureConditionalSubroutine(
   }
 }
 
+/**
+ * Charlatan: "The first time you approach a rezzed piece of ice during this
+ * run, you may pay credits equal to the strength of that ice. If you do,
+ * when you encounter that ice after this approach, bypass it." The first
+ * approach of a rezzed ice spends it, paid or not (CR 9.3.2b, 6.5.8a).
+ */
+function offerCharlatanBypass(state: GameState, iceId: string): boolean {
+  const run = state.run;
+  const ice = state.cards[iceId];
+  const source = run?.runSourceId ? state.cards[run.runSourceId] : undefined;
+  if (!run || !ice?.rezzed || !state.turn.charlatanArmed) return false;
+  if (source?.defId !== "charlatan") return false;
+  const cost = Math.max(0, iceStrength(state, iceId));
+  if (state.runner.credits < cost) {
+    state.turn.charlatanArmed = false;
+    return false;
+  }
+  // Spent once the Runner is asked (CR 9.3.2b); an offer that cannot open
+  // yet (another choice is open) keeps it for when it can.
+  const offered = offer(state, source.id, "runner", [
+    {
+      id: `decl:charlatan:${iceId}:${cost}`,
+      label: `Pay ${cost}¢ to bypass ${ice.title} when you encounter it`,
+    },
+    { id: `decl:charlatan-skip:${iceId}`, label: "Decline" },
+  ]);
+  if (offered) state.turn.charlatanArmed = false;
+  return offered;
+}
+
+/** GPI Net Tap: offer to trash it to jack out (CR 1.16.1a). */
+export function offerGpiJackOut(state: GameState, sourceId: string): void {
+  if (!state.run || !state.runner.installed.includes(sourceId)) return;
+  offer(state, sourceId, "runner", [
+    {
+      id: `decl:gpi-jack:${sourceId}`,
+      label: "Trash GPI Net Tap to jack out",
+    },
+    { id: "decl:decline", label: "Continue" },
+  ]);
+}
+
 export function noteApproachIce(state: GameState, iceId: string): void {
   const ice = state.cards[iceId];
   if (ice) ensureConditionalSubroutine(state, ice);
+  // One offer at a time: GPI Net Tap's follows Charlatan's once it is
+  // answered (CR 9.6.4b).
+  if (offerCharlatanBypass(state, iceId)) return;
+  offerGpiOnApproach(state, iceId);
+}
+
+/** GPI Net Tap: "Whenever you approach a piece of ice, you may expose it." */
+function offerGpiOnApproach(state: GameState, iceId: string): void {
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
@@ -273,12 +330,29 @@ export function noteApproachIce(state: GameState, iceId: string): void {
   }
 }
 
-export function noteEncounterIce(state: GameState, iceId: string): void {
-  for (const id of state.runner.installed) {
+/**
+ * Engolo, Laamb: "When you encounter a piece of ice, you may pay ...". Each
+ * copy is offered in turn; `after` is the copy just answered, so the next
+ * one is offered after it (CR 9.6.4b).
+ */
+export function noteEncounterIce(
+  state: GameState,
+  iceId: string,
+  after?: string,
+): void {
+  const installed = state.runner.installed;
+  const at = after ? installed.indexOf(after) : -1;
+  // The copy just answered left play: the later copies cannot be placed
+  // after it, so none is offered again on this encounter.
+  if (after && at < 0) return;
+  const from = at + 1;
+  for (const id of installed.slice(from)) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     const spec = card?.onEncounterMayPayCreditsGrantIceSubtype;
-    if (!spec || state.turn.engoloUsedThisTurn) continue;
+    // Once per turn for each copy, used only when the Runner pays
+    // (CR 9.1.6b, 9.3.6g).
+    if (!spec || state.turn.engoloUsedCardIds?.includes(id)) continue;
     const cost = spec.credits;
     const subtype = spec.subtype;
     if (
@@ -287,10 +361,9 @@ export function noteEncounterIce(state: GameState, iceId: string): void {
           id: `decl:engolo:${id}:${iceId}:${cost}:${subtype}`,
           label: `Pay ${cost}¢ to give ${subtype}`,
         },
-        { id: "decl:decline", label: "Decline" },
+        { id: `decl:engolo-skip:${id}:${iceId}`, label: "Decline" },
       ])
     ) {
-      state.turn.engoloUsedThisTurn = true;
       return;
     }
   }
@@ -340,23 +413,33 @@ export function onSuccessfulRunEnded(state: GameState): void {
       break;
     }
   }
-  const remote = server?.kind === "remote";
-  if (
-    remote &&
-    run.breached &&
-    !state.turn.kasiFiredThisTurn &&
-    !run.breachStoleOrTrashed
-  ) {
-    for (const id of state.runner.installed) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const card = state.cards[id];
-      if (!card?.placePowerOnFirstSuccessfulRemoteRunEndIfBreachedNoSteal)
-        continue;
-      state.turn.kasiFiredThisTurn = true;
-      card.powerCounters = (card.powerCounters ?? 0) + 1;
-      log(state, `${card.title} — place 1 power → ${card.powerCounters}.`);
-      notePowerCounters(state, card);
-    }
+}
+
+/**
+ * Kasi String: "The first time each turn a successful run on a remote server
+ * ends" is the trigger, spent by the first such run whatever happened in
+ * it; "if you breached the server but stole no agendas" is checked then.
+ * Trashing an accessed card does not matter (CR 9.6.5c, 1.2.1). Called when
+ * the run ends (CR 6.9.6), after its breach.
+ */
+export function noteKasiStringOnRunEnd(state: GameState, run: RunState): void {
+  if (!run.successful) return;
+  // A remote whose root the breach emptied has ceased to exist by now
+  // (CR 10.3.1h); the run was still on a remote server.
+  const remote =
+    state.servers[run.attackedServerId]?.kind === "remote" ||
+    run.attackedServerId.startsWith("remote-");
+  if (!remote || state.turn.kasiFiredThisTurn) return;
+  state.turn.kasiFiredThisTurn = true;
+  if (!run.breached || (run.agendasStolenThisRun ?? 0) > 0) return;
+  for (const id of state.runner.installed) {
+    if (abilitiesSuppressed(state, id)) continue;
+    const card = state.cards[id];
+    if (!card?.placePowerOnFirstSuccessfulRemoteRunEndIfBreachedNoSteal)
+      continue;
+    card.powerCounters = (card.powerCounters ?? 0) + 1;
+    log(state, `${card.title} — place 1 power → ${card.powerCounters}.`);
+    notePowerCounters(state, card);
   }
 }
 
@@ -1050,17 +1133,18 @@ export function resolveDeclaration(
     const ice = iceId ? state.cards[iceId] : undefined;
     // GPI Net Tap exposes the approached ice through the expose procedure
     // (CR 1.21.4), so expose interrupts and "when exposed" abilities apply.
-    // The jack-out offer follows an expose that finished; one the Corp
-    // holds open (a rez first, an interrupt) ends the offer.
+    // "You may then trash GPI Net Tap to jack out": the offer follows the
+    // expose, also one the Corp holds open (a rez first, an interrupt),
+    // once it finishes (CR 1.2.1).
     const status = ice && !ice.rezzed ? beginExpose(state, ice.id) : "done";
     if (sourceId && status === "done") {
-      offer(state, sourceId, "runner", [
-        {
-          id: `decl:gpi-jack:${sourceId}`,
-          label: "Trash GPI Net Tap to jack out",
-        },
-        { id: "decl:decline", label: "Continue" },
-      ]);
+      offerGpiJackOut(state, sourceId);
+    } else if (sourceId) {
+      deferContinuationAfter(state, {
+        sourceId,
+        effects: [fx.do({ kind: "offer_trash_source_to_jack_out" })],
+        windowId: currentReactionWindow(state)?.id,
+      });
     }
     return "ok";
   }
@@ -1075,6 +1159,24 @@ export function resolveDeclaration(
     }
     return "ok";
   }
+  if (optionId.startsWith("decl:charlatan:")) {
+    const [, , iceId, costText] = optionId.split(":");
+    const cost = Number(costText);
+    if (state.run && iceId && state.runner.credits >= cost) {
+      subtractRunnerCreditPool(state, cost);
+      // The encounter step bypasses this ice when the Runner encounters it
+      // after this approach (CR 6.5.8a).
+      state.run.backupPlanBypassIceId = iceId;
+      log(state, `Charlatan — pay ${cost}¢; bypass the ice when encountered.`);
+    }
+    if (iceId) offerGpiOnApproach(state, iceId);
+    return "ok";
+  }
+  if (optionId.startsWith("decl:charlatan-skip:")) {
+    const iceId = optionId.slice("decl:charlatan-skip:".length);
+    offerGpiOnApproach(state, iceId);
+    return "ok";
+  }
   if (optionId.startsWith("decl:gpi-jack:")) {
     const sourceId = optionId.slice("decl:gpi-jack:".length);
     // Trashing GPI Net Tap is the cost of jacking out (CR 1.16.1a).
@@ -1082,17 +1184,34 @@ export function resolveDeclaration(
     return "jackout";
   }
   if (optionId.startsWith("decl:engolo:")) {
-    const [, , iceId, costText, ...subtypeParts] = optionId.split(":");
+    const [, , sourceId, iceId, costText, ...subtypeParts] =
+      optionId.split(":");
     const cost = Number(costText);
     const ice = iceId ? state.cards[iceId] : undefined;
-    if (ice && state.runner.credits >= cost) {
+    const enc = state.run?.encounter;
+    if (ice && sourceId && state.runner.credits >= cost) {
       subtractRunnerCreditPool(state, cost);
+      state.turn.engoloUsedCardIds = [
+        ...(state.turn.engoloUsedCardIds ?? []),
+        sourceId,
+      ];
       const subtype = subtypeParts.join(":") || "code gate";
-      if (!(ice.subtypes ?? []).includes(subtype)) {
-        ice.subtypes = [...(ice.subtypes ?? []), subtype];
+      // "For the remainder of that encounter" (CR 9.10.1): the encounter's
+      // granted subtypes, which end with it.
+      if (enc?.iceId === iceId) {
+        enc.grantedSubtypes = [...(enc.grantedSubtypes ?? [])];
+        if (!enc.grantedSubtypes.includes(subtype)) {
+          enc.grantedSubtypes.push(subtype);
+        }
       }
       log(state, `${ice.title} gains ${subtype} for this encounter.`);
     }
+    if (sourceId && iceId) noteEncounterIce(state, iceId, sourceId);
+    return "ok";
+  }
+  if (optionId.startsWith("decl:engolo-skip:")) {
+    const [, , sourceId, iceId] = optionId.split(":");
+    if (sourceId && iceId) noteEncounterIce(state, iceId, sourceId);
     return "ok";
   }
   if (optionId.startsWith("decl:anson:")) {
@@ -1142,23 +1261,35 @@ export function resolveDeclaration(
     return "ok";
   }
   if (optionId.startsWith("decl:rip:")) {
-    const n = Number(optionId.split(":")[3] ?? 0);
+    const [, , sourceId, countText] = optionId.split(":");
+    const n = Number(countText ?? 0);
     const run = state.run;
-    for (let i = 0; i < n && state.runner.discardPile.length > 0; i++) {
-      const id = state.runner.discardPile.pop()!;
-      state.runner.hand.push(id);
-      const card = state.cards[id];
-      if (card) card.zone = "runner:grip";
-    }
     if (run) {
       run.accessCandidates = run.accessCandidates.filter(
         (id) => state.cards[id]?.zone !== "corp:hq",
       );
     }
-    log(
-      state,
-      `Rip Deal — add ${n} from the heap to the grip and skip HQ cards.`,
+    // "Add that many cards from your heap to your grip": the Runner chooses
+    // which (CR 1.2.1). With no more than that many, all of them.
+    const heap = [...state.runner.discardPile];
+    if (heap.length <= n) {
+      for (const id of heap) moveCard(state, id, "runner:grip");
+      log(state, `Rip Deal — add ${heap.length} from the heap to the grip.`);
+      return "ok";
+    }
+    const r = evalEffect(
+      { state, sourceId: sourceId ?? state.runner.identityId },
+      chooseCards({
+        chooser: "runner",
+        candidates: heap,
+        count: n,
+        purpose: "resume",
+        label: "add to the grip",
+        open: true,
+        resume: { kind: "add_from_heap_to_grip", pick: "choose" },
+      }),
     );
+    if (!r.ok) log(state, `Rip Deal — ${r.error}`);
     return "ok";
   }
   if (optionId.startsWith("decl:hippo:")) {

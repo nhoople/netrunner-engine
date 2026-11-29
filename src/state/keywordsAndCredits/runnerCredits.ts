@@ -682,7 +682,17 @@ function hostedInstallSpendCards(
   return out;
 }
 
+/**
+ * Miss Bones: "Use these credits to trash installed cards." The trash
+ * purposes are the accessed card's trash cost, so the credits pay only when
+ * the card being accessed is installed, not one in HQ, R&D or Archives
+ * (CR 1.10.4b).
+ */
 function hostedTrashSpendCards(state: GameState): CardInstance[] {
+  const accessed = state.run?.accessingCardId
+    ? state.cards[state.run.accessingCardId]
+    : undefined;
+  if (!accessed?.zone.startsWith("server:")) return [];
   return runnerCardsForHostedSpend(state, "trash");
 }
 

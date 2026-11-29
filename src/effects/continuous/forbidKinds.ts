@@ -140,6 +140,19 @@ export function applyForbidKinds(
       log(state, `${source.title} — Runner cannot make another run this turn.`);
       return { ok: true };
     }
+    case "forbid_runs_on_attacked_server_this_turn": {
+      // Marathon: "You may not make another run on that server for the
+      // remainder of this turn" applies whether or not the run succeeded
+      // (CR 1.2.1, 9.10.1).
+      const serverId = state.run?.attackedServerId;
+      if (!serverId) return { ok: true };
+      const forbidden = state.turn.cotcForbiddenServerIds ?? [];
+      if (!forbidden.includes(serverId)) {
+        state.turn.cotcForbiddenServerIds = [...forbidden, serverId];
+      }
+      log(state, `${source.title} — no other run on ${serverId} this turn.`);
+      return { ok: true };
+    }
     default:
       return null;
   }

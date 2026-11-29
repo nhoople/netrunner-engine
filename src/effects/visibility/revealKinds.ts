@@ -2,6 +2,8 @@
  * Primitive kinds whose procedure is reveal.
  * The effect switch in eval.ts dispatches here.
  */
+import type { GameState } from "../../state/types/game.js";
+import { moveCard } from "../../state/zones.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -650,128 +652,57 @@ export function applyRevealKinds(
 
     case "may_reveal_shuffle_agendas_into_rd": {
       const max = Math.max(0, action.max);
-      const creditsEach = action.creditsEach ?? 0;
-      const agendas: string[] = [];
-      for (const id of state.corp.hand) {
-        if (state.cards[id]?.type === "agenda") agendas.push(id);
-      }
-      for (const id of state.corp.discardPile) {
-        if (state.cards[id]?.type === "agenda") agendas.push(id);
-      }
-      if (agendas.length === 0 || max <= 0) {
+      if (agendasInHqOrArchives(state, []).length === 0 || max <= 0) {
         log(state, `Reveal/shuffle agendas into R&D — none available.`);
         return { ok: true };
       }
-      // Offer sequential picks up to max (distinct).
-      const offer = (remaining: number, exclude: string[]): EvalResult => {
-        const left = agendas.filter((id) => !exclude.includes(id));
-        if (remaining <= 0 || left.length === 0) {
-          shuffleInPlace(state, state.corp.deck);
-          log(state, `Shuffle R&D after agenda reveal.`);
-          return { ok: true };
-        }
-        openPendingChoose(state, {
-          sourceId,
-          chooser: "corp",
-          options: [
-            {
-              id: "done-agendas",
-              label: "Done",
-              effect: {
-                op: "do",
-                action: { kind: "gain_credits", side: "corp", amount: 0 },
-              },
-            },
-            ...left.map((id) => ({
-              id: `shuffle-agenda:${id}`,
-              label: `Reveal ${state.cards[id]!.title} and shuffle into R&D`,
-              effect: {
-                op: "do" as const,
-                action: {
-                  kind: "reveal_shuffle_agenda_into_rd" as const,
-                  cardId: id,
-                  remainingAfter: remaining - 1,
-                  exclude: [...exclude, id],
-                  creditsEach,
-                },
-              },
-            })),
-          ],
-          logLine: `Reveal up to ${remaining} agenda(s) in HQ/Archives and shuffle into R&D.`,
-        });
-        return { ok: true };
-      };
-      return offer(max, []);
+      offerAgendaReveal(state, sourceId, max, [], action.creditsEach ?? 0);
+      return { ok: true };
     }
 
     case "reveal_shuffle_agenda_into_rd": {
-      const card = state.cards[action.cardId];
-      if (!card || card.type !== "agenda") {
-        log(state, `Reveal/shuffle agenda — not an agenda.`);
-        return { ok: true };
-      }
-      removeCardFromCurrentZone(state, action.cardId);
-      state.corp.deck.push(action.cardId);
-      card.zone = "corp:rd";
-      card.faceup = false;
-      card.rezzed = false;
+      // Attitude Adjustment, Gatekeeper, Descent: each pick reveals one agenda
+      // (CR 1.21.3) and gains its credits. "Then shuffle those agendas into
+      // R&D" happens once, after the last pick or Done, so an agenda the Corp
+      // chose is never left unshuffled (CR 1.2.1, 1.21.6).
       const creditsEach = action.creditsEach ?? 0;
-      if (creditsEach > 0) {
-        state.corp.credits += creditsEach;
+      const card = action.cardId ? state.cards[action.cardId] : undefined;
+      const chosen = [...action.exclude];
+      if (card && card.type === "agenda") {
         revealCards(state, [card.id], sourceId);
-        log(
+        if (creditsEach > 0) {
+          state.corp.credits += creditsEach;
+          log(
+            state,
+            `Reveal ${card.title}, gain ${creditsEach}¢ → ${state.corp.credits}¢.`,
+          );
+        } else {
+          log(state, `Reveal ${card.title}.`);
+        }
+      }
+      if (
+        action.cardId &&
+        action.remainingAfter > 0 &&
+        agendasInHqOrArchives(state, chosen).length > 0
+      ) {
+        offerAgendaReveal(
           state,
-          `Reveal ${card.title}, gain ${creditsEach}¢ → ${state.corp.credits}¢, shuffle into R&D.`,
+          sourceId,
+          action.remainingAfter,
+          chosen,
+          creditsEach,
         );
-      } else {
-        revealCards(state, [card.id], sourceId);
-        log(state, `Reveal ${card.title} and shuffle into R&D.`);
-      }
-      if (action.remainingAfter <= 0) {
-        shuffleInPlace(state, state.corp.deck);
         return { ok: true };
       }
-      const agendas: string[] = [];
-      for (const id of state.corp.hand) {
-        if (action.exclude.includes(id)) continue;
-        if (state.cards[id]?.type === "agenda") agendas.push(id);
+      for (const id of chosen) {
+        if (state.cards[id]?.type !== "agenda") continue;
+        moveCard(state, id, "corp:rd");
+        state.cards[id]!.faceup = false;
       }
-      for (const id of state.corp.discardPile) {
-        if (action.exclude.includes(id)) continue;
-        if (state.cards[id]?.type === "agenda") agendas.push(id);
-      }
-      if (agendas.length === 0) {
+      if (chosen.length > 0) {
         shuffleInPlace(state, state.corp.deck);
-        return { ok: true };
+        log(state, `Shuffle ${chosen.length} revealed agenda(s) into R&D.`);
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          {
-            id: "done-agendas",
-            label: "Done",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
-          ...agendas.map((id) => ({
-            id: `shuffle-agenda:${id}`,
-            label: `Reveal ${state.cards[id]!.title} and shuffle into R&D`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "reveal_shuffle_agenda_into_rd" as const,
-                cardId: id,
-                remainingAfter: action.remainingAfter - 1,
-                exclude: [...action.exclude, id],
-                creditsEach,
-              },
-            },
-          })),
-        ],
-      });
       return { ok: true };
     }
 
@@ -1010,4 +941,59 @@ export function applyRevealKinds(
     default:
       return null;
   }
+}
+
+/** Agendas in HQ and Archives not yet chosen (Attitude Adjustment and the rest). */
+function agendasInHqOrArchives(state: GameState, exclude: string[]): string[] {
+  return [...state.corp.hand, ...state.corp.discardPile].filter(
+    (id) => !exclude.includes(id) && state.cards[id]?.type === "agenda",
+  );
+}
+
+/**
+ * Offer the next agenda to reveal, or Done. Done carries the picks so far,
+ * so it still shuffles them into R&D.
+ */
+function offerAgendaReveal(
+  state: GameState,
+  sourceId: string,
+  remaining: number,
+  chosen: string[],
+  creditsEach: number,
+): void {
+  const left = agendasInHqOrArchives(state, chosen);
+  openPendingChoose(state, {
+    sourceId,
+    chooser: "corp",
+    options: [
+      {
+        id: "done-agendas",
+        label: "Done",
+        effect: {
+          op: "do",
+          action: {
+            kind: "reveal_shuffle_agenda_into_rd",
+            remainingAfter: 0,
+            exclude: chosen,
+            creditsEach,
+          },
+        },
+      },
+      ...left.map((id) => ({
+        id: `shuffle-agenda:${id}`,
+        label: `Reveal ${state.cards[id]!.title} and shuffle into R&D`,
+        effect: {
+          op: "do" as const,
+          action: {
+            kind: "reveal_shuffle_agenda_into_rd" as const,
+            cardId: id,
+            remainingAfter: remaining - 1,
+            exclude: [...chosen, id],
+            creditsEach,
+          },
+        },
+      })),
+    ],
+    logLine: `Reveal up to ${remaining} agenda(s) in HQ/Archives and shuffle into R&D.`,
+  });
 }

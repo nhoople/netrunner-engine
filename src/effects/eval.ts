@@ -1,3 +1,4 @@
+import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
 import { addRestriction, occurCheckpoint } from "../legality/checkpoints.js";
 
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -494,8 +495,11 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
     case "grip_nonempty":
       return state.runner.hand.length > 0;
     case "has_installed_program":
+      // A facedown card has no card type (CR 8.1.4a).
       return state.runner.installed.some(
-        (id) => state.cards[id].type === "program",
+        (id) =>
+          state.cards[id].type === "program" &&
+          !facedownInstalledRunnerCard(state, id),
       );
     case "runner_tagged":
       return runnerIsTagged(state);
@@ -551,8 +555,18 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
     case "hq_nonempty":
       return state.corp.hand.length > 0;
     case "has_installed_resource":
+      // A facedown card has no card type (CR 8.1.4a).
       return state.runner.installed.some(
-        (id) => state.cards[id].type === "resource",
+        (id) =>
+          state.cards[id].type === "resource" &&
+          !facedownInstalledRunnerCard(state, id),
+      );
+    case "has_installed_hardware":
+      // A facedown card has no card type (CR 8.1.4a).
+      return state.runner.installed.some(
+        (id) =>
+          state.cards[id].type === "hardware" &&
+          !facedownInstalledRunnerCard(state, id),
       );
     case "grip_count_odd":
       return state.runner.hand.length % 2 === 1;

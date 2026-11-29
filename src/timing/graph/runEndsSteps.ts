@@ -1,4 +1,5 @@
 /** The run ends phase (CR 11.4 step 6, CR 6.9.6, 6.8); part of STEPS in timing/graph.ts. */
+import { noteKasiStringOnRunEnd } from "../../state/cardFlags/cardDeclarations.js";
 import {
   run,
   pawStepKeysForRunEnds,
@@ -379,6 +380,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             );
           }
         }
+        // Kasi String: the first successful remote run end each turn.
+        noteKasiStringOnRunEnd(s, runState);
         // The Turning Wheel: HQ/R&D run end, if stole no agendas, place 1 power.
         if (sid === "hq" || sid === "rd") {
           const stole = (runState.agendasStolenThisRun ?? 0) > 0;

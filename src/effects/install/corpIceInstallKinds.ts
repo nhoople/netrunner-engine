@@ -616,6 +616,8 @@ export function applyCorpIceInstallKinds(
         log(state, `Mti Mwekundu — no active run.`);
         return { ok: true };
       }
+      // The Corp chose to use it: its once per turn is spent (CR 9.1.6b).
+      state.turn.mtiApproachFiredThisTurn = true;
       const iceInHq = state.corp.hand.filter(
         (id) => state.cards[id]?.type === "ice",
       );

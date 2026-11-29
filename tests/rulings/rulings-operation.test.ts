@@ -37,7 +37,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.1");
+  assertCardsPinnedTag("v1.148.2");
 });
 
 /**
@@ -114,10 +114,9 @@ describe("Divert Power", () => {
 // ---------------------------------------------------------------------------
 
 describe("Fast Break", () => {
-  // Filed under area 11: Fast Break draws all X cards ("corp draws up to 2
-  // (drew 2)") with no choice of how many. "Draw up to X" lets the Corp
-  // choose a number from 0 to X first (CR 1.2.1, 8.4.5a).
-  it.skip("Fast Break: the Corp chooses how many cards to draw, from 0 to X, before drawing (ruling 1; filed, area 11, CR 1.2.1: all X cards are drawn with no choice)", () => {
+  // "Draw up to X" lets the Corp choose a number from 0 to X first
+  // (CR 1.2.1, 8.4.5a). Fixed in PF-S3f with Gatekeeper's draw_up_to.
+  it("Fast Break: the Corp chooses how many cards to draw, from 0 to X, before drawing (ruling 1)", () => {
     let s = corpPlays(10);
     clearCorpHand(s);
     for (const id of ["rs-1", "rs-2"]) {

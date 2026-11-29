@@ -1,10 +1,10 @@
 {
-  "cardsPin": "v1.148.1",
+  "cardsPin": "v1.148.2",
   "counts": {
     "cards": 2016,
-    "cardsWithHits": 7,
-    "hits": 7,
-    "kindsInCorpus": 909,
+    "cardsWithHits": 6,
+    "hits": 6,
+    "kindsInCorpus": 911,
     "kindsCovered": 709,
     "phraseRules": 61,
     "kindPhrases": 18
@@ -24,9 +24,6 @@
     ],
     "lionsmane": [
       "end_the_run: no \"end the run\""
-    ],
-    "officer-frank": [
-      "corp_discard_random_from_hq: no \"discard\""
     ],
     "pawn": [
       "advance_caissa_host_inward_or_install [flag caissaAdvanceOnSuccessfulRun]: no \"advance\""

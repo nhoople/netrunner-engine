@@ -2,6 +2,7 @@
  * Primitive kinds for starting runs, encounters, bypass and jacking out. The
  * kind registry (`applyCoreKinds`) dispatches here.
  */
+import { offerGpiJackOut } from "../../state/cardFlags/cardDeclarations.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
@@ -574,16 +575,9 @@ export function applyRunKinds(
       return { ok: true };
     }
     case "resolve_marathon": {
+      // The run restriction is its own instruction
+      // (forbid_runs_on_attacked_server_this_turn), not under "if successful".
       state.runner.clicks += 1;
-      const serverId = state.run?.attackedServerId;
-      if (serverId) {
-        if (!state.turn.cotcForbiddenServerIds) {
-          state.turn.cotcForbiddenServerIds = [];
-        }
-        if (!state.turn.cotcForbiddenServerIds.includes(serverId)) {
-          state.turn.cotcForbiddenServerIds.push(serverId);
-        }
-      }
       // Return Marathon from heap to grip.
       const eventId = state.run?.runSourceId ?? sourceId;
       const card = state.cards[eventId];
@@ -596,12 +590,9 @@ export function applyRunKinds(
         }
         card.zone = "runner:grip";
         card.faceup = true;
-        log(
-          state,
-          `Marathon — gain [click], add to grip; cannot run ${serverId ?? "server"} again this turn.`,
-        );
+        log(state, `Marathon — gain [click], add to grip.`);
       } else {
-        log(state, `Marathon — gain [click]; forbid server.`);
+        log(state, `Marathon — gain [click].`);
       }
       return { ok: true };
     }
@@ -1114,6 +1105,12 @@ export function applyRunKindsWhenSourceExists(
           },
         ],
       });
+      return { ok: true };
+    }
+
+    case "offer_trash_source_to_jack_out": {
+      // GPI Net Tap, after an expose the Corp held open (CR 1.2.1).
+      offerGpiJackOut(state, sourceId);
       return { ok: true };
     }
 

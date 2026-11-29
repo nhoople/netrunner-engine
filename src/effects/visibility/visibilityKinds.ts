@@ -43,6 +43,8 @@ import {
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { GameState } from "../../state/types/game.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
+import { effectiveIceSubtypes } from "../../cards/stubs.js";
+import type { ServerId } from "../../state/types/servers.js";
 import { random } from "../../state/rng.js";
 import { loadCardCatalog } from "../../cards/load.js";
 import { effectiveAdvancementRequirement } from "../../state/turnAndActions/scoring.js";
@@ -84,22 +86,24 @@ export function maybeOfferGainCreditsOnExpose(state: EffectCtx["state"]): void {
   }
 }
 
-function exposeIceAndMaybeBounce(
+/**
+ * Wari: "Expose a piece of ice, then add it to HQ if it has the named
+ * subtype." The expose went through the shared expose (CR 1.21.4) before
+ * this; the ice goes to HQ only if it is still installed and has the
+ * subtype (CR 1.2.1).
+ */
+function bounceIceIfNamedSubtype(
   state: EffectCtx["state"],
-  _sourceId: string,
   iceId: string,
   namedSubtype: string,
 ): PrimResult {
   const ice = state.cards[iceId];
-  if (!ice) return { ok: true };
-  ice.faceup = true;
-  log(state, `Wari — expose ${ice.title}.`);
-  const subs = (ice.subtypes ?? []).map((s) => s.toLowerCase());
+  if (!ice || !ice.zone.startsWith("server:")) return { ok: true };
+  const subs = effectiveIceSubtypes(state, iceId).map((s) => s.toLowerCase());
   if (!subs.includes(namedSubtype.toLowerCase())) {
-    log(state, `Wari — ${ice.title} is not ${namedSubtype}; leave installed.`);
+    log(state, `Wari — the ice is not ${namedSubtype}; it stays installed.`);
     return { ok: true };
   }
-  // Bounce to HQ
   uninstallCard(state, iceId, "hand");
   log(state, `Wari — add ${ice.title} to HQ (${namedSubtype}).`);
   return { ok: true };
@@ -668,13 +672,15 @@ export function applyVisibilityKinds(
       revealCards(state, top, sourceId);
       const programs = top.filter((id) => state.cards[id]?.type === "program");
       const rest = top.filter((id) => !programs.includes(id));
-      // Remove revealed from deck temporarily
-      state.runner.deck = state.runner.deck.slice(top.length);
+      // The revealed cards stay on top of the stack until they move
+      // (moveCard), so each keeps one zone throughout (CR 4.1.2b).
       if (programs.length === 0) {
-        // All to bottom in any order — put back
-        state.runner.deck.push(...top);
+        // All to the bottom, in the order the Runner chooses.
         log(state, `Levy — no programs among top 4; add to bottom.`);
-        return { ok: true };
+        return evalEffect(
+          ctx,
+          fx.do({ kind: "levy_take_program_rest_bottom", restIds: top }),
+        );
       }
       openPendingChoose(state, {
         sourceId,
@@ -772,10 +778,11 @@ export function applyVisibilityKinds(
     }
 
     case "dtwn_wari_name_subtype": {
-      const iceIds: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) iceIds.push(id);
-      }
+      // Only ice that can be exposed is a target: installed and unrezzed,
+      // and not in a server whose cards cannot be exposed (CR 1.21.4).
+      const iceIds = exposeLegalTargets(state).filter((id) =>
+        /^server:[^:]+:ice$/.test(state.cards[id]?.zone ?? ""),
+      );
       if (iceIds.length === 0) {
         log(state, `Wari — no ice to expose.`);
         return { ok: true };
@@ -786,23 +793,24 @@ export function applyVisibilityKinds(
         options: iceIds.map((id) => ({
           id: `wari-ice:${id}`,
           label: `Expose ${openCardName(state, id, "runner")}`,
-          effect: fx.do({
-            kind: "expose_wari_resolve",
-            iceId: id,
-            subtype: action.subtype,
-          }),
+          effect: {
+            op: "seq" as const,
+            effects: [
+              fx.do({ kind: "expose", pick: "choose", cardId: id }),
+              fx.do({
+                kind: "expose_wari_resolve",
+                iceId: id,
+                subtype: action.subtype,
+              }),
+            ],
+          },
         })),
       });
       return { ok: true };
     }
 
     case "expose_wari_resolve": {
-      return exposeIceAndMaybeBounce(
-        state,
-        sourceId,
-        action.iceId,
-        action.subtype,
-      );
+      return bounceIceIfNamedSubtype(state, action.iceId, action.subtype);
     }
 
     case "look_top_x_stack_arrange": {
@@ -1105,23 +1113,12 @@ export function applyVisibilityKinds(
     case "tdatd_falsified_set_type": {
       const cardType = (action as { cardType: string }).cardType;
       state.turn.tdatdFalsifiedNamedType = cardType;
-      // Expose a card in a remote server.
-      const remotes: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        if (server.kind !== "remote") continue;
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          if (c && !c.rezzed && !c.faceup) remotes.push(id);
-          else if (c && !c.rezzed) remotes.push(id);
-        }
-      }
-      // Also allow faceup/rezzed? Expose typically targets unrezzed. Prefer unrezzed.
-      const targets =
-        remotes.length > 0
-          ? remotes
-          : Object.values(state.servers)
-              .filter((s) => s.kind === "remote")
-              .flatMap((s) => [...s.root, ...s.ice]);
+      // "Expose a card in a remote server": only a card that can be
+      // exposed is a target (CR 1.21.4).
+      const targets = exposeLegalTargets(state).filter((id) => {
+        const m = /^server:([^:]+):/.exec(state.cards[id]?.zone ?? "");
+        return m ? state.servers[m[1] as ServerId]?.kind === "remote" : false;
+      });
       if (targets.length === 0) {
         log(state, `Falsified Credentials — no remote card to expose.`);
         return { ok: true };
@@ -1132,31 +1129,44 @@ export function applyVisibilityKinds(
         options: targets.map((id) => ({
           id: `falsified-expose:${id}`,
           label: `Expose ${openCardName(state, id, "runner")}`,
-          effect: fx.do({
-            kind: "expose_falsified",
-            cardId: id,
-            cardType,
-          }),
+          // The expose may wait on the Corp (an interrupt, a rez first);
+          // the gain follows it, as Drive By's trash.
+          effect: {
+            op: "seq" as const,
+            effects: [
+              fx.do({ kind: "expose", pick: "choose", cardId: id }),
+              fx.do({
+                kind: "expose_falsified",
+                cardId: id,
+                cardType,
+                exposuresBefore: state.turn.exposureCounts?.[id] ?? 0,
+              }),
+            ],
+          },
         })),
       });
       return { ok: true };
     }
 
     case "expose_falsified": {
-      const cardId = (action as { cardId: string }).cardId;
-      const cardType = (action as { cardType: string }).cardType;
-      beginExpose(state, cardId);
+      // "then gain 5 if the exposed card has the named card type": only a
+      // card this expose exposed counts; a prevented expose adds no
+      // exposure (CR 1.21.4, 1.2.1).
+      const { cardId, cardType } = action;
       const c = state.cards[cardId];
-      if (c?.type === cardType) {
+      const exposed =
+        (state.turn.exposureCounts?.[cardId] ?? 0) >
+        (action.exposuresBefore ?? 0);
+      if (c && exposed && c.type === cardType) {
         state.runner.credits += 5;
         log(
           state,
-          `Falsified Credentials — expose ${c.title} (${cardType}); gain 5¢ → ${state.runner.credits}¢.`,
+          `Falsified Credentials — the exposed card is ${cardType}; gain 5¢ → ${state.runner.credits}¢.`,
         );
       } else {
         log(
           state,
-          `Falsified Credentials — expose ${c?.title}; not ${cardType}.`,
+          `Falsified Credentials — ${exposed ? `not ${cardType}` : "not exposed"}; no gain.`,
         );
       }
       return { ok: true };

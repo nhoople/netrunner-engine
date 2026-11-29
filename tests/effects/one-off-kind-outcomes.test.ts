@@ -45,7 +45,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.1");
+  assertCardsPinnedTag("v1.148.2");
 });
 
 function put(
@@ -5223,7 +5223,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "forbid:pad-1",
     });
     if (!after.ok) throw new Error(after.error);
-    expect(after.state.turn.carefulPlanningCannotRezIds).toContain("pad-1");
+    expect(after.state.turn.dagCannotRezCardIds).toContain("pad-1");
   });
 
   it("Loki: Corp chooses another rezzed ice to copy subtypes and subroutines from", () => {
@@ -6507,7 +6507,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.corp.corpSetAside ?? []).toEqual([]);
   });
 
-  it("Marathon: on successful end gains click, returns to grip, and forbids that server", () => {
+  it("Marathon: on successful end gains click and returns to grip (the run restriction is its own instruction)", () => {
     const s = createInitialState();
     put(s, "marathon", "mar-1", "runner:heap");
     s.runner.discardPile = ["mar-1"];
@@ -6520,7 +6520,6 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.runner.clicks).toBe(3);
     expect(s.runner.hand).toContain("mar-1");
     expect(s.runner.discardPile).not.toContain("mar-1");
-    expect(s.turn.cotcForbiddenServerIds).toContain("remote-1");
   });
 
   it("Moon Pool: RFGs self, trashes HQ, reveals facedown Archives into R&D, advances", () => {

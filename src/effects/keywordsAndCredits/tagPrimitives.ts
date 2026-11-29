@@ -84,6 +84,10 @@ function giveTags(
     run && amountIn > 0 && !run.runnerWouldTakeTagsThisRun,
   );
   if (run && amountIn > 0) run.runnerWouldTakeTagsThisRun = true;
+  if (amountIn > 0) {
+    state.turn.tagsOrNetDamageWouldThisTurn =
+      (state.turn.tagsOrNetDamageWouldThisTurn ?? 0) + 1;
+  }
   // "Cannot be avoided" wins over Dorm Computer's prevention (CR 1.2.2,
   // 9.9.5: prevent and avoid are synonymous).
   if (state.run?.preventAllTagsThisRun && !cannotBeAvoided) {

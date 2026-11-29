@@ -7,6 +7,7 @@ import { runnerCreditsFor } from "../state/keywordsAndCredits/runnerCredits.js";
 import {
   allButNDamageRelevant,
   firstNetDamageWouldAllows,
+  firstTagsOrNetDamageThisTurnAllows,
 } from "../state/damageAndPrevention/damage.js";
 import { corpCreditsForTrace } from "../state/turnAndActions/trace.js";
 import {
@@ -143,6 +144,14 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
       if (abilitiesSuppressed(state, id)) continue;
       for (const ab of card.paidAbilities ?? []) {
         if (!ab.windows.includes("tag_interrupt")) continue;
+        if (
+          !firstTagsOrNetDamageThisTurnAllows(
+            state,
+            ab.onlyFirstTagsOrNetDamageThisTurn,
+          )
+        ) {
+          continue;
+        }
         if (
           conditionalInterruptRequiresActiveAtOpen(ab.id) &&
           state.pendingTags.activeAtOpen &&
@@ -324,6 +333,14 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
         ) {
           continue;
         }
+        if (
+          !firstTagsOrNetDamageThisTurnAllows(
+            state,
+            ab.onlyFirstTagsOrNetDamageThisTurn,
+          )
+        ) {
+          continue;
+        }
         if (!allButNDamageRelevant(state, ab)) continue;
         const cost = abilityCost(ab, state, card);
         if (!canPayCost(state, "runner", cost, card)) continue;
@@ -367,6 +384,14 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
             state,
             id,
             ab.onlyFirstNetDamageWouldThisRun,
+          )
+        ) {
+          continue;
+        }
+        if (
+          !firstTagsOrNetDamageThisTurnAllows(
+            state,
+            ab.onlyFirstTagsOrNetDamageThisTurn,
           )
         ) {
           continue;
