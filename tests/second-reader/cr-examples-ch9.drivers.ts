@@ -8,7 +8,14 @@
 import { cloneState, getPublicView, legalActions } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import { must, optionIds, pick } from "../rulings/rulings-helpers.js";
-import { accepts, Board, hasOption, offered, take } from "./harness.js";
+import {
+  accepts,
+  Board,
+  hasOption,
+  offered,
+  take,
+  accessCard,
+} from "./harness.js";
 import type { Report } from "./harness.js";
 import {
   accessedSince,
@@ -130,7 +137,7 @@ function wendigoImp(r: Report, credits: number): void {
   s = must(s, { type: "pass_window" });
   s = go(s, (x) => offered(x, "access_card").length > 0 || !x.run, [imp]);
   r.snap("wendigo", s);
-  s = raw(s, { type: "access_card", cardId: tour });
+  s = accessCard(s, tour);
   debug("tour:", what(s));
   // The engine settles this access in one step and never stops inside it, so
   // what it would have offered cannot be read. The outcome is compared.
@@ -1400,7 +1407,7 @@ export const drivers: Record<string, Driver> = {
     b.rig("neutralize-all-threats");
     const [pad, remote] = b.remote("pad-campaign");
     let s = go(run(b.s, remote), (x) => offered(x, "access_card").length > 0);
-    s = raw(s, { type: "access_card", cardId: pad });
+    s = accessCard(s, pad);
     debug("neutralize:", what(s), JSON.stringify(legalActions(s)));
     r.fact("legal(decline)", offered(s, "finish_access").length > 0);
     r.fact("legal(imp)", offered(s, "access_trash_with_virus").length > 0);
@@ -1460,10 +1467,10 @@ export const drivers: Record<string, Driver> = {
     b.hq("market-research");
     b.rig("doppelganger");
     let s = go(run(b.s, remote), (x) => offered(x, "access_card").length > 0);
-    s = raw(s, { type: "access_card", cardId: amaze });
+    s = accessCard(s, amaze);
     s = take(s, "trash_accessed", amaze);
     s = go(s, (x) => offered(x, "access_card").length > 0 || !x.run);
-    if (s.run) s = raw(s, { type: "access_card", cardId: takeover });
+    if (s.run) s = accessCard(s, takeover);
     s = go(s, (x) => Boolean(x.pendingChoice) || idle(x));
     debug("run ends:", what(s), s.runner.tags);
     r.snap("first-run", s);
@@ -1875,7 +1882,7 @@ function tourWithImp(r: Report, useImp: boolean): void {
   b.card(scrubber).recurringCredits = 2;
   const [tour, remote] = b.remote("mumbad-virtual-tour", true);
   let s = go(run(b.s, remote), (x) => offered(x, "access_card").length > 0);
-  s = raw(s, { type: "access_card", cardId: tour });
+  s = accessCard(s, tour);
   debug("tour:", what(s), JSON.stringify(legalActions(s)));
   if (useImp) {
     r.fact(

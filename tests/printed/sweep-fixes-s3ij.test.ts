@@ -1269,6 +1269,26 @@ describe("Rip Deal (CR 1.8.3a, 7.3.5)", () => {
     s = choose(s, "decl:rip:rip:1");
     expect(s.runner.hand.length).toBe(grip + 1);
   });
+
+  it("once the Runner takes Rip Deal's cards, no card in HQ is accessed, and a card in HQ's root still is (CR 7.3.4a, 7.3.5)", () => {
+    const s0 = board();
+    putCard(s0, "hedge-fund", "corp:hq");
+    putCard(s0, "hedge-fund", "corp:hq");
+    putCard(s0, "hokusai-grid", "server:hq:root", { id: "grid" });
+    putCard(s0, "sure-gamble", "runner:heap", { id: "heap-1" });
+    putCard(s0, "rip-deal", "runner:grip", { id: "rip" });
+    let s = runnerAction(s0, 20);
+    s = act(s, { type: "play_event", cardId: "rip", serverId: "hq" } as Action);
+    s = walk(s, () => false);
+    expect(optionIds(s)).toContain("decl:rip:rip:1");
+    s = choose(s, "decl:rip:rip:1");
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    const offers = legalActions(s)
+      .filter((a) => a.type === "access_card")
+      .map((a) => (a as { cardId: string }).cardId);
+    expect(offers).toEqual(["grid"]);
+    expect(s.run?.randomAccessLimit).toBe(0);
+  });
 });
 
 describe("Part fixes on Red Sand cards filed under their areas", () => {

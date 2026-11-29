@@ -12,7 +12,9 @@
  *   `refreshRdDeckCandidate` has already chosen the deck's candidate
  *   (CR 7.4.6c, 7.4.7a);
  * - entering the root, when the Runner declares it a candidate at the
- *   checkpoint (CR 7.4.6a, 10.3.1j): `noteCandidateAdded`.
+ *   checkpoint (CR 7.4.6a, 10.3.1j): `noteCandidateAdded`;
+ * - entering the Corp's hand during a breach of HQ, where it is one of the
+ *   cards `HQ_RANDOM_CANDIDATE` draws from (CR 7.4.6b).
  *
  * This check reads where the card is, not how it got there, so it covers
  * moves that do not yet go through `moveCard`. `beginBreachAccess`, the
@@ -26,6 +28,18 @@ import { pickRandomSubset } from "../rng.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { GameState } from "../types/game.js";
 import type { ZoneId } from "../types/shared.js";
+
+/**
+ * The one candidate that stands for the cards in the Corp's hand during a
+ * breach of HQ. Each card in HQ is a candidate (CR 7.4.1b), and the Runner
+ * chooses "to access a random candidate from among the ones in the Corp's
+ * hand" (CR 7.3.4a), so the breach offers that choice, not a card. The card
+ * is drawn only when the Runner takes it (`drawHqCandidate`), from the cards
+ * in HQ then; until that moment no seat can tell which card it will be.
+ * `refreshHqHandCandidate` offers it once per hand access left, as
+ * `refreshRdDeckCandidate` offers R&D's top card (CR 7.4.7a).
+ */
+export const HQ_RANDOM_CANDIDATE = "hq:random-card";
 
 /** The zone the breach noted for `cardId`, if any. */
 function notedZone(state: GameState, cardId: string): ZoneId | undefined {
@@ -60,6 +74,12 @@ function entersAsCandidate(state: GameState, zone: ZoneId): boolean {
  */
 export function isStillCandidate(state: GameState, cardId: string): boolean {
   const run = state.run;
+  if (cardId === HQ_RANDOM_CANDIDATE) {
+    return (
+      Boolean(run?.accessCandidates.includes(cardId)) &&
+      eligibleForRandomAccess(state, state.corp.hand).length > 0
+    );
+  }
   const card = state.cards[cardId];
   if (!run || !card) return false;
   const noted = notedZone(state, cardId);
@@ -81,44 +101,13 @@ export function noteCandidateAdded(state: GameState, cardId: string): void {
 }
 
 /**
- * The engine draws a breach of HQ's hand candidates at random when the
- * breach begins (`beginBreachAccess`). When one of them leaves HQ before it
- * is chosen, another card in HQ takes its place, drawn the same way, so the
- * Runner keeps the random access CR 7.3.4a gives among the cards still in
- * HQ. Cards already chosen or prohibited this breach are not drawn
- * (CR 7.4.2, 7.4.3).
- */
-function redrawHqCandidates(state: GameState, count: number): void {
-  const run = state.run;
-  if (!run || count <= 0 || run.cannotAccessCardsThisRun) return;
-  const taken = new Set([
-    ...run.accessCandidates,
-    ...run.accessedCardIds,
-    ...(run.forbiddenAccessCardIds ?? []),
-    ...state.turn.cannotAccessCardIdsThisTurn,
-  ]);
-  const only =
-    run.accessOnlyCardIds && run.accessOnlyCardIds.length > 0
-      ? new Set(run.accessOnlyCardIds)
-      : null;
-  const pool = state.corp.hand.filter(
-    (id) => !taken.has(id) && (!only || only.has(id)),
-  );
-  const drawn = pickRandomSubset(state, pool, count);
-  for (const id of drawn) {
-    run.accessCandidates.push(id);
-    noteZone(state, id, "corp:hq");
-  }
-}
-
-/**
  * Drop each candidate that has left the breached server (CR 7.4.5), and
  * note the zone of each candidate the breach has not seen yet. Afterwards
  * the noted zones are exactly those of the current candidates, so a card
  * removed and later added again is noted afresh. The log line names no card,
- * since a card can leave HQ facedown. A drawn HQ card that leaves and its
- * replacement are not logged at all: under CR 7.3.4a every card in HQ is a
- * candidate, so which card the engine drew is not for either seat to learn.
+ * since a card can leave HQ facedown. `HQ_RANDOM_CANDIDATE` stands for the
+ * cards in the Corp's hand, not for one card, so it has no zone to leave;
+ * `refreshHqHandCandidate` offers it while one of them can be drawn.
  */
 export function pruneDepartedCandidates(state: GameState): void {
   const run = state.run;
@@ -126,16 +115,15 @@ export function pruneDepartedCandidates(state: GameState): void {
   const noted: { cardId: string; zone: ZoneId }[] = [];
   const kept: string[] = [];
   let dropped = 0;
-  let droppedFromHq = 0;
   for (const id of run.accessCandidates) {
+    if (id === HQ_RANDOM_CANDIDATE) {
+      kept.push(id);
+      continue;
+    }
     const card = state.cards[id];
     if (!card) continue;
     if (!isStillCandidate(state, id)) {
-      if (run.hqCandidatesDrawnAtRandom && notedZone(state, id) === "corp:hq") {
-        droppedFromHq += 1;
-      } else {
-        dropped += 1;
-      }
+      dropped += 1;
       continue;
     }
     kept.push(id);
@@ -143,10 +131,45 @@ export function pruneDepartedCandidates(state: GameState): void {
   }
   run.accessCandidates = kept;
   run.accessCandidateZones = noted;
-  redrawHqCandidates(state, droppedFromHq);
   if (dropped === 0) return;
   log(
     state,
     `${dropped} candidate(s) left the breached server and ceased to be candidates (CR ${CR.candidatesLeavingServer.number}, ${CR.newObject.number}).`,
   );
+}
+
+/**
+ * Of `ids`, the cards the Runner may still choose in this breach: not an
+ * object they have already chosen to access, not prohibited, and inside an
+ * "access only" limit (CR 7.4.2, 7.4.3, 7.4.7a). R&D's deck candidate and
+ * HQ's random card are both chosen from these.
+ */
+export function eligibleForRandomAccess(
+  state: GameState,
+  ids: readonly string[],
+): string[] {
+  const run = state.run;
+  if (!run || run.cannotAccessCardsThisRun) return [];
+  const accessed = new Set(run.accessedCardIds);
+  const prohibited = new Set([
+    ...(run.forbiddenAccessCardIds ?? []),
+    ...state.turn.cannotAccessCardIdsThisTurn,
+  ]);
+  const only =
+    run.accessOnlyCardIds && run.accessOnlyCardIds.length > 0
+      ? new Set(run.accessOnlyCardIds)
+      : null;
+  return ids.filter(
+    (id) => !accessed.has(id) && !prohibited.has(id) && (!only || only.has(id)),
+  );
+}
+
+/**
+ * Draw the card the Runner accesses when they choose `HQ_RANDOM_CANDIDATE`:
+ * one at random, from the eligible cards in the Corp's hand at that moment
+ * (CR 7.3.4a, 7.4.6b), on the game's seeded random. Null when there is none.
+ */
+export function drawHqCandidate(state: GameState): string | null {
+  const pool = eligibleForRandomAccess(state, state.corp.hand);
+  return pickRandomSubset(state, pool, 1)[0] ?? null;
 }

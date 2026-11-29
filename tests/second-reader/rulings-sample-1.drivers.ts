@@ -9,7 +9,14 @@ import { cloneState, legalActions } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import { currentMark } from "../../src/state/keywordsAndCredits/keywords.js";
 import { must, optionIds, pick } from "../rulings/rulings-helpers.js";
-import { accepts, Board, hasOption, offered, take } from "./harness.js";
+import {
+  accepts,
+  Board,
+  hasOption,
+  offered,
+  take,
+  accessCard,
+} from "./harness.js";
 import type { Report } from "./harness.js";
 import {
   accessedSince,
@@ -736,7 +743,7 @@ export const drivers: Record<string, Driver> = {
     b.grip("sure-gamble", "sure-gamble");
     const [pad] = b.hq("pad-campaign");
     let s = go(run(b.s, "hq"), (x) => offered(x, "access_card").length > 0);
-    s = raw(s, { type: "access_card", cardId: pad! });
+    s = accessCard(s, pad!);
     debug("carnivore:", JSON.stringify(legalActions(s)));
     const eat = offered(s, "access_trash_from_grip")[0];
     if (eat) s = raw(s, eat);

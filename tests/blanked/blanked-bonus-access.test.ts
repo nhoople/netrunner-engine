@@ -77,7 +77,7 @@ describe("blanked bonus access / breach credits (CR 9.12.1d)", () => {
     s.cards["dp-1"] = pass;
     s.runner.installed = ["dp-1"];
     beginBreachAccess(s);
-    expect(s.run!.accessCandidates.length).toBe(2);
+    expect(s.run!.randomAccessLimit).toBe(2);
 
     const blanked = hqRunState();
     blanked.turn.hqBreachesThisTurn = 0;
@@ -87,7 +87,7 @@ describe("blanked bonus access / breach credits (CR 9.12.1d)", () => {
     blanked.cards["dp-1"] = pass2;
     blanked.runner.installed = ["dp-1"];
     beginBreachAccess(blanked);
-    expect(blanked.run!.accessCandidates.length).toBe(1);
+    expect(blanked.run!.randomAccessLimit).toBe(1);
   });
 
   it("drops Manuel tagged HQ/R&D bonus while blanked", () => {
@@ -124,7 +124,7 @@ describe("blanked bonus access / breach credits (CR 9.12.1d)", () => {
     s.runner.installed = ["tg-1"];
     s.run!.inFullyBrokenHqProtectingIceIds = ["ice-1", "ice-2"];
     beginBreachAccess(s);
-    expect(s.run!.accessCandidates.length).toBe(3);
+    expect(s.run!.randomAccessLimit).toBe(3);
 
     const blanked = hqRunState();
     const g2 = instantiateCard("the-gauntlet", "tg-1", "runner:installed");
@@ -133,7 +133,7 @@ describe("blanked bonus access / breach credits (CR 9.12.1d)", () => {
     blanked.runner.installed = ["tg-1"];
     blanked.run!.inFullyBrokenHqProtectingIceIds = ["ice-1", "ice-2"];
     beginBreachAccess(blanked);
-    expect(blanked.run!.accessCandidates.length).toBe(1);
+    expect(blanked.run!.randomAccessLimit).toBe(1);
   });
 
   it("drops Mwanza City Grid bonus access and breach credits while blanked", () => {

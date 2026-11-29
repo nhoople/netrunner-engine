@@ -1,3 +1,4 @@
+import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyAction,
@@ -7201,7 +7202,8 @@ describe("midnight-sun", () => {
         expect(s.run?.bonusAccess).toBe(1);
         expect(s.timingKey).toBe("breach.awaitAccess");
         expect(s.run?.randomAccessLimit).toBeGreaterThanOrEqual(2);
-        expect(s.run?.accessCandidates.length).toBeGreaterThanOrEqual(2);
+        // HQ's cards are offered as one random choice at a time (CR 7.3.4a).
+        expect(s.run?.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE]);
 
         // Finish breach — non-agenda access auto-continues.
         while (s.run && s.timingKey === "breach.awaitAccess") {
@@ -7246,7 +7248,7 @@ describe("midnight-sun", () => {
         expect(s.timingKey).toBe("breach.awaitAccess");
         expect(s.turn.successfulHqRunThisTurn).toBe(false);
 
-        s = must(s, { type: "access_card", cardId: "hq-1" });
+        s = must(s, { type: "access_card", cardId: HQ_RANDOM_CANDIDATE });
         expect(s.run).toBeNull();
         expect(s.turn.successfulHqRunThisTurn).toBe(false);
         expect(s.log.some((l) => /Post-run breach of hq/i.test(l))).toBe(true);

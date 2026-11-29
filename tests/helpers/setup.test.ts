@@ -16,6 +16,7 @@ import {
   playToRunnerAction,
   putCard,
   startRunAt,
+  accessFromHq,
   type ReachableRunPhase,
 } from "./setup.js";
 
@@ -341,5 +342,22 @@ describe("startRunAt starts a run with the basic run action and walks its steps"
     expect(() => startRunAt(board(), "hq", "initiation", null)).toThrow(
       /may not run/,
     );
+  });
+
+  it("accessFromHq takes the random card from HQ and the draw falls on the card named, for each card in HQ (CR 7.3.4a)", () => {
+    const hq = ["hedge-fund", "pad-campaign", "ice-wall"];
+    for (const [i] of hq.entries()) {
+      const s = playToRunnerAction(board());
+      const ids = hq.map(
+        (defId, n) => putCard(s, defId, "corp:hq", { id: `fq-${n}` }).id,
+      );
+      const breached = startRunAt(s, "hq", "breach", null);
+      const from = breached.log.length;
+      const after = accessFromHq(breached, ids[i]!);
+      const title = after.cards[ids[i]!]!.title;
+      expect(
+        after.log.slice(from).some((l) => l.startsWith(`Accessed ${title} `)),
+      ).toBe(true);
+    }
   });
 });

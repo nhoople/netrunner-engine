@@ -7973,7 +7973,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/access/accessFilter.ts#applyMaxAccessOtherThanSelf",
+          "site": "src/state/access/accessFilter.ts#otherAccessCaps",
           "kinds": []
         }
       ],

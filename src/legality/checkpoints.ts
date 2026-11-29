@@ -584,17 +584,17 @@ export function declareRootEntry(
   const cite = CR.checkpointCardEnteringRoot.number;
   if (decision === "yes" && run) {
     // The card in the root is a new object (CR 1.12.1). If its old object
-    // was a candidate, that one ceased first (CR 7.4.5), and an HQ card
-    // drawn for this breach is drawn again. The root card is chosen by the
-    // Runner, not at random, so it is one more access on top of the limit
-    // the engine counts for HQ and remote breaches (CR 7.3.5).
+    // was a candidate, that one ceased first (CR 7.4.5). The root card is
+    // chosen by the Runner, not at random, so it is one more access on top
+    // of the limit the engine counts for a remote breach. During a breach
+    // of HQ or R&D the limit counts only hand or deck choices (CR 7.3.5).
     pruneDepartedCandidates(state);
     const alreadyCandidate = run.accessCandidates.includes(cardId);
     noteCandidateAdded(state, cardId);
     if (
       !alreadyCandidate &&
       run.randomAccessLimit !== null &&
-      !run.randomAccessLimitDeckOnly
+      !run.randomAccessLimitZoneOnly
     ) {
       run.randomAccessLimit += 1;
     }

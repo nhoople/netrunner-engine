@@ -12,6 +12,7 @@ import {
   createInitialState,
   CR,
   crDataPresent,
+  HQ_RANDOM_CANDIDATE,
   legalActions,
 } from "../../../src/index.js";
 import { instantiateCard } from "../../../src/cards/instantiateCard.js";
@@ -79,6 +80,13 @@ function accessing(
     const legal = legalActions(s);
     const next =
       legal.find((a) => a.type === "access_card" && a.cardId === cardId) ??
+      // HQ holds only `cardId`, so its random card is that one (CR 7.3.4a).
+      legal.find(
+        (a) =>
+          server === "hq" &&
+          a.type === "access_card" &&
+          a.cardId === HQ_RANDOM_CANDIDATE,
+      ) ??
       legal.find((a) => a.type === "continue_run") ??
       legal.find((a) => a.type === "pass_window");
     if (!next) {

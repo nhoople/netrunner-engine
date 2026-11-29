@@ -1135,6 +1135,8 @@ export const CR = {
   },
   playEvent: { number: "5.2.7e", id: "runner_basic_action_event" },
   hqAccess: { number: "7.4.1b", id: "rule_candidates_in_hq" },
+  /** The Runner accesses a random candidate from the Corp's hand (CR 7.3.4a). */
+  hqRandomCandidate: { number: "7.3.4a", id: "rule_candidates_breaching_hq" },
   rdAccess: { number: "7.4.1c", id: "rule_candidates_in_rnd" },
   archivesAccess: { number: "7.4.1d", id: "rule_candidates_in_archives" },
   prohibitionRemoved: { number: "7.4.2a", id: "rule_prohibition_removed" },

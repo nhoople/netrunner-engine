@@ -7,6 +7,7 @@
  * there are hidden from the Runner.
  * CR 7.3.4a: a card accessed from the Corp's hand is a random candidate.
  */
+import { HQ_RANDOM_CANDIDATE } from "../../../src/state/access/candidateZones.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -386,11 +387,23 @@ describe("shuffles and random picks use the seeded stream", () => {
       s = must(s, { type: "basic_run", serverId: "hq" });
       s = must(s, { type: "continue_run" });
       expect(s.timingKey).toBe("breach.awaitAccess");
-      const fromHand = (s.run?.accessCandidates ?? []).filter((id) =>
-        s.corp.hand.includes(id),
-      );
-      expect(fromHand).toHaveLength(1);
-      return fromHand[0]!;
+      // No card in HQ is a candidate by id until the Runner takes the
+      // random choice; the card is drawn then.
+      expect(
+        (s.run?.accessCandidates ?? []).filter((id) =>
+          s.corp.hand.includes(id),
+        ),
+      ).toEqual([]);
+      const took = applyAction(s, {
+        type: "access_card",
+        cardId: HQ_RANDOM_CANDIDATE,
+      });
+      if (!took.ok) throw new Error(took.error);
+      // The access can finish, and the run end, within the action: the
+      // result names the card drawn, for the host.
+      const drawn = took.accessedCardId;
+      expect(s.corp.hand).toContain(drawn);
+      return drawn!;
     }
     const seen = new Set<string>();
     for (let seed = 1; seed <= 30; seed += 1) seen.add(breached(seed));
