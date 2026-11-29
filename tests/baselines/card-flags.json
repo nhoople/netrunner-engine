@@ -24453,11 +24453,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/swap/swap.ts#installedOntoHost",
+          "site": "src/state/swap/swap.ts#rootAccepts",
           "kinds": []
         },
         {
-          "site": "src/state/swap/swap.ts#rootAccepts",
+          "site": "src/state/swap/swap.ts#swapLocationOf",
           "kinds": []
         },
         {

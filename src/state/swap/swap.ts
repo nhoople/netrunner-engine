@@ -78,7 +78,6 @@ function ordered(zone: ZoneId): boolean {
   return zone.endsWith(":ice") || zone === "corp:rd" || zone === "runner:stack";
 }
 
-
 /** Where `cardId` is, or null when it is not a card or not in its zone. */
 export function swapLocationOf(
   state: GameState,
