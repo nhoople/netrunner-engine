@@ -82,7 +82,8 @@ export interface UninstallOptions {
   /**
    * For a swap: the card's location in its destination's list
    * (`moveCard`'s `index`, CR 4.1.7), the place the other card left
-   * (CR 8.8.4). Not used for `"deck-top"` or `"deck-shuffle"`.
+   * (CR 8.8.4). With `"deck-bottom"` it is the exact place in the deck
+   * instead of the bottom. Not used for `"deck-top"` or `"deck-shuffle"`.
    */
   index?: number;
   /**

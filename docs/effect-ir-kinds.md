@@ -1703,7 +1703,7 @@ Card counts are from cards `v1.148.2` (2016 cards).
 | `swap_2_unrezzed_ice` | `cardIds?: string[]` | 1 | card, engine |
 | `swap_approached_ice_with_hq` | `replacementIceId: string` | 0 | engine |
 | `swap_approached_ice_with_hq_or_archives` | `replacementIceId: string` | 0 | engine |
-| `swap_cards` | `cardId: string`, `otherCardId: string`, `chooser?: "corp" \| "runner"`, `keepAdvancements?: boolean`, `then?: Effect` | 0 | engine |
+| `swap_cards` | `cardId: string`, `otherCardId: string`, `chooser?: "corp" \| "runner"`, `keepAdvancements?: boolean`, `then?: Effect`, `zones?: [ string, string ]` | 0 | engine |
 | `swap_drawn_card` | `drawnId: string`, `archivesId: string` | 0 | engine |
 | `swap_encounter_barrier_adjacent` | — | 1 | card |
 | `swap_hq_archives_per_advancement_on_self` | — | 1 | card |

@@ -141,8 +141,9 @@ export function followEncounteredIce(state: GameState, iceId: string): void {
 
 /**
  * Keep the Runner where they are through a swap (`swapCards`,
- * `state/swap/swap.ts`). Call before the swap moves any card, and call the
- * function it returns once both cards are in place.
+ * `state/swap/swap.ts`). Call before the swap moves any card, with the
+ * card being swapped out of play, and call the function it returns once
+ * both cards are in place.
  *
  * Ice that leaves its position by being swapped with another piece of ice
  * does not end that position (CR 6.2.4): the ice swapped in occupies it.
@@ -152,17 +153,23 @@ export function followEncounteredIce(state: GameState, iceId: string): void {
  * the swapped-out ice still ends (CR 6.2.7c): that mark is on the encounter
  * and stays. A run that ended meanwhile is left alone.
  */
-export function holdRunnerPositionThroughSwap(state: GameState): () => void {
+export function holdRunnerPositionThroughSwap(
+  state: GameState,
+  swappedOutId: string,
+): () => void {
   const run = state.run;
   if (!run) return () => {};
   const position = run.position;
   const positionVacated = run.positionVacated;
   const approachedIceUninstalled = run.approachedIceUninstalled;
+  // A forced encounter approaches one particular ice, not a position: when
+  // that ice is swapped out of play the forced approach ends (CR 6.2.7a).
+  const forcedOut = run.forceEncounterIceId === swappedOutId;
   return () => {
     if (state.run !== run) return;
     run.position = position;
     run.positionVacated = positionVacated;
-    run.approachedIceUninstalled = approachedIceUninstalled;
+    if (!forcedOut) run.approachedIceUninstalled = approachedIceUninstalled;
   };
 }
 

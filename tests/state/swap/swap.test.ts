@@ -31,6 +31,7 @@ import { iceAtRunnerPosition } from "../../../src/state/uninstallAndPosition/run
 import type { GameState } from "../../../src/state/types/game.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { CR } from "../../../src/timing/labels.js";
+import { moveCard } from "../../../src/state/zones.js";
 import {
   hostCard,
   playToRunnerAction,
@@ -275,6 +276,23 @@ describe("one card installed: it is uninstalled and the other installed in its p
     });
     expect(s.runner.installed).toContain("va-1");
     expect(s.runner.hand).toContain("ag-1");
+  });
+
+  it("a swap choice whose card has moved since does nothing: Aghora is not swapped with a deva that left the grip (CR 8.8.1)", () => {
+    const s = board();
+    putCard(s, "aghora", "runner:installed", { id: "ag-1" });
+    putCard(s, "vamadeva", "runner:grip", { id: "va-1" });
+    putCard(s, "sadyojata", "runner:grip", { id: "sa-1" });
+    evalEffect(
+      { state: s, sourceId: "ag-1" },
+      fx.do({ kind: "swap_with_grip_subtype", subtype: "deva" }),
+    );
+    expect(optionIds(s)).toEqual(["swap:va-1", "swap:sa-1"]);
+    // Vamadeva leaves the grip while the choice is open.
+    moveCard(s, "va-1", "runner:heap");
+    const t = choose(s, "swap:va-1");
+    expect(t.cards["ag-1"]?.zone).toBe("runner:installed");
+    expect(t.cards["va-1"]?.zone).toBe("runner:heap");
   });
 
   it("an installed card swapped out leaves its hosted cards to be trashed at the next checkpoint (CR 8.8.4b, 10.3.1g)", () => {

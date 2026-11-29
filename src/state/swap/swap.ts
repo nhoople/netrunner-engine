@@ -447,7 +447,7 @@ function swapIntoPlay(
   if (!state.previousCheckpointSnapshot) commitCheckpointSnapshot(state, null);
   removeCardFromCurrentZone(state, inn);
   endEffectsOnPreviousObject(state, inn);
-  const restorePosition = holdRunnerPositionThroughSwap(state);
+  const restorePosition = holdRunnerPositionThroughSwap(state, out);
   uninstallCard(state, out, uninstallDestinationFor(innAt.zone)!, {
     ...indexOption(innAt),
     faceup: outFaceup,

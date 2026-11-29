@@ -24,6 +24,12 @@ export type SwapPrimitive =
       keepAdvancements?: boolean;
       /** "If you do": what follows once the swap happened (CR 8.8.4b). */
       then?: Effect;
+      /**
+       * The zones the choice found the two cards in. When either card has
+       * moved since, the swap does nothing: the choice named those cards
+       * where they were.
+       */
+      zones?: [string, string];
     }
   /** Midori: may swap approached ice with ice from HQ (unrezzed), then Runner may jack out. */
   | { kind: "may_swap_approached_ice_with_hq" }

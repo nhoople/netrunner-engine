@@ -47,6 +47,7 @@ function installedIceIds(state: GameState): string[] {
 
 /** A choice option that swaps `cardId` and `otherCardId` (CR 8.8.1). */
 function swapOption(
+  state: GameState,
   id: string,
   label: string,
   cardId: string,
@@ -57,6 +58,8 @@ function swapOption(
     then?: Effect;
   } = {},
 ): ChoiceOption {
+  const a = state.cards[cardId]?.zone;
+  const b = state.cards[otherCardId]?.zone;
   return {
     id,
     label,
@@ -64,6 +67,7 @@ function swapOption(
       kind: "swap_cards",
       cardId,
       otherCardId,
+      ...(a && b ? { zones: [a, b] as [string, string] } : {}),
       ...(extra.chooser ? { chooser: extra.chooser } : {}),
       ...(extra.keepAdvancements ? { keepAdvancements: true } : {}),
       ...(extra.then ? { then: extra.then } : {}),
@@ -172,6 +176,7 @@ function swapWithOtherIceOptions(
     )
     .map((id) =>
       swapOption(
+        state,
         `${idPrefix}${id}`,
         `Swap with ${openCardName(state, id, chooser)}`,
         firstId,
@@ -189,6 +194,14 @@ export function applySwapKinds(
   const source = state.cards[sourceId];
   switch (action.kind) {
     case "swap_cards": {
+      const [zoneA, zoneB] = action.zones ?? [];
+      if (
+        (zoneA && state.cards[action.cardId]?.zone !== zoneA) ||
+        (zoneB && state.cards[action.otherCardId]?.zone !== zoneB)
+      ) {
+        log(state, `Swap — a chosen card has moved since; nothing is swapped.`);
+        return { ok: true };
+      }
       const result = swapCards(state, action.cardId, action.otherCardId, {
         sourceId,
         ...(action.chooser ? { chooser: action.chooser } : {}),
@@ -285,6 +298,7 @@ export function applySwapKinds(
           if (!canSwapCards(state, hqId, srvId)) continue;
           options.push(
             swapOption(
+              state,
               `yagi:${hqId}:${srvId}`,
               `Swap ${state.cards[hqId]!.title} (HQ) with ${state.cards[srvId]!.title}`,
               hqId,
@@ -339,6 +353,7 @@ export function applySwapKinds(
           if (!canSwapCards(state, rootId, otherId)) continue;
           options.push(
             swapOption(
+              state,
               `daruma:${rootId}:${otherId}`,
               `Swap ${state.cards[rootId]!.title} with ${state.cards[otherId]!.title}`,
               rootId,
@@ -392,6 +407,7 @@ export function applySwapKinds(
         chooser: "corp",
         options: hqIce.map((id) =>
           swapOption(
+            state,
             `swap-hq:${id}`,
             `Swap with ${state.cards[id]!.title} from HQ`,
             sourceId,
@@ -629,6 +645,7 @@ export function applySwapKinds(
           if (!canSwapCards(state, a, b)) continue;
           options.push(
             swapOption(
+              state,
               `swap:${a}:${b}`,
               `Swap ${state.cards[a]!.title} and ${state.cards[b]!.title}`,
               a,
@@ -702,6 +719,7 @@ export function applySwapKinds(
       }
       const options = grip.map((cardId) =>
         swapOption(
+          state,
           `swap:${cardId}`,
           `Swap with ${state.cards[cardId]!.title}`,
           sourceId,
@@ -830,6 +848,7 @@ export function applySwapKinds(
         chooser: "runner",
         options: corpScored.map((id) =>
           swapOption(
+            state,
             `tt-swap:${id}`,
             `Swap with ${state.cards[id]!.title}`,
             stolenId,
@@ -865,6 +884,7 @@ export function applySwapKinds(
         options: [
           ...hqAgendaAsset.map((id) =>
             swapOption(
+              state,
               `toshiyuki-swap:${id}`,
               `Swap with ${state.cards[id]!.title} from HQ`,
               sourceId,
@@ -893,6 +913,7 @@ export function applySwapKinds(
         for (const rId of runnerAgendas) {
           options.push(
             swapOption(
+              state,
               `swap:${cId}:${rId}`,
               `Swap ${state.cards[cId]!.title} ↔ ${state.cards[rId]!.title}`,
               cId,
@@ -976,6 +997,7 @@ export function applySwapKindsWhenSourceExists(
         chooser: "runner",
         options: neighbors.map((otherId) =>
           swapOption(
+            state,
             `surfer-swap:${otherId}`,
             `Swap with ${openCardName(state, otherId, "runner")}`,
             iceId,
@@ -1022,6 +1044,7 @@ export function applySwapKindsWhenSourceExists(
           if (!canSwapCards(state, hqId, archId)) continue;
           options.push(
             swapOption(
+              state,
               `allele:${hqId}:${archId}`,
               `Swap ${state.cards[hqId]!.title} ↔ ${state.cards[archId]!.title}`,
               hqId,
