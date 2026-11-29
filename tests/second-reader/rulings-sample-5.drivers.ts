@@ -195,9 +195,10 @@ function steelskinBuffer(r: Report, bufferFirst: boolean): void {
   s = go(
     raw(s, { type: "pass_window" }),
     settled,
+    // Option ids, with the card titles only for an order question.
     bufferFirst
       ? ["Buffer Drive", "batch-bottom", "draw"]
-      : ["Steelskin", "draw", "batch-bottom"],
+      : ["Steelskin Scarring", "draw", "batch-bottom"],
     (x) => {
       if (!x.pendingChoice) return undefined;
       debug("choice:", what(x));
@@ -1021,13 +1022,19 @@ export const drivers: Record<string, Driver> = {
     const wall = r.ids.get("Ice Wall")!;
     r.snap("steal", stolen);
     debug("wave:", what(stolen));
-    const asked =
-      Boolean(stolen.pendingChoice) &&
-      (hasOption(stolen, wall) ||
-        hasOption(stolen, "search") ||
-        hasOption(stolen, "accept"));
-    r.fact("legal(ability)", asked, "ability");
-    r.snap("ability", go(stolen, idle, ["search", "accept", wall], spy));
+    // A yes/no alone is not enough: Wave's ability counts as offered when a
+    // choice lists the ice or the search, or the ice ends up in HQ.
+    let listed = hasOption(stolen, wall) || hasOption(stolen, "search");
+    const s = go(stolen, idle, ["search", "accept", wall], (x) => {
+      if (hasOption(x, wall) || hasOption(x, "search")) listed = true;
+      return spy(x);
+    });
+    r.fact(
+      "legal(ability)",
+      listed || s.cards[wall]?.zone === "corp:hq",
+      "ability",
+    );
+    r.snap("ability", s);
   },
 
   "whitespace#1": (r) => whitespace(r, 9, false),
