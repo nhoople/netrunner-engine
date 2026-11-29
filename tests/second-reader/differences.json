@@ -655,14 +655,12 @@
           "PAD Campaign",
           "Flagship"
         ],
-        "engine": [
-          "PAD Campaign"
-        ]
+        "engine": []
       }
     ],
     "verdict": "engine-wrong",
     "rule": "6.9.5b",
-    "note": "After Otoroshi's access the Runner still breaches HQ and may access Flagship. Under Flagship the engine skips the breach.",
+    "note": "After Otoroshi's access the Runner still breaches HQ and may access Flagship. Under Flagship the engine skips the breach. Otoroshi's own access never happens either: the engine only makes PAD Campaign a candidate (the root of zahya-sadeghi-versatile-smuggler#2), which an earlier reading of the engine's log had counted as an access.",
     "area": "area 14"
   },
   {
@@ -672,7 +670,7 @@
       {
         "key": "breach::accessedCount",
         "expected": 4,
-        "engine": 1
+        "engine": 0
       },
       {
         "key": "breach::zone(Flagship)",
@@ -687,7 +685,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.9.5b",
-    "note": "With Flagship hosted on Cupellation its restriction ends and 2 cards from HQ become candidates. Under Flagship the engine skips the breach.",
+    "note": "With Flagship hosted on Cupellation its restriction ends and 2 cards from HQ become candidates. Under Flagship the engine skips the breach. Otoroshi's own access never happens either: the engine only makes the card a candidate (the root of zahya-sadeghi-versatile-smuggler#2), which an earlier reading of the engine's log had counted as an access.",
     "area": "area 14"
   },
   {
@@ -2549,5 +2547,340 @@
     "rule": "1.7.2b",
     "note": "The Runner is flatlined if their maximum hand size is below 0 at the start of their discard step. computeRunnerMaxHandSize (src/state/continuous/handSize.ts) never goes below 0, so 6 core damage reads 0, and the discard step has no flatline check: the Runner plays on.",
     "area": "area 16"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "sneakdoor-beta#1",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Crisium Grid"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.9.5b",
+    "note": "The same position as crisium-grid#4, and the root of 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful. Under Crisium Grid the engine skips the breach, so HQ is not breached after Sneakdoor Beta changes the server.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "sneakdoor-beta#2",
+    "observations": [
+      {
+        "key": "::run.outcome",
+        "expected": "neither",
+        "engine": "successful"
+      },
+      {
+        "key": "::accessed",
+        "expected": [
+          "PAD Campaign",
+          "Crisium Grid"
+        ],
+        "engine": [
+          "Hedge Fund"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.9.3d",
+    "note": "The same position as crisium-grid#5: Crisium Grid on Archives is a static ability, so 'declared successful' is never an expected effect and Sneakdoor Beta's 'would' condition is never met. The engine redirects to HQ before the Crisium Grid check, declares the run successful and breaches HQ.",
+    "area": "fidelity"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "sportsmetal-go-big-or-go-home#1",
+    "observations": [
+      {
+        "key": "::zone(Hedge Fund)",
+        "expected": "hq",
+        "engine": "rd"
+      },
+      {
+        "key": "::zone(PAD Campaign)",
+        "expected": "hq",
+        "engine": "rd"
+      },
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hostile Takeover",
+          "Ice Wall"
+        ],
+        "engine": [
+          "Hostile Takeover",
+          "Hedge Fund"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.3.7c",
+    "note": "Sportsmetal triggers whenever an agenda is scored or stolen. The engine never triggers it on a steal: fireOnAgendaScoredOrStolen (src/actions/score.ts) is passed the Runner's identity, the rig and the rezzed cards in servers, never the Corp's identity. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
+    "area": "area 10"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "sportsmetal-go-big-or-go-home#1#b",
+    "observations": [
+      {
+        "key": "::zone(Hedge Fund)",
+        "expected": "hq",
+        "engine": "rd"
+      },
+      {
+        "key": "::zone(PAD Campaign)",
+        "expected": "hq",
+        "engine": "rd"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.3.7c",
+    "note": "Same root as sportsmetal-go-big-or-go-home#1: the steal and The Twinning's accesses play as the ruling says, but Sportsmetal's choice is never offered, so the two cards already accessed stay in R&D.",
+    "area": "area 10"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "steelskin-scarring#3#b",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "8.4.5c",
+    "note": "Once the draw checkpoint is over, the cards set aside for a draw are added to the hand. Steelskin Scarring's 2 cards are set aside while the checkpoint opens Buffer Drive's choice; during a run chooseOption (src/actions/chooseOption.ts) returns before finishPendingDraw, so the cards never reach the grip and stay set aside after the run ends. The engine also offers the Runner no order between the two abilities.",
+    "area": "area 13"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "steelskin-scarring#4",
+    "observations": [
+      {
+        "key": "::runner.heap",
+        "expected": 3,
+        "engine": 4
+      },
+      {
+        "key": "::zone(Labor Rights)",
+        "expected": "removed",
+        "engine": "heap"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "note": "Labor Rights says to remove it from the game instead of trashing it. The engine reads that flag only for operations (src/actions/play.ts); trashPlayedEvent ignores it, so Labor Rights goes to the heap. Already filed by P1-l.",
+    "area": "area 1"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "stoneship-chart-room#2",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 6,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "5.7.2d",
+    "note": "Lat's 'when your discard phase ends' is met at step 5.7.2d, after the paid ability window of 5.7.2b. The engine checks it at the discard step, before that window, so the cards Stoneship Chart Room draws there do not count and Lat draws nothing. Already a skipped test in tests/rulings/rulings-resource.test.ts.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "tao-salonga-telepresence-magician#1",
+    "observations": [
+      {
+        "key": "on::accessed",
+        "expected": [
+          "Hostile Takeover",
+          "Hedge Fund"
+        ],
+        "engine": [
+          "Hostile Takeover",
+          "corp-fill-1"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.2.7d",
+    "note": "If the ice being encountered is swapped with ice in another position, the Runner stays with it and the run goes on from its new position. After Tāo Salonga swaps Shiro to HQ in the middle of its encounter, the engine keeps the run on R&D and breaches R&D. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
+    "area": "area 2"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "the-twinning#3",
+    "observations": [
+      {
+        "key": "::runner.credits",
+        "expected": 5,
+        "engine": 4
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.10.5a",
+    "note": "Recurring credits are placed on any card that has them when it becomes active, an identity included. programUseRecurringCreditsAvailable (src/state/keywordsAndCredits/runnerCredits.ts) reads only installed cards, so Ele \"Smoke\" Scovak's credit is never offered and the credit pool pays. Already a skipped test in tests/rulings/rulings-resource.test.ts.",
+    "area": "area 15"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "the-twinning#4",
+    "observations": [
+      {
+        "key": "::runner.credits",
+        "expected": 5,
+        "engine": 4
+      },
+      {
+        "key": "::counters(The Twinning,power)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.10.5a",
+    "note": "DJ Fenris gains the hosted identity's text, its recurring credit included. FENRIS_GAINS_TEXT_KEYS (src/state/setupAndEnd/additionalIdentities.ts) leaves the recurring credit out, so nothing on DJ Fenris can pay and The Twinning gets no counter. Already a skipped test in tests/rulings/rulings-resource.test.ts.",
+    "area": "area 15"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "the-twinning#6",
+    "observations": [
+      {
+        "key": "::legal(boost)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::counters(Flame-out,credit)",
+        "expected": 8,
+        "engine": 9
+      },
+      {
+        "key": "::counters(The Twinning,power)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "3.9.5d",
+    "note": "An icebreaker's strength ability can be used outside an encounter. Corroder's is limited to the encounter window in its card data, so the engine does not offer it with no run in progress. Already a skipped test in tests/rulings/rulings-resource.test.ts.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "thunder-art-gallery#1",
+    "observations": [
+      {
+        "key": "::runner.tags",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "::installed(Datasucker)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::runner.credits",
+        "expected": 8,
+        "engine": 9
+      },
+      {
+        "key": "::runner.clicks",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "10.8.6d",
+    "note": "The same root as 10.8.5.ex1#c: in a trace the Runner may spend credits to raise their link strength. Citadel Sanctuary's trace resolves at once with no chance to spend, so the tag stays and Thunder Art Gallery and Autoscripter never trigger.",
+    "area": "area 11"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "tranquilizer#3#b",
+    "observations": [
+      {
+        "key": "::rezzed(Ice Wall)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.2.8d",
+    "note": "The same position and driver as cookbook#1-b: the Runner orders their own simultaneous abilities, but the engine does not let Cookbook resolve first, so Tranquilizer never sees 3 counters and Ice Wall stays rezzed.",
+    "area": "fidelity"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "virtuoso#9",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "PAD Campaign",
+          "Ganked!",
+          "SanSan City Grid"
+        ],
+        "engine": [
+          "PAD Campaign",
+          "Ganked!"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.1.4b",
+    "note": "With no run in progress, 'End the run' ends only the forced encounter, and a breach already under way goes on. The engine treats it as ending a run and stops Virtuoso's breach of HQ, so the upgrade in the root is never accessed. Already a skipped test in tests/rulings/rulings-hardware.test.ts.",
+    "area": "area 14"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "zahya-sadeghi-versatile-smuggler#1",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Hedge Fund"
+        ],
+        "engine": [
+          "Hedge Fund",
+          "corp-fill-1"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "7.4.7a",
+    "note": "Same root as psych-mike#1: the topmost eligible card of R&D is a candidate in each breach. After Shiro's breach the run's own breach does not clear run.accessedCardIds, so refreshRdDeckCandidate (src/state/access/access.ts) skips Hedge Fund and offers the next card.",
+    "area": "area 8"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "zahya-sadeghi-versatile-smuggler#2",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "PAD Campaign"
+        ],
+        "engine": []
+      },
+      {
+        "key": "::runner.credits",
+        "expected": 6,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "7.1.1",
+    "note": "Otoroshi's subroutine has the Runner access the card when it resolves. access_installed_card (src/effects/access/accessKinds.ts) only makes the card a candidate; when Ice Wall then ends the run PAD Campaign is never accessed, so Zahya Sadeghi has nothing to pay for. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
+    "area": "area 8"
   }
 ]
