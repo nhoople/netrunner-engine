@@ -16,6 +16,7 @@ import {
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
+import { noteEncounterAnyIceAbilityUsed } from "../../state/run/encounterAbilityHooks.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { iceStrengthCannotBeLowered } from "../../cards/stubs.js";
@@ -664,6 +665,10 @@ export function applyContinuousKinds(
         ...gainedSubs,
         ...structuredClone(self.baseSubroutines),
       ];
+      // "For the remainder of this run" (CR 9.10.1): restored at run end.
+      if (!(state.run.lokiIceIds ?? []).includes(sourceId)) {
+        state.run.lokiIceIds = [...(state.run.lokiIceIds ?? []), sourceId];
+      }
       if (state.run.encounter?.iceId === sourceId) {
         resetEncounterBreaks(
           state.run.encounter,
@@ -1076,6 +1081,7 @@ export function applyContinuousKinds(
       if (!ice) return { ok: true };
       const run = state.run;
       if (!run) return { ok: true };
+      noteEncounterAnyIceAbilityUsed(state, sourceId);
       run.kgEncounterBonusSubtypes = run.kgEncounterBonusSubtypes ?? {};
       const list = run.kgEncounterBonusSubtypes[action.iceId] ?? [];
       if (!list.includes(action.subtype)) list.push(action.subtype);

@@ -45,7 +45,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.0");
+  assertCardsPinnedTag("v1.148.1");
 });
 
 function put(
@@ -747,14 +747,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "enigma", "en-1", "server:rd:ice");
     s.servers["hq"].ice = ["iw-1"];
     s.servers["rd"].ice = ["en-1"];
+    // With exactly 2 unrezzed pieces of ice there is nothing to choose.
     runKind(s, "resh-1", "swap_2_unrezzed_ice");
-    const after = applyAction(s, {
-      type: "choose_option",
-      optionId: "reshape:iw-1:en-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.servers["hq"].ice).toEqual(["en-1"]);
-    expect(after.state.servers["rd"].ice).toEqual(["iw-1"]);
+    expect(s.servers["hq"].ice).toEqual(["en-1"]);
+    expect(s.servers["rd"].ice).toEqual(["iw-1"]);
   });
 
   it("Recon Drone: spending X prevents X pending damage", () => {
@@ -5202,10 +5198,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.turn.injectionAttackBreakerBonus).toEqual({
+      sourceId: "inj-1",
       breakerId: "prog-1",
       amount: 2,
     });
-    // may_start_run then offers a server (applyAction starts the run).
+    // run_server then offers a server (applyAction starts the run).
     expect(after.state.pendingChoice || after.state.run).toBeTruthy();
   });
 
@@ -5516,7 +5513,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     if (!after.ok) throw new Error(after.error);
     expect(after.state.cards["ti-1"]?.hostId).toBe("nisei-1");
     expect(after.state.cards["nisei-1"]?.faceup).toBe(true);
-    expect(after.state.cards["nisei-1"]?.gainCreditsOnAdvance).toBe(1);
+    // The +1 on advance is the hosted card's own ability, not the agenda's.
+    expect(after.state.cards["nisei-1"]?.gainCreditsOnAdvance).toBeUndefined();
   });
 
   it("On the Lam: hosts on an installed resource as a condition", () => {

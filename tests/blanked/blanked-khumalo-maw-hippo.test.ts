@@ -14,6 +14,7 @@ import {
 import {
   maybeRipDeal,
   onAccessFinishedWithoutStealOrTrash,
+  noteSubroutineBrokenOnApIce,
   onFullBreak,
   onPassedAllIce,
   onProgramOrHardwareInstalled,
@@ -26,7 +27,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.0");
+  assertCardsPinnedTag("v1.148.1");
 });
 
 describe("blanked Maw / Hippo / Polyhistor (CR 9.12.1d)", () => {
@@ -134,16 +135,21 @@ describe("blanked Maw / Hippo / Polyhistor (CR 9.12.1d)", () => {
     s.cards["nk-1"] = ice;
     s.servers.hq.ice = ["nk-1"];
     s.runner.coreDamage = 0;
+    // The first AP subroutine broken does 1 net damage (CR 10.4.2a).
+    const netDone = () =>
+      s.pendingDamage?.type === "net" ||
+      s.log.some((line) => line.includes("net damage (AP subroutine broken)"));
 
-    onFullBreak(s, "nk-1");
-    expect(s.runner.coreDamage).toBeGreaterThan(0);
-
-    s.runner.coreDamage = 0;
-    s.turn.synthDnaFiredThisTurn = false;
-    s.turn.hippoFiredThisTurn = true;
-    suppressAbilities(s, synth.id);
-    onFullBreak(s, "nk-1");
+    noteSubroutineBrokenOnApIce(s, "nk-1");
+    expect(netDone()).toBe(true);
     expect(s.runner.coreDamage).toBe(0);
+
+    s.pendingDamage = null;
+    s.log = [];
+    s.turn.synthDnaFiredThisTurn = false;
+    suppressAbilities(s, synth.id);
+    noteSubroutineBrokenOnApIce(s, "nk-1");
+    expect(netDone()).toBe(false);
   });
 
   it("drops Rip Deal offer while blanked", () => {

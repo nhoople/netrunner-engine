@@ -815,9 +815,9 @@ export function applyCounterKinds(
     }
 
     case "may_spend_to_place_power": {
-      const maxGain = action.amount ?? 0;
-      if (maxGain <= 0) return { ok: true };
-      const maxSpend = Math.min(2, state.corp.credits, maxGain);
+      // NASX: "spend up to 2 credits", whatever the gain was (CR 1.2.1).
+      if ((action.amount ?? 0) <= 0) return { ok: true };
+      const maxSpend = Math.min(2, state.corp.credits);
       if (maxSpend <= 0) {
         log(state, `NASX — cannot spend to place power.`);
         return { ok: true };

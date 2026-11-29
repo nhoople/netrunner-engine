@@ -405,6 +405,12 @@ export function startRun(
       (id) => state.cards[id]?.type === "program",
     ).length;
     if (progCount <= spec.programsMax) {
+      // "all icebreakers have +2 strength during this run": one installed
+      // later in the run gets it too (CR 9.10.1, 1.2.1; noteInstalledThisTurn).
+      state.run.allIcebreakersStrengthBonus = {
+        createdBy: mods.runSourceId ?? state.runner.identityId,
+        amount: spec.bonus,
+      };
       for (const id of state.runner.installed) {
         const c = state.cards[id];
         if (!c) continue;
@@ -421,6 +427,19 @@ export function startRun(
         state,
         `Icebreakers +${spec.bonus} strength (≤${spec.programsMax} programs installed).`,
       );
+    }
+  }
+  // Injection Attack: the chosen icebreaker gets +2 strength during the run
+  // the event starts (CR 9.10.1).
+  const injection = state.turn.injectionAttackBreakerBonus;
+  if (injection && injection.sourceId === mods.runSourceId) {
+    state.turn.injectionAttackBreakerBonus = undefined;
+    if (state.runner.installed.includes(injection.breakerId)) {
+      addBreakerStrengthBoostThisRun(state, {
+        createdBy: injection.sourceId,
+        breakerId: injection.breakerId,
+        amount: injection.amount,
+      });
     }
   }
   if (mods.icebreakerStrengthBonusIfGripLte) {

@@ -387,6 +387,14 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
           const queueSuccessfulRun = (cardId: string): void => {
             const card = s.cards[cardId];
             if (!card?.onSuccessfulRun) return;
+            // The trigger condition names the server (CR 9.6.5c), so a run
+            // on another server neither meets it nor uses the turn's once.
+            if (
+              card.onSuccessfulRunOnServer &&
+              s.run!.attackedServerId !== card.onSuccessfulRunOnServer
+            ) {
+              return;
+            }
             if (
               card.onSuccessfulRunOncePerTurn &&
               s.turn.onSuccessfulRunFiredIds.includes(cardId)

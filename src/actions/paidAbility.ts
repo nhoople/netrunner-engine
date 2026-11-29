@@ -6,6 +6,7 @@ import { trashInterruptRelevant } from "../state/hostingAndTrash/trashPrevent.js
 import {
   paidAbilityBreakBlock,
   subroutinesBrokenByRunnerCount,
+  encounterFullyBrokenBy,
 } from "../state/turnAndActions/break.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
@@ -386,6 +387,17 @@ export function paidAbilityCostAndPayer(
     payer: paidAbilityPayer(state, card, ability),
     card,
   };
+}
+
+/**
+ * The Runner used a paid ability of an installed program during a run, so
+ * they used that program (CR 9.1.6; Cold Read).
+ */
+function noteProgramUsedThisRun(state: GameState, card: CardInstance): void {
+  const run = state.run;
+  if (!run || card.side !== "runner" || card.type !== "program") return;
+  const used = run.programsUsedThisRun ?? [];
+  if (!used.includes(card.id)) run.programsUsedThisRun = [...used, card.id];
 }
 
 export function usePaidAbility(
@@ -967,6 +979,15 @@ export function usePaidAbility(
       ]);
     }
   }
+  if (
+    ability.requireFullyBrokenBySourceThisEncounter &&
+    !encounterFullyBrokenBy(state.run?.encounter, cardId)
+  ) {
+    return fail(
+      "Ability requires this program to have fully broken the encountered ice.",
+      [CR.paidAbility],
+    );
+  }
   if (ability.requireSufferedCorpDamageThisTurn) {
     if (!state.turn.esSufferedCorpDamageThisTurn) {
       return fail(
@@ -1080,6 +1101,7 @@ export function usePaidAbility(
     markAbilityUsedThisEncounter(state, cardId, abilityId);
   }
 
+  noteProgramUsedThisRun(state, card);
   resolveGeistAfterTrashCost(state, card, cost);
   // The cost's checkpoint can open a choice for an ability it triggered
   // (Ob Superheavy Logistics' search when Alexa Belsky is trashed as a

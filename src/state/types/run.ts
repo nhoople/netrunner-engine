@@ -32,6 +32,19 @@ interface EncounterState {
    * `encounterFullyBrokenByRunner` (`turnAndActions/break.ts`).
    */
   notBrokenByRunner?: number[];
+  /**
+   * The card whose ability broke each subroutine the Runner broke, by
+   * subroutine index (`markSubroutineBroken`). Read only to find the object
+   * that fully broke the ice (CR 6.5.7b).
+   */
+  brokenBySource?: Record<number, string>;
+  /**
+   * Set the first time the Runner fully breaks the ice (CR 6.5.7a): the one
+   * card whose abilities broke every subroutine, or null when no single card
+   * did (CR 6.5.7b). It stays once set (CR 6.5.7d). Read through
+   * `encounterFullyBrokenBy` (`turnAndActions/break.ts`).
+   */
+  fullyBrokenBySource?: string | null;
   /** Breaker ids that broke a subroutine this encounter (Crypsis). */
   breakersThatBrokeThisEncounter?: string[];
   /**
@@ -225,6 +238,12 @@ export interface RunState {
    * subroutines; restore baseSubroutines at run end.
    */
   peepingTomIceIds?: string[];
+  /**
+   * Loki: ice that gained another ice's subtypes and subroutines "for the
+   * remainder of this run"; its printed ones are restored at run end
+   * (CR 9.10.1).
+   */
+  lokiIceIds?: string[];
   /** Card currently being accessed (awaiting steal/trash/no-action). */
   accessingCardId: string | null;
   /** Vikram 1.0: Runner cannot use programs for the remainder of this run. */
@@ -282,6 +301,17 @@ export interface RunState {
   }>;
   /** Breaker ids that broke a subroutine this run (Mayfly). */
   breakersThatBroke?: string[];
+  /**
+   * Installed programs whose paid ability the Runner used during this run,
+   * pumps included (Cold Read; CR 9.1.6: using an ability uses its source).
+   */
+  programsUsedThisRun?: string[];
+  /**
+   * Mass-Driver fully broke a piece of ice: the first N subroutines of the
+   * next encounter this run do not resolve. Lives on the run, so it ends
+   * with it (CR 9.10.1).
+   */
+  massDriverSkipSubsNextEncounter?: number;
   /** True once the Runner has begun breach of the attacked server this run. */
   breached?: boolean;
   /**
@@ -433,6 +463,11 @@ export interface RunState {
   /** Helheim Servers: +strength on ice protecting serverId until end of run. */
   helheimServerStrengthBonus?: Partial<Record<ServerId, number>>;
   /** Lean and Mean: icebreaker strength bonus if programs ≤ max at run start. */
+  /**
+   * Lean and Mean: every icebreaker has +N strength during this run, one
+   * installed after the run began included (CR 9.10.1, 1.2.1).
+   */
+  allIcebreakersStrengthBonus?: { createdBy: string; amount: number };
   icebreakerStrengthBonusIfInstalledProgramsLte?: {
     programsMax: number;
     bonus: number;

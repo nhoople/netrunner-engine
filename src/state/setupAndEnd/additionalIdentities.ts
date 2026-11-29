@@ -21,6 +21,7 @@ const FENRIS_GAINS_TEXT_KEYS = [
   "onTurnBegin",
   "onSuccessfulRun",
   "onSuccessfulRunOncePerTurn",
+  "onSuccessfulRunOnServer",
   "paidAbilities",
   "firstIceRezCostIncrease",
   "onTakeTagsWhenUntagged",

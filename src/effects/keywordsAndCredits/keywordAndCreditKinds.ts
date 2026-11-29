@@ -12,6 +12,7 @@ import {
 import { noteCorpSpentAgendaCounters } from "../../state/keywordsAndCredits/costs.js";
 import { CR } from "../../timing/labels.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import {
   offerMayChargeCard,
@@ -461,7 +462,9 @@ export function applyKeywordAndCreditKinds(
     case "jarogniew_load_power_equal_tags_plus_3": {
       const source = state.cards[sourceId];
       if (!source) return { ok: true };
-      const n = (state.runner.tags ?? 0) + 3;
+      // "the number of tags you have" counts tags the Runner is considered
+      // to have (CR 1.9.4; MCA Informant).
+      const n = effectiveRunnerTags(state) + 3;
       source.powerCounters = n;
       log(state, `${source.title} — load ${n} power (tags+3).`);
       return { ok: true };
@@ -480,7 +483,9 @@ export function applyKeywordAndCreditKinds(
           effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
         },
       ];
-      if ((state.runner.tags ?? 0) >= 2) {
+      // "at least 2 tags" counts tags the Runner is considered to have
+      // (CR 10.5.1).
+      if (effectiveRunnerTags(state) >= 2) {
         options.unshift({
           id: "meat7",
           label: "Do 7 meat damage (instead of gaining 7¢)",
@@ -494,6 +499,19 @@ export function applyKeywordAndCreditKinds(
     case "choose_x_and_load_power": {
       const source = state.cards[sourceId];
       if (!source) return { ok: true };
+      // Bug Out Bag: X is the X paid to install it (CR 8.5.11b), so its
+      // counters are placed with no second choice or payment.
+      if (source.installCostXPaid !== undefined) {
+        source.powerCounters =
+          (source.powerCounters ?? 0) + source.installCostXPaid;
+        log(
+          state,
+          `${source.title} — place ${source.installCostXPaid} power (X paid to install).`,
+        );
+        // The X belongs to that install only (CR 8.5.11b).
+        source.installCostXPaid = undefined;
+        return { ok: true };
+      }
       const max = state.runner.credits;
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let x = 0; x <= max; x++) {
@@ -584,15 +602,21 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "o2_shortage_runner_may_trash_random_grip_or_corp_gains_clicks": {
+      // With an empty grip the Runner cannot trash a card, so they do not,
+      // and the Corp gains the clicks (CR 1.16.11b, 1.2.1).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
         options: [
-          {
-            id: "o2-trash",
-            label: "Trash 1 card from grip at random",
-            effect: fx.do({ kind: "trash_shortage_random_grip" }),
-          },
+          ...(state.runner.hand.length > 0
+            ? [
+                {
+                  id: "o2-trash",
+                  label: "Trash 1 card from grip at random",
+                  effect: fx.do({ kind: "trash_shortage_random_grip" }),
+                },
+              ]
+            : []),
           {
             id: "o2-decline",
             label: "Decline (Corp gains [click][click])",
@@ -664,12 +688,12 @@ export function applyKeywordAndCreditKinds(
         (id) => state.cards[id]?.type === t,
       ).length;
       const gainAmt = remaining * 2;
-      state.corp.credits += gainAmt;
       log(
         state,
-        `Biased Reporting — Corp gains ${gainAmt}¢ (${remaining} ${t}(s) remain) → ${state.corp.credits}¢.`,
+        `Biased Reporting — Corp gains ${gainAmt}¢ (${remaining} ${t}(s) remain).`,
       );
-      return { ok: true };
+      // A card ability's gain goes through the gain procedure (NASX sees it).
+      return grantAbilityCredits(ctx, "corp", gainAmt);
     }
     case "gain_credits_equal_to_last_purged_viruses": {
       const n = state.turn.lastVirusCountersPurged ?? 0;

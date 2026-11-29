@@ -25,7 +25,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.0");
+  assertCardsPinnedTag("v1.148.1");
 });
 
 describe("blanked GPI / Engolo / Comet (CR 9.12.1d)", () => {
@@ -118,12 +118,16 @@ describe("blanked GPI / Engolo / Comet (CR 9.12.1d)", () => {
     s.runner.installed = ["mir-1"];
     s.run = runState("rd", "success", { successful: true, breached: true });
 
+    // Mirror offers the replacement as a choice (CR 9.6.9, 1.14.5).
     onSuccessfulRunEnded(s);
-    expect(mirror.recurringCredits).toBe(1);
+    expect((s.pendingChoice?.options ?? []).map((o) => o.id)).toContain(
+      "decl:mirror:mir-1",
+    );
 
-    mirror.recurringCredits = 0;
+    s.pendingChoice = null;
     suppressAbilities(s, mirror.id);
     onSuccessfulRunEnded(s);
+    expect(s.pendingChoice).toBeNull();
     expect(mirror.recurringCredits).toBe(0);
   });
 

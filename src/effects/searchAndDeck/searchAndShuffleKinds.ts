@@ -9,7 +9,7 @@ import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { revealCards } from "../../state/visibility/reveal.js";
-import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
+import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import {
   uninstallCard,
@@ -20,7 +20,7 @@ import { shuffleCorpRdAfterSearch } from "./searchAndArrange.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { corpCanInstallByAbility } from "../install/corpAbilityInstall.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
-import { enterSetAside } from "../../state/zones.js";
+import { enterSetAside, moveCard } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import { bmCounter, setBmCounter } from "./deckOrderKinds.js";
 import { getCardDef } from "../../cards/load.js";
@@ -634,7 +634,7 @@ export function applySearchAndShuffleKinds(
           label:
             n === 0
               ? "Decline (shuffle all HQ into R&D)"
-              : `Pay ${n * 2}¢: trash ${n} random HQ instead of shuffling`,
+              : `Pay ${n * 2}¢: ${n} random HQ card(s) stay in HQ`,
           effect: fx.do({
             kind: "shuffle_resolve",
             amount: n,
@@ -646,72 +646,30 @@ export function applySearchAndShuffleKinds(
     }
 
     case "shuffle_resolve": {
-      const prevent = action.amount ?? 0;
-      const hq = [...state.corp.hand];
-      if (prevent > 0) {
-        const cost = prevent * 2;
-        if (state.runner.credits < cost) {
-          log(state, `Alexa Belsky — Runner cannot afford prevent.`);
-        } else {
-          subtractRunnerCreditPool(state, cost);
-          // Trash prevent random cards from HQ instead of shuffling them.
-          const shuffled = [...hq];
-          for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(random(state) * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
-          }
-          const toTrash = shuffled.slice(0, prevent);
-          const toShuffle = shuffled.slice(prevent);
-          for (const id of toTrash) {
-            // Not visible to the Runner when trashed: facedown (CR 4.4.6b).
-            trashCard(state, id, { by: controllerOf(state, sourceId) });
-            const c = state.cards[id];
-            if (c) {
-              c.faceup = false;
-            }
-          }
-          for (const id of toShuffle) {
-            state.corp.hand = state.corp.hand.filter((x) => x !== id);
-            state.corp.deck.unshift(id);
-            const c = state.cards[id];
-            if (c) {
-              c.zone = "corp:rd";
-              c.faceup = false;
-            }
-          }
-          // Shuffle R&D
-          for (let i = state.corp.deck.length - 1; i > 0; i--) {
-            const j = Math.floor(random(state) * (i + 1));
-            [state.corp.deck[i], state.corp.deck[j]] = [
-              state.corp.deck[j]!,
-              state.corp.deck[i]!,
-            ];
-          }
-          log(
-            state,
-            `Alexa Belsky — Runner pays ${cost}¢; trash ${toTrash.length}; shuffle ${toShuffle.length} into R&D.`,
-          );
-          return { ok: true };
-        }
+      // Alexa Belsky (CR 1.2.1): for every 2 credits the Runner pays, 1
+      // random HQ card is prevented from being shuffled into R&D, so it
+      // stays in HQ. The rest of HQ is shuffled into R&D.
+      let prevent = Math.min(action.amount ?? 0, state.corp.hand.length);
+      if (prevent > 0 && state.runner.credits < prevent * 2) {
+        log(state, `Alexa Belsky — Runner cannot afford prevent.`);
+        prevent = 0;
       }
-      // Shuffle all HQ into R&D
-      for (const id of hq) {
-        state.corp.hand = state.corp.hand.filter((x) => x !== id);
-        state.corp.deck.unshift(id);
-        const c = state.cards[id];
-        if (c) {
-          c.zone = "corp:rd";
-          c.faceup = false;
-        }
+      if (prevent > 0) subtractRunnerCreditPool(state, prevent * 2);
+      const order = [...state.corp.hand];
+      shuffleInPlace(state, order);
+      const kept = new Set(order.slice(0, prevent));
+      const toShuffle = order.filter((id) => !kept.has(id));
+      for (const id of toShuffle) {
+        moveCard(state, id, "corp:rd");
+        state.cards[id]!.faceup = false;
       }
-      for (let i = state.corp.deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random(state) * (i + 1));
-        [state.corp.deck[i], state.corp.deck[j]] = [
-          state.corp.deck[j]!,
-          state.corp.deck[i]!,
-        ];
-      }
-      log(state, `Alexa Belsky — shuffle ${hq.length} HQ card(s) into R&D.`);
+      shuffleInPlace(state, state.corp.deck);
+      log(
+        state,
+        prevent > 0
+          ? `Alexa Belsky — Runner pays ${prevent * 2}¢; ${kept.size} card(s) stay in HQ; shuffle ${toShuffle.length} into R&D.`
+          : `Alexa Belsky — shuffle ${toShuffle.length} HQ card(s) into R&D.`,
+      );
       return { ok: true };
     }
 

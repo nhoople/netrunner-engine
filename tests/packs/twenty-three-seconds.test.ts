@@ -18,7 +18,7 @@ describe("twenty-three-seconds", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.0");
+      assertCardsPinnedTag("v1.148.1");
     });
 
     describe("23 Seconds v1.122.0 set-complete", () => {
@@ -70,7 +70,7 @@ describe("twenty-three-seconds", () => {
         ).toBe(true);
         expect(
           getCardDef("nbn-controlling-the-message")
-            .onFirstCorpCardTrashEachTurn,
+            .onFirstInstalledCorpCardTrashEachTurn,
         ).toBeTruthy();
         expect(
           getCardDef("crisis-management").onTurnBeginIfRunnerTagged,

@@ -18,7 +18,11 @@ export interface TurnBookkeeping {
   /** True after a run is declared unsuccessful this turn (John Masanori). */
   unsuccessfulRunThisTurn: boolean;
   /** Injection Attack: pending breaker strength bonus for the run started by the event. */
-  injectionAttackBreakerBonus?: { breakerId: string; amount: number };
+  injectionAttackBreakerBonus?: {
+    sourceId: string;
+    breakerId: string;
+    amount: number;
+  };
   /** Hyoubu Research Facility used its first-reveal gain this turn. */
   hyoubuSecretSpendGainUsedThisTurn: boolean;
   /** Runner's revealed secret spend from the most recent psi resolution. */
@@ -920,8 +924,6 @@ export interface TurnBookkeeping {
   daredevilDrawMetPending: boolean;
   /** Daredevil: first run draw used this turn. */
   daredevilDrawUsedThisTurn?: boolean;
-  /** Mass-Driver: next encounter first N subs do not resolve. */
-  massDriverSkipSubsNextEncounter?: number;
   /** Charlatan: armed for first-approach pay-to-bypass this run. */
   charlatanArmed?: boolean;
   /** Careful Planning: card ids that cannot be rezzed this turn. */
@@ -968,6 +970,10 @@ export interface TurnBookkeeping {
   runnerTrashedCorpCardThisTurn: boolean;
   /** Hangeki: Runner trashed a Corp card during their previous turn. */
   runnerTrashedCorpCardLastTurn: boolean;
+  /** Hellion Beta Test: the Runner trashed a card they were accessing this turn. */
+  runnerTrashedAccessedCardThisTurn?: boolean;
+  /** Hellion Beta Test: the Runner trashed a card they were accessing during their previous turn. */
+  runnerTrashedAccessedCardLastTurn?: boolean;
   /** Epiphany-class: first Runner steal/trash already marked this turn. */
   firstRunnerStoleOrTrashedUsedThisTurn: boolean;
   /**
@@ -1236,8 +1242,12 @@ export interface TurnBookkeeping {
   tungstenBreakCreditUsedThisTurn: boolean;
   /** Stick and Poke: first-encounter gained subroutine already used this turn. */
   stickAndPokeUsedThisTurn: boolean;
-  /** Null / Panchatantra: the once-per-turn encounter ability already fired. */
-  encounterAnyIceHookFiredThisTurn?: boolean;
+  /**
+   * Null / Panchatantra: cards whose once-per-turn encounter ability was
+   * used this turn. It is used only when its optional part is carried out
+   * (CR 9.6.9d, 9.1.6b); a decline leaves it for the next encounter.
+   */
+  encounterAnyIceUsedIds?: string[];
   /** The damage trashing grip cards right now (I've Had Worse). */
   gripTrashDamageType?: string;
   /** Scrubbed: the Runner has encountered a piece of ice this turn. */
@@ -1303,6 +1313,8 @@ export interface TurnBookkeeping {
   firstTrashMatchingRunnerIdentityFactionMetPending: boolean;
   /** Reaver: first installed-card trash already drew this turn. */
   mlReaverDrawUsedThisTurn: boolean;
+  /** Reaver: the Runner has trashed an installed card this turn (CR 9.3.2b). */
+  runnerTrashedInstalledCardThisTurn?: boolean;
   /**
    * Reaver: first installed-card trash this turn met since previous
    * checkpoint; marked pending at the next 10.3.1a (phase 3).

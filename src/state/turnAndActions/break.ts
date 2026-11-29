@@ -48,6 +48,7 @@ import {
   serverIdForIce,
 } from "../../cards/stubs.js";
 import { CR } from "../../timing/labels.js";
+import { noteSubroutineBrokenOnApIce } from "../cardFlags/cardDeclarations.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import type { PaidAbility } from "../types/abilities.js";
@@ -260,11 +261,47 @@ export function markSubroutineNotBrokenByRunner(
 export function markSubroutineBrokenByRunner(
   enc: Encounter,
   index: number,
+  sourceId?: string | null,
 ): void {
   enc.broken[index] = true;
   if (enc.notBrokenByRunner?.includes(index)) {
     enc.notBrokenByRunner = enc.notBrokenByRunner.filter((i) => i !== index);
   }
+  if (sourceId) {
+    enc.brokenBySource = { ...enc.brokenBySource, [index]: sourceId };
+  } else if (enc.brokenBySource?.[index] !== undefined) {
+    const rest = { ...enc.brokenBySource };
+    delete rest[index];
+    enc.brokenBySource = rest;
+  }
+  noteFullBreakObject(enc);
+}
+
+/**
+ * The first time every subroutine is broken by the Runner (CR 6.5.7a),
+ * record the one card whose abilities broke them all, or null (CR 6.5.7b).
+ * The record stays when the ice later gains subroutines (CR 6.5.7d).
+ */
+function noteFullBreakObject(enc: Encounter): void {
+  if (enc.fullyBrokenBySource !== undefined) return;
+  if (enc.broken.length === 0 || !allSubroutinesBrokenByRunner(enc)) return;
+  const sources = new Set(
+    enc.broken.map((_, i) => enc.brokenBySource?.[i] ?? null),
+  );
+  const [only] = [...sources];
+  enc.fullyBrokenBySource = sources.size === 1 && only ? only : null;
+}
+
+/**
+ * `cardId` fully broke the encountered ice: the Runner fully broke it and
+ * every subroutine was broken using that card's abilities (CR 6.5.7b). Ice
+ * with no subroutines is fully broken by no object (CR 6.5.7c).
+ */
+export function encounterFullyBrokenBy(
+  enc: Encounter | null | undefined,
+  cardId: string,
+): boolean {
+  return Boolean(enc && enc.fullyBrokenBySource === cardId);
 }
 
 /**
@@ -287,6 +324,7 @@ export function markRemainingSubroutinesNotBrokenByRunner(
 export function resetEncounterBreaks(enc: Encounter, count: number): void {
   enc.broken = Array.from({ length: count }, () => false);
   enc.notBrokenByRunner = undefined;
+  enc.brokenBySource = undefined;
 }
 
 /**
@@ -299,8 +337,17 @@ export function shiftEncounterBreaks(
   at: number,
   delta: number,
 ): void {
-  if (!enc.notBrokenByRunner?.length) return;
   const removedEnd = delta < 0 ? at - delta : at;
+  if (enc.brokenBySource) {
+    const moved: Record<number, string> = {};
+    for (const [key, source] of Object.entries(enc.brokenBySource)) {
+      const i = Number(key);
+      if (i >= at && i < removedEnd) continue;
+      moved[i >= at ? i + delta : i] = source;
+    }
+    enc.brokenBySource = moved;
+  }
+  if (!enc.notBrokenByRunner?.length) return;
   enc.notBrokenByRunner = enc.notBrokenByRunner
     .filter((i) => i < at || i >= removedEnd)
     .map((i) => (i >= at ? i + delta : i));
@@ -308,6 +355,11 @@ export function shiftEncounterBreaks(
 
 /** The encountered ice now has `length` subroutines: drop marks past the end. */
 export function trimEncounterBreaks(enc: Encounter, length: number): void {
+  if (enc.brokenBySource) {
+    enc.brokenBySource = Object.fromEntries(
+      Object.entries(enc.brokenBySource).filter(([i]) => Number(i) < length),
+    );
+  }
   if (!enc.notBrokenByRunner?.length) return;
   enc.notBrokenByRunner = enc.notBrokenByRunner.filter((i) => i < length);
 }
@@ -538,8 +590,12 @@ export function markSubroutineBroken(
   ) {
     enc.exemptPrintedBreaks = (enc.exemptPrintedBreaks ?? 0) + 1;
   }
-  markSubroutineBrokenByRunner(enc, index);
+  markSubroutineBrokenByRunner(enc, index, sourceId);
+  if (!countingBreaks) noteSubroutineBrokenOnApIce(state, enc.iceId);
 }
+
+/** True while `breakableCount` tries breaks it then undoes: no triggers. */
+let countingBreaks = false;
 
 /**
  * How many subroutines this source could break now, one after another, under
@@ -551,10 +607,20 @@ export function breakableCount(state: GameState, sourceId: string): number {
   const broken = [...enc.broken];
   const notByRunner = enc.notBrokenByRunner;
   const exempt = enc.exemptPrintedBreaks;
-  const n = breakNextSubroutines(state, sourceId, Infinity).length;
+  const bySource = enc.brokenBySource;
+  const fullBy = enc.fullyBrokenBySource;
+  countingBreaks = true;
+  let n: number;
+  try {
+    n = breakNextSubroutines(state, sourceId, Infinity).length;
+  } finally {
+    countingBreaks = false;
+  }
   enc.broken = broken;
   enc.notBrokenByRunner = notByRunner;
   enc.exemptPrintedBreaks = exempt;
+  enc.brokenBySource = bySource;
+  enc.fullyBrokenBySource = fullBy;
   return n;
 }
 

@@ -547,8 +547,10 @@ export function applyHostedCardKinds(
       hostCard(state, source.id, agendaId, { installed: true });
       source.zone = `hosted:${agendaId}`;
       source.faceup = true;
-      // Copy onAdvance onto host path via hosted cards; also set gainCreditsOnAdvance.
-      agenda.gainCreditsOnAdvance = (agenda.gainCreditsOnAdvance ?? 0) + 1;
+      // "Whenever you advance host agenda, gain 1 credit" is the hosted
+      // card's own advance ability, which advanceCard resolves from the
+      // hosted cards; nothing is added to the agenda, so the gain is 1
+      // and ends when Transparency Initiative leaves (CR 1.2.1).
       log(
         state,
         `Transparency Initiative — host on ${agenda.title} (public; +1¢ on advance).`,

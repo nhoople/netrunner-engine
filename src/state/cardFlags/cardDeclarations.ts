@@ -13,6 +13,10 @@ import type { ServerId } from "../types/servers.js";
 import type { Side } from "../types/shared.js";
 import { runnerWinsOnEmptyRnd } from "../setupAndEnd/emptyRnd.js";
 import { CR } from "../../timing/labels.js";
+import { openCardName } from "../visibility/seatVisibility.js";
+import { beginExpose, exposeLegalTargets } from "../visibility/expose.js";
+import { resolveIceSubtypes } from "../continuous/continuousEffects.js";
+import { dealDamage } from "../damageAndPrevention/damage.js";
 import { fx } from "../../effects/ir/fx.js";
 import { startTrace } from "../turnAndActions/trace.js";
 import { memoryLimit, usedMemory } from "../turnAndActions/turn.js";
@@ -241,11 +245,25 @@ export function noteApproachIce(state: GameState, iceId: string): void {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card?.mayExposeApproachedIceThenMayTrashSelfToJackOut) continue;
+    // Only installed unrezzed ice can be exposed (CR 1.21.4): on rezzed ice
+    // (or a server whose cards cannot be exposed) only the jack-out is left.
+    if (!exposeLegalTargets(state).includes(iceId)) {
+      if (
+        offer(state, id, "runner", [
+          { id: `decl:gpi-jack:${id}`, label: "Trash GPI Net Tap to jack out" },
+          { id: "decl:decline", label: "Continue" },
+        ])
+      ) {
+        return;
+      }
+      continue;
+    }
     if (
       offer(state, id, "runner", [
         {
           id: `decl:gpi-expose:${id}:${iceId}`,
-          label: `Expose ${ice?.title ?? "ice"}`,
+          // Named by position: the ice may be facedown (CR 10.2.2a).
+          label: `Expose ${openCardName(state, iceId, "runner")}`,
         },
         { id: `decl:gpi-skip:${id}`, label: "Decline" },
       ])
@@ -305,11 +323,21 @@ export function onSuccessfulRunEnded(state: GameState): void {
       if (abilitiesSuppressed(state, id)) continue;
       const card = state.cards[id];
       if (!card?.onSuccessfulRdRunMayReplaceSpentRecurringCredit) continue;
-      if ((card.recurringCredits ?? 0) < (card.recurringCreditsMax ?? 0)) {
-        card.recurringCredits = (card.recurringCredits ?? 0) + 1;
-        log(state, `${card.title} — replace 1 spent recurring credit.`);
-        break;
-      }
+      // Mirror: "you may replace 1 spent recurring credit" on any of your
+      // cards that has spent one (CR 9.6.9: optional; 1.14.5: you choose).
+      const spent = state.runner.installed.filter((cid) => {
+        const c = state.cards[cid];
+        return (c?.recurringCredits ?? 0) < (c?.recurringCreditsMax ?? 0);
+      });
+      if (spent.length === 0) continue;
+      offer(state, id, "runner", [
+        ...spent.map((cid) => ({
+          id: `decl:mirror:${cid}`,
+          label: `Replace 1 spent recurring credit on ${state.cards[cid]!.title}`,
+        })),
+        { id: "decl:decline", label: "Decline" },
+      ]);
+      break;
     }
   }
   const remote = server?.kind === "remote";
@@ -452,12 +480,15 @@ export function onIceRezzed(state: GameState, iceId: string): void {
       const card = state.cards[id];
       if (!card?.rezzed || !card.mayMoveAnyAdvancementsFromSelfToRezzedIce)
         continue;
-      if ((card.advancementCounters ?? 0) <= 0) continue;
+      const held = card.advancementCounters ?? 0;
+      if (held <= 0) continue;
+      // Anson Rose: the Corp may move any number of its advancement
+      // tokens to the rezzed ice (CR 1.2.1, 9.6.9).
       offer(state, id, "corp", [
-        {
-          id: `decl:anson:${id}:${iceId}`,
-          label: `Move advancements to ${ice.title}`,
-        },
+        ...Array.from({ length: held }, (_, i) => ({
+          id: `decl:anson:${id}:${iceId}:${i + 1}`,
+          label: `Move ${i + 1} advancement token${i === 0 ? "" : "s"} to ${ice.title}`,
+        })),
         { id: "decl:decline", label: "Decline" },
       ]);
       return;
@@ -537,19 +568,30 @@ export function onAccessed(state: GameState, cardId: string): void {
   }
 }
 
+/**
+ * MaW: "The first time each turn you access a card not in Archives and do
+ * not steal or trash it". Called as each access completes (CR 7.2.4): a
+ * card still out of Archives and out of the Runner's score area was not
+ * accessed in Archives, stolen or trashed. Only the first such access each
+ * turn meets the condition, MaW installed or not (CR 9.3.2b).
+ */
 export function onAccessFinishedWithoutStealOrTrash(
   state: GameState,
   cardId: string,
 ): void {
   const card = state.cards[cardId];
-  if (!card || card.zone === "corp:archives" || state.turn.mawFiredThisTurn)
+  if (
+    !card ||
+    card.zone === "corp:archives" ||
+    card.zone === "runner:score" ||
+    state.turn.mawFiredThisTurn
+  )
     return;
-  if (state.run?.breachStoleOrTrashed) return;
+  state.turn.mawFiredThisTurn = true;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     const maw = state.cards[id];
     if (!maw?.mawFirstAccessNotArchivesNoStealOrTrashForceCorpTrashHq) continue;
-    state.turn.mawFiredThisTurn = true;
     const hq = [...state.corp.hand];
     if (hq.length === 0) {
       log(state, `${maw.title} — HQ is empty.`);
@@ -560,6 +602,13 @@ export function onAccessFinishedWithoutStealOrTrash(
     // "Force the Corp to trash": the Corp carries it out (CR 1.14.5).
     // Not visible to the Runner when trashed: facedown (CR 4.4.6b).
     trashCard(state, pick, { by: "corp" });
+    // MaW resolves mid-breach: a candidate that leaves the breached server
+    // ceases to be a candidate (CR 7.4.5).
+    if (state.run) {
+      state.run.accessCandidates = state.run.accessCandidates.filter(
+        (cid) => cid !== pick,
+      );
+    }
     log(state, `${maw.title} — Corp trashes 1 card from HQ at random.`);
     return;
   }
@@ -572,15 +621,23 @@ export function maybeRipDeal(state: GameState): void {
     (id) => state.cards[id]?.zone === "corp:hq",
   );
   if (hqIds.length === 0) return;
-  for (const id of state.runner.installed) {
+  // Rip Deal is the run event in the play area, not an installed card: it
+  // is active while it resolves (CR 1.8.3a, 3.7.1). "That many" is the
+  // number of HQ cards the Runner may access (CR 7.3.5).
+  const allowed = Math.min(run.randomAccessLimit ?? hqIds.length, hqIds.length);
+  const sources = [
+    ...(run.runSourceId ? [run.runSourceId] : []),
+    ...state.runner.installed,
+  ];
+  for (const id of new Set(sources)) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card?.ripDealHeapInsteadOfHqAccess) continue;
     if (state.runner.discardPile.length === 0) continue;
     offer(state, id, "runner", [
       {
-        id: `decl:rip:${id}:${hqIds.length}`,
-        label: `Add ${hqIds.length} from the heap to the grip`,
+        id: `decl:rip:${id}:${allowed}`,
+        label: `Add ${allowed} from the heap to the grip`,
       },
       { id: "decl:decline", label: "Access HQ" },
     ]);
@@ -588,30 +645,42 @@ export function maybeRipDeal(state: GameState): void {
   }
 }
 
-export function onFullBreak(state: GameState, iceId: string): void {
+/**
+ * Synth DNA Modification: "The first time a subroutine on a piece of AP ice
+ * is broken each turn, do 1 net damage." Called whenever the Runner breaks
+ * a subroutine. Only the turn's first AP break meets it, whether or not the
+ * asset was rezzed then (CR 9.3.2b), and the damage is net damage through
+ * the damage procedure (CR 10.4.2a).
+ */
+export function noteSubroutineBrokenOnApIce(
+  state: GameState,
+  iceId: string,
+): void {
   const ice = state.cards[iceId];
   if (
-    ice &&
-    (ice.subtypes ?? []).some((s) => s.toLowerCase() === "ap") &&
-    !state.turn.synthDnaFiredThisTurn
+    !ice ||
+    !resolveIceSubtypes(state, iceId).some((s) => s.toLowerCase() === "ap")
   ) {
-    for (const server of Object.values(state.servers)) {
-      for (const id of [...server.root, ...server.ice]) {
-        if (abilitiesSuppressed(state, id)) continue;
-        const card = state.cards[id];
-        const n = card?.rezzed
-          ? (card.synthDnaFirstApSubBrokenEachTurnNetDamage ?? 0)
-          : 0;
-        if (n <= 0) continue;
-        state.turn.synthDnaFiredThisTurn = true;
-        state.runner.coreDamage = (state.runner.coreDamage ?? 0) + n;
-        log(
-          state,
-          `${card.title} — do ${n} net damage (AP subroutine broken).`,
-        );
-      }
+    return;
+  }
+  if (state.turn.synthDnaFiredThisTurn) return;
+  state.turn.synthDnaFiredThisTurn = true;
+  for (const server of Object.values(state.servers)) {
+    for (const id of [...server.root, ...server.ice]) {
+      if (abilitiesSuppressed(state, id)) continue;
+      const card = state.cards[id];
+      const n = card?.rezzed
+        ? (card.synthDnaFirstApSubBrokenEachTurnNetDamage ?? 0)
+        : 0;
+      if (n <= 0) continue;
+      log(state, `${card!.title} — do ${n} net damage (AP subroutine broken).`);
+      dealDamage(state, "net", n, id);
     }
   }
+}
+
+export function onFullBreak(state: GameState, iceId: string): void {
+  const ice = state.cards[iceId];
   if (state.turn.hippoFiredThisTurn || !ice) return;
   const server = Object.values(state.servers).find((s) =>
     s.ice.includes(iceId),
@@ -977,14 +1046,14 @@ export function resolveDeclaration(
     return "ok";
   }
   if (optionId.startsWith("decl:gpi-expose:")) {
-    const [, , iceId] = optionId.split(":");
+    const [, , sourceId, iceId] = optionId.split(":");
     const ice = iceId ? state.cards[iceId] : undefined;
-    if (ice && !ice.rezzed) {
-      ice.faceup = true;
-      log(state, `${ice.title} is exposed (CR ${CR.expose.number}).`);
-    }
-    const sourceId = optionId.split(":")[2];
-    if (sourceId) {
+    // GPI Net Tap exposes the approached ice through the expose procedure
+    // (CR 1.21.4), so expose interrupts and "when exposed" abilities apply.
+    // The jack-out offer follows an expose that finished; one the Corp
+    // holds open (a rez first, an interrupt) ends the offer.
+    const status = ice && !ice.rezzed ? beginExpose(state, ice.id) : "done";
+    if (sourceId && status === "done") {
       offer(state, sourceId, "runner", [
         {
           id: `decl:gpi-jack:${sourceId}`,
@@ -992,6 +1061,17 @@ export function resolveDeclaration(
         },
         { id: "decl:decline", label: "Continue" },
       ]);
+    }
+    return "ok";
+  }
+  if (optionId.startsWith("decl:mirror:")) {
+    const card = state.cards[optionId.slice("decl:mirror:".length)];
+    if (
+      card &&
+      (card.recurringCredits ?? 0) < (card.recurringCreditsMax ?? 0)
+    ) {
+      card.recurringCredits = (card.recurringCredits ?? 0) + 1;
+      log(state, `Mirror — replace 1 spent recurring credit on ${card.title}.`);
     }
     return "ok";
   }
@@ -1016,12 +1096,12 @@ export function resolveDeclaration(
     return "ok";
   }
   if (optionId.startsWith("decl:anson:")) {
-    const [, sourceId, iceId] = optionId.split(":");
+    const [, , sourceId, iceId, countText] = optionId.split(":");
     const source = sourceId ? state.cards[sourceId] : undefined;
     const ice = iceId ? state.cards[iceId] : undefined;
     if (source && ice) {
-      const n = source.advancementCounters ?? 0;
-      source.advancementCounters = 0;
+      const n = Math.min(Number(countText), source.advancementCounters ?? 0);
+      source.advancementCounters = (source.advancementCounters ?? 0) - n;
       ice.advancementCounters = (ice.advancementCounters ?? 0) + n;
       log(state, `${source.title} — move ${n} advancement to ${ice.title}.`);
     }

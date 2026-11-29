@@ -461,10 +461,12 @@ function installCorpInner(
     const extra = diwan?.additionalCreditCostToInstallInChosenServer ?? 0;
     if (extra > 0 && diwan?.chosenServerId === server.id) installCost += extra;
   }
+  // Network Exchange: only an installed, active copy raises the cost
+  // (CR 1.8.3a, 1.8.4a), not one in the stack, grip or heap.
   if (card.type === "ice" && server.ice.length > 0) {
-    for (const other of Object.values(state.cards)) {
-      if (!other || abilitiesSuppressed(state, other.id)) continue;
-      installCost += other.iceNotInnermostInstallCostIncrease ?? 0;
+    for (const id of state.runner.installed) {
+      if (abilitiesSuppressed(state, id)) continue;
+      installCost += state.cards[id]?.iceNotInnermostInstallCostIncrease ?? 0;
     }
   }
   if (

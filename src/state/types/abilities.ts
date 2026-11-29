@@ -74,6 +74,8 @@ export type RecurringSpendPurpose =
   | "run_central"
   /** Mahkota: spend recurring/hosted credits to rez on host server. */
   | "rez_host_server"
+  /** Khondi Plaza: spend recurring credits to rez ice protecting this server. */
+  | "rez_ice_protecting_this_server"
   /** Dedicated Server: spend recurring credits to rez ice (any server). */
   | "rez_ice"
   /** Mumba Temple: spend recurring credits to rez any card. */
@@ -577,6 +579,11 @@ export interface PaidAbility {
    * (Crescentus).
    */
   requireFullyBrokenThisEncounter?: boolean;
+  /**
+   * Usable only if this ability's own card fully broke the encountered ice
+   * this encounter (Golden, Peregrine, Saker; CR 6.5.7b).
+   */
+  requireFullyBrokenBySourceThisEncounter?: boolean;
   /** First Responders */
   requireSufferedCorpDamageThisTurn?: boolean;
   /** Officer Frank: usable only if Runner suffered meat damage this turn. */

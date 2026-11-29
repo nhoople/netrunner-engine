@@ -170,14 +170,17 @@ function resolvePsi(state: GameState): void {
     state,
     `Psi resolves: Runner ${psi.runnerBid}¢ vs Corp ${psi.corpBid}¢ → ${match ? "match" : "differ"}.`,
   );
-  // Hyoubu Research Facility: first reveal of secretly spent credits each turn.
-  if (!state.turn.hyoubuSecretSpendGainUsedThisTurn) {
+  // Hyoubu Research Facility: first reveal of secretly spent credits each
+  // turn. A guess (Push Your Luck, Rigged Results) is not a Corp secret
+  // spend, so there is nothing of the Corp's to gain (CR 10.14.5, 1.2.1).
+  if (!psi.corpGuess && !state.turn.hyoubuSecretSpendGainUsedThisTurn) {
     for (const server of Object.values(state.servers)) {
       for (const id of server.root) {
         const card = state.cards[id];
         if (
           !card?.rezzed ||
-          !card.firstRevealSecretlySpentCreditsGainThatManyEachTurn
+          !card.firstRevealSecretlySpentCreditsGainThatManyEachTurn ||
+          abilitiesSuppressed(state, id)
         ) {
           continue;
         }

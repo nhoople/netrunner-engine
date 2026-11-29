@@ -35,7 +35,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.0");
+  assertCardsPinnedTag("v1.148.1");
 });
 
 /** A card in the root of HQ. */
@@ -148,12 +148,30 @@ describe("resolved subroutines are not broken subroutines (CR 6.5.7a, 6.5.8b, 1.
   });
 
   it("the Runner may still break Enigma's subroutines that Mass-Driver keeps from resolving, and breaking both fully breaks Enigma (CR 9.8.5, 9.8.6, 6.5.7a)", () => {
-    const s0 = runnerTurn(fresh(), 10);
+    const s0 = runnerTurn(fresh(), 20);
     installIce(s0, "enigma", "enigma-1", "hq");
+    installIce(s0, "enigma", "enigma-outer", "hq");
+    installRunner(s0, "mass-driver", "md-1");
     installRunner(s0, "gordian-blade", "gb-1");
     hq(s0, 1);
-    s0.turn.massDriverSkipSubsNextEncounter = 3;
+    // Mass-Driver fully breaks the outer Enigma, so the first 3 subroutines
+    // of the next encounter this run do not resolve (CR 6.5.7b).
     let s = runToEncounter(s0, "hq");
+    for (let i = 0; i < 2; i++) {
+      const pump = legalActions(s).find(
+        (a) =>
+          a.type === "use_paid_ability" &&
+          a.cardId === "md-1" &&
+          !a.abilityId.includes("break"),
+      );
+      s = must(s, pump!);
+    }
+    s = must(s, { type: "break_subroutine", breakerId: "md-1", subIndex: 0 });
+    s = must(s, { type: "break_subroutine", breakerId: "md-1", subIndex: 1 });
+    s = finishEncounter(s);
+    s = drive(s, (x) => x.timingKey === "run.encounterPaw" || !x.run);
+    expect(s.run?.encounter?.iceId).toBe("enigma-1");
+    expect(s.run?.encounter?.notBrokenByRunner).toEqual([0, 1]);
     const offered = legalActions(s).filter(
       (a) => a.type === "break_subroutine" && a.breakerId === "gb-1",
     );

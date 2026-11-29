@@ -97,7 +97,12 @@ export type ResolvePrimitive =
   | { kind: "resolve_two" }
   | { kind: "resolve_the_shadow_net_play"; cardId: string }
   | { kind: "resolve_trash"; amount: number }
-  | { kind: "resolve_reeducation"; cardIds: string[] }
+  | {
+      kind: "resolve_reeducation";
+      cardIds: string[];
+      /** After the Corp's draw: the Runner's part, with X (engine-built). */
+      runnerX?: number;
+    }
   | {
       kind: "resolve_biased_reporting";
       cardType: "resource" | "hardware" | "program";

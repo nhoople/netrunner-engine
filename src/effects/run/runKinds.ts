@@ -356,7 +356,11 @@ export function applyRunKinds(
       return { ok: true };
     }
 
+    case "run_server":
     case "may_start_run": {
+      // "Make a run" / "run any server" is mandatory (CR 1.2.4: a card's
+      // instruction is followed); only may_start_run offers a Decline.
+      const mayDecline = action.kind === "may_start_run";
       const servers: string[] = [];
       for (const [sid, server] of Object.entries(state.servers)) {
         if (action.servers === "remote" && server.kind !== "remote") continue;
@@ -373,7 +377,12 @@ export function applyRunKinds(
         log(state, `may_start_run — no matching servers.`);
         return { ok: true };
       }
-      const bypassClicks = action.bypassFirstEncounterForClicks;
+      const bypassClicks =
+        action.kind === "may_start_run"
+          ? action.bypassFirstEncounterForClicks
+          : undefined;
+      const preventAllTags =
+        action.kind === "may_start_run" && action.preventAllTagsThisRun;
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -389,26 +398,30 @@ export function applyRunKinds(
                 ...(bypassClicks !== undefined
                   ? { bypassFirstEncounterForClicks: bypassClicks }
                   : {}),
-                ...(action.preventAllTagsThisRun
-                  ? { preventAllTagsThisRun: true }
-                  : {}),
+                ...(preventAllTags ? { preventAllTagsThisRun: true } : {}),
               },
             },
           })),
-          {
-            id: "decline",
-            label: "Decline",
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "gain_credits" as const,
-                side: "runner" as const,
-                amount: 0,
-              },
-            },
-          },
+          ...(mayDecline
+            ? [
+                {
+                  id: "decline",
+                  label: "Decline",
+                  effect: {
+                    op: "do" as const,
+                    action: {
+                      kind: "gain_credits" as const,
+                      side: "runner" as const,
+                      amount: 0,
+                    },
+                  },
+                },
+              ]
+            : []),
         ],
-        logLine: `${source.title} — may start a run (${action.servers}).`,
+        logLine: mayDecline
+          ? `${source.title} — may start a run (${action.servers}).`
+          : `${source.title} — make a run (${action.servers}).`,
       });
       return { ok: true };
     }
@@ -908,8 +921,10 @@ export function applyRunKinds(
     case "injection_attack_run_with_breaker": {
       const breakerId = action.breakerId;
       const bonus = action.strengthBonus ?? 2;
-      // Stash for the ensuing run; applied when the run begins.
+      // Stash for the ensuing run; applied when the run begins (CR 9.10.1:
+      // "During that run").
       state.turn.injectionAttackBreakerBonus = {
+        sourceId,
         breakerId,
         amount: bonus,
       };
@@ -917,7 +932,7 @@ export function applyRunKinds(
         state,
         `Injection Attack — ${state.cards[breakerId]?.title ?? breakerId} will get +${bonus} strength this run.`,
       );
-      return evalEffect(ctx, fx.do({ kind: "may_start_run", servers: "any" }));
+      return evalEffect(ctx, fx.do({ kind: "run_server", servers: "any" }));
     }
 
     case "tlm_out_of_ashes_rfg_and_run": {

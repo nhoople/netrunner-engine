@@ -112,10 +112,15 @@ export type SwapPrimitive =
    * pick, set by the engine; card data does not author it.
    */
   | { kind: "swap_2_non_ice"; cardIds?: string[] }
-  | { kind: "swap_2_unrezzed_ice" }
+  | { kind: "swap_2_unrezzed_ice"; cardIds?: string[] }
   | { kind: "swap_2_unrezzed_ice_resolve"; iceIdA: string; iceIdB: string }
   /**
    * Tenma Line: the Corp chooses 2 pieces of installed ice, then swaps them.
    * `cardIds` is the pair, filled by the choice.
    */
-  | { kind: "may_swap_two_installed_ice"; cardIds?: string[] };
+  | {
+      kind: "may_swap_two_installed_ice";
+      cardIds?: string[];
+      /** "2 other installed pieces of ice": not the source (Metamorph). */
+      otherThanSource?: boolean;
+    };

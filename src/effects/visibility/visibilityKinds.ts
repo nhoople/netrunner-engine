@@ -702,18 +702,14 @@ export function applyVisibilityKinds(
       return { ok: true };
     }
     case "expose_non_ice_then_run": {
-      const candidates = Object.values(state.cards).filter((c) => {
-        if (c.side !== "corp" || c.type === "ice") return false;
-        // Installed Corp cards live at server:<id>:root (see corpInstall).
-        const parts = c.zone.split(":");
-        return parts[0] === "server" && parts[2] === "root";
-      });
+      // Only an unrezzed card can be exposed (CR 1.21.4), and a server's
+      // no-expose effects apply: the shared expose targets, less the ice.
+      const candidates = exposeLegalTargets(state)
+        .map((id) => state.cards[id]!)
+        .filter((c) => c.type !== "ice");
       if (candidates.length === 0) {
         log(state, `Spot the Prey — no non-ice card to expose; still run.`);
-        return evalEffect(
-          ctx,
-          fx.do({ kind: "may_start_run", servers: "any" }),
-        );
+        return evalEffect(ctx, fx.do({ kind: "run_server", servers: "any" }));
       }
       openPendingChoose(state, {
         sourceId,
@@ -725,7 +721,7 @@ export function applyVisibilityKinds(
             op: "seq",
             effects: [
               fx.do({ kind: "expose", pick: "choose", cardId: c.id }),
-              fx.do({ kind: "may_start_run", servers: "any" }),
+              fx.do({ kind: "run_server", servers: "any" }),
             ],
           },
         })),
@@ -1584,13 +1580,28 @@ export function applyVisibilityKinds(
     }
 
     case "expose_then_run": {
-      return evalEffect(ctx, {
-        op: "seq",
-        effects: [
-          fx.do({ kind: "expose", pick: "choose" }),
-          fx.do({ kind: "may_start_run", servers: "any" }),
-        ],
+      // Deuces Wild: "Expose 1 piece of ice, then make a run." Only
+      // unrezzed ice can be exposed (CR 1.21.4), named by place (10.2.2a);
+      // the run is made even when there is none (CR 1.2.4).
+      const ice = exposeLegalTargets(state).filter(
+        (id) => state.cards[id]?.type === "ice",
+      );
+      if (ice.length === 0) {
+        return evalEffect(ctx, fx.do({ kind: "run_server", servers: "any" }));
+      }
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        options: ice.map((id) => ({
+          id: `expose:${id}`,
+          label: `Expose ${openCardName(state, id, "runner")}`,
+          effect: fx.seq(
+            fx.do({ kind: "expose", pick: "choose", cardId: id }),
+            fx.do({ kind: "run_server", servers: "any" }),
+          ),
+        })),
       });
+      return { ok: true };
     }
 
     case "reveal_grip_trash_cost_lte_excess": {

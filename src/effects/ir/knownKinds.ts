@@ -235,6 +235,7 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "break_encounter_subroutine",
   "place_event_credits",
   "may_start_run",
+  "run_server",
   "queue_start_run",
   "may_install_from_heap",
   "install_from_heap",

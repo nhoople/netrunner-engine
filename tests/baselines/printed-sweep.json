@@ -282,11 +282,11 @@
     },
     "adjusted-matrix": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Host icebreaker gains AI and \"Interface → Lose [click]: Break 1 subroutine.\""
       ],
-      "note": "host_hardware_on_icebreaker sets the host breaker's breaksSubtype to \"*\", so the host's own printed break ability (Corroder: barrier) breaks any subtype; only the gained Lose [click] ability should. The AI subtype and the gained ability are written onto the host and never removed when Adjusted Matrix leaves play. The install-only-on-an-icebreaker host choice and the Lose [click] cost match. With no icebreaker installed it stays installed unhosted (install only on an icebreaker).",
+      "note": "Area 11 (moved). The gained lose-[click] break needs the break helper to take a break ability with its own subtype; today the host's breaksSubtype is set to '*', so its printed break breaks any subtype. The AI subtype and the gained ability are also never removed when it leaves (area 1: what a hosted card gives its host).",
       "cr": [
         "1.2.1",
         "3.9.5h",
@@ -407,11 +407,11 @@
     },
     "aginfusion-new-miracles-for-a-new-world": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Once per turn → Trash the unrezzed piece of ice the Runner is approaching: Choose a server other than the attacked server..."
       ],
-      "note": "The trash of the approached unrezzed ice is its cost, but the ability costs 0 credits and checks for that ice inside the effect, so the Corp can use it (and spend the once-per-turn) with no unrezzed ice approached, including outside a run (corp_action_paw window). The redirect to another server's outermost position and its encounter match. The ice is trashed as part of the effect, so the trash can be prevented, which a paid cost cannot be (CR 1.16.1a).",
+      "note": "Area 15 (moved; also in cut A). 'Trash the unrezzed piece of ice the Runner is approaching' is a cost the cost procedure cannot express, so the ability is offered with no such ice and its trash can be prevented.",
       "cr": [
         "1.2.1",
         "9.5.6b",
@@ -488,14 +488,16 @@
     },
     "alexa-belsky": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "[trash]: Shuffle all cards in HQ into R&D. The Runner may pay any number of credits to prevent 1 random card in HQ from being shuffled into R&D for every 2[credit] spent."
       ],
-      "note": "Confirms the area 1 finding: shuffle_resolve trashes the random cards the Runner paid for; they should stay in HQ, prevented from being shuffled. The Runner's choice of how much to pay and the shuffle of the rest match.",
+      "note": "Fixed: the random HQ cards the Runner pays 2 credits each to prevent stay in HQ; the rest of HQ is shuffled into R&D (moveCard). Before, the prevented cards were trashed.",
       "cr": [
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the HQ cards the Runner pays to prevent stay in HQ and the rest are shuffled into R&D, none trashed (CR 1.2.1)"
     },
     "algernon": {
       "cycle": "reign-and-reverie",
@@ -523,16 +525,17 @@
     },
     "alice-merchant-clan-agitator": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The first time you make a successful run on Archives each turn, the Corp must trash 1 card from HQ."
       ],
-      "note": "Modelled as successful_run with onSuccessfulRunOncePerTurn and an attacking_archives check inside the effect. The once-per-turn mark is recorded when the trigger becomes pending (src/timing/graph.ts), so a successful run on HQ or R&D first uses up the turn and a later Archives run trashes nothing. Needs a first-successful-Archives-run trigger (as first_successful_hq_run). The Corp choosing the HQ card (pick: choose) matches.",
+      "note": "Fixed (card JSON, cards release; engine): the new declaration onSuccessfulRunOnServer: archives, so a successful run elsewhere neither meets the trigger nor uses the turn's once.",
       "cr": [
         "1.2.1",
-        "9.6.5c",
-        "9.3.7c"
-      ]
+        "9.6.5c"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "a successful HQ run does not use up the first-successful-Archives-run trash (CR 9.6.5c)"
     },
     "alix-t4lb07": {
       "cycle": "creation-and-control",
@@ -733,15 +736,17 @@
     },
     "anson-rose": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever you rez a piece of ice, you may move any number of advancement tokens from Anson Rose to that ice."
       ],
-      "note": "Fix-now: the decl:anson handler (src/state/cardFlags/cardDeclarations.ts ~1016) splits the option id 'decl:anson:<ansonId>:<iceId>' as [, sourceId, iceId], so sourceId is 'anson' and accepting moves nothing (cr-checker). Even when fixed it moves all tokens; the Corp should choose a number. Unique and 1 advancement token at turn begin match.",
+      "note": "Fixed: the option id is read correctly, and the Corp chooses how many tokens (1 to all) move to the rezzed ice.",
       "cr": [
         "1.2.1",
         "9.6.9"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "when ice is rezzed the Corp chooses how many of Anson Rose's advancement tokens move to that ice (CR 9.6.9)"
     },
     "anthill-excavation-contract": {
       "cycle": "elevation",
@@ -1426,15 +1431,17 @@
     },
     "biased-reporting": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The Runner may trash any of their installed cards of the chosen type and gain 1 credit for each card trashed this way."
       ],
-      "note": "runner_trash_continue trashes the Runner's chosen cards with by: the source's controller (the Corp), but the Runner trashes them, so trash triggers that care who trashed see a Corp trash. The type choice by the Corp, the Runner's optional trashes with 1 credit each, and 2 credits per remaining card match. The 1-credit and 2-credit gains are written straight to the credit pools, not through the gain procedure.",
+      "note": "Fixed: the Runner's trashes are recorded as the Runner's, and both gains go through the gain procedure.",
       "cr": [
         "1.2.1",
         "1.14.5"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the Runner trashes their own cards, gains 1 credit each, and the Corp gains 2 for each one left (CR 1.14.5a)"
     },
     "biawak": {
       "cycle": "elevation",
@@ -1499,11 +1506,11 @@
     },
     "bioroid-work-crew": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "[trash]: Install 1 card from HQ."
       ],
-      "note": "The printed install is mandatory, but the IR uses may_install_from_hq_paying_costs, which offers Decline. Area 5 (Corp install): that kind installs through install_hq_card_paying_costs, which always makes a new remote (ice included), as S2a found for Active Policing. The trash cost and the after-an-operation paid window (bioroidWorkCrewRequireAfterOperationPaidWindow) match.",
+      "note": "Area 5 (moved). The install always makes a new remote (install_hq_card_paying_costs). Fixed in PF-S3e (card JSON, cards release): install_from_hq_paying_costs, no Decline (test \"Bioroid Work Crew's install from HQ offers no Decline (CR 1.2.1)\").",
       "cr": [
         "1.2.1",
         "1.16.4b"
@@ -1809,11 +1816,11 @@
     },
     "breached-dome": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "While the Runner is accessing this asset in R&D, they must reveal it."
       ],
-      "note": "The reveal checks attackedServerId === \"rd\" instead of where the accessed card is, so an R&D access during a run on another server is not revealed. Area 4 (visibility, reveals): the reveal is only a log line (src/actions/apply.ts), not revealCards, so there is no reveal record or event. The on-access 1 meat damage and trash of the top of the stack match.",
+      "note": "Area 4 (moved). The R&D reveal is the shared mustRevealWhenAccessedFromRd reader (Ganked!, Increased Drop Rates, Behold!): it checks the attacked server, not where the card is, and only writes a log line.",
       "cr": [
         "1.2.1",
         "1.21.7"
@@ -1883,17 +1890,19 @@
     },
     "bug-out-bag": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When you install this resource, place X power counters on it.",
         "When your turn ends, if you have no cards in your grip, draw 1 card for each hosted power counter, then trash this resource."
       ],
-      "note": "X is charged twice: installCostX charges X as the install cost, then the install trigger choose_x_and_load_power asks for X again and charges it again to place the counters (probe: install for X=2 with 10 credits leaves 8 and opens a second pay-X choice, with no counters yet). The power counters should equal the X paid to install. The turn-end draw draws inline with deck.shift, not through the draw procedure (draw triggers do not fire). The empty-grip check and trash after drawing match.",
+      "note": "Fixed: the X paid to install is kept on the card (installCostXPaid) and its install trigger places that many counters with no second payment; the turn-end draw goes through the draw procedure.",
       "cr": [
         "1.2.1",
         "8.5.11b",
         "8.4.5"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "installing for X places X power counters, paying X once with no second choice (CR 8.5.11b)"
     },
     "build-script": {
       "cycle": "red-sand",
@@ -2217,16 +2226,17 @@
     },
     "cfc-excavation-contract": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When you score CFC Excavation Contract, gain 2 credits for each rezzed bioroid."
       ],
-      "note": "The tally rezzed_ice_subtype counts only rezzed ice with the bioroid subtype; rezzed bioroid assets and upgrades (Bioroid Work Crew and others) are left out. 2 credits each and the score trigger match. 14 assets and upgrades in the cards data are bioroids.",
+      "note": "Fixed (card JSON, cards release; engine): the new tally rezzed_subtype counts every rezzed installed Corp card with the subtype.",
       "cr": [
         "1.2.1",
-        "2.16.1",
-        "2.16.2"
-      ]
+        "2.16.1"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "counts every rezzed bioroid, assets and upgrades as well as ice (CR 1.2.1)"
     },
     "chain-reaction": {
       "cycle": "vantage-point",
@@ -2571,15 +2581,17 @@
     },
     "cold-read": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When that run ends, trash 1 installed program you used during that run. Trashing a program this way cannot be prevented."
       ],
-      "note": "run.programsUsedThisRun has no writer; only run.breakersThatBroke counts, so a program used only to pump, or any other program ability used during the run, is not offered. The 4 credits placed for the run match.",
+      "note": "Fixed: using an installed program's paid ability during the run (pumps included) records it in run.programsUsedThisRun, beside the breakers that broke, so Cold Read offers it (CR 9.1.6).",
       "cr": [
         "1.2.1",
-        "9.1.6a"
-      ]
+        "9.1.6"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "a program whose paid ability the Runner used during the run is one Cold Read can trash, even if it broke nothing (CR 9.1.6)"
     },
     "cold-site-server": {
       "cycle": "ashes",
@@ -2852,11 +2864,11 @@
     },
     "counter-surveillance": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "If successful, instead of breaching the attacked server, pay X credits if able... choose a number less than or equal to X. Access that many cards in and/or in the root of the attacked server."
       ],
-      "note": "access_n replaces \"access that many cards\" with a normal breach plus bonusAccess: on Archives it adds the number to a breach that already accesses every card, a remote breach accesses every root card, and central root upgrades are accessed on top of the number, so the Runner can access more than the number paid for. The click+trash cost, the run on any server, the pay-X-equal-to-tags (no access when unable) and the choice of a number up to X match.",
+      "note": "Area 8 (moved). 'Access that many cards' needs the access procedure to take a fixed total across the server; access_n adds to a normal breach.",
       "cr": [
         "1.2.1",
         "7.1.10"
@@ -2884,11 +2896,11 @@
     },
     "credit-crash": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Trash the first non-agenda card you access during this run at no cost. The Corp can spend credits equal to the rez or play cost of the accessed card to prevent this trash."
       ],
-      "note": "Fix-now: the run field trashFirstNonAgendaAccessCorpMayPayRezOrPlayCostToPrevent is copied onto the run (src/actions/run.ts) and nothing reads it, so Credit Crash plays as a plain run.",
+      "note": "Area 8 (moved). The trash of the first non-agenda card accessed, with the Corp's payment to prevent it, needs the access procedure to run an instruction when a card is accessed; nothing reads the run field yet.",
       "cr": [
         "1.2.1"
       ]
@@ -3111,11 +3123,11 @@
     },
     "dadiana-chacon": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Whenever you have 0 credits, trash Dadiana Chacon and take 3 meat damage."
       ],
-      "note": "The 0-credit check (maybeFireDadianaChaconZeroCredits) runs only inside the lose_credits kind, so spending credits to 0 (installs, breaks, events, any cost paid through subtractRunnerCreditPool) or installing it at 0 credits never trashes it or deals the 3 meat damage. It also resolves inline at once rather than as a conditional ability. Unique and the turn-begins gain of 1 credit below 6 credits match.",
+      "note": "Area 15 (moved). The 0-credit check runs only inside lose_credits; spending to 0 needs the one credit-spend helper.",
       "cr": [
         "1.2.1",
         "9.6.7",
@@ -3338,11 +3350,11 @@
     },
     "dedicated-processor": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Install Dedicated Processor on a non-AI icebreaker. Host icebreaker gains \"2 credits: +4 strength.\""
       ],
-      "note": "The gained \"2 credits: +4 strength\" is pushed onto the host's paid abilities by host_hardware_on_icebreaker and never removed, so the icebreaker keeps it after Dedicated Processor is trashed or leaves. With no non-AI icebreaker it stays installed unhosted (install only on a non-AI icebreaker). The non-AI host choice and the pump amounts match.",
+      "note": "Area 1 (moved). The gained pump is written onto the host's paid abilities and never removed when Dedicated Processor leaves: what a hosted card gives its host must end when it is unhosted (CR 1.13, 9.12).",
       "cr": [
         "1.2.1",
         "9.4.1",
@@ -3469,14 +3481,17 @@
     },
     "deuces-wild": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Expose 1 piece of ice, then make a run."
       ],
-      "note": "expose_then_run uses may_start_run, which always offers a Decline; the printed run is mandatory (as Early Bird). The other three modes and the choice of two in any order match.",
+      "note": "Fixed: expose_then_run offers only exposable ice (exposeLegalTargets), named by place, and makes the run with the new kind run_server, which offers no Decline.",
       "cr": [
-        "1.2.4"
-      ]
+        "1.2.4",
+        "1.21.4"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "Deuces Wild exposes only a piece of ice, and 'make a run' then offers no Decline (CR 1.21.4, 1.2.4)"
     },
     "deus-x": {
       "cycle": "genesis",
@@ -4983,11 +4998,11 @@
     },
     "friends-in-high-places": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Install up to 2 cards from Archives (paying all install costs)."
       ],
-      "note": "install_up_to_n_from_archives_paying_continue offers an upgrade only remote servers and a new remote, not a central root (3.6.1), and offers ice only existing servers, with no new remote (8.5.2a). Ending the action phase matches.",
+      "note": "Area 5 (moved). The Archives install offers upgrades only remote servers, and ice no new remote (CR 3.6.1, 8.5.2a): the Corp install procedure's destinations.",
       "cr": [
         "3.6.1",
         "8.5.2a"
@@ -5279,16 +5294,18 @@
     },
     "golden": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "2[credit]: +4 strength.",
         "2[credit], add this program to your grip: Derez 1 sentry this program fully broke during this encounter."
       ],
-      "note": "The pump is declared only as breaker.pumpCredits/pumpStrength, which nothing reads, and there is no pump paid ability, so it cannot raise strength (S3c's cross-cutting pump finding). The derez gate checks only encounter.fullyBrokenByRunner, set by any breaker, not 'this program fully broke'. The interface break matches.",
+      "note": "Fixed (card JSON, cards release; engine): the derez needs requireFullyBrokenBySourceThisEncounter, read from the encounter's fullyBrokenBySource, which the shared break helper records the first time the Runner fully breaks the ice (CR 6.5.7b, 6.5.7d). The pump was already built from the breaker fields (FX-pump, engine#976).",
       "cr": [
         "1.2.1",
-        "6.5.7a"
-      ]
+        "6.5.7b"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "Golden and Peregrine carry the same this-program-fully-broke condition in the pinned catalog (CR 6.5.7b)"
     },
     "gordian-blade": {
       "cycle": "core-set",
@@ -5312,14 +5329,16 @@
     },
     "government-investigations": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "This card is not trashed until another current is played or an agenda is scored."
       ],
-      "note": "Declared currentTrashOnAgendaStolen, so stealing an agenda trashes it and scoring one does not, the reverse of the printed text. Outside this cycle Unscheduled Maintenance has the same declaration (cr-checker). 'Players cannot spend 2 while secretly spending' matches.",
+      "note": "Fixed (card JSON, cards release): declared currentTrashOnAgendaScored, so scoring an agenda trashes it and stealing one does not.",
       "cr": [
         "3.7.1b"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "is trashed when an agenda is scored, not when one is stolen (CR 3.7.1b)"
     },
     "government-subsidy": {
       "cycle": "system-gateway",
@@ -5333,16 +5352,18 @@
     },
     "gpi-net-tap": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever you approach a piece of ice, you may expose it. You may then trash GPI Net Tap to jack out."
       ],
-      "note": "The expose handler (src/state/cardFlags/cardDeclarations.ts) reads the option id decl:gpi-expose:<gpi>:<ice> at index 2, which is GPI Net Tap's own id, so the ice is never exposed; it sets faceup directly instead of beginExpose (1.21.3, 1.21.4). The offer label names facedown ice to the Runner before any expose (10.2.2a, area 4). The trash-to-jack-out offer matches.",
+      "note": "Fixed: the option id is read correctly; the ice is exposed through beginExpose, so expose interrupts and expose triggers apply (CR 1.21.4), and only ice that can be exposed is offered (on rezzed ice only the jack-out is offered); the offer names the ice by place (10.2.2a). The jack-out offer follows a finished expose; one the Corp holds open (a rez first, an interrupt) ends without it.",
       "cr": [
         "1.21.3",
         "1.21.4",
         "10.2.2a"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "approaching unrezzed ice offers to expose it, named by place, and the expose goes through the expose procedure (CR 1.21.4, 10.2.2a)"
     },
     "graft": {
       "cycle": "terminal-directive",
@@ -5507,11 +5528,11 @@
     },
     "haas-bioroid-architects-of-tomorrow": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "The first time each turn the Runner passes a rezzed piece of bioroid ice, you may rez 1 bioroid card, paying 4[credit] less."
       ],
-      "note": "The pass stores turn.pendingBioroidRezDiscount = 4 (src/timing/graph.ts) and src/actions/rez.ts subtracts it from the next rez of any card later that turn, bioroid or not. It should be a conditional ability whose optional rez of a bioroid happens when it resolves.",
+      "note": "Area 7 (moved). The optional rez of a bioroid is still a pending discount used by the next rez that turn, not a rez when the ability resolves, and asset rezzes do not read it. Fixed in PF-S3e: only a bioroid rez uses the discount (test \"Haas-Bioroid: Architects of Tomorrow's 4-credit discount applies only to a bioroid card (CR 1.2.1)\").",
       "cr": [
         "9.3.7c",
         "9.6.15"
@@ -5779,14 +5800,17 @@
     },
     "hellion-beta-test": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Play only if the Runner trashed a card while accessing it during their last turn."
       ],
-      "note": "The play condition reads turn.runnerTrashedCorpCardLastTurn, set by any Runner trash of a Corp card (src/state/hostingAndTrash/trashHooks.ts), not only while accessing it. The trace, the trash of 2 installed non-program cards and the bad publicity on failure match.",
+      "note": "Fixed (card JSON, cards release; engine): the play condition is the new playRequiresRunnerTrashedAccessedCardLastTurn, set only when the Runner trashes the card they are accessing (run.accessingCardId).",
       "cr": [
-        "1.2.1"
-      ]
+        "1.2.1",
+        "7.1.5"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "trashing a card the Runner is accessing meets the play condition; another Runner trash of a Corp card does not (CR 1.2.1)"
     },
     "hemorrhage": {
       "cycle": "spin",
@@ -6119,11 +6143,11 @@
     },
     "hyoubu-research-facility": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "The first time each turn you reveal secretly spent credits, gain that many credits."
       ],
-      "note": "Resolved inline in resolvePsi (src/state/turnAndActions/psi.ts), not at the next checkpoint after bids are revealed (10.14.5), with no abilitiesSuppressed check; it also fires in Corp-guess psi variants, where the Corp spent nothing, gaining the guess. The once-per-turn flag is set only on a bid above 0 (cr-checker: the CR does not settle whether a 0 bid is the first reveal).",
+      "note": "Area 11 (moved). The gain still resolves inline in resolvePsi rather than at the checkpoint after the reveal (CR 10.14.5); whether a 0 bid is the first reveal is open in the CR. Fixed in PF-S3e: no gain when the Corp only guessed, and a blanked copy gains nothing (test \"Hyoubu Research Facility gains nothing from a psi game where the Corp only guessed (CR 10.14.5)\").",
       "cr": [
         "10.14.5",
         "10.14.3"
@@ -6396,15 +6420,17 @@
     },
     "injection-attack": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Choose 1 installed icebreaker and run any server. During that run, the chosen icebreaker gets +2 strength."
       ],
-      "note": "injection_attack_run_with_breaker writes state.turn.injectionAttackBreakerBonus, which nothing reads, so the breaker never gets +2 (9.10.1); the run uses may_start_run, which offers a Decline on a mandatory run (1.2.4).",
+      "note": "Fixed: the chosen icebreaker gets the +2 as a run-length boost when the run Injection Attack starts begins, and the run is made with run_server (no Decline).",
       "cr": [
         "9.10.1",
         "1.2.4"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the chosen icebreaker gets +2 strength during the run, and the run is not optional (CR 9.10.1)"
     },
     "inside-job": {
       "cycle": "core-set",
@@ -6466,17 +6492,18 @@
     },
     "inversificator": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The first time each turn you pass a piece of ice after an encounter during which this program fully broke that ice, you may swap it with another installed piece of ice."
       ],
-      "note": "The swap trigger reads encounter.fullyBrokenByRunner, which any break sets, so it fires when another breaker (or several breakers together) fully broke the ice; CR 6.5.7b needs all subroutines broken by Inversificator's own abilities. The once-per-turn use, the optional swap with another installed ice, 1 credit: break 1 code gate subroutine, 1 credit: +1 strength (built from the breaker fields) and strength 2 match. Ice with no subroutines also sets fullyBrokenByRunner (noteVacuousFullBreak), though no object fully breaks it (6.5.7c).",
+      "note": "Fixed: the swap is offered only when Inversificator fully broke the ice (fullyBrokenBySource, CR 6.5.7b).",
       "cr": [
         "1.2.1",
         "6.5.7b",
-        "6.5.7c",
-        "9.6.5c"
-      ]
+        "6.5.7c"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "Inversificator's swap is offered only after it fully broke the ice itself (CR 6.5.7b)"
     },
     "investigative-journalism": {
       "cycle": "order-and-chaos",
@@ -6633,11 +6660,11 @@
     },
     "jarogniew-mercs": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "The Corp cannot trash this resource while there is another resource installed."
       ],
-      "note": "corpCannotTrashWhileOtherResourceInstalled is read only by the Corp's basic trash-a-resource action (apply.ts); Corp card abilities that trash a resource (Freelancer, trash-a-resource subroutines) can trash it while another resource is installed. Unique, take 1 tag and load tags + 3 power counters on install, trash when empty, and the meat-damage prevention interrupt for 1 hosted counter match. X reads state.runner.tags, not the tags the Runner is considered to have (MCA Informant), so it can load too few counters.",
+      "note": "Area 1 (moved). 'The Corp cannot trash this resource' is read only by the basic trash action; the trash helper and the Corp's trash targets need the restriction. Fixed in PF-S3e: X counts tags the Runner is considered to have (test \"Jarogniew Mercs loads power counters equal to the tags the Runner is considered to have plus 3 (CR 1.9.4)\").",
       "cr": [
         "1.2.1",
         "1.2.2",
@@ -6664,11 +6691,11 @@
     },
     "jemison-astronautics-sacrifice-audacity-success": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Whenever you forfeit an agenda, place X advancement counters on 1 installed card."
       ],
-      "note": "The trigger is read only in forfeitSpecificAgenda (forfeit as a cost); forfeits through the forfeit_self kind (Posted Bounty) and forfeit_scored_agenda do not place counters. place_advancements_on_forfeit offers only cards that can be advanced (mayAdvanceInstalledCard), but the text places on any installed card (the same gap paired cut A covers for place_advancements). X = agenda points + 1 matches. It also misses forfeitAgendaAsCost (the forfeit-this-agenda paid-ability cost) and the rez-by-effect forfeit in rezKinds.",
+      "note": "Area 11 (moved). The forfeit trigger is read only by forfeitSpecificAgenda; every forfeit path (forfeit_self, forfeit_scored_agenda, forfeit as a paid cost or rez cost) needs one forfeit procedure. Placing on any installed card is area 12's placing filter.",
       "cr": [
         "1.2.1",
         "1.18.2",
@@ -6905,16 +6932,18 @@
     },
     "khondi-plaza": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "X recurring credits. Use these credits to rez ice protecting this server."
       ],
-      "note": "recurringSpendFor is [\"rez_ice_protecting_this_server\"], a purpose no reader checks (the rez readers look for rez_ice, rez and rez_host_server), so its recurring credits can never be spent. X = number of remote servers is set on rez and refreshed (refresh_khondi_plaza_recurring). Unique matches.",
+      "note": "Fixed: the recurring credits pay to rez ice protecting this server (purpose rez_ice_protecting_this_server read by the host-server rez spenders), not an asset in its root.",
       "cr": [
         "1.2.1",
         "1.10.4b",
         "1.10.5a"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "its recurring credits can pay to rez ice protecting its server, and not an asset there (CR 1.10.4b)"
     },
     "khusyuk": {
       "cycle": "ashes",
@@ -7229,17 +7258,18 @@
     },
     "lean-and-mean": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "If you have 3 or fewer programs installed, all icebreakers have +2 strength during this run."
       ],
-      "note": "The +2 is added at run start as a run-long boost on each icebreaker installed at that moment, so an icebreaker installed during the run (Diana's Hunt, Hyperdriver-style installs) does not get it; the text gives all icebreakers +2 for the run. The run on any server and the 3-or-fewer-programs check match. cr-checker: no CR rule fixes the set a lingering effect covers at creation; \"all icebreakers\" chooses no targets (1.15.1), and 9.12.1d treats what a lingering effect applies to as changing with the game state.",
+      "note": "Fixed: when the condition holds, the run records allIcebreakersStrengthBonus and an icebreaker installed later in the run gets the +2 too (noteInstalledThisTurn).",
       "cr": [
         "1.2.1",
         "9.10.1",
-        "9.12.1d",
         "1.15.1"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "an icebreaker installed during the run also has +2 strength for that run (CR 9.10.1, 1.2.1)"
     },
     "leave-no-trace": {
       "cycle": "red-sand",
@@ -7535,15 +7565,17 @@
     },
     "loki": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "For the remainder of this run, this ice gains the subtypes of the chosen ice and gains the subroutines of that ice in order before its other subroutines."
       ],
-      "note": "gain_from_ice rewrites Loki's subtypes and subroutines on the card and nothing restores them when the run ends (baseSubtypes is written only here and never read back), so the copied subtypes and subroutines stay on Loki in later runs. The Corp's choice of another rezzed ice, gained subroutines in order before its own, and the end-the-run-unless-shuffle-grip subroutine match (the shuffle is an inline random() loop, area 13).",
+      "note": "Fixed: Loki's gained subtypes and subroutines are restored to its printed ones when the run ends (run.lokiIceIds).",
       "cr": [
         "1.2.1",
         "9.10.1"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the subtypes and subroutines Loki gained are gone when the run ends (CR 9.10.1)"
     },
     "london-library": {
       "cycle": "sansan",
@@ -7931,16 +7963,17 @@
     },
     "mars-for-martians": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Gain 1 credit for each tag you have."
       ],
-      "note": "The credit gain is gain_credits with side corp and a runner_tags tally whose side is corp, so the Corp gains 1 credit per Runner tag and the Runner gains nothing (creditPrimitives: the tally's side is the gainer). Fix-now candidate: a supported card plays wrong every time it is played with a tag. The first-click restriction and the draw per installed clan resource match.",
+      "note": "Fixed (card JSON, cards release; engine): the gain and its tally are the Runner's, and the runner_tags tally counts tags the Runner is considered to have (CR 1.9.4; every card using the tally, such as Paper Tripping and High-Profile Target, gets the same).",
       "cr": [
         "1.2.1",
-        "1.14.4",
-        "1.14.5"
-      ]
+        "1.9.4"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the Runner gains 1 credit for each tag they have, and the Corp gains nothing (CR 1.2.1)"
     },
     "maskirovka": {
       "cycle": "borealis",
@@ -7966,18 +7999,20 @@
     },
     "mass-driver": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever this program fully breaks a piece of ice, the first 3 subroutines of the next encounter this run do not resolve."
       ],
-      "note": "The skip is set from encounter.fullyBrokenByRunner, which any break sets, so it applies when other breakers fully broke the ice (CR 6.5.7b needs Mass-Driver's own abilities to break all of them). The skip is stored on the turn (turn.massDriverSkipSubsNextEncounter) and only cleared when used, so if the run ends before another encounter it carries to the next run's first encounter this turn; the text limits it to this run. It is also set only when the ice is passed. 2 credits: break 1 code gate subroutine, 1 credit: +1 strength (built from the breaker fields) and strength 1 match. The skip marks the first 3 subroutines broken instead of not resolving them, so on ice with 3 or fewer subroutines the encounter counts as a full break by the Runner and fires fully-broken effects again; ice with no subroutines sets it off too (6.5.7c).",
+      "note": "Fixed: the skip is set only when Mass-Driver fully broke the ice (fullyBrokenBySource, CR 6.5.7b; none for ice with no subroutines, 6.5.7c) and lives on the run, so it cannot carry to the next run. The skipped subroutines are marked not broken by the Runner, so they count for no full break. It is still read when the ice is passed.",
       "cr": [
         "1.2.1",
         "6.5.7a",
         "6.5.7b",
         "6.5.7c",
         "9.10.1"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "Mass-Driver's skip applies only when Mass-Driver broke every subroutine, and lives on the run (CR 6.5.7b, 9.10.1)"
     },
     "mass-install": {
       "cycle": "honor-and-profit",
@@ -8048,15 +8083,17 @@
     },
     "maw": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The first time each turn you access a card not in Archives and do not steal or trash it, the Corp must trash 1 card from HQ at random."
       ],
-      "note": "Checked once per breach, at breach end, against the last accessed card only, and skipped if any card in that breach was stolen or trashed (breachStoleOrTrashed). A multi-card breach where an earlier card is left alone and a later one trashed, or a single access left alone in a breach that also stole, never fires; the text triggers on the first such access each turn. Resolves inline. +2 MU, console limit and the Corp trashing 1 HQ card at random match.",
+      "note": "Fixed: checked as each access completes, not at breach end: the first access each turn of a card not in Archives that the Runner did not steal or trash, MaW installed or not (CR 9.3.2b). Still resolves inline.",
       "cr": [
         "1.2.1",
         "9.3.2b"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the first access each turn the Runner leaves alone makes the Corp trash a random HQ card, even if a later access in the breach trashes (CR 9.3.2b)"
     },
     "maxwell-james": {
       "cycle": "terminal-directive",
@@ -8220,27 +8257,31 @@
     },
     "metamorph": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Swap 2 other installed pieces of ice or 2 of your installed non-ice cards."
       ],
-      "note": "The ice option reuses Tenma Line's may_swap_two_installed_ice, which offers every pair of installed ice including Metamorph itself (the text says 2 other pieces of ice). The choice between ice and non-ice and the non-ice swap match; the swaps themselves are area 3's (Metamorph is in its card list). The pair list is also cut to the first 12 pairs (opts.slice(0, 12)), so with 6 or more ice some swaps cannot be chosen.",
+      "note": "Fixed: the ice option passes otherThanSource, so Metamorph is not offered. The pair list cut is gone (the swap picks one at a time). The swap itself stays area 3's.",
       "cr": [
         "1.2.1",
         "1.15.2b"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "swapping ice offers only 2 other pieces of ice, never Metamorph itself (CR 1.2.1)"
     },
     "meteor-mining": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "If the Runner has at least 2 tags, you may do 7 meat damage instead."
       ],
-      "note": "The 2-tag check reads state.runner.tags rather than effectiveRunnerTags, so tags the Runner is considered to have (MCA Informant's condition counter) do not count toward the 7 meat damage option. The optional 7 credits, the Decline and 7 meat damage instead match.",
+      "note": "Fixed: the 2-tag check reads effectiveRunnerTags (tags the Runner is considered to have).",
       "cr": [
         "1.9.4",
         "10.5"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "Meteor Mining's 7 meat damage option counts tags the Runner is considered to have (CR 1.9.4)"
     },
     "methuselah": {
       "cycle": "vantage-point",
@@ -8296,11 +8337,11 @@
     },
     "mind-game": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "For the remainder of this run, the Runner must add 1 installed Runner card to the bottom of their stack as an additional cost to jack out."
       ],
-      "note": "Fix-now: sets run.jackOutAdditionalCostAddInstalledToStackBottom, which nothing reads, so the additional jack-out cost never applies. The psi game, the Corp's choice of another server, the move to its outermost position and the jack-out offer match.",
+      "note": "Area 14 (moved). The additional cost to jack out needs the jack-out procedure to take additional costs (Armored Servers' run field is unread too), and jacking out from an ability is modelled as end_the_run (offer_jack_out).",
       "cr": [
         "1.16.10"
       ]
@@ -8336,11 +8377,11 @@
     },
     "miraju": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Whenever an encounter with this ice ends, if the Runner broke its printed subroutine, the Runner moves to the outermost position of Archives instead of passing this ice. They may jack out. Derez this ice."
       ],
-      "note": "The \"may jack out\" option runs end_the_run, not a jack out (the Lionsmane and Flip Switch mistake; jack_out is the kind). The derez happens first and inline (rezzed = false, no derez procedure: area 7), before the move; the text orders move, jack-out choice, then derez. The trigger condition treats any broken subroutine as the printed one (anyBroken). The move to Archives' outermost position and the subroutine (Corp may draw 1, then shuffle 1 HQ card into R&D) match.",
+      "note": "Area 14 (moved). The move instead of passing (already in area 14's row), the jack out modelled as end_the_run, and the inline derez (area 7); the printed-subroutine check reads any broken subroutine (area 11's fix-now row).",
       "cr": [
         "1.2.1",
         "6.1.5",
@@ -8349,16 +8390,18 @@
     },
     "mirror": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever you make a successful run on R&D, you may replace 1 spent recurring credit."
       ],
-      "note": "onSuccessfulRunEnded (called right after the run is declared successful, 6.9.5a) finds Mirror and checks Mirror's own recurring credits, which it has none of, so nothing is ever replaced; there is also no 'may' (9.6.9) and no choice of card (1.14.5). +2 MU, unique and the console limit match.",
+      "note": "Fixed: on a successful R&D run the Runner may choose any installed card with a spent recurring credit, or decline.",
       "cr": [
         "6.9.5a",
         "9.6.9",
         "1.14.5"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "on a successful R&D run the Runner may replace 1 spent recurring credit on a card they choose (CR 9.6.9, 1.14.5)"
     },
     "mirrormorph-endless-iteration": {
       "cycle": "ashes",
@@ -8742,14 +8785,16 @@
     },
     "nasx": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever you gain credits through a card ability other than from NASX, you may spend up to 2[credit] to place that many power counters on NASX."
       ],
-      "note": "src/effects/keywordsAndCredits/creditPrimitives.ts offers the spend on every Corp card-ability gain, including NASX's own turn-begin gain (its comment says the reverse of the printed text). Gain 1 at turn begin and the click-trash cash-out match.",
+      "note": "Fixed: NASX's own gains (turn begin, cash-out) offer no spend, and the spend is up to 2 credits whatever the gain. Also removes second-reader difference 9.12.2b.ex3.",
       "cr": [
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "NASX's own credit gains offer no spend, and another card's gain offers a spend of up to 2 even when it gained 1 (CR 1.2.1)"
     },
     "nathaniel-gnat-hall-one-of-a-kind": {
       "cycle": "reign-and-reverie",
@@ -8763,15 +8808,17 @@
     },
     "nbn-controlling-the-message": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The first time the Runner trashes an installed Corp card each turn, you may trace[4]. If successful, give the Runner 1 tag (cannot be avoided)."
       ],
-      "note": "The trigger first_corp_card_trash_each_turn counts any Corp card the Runner trashes, accessed cards in HQ or R&D included; the printed condition is an installed card (9.3.2b). Engine#948 added first_installed_corp_card_trash_each_turn; paired cut A moves the card to it (S1 results). The optional trace and the unavoidable tag match.",
+      "note": "Fixed (card JSON, cards release): the trigger is first_installed_corp_card_trash_each_turn (engine#948), so a card trashed from HQ or R&D does not meet it.",
       "cr": [
         "9.3.2b",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the Runner trashing a card from HQ does not meet the trigger; trashing an installed Corp card does (CR 9.3.2b)"
     },
     "nbn-making-news": {
       "cycle": "core-set",
@@ -8833,11 +8880,11 @@
     },
     "net-analytics": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Whenever the Runner avoids or removes 1 or more tags, you may draw 1 card."
       ],
-      "note": "onTagsRemoved is called only from the basic remove-tag action and the remove_tags kind, so avoiding tags (preventing pending tags) never offers the draw, and other removals (tags removed as a cost) do not either. The optional draw on a removal matches. Removals through Misdirection, Sacrificial Clone and Bandwidth skip it too, and onTagsRemoved offers only the first rezzed copy.",
+      "note": "Area 15 (moved). Avoiding tags and removals outside the basic action and remove_tags never reach onTagsRemoved: the tags procedure.",
       "cr": [
         "9.9.5",
         "9.9.6a"
@@ -8889,16 +8936,18 @@
     },
     "network-exchange": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The install cost of each piece of ice that is not installed in the innermost position is increased by 1."
       ],
-      "note": "The +1 is summed over every card in the game (Object.values(state.cards) in installCorpInner and corpIceInstallCost), not installed ones, so a Network Exchange in the Runner's stack, grip or heap taxes the Corp from turn 1 (probe: ice protecting HQ costs 1 with no Network Exchange, 2 with one in the stack). Fix-now candidate: a supported card plays wrong in every game that includes it. The +1 for ice not installed innermost matches.",
+      "note": "Fixed: only an installed, active Network Exchange raises the Corp's ice install cost (both the legality quote and the install).",
       "cr": [
         "1.2.1",
         "1.8.6",
         "1.8.4a"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "a Network Exchange in the stack does not raise the Corp's ice install cost; an installed one does (CR 1.8.4a)"
     },
     "networking": {
       "cycle": "genesis",
@@ -9134,16 +9183,18 @@
     },
     "null-whistleblower": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Once per turn → When you encounter a piece of ice, you may trash 1 card from your grip. If you do, that ice gets –2 strength for the remainder of this run."
       ],
-      "note": "noteEncounterAnyIceOncePerTurn sets the once-per-turn flag when the ability is marked, so a decline uses it (9.1.6b, 9.6.9d); trash_null_grip_lower_encountered_ice_strength uses addIceStrengthBoostThisEncounter, so the -2 lasts only the encounter, not the run (9.10.1). 0 link matches.",
+      "note": "Fixed: the once-per-turn record is per card and set only when the optional trash is carried out (turn.encounterAnyIceUsedIds), so a decline leaves it for the next encounter (CR 9.6.9d). The -2 already lasted the run. Panchatantra shares the trigger and gets the same record.",
       "cr": [
         "9.1.6b",
         "9.6.9d",
         "9.10.1"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "declining at the first encounter leaves the once-per-turn ability for the next encounter (CR 9.6.9d)"
     },
     "num": {
       "cycle": "borealis",
@@ -9189,16 +9240,18 @@
     },
     "o2-shortage": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The Runner may trash 1 card from the grip at random. If they do not, gain [click][click]."
       ],
-      "note": "With an empty grip the Runner can still pick \"Trash 1 card from grip at random\", which then trashes nothing, so the Corp gains no clicks; a player cannot choose to do what they cannot do. The trash is also recorded as by the Corp (controllerOf the operation) though the Runner trashes. The random trash and the Corp gaining 2 clicks on a decline match.",
+      "note": "Fixed: with an empty grip the trash option is not offered, so the Corp gains the clicks; the random trash is the Runner's.",
       "cr": [
         "1.16.11b",
         "1.16.1",
         "1.14.5"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "with an empty grip the Runner has no trash option, so the Corp gains 2 clicks (CR 1.16.11b)"
     },
     "oaktown-grid": {
       "cycle": "sansan",
@@ -9226,15 +9279,17 @@
     },
     "obelus": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The first time each turn a successful run on HQ or R&D ends, draw 1 card for each time you accessed a card during that run."
       ],
-      "note": "src/timing/graph.ts moves stack cards to the grip directly, skipping the draw procedure (as Vigil, S3f), and resolves inline rather than as a pending conditional ability. The first-time record is set only when a card was accessed, so a first run with no access does not use it up. +1 MU, +1 hand size per tag and the console limit match.",
+      "note": "Fixed: the draw goes through the draw procedure, and the first-time record is set by the first successful HQ or R&D run end, with or without an access or an installed Obelus. It still resolves inline at run end, as the other run-end abilities do (area 14's run-end hook table).",
       "cr": [
         "8.4.2",
-        "9.6"
-      ]
+        "9.3.2b"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "draws through the draw procedure, one card per access, at the end of the first successful HQ or R&D run (CR 8.4.2)"
     },
     "oberth-protocol": {
       "cycle": "red-sand",
@@ -9761,16 +9816,18 @@
     },
     "peregrine": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "3[credit]: +3 strength.",
         "2[credit], add this program to your grip: Derez 1 code gate this program fully broke during this encounter."
       ],
-      "note": "The pump is declared only as breaker.pumpCredits/pumpStrength, which nothing reads, and there is no pump paid ability, so it cannot raise strength (S3c's cross-cutting pump finding). The derez gate checks only encounter.fullyBrokenByRunner, set by any breaker, not 'this program fully broke'. The interface break matches.",
+      "note": "Fixed (card JSON, cards release; engine): as Golden, the derez needs this program to have fully broken the code gate (CR 6.5.7b). The pump was already built from the breaker fields (FX-pump, engine#976).",
       "cr": [
         "1.2.1",
-        "6.5.7a"
-      ]
+        "6.5.7b"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "Golden and Peregrine carry the same this-program-fully-broke condition in the pinned catalog (CR 6.5.7b)"
     },
     "perfect-recall": {
       "cycle": "vantage-point",
@@ -10079,15 +10136,17 @@
     },
     "preemptive-action": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Shuffle 3 cards from Archives into R&D."
       ],
-      "note": "shuffle_archives_to_rd is always 'up to', so the Corp may shuffle fewer; the printed text is a mandatory 3 (as many as possible). Genotyping, Jackson Howard, Spin Doctor and Longevity Serum print 'up to'. Terminal and removed from the game match.",
+      "note": "Fixed (card JSON, cards release; engine): shuffle_archives_to_rd takes exactly, so the Corp shuffles 3 cards, or as many as Archives holds.",
       "cr": [
         "1.2.4",
         "1.15.2e"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the Corp must shuffle 3 cards from Archives into R&D, with no 'None' or 'Done' before the third (CR 1.15.2e)"
     },
     "prepaid-voicepad": {
       "cycle": "spin",
@@ -10317,11 +10376,11 @@
     },
     "psychokinesis": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Look at the top 5 cards of R&D. If any of those cards are agendas, assets, or upgrades, you may install 1 of those cards in a remote server."
       ],
-      "note": "Fix-now (visibility, cr-checker): install_remote_resolve installs an asset or upgrade faceup and unrezzed, so the Runner sees it (8.5.2, 10.2.2a). Area 5 for the rest: it pushes into an existing remote's root directly, offers a new remote only when none exists (8.5.2a) and trashes no agenda or asset already there (8.5.6a). Terminal matches.",
+      "note": "Area 5 (moved). The install pushes into a root directly, offers a new remote only when none exists (8.5.2a) and trashes nothing already there (8.5.6a). Fixed in PF-S3e (fix-now, visibility): the card is installed facedown and the log does not name it (test \"Psychokinesis installs the chosen card facedown and unrezzed, so the Runner does not see it (CR 8.5.2, 10.2.2a)\").",
       "cr": [
         "8.5.2",
         "10.2.2a",
@@ -10561,14 +10620,17 @@
     },
     "reaver": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The first time you trash an installed card each turn, draw 1 card."
       ],
-      "note": "The hook runs from the Runner-card trash path and ignores who trashed: a Corp trash of a Runner card counts, and the Runner trashing an installed Corp card never does.",
+      "note": "Fixed: only the Runner's trash of an installed card meets it, a Corp installed card included, and only the turn's first such trash (CR 9.3.2b).",
       "cr": [
-        "1.14.5a"
-      ]
+        "1.14.5a",
+        "9.3.2b"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the Corp trashing an installed Runner card does not meet Reaver's condition, and the Runner trashing an installed Corp card does (CR 1.14.5a)"
     },
     "rebirth": {
       "cycle": "mumbad",
@@ -10618,11 +10680,11 @@
     },
     "recon-drone": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "[interrupt] → X[credit], [trash]: Prevent X damage from a card you are accessing."
       ],
-      "note": "prevent_x_damage prevents any pending damage; nothing checks that it comes from a card being accessed. X is chosen at resolution with a Decline after the trash, not paid with the trash as part of the trigger cost.",
+      "note": "Area 9 (moved). 'Damage from a card you are accessing' needs the damage-prevention checks to know the damage's source (four copies: paidAbility, damage.ts, candidatePending, query), and X is chosen after the trash, not paid with it.",
       "cr": [
         "1.2.1",
         "9.1.6a"
@@ -10706,15 +10768,17 @@
     },
     "reeducation": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Draw X cards, where X is equal to the number of cards you added to R&D this way."
       ],
-      "note": "resolve_reeducation draws by deck.shift outside the draw procedure, so no draw triggers fire (as Election Day). The Corp's choice of any number of HQ cards for the bottom of R&D, drawing that many, the empty-R&D loss and the Runner's X random grip cards to the bottom of the stack (only if they have at least X) match.",
+      "note": "Fixed: the cards go to the bottom of R&D with moveCard and the Corp draws through the draw procedure (an empty R&D still loses); the Runner's part follows the draw.",
       "cr": [
         "8.4.2",
         "8.4.5"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the Corp draws the cards it added to R&D through the draw procedure (CR 8.4.2)"
     },
     "reflection": {
       "cycle": "mumbad",
@@ -10845,16 +10909,18 @@
     },
     "reshape": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Swap 2 pieces of unrezzed ice."
       ],
-      "note": "The Runner's swap choices are labelled \"Swap <title> and <title>\" for unrezzed ice, so the Runner sees the names of every unrezzed piece of ice (CR 1.21, 10.2.2a). Fix-now candidate (visibility). The pair list is also cut to the first 24 pairs (opts.slice(0, 24)). Swapping 2 unrezzed ice matches; the swap itself is area 3's. The resolve log \"Reshape — swap <title> and <title>\" also reaches both seats.",
+      "note": "Fixed: the Runner picks the 2 unrezzed pieces of ice one at a time, named by place (chooseCards), and the log names no ice; the pair cut is gone. The swap itself stays area 3's.",
       "cr": [
         "1.21.1",
         "10.2.2a",
         "10.2.2b"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the Runner picks the 2 unrezzed pieces of ice by place, never seeing their titles, and they swap (CR 10.2.2a)"
     },
     "resistor": {
       "cycle": "data-and-destiny",
@@ -10863,11 +10929,11 @@
     },
     "respirocytes": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "The first time each turn you have no cards in your grip, draw 1 card and place 1 power counter on this hardware."
       ],
-      "note": "The empty-grip check (maybeFireFirstEmptyGripTriggers) runs only after damage and after a Runner basic action, so a grip emptied any other way (Corp effects that move or trash grip cards, such as Reeducation on the Corp's turn, or mid-run effects) is not seen at that checkpoint and the draw is missed or late (CR 10.3.1a). Setting the once-per-turn flag on the first empty grip even with no Respirocytes installed is right (9.3.2b, 9.6.5b). 1 meat damage on install, draw 1 and 1 power counter, and trash at 3 counters match.",
+      "note": "Area 11 (moved). The empty-grip condition is checked only after damage and the Runner's basic actions, not at every checkpoint (CR 10.3.1a).",
       "cr": [
         "9.3.2b",
         "9.6.5b",
@@ -10876,11 +10942,11 @@
     },
     "restore": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Install and rez 1 card from Archives (paying all costs). Remove all other copies of that card in Archives from the game."
       ],
-      "note": "install_rez_resolve leaves an installed agenda faceup, so the Runner sees it for the rest of the game; offering an agenda is legal (CR 8.5.13d), but it must be revealed and returned facedown (8.5.2, 1.21.3). Upgrades are not offered for central roots (8.5.2c), and the options are cut to the first 24 (slice(0, 24)). Area 5 (Corp install) and area 7 (rez): the install and rez are inline with raw costs: no install or rez procedure, triggers or cost modifiers. Paying all costs and removing the other copies in Archives from the game match.",
+      "note": "Area 5 (moved; area 7 for the rez). The install and rez are inline with raw costs, upgrades are not offered for central roots and the options are cut to 24. Fixed in PF-S3e (visibility): an agenda is installed facedown and revealed (test \"Restore installs an agenda facedown and reveals it, so the Runner does not keep seeing it (CR 8.5.13d, 8.5.2)\").",
       "cr": [
         "1.2.1",
         "8.5.2",
@@ -11021,15 +11087,17 @@
     },
     "rip-deal": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "If successful, when you determine the number of cards in HQ you are allowed to access during this run's breach of HQ, you may add that many cards from your heap to your grip. If you do, you cannot access any cards in HQ during this breach."
       ],
-      "note": "maybeRipDeal looks for ripDealHeapInsteadOfHqAccess only on installed Runner cards, but Rip Deal is a run event in the play area, never installed, so the heap-to-grip replacement is never offered in play (the only test installs the event to reach it). The run on HQ and removing the event from the game when the run ends match.",
+      "note": "Fixed: the replacement is found on the run's source event, and 'that many' is the number of HQ cards the Runner may access (run.randomAccessLimit). The Runner does not yet pick which heap cards (the last ones in the heap are taken).",
       "cr": [
         "3.7.1",
         "7.3.5"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "on HQ the run event itself offers to add as many heap cards as the Runner may access instead (CR 1.8.3a, 7.3.5)"
     },
     "rising-tide": {
       "cycle": "elevation",
@@ -11097,11 +11165,11 @@
     },
     "rosetta-2-0": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "[click], remove an installed program from the game: Search your stack for a non-virus program, shuffle your stack, then install that program, lowering the install cost by the cost of the program removed from the game."
       ],
-      "note": "Removing an installed program from the game is a cost but is taken inside the effect (the IR cost is only [click]), so the ability can be used with no program installed (CR 1.16.1). The search offers no fail-to-find option (8.7.2e) and offers programs the Runner cannot afford, sending an unaffordable pick to the grip (8.7.2b). Area 6 (Runner install): install_rosetta_from_stack writes the program into the rig inline (no install procedure, memory check or install triggers); Rosetta is in area 6's card list. The non-virus search, the shuffle and the install-cost reduction match.",
+      "note": "Area 15 (moved; areas 13 and 6). Removing a program from the game is a cost but is taken in the effect; the search has no fail-to-find and offers unaffordable programs (area 13); the install is inline (area 6).",
       "cr": [
         "1.16.1",
         "8.7.2b",
@@ -11145,15 +11213,17 @@
     },
     "rumor-mill": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Each unique non-region asset and upgrade loses its printed abilities."
       ],
-      "note": "src/state/continuous/continuousEffects.ts treats every card with the flag as a source, in any zone (grip, stack, heap), not only the active current. RA-2 recorded it (RF fix-now candidate). The current's lifetime matches.",
+      "note": "Already fixed by RF-2 (engine#989): the blank comes only from an active Rumor Mill; confirmed in PF-S3e.",
       "cr": [
         "3.7.1b",
         "8.6.6c"
-      ]
+      ],
+      "fixedIn": "engine#989",
+      "test": "blanks unique non-region assets only while it is the active current, not from the grip (CR 1.8.4a)"
     },
     "run-amok": {
       "cycle": "mumbad",
@@ -11302,16 +11372,18 @@
     },
     "saker": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "2[credit]: +2 strength.",
         "2[credit], add this program to your grip: Derez 1 barrier this program fully broke during this encounter."
       ],
-      "note": "The pump is declared only as breaker.pumpCredits/pumpStrength, which nothing reads, and there is no pump paid ability, so it cannot raise strength (S3c's cross-cutting pump finding). The derez gate checks only encounter.fullyBrokenByRunner, set by any breaker, not 'this program fully broke'. The interface break matches.",
+      "note": "Fixed (card JSON, cards release; engine): as Golden, the derez needs Saker to have fully broken the barrier (CR 6.5.7b). The pump was already built from the breaker fields (FX-pump, engine#976). Area 2's open row on Saker's add-to-grip cost stays.",
       "cr": [
         "1.2.1",
-        "6.5.7a"
-      ]
+        "6.5.7b"
+      ],
+      "fixedIn": "engine#1080",
+      "test": "Saker can derez a barrier only when Saker itself fully broke it, not when another breaker did (CR 6.5.7b)"
     },
     "salems-hospitality": {
       "cycle": "mumbad",
@@ -11913,11 +11985,11 @@
     },
     "signal-jamming": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "[trash]: Cards cannot be installed until the end of the run."
       ],
-      "note": "forbid_installs_until_run_end sets run.forbidInstallsUntilRunEnd, which nothing in src reads, so cards can still be installed for the rest of the run: the card does nothing. The [trash] cost and the during-a-run-on-this-server restriction match.",
+      "note": "Area 5 (moved; area 6). 'Cards cannot be installed' has to be read by every install path, Corp and Runner, which needs the one install procedure per side.",
       "cr": [
         "1.2.2"
       ]
@@ -12252,16 +12324,18 @@
     },
     "spot-the-prey": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Expose 1 non-ice card, then make a run."
       ],
-      "note": "The Runner's expose options are labelled \"Expose <title>\" for every installed non-ice Corp card, and publicPendingChoice shows the chooser every label, so the Runner reads the names of all facedown root cards before choosing (CR 1.21, 10.2.2a). Fix-now candidate (visibility). Cards hosted on other cards are not offered. Exposing 1 non-ice card, then running (still run when there is none) matches. The generic expose kind uses the same title label. The candidates also include rezzed root cards, which beginExpose then refuses (only unrezzed cards can be exposed, 1.21.4), and skip exposeLegalTargets' no-expose-in-this-server check.",
+      "note": "Fixed: the candidates come from exposeLegalTargets (unrezzed only, no-expose servers respected), less ice, named by place, and the run that follows has no Decline. Cards hosted on other cards are still not offered, as for every expose (area 4).",
       "cr": [
         "1.21.4",
         "10.2.2a",
         "10.2.2b"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "Spot the Prey offers only unrezzed non-ice cards to expose, named by place, then a run with no Decline (CR 1.21.4, 10.2.2a, 1.2.4)"
     },
     "spree": {
       "cycle": "liberation",
@@ -12302,15 +12376,17 @@
     },
     "standoff": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "the Runner may trash 1 of their installed cards. If they do not, draw 1 card and gain 5 credits. Otherwise, you may trash 1 of your installed cards to repeat this process."
       ],
-      "note": "runner_trash_standoff_after trashes the Runner's chosen card with by: the agenda's controller (the Corp), though the Runner trashes it, so trash triggers that care who trashed see a Corp trash (as Biased Reporting). The Runner's choice to trash or let the Corp draw 1 and gain 5 credits, and the Corp's optional trash of its own card to repeat, match. Area 4: the corp_trash log line names the Corp's trashed card, which may be unrezzed and goes to Archives facedown.",
+      "note": "Fixed: the Runner's chosen trash is recorded as the Runner's.",
       "cr": [
         "1.14.5",
         "1.14.5a"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the card the Runner chooses to trash is trashed by the Runner (CR 1.14.5a)"
     },
     "stargate": {
       "cycle": "ashes",
@@ -12738,11 +12814,11 @@
     },
     "sync-bre": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Subroutine Trace[2]. If successful, whenever the Runner breaches a server for the remainder of this run, they access 1 fewer card."
       ],
-      "note": "The second subroutine sets run.breachAccessReduction, which nothing in src reads, so a successful trace 2 does not reduce any breach. The first subroutine (trace 4, 1 tag) matches.",
+      "note": "Area 8 (moved). 'Access 1 fewer card' on each breach needs the access count to take a reduction for every server type; nothing reads run.breachAccessReduction.",
       "cr": [
         "1.2.1",
         "7.3.5"
@@ -12765,16 +12841,18 @@
     },
     "synth-dna-modification": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The first time a subroutine on a piece of AP ice is broken each turn, do 1 net damage."
       ],
-      "note": "The reader sits in onFullBreak, so it fires only when an AP ice is fully broken, not when the first subroutine on one is broken. It then adds to state.runner.coreDamage directly (logged as net damage): the Runner takes core damage, a permanent hand-size loss, with no damage procedure (no prevention, no random grip trash); the existing blanked test expects coreDamage > 0. Fix-now candidate: a supported card does the wrong damage type in normal use. Once per turn and rezzed-only match.",
+      "note": "Fixed: the first subroutine broken on AP ice each turn (any break: program, bioroid click) does 1 net damage through the damage procedure; the first-time record is set by the turn's first AP break.",
       "cr": [
         "9.8.5",
         "10.4.2a",
         "10.4.2b"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the first subroutine broken on AP ice each turn does 1 net damage, not core damage, before the ice is fully broken (CR 10.4.2a)"
     },
     "synthetic-blood": {
       "cycle": "sansan",
@@ -12783,15 +12861,17 @@
     },
     "system-outage": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever the Corp draws 1 or more cards, if it is not the first time they have drawn cards this turn, they lose 1[credit]."
       ],
-      "note": "The only reader, onCorpDrew (src/state/cardFlags/staticFlags.ts), walks rezzedWith(): rezzed cards in server roots and ice. A Runner current in the play area is never found, so it never fires (1.8.3a). The current's lifetime matches.",
+      "note": "Fixed: onCorpDrew also reads active Runner currents in the play area.",
       "cr": [
         "1.8.3a",
         "3.7.1b"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "the active Runner current makes the Corp lose 1 credit on every draw after its first each turn (CR 1.8.3a)"
     },
     "system-seizure": {
       "cycle": "red-sand",
@@ -13440,11 +13520,11 @@
     },
     "tithonium": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "You may forfeit an agenda to rez Tithonium instead of paying its rez cost."
       ],
-      "note": "The forfeit is modelled as a 9-credit discount (rezCostCreditDiscountOnForfeitAgenda) taken after recurring rez credits are applied, so a rez cost increase above 9 must still be paid and recurring credits can be spent on a rez that forfeiting should make free; the text replaces the whole rez cost. Cannot host cards and the three subroutines (the Corp picks the programs and the resource; end the run) match. The forfeit is also offered when every scored agenda cannot be forfeited, and the discount still applies.",
+      "note": "Area 7 (moved; already in its row). Forfeiting instead of paying the rez cost needs the rez procedure's cost modes; it is a 9-credit discount today.",
       "cr": [
         "1.16.2a",
         "1.16.2e",
@@ -13502,16 +13582,18 @@
     },
     "top-hat": {
       "cycle": "flashpoint",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever you make a successful run on R&D, instead of breaching R&D, you may choose 1 of the top 5 cards in R&D and access it."
       ],
-      "note": "Fix-now (visibility): top_hat_may_instead_of_breach labels the Runner's options 'Access <title> (top i)', so the Runner sees five R&D titles before choosing (probe: the Runner's public view shows them). The Runner should choose a position without seeing the cards.",
+      "note": "Already fixed by FX-expose (engine#1009): the options name R&D positions, not titles; confirmed in PF-S3e.",
       "cr": [
         "4.2.2",
         "10.2.2b",
         "1.21.5"
-      ]
+      ],
+      "fixedIn": "engine#1009",
+      "test": "the Runner chooses among the top 5 cards of R&D by position, seeing no titles (CR 10.2.2b)"
     },
     "topan-ormas-leader": {
       "cycle": "elevation",
@@ -13626,14 +13708,16 @@
     },
     "transparency-initiative": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever you advance host agenda, gain 1 credit."
       ],
-      "note": "Each advance of the host agenda gains the Corp 2 credits, not 1: resolve_transparency_initiative_host adds 1 to the agenda's gainCreditsOnAdvance, and the card's own \"advance\" conditional (onAdvance) also resolves from the hosted-card loop in advanceCard (src/actions/score.ts). The +1 on the agenda is never removed if Transparency Initiative leaves. Turning an installed agenda faceup, hosting as a condition counter and the public subtype match.",
+      "note": "Fixed: the hosted card's own advance ability gives the 1 credit; nothing is added to the agenda, so it gains 1 per advance and stops when Transparency Initiative leaves.",
       "cr": [
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1080",
+      "test": "each advance of the host agenda gains the Corp 1 credit, not 2 (CR 1.2.1)"
     },
     "transport-monopoly": {
       "cycle": "ashes",
@@ -14726,12 +14810,12 @@
     },
     "zed-2-0": {
       "cycle": "red-sand",
-      "result": "wrong",
+      "result": "filed",
       "abilities": [
         "Subroutine If the Runner has lost [click] to break a subroutine during this run, do 2 core damage.",
         "Lose [click][click]: Break up to 2 subroutines on this ice."
       ],
-      "note": "The third subroutine's condition is modelled as requireLostClickToBreakThisRun, which only stops the Runner breaking that subroutine until they have lost a click to break; when it resolves it always does 2 core damage (its instruction is a plain core_damage with no condition), so a Runner who broke nothing with clicks takes 2 core damage. Fix-now candidate: a supported card deals core damage the text does not. The 1-click break_bioroid_subroutine is also offered beside the 2-click multi-break (area 11, as Nerine 2.0). The 2-click break of up to 2 subroutines and the two trash-hardware subroutines match. requireLostClickToBreakThisRun also stops the Runner targeting that subroutine until a click was lost, even inside the 2-click break that loses it; the card has no such restriction (9.8.6).",
+      "note": "Area 11 (moved). The 1-click bioroid break is offered beside the printed 2-click break (as Nerine 2.0). Fixed in PF-S3e (card JSON, cards release): the third subroutine is if lost_click_to_break_this_run, as Zed 1.0, so it does nothing unless a click was lost to break (test \"Zed 2.0's third subroutine does nothing unless the Runner lost a click to break a subroutine this run (CR 1.16.11b)\").",
       "cr": [
         "1.2.1",
         "9.8.6"

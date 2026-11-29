@@ -152,13 +152,15 @@ export function applyShuffleKinds(
     case "shuffle_archives_to_rd": {
       // "Shuffle up to N cards from Archives into R&D": the Corp chooses
       // the cards (CR 1.15.2) and R&D is shuffled even when none move.
+      // Without "up to" the Corp shuffles N, or as many as it can
+      // (CR 1.15.2e).
       return evalEffect(
         ctx,
         chooseCards({
           chooser: "corp",
           candidates: [...state.corp.discardPile],
           count: action.amount,
-          upTo: true,
+          upTo: !action.exactly,
           purpose: "shuffle_archives_to_rd",
         }),
       );

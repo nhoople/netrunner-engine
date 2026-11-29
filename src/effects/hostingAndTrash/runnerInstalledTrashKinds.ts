@@ -1119,7 +1119,8 @@ export function applyRunnerInstalledTrashKinds(
     case "runner_trash_standoff_after": {
       const cardId = (action as { cardId: string }).cardId;
       if (state.runner.installed.includes(cardId)) {
-        trashCard(state, cardId, { by: controllerOf(state, sourceId) });
+        // The Runner trashes their own card (CR 1.14.5a).
+        trashCard(state, cardId, { by: "runner" });
         log(state, `Standoff — Runner trashes ${state.cards[cardId]?.title}.`);
       }
       const corpInstalled = installedCorpCards(state);
@@ -1200,11 +1201,21 @@ export function applyRunnerInstalledTrashKinds(
     case "runner_trash_continue": {
       const trashed = [...(action.trashed ?? [])];
       const remaining = action.remaining ?? [];
-      // Trash the newly chosen ones already in trashed that are still installed.
+      // Biased Reporting: the Runner trashes their own cards (CR 1.14.5a)
+      // and gains 1 credit for each through the gain procedure (CR 1.10.2).
+      let trashedNow = 0;
       for (const id of trashed) {
         if (!state.runner.installed.includes(id)) continue;
-        trashCard(state, id, { by: controllerOf(state, sourceId) });
-        state.runner.credits += 1;
+        trashCard(state, id, { by: "runner" });
+        trashedNow += 1;
+      }
+      if (trashedNow > 0) {
+        const gained = applyPrimitive(ctx, {
+          kind: "gain_credits",
+          side: "runner",
+          amount: trashedNow,
+        });
+        if (!gained.ok) return gained;
       }
       if (remaining.length === 0) {
         return applyKeywordAndCreditKinds(ctx, {
@@ -1688,16 +1699,10 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_one_program_used_this_run_cannot_prevent": {
       // Printed: trash 1 installed program you used during that run (CR 1.2.1).
-      // Prefer explicit programsUsedThisRun; also count breakers that broke.
-      const bag = state.run as
-        | {
-            programsUsedThisRun?: string[];
-            breakersThatBroke?: string[];
-          }
-        | null
-        | undefined;
-      const fromBag = bag?.programsUsedThisRun ?? [];
-      const fromBreakers = bag?.breakersThatBroke ?? [];
+      // A program is used when the Runner uses its paid ability (pumps
+      // included) or breaks a subroutine with it during the run (CR 9.1.6).
+      const fromBag = state.run?.programsUsedThisRun ?? [];
+      const fromBreakers = state.run?.breakersThatBroke ?? [];
       const candidates = [...new Set([...fromBag, ...fromBreakers])].filter(
         (id) => {
           const c = state.cards[id];

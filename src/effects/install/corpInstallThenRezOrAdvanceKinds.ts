@@ -820,8 +820,13 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
       }
       if (card.type !== "agenda") {
         card.rezzed = true;
+        card.faceup = true;
+      } else {
+        // An agenda cannot be rezzed: it is installed facedown and revealed
+        // (CR 8.5.2, 8.5.13d), so the Runner does not keep seeing it.
+        card.faceup = false;
+        revealCards(state, [cardId], sourceId, CR.reveal);
       }
-      card.faceup = true;
       const defId = card.defId;
       // RFG other copies of that card in Archives.
       const others = state.corp.discardPile.filter(

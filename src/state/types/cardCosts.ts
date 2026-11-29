@@ -121,6 +121,8 @@ export interface CardCostsAndRequirements {
   daemonHostInstallCreditDiscount?: number;
   playRequiresOtherCardsInHq?: number;
   installCostX?: boolean;
+  /** The X chosen and paid to install this card (Bug Out Bag's counters). */
+  installCostXPaid?: number;
   playRequiresNoSuccessfulRunLastTurn?: boolean;
   nonVirtualResourceInstallCostIncrease?: number;
   /** Crimson Dust (cd) */
@@ -219,6 +221,8 @@ export interface CardCostsAndRequirements {
    * (trash-only; steal alone does not count).
    */
   playRequiresRunnerTrashedCorpCardLastTurn?: boolean;
+  /** Hellion Beta Test: the Runner trashed a card while accessing it during their last turn. */
+  playRequiresRunnerTrashedAccessedCardLastTurn?: boolean;
   /** Hangeki: play only if Corp has at least one installed card. */
   playRequiresCorpHasInstalledCard?: boolean;
   /** Play only if the Runner stole an agenda this turn (Reprise / Kraken). */

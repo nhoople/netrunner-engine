@@ -1319,10 +1319,6 @@
       "NO_ZONE",
       "RUNNER_CARD_REZZED"
     ],
-    "one-off kind outcomes (batch A: immediate effects) > Reshape: swaps 2 unrezzed pieces of ice": [
-      "NO_ZONE",
-      "RUNNER_CARD_REZZED"
-    ],
     "one-off kind outcomes (batch A: immediate effects) > Restore: installs and rezzes from Archives, RFGing other copies": [
       "NO_ZONE",
       "RUNNER_CARD_REZZED"

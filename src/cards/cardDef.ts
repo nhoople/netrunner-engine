@@ -254,6 +254,12 @@ export interface CardDef {
   onCorpBasicClickForCreditOrDraw?: Effect;
   /** Fire onSuccessfulRun at most once per turn for this instance. */
   onSuccessfulRunOncePerTurn?: boolean;
+  /**
+   * Alice Merchant: onSuccessfulRun is met only by a successful run on this
+   * server, so "the first time you make a successful run on Archives each
+   * turn" is the first one on Archives.
+   */
+  onSuccessfulRunOnServer?: "hq" | "rd" | "archives";
   /** Spinal Modem: fire when Corp succeeds a trace during a run. */
   onSuccessfulTraceDuringRun?: Effect;
   /** e3 Feedback Implants: fire after any subroutine is broken. */
@@ -601,6 +607,8 @@ export interface CardDef {
   playRequiresAgendaStolenLastTurn?: boolean;
   playRequiresRunnerStoleOrTrashedCorpCardLastTurn?: boolean;
   playRequiresRunnerTrashedCorpCardLastTurn?: boolean;
+  /** Play only if the Runner trashed a card while accessing it during their last turn (Hellion Beta Test). */
+  playRequiresRunnerTrashedAccessedCardLastTurn?: boolean;
   playRequiresCorpHasInstalledCard?: boolean;
   playRequiresAgendaStolenThisTurn?: boolean;
   /**
@@ -829,6 +837,8 @@ export interface CardDef {
     | "play_event"
     | "run_central"
     | "rez_host_server"
+    /** Khondi Plaza: only ice protecting this server. */
+    | "rez_ice_protecting_this_server"
     | "rez_ice"
     /** Mumba Temple: spend recurring credits to rez any card. */
     | "rez"

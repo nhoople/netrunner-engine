@@ -20,6 +20,7 @@ import { noteInlineConditional } from "../../state/triggers/inlineConditionalHoo
 import { currentMark } from "../../state/keywordsAndCredits/keywords.js";
 import { noteFirstSuccessfulRunOnRdEnds } from "../../state/run/approachIceHooks.js";
 import { evalEffect } from "../../effects/eval.js";
+import { drawCards } from "../../effects/searchAndDeck/draw.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import {
   noteSuccessfulRunEndOncePerTurn,
@@ -335,35 +336,24 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           }
         }
         const sid = runState.attackedServerId;
-        // Obelus: first successful HQ/R&D run end → draw 1 per access.
+        // Obelus: "the first time each turn a successful run on HQ or R&D
+        // ends" is that run's end, with or without an access (CR 9.3.2b),
+        // and the draw goes through the draw procedure (CR 8.4.2).
         if (
           (sid === "hq" || sid === "rd") &&
           runState.successful &&
           !s.turn.esObelusRunEndUsed
         ) {
+          s.turn.esObelusRunEndUsed = true;
           for (const rid of s.runner.installed) {
             const card = s.cards[rid];
             if (!card?.drawPerAccessOnFirstSuccessfulHqOrRdRunEndEachTurn)
               continue;
+            if (abilitiesSuppressed(s, rid)) continue;
             const n = runState.accessedCardIds.length;
             if (n > 0) {
-              s.turn.esObelusRunEndUsed = true;
-              for (let i = 0; i < n; i++) {
-                if (s.runner.deck.length === 0) break;
-                const top = s.runner.deck.shift()!;
-                s.runner.hand.push(top);
-                const drawn = s.cards[top];
-                if (drawn) {
-                  drawn.zone = "runner:grip";
-                  if (
-                    card.revealDrawnCards ||
-                    s.runner.installed.some((x) => s.cards[x]?.revealDrawnCards)
-                  ) {
-                    s.log.push(`Reveal drawn card: ${drawn.title}.`);
-                  }
-                }
-              }
-              s.log.push(`Obelus — draw ${n} (${n} access(es) on ${sid}).`);
+              const drew = drawCards(s, "runner", n);
+              s.log.push(`Obelus — draw ${drew} (${n} access(es) on ${sid}).`);
             }
             break;
           }
@@ -562,6 +552,19 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           const ice = s.cards[iceId];
           if (!ice?.baseSubroutines) continue;
           ice.subroutines = structuredClone(ice.baseSubroutines);
+        }
+        // Loki: the gained subtypes and subroutines last for the remainder
+        // of the run (CR 9.10.1).
+        for (const iceId of runState.lokiIceIds ?? []) {
+          const ice = s.cards[iceId];
+          if (!ice) continue;
+          if (ice.baseSubroutines) {
+            ice.subroutines = structuredClone(ice.baseSubroutines);
+          }
+          if (ice.baseSubtypes) {
+            ice.subtypes = [...ice.baseSubtypes];
+            ice.baseSubtypes = undefined;
+          }
         }
         // Restore Peeping Tom run-scoped gained subroutines.
         for (const iceId of runState.peepingTomIceIds ?? []) {

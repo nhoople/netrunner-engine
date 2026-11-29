@@ -23,7 +23,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.0");
+  assertCardsPinnedTag("v1.148.1");
   loadCardPool();
   loadCardCatalog();
 });
@@ -106,7 +106,7 @@ describe("ability credit gains", () => {
     expect(s.pendingChoice).toBeNull();
   });
 
-  it("offers NASX when NASX's own turn-begin ability gains a credit", () => {
+  it("does not offer NASX when NASX's own turn-begin ability gains a credit (printed: 'other than from NASX', CR 1.2.1)", () => {
     const s = corpWithNasx();
     const before = s.corp.credits;
     evalEffect(
@@ -114,10 +114,7 @@ describe("ability credit gains", () => {
       getCardDef("nasx").onTurnBegin!,
     );
     expect(s.corp.credits).toBe(before + 1);
-    expect(s.pendingChoice?.sourceId).toBe("nasx-1");
-    expect(s.pendingChoice?.options.some((o) => o.id === "nasx-power:1")).toBe(
-      true,
-    );
+    expect(s.pendingChoice).toBeNull();
   });
 
   it("realloc() triggers NASX once per ice, then continues", () => {
@@ -149,6 +146,7 @@ describe("ability credit gains", () => {
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "decline",
       "nasx-power:1",
+      "nasx-power:2",
     ]);
     expect(s.pendingEffectContinuation?.effects).toEqual([
       {
