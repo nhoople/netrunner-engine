@@ -1063,7 +1063,7 @@ function archerOb(r: Report, forfeit: boolean): void {
 }
 
 /** Overclock into Whitespace with a given credit pool. */
-function overclockWhitespace(
+export function overclockWhitespace(
   r: Report,
   credits: number,
   firstSub: boolean,
@@ -1098,7 +1098,7 @@ function overclockWhitespace(
 }
 
 /** Shiro's second subroutine and then the breach both access the top card of R&D. */
-function shiroTwice(r: Report, build: (b: Board) => void): void {
+export function shiroTwice(r: Report, build: (b: Board) => void): void {
   const b = new Board(r, "runner", 5);
   build(b);
   b.ice("shiro", "rd");
@@ -1122,7 +1122,7 @@ function shiroTwice(r: Report, build: (b: Board) => void): void {
 }
 
 /** Sneakdoor Beta's run, then Red Team on Archives and on HQ. */
-function redTeam(r: Report): void {
+export function redTeam(r: Report): void {
   const b = new Board(r, "runner", 5);
   const team = b.rig("red-team");
   b.card(team).hostedCredits = 12;

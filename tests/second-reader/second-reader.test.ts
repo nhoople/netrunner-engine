@@ -36,6 +36,7 @@ import { drivers as jnetRuns } from "./jnet-runs.drivers.js";
 import { drivers as rulings2 } from "./rulings-sample-2.drivers.js";
 import { drivers as rulings3 } from "./rulings-sample-3.drivers.js";
 import { drivers as rulings4 } from "./rulings-sample-4.drivers.js";
+import { drivers as rulings5 } from "./rulings-sample-5.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -64,6 +65,7 @@ const BATCHES: Array<{
   { name: "rulings-sample-2", drivers: rulings2 },
   { name: "rulings-sample-3", drivers: rulings3 },
   { name: "rulings-sample-4", drivers: rulings4 },
+  { name: "rulings-sample-5", drivers: rulings5 },
 ];
 
 /**
@@ -145,6 +147,18 @@ const UNOBSERVED: Record<string, string[]> = {
   ],
   // Both happen inside one engine step, so nothing can be read between them.
   "rulings-sample-4": ["overclock#1 counters(Overclock,credit)"],
+  // The engine gives no state to read these in, or no way to build the position.
+  "rulings-sample-5": [
+    "stavka#1 strength(Stavka)",
+    "steelskin-scarring#3 zone(Steelskin Scarring)",
+    "steelskin-scarring#3 runner.grip",
+    "tao-salonga-telepresence-magician#2 legal(unrezzed)",
+    "tao-salonga-telepresence-magician#2 legal(wall)",
+    "tao-salonga-telepresence-magician#2 legal(bran)",
+    "tao-salonga-telepresence-magician#2 zone(Brân 1.0)",
+    "tao-salonga-telepresence-magician#2 zone(Ravana 1.0)",
+    "whitespace#2 counters(Overclock,credit)",
+  ],
   "jnet-runs": [
     "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 zone(Ice Wall)",
     "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 run.active",

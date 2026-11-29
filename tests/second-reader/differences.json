@@ -2549,5 +2549,327 @@
     "rule": "1.7.2b",
     "note": "The Runner is flatlined if their maximum hand size is below 0 at the start of their discard step. computeRunnerMaxHandSize (src/state/continuous/handSize.ts) never goes below 0, so 6 core damage reads 0, and the discard step has no flatline check: the Runner plays on.",
     "area": "area 16"
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "sneakdoor-beta#1",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Crisium Grid"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "sneakdoor-beta#2",
+    "observations": [
+      {
+        "key": "::run.outcome",
+        "expected": "neither",
+        "engine": "successful"
+      },
+      {
+        "key": "::accessed",
+        "expected": [
+          "PAD Campaign",
+          "Crisium Grid"
+        ],
+        "engine": [
+          "Hedge Fund"
+        ]
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "sportsmetal-go-big-or-go-home#1",
+    "observations": [
+      {
+        "key": "::zone(Hedge Fund)",
+        "expected": "hq",
+        "engine": "rd"
+      },
+      {
+        "key": "::zone(PAD Campaign)",
+        "expected": "hq",
+        "engine": "rd"
+      },
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hostile Takeover",
+          "Ice Wall"
+        ],
+        "engine": [
+          "Hostile Takeover",
+          "Hedge Fund"
+        ]
+      }
+    ],
+    "verdict": "pending",
+    "rule": "7.2",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "sportsmetal-go-big-or-go-home#1#b",
+    "observations": [
+      {
+        "key": "::zone(Hedge Fund)",
+        "expected": "hq",
+        "engine": "rd"
+      },
+      {
+        "key": "::zone(PAD Campaign)",
+        "expected": "hq",
+        "engine": "rd"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "7.2",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "steelskin-scarring#3#b",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "steelskin-scarring#4",
+    "observations": [
+      {
+        "key": "::runner.heap",
+        "expected": 3,
+        "engine": 4
+      },
+      {
+        "key": "::zone(Labor Rights)",
+        "expected": "removed",
+        "engine": "heap"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "stoneship-chart-room#2",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 6,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "5.7.2b",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "tao-salonga-telepresence-magician#1",
+    "observations": [
+      {
+        "key": "swap::zone(Shiro)",
+        "expected": "ice:HQ",
+        "engine": "ice:R&D"
+      },
+      {
+        "key": "swap::zone(Ice Wall)",
+        "expected": "ice:R&D",
+        "engine": "ice:HQ"
+      },
+      {
+        "key": "on::accessed",
+        "expected": [
+          "Hostile Takeover",
+          "Hedge Fund"
+        ],
+        "engine": [
+          "Hostile Takeover",
+          "corp-fill-1"
+        ]
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.2.6",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "the-twinning#3",
+    "observations": [
+      {
+        "key": "::runner.credits",
+        "expected": 5,
+        "engine": 4
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.5",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "the-twinning#4",
+    "observations": [
+      {
+        "key": "::runner.credits",
+        "expected": 5,
+        "engine": 4
+      },
+      {
+        "key": "::counters(The Twinning,power)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.5",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "the-twinning#6",
+    "observations": [
+      {
+        "key": "::legal(boost)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::counters(Flame-out,credit)",
+        "expected": 8,
+        "engine": 9
+      },
+      {
+        "key": "::counters(The Twinning,power)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.5",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "thunder-art-gallery#1",
+    "observations": [
+      {
+        "key": "::runner.tags",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "::installed(Datasucker)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::runner.credits",
+        "expected": 8,
+        "engine": 9
+      },
+      {
+        "key": "::runner.clicks",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "5.7.2c",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "tranquilizer#3#b",
+    "observations": [
+      {
+        "key": "::rezzed(Ice Wall)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "virtuoso#9",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "PAD Campaign",
+          "Ganked!",
+          "SanSan City Grid"
+        ],
+        "engine": [
+          "PAD Campaign",
+          "Ganked!"
+        ]
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.1.4b",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "zahya-sadeghi-versatile-smuggler#1",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Hedge Fund"
+        ],
+        "engine": [
+          "Hedge Fund",
+          "corp-fill-1"
+        ]
+      }
+    ],
+    "verdict": "pending",
+    "rule": "7.2",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-5",
+    "case": "zahya-sadeghi-versatile-smuggler#2",
+    "observations": [
+      {
+        "key": "::runner.credits",
+        "expected": 6,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6",
+    "note": "Not yet read by cr-checker."
   }
 ]
