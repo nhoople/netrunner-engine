@@ -2052,5 +2052,239 @@
     "rule": "1.2.1",
     "note": "Same root as diviner#1#b: the engine reads the number of cards left in the grip, not the trashed Sure Gamble's printed play cost of 5.",
     "area": "area 9"
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "emergency-shutdown#1",
+    "observations": [
+      {
+        "key": "run::zone(Crisium Grid)",
+        "expected": "archives",
+        "engine": "root:HQ"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "fast-break#1",
+    "observations": [
+      {
+        "key": "play::corp.hq",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "more::corp.hq",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.12",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "giordano-memorial-field#1",
+    "observations": [
+      {
+        "key": "run::run.outcome",
+        "expected": "successful",
+        "engine": "both kinds of run happened this turn"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "hyperloop-extension#1",
+    "observations": [
+      {
+        "key": "::legal(score)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "::corp.credits",
+        "expected": 8,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "hyperloop-extension#1#b",
+    "observations": [
+      {
+        "key": "::corp.credits",
+        "expected": 8,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "jailbreak#2",
+    "observations": [
+      {
+        "key": "::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Crisium Grid"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "jinteki-personal-evolution#1",
+    "observations": [
+      {
+        "key": "::winner",
+        "expected": "runner",
+        "engine": "corp"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.7",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "karuna#1",
+    "observations": [
+      {
+        "key": "ganked::legal(ganked)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "ganked::runner.grip",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "ganked::run.active",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "ganked::run.outcome",
+        "expected": "successful",
+        "engine": "in-progress"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.1.5",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "leech#1#b",
+    "observations": [
+      {
+        "key": "::legal(encounter)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "::strength(Archangel)",
+        "expected": 6,
+        "engine": 5
+      },
+      {
+        "key": "::counters(Datasucker,virus)",
+        "expected": 2,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.1.8h",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "light-the-fire#4",
+    "observations": [
+      {
+        "key": "::zone(SanSan City Grid)",
+        "expected": "archives",
+        "engine": "root:Archives"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.2.8b",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "mestnichestvo#1#b",
+    "observations": [
+      {
+        "key": "::runner.grip",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "mitosis#1",
+    "observations": [
+      {
+        "key": "::zone(PAD Campaign)",
+        "expected": "hq",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.6",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "mitosis#1#b",
+    "observations": [
+      {
+        "key": "::legal(play)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.6",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "rulings-sample-3",
+    "case": "nbn-reality-plus#4",
+    "observations": [
+      {
+        "key": "::legal(access)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "7.5",
+    "note": "Not yet read by cr-checker."
   }
 ]

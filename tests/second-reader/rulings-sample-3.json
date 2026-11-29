@@ -1949,7 +1949,7 @@
           "do": "In the paid ability window after the Runner's position moves inward (6.9.4e), the Corp rezzes Manegarm Skunkworks."
         },
         {
-          "label": "approach",
+          "label": "approaches",
           "do": "The Runner approaches HQ and spends 2 clicks for Manegarm Skunkworks. The run continues."
         }
       ],
@@ -1965,17 +1965,17 @@
           "equals": 3
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "runner.clicks",
           "equals": 1
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "runner.credits",
           "equals": 4
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "run.outcome",
           "equals": "successful"
         }

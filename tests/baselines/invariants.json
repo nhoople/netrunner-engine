@@ -2980,6 +2980,12 @@
     ],
     "the engine agrees with a blind reading of The official rulings, part 2 (AMAZE Amusements to DJ Fenris) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": [
       "NO_ZONE"
+    ],
+    "the engine agrees with a blind reading of The official rulings, part 3 (DZMZ Optimizer to Oaktown Renovation) (read by Claude Fable 5.2) > Ruling into-the-depths#4: Into the Depths counts Ice Wall twice when Cell Portal sends the Runner back to the outermost position": [
+      "ENCOUNTER_ICE_MISMATCH"
+    ],
+    "the engine agrees with a blind reading of The official rulings, part 3 (DZMZ Optimizer to Oaktown Renovation) (read by Claude Fable 5.2) > Ruling networking#1: Networking added back to the grip is not trashed, so Aniccam does not draw": [
+      "MULTIPLE_ZONES"
     ]
   },
   "tests/state/access/access-a-card.test.ts": {

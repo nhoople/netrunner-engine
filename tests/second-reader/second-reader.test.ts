@@ -34,6 +34,7 @@ import { drivers as ch10 } from "./cr-examples-ch10.drivers.js";
 import { drivers as rulings1 } from "./rulings-sample-1.drivers.js";
 import { drivers as jnetRuns } from "./jnet-runs.drivers.js";
 import { drivers as rulings2 } from "./rulings-sample-2.drivers.js";
+import { drivers as rulings3 } from "./rulings-sample-3.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -60,6 +61,7 @@ const BATCHES: Array<{
   { name: "rulings-sample-1", drivers: rulings1 },
   { name: "jnet-runs", drivers: jnetRuns },
   { name: "rulings-sample-2", drivers: rulings2 },
+  { name: "rulings-sample-3", drivers: rulings3 },
 ];
 
 /**
@@ -94,6 +96,10 @@ const WRITTEN_TITLES: Record<string, string> = {
     "Ruling pinhole-threading#4: Henry Phillips in HQ's root pays out when a subroutine is broken on ice Ganked! forced, during a Pinhole Threading run on HQ",
   "forced-encounters-forced-encounters-redirection":
     "Scenario forced-encounters-forced-encounters-redirection: Bullfrog moved during a forced encounter takes the run to its new server",
+  "into-the-depths#4":
+    "Ruling into-the-depths#4: Into the Depths counts Ice Wall twice when Cell Portal sends the Runner back to the outermost position",
+  "networking#1":
+    "Ruling networking#1: Networking added back to the grip is not trashed, so Aniccam does not draw",
   "pinhole-threading#4-b":
     "Ruling pinhole-threading#4-b: Henry Phillips beside Ganked! pays nothing, because the run is on HQ",
 };
@@ -126,6 +132,14 @@ const UNOBSERVED: Record<string, string[]> = {
     "ayla-bios-rahim-simulant-specialist#1 runner.grip",
     "ayla-bios-rahim-simulant-specialist#1 runner.stack",
     "ayla-bios-rahim-simulant-specialist#1 setAside(Ayla)",
+  ],
+  // No helper hosts a Corp card on a Corp host, and the engine has no such install.
+  "rulings-sample-3": [
+    "light-the-fire#3 zone(Full Immersion RecStudio)",
+    "light-the-fire#3 zone(PAD Campaign)",
+    "light-the-fire#3 zone(Hostile Takeover)",
+    "light-the-fire#3 accessed",
+    "light-the-fire#3 runner.score",
   ],
   "jnet-runs": [
     "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 zone(Ice Wall)",
