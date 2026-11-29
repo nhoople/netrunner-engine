@@ -2540,8 +2540,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "swapIcePositions",
-        "swapTwoInstalledIce"
+        "swapCards"
       ],
       "aliasesBanned": [],
       "notes": "",

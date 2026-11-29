@@ -1018,6 +1018,10 @@ describe("the-automata-initiative", () => {
       it("swap_ice_with_hq replaces ice and gains credits", () => {
         let s = createInitialState();
         s = structuredClone(s);
+        // Runner cards are never rezzed (CR 8.1.4f); the demo marks one.
+        for (const card of Object.values(s.cards)) {
+          if (card.side === "runner") card.rezzed = false;
+        }
         const tatu = instantiateCard("tatu-bola", "tb-1", "server:hq:ice");
         tatu.rezzed = true;
         const fromHq = instantiateCard("enigma", "hq-ice", "corp:hq");
@@ -1031,6 +1035,15 @@ describe("the-automata-initiative", () => {
           fx.do({ kind: "swap_ice_with_hq", gainCredits: 4 }),
         );
         expect(r.ok).toBe(true);
+        // The Corp picks the ice from HQ (CR 1.2.1); the choice's size is
+        // hidden from the Runner (CR 10.2.2a).
+        expect(s.pendingChoice?.optionCountHidden).toBe(true);
+        const picked = applyAction(s, {
+          type: "choose_option",
+          optionId: "swap-hq:hq-ice",
+        });
+        if (!picked.ok) throw new Error(picked.error);
+        s = picked.state;
         expect(s.servers.hq.ice).toEqual(["hq-ice"]);
         expect(s.corp.hand).toContain("tb-1");
         expect(s.cards["hq-ice"]!.rezzed).toBe(false);

@@ -344,7 +344,6 @@
       "RUNNER_CARD_REZZED"
     ],
     "CR examples, chapter 8 > lets Raman Rai swap a set-aside draw before Daily Business Show bottoms one (CR 8.4.3b.ex1)": [
-      "MULTIPLE_ZONES",
       "NO_ZONE",
       "RUNNER_CARD_REZZED"
     ],
@@ -2112,7 +2111,6 @@
       "RUNNER_CARD_REZZED"
     ],
     "instruction checkpoints (CR 9.11.1) > swaps Tollbooth into the drawn set-aside, then bottoms it (CR 8.8.4d)": [
-      "MULTIPLE_ZONES",
       "NO_ZONE",
       "RUNNER_CARD_REZZED"
     ],
@@ -2947,10 +2945,6 @@
     "the engine agrees with a blind reading of The CR's own examples, chapter 8 (Card Manipulation) (read by Claude Fable 5.2) > CR 8.3.3b.ex1: Cultivate trashes one of the top five cards of R&D, adds one to HQ and arranges the rest": [
       "NO_ZONE"
     ],
-    "the engine agrees with a blind reading of The CR's own examples, chapter 8 (Card Manipulation) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": [
-      "MULTIPLE_ZONES",
-      "NO_ZONE"
-    ],
     "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > CR 9.1.4.ex1#b: Mayfly's end-of-run trash resolves first, so Compile has no program left to put back": [
       "RUNNER_CARD_REZZED"
     ],
@@ -2996,8 +2990,10 @@
     "the engine agrees with a blind reading of The official rulings, part 4 (Ob Superheavy Logistics to Smartware Distributor) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": [
       "NO_ZONE"
     ],
+    "the engine agrees with a blind reading of The official rulings, part 5 (Sneakdoor Beta to Zahya Sadeghi) (read by Claude Fable 5.2) > Ruling tao-salonga-telepresence-magician#1: Tāo Salonga swaps Shiro to HQ during its breach of R&D, so the run goes on to HQ and breaches it": [
+      "NO_ZONE"
+    ],
     "the engine agrees with a blind reading of The official rulings, part 5 (Sneakdoor Beta to Zahya Sadeghi) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": [
-      "ENCOUNTER_ICE_MISMATCH",
       "NO_ZONE"
     ]
   },

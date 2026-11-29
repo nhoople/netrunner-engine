@@ -560,9 +560,9 @@ describe("CR examples, chapter 6", () => {
       {
         op: "do",
         action: {
-          kind: "swap_yagi_hq_with_attacked_pick",
-          hqCardId: "new-1",
-          serverCardId: "old-1",
+          kind: "swap_cards",
+          cardId: "new-1",
+          otherCardId: "old-1",
         },
       },
     );
@@ -607,9 +607,9 @@ describe("CR examples, chapter 6", () => {
       {
         op: "do",
         action: {
-          kind: "swap_yagi_hq_with_attacked_pick",
-          hqCardId: "swap-1",
-          serverCardId: "passed-1",
+          kind: "swap_cards",
+          cardId: "swap-1",
+          otherCardId: "passed-1",
         },
       },
     );

@@ -389,7 +389,7 @@ describe("CR examples, chapter 1", () => {
     s.servers.rd.ice = ["thimble-1"];
     const swapped = evalEffect(
       { state: s, sourceId: "thimble-1" },
-      fx.do({ kind: "swap_two_installed_ice", otherIceId: "ice-1" }),
+      fx.do({ kind: "swap_cards", cardId: "thimble-1", otherCardId: "ice-1" }),
     );
     expect(swapped.ok).toBe(true);
     expect(s.servers.rd.ice).toContain("ice-1");
@@ -821,11 +821,7 @@ describe("CR examples, chapter 1", () => {
     s.corp.scoreArea = ["corp-ag"];
     const swapped = evalEffect(
       { state: s, sourceId: "eoi" },
-      fx.do({
-        kind: "swap_resolve",
-        corpAgendaId: "corp-ag",
-        runnerAgendaId: "nbt-1",
-      }),
+      fx.do({ kind: "swap_cards", cardId: "corp-ag", otherCardId: "nbt-1" }),
     );
     expect(swapped.ok).toBe(true);
     expect(s.corp.scoreArea).toContain("nbt-1");

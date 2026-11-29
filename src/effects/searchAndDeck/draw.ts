@@ -10,6 +10,7 @@ import { commitCheckpointSnapshot } from "../../state/triggers/checkpointSnapsho
 import type { GameState } from "../../state/types/game.js";
 import type { Side } from "../../state/types/shared.js";
 import { CR } from "../../timing/labels.js";
+import { moveCard, zoneIdForHand } from "../../state/zones.js";
 import { type EffectCtx, type EvalResult } from "../eval.js";
 import { abilityCreditTally } from "../keywordsAndCredits/creditTally.js";
 import { fireCorpDrewCards } from "../../state/triggers/storedTriggers.js";
@@ -204,8 +205,9 @@ function addSetAsideToHand(
     if (card.zone.startsWith("server:") || card.zone === "removed-from-game")
       continue;
     leaveDrawSetAside(state, cardId);
-    p.hand.push(cardId);
-    card.zone = side === "corp" ? "corp:hq" : "runner:grip";
+    // `moveCard` takes it out of every set-aside list, including a card
+    // swapped into the group (CR 8.8.4d, 8.4.3b).
+    moveCard(state, cardId, zoneIdForHand(side));
     card.faceup = side === "runner";
     added.push(cardId);
   }
@@ -333,15 +335,10 @@ export function applyDrawPrimitive(
       if (!pending?.cardIds.includes(cardId) || !card) return null;
       const revealed = Boolean(card.faceup);
       pending.cardIds = pending.cardIds.filter((id) => id !== cardId);
-      state.corp.deck = state.corp.deck.filter((id) => id !== cardId);
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== cardId,
-      );
-      state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
-      state.corp.deck.push(cardId);
-      card.zone = "corp:rd";
-      card.faceup = false;
       leaveDrawSetAside(state, cardId);
+      // The bottom of R&D is the end of its list (CR 4.1.7a).
+      moveCard(state, cardId, "corp:rd");
+      card.faceup = false;
       log(
         state,
         revealed

@@ -664,7 +664,13 @@ export const fx = {
     }),
   searchRdToHq: (amount = 1): Effect =>
     fx.do({ kind: "search_rd_to_hq", amount }),
-  swapTwoIce: (): Effect => fx.do({ kind: "swap_two_ice" }),
+  /** Tāo Salonga: the Runner may swap 2 installed pieces of ice (CR 8.8.1). */
+  runnerMaySwapTwoInstalledIce: (): Effect =>
+    fx.do({
+      kind: "may_swap_two_installed_ice",
+      chooser: "runner",
+      mayDecline: true,
+    }),
   rezIceIgnoringCosts: (): Effect => fx.do({ kind: "rez_ice_ignoring_costs" }),
   mayInstallFromGrip: (discount?: number): Effect =>
     fx.do({

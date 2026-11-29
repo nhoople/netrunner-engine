@@ -1399,6 +1399,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     );
     expect(opened.ok).toBe(true);
     s = must(s, { type: "choose_option", optionId: "swap" });
+    s = must(s, { type: "choose_option", optionId: "swap-hq:pal-1" });
 
     const trashed = at(s.log, "Botulus trashed");
     // Swapped out, the host is uninstalled; the checkpoint trashes what it
@@ -1506,7 +1507,10 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     expect(s.corp.hand).not.toContain("toll-1");
     expect(s.pendingDrawSetAside).toBeNull();
     expect(s.checkpoints).toHaveLength(0);
-    const bottomed = at(s.log, "add Tollbooth to the bottom of R&D");
+    // In the draw's facedown group, which card the Corp bottoms is hidden
+    // (CR 8.8.4d, 4.8.7): Tollbooth's reveal ended when it moved (CR 1.21.6).
+    const bottomed = at(s.log, "add a card to the bottom of R&D");
+    expect(s.log.join("\n")).not.toContain("add Tollbooth");
     const added = at(s.log, "Add set-aside card to hand");
     expect(joined).toBeLessThan(bottomed);
     expect(bottomed).toBeLessThan(added);

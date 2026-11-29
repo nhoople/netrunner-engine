@@ -113,7 +113,7 @@
       "rez_ice_ignoring_costs"
     ],
     "maySwapIceOnAgendaScoredOrStolen": [
-      "swap_two_ice"
+      "may_swap_two_installed_ice"
     ],
     "maySwapOutermostIceOnPassAfterFullyBreakOncePerTurn": [
       "may_swap_ice_with_other_installed"
@@ -6275,6 +6275,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/swap/swap.ts#hostAccepts",
+          "kinds": []
+        },
+        {
           "site": "src/timing/graph/stepHelpers.ts#meetPassAllIceConditions",
           "kinds": []
         }
@@ -7519,7 +7523,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/swap/swapKinds.ts#canSwapIntoPlaceOf",
+          "site": "src/state/swap/swap.ts#rootAccepts",
           "kinds": []
         }
       ],
@@ -7738,7 +7742,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/swap/swapKinds.ts#canSwapIntoPlaceOf.oneOfAKind",
+          "site": "src/state/swap/swap.ts#rootAccepts.oneOfAKind",
           "kinds": []
         }
       ],
@@ -8730,12 +8734,12 @@
         {
           "site": "src/actions/score.ts#fireScoreOrStealSideEffects",
           "kinds": [
-            "swap_two_ice"
+            "may_swap_two_installed_ice"
           ]
         }
       ],
       "kinds": [
-        "swap_two_ice"
+        "may_swap_two_installed_ice"
       ]
     },
     "maySwapOutermostIceOnPassAfterFullyBreakOncePerTurn": {
@@ -11304,10 +11308,6 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/swap/swapKinds.ts#occurSwapCheckpoint",
-          "kinds": []
-        },
-        {
           "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstRemoteInstallNormal",
           "kinds": []
         },
@@ -11317,6 +11317,10 @@
         },
         {
           "site": "src/state/hostingAndTrash/trashHooks.ts#noteFirstRemoteInstallThisTurn",
+          "kinds": []
+        },
+        {
+          "site": "src/state/swap/swap.ts#occurSwapCheckpoint",
           "kinds": []
         },
         {
@@ -16653,7 +16657,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/swap/swapKinds.ts#canSwapIntoPlaceOf",
+          "site": "src/state/swap/swap.ts#rootAccepts",
           "kinds": []
         }
       ],
@@ -18523,6 +18527,14 @@
           "kinds": []
         },
         {
+          "site": "src/state/swap/swap.ts#canOccupy",
+          "kinds": []
+        },
+        {
+          "site": "src/state/swap/swap.ts#swapIntoPlay",
+          "kinds": []
+        },
+        {
           "site": "src/state/triggers/cardLifecycleHooks.ts#fireOnPlay",
           "kinds": []
         },
@@ -18552,14 +18564,6 @@
         },
         {
           "site": "src/state/uninstallAndPosition/uninstall.ts#place",
-          "kinds": []
-        },
-        {
-          "site": "src/state/uninstallAndPosition/uninstall.ts#removeCardFromGame",
-          "kinds": []
-        },
-        {
-          "site": "src/state/uninstallAndPosition/uninstall.ts#uninstallCard",
           "kinds": []
         },
         {
@@ -20254,10 +20258,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/swap/swapKinds.ts#canSwapIntoPlaceOf.oneOfAKind",
-          "kinds": []
-        },
-        {
           "site": "src/effects/triggers/chooseCard.ts#applyChooseCard",
           "kinds": []
         },
@@ -20501,6 +20501,14 @@
         },
         {
           "site": "src/state/setupAndEnd/additionalIdentities.ts#legalFenrisHostIds",
+          "kinds": []
+        },
+        {
+          "site": "src/state/swap/swap.ts#hostAccepts",
+          "kinds": []
+        },
+        {
+          "site": "src/state/swap/swap.ts#rootAccepts.oneOfAKind",
           "kinds": []
         },
         {
@@ -21543,15 +21551,15 @@
           "kinds": []
         },
         {
+          "site": "src/effects/swap/swapKinds.ts#applySwapKinds.name",
+          "kinds": []
+        },
+        {
           "site": "src/effects/swap/swapKinds.ts#applySwapKindsWhenSourceExists",
           "kinds": []
         },
         {
           "site": "src/effects/swap/swapKinds.ts#offerRamanRaiSwapWhileSetAside",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/swap/swapKinds.ts#trashHostedOnSwapOut",
           "kinds": []
         },
         {
@@ -24074,7 +24082,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/swap/swapKinds.ts#canSwapIntoPlaceOf",
+          "site": "src/effects/swap/swapKinds.ts#installedIceIds",
           "kinds": []
         },
         {
@@ -24083,10 +24091,6 @@
         },
         {
           "site": "src/effects/swap/swapKinds.ts#ramanRaiCanOfferSwap",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/swap/swapKinds.ts#rootCanHold",
           "kinds": []
         },
         {
@@ -24438,6 +24442,22 @@
         },
         {
           "site": "src/state/setupAndEnd/additionalIdentities.ts#switchRunnerIdentity",
+          "kinds": []
+        },
+        {
+          "site": "src/state/swap/swap.ts#canOccupy",
+          "kinds": []
+        },
+        {
+          "site": "src/state/swap/swap.ts#hostAccepts",
+          "kinds": []
+        },
+        {
+          "site": "src/state/swap/swap.ts#rootAccepts",
+          "kinds": []
+        },
+        {
+          "site": "src/state/swap/swap.ts#swapLocationOf",
           "kinds": []
         },
         {

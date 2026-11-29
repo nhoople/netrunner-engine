@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 198,
-    "filed": 71,
+    "tested": 200,
+    "filed": 69,
     "unreachable": 6,
     "uncited": 0
   },
@@ -13,8 +13,8 @@
     {
       "type": "identity",
       "rulings": 55,
-      "tested": 40,
-      "filed": 14,
+      "tested": 42,
+      "filed": 12,
       "uncited": 0
     },
     {
@@ -749,10 +749,10 @@
       "rulings-asset.test.ts › Svyatogor Excavator: Rashida Jaheem installed by Ob after its trash missed this turn's trigger, so Rashida cannot be used (ruling 1)"
     ],
     "tao-salonga-telepresence-magician#1": [
-      "rulings-identity.test.ts › Tāo Salonga: swapping the ice being encountered to another server moves the Runner and the run with it (ruling 1; filed, area 2, CR 6.2.7d: the run stays on the old server)"
+      "rulings-identity.test.ts › Tāo Salonga: swapping the ice being encountered to another server moves the Runner and the run with it (ruling 1; CR 6.2.7d)"
     ],
     "tao-salonga-telepresence-magician#2": [
-      "rulings-identity.test.ts › Tāo Salonga: ice hosted on Awakening Center can be swapped with a rezzed bioroid protecting a server, not with other ice (ruling 2; filed, area 3, CR 8.8.2: hosted ice is never offered)"
+      "rulings-identity.test.ts › Tāo Salonga: ice hosted on Awakening Center can be swapped with a rezzed bioroid protecting a server, not with other ice (ruling 2; CR 8.8.2)"
     ],
     "test-run#1": [
       "rulings-event.test.ts › Test Run: a program reinstalled with Rejig is a new object, so it is not added to the stack at the end of the turn (ruling 1; CR 1.12.1)"
@@ -958,8 +958,6 @@
     "steelskin-scarring#3",
     "steelskin-scarring#4",
     "stoneship-chart-room#2",
-    "tao-salonga-telepresence-magician#1",
-    "tao-salonga-telepresence-magician#2",
     "the-twinning#3",
     "the-twinning#4",
     "the-twinning#6",

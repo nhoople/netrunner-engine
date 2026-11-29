@@ -2674,27 +2674,6 @@
   },
   {
     "batch": "rulings-sample-5",
-    "case": "tao-salonga-telepresence-magician#1",
-    "observations": [
-      {
-        "key": "on::accessed",
-        "expected": [
-          "Hostile Takeover",
-          "Hedge Fund"
-        ],
-        "engine": [
-          "Hostile Takeover",
-          "corp-fill-1"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.2.7d",
-    "note": "If the ice being encountered is swapped with ice in another position, the Runner stays with it and the run goes on from its new position. After Tāo Salonga swaps Shiro to HQ in the middle of its encounter, the engine keeps the run on R&D and breaches R&D. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
-    "area": "area 2"
-  },
-  {
-    "batch": "rulings-sample-5",
     "case": "the-twinning#3",
     "observations": [
       {

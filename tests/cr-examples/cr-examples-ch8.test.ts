@@ -898,15 +898,16 @@ describe("CR examples, chapter 8", () => {
     );
     expect(opened.ok).toBe(true);
     s = must(s, { type: "choose_option", optionId: "meta-nonice" });
-    // The Corp picks the two cards to swap (CR 1.15.2).
+    // The Corp picks the two cards to swap (CR 1.15.2), and "cannot choose"
+    // Hostile Takeover and Corporate Troubleshooter: the agenda would share
+    // a remote with PAD Campaign (CR 8.8.2).
     expect(s.pendingChoice?.chooser).toBe("corp");
-    s = must(s, { type: "choose_option", optionId: "choose-card:ht-1" });
-    s = must(s, { type: "choose_option", optionId: "choose-card:ct-1" });
-
-    const refused = at(s.log, "that swap does nothing");
-    expect(s.log[refused]).toContain(CR.swapOnlyToValidLocation.number);
-    expect(s.log[refused]).not.toContain("Hostile Takeover");
-    expect(s.log[refused]).not.toContain("PAD Campaign");
+    const pairs = (s.pendingChoice?.options ?? []).map((o) => o.id);
+    expect(pairs).not.toContain("swap:ht-1:ct-1");
+    expect(pairs).toContain("swap:ht-1:pad-1");
+    expect(
+      applyAction(s, { type: "choose_option", optionId: "swap:ht-1:ct-1" }).ok,
+    ).toBe(false);
     expect(s.servers["remote-1"]?.root).toEqual(["ht-1"]);
     expect(s.servers["remote-2"]?.root).toEqual(["ct-1", "pad-1"]);
     expect(s.cards["ht-1"]?.zone).toBe("server:remote-1:root");
@@ -1000,6 +1001,7 @@ describe("CR examples, chapter 8", () => {
     );
     expect(opened.ok).toBe(true);
     s = must(s, { type: "choose_option", optionId: "swap" });
+    s = must(s, { type: "choose_option", optionId: "swap-hq:pal-1" });
 
     expect(s.servers["remote-1"]?.ice).toEqual(["pal-1"]);
     expect(s.cards["pal-1"]?.zone).toBe("server:remote-1:ice");
@@ -1010,7 +1012,11 @@ describe("CR examples, chapter 8", () => {
       `remote-2 ceased to exist (CR ${CR.checkpointRemoteServer.number}).`,
     );
     expect(s.log.join("\n")).toContain("no other remote");
-    expect(s.log.join("\n")).toContain("Corp gains 4¢.");
+    // The gain is the next instruction, after A Teia's install (CR 8.8.4b).
+    const teiaLine = s.log.findIndex((l) => l.includes("no other remote"));
+    const gainLine = s.log.findIndex((l) => l.startsWith("corp gains 4¢"));
+    expect(teiaLine).toBeGreaterThanOrEqual(0);
+    expect(gainLine).toBeGreaterThan(teiaLine);
     expect(s.pendingChoice).toBeNull();
     expect(s.checkpoints).toHaveLength(0);
   });

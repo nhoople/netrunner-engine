@@ -49,6 +49,7 @@ import {
   moveCard,
   removeIcePositions,
   zoneIdForDeck,
+  zoneIdForDiscardPile,
   zoneIdForHand,
   zoneIdForScoreArea,
 } from "../zones.js";
@@ -66,11 +67,31 @@ export type UninstallDestination =
   /** The removed-from-game zone (CR 4.9.2). */
   | "removed-from-game"
   /** A score area, as an agenda. `scoreSide` says whose. */
-  | "score-area";
+  | "score-area"
+  /**
+   * The owner's discard pile, where a swap sends an installed card
+   * (CR 8.8.4b). This is not a trash: no trash ability is met. Archives
+   * takes it facedown unless `faceup` says the Runner could see it
+   * (CR 8.8.4a).
+   */
+  | "discard-pile";
 
 export interface UninstallOptions {
   /** For `"score-area"`: whose score area. Default: the card's owner. */
   scoreSide?: "corp" | "runner";
+  /**
+   * For a swap: the card's location in its destination's list
+   * (`moveCard`'s `index`, CR 4.1.7), the place the other card left
+   * (CR 8.8.4). With `"deck-bottom"` it is the exact place in the deck
+   * instead of the bottom. Not used for `"deck-top"` or `"deck-shuffle"`.
+   */
+  index?: number;
+  /**
+   * For `"discard-pile"`: the card enters faceup. Archives takes a swapped
+   * card facedown unless it was visible to the Runner (CR 8.8.4a); the heap
+   * is always faceup.
+   */
+  faceup?: boolean;
   /** Log line to write once the card has moved. */
   logLine?: string;
 }
@@ -111,7 +132,7 @@ export function uninstallCard(
   cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
   card.rezzed = false;
   clearCounters(card);
-  place(state, card, to, options.scoreSide ?? card.side);
+  place(state, card, to, options);
   if (options.logLine) log(state, options.logLine);
   if (card.rfgOnUninstall) {
     log(
@@ -142,7 +163,7 @@ export function removeCardFromGame(state: GameState, cardId: string): boolean {
   endEffectsOnPreviousObject(state, cardId);
   unhostCard(state, cardId);
   card.rezzed = false;
-  place(state, card, "removed-from-game", card.side);
+  place(state, card, "removed-from-game", {});
   return true;
 }
 
@@ -160,12 +181,13 @@ function place(
   state: GameState,
   card: CardInstance,
   to: UninstallDestination,
-  scoreSide: "corp" | "runner",
+  options: UninstallOptions,
 ): void {
   const id = card.id;
+  const at = options.index === undefined ? {} : { index: options.index };
   switch (to) {
     case "hand":
-      moveCard(state, id, zoneIdForHand(card.side));
+      moveCard(state, id, zoneIdForHand(card.side), at);
       // The Runner's grip is shown to the Runner; HQ is facedown.
       card.faceup = card.side === "runner";
       return;
@@ -174,7 +196,12 @@ function place(
     case "deck-shuffle": {
       const deck = zoneIdForDeck(card.side);
       // The top of a deck is index 0 (CR 4.1.7a).
-      moveCard(state, id, deck, to === "deck-top" ? { index: 0 } : {});
+      moveCard(
+        state,
+        id,
+        deck,
+        to === "deck-top" ? { index: 0 } : to === "deck-bottom" ? at : {},
+      );
       card.faceup = false;
       if (to === "deck-shuffle") {
         const owner = card.side === "runner" ? state.runner : state.corp;
@@ -188,8 +215,19 @@ function place(
       card.faceup = true;
       return;
     case "score-area":
-      moveCard(state, id, zoneIdForScoreArea(scoreSide));
+      moveCard(
+        state,
+        id,
+        zoneIdForScoreArea(options.scoreSide ?? card.side),
+        at,
+      );
       card.faceup = true;
+      return;
+    case "discard-pile":
+      moveCard(state, id, zoneIdForDiscardPile(card.side), at);
+      // The heap is open; Archives takes the card facedown unless the
+      // Runner could see it (CR 8.8.4a).
+      card.faceup = card.side === "runner" || options.faceup === true;
       return;
   }
 }

@@ -273,19 +273,16 @@ export function validateEffectTree(
           if (sErr) return sErr;
         }
       }
-      if (action.kind === "swap_pick") {
-        if (typeof action.thisRootCardId !== "string") {
-          return `${path}.action.thisRootCardId: must be a string`;
+      if (action.kind === "swap_cards") {
+        if (typeof action.cardId !== "string") {
+          return `${path}.action.cardId: must be a string`;
         }
         if (typeof action.otherCardId !== "string") {
           return `${path}.action.otherCardId: must be a string`;
         }
-        if (action.onSuccess !== undefined) {
-          const sErr = validateEffectTree(
-            action.onSuccess,
-            `${path}.onSuccess`,
-          );
-          if (sErr) return sErr;
+        if (action.then !== undefined) {
+          const tErr = validateEffectTree(action.then, `${path}.then`);
+          if (tErr) return tErr;
         }
       }
       if (action.kind === "choose_installed_runner_may_access") {

@@ -48,9 +48,9 @@ export const areas = {
   },
   swap: {
     title: "3. Swap",
-    mutate: ["src/effects/swap/swapKinds.ts"],
-    tests: ["tests/**/*swap*.test.ts"],
-    grep: /\b8\.8\.[1-4]|Yagi-Uda|Daruma|Sakai|Surfer|Inversificator|Allele|Nihongai|Turntable|Midori|Mitra Aman|Tāo Salonga|\bswap_/,
+    mutate: ["src/state/swap/swap.ts", "src/effects/swap/swapKinds.ts"],
+    tests: ["tests/**/*swap*.test.ts", "tests/state/swap/*.test.ts"],
+    grep: /\b8\.8\.[1-4]|swapCards|Yagi-Uda|Daruma|Sakai|Surfer|Inversificator|Allele|Nihongai|Turntable|Midori|Mitra Aman|Tāo Salonga|Tatu-Bola|Thimblerig|Cordyceps|Metamorph|Reshape|Tenma Line|Raman Rai|Exchange of Information|\bswap_/,
   },
   visibility: {
     title: "4. Visibility",

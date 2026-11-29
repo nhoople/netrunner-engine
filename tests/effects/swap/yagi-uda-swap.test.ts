@@ -90,10 +90,11 @@ function pick(s: GameState, hqCardId: string, serverCardId: string) {
     { state: s, sourceId: "yagi" },
     {
       op: "do",
+      // Yagi-Uda's choice resolves through the one swap leaf (`swapCards`).
       action: {
-        kind: "swap_yagi_hq_with_attacked_pick",
-        hqCardId,
-        serverCardId,
+        kind: "swap_cards",
+        cardId: hqCardId,
+        otherCardId: serverCardId,
       },
     },
   );

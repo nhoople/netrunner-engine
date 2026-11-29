@@ -29,6 +29,8 @@ A score is killed ÷ (killed + survived + no coverage). "Covered" leaves out the
 | 2. Uninstall and run position (start) | 2026-11-20 | area 2 branch, first draft | 411 | 351 | 53 | 7 | 85.40% | 86.88% |
 | 2. Uninstall and run position (close) | 2026-11-20 | area 2 PR | 411 | 384 | 25 | 2 | 93.43% | 93.89% |
 | 3. Swap | 2026-11-13 | v1.147.252 | 1335 | 429 | 279 | 627 | 32.13% | 60.59% |
+| 3. Swap (close) | 2026-11-29 | area 3 PR | 1742 | 1009 | 455 | 278 | 57.92% | 68.92% |
+| 3. Swap (close), `swap.ts` only | 2026-11-29 | area 3 PR | 577 | 445 | 120 | 12 | 77.12% | 78.76% |
 | RA-1. Timing re-audit (start) | 2026-11-19 | v1.147.268 | 387 | 193 | 151 | 43 | 49.87% | 56.10% |
 | RA-2 Continuous effects (start) | 2026-11-19 | v1.147.268 | 770 | 467 | 217 | 86 | 60.65% | 68.27% |
 | RA-2 Continuous effects (with RA-2 tests) | 2026-11-19 | v1.147.269 + RA-2 tests | 770 | 516 | 198 | 56 | 67.01% | 72.27% |
@@ -89,6 +91,26 @@ Files mutated: `src/state/continuous/continuousEffects.ts` (the 9.12 blanking so
 - **Subtype layer** (`resolveIceSubtypeMap`, `collectSubtypeGrantEffects`, 48): the barrier-only Sub Boost grant, the encounter and `granted_subtypes` grants, and the morph swap's even-count branch.
 - **Lingering readers** (`lingeringIceStrengthBoost`, `lingeringBreakerStrengthBoost`, 15): the "only while a run / an encounter is open" gates. These gates are what let a stale encounter effect come back in a later run (the RF finding on encounter durations).
 - **Test-only helpers and log text** (`suppressAbilities`, `clearSuppressedAbilities`, `removeLingeringEffectsOfKind`, the expiry log line): not CR-cited.
+
+## 3. Swap (close, 2026-11-29)
+
+Files mutated: `src/state/swap/swap.ts` (`swapCards`, `canSwapCards`, `swapLocationOf`, the swap checkpoint) and `src/effects/swap/swapKinds.ts` (the kinds that build the choices). Killed counts include 4 timeouts. The helper's first draft scored 56.12% against the area's tests; the branch tests in `tests/state/swap/swap.test.ts` raised it to 77.12%.
+
+| File | Score | Covered | Killed | Survived | No coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `swap.ts` | 77.12% | 78.76% | 445 | 120 | 12 |
+| `swapKinds.ts` | 48.41% | 62.74% | 564 | 335 | 266 |
+
+### What survives in `swap.ts`
+
+No survivor changes an outcome of a CR-cited branch: what may go where (8.8.2), the zone, face, rez state, host link and counters of either card (8.8.3, 8.8.3a, 8.8.4a–d), the Runner's position (6.2.4, 6.2.7b–e), or the swap's checkpoint and its open choice (8.8.4b). The 132 are:
+
+- **Log text** (37 string literals, plus the hosted-card and advancement-token log loops, the `runRule` guard, the checkpoint's cite list and label source).
+- **Guards for states the engine does not reach** (about 30): a card with no zone list entry in an ordered zone (`ordered`), a missing card, host or server, a hosted card with no `hostId`, an identity, the `switch` defaults and the regex anchors on `server:<id>:<ice|root>`.
+- **Equivalent mutants** (about 35): optional chaining on cards that exist; the side checks, which the other direction of the swap or the rig types already make; `unhostCard` or `hostCard` with no host; the same-zone shortcut, whose general path gives the same result; the `-1` index of an unordered zone; the set-aside group write when there is no group.
+- **Paths no supported card reaches** (about 30): `fireOnAgendaAddedToRunnerScore` after a score-area swap (no card sets the flag), `endEffectsOnPreviousObject` for a swapped card outside play (no card keys a lingering effect to a card in HQ, R&D, Archives or a score area that a swap then moves), the checkpoint baseline being recommitted, and `occurSwapCheckpoint`'s bookkeeping (`independentOfSource`, the pending find and the settled-instance filter), which the checkpoint's own pruning makes invisible. The swap checkpoint's outcomes are tested: A Teia's install opens before Tatu-Bola's 4 credits, and with no other remote the credits follow at once and the swap trigger is gone.
+
+`swapKinds.ts` builds choices; most of its survivors are option labels, log lines, and the "nothing to swap" early returns of each kind.
 
 ## 3. Swap (baseline, 2026-11-13)
 

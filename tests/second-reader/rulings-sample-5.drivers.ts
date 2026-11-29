@@ -493,17 +493,14 @@ export const drivers: Record<string, Driver> = {
       [
         ...order.map((id) => `rd-arrange:${id}`),
         "breach",
-        // The option's id, not the word "swap": the decline's label holds that word too.
-        `swap-${wall}-${shiro}`,
-        `swap-${shiro}-${wall}`,
+        // The option's id, not the word "swap": the decline's label holds
+        // that word too. Tāo's ice are picked one at a time (area 3).
+        `tenma:${shiro}`,
+        `tenma:${wall}`,
       ],
       (x) => {
-        if (
-          optionIds(x).some(
-            (id) =>
-              id.startsWith("swap-") && id.includes(shiro) && id.includes(wall),
-          )
-        ) {
+        const ids = optionIds(x);
+        if (ids.includes(`tenma:${shiro}`) && ids.includes(`tenma:${wall}`)) {
           asked = true;
         }
         if (x.pendingChoice) debug("choice:", what(x));

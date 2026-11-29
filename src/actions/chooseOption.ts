@@ -2,7 +2,7 @@
 import type { Effect } from "../effects/ir/effect.js";
 import type { GameState } from "../state/types/game.js";
 import type { ApplyResult } from "../state/types/actions.js";
-import type { ServerId, Server } from "../state/types/servers.js";
+import type { ServerId } from "../state/types/servers.js";
 import { CR } from "../timing/labels.js";
 import { pendingOptionHiddenFromOpponent } from "../api/library.js";
 import { log } from "../state/setupAndEnd/createGame.js";
@@ -69,7 +69,6 @@ import {
   evalEffect,
   resumeExclusiveChoicesIfPending,
   resumePendingEffectContinuation,
-  payPendingSwapContinuation,
 } from "../effects/eval.js";
 import { chooseNextSubroutineToResolve } from "../timing/subroutineOrder.js";
 import { chooseSparedSubroutine } from "../effects/turnAndActions/breakKinds.js";
@@ -621,29 +620,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
   }
 
-  // Positional swap ids are `swap-${iceA}-${iceB}`. Other swap- prefixes,
-  // such as Thimblerig's swap-ice:, carry their own effect (CR 8.8.3a).
-  const allIce: string[] = [];
-  for (const server of Object.values(state.servers)) {
-    allIce.push(...server.ice);
-  }
-  let swapA: string | undefined;
-  let swapB: string | undefined;
-  for (const x of allIce) {
-    for (const y of allIce) {
-      if (x !== y && optionId === `swap-${x}-${y}`) {
-        swapA = x;
-        swapB = y;
-      }
-    }
-  }
-  if (swapA && swapB) {
-    swapIcePositions(state, swapA, swapB);
-    log(
-      state,
-      `Swap ${state.cards[swapA].title} with ${state.cards[swapB].title}.`,
-    );
-  } else if (
+  if (
     state.cards[sourceId]?.mayRezIceIgnoringCostsOnScoreOrSteal ||
     (state.cards[optionId]?.type === "ice" &&
       state.cards[optionId]!.zone.endsWith(":ice") &&
@@ -1196,7 +1173,6 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
 
   // Resume a seq that paused when this choice window opened.
   resumePendingEffectContinuation(state);
-  payPendingSwapContinuation(state);
   if (
     state.pendingTrashProgram ||
     state.pendingChoice ||
@@ -1293,28 +1269,4 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     afterBasicAction(state);
   }
   return ok(state);
-}
-
-function swapIcePositions(state: GameState, a: string, b: string): void {
-  let serverA: Server | null = null;
-  let idxA = -1;
-  let serverB: Server | null = null;
-  let idxB = -1;
-  for (const server of Object.values(state.servers)) {
-    const ia = server.ice.indexOf(a);
-    const ib = server.ice.indexOf(b);
-    if (ia >= 0) {
-      serverA = server;
-      idxA = ia;
-    }
-    if (ib >= 0) {
-      serverB = server;
-      idxB = ib;
-    }
-  }
-  if (!serverA || !serverB || idxA < 0 || idxB < 0) return;
-  serverA.ice[idxA] = b;
-  serverB.ice[idxB] = a;
-  state.cards[a].zone = `server:${serverB.id}:ice`;
-  state.cards[b].zone = `server:${serverA.id}:ice`;
 }

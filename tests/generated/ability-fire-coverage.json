@@ -6,9 +6,9 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1605,
     "abilities": 2301,
-    "firedInPlayouts": 94,
-    "neverFired": 2207,
-    "neverFiredNoTest": 1178,
+    "firedInPlayouts": 92,
+    "neverFired": 2209,
+    "neverFiredNoTest": 1179,
     "neverRun": 147,
     "byArea": {
       "area 1": {
@@ -23,7 +23,7 @@
       },
       "area 3": {
         "neverFired": 17,
-        "noTest": 4,
+        "noTest": 3,
         "neverRun": 0
       },
       "area 4": {
@@ -32,12 +32,12 @@
         "neverRun": 5
       },
       "area 5": {
-        "neverFired": 57,
+        "neverFired": 56,
         "noTest": 22,
         "neverRun": 7
       },
       "area 6": {
-        "neverFired": 31,
+        "neverFired": 32,
         "noTest": 7,
         "neverRun": 3
       },
@@ -77,8 +77,8 @@
         "neverRun": 3
       },
       "area 15": {
-        "neverFired": 442,
-        "noTest": 254,
+        "neverFired": 444,
+        "noTest": 256,
         "neverRun": 41
       },
       "fidelity": {
@@ -229,10 +229,10 @@
         "flyswatter#0",
         "flyswatter#1",
         "hype-machine#1",
+        "ip-enforcement#0",
         "jailbreak#1",
         "lie-low#1",
         "luana-campos#1",
-        "madani#2",
         "next-big-thing#0",
         "next-big-thing#1",
         "next-big-thing#2",
@@ -241,8 +241,6 @@
         "pt-untaian-lifes-building-blocks#0",
         "side-hustle#0",
         "side-hustle#1",
-        "tomorrows-headline#0",
-        "tomorrows-headline#1",
         "tranquilizer#2",
         "tranquilizer#3",
         "vrcation#0",
@@ -255,7 +253,7 @@
   "sweeps": {
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates play, rez, subroutines, and paid abilities without throwing": 1066,
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1066,
-    "tests/playout/timing-walk.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 70,
+    "tests/playout/timing-walk.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 69,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 321,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -288,6 +286,7 @@
     "aesops-pawnshop#3": 8,
     "aggressive-secretary#1": 3,
     "aggressive-trendsetting#0": 3,
+    "aghora#2": 1,
     "aginfusion-new-miracles-for-a-new-world#0": 2,
     "airbladex-jsrf-ed#3": 3,
     "aircheck#1": 1,
@@ -598,7 +597,7 @@
     "escher#1": 1,
     "estelle-moon#2": 1,
     "eve-campaign#1": 1,
-    "exchange-of-information#1": 2,
+    "exchange-of-information#1": 3,
     "executive-boot-camp#0": 1,
     "executive-wiretaps#1": 3,
     "exer#0": 2,
@@ -1170,8 +1169,8 @@
     "shi-kyu#0": 2,
     "shinobi#3": 1,
     "shipment-from-mirrormorph#0": 2,
-    "shiro#0": 3,
-    "shiro#1": 4,
+    "shiro#0": 4,
+    "shiro#1": 5,
     "shoot-the-moon#1": 1,
     "signal-jamming#0": 1,
     "simulation-reset#0": 1,
@@ -1241,7 +1240,7 @@
     "tallie-perrault#2": 1,
     "tapwrm#2": 1,
     "targeted-marketing#3": 1,
-    "tatu-bola#0": 4,
+    "tatu-bola#0": 5,
     "taurus#0": 2,
     "team-sponsorship#0": 1,
     "tech-startup#0": 6,
@@ -1286,7 +1285,7 @@
     "tollbooth#0": 16,
     "tollbooth#1": 7,
     "tori-hanzo#1": 4,
-    "toshiyuki-sakai#2": 2,
+    "toshiyuki-sakai#2": 3,
     "touch-ups#1": 2,
     "tracker#1": 1,
     "trade-in#0": 2,
@@ -2246,7 +2245,7 @@
     "ip-block#0": 1,
     "ip-block#1": 3,
     "ip-block#2": 2,
-    "ip-enforcement#0": 2,
+    "ip-enforcement#0": 3,
     "ipo#1": 2,
     "iq#2": 3,
     "isaac-liberdade#2": 1,
@@ -2417,7 +2416,7 @@
     "macrophage#3": 2,
     "mad-dash#1": 1,
     "madani#1": 5,
-    "madani#2": 6,
+    "madani#2": 5,
     "magdalene-keino-chemutai-cryptarchitect#1": 1,
     "maglectric-rapid-748-mod#1": 1,
     "magnet#0": 3,
@@ -3142,8 +3141,8 @@
     "tocsin#3": 2,
     "tollbooth#0": 1,
     "tollbooth#1": 3,
-    "tomorrows-headline#0": 2,
-    "tomorrows-headline#1": 2,
+    "tomorrows-headline#0": 1,
+    "tomorrows-headline#1": 1,
     "too-big-to-fail#1": 2,
     "top-down-solutions#0": 2,
     "topan-ormas-leader#1": 5,
@@ -3689,7 +3688,7 @@
         "class": "paid",
         "name": "aghora-swap",
         "area": "area 3",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -9160,7 +9159,7 @@
         "ability": "exchange-of-information#1",
         "class": "play",
         "area": "area 3",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -12159,15 +12158,6 @@
         "sweeps": 2
       }
     ],
-    "ip-enforcement": [
-      {
-        "ability": "ip-enforcement#0",
-        "class": "play",
-        "area": "area 5",
-        "tests": 1,
-        "sweeps": 2
-      }
-    ],
     "ipo": [
       {
         "ability": "ipo#1",
@@ -13871,6 +13861,14 @@
         "name": "madani-host",
         "area": "area 1",
         "tests": 2,
+        "sweeps": 5
+      },
+      {
+        "ability": "madani#2",
+        "class": "paid",
+        "name": "madani-install",
+        "area": "area 6",
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -19159,7 +19157,7 @@
         "class": "subroutine",
         "name": "shiro-arrange",
         "area": "area 4",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       },
       {
@@ -19167,7 +19165,7 @@
         "class": "subroutine",
         "name": "shiro-pay",
         "area": "area 15",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -20370,7 +20368,7 @@
         "ability": "tatu-bola#0",
         "class": "conditional",
         "area": "area 3",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 0
       },
       {
@@ -21097,6 +21095,22 @@
         "sweeps": 3
       }
     ],
+    "tomorrows-headline": [
+      {
+        "ability": "tomorrows-headline#0",
+        "class": "conditional",
+        "area": "area 15",
+        "tests": 0,
+        "sweeps": 1
+      },
+      {
+        "ability": "tomorrows-headline#1",
+        "class": "conditional",
+        "area": "area 15",
+        "tests": 0,
+        "sweeps": 1
+      }
+    ],
     "too-big-to-fail": [
       {
         "ability": "too-big-to-fail#1",
@@ -21139,7 +21153,7 @@
         "ability": "toshiyuki-sakai#2",
         "class": "conditional",
         "area": "area 3",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 1
       }
     ],

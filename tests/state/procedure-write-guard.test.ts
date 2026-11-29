@@ -103,6 +103,11 @@ const ALLOWLIST: Array<{
     why: "the trash helper (area 1)",
   },
   {
+    path: "src/state/swap/swap.ts",
+    properties: ALL_BUT_LOCATION,
+    why: "the swap helper (area 3): a swapped card enters unrezzed (CR 8.8.4a)",
+  },
+  {
     path: "src/state/uninstallAndPosition/runPosition.ts",
     properties: ["position", "attackedServerId"],
     why: "setRunnerPosition / noteIceUninstalled / addOutermostIce (CR 6.2.4, 6.2.6)",

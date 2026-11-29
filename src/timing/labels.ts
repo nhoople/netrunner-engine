@@ -136,6 +136,19 @@ export const CR = {
     number: "8.8.2",
     id: "rule_swap_only_to_valid_location",
   },
+  /** Two installed cards swap places and stay installed (CR 8.8.3). */
+  swapInstalledCards: {
+    number: "8.8.3",
+    id: "rule_swap_installed_cards",
+  },
+  /** Two cards swapped between zones each move to the other's zone at once (CR 8.8.4). */
+  swapSimultaneous: { number: "8.8.4", id: "rule_swap_simultaneous" },
+  /** Agendas swapped between score areas keep their hosted cards and counters (CR 8.8.4c). */
+  swapScoreAreas: { number: "8.8.4c", id: "rule_swap_score_areas" },
+  /** A card swapped with a drawn set-aside card is drawn (CR 8.4.3b). */
+  drawnCardSwapped: { number: "8.4.3b", id: "rule_drawn_card_swapped" },
+  /** Card text takes precedence over the Comprehensive Rules (CR 1.2.1). */
+  cardTextWins: { number: "1.2.1", id: "rule_card_precedence" },
   /** A swapped card enters its destination in that zone's normal state (CR 8.8.4a). */
   swapIntoZone: {
     number: "8.8.4a",

@@ -1403,10 +1403,12 @@ export function applyVisibilityKinds(
           options.push({
             id: `swap:${rdId}:${hqId}`,
             label: `Swap ${state.cards[rdId]?.title} (R&D) ↔ ${state.cards[hqId]?.title} (HQ)`,
+            // The swap is `swapCards`: each card takes the other's place
+            // (CR 8.8.4, 8.8.4a).
             effect: fx.do({
-              kind: "swap_nihongai_resolve",
-              rdCardId: rdId,
-              hqCardId: hqId,
+              kind: "swap_cards",
+              cardId: rdId,
+              otherCardId: hqId,
             }),
           });
         }
