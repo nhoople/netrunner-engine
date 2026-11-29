@@ -1,0 +1,2831 @@
+{
+  "batch": "rulings-sample-2",
+  "title": "The official rulings, part 2 (AMAZE Amusements to DJ Fenris)",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.0"
+  },
+  "sample": "The 107 cards with rulings at the cards pin that rulings-sample-1 did not cover, in alphabetical order of card id, are split over four batches. This is the first: 28 cards, amaze-amusements to dj-fenris, 56 rulings. Every ruling on those cards has an entry. A ruling is named <card id>#<n>, n counting from 1 in the order the data lists them; '#b' marks a second position for the same ruling.",
+  "cards": [
+    "amaze-amusements",
+    "anemone",
+    "anoetic-void",
+    "ansel-1-0",
+    "artificial-cryptocrash",
+    "avgustina-ivanovskaya",
+    "ayla-bios-rahim-simulant-specialist",
+    "azef-protocol",
+    "ballista",
+    "big-deal",
+    "bladderwort",
+    "blood-in-the-water",
+    "bran-1-0",
+    "captain-padma-isbister-intrepid-explorer",
+    "carnivore",
+    "carpe-diem",
+    "chastushka",
+    "clearinghouse",
+    "clot",
+    "conduit",
+    "cradle",
+    "creative-commission",
+    "crisium-grid",
+    "deep-dive",
+    "divert-power",
+    "divide-and-conquer",
+    "diviner",
+    "dj-fenris"
+  ],
+  "blind": "Written from the rulings data, the printed card text and the CR only (the lookup skill, with the modelled abilities, the 'unsupported' line and the other model fields filtered out of its card view; two ruling files, dj-fenris and divide-and-conquer, were read directly where the skill's view ended in a question with no answer, and the data has none). The engine's code, its tests (the tool 1.14 rulings tests among them), the baselines, and every drivers file, the harness and the comparison test of this folder were not opened before this file was committed. The session had read: this folder's README, the head of rulings-sample-1.json and jnet-runs.json (the format and the card list), the plan, and engine #965's PR body, which names the class P1-l gave each jinteki scenario and lists its findings (none is about a card in this batch except Malapert Data Vault and Ob Superheavy Logistics by name only).",
+  "defaults": "Unless a case says otherwise: the Runner has the default 4 MU and no link, both identities are blank, servers have no ice, the Corp has 5 credits and the Runner 5, the Runner has 4 clicks and the Corp 3 at the start of their turn, zones not mentioned hold only cards with no relevant abilities, neither player spends credits on a trace, the Runner trashes no accessed card, and the Corp declines to rez or use anything not listed in the steps. 'accessed' lists every card accessed during the steps, in order.",
+  "cases": [
+    {
+      "id": "amaze-amusements#1",
+      "example": "amaze-amusements#1",
+      "confidence": "stated",
+      "rules": [
+        "9.12.5a"
+      ],
+      "cards": [
+        "AMAZE Amusements",
+        "Political Operative",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn. A remote server holds a rezzed AMAZE Amusements and Hostile Takeover in its root, with no ice. Political Operative is installed. The Runner has 5 credits and no tags.",
+      "steps": [
+        {
+          "label": "operative",
+          "do": "The Runner runs the remote server. In a paid ability window before the server is breached, the Runner trashes Political Operative and pays 3 credits to trash AMAZE Amusements."
+        },
+        {
+          "label": "steal",
+          "do": "The run is successful. The Runner accesses Hostile Takeover and steals it. The run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "operative",
+          "observe": "zone(AMAZE Amusements)",
+          "equals": "archives"
+        },
+        {
+          "at": "operative",
+          "observe": "runner.credits",
+          "equals": 2
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 1
+        },
+        {
+          "at": "steal",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "AMAZE Amusements was not trashed while being accessed, so its ability does not persist (9.12.5a)."
+        }
+      ]
+    },
+    {
+      "id": "amaze-amusements#2",
+      "example": "amaze-amusements#2",
+      "confidence": "stated",
+      "rules": [
+        "9.12.5a",
+        "9.1.8i"
+      ],
+      "cards": [
+        "AMAZE Amusements",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn. A remote server holds an unrezzed AMAZE Amusements and Hostile Takeover in its root, with no ice. The Runner has 5 credits and no tags.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. The Corp does not rez AMAZE Amusements. The Runner accesses AMAZE Amusements first and pays 3 credits to trash it, then accesses Hostile Takeover and steals it. The run ends."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(AMAZE Amusements)",
+          "equals": "archives"
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 2
+        },
+        {
+          "observe": "runner.score",
+          "equals": 1
+        },
+        {
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "The ability was never active, so there is nothing to persist."
+        }
+      ]
+    },
+    {
+      "id": "amaze-amusements#2#b",
+      "example": "amaze-amusements#2",
+      "confidence": "derived",
+      "rules": [
+        "9.12.5a",
+        "9.12.5c"
+      ],
+      "cards": [
+        "AMAZE Amusements",
+        "Hostile Takeover"
+      ],
+      "position": "The same as amaze-amusements#2, but AMAZE Amusements is rezzed.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. The Runner accesses AMAZE Amusements first and pays 3 credits to trash it, then accesses Hostile Takeover and steals it. The run ends."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(AMAZE Amusements)",
+          "equals": "archives"
+        },
+        {
+          "observe": "runner.score",
+          "equals": 1
+        },
+        {
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "Trashed while being accessed and rezzed, so the ability persists for the rest of the run (printed text, 9.12.5a)."
+        }
+      ]
+    },
+    {
+      "id": "anemone#1",
+      "example": "anemone#1",
+      "confidence": "stated",
+      "rules": [
+        "9.6.2"
+      ],
+      "cards": [
+        "Anemone",
+        "Send a Message",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn. A remote server holds Send a Message in its root and is protected by one unrezzed Anemone. The Corp has 5 credits and HQ holds only Hedge Fund. The Runner has 3 cards in the grip and no installed cards.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner runs the remote server. The Corp does not rez Anemone while the Runner approaches it. The Runner passes it, breaches the server, accesses Send a Message and steals it. The Corp uses Send a Message to rez Anemone, ignoring all costs."
+        },
+        {
+          "label": "ability",
+          "do": "The Corp uses Anemone's ability, trashing Hedge Fund from HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "rezzed(Anemone)",
+          "equals": true
+        },
+        {
+          "at": "steal",
+          "observe": "corp.credits",
+          "equals": 5
+        },
+        {
+          "at": "ability",
+          "observe": "legal(ability)",
+          "equals": true,
+          "why": "A run is in progress and Anemone protects the attacked server, so its 'when you rez' ability can be used although the Runner is not approaching it."
+        },
+        {
+          "at": "ability",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives"
+        },
+        {
+          "at": "ability",
+          "observe": "runner.grip",
+          "equals": 1
+        },
+        {
+          "at": "ability",
+          "observe": "runner.score",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "anoetic-void#1",
+      "example": "anoetic-void#1",
+      "confidence": "stated",
+      "rules": [
+        "6.9.4e",
+        "6.9.4g"
+      ],
+      "cards": [
+        "Anoetic Void",
+        "Ice Wall",
+        "Corroder"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Ice Wall and has an unrezzed Anoetic Void in its root. HQ holds 3 cards. Corroder is installed. The Corp has 5 credits and the Runner 5.",
+      "steps": [
+        {
+          "label": "pass",
+          "do": "The Runner runs HQ, encounters Ice Wall, pays 1 credit to break its subroutine with Corroder, passes it and does not jack out."
+        },
+        {
+          "label": "rez",
+          "do": "In the paid ability window after the Runner's position moves inward (6.9.4e), the Corp rezzes Anoetic Void."
+        },
+        {
+          "label": "approach",
+          "do": "The Runner approaches HQ. The Corp uses Anoetic Void, paying 2 credits and trashing 2 cards from HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "legal(rez)",
+          "equals": true,
+          "why": "Step 6.9.4e lets the Corp rez non-ice cards, and it comes before the approach of the server in 6.9.4g."
+        },
+        {
+          "at": "rez",
+          "observe": "rezzed(Anoetic Void)",
+          "equals": true
+        },
+        {
+          "at": "approach",
+          "observe": "run.outcome",
+          "equals": "unsuccessful"
+        },
+        {
+          "at": "approach",
+          "observe": "corp.credits",
+          "equals": 3
+        },
+        {
+          "at": "approach",
+          "observe": "corp.hq",
+          "equals": 1
+        },
+        {
+          "at": "approach",
+          "observe": "corp.archives",
+          "equals": 2
+        },
+        {
+          "at": "approach",
+          "observe": "accessed",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "id": "anoetic-void#2",
+      "example": "anoetic-void#2",
+      "confidence": "stated",
+      "rules": [
+        "4.6.6",
+        "1.16.3"
+      ],
+      "cards": [
+        "Anoetic Void"
+      ],
+      "position": "Runner's turn. HQ has no ice and a rezzed Anoetic Void in its root. HQ holds exactly 1 card, Hedge Fund. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "approach",
+          "do": "The Runner runs HQ and approaches the server. The Corp tries to use Anoetic Void, trashing Hedge Fund and Anoetic Void itself."
+        },
+        {
+          "label": "breach",
+          "do": "The run continues. The Runner breaches HQ and accesses Hedge Fund, then Anoetic Void, trashing neither."
+        }
+      ],
+      "expect": [
+        {
+          "at": "approach",
+          "observe": "legal(approach)",
+          "equals": false,
+          "why": "Only cards in the Corp's hand are 'in HQ'. With 1 card there the Corp cannot trash 2 cards from HQ, so cannot pay."
+        },
+        {
+          "at": "breach",
+          "observe": "run.outcome",
+          "equals": "successful"
+        },
+        {
+          "at": "breach",
+          "observe": "zone(Anoetic Void)",
+          "equals": "root:HQ"
+        },
+        {
+          "at": "breach",
+          "observe": "corp.hq",
+          "equals": 1
+        },
+        {
+          "at": "breach",
+          "observe": "corp.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "ansel-1-0#1",
+      "example": "ansel-1-0#1",
+      "confidence": "stated",
+      "rules": [
+        "8.5.6b",
+        "8.5.10",
+        "8.5.2d"
+      ],
+      "cards": [
+        "Ansel 1.0",
+        "Ice Wall",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Ansel 1.0. HQ holds Ice Wall and Hostile Takeover. The Runner has no installed cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner runs HQ, encounters Ansel 1.0 and breaks nothing. The first subroutine resolves with no Runner card to trash. With the second subroutine the Corp installs Ice Wall from HQ protecting HQ, trashing Ansel 1.0 as part of that install."
+        },
+        {
+          "label": "breach",
+          "do": "The run continues. The Runner does not jack out, breaches HQ, accesses Hostile Takeover and steals it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "zone(Ansel 1.0)",
+          "equals": "archives"
+        },
+        {
+          "at": "install",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ"
+        },
+        {
+          "at": "install",
+          "observe": "rezzed(Ice Wall)",
+          "equals": false
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The trashed Ansel 1.0 is not counted for the install cost (8.5.6b)."
+        },
+        {
+          "at": "install",
+          "observe": "run.active",
+          "equals": true
+        },
+        {
+          "at": "breach",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The new ice is outward from the Runner's position, so it is not approached."
+        },
+        {
+          "at": "breach",
+          "observe": "runner.score",
+          "equals": 1,
+          "why": "The third subroutine never resolved, so the Runner can steal."
+        }
+      ]
+    },
+    {
+      "id": "ansel-1-0#2",
+      "example": "ansel-1-0#2",
+      "confidence": "stated",
+      "rules": [
+        "8.5.2d",
+        "8.5.6b",
+        "8.5.10",
+        "6.2.7"
+      ],
+      "cards": [
+        "Ansel 1.0",
+        "Ice Wall",
+        "Enigma",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn. HQ is protected by an unrezzed Ice Wall (innermost) and a rezzed Ansel 1.0 (outermost). HQ holds Enigma and Hedge Fund. The Runner has no installed cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner runs HQ, encounters Ansel 1.0 and breaks nothing. The first subroutine resolves with no Runner card to trash. With the second subroutine the Corp installs Enigma from HQ protecting HQ, trashing both Ansel 1.0 and Ice Wall as part of that install."
+        },
+        {
+          "label": "breach",
+          "do": "The run continues. The Runner does not jack out and the Corp rezzes nothing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "zone(Ansel 1.0)",
+          "equals": "archives"
+        },
+        {
+          "at": "install",
+          "observe": "zone(Ice Wall)",
+          "equals": "archives"
+        },
+        {
+          "at": "install",
+          "observe": "zone(Enigma)",
+          "equals": "ice:HQ"
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 5
+        },
+        {
+          "at": "breach",
+          "observe": "legal(rez Enigma)",
+          "equals": false,
+          "why": "The Runner never approaches Enigma: it is outward from the Runner's position, which moved inward past the trashed ice."
+        },
+        {
+          "at": "breach",
+          "observe": "rezzed(Enigma)",
+          "equals": false
+        },
+        {
+          "at": "breach",
+          "observe": "run.outcome",
+          "equals": "successful"
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ]
+        }
+      ],
+      "note": "legal(rez Enigma) is read when the Runner's next step after the install is offered: the Corp is given no chance to rez Enigma during this run."
+    },
+    {
+      "id": "ansel-1-0#3",
+      "example": "ansel-1-0#3",
+      "confidence": "stated",
+      "rules": [
+        "9.8.5"
+      ],
+      "cards": [
+        "Ansel 1.0",
+        "Carnivore",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. R&D is protected by one rezzed Ansel 1.0, and its top card is PAD Campaign. Carnivore is installed and is the Runner's only installed card. The Runner has 3 cards in the grip and 5 credits.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs R&D, encounters Ansel 1.0 and loses a click to break the first subroutine. The Corp installs nothing with the second subroutine. The third subroutine resolves."
+        },
+        {
+          "label": "access",
+          "do": "The Runner passes Ansel 1.0, breaches R&D and accesses PAD Campaign. The Runner tries to use Carnivore, trashing 2 cards from the grip, and then tries to pay PAD Campaign's trash cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "runner.clicks",
+          "equals": 2
+        },
+        {
+          "at": "access",
+          "observe": "legal(access)",
+          "equals": false,
+          "why": "The subroutine stops the Runner trashing Corp cards in any way for the rest of the run; neither Carnivore nor the trash cost is offered."
+        },
+        {
+          "at": "access",
+          "observe": "zone(PAD Campaign)",
+          "equals": "rd"
+        },
+        {
+          "at": "access",
+          "observe": "runner.grip",
+          "equals": 3
+        },
+        {
+          "at": "access",
+          "observe": "runner.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "artificial-cryptocrash#1",
+      "example": "artificial-cryptocrash#1",
+      "confidence": "stated",
+      "rules": [
+        "1.10.4"
+      ],
+      "cards": [
+        "Artificial Cryptocrash"
+      ],
+      "position": "Corp's turn. Artificial Cryptocrash is installed in a remote server with 4 advancement counters. The Runner has 4 credits.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Artificial Cryptocrash."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "runner.credits",
+          "equals": 0
+        },
+        {
+          "observe": "corp.score",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "avgustina-ivanovskaya#1",
+      "example": "avgustina-ivanovskaya#1",
+      "confidence": "stated",
+      "rules": [
+        "10.12.2"
+      ],
+      "cards": [
+        "Avgustina Ivanovskaya",
+        "Demolisher",
+        "Datasucker"
+      ],
+      "position": "Runner's turn. Avgustina Ivanovskaya and Demolisher are installed. Datasucker is in the grip. The Runner has 5 credits. HQ holds 2 cards and Archives is empty.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Datasucker (1 credit). Avgustina Ivanovskaya sabotages 1, and the Corp trashes 1 card from HQ."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "chooser(install)",
+          "equals": "corp",
+          "why": "The Corp chooses the cards a sabotage trashes (10.12.2)."
+        },
+        {
+          "observe": "corp.archives",
+          "equals": 1
+        },
+        {
+          "observe": "corp.hq",
+          "equals": 1
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "The Corp trashed the card, so Demolisher gives nothing."
+        }
+      ]
+    },
+    {
+      "id": "ayla-bios-rahim-simulant-specialist#1",
+      "example": "ayla-bios-rahim-simulant-specialist#1",
+      "confidence": "stated",
+      "rules": [
+        "1.6",
+        "4.8"
+      ],
+      "cards": [
+        "Ayla “Bios” Rahim: Simulant Specialist"
+      ],
+      "position": "A new game. The Runner's identity is Ayla “Bios” Rahim: Simulant Specialist with a 45-card stack.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "The game is set up. The Runner sets aside 6 cards, shuffles 2 of them back into the stack and draws a starting hand."
+        },
+        {
+          "label": "mulligan",
+          "do": "The Runner takes a mulligan."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "runner.grip",
+          "equals": 5
+        },
+        {
+          "at": "setup",
+          "observe": "runner.stack",
+          "equals": 36,
+          "why": "Other key: cards in the stack. 45 less 6 set aside, plus 2 shuffled back, less 5 drawn."
+        },
+        {
+          "at": "setup",
+          "observe": "setAside(Ayla)",
+          "equals": 4,
+          "why": "Other key: cards set aside with Ayla."
+        },
+        {
+          "at": "mulligan",
+          "observe": "runner.grip",
+          "equals": 5
+        },
+        {
+          "at": "mulligan",
+          "observe": "runner.stack",
+          "equals": 36
+        },
+        {
+          "at": "mulligan",
+          "observe": "setAside(Ayla)",
+          "equals": 4,
+          "why": "The set-aside cards are no longer in the deck, so a mulligan does not touch them."
+        }
+      ]
+    },
+    {
+      "id": "ayla-bios-rahim-simulant-specialist#2",
+      "example": "ayla-bios-rahim-simulant-specialist#2",
+      "confidence": "stated",
+      "rules": [
+        "4.8",
+        "1.8.4a"
+      ],
+      "cards": [
+        "Ayla “Bios” Rahim: Simulant Specialist",
+        "Endless Hunger",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Runner's identity is Ayla “Bios” Rahim: Simulant Specialist with 4 cards set aside. Endless Hunger is installed and is the Runner's only installed card. HQ is protected by one rezzed Ice Wall.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ and encounters Ice Wall. The Runner tries to use Endless Hunger, trashing a card set aside with Ayla as its cost."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(encounter)",
+          "equals": false,
+          "why": "Set-aside cards are not installed, so none can pay 'trash 1 installed card'."
+        },
+        {
+          "observe": "setAside(Ayla)",
+          "equals": 4,
+          "why": "Other key: cards set aside with Ayla."
+        }
+      ]
+    },
+    {
+      "id": "azef-protocol#1",
+      "example": "azef-protocol#1",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "10.3.4"
+      ],
+      "cards": [
+        "Azef Protocol",
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Malapert Data Vault",
+        "PAD Campaign",
+        "Hedge Fund"
+      ],
+      "position": "Corp's turn. The Corp's identity is Ob Superheavy Logistics. Azef Protocol is installed in remote server A with 3 advancement counters. A rezzed PAD Campaign is in remote server B. R&D holds Malapert Data Vault and Hedge Fund among other cards. The Corp has 5 credits. The Runner has 3 cards in the grip.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Azef Protocol, trashing PAD Campaign as the additional cost. The Corp uses Ob Superheavy Logistics to find Malapert Data Vault and installs it in the root of server A, rezzed. When the agenda is scored the Corp uses Malapert Data Vault to find Hedge Fund."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives"
+        },
+        {
+          "observe": "zone(Malapert Data Vault)",
+          "equals": "root:remote"
+        },
+        {
+          "observe": "rezzed(Malapert Data Vault)",
+          "equals": true
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        },
+        {
+          "observe": "zone(Azef Protocol)",
+          "equals": "corp-score"
+        },
+        {
+          "observe": "corp.score",
+          "equals": 2
+        },
+        {
+          "observe": "zone(Hedge Fund)",
+          "equals": "hq",
+          "why": "Malapert Data Vault was active in time for the score (ruling)."
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Azef Protocol does 2 meat damage."
+        }
+      ]
+    },
+    {
+      "id": "azef-protocol#2",
+      "example": "azef-protocol#2",
+      "confidence": "stated",
+      "rules": [
+        "1.16.10c",
+        "8.5.6a"
+      ],
+      "cards": [
+        "Azef Protocol",
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Bladderwort",
+        "PAD Campaign"
+      ],
+      "position": "Corp's turn. The Corp's identity is Ob Superheavy Logistics. Azef Protocol is installed in remote server A with 3 advancement counters. A rezzed PAD Campaign is in remote server B. R&D holds Bladderwort among other cards. The Corp has 5 credits. The Runner has 3 cards in the grip.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp starts to score Azef Protocol, trashing PAD Campaign as the additional cost. The Corp uses Ob Superheavy Logistics to find Bladderwort and installs it in the root of server A, rezzed."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Bladderwort)",
+          "equals": "root:remote"
+        },
+        {
+          "observe": "rezzed(Bladderwort)",
+          "equals": true
+        },
+        {
+          "observe": "zone(Azef Protocol)",
+          "equals": "archives",
+          "why": "Installing an asset in that root trashes the agenda there (8.5.6a)."
+        },
+        {
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "The score cannot find Azef Protocol."
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 3
+        },
+        {
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives"
+        }
+      ]
+    },
+    {
+      "id": "azef-protocol#3",
+      "example": "azef-protocol#3",
+      "confidence": "stated",
+      "rules": [
+        "1.17.3a",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Azef Protocol",
+        "SanSan City Grid",
+        "PAD Campaign"
+      ],
+      "position": "Corp's turn. Azef Protocol with 2 advancement counters and a rezzed SanSan City Grid are in the root of remote server A. An unrezzed PAD Campaign is in remote server B. The Corp has no other installed cards.",
+      "steps": [
+        {
+          "label": "sansan",
+          "do": "The Corp tries to score Azef Protocol, trashing SanSan City Grid as the additional cost."
+        },
+        {
+          "label": "pad",
+          "do": "The Corp scores Azef Protocol, trashing PAD Campaign as the additional cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "sansan",
+          "observe": "legal(sansan)",
+          "equals": false,
+          "why": "Without SanSan City Grid the agenda no longer has enough counters to be scored."
+        },
+        {
+          "at": "sansan",
+          "observe": "zone(SanSan City Grid)",
+          "equals": "root:remote"
+        },
+        {
+          "at": "pad",
+          "observe": "legal(pad)",
+          "equals": true
+        },
+        {
+          "at": "pad",
+          "observe": "corp.score",
+          "equals": 2
+        },
+        {
+          "at": "pad",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives"
+        }
+      ]
+    },
+    {
+      "id": "ballista#1",
+      "example": "ballista#1",
+      "confidence": "stated",
+      "rules": [
+        "9.8.4"
+      ],
+      "cards": [
+        "Ballista",
+        "Corroder"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Ballista. Corroder is installed and is the Runner's only program. HQ holds 1 card, Hedge Fund.",
+      "steps": [
+        {
+          "label": "sub",
+          "do": "The Runner runs HQ, encounters Ballista and breaks nothing. The subroutine resolves, and the choice is made to trash Corroder. The run continues and the Runner breaches HQ."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "chooser(sub)",
+          "equals": "corp"
+        },
+        {
+          "observe": "zone(Corroder)",
+          "equals": "heap"
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "successful"
+        }
+      ]
+    },
+    {
+      "id": "big-deal#1",
+      "example": "big-deal#1",
+      "confidence": "stated",
+      "rules": [
+        "1.17.3a",
+        "5.4.3"
+      ],
+      "cards": [
+        "Big Deal",
+        "Offworld Office"
+      ],
+      "position": "Corp's turn, 3 clicks left. Offworld Office is installed in a remote server with no advancement counters. Big Deal is in HQ. The Corp has 20 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Big Deal on Offworld Office and scores it."
+        },
+        {
+          "label": "after",
+          "do": "The Corp tries to take another action (gain 1 credit)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "counters(Offworld Office,advancement)",
+          "equals": 4
+        },
+        {
+          "at": "play",
+          "observe": "zone(Offworld Office)",
+          "equals": "corp-score"
+        },
+        {
+          "at": "play",
+          "observe": "corp.score",
+          "equals": 2
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "20 less 17, plus 7 from Offworld Office."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Big Deal)",
+          "equals": "removed"
+        },
+        {
+          "at": "after",
+          "observe": "legal(after)",
+          "equals": false,
+          "why": "The action phase ended when Big Deal resolved."
+        }
+      ]
+    },
+    {
+      "id": "big-deal#1#b",
+      "example": "big-deal#1",
+      "confidence": "stated",
+      "rules": [
+        "1.17.3a"
+      ],
+      "cards": [
+        "Big Deal",
+        "Send a Message"
+      ],
+      "position": "Corp's turn, 3 clicks left. Send a Message (advancement requirement 5) is installed in a remote server with no advancement counters. Big Deal is in HQ. The Corp has 20 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Big Deal on Send a Message and tries to score it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "counters(Send a Message,advancement)",
+          "equals": 4
+        },
+        {
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "'If able': the agenda still has to meet its advancement requirement. legal(play) reads whether the score is offered."
+        },
+        {
+          "observe": "corp.score",
+          "equals": 0
+        },
+        {
+          "observe": "installed(Send a Message)",
+          "equals": true
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "bladderwort#1",
+      "example": "bladderwort#1",
+      "confidence": "stated",
+      "rules": [
+        "9.6"
+      ],
+      "cards": [
+        "Bladderwort"
+      ],
+      "position": "The Corp's turn is about to begin. A rezzed Bladderwort is installed. The Corp has 3 credits. The Runner has 3 cards in the grip.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn begins and Bladderwort resolves."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.credits",
+          "equals": 4
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "The check comes after the credit is gained: 4 or less, so 1 net damage."
+        }
+      ]
+    },
+    {
+      "id": "bladderwort#1#b",
+      "example": "bladderwort#1",
+      "confidence": "stated",
+      "rules": [
+        "9.6"
+      ],
+      "cards": [
+        "Bladderwort"
+      ],
+      "position": "The same as bladderwort#1, but the Corp has 4 credits.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn begins and Bladderwort resolves."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "5 credits after the gain, so no damage."
+        }
+      ]
+    },
+    {
+      "id": "bladderwort#2",
+      "example": "bladderwort#2",
+      "confidence": "derived",
+      "rules": [
+        "9.6",
+        "9.2.8"
+      ],
+      "cards": [
+        "Bladderwort"
+      ],
+      "position": "The Corp's turn is about to begin. Two rezzed copies of Bladderwort are installed, each in its own remote server. The Corp has 3 credits. The Runner has 3 cards in the grip.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn begins and both copies of Bladderwort resolve, one after the other."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "The first copy resolves in full (4 credits, 1 net damage) before the second (5 credits, no damage)."
+        }
+      ]
+    },
+    {
+      "id": "blood-in-the-water#1",
+      "example": "blood-in-the-water#1",
+      "confidence": "stated",
+      "rules": [
+        "10.8",
+        "1.18"
+      ],
+      "cards": [
+        "Blood in the Water",
+        "Amani Senai",
+        "Corroder"
+      ],
+      "position": "Corp's turn. Blood in the Water is installed in a remote server with 3 advancement counters. A rezzed Amani Senai is in another remote server. The Runner has 3 cards in the grip, 5 credits, no link, and Corroder installed.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Blood in the Water and uses Amani Senai. The Corp spends nothing on the trace and the Runner spends 2 credits. The Corp chooses Corroder."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.score",
+          "equals": 2
+        },
+        {
+          "observe": "trace.base",
+          "equals": 3,
+          "why": "Other key: the base strength of Amani Senai's trace, the number of cards in the Runner's grip."
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 3
+        },
+        {
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "Trace strength 3 beats link strength 2."
+        }
+      ]
+    },
+    {
+      "id": "blood-in-the-water#2",
+      "example": "blood-in-the-water#2",
+      "confidence": "stated",
+      "rules": [
+        "9.2.8",
+        "1.18"
+      ],
+      "cards": [
+        "Blood in the Water",
+        "RNG Key",
+        "Hokusai Grid"
+      ],
+      "position": "Runner's turn. HQ has no ice and a rezzed Hokusai Grid in its root. HQ holds only Blood in the Water. RNG Key is installed. The Runner has 4 cards in the grip and 5 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ. When the run is successful the Runner uses RNG Key and names 3. Hokusai Grid does 1 net damage."
+        },
+        {
+          "label": "access",
+          "do": "The Runner breaches HQ and accesses Blood in the Water first. RNG Key reveals it, and the Runner chooses to gain 3 credits if offered. The Runner steals Blood in the Water."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.grip",
+          "equals": 3
+        },
+        {
+          "at": "access",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "The requirement is read during the access, when the grip holds 3 cards."
+        },
+        {
+          "at": "access",
+          "observe": "runner.score",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "blood-in-the-water#2#b",
+      "example": "blood-in-the-water#2",
+      "confidence": "stated",
+      "rules": [
+        "9.2.8",
+        "1.18"
+      ],
+      "cards": [
+        "Blood in the Water",
+        "RNG Key",
+        "Hokusai Grid"
+      ],
+      "position": "The same as blood-in-the-water#2.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ. When the run is successful the Runner uses RNG Key and names 4. Hokusai Grid does 1 net damage."
+        },
+        {
+          "label": "access",
+          "do": "The Runner breaches HQ and accesses Blood in the Water first. RNG Key reveals it, and the Runner chooses to gain 3 credits if offered. The Runner steals Blood in the Water."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.grip",
+          "equals": 3
+        },
+        {
+          "at": "access",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "4 was the grip size when the number was named, not when the card is accessed."
+        },
+        {
+          "at": "access",
+          "observe": "runner.score",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "bran-1-0#1",
+      "example": "bran-1-0#1",
+      "confidence": "stated",
+      "rules": [
+        "8.5.6b",
+        "8.5.10"
+      ],
+      "cards": [
+        "Brân 1.0",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Brân 1.0. HQ holds Ice Wall and Hedge Fund. The Runner has no installed cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner runs HQ, encounters Brân 1.0 and breaks nothing. With the first subroutine the Corp installs Ice Wall from HQ, trashing Brân 1.0 as part of that install."
+        },
+        {
+          "label": "approach",
+          "do": "The run continues, and the Runner does not jack out. The Corp rezzes Ice Wall when the Runner approaches it. The Runner breaks nothing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "zone(Brân 1.0)",
+          "equals": "archives"
+        },
+        {
+          "at": "install",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ"
+        },
+        {
+          "at": "install",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The encounter ends when the install is complete; the two 'End the run' subroutines do not resolve."
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 5
+        },
+        {
+          "at": "approach",
+          "observe": "rezzed(Ice Wall)",
+          "equals": true,
+          "why": "The Runner's next position is the new ice, so it is approached and can be rezzed."
+        },
+        {
+          "at": "approach",
+          "observe": "corp.credits",
+          "equals": 4
+        },
+        {
+          "at": "approach",
+          "observe": "run.outcome",
+          "equals": "unsuccessful"
+        }
+      ]
+    },
+    {
+      "id": "bran-1-0#2",
+      "example": "bran-1-0#2",
+      "confidence": "stated",
+      "rules": [
+        "8.5.11",
+        "8.3"
+      ],
+      "cards": [
+        "Brân 1.0",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Brân 1.0. HQ holds Ice Wall and Hedge Fund. The Runner has no installed cards. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner runs HQ, encounters Brân 1.0 and loses 2 clicks to break the second and third subroutines. With the first subroutine the Corp installs Ice Wall from HQ directly inward from Brân 1.0, trashing nothing."
+        },
+        {
+          "label": "approach",
+          "do": "The Runner passes Brân 1.0 and does not jack out. The Corp rezzes Ice Wall when the Runner approaches it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ"
+        },
+        {
+          "at": "install",
+          "observe": "rezzed(Ice Wall)",
+          "equals": false
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Ignoring all costs covers the install cost of 1."
+        },
+        {
+          "at": "install",
+          "observe": "runner.clicks",
+          "equals": 1
+        },
+        {
+          "at": "approach",
+          "observe": "rezzed(Ice Wall)",
+          "equals": true
+        },
+        {
+          "at": "approach",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "The rez cost is paid: 'ignoring all costs' applied only to the install."
+        }
+      ]
+    },
+    {
+      "id": "captain-padma-isbister-intrepid-explorer#1",
+      "example": "captain-padma-isbister-intrepid-explorer#1",
+      "confidence": "stated",
+      "rules": [
+        "10.10.1"
+      ],
+      "cards": [
+        "Captain Padma Isbister: Intrepid Explorer",
+        "Endurance"
+      ],
+      "position": "Runner's turn. The Runner's identity is Captain Padma Isbister: Intrepid Explorer. Endurance is installed with 3 power counters. R&D has no ice.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Runner runs R&D. When the run begins the Runner uses Padma to charge Endurance. Read before the run is declared successful."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(begin)",
+          "equals": true
+        },
+        {
+          "observe": "counters(Endurance,power)",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "carnivore#1",
+      "example": "carnivore#1",
+      "confidence": "stated",
+      "rules": [
+        "1.16.3",
+        "9.6"
+      ],
+      "cards": [
+        "Carnivore",
+        "René “Loup” Arcemont: Party Animal",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn. The Runner's identity is René “Loup” Arcemont: Party Animal. Carnivore is installed. The grip holds exactly 2 cards and the stack is not empty. The Runner has 5 credits. R&D's top card is Hedge Fund.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs R&D, accesses Hedge Fund and uses Carnivore, trashing both cards in the grip."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives"
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Both grip cards pay the cost first; Loup's draw comes after the accessed card is trashed."
+        },
+        {
+          "observe": "runner.heap",
+          "equals": 2
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "id": "carnivore#1#b",
+      "example": "carnivore#1",
+      "confidence": "stated",
+      "rules": [
+        "1.16.3"
+      ],
+      "cards": [
+        "Carnivore",
+        "René “Loup” Arcemont: Party Animal",
+        "Hedge Fund"
+      ],
+      "position": "The same as carnivore#1, but the grip holds exactly 1 card.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs R&D, accesses Hedge Fund and tries to use Carnivore."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(access)",
+          "equals": false,
+          "why": "Loup's card cannot be drawn before the cost is paid, and 1 card cannot pay it."
+        },
+        {
+          "observe": "zone(Hedge Fund)",
+          "equals": "rd"
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "carnivore#2",
+      "example": "carnivore#2",
+      "confidence": "stated",
+      "rules": [
+        "7.5"
+      ],
+      "cards": [
+        "Carnivore",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. Carnivore is installed. The grip holds exactly 2 cards. R&D's top card is Ice Wall.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs R&D, accesses Ice Wall and uses Carnivore, trashing both cards in the grip."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(access)",
+          "equals": true,
+          "why": "Carnivore does not need the accessed card to have a trash cost."
+        },
+        {
+          "observe": "zone(Ice Wall)",
+          "equals": "archives"
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "carnivore#3",
+      "example": "carnivore#3",
+      "confidence": "stated",
+      "rules": [
+        "7.5",
+        "1.17.3d"
+      ],
+      "cards": [
+        "Carnivore",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn. Carnivore is installed. The grip holds exactly 2 cards. R&D's top card is Hostile Takeover.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs R&D, accesses Hostile Takeover and uses Carnivore, trashing both cards in the grip."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(access)",
+          "equals": true
+        },
+        {
+          "observe": "zone(Hostile Takeover)",
+          "equals": "archives"
+        },
+        {
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "The access ends when the agenda is trashed, so it is not stolen."
+        }
+      ]
+    },
+    {
+      "id": "carnivore#4",
+      "example": "carnivore#4",
+      "confidence": "stated",
+      "rules": [
+        "9.8.5"
+      ],
+      "cards": [
+        "Carnivore",
+        "Ansel 1.0",
+        "PAD Campaign"
+      ],
+      "position": "The same as ansel-1-0#3: R&D is protected by one rezzed Ansel 1.0 and its top card is PAD Campaign; Carnivore is the Runner's only installed card; 3 cards in the grip, 5 credits.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs R&D, encounters Ansel 1.0 and loses a click to break the first subroutine. The Corp installs nothing with the second subroutine. The third subroutine resolves."
+        },
+        {
+          "label": "access",
+          "do": "The Runner passes Ansel 1.0, breaches R&D, accesses PAD Campaign and tries to use Carnivore."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "legal(access)",
+          "equals": false
+        },
+        {
+          "at": "access",
+          "observe": "zone(PAD Campaign)",
+          "equals": "rd"
+        },
+        {
+          "at": "access",
+          "observe": "runner.grip",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "carpe-diem#1",
+      "example": "carpe-diem#1",
+      "confidence": "stated",
+      "rules": [
+        "10.11.2",
+        "10.11.4"
+      ],
+      "cards": [
+        "Carpe Diem",
+        "Backstitching",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. No mark has been identified this turn and the Runner has no installed cards. HQ, R&D and Archives are each protected by one rezzed Ice Wall. Carpe Diem and Backstitching are in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "carpe",
+          "do": "The Runner plays Carpe Diem and does not run."
+        },
+        {
+          "label": "install",
+          "do": "The Runner installs Backstitching."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs the server that is their mark, encounters Ice Wall and trashes Backstitching to bypass it. The run continues to the breach."
+        }
+      ],
+      "expect": [
+        {
+          "at": "carpe",
+          "observe": "runner.credits",
+          "equals": 8
+        },
+        {
+          "at": "carpe",
+          "observe": "mark.set",
+          "equals": true,
+          "why": "Other key: a central server is the Runner's mark. It stays the mark after Carpe Diem has resolved and left play."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 6
+        },
+        {
+          "at": "run",
+          "observe": "legal(run)",
+          "equals": true,
+          "why": "Backstitching came into play after the mark was identified and uses the same mark."
+        },
+        {
+          "at": "run",
+          "observe": "zone(Backstitching)",
+          "equals": "heap"
+        },
+        {
+          "at": "run",
+          "observe": "run.outcome",
+          "equals": "successful"
+        }
+      ]
+    },
+    {
+      "id": "carpe-diem#2",
+      "example": "carpe-diem#2",
+      "confidence": "stated",
+      "rules": [
+        "10.11.3"
+      ],
+      "cards": [
+        "Carpe Diem",
+        "Info Bounty"
+      ],
+      "position": "The Runner's turn is about to begin. Info Bounty is installed. Carpe Diem is in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Runner's turn begins and Info Bounty identifies the mark."
+        },
+        {
+          "label": "carpe",
+          "do": "The Runner plays Carpe Diem and does not run."
+        }
+      ],
+      "expect": [
+        {
+          "at": "begin",
+          "observe": "mark.set",
+          "equals": true,
+          "why": "Other key: a central server is the Runner's mark."
+        },
+        {
+          "at": "carpe",
+          "observe": "mark.unchanged",
+          "equals": true,
+          "why": "Other key: the mark after Carpe Diem is the same server as after the turn began. A second 'identify your mark' does nothing."
+        },
+        {
+          "at": "carpe",
+          "observe": "runner.credits",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "id": "carpe-diem#3",
+      "example": "carpe-diem#3",
+      "confidence": "stated",
+      "rules": [
+        "10.11.5"
+      ],
+      "cards": [
+        "Carpe Diem",
+        "Info Bounty"
+      ],
+      "position": "Runner's turn, 4 clicks. Info Bounty is installed, but no mark has been identified this turn. Carpe Diem is in the grip. HQ, R&D and Archives have no ice; HQ holds 1 card and R&D is not empty. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "runs",
+          "do": "The Runner runs HQ, then R&D, then Archives. Each run is successful and the server is breached."
+        },
+        {
+          "label": "carpe",
+          "do": "The Runner plays Carpe Diem and runs the mark. The run is successful, the server is breached, and the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "runs",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "No server was the mark during these runs."
+        },
+        {
+          "at": "carpe",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "5, less 1 for Carpe Diem, plus 4, plus 2 from Info Bounty: this is the first run on the mark since it became the mark."
+        }
+      ]
+    },
+    {
+      "id": "chastushka#1",
+      "example": "chastushka#1",
+      "confidence": "stated",
+      "rules": [
+        "10.12.2",
+        "10.12.2a",
+        "10.12.2b"
+      ],
+      "cards": [
+        "Chastushka",
+        "Hedge Fund",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. HQ has no ice and holds 3 copies of Hedge Fund. R&D's top two cards are PAD Campaign, then Ice Wall. Archives is empty. Chastushka is in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Chastushka. The run on HQ is successful. The Corp chooses to trash 2 cards from HQ and 2 from the top of R&D."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "accessed",
+          "equals": [],
+          "why": "The sabotage replaces the breach."
+        },
+        {
+          "observe": "corp.hq",
+          "equals": 1
+        },
+        {
+          "observe": "corp.archives",
+          "equals": 4
+        },
+        {
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives"
+        },
+        {
+          "observe": "zone(Ice Wall)",
+          "equals": "archives"
+        },
+        {
+          "observe": "faceup(PAD Campaign)",
+          "equals": false,
+          "why": "Sabotaged cards enter Archives facedown (10.12.2a)."
+        },
+        {
+          "observe": "faceup(Ice Wall)",
+          "equals": false
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "chastushka#2",
+      "example": "chastushka#2",
+      "confidence": "stated",
+      "rules": [
+        "10.12.2"
+      ],
+      "cards": [
+        "Chastushka"
+      ],
+      "position": "Runner's turn. HQ has no ice and holds 1 card. R&D holds 10 cards. Archives is empty. Chastushka is in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Chastushka. The run on HQ is successful. The Corp chooses to trash as many cards as it can from HQ and as few as it can from R&D."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.hq",
+          "equals": 0
+        },
+        {
+          "observe": "corp.rd",
+          "equals": 7,
+          "why": "Other key: cards in R&D. The Corp must trash 4 cards if possible, so 3 come from R&D."
+        },
+        {
+          "observe": "corp.archives",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "chastushka#3",
+      "example": "chastushka#3",
+      "confidence": "stated",
+      "rules": [
+        "10.12.2"
+      ],
+      "cards": [
+        "Chastushka"
+      ],
+      "position": "Runner's turn. HQ has no ice and holds 5 cards. R&D holds 1 card. Archives is empty. Chastushka is in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Chastushka. The run on HQ is successful. The Corp chooses to trash as many cards as it can from R&D and as few as it can from HQ."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.rd",
+          "equals": 0,
+          "why": "Other key: cards in R&D."
+        },
+        {
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "The remaining 3 must come from HQ."
+        },
+        {
+          "observe": "corp.archives",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "chastushka#4",
+      "example": "chastushka#4",
+      "confidence": "stated",
+      "rules": [
+        "10.12.2"
+      ],
+      "cards": [
+        "Chastushka"
+      ],
+      "position": "Runner's turn. HQ has no ice and holds 1 card. R&D is empty. Archives is empty. Chastushka is in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Chastushka. The run on HQ is successful and the sabotage resolves."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.hq",
+          "equals": 0
+        },
+        {
+          "observe": "corp.rd",
+          "equals": 0,
+          "why": "Other key: cards in R&D."
+        },
+        {
+          "observe": "corp.archives",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "chastushka#5",
+      "example": "chastushka#5",
+      "confidence": "stated",
+      "rules": [
+        "10.12.2"
+      ],
+      "cards": [
+        "Chastushka",
+        "Demolisher"
+      ],
+      "position": "Runner's turn. Demolisher is installed. HQ has no ice and holds 5 cards. Archives is empty. Chastushka is in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Chastushka. The run on HQ is successful. The Corp trashes 4 cards from HQ."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.archives",
+          "equals": 4
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "The Corp trashes the cards, so Demolisher gives nothing."
+        }
+      ]
+    },
+    {
+      "id": "clearinghouse#1",
+      "example": "clearinghouse#1",
+      "confidence": "stated",
+      "rules": [
+        "9.1.8f"
+      ],
+      "cards": [
+        "Clearinghouse"
+      ],
+      "position": "Corp's turn, 3 clicks. An unrezzed Clearinghouse is installed in a remote server. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "advance",
+          "do": "The Corp advances Clearinghouse."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(advance)",
+          "equals": true
+        },
+        {
+          "observe": "counters(Clearinghouse,advancement)",
+          "equals": 1
+        },
+        {
+          "observe": "rezzed(Clearinghouse)",
+          "equals": false
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 4
+        },
+        {
+          "observe": "corp.clicks",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "clot#1",
+      "example": "clot#1",
+      "confidence": "stated",
+      "rules": [
+        "9.2.4",
+        "5.6"
+      ],
+      "cards": [
+        "Clot",
+        "Simulchip",
+        "Corroder",
+        "Hostile Takeover"
+      ],
+      "position": "Corp's turn, 3 clicks. Hostile Takeover is in HQ. Simulchip and Corroder are installed. Clot is in the heap. The Corp has 5 credits and the Runner 5.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp installs Hostile Takeover in a new remote server, then advances it once. The Runner uses nothing."
+        },
+        {
+          "label": "advance",
+          "do": "The Corp advances Hostile Takeover a second time."
+        },
+        {
+          "label": "score",
+          "do": "The Corp scores Hostile Takeover at once, before the Runner can act."
+        }
+      ],
+      "expect": [
+        {
+          "at": "advance",
+          "observe": "priority",
+          "equals": "corp",
+          "why": "Other key: the player who has priority first in the paid ability window after the advance. The Runner gets no chance to use Simulchip before the Corp can score."
+        },
+        {
+          "at": "score",
+          "observe": "legal(score)",
+          "equals": true
+        },
+        {
+          "at": "score",
+          "observe": "corp.score",
+          "equals": 1
+        },
+        {
+          "at": "score",
+          "observe": "zone(Clot)",
+          "equals": "heap"
+        }
+      ]
+    },
+    {
+      "id": "clot#1#b",
+      "example": "clot#1",
+      "confidence": "derived",
+      "rules": [
+        "9.2.4",
+        "1.17.3"
+      ],
+      "cards": [
+        "Clot",
+        "Simulchip",
+        "Corroder",
+        "Hostile Takeover"
+      ],
+      "position": "The same as clot#1.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp installs Hostile Takeover in a new remote server, then advances it once. In the paid ability window after that advance the Corp passes priority, and the Runner uses Simulchip, trashing Corroder as the additional cost, to install Clot from the heap."
+        },
+        {
+          "label": "advance",
+          "do": "The Corp advances Hostile Takeover a second time and tries to score it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "installed(Clot)",
+          "equals": true
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Clot costs 2, lowered by 3."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Simulchip)",
+          "equals": "heap"
+        },
+        {
+          "at": "install",
+          "observe": "zone(Corroder)",
+          "equals": "heap"
+        },
+        {
+          "at": "advance",
+          "observe": "legal(advance)",
+          "equals": false,
+          "why": "Clot was installed before the last counter was placed, so the agenda installed this turn cannot be scored."
+        },
+        {
+          "at": "advance",
+          "observe": "corp.score",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "conduit#1",
+      "example": "conduit#1",
+      "confidence": "stated",
+      "rules": [
+        "6.9.5b",
+        "6.9.6"
+      ],
+      "cards": [
+        "Conduit",
+        "Hedge Fund",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. Conduit is installed with 1 virus counter. R&D has no ice; its top cards are Hedge Fund, PAD Campaign, Ice Wall, in that order.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner uses Conduit's click ability to run R&D. The run is successful, the Runner breaches R&D, and when the run ends the Runner places a virus counter on Conduit."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "PAD Campaign"
+          ],
+          "why": "The counter from this run is placed after the breach, so X is 1."
+        },
+        {
+          "observe": "counters(Conduit,virus)",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "conduit#2",
+      "example": "conduit#2",
+      "confidence": "stated",
+      "rules": [
+        "9.6"
+      ],
+      "cards": [
+        "Conduit",
+        "Ballista",
+        "Hedge Fund",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. Conduit is installed with 2 virus counters and is the Runner's only program. R&D is protected by one rezzed Ballista; its top cards are Hedge Fund, PAD Campaign, Ice Wall, in that order.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner uses Conduit's click ability to run R&D, encounters Ballista and breaks nothing. The Corp chooses to trash Conduit. The run continues, is successful, and the Runner breaches R&D."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Conduit)",
+          "equals": "heap"
+        },
+        {
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ],
+          "why": "X is read when the breach begins; Conduit is gone, so there are no hosted counters."
+        }
+      ]
+    },
+    {
+      "id": "conduit#3",
+      "example": "conduit#3",
+      "confidence": "stated",
+      "rules": [
+        "7.2"
+      ],
+      "cards": [
+        "Conduit",
+        "Cyberdex Virus Suite",
+        "Hedge Fund",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. Conduit is installed with 2 virus counters. R&D has no ice; its top cards are Hedge Fund, Cyberdex Virus Suite, PAD Campaign, in that order.",
+      "steps": [
+        {
+          "label": "breach",
+          "do": "The Runner uses Conduit's click ability to run R&D. The run is successful and the Runner breaches R&D. When the Runner accesses Cyberdex Virus Suite the Corp purges virus counters. Read when the breach is complete, before the run ends."
+        },
+        {
+          "label": "end",
+          "do": "The run ends and the Runner places a virus counter on Conduit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "Cyberdex Virus Suite",
+            "PAD Campaign"
+          ],
+          "why": "The number of cards to access was fixed when the breach began."
+        },
+        {
+          "at": "breach",
+          "observe": "counters(Conduit,virus)",
+          "equals": 0
+        },
+        {
+          "at": "end",
+          "observe": "counters(Conduit,virus)",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "cradle#1",
+      "example": "cradle#1",
+      "confidence": "stated",
+      "rules": [
+        "3.9.5",
+        "9.8.5"
+      ],
+      "cards": [
+        "Cradle",
+        "Datasucker",
+        "Enigma"
+      ],
+      "position": "Runner's turn. Cradle is installed, and Datasucker is installed with 3 virus counters. The grip holds 6 cards. HQ is protected by one rezzed Enigma (strength 2). The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ, encounters Enigma and tries to break its subroutines with Cradle."
+        },
+        {
+          "label": "suck",
+          "do": "The Runner uses 3 of Datasucker's virus counters on Enigma, then pays 2 credits to break both subroutines with Cradle."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "strength(Cradle)",
+          "equals": -1
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(encounter)",
+          "equals": false,
+          "why": "Strength -1 is less than Enigma's 2."
+        },
+        {
+          "at": "suck",
+          "observe": "strength(Enigma)",
+          "equals": -1
+        },
+        {
+          "at": "suck",
+          "observe": "legal(suck)",
+          "equals": true,
+          "why": "A negative-strength breaker still breaks ice of equal or lower strength."
+        },
+        {
+          "at": "suck",
+          "observe": "runner.credits",
+          "equals": 3
+        },
+        {
+          "at": "suck",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Enigma's first subroutine was broken."
+        }
+      ]
+    },
+    {
+      "id": "creative-commission#1",
+      "example": "creative-commission#1",
+      "confidence": "stated",
+      "rules": [
+        "1.16",
+        "8.6"
+      ],
+      "cards": [
+        "Creative Commission"
+      ],
+      "position": "Runner's turn, 1 click left. Creative Commission is in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Creative Commission."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(play)",
+          "equals": true
+        },
+        {
+          "observe": "runner.credits",
+          "equals": 9
+        },
+        {
+          "observe": "runner.clicks",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "creative-commission#1#b",
+      "example": "creative-commission#1",
+      "confidence": "derived",
+      "rules": [
+        "8.6"
+      ],
+      "cards": [
+        "Creative Commission"
+      ],
+      "position": "Runner's turn, 2 clicks left. Creative Commission is in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Creative Commission."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "runner.credits",
+          "equals": 9
+        },
+        {
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "One click to play, and one lost to the effect."
+        }
+      ]
+    },
+    {
+      "id": "crisium-grid#1",
+      "example": "crisium-grid#1",
+      "confidence": "stated",
+      "rules": [
+        "6.9.5a",
+        "9.6.12"
+      ],
+      "cards": [
+        "Crisium Grid",
+        "Jailbreak",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn. HQ has no ice and a rezzed Crisium Grid in its root. HQ holds 2 copies of Hedge Fund. Jailbreak is the only card in the grip and the stack is not empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Jailbreak, running HQ. The Runner breaches HQ, accessing the card from HQ first and Crisium Grid after it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "run.outcome",
+          "equals": "neither"
+        },
+        {
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "'If successful' never applies, so no card is drawn."
+        },
+        {
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "Crisium Grid"
+          ],
+          "why": "No additional card is accessed."
+        }
+      ]
+    },
+    {
+      "id": "crisium-grid#2",
+      "example": "crisium-grid#2",
+      "confidence": "stated",
+      "rules": [
+        "6.9.5a"
+      ],
+      "cards": [
+        "Crisium Grid",
+        "Emergency Shutdown",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn, 4 clicks. HQ has no ice and a rezzed Crisium Grid in its root. HQ holds 1 card, Hedge Fund. R&D is protected by one rezzed Ice Wall. Emergency Shutdown is in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ and breaches it, accessing Hedge Fund and then Crisium Grid, and pays 5 credits to trash Crisium Grid."
+        },
+        {
+          "label": "shutdown",
+          "do": "The Runner tries to play Emergency Shutdown on Ice Wall."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "zone(Crisium Grid)",
+          "equals": "archives"
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 0
+        },
+        {
+          "at": "shutdown",
+          "observe": "legal(shutdown)",
+          "equals": false,
+          "why": "The run was not declared successful, and trashing Crisium Grid afterwards does not change that."
+        },
+        {
+          "at": "shutdown",
+          "observe": "rezzed(Ice Wall)",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "crisium-grid#3",
+      "example": "crisium-grid#3",
+      "confidence": "stated",
+      "rules": [
+        "6.9.5b"
+      ],
+      "cards": [
+        "Crisium Grid",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn. HQ has no ice and a rezzed Crisium Grid in its root. HQ holds 1 card, Hostile Takeover.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ and breaches it, accessing Hostile Takeover first and stealing it, then Crisium Grid."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "run.outcome",
+          "equals": "neither"
+        },
+        {
+          "observe": "accessed",
+          "equals": [
+            "Hostile Takeover",
+            "Crisium Grid"
+          ]
+        },
+        {
+          "observe": "runner.score",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "crisium-grid#4",
+      "example": "crisium-grid#4",
+      "confidence": "stated",
+      "rules": [
+        "6.9.5a",
+        "9.9"
+      ],
+      "cards": [
+        "Crisium Grid",
+        "Sneakdoor Beta",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn. Sneakdoor Beta is installed. HQ has no ice and a rezzed Crisium Grid in its root; HQ holds 1 card, Hedge Fund. Archives has no ice and is empty.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner uses Sneakdoor Beta. The Runner breaches the attacked server, accessing a card from HQ first and Crisium Grid after it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "run.outcome",
+          "equals": "neither",
+          "why": "The attacked server changes to HQ, where the run cannot be declared successful."
+        },
+        {
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "Crisium Grid"
+          ],
+          "why": "The Runner still breaches HQ."
+        }
+      ]
+    },
+    {
+      "id": "crisium-grid#5",
+      "example": "crisium-grid#5",
+      "confidence": "stated",
+      "rules": [
+        "6.9.5a",
+        "9.9"
+      ],
+      "cards": [
+        "Crisium Grid",
+        "Sneakdoor Beta",
+        "PAD Campaign",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn. Sneakdoor Beta is installed. Archives has no ice, a rezzed Crisium Grid in its root, and holds 1 faceup card, PAD Campaign. HQ has no ice and holds 1 card, Hedge Fund.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner uses Sneakdoor Beta. The Runner breaches the attacked server, accessing PAD Campaign first and Crisium Grid after it."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "run.outcome",
+          "equals": "neither"
+        },
+        {
+          "observe": "accessed",
+          "equals": [
+            "PAD Campaign",
+            "Crisium Grid"
+          ],
+          "why": "The run is never going to be declared successful, so Sneakdoor Beta does not change the server and Archives is breached."
+        }
+      ]
+    },
+    {
+      "id": "deep-dive#1",
+      "example": "deep-dive#1",
+      "confidence": "stated",
+      "rules": [
+        "9.5"
+      ],
+      "cards": [
+        "Deep Dive",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn with 6 clicks left. HQ, R&D and Archives have no ice. HQ holds 1 Hedge Fund, R&D holds 10 copies of Hedge Fund, Archives is empty. Deep Dive is in the grip. The Runner has 5 credits.",
+      "steps": [
+        {
+          "label": "runs",
+          "do": "The Runner runs HQ, then R&D, then Archives. Each run is successful."
+        },
+        {
+          "label": "dive",
+          "do": "The Runner plays Deep Dive, accesses 1 of the set-aside cards and spends a click to access another."
+        },
+        {
+          "label": "third",
+          "do": "The Runner tries to spend another click to access a third set-aside card."
+        }
+      ],
+      "expect": [
+        {
+          "at": "dive",
+          "observe": "runner.clicks",
+          "equals": 1
+        },
+        {
+          "at": "dive",
+          "observe": "runner.credits",
+          "equals": 3
+        },
+        {
+          "at": "third",
+          "observe": "legal(third)",
+          "equals": false,
+          "why": "Deep Dive gives one chance to spend a click for one more access."
+        },
+        {
+          "at": "third",
+          "observe": "runner.clicks",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "divert-power#1",
+      "example": "divert-power#1",
+      "confidence": "stated",
+      "rules": [
+        "8.6",
+        "9.4"
+      ],
+      "cards": [
+        "Divert Power",
+        "PAD Campaign"
+      ],
+      "position": "Corp's turn. A rezzed PAD Campaign is installed in a remote server and is the Corp's only installed card. Divert Power is in HQ. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Divert Power, derezzes nothing and rezzes nothing."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(play)",
+          "equals": true
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 3
+        },
+        {
+          "observe": "rezzed(PAD Campaign)",
+          "equals": true
+        },
+        {
+          "observe": "zone(Divert Power)",
+          "equals": "archives"
+        }
+      ]
+    },
+    {
+      "id": "divert-power#1#b",
+      "example": "divert-power#1",
+      "confidence": "stated",
+      "rules": [
+        "8.6"
+      ],
+      "cards": [
+        "Divert Power"
+      ],
+      "position": "Corp's turn. The Corp has no installed cards. Divert Power is in HQ. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp tries to play Divert Power."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "With no card that could be derezzed or rezzed, the operation could not change the game state."
+        },
+        {
+          "observe": "corp.credits",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "divide-and-conquer#1",
+      "example": "divide-and-conquer#1",
+      "confidence": "stated",
+      "rules": [
+        "7.2"
+      ],
+      "cards": [
+        "Divide and Conquer",
+        "SanSan City Grid",
+        "Malapert Data Vault",
+        "Ice Wall",
+        "Hedge Fund",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. No server has ice. Archives holds 1 faceup card, Ice Wall. HQ holds 1 card, Hedge Fund, and has an unrezzed SanSan City Grid in its root. R&D's top card is PAD Campaign, and R&D has an unrezzed Malapert Data Vault in its root. Divide and Conquer is in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Divide and Conquer. The run on Archives is successful; the Runner breaches Archives, then HQ, then R&D."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "accessed",
+          "equals": [
+            "Ice Wall",
+            "Hedge Fund",
+            "PAD Campaign"
+          ],
+          "why": "Cards in the roots of HQ and R&D cannot be accessed during these breaches."
+        }
+      ]
+    },
+    {
+      "id": "divide-and-conquer#2",
+      "example": "divide-and-conquer#2",
+      "confidence": "stated",
+      "rules": [
+        "7.2"
+      ],
+      "cards": [
+        "Divide and Conquer",
+        "Aumakua",
+        "Ice Wall",
+        "Hedge Fund",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. Aumakua is installed with no virus counters. No server has ice. Archives holds 1 faceup card, Ice Wall. HQ holds 1 card, Hedge Fund. R&D's top card is PAD Campaign. Divide and Conquer is in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Divide and Conquer. The run on Archives is successful; the Runner breaches Archives, then HQ, then R&D, trashing and stealing nothing."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "counters(Aumakua,virus)",
+          "equals": 3,
+          "why": "One for each breach finished with nothing stolen or trashed."
+        },
+        {
+          "observe": "accessed",
+          "equals": [
+            "Ice Wall",
+            "Hedge Fund",
+            "PAD Campaign"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diviner#1",
+      "example": "diviner#1",
+      "confidence": "stated",
+      "rules": [
+        "8.3"
+      ],
+      "cards": [
+        "Diviner",
+        "Easy Mark"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Diviner. The grip holds exactly 1 card, Easy Mark (play cost 0). The Runner has no icebreakers.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Diviner and breaks nothing. The run continues if it can."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Easy Mark)",
+          "equals": "heap"
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "0 is not odd, so the run does not end."
+        }
+      ]
+    },
+    {
+      "id": "diviner#1#b",
+      "example": "diviner#1",
+      "confidence": "derived",
+      "rules": [
+        "8.3"
+      ],
+      "cards": [
+        "Diviner",
+        "Sure Gamble"
+      ],
+      "position": "The same as diviner#1, but the grip's only card is Sure Gamble (play cost 5).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Diviner and breaks nothing."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap"
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "5 is odd."
+        }
+      ]
+    },
+    {
+      "id": "diviner#2",
+      "example": "diviner#2",
+      "confidence": "stated",
+      "rules": [
+        "8.3",
+        "8.6.2a"
+      ],
+      "cards": [
+        "Diviner",
+        "Brute-Force-Hack"
+      ],
+      "position": "The same as diviner#1, but the grip's only card is Brute-Force-Hack (printed play cost X).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Diviner and breaks nothing. The run continues if it can."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "zone(Brute-Force-Hack)",
+          "equals": "heap"
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "A cost of X counts as 0 while the card is not being played or installed."
+        }
+      ]
+    },
+    {
+      "id": "diviner#3",
+      "example": "diviner#3",
+      "confidence": "stated",
+      "rules": [
+        "8.3"
+      ],
+      "cards": [
+        "Diviner",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Diviner and holds 2 cards. Archives is empty. The grip holds exactly 1 card, Sure Gamble. The Runner has no icebreakers.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Diviner and breaks nothing."
+        }
+      ],
+      "expect": [
+        {
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Nothing is trashed from HQ; the subroutine reads the card the damage trashed from the grip."
+        },
+        {
+          "observe": "corp.archives",
+          "equals": 0
+        },
+        {
+          "observe": "runner.heap",
+          "equals": 1
+        },
+        {
+          "observe": "run.outcome",
+          "equals": "unsuccessful"
+        }
+      ]
+    },
+    {
+      "id": "dj-fenris#1",
+      "example": "dj-fenris#1",
+      "confidence": "stated",
+      "rules": [
+        "1.13",
+        "9.1.5"
+      ],
+      "cards": [
+        "DJ Fenris",
+        "René “Loup” Arcemont: Party Animal",
+        "Apocalypse",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn, 4 clicks. The Runner's identity is not Anarch. DJ Fenris is installed, hosting René “Loup” Arcemont: Party Animal. Apocalypse is the only card in the grip and the stack is not empty. The Runner has 10 credits. No server has ice. HQ holds only copies of PAD Campaign, R&D holds only copies of PAD Campaign, and Archives is empty.",
+      "steps": [
+        {
+          "label": "apocalypse",
+          "do": "The Runner runs HQ, R&D and Archives, each successfully, trashing nothing, then plays Apocalypse."
+        },
+        {
+          "label": "next",
+          "do": "The Corp takes a turn and installs nothing. On the Runner's next turn the Runner runs HQ, accesses PAD Campaign and pays 4 credits to trash it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "apocalypse",
+          "observe": "faceup(DJ Fenris)",
+          "equals": false
+        },
+        {
+          "at": "apocalypse",
+          "observe": "hostedCards(DJ Fenris)",
+          "equals": 1,
+          "why": "The identity stays hosted."
+        },
+        {
+          "at": "apocalypse",
+          "observe": "runner.credits",
+          "equals": 7
+        },
+        {
+          "at": "next",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "The hosted identity's text is not active while DJ Fenris is facedown: no credit."
+        },
+        {
+          "at": "next",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "And no card drawn."
+        }
+      ]
+    }
+  ]
+}
