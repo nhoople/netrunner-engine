@@ -2315,9 +2315,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "9.3.6",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "4.6.6i",
+    "note": "When a cost moves a card out of its server, 'this server' still means the server it was in while the ability resolves. Calibration Testing's ability never places its counter, with or without Ob Superheavy Logistics: place_advancement_on_root_of_this_server (src/effects/counters/counterKinds.ts) looks for the trashed source in the server roots, finds nothing and logs 'not in a server root'.",
+    "area": "area 5"
   },
   {
     "batch": "rulings-sample-4",
@@ -2329,9 +2330,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "8.5.13d",
-    "note": "Not yet read by cr-checker."
+    "note": "A card that an 'install and rez' effect cannot rez is installed unrezzed and revealed. Daily Quest ('Rez only during your action phase') is rezzed in the Corp's draw phase: rezInstalledIgnoringCosts (src/effects/install/corpAbilityInstall.ts) checks no rez restriction. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
+    "area": "area 7"
   },
   {
     "batch": "rulings-sample-4",
@@ -2343,9 +2345,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
-    "rule": "1.16.10c",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "1.17.6",
+    "note": "Same root as azef-protocol#1 (the same position and driver): Azef Protocol's 2 meat damage on being scored is lost when Malapert Data Vault also triggers.",
+    "area": "area 11"
   },
   {
     "batch": "rulings-sample-4",
@@ -2357,9 +2360,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "8.5.11",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "4.6.6i",
+    "note": "Same root as ob-superheavy-logistics-extract-export-excel#2. When a cost moves a card out of its server, 'this server' still means the server it was in while the ability resolves. Calibration Testing's ability never places its counter, with or without Ob Superheavy Logistics: place_advancement_on_root_of_this_server (src/effects/counters/counterKinds.ts) looks for the trashed source in the server roots, finds nothing and logs 'not in a server root'.",
+    "area": "area 5"
   },
   {
     "batch": "rulings-sample-4",
@@ -2376,9 +2380,10 @@
         "engine": "root:remote"
       }
     ],
-    "verdict": "pending",
-    "rule": "1.16.10c",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "9.11.1a",
+    "note": "Same root as azef-protocol#2 (the same position and driver): the engine refuses Ob Superheavy Logistics' install of an asset into Azef Protocol's own root, where the ruling says it is legal and the score then fails.",
+    "area": "area 11"
   },
   {
     "batch": "rulings-sample-4",
@@ -2390,9 +2395,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.16.10c",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "9.11.1a",
+    "note": "The checkpoint comes after a cost is paid, and the counters of a card trashed as a cost are set aside as the cost is paid (9.5.5). Ob Superheavy Logistics' trigger makes fireCardConditional (src/state/triggers/storedTriggers.ts) run a checkpoint inside the trash, in the middle of the cost; its step 10.3.1l returns Reconstruction Contract's counter to the bank before it can be set aside, so the ability moves nothing. Without Ob the counter moves correctly.",
+    "area": "area 11"
   },
   {
     "batch": "rulings-sample-4",
@@ -2404,9 +2410,9 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "9.5",
-    "note": "Not yet read by cr-checker."
+    "verdict": "cr-open",
+    "rule": "9.5.2f",
+    "note": "The ruling says Reconstruction Contract's ability cannot be used with no installed card that can be advanced, because it could not change the game state. CR v26.03 has no such rule: 9.5.2f needs only the cost paid and the card's own restrictions. The engine follows the CR and offers the ability. The same open question as spin-doctor#2-b, divert-power#1#b and mitosis#1#b. Recommended: adopt the four rulings as one rule."
   },
   {
     "batch": "rulings-sample-4",
@@ -2418,9 +2424,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.16.10c",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "4.6.6i",
+    "note": "Same root as ob-superheavy-logistics-extract-export-excel#2: Ob Superheavy Logistics installs PAD Campaign in the old server first, then Calibration Testing finds itself 'not in a server root' and places no counter. The skipped ruling-17 test in tests/rulings/rulings-identity.test.ts files this under 9.11.1a with a cause that no longer holds.",
+    "area": "area 5"
   },
   {
     "batch": "rulings-sample-4",
@@ -2432,9 +2439,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "4.6.8e",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "9.11.1a",
+    "note": "Same root as ob-superheavy-logistics-extract-export-excel#16: the checkpoint inside the trash cost returns Reconstruction Contract's counter to the bank, so Ice Wall gets none. The server ceasing to exist and the run ending agree with the ruling.",
+    "area": "area 11"
   },
   {
     "batch": "rulings-sample-4",
@@ -2456,9 +2464,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.1.8f",
-    "note": "Not yet read by cr-checker."
+    "note": "'You can advance this ice' holds while Pharos is unrezzed (the same cause as clearinghouse#1 and urtica-cipher#1). The card model has no can-advance declaration, so the engine never offers the advance. Already a skipped test in tests/rulings/rulings-ice.test.ts.",
+    "area": "fidelity"
   },
   {
     "batch": "rulings-sample-4",
@@ -2481,9 +2490,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
-    "rule": "7.2",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "7.4.7a",
+    "note": "Two roots. The topmost eligible card of R&D is a candidate in each breach, and the ruling says the same card is accessed twice; the run's own breach does not clear run.accessedCardIds, so refreshRdDeckCandidate (src/state/access/access.ts) skips Hedge Fund, already accessed in Shiro's breach, and offers the next card. Separately, and already a skipped test in tests/rulings/rulings-resource.test.ts (6.9.6d, area 14): Psych Mike counts no R&D accesses and gains nothing.",
+    "area": "area 8"
   },
   {
     "batch": "rulings-sample-4",
@@ -2505,9 +2515,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "1.16.10",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "1.16.2",
+    "note": "Reina Roja raises the rez cost, which the Corp does not pay when it forfeits an agenda for Tithonium. The engine models the forfeit as a 9-credit discount on the rez cost, so Reina Roja's +1 is still owed and the rez is not offered at 0 credits. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
+    "area": "area 7"
   },
   {
     "batch": "rulings-sample-4",
@@ -2519,9 +2530,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "1.16",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "1.16.1a",
+    "note": "The act of paying a cost cannot be modified or cancelled by optional interrupt abilities. The engine leaves the core damage of Running Hot's additional cost pending in an interrupt window and offers Feedback Filter's prevention there. Already a skipped test in tests/rulings/rulings-event.test.ts.",
+    "area": "area 11"
   },
   {
     "batch": "rulings-sample-4",
@@ -2533,8 +2545,9 @@
         "engine": "none"
       }
     ],
-    "verdict": "pending",
-    "rule": "1.7",
-    "note": "Not yet read by cr-checker."
+    "verdict": "engine-wrong",
+    "rule": "1.7.2b",
+    "note": "The Runner is flatlined if their maximum hand size is below 0 at the start of their discard step. computeRunnerMaxHandSize (src/state/continuous/handSize.ts) never goes below 0, so 6 core damage reads 0, and the discard step has no flatline check: the Runner plays on.",
+    "area": "area 16"
   }
 ]
