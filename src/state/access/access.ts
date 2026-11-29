@@ -505,7 +505,7 @@ function buildBreachCandidates(state: GameState): void {
   run.accessingCardId = null;
   run.randomAccessLimitDeckOnly = false;
   // Each breach notes its own candidates' zones (CR 7.4.5).
-  run.accessCandidateZones = {};
+  run.accessCandidateZones = [];
   run.hqCandidatesDrawnAtRandom = false;
 
   if (run.accessCandidatesPreset) {

@@ -157,12 +157,14 @@ export interface RunState {
   /** Cards still available to access during breach. */
   accessCandidates: string[];
   /**
-   * The zone each current candidate was in when the breach noted it; a
+   * The zone each current candidate was in when the breach noted it, as a
+   * list: a card id is only ever a value here, never a key, so a seat view
+   * that hides hidden cards' ids hides these too (CR 10.2.2a). A
    * candidate whose zone changes ceases to be one (CR 7.4.5). Written only in
    * `src/state/access/candidateZones.ts`, and reset as each breach begins
    * (`beginBreachAccess`).
    */
-  accessCandidateZones?: Record<string, ZoneId>;
+  accessCandidateZones?: { cardId: string; zone: ZoneId }[];
   /**
    * This breach of HQ drew its hand candidates at random as it began; one
    * that leaves HQ is replaced by another drawn the same way (CR 7.3.4a).
