@@ -162,7 +162,7 @@ export function noteRunnerInstalledCardTrashing(
   if (by === "runner") noteRunnerTrashedOwnInstalledCard(state);
   if (card.type === "program")
     state.turn.installedProgramTrashedThisTurn = true;
-  fireCotcOnRunnerInstalledTrashed(state);
+  if (by === "runner") gainDeathAndTaxesOnRunnerTrash(state);
   const enc = state.run?.encounter;
   if (enc?.iceId) {
     const ice = state.cards[enc.iceId];
@@ -748,7 +748,14 @@ export function fireCorpOnTrash(
 }
 
 /** Friday Chip / Death and Taxes: Runner trashed a Corp card. */
-export function fireCotcOnCorpCardTrashed(state: GameState): void {
+export function fireCotcOnCorpCardTrashed(
+  state: GameState,
+  trashedBy: "corp" | "runner" | null,
+  wasInstalled: boolean,
+): void {
+  // Consume, Friday Chip: "Whenever you trash a Corp card" is the Runner's
+  // trash only (CR 1.14.5a).
+  if (trashedBy !== "runner") return;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
@@ -759,18 +766,16 @@ export function fireCotcOnCorpCardTrashed(state: GameState): void {
       `${card.title} — place 1 virus (Corp card trashed) → ${card.virusCounters}.`,
     );
   }
-  for (const cur of Object.values(state.cards)) {
-    if (
-      cur.zone === "corp:play-area" &&
-      cur.mayGainCreditWhenRunnerInstallsOrTrashesInstalled
-    ) {
-      // Only when trashing an *installed* Runner card — handled elsewhere.
-    }
-  }
+  // Death and Taxes: "the Runner ... trashes an installed card" includes an
+  // installed Corp card (CR 1.2.1).
+  if (wasInstalled) gainDeathAndTaxesOnRunnerTrash(state);
 }
 
-/** Death and Taxes: Runner trashed an installed Runner card. */
-function fireCotcOnRunnerInstalledTrashed(state: GameState): void {
+/**
+ * Death and Taxes: the Runner trashed an installed card, theirs or the
+ * Corp's. A Corp trash does not meet it (CR 1.14.5a).
+ */
+function gainDeathAndTaxesOnRunnerTrash(state: GameState): void {
   for (const cur of Object.values(state.cards)) {
     if (abilitiesSuppressed(state, cur.id)) continue;
     if (
@@ -780,7 +785,7 @@ function fireCotcOnRunnerInstalledTrashed(state: GameState): void {
       state.corp.credits += 1;
       log(
         state,
-        `${cur.title} — gain 1¢ (Runner trashed installed) → ${state.corp.credits}¢.`,
+        `${cur.title} — gain 1¢ (Runner trashed an installed card) → ${state.corp.credits}¢.`,
       );
     }
   }

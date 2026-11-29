@@ -87,6 +87,13 @@ export function hasPayableTagInterrupt(state: GameState): boolean {
     for (const ab of card.paidAbilities ?? []) {
       if (!ab.windows.includes("tag_interrupt")) continue;
       if (ab.requireDuringRun && !state.run) continue;
+      // No One Home: only the first tags or net damage this turn.
+      if (
+        ab.onlyFirstTagsOrNetDamageThisTurn &&
+        (state.turn.tagsOrNetDamageWouldThisTurn ?? 0) !== 1
+      ) {
+        continue;
+      }
       const cost = ab.cost
         ? { ...ab.cost }
         : { clicks: ab.clickCost, credits: ab.creditCost };

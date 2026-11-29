@@ -606,7 +606,8 @@ export function markApproachServer(
   for (const cardId of cardIds) {
     if (abilitiesSuppressed(state, cardId)) continue;
     const card = state.cards[cardId];
-    if (!card?.rezzed || !card.onApproachServer) continue;
+    const active = card?.rezzed || cardId === state.corp.identityId;
+    if (!active || !card?.onApproachServer) continue;
     createPendingAbilityInstance(state, {
       abilityKey: "on-approach-server",
       sourceId: card.id,

@@ -231,6 +231,16 @@ export type OtherPrimitive =
   /** Leaf: RFG a specific heap card. */
   | { kind: "rfg_specific_heap_card"; cardId: string }
   /**
+   * Steve Cambridge: the Runner chooses 2 heap cards (`cardIds`, set by the
+   * engine), the Corp chooses 1 to remove from the game (`removeId`), the
+   * other goes to the grip.
+   */
+  | {
+      kind: "choose_heap_cards_corp_removes_one";
+      cardIds?: string[];
+      removeId?: string;
+    }
+  /**
    * Scapenet: RFG an installed Runner rig card whose subtypes intersect
    * `subtypes` (e.g. chip OR virtual).
    */
@@ -728,6 +738,8 @@ export type OtherPrimitive =
   | { kind: "an_offer_you_cant_refuse" }
   | { kind: "offer_central_chosen"; serverId: string }
   | { kind: "offer_start_run"; serverId: string }
+  /** GPI Net Tap: offer to trash the source to jack out (engine-built). */
+  | { kind: "offer_trash_source_to_jack_out" }
   | { kind: "cannot_arm_rez_outermost_ice_this_turn" }
   | { kind: "uot_bookmark_host_one"; cardId: string }
   | { kind: "draw_from_bottom_of_rd"; amount?: number }
@@ -858,11 +870,17 @@ export type OtherPrimitive =
   | { kind: "charlatan_run_any_server" }
   | { kind: "charlatan_start_run"; serverId: string }
   | { kind: "break_sentry_or_barrier" }
-  | { kind: "break_sentry_or_code_gates" }
+  | {
+      kind: "break_sentry_or_code_gates";
+      /** Set by the engine when the Runner chose on ice that is both. */
+      mode?: "sentry" | "code gate";
+    }
   | {
       kind: "levy_take_program_rest_bottom";
       cardId?: string;
       restIds?: string[];
+      /** The cards the Runner has put on the bottom so far, in order. */
+      ordered?: string[];
     }
   | { kind: "boost_icebreaker" }
   | { kind: "boost_dean_lister_apply"; cardId: string; amount: number }
@@ -967,7 +985,13 @@ export type OtherPrimitive =
   | { kind: "expose_419"; cardId: string }
   | { kind: "tdatd_falsified_credentials" }
   | { kind: "tdatd_falsified_set_type"; cardType: string }
-  | { kind: "expose_falsified"; cardId: string; cardType: string }
+  | {
+      kind: "expose_falsified";
+      cardId: string;
+      cardType: string;
+      /** The card's exposures this turn before this expose. */
+      exposuresBefore?: number;
+    }
   | { kind: "blank_malia"; cardId: string }
   | { kind: "lose_tempus_clicks" }
   | { kind: "tdatd_sadaka_arrange"; cardIds: string[] }

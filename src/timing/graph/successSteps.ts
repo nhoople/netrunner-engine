@@ -354,32 +354,60 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             break;
           }
         }
-        // Steve Cambridge: first successful HQ each turn (identity + Fenris carriers).
+        // Steve Cambridge: "The first time each turn you make a successful
+        // run on HQ" is spent by that run, whatever the heap holds
+        // (CR 9.3.2b). The ability is optional and pending at the
+        // checkpoint (CR 9.6.9): the Runner chooses 2 heap cards and the
+        // Corp chooses which is removed (CR 1.14.5).
         if (
           s.run!.successful &&
           s.run!.attackedServerId === "hq" &&
           !s.turn.steveCambridgeUsedThisTurn
         ) {
-          for (const carrierId of runnerAbilityCarrierIds(s)) {
+          s.turn.steveCambridgeUsedThisTurn = true;
+          // With fewer than 2 heap cards it can do nothing (CR 1.2.4), so it
+          // is not made pending.
+          for (const carrierId of s.runner.discardPile.length >= 2
+            ? runnerAbilityCarrierIds(s)
+            : []) {
             if (abilitiesSuppressed(s, carrierId)) continue;
             const idCard = s.cards[carrierId];
-            if (idCard?.steveCambridge && s.runner.discardPile.length >= 2) {
-              s.turn.steveCambridgeUsedThisTurn = true;
-              const a = s.runner.discardPile[0]!;
-              const b = s.runner.discardPile[1]!;
-              s.runner.discardPile = s.runner.discardPile.filter(
-                (id) => id !== a && id !== b,
-              );
-              if (!s.removedFromGame) s.removedFromGame = [];
-              s.removedFromGame.push(a);
-              s.cards[a].zone = "removed-from-game";
-              s.runner.hand.push(b);
-              s.cards[b].zone = "runner:grip";
-              s.log.push(
-                `${idCard.title} — RFG ${s.cards[a].title}; ${s.cards[b].title} to grip.`,
-              );
-              break;
-            }
+            if (!idCard?.steveCambridge) continue;
+            noteInlineConditional(s, {
+              cardId: carrierId,
+              abilityKey: "steve-cambridge-heap",
+              controller: "runner",
+              mandatory: true,
+              effect: {
+                op: "choose",
+                chooser: "runner",
+                options: [
+                  {
+                    id: "accept",
+                    label: "Choose 2 cards in your heap",
+                    effect: {
+                      op: "do",
+                      action: { kind: "choose_heap_cards_corp_removes_one" },
+                    },
+                  },
+                  {
+                    id: "decline",
+                    label: "Decline",
+                    effect: {
+                      op: "do",
+                      action: {
+                        kind: "gain_credits",
+                        side: "runner",
+                        amount: 0,
+                      },
+                    },
+                  },
+                ],
+              },
+              logLine: `${idCard.title} becomes pending — first successful HQ run this turn.`,
+            });
+            checkpointAfterInstruction(s, "run.success");
+            break;
           }
         }
         // onSuccessfulRun — note for 10.3.1a when actually successful.

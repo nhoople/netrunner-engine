@@ -42,6 +42,8 @@ export type Cond =
   | { op: "self_scored_this_turn" }
   | { op: "hq_nonempty" }
   | { op: "has_installed_resource" }
+  /** Kamali 1.0: the Runner has an installed piece of hardware. */
+  | { op: "has_installed_hardware" }
   | { op: "grip_count_odd" }
   | { op: "grip_count_gte"; amount: number }
   /** Piranhas: HQ size > grip size. */
@@ -191,6 +193,7 @@ export const KNOWN_COND_OPS = new Set([
   "self_scored_this_turn",
   "hq_nonempty",
   "has_installed_resource",
+  "has_installed_hardware",
   "grip_count_odd",
   "grip_count_gte",
   "hq_count_gt_grip",

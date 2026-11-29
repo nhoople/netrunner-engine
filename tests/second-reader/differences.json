@@ -1280,18 +1280,18 @@
   },
   {
     "batch": "rulings-sample-1",
-    "case": "pinhole-threading#3",
+    "case": "pinhole-threading#2",
     "observations": [
       {
-        "key": "::legal(trash-remote-border-control)",
-        "expected": false,
-        "engine": true
+        "key": "::counters(Kasi String,power)",
+        "expected": 0,
+        "engine": 1
       }
     ],
     "verdict": "engine-wrong",
-    "rule": "6.1.3c",
+    "rule": "6.7.4b",
     "area": "area 14",
-    "note": "A forced encounter does not change the attacked server, and Border Control's ability can be used 'only during a run on this server'. During the encounter Ganked! forces, the run is still on HQ, but the engine also offers the ability of the Border Control protecting the remote server"
+    "note": "Pinhole Threading replaces the breach with an access that is not a breach. The engine records the run as breached (beginBreachAccess sets run.breached for a preset access), so Kasi String's 'if you breached the server' is met. Same root as pinhole-threading#1 (Aumakua). Recorded by PF-S3f: before its Kasi String fix the counter was never placed at all"
   },
   {
     "batch": "rulings-sample-1",
@@ -2065,26 +2065,6 @@
     "rule": "6.9.5b",
     "note": "Same root as 6.8.4a.ex1 and crisium-grid#2: the Runner breaches the attacked server whether or not the run was declared successful. Under Crisium Grid the engine skips the breach, so Crisium Grid is never accessed and cannot be trashed.",
     "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-3",
-    "case": "fast-break#1",
-    "observations": [
-      {
-        "key": "play::corp.hq",
-        "expected": 1,
-        "engine": 2
-      },
-      {
-        "key": "more::corp.hq",
-        "expected": 1,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "note": "'Draw up to X cards', and the ruling, let the Corp choose a number from 0 to X before drawing. draw_up_to (src/effects/searchAndDeck/draw.ts) asks nothing and draws as many as it can, so both cards are drawn. The same root as the skipped Fast Break test in tests/rulings/rulings-operation.test.ts.",
-    "area": "area 11"
   },
   {
     "batch": "rulings-sample-3",

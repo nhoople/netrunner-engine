@@ -14,6 +14,7 @@ import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { fireOnArchivesFacedownTurnedFaceupGte } from "../triggers/miscConditionalHooks.js";
 import { shuffleInPlace } from "../rng.js";
+import { memoryLimit, usedMemory } from "../turnAndActions/turn.js";
 import { setAttackedServer } from "../uninstallAndPosition/runPosition.js";
 
 /** The Twinning: remove power for bonus HQ/R&D access at breach begin. */
@@ -550,6 +551,35 @@ export function beginBreachAccess(state: GameState): void {
 
   if (offerPrettyMaryBreachBonusAccess(state, serverId)) {
     return;
+  }
+
+  // Black Hat: "for the remainder of the turn, access 2 additional cards
+  // whenever you breach HQ or R&D" — every such breach this turn, and each
+  // copy adds its own 2 (CR 1.2.1, 7.3.5b).
+  const blackHat = state.turn.kaBlackHatBonusAccess ?? 0;
+  if ((serverId === "hq" || serverId === "rd") && blackHat > 0) {
+    run.bonusAccess = (run.bonusAccess ?? 0) + blackHat;
+    log(state, `Black Hat — access +${blackHat} on ${serverId} breach.`);
+  }
+
+  // Deep Data Mining: "access X additional cards when you breach R&D. X is
+  // equal to your unused MU or 4, whichever is less." X is read as the
+  // breach begins (CR 7.3.5b, 1.20). Both are added on the breach's last
+  // pass, after the optional bonuses above have been offered.
+  const runEvent = run.runSourceId
+    ? state.cards[run.runSourceId]?.runEvent
+    : undefined;
+  const muCap = runEvent?.bonusAccessUnusedMuCapped ?? 0;
+  if (serverId === "rd" && muCap > 0) {
+    const x = Math.min(
+      muCap,
+      Math.max(0, memoryLimit(state) - usedMemory(state)),
+    );
+    if (x > 0) run.bonusAccess = (run.bonusAccess ?? 0) + x;
+    log(
+      state,
+      `${state.cards[run.runSourceId!]!.title} — access +${x} on R&D breach (unused MU, at most ${muCap}).`,
+    );
   }
 
   const statics = staticBreachAccessBonuses(state, serverId);

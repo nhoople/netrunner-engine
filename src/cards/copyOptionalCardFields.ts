@@ -102,6 +102,7 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
         ? [...a.requirePendingDamageTypes]
         : undefined,
       oncePerPendingDamageInstance: a.oncePerPendingDamageInstance,
+      onlyFirstTagsOrNetDamageThisTurn: a.onlyFirstTagsOrNetDamageThisTurn,
       onlyCorpTrashes: a.onlyCorpTrashes,
       requirePendingTrashCardTypes: a.requirePendingTrashCardTypes
         ? [...a.requirePendingTrashCardTypes]

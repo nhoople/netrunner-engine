@@ -261,7 +261,7 @@ export function noteCorpCardTrashedToArchives(
     };
   }
   if (wasInstalled) {
-    onInstalledCorpCardTrashed(state, card, wasRezzed);
+    onInstalledCorpCardTrashed(state, card, wasRezzed, trashedBy);
     // Reaver: "you trash an installed card" includes the Corp's installed
     // cards the Runner trashes (CR 1.14.5a).
     if (trashedBy === "runner") noteFirstInstalledTrashForReaver(state);
@@ -297,7 +297,7 @@ export function noteCorpCardTrashedToArchives(
   if (!origin.simultaneousSet) {
     fireRonaldFiveOnRunnerTrash(state, cardId, trashedBy, wasRezzed);
   }
-  fireCotcOnCorpCardTrashed(state);
+  fireCotcOnCorpCardTrashed(state, trashedBy, wasInstalled);
   noteTrashMatchingRunnerIdentityFaction(state, cardId);
   state.turn.onTrashSourceServerId = null;
   noteFirstCorpCardTrashEachTurn(

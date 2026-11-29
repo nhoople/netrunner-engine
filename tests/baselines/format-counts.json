@@ -121,6 +121,17 @@
         "cardDefFlags": 604
       },
       "reason": "PF-S3e: Deuces Wild, Injection Attack and Spot the Prey print a mandatory run ('make a run', 'run any server'), and may_start_run offers a Decline, so they get run_server, the same server choice with no Decline (an engine kind their own kinds call; no card JSON names it yet). Hellion Beta Test's play condition is 'the Runner trashed a card while accessing it', which Hangeki's, Threat Assessment's and Riot Suppression's playRequiresRunnerTrashedCorpCardLastTurn does not say, so it gets playRequiresRunnerTrashedAccessedCardLastTurn. Alice Merchant's onSuccessfulRunOnServer (a server, not a flag) is not counted here. oneCardKinds falls to 749: Bioroid Work Crew now uses install_from_hq_paying_costs beside Advanced Assembly Lines."
+    },
+    {
+      "date": "2026-11-28",
+      "engine": "v1.148.4",
+      "cards": "v1.148.2",
+      "counts": {
+        "knownPrimitiveKinds": 1530,
+        "oneCardKinds": 751,
+        "cardDefFlags": 604
+      },
+      "reason": "PF-S3f: three kinds the printed text needs and no kind does. Marathon's 'You may not make another run on that server for the remainder of this turn' is its own sentence, not under 'if the run was successful', so the run restriction leaves resolve_marathon for forbid_runs_on_attacked_server_this_turn (Marathon's JSON). Steve Cambridge's 'choose 2 cards in your heap ... the Corp removes 1 of those cards from the game' needs the Runner's pick and then the Corp's, choose_heap_cards_corp_removes_one (built by the steveCambridge flag's reader). GPI Net Tap's jack-out after an expose the Corp holds open is queued as an engine follow-up, offer_trash_source_to_jack_out (engine-built). The one-card count rises by Marathon's kind and Steve's."
     }
   ]
 }

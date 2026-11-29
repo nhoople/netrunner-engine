@@ -45,6 +45,7 @@ import {
 import { noteCorpActionType } from "../../src/state/turnAndActions/corpActionHooks.js";
 import type { ApplyResult } from "../../src/state/types/actions.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { putCard } from "../helpers/setup.js";
 
 describe("the-automata-initiative", () => {
   describe("tai-b1001-umbrella-pichacao-cybersand-urban", () => {
@@ -1448,6 +1449,9 @@ describe("the-automata-initiative", () => {
       it("hosted credits spend for trash includes heap run source", () => {
         let s = createInitialState();
         s = structuredClone(s);
+        // Hosted trash credits pay only to trash an installed card being
+        // accessed (Miss Bones, CR 1.10.4b).
+        putCard(s, "pad-campaign", "server:hq:root", { id: "pad-1" });
         const ev = instantiateCard("sure-gamble", "ev-1", "runner:heap");
         ev.hostedCredits = 4;
         ev.hostedCreditsSpendFor = ["trash"];
@@ -1464,7 +1468,7 @@ describe("the-automata-initiative", () => {
           encounter: null,
           endedTheRun: false,
           cannotJackOut: false,
-          accessingCardId: null,
+          accessingCardId: "pad-1",
           runSourceId: "ev-1",
         };
         expect(runnerCreditsFor(s, "trash")).toBeGreaterThanOrEqual(4);

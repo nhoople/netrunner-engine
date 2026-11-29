@@ -675,17 +675,37 @@ export function applyDeckOrderKinds(
     }
 
     case "levy_take_program_rest_bottom": {
+      // Levy Advanced Research Lab: "Add the rest of the cards to the bottom
+      // of your stack in any order" — the Runner orders them, one choice per
+      // card (CR 1.2.1, 8.3.3).
       const takeId = action.cardId;
-      const restIds = action.restIds ?? [];
       if (takeId && state.cards[takeId]) {
-        state.runner.hand.push(takeId);
-        state.cards[takeId]!.zone = "runner:grip";
+        moveCard(state, takeId, "runner:grip");
         log(state, `Levy — add ${state.cards[takeId]!.title} to grip.`);
       }
-      for (const id of restIds) {
-        if (!state.cards[id]) continue;
-        state.runner.deck.push(id);
-        state.cards[id]!.zone = "runner:stack";
+      const rest = (action.restIds ?? []).filter((id) => state.cards[id]);
+      const ordered = action.ordered ?? [];
+      if (rest.length > 1) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "runner",
+          options: rest.map((id) => ({
+            id: `levy-bottom:${id}`,
+            label: `Put ${state.cards[id]!.title} on the bottom next`,
+            effect: fx.do({
+              kind: "levy_take_program_rest_bottom",
+              restIds: rest.filter((x) => x !== id),
+              ordered: [...ordered, id],
+            }),
+          })),
+          prompt: "Levy: order the rest on the bottom of the stack.",
+          // The order is chosen secretly (CR 8.3.3).
+          hiddenFromOpponent: true,
+        });
+        return { ok: true };
+      }
+      for (const id of [...ordered, ...rest]) {
+        moveCard(state, id, "runner:stack");
       }
       return { ok: true };
     }

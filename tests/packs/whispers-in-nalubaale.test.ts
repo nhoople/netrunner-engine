@@ -59,7 +59,7 @@ describe("whispers-in-nalubaale", () => {
         expect(getCardDef("logic-bomb").paidAbilities?.length).toBe(1);
         expect(getCardDef("jackpot").onTurnBegin).toBeTruthy();
         expect(getCardDef("jackpot").onAgendaAddedToRunnerScore).toBeTruthy();
-        expect(getCardDef("remote-enforcement").onAgendaScored).toBeTruthy();
+        expect(getCardDef("remote-enforcement").onScore).toBeTruthy();
         expect(getCardDef("kamali-1-0").subroutines?.length).toBe(3);
         expect(
           getCardDef("warden-fatuma").continuousGainedSubDecls?.[0]?.kind,

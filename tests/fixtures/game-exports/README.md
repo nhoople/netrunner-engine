@@ -59,3 +59,5 @@ sets both, so the replayed state differs from the one before only in those two f
 only the hash was updated.
 
 Engine PF-S3e (the printed-text sweep S3i and S3j fixes) records "the first time each turn" for Obelus (`esObelusRunEndUsed`, the first successful HQ or R&D run end) and MaW (`mawFiredThisTurn`, the first access the Runner leaves alone) when that event happens, whether or not the card is installed (CR 9.3.2b, 9.6.5b). The fixture's HQ run sets both to true; with those two fields set back, the replayed state hashes to the old final hash, so only the hash was updated.
+
+Engine PF-S3f (the printed-text sweep S3k, S3l and S3m fixes) records two more turn facts when their events happen: Steve Cambridge's "the first time each turn you make a successful run on HQ" (`steveCambridgeUsedThisTurn`, CR 9.3.2b), and how many times the Runner would take tags or suffer net damage this turn (`tagsOrNetDamageWouldThisTurn`, No One Home). The fixture's HQ run and Tithe's net damage set both; with those two fields set back, the replayed state hashes to the old final hash, so only the hash was updated.

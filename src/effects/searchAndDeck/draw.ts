@@ -297,13 +297,33 @@ export function applyDrawPrimitive(
     case "draw_up_to": {
       const side = resolveSide(ctx, action.side);
       const p = side === "corp" ? state.corp : state.runner;
-      const want = Math.max(0, action.amount);
-      // "Up to N" is not a requirement to draw N (CR 1.7.2c).
-      const n = drawCards(state, side, Math.min(want, p.deck.length));
-      log(
-        state,
-        `${side} draws up to ${want} (drew ${n}; hand ${p.hand.length}) (CR ${CR.drawing.number}).`,
-      );
+      const most = Math.min(Math.max(0, action.amount), p.deck.length);
+      // "Up to N": the player chooses how many, 0 to N (CR 1.2.1; Gatekeeper,
+      // Kingmaking, Fast Break). R&D or the stack caps the offer.
+      if (most <= 0) {
+        log(state, `${side} draws up to ${action.amount} — no cards to draw.`);
+        return { ok: true };
+      }
+      const options = [];
+      for (let k = most; k >= 0; k--) {
+        options.push({
+          id: `draw-up-to:${k}`,
+          label: k === 0 ? "Draw no cards" : `Draw ${k}`,
+          effect: {
+            op: "do" as const,
+            action:
+              k === 0
+                ? { kind: "gain_credits" as const, side, amount: 0 }
+                : { kind: "draw" as const, side, amount: k },
+          },
+        });
+      }
+      openPendingChoose(state, {
+        sourceId: ctx.sourceId,
+        chooser: side,
+        options,
+        prompt: `Draw up to ${action.amount} cards.`,
+      });
       return { ok: true };
     }
     case "bottom_drawn_card": {

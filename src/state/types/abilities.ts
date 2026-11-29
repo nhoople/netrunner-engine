@@ -623,6 +623,12 @@ export interface PaidAbility {
    */
   onlyFirstNetDamageWouldThisRun?: boolean;
   /**
+   * Legal only during the first time this turn the Runner would take tags
+   * or suffer net damage (No One Home: "the first time" is its trigger
+   * condition).
+   */
+  onlyFirstTagsOrNetDamageThisTurn?: boolean;
+  /**
    * After resolving once for this pendingDamage open, do not re-offer this
    * source (Prāna Condenser; CR 9.12.2b).
    */

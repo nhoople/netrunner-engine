@@ -3,6 +3,7 @@
  * removing heap cards from the game. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
+import { moveCard } from "../../state/zones.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   applyPrimitive,
@@ -90,6 +91,61 @@ export function applyRunnerHandAndDeckTrashKinds(
         })),
         logLine: `${source.title} — choose a heap card to remove from the game.`,
       });
+      return { ok: true };
+    }
+
+    case "choose_heap_cards_corp_removes_one": {
+      // Steve Cambridge: "choose 2 cards in your heap. If you do, the Corp
+      // removes 1 of those cards from the game, then you add the other card
+      // to your grip" (CR 1.2.1, 1.14.5).
+      const heap = state.runner.discardPile;
+      const picked = (action.cardIds ?? []).filter((id) => heap.includes(id));
+      if (!action.cardIds) {
+        if (heap.length < 2) {
+          log(state, `${source.title} — fewer than 2 cards in the heap.`);
+          return { ok: true };
+        }
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: [...heap],
+            count: 2,
+            purpose: "resume",
+            label: "choose from the heap",
+            open: true,
+            resume: { kind: "choose_heap_cards_corp_removes_one" },
+          }),
+        );
+      }
+      if (picked.length !== 2) return { ok: true };
+      if (!action.removeId || !picked.includes(action.removeId)) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "corp",
+          options: picked.map((id) => ({
+            id: `steve-remove:${id}`,
+            label: `Remove ${state.cards[id]!.title} from the game`,
+            effect: {
+              op: "do" as const,
+              action: {
+                kind: "choose_heap_cards_corp_removes_one" as const,
+                cardIds: picked,
+                removeId: id,
+              },
+            },
+          })),
+          prompt: `${source.title}: remove 1 of these cards from the game; the other goes to the grip.`,
+        });
+        return { ok: true };
+      }
+      const keep = picked.find((id) => id !== action.removeId)!;
+      removeCardFromGame(state, action.removeId);
+      moveCard(state, keep, "runner:grip");
+      log(
+        state,
+        `${source.title} — ${state.cards[action.removeId]!.title} removed from the game; ${state.cards[keep]!.title} to the grip.`,
+      );
       return { ok: true };
     }
 

@@ -501,19 +501,17 @@ export function applyBreakKinds(
       const x = state.runner.scoreArea.length;
       state.corp.credits += x;
       log(state, `${source.title} — gain ${x}¢ (X = Runner scored agendas).`);
-      const drew = applyPrimitive(ctx, {
-        kind: "draw_up_to",
-        side: "corp",
-        amount: x,
-      });
-      if (!drew.ok) return drew;
       if (x <= 0) {
-        log(state, `${source.title} — X is 0; no installs.`);
+        log(state, `${source.title} — X is 0; no draws or installs.`);
         return { ok: true };
       }
-      return applyPrimitive(ctx, {
-        kind: "choose_remote",
-        remaining: x,
+      // Draw up to X is the Corp's choice, then the installs (CR 1.2.1).
+      return evalEffect(ctx, {
+        op: "seq",
+        effects: [
+          { op: "do", action: { kind: "draw_up_to", side: "corp", amount: x } },
+          { op: "do", action: { kind: "choose_remote", remaining: x } },
+        ],
       });
     }
 
@@ -624,7 +622,7 @@ export function applyBreakKinds(
       const enc = state.run?.encounter;
       if (!enc) return { ok: true };
       const ice = state.cards[enc.iceId];
-      const subs = ice?.subtypes ?? [];
+      const subs = effectiveIceSubtypes(state, enc.iceId);
       const isSentry = subs.includes("sentry");
       const isCodeGate = subs.includes("code gate");
       if (!isSentry && !isCodeGate) {
@@ -634,25 +632,54 @@ export function applyBreakKinds(
           cites: [],
         };
       }
-      if (isSentry && !isCodeGate) {
-        return breakOneSub(state, sourceId, "Savant");
-      }
-      if (isCodeGate && !isSentry) {
-        // Break up to 2 code gate subs
-        for (const i of breakNextSubroutines(state, sourceId, 2)) {
-          log(
-            state,
-            `Savant — break "${ice?.subroutines?.[i]?.text ?? `sub ${i}`}" on ${ice?.title}.`,
-          );
-        }
-        if (!state.run!.breakersThatBroke) state.run!.breakersThatBroke = [];
-        if (!state.run!.breakersThatBroke.includes(sourceId)) {
-          state.run!.breakersThatBroke.push(sourceId);
-        }
+      // Ice that is both: the Runner chooses which way the ability breaks
+      // (CR 9.8.5, 1.2.1).
+      const resolved =
+        action.mode ??
+        (isSentry && isCodeGate ? null : isSentry ? "sentry" : "code gate");
+      if (!resolved) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "runner",
+          options: [
+            {
+              id: "savant:sentry",
+              label: "Break 1 sentry subroutine",
+              effect: {
+                op: "do",
+                action: { kind: "break_sentry_or_code_gates", mode: "sentry" },
+              },
+            },
+            {
+              id: "savant:code-gate",
+              label: "Break 2 code gate subroutines",
+              effect: {
+                op: "do",
+                action: {
+                  kind: "break_sentry_or_code_gates",
+                  mode: "code gate",
+                },
+              },
+            },
+          ],
+          prompt: "Savant: break 1 sentry or 2 code gate subroutines.",
+        });
         return { ok: true };
       }
-      // Both subtypes: choose 1 sentry or up to 2 code gate — treat as 1 break for simplicity
-      return breakOneSub(state, sourceId, "Savant");
+      if (resolved === "sentry") {
+        return breakOneSub(state, sourceId, "Savant");
+      }
+      for (const i of breakNextSubroutines(state, sourceId, 2)) {
+        log(
+          state,
+          `Savant — break "${ice?.subroutines?.[i]?.text ?? `sub ${i}`}" on ${ice?.title}.`,
+        );
+      }
+      if (!state.run!.breakersThatBroke) state.run!.breakersThatBroke = [];
+      if (!state.run!.breakersThatBroke.includes(sourceId)) {
+        state.run!.breakersThatBroke.push(sourceId);
+      }
+      return { ok: true };
     }
     case "break_first_subroutine": {
       const enc = state.run?.encounter;
@@ -660,9 +687,15 @@ export function applyBreakKinds(
         log(state, `${source?.title ?? "Kongamato"} — no encounter.`);
         return { ok: true };
       }
-      const idx = enc.broken.findIndex((b) => !b);
-      if (idx < 0) {
-        log(state, `${source?.title ?? "Kongamato"} — no unbroken subroutine.`);
+      // Printed: "Break the first subroutine" — the first one in order
+      // (CR 9.8.2). If it is already broken, there is nothing to break; the
+      // break does not move on to a later subroutine (as Gbahali).
+      const idx = 0;
+      if (enc.broken.length === 0 || enc.broken[0]) {
+        log(
+          state,
+          `${source?.title ?? "Kongamato"} — the first subroutine is already broken or absent.`,
+        );
         return { ok: true };
       }
       const blocked = subroutineBreakBlock(state, sourceId, idx);

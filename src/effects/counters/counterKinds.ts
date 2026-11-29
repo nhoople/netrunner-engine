@@ -22,6 +22,7 @@ import {
 import { canPayCost, payCost } from "../../state/keywordsAndCredits/costs.js";
 import { dealDamage } from "../../state/damageAndPrevention/damage.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { purgeVirusCounters } from "../../state/hostingAndTrash/trashHooks.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import { getCardDef } from "../../cards/load.js";
 
@@ -731,28 +732,20 @@ export function applyCounterKinds(
     }
 
     case "cotc_reverse_infection_purge": {
-      // Count viruses before purge, then purge, then mill stack.
-      let before = 0;
-      for (const card of Object.values(state.cards)) {
-        before += card.virusCounters ?? 0;
-      }
-      // Delegate purge via nested — set flag and use eval's purge.
-      // Inline purge:
-      for (const card of Object.values(state.cards)) {
-        if ((card.virusCounters ?? 0) > 0) {
-          card.virusCounters = 0;
-        }
-      }
-      state.turn.lastVirusCountersPurged = before;
-      const mill = Math.floor(before / 3);
+      // "Purge virus counters" is the one purge procedure, so purge
+      // abilities, trash-on-purge cards and kept counters apply (CR 10.1.2,
+      // 1.2.1). Then 1 stack card for every 3 counters it removed.
+      purgeVirusCounters(state, sourceId);
+      const removed = state.turn.lastVirusCountersPurged ?? 0;
+      const mill = Math.floor(removed / 3);
       for (let i = 0; i < mill; i++) {
-        const top = state.runner.deck.shift();
+        const top = state.runner.deck[0];
         if (!top) break;
-        trashCard(state, top);
+        trashCard(state, top, { by: "corp" });
       }
       log(
         state,
-        `Reverse Infection — purge ${before} virus; trash ${mill} from stack.`,
+        `Reverse Infection — purged ${removed} virus; trash ${mill} from the stack.`,
       );
       return { ok: true };
     }

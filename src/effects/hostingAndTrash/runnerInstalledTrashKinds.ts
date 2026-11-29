@@ -222,22 +222,26 @@ export function applyRunnerInstalledTrashKinds(
       // "Trashing a resource this way cannot be prevented" (Corporate Town,
       // Character Assassination): no trash interrupt opens (CR 1.2.1).
       const preventable = action.cannotPrevent ? false : undefined;
+      // "The Runner trashes 1 installed resource" (Kamali 1.0): the Runner
+      // chooses and trashes (CR 1.14.5), as Lab Dog's hardware.
+      const chooser = trashChooser(source);
       if (action.pick === "choose" && resources.length > 1) {
         state.pendingTrashProgram = {
           sourceId,
           candidates: [...resources],
+          chooser,
           ...(preventable === false ? { preventable } : {}),
         };
         log(
           state,
-          `Trash resource — Corp must choose among ${resources.length} (CR ${CR.trashing.number}).`,
+          `Trash resource — ${chooser === "runner" ? "Runner" : "Corp"} must choose among ${resources.length} (CR ${CR.trashing.number}).`,
         );
         return { ok: true };
       }
       const resId = resources[0]!;
       const title = state.cards[resId].title;
       trashCard(state, resId, {
-        by: controllerOf(state, sourceId),
+        by: action.pick === "choose" ? chooser : controllerOf(state, sourceId),
         ...(preventable === false ? { preventable } : {}),
       });
       log(

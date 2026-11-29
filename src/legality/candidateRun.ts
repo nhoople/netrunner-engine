@@ -325,6 +325,12 @@ export function addPaidWindowCandidates(
           continue;
         }
         if (
+          ab.requireSufferedMeatDamageThisTurn &&
+          !state.turn.meatDamageSufferedThisTurn
+        ) {
+          continue;
+        }
+        if (
           ab.requireSufferedAnyDamageThisTurn &&
           (state.turn.damageSufferedThisTurn ?? 0) < 1
         ) {

@@ -19,6 +19,7 @@ import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
 import {
   allButNDamageRelevant,
   firstNetDamageWouldAllows,
+  firstTagsOrNetDamageThisTurnAllows,
 } from "../state/damageAndPrevention/damage.js";
 import { directHostedTakeFromEmpty } from "../state/keywordsAndCredits/hostedCredits.js";
 import {
@@ -491,6 +492,10 @@ export function usePaidAbility(
       state,
       cardId,
       ability.onlyFirstNetDamageWouldThisRun,
+    ) &&
+    firstTagsOrNetDamageThisTurnAllows(
+      state,
+      ability.onlyFirstTagsOrNetDamageThisTurn,
     );
   // Corp damage interrupts (Prāna) are once per pending instance (CR 9.12.2b).
   // Runner AirbladeX-class may fire multiple times by paying again.
@@ -517,7 +522,11 @@ export function usePaidAbility(
   const tagInterruptOpen =
     Boolean(state.pendingTags) &&
     ability.windows.includes("tag_interrupt") &&
-    (!ability.requireDuringRun || Boolean(state.run));
+    (!ability.requireDuringRun || Boolean(state.run)) &&
+    firstTagsOrNetDamageThisTurnAllows(
+      state,
+      ability.onlyFirstTagsOrNetDamageThisTurn,
+    );
   const exposeInterruptOpen =
     Boolean(state.pendingExpose && state.pendingExpose.phase === "interrupt") &&
     ability.windows.includes("expose_interrupt");
@@ -995,6 +1004,16 @@ export function usePaidAbility(
         [CR.paidAbility],
       );
     }
+  }
+  // "Use this ability only if you suffered meat damage this turn" is a
+  // restriction on using it (CR 1.16.1c).
+  if (
+    ability.requireSufferedMeatDamageThisTurn &&
+    !state.turn.meatDamageSufferedThisTurn
+  ) {
+    return fail("Ability requires suffering meat damage this turn.", [
+      CR.paidAbility,
+    ]);
   }
   if (ability.requireSufferedAnyDamageThisTurn) {
     if ((state.turn.damageSufferedThisTurn ?? 0) < 1) {

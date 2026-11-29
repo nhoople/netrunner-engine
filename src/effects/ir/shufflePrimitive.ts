@@ -15,7 +15,12 @@ export type ShufflePrimitive =
    * Internal: shuffle up to `remaining` installed Runner cards into the stack
    * (Corp chooses; Neurostasis).
    */
-  | { kind: "shuffle_n_installed_runner_remaining"; remaining: number }
+  | {
+      kind: "shuffle_n_installed_runner_remaining";
+      remaining: number;
+      /** The Corp's picks, set by the engine once all are chosen. */
+      cardIds?: string[];
+    }
   /**
    * Harmony AR Therapy: Runner iteratively picks up to `max` heap cards
    * with distinct titles, then shuffles the selection into the stack.

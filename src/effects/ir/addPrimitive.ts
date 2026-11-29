@@ -38,6 +38,8 @@ export type AddPrimitive =
       kind: "add_from_heap_to_grip";
       pick: "first" | "choose";
       cardId?: string;
+      /** The Runner's picks, set by the engine (Rip Deal). */
+      cardIds?: string[];
       /** District 99: only cards matching Runner identity faction. */
       matchingIdentityFaction?: boolean;
     }
@@ -68,11 +70,10 @@ export type AddPrimitive =
    * hosted power counters on the source.
    */
   | { kind: "add_agenda_from_hq_to_score_worth_exact_hosted_power" }
-  /** Leaf: move HQ agenda to score with overridden agendaPoints. */
+  /** Leaf: add an HQ agenda to the Corp's score area (not scoring it). */
   | {
       kind: "add_hq_agenda_to_score_with_agenda_points";
       cardId: string;
-      agendaPoints: number;
     }
   /**
    * Mâché: place power on source equal to the trash cost of the card just

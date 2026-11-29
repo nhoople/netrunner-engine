@@ -90,9 +90,6 @@
       "rezzed": 1,
       "zone": 2
     },
-    "src/effects/counters/counterKinds.ts": {
-      "deck": 1
-    },
     "src/effects/counters/counterPrimitives.ts": {
       "rezzed": 1
     },
@@ -238,10 +235,10 @@
     "src/effects/searchAndDeck/addKinds.ts": {
       "deck": 8,
       "discardPile": 6,
-      "hand": 6,
+      "hand": 5,
       "rezzed": 4,
-      "scoreArea": 4,
-      "zone": 13
+      "scoreArea": 3,
+      "zone": 12
     },
     "src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts": {
       "deck": 3,
@@ -251,10 +248,10 @@
       "zone": 10
     },
     "src/effects/searchAndDeck/deckOrderKinds.ts": {
-      "deck": 40,
+      "deck": 39,
       "discardPile": 1,
-      "hand": 16,
-      "zone": 28
+      "hand": 15,
+      "zone": 26
     },
     "src/effects/searchAndDeck/draw.ts": {
       "deck": 3,
@@ -352,13 +349,13 @@
       "deck": 14
     },
     "src/effects/visibility/revealKinds.ts": {
-      "deck": 7,
+      "deck": 6,
       "hand": 2,
-      "rezzed": 2,
-      "zone": 5
+      "rezzed": 1,
+      "zone": 4
     },
     "src/effects/visibility/visibilityKinds.ts": {
-      "deck": 11,
+      "deck": 9,
       "hand": 4,
       "zone": 3
     },
@@ -367,13 +364,13 @@
     },
     "src/state/cardFlags/cardDeclarations.ts": {
       "deck": 4,
-      "discardPile": 3,
-      "hand": 3,
+      "discardPile": 2,
+      "hand": 2,
       "installed": 2,
       "removedFromGame": 1,
       "rezzed": 1,
       "scoreArea": 1,
-      "zone": 7
+      "zone": 6
     },
     "src/state/damageAndPrevention/damage.ts": {
       "deck": 1
@@ -414,11 +411,9 @@
       "rezzed": 2
     },
     "src/timing/graph/successSteps.ts": {
-      "discardPile": 1,
-      "hand": 4,
+      "hand": 3,
       "installed": 3,
-      "removedFromGame": 2,
-      "zone": 5
+      "zone": 3
     }
   }
 }

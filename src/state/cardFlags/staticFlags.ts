@@ -124,6 +124,14 @@ export function onRunnerTurnEnds(state: GameState): void {
       `${card.title} — the chosen server lasts only until this turn ends (CR 9.10.3b).`,
     );
   }
+  trashFlameOutHostedPrograms(state);
+}
+
+/**
+ * Flame-out: "When a turn ends in which you used credits on Flame-out,
+ * trash hosted program." Either player's turn (CR 1.2.1).
+ */
+export function trashFlameOutHostedPrograms(state: GameState): void {
   for (const id of [...state.runner.installed]) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
@@ -145,6 +153,7 @@ export function onInstalledCorpCardTrashed(
   state: GameState,
   card: CardInstance,
   wasRezzed: boolean,
+  trashedBy: "corp" | "runner" | null,
 ): void {
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
@@ -156,7 +165,12 @@ export function onInstalledCorpCardTrashed(
       `${prog.title} — place 1 virus (installed Corp card trashed) → ${prog.virusCounters}.`,
     );
   }
-  const bp = wasRezzed ? (card.onTrashWhileRezzedTakeBadPublicity ?? 0) : 0;
+  // Illegal Arms Factory: "When the Runner trashes this asset (while it is
+  // rezzed)": the Corp's own trash does not meet it (CR 1.14.5a).
+  const bp =
+    wasRezzed && trashedBy === "runner"
+      ? (card.onTrashWhileRezzedTakeBadPublicity ?? 0)
+      : 0;
   if (bp > 0) {
     state.turn.pendingBadPublicityTake = bp;
     if (!fireWouldTakeBadPublicity(state)) {

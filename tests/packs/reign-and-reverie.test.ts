@@ -696,14 +696,17 @@ describe("reign-and-reverie", () => {
         expect(JSON.stringify(ab?.effect)).toContain("draw");
       });
 
-      it("Reboot installs up to 5 from heap facedown then RFGs", () => {
+      it("Reboot installs up to 5 from heap facedown and is removed from the game when the run ends", () => {
         const def = getCardDef("reboot");
         expect(def.runEvent?.servers).toBe("archives");
         expect(def.runEvent?.skipBreach).toBe(true);
         expect(JSON.stringify(def.runEvent?.onSuccessfulRun)).toContain(
           "install_up_to_from_heap_facedown",
         );
-        expect(JSON.stringify(def.runEvent?.onSuccessfulRun)).toContain(
+        // "Remove this event from the game" is its own sentence, so it is
+        // removed when the run ends, successful or not (PF-S3f).
+        expect(def.rfgSelfOnRunEnd).toBe(true);
+        expect(JSON.stringify(def.runEvent?.onSuccessfulRun)).not.toContain(
           "rfg_self",
         );
         expect(validateEffectTree(def.runEvent!.onSuccessfulRun!)).toBeNull();

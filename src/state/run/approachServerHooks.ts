@@ -8,7 +8,9 @@ import type { GameState } from "../types/game.js";
 /** Nanisivik-class: queue a rezzed root onApproachServer card id. */
 export function noteApproachServer(state: GameState, cardId: string): void {
   const card = state.cards[cardId];
-  if (!card?.onApproachServer || !card.rezzed) return;
+  // A rezzed root card, or the Corp's identity (CR 1.8.3a).
+  const active = card?.rezzed || cardId === state.corp.identityId;
+  if (!card?.onApproachServer || !active) return;
   if (abilitiesSuppressed(state, cardId)) return;
   if (!state.turn.approachServerPendingIds) {
     state.turn.approachServerPendingIds = [];

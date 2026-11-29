@@ -33,13 +33,13 @@ describe("blanked Friday Chip / Progenitor (CR 9.12.1d)", () => {
     s.cards["fc-1"] = chip;
     s.runner.installed = ["fc-1"];
 
-    fireCotcOnCorpCardTrashed(s);
+    fireCotcOnCorpCardTrashed(s, "runner", false);
     expect(chip.virusCounters ?? 0).toBeGreaterThan(0);
 
     chip.virusCounters = 0;
     suppressAbilities(s, chip.id);
     expect(abilitiesSuppressed(s, "fc-1")).toBe(true);
-    fireCotcOnCorpCardTrashed(s);
+    fireCotcOnCorpCardTrashed(s, "runner", false);
     expect(chip.virusCounters ?? 0).toBe(0);
   });
 

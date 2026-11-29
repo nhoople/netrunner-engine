@@ -135,6 +135,14 @@ export function hasPayableDamageInterrupt(
         ) {
           continue;
         }
+        if (
+          !firstTagsOrNetDamageThisTurnAllows(
+            state,
+            ab.onlyFirstTagsOrNetDamageThisTurn,
+          )
+        ) {
+          continue;
+        }
         if (!allButNDamageRelevant(state, ab)) continue;
         if (
           !damageType &&
@@ -220,6 +228,18 @@ export function allButNDamageRelevant(
   return pending.remaining > leave;
 }
 
+/**
+ * No One Home: "The first time each turn you would take tags or suffer net
+ * damage" is met only by the first such instance; a later one this turn is
+ * not the first, whatever happened to the first (CR 9.3.2b).
+ */
+export function firstTagsOrNetDamageThisTurnAllows(
+  state: GameState,
+  onlyFirst: boolean | undefined,
+): boolean {
+  return !onlyFirst || (state.turn.tagsOrNetDamageWouldThisTurn ?? 0) === 1;
+}
+
 export function firstNetDamageWouldAllows(
   state: GameState,
   cardId: string,
@@ -258,6 +278,10 @@ export function dealDamage(
   } = {},
 ): "applied" | "pending" | "flatline" {
   if (amount <= 0) return "applied";
+  if (type === "net") {
+    state.turn.tagsOrNetDamageWouldThisTurn =
+      (state.turn.tagsOrNetDamageWouldThisTurn ?? 0) + 1;
+  }
   if (type === "net" && state.run) {
     state.run.netDamageWould = (state.run.netDamageWould ?? 0) + 1;
     const watching = Object.values(state.servers).some((server) =>
@@ -404,6 +428,10 @@ export function resolveDamage(
     return "applied";
   }
 
+  // Officer Frank: "if you suffered meat damage this turn" (CR 1.16.1c).
+  if (type === "meat" && amount > 0) {
+    state.turn.meatDamageSufferedThisTurn = true;
+  }
   // First Responders / corp-sourced damage tracking.
   const src = state.cards[sourceId];
   if (src && src.side === "corp") {

@@ -16,7 +16,7 @@
       "string": 13
     },
     "entries": 868,
-    "withKindBuildingReader": 52,
+    "withKindBuildingReader": 53,
     "unread": 14,
     "unset": 18
   },
@@ -170,6 +170,10 @@
     "sifrMayZeroEncounterIceStrengthOncePerTurn": [
       "gain_credits",
       "sifr_zero_encounter_ice_strength"
+    ],
+    "steveCambridge": [
+      "choose_heap_cards_corp_removes_one",
+      "gain_credits"
     ],
     "subliminalMessaging": [
       "gain_credits",
@@ -6733,6 +6737,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerCharlatanBypass",
+          "kinds": []
+        },
+        {
           "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
           "kinds": []
         },
@@ -8189,7 +8197,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#noteApproachIce",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerGpiOnApproach",
           "kinds": []
         }
       ],
@@ -8279,11 +8287,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireCotcOnCorpCardTrashed",
-          "kinds": []
-        },
-        {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireCotcOnRunnerInstalledTrashed",
+          "site": "src/state/hostingAndTrash/trashHooks.ts#gainDeathAndTaxesOnRunnerTrash",
           "kinds": []
         },
         {
@@ -9662,7 +9666,7 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 15,
+      "cardCount": 14,
       "cards": [
         "clones-are-not-people",
         "fan-site",
@@ -9672,7 +9676,6 @@
         "magistrate-revontulet",
         "marrow",
         "poetri-luxury-brands-all-the-rage",
-        "remote-enforcement",
         "salvo-testing",
         "spoilers",
         "team-sponsorship",
@@ -12777,7 +12780,7 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 105,
+      "cardCount": 106,
       "setVia": [],
       "readers": [
         {
@@ -14189,7 +14192,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onSuccessfulRunEnded",
+          "site": "src/state/cardFlags/cardDeclarations.ts#noteKasiStringOnRunEnd",
           "kinds": []
         }
       ],
@@ -17392,8 +17395,9 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 1,
+      "cardCount": 2,
       "cards": [
+        "reboot",
         "rip-deal"
       ],
       "setVia": [
@@ -17525,6 +17529,10 @@
         },
         {
           "site": "src/legality/candidateClicks.ts#addClickActions",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/access.ts#beginBreachAccess",
           "kinds": []
         },
         {
@@ -18985,10 +18993,16 @@
       "readers": [
         {
           "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve",
-          "kinds": []
+          "kinds": [
+            "choose_heap_cards_corp_removes_one",
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "choose_heap_cards_corp_removes_one",
+        "gain_credits"
+      ]
     },
     "strength": {
       "cardDef": "number",
@@ -19228,6 +19242,10 @@
       "readers": [
         {
           "site": "src/cards/stubs.ts#effectiveIceStrength",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/turnAndActionKinds.ts#applyTurnAndActionKinds",
           "kinds": []
         }
       ],
@@ -20303,10 +20321,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/visibility/visibilityKinds.ts#exposeIceAndMaybeBounce",
-          "kinds": []
-        },
-        {
           "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         },
@@ -20352,10 +20366,6 @@
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#paidAbilitiesIncludingHosted",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#resolveDeclaration",
           "kinds": []
         },
         {
@@ -21641,7 +21651,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/visibility/revealKinds.ts#applyRevealKinds.offer",
+          "site": "src/effects/visibility/revealKinds.ts#offerAgendaReveal",
           "kinds": []
         },
         {
@@ -21653,11 +21663,11 @@
           "kinds": []
         },
         {
-          "site": "src/effects/visibility/visibilityKinds.ts#chooseSubroutinePosition",
+          "site": "src/effects/visibility/visibilityKinds.ts#bounceIceIfNamedSubtype",
           "kinds": []
         },
         {
-          "site": "src/effects/visibility/visibilityKinds.ts#exposeIceAndMaybeBounce",
+          "site": "src/effects/visibility/visibilityKinds.ts#chooseSubroutinePosition",
           "kinds": []
         },
         {
@@ -22021,11 +22031,19 @@
           "kinds": []
         },
         {
+          "site": "src/state/cardFlags/cardDeclarations.ts#noteKasiStringOnRunEnd",
+          "kinds": []
+        },
+        {
           "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
           "kinds": []
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#noteSubroutineBrokenOnApIce",
+          "kinds": []
+        },
+        {
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerCharlatanBypass",
           "kinds": []
         },
         {
@@ -22122,6 +22140,10 @@
         },
         {
           "site": "src/state/cardFlags/staticFlags.ts#onRunnerTurnEnds",
+          "kinds": []
+        },
+        {
+          "site": "src/state/cardFlags/staticFlags.ts#trashFlameOutHostedPrograms",
           "kinds": []
         },
         {
@@ -22233,10 +22255,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireCotcOnRunnerInstalledTrashed",
-          "kinds": []
-        },
-        {
           "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnAgendaAddedToRunnerScore",
           "kinds": []
         },
@@ -22254,6 +22272,10 @@
         },
         {
           "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnUninstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/hostingAndTrash/trashHooks.ts#gainDeathAndTaxesOnRunnerTrash",
           "kinds": []
         },
         {
@@ -23105,7 +23127,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/staticFlags.ts#onRunnerTurnEnds",
+          "site": "src/state/cardFlags/staticFlags.ts#trashFlameOutHostedPrograms",
           "kinds": []
         }
       ],
@@ -24124,6 +24146,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/visibility/revealKinds.ts#agendasInHqOrArchives",
+          "kinds": []
+        },
+        {
           "site": "src/effects/visibility/revealKinds.ts#applyRevealKinds",
           "kinds": []
         },
@@ -24227,7 +24253,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/staticFlags.ts#onRunnerTurnEnds",
+          "site": "src/state/cardFlags/staticFlags.ts#trashFlameOutHostedPrograms",
           "kinds": []
         },
         {

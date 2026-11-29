@@ -848,6 +848,11 @@ function armInterrupt(
   ability: PaidAbility,
   cardId: string,
 ): void {
+  // No One Home: the open tag or net damage is the first this turn
+  // (CR 9.3.2b), as it is when the interrupt opens in a game.
+  if (ability.onlyFirstTagsOrNetDamageThisTurn) {
+    state.turn.tagsOrNetDamageWouldThisTurn = 1;
+  }
   if (ability.requireDuringRun && !state.run) {
     if (state.servers.hq.ice.length === 0 && state.cards["corp-ice-1"]) {
       state.corp.deck = state.corp.deck.filter((id) => id !== "corp-ice-1");

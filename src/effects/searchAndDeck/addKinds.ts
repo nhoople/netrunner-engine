@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is add.
  * The effect switch in eval.ts dispatches here.
  */
+import { moveCard } from "../../state/zones.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { pickRandomSubset } from "../../state/rng.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -145,6 +146,11 @@ export function applyAddKinds(
       };
       if (action.cardId) {
         return moveToGrip(action.cardId);
+      }
+      // Several picks at once (Rip Deal), set by the engine.
+      if (action.cardIds) {
+        for (const id of action.cardIds) moveToGrip(id);
+        return { ok: true };
       }
       const idFaction = state.cards[state.runner.identityId]?.faction;
       const heap = state.runner.discardPile.filter((id) => {
@@ -730,12 +736,17 @@ export function applyAddKinds(
     }
 
     case "add_agenda_from_hq_to_score_worth_exact_hosted_power": {
+      // Lady Liberty: only an agenda "worth agenda points equal to the
+      // exact number of hosted power counters" (CR 1.2.1, 2.5); its own
+      // points are not changed.
       const pts = source.powerCounters ?? 0;
       const candidates = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "agenda",
+        (id) =>
+          state.cards[id]?.type === "agenda" &&
+          (state.cards[id]!.agendaPoints ?? 0) === pts,
       );
       if (candidates.length === 0) {
-        log(state, `${source.title} — no agenda in HQ to add to score.`);
+        log(state, `${source.title} — no agenda in HQ worth exactly ${pts}.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -743,13 +754,12 @@ export function applyAddKinds(
         chooser: "corp",
         options: candidates.map((id) => ({
           id: `lady-liberty:${id}`,
-          label: `Add ${state.cards[id]!.title} worth ${pts} AP`,
+          label: `Add ${state.cards[id]!.title} (${pts} AP) to your score area`,
           effect: {
             op: "do" as const,
             action: {
               kind: "add_hq_agenda_to_score_with_agenda_points" as const,
               cardId: id,
-              agendaPoints: pts,
             },
           },
         })),
@@ -768,15 +778,15 @@ export function applyAddKinds(
         log(state, `Add HQ agenda to score — card not an HQ agenda.`);
         return { ok: true };
       }
-      const pts = Math.max(0, action.agendaPoints);
-      state.corp.hand = state.corp.hand.filter((id) => id !== action.cardId);
-      state.corp.scoreArea.push(action.cardId);
-      card.zone = "corp:score";
+      // An agenda added to the score area is not scored (CR 1.17.3e), so it
+      // does not count as points scored this turn.
+      moveCard(state, action.cardId, "corp:score");
       card.faceup = true;
       card.rezzed = true;
-      card.agendaPoints = pts;
-      state.turn.agendaPointsScoredThisTurn += pts;
-      log(state, `Add ${card.title} from HQ to Corp score area (${pts} AP).`);
+      log(
+        state,
+        `Add ${card.title} from HQ to Corp score area (${card.agendaPoints ?? 0} AP).`,
+      );
       checkWinConditions(state);
       return { ok: true };
     }

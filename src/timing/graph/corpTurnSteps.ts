@@ -1,4 +1,5 @@
 /** The Corp's turn (CR 11.2): draw phase, action phase, discard phase; part of STEPS in timing/graph.ts. */
+import { trashFlameOutHostedPrograms } from "../../state/cardFlags/staticFlags.js";
 import { beginCorpTurnFlags } from "../../state/turnAndActions/turn.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import {
@@ -391,6 +392,11 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           if (!card.zone.endsWith(":root")) continue;
           noteOnCorpTurnEnd(s, card.id);
         }
+        // Flame-out: the Corp's turn ends too (CR 1.2.1).
+        trashFlameOutHostedPrograms(s);
+        // The Corp's identity is active (CR 1.8.3a): Azmari EdTech, SSO
+        // Industries.
+        noteOnCorpTurnEnd(s, s.corp.identityId);
         // Scored agendas (Jumon): onCorpTurnEnd while in Corp score area.
         for (const id of s.corp.scoreArea) {
           noteOnCorpTurnEnd(s, id);

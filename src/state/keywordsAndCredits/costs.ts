@@ -722,6 +722,14 @@ export function payCost(
         const take = Math.min(creditsLeft, pool);
         flame.hostedCredits = pool - take;
         creditsLeft -= take;
+        // Flame-out: "When a turn ends in which you used credits on
+        // Flame-out, trash hosted program" (CR 1.2.1).
+        if (take > 0) {
+          const used = state.turn.hostedCreditsUsedCardIds ?? [];
+          if (!used.includes(flame.id)) {
+            state.turn.hostedCreditsUsedCardIds = [...used, flame.id];
+          }
+        }
       }
     }
     if (cost.trashSelf) onTrashAbility(state, side);

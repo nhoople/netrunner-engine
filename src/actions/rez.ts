@@ -249,10 +249,9 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
     return fail("Ice is already rezzed.", [CR.rezUnrezzed, CR.rezProcedure]);
   }
   if (state.turn.dagCannotRezCardIds?.includes(cardId)) {
-    return fail(
-      "Cannot rez this card for the remainder of this turn (Councilman).",
-      [CR.rezProcedure],
-    );
+    return fail("Cannot rez this card for the remainder of this turn.", [
+      CR.rezProcedure,
+    ]);
   }
   const asNonIce = rezzesAsNonIce(state, cardId);
   if (asNonIce) {
@@ -660,10 +659,9 @@ export function rezAsset(state: GameState, cardId: string): ApplyResult {
   }
   ensurePriorityWindow(state);
   if (state.turn.dagCannotRezCardIds?.includes(cardId)) {
-    return fail(
-      "Cannot rez this card for the remainder of this turn (Councilman).",
-      [CR.rezProcedure],
-    );
+    return fail("Cannot rez this card for the remainder of this turn.", [
+      CR.rezProcedure,
+    ]);
   }
   if (card.rezRequiresTagged && !runnerIsTagged(state)) {
     return fail("Can only be rezzed if the Runner is tagged.", [

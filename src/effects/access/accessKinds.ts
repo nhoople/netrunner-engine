@@ -651,7 +651,9 @@ export function applyAccessKinds(
     }
 
     case "ka_black_hat_bonus_access": {
-      state.turn.kaBlackHatBonusAccess = 2;
+      // Each Black Hat adds its own 2 (read at each HQ or R&D breach).
+      state.turn.kaBlackHatBonusAccess =
+        (state.turn.kaBlackHatBonusAccess ?? 0) + 2;
       log(
         state,
         `Black Hat — +2 access whenever you breach HQ or R&D remainder of turn.`,

@@ -167,6 +167,11 @@ export function applyShuffleKinds(
     }
 
     case "shuffle_n_installed_runner_remaining": {
+      // Neurostasis: "choose 1 installed Runner card for each advancement
+      // token ... The Runner must shuffle the chosen cards into the stack."
+      // The Corp chooses every card first, then they are shuffled in
+      // together, so a host shuffled in cannot take a chosen hosted card
+      // with it before it is chosen (CR 1.2.1, 1.13.13).
       const remaining = Math.max(0, action.remaining ?? 0);
       if (remaining <= 0) return { ok: true };
       const installed: string[] = [];
@@ -177,59 +182,47 @@ export function applyShuffleKinds(
         if (
           card.side === "runner" &&
           card.hostId &&
+          card.zone !== "runner:stack" &&
           !installed.includes(card.id)
         ) {
           installed.push(card.id);
         }
       }
+      if (action.cardIds) {
+        // Hosted picks move before their hosts, so uninstalling a host
+        // does not release a chosen card first (CR 1.13.13).
+        const chosen = action.cardIds
+          .filter((id) => installed.includes(id))
+          .sort(
+            (a, b) =>
+              Number(Boolean(state.cards[b]?.hostId)) -
+              Number(Boolean(state.cards[a]?.hostId)),
+          );
+        for (const id of chosen) {
+          const r = applyPrimitive(ctx, {
+            kind: "shuffle_runner_card_into_stack",
+            cardId: id,
+          });
+          if (!r.ok) return r;
+        }
+        return { ok: true };
+      }
       if (installed.length === 0) {
         log(state, `Shuffle installed Runner cards — none installed.`);
         return { ok: true };
       }
-      if (installed.length === 1) {
-        const pick = installed[0]!;
-        const r = applyPrimitive(ctx, {
-          kind: "shuffle_runner_card_into_stack",
-          cardId: pick,
-        });
-        if (!r.ok) return r;
-        if (remaining > 1) {
-          return applyPrimitive(ctx, {
-            kind: "shuffle_n_installed_runner_remaining",
-            remaining: remaining - 1,
-          });
-        }
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: installed.map((id) => ({
-          id: `shuffle-n:${id}`,
-          label: `Shuffle ${state.cards[id]!.title} into the stack`,
-          effect: {
-            op: "seq" as const,
-            effects: [
-              {
-                op: "do" as const,
-                action: {
-                  kind: "shuffle_runner_card_into_stack" as const,
-                  cardId: id,
-                },
-              },
-              {
-                op: "do" as const,
-                action: {
-                  kind: "shuffle_n_installed_runner_remaining" as const,
-                  remaining: remaining - 1,
-                },
-              },
-            ],
-          },
-        })),
-        logLine: `Shuffle installed Runner cards — choose among ${installed.length} (${remaining} remaining).`,
-      });
-      return { ok: true };
+      return evalEffect(
+        ctx,
+        chooseCards({
+          chooser: "corp",
+          candidates: installed,
+          count: Math.min(remaining, installed.length),
+          purpose: "resume",
+          label: "shuffle into the stack",
+          open: true,
+          resume: { kind: "shuffle_n_installed_runner_remaining", remaining },
+        }),
+      );
     }
 
     case "shuffle_pick_continue": {

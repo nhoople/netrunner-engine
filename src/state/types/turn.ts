@@ -98,7 +98,7 @@ export interface TurnBookkeeping {
   usedAbilities: string[];
   /** Lakshmi: agenda defIds that cannot be stolen this turn. */
   bfCannotStealAgendaDefIds?: string[];
-  /** Councilman: card ids that cannot be rezzed again this turn. */
+  /** Councilman, Careful Planning: card ids that cannot be rezzed this turn. */
   dagCannotRezCardIds?: string[];
   /** Nero Severn: jack-out-on-sentry already used this turn. */
   dagNeroSentryJackOutUsedThisTurn?: boolean;
@@ -692,7 +692,8 @@ export interface TurnBookkeeping {
   adamDirectivesInstalled?: boolean;
   aylaSetAsideDone?: boolean;
   archivesInterfaceUsedThisBreach?: boolean;
-  engoloUsedThisTurn?: boolean;
+  /** Engolo, Laamb: cards whose once-per-turn subtype grant was used (CR 9.3.6g). */
+  engoloUsedCardIds?: string[];
   mtiApproachFiredThisTurn?: boolean;
   khumaloUsedThisTurn?: boolean;
   bazaarInstallCardId?: string;
@@ -713,6 +714,13 @@ export interface TurnBookkeeping {
   ignoredFirstIceInstallCostThisTurn?: boolean;
   /** Core (brain) damage points suffered this turn (Esâ-class triggers). */
   coreDamageSufferedThisTurn: number;
+  /**
+   * Times this turn the Runner would take tags or suffer net damage, counted
+   * as each becomes imminent (No One Home).
+   */
+  tagsOrNetDamageWouldThisTurn?: number;
+  /** The Runner suffered meat damage this turn (Officer Frank). */
+  meatDamageSufferedThisTurn?: boolean;
   /** Total damage (net/meat/core) suffered by Runner this turn (Vanadis). */
   damageSufferedThisTurn: number;
   /**
@@ -926,8 +934,6 @@ export interface TurnBookkeeping {
   daredevilDrawUsedThisTurn?: boolean;
   /** Charlatan: armed for first-approach pay-to-bypass this run. */
   charlatanArmed?: boolean;
-  /** Careful Planning: card ids that cannot be rezzed this turn. */
-  carefulPlanningCannotRezIds?: string[];
   /** First run event played this turn (Ken Express). */
   runEventsPlayedThisTurn: number;
   /** Events played this turn (Touchstone first-event hosted credits). */

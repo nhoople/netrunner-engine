@@ -685,10 +685,12 @@ export function applyContinuousKinds(
     case "forbid_rez": {
       const cardId = action.cardId;
       if (!cardId) return { ok: true };
-      if (!state.turn.carefulPlanningCannotRezIds) {
-        state.turn.carefulPlanningCannotRezIds = [];
-      }
-      state.turn.carefulPlanningCannotRezIds.push(cardId);
+      // The rez checks read one turn list of cards that cannot be rezzed
+      // this turn (Councilman, Careful Planning; CR 1.2.2).
+      state.turn.dagCannotRezCardIds = [
+        ...(state.turn.dagCannotRezCardIds ?? []),
+        cardId,
+      ];
       log(
         state,
         `Careful Planning — ${state.cards[cardId]?.title ?? cardId} cannot be rezzed this turn.`,
