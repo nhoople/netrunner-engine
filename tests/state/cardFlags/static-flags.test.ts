@@ -26,7 +26,7 @@ import { CR } from "../../../src/timing/labels.js";
 
 describe("static declarations", () => {
   beforeAll(() => {
-    assertCardsPinnedTag("v1.148.1");
+    assertCardsPinnedTag("v1.148.2");
     assertPinnedTag("v26.03");
   });
 

@@ -78,7 +78,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.1");
+  assertCardsPinnedTag("v1.148.2");
 });
 
 /** Evaluate an effect as `sourceId`'s ability. */
