@@ -9,13 +9,16 @@
 import { cloneState, legalActions } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
 import { currentMark } from "../../src/state/keywordsAndCredits/keywords.js";
-import { clearRd, optionIds } from "../rulings/rulings-helpers.js";
+import { clearRd } from "../rulings/rulings-helpers.js";
 import { putCard } from "../helpers/setup.js";
 import { accepts, Board, hasOption, offered } from "./harness.js";
 import type { Report } from "./harness.js";
 import {
+  ability,
   accessedSince,
   accessing,
+  atApproach,
+  CENTRALS,
   atEncounter,
   breakSubs,
   corpTurnBegins,
@@ -25,40 +28,16 @@ import {
   go,
   handOver,
   idle,
+  legalAction as legal,
   playRun,
   raw,
   run,
   runnerTurnBegins,
+  sabotage,
+  toAccessOf,
   what,
 } from "./driving.js";
 import type { Driver } from "./driving.js";
-
-/** An ability of a card, if the engine offers it; `part` narrows it. */
-const ability = (s: GameState, cardId: string, part = "") =>
-  offered(s, "use_paid_ability", cardId).find((a) =>
-    JSON.stringify(a).includes(part),
-  );
-
-/** The first legal action of a type whose JSON holds every `parts` entry. */
-const legal = (s: GameState, type: Action["type"], ...parts: string[]) =>
-  legalActions(s).find(
-    (a) => a.type === type && parts.every((p) => JSON.stringify(a).includes(p)),
-  );
-
-const atApproach = (s: GameState): boolean => s.timingKey === "run.approachPaw";
-
-/** Run to the access of one card, taking the obvious steps on the way. */
-function toAccessOf(s: GameState, cardId: string, answers: string[] = []) {
-  s = go(
-    s,
-    (x) => offered(x, "access_card", cardId).length > 0 || idle(x),
-    answers,
-  );
-  if (offered(s, "access_card", cardId).length > 0) {
-    s = raw(s, { type: "access_card", cardId });
-  }
-  return s;
-}
 
 /** AMAZE Amusements and an agenda in a remote; the Runner trashes it on access. */
 function amazeAccess(r: Report, rezzed: boolean): void {
@@ -143,41 +122,6 @@ function bloodRng(r: Report, named: number): void {
   );
   r.snap("access", s);
 }
-
-const CENTRALS = ["hq", "rd", "archives"];
-
-/**
- * A hook that resolves a sabotage with the Corp taking the named HQ cards and
- * no others. Where the engine asks card by card and offers no way to stop, the
- * first card it offers is taken.
- */
-const sabotage =
-  (hqCardIds: string[], fewest = false) =>
-  (s: GameState): GameState | undefined => {
-    if (legal(s, "resolve_sabotage")) {
-      // `fewest`: the smallest number of the named cards the engine accepts.
-      const sets = fewest
-        ? hqCardIds.map((_, n) => hqCardIds.slice(0, n)).concat([hqCardIds])
-        : [hqCardIds];
-      const ok = sets.find((ids) =>
-        accepts(s, { type: "resolve_sabotage", hqCardIds: ids }),
-      );
-      return raw(s, { type: "resolve_sabotage", hqCardIds: ok ?? hqCardIds });
-    }
-    const ids = optionIds(s);
-    if (!ids.some((id) => id.startsWith("sabotage-"))) return undefined;
-    debug("sabotage:", ids.join(" | "));
-    const want = fewest
-      ? undefined
-      : hqCardIds
-          .map((id) => `sabotage-hq:${id}`)
-          .find((id) => ids.includes(id));
-    const stop = ids.find((id) => !id.startsWith("sabotage-hq:"));
-    return raw(s, {
-      type: "choose_option",
-      optionId: want ?? stop ?? ids[0]!,
-    });
-  };
 
 /** Carnivore on the top card of R&D, as René "Loup" Arcemont or not. */
 function carnivore(r: Report, top: string, grip: number, loup: boolean): void {
@@ -408,8 +352,8 @@ export const drivers: Record<string, Driver> = {
     const use = ability(s, voidId);
     if (use) s = go(raw(s, use), idle, ["hedge-fund", "hedge-fund"]);
     else s = go(s, idle);
-    r.fact("accessed", accessedSince(s, from), "approach");
-    r.snap("approach", s);
+    r.fact("accessed", accessedSince(s, from), "approaches");
+    r.snap("approaches", s);
   },
 
   "anoetic-void#2": (r) => {
@@ -427,10 +371,10 @@ export const drivers: Record<string, Driver> = {
     );
     debug("void#2:", what(s));
     const use = ability(s, voidId);
-    r.fact("legal(approach)", Boolean(use) && accepts(s, use!), "approach");
+    r.fact("legal(approach)", Boolean(use) && accepts(s, use!), "approaches");
     if (use && accepts(s, use))
       s = go(raw(s, use), idle, ["hedge-fund", voidId]);
-    r.snap("approach", s);
+    r.snap("approaches", s);
     r.snap("breach", go(s, idle));
   },
 
@@ -794,7 +738,7 @@ export const drivers: Record<string, Driver> = {
     );
     if (offered(s, "rez_ice", wall).length)
       s = raw(s, offered(s, "rez_ice", wall)[0]!);
-    r.snap("approach", go(s, idle));
+    r.snap("approaches", go(s, idle));
   },
 
   "bran-1-0#2": (r) => {
@@ -838,7 +782,7 @@ export const drivers: Record<string, Driver> = {
     );
     if (offered(s, "rez_ice", wall).length)
       s = raw(s, offered(s, "rez_ice", wall)[0]!);
-    r.snap("approach", s);
+    r.snap("approaches", s);
     void bran;
   },
 

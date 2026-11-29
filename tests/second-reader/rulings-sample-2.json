@@ -245,7 +245,7 @@
           "do": "In the paid ability window after the Runner's position moves inward (6.9.4e), the Corp rezzes Anoetic Void."
         },
         {
-          "label": "approach",
+          "label": "approaches",
           "do": "The Runner approaches HQ. The Corp uses Anoetic Void, paying 2 credits and trashing 2 cards from HQ."
         }
       ],
@@ -262,27 +262,27 @@
           "equals": true
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "run.outcome",
           "equals": "unsuccessful"
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "corp.credits",
           "equals": 3
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "corp.hq",
           "equals": 1
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "corp.archives",
           "equals": 2
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "accessed",
           "equals": []
         }
@@ -302,7 +302,7 @@
       "position": "Runner's turn. HQ has no ice and a rezzed Anoetic Void in its root. HQ holds exactly 1 card, Hedge Fund. The Corp has 5 credits.",
       "steps": [
         {
-          "label": "approach",
+          "label": "approaches",
           "do": "The Runner runs HQ and approaches the server. The Corp tries to use Anoetic Void, trashing Hedge Fund and Anoetic Void itself."
         },
         {
@@ -312,7 +312,7 @@
       ],
       "expect": [
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "legal(approach)",
           "equals": false,
           "why": "Only cards in the Corp's hand are 'in HQ'. With 1 card there the Corp cannot trash 2 cards from HQ, so cannot pay."
@@ -912,7 +912,8 @@
         {
           "at": "play",
           "observe": "counters(Offworld Office,advancement)",
-          "equals": 4
+          "equals": 0,
+          "why": "corrected: any advancement counters on a scored agenda are returned to the bank (CR 1.17.5). The first reading (4, read after the score) is in differences.json."
         },
         {
           "at": "play",
@@ -1219,7 +1220,7 @@
           "do": "The Runner runs HQ, encounters Brân 1.0 and breaks nothing. With the first subroutine the Corp installs Ice Wall from HQ, trashing Brân 1.0 as part of that install."
         },
         {
-          "label": "approach",
+          "label": "approaches",
           "do": "The run continues, and the Runner does not jack out. The Corp rezzes Ice Wall when the Runner approaches it. The Runner breaks nothing."
         }
       ],
@@ -1246,18 +1247,18 @@
           "equals": 5
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "rezzed(Ice Wall)",
           "equals": true,
           "why": "The Runner's next position is the new ice, so it is approached and can be rezzed."
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "corp.credits",
           "equals": 4
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "run.outcome",
           "equals": "unsuccessful"
         }
@@ -1282,7 +1283,7 @@
           "do": "The Runner runs HQ, encounters Brân 1.0 and loses 2 clicks to break the second and third subroutines. With the first subroutine the Corp installs Ice Wall from HQ directly inward from Brân 1.0, trashing nothing."
         },
         {
-          "label": "approach",
+          "label": "approaches",
           "do": "The Runner passes Brân 1.0 and does not jack out. The Corp rezzes Ice Wall when the Runner approaches it."
         }
       ],
@@ -1309,12 +1310,12 @@
           "equals": 1
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "rezzed(Ice Wall)",
           "equals": true
         },
         {
-          "at": "approach",
+          "at": "approaches",
           "observe": "corp.credits",
           "equals": 4,
           "why": "The rez cost is paid: 'ignoring all costs' applied only to the install."
