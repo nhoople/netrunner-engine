@@ -1,6 +1,7 @@
 /**
  * system-core-2019 play tests.
  */
+import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -564,7 +565,8 @@ describe("system-core-2019", () => {
           accessingCardId: null,
         };
         beginBreachAccess(s);
-        expect(s.run!.accessCandidates.length).toBe(2);
+        expect(s.run!.randomAccessLimit).toBe(2);
+        expect(s.run!.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE]);
         expect(
           s.log.some((l) => l.includes("HQ Interface") && l.includes("+1")),
         ).toBe(true);

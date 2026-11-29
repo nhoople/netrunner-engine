@@ -15,6 +15,9 @@
  *   actions: the run starts with the Runner's basic run action (CR 6.1,
  *   6.9.1) and walks the steps of a run (CR 6.9) to the phase and position
  *   asked for.
+ * - `accessFromHq` takes the breach's random card from HQ with the draw
+ *   falling on a named card, for a test about what follows that access
+ *   rather than about the draw (CR 7.3.4a).
  *
  * `tests/repo/hand-built-state.test.ts` keeps a shrink-only baseline of the
  * tests that still write `s.run` or `zone` by hand; each CR audit area
@@ -29,6 +32,11 @@ import type { RunState } from "../../src/state/types/run.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { moveCard, zoneIdForHand } from "../../src/state/zones.js";
+import {
+  HQ_RANDOM_CANDIDATE,
+  eligibleForRandomAccess,
+} from "../../src/state/access/candidateZones.js";
+import { setRng } from "../../src/state/rng.js";
 
 export interface PutCardOptions {
   /** The new card's id. Defaults to `<defId>-<n>`, the first one not taken. */
@@ -277,4 +285,38 @@ export function startRunAt(
     s = apply(s, next);
   }
   throw new Error(`startRunAt: ${phase}/${position} was not reached`);
+}
+
+/**
+ * Take the random card from HQ (`HQ_RANDOM_CANDIDATE`, CR 7.3.4a) with the
+ * draw falling on `cardId`, which must be one the Runner could draw. The
+ * Runner cannot choose a card in HQ by name, so a test about what follows a
+ * given card's access steers the seeded draw instead. Throws when the engine
+ * refuses the access or draws another card.
+ */
+export function accessFromHq(s: GameState, cardId: string): GameState {
+  const pool = eligibleForRandomAccess(s, s.corp.hand);
+  const at = pool.indexOf(cardId);
+  if (at < 0) {
+    throw new Error(
+      `accessFromHq: ${cardId} is not a card the Runner can draw from HQ`,
+    );
+  }
+  // `pickRandomSubset` takes the element at floor(r * n) for one pick.
+  setRng(() => (at + 0.5) / pool.length);
+  try {
+    const result = applyAction(s, {
+      type: "access_card",
+      cardId: HQ_RANDOM_CANDIDATE,
+    });
+    if (!result.ok) throw new Error(`accessFromHq: ${result.error}`);
+    if (result.accessedCardId !== cardId) {
+      throw new Error(
+        `accessFromHq: drew ${result.accessedCardId}, not ${cardId}`,
+      );
+    }
+    return result.state;
+  } finally {
+    setRng(null);
+  }
 }

@@ -3,7 +3,10 @@ import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Central / remote breach access candidate building (CR 7.3–7.4). */
 
 import { log } from "../setupAndEnd/createGame.js";
-import { applyRunAccessRestrictions } from "./accessFilter.js";
+import {
+  applyRunAccessRestrictions,
+  otherAccessCapReached,
+} from "./accessFilter.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import type { GameState } from "../types/game.js";
@@ -13,10 +16,13 @@ import { maybeRipDeal } from "../cardFlags/cardDeclarations.js";
 import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { fireOnArchivesFacedownTurnedFaceupGte } from "../triggers/miscConditionalHooks.js";
-import { shuffleInPlace } from "../rng.js";
 import { memoryLimit, usedMemory } from "../turnAndActions/turn.js";
 import { setAttackedServer } from "../uninstallAndPosition/runPosition.js";
-import { pruneDepartedCandidates } from "./candidateZones.js";
+import {
+  HQ_RANDOM_CANDIDATE,
+  eligibleForRandomAccess,
+  pruneDepartedCandidates,
+} from "./candidateZones.js";
 
 /** The Twinning: remove power for bonus HQ/R&D access at breach begin. */
 /**
@@ -483,11 +489,11 @@ function offerOnBreachRd(state: GameState, serverId: ServerId): boolean {
  * Build access candidates when breaching a server.
  * Remotes: all root cards.
  * Archives: all cards in Archives (faceup after access prep).
- * HQ: one random card from HQ (v0: first card for determinism) + upgrades in root.
+ * HQ: one "random card from HQ" choice (`HQ_RANDOM_CANDIDATE`) + upgrades in root.
  * R&D: top card of R&D (+ upgrades in root).
  *
- * Multi-access: `randomAccessLimit` tracks how many more central accesses
- * are allowed (default 1 for HQ/R&D; Archives = all).
+ * Multi-access: `randomAccessLimit` tracks how many more cards the Runner
+ * may choose from the Corp's hand or deck (default 1 for HQ/R&D; CR 7.3.5).
  */
 export function beginBreachAccess(state: GameState): void {
   buildBreachCandidates(state);
@@ -503,10 +509,9 @@ function buildBreachCandidates(state: GameState): void {
   run.phase = "breach";
   run.breached = true;
   run.accessingCardId = null;
-  run.randomAccessLimitDeckOnly = false;
+  run.randomAccessLimitZoneOnly = false;
   // Each breach notes its own candidates' zones (CR 7.4.5).
   run.accessCandidateZones = [];
-  run.hqCandidatesDrawnAtRandom = false;
 
   if (run.accessCandidatesPreset) {
     run.accessCandidatesPreset = false;
@@ -659,18 +664,17 @@ function buildBreachCandidates(state: GameState): void {
   }
 
   if (serverId === "hq") {
-    // CR 7.3.4a: a card accessed from the Corp's hand is a random
-    // candidate. The hand is put in a random order here and the cards to
-    // access are taken from the end of that order.
-    const hqCards = [...state.corp.hand];
-    shuffleInPlace(state, hqCards);
-    const primary = hqCards.length > 0 ? hqCards[hqCards.length - 1]! : null;
-    run.accessCandidates = primary ? [primary, ...upgrades] : [...upgrades];
-    run.hqCandidatesDrawnAtRandom = true;
-    let remaining = primary ? 1 + upgrades.length : upgrades.length;
+    // Each card in the Corp's hand is a candidate (CR 7.4.1b), and the
+    // Runner chooses to access a random one (CR 7.3.4a): the breach offers
+    // that choice as `HQ_RANDOM_CANDIDATE` and draws the card only when the
+    // Runner takes it. The random access limit counts those choices, not
+    // root upgrades (CR 7.3.5).
+    run.accessCandidates = [...upgrades];
+    run.randomAccessLimitZoneOnly = true;
+    let limit = 1;
 
-    // First HQ breach each turn → +N access (Docklands Pass; CR 7.4.2).
-    if (state.turn.hqBreachesThisTurn === 0 && hqCards.length > 1) {
+    // First HQ breach each turn → +N access (Docklands Pass; CR 7.3.5b).
+    if (state.turn.hqBreachesThisTurn === 0) {
       let bonus = 0;
       let sourceTitle: string | null = null;
       for (const rid of state.runner.installed) {
@@ -682,15 +686,7 @@ function buildBreachCandidates(state: GameState): void {
           sourceTitle ??= card!.title;
         }
       }
-      for (let b = 0; b < bonus; b++) {
-        const idx = hqCards.length - 2 - b;
-        if (idx < 0) break;
-        const extra = hqCards[idx]!;
-        if (!run.accessCandidates.includes(extra)) {
-          run.accessCandidates.push(extra);
-          remaining += 1;
-        }
-      }
+      limit += bonus;
       if (bonus > 0 && sourceTitle) {
         log(state, `${sourceTitle} — access +${bonus} from HQ (first breach).`);
       }
@@ -703,24 +699,10 @@ function buildBreachCandidates(state: GameState): void {
       log(state, `Climactic Showdown — +${n} bonus access on first HQ breach.`);
     }
     state.turn.hqBreachesThisTurn += 1;
-    // Jailbreak / bonusAccess: add extra HQ cards to candidates
-    if ((run.bonusAccess ?? 0) > 0 && hqCards.length > 1) {
-      let added = 0;
-      for (
-        let i = hqCards.length - 2;
-        i >= 0 && added < (run.bonusAccess ?? 0);
-        i--
-      ) {
-        const id = hqCards[i]!;
-        if (!run.accessCandidates.includes(id)) {
-          run.accessCandidates.push(id);
-          remaining += 1;
-          added += 1;
-        }
-      }
-      if (added > 0) {
-        log(state, `Bonus access +${added} from HQ.`);
-      }
+    // Jailbreak and the other "access additional cards" (CR 7.3.5b).
+    if ((run.bonusAccess ?? 0) > 0) {
+      limit += run.bonusAccess ?? 0;
+      log(state, `Bonus access +${run.bonusAccess} from HQ.`);
     }
     // The Gauntlet: +1 access per fully broken ice protecting HQ this run.
     {
@@ -737,31 +719,20 @@ function buildBreachCandidates(state: GameState): void {
         }
       }
       if (gauntletBonus > 0) {
-        let added = 0;
-        for (let i = hqCards.length - 1; i >= 0 && added < gauntletBonus; i--) {
-          const id = hqCards[i]!;
-          if (!run.accessCandidates.includes(id)) {
-            run.accessCandidates.push(id);
-            remaining += 1;
-            added += 1;
-          }
-        }
-        if (added > 0 && gauntletTitle) {
+        limit += gauntletBonus;
+        if (gauntletTitle) {
           log(
             state,
-            `${gauntletTitle} — access +${added} (fully broke ${gauntletBonus} HQ ice).`,
+            `${gauntletTitle} — access +${gauntletBonus} (fully broke ${gauntletBonus} HQ ice).`,
           );
         }
       }
     }
-    run.randomAccessLimit = remaining + (run.bonusAccess ?? 0);
-    // Avoid double-counting when we already expanded candidates above.
-    if ((run.bonusAccess ?? 0) > 0) {
-      run.randomAccessLimit = remaining;
-    }
+    run.randomAccessLimit = limit;
+    refreshHqHandCandidate(state);
     log(
       state,
-      `Breach HQ: access up to ${run.randomAccessLimit} (CR ${CR.hqAccess.number}, ${CR.breachCentralAccessCount.number}).`,
+      `Breach HQ: access up to ${run.randomAccessLimit} card(s) from HQ at random (CR ${CR.hqAccess.number}, ${CR.hqRandomCandidate.number}, ${CR.breachCentralAccessCount.number}).`,
     );
     maybeRipDeal(state);
     applyRunAccessRestrictions(state);
@@ -774,7 +745,7 @@ function buildBreachCandidates(state: GameState): void {
     // candidates beside the deck and do not count toward it.
     const top = state.corp.deck[0] ?? null;
     run.accessCandidates = top ? [top, ...upgrades] : [...upgrades];
-    run.randomAccessLimitDeckOnly = true;
+    run.randomAccessLimitZoneOnly = true;
     let remaining = 1;
     // Climactic Showdown: first HQ or R&D breach this turn → +N access.
     if ((state.turn.climacticBonusAccessOnFirstHqRdBreach ?? 0) > 0) {
@@ -804,9 +775,10 @@ function buildBreachCandidates(state: GameState): void {
 
 /**
  * The Runner chose `cardId` as the next card to access: use one of the
- * breach's access limit. During a breach of R&D only a card chosen from the
- * Corp's deck counts toward the random access limit; a root upgrade does not
- * (CR 7.3.5, 7.3.5c). Call before the chosen card leaves its zone.
+ * breach's access limit. During a breach of HQ or R&D only a card chosen
+ * from the Corp's hand or deck counts toward the random access limit; a root
+ * upgrade does not (CR 7.3.5, 7.3.5c). Call before the chosen card leaves
+ * its zone.
  */
 export function spendAccessLimitOnChoice(
   state: GameState,
@@ -814,7 +786,9 @@ export function spendAccessLimitOnChoice(
 ): void {
   const run = state.run;
   if (!run || run.randomAccessLimit === null) return;
-  if (run.randomAccessLimitDeckOnly && !state.corp.deck.includes(cardId)) {
+  const zone =
+    run.attackedServerId === "hq" ? state.corp.hand : state.corp.deck;
+  if (run.randomAccessLimitZoneOnly && !zone.includes(cardId)) {
     return;
   }
   run.randomAccessLimit = Math.max(0, run.randomAccessLimit - 1);
@@ -823,14 +797,15 @@ export function spendAccessLimitOnChoice(
 /**
  * Whether the access limit ends the breach although candidates remain
  * (CR 7.3.4). It does when the limit is reached and counts every candidate.
- * During a breach of R&D the limit counts only deck cards, and
- * `refreshRdDeckCandidate` stops offering the deck once it is reached, so
- * the root upgrades left are still accessed.
+ * During a breach of HQ or R&D the limit counts only hand or deck cards, and
+ * `refreshHqHandCandidate` and `refreshRdDeckCandidate` stop offering them
+ * once it is reached, so the root upgrades left are still accessed
+ * (CR 7.4.4).
  */
 export function accessLimitEndsBreach(state: GameState): boolean {
   const run = state.run;
   if (!run || run.randomAccessLimit === null) return false;
-  return run.randomAccessLimit <= 0 && !run.randomAccessLimitDeckOnly;
+  return run.randomAccessLimit <= 0 && !run.randomAccessLimitZoneOnly;
 }
 
 /**
@@ -843,30 +818,41 @@ export function refreshRdDeckCandidate(state: GameState): void {
   const deck = state.corp.deck;
   const inDeck = new Set(deck);
   const kept = run.accessCandidates.filter((id) => !inDeck.has(id));
-  const prohibited = new Set([
-    ...(run.forbiddenAccessCardIds ?? []),
-    ...state.turn.cannotAccessCardIdsThisTurn,
-  ]);
-  const only =
-    run.accessOnlyCardIds && run.accessOnlyCardIds.length > 0
-      ? new Set(run.accessOnlyCardIds)
-      : null;
-  const accessed = new Set(run.accessedCardIds);
   let top: string | null = null;
   if (run.randomAccessLimit !== 0 && !run.cannotAccessCardsThisRun) {
     const order = run.accessFromBottomOfRd ? [...deck].reverse() : deck;
-    for (const id of order) {
-      if (accessed.has(id) || prohibited.has(id)) continue;
-      if (only && !only.has(id)) continue;
-      top = id;
-      break;
-    }
+    top = eligibleForRandomAccess(state, order)[0] ?? null;
   }
   run.accessCandidates = run.cannotAccessCardsThisRun
     ? []
     : top
       ? [top, ...kept]
       : [...kept];
+}
+
+/**
+ * HQ presents its hand as one choice, "a random card from HQ"
+ * (`HQ_RANDOM_CANDIDATE`, CR 7.3.4a), offered while the random access limit
+ * is not reached and an eligible card is in the Corp's hand, whichever cards
+ * are there now (CR 7.4.4, 7.4.6b). No card in HQ is a candidate by its id:
+ * `access_card` draws one when the Runner takes the choice
+ * (`drawHqCandidate`). Root upgrades stay candidates. A breach whose
+ * candidates an effect preset is left alone.
+ */
+export function refreshHqHandCandidate(state: GameState): void {
+  const run = state.run;
+  if (!run || run.attackedServerId !== "hq" || !run.randomAccessLimitZoneOnly)
+    return;
+  const inHand = new Set(state.corp.hand);
+  const kept = run.accessCandidates.filter(
+    (id) => id !== HQ_RANDOM_CANDIDATE && !inHand.has(id),
+  );
+  const offer =
+    run.randomAccessLimit !== 0 &&
+    !run.cannotAccessCardsThisRun &&
+    !otherAccessCapReached(state) &&
+    eligibleForRandomAccess(state, state.corp.hand).length > 0;
+  run.accessCandidates = offer ? [HQ_RANDOM_CANDIDATE, ...kept] : kept;
 }
 
 export function isCentral(serverId: ServerId): boolean {

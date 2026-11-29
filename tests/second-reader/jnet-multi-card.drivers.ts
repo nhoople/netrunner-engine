@@ -10,7 +10,7 @@ import type { GameState } from "../../src/index.js";
 import { moveCard } from "../../src/state/zones.js";
 import { clearRd } from "../rulings/rulings-helpers.js";
 import { hostCard, putCard } from "../helpers/setup.js";
-import { Board, offered, Report } from "./harness.js";
+import { Board, offered, Report, accessCard } from "./harness.js";
 import {
   ability,
   accessedSince,
@@ -139,7 +139,7 @@ function poetri(r: Report, order: string[]): void {
   const hook: Hook = (x) => {
     spy(x);
     const next = ids.find((id) => offered(x, "access_card", id).length);
-    return next ? raw(x, { type: "access_card", cardId: next }) : undefined;
+    return next ? accessCard(x, next) : undefined;
   };
   s = go(s, idle, [`hq-install:${wall}`, "install-dest:__new_remote__"], hook);
   r.fact("accessed", accessedSince(s, from));
@@ -380,7 +380,7 @@ export const drivers: Record<string, Driver> = {
     const hook: Hook = (x) => {
       spy(x);
       const next = order.find((id) => offered(x, "access_card", id).length);
-      if (next) return raw(x, { type: "access_card", cardId: next });
+      if (next) return accessCard(x, next);
       return sabotage([])(x);
     };
     const s = go(

@@ -16,8 +16,13 @@ import {
 } from "../../src/index.js";
 import {
   beginBreachAccess,
+  refreshHqHandCandidate,
   refreshRdDeckCandidate,
 } from "../../src/state/access/access.js";
+import {
+  HQ_RANDOM_CANDIDATE,
+  eligibleForRandomAccess,
+} from "../../src/state/access/candidateZones.js";
 import { applyRunAccessRestrictions } from "../../src/state/access/accessFilter.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
@@ -232,12 +237,16 @@ describe("CR examples, chapter 7", () => {
     s.corp.hand = ["hq-other", "hq-seen"];
     breach(s, "hq");
     beginBreachAccess(s);
-    expect(s.run?.accessCandidates).toEqual(
-      expect.arrayContaining(["hq-seen", "hq-other", "flag-1"]),
-    );
-    s = must(s, { type: "access_card", cardId: "hq-seen" });
-    expect(s.run?.accessCandidates).not.toContain("hq-other");
-    expect(s.run?.accessCandidates).toContain("flag-1");
+    // The cards in HQ are offered as one random choice (CR 7.3.4a).
+    expect(s.run?.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE, "flag-1"]);
+    expect(s.run?.randomAccessLimit).toBe(2);
+    s = must(s, { type: "access_card", cardId: HQ_RANDOM_CANDIDATE });
+    const seenId = s.run!.accessedCardIds.at(-1)!;
+    const otherId = seenId === "hq-seen" ? "hq-other" : "hq-seen";
+    expect(["hq-seen", "hq-other"]).toContain(seenId);
+    // Flagship's restriction applies: the other cards in HQ cease.
+    refreshHqHandCandidate(s);
+    expect(s.run?.accessCandidates).toEqual(["flag-1"]);
     s = must(s, { type: "access_card", cardId: "flag-1" });
     s.servers.hq.root = [];
     const cupellation = instantiateCard(
@@ -249,9 +258,11 @@ describe("CR examples, chapter 7", () => {
     s.runner.installed.push("cup-1");
     hostCard(s, "flag-1", "cup-1");
     applyRunAccessRestrictions(s);
-    expect(s.run?.accessCandidates).toContain("hq-other");
-    expect(s.run?.accessCandidates).not.toContain("hq-seen");
-    expect(s.log.join("\n")).toContain("7.4.2a");
+    // The breach's next step offers HQ again, without the accessed card.
+    refreshHqHandCandidate(s);
+    expect(s.run?.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE]);
+    expect(s.run?.accessCandidates).not.toContain(otherId);
+    expect(eligibleForRandomAccess(s, s.corp.hand)).toEqual([otherId]);
   });
 
   it("keeps HQ cards out until Flagship's restriction ends, then allows two accesses (CR 7.4.2b.ex1)", () => {
@@ -278,15 +289,18 @@ describe("CR examples, chapter 7", () => {
     breach(s, "hq");
     s.run!.accessedCardIds = ["hq-prior"];
     beginBreachAccess(s);
-    expect(s.run?.accessCandidates).not.toContain("hq-a");
-    expect(s.run?.accessCandidates).not.toContain("hq-b");
+    expect(s.run?.accessCandidates).toEqual(["flag-1"]);
     expect(s.run?.randomAccessLimit).toBeGreaterThanOrEqual(2);
     flagship.rezzed = false;
     applyRunAccessRestrictions(s);
-    expect(s.run?.accessCandidates).toEqual(
-      expect.arrayContaining(["hq-a", "hq-b"]),
-    );
-    expect(s.run?.accessCandidates).not.toContain("hq-prior");
+    // The breach's next step offers HQ as one random choice again
+    // (CR 7.3.4a, 7.4.2a), drawn from the cards not yet accessed.
+    refreshHqHandCandidate(s);
+    expect(s.run?.accessCandidates).toContain(HQ_RANDOM_CANDIDATE);
+    expect(eligibleForRandomAccess(s, s.corp.hand).sort()).toEqual([
+      "hq-a",
+      "hq-b",
+    ]);
     expect(s.run?.randomAccessLimit).toBeGreaterThanOrEqual(2);
   });
 

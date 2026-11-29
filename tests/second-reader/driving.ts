@@ -16,7 +16,11 @@ import type { Action, GameState } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { approachedIceId } from "../../src/actions/rez.js";
 import { must, optionIds, pick } from "../rulings/rulings-helpers.js";
-import { accepts, offered } from "./harness.js";
+import {
+  HQ_RANDOM_CANDIDATE,
+  eligibleForRandomAccess,
+} from "../../src/state/access/candidateZones.js";
+import { accepts, offered, accessCard } from "./harness.js";
 import type { Report } from "./harness.js";
 
 export type Driver = (r: Report) => void;
@@ -209,10 +213,16 @@ export function accessing(
   const from = s.log.length;
   const until = opts.until ?? ((x: GameState) => !x.run && atAction(x));
   const answers = [...(opts.answers ?? [])];
-  const candidates = (x: GameState) =>
-    legalActions(x)
+  // The random card from HQ comes first, then the cards it can draw, so a
+  // reading can name the card the draw gave (CR 7.3.4a, `accessCard`).
+  const candidates = (x: GameState) => {
+    const ids = legalActions(x)
       .filter((a) => a.type === "access_card")
       .map((a) => (a as { cardId: string }).cardId);
+    return ids.includes(HQ_RANDOM_CANDIDATE)
+      ? [...ids, ...eligibleForRandomAccess(x, x.corp.hand)]
+      : ids;
+  };
   for (let i = 0; i < 40; i++) {
     s = drive(s, (x) => until(x) || candidates(x).length > 0);
     if (s.pendingChoice) {
@@ -228,7 +238,7 @@ export function accessing(
     const ids = candidates(s);
     if (until(s) || ids.length === 0) break;
     const cardId = opts.choose?.(s, ids) ?? ids[0]!;
-    s = must(s, { type: "access_card", cardId });
+    s = accessCard(s, cardId);
     const done = opts.onAccess?.(s, cardId);
     if (done) {
       s = done;
@@ -501,7 +511,7 @@ export function toAccessOf(
     answers,
   );
   if (offered(s, "access_card", cardId).length > 0) {
-    s = raw(s, { type: "access_card", cardId });
+    s = accessCard(s, cardId);
   }
   return s;
 }

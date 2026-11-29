@@ -8,7 +8,7 @@
 import type { GameState } from "../../src/index.js";
 import { approachedIceId } from "../../src/actions/rez.js";
 import { must } from "../rulings/rulings-helpers.js";
-import { Board, offered } from "./harness.js";
+import { Board, offered, accessCard } from "./harness.js";
 import type { Report } from "./harness.js";
 import {
   accessedSince,
@@ -139,7 +139,7 @@ function gankedInRd(r: Report, credits: number) {
     must(s, { type: "pass_window" }),
     (x) => !x.run || offered(x, "access_card", ganked).length > 0,
   );
-  s = raw(s, { type: "access_card", cardId: ganked });
+  s = accessCard(s, ganked);
   s = go(s, (x) => atEncounter(x) || idle(x), ["trash-encounter", wall]);
   return { s, wall, corroder, from };
 }
@@ -196,7 +196,7 @@ function konjinInto(r: Report, iceDef: string, ganked: boolean) {
     );
     if (s.psi)
       return { s, konjin, other, games: () => games, count, again: true };
-    s = raw(s, { type: "access_card", cardId: upgrade! });
+    s = accessCard(s, upgrade!);
     s = go(s, (x) => Boolean(x.psi) || idle(x), ["trash-encounter", konjin]);
   }
   // A Psi Game open here is one Konjin started.
@@ -422,7 +422,7 @@ export const drivers: Record<string, Driver> = {
       r.snap("run-over", s);
       return;
     }
-    s = raw(s, { type: "access_card", cardId: ganked });
+    s = accessCard(s, ganked);
     s = go(s, (x) => Boolean(x.psi) || idle(x), ["trash-encounter", konjin]);
     s = psi(s, 0, 1);
     s = go(s, (x) => atEncounter(x) || idle(x), [wall]);
@@ -446,7 +446,7 @@ export const drivers: Record<string, Driver> = {
       must(s, { type: "pass_window" }),
       (x) => !x.run || offered(x, "access_card", ganked).length > 0,
     );
-    s = raw(s, { type: "access_card", cardId: ganked });
+    s = accessCard(s, ganked);
     s = go(s, (x) => atEncounter(x) || idle(x), ["trash-encounter", wall]);
     if (atEncounter(s)) s = must(s, { type: "pass_window" });
     s = go(s, idle);

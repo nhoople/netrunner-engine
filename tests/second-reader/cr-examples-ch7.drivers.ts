@@ -8,7 +8,7 @@
 import type { GameState } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { must } from "../rulings/rulings-helpers.js";
-import { Board, hasOption, offered, take } from "./harness.js";
+import { Board, hasOption, offered, take, accessCard } from "./harness.js";
 import { Report } from "./harness.js";
 import {
   accessedSince,
@@ -172,7 +172,7 @@ export const drivers: Record<string, Driver> = {
   "7.3.6.ex2#b": (r) => {
     const { s: start, inArchives, hedge } = immolation(r, true, true);
     const from = start.log.length;
-    let s = must(start, { type: "access_card", cardId: hedge! });
+    let s = accessCard(start, hedge!);
     s = drive(
       s,
       (x) =>
@@ -221,7 +221,7 @@ export const drivers: Record<string, Driver> = {
     let s = drive(run(b.s, "hq"), (x) => accessOffered(x) || !x.run);
     const first = hand.find((id) => offered(s, "access_card", id).length > 0);
     if (first) {
-      s = must(s, { type: "access_card", cardId: first });
+      s = accessCard(s, first);
       const finish = offered(s, "finish_access")[0];
       if (finish) s = must(s, finish);
       s = drive(s, (x) => accessOffered(x) || !x.run);
@@ -233,7 +233,7 @@ export const drivers: Record<string, Driver> = {
     );
     r.snap("first", s);
     if (offered(s, "access_card", flag).length > 0) {
-      s = must(s, { type: "access_card", cardId: flag });
+      s = accessCard(s, flag);
       debug(
         "flagship:",
         JSON.stringify(offered(s, "access_host_non_agenda_faceup")),
@@ -385,7 +385,7 @@ function gagarin(r: Report, answer: "pay" | "decline"): void {
     if (offered(s, "access_card", pad).length) {
       asked += 1;
       const before = s.runner.credits;
-      s = must(s, { type: "access_card", cardId: pad });
+      s = accessCard(s, pad);
       debug(
         "gagarin access:",
         s.timingKey,

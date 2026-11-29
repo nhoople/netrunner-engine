@@ -63,6 +63,7 @@ export {
   clearSetAsideGroup,
 } from "./state/zones.js";
 export { applyAction, describeState } from "./actions/apply.js";
+export { HQ_RANDOM_CANDIDATE } from "./state/access/candidateZones.js";
 export {
   createGame,
   applyIntent,

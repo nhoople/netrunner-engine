@@ -11,7 +11,7 @@ import type { Action, GameState } from "../../src/index.js";
 import { currentMark } from "../../src/state/keywordsAndCredits/keywords.js";
 import { clearRd } from "../rulings/rulings-helpers.js";
 import { putCard } from "../helpers/setup.js";
-import { accepts, Board, hasOption, offered } from "./harness.js";
+import { accepts, Board, hasOption, offered, accessCard } from "./harness.js";
 import type { Report } from "./harness.js";
 import {
   ability,
@@ -106,7 +106,7 @@ function bloodRng(r: Report, named: number): void {
   );
   r.snap("run", s);
   if (offered(s, "access_card", blood).length) {
-    s = raw(s, { type: "access_card", cardId: blood! });
+    s = accessCard(s, blood!);
   }
   debug("rng access:", what(s), JSON.stringify(legalActions(s)));
   s = go(s, idle, ["credits", "gain", "accept"]);

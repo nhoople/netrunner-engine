@@ -29,7 +29,12 @@ import {
   accessLimitEndsBreach,
 } from "../state/access/access.js";
 import { applyRunAccessRestrictions } from "../state/access/accessFilter.js";
-import { isStillCandidate } from "../state/access/candidateZones.js";
+import {
+  HQ_RANDOM_CANDIDATE,
+  drawHqCandidate,
+  isStillCandidate,
+  noteCandidateAdded,
+} from "../state/access/candidateZones.js";
 import { fireOnAccessFaceupInstalledAgenda } from "../state/triggers/miscConditionalHooks.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { noteInlineConditional } from "../state/triggers/inlineConditionalHooks.js";
@@ -88,6 +93,32 @@ export function applyAccessAction(
       const gate = actionAllowedHere(next, action.type);
       if (!gate.ok) return fail("No breach access window.", gate.cites);
       if (!next.run) return fail("No breach in progress.", [CR.breach]);
+      if (action.cardId === HQ_RANDOM_CANDIDATE) {
+        // The Runner chose to access a random card from HQ: draw it now,
+        // from the cards in HQ at this moment, and treat it as the card the
+        // Runner chose (CR 7.3.4a). The log does not name it.
+        const at = next.run.accessCandidates.indexOf(HQ_RANDOM_CANDIDATE);
+        const drawn =
+          at >= 0 && isStillCandidate(next, HQ_RANDOM_CANDIDATE)
+            ? drawHqCandidate(next)
+            : null;
+        if (!drawn) {
+          return fail("No random card from HQ to access.", [
+            CR.hqRandomCandidate,
+          ]);
+        }
+        next.run.accessCandidates.splice(at, 1, drawn);
+        noteCandidateAdded(next, drawn);
+        log(
+          next,
+          `The Runner accesses a random card from HQ (CR ${CR.hqRandomCandidate.number}).`,
+        );
+        const accessed = applyAccessAction(next, {
+          type: "access_card",
+          cardId: drawn,
+        });
+        return accessed.ok ? { ...accessed, accessedCardId: drawn } : accessed;
+      }
       if (
         next.run.accessCandidates.includes(action.cardId) &&
         !isStillCandidate(next, action.cardId)

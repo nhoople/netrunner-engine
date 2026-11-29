@@ -28,6 +28,10 @@ import { fx } from "../../effects/ir/fx.js";
 import { startTrace } from "../turnAndActions/trace.js";
 import { memoryLimit, usedMemory } from "../turnAndActions/turn.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
+import {
+  HQ_RANDOM_CANDIDATE,
+  eligibleForRandomAccess,
+} from "../access/candidateZones.js";
 import { pickRandomSubset } from "../rng.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { unhostCard } from "../hostingAndTrash/host.js";
@@ -695,14 +699,15 @@ export function onAccessFinishedWithoutStealOrTrash(
 export function maybeRipDeal(state: GameState): void {
   const run = state.run;
   if (!run || run.attackedServerId !== "hq") return;
-  const hqIds = run.accessCandidates.filter(
-    (id) => state.cards[id]?.zone === "corp:hq",
-  );
-  if (hqIds.length === 0) return;
+  if (!run.randomAccessLimitZoneOnly || !run.randomAccessLimit) return;
+  const inHq = eligibleForRandomAccess(state, state.corp.hand).length;
+  if (inHq === 0) return;
   // Rip Deal is the run event in the play area, not an installed card: it
   // is active while it resolves (CR 1.8.3a, 3.7.1). "That many" is the
-  // number of HQ cards the Runner may access (CR 7.3.5).
-  const allowed = Math.min(run.randomAccessLimit ?? hqIds.length, hqIds.length);
+  // number of HQ cards the Runner may access: the random access limit
+  // (CR 7.3.5), which a Flagship cap does not change (CR 7.4.2b), at most
+  // the cards in HQ.
+  const allowed = Math.min(run.randomAccessLimit, inHq);
   const sources = [
     ...(run.runSourceId ? [run.runSourceId] : []),
     ...state.runner.installed,
@@ -1260,9 +1265,13 @@ export function resolveDeclaration(
     const n = Number(countText ?? 0);
     const run = state.run;
     if (run) {
+      // "You cannot access any cards in HQ during this breach": no choice
+      // from the Corp's hand is left (CR 7.3.5, 7.4.4); root cards stay.
       run.accessCandidates = run.accessCandidates.filter(
-        (id) => state.cards[id]?.zone !== "corp:hq",
+        (id) =>
+          id !== HQ_RANDOM_CANDIDATE && state.cards[id]?.zone !== "corp:hq",
       );
+      run.randomAccessLimit = 0;
     }
     // "Add that many cards from your heap to your grip": the Runner chooses
     // which (CR 1.2.1). With no more than that many, all of them.

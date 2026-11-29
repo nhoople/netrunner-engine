@@ -6,6 +6,7 @@
  * text, not against jnet. The class of each scenario is recorded in
  * tests/jnet/manifest.json.
  */
+import { accessFromHq } from "../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -318,7 +319,7 @@ describe("companions (printed text)", () => {
       s = must(settle(s), { type: "basic_run", serverId: "hq" });
       s = passUntil(s, (x) => x.timingKey === "breach.awaitAccess", "breach");
       const ht = card(s, "Hostile Takeover").id;
-      s = must(s, { type: "access_card", cardId: ht });
+      s = accessFromHq(s, ht);
       const steal = legalActions(s).find((a) => a.type === "steal_agenda");
       if (steal) s = must(s, steal);
       s = driveRun(s, noAction);
@@ -351,7 +352,7 @@ describe("hidden information after a breach (CR 1.21.1, 10.12.2a)", () => {
     const ht = card(s, "Hostile Takeover").id;
     s = playEvent(s, "Legwork", "hq");
     s = passUntil(s, (x) => x.timingKey === "breach.awaitAccess", "breach");
-    s = must(s, { type: "access_card", cardId: iw });
+    s = accessFromHq(s, iw);
     if (legalActions(s).some((a) => a.type === "finish_access")) {
       s = must(s, { type: "finish_access" });
     }
@@ -360,7 +361,7 @@ describe("hidden information after a breach (CR 1.21.1, 10.12.2a)", () => {
       (x) => x.timingKey === "breach.awaitAccess",
       "next access",
     );
-    s = must(s, { type: "access_card", cardId: ht });
+    s = accessFromHq(s, ht);
     s = stealIfOffered(s);
     s = passUntil(
       s,

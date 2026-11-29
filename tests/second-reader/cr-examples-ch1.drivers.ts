@@ -15,7 +15,14 @@ import {
   toCorpTurn,
   toRunnerTurn,
 } from "../rulings/rulings-helpers.js";
-import { accepts, Board, hasOption, offered, take } from "./harness.js";
+import {
+  accepts,
+  Board,
+  hasOption,
+  offered,
+  take,
+  accessCard,
+} from "./harness.js";
 import type { Report } from "./harness.js";
 import { legalActions } from "../../src/index.js";
 import {
@@ -250,7 +257,7 @@ export const drivers: Record<string, Driver> = {
       if (trash) s = must(s, trash);
       else if (access) {
         accessed.push(s.cards[access.cardId]!.title);
-        s = must(s, { type: "access_card", cardId: access.cardId });
+        s = accessCard(s, access.cardId);
         if (access.cardId !== pad && offered(s, "finish_access").length) {
           s = take(s, "finish_access");
         }

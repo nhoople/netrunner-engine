@@ -60,7 +60,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | `tests/fixtures/goldens/` | Regression transcripts for `tests/confidence/confidence-regression-goldens.test.ts` |
 | `tests/game-export/` | Replays the game exports in `tests/fixtures/game-exports/`; `loader.ts` reads them |
 | `tests/generated/` | Tables the checks write and compare (coverage tables, owner and review lists). Do not edit by hand |
-| `tests/helpers/` | The test setup helpers (CR audit tool 1.21), `setup.ts`, and their own tests: `putCard` puts a card in a zone with `moveCard`, `hostCard` hosts one with the engine's `hostCard`, and `playToRunnerAction` and `startRunAt` play to the Runner's action and walk a run to a phase and position. A test sets up a card's zone and a run with these, not by writing `zone` or `s.run = { … }` |
+| `tests/helpers/` | The test setup helpers (CR audit tool 1.21), `setup.ts`, and their own tests: `putCard` puts a card in a zone with `moveCard`, `hostCard` hosts one with the engine's `hostCard`, `playToRunnerAction` and `startRunAt` play to the Runner's action and walk a run to a phase and position, and `accessFromHq` takes the random card from HQ with the draw falling on a named card (CR 7.3.4a). A test sets up a card's zone and a run with these, not by writing `zone` or `s.run = { … }` |
 | `tests/jnet/` | Ported jinteki.net scenarios, quarantined: `npm run test:jnet` runs them and `npm test` does not. `manifest.json` records each one's status |
 | `tests/jnet-scenarios/` | jinteki.net scenarios rewritten as engine tests, their board helpers (`jnet-boards.ts`), and the check on `tests/jnet/manifest.json` |
 | `tests/packs/` | Card tests by pack or release wave, one file per pack, named after it |

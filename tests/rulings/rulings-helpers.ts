@@ -273,7 +273,17 @@ export function walkThrough(
       Boolean,
     );
     if (!next) break;
-    if (next.type === "access_card") accessed.push(next.cardId);
+    if (next.type === "access_card") {
+      // A random card from HQ names no card: the result names the one drawn
+      // (CR 7.3.4a).
+      const result = applyAction(s, next);
+      if (!result.ok) {
+        throw new Error(`${next.type}: ${result.error}`);
+      }
+      accessed.push(result.accessedCardId ?? next.cardId);
+      s = result.state;
+      continue;
+    }
     s = must(s, next);
   }
   return { state: s, accessed };

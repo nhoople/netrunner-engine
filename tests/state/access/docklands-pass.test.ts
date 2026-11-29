@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createInitialState } from "../../../src/index.js";
 import { instantiateCard } from "../../../src/cards/instantiateCard.js";
 import { beginBreachAccess } from "../../../src/state/access/access.js";
+import { HQ_RANDOM_CANDIDATE } from "../../../src/state/access/candidateZones.js";
 
 describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
   it("grants +1 on first HQ breach only (defId-agnostic field)", () => {
@@ -42,8 +43,9 @@ describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
       accessingCardId: null,
     };
     beginBreachAccess(s);
+    // Two hand accesses, offered as one random choice from HQ at a time.
     expect(s.run!.randomAccessLimit).toBe(2);
-    expect(s.run!.accessCandidates.length).toBe(2);
+    expect(s.run!.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE]);
     expect(
       s.log.some((l) => l.includes("Test HQ Pass") && l.includes("+1")),
     ).toBe(true);
@@ -66,7 +68,7 @@ describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
     const logLen = s.log.length;
     beginBreachAccess(s);
     expect(s.run!.randomAccessLimit).toBe(1);
-    expect(s.run!.accessCandidates.length).toBe(1);
+    expect(s.run!.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE]);
     expect(s.log.slice(logLen).some((l) => l.includes("Test HQ Pass"))).toBe(
       false,
     );

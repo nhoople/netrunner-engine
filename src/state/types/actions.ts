@@ -185,5 +185,16 @@ export type Action =
 export type Intent = Action;
 
 export type ApplyResult =
-  | { ok: true; state: GameState }
+  | {
+      ok: true;
+      state: GameState;
+      /**
+       * The card this action accessed when the action names none: the card
+       * drawn when the Runner takes the random card from HQ (CR 7.3.4a).
+       * For the host only, which shows it to the seats that may look at it
+       * (CR 7.1.2); the access can finish, and the run end, within the
+       * action. Never part of a seat's view.
+       */
+      accessedCardId?: string;
+    }
   | { ok: false; error: string; cites: RuleCite[] };

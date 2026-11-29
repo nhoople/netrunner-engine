@@ -154,7 +154,12 @@ export interface RunState {
   accessedCardIds: string[];
   /** Aumakua: true if Runner stole or trashed an accessed card this breach. */
   breachStoleOrTrashed?: boolean;
-  /** Cards still available to access during breach. */
+  /**
+   * Cards still available to access during breach. During a breach of HQ it
+   * may also hold `HQ_RANDOM_CANDIDATE`, which is not a card id: it stands
+   * for the cards in the Corp's hand, one of which is drawn when the Runner
+   * takes it (CR 7.3.4a).
+   */
   accessCandidates: string[];
   /**
    * The zone each current candidate was in when the breach noted it, as a
@@ -166,11 +171,6 @@ export interface RunState {
    */
   accessCandidateZones?: { cardId: string; zone: ZoneId }[];
   /**
-   * This breach of HQ drew its hand candidates at random as it began; one
-   * that leaves HQ is replaced by another drawn the same way (CR 7.3.4a).
-   */
-  hqCandidatesDrawnAtRandom?: boolean;
-  /**
    * Cards that entered the breached server's root since the previous
    * checkpoint (CR 10.3.1j). Filled from the zone diff at 10.3.1a; also
    * holds entries when the Runner's declaration waits on an open choice.
@@ -181,11 +181,12 @@ export interface RunState {
   /** How many more cards the Runner may access this breach (centrals). */
   randomAccessLimit: number | null;
   /**
-   * The breach is a breach of R&D whose `randomAccessLimit` counts only the
-   * candidates chosen from the Corp's deck, not root upgrades (CR 7.3.5).
-   * Set by `beginBreachAccess`; other breaches count every chosen candidate.
+   * The breach is a breach of HQ or R&D whose `randomAccessLimit` counts
+   * only the candidates chosen from the Corp's hand or deck, not root
+   * upgrades (CR 7.3.5). Set by `beginBreachAccess`; other breaches, and
+   * breaches whose candidates an effect preset, count every chosen candidate.
    */
-  randomAccessLimitDeckOnly?: boolean;
+  randomAccessLimitZoneOnly?: boolean;
   encounter: EncounterState | null;
   /**
    * Subroutines waiting for the Corp to choose each one's position among

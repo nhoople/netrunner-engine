@@ -1180,7 +1180,7 @@
     {
       "action": {
         "type": "access_card",
-        "cardId": "c_ls3l8j"
+        "cardId": "hq:random-card"
       },
       "logSeq": 4
     },
@@ -1199,7 +1199,7 @@
   ],
   "failures": [],
   "final": {
-    "stateHash": "8e8cdaea2902a2dbf087de8d32b3974b70a04df807ddb4f907431e199d3acde1",
+    "stateHash": "dd376b6c8a43d2802cd7267228edcc7719e7c72b7eabee12f674ff8ea974b31c",
     "timingKey": "runner.takeAction",
     "turnNumber": 2,
     "activeSide": "runner",

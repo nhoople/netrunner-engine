@@ -2,6 +2,8 @@
  * Blanked sources drop Maw, Hippo, Polyhistor, Bazaar, and Synth DNA
  * Modification helpers (CR 9.12.1d).
  */
+import { putCard } from "../helpers/setup.js";
+import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -161,12 +163,13 @@ describe("blanked Maw / Hippo / Polyhistor (CR 9.12.1d)", () => {
     const heap = instantiateCard("sure-gamble", "sg-1", "runner:heap");
     s.cards["sg-1"] = heap;
     s.runner.discardPile = ["sg-1"];
-    const hq = instantiateCard("hedge-fund", "hf-1", "corp:hq");
-    s.cards["hf-1"] = hq;
+    putCard(s, "hedge-fund", "corp:hq", { id: "hf-1" });
     s.run = runState("hq", "access", {
       successful: true,
       breached: true,
-      accessCandidates: ["hf-1"],
+      accessCandidates: [HQ_RANDOM_CANDIDATE],
+      randomAccessLimit: 1,
+      randomAccessLimitZoneOnly: true,
     });
 
     maybeRipDeal(s);

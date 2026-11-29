@@ -9,6 +9,11 @@
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
+import {
+  HQ_RANDOM_CANDIDATE,
+  eligibleForRandomAccess,
+} from "../../src/state/access/candidateZones.js";
+import { accessFromHq } from "../helpers/setup.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -512,13 +517,41 @@ export function offered(
       a.type === type &&
       (cardId === undefined ||
         (a as { cardId?: string }).cardId === cardId ||
-        (a as { breakerId?: string }).breakerId === cardId),
+        (a as { breakerId?: string }).breakerId === cardId ||
+        drawableFromHq(s, a, cardId)),
+  );
+}
+
+/**
+ * A card in HQ is accessed through the random card from HQ (CR 7.3.4a). A
+ * reading that names the card the Runner accesses from HQ has fixed what
+ * the draw gave, so the harness counts that choice as offering the card, and
+ * `take` steers the draw onto it (`accessFromHq`).
+ */
+function drawableFromHq(s: GameState, a: Action, cardId: string): boolean {
+  return (
+    a.type === "access_card" &&
+    a.cardId === HQ_RANDOM_CANDIDATE &&
+    eligibleForRandomAccess(s, s.corp.hand).includes(cardId)
   );
 }
 
 /** Whether the engine accepts an action, without changing the state. */
 export function accepts(s: GameState, action: Action): boolean {
   return applyAction(cloneState(s), action).ok;
+}
+
+/**
+ * Access `cardId`: by its id, or, for a card in HQ, through the random card
+ * from HQ with the draw falling on it (CR 7.3.4a). A reading that names the
+ * card the Runner accesses from HQ has fixed what the draw gave.
+ */
+export function accessCard(s: GameState, cardId: string): GameState {
+  const direct = applyAction(s, { type: "access_card", cardId });
+  if (direct.ok) return direct.state;
+  const viaHq = legalActions(s).some((a) => drawableFromHq(s, a, cardId));
+  if (viaHq) return accessFromHq(s, cardId);
+  throw new Error(`access_card: ${direct.error}`);
 }
 
 /** Apply the first offered action of a type (for a card), or throw. */
@@ -533,6 +566,9 @@ export function take(
     throw new Error(
       `no ${type}${cardId ? ` for ${cardId}` : ""} at ${s.timingKey}: ${describe(s)}`,
     );
+  }
+  if (cardId && drawableFromHq(s, action, cardId)) {
+    return accessFromHq(s, cardId);
   }
   return must(s, action);
 }

@@ -6,6 +6,7 @@
  * text wins over the model (CR 1.2.1). Each test name states the printed
  * behavior and cites the rule it follows.
  */
+import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -509,7 +510,8 @@ describe("Lampades", () => {
     s.corp.hand = ["ag-1"];
     breach(s, "hq");
     beginBreachAccess(s);
-    s = must(s, { type: "access_card", cardId: "ag-1" });
+    // HQ holds only the agenda, so the random card from HQ is it.
+    s = must(s, { type: "access_card", cardId: HQ_RANDOM_CANDIDATE });
     const offered = (x: GameState) =>
       legalActions(x).some(
         (a) => a.type === "access_trash_paying_printed_cost_from_stealth",
@@ -531,7 +533,7 @@ describe("Lampades", () => {
     t.corp.hand = ["as-1"];
     breach(t, "hq");
     beginBreachAccess(t);
-    t = must(t, { type: "access_card", cardId: "as-1" });
+    t = must(t, { type: "access_card", cardId: HQ_RANDOM_CANDIDATE });
     expect(offered(t)).toBe(true);
   });
 });
