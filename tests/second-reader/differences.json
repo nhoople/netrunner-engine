@@ -2882,5 +2882,105 @@
     "rule": "7.1.1",
     "note": "Otoroshi's subroutine has the Runner access the card when it resolves. access_installed_card (src/effects/access/accessKinds.ts) only makes the card a candidate; when Ice Wall then ends the run PAD Campaign is never accessed, so Zahya Sadeghi has nothing to pay for. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
     "area": "area 8"
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "installing-second-hivemind-trashes-hosted-hivemind-test",
+    "observations": [
+      {
+        "key": "hosted::hostedCards(Scheherazade)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "hosted::runner.credits",
+        "expected": 8,
+        "engine": 10
+      },
+      {
+        "key": "rig::runner.heap",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "rig::runner.credits",
+        "expected": 5,
+        "engine": 7
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.1.1",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "deactivate-program",
+    "observations": [
+      {
+        "key": "::zone(Gordian Blade)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "::runner.memoryUsed",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.20.3",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "run-bad-publicity-credits",
+    "observations": [
+      {
+        "key": "remote::runner.credits",
+        "expected": 5,
+        "engine": 4
+      },
+      {
+        "key": "hq::runner.credits",
+        "expected": 5,
+        "engine": 3
+      },
+      {
+        "key": "rd::runner.credits",
+        "expected": 5,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.6.2",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "purge-nested",
+    "observations": [
+      {
+        "key": "install::zone(Djinn)",
+        "expected": "hosted:Leprechaun",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.1.2",
+    "note": "Not yet read by cr-checker."
+  },
+  {
+    "batch": "jnet-rules",
+    "case": "expend-costs-reveal-the-discarded-card",
+    "observations": [
+      {
+        "key": "::corp.credits",
+        "expected": 5,
+        "engine": 4
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.21.3",
+    "note": "Not yet read by cr-checker."
   }
 ]

@@ -32,6 +32,7 @@ import { drivers as ch8 } from "./cr-examples-ch8.drivers.js";
 import { drivers as ch9 } from "./cr-examples-ch9.drivers.js";
 import { drivers as ch10 } from "./cr-examples-ch10.drivers.js";
 import { drivers as rulings1 } from "./rulings-sample-1.drivers.js";
+import { drivers as jnetRules } from "./jnet-rules.drivers.js";
 import { drivers as jnetRuns } from "./jnet-runs.drivers.js";
 import { drivers as rulings2 } from "./rulings-sample-2.drivers.js";
 import { drivers as rulings3 } from "./rulings-sample-3.drivers.js";
@@ -62,6 +63,7 @@ const BATCHES: Array<{
   { name: "cr-examples-ch10", chapter: "10", drivers: ch10 },
   { name: "rulings-sample-1", drivers: rulings1 },
   { name: "jnet-runs", drivers: jnetRuns },
+  { name: "jnet-rules", drivers: jnetRules },
   { name: "rulings-sample-2", drivers: rulings2 },
   { name: "rulings-sample-3", drivers: rulings3 },
   { name: "rulings-sample-4", drivers: rulings4 },
@@ -104,6 +106,8 @@ const WRITTEN_TITLES: Record<string, string> = {
     "Ruling into-the-depths#4: Into the Depths counts Ice Wall twice when Cell Portal sends the Runner back to the outermost position",
   "networking#1":
     "Ruling networking#1: Networking added back to the grip is not trashed, so Aniccam does not draw",
+  "events-after-derez":
+    "Scenario events-after-derez: Saker is added to the grip to derez Kakugo during the encounter, and the run goes on",
   "pinhole-threading#4-b":
     "Ruling pinhole-threading#4-b: Henry Phillips beside Ganked! pays nothing, because the run is on HQ",
 };
@@ -158,6 +162,13 @@ const UNOBSERVED: Record<string, string[]> = {
     "tao-salonga-telepresence-magician#2 zone(Brân 1.0)",
     "tao-salonga-telepresence-magician#2 zone(Ravana 1.0)",
     "whitespace#2 counters(Overclock,credit)",
+  ],
+  "jnet-rules": [
+    "trash-corp-hosted accessed",
+    "trash-corp-hosted zone(Director Haas)",
+    "trash-corp-hosted runner.score",
+    "trash-corp-hosted runner.credits",
+    "trash-corp-hosted corp.clicks",
   ],
   "jnet-runs": [
     "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 zone(Ice Wall)",
