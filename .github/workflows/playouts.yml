@@ -46,7 +46,7 @@ jobs:
       - name: Prepare pinned data
         run: npm run prepare-data
       - name: 200-seed playouts (${{ matrix.format }})
-        run: npm run playouts:nightly -- --formats ${{ matrix.format }} --json playouts-${{ matrix.format }}.json
+        run: npm run playouts:nightly -- --formats ${{ matrix.format }} --no-check --json playouts-${{ matrix.format }}.json
       - uses: actions/upload-artifact@v7
         with:
           name: playouts-${{ matrix.format }}

@@ -1,12 +1,13 @@
 /**
  * Seeded random playouts at nightly scale (CR audit tool 1.3c).
  *
- *   npm run playouts -- [--seeds N] [--from S] [--steps 200] [--formats a,b] [--jobs J] [--write | --write-weekly] [--json FILE]
+ *   npm run playouts -- [--seeds N] [--from S] [--steps 200] [--formats a,b] [--jobs J] [--write | --write-weekly | --no-check] [--json FILE]
  *   npm run playouts -- --merge a.json,b.json [--steps 200] [--write | --write-weekly]
  *
  * `--merge` plays nothing: it reads the `--json` files of earlier runs
  * (one per format in the weekly workflow) and reports, checks, or writes
- * them as if one run had played them all.
+ * them as if one run had played them all. `--no-check` skips the check
+ * below, for the per-format jobs that leave it to the merge.
  *
  * Plays seeds S .. S+N-1 (default 1 .. 50) in every format and prints the
  * failures by format and problem code. `--write` records them in
@@ -70,6 +71,8 @@ if (write && writeWeekly)
 if (writeWeekly && steps !== PLAYOUT_STEPS)
   throw new Error(`--write-weekly records ${PLAYOUT_STEPS}-step playouts only`);
 const jsonOut = arg("json");
+// Only plays and saves: the weekly workflow checks once, after merging.
+const noCheck = process.argv.includes("--no-check");
 if (write && steps !== PLAYOUT_STEPS)
   throw new Error(`--write records ${PLAYOUT_STEPS}-step playouts only`);
 
@@ -145,7 +148,7 @@ for (const format of mergeArg === undefined ? formats : played) {
 
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(results, null, 2));
 
-if (!write && !writeWeekly) {
+if (!write && !writeWeekly && !noCheck) {
   const { unlisted, gone } = weeklyCheck(
     results,
     readSeeds().entries,
