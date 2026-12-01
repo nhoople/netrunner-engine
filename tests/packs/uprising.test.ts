@@ -524,7 +524,7 @@ describe("uprising", () => {
         expect(def.subtypes).toContain("companion");
       });
 
-      it("Flower Sermon scores counters then looks/advances/bottoms R&D", () => {
+      it("Flower Sermon scores counters then reveals R&D, draws 2 and tops 1 HQ card", () => {
         const def = getCardDef("flower-sermon");
         expect(validateEffectTree(def.onScore!)).toBeNull();
         expect(JSON.stringify(def.onScore)).toContain("add_agenda_counter");
@@ -532,9 +532,8 @@ describe("uprising", () => {
         expect(ab?.cost?.agendaCounters).toBe(1);
         expect(ab?.windows).toContain("corp_action_paw");
         expect(validateEffectTree(ab!.effect)).toBeNull();
-        expect(JSON.stringify(ab!.effect)).toContain(
-          "look_top_rd_may_advance_may_bottom",
-        );
+        expect(JSON.stringify(ab!.effect)).toContain("reveal_top_of_rd");
+        expect(JSON.stringify(ab!.effect)).toContain("hq_to_top_rd");
       });
     });
   });

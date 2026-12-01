@@ -51,57 +51,49 @@ describe("hosted credits", () => {
   it("does not offer or accept a take from an empty card, and does not trash it", () => {
     let s = installRunnerCard(
       setupEmptyRemoteWithIce(),
-      "smartware-distributor",
-      "sw-1",
+      "zona-sul-shipping",
+      "zona-1",
     );
-    expect(s.cards["sw-1"].hostedCredits).toBeUndefined();
-    expect(offersTake(s, "smartware-take")).toBe(false);
+    expect(s.cards["zona-1"].hostedCredits).toBeUndefined();
+    expect(offersTake(s, "zona-take")).toBe(false);
     const refused = applyIntent(s, {
       type: "use_paid_ability",
-      cardId: "sw-1",
-      abilityId: "smartware-take",
+      cardId: "zona-1",
+      abilityId: "zona-take",
     });
     expect(refused.ok).toBe(false);
 
-    const loaded = applyIntent(s, {
-      type: "use_paid_ability",
-      cardId: "sw-1",
-      abilityId: "smartware-load",
-    });
-    if (!loaded.ok) throw new Error(loaded.error);
-    s = loaded.state;
-    expect(s.cards["sw-1"].hostedCredits).toBe(3);
-
-    s.cards["sw-1"].hostedCredits = 1;
+    s.cards["zona-1"].hostedCredits = 1;
     s.timingKey = "runner.takeAction";
+    expect(offersTake(s, "zona-take")).toBe(true);
     const last = applyIntent(s, {
       type: "use_paid_ability",
-      cardId: "sw-1",
-      abilityId: "smartware-take",
+      cardId: "zona-1",
+      abilityId: "zona-take",
     });
     if (!last.ok) throw new Error(last.error);
     s = last.state;
-    expect(s.cards["sw-1"].hostedCredits).toBe(0);
-    expect(s.runner.installed).toContain("sw-1");
-    expect(offersTake(s, "smartware-take")).toBe(false);
+    expect(s.cards["zona-1"].hostedCredits).toBe(0);
+    expect(s.runner.installed).toContain("zona-1");
+    expect(offersTake(s, "zona-take")).toBe(false);
   });
 
   it("trashes a card flagged to trash when a take empties it", () => {
     const s = installRunnerCard(
       setupEmptyRemoteWithIce(),
-      "smartware-distributor",
-      "sw-1",
+      "zona-sul-shipping",
+      "zona-1",
     );
-    s.cards["sw-1"].trashWhenHostedCreditsEmpty = true;
-    s.cards["sw-1"].hostedCredits = 1;
+    s.cards["zona-1"].trashWhenHostedCreditsEmpty = true;
+    s.cards["zona-1"].hostedCredits = 1;
     const last = applyIntent(s, {
       type: "use_paid_ability",
-      cardId: "sw-1",
-      abilityId: "smartware-take",
+      cardId: "zona-1",
+      abilityId: "zona-take",
     });
     if (!last.ok) throw new Error(last.error);
-    expect(last.state.runner.installed).not.toContain("sw-1");
-    expect(last.state.runner.discardPile).toContain("sw-1");
+    expect(last.state.runner.installed).not.toContain("zona-1");
+    expect(last.state.runner.discardPile).toContain("zona-1");
   });
 
   it("still allows a place-then-take ability from an empty card", () => {

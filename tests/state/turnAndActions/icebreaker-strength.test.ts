@@ -9,10 +9,12 @@
  * strength, so a strength-1 Curupira broke a strength-3 Wall of Static. Every
  * break now calls the one check in `src/state/turnAndActions/break.ts`.
  *
- * The check is keyed on what an ability does, not on the card data's
- * `interface` flag: 69 pump abilities carry that flag although their printed
- * text does not, and they must still work below the ice's strength.
+ * A break is always an interface ability; another ability is one when the
+ * card data flags it `interface`, as its printed text marks it (CR 3.9.5e).
+ * Pumps carry no flag (paired cut A1 cleared it), so they
+ * work below the ice's strength.
  */
+import { hasAbilityFlag } from "../../../src/effects/abilityRecord.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -214,10 +216,11 @@ describe("paid-ability breaks check strength (CR 3.9.5g, 9.3.6c)", () => {
   });
 });
 
-describe("every installed breaker can still pump (the interface check keys on the break, not the flag)", () => {
-  it("every icebreaker's pump that the card data flags as interface is allowed below the ice's strength, and its breaks are not (CR 3.9.5b, 3.9.5g)", () => {
+describe("every installed breaker can still pump (a pump is not an interface ability)", () => {
+  it("no icebreaker's pump is flagged as an interface ability, every pump is allowed below the ice's strength, and no break is (CR 3.9.5b, 3.9.5e, 3.9.5g)", () => {
     const catalog = loadCardCatalog();
-    let flaggedPumps = 0;
+    let pumpsSeen = 0;
+    const flaggedPumps: string[] = [];
     const blockedPumps: string[] = [];
     const unblockedBreaks: string[] = [];
     for (const def of catalog.values()) {
@@ -231,14 +234,19 @@ describe("every installed breaker can still pump (the interface check keys on th
         const json = JSON.stringify(ab.effect);
         const pumps = json.includes('"pump_strength"');
         const breaks = /"kind":"break_/.test(json);
-        const flagged = (def.abilities ?? []).some(
-          (a) =>
-            (a as { id?: string; flag?: string }).id === ab.id &&
-            (a as { flag?: string }).flag === "interface",
-        );
-        if (pumps && !breaks && flagged) {
-          flaggedPumps += 1;
-          if (paidAbilityBreakBlock(s, "brk-1", ab)) {
+        if (pumps && !breaks) {
+          pumpsSeen += 1;
+          // The card data flags only what its printed text marks
+          // "Interface" (CR 3.9.5e; paired cut A1 cleared it from the pumps).
+          if (hasAbilityFlag(ab.flag, "interface"))
+            flaggedPumps.push(`${def.id}:${ab.id}`);
+          // Cyber-Cypher's pump is limited to runs on its chosen server,
+          // which this board has not chosen (CR 9.5.2f); see
+          // tests/effects/continuous/icebreaker-pump.test.ts.
+          if (
+            def.id !== "cyber-cypher" &&
+            paidAbilityBreakBlock(s, "brk-1", ab)
+          ) {
             blockedPumps.push(`${def.id}:${ab.id}`);
           }
         }
@@ -247,7 +255,8 @@ describe("every installed breaker can still pump (the interface check keys on th
         }
       }
     }
-    expect(flaggedPumps).toBe(69);
+    expect(pumpsSeen).toBeGreaterThanOrEqual(69);
+    expect(flaggedPumps).toEqual([]);
     expect(blockedPumps).toEqual([]);
     expect(unblockedBreaks).toEqual([]);
   });

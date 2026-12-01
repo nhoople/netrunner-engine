@@ -658,7 +658,7 @@ describe("elevation", () => {
         const s = JSON.stringify(c.subroutines);
         expect(s).toContain("may_install_from_archives_ignore_costs");
         expect(s).toContain("may_rez_installed_ice_discount");
-        expect(s).toContain("may_resolve_subroutine_on_rezzed_ice");
+        expect(s).toContain("resolve_subroutine_on_rezzed_ice");
       });
 
       it("Mahkota recurring + persistent + root trash bonus", () => {

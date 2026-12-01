@@ -9,11 +9,12 @@
  *   (Umbrella, Alpha, Omega, Atman, Cyber-Cypher). An option carries a
  *   printed break's extra limit (Wyrm: ice with 0 or less strength).
  * - `paidAbilityBreakBlock`: the same check when a paid ability is used,
- *   before its costs are paid (CR 3.9.5g: "can only use"). It is keyed on
- *   what the ability does (a break, or another interface effect), never on
- *   the card data's `interface` flag, which 69 pump abilities carry although
- *   their printed text does not. It also applies a program's limit on all
- *   of its abilities (Cyber-Cypher's chosen server), pumps included.
+ *   before its costs are paid (CR 3.9.5g: "can only use"). An ability is an
+ *   interface ability when it breaks subroutines or when the card data flags
+ *   it `interface`, as its printed text marks it (CR 3.9.5e: Banner,
+ *   Flashbang, Wyrm's -1 strength). Pumps carry no flag (paired cut A). It
+ *   also applies a program's limit on all of its abilities (Cyber-Cypher's
+ *   chosen server), pumps included.
  * - `runnerBreakBlock`: the ice's and the breaker's own limits on any Runner
  *   break (Trieste, "only by a fracter" (Semak-samun), AI programs, NEXT Activation
  *   Command, Hafrún).
@@ -33,6 +34,7 @@ import {
   isCardActive,
 } from "../continuous/active.js";
 import { effectHasKind } from "../keywordsAndCredits/costs.js";
+import { hasAbilityFlag } from "../../effects/abilityRecord.js";
 import {
   cannotBreakExceptIcebreakerActive,
   cardHasIcebreakerSubtype,
@@ -80,23 +82,6 @@ const RUNNER_BREAK_KINDS = new Set([
   "break_first_subroutine",
   "break_last_subroutine",
 ]);
-
-/**
- * Interface abilities on icebreakers that do not break: Banner's "cannot end
- * the run" and Flashbang's derez (CR 3.9.5e).
- */
-const INTERFACE_ONLY_KINDS = new Set([
-  "forbid_end_the_run_this_encounter",
-  "derez_encountered_ice",
-]);
-
-/**
- * Wyrm's "Interface → 1[credit]: The ice you are encountering gets -1
- * strength" shares `weaken_ice` with Corsair's ability, which is not an
- * interface ability, so it is named by ability id until the card data marks
- * interface abilities correctly (paired cut A).
- */
-const INTERFACE_ABILITY_IDS = new Set(["wyrm-weaken"]);
 
 /**
  * Can this icebreaker use an interface ability on this ice? CR 3.9.5g: only
@@ -645,8 +630,8 @@ export function breakNextSubroutines(
 
 /**
  * CR 3.9.5g at the moment a paid ability is used, before its costs: an
- * icebreaker's interface ability (a break, or Banner's and Flashbang's
- * effects) needs the strength check; any Runner card's break needs the ice's
+ * icebreaker's interface ability (a break, or an ability its printed text
+ * marks "Interface", CR 3.9.5e) needs the strength check; any Runner card's break needs the ice's
  * own limits. Abilities that do neither (pumps, bypasses, hosting) pass.
  */
 export function paidAbilityBreakBlock(
@@ -674,9 +659,7 @@ export function paidAbilityBreakBlock(
   const breaks = effectHasKind(ability.effect, RUNNER_BREAK_KINDS);
   const interfaces =
     cardHasIcebreakerSubtype(card) &&
-    (breaks ||
-      effectHasKind(ability.effect, INTERFACE_ONLY_KINDS) ||
-      INTERFACE_ABILITY_IDS.has(ability.id));
+    (breaks || hasAbilityFlag(ability.flag, "interface"));
   if (interfaces) {
     const b = interfaceBlock(state, cardId, enc.iceId);
     if (b) return b;

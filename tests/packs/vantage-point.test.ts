@@ -542,7 +542,7 @@ describe("vantage-point", () => {
 
       it("Tungsten Tailor penalizes ice strength and rewards low-str breaks", () => {
         const def = getCardDef("the-tungsten-tailor");
-        expect(def.muBonus).toBe(1);
+        expect(def.muBonus).toBeUndefined();
         expect(def.allIceStrengthPenalty).toBe(1);
         expect(def.gainCreditOnBreakIceStrengthLteOncePerTurn).toBe(0);
       });

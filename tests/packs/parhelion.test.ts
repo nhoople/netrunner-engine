@@ -956,7 +956,7 @@ describe("parhelion", () => {
       it("wires onRez may-credits → max 1 printed break per encounter", () => {
         const def = getCardDef("unsmiling-tsarevna");
         expect(def.unsupported).toEqual([]);
-        expect(def.subroutines?.length).toBe(2);
+        expect(def.subroutines?.length).toBe(3);
         expect(validateEffectTree(def.onRez!)).toBeNull();
         expect(
           validateEffectTree(fx.limitPrintedBreaksOnSourceForRun(1)),
@@ -2249,8 +2249,9 @@ describe("parhelion", () => {
         });
         expect(s.cards["bomb-1"].powerCounters).toBe(1);
 
-        // Simulate turn-begin resolve twice more → reaches 3 and detonates
-        s.cards["bomb-1"].powerCounters = 2;
+        // At 3 counters the turn-begin ability detonates (with fewer it
+        // places one more, printed "Otherwise").
+        s.cards["bomb-1"].powerCounters = 3;
         const er = evalEffect(
           { state: s, sourceId: "bomb-1" },
           def.onTurnBegin!,

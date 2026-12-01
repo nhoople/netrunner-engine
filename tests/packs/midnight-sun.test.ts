@@ -2329,7 +2329,8 @@ describe("midnight-sun", () => {
 
         const mav = getCardDef("mavirus");
         expect(mav.unsupported).toEqual([]);
-        expect(mav.onTrash).toEqual(fx.purgeVirusCounters());
+        expect(mav.onTrash).toBeUndefined();
+        expect(mav.paidAbilities?.map((a) => a.id)).toEqual(["mavirus-purge"]);
         expect(mav.onAccess).toBeTruthy();
 
         const sk = getCardDef("steelskin-scarring");
@@ -4348,7 +4349,7 @@ describe("midnight-sun", () => {
       const sable = getCardDef("nyusha-sable-sintashta-symphonic-prodigy");
       expect(carpe.unsupported).toEqual([]);
       expect(sable.unsupported).toEqual([]);
-      expect(sable.onSuccessfulRun).toBeTruthy();
+      expect(sable.onFirstSuccessfulMarkRunThisTurn).toBeTruthy();
     }
 
     describe("MS mark-run IR (always)", () => {

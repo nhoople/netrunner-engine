@@ -235,7 +235,6 @@ describe("looking at cards", () => {
     for (const kind of [
       "look_top_rd_may_trash",
       "look_top_rd_may_bottom",
-      "look_top_rd_may_advance_may_bottom",
       "look_top_rd_may_trash_if_do_archives_to_hq",
     ]) {
       const s = board();

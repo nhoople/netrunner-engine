@@ -219,22 +219,19 @@ describe("ability records (CR 9.3.7)", () => {
 describe("instruction boundaries (CR 9.1.2, 9.11.3)", () => {
   // Professional Contacts prints one sentence: "Gain 1[credit] and draw 1
   // card." The engine reads `oneInstruction` on a seq since RF-1 (CR 9.11.3);
-  // the card's JSON gains the marker in paired cut A, which turns this green.
-  it.fails(
-    "RF: resolves Professional Contacts' one sentence as one instruction, with no checkpoint between the gain and the draw (CR 9.11.3)",
-    () => {
-      const s = contactsBoard();
-      const from = s.log.length;
-      const after = must(s, useContacts);
-      const lines = after.log.slice(from);
-      const gain = at(lines, "runner gains 1¢");
-      const draw = at(lines, "Set aside 1");
-      const between = lines
-        .slice(gain, draw)
-        .filter((line) => line.startsWith("Checkpoint open [instruction]"));
-      expect(between).toEqual([]);
-    },
-  );
+  // the card's JSON carries the marker from paired cut A1.
+  it("resolves Professional Contacts' one sentence as one instruction, with no checkpoint between the gain and the draw (CR 9.11.3)", () => {
+    const s = contactsBoard();
+    const from = s.log.length;
+    const after = must(s, useContacts);
+    const lines = after.log.slice(from);
+    const gain = at(lines, "runner gains 1¢");
+    const draw = at(lines, "Set aside 1");
+    const between = lines
+      .slice(gain, draw)
+      .filter((line) => line.startsWith("Checkpoint open [instruction]"));
+    expect(between).toEqual([]);
+  });
 });
 
 describe("cost checkpoints (CR 10.3.4, 9.11.1a, 8.5.16d)", () => {

@@ -727,7 +727,10 @@ describe("downfall", () => {
         expect(JSON.stringify(pay)).toContain("end_the_run");
         expect(validateEffectTree(pay)).toBeNull();
         expect(def.subroutines![1]!.effect).toEqual(
-          fx.do({ kind: "reveal_top_n", n: 3 }),
+          fx.seq(
+            fx.do({ kind: "reveal_top_n", n: 3 }),
+            fx.do({ kind: "trash_self" }),
+          ),
         );
         expect(validateEffectTree(def.subroutines![1]!.effect)).toBeNull();
       });

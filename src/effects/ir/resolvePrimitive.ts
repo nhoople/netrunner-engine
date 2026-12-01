@@ -143,7 +143,7 @@ export type ResolvePrimitive =
   | { kind: "resolve_vamp"; spendAmount: number }
   | { kind: "resolve_bioroid_subroutine" }
   /**
-   * Follow-up of may_resolve_subroutine_on_rezzed_ice: resolve subroutine
+   * Follow-up of resolve_subroutine_on_rezzed_ice: resolve subroutine
    * `subIndex` of `iceId` as that ice's own (its source is that ice).
    */
   | { kind: "resolve_ice_subroutine"; iceId: string; subIndex: number }
@@ -151,7 +151,7 @@ export type ResolvePrimitive =
    * Mycoweb: resolve 1 subroutine on another rezzed ice matching `subtype`.
    */
   | {
-      kind: "may_resolve_subroutine_on_rezzed_ice";
+      kind: "resolve_subroutine_on_rezzed_ice";
       subtype: string;
       excludeSelf?: boolean;
     }

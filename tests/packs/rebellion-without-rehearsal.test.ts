@@ -678,9 +678,9 @@ describe("rebellion-without-rehearsal", () => {
         expect(JSON.stringify(ab.effect)).toContain("breach_server_standalone");
       });
 
-      it("Muse daemonHost + onInstall search", () => {
+      it("Muse onInstall search; it is not a daemon host", () => {
         const def = getCardDef("muse");
-        expect(def.daemonHost).toBe(true);
+        expect(def.daemonHost).toBeUndefined();
         expect(def.subtypes).toContain("daemon");
         expect(validateEffectTree(def.onInstall!)).toBeNull();
         expect(JSON.stringify(def.onInstall)).toContain(

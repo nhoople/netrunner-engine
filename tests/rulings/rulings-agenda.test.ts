@@ -285,8 +285,8 @@ describe("Midnight-3 Arcology", () => {
     for (let i = 1; i <= 5; i++) toHand(s, "corp", "hedge-fund", `hq-${i}`);
     agendaReady(s, "midnight-3-arcology", "m3-1", 4);
     s = score(s, "m3-1");
-    // Offered with a "decline"; the printed text is not optional.
-    s = pick(s, "skip-discard");
+    // The printed text is not optional: no choice is offered (paired cut A1).
+    expect(s.pendingChoice ?? null).toBeNull();
     s = drive(s, atCorpAction);
     const hq = s.corp.hand.length;
     expect(hq).toBeGreaterThan(5);
