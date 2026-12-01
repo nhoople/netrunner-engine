@@ -7,7 +7,8 @@ on:
   pull_request:
 
 jobs:
-  test:
+  # Formatting, lint, the two typechecks and knip, alongside the test shards.
+  checks:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -29,8 +30,45 @@ jobs:
         run: npm run typecheck:tests
       - name: Dead code (knip)
         run: npm run knip
-      - name: Test
-        run: npm test
+
+  # `npm test` in four parallel shards (`vitest run --shard`). Vitest splits
+  # the test files among the shards by file, so a slow file holds up only its
+  # own shard; the timing walk and the legality agreement are split by format
+  # for that reason (tests/playout/).
+  tests:
+    name: tests (${{ matrix.shard }}/4)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Prepare pinned data
+        run: npm run prepare-data
+      - name: Test (shard ${{ matrix.shard }}/4)
+        run: npm test -- --shard=${{ matrix.shard }}/4
+
+  # The required `test` check: passes only when `checks` and every test shard
+  # passed, so branch protection keeps one check name.
+  test:
+    needs: [checks, tests]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every check and test shard passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          echo "checks: $CHECKS, tests: $TESTS"
+          [ "$CHECKS" = success ] && [ "$TESTS" = success ]
 
   # Ported jinteki.net scenarios (tests/jnet/). Informational only: the job
   # may fail without failing the workflow, and it is not the required `test`

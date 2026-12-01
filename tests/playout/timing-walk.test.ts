@@ -1,16 +1,14 @@
 /**
- * The timing walk (CR audit tool 1.15): every turn, run, breach and access in
- * the seeded playouts follows the chapter 11 charts. What is checked is in
- * tests/playout/timing-walk.ts.
+ * The timing walk (CR audit tool 1.15): what it catches, on made-up walks
+ * and a played run. What is checked is in tests/playout/timing-walk.ts.
  *
- * Failures go in `tests/baselines/timing-walk.json`, grouped by the area that
- * owns the rule (tool 1.13) and then by chart line, each with a dated reason.
- * The baseline only shrinks: a new failure fails, and so does a recorded one
- * that no longer happens. Regenerate with
- * `UPDATE_TIMING_WALK=1 npx vitest run tests/playout/timing-walk.test.ts`, then write
- * a reason for each new entry (an entry with no reason fails).
+ * The walk over every seeded playout is split by format so CI's test shards
+ * share it: tests/playout/timing-walk-<group>.test.ts, with the baseline
+ * `tests/baselines/timing-walk.json` handled in tests/playout/timing-walk-suite.ts.
+ * This file checks that the groups cover every format once and that every
+ * baseline entry names its formats and has a dated reason.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -27,9 +25,7 @@ import type { GameState } from "../../src/state/types/game.js";
 import { enterStep } from "../../src/timing/machine.js";
 import type { StepRecord } from "../../src/debug/stepHook.js";
 import { ROOT } from "../cr-citations/cr-citations.js";
-import { ownerRank } from "../cr-citations/cr-owners.js";
 import { FORMATS } from "./harness.js";
-import { playoutSeedList } from "./harness.js";
 import {
   drive,
   fresh,
@@ -42,48 +38,12 @@ import {
   Walker,
   bodyRule,
   buildChartModel,
-  timingWalk,
   type ChartModel,
 } from "./timing-walk.js";
-
-const BASELINE = join(ROOT, "tests/baselines/timing-walk.json");
-const TODAY = new Date().toISOString().slice(0, 10);
-
-interface Entry {
-  cr: string[];
-  recorded: string;
-  reason: string;
-  example: string;
-}
-interface Baseline {
-  _comment: string;
-  /** Owner → chart line → failure key → entry. */
-  areas: Record<string, Record<string, Record<string, Entry>>>;
-  /** Chart lines the graph cites that no playout entered. */
-  unwalked: string[];
-  /**
-   * Moves off the chart that the end of the run (CR 6.1.4, 6.1.5) or an
-   * ability (CR 6.1.3) made, as "from → to (cause)".
-   */
-  jumps: string[];
-}
-
-function readBaseline(): Baseline {
-  if (!existsSync(BASELINE))
-    return { _comment: "", areas: {}, unwalked: [], jumps: [] };
-  return JSON.parse(readFileSync(BASELINE, "utf8")) as Baseline;
-}
-
-function flatten(baseline: Baseline): Map<string, Entry & { owner: string }> {
-  const out = new Map<string, Entry & { owner: string }>();
-  for (const [owner, lines] of Object.entries(baseline.areas)) {
-    for (const entries of Object.values(lines)) {
-      for (const [key, entry] of Object.entries(entries))
-        out.set(key, { ...entry, owner });
-    }
-  }
-  return out;
-}
+import {
+  TIMING_WALK_GROUPS,
+  readTimingWalkBaseline,
+} from "./timing-walk-suite.js";
 
 let model: ChartModel;
 
@@ -95,87 +55,42 @@ beforeAll(() => {
   model = buildChartModel();
 });
 
-describe("timing walk in the seeded playouts (CR audit tool 1.15)", () => {
-  it("every turn, run, breach and access in the seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)", () => {
-    const playouts = FORMATS.flatMap((format) =>
-      playoutSeedList(format).map((seed) => ({ format, seed })),
-    );
-    const { failures, counts } = timingWalk(playouts);
-    console.log(
-      `timing walk: ${playouts.length} playouts, ${counts.turns} turns, ${counts.runs} runs, ` +
-        `${counts.breaches} breaches, ${counts.accesses} accesses, ${counts.steps} steps; ` +
-        `checked ${counts.checked.stops} window stops, ${counts.checked.rez} rezzes, ` +
-        `${counts.checked.score} scores, ${counts.checked.iceRez} ice rezzes, ` +
-        `${counts.checked.paidAbilities} paid abilities; ` +
-        `moves by ability or run end: ${JSON.stringify(counts.jumps)}`,
-    );
-    // The recorder sees the playouts at all.
-    expect(counts.turns).toBeGreaterThan(0);
-    expect(counts.runs).toBeGreaterThan(0);
-    expect(counts.breaches).toBeGreaterThan(0);
-    expect(counts.accesses).toBeGreaterThan(0);
+describe("the timing walk's split by format and its baseline (CR audit tool 1.15)", () => {
+  it("walks every format in exactly one tests/playout/timing-walk-<group>.test.ts", () => {
+    const formats = Object.values(TIMING_WALK_GROUPS).flat();
+    expect([...formats].sort()).toEqual([...FORMATS].sort());
+    for (const group of Object.keys(TIMING_WALK_GROUPS))
+      expect(
+        existsSync(join(ROOT, `tests/playout/timing-walk-${group}.test.ts`)),
+        group,
+      ).toBe(true);
+  });
 
-    const unwalked = [...model.lines.values()]
-      .filter((line) => line.engine && !counts.entered[line.number])
-      .map((line) => line.number);
-    const jumps = Object.keys(counts.jumps).sort();
-    const baseline = readBaseline();
-    const recorded = flatten(baseline);
-
-    if (process.env.UPDATE_TIMING_WALK) {
-      const areas: Baseline["areas"] = {};
-      const sorted = [...failures.values()].sort(
-        (a, b) =>
-          ownerRank(a.owner) - ownerRank(b.owner) ||
-          a.line.localeCompare(b.line, undefined, { numeric: true }) ||
-          a.key.localeCompare(b.key),
-      );
-      for (const failure of sorted) {
-        const old = recorded.get(failure.key);
-        const lineKey = `${failure.line} ${model.lines.get(failure.line)?.text ?? ""}`;
-        ((areas[failure.owner] ??= {})[lineKey] ??= {})[failure.key] = {
-          cr: failure.cr,
-          recorded: old?.recorded ?? TODAY,
-          reason: old?.reason ?? "",
-          example: failure.example,
-        };
-      }
-      const out: Baseline = {
-        _comment:
-          "Generated by tests/playout/timing-walk.test.ts (CR audit tool 1.15). Shrink-only. Each failure the timing walk finds in the seeded playouts, grouped by the area that owns its rule (tests/cr-citations/cr-section-owners.json) and by chart line, with the CR rules it breaks, the date it was first recorded, why it fails, and the first playout step that shows it (replay with replayTo in tests/playout/harness.ts). `unwalked` lists the chart lines the graph cites that no playout entered. `jumps` lists the moves off the chart that the end of the run or an ability made (CR 6.1.3-6.1.5); a new kind of move fails until someone checks it and regenerates.",
-        areas,
-        unwalked,
-        jumps,
-      };
-      writeFileSync(BASELINE, `${JSON.stringify(out, null, 2)}\n`);
-      return;
-    }
-
+  it("records each baseline failure with the formats that show it and a dated reason, and unwalked lines and jumps for every format", () => {
+    const baseline = readTimingWalkBaseline();
     const errors: string[] = [];
-    for (const [key, failure] of failures) {
-      if (!recorded.has(key))
-        errors.push(
-          `new failure (${failure.owner}): ${key} [CR ${failure.cr.join(", ")}] at ${failure.example}`,
-        );
-    }
-    for (const [key, entry] of recorded) {
-      if (!failures.has(key))
-        errors.push(
-          `${key} (${entry.owner}) no longer happens: remove it (UPDATE_TIMING_WALK=1 npx vitest run tests/playout/timing-walk.test.ts)`,
-        );
-      if (!entry.reason.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(entry.recorded))
-        errors.push(`${key} needs a dated reason`);
+    for (const lines of Object.values(baseline.areas)) {
+      for (const entries of Object.values(lines)) {
+        for (const [key, entry] of Object.entries(entries)) {
+          if (
+            entry.formats.length === 0 ||
+            !entry.formats.every((f) => FORMATS.includes(f))
+          )
+            errors.push(`${key} needs the formats that show it`);
+          if (
+            !entry.reason.trim() ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(entry.recorded)
+          )
+            errors.push(`${key} needs a dated reason`);
+        }
+      }
     }
     expect(errors).toEqual([]);
-    expect(
-      unwalked,
-      "chart lines no playout enters changed: regenerate the baseline",
-    ).toEqual(baseline.unwalked);
-    expect(
-      jumps,
-      "moves off the chart by the end of the run or an ability changed: check each new one against CR 6.1.3-6.1.5, then regenerate the baseline",
-    ).toEqual(baseline.jumps);
-  }, 300_000);
+    expect(Object.keys(baseline.unwalked).sort()).toEqual([...FORMATS].sort());
+    // `jumps`: the moves off the chart that the end of the run (CR 6.1.4,
+    // 6.1.5) or an ability (CR 6.1.3) made, which each format's file checks.
+    expect(Object.keys(baseline.jumps).sort()).toEqual([...FORMATS].sort());
+  });
 });
 
 // ---------------------------------------------------------------- the checks
