@@ -1374,46 +1374,6 @@
   },
   {
     "batch": "rulings-sample-1",
-    "case": "urtica-cipher#1",
-    "observations": [
-      {
-        "key": "::legal(advance)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::counters(Urtica Cipher,advancement)",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "::corp.credits",
-        "expected": 4,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.1.8f",
-    "area": "fidelity",
-    "note": "An ability that lets a card be advanced is active while the card is unrezzed. The engine never offers to advance Urtica Cipher (its card data has no 'can be advanced' flag)"
-  },
-  {
-    "batch": "rulings-sample-1",
-    "case": "weyland-consortium-built-to-last#1",
-    "observations": [
-      {
-        "key": "first::corp.credits",
-        "expected": 6,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.1.8f",
-    "area": "fidelity",
-    "note": "The position advances Urtica Cipher, which the engine cannot advance (see urtica-cipher#1), so the identity's 2 credits for a first advance are not reached here. CR 9.6.6a.ex1 covers the same ruling with Ice Wall and agrees"
-  },
-  {
-    "batch": "rulings-sample-1",
     "case": "weyland-consortium-built-to-last#2",
     "observations": [
       {
@@ -1811,36 +1771,6 @@
     "rule": "1.2.2",
     "note": "Same root as ansel-1-0#3: after Ansel 1.0's third subroutine the engine still offers Carnivore, because access_trash_from_grip in src/legality/candidatePending.ts skips the stealOrTrashBlocked check.",
     "area": "area 8"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "clearinghouse#1",
-    "observations": [
-      {
-        "key": "::legal(advance)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::counters(Clearinghouse,advancement)",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "::corp.credits",
-        "expected": 4,
-        "engine": 5
-      },
-      {
-        "key": "::corp.clicks",
-        "expected": 2,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.1.8f",
-    "note": "'You can advance this asset' lets Clearinghouse be advanced while unrezzed (the same cause as urtica-cipher#1). The card model has no can-advance declaration, so canAdvance (src/effects/counters/counterKinds.ts) is false and the engine never offers the advance.",
-    "area": "fidelity"
   },
   {
     "batch": "rulings-sample-2",

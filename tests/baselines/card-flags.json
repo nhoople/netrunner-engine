@@ -1,5 +1,5 @@
 {
-  "cardsPin": "v1.148.2",
+  "cardsPin": "v1.148.3",
   "counts": {
     "cardDefFlags": 604,
     "cardDefBoolean": 334,
@@ -2278,7 +2278,7 @@
       "cardDef": "other",
       "schema": "oneOf",
       "flag": false,
-      "cardCount": 53,
+      "cardCount": 55,
       "setVia": [
         "declaration"
       ],
@@ -9481,12 +9481,16 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 4,
+      "cardCount": 8,
       "cards": [
+        "cerebral-overwriter",
+        "chekist-scion",
         "city-works-project",
         "edge-of-world",
+        "mr-hendrik",
         "prisec",
-        "toshiyuki-sakai"
+        "toshiyuki-sakai",
+        "urtica-cipher"
       ],
       "setVia": [
         "declaration"
