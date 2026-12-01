@@ -20,7 +20,7 @@
     {
       "format": "startup",
       "deckSeed": 27,
-      "step": 53,
+      "step": 49,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
       "detail": "corp:mycoweb:21 (Mycoweb) is in corp:rd and in no zone list"
@@ -108,7 +108,7 @@
     {
       "format": "startup",
       "deckSeed": 111,
-      "step": 71,
+      "step": 83,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
       "detail": "corp:esca:8 (Esca) is in corp:rd and in no zone list"
@@ -171,14 +171,6 @@
     },
     {
       "format": "startup",
-      "deckSeed": 166,
-      "step": 177,
-      "code": "NO_ZONE",
-      "recorded": "2026-11-28",
-      "detail": "corp:palisade:26 (Palisade) is in corp:rd and in no zone list"
-    },
-    {
-      "format": "startup",
       "deckSeed": 169,
       "step": 30,
       "code": "REFUSED",
@@ -188,10 +180,10 @@
     {
       "format": "startup",
       "deckSeed": 186,
-      "step": 191,
+      "step": 185,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:phat-gioan-baotixita:26 (Phật Gioan Baotixita) is in corp:rd and in no zone list"
+      "detail": "corp:diviner:4 (Diviner) is in corp:rd and in no zone list"
     },
     {
       "format": "startup",
@@ -323,14 +315,6 @@
     },
     {
       "format": "core",
-      "deckSeed": 144,
-      "step": 178,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
-    },
-    {
-      "format": "core",
       "deckSeed": 153,
       "step": 23,
       "code": "REFUSED",
@@ -388,7 +372,7 @@
     {
       "format": "core",
       "deckSeed": 186,
-      "step": 91,
+      "step": 70,
       "code": "REFUSED",
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
@@ -451,6 +435,14 @@
     },
     {
       "format": "standard",
+      "deckSeed": 31,
+      "step": 155,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-01",
+      "detail": "corp:cultivate:6 (Cultivate) is in corp:rd and in no zone list"
+    },
+    {
+      "format": "standard",
       "deckSeed": 38,
       "step": 143,
       "code": "NO_ZONE",
@@ -491,6 +483,14 @@
     },
     {
       "format": "standard",
+      "deckSeed": 63,
+      "step": 124,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-01",
+      "detail": "runner has -1 credits"
+    },
+    {
+      "format": "standard",
       "deckSeed": 74,
       "step": 72,
       "code": "NO_ZONE",
@@ -528,14 +528,6 @@
       "code": "OFF_BOARD_HOSTED",
       "recorded": "2026-11-28",
       "detail": "runner:hush:18 (Hush) is in runner:grip with hostId corp:pulse:35"
-    },
-    {
-      "format": "standard",
-      "deckSeed": 85,
-      "step": 131,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Insufficient credits for install cost."
     },
     {
       "format": "standard",
@@ -620,10 +612,10 @@
     {
       "format": "standard",
       "deckSeed": 157,
-      "step": 162,
+      "step": 194,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:tocsin:43 (Tocsin) is in corp:rd and in no zone list"
+      "detail": "corp:sleipnir:38 (Sleipnir) is in corp:rd and in no zone list"
     },
     {
       "format": "standard",
@@ -640,14 +632,6 @@
       "code": "REFUSED",
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
-    },
-    {
-      "format": "standard",
-      "deckSeed": 187,
-      "step": 138,
-      "code": "NO_ZONE",
-      "recorded": "2026-11-28",
-      "detail": "corp:stoke-the-embers:28 (Stoke the Embers) is in corp:rd and in no zone list"
     },
     {
       "format": "standard",
@@ -771,14 +755,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 38,
-      "step": 98,
-      "code": "NO_ZONE",
-      "recorded": "2026-11-28",
-      "detail": "runner:ubax:40 (Ubax) is in runner:stack and in no zone list"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 42,
       "step": 196,
       "code": "MULTIPLE_ZONES",
@@ -856,14 +832,6 @@
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
       "detail": "corp:preemptive-action:28 (Preemptive Action) is in corp:play-area, removed-from-game"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 92,
-      "step": 108,
-      "code": "MULTIPLE_ZONES",
-      "recorded": "2026-11-28",
-      "detail": "runner:networking:15 (Networking) is in runner:grip, runner:play-area"
     },
     {
       "format": "eternal",
@@ -963,6 +931,14 @@
     },
     {
       "format": "eternal",
+      "deckSeed": 115,
+      "step": 125,
+      "code": "REFUSED",
+      "recorded": "2026-12-01",
+      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation."
+    },
+    {
+      "format": "eternal",
       "deckSeed": 118,
       "step": 26,
       "code": "REFUSED",
@@ -987,14 +963,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 121,
-      "step": 156,
-      "code": "MULTIPLE_ZONES",
-      "recorded": "2026-11-28",
-      "detail": "corp:labyrinthine-servers:24 (Labyrinthine Servers) is in corp:archives, corp:set-aside"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 123,
       "step": 153,
       "code": "NO_ZONE",
@@ -1016,6 +984,14 @@
       "code": "REFUSED",
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 128,
+      "step": 123,
+      "code": "MULTIPLE_ZONES",
+      "recorded": "2026-12-01",
+      "detail": "corp:genotyping:18 (Genotyping) is in corp:play-area, removed-from-game"
     },
     {
       "format": "eternal",
@@ -1059,14 +1035,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 149,
-      "step": 198,
-      "code": "MULTIPLE_ZONES",
-      "recorded": "2026-11-28",
-      "detail": "corp:preemptive-action:25 (Preemptive Action) is in corp:play-area, removed-from-game"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 157,
       "step": 160,
       "code": "REFUSED",
@@ -1083,27 +1051,11 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 165,
-      "step": 96,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Apex: Invasive Predator cannot install non-virtual resources."
-    },
-    {
-      "format": "eternal",
       "deckSeed": 168,
       "step": 33,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
       "detail": "runner:stowaway:34 (Stowaway) is in runner:stack and in no zone list"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 173,
-      "step": 134,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Apex: Invasive Predator cannot install non-virtual resources."
     },
     {
       "format": "eternal",
@@ -1124,7 +1076,7 @@
     {
       "format": "eternal",
       "deckSeed": 182,
-      "step": 56,
+      "step": 98,
       "code": "REFUSED",
       "recorded": "2026-11-28",
       "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
