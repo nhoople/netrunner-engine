@@ -14,7 +14,6 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
-  getPublicView,
   legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
@@ -50,6 +49,7 @@ import {
   toCorpTurn,
   toHand,
 } from "../../rulings/rulings-helpers.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -80,7 +80,7 @@ function firstAccess(s: GameState): Action {
 }
 
 function seen(s: GameState, viewer: Viewer): string {
-  return JSON.stringify(getPublicView(s, viewer));
+  return JSON.stringify(engineIdView(s, viewer));
 }
 
 /** The Runner runs R&D with two cards on top; stops at the first access. */
@@ -118,14 +118,14 @@ describe("the run in each seat's view (CR 7.1.2, 4.1.5)", () => {
     const s = rdAccess();
     const accessing = s.run!.accessingCardId!;
     expect(s.corp.deck).toContain(accessing);
-    const corp = getPublicView(s, "corp");
+    const corp = engineIdView(s, "corp");
     expect(corp.run?.accessingCardId).toBeNull();
     expect(corp.run?.accessedCardIds).toEqual([null]);
     for (const id of s.corp.deck) {
       expect(seen(s, "corp")).not.toContain(`"${id}"`);
     }
     // The Runner accesses it and sees it (CR 7.1.2).
-    expect(getPublicView(s, "runner").run?.accessingCardId).toBe(accessing);
+    expect(engineIdView(s, "runner").run?.accessingCardId).toBe(accessing);
     expect(canSeeCard(s, accessing, "runner")).toBe(true);
     expect(canSeeCard(s, accessing, "corp")).toBe(false);
   });
@@ -137,7 +137,7 @@ describe("the run in each seat's view (CR 7.1.2, 4.1.5)", () => {
     expect(s.run?.accessingCardId ?? null).toBeNull();
     expect(s.corp.hand).toContain(first);
     expect(runnerSeesAccessedCard(s, first)).toBe(true);
-    expect(getPublicView(s, "runner").run?.accessedCardIds).toContain(first);
+    expect(engineIdView(s, "runner").run?.accessedCardIds).toContain(first);
     // Neither seen by the spectator nor turned faceup (CR 4.6.3, 10.2.2a).
     expect(s.cards[first]!.faceup).toBe(false);
     expect(canSeeCard(s, first, "spectator")).toBe(false);
@@ -146,10 +146,10 @@ describe("the run in each seat's view (CR 7.1.2, 4.1.5)", () => {
   it("the spectator does not see the HQ card the Runner is accessing, not even its id (CR 7.1.2, 10.2.2a)", () => {
     const s = accessFromHq(hqBreach(), "hq-a");
     const accessing = s.run!.accessingCardId!;
-    expect(getPublicView(s, "spectator").run?.accessingCardId).toBeNull();
+    expect(engineIdView(s, "spectator").run?.accessingCardId).toBeNull();
     expect(seen(s, "spectator")).not.toContain(accessing);
     // The Corp may look at it too, outside R&D (CR 7.1.2).
-    expect(getPublicView(s, "corp").run?.accessingCardId).toBe(accessing);
+    expect(engineIdView(s, "corp").run?.accessingCardId).toBe(accessing);
   });
 
   it("a card the Runner accesses in HQ is not turned faceup, so the spectator does not see it while its choice is open (Snare!; CR 7.1.2, 4.6.3)", () => {
@@ -223,7 +223,7 @@ describe("ids a viewer may not hold (CR 4.1.5, 10.2.2a)", () => {
     setIdentity(s, "corp", "harishchandra-ent-where-youre-the-star");
     toHand(s, "runner", "sure-gamble", "sg-1");
     s.runner.tags = 1;
-    const corp = getPublicView(s, "corp");
+    const corp = engineIdView(s, "corp");
     expect(corp.opponent.revealedHand).toContain("sg-1");
     expect(canSeeCard(s, "sg-1", "corp")).toBe(true);
     s.runner.tags = 0;
@@ -233,7 +233,7 @@ describe("ids a viewer may not hold (CR 4.1.5, 10.2.2a)", () => {
   it("the engine's own log is not part of any view (CR 10.2.2a)", () => {
     const s = rdAccess();
     for (const viewer of ["corp", "runner", "spectator"] as const) {
-      expect("log" in getPublicView(s, viewer)).toBe(false);
+      expect("log" in engineIdView(s, viewer)).toBe(false);
     }
   });
 });
@@ -274,7 +274,7 @@ describe("reveals, looks and exposes are recorded as such (CR 1.21.2–1.21.4)",
     );
     expect(s.looks?.at(-1)?.by).toBe("corp");
     expect(s.pendingChoice?.look).toBe(true);
-    const corp = getPublicView(s, "corp").pendingChoice!;
+    const corp = engineIdView(s, "corp").pendingChoice!;
     expect(corp.options.map((option) => option.id)).toEqual([
       "rd-1",
       "rd-2",
@@ -401,7 +401,7 @@ describe("choices over hidden cards (CR 1.21.2, 8.7.1a, 10.2.2b)", () => {
         }),
       ],
     };
-    const runner = getPublicView(s, "runner").pendingEffectContinuation;
+    const runner = engineIdView(s, "runner").pendingEffectContinuation;
     expect(runner?.effects).toEqual([]);
     expect(seen(s, "runner")).not.toContain("rd-1");
   });
@@ -416,7 +416,7 @@ describe("Subliminal Messaging's private offer (decided 2026-11-21)", () => {
   }
 
   function runnerSees(s: GameState) {
-    const view = getPublicView(s, "runner");
+    const view = engineIdView(s, "runner");
     return {
       timingKey: view.timingKey,
       handCount: view.opponent.handCount,
@@ -433,7 +433,7 @@ describe("Subliminal Messaging's private offer (decided 2026-11-21)", () => {
     expect(offer.pendingChoice?.chooser).toBe("corp");
     expect(other.pendingChoice?.chooser).toBe("corp");
     expect(runnerSees(other)).toEqual(runnerSees(offer));
-    expect(getPublicView(other, "runner").pendingChoice).toBeNull();
+    expect(engineIdView(other, "runner").pendingChoice).toBeNull();
   });
 
   it("the Corp weighs Subliminal Messaging's offer when its turn begins, before its mandatory draw, and then draws once (CR 9.6.9, 5.3.2)", () => {

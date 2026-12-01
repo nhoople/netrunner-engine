@@ -25,11 +25,11 @@ import {
   createInitialState,
   evalEffect,
   getCardDef,
-  getPublicView,
   instantiateCard,
   playEffectFromCard,
 } from "../../../src/index.js";
 import type { Action, Effect, GameState } from "../../../src/index.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -130,7 +130,7 @@ const choose = (s: GameState, optionId: string): GameState =>
 
 /** The pending choice as the given seat reads it. */
 function seen(s: GameState, side: "corp" | "runner"): string {
-  return JSON.stringify(getPublicView(s, side).pendingChoice);
+  return JSON.stringify(engineIdView(s, side).pendingChoice);
 }
 
 /** Ids and titles of the cards in, or taken from, either deck. */
@@ -158,19 +158,19 @@ describe("looking at cards", () => {
       expect(runner).not.toContain(`"${card.id}"`);
     }
     expect(
-      getPublicView(s, "runner").pendingChoice?.options.map((o) => o.label),
+      engineIdView(s, "runner").pendingChoice?.options.map((o) => o.label),
     ).toEqual([
       "Place a looked card on R&D next",
       "Place a looked card on R&D next",
       "Place a looked card on R&D next",
     ]);
     // The record of the look is the looker's alone, and the cards are not faceup.
-    expect(titles(getPublicView(s, "corp").looks)).toEqual([
+    expect(titles(engineIdView(s, "corp").looks)).toEqual([
       "Hedge Fund",
       "Ice Wall",
       "PAD Campaign",
     ]);
-    expect(getPublicView(s, "runner").looks).toEqual([]);
+    expect(engineIdView(s, "runner").looks).toEqual([]);
     expect(s.reveals ?? []).toEqual([]);
     for (const id of ["rd-0", "rd-1", "rd-2"]) {
       expect(s.cards[id]?.lookedBy).toBe("corp");
@@ -208,12 +208,12 @@ describe("looking at cards", () => {
       expect(corp).not.toContain(card.title);
       expect(corp).not.toContain(`"${card.id}"`);
     }
-    expect(titles(getPublicView(s, "runner").looks)).toEqual([
+    expect(titles(engineIdView(s, "runner").looks)).toEqual([
       "Hedge Fund",
       "Ice Wall",
       "PAD Campaign",
     ]);
-    expect(getPublicView(s, "corp").looks).toEqual([]);
+    expect(engineIdView(s, "corp").looks).toEqual([]);
   });
 
   it("has the named player look when the source belongs to the other one", () => {
@@ -221,11 +221,11 @@ describe("looking at cards", () => {
     const s = board();
     doKind(s, "src-r", "look_top_n_rd_arrange", { n: 2, looker: "corp" });
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(titles(getPublicView(s, "corp").looks)).toEqual([
+    expect(titles(engineIdView(s, "corp").looks)).toEqual([
       "Hedge Fund",
       "Ice Wall",
     ]);
-    expect(getPublicView(s, "runner").looks).toEqual([]);
+    expect(engineIdView(s, "runner").looks).toEqual([]);
     expect(seen(s, "runner")).not.toContain("Hedge Fund");
     const arranged = choose(choose(s, "rd-arrange:rd-1"), "rd-arrange:rd-0");
     expect(arranged.turn.rdLooker).toBeUndefined();
@@ -242,7 +242,7 @@ describe("looking at cards", () => {
       doKind(s, "src-c", kind);
       expect(seen(s, "corp"), kind).toContain("Hedge Fund");
       expect(seen(s, "runner"), kind).not.toContain("Hedge Fund");
-      expect(titles(getPublicView(s, "corp").looks), kind).toEqual([
+      expect(titles(engineIdView(s, "corp").looks), kind).toEqual([
         "Hedge Fund",
       ]);
       expect(s.log.join("\n"), kind).not.toContain("Hedge Fund");
@@ -254,16 +254,16 @@ describe("looking at cards", () => {
     const s = board();
     doKind(s, "src-r", "look_top_1_rd");
     expect(s.pendingChoice).toBeFalsy();
-    expect(titles(getPublicView(s, "runner").looks)).toEqual(["Hedge Fund"]);
-    expect(getPublicView(s, "corp").looks).toEqual([]);
+    expect(titles(engineIdView(s, "runner").looks)).toEqual(["Hedge Fund"]);
+    expect(engineIdView(s, "corp").looks).toEqual([]);
     expect(s.log.join("\n")).not.toContain("Hedge Fund");
 
     const stack = board();
     doKind(stack, "src-r", "look_at_top_of_stack");
-    expect(titles(getPublicView(stack, "runner").looks)).toEqual([
+    expect(titles(engineIdView(stack, "runner").looks)).toEqual([
       "Sure Gamble",
     ]);
-    expect(getPublicView(stack, "corp").looks).toEqual([]);
+    expect(engineIdView(stack, "corp").looks).toEqual([]);
   });
 
   it("does not show the Corp a card in the stack, whatever its faceup flag says (CR 1.21.1a)", () => {
@@ -345,12 +345,12 @@ describe("looks whose kind is not named for looking", () => {
       expect(corp).not.toContain(`"${id}"`);
       expect(corp).not.toContain(s.cards[id]!.title);
     }
-    expect(titles(getPublicView(s, "runner").looks)).toEqual([
+    expect(titles(engineIdView(s, "runner").looks)).toEqual([
       "Hedge Fund",
       "Ice Wall",
       "PAD Campaign",
     ]);
-    expect(getPublicView(s, "corp").looks).toEqual([]);
+    expect(engineIdView(s, "corp").looks).toEqual([]);
 
     // The Runner saw the card it trashes, so it is faceup in Archives
     // (CR 4.4.6b). The other two go back unseen by the Corp.
@@ -367,12 +367,12 @@ describe("looks whose kind is not named for looking", () => {
   it("shows the top 3 cards of R&D to the Corp alone for Accelerated Diagnostics (CR 1.21.2, CR 4.4.6b)", () => {
     let s = board();
     doKind(s, "src-c", "accelerated_diagnostics");
-    expect(titles(getPublicView(s, "corp").looks)).toEqual([
+    expect(titles(engineIdView(s, "corp").looks)).toEqual([
       "Hedge Fund",
       "Ice Wall",
       "PAD Campaign",
     ]);
-    expect(getPublicView(s, "runner").looks).toEqual([]);
+    expect(engineIdView(s, "runner").looks).toEqual([]);
     expect(seen(s, "corp")).toContain("Play Hedge Fund");
     expect(seen(s, "runner")).not.toContain("Hedge Fund");
     // The Corp plays Hedge Fund. The two it did not play are trashed
@@ -499,7 +499,7 @@ describe("revealing cards", () => {
       "Diesel",
       "Gordian Blade",
     ]);
-    expect(titles(getPublicView(inject, "corp").reveals)).toEqual(
+    expect(titles(engineIdView(inject, "corp").reveals)).toEqual(
       titles(inject.reveals),
     );
 
@@ -559,7 +559,7 @@ describe("revealing cards", () => {
     // Revealed until the ability finishes (CR 1.21.6); then the Runner's
     // board shows an unrezzed card with no title.
     const title = () =>
-      getPublicView(s, "runner")
+      engineIdView(s, "runner")
         .servers.flatMap((server) => server.root)
         .find((entry) => entry.id === "pad-1")?.title;
     expect(title()).toBe("PAD Campaign");
@@ -575,7 +575,7 @@ describe("revealing cards", () => {
     const title = s.cards["st-0"]!.title;
     expect(titles(s.reveals)).toEqual([title]);
     // The reveal is in the record. The board does not show the card.
-    const { reveals: _record, ...rest } = getPublicView(s, "corp");
+    const { reveals: _record, ...rest } = engineIdView(s, "corp");
     expect(JSON.stringify(rest)).not.toContain(title);
     expect(JSON.stringify(rest)).not.toContain(`"st-0"`);
   });
@@ -591,8 +591,8 @@ describe("revealing cards", () => {
     // The Corp arranges. The Runner, whose event it is, sees nothing yet.
     expect(t.pendingChoice?.chooser).toBe("corp");
     expect(seen(t, "runner")).not.toContain("Hedge Fund");
-    expect(getPublicView(t, "runner").looks).toEqual([]);
-    expect(titles(getPublicView(t, "corp").looks)).toEqual([
+    expect(engineIdView(t, "runner").looks).toEqual([]);
+    expect(titles(engineIdView(t, "corp").looks)).toEqual([
       "Hedge Fund",
       "Ice Wall",
       "PAD Campaign",

@@ -3,7 +3,7 @@
  * set-aside (4.8), and bad publicity fund (10.6.2).
  */
 import { describe, expect, it } from "vitest";
-import { createGame, getPublicView } from "../../../src/api/library.js";
+import { createGame } from "../../../src/api/library.js";
 import { createShortGameState } from "../../../src/cards/shortGame.js";
 import { instantiateCard } from "../../../src/cards/instantiateCard.js";
 import { removeCardFromCurrentZone } from "../../../src/state/turnAndActions/scoring.js";
@@ -13,6 +13,7 @@ import {
   isPlayAreaZone,
   playAreaCardIds,
 } from "../../../src/state/zones.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 describe("play area zones (CR 4.6)", () => {
   it("treats hosted zones as play area", () => {
@@ -70,7 +71,7 @@ describe("getPublicView open locations", () => {
     state.cards[aside.id] = aside;
     state.runner.setAside = [aside.id];
 
-    const corpView = getPublicView(state, "corp");
+    const corpView = engineIdView(state, "corp");
     expect(corpView.badPublicityFund).toBe(3);
     expect(corpView.self.playArea.map((c) => c.id)).toContain(lockdown.id);
     expect(corpView.self.playArea[0]?.title).toBe(lockdown.title);
@@ -82,7 +83,7 @@ describe("getPublicView open locations", () => {
     expect(hqIce?.hostedCards.map((h) => h.id)).toContain(daemon.id);
     expect(hqIce?.hostedCards[0]?.title).toBe(daemon.title);
 
-    const runnerView = getPublicView(state, "runner");
+    const runnerView = engineIdView(state, "runner");
     expect(runnerView.badPublicityFund).toBe(3);
     expect(runnerView.opponent.playArea.map((c) => c.id)).toContain(
       lockdown.id,
@@ -104,10 +105,10 @@ describe("getPublicView open locations", () => {
     state.cards[aside.id] = aside;
     state.runner.setAside = [aside.id];
 
-    const runnerView = getPublicView(state, "runner");
+    const runnerView = engineIdView(state, "runner");
     expect(runnerView.setAside[0]?.title).toBe(aside.title);
 
-    const corpView = getPublicView(state, "corp");
+    const corpView = engineIdView(state, "corp");
     expect(corpView.setAside[0]?.id).toBe(aside.id);
     expect(corpView.setAside[0]?.title).toBeNull();
   });
@@ -129,7 +130,7 @@ describe("getPublicView open locations", () => {
     expect(c.setAsideGroupId).toBeTruthy();
     expect(c.setAsideGroupId).not.toBe(a.setAsideGroupId);
 
-    const corpView = getPublicView(state, "corp");
+    const corpView = engineIdView(state, "corp");
     const byId = Object.fromEntries(
       corpView.setAside.map((card) => [card.id, card]),
     );

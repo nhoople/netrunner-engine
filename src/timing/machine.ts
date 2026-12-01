@@ -4,6 +4,7 @@ import type { RuleCite } from "../state/types/restrictions.js";
 import { maybeFireFirstEmptyGripTriggers } from "../state/damageAndPrevention/damage.js";
 import { STEPS, cursorFrom, type TimingStepDef } from "./graph.js";
 import { noteVacuousFullBreak } from "./vacuousBreak.js";
+import { settleObjects } from "../state/zones.js";
 import { currentWindow } from "../cards/stubs.js";
 import {
   checkpointAfterAccess,
@@ -166,8 +167,17 @@ export function resolveAndAdvance(state: GameState): void {
   autoWalk(state);
 }
 
-/** Advance through auto and branch nodes without player input. */
+/**
+ * Advance through auto and branch nodes without player input. Where it
+ * stops, cards that changed zones are noted as new objects (CR 1.12.1), so
+ * no view taken after the walk names a moved card as its old object.
+ */
 export function autoWalk(state: GameState): void {
+  walkAutoSteps(state);
+  settleObjects(state);
+}
+
+function walkAutoSteps(state: GameState): void {
   for (let i = 0; i < MAX_AUTO; i++) {
     if (
       state.pendingChoice ||

@@ -13,7 +13,6 @@ import {
   crDataPresent,
   enterStep,
   evalEffect,
-  getPublicView,
   instantiateCard,
   occurCheckpoint,
   CR,
@@ -29,6 +28,7 @@ import {
 import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -188,8 +188,8 @@ describe("CR examples, chapter 8", () => {
     );
     if (!looked.ok) throw new Error(looked.error);
     expect(s.log.join("\n")).not.toContain("Alpha");
-    const runner = getPublicView(s, "runner");
-    const corp = getPublicView(s, "corp");
+    const runner = engineIdView(s, "runner");
+    const corp = engineIdView(s, "corp");
     const runnerLabels =
       runner.pendingChoice?.options.map((option) => option.label).join("\n") ??
       "";

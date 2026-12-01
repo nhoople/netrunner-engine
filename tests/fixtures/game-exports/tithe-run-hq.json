@@ -1199,7 +1199,7 @@
   ],
   "failures": [],
   "final": {
-    "stateHash": "dd376b6c8a43d2802cd7267228edcc7719e7c72b7eabee12f674ff8ea974b31c",
+    "stateHash": "48ad2866b9f2b7ce6b298705c45155325360660580ecf958122c09f53b441791",
     "timingKey": "runner.takeAction",
     "turnNumber": 2,
     "activeSide": "runner",

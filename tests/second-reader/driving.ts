@@ -6,12 +6,7 @@
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
-import {
-  applyAction,
-  cloneState,
-  getPublicView,
-  legalActions,
-} from "../../src/index.js";
+import { applyAction, cloneState, legalActions } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { approachedIceId } from "../../src/actions/rez.js";
@@ -22,6 +17,7 @@ import {
 } from "../../src/state/access/candidateZones.js";
 import { accepts, offered, accessCard } from "./harness.js";
 import type { Report } from "./harness.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 export type Driver = (r: Report) => void;
 
@@ -296,7 +292,7 @@ export function runnerSees(s: GameState, cardId: string): boolean {
     if (o.id === cardId && typeof o.title === "string") named = true;
     Object.values(o).forEach(walk);
   };
-  walk(getPublicView(s, "runner"));
+  walk(engineIdView(s, "runner"));
   return named;
 }
 

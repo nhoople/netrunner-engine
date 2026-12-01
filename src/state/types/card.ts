@@ -18,6 +18,16 @@ import type { CardType, Side, ZoneId } from "./shared.js";
 export interface CardInstance
   extends CardTriggerHooks, CardCostsAndRequirements {
   id: string;
+  /**
+   * How many times this card has changed zones: each move makes it a new
+   * object (CR 1.12.1). Moves between locations of one zone, such as from
+   * one server to another in the play area, do not count (CR 4.1.7, 4.6.1).
+   * Written only by `zones.ts` (`moveCard`, `settleObjects`); a seat's
+   * view names the card by a ref built from it (`visibility/seatRefs.ts`).
+   */
+  objectNumber?: number;
+  /** The zone this object is in, play area as one (`objectZoneOf`). */
+  objectZone?: string;
   /** Definition id from card data (stable across instances). */
   defId?: string;
   title: string;

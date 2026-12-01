@@ -18,7 +18,6 @@ import {
   crDataPresent,
   evalEffect,
   getCardDef,
-  getPublicView,
 } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
@@ -90,6 +89,7 @@ import {
 import { enhancedLoginProtocolClick } from "../../src/state/continuous/currents.js";
 import { enterLingeringPlayArea } from "../../src/state/zones.js";
 import { traceBaseBonus } from "../../src/state/cardFlags/staticFlags.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -1266,7 +1266,7 @@ describe("The Foundry: Refining the Process", () => {
 
 describe("What the other seat sees in these choices", () => {
   const runnerView = (s: GameState) =>
-    JSON.stringify(getPublicView(s, "runner").pendingChoice?.options);
+    JSON.stringify(engineIdView(s, "runner").pendingChoice?.options);
 
   it("Eliza's Toybox: the Runner sees the same choice whether or not an unrezzed agenda is installed (CR 10.2.2a)", () => {
     const board = (withAgenda: boolean) => {
@@ -1314,7 +1314,7 @@ describe("What the other seat sees in these choices", () => {
       "it-1",
       instructions("independent-thinking", (a) => a.class === "play"),
     );
-    const corpView = JSON.stringify(getPublicView(s, "corp").pendingChoice);
+    const corpView = JSON.stringify(engineIdView(s, "corp").pendingChoice);
     expect(corpView).not.toContain("Femme Fatale");
   });
 });

@@ -15,7 +15,6 @@ import {
   enterStep,
   evalEffect,
   fx,
-  getPublicView,
   instantiateCard,
   CR,
   boostTrace,
@@ -43,6 +42,7 @@ import {
 } from "../../src/state/keywordsAndCredits/keywords.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -232,7 +232,7 @@ describe("CR examples, chapter 10", () => {
     expect(installed.corp.hand.map((id) => installed.cards[id]?.title)).toEqual(
       ["Braintrust", "Snare!"],
     );
-    const runnerView = getPublicView(installed, "runner");
+    const runnerView = engineIdView(installed, "runner");
     const hidden = runnerView.servers.find(
       (server) => server.id === "remote-1",
     );
@@ -254,8 +254,8 @@ describe("CR examples, chapter 10", () => {
     state.cards[femme.id] = femme;
     state.runner.installed = [femme.id];
 
-    const corp = getPublicView(state, "corp");
-    const runner = getPublicView(state, "runner");
+    const corp = engineIdView(state, "corp");
+    const runner = engineIdView(state, "runner");
     expect(corp.opponent.chosenIce).toEqual([
       { cardId: femme.id, iceId: ice.id },
     ]);

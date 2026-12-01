@@ -3,9 +3,9 @@ import {
   assertPinnedTag,
   crDataPresent,
   createGame,
-  getPublicView,
   instantiateCard,
 } from "../../../src/index.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -35,10 +35,10 @@ describe("public view advancement counters", () => {
       root: ["ht-1"],
     };
 
-    const corp = getPublicView(state, "corp").servers.find(
+    const corp = engineIdView(state, "corp").servers.find(
       (server) => server.id === "remote-1",
     );
-    const runner = getPublicView(state, "runner").servers.find(
+    const runner = engineIdView(state, "runner").servers.find(
       (server) => server.id === "remote-1",
     );
     expect(corp?.root[0]).toMatchObject({

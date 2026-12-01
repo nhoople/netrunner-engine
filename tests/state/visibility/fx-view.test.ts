@@ -17,7 +17,6 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
-  getPublicView,
   legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
@@ -41,6 +40,7 @@ import {
 } from "../../rulings/rulings-helpers.js";
 import { openReactionWindow } from "../../../src/state/triggers/pendingAbilities.js";
 import { hostCard } from "../../../src/state/hostingAndTrash/host.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -57,7 +57,7 @@ function subliminalInArchives(s: GameState, id: string, faceup = false) {
 
 /** The seat's view, as hosts send it. */
 function seen(s: GameState, side: Side): string {
-  return JSON.stringify(getPublicView(s, side));
+  return JSON.stringify(engineIdView(s, side));
 }
 
 function pendingSources(view: PublicView): string[] {
@@ -85,7 +85,7 @@ describe("pending abilities in each seat's view", () => {
       "sm-1",
       "sm-2",
     ]);
-    const runner = getPublicView(s, "runner");
+    const runner = engineIdView(s, "runner");
     expect(pendingSources(runner)).toEqual(["pad-1"]);
     const text = seen(s, "runner");
     expect(text).not.toMatch(/subliminal/i);
@@ -101,8 +101,8 @@ describe("pending abilities in each seat's view", () => {
       s.pendingAbilities.map((p) => p.id),
       null,
     );
-    const corpWindow = getPublicView(s, "corp").reactionStack.at(-1);
-    const runnerWindow = getPublicView(s, "runner").reactionStack.at(-1);
+    const corpWindow = engineIdView(s, "corp").reactionStack.at(-1);
+    const runnerWindow = engineIdView(s, "runner").reactionStack.at(-1);
     expect(corpWindow?.pendingInstanceIds).toHaveLength(3);
     const pad = s.pendingAbilities.find((p) => p.sourceId === "pad-1")!;
     expect(runnerWindow?.pendingInstanceIds).toEqual([pad.id]);
@@ -110,7 +110,7 @@ describe("pending abilities in each seat's view", () => {
 
   it("the Corp sees every pending ability it controls, from facedown Archives cards too (CR 4.4.6c)", () => {
     const s = threePending();
-    const corp = getPublicView(s, "corp");
+    const corp = engineIdView(s, "corp");
     expect(pendingSources(corp)).toEqual(["pad-1", "sm-1", "sm-2"]);
     const offer = corp.pendingAbilities.find((p) => p.sourceId === "sm-1");
     expect(offer?.abilityKey).toBe("subliminal-messaging-return");
@@ -120,8 +120,8 @@ describe("pending abilities in each seat's view", () => {
   it("the Runner does not see the Corp choose which pending ability to trigger when one comes from a facedown card (CR 9.2.8d, 10.2.2a)", () => {
     const s = threePending();
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(getPublicView(s, "corp").pendingChoice?.options).toHaveLength(3);
-    expect(getPublicView(s, "runner").pendingChoice).toBeNull();
+    expect(engineIdView(s, "corp").pendingChoice?.options).toHaveLength(3);
+    expect(engineIdView(s, "runner").pendingChoice).toBeNull();
   });
 
   it("a pending ability from a faceup card in Archives is open to the Runner (CR 4.4.6c, 10.2.3a)", () => {
@@ -129,7 +129,7 @@ describe("pending abilities in each seat's view", () => {
     subliminalInArchives(s, "sm-1", true);
     subliminalInArchives(s, "sm-2", true);
     s = toCorpTurn(s);
-    const runner = getPublicView(s, "runner");
+    const runner = engineIdView(s, "runner");
     expect(pendingSources(runner)).toEqual(["sm-1", "sm-2"]);
     expect(runner.pendingChoice?.options).toHaveLength(2);
   });
@@ -148,10 +148,10 @@ describe("pending abilities in each seat's view", () => {
       windowId: null,
       payload: { kind: "stored_conditional", effectKey: "onTurnBegin" },
     });
-    const runner = getPublicView(s, "runner");
+    const runner = engineIdView(s, "runner");
     expect(runner.pendingAbilities).toEqual([]);
     expect(JSON.stringify(runner)).not.toContain("pa-test");
-    const corp = getPublicView(s, "corp").pendingAbilities;
+    const corp = engineIdView(s, "corp").pendingAbilities;
     expect(corp[0]?.abilityKey).toBe("on-turn-begin");
   });
 
@@ -172,7 +172,7 @@ describe("pending abilities in each seat's view", () => {
         },
       ],
     };
-    expect(getPublicView(s, "runner").pendingChoice?.options).toHaveLength(1);
+    expect(engineIdView(s, "runner").pendingChoice?.options).toHaveLength(1);
   });
 
   it("while the Runner accesses a facedown card from HQ, the Corp's choice from that card stays open to the Runner (CR 7.1.2, 10.2.3b)", () => {
@@ -183,7 +183,7 @@ describe("pending abilities in each seat's view", () => {
     s = must(s, { type: "basic_run", serverId: "hq" });
     s = drive(s, () => false);
     expect(s.pendingChoice?.sourceId).toBe("sn-1");
-    expect(getPublicView(s, "runner").pendingChoice?.sourceId).toBe("sn-1");
+    expect(engineIdView(s, "runner").pendingChoice?.sourceId).toBe("sn-1");
     // A payload that names the accessed card stays too (CR 7.1.2).
     s.pendingAbilities.push({
       id: "pa-test",
@@ -196,7 +196,7 @@ describe("pending abilities in each seat's view", () => {
       windowId: null,
       payload: { kind: "on_corp_draw_card", drawnCardId: "sn-1" },
     });
-    const runner = getPublicView(s, "runner").pendingAbilities;
+    const runner = engineIdView(s, "runner").pendingAbilities;
     expect(runner.at(-1)?.payload).toEqual({
       kind: "on_corp_draw_card",
       drawnCardId: "sn-1",
@@ -218,8 +218,8 @@ describe("pending abilities in each seat's view", () => {
       independentOfSource: false,
       windowId: null,
     });
-    expect(getPublicView(s, "runner").pendingAbilities).toEqual([]);
-    expect(getPublicView(s, "corp").pendingAbilities).toHaveLength(1);
+    expect(engineIdView(s, "runner").pendingAbilities).toEqual([]);
+    expect(engineIdView(s, "corp").pendingAbilities).toHaveLength(1);
   });
 
   it("the Runner's choice of a program to trash for memory, while installing one from the grip, stays open to the Corp (CR 10.2.3a, 10.2.3b)", () => {
@@ -239,7 +239,7 @@ describe("pending abilities in each seat's view", () => {
     expect(install).toBeDefined();
     const t = must(s, install!);
     expect(t.pendingChoice?.chooser).toBe("runner");
-    expect(getPublicView(t, "corp").pendingChoice?.options.length).toBe(
+    expect(engineIdView(t, "corp").pendingChoice?.options.length).toBe(
       t.pendingChoice?.options.length,
     );
   });
@@ -260,7 +260,7 @@ describe("pending abilities in each seat's view", () => {
       destination: { kind: "remote_root", serverId: server },
     } as never);
     expect(t.pendingChoice?.chooser).toBe("corp");
-    expect(getPublicView(t, "runner").pendingChoice).not.toBeNull();
+    expect(engineIdView(t, "runner").pendingChoice).not.toBeNull();
   });
 
   it("a reaction window that holds only pending abilities the Runner may not know of is not in the Runner's view (CR 9.2.8a, 10.2.2a)", () => {
@@ -277,8 +277,8 @@ describe("pending abilities in each seat's view", () => {
       windowId: null,
     });
     openReactionWindow(s, ["pa-test"], null);
-    expect(getPublicView(s, "runner").reactionStack).toEqual([]);
-    expect(getPublicView(s, "corp").reactionStack).toHaveLength(1);
+    expect(engineIdView(s, "runner").reactionStack).toEqual([]);
+    expect(engineIdView(s, "corp").reactionStack).toHaveLength(1);
   });
 
   it("a payload that names a facedown installed card keeps it: where that card is installed is open (CR 10.2.3a)", () => {
@@ -295,7 +295,7 @@ describe("pending abilities in each seat's view", () => {
       windowId: null,
       payload: { kind: "blackguard_force_rez", targetId: "pad-down" },
     });
-    expect(getPublicView(s, "runner").pendingAbilities[0]?.payload).toEqual({
+    expect(engineIdView(s, "runner").pendingAbilities[0]?.payload).toEqual({
       kind: "blackguard_force_rez",
       targetId: "pad-down",
     });
@@ -316,11 +316,11 @@ describe("pending abilities in each seat's view", () => {
       payload: { kind: "on_corp_draw_card", drawnCardId: "hq-1" },
     };
     s.pendingAbilities.push(instance);
-    const runner = getPublicView(s, "runner").pendingAbilities;
+    const runner = engineIdView(s, "runner").pendingAbilities;
     expect(runner).toHaveLength(1);
     expect(runner[0]?.abilityKey).toBe("on-corp-draw-card");
     expect(runner[0]?.payload).toBeUndefined();
-    const corp = getPublicView(s, "corp").pendingAbilities;
+    const corp = engineIdView(s, "corp").pendingAbilities;
     expect(corp[0]?.payload).toEqual(instance.payload);
   });
 });
@@ -338,9 +338,9 @@ describe("held-over effects in each seat's view", () => {
         },
       ],
     };
-    expect(getPublicView(s, "runner").pendingEffectContinuation).toBeNull();
+    expect(engineIdView(s, "runner").pendingEffectContinuation).toBeNull();
     expect(seen(s, "runner")).not.toContain("sm-1");
-    expect(getPublicView(s, "corp").pendingEffectContinuation).toEqual(
+    expect(engineIdView(s, "corp").pendingEffectContinuation).toEqual(
       s.pendingEffectContinuation,
     );
   });
@@ -376,12 +376,12 @@ describe("held-over effects in each seat's view", () => {
         followedBy: idOnly,
       },
     };
-    const runner = getPublicView(s, "runner").pendingEffectContinuation;
+    const runner = engineIdView(s, "runner").pendingEffectContinuation;
     expect(runner?.sourceId).toBe(s.corp.identityId);
     expect(runner?.effects).toEqual([]);
     // The facedown card's segment is left out; the open one after it stays.
     expect(runner?.followedBy).toEqual(idOnly);
-    const corp = getPublicView(s, "corp").pendingEffectContinuation;
+    const corp = engineIdView(s, "corp").pendingEffectContinuation;
     expect(corp).toEqual(s.pendingEffectContinuation);
   });
 });
@@ -399,10 +399,10 @@ describe("held-over effects, the controller's own", () => {
     };
     // The card's id stays hidden while it is in R&D, from its owner too
     // (CR 4.1.5); the effect itself is the Corp's (CR 1.14.5).
-    const corp = getPublicView(s, "corp").pendingEffectContinuation;
+    const corp = engineIdView(s, "corp").pendingEffectContinuation;
     expect(corp?.sourceId).toBeNull();
     expect(corp?.effects).toEqual(s.pendingEffectContinuation.effects);
-    expect(getPublicView(s, "runner").pendingEffectContinuation).toBeNull();
+    expect(engineIdView(s, "runner").pendingEffectContinuation).toBeNull();
   });
 });
 
@@ -412,10 +412,10 @@ describe("Subliminal Messaging's turn-begin offer", () => {
     subliminalInArchives(s, "sm-1");
     s = toCorpTurn(s);
     expect(s.pendingChoice?.sourceId).toBe("sm-1");
-    expect(getPublicView(s, "runner").pendingChoice).toBeNull();
+    expect(engineIdView(s, "runner").pendingChoice).toBeNull();
     expect(seen(s, "runner")).not.toMatch(/sm-1|subliminal/i);
     expect(
-      getPublicView(s, "corp").pendingChoice?.options.map((o) => o.id),
+      engineIdView(s, "corp").pendingChoice?.options.map((o) => o.id),
     ).toEqual(["add", "decline"]);
   });
 
@@ -425,7 +425,7 @@ describe("Subliminal Messaging's turn-begin offer", () => {
     s = toCorpTurn(s);
     s = pick(s, "add");
     expect(s.corp.hand).toContain("sm-1");
-    const reveals = getPublicView(s, "runner").reveals;
+    const reveals = engineIdView(s, "runner").reveals;
     expect(reveals.at(-1)?.cards.map((card) => card.title)).toEqual([
       "Subliminal Messaging",
     ]);
@@ -435,7 +435,7 @@ describe("Subliminal Messaging's turn-begin offer", () => {
     let s = runnerTurn(fresh());
     subliminalInArchives(s, "sm-1", true);
     s = toCorpTurn(s);
-    expect(getPublicView(s, "runner").pendingChoice?.sourceId).toBe("sm-1");
+    expect(engineIdView(s, "runner").pendingChoice?.sourceId).toBe("sm-1");
   });
 });
 
@@ -463,7 +463,7 @@ describe("Record Reconstructor", () => {
     const text = seen(s, "runner");
     expect(text).not.toContain("arch-down");
     expect(text).not.toMatch(/Ice Wall/);
-    expect(getPublicView(s, "corp").pendingChoice?.options).toHaveLength(2);
+    expect(engineIdView(s, "corp").pendingChoice?.options).toHaveLength(2);
   });
 
   it("adding the card skips the breach and puts it facedown on top of R&D (CR 9.9.8)", () => {

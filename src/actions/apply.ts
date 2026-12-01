@@ -3,6 +3,7 @@ import {
   lookAtChoiceCards,
 } from "../state/visibility/reveal.js";
 import { runApplyHook } from "../debug/applyHook.js";
+import { settleObjects } from "../state/zones.js";
 import {
   costCardNeedForAction,
   costHasChoice,
@@ -446,6 +447,11 @@ export function applyAction(state: GameState, action: Action): ApplyResult {
   // until answered. The steps of a timing structure progress in sequence
   // (CR 9.2.2), so walk on to the next step where a player acts.
   if (!result.state.done) autoWalk(result.state);
+  // Cards that changed zones are new objects, named afresh in each seat's
+  // view, and a card a viewer cannot track gets a new ref each action
+  // (CR 1.12.1, 10.2.2a).
+  settleObjects(result.state);
+  result.state.viewEpoch = (result.state.viewEpoch ?? 0) + 1;
   runApplyHook(result.state, action);
   return result;
 }

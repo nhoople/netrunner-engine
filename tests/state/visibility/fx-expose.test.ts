@@ -17,7 +17,6 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
-  getPublicView,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import { evalEffect } from "../../../src/effects/eval.js";
@@ -35,6 +34,7 @@ import {
   runnerTurn,
   toHand,
 } from "../../rulings/rulings-helpers.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -61,18 +61,18 @@ const FACEDOWN_TITLES = ["Ice Wall", "Enigma", "PAD Campaign"];
 
 /** The seat's view, as hosts send it. */
 function seen(s: GameState, side: Side): string {
-  return JSON.stringify(getPublicView(s, side));
+  return JSON.stringify(engineIdView(s, side));
 }
 
 function labels(s: GameState, side: Side): string[] {
-  return (getPublicView(s, side).pendingChoice?.options ?? []).map(
+  return (engineIdView(s, side).pendingChoice?.options ?? []).map(
     (o) => o.label,
   );
 }
 
 /** Titles of the ice on a server as the seat sees them. */
 function iceTitles(s: GameState, side: Side, server: "hq" | "rd") {
-  const row = getPublicView(s, side).servers.find((sv) => sv.id === server);
+  const row = engineIdView(s, side).servers.find((sv) => sv.id === server);
   return row!.ice.map((ice) => ice.title);
 }
 
@@ -191,7 +191,7 @@ describe("the Corp still sees its own titles", () => {
       expect(iceTitles(s, "runner", "hq")).toEqual([null]);
       // The Corp's view of the Runner's choice still says which card each
       // option is (CR 10.2.3a).
-      const ids = getPublicView(s, "corp").pendingChoice!.options.map(
+      const ids = engineIdView(s, "corp").pendingChoice!.options.map(
         (o) => o.id,
       );
       expect(ids.some((id) => id.endsWith(":iw-1"))).toBe(true);

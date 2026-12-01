@@ -18,7 +18,6 @@ import {
   createInitialState,
   evalEffect,
   fx,
-  getPublicView,
   instantiateCard,
   seedRng,
   validateEffectTree,
@@ -26,6 +25,7 @@ import {
 import type { Action, GameState } from "../../../src/index.js";
 import { passIdle } from "../../../src/demo/passIdle.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -174,11 +174,11 @@ describe("discard step (CR 5.5.4c)", () => {
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.hiddenFromOpponent).toBe(true);
 
-    const runnerSees = getPublicView(s, "runner").pendingChoice;
+    const runnerSees = engineIdView(s, "runner").pendingChoice;
     expect(runnerSees?.options).toHaveLength(6);
     expect(JSON.stringify(runnerSees)).not.toContain("h-2");
     expect(JSON.stringify(runnerSees)).not.toContain("Hostile Takeover");
-    const corpSees = getPublicView(s, "corp").pendingChoice;
+    const corpSees = engineIdView(s, "corp").pendingChoice;
     expect(corpSees?.options.map((o) => o.label)).toContain("Hostile Takeover");
 
     s = pick(s, "h-2");
@@ -303,7 +303,7 @@ describe("cards taken from Archives are the Corp's choice (CR 4.4.6c)", () => {
     const s = mixedArchives();
     run(s, "archives_to_hq", { amount: 1 });
     expect(s.pendingChoice?.hiddenFromOpponent).toBe(true);
-    const seen = JSON.stringify(getPublicView(s, "runner").pendingChoice);
+    const seen = JSON.stringify(engineIdView(s, "runner").pendingChoice);
     expect(seen).not.toContain("a-2");
     expect(seen).not.toContain("Hostile Takeover");
   });
@@ -424,11 +424,11 @@ describe("a choice shown to the other player", () => {
       zone: "hq",
       then: fx.do({ kind: "trash_hq_card", cardId: "$chosen" }),
     });
-    const runnerSees = getPublicView(s, "runner").pendingChoice;
+    const runnerSees = engineIdView(s, "runner").pendingChoice;
     expect(
       JSON.stringify(runnerSees?.options.map((o) => o.effect)),
     ).not.toContain("trash_hq_card");
-    const corpSees = getPublicView(s, "corp").pendingChoice;
+    const corpSees = engineIdView(s, "corp").pendingChoice;
     expect(JSON.stringify(corpSees?.options.map((o) => o.effect))).toContain(
       "trash_hq_card",
     );
@@ -463,7 +463,7 @@ describe("the other player does not read hidden cards off an open choice (CR 1.2
 
   it("shows the Corp every option", () => {
     const s = hemorrhage();
-    const choice = getPublicView(s, "corp").pendingChoice;
+    const choice = engineIdView(s, "corp").pendingChoice;
     expect(choice?.options.map((o) => o.label)).toEqual([
       "Trash Hedge Fund from HQ",
       "Trash Ice Wall from HQ",
@@ -473,7 +473,7 @@ describe("the other player does not read hidden cards off an open choice (CR 1.2
 
   it("shows the Runner only that three options are open", () => {
     const s = hemorrhage();
-    const choice = getPublicView(s, "runner").pendingChoice;
+    const choice = engineIdView(s, "runner").pendingChoice;
     expect(choice?.chooser).toBe("corp");
     expect(choice?.options).toHaveLength(3);
     const wire = JSON.stringify(choice?.options);
@@ -494,7 +494,7 @@ describe("the other player does not read hidden cards off an open choice (CR 1.2
     s = must(s, { type: "choose_option", optionId: "hemorrhage:hq-1" });
     expect(s.cards["hq-1"].zone).toBe("corp:archives");
     expect(s.cards["hq-1"].faceup).toBe(false);
-    expect(getPublicView(s, "runner").opponent.discardPileFaceup).not.toContain(
+    expect(engineIdView(s, "runner").opponent.discardPileFaceup).not.toContain(
       "hq-1",
     );
   });
@@ -515,7 +515,7 @@ describe("the other player does not read hidden cards off an open choice (CR 1.2
       ]),
     );
     expect(r.ok).toBe(true);
-    const choice = getPublicView(s, "runner").pendingChoice;
+    const choice = engineIdView(s, "runner").pendingChoice;
     expect(choice?.options.map((o) => [o.id, o.label])).toEqual([
       ["gain", "Gain 1 credit"],
       ["none", "Decline"],

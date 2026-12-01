@@ -20,7 +20,6 @@ import {
   createInitialState,
   evalEffect,
   fx,
-  getPublicView,
   instantiateCard,
   legalActions,
   seedRng,
@@ -32,6 +31,7 @@ import {
   pickRandomCentral,
 } from "../../../src/state/keywordsAndCredits/keywords.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -290,10 +290,10 @@ describe("sabotage: the Corp chooses the HQ cards (CR 10.12.2)", () => {
   it("does not show the Runner the HQ cards or the picks", () => {
     let s = sabotaged(2, 3, 5);
     s = must(s, { type: "choose_option", optionId: "sabotage-hq:h-1" });
-    const seen = getPublicView(s, "runner");
+    const seen = engineIdView(s, "runner");
     expect(JSON.stringify(seen.pendingChoice)).not.toContain("h-0");
     expect(JSON.stringify(seen.pendingSabotage)).not.toContain("h-1");
-    expect(getPublicView(s, "corp").pendingSabotage).toEqual(
+    expect(engineIdView(s, "corp").pendingSabotage).toEqual(
       expect.objectContaining({ picked: ["h-1"] }),
     );
   });
@@ -394,7 +394,7 @@ describe("costs: the payer picks (CR 1.16.1)", () => {
     ]);
     // The score area is open: the Runner sees the options.
     expect(
-      getPublicView(t, "runner")
+      engineIdView(t, "runner")
         .pendingChoice?.options.map((o) => o.id)
         .sort(),
     ).toEqual(["cost-card:atlas-1", "cost-card:ht-1"]);
@@ -509,7 +509,7 @@ describe("Titanium Ribs: the Runner chooses the cards damage trashes (card text)
   it("does not show the Corp the grip", () => {
     const s = ribs();
     run(s, s.corp.identityId, "meat_damage", { amount: 1 });
-    const seen = getPublicView(s, "corp").pendingChoice;
+    const seen = engineIdView(s, "corp").pendingChoice;
     expect(JSON.stringify(seen)).not.toContain("g-1");
     expect(JSON.stringify(seen)).not.toContain("Diesel");
   });
@@ -642,7 +642,7 @@ describe("searching R&D (CR 8.7)", () => {
   });
 
   it("does not show the Runner what is in R&D", () => {
-    const seen = getPublicView(atlas(), "runner").pendingChoice;
+    const seen = engineIdView(atlas(), "runner").pendingChoice;
     expect(JSON.stringify(seen)).not.toContain("r-2");
     expect(JSON.stringify(seen)).not.toContain("Hostile Takeover");
   });

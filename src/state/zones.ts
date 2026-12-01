@@ -203,8 +203,51 @@ export function moveCard(
     case "hosted":
       break;
   }
+  const from = objectZoneOf(state, card.zone);
   card.zone = to;
+  if (from !== objectZoneOf(state, to)) newObject(state, card);
   return true;
+}
+
+/**
+ * The zone a card's location belongs to, for telling objects apart: the
+ * play area is one zone (CR 4.6.1), so every server, the Runner's installed
+ * cards and the lingering play-area cards are one; a hosted card is in its
+ * host's zone (CR 1.13.12, 4.1.7c), such as a scored agenda's score area;
+ * any other `ZoneId` is its own zone (CR 4.1.1).
+ */
+export function objectZoneOf(state: GameState, zone: ZoneId): string {
+  let at: ZoneId = zone;
+  for (let depth = 0; at.startsWith("hosted:") && depth < 8; depth++) {
+    const host = state.cards[at.slice("hosted:".length)];
+    // A host chain that does not resolve is taken as the play area, where
+    // hosted cards normally are (CR 4.6.5).
+    if (!host) return "play-area";
+    at = host.zone;
+  }
+  return isPlayAreaZone(at) ? "play-area" : at;
+}
+
+/** The card is a new object in its zone (CR 1.12.1). */
+function newObject(state: GameState, card: CardInstance): void {
+  card.objectNumber = (card.objectNumber ?? 0) + 1;
+  card.objectZone = objectZoneOf(state, card.zone);
+}
+
+/**
+ * Every card that changed zones since it was last noted is a new object
+ * (CR 1.12.1). `moveCard` notes its own moves as they happen; this catches
+ * the writers of `zone` that do not route through it yet (the write-guard
+ * baseline). It runs whenever the timing walk stops (`autoWalk`) and after
+ * each action, so no view sees a moved card as its old object. A card never
+ * noted is noted where it is.
+ */
+export function settleObjects(state: GameState): void {
+  for (const card of Object.values(state.cards)) {
+    const zone = objectZoneOf(state, card.zone);
+    if (card.objectZone === undefined) card.objectZone = zone;
+    else if (card.objectZone !== zone) newObject(state, card);
+  }
 }
 
 /**

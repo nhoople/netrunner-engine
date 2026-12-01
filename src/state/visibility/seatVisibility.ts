@@ -12,14 +12,15 @@ import {
   consideredAdvancement,
   gripRevealed,
 } from "../cardFlags/cardDeclarations.js";
-import { isInstalled } from "../uninstallAndPosition/uninstall.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import type { PendingAbilityInstance } from "../types/pendingAbilities.js";
 import type { PendingEffectContinuation } from "../types/pendingChoices.js";
 import type { PublicHostedCardView, Viewer } from "../types/publicView.js";
 import type { ReactionWindowFrame } from "../types/windows.js";
-import type { Side, ZoneId } from "../types/shared.js";
+import type { ZoneId } from "../types/shared.js";
+import { objectZoneOf } from "../zones.js";
+import { seatRefs, tokenPattern, toSeatRefs } from "./seatRefs.js";
 
 /** Advancement counters hosted on an installed card. Zero stays unset. */
 export function openAdvancement(
@@ -42,20 +43,22 @@ export function openHostedCredits(card: {
  * Where the Runner accessed `cardId` this breach, if they did. Written when
  * the access begins (`accessActions.ts`), reset with `accessedCardIds`.
  */
-function accessedFrom(state: GameState, cardId: string): ZoneId | undefined {
-  return state.run?.accessedCardZones?.find((entry) => entry.cardId === cardId)
-    ?.zone;
+function accessedFrom(
+  run: NonNullable<GameState["run"]>,
+  cardId: string,
+): ZoneId | undefined {
+  return run.accessedCardZones?.find((entry) => entry.cardId === cardId)?.zone;
 }
 
 /**
  * True when the Runner may look at this Corp card because they accessed it.
  * The Runner looks at the card they are accessing (CR 7.1.2), and a card
  * they accessed during a breach stays visible to them for the rest of the
- * breach (CR 7.3.1a): installed, accessed facedown in Archives (CR 7.3.2a),
- * or still in HQ or R&D where they accessed it, which keeps it the same
- * object (CR 1.12.1). Ending the run ends the breach and the access
- * (CR 6.1.4a). Accessing does not turn a card faceup, so the Corp sees it
- * as its own card and the spectator does not see it (CR 4.6.3, 10.2.2a).
+ * breach (CR 7.3.1a) while it is the same object (CR 1.12.1): installed,
+ * accessed facedown in Archives (CR 7.3.2a), or still in HQ or R&D. Ending
+ * the run ends the breach and the access (CR 6.1.4a). Accessing does not
+ * turn a card faceup, so the Corp sees it as its own card and the spectator
+ * does not see it (CR 4.6.3, 10.2.2a).
  */
 export function runnerSeesAccessedCard(
   state: GameState,
@@ -72,33 +75,26 @@ export function runnerSeesAccessedCard(
     state.timing.structure === "breach" ||
     Boolean(run.resumeAccessAfterReencounter);
   if (!inBreach) return false;
-  if (!run.accessedCardIds?.includes(cardId)) return false;
-  // The same object only while it stays where it was accessed: a card
-  // accessed in HQ and then installed is a new object (CR 1.12.1).
-  const zone = state.cards[cardId]?.zone ?? "";
-  const from = accessedFrom(state, cardId);
-  const installed = (z: string) =>
-    z.startsWith("server:") || z.startsWith("hosted:");
-  // The play area is one zone (CR 4.6.1), so an installed card stays the
-  // same object while it stays installed, in any server (CR 1.12.1).
-  if (from !== undefined) {
-    return installed(from) ? installed(zone) : from === zone;
-  }
-  // An access with no zone noted (a run object built elsewhere): installed,
-  // or facedown in Archives during a breach of Archives (CR 7.3.2a).
-  if (zone.startsWith("server:") || zone.startsWith("hosted:")) return true;
-  return zone === "corp:archives" && run.attackedServerId === "archives";
+  // The same object only while it stays in the zone where it was accessed
+  // (CR 1.12.1): the play area is one zone (CR 4.6.1), so an installed card
+  // stays the same object in any server, and a card accessed in HQ and then
+  // installed is a new one.
+  const card = state.cards[cardId];
+  // Not accessed this breach: no zone noted.
+  const from = accessedFrom(run, cardId);
+  if (!card || from === undefined) return false;
+  return objectZoneOf(state, from) === objectZoneOf(state, card.zone);
 }
 
 /**
  * A card with "While the Runner is accessing this card in R&D, they must
  * reveal it" is shown to both players for the whole access (CR 1.21.7).
  */
-function revealedWhileAccessed(state: GameState, cardId: string): boolean {
+function revealedWhileAccessed(state: GameState, card: CardInstance): boolean {
   const run = state.run;
-  if (!run || run.endedTheRun || run.accessingCardId !== cardId) return false;
-  if (!state.cards[cardId]?.mustRevealWhenAccessedFromRd) return false;
-  return accessedFrom(state, cardId) === "corp:rd";
+  if (!run || run.endedTheRun || run.accessingCardId !== card.id) return false;
+  if (!card.mustRevealWhenAccessedFromRd) return false;
+  return accessedFrom(run, card.id) === "corp:rd";
 }
 
 /** What a viewer may not see right now (CR 1.21, 10.2.2a). */
@@ -130,9 +126,21 @@ export function hiddenCards(state: GameState, viewer: Viewer): HiddenCards {
   const gripOpen = gripRevealed(state);
   for (const card of Object.values(state.cards)) {
     const verdict = cardVerdict(state, card, viewer, decks, hands, gripOpen);
-    if (verdict === "open") continue;
-    face.add(card.id);
-    if (verdict === "secret") ids.add(card.id);
+    switch (verdict) {
+      case "secret":
+        ids.add(card.id);
+        face.add(card.id);
+        break;
+      case "face":
+        face.add(card.id);
+        break;
+      case "open":
+        break;
+      default: {
+        const unknown: never = verdict;
+        throw new Error(`unknown verdict ${String(unknown)}`);
+      }
+    }
   }
   return { face, ids };
 }
@@ -148,31 +156,31 @@ function cardVerdict(
   if (card.type === "identity") return "open";
   // Shown to all players until the ability finishes or the card moves
   // (CR 1.21.3, 1.21.4, 1.21.6), or for the whole access (CR 1.21.7).
-  if (card.revealing || revealedWhileAccessed(state, card.id)) return "open";
-  const seat: Side | null = viewer === "spectator" ? null : viewer;
+  if (card.revealing || revealedWhileAccessed(state, card)) return "open";
   // The player looking at a card sees it, whoever owns it, and does not
-  // show it to anyone else (CR 1.21.2, 8.7.1a).
-  if (seat && card.lookedBy === seat) return "open";
-  if (seat === "runner" && runnerSeesAccessedCard(state, card.id)) {
+  // show it to anyone else (CR 1.21.2, 8.7.1a). A spectator never looks.
+  if (card.lookedBy === viewer) return "open";
+  if (viewer === "runner" && runnerSeesAccessedCard(state, card.id)) {
     return "open";
   }
   // A card in a deck is neither faceup nor facedown: neither player sees
   // it, its owner included (CR 1.21.1a, 4.1.5).
   if (decks.has(card.id)) return "secret";
-  // Taken from a deck while an ability resolves: seen by the player looking
-  // at it, or by everyone once revealed (CR 1.21.6).
-  if (takenFromDeck(state, card)) {
+  // Taken from a deck while an ability resolves (in no deck, but still in a
+  // deck's zone): seen by the player looking at it, or by everyone once
+  // revealed (CR 1.21.6).
+  if (card.zone === "corp:rd" || card.zone === "runner:stack") {
     return card.lookedBy || !card.faceup ? "secret" : "open";
   }
   if (hands.has(card.id)) {
-    if (card.side === seat) return "open";
+    if (card.side === viewer) return "open";
     // A card that says the grip is revealed shows it to both players
     // (CR 1.21.3, 10.2.3b).
-    if (card.side === "runner" && gripOpen && seat !== "runner") return "open";
+    if (card.side === "runner" && gripOpen) return "open";
     return "secret";
   }
   // A player may look at facedown cards they control (CR 1.21.2a).
-  if (card.side === seat) return "open";
+  if (card.side === viewer) return "open";
   if (card.faceup || card.rezzed) return "open";
   // Removed-from-game cards are open information (CR 4.9.6).
   if (card.zone === "removed-from-game") return "open";
@@ -186,16 +194,6 @@ export function canSeeCard(
   viewer: Viewer,
 ): boolean {
   return !hiddenCards(state, viewer).face.has(cardId);
-}
-
-/**
- * True for a card whose zone is still a deck but which is not in it: an
- * ability took it to look at, reveal, or set aside while it resolves.
- */
-function takenFromDeck(state: GameState, card: CardInstance): boolean {
-  if (card.zone !== "corp:rd" && card.zone !== "runner:stack") return false;
-  const player = card.zone === "corp:rd" ? state.corp : state.runner;
-  return !player.deck.includes(card.id);
 }
 
 /** Face of a card for a viewer, from the viewer's hidden set. */
@@ -214,9 +212,9 @@ export function hostedCardViews(
   hidden: HiddenCards,
 ): PublicHostedCardView[] {
   const host = state.cards[hostId];
-  if (!host) return [];
+  if (!host?.hostedCardIds) return [];
   const out: PublicHostedCardView[] = [];
-  for (const hid of host.hostedCardIds ?? []) {
+  for (const hid of host.hostedCardIds) {
     const card = state.cards[hid];
     if (!card) continue;
     const face = faceFor(card, hidden);
@@ -234,24 +232,10 @@ export function hostedCardViews(
 /** Every string inside an effect tree: the card ids it can name. */
 export function stringsIn(value: unknown, out: Set<string>): void {
   if (typeof value === "string") out.add(value);
-  else if (Array.isArray(value)) for (const item of value) stringsIn(item, out);
-  else if (value && typeof value === "object") {
+  // An array's values are its items.
+  else if (value instanceof Object) {
     for (const item of Object.values(value)) stringsIn(item, out);
   }
-}
-
-/** A pattern that finds any of `ids` as a whole id inside a string. */
-function idPattern(ids: ReadonlySet<string>): RegExp | null {
-  if (ids.size === 0) return null;
-  const escaped = [...ids]
-    .sort((a, b) => b.length - a.length)
-    .map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  // An id is bounded by anything but a letter or digit, so one joined to an
-  // option's prefix by "-", "_" or ":" (`install-<id>`) is found too.
-  return new RegExp(
-    `(?<![A-Za-z0-9])(?:${escaped.join("|")})(?![A-Za-z0-9])`,
-    "g",
-  );
 }
 
 /**
@@ -262,7 +246,7 @@ function idPattern(ids: ReadonlySet<string>): RegExp | null {
  * many cards there are is open information (CR 10.2.3a).
  */
 export function redactSecretIds<T>(value: T, secret: ReadonlySet<string>): T {
-  const pattern = idPattern(secret);
+  const pattern = tokenPattern(secret);
   if (!pattern) return value;
   const named = (text: string) => {
     pattern.lastIndex = 0;
@@ -285,6 +269,25 @@ export function redactSecretIds<T>(value: T, secret: ReadonlySet<string>): T {
     return item;
   };
   return walk(value) as T;
+}
+
+/**
+ * What a payload may carry to `viewer`: the card ids it may not hold taken
+ * out (`redactSecretIds`), and every other card named by its ref, so the
+ * viewer cannot follow a card it saw into a zone that hides it
+ * (`seatRefs.ts`; CR 1.12.1, 10.2.2a). Every view, and anything else sent
+ * to a seat, goes through it.
+ */
+export function seatPayload<T>(
+  state: GameState,
+  viewer: Viewer,
+  value: T,
+  hidden: HiddenCards = hiddenCards(state, viewer),
+): T {
+  return toSeatRefs(
+    redactSecretIds(value, hidden.ids),
+    seatRefs(state, viewer),
+  );
 }
 
 /**
@@ -326,7 +329,7 @@ export function serverName(serverId: string): string {
   if (serverId === "hq") return "HQ";
   if (serverId === "rd") return "R&D";
   if (serverId === "archives") return "Archives";
-  return serverId.replace(/^remote-/, "Remote ");
+  return serverId.replace("remote-", "Remote ");
 }
 
 /**
@@ -377,16 +380,12 @@ export function openCardName(
 }
 
 /**
- * True for an installed card or a card hosted on one: where it is is open
- * information even when its face is not (CR 4.6.5, 10.2.3a).
+ * True for a card in the play area, installed or hosted on a card there:
+ * where it is is open information even when its face is not (CR 4.6.2,
+ * 4.6.5, 10.2.3a).
  */
-function inPlayLocation(state: GameState, cardId: string): boolean {
-  let id: string | undefined = cardId;
-  for (let depth = 0; id && depth < 8; depth++) {
-    if (isInstalled(state, id)) return true;
-    id = state.cards[id]?.hostId;
-  }
-  return false;
+function inPlayLocation(state: GameState, card: CardInstance): boolean {
+  return objectZoneOf(state, card.zone) === "play-area";
 }
 
 /** True when `value` names a card or pending instance in `secret`. */
@@ -424,10 +423,7 @@ export function choiceHiddenFrom(
     return true;
   }
   const instances = hiddenInstances(state, viewer, hidden);
-  return (
-    instances.size > 0 &&
-    choice.options.some((option) => names(option.effect, instances))
-  );
+  return choice.options.some((option) => names(option.effect, instances));
 }
 
 /**
@@ -449,7 +445,7 @@ export function seatPendingView(
 } {
   const instances = hiddenInstances(state, viewer, hidden);
   const unnamed = new Set(
-    [...hidden.face].filter((id) => !inPlayLocation(state, id)),
+    [...hidden.face].filter((id) => !inPlayLocation(state, state.cards[id]!)),
   );
   const pendingAbilities = state.pendingAbilities
     .filter((instance) => !instances.has(instance.id))

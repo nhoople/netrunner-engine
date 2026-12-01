@@ -5,7 +5,7 @@
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
-import { getPublicView, legalActions } from "../../src/index.js";
+import { legalActions } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { must, pick, toCorpTurn } from "../rulings/rulings-helpers.js";
@@ -27,6 +27,7 @@ import {
   toAction,
 } from "./driving.js";
 import type { Driver } from "./driving.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 const encounterOrOver = (s: GameState): boolean => atEncounter(s) || !s.run;
 
@@ -67,7 +68,7 @@ function corpSeesChosenIce(s: GameState, femmeId: string): string {
     }
     Object.values(o).forEach(walk);
   };
-  walk(getPublicView(s, "corp"));
+  walk(engineIdView(s, "corp"));
   return found || "not shown";
 }
 

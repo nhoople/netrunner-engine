@@ -13,7 +13,6 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
-  getPublicView,
   HQ_RANDOM_CANDIDATE,
   legalActions,
 } from "../../../src/index.js";
@@ -34,6 +33,7 @@ import {
   run,
 } from "../../second-reader/driving.js";
 import type { Hook } from "../../second-reader/driving.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 const accessChoices = (s: GameState): string[] =>
   legalActions(s)
@@ -182,7 +182,7 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     b.root("hokusai-grid", "hq");
     const hand = b.hq("hedge-fund", "pad-campaign", "ice-wall");
     const s = toAccessChoice(run(b.s, "hq"));
-    const view = getPublicView(s, "corp");
+    const view = engineIdView(s, "corp");
     const values: string[] = [];
     const walk = (v: unknown): void => {
       if (typeof v === "string") values.push(v);
@@ -213,7 +213,7 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
       shown.add(
         JSON.stringify({
           choices: accessChoices(s),
-          run: getPublicView(s, "runner").run,
+          run: engineIdView(s, "runner").run,
         }),
       );
     }

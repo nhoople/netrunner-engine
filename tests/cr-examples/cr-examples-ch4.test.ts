@@ -11,11 +11,11 @@ import {
   createInitialState,
   crDataPresent,
   evalEffect,
-  getPublicView,
   instantiateCard,
 } from "../../src/index.js";
 import type { GameState } from "../../src/state/types/game.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -235,8 +235,8 @@ describe("CR examples, chapter 4", () => {
     expect(mid.cards["accessed-1"]?.faceup).toBe(false);
     expect(mid.cards["other-1"]?.faceup).toBe(false);
     expect(mid.corp.hand).not.toContain("accessed-1");
-    const runner = getPublicView(mid, "runner");
-    const corp = getPublicView(mid, "corp");
+    const runner = engineIdView(mid, "runner");
+    const corp = engineIdView(mid, "corp");
     const runnerLabels =
       runner.pendingChoice?.options.map((option) => option.label).join("\n") ??
       "";

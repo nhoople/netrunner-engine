@@ -4,7 +4,6 @@ import {
   createInitialState,
   fx,
   getCardDef,
-  getPublicView,
   instantiateCard,
   loadCardCatalog,
   loadCardPool,
@@ -15,6 +14,7 @@ import {
 } from "../../src/index.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -105,7 +105,7 @@ describe("Gateway partial closures", () => {
     expect(s.corp.hand).toEqual(["fill-0", "fill-1", "fill-2"]);
     // The Runner is not shown which cards are in HQ.
     expect(
-      getPublicView(s, "runner").pendingChoice?.options.map((o) => o.id),
+      engineIdView(s, "runner").pendingChoice?.options.map((o) => o.id),
     ).toEqual(["hidden:0", "hidden:1", "hidden:2"]);
     s = must(s, { type: "choose_option", optionId: "choose-card:fill-0" });
     s = must(s, { type: "choose_option", optionId: "choose-card:fill-2" });

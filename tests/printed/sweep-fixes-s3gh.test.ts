@@ -17,7 +17,6 @@ import {
   crDataPresent,
   evalEffect,
   getCardDef,
-  getPublicView,
   queryLegality,
 } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
@@ -60,6 +59,7 @@ import {
 } from "../rulings/rulings-helpers.js";
 import { trashCorpCardSet } from "../../src/effects/hostingAndTrash/corpInstalledTrashKinds.js";
 import { fireSiAfterPaidAbilityClicks } from "../../src/effects/turnAndActions/turnAndActionKinds.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -299,7 +299,7 @@ describe("Drive By", () => {
     evalAs(s, "db-1", fx.do({ kind: "expose_and_trash_remote_root" }));
     expect(optionIds(s)).toEqual(["driveby:pad-a"]);
     // The Runner's labels name the place, not the facedown card (CR 10.2.2a).
-    const labels = JSON.stringify(getPublicView(s, "runner").pendingChoice);
+    const labels = JSON.stringify(engineIdView(s, "runner").pendingChoice);
     expect(labels).not.toContain("PAD Campaign");
     expect(labels).toContain("root of Remote 1");
   });
@@ -568,7 +568,7 @@ describe("R&D searches", () => {
     // The Corp looks at all of R&D (CR 8.7.1); the Runner sees one hidden
     // option, whatever R&D holds (CR 10.2.2b).
     expect(s.cards["hf-1"]!.lookedBy).toBe("corp");
-    expect(getPublicView(s, "runner").pendingChoice?.options).toHaveLength(1);
+    expect(engineIdView(s, "runner").pendingChoice?.options).toHaveLength(1);
     choose(s, "choose-card:th-2");
     // A second Tori Hanzo is not offered: different titles only.
     expect(optionIds(s)).toEqual(["choose-card:mi-1", "choose-cards-done"]);
@@ -741,7 +741,7 @@ describe("Advanced Assembly Lines", () => {
     expect(optionIds(s)).toEqual(["hq-install:pc-1"]);
     // The Runner does not learn how many HQ cards could be installed
     // (CR 10.2.2a).
-    expect(getPublicView(s, "runner").pendingChoice?.options).toHaveLength(1);
+    expect(engineIdView(s, "runner").pendingChoice?.options).toHaveLength(1);
     choose(s, "hq-install:pc-1");
     expectStateDelta(before, s, { "corp.hand": { to: ["ht-1"] } });
     expect(s.cards["pc-1"]!.zone).toMatch(/^server:remote-.*:root$/);

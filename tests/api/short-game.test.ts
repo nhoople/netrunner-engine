@@ -8,7 +8,9 @@ import {
   CR,
   dealDamage,
   fx,
+  fromSeatRefs,
   getPublicView,
+  seatRefs,
   queryLegality,
   assertPinnedTag,
   crDataPresent,
@@ -116,7 +118,12 @@ describe("library API", () => {
     expect(view.viewer).toBe("corp");
     expect(view.self.credits).toBe(s.corp.credits);
     expect(view.opponent.handCount).toBe(s.runner.hand.length);
-    expect(view.self.hand).toEqual([...s.corp.hand]);
+    // The view names cards by refs; a host turns them back into engine ids
+    // (CR 1.12.1, 10.2.2a).
+    expect(view.self.hand).not.toEqual([...s.corp.hand]);
+    expect(fromSeatRefs(view.self.hand, seatRefs(s, "corp"))).toEqual([
+      ...s.corp.hand,
+    ]);
   });
 
   it("demo host loop (runLibraryApiSlice) exercises the public API", () => {

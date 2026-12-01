@@ -26,12 +26,12 @@ import {
   evalEffect,
   fx,
   getCardDef,
-  getPublicView,
   instantiateCard,
   playEffectFromCard,
 } from "../../../src/index.js";
 import type { Action, Effect, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -423,7 +423,7 @@ describe("the reveal record (CR 1.21.3)", () => {
     expect(s.cards["agenda"].zone).toMatch(/^server:remote-\d+:root$/);
     expect(s.cards["agenda"].faceup).toBe(false);
     for (const side of ["corp", "runner"] as const) {
-      const view = getPublicView(s, side);
+      const view = engineIdView(s, side);
       expect(view.reveals).toHaveLength(1);
       expect(view.reveals[0]).toEqual({
         seq: 1,

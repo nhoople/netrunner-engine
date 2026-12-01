@@ -18,7 +18,6 @@ import {
   enterStep,
   evalEffect,
   fx,
-  getPublicView,
   instantiateCard,
   legalActions,
   abilitiesSuppressed,
@@ -45,6 +44,7 @@ import type { ServerId } from "../../src/state/types/servers.js";
 import { occurCheckpoint } from "../../src/legality/checkpoints.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -3951,7 +3951,7 @@ describe("CR examples, chapter 9", () => {
       expect(dealt.ok).toBe(true);
       expect(s.pendingChoice?.chooser).toBe(active);
       expect(s.log.join("\n")).toContain("Chronos Protocol — look at the grip");
-      const corpView = getPublicView(s, "corp");
+      const corpView = engineIdView(s, "corp");
       expect(
         corpView.pendingChoice?.options.map((o) => o.label).join(" "),
       ).toContain("Alpha");

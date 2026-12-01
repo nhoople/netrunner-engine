@@ -13,7 +13,6 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
-  getPublicView,
   legalActions,
 } from "../../src/index.js";
 import { iceStrength } from "../../src/effects/continuous/iceStrength.js";
@@ -36,6 +35,7 @@ import {
   settle,
   toAction,
 } from "./jnet-boards.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -377,7 +377,7 @@ describe("hidden information after a breach (CR 1.21.1, 10.12.2a)", () => {
     }
     expect(s.cards[iw]!.zone).toMatch(/:ice$/);
     expect(s.cards[iw]!.faceup).toBe(false);
-    const view = JSON.stringify(getPublicView(s, "runner").servers ?? {});
+    const view = JSON.stringify(engineIdView(s, "runner").servers ?? {});
     expect(view).not.toContain("Ice Wall");
   });
 

@@ -67,3 +67,5 @@ access of the one card in HQ, now takes the random card from HQ (`hq:random-card
 the card is drawn at that moment. The draw takes one number from the seeded stream that
 the old one-card shuffle at the start of the breach did not, so the replayed final state
 differs from the old one only in `rngState`, and only the hash was updated.
+
+Engine FX-card-id (a card seen once cannot be followed into a hidden zone, CR 1.12.1, 10.2.2a) records each card's object number and object zone (`objectNumber`, `objectZone`, written by `zones.ts`) and the view epoch (`viewEpoch`, one per applied action), which a seat's view names cards by. With those three fields set back, the replayed state hashes to the old final hash, so only the hash was updated.

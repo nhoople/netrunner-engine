@@ -34,6 +34,8 @@ A score is killed ÷ (killed + survived + no coverage). "Covered" leaves out the
 | RA-1. Timing re-audit (start) | 2026-11-19 | v1.147.268 | 387 | 193 | 151 | 43 | 49.87% | 56.10% |
 | RA-2 Continuous effects (start) | 2026-11-19 | v1.147.268 | 770 | 467 | 217 | 86 | 60.65% | 68.27% |
 | RA-2 Continuous effects (with RA-2 tests) | 2026-11-19 | v1.147.269 + RA-2 tests | 770 | 516 | 198 | 56 | 67.01% | 72.27% |
+| 4. Visibility (before FX-card-id) | 2026-12-01 | v1.148.9 + #1107 | 734 | 525 | 181 | 28 | 71.53% | 74.36% |
+| 4. Visibility (FX-card-id) | 2026-12-01 | FX-card-id PR | 779 | 634 | 129 | 16 | 81.39% | 83.09% |
 
 ## 1. Hosting and trash (2026-11-19)
 
@@ -91,6 +93,33 @@ Files mutated: `src/state/continuous/continuousEffects.ts` (the 9.12 blanking so
 - **Subtype layer** (`resolveIceSubtypeMap`, `collectSubtypeGrantEffects`, 48): the barrier-only Sub Boost grant, the encounter and `granted_subtypes` grants, and the morph swap's even-count branch.
 - **Lingering readers** (`lingeringIceStrengthBoost`, `lingeringBreakerStrengthBoost`, 15): the "only while a run / an encounter is open" gates. These gates are what let a stale encounter effect come back in a later run (the RF finding on encounter durations).
 - **Test-only helpers and log text** (`suppressAbilities`, `clearSuppressedAbilities`, `removeLingeringEffectsOfKind`, the expiry log line): not CR-cited.
+
+## 4. Visibility (FX-card-id, 2026-12-01)
+
+Files mutated: `src/state/visibility/seatVisibility.ts` (the seat filter: `hiddenCards`, `cardVerdict`, `runnerSeesAccessedCard`, `seatPayload`, `openCardName`, `seatPendingView`, `choiceHiddenFrom`), `src/state/visibility/seatRefs.ts` (card refs, new in FX-card-id) and `src/api/library.ts` (`getPublicView`). Killed counts include timeouts. Area 4 closed with `seatVisibility.ts` short of the exit criterion (82.7%, 77 survivors; accepted by Nathaniel 2026-12-01), and FX-card-id closes it. The "before" run is on `master` at `v1.148.9` plus the area 4 rule tests (#1107).
+
+| File | Before | After | Covered after | Killed | Survived | No coverage |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `seatVisibility.ts` | 83.15% (54 survived, 21 no coverage) | 98.89% | 100.00% | 356 | 0 | 4 |
+| `seatRefs.ts` | — | 94.62% | 96.09% | 123 | 5 | 2 |
+| `library.ts` | 53.63% | 53.63% | 55.56% | 155 | 124 | 10 |
+
+The branch tests in `tests/state/visibility/seat-filter-branches.test.ts` pin each branch of the filter to its rule, and `tests/state/visibility/fx-card-id.test.ts` pins the refs. Code that only produced equivalent mutants was removed or rewritten:
+- The `seat` variable and `takenFromDeck` repeated checks already made.
+- The accessed-ids check repeated the zone record.
+- `inPlayLocation` was a second copy of "the play area is one zone"; it now calls `objectZoneOf`.
+- The verdict switch is exhaustive and throws on an unknown verdict.
+
+### What is left
+
+- **`seatVisibility.ts`: no survivor.** The 4 mutants with no coverage are the exhaustive `default` that throws (no verdict reaches it) and the `?? []` fallback on a host's `hostedCardIds` in `openCardName`, which a hosted card's host always has.
+- **`seatRefs.ts`: 5 survivors, all equivalent.**
+  - The collision loop: refs are 64-bit HMACs and none collide in the tests.
+  - `objectNumber ?? 0` as `&& 0`: it gives a different but equally constant string for a card that never moved.
+  - The empty-pattern guard: reached only with no cards.
+  - `<` as `<=` in the key sort: keys are distinct.
+  - The name of the unkeyed default key.
+- **`library.ts`:** unchanged by this slice; its survivors are view-building fields outside the filter, left to the areas that own them.
 
 ## 3. Swap (close, 2026-11-29)
 

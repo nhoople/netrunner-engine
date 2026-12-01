@@ -186,6 +186,7 @@
     "3.9.5f": "The Runner can only use an interface ability during step 6.9.3b of an encounter, and can only choose the encountered piece of ice and its subroutines as targets for the ability's effects. See section 1.15 for more information about targeting.",
     "3.9.5g": "The Runner can only use an interface ability on an icebreaker if the icebreaker has strength greater than or equal to the strength of the encountered ice.",
     "3.9.5h": "If an interface ability specifies that it affects a particular subtype of ice, then that ability can only be used on a piece of ice that has the specified subtype. If an ability on an icebreaker does not specify a subtype of ice that it affects, that ability can be used on any piece of ice.",
+    "4.1.1": "A zone is a place in which cards and counters can exist during the game.",
     "4.1.1c": "Each card in the game exists in exactly 1 zone at a time.",
     "4.1.2": "Game rules and card effects can move cards and counters between zones. See section 8.2 for rules on card movements.",
     "4.1.2a": "If a facedown card or a card in a hidden zone would ever move to another zone as part of an effect that requires that card to have a specific attribute, that card must be revealed before being moved to the new zone. If the card is being installed, this rule only applies as indicated by section 8.5.13.",
