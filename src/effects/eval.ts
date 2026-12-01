@@ -902,22 +902,35 @@ export function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
     case "do": {
       const open = ctx.state.pendingChoice;
       const looksBefore = ctx.state.lookSeq ?? 0;
+      const lookingBefore = new Set(
+        Object.values(ctx.state.cards)
+          .filter((card) => card.lookedBy)
+          .map((card) => card.id),
+      );
       const result = applyPrimitive(ctx, effect.action);
       // CR 1.21.2, CR 8.7.1: a choice opened by a look or a search is made
       // from cards the other player may not see, and the player making it is
       // the one looking.
+      // The primitive looked if its kind names a look or a search, or if it
+      // recorded looks, all by the player now choosing. An offer to look
+      // ("you may look", a may_ kind) is not a look until accepted, and a
+      // look made earlier, or by the other player, stays as it was
+      // (CR 1.21.2, 4.1.5).
       const opened = ctx.state.pendingChoice;
-      if (
-        opened &&
-        opened !== open &&
-        /^(look|search)_/.test(effect.action.kind)
-      ) {
+      const newLooks = (ctx.state.looks ?? []).filter(
+        (event) => event.seq > looksBefore,
+      );
+      const looked =
+        /^(look|search)_/.test(effect.action.kind) ||
+        (newLooks.length > 0 &&
+          newLooks.every((event) => event.by === opened?.chooser));
+      if (opened && opened !== open && looked) {
         opened.look = true;
-        for (const event of ctx.state.looks ?? []) {
-          if (event.seq > looksBefore) event.by = opened.chooser;
-        }
+        for (const event of newLooks) event.by = opened.chooser;
         for (const card of Object.values(ctx.state.cards)) {
-          if (card.lookedBy) card.lookedBy = opened.chooser;
+          if (card.lookedBy && !lookingBefore.has(card.id)) {
+            card.lookedBy = opened.chooser;
+          }
         }
         lookAtChoiceCards(ctx.state);
       }

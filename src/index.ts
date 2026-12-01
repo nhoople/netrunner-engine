@@ -37,7 +37,9 @@ export type {
   PublicView,
   PublicHostedCardView,
   PublicPlayAreaCardView,
+  PublicRunState,
   PublicSetAsideCardView,
+  Viewer,
 } from "./state/types/publicView.js";
 export type { ServerId } from "./state/types/servers.js";
 export type { TraceState } from "./state/types/pendingChoices.js";
@@ -523,13 +525,16 @@ export type {
 export { openPendingChoose } from "./state/triggers/pendingChoice.js";
 export type { PendingChoiceOption } from "./state/triggers/pendingChoice.js";
 export {
+  canSeeCard,
+  hiddenCards,
   openAdvancement,
-  openFace,
+  openCardName,
   openHostedCredits,
-  iceFaceVisible,
   hostedCardViews,
+  redactSecretIds,
   runnerSeesAccessedCard,
 } from "./state/visibility/seatVisibility.js";
+export type { HiddenCards } from "./state/visibility/seatVisibility.js";
 export {
   serversMatchingSpec,
   isServerAllowedForSpec,

@@ -13,6 +13,7 @@
  * CR 1.15.2: a player chooses the cards their instruction names.
  */
 import type { ZoneId } from "../../../src/state/types/shared.js";
+import { endLooksAndReveals } from "../../../src/state/visibility/reveal.js";
 import { readdirSync, readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -555,11 +556,15 @@ describe("revealing cards", () => {
     expect(card.rezzed).toBe(false);
     expect(card.faceup).toBe(false);
     expect(titles(s.reveals)).toEqual(["PAD Campaign"]);
-    // The Runner's board shows an unrezzed card with no title.
-    const root = getPublicView(s, "runner").servers.flatMap(
-      (server) => server.root,
-    );
-    expect(root.find((entry) => entry.id === "pad-1")?.title).toBeNull();
+    // Revealed until the ability finishes (CR 1.21.6); then the Runner's
+    // board shows an unrezzed card with no title.
+    const title = () =>
+      getPublicView(s, "runner")
+        .servers.flatMap((server) => server.root)
+        .find((entry) => entry.id === "pad-1")?.title;
+    expect(title()).toBe("PAD Campaign");
+    endLooksAndReveals(s);
+    expect(title()).toBeNull();
   });
 
   it("keeps a revealed card in the record and nowhere else once it is back in the deck (CR 1.21.6)", () => {
@@ -569,8 +574,8 @@ describe("revealing cards", () => {
     expect(s.runner.deck[0]).toBe("st-0");
     const title = s.cards["st-0"]!.title;
     expect(titles(s.reveals)).toEqual([title]);
-    // The reveal is in the record and the log. The board does not show the card.
-    const { reveals: _record, log: _log, ...rest } = getPublicView(s, "corp");
+    // The reveal is in the record. The board does not show the card.
+    const { reveals: _record, ...rest } = getPublicView(s, "corp");
     expect(JSON.stringify(rest)).not.toContain(title);
     expect(JSON.stringify(rest)).not.toContain(`"st-0"`);
   });

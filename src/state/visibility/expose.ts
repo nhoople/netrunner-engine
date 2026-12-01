@@ -2,6 +2,7 @@ import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Expose interrupt helpers (CR 1.21.4). */
 
 import { log } from "../setupAndEnd/createGame.js";
+import { revealCards } from "./reveal.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
@@ -169,8 +170,11 @@ export function openExposeInterruptOrComplete(
 export function completeExpose(state: GameState, cardId: string): void {
   const card = state.cards[cardId];
   if (!card) return;
-  card.faceup = true;
-  log(state, `Expose ${card.title} (CR ${CR.expose?.number ?? "1.21.4"}).`);
+  // To expose a card is to reveal it (CR 1.21.4): both players see it until
+  // the ability finishes, and then it is facedown again, as it was
+  // (CR 1.21.3, 1.21.3a, 1.21.6). The Runner carries it out (CR 1.14.5).
+  revealCards(state, [cardId], cardId, CR.expose, "runner", "Expose");
+  log(state, `Expose ${card.title} (CR ${CR.expose.number}).`);
   noteExposure(state, cardId);
   if (!state.turn.deferBlackguardCheckpoint && blackguardIsActive(state)) {
     occurCheckpoint(
@@ -181,8 +185,6 @@ export function completeExpose(state: GameState, cardId: string): void {
       cardId,
     );
   }
-  // Expose is temporary reveal for unrezzed cards — leave faceup for visibility
-  // this game-state (engine treats unrezzed+faceup as exposed/known).
   state.pendingExpose = null;
   fireExposeWhileInstalled(state, cardId);
   // Aumakua: whenever you expose a card, place 1 virus.

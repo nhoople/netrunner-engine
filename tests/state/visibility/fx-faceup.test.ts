@@ -241,7 +241,7 @@ describe("how long the Runner sees a card they accessed (CR 7.3.1a)", () => {
     expect(rootTitle(s, "runner", "pad-1")).toBeNull();
   });
 
-  it("a card accessed facedown in Archives stays visible to the Runner for the breach, but a card accessed elsewhere that later goes there does not (CR 7.3.2a, 1.12.1)", () => {
+  it("a card accessed elsewhere that later goes to Archives is a new object, so the Runner no longer sees it there, even in a breach of Archives (CR 1.12.1, 7.3.2a)", () => {
     const s = midBreach();
     s.servers[SERVER]!.root = s.servers[SERVER]!.root.filter(
       (id) => id !== "pad-1",
@@ -250,7 +250,8 @@ describe("how long the Runner sees a card they accessed (CR 7.3.1a)", () => {
     s.corp.discardPile.push("pad-1");
     expect(runnerSeesAccessedCard(s, "pad-1")).toBe(false);
     s.run!.attackedServerId = "archives";
-    expect(runnerSeesAccessedCard(s, "pad-1")).toBe(true);
+    // Still a new object since its access (CR 1.12.1).
+    expect(runnerSeesAccessedCard(s, "pad-1")).toBe(false);
   });
 });
 
@@ -286,12 +287,14 @@ describe("a card made faceup by its own step stays faceup", () => {
     expect(rootTitle(s, "runner", "pad-1")).toBe("PAD Campaign");
   });
 
-  it("an exposed PAD Campaign keeps the face its exposure gave it after it is accessed (CR 1.21.4)", () => {
+  it("an exposed PAD Campaign is shown while the expose lasts and is facedown again after it, and after it is accessed (CR 1.21.4, 1.21.3a)", () => {
     const s0 = padBoard();
     completeExpose(s0, "pad-1");
-    expect(s0.cards["pad-1"]!.faceup).toBe(true);
+    expect(s0.cards["pad-1"]!.faceup).toBe(false);
+    expect(rootTitle(s0, "runner", "pad-1")).toBe("PAD Campaign");
     const s = toRunEnd(access(runOnRemote(s0), "pad-1"));
-    expect(s.cards["pad-1"]!.faceup).toBe(true);
+    expect(s.cards["pad-1"]!.faceup).toBe(false);
+    expect(rootTitle(s, "runner", "pad-1")).toBeNull();
   });
 });
 

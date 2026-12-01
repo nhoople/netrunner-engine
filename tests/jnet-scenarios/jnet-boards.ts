@@ -161,6 +161,13 @@ export function toAction(
       state = must(state, { type: "choose_option", optionId: decline.id });
       continue;
     }
+    // The Corp's private stop at turn begin while Archives holds a facedown
+    // card (area 4, decided 2026-11-21) has one thing to do: go on.
+    const only = state.pendingChoice?.options;
+    if (only?.length === 1 && only[0]!.id === "continue") {
+      state = must(state, { type: "choose_option", optionId: "continue" });
+      continue;
+    }
     const legal = legalActions(state);
     if (legal.some((a) => a.type === "keep_starting_hand")) {
       state = must(state, { type: "keep_starting_hand" });

@@ -395,7 +395,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.2.8b",
-    "note": "A move to the outermost position of a server with ice puts the run in the Approach Ice Phase for that ice. After Mirāju's move the engine carries on toward the server, so Mirāju is never approached again.",
+    "note": "A move to the outermost position of a server with ice puts the run in the Approach Ice Phase for that ice. After Mir\u0101ju's move the engine carries on toward the server, so Mir\u0101ju is never approached again.",
     "area": "area 2"
   },
   {
@@ -555,7 +555,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "8.5.2a",
-    "note": "The Corp chooses the server a card is installed in. Poétrï's install always makes a new remote server and asks nothing.",
+    "note": "The Corp chooses the server a card is installed in. Po\u00e9tr\u00ef's install always makes a new remote server and asks nothing.",
     "area": "area 5"
   },
   {
@@ -1101,7 +1101,7 @@
     "verdict": "engine-wrong",
     "rule": "9.5.5",
     "area": "area 11",
-    "note": "Prāna Condenser's ability trashes it as a cost and then counts its hosted power counters, which are set aside as the cost is paid. The engine does no damage: the counters go with the card"
+    "note": "Pr\u0101na Condenser's ability trashes it as a cost and then counts its hosted power counters, which are set aside as the cost is paid. The engine does no damage: the counters go with the card"
   },
   {
     "batch": "cr-examples-ch9",
@@ -1444,7 +1444,7 @@
     ],
     "verdict": "reader-wrong",
     "rule": "1.16.1a",
-    "note": "The reader had the Runner prevent the tag with Decoy and Funhouse then end the run. Paying a cost cannot be changed by an optional interrupt (CR 1.16.1a), so Decoy cannot be used on a tag taken as a nested cost: the tag is taken and the run goes on. The expectation was corrected; the ruling’s answer (the Runner cannot keep the run by preventing the tag) agrees with it"
+    "note": "The reader had the Runner prevent the tag with Decoy and Funhouse then end the run. Paying a cost cannot be changed by an optional interrupt (CR 1.16.1a), so Decoy cannot be used on a tag taken as a nested cost: the tag is taken and the run goes on. The expectation was corrected; the ruling\u2019s answer (the Runner cannot keep the run by preventing the tag) agrees with it"
   },
   {
     "batch": "jnet-runs",
@@ -1752,7 +1752,7 @@
     "case": "bran-1-0#1",
     "observations": [
       {
-        "key": "install::zone(Brân 1.0)",
+        "key": "install::zone(Br\u00e2n 1.0)",
         "expected": "archives",
         "engine": "ice:HQ"
       },
@@ -1774,7 +1774,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "8.5.6b",
-    "note": "When installing ice the Corp may first trash any ice already protecting that server, and the ruling says Brân 1.0 itself may be trashed, ending the encounter. install_ice_inward_free (src/effects/install/corpIceInstallKinds.ts) offers only the install or a decline, with no trash step, so Brân 1.0 stays and its subroutines end the run.",
+    "note": "When installing ice the Corp may first trash any ice already protecting that server, and the ruling says Br\u00e2n 1.0 itself may be trashed, ending the encounter. install_ice_inward_free (src/effects/install/corpIceInstallKinds.ts) offers only the install or a decline, with no trash step, so Br\u00e2n 1.0 stays and its subroutines end the run.",
     "area": "area 5"
   },
   {
@@ -2181,7 +2181,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.1.5",
-    "note": "A card ability can offer a jack out during a breach, and jacking out ends the run and the breach with it. offer_jack_out (src/effects/run/runKinds.ts) returns early once the run is successful, so Karunā's first subroutine offers no jack out in the encounter Ganked! forces; the second subroutine resolves and flatlines the Runner.",
+    "note": "A card ability can offer a jack out during a breach, and jacking out ends the run and the breach with it. offer_jack_out (src/effects/run/runKinds.ts) returns early once the run is successful, so Karun\u0101's first subroutine offers no jack out in the encounter Ganked! forces; the second subroutine resolves and flatlines the Runner.",
     "area": "area 14"
   },
   {
@@ -2933,21 +2933,6 @@
     "area": "area 6"
   },
   {
-    "batch": "jnet-rules",
-    "case": "expend-costs-reveal-the-discarded-card",
-    "observations": [
-      {
-        "key": "::corp.credits",
-        "expected": 5,
-        "engine": 4
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.21.3",
-    "note": "Slash and Burn Agriculture's printed cost says to reveal and trash it from HQ (card text, 1.2.1). Its model's cost is a click, 1 credit and trashSelf, with no reveal, so Hyoubu Institute never sees its first reveal of the turn and gives no credit. Already a skipped test in tests/jnet/jnet-interactions-rules.test.ts.",
-    "area": "area 4"
-  },
-  {
     "batch": "jnet-multi-card",
     "case": "mantle-cupellation-interaction-zero-credits",
     "observations": [
@@ -2984,7 +2969,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "1.16.2b",
-    "note": "An additional cost is not added to the cost it comes with. src/actions/rez.ts adds Hernando Cortez's 2 credits to the rez cost before Vovô Ozetti lowers it, so the Corp pays 1 in all. The rez cost of 1 is lowered to 0 and the additional 2 credits stay: 20 to 18. Already filed.",
+    "note": "An additional cost is not added to the cost it comes with. src/actions/rez.ts adds Hernando Cortez's 2 credits to the rez cost before Vov\u00f4 Ozetti lowers it, so the Corp pays 1 in all. The rez cost of 1 is lowered to 0 and the additional 2 credits stay: 20 to 18. Already filed.",
     "area": "area 11"
   },
   {

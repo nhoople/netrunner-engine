@@ -891,6 +891,7 @@ export function armNestedBreachIfPending(state: GameState): boolean {
   run.accessCandidates = [];
   run.randomAccessLimit = null;
   run.accessedCardIds = [];
+  run.accessedCardZones = [];
   run.accessingCardId = null;
   run.accessCandidatesPreset = false;
   run.breachStoleOrTrashed = false;

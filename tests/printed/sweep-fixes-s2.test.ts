@@ -22,7 +22,7 @@ import {
   getPublicView,
   instantiateCard,
   loadCardCatalog,
-  openFace,
+  canSeeCard,
 } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import type { Action } from "../../src/state/types/actions.js";
@@ -256,7 +256,7 @@ describe("Pivot (visibility)", () => {
     expect(revealedTitles(s)).toContain("Hedge Fund");
     endLooksAndReveals(s);
     expect(hf.faceup).toBe(false);
-    expect(openFace(hf, "runner").title).toBeNull();
+    expect(canSeeCard(s, "rd-hf", "runner")).toBe(false);
   });
 });
 

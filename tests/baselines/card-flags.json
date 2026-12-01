@@ -9193,6 +9193,10 @@
         {
           "site": "src/actions/accessActions.ts#applyAccessAction",
           "kinds": []
+        },
+        {
+          "site": "src/state/visibility/seatVisibility.ts#revealedWhileAccessed",
+          "kinds": []
         }
       ],
       "kinds": []
@@ -18583,15 +18587,11 @@
           "kinds": []
         },
         {
+          "site": "src/state/visibility/seatVisibility.ts#cardVerdict",
+          "kinds": []
+        },
+        {
           "site": "src/state/visibility/seatVisibility.ts#hostedCardViews",
-          "kinds": []
-        },
-        {
-          "site": "src/state/visibility/seatVisibility.ts#idsHiddenFrom",
-          "kinds": []
-        },
-        {
-          "site": "src/state/visibility/seatVisibility.ts#openFace",
           "kinds": []
         },
         {
@@ -21635,10 +21635,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/uninstallAndPosition/uninstallAndPositionKinds.ts#applyUninstallAndPositionKinds.nameFor",
-          "kinds": []
-        },
-        {
           "site": "src/effects/visibility/cardNames.ts#catalogCardNames",
           "kinds": []
         },
@@ -22775,15 +22771,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/visibility/seatVisibility.ts#hostedCardViews",
+          "site": "src/state/visibility/seatVisibility.ts#faceFor",
           "kinds": []
         },
         {
           "site": "src/state/visibility/seatVisibility.ts#openCardName",
-          "kinds": []
-        },
-        {
-          "site": "src/state/visibility/seatVisibility.ts#openFace",
           "kinds": []
         },
         {
@@ -24489,15 +24481,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/visibility/seatVisibility.ts#hostedCardViews",
+          "site": "src/state/visibility/seatVisibility.ts#cardVerdict",
           "kinds": []
         },
         {
-          "site": "src/state/visibility/seatVisibility.ts#idsHiddenFrom",
-          "kinds": []
-        },
-        {
-          "site": "src/state/visibility/seatVisibility.ts#openFace",
+          "site": "src/state/visibility/seatVisibility.ts#faceFor",
           "kinds": []
         },
         {

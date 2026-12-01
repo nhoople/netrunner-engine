@@ -63,6 +63,11 @@ function openToOpponent(state: GameState, cardId: string): boolean {
   return false;
 }
 
+/** A card in R&D or the stack. */
+function inDeck(state: GameState, cardId: string): boolean {
+  return state.corp.deck.includes(cardId) || state.runner.deck.includes(cardId);
+}
+
 /** Two cards the chooser cannot tell apart for this pick. */
 function sameForChoice(state: GameState, a: string, b: string): boolean {
   const x = state.cards[a];
@@ -233,11 +238,16 @@ export function applyChooseCards(
   }
 
   // Nothing to decide: every remaining card must be taken, or the remaining
-  // cards cannot be told apart.
+  // cards cannot be told apart. How many cards there are is open (CR
+  // 10.2.3a); that every card left in a deck shares one title is not, so a
+  // pick from R&D or the stack is always asked: skipping it would tell the
+  // other player what the deck holds (CR 10.2.2a, 10.2.2b; The Future is
+  // Now with one title left in R&D).
   if (!action.upTo && !search) {
+    const fromDeck = left.some((id) => inDeck(state, id));
     const forced =
       left.length <= need ||
-      left.every((id) => sameForChoice(state, id, left[0]!));
+      (!fromDeck && left.every((id) => sameForChoice(state, id, left[0]!)));
     if (forced) {
       return finish(
         ctx,
@@ -247,15 +257,17 @@ export function applyChooseCards(
     }
   }
 
+  // A candidate in a deck is one the chooser looks at or searches
+  // (CR 1.21.2, 8.7.1a): they see it while the pick is open, and the other
+  // player does not. Any other candidate is named as the chooser sees it
+  // (`openCardName`).
+  const looking = left.filter((id) => inDeck(state, id));
   const options: Array<{ id: string; label: string; effect: Effect }> =
     left.map((id) => ({
       id: `choose-card:${id}`,
-      // A candidate out of play is one the chooser looks at or searches
-      // (CR 1.21.2, 8.7.1); an installed or hosted one is named as the
-      // chooser sees it.
-      label: /^(server|hosted):/.test(state.cards[id]!.zone)
-        ? openCardName(state, id, action.chooser)
-        : state.cards[id]!.title,
+      label: looking.includes(id)
+        ? state.cards[id]!.title
+        : openCardName(state, id, action.chooser),
       effect: {
         op: "do",
         action: { ...structuredClone(action), picked: [...action.picked, id] },
@@ -282,6 +294,8 @@ export function applyChooseCards(
     });
     return { ok: true };
   }
+  // The look starts when the pick opens, not while it waits.
+  for (const id of looking) state.cards[id]!.lookedBy = action.chooser;
   const who = action.chooser === "corp" ? "The Corp" : "The Runner";
   const upTo = action.upTo || search;
   openPendingChoose(state, {
@@ -292,6 +306,7 @@ export function applyChooseCards(
     hiddenFromOpponent:
       !action.open && (search || left.some((id) => !openToOpponent(state, id))),
     ...(search && !action.open ? { optionCountHidden: true } : {}),
+    ...(looking.length > 0 ? { look: true } : {}),
     ...(action.open ? { shownToOpponent: true } : {}),
     prompt: `Choose a card to ${verb(action.purpose, action.label)} (${action.picked.length + 1} of ${upTo ? "up to " : ""}${total}).`,
     logLine:

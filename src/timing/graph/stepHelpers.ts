@@ -187,15 +187,11 @@ export function clearEncounterOutsidePlayMark(
 }
 
 /**
- * The access is over (CR 7.2.4). A card accessed in HQ or R&D that is still
- * there was shown to the Corp (HQ only) for that access (CR 7.1.2) and
- * revealed for its duration when it must be (CR 1.21.7), and is again
- * neither faceup nor facedown (CR 1.21.1a). A reveal after this sets the
- * flag itself (CR 1.21.3).
- *
- * Open gap: CR 7.3.1a keeps the card visible to the Runner for the rest of
- * the breach. The engine has never kept it (`endLooksAndReveals` cleared it
- * after the access action too), and the flag is shared by both seats.
+ * The access is over (CR 7.2.4). Accessing does not turn a card faceup
+ * (CR 7.1.2, 4.6.3): who may see it, and for how long, is the seat filter's
+ * (`runnerSeesAccessedCard`, CR 7.3.1a). A card in HQ or R&D is neither
+ * faceup nor facedown (CR 1.21.1a), so one an ability made faceup while it
+ * was accessed loses the flag here.
  */
 export function endAccessVisibility(
   s: GameState,

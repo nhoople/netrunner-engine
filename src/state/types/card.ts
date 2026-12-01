@@ -885,8 +885,8 @@ export interface CardInstance
     onRunnerDiscardPhaseEnd?: Effect;
   };
   /**
-   * Earth Station: additional credits to initiate a run, gated by face
-   * (CR 1.16.1b / 4.6.8f).
+   * Earth Station: additional credits to initiate a run, gated by face: an
+   * additional cost to run (CR 6.3.2b, 1.16.10).
    */
   additionalRunInitiateCredits?: {
     hqUnflipped?: number;

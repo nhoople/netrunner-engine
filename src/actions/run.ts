@@ -530,7 +530,8 @@ export function jackOut(state: GameState): ApplyResult {
       const idx = Math.floor(random(state) * state.corp.hand.length);
       const hqId = state.corp.hand[idx]!;
       const hqCard = state.cards[hqId]!;
-      revealCards(state, [hqId], card.id);
+      // "the Corp reveals" (CR 1.14.5, 1.21.3).
+      revealCards(state, [hqId], card.id, undefined, "corp");
       log(
         state,
         `${card.title} — Corp reveals ${hqCard.title} from HQ (jack out).`,

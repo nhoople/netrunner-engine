@@ -55,10 +55,9 @@ function subliminalInArchives(s: GameState, id: string, faceup = false) {
   s.corp.discardPile.push(id);
 }
 
-/** The seat's view without the engine's own log, which hosts do not show. */
+/** The seat's view, as hosts send it. */
 function seen(s: GameState, side: Side): string {
-  const { log: _log, ...view } = getPublicView(s, side);
-  return JSON.stringify(view);
+  return JSON.stringify(getPublicView(s, side));
 }
 
 function pendingSources(view: PublicView): string[] {
@@ -135,7 +134,7 @@ describe("pending abilities in each seat's view", () => {
     expect(runner.pendingChoice?.options).toHaveLength(2);
   });
 
-  it("a pending ability from a facedown installed card keeps its place in the Runner's view but not its ability or payload (CR 10.2.2a, 10.2.3a)", () => {
+  it("the Runner does not see that a facedown installed card has a pending ability until its effect is public (decided 2026-11-21; CR 10.2.2a, 10.2.3a)", () => {
     const s = runnerTurn(fresh());
     installRoot(s, "pad-campaign", "pad-down", false);
     s.pendingAbilities.push({
@@ -149,11 +148,9 @@ describe("pending abilities in each seat's view", () => {
       windowId: null,
       payload: { kind: "stored_conditional", effectKey: "onTurnBegin" },
     });
-    const runner = getPublicView(s, "runner").pendingAbilities;
-    expect(runner).toHaveLength(1);
-    expect(runner[0]?.sourceId).toBe("pad-down");
-    expect(runner[0]?.abilityKey).toBe("hidden");
-    expect(runner[0]?.payload).toBeUndefined();
+    const runner = getPublicView(s, "runner");
+    expect(runner.pendingAbilities).toEqual([]);
+    expect(JSON.stringify(runner)).not.toContain("pa-test");
     const corp = getPublicView(s, "corp").pendingAbilities;
     expect(corp[0]?.abilityKey).toBe("on-turn-begin");
   });
@@ -206,7 +203,7 @@ describe("pending abilities in each seat's view", () => {
     });
   });
 
-  it("a pending ability from a facedown card hosted on an installed card keeps its place in the Runner's view, like an installed one (CR 4.6.5, 10.2.2a)", () => {
+  it("the Runner does not see that a facedown card hosted on an installed card has a pending ability, like an installed one (decided 2026-11-21; CR 4.6.5, 10.2.2a)", () => {
     const s = runnerTurn(fresh());
     installRoot(s, "pad-campaign", "host-1", true);
     put(s, "pad-campaign", "hosted-1", "hosted:host-1").faceup = false;
@@ -221,8 +218,8 @@ describe("pending abilities in each seat's view", () => {
       independentOfSource: false,
       windowId: null,
     });
-    const runner = getPublicView(s, "runner").pendingAbilities;
-    expect(runner.map((p) => p.abilityKey)).toEqual(["hidden"]);
+    expect(getPublicView(s, "runner").pendingAbilities).toEqual([]);
+    expect(getPublicView(s, "corp").pendingAbilities).toHaveLength(1);
   });
 
   it("the Runner's choice of a program to trash for memory, while installing one from the grip, stays open to the Corp (CR 10.2.3a, 10.2.3b)", () => {
@@ -390,7 +387,7 @@ describe("held-over effects in each seat's view", () => {
 });
 
 describe("held-over effects, the controller's own", () => {
-  it("the Corp sees its own held-over effect from a card it may not see itself, such as one taken from R&D (CR 1.14.5)", () => {
+  it("the Corp sees its own held-over effect from a card in R&D, without that card's id (CR 1.14.5, 4.1.5)", () => {
     const s = runnerTurn(fresh());
     put(s, "hedge-fund", "rd-1", "corp:rd");
     s.corp.deck.unshift("rd-1");
@@ -400,9 +397,11 @@ describe("held-over effects, the controller's own", () => {
         { op: "do", action: { kind: "gain_credits", side: "corp", amount: 1 } },
       ],
     };
-    expect(getPublicView(s, "corp").pendingEffectContinuation?.sourceId).toBe(
-      "rd-1",
-    );
+    // The card's id stays hidden while it is in R&D, from its owner too
+    // (CR 4.1.5); the effect itself is the Corp's (CR 1.14.5).
+    const corp = getPublicView(s, "corp").pendingEffectContinuation;
+    expect(corp?.sourceId).toBeNull();
+    expect(corp?.effects).toEqual(s.pendingEffectContinuation.effects);
     expect(getPublicView(s, "runner").pendingEffectContinuation).toBeNull();
   });
 });

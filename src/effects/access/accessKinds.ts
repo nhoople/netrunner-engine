@@ -3,10 +3,7 @@
  * bonuses, breach replacements. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
-import {
-  openCardName,
-  openFace,
-} from "../../state/visibility/seatVisibility.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { lookAtCards } from "../../state/visibility/reveal.js";
 import { setAttackedServer } from "../../state/uninstallAndPosition/runPosition.js";
 import {
@@ -57,16 +54,18 @@ function accessOneInstalledNonIce(ctx: EffectCtx): EvalResult {
   const name = source?.title ?? "Quest Completed";
   const options: { id: string; label: string; effect: Effect }[] = [];
   for (const [sid, server] of Object.entries(state.servers)) {
-    let unrezzed = 0;
     for (const id of server.root) {
       const card = state.cards[id];
       if (!card || card.type === "ice") continue;
-      const title = openFace(card, "runner").title;
-      unrezzed += title === null ? 1 : 0;
-      const shown = title ?? `unrezzed card ${unrezzed}`;
+      // Named as the Runner sees it: a facedown card by where it is
+      // (`openCardName`, CR 10.2.3a).
+      const name = openCardName(state, id, "runner");
       options.push({
         id: `access-installed:${id}`,
-        label: `Access ${shown} in the root of ${serverLabel(sid)}`,
+        label:
+          name === card.title
+            ? `Access ${name} in the root of ${serverLabel(sid)}`
+            : `Access ${name}`,
         effect: fx.do({
           kind: "access_installed",
           cardId: id,
@@ -292,7 +291,7 @@ export function applyAccessKinds(
       log(
         state,
         // A facedown card's title waits for the access (CR 7.1.2, 10.2.2a).
-        `${source.title} — pending out-of-run access of ${openFace(card, "runner").title ?? "an unrezzed card"}.`,
+        `${source.title} — pending out-of-run access of ${openCardName(state, card.id, "runner")}.`,
       );
       return { ok: true };
     }

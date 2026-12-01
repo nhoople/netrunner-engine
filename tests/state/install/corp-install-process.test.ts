@@ -428,6 +428,7 @@ describe("the reveal record (CR 1.21.3)", () => {
       expect(view.reveals[0]).toEqual({
         seq: 1,
         by: "corp",
+        revealedBy: "corp",
         sourceTitle: "Trust Operation",
         cards: [{ defId: "hostile-takeover", title: "Hostile Takeover" }],
       });

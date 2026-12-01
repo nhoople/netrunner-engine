@@ -59,10 +59,9 @@ function board(): GameState {
 
 const FACEDOWN_TITLES = ["Ice Wall", "Enigma", "PAD Campaign"];
 
-/** The seat's view without the engine's own log, which hosts do not show. */
+/** The seat's view, as hosts send it. */
 function seen(s: GameState, side: Side): string {
-  const { log: _log, ...view } = getPublicView(s, side);
-  return JSON.stringify(view);
+  return JSON.stringify(getPublicView(s, side));
 }
 
 function labels(s: GameState, side: Side): string[] {

@@ -915,7 +915,8 @@ export function applyVisibilityKinds(
     }
 
     case "reveal_white_hat": {
-      revealCards(state, state.corp.hand, sourceId);
+      // The forced trace's "reveal all cards in HQ" is the Corp's (CR 1.14.5, 1.21.3).
+      revealCards(state, state.corp.hand, sourceId, undefined, "corp");
       log(state, `White Hat — reveal all cards in HQ.`);
       const hq = [...state.corp.hand];
       if (hq.length === 0) return { ok: true };
@@ -1271,7 +1272,8 @@ export function applyVisibilityKinds(
       }
       const pick = hq[Math.floor(random(state) * hq.length)]!;
       const card = state.cards[pick];
-      revealCards(state, [pick], sourceId);
+      // "the Corp reveals": the Corp carries it out (CR 1.14.5, 1.21.3).
+      revealCards(state, [pick], sourceId, undefined, "corp");
       log(
         state,
         `Enhanced Vision — Corp reveals ${card?.title ?? pick} from HQ.`,
@@ -1623,7 +1625,8 @@ export function applyVisibilityKinds(
         const card = state.cards[id];
         if (!card) continue;
         const cost = card.playCost ?? card.installCost ?? Infinity;
-        revealCards(state, [card.id], sourceId);
+        // "the Runner reveals the grip" (CR 1.14.5, 1.21.3).
+        revealCards(state, [card.id], sourceId, undefined, "runner");
         log(state, `Waiver — reveal ${card.title} (cost ${cost}).`);
         if (typeof cost === "number" && cost <= excess) {
           state.runner.hand = state.runner.hand.filter((x) => x !== id);

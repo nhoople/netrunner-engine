@@ -152,6 +152,14 @@ export interface RunState {
   /** Transport Monopoly-class: this run cannot be declared successful. */
   cannotDeclareSuccessful?: boolean;
   accessedCardIds: string[];
+  /**
+   * The zone each card in `accessedCardIds` was in when its access began.
+   * A card accessed in HQ or R&D stays the same object, and so visible to
+   * the Runner for the rest of the breach, only while it stays there
+   * (CR 1.12.1, 7.3.1a). A list, never keyed by card id, so a seat view can
+   * hide an id it may not hold (CR 10.2.2a). Reset with `accessedCardIds`.
+   */
+  accessedCardZones?: { cardId: string; zone: ZoneId }[];
   /** Aumakua: true if Runner stole or trashed an accessed card this breach. */
   breachStoleOrTrashed?: boolean;
   /**

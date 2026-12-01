@@ -91,6 +91,21 @@ export function through(
     s = drive(s, stop);
     if (!s.pendingChoice) return s;
     const ids = optionIds(s);
+    // The Corp's private stop at turn begin while Archives holds a facedown
+    // card (area 4, decided 2026-11-21) has one thing to do: go on.
+    const privateStop = s.pendingAbilities.find(
+      (p) =>
+        p.abilityKey === "archives-facedown-stop" &&
+        ids.includes(`trigger:${p.id}`),
+    );
+    if (privateStop) {
+      s = pick(s, `trigger:${privateStop.id}`);
+      continue;
+    }
+    if (ids.length === 1 && ids[0] === "continue") {
+      s = pick(s, "continue");
+      continue;
+    }
     const at = left.findIndex((a) => ids.some((id) => id.includes(a)));
     debug(
       `choice[${s.pendingChoice.chooser}] ${s.pendingChoice.prompt ?? ""}: ${s.pendingChoice.options

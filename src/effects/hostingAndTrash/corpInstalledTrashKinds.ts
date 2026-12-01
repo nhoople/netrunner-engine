@@ -1485,7 +1485,7 @@ export function applyCorpInstalledTrashKinds(
       // then the Runner, named by the text, trashes the matches (CR 1.14.5).
       const grip = [...state.runner.hand];
       const name = source?.title ?? "Salem's Hospitality";
-      revealCards(state, grip, sourceId);
+      revealCards(state, grip, sourceId, undefined, "runner");
       const titles = grip.map((id) => state.cards[id]?.title ?? id);
       log(
         state,

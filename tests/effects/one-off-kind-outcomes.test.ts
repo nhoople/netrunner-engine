@@ -4885,7 +4885,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "expose:pad-1",
     });
     if (!after.ok) throw new Error(after.error);
-    expect(after.state.cards["pad-1"]?.faceup).toBe(true);
+    // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
+    expect(after.state.reveals?.at(-1)).toMatchObject({
+      sourceTitle: "Expose",
+      cards: [{ title: after.state.cards["pad-1"]!.title }],
+    });
     expect(asset.faceup).toBe(false); // choice applied to state copy
   });
 
