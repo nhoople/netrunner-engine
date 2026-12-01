@@ -17,7 +17,7 @@ describe("fear-the-masses", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.2");
+      assertCardsPinnedTag("v1.148.3");
     });
 
     describe("Fear the Masses v1.121.0 set-complete", () => {

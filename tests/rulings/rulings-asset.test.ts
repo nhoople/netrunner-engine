@@ -43,7 +43,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.2");
+  assertCardsPinnedTag("v1.148.3");
 });
 
 function giveRunnerCards(s: GameState, n: number): void {
@@ -87,11 +87,9 @@ describe("Bladderwort", () => {
 // ---------------------------------------------------------------------------
 
 describe("Clearinghouse", () => {
-  // Filed under area 12: the card data has no canAdvance declaration, so
-  // Clearinghouse can never be advanced, rezzed or not; Urtica Cipher and
-  // Pharos are the other two "You can advance this" cards without it
-  // (CR 1.18.3; a cards-data fix).
-  it.skip("Clearinghouse: the Corp can advance it while it is unrezzed (ruling 1; filed, area 12, CR 1.18.3: no canAdvance in the card data)", () => {
+  // "You can advance this asset": canAdvance from cards v1.148.3, active
+  // while unrezzed (CR 1.18.3, 9.1.8f).
+  it("Clearinghouse: the Corp can advance it while it is unrezzed (ruling 1)", () => {
     let s = corpTurn(fresh(), 5);
     installRoot(s, "clearinghouse", "ch-1", false);
     expect(legalActions(s)).toContainEqual({
@@ -321,8 +319,9 @@ describe("Urtica Cipher", () => {
     return walkThrough(s).state;
   }
 
-  // Filed with Clearinghouse ruling 1: no canAdvance in the card data (CR 1.18.3).
-  it.skip("Urtica Cipher: the Corp can advance it while it is unrezzed (ruling 1; filed, area 12, CR 1.18.3: no canAdvance in the card data)", () => {
+  // "You can advance this asset": canAdvance from cards v1.148.3, active
+  // while unrezzed (CR 1.18.3, 9.1.8f).
+  it("Urtica Cipher: the Corp can advance it while it is unrezzed (ruling 1)", () => {
     let s = corpTurn(fresh(), 5);
     installRoot(s, "urtica-cipher", "uc-1", false);
     expect(legalActions(s)).toContainEqual({
@@ -331,6 +330,7 @@ describe("Urtica Cipher", () => {
     });
     s = must(s, { type: "advance", cardId: "uc-1" });
     expect(s.cards["uc-1"]!.advancementCounters).toBe(1);
+    expect(s.cards["uc-1"]!.rezzed).toBe(false);
   });
 
   it("Urtica Cipher: with no advancement counters it still does 2 net damage (ruling 2)", () => {
