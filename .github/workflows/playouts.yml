@@ -1,12 +1,14 @@
 name: Playouts
 
-# The 200-seed playouts (`npm run playouts:nightly`: seeds 1–200 × 200 steps
-# in every format), weekly and by hand. CI's `npm test` plays only a few seeds
-# per format and the ones tests/fixtures/playout-seeds.json pins. The script
-# exits 1 on a (format, seed, code) that neither that file nor
-# tests/fixtures/playout-seeds-weekly.json lists, and on a weekly entry that
-# no longer happens. On a failure, the `report` job opens an issue, or
-# comments on the one already open.
+# The 200-seed playouts (seeds 1–200 × 200 steps in every format), weekly and
+# by hand. CI's `npm test` plays only a few seeds per format and the ones
+# tests/fixtures/playout-seeds.json pins. Each format plays in its own job
+# (`npm run playouts:nightly -- --formats <format>`, on all the runner's
+# cores) and saves its results; the `check` job merges them
+# (`npm run playouts -- --merge ...`) and exits 1 on a (format, seed, code)
+# that neither that file nor tests/fixtures/playout-seeds-weekly.json lists,
+# and on a weekly entry that no longer happens. On a failure, the `report`
+# job opens an issue, or comments on the one already open.
 
 on:
   schedule:
@@ -17,10 +19,22 @@ permissions: {}
 
 jobs:
   playouts:
+    name: playouts (${{ matrix.format }})
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The FORMATS in tests/playout/harness.ts (tests/playout/playouts-parallel.test.ts checks).
+        format:
+          - learn_to_play_starter
+          - learn_to_play_expanded
+          - startup
+          - core
+          - standard
+          - eternal
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,11 +45,38 @@ jobs:
         run: npm ci
       - name: Prepare pinned data
         run: npm run prepare-data
-      - name: 200-seed playouts
-        run: npm run playouts:nightly
+      - name: 200-seed playouts (${{ matrix.format }})
+        run: npm run playouts:nightly -- --formats ${{ matrix.format }} --json playouts-${{ matrix.format }}.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: playouts-${{ matrix.format }}
+          path: playouts-${{ matrix.format }}.json
+          if-no-files-found: error
+          retention-days: 14
+
+  check:
+    needs: playouts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: playouts-*
+          merge-multiple: true
+      - name: Check every format against the known failures
+        run: npm run playouts -- --merge "$(ls playouts-*.json | paste -sd, -)"
 
   report:
-    needs: playouts
+    needs: [playouts, check]
     if: ${{ failure() }}
     runs-on: ubuntu-24.04
     permissions:
@@ -49,7 +90,7 @@ jobs:
           BODY: |
             The 200-seed playouts (`npm run playouts:nightly`) failed on `${{ github.ref_name }}` (${{ github.event_name }}): ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-            The end of the run log lists each new failure (not in `tests/fixtures/playout-seeds.json` or `playout-seeds-weekly.json`) by format, seed, code and step, and each weekly entry that no longer happens. Replay one with `npm run playouts -- --formats <format> --from <seed> --seeds 1`. Remove fixed weekly entries with `npm run playouts:nightly -- --write-weekly`. Close this issue once the workflow passes again; a later failure while it is open adds a comment here.
+            The end of the `check` job's log lists each new failure (not in `tests/fixtures/playout-seeds.json` or `playout-seeds-weekly.json`) by format, seed, code and step, and each weekly entry that no longer happens. If a `playouts (<format>)` job failed instead, its log says why. Replay one with `npm run playouts -- --formats <format> --from <seed> --seeds 1`. Remove fixed weekly entries with `npm run playouts:nightly -- --write-weekly`. Close this issue once the workflow passes again; a later failure while it is open adds a comment here.
         run: |
           number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
             --jq "map(select(.title == env.TITLE)) | first | .number // empty")

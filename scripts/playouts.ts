@@ -2,6 +2,11 @@
  * Seeded random playouts at nightly scale (CR audit tool 1.3c).
  *
  *   npm run playouts -- [--seeds N] [--from S] [--steps 200] [--formats a,b] [--jobs J] [--write | --write-weekly] [--json FILE]
+ *   npm run playouts -- --merge a.json,b.json [--steps 200] [--write | --write-weekly]
+ *
+ * `--merge` plays nothing: it reads the `--json` files of earlier runs
+ * (one per format in the weekly workflow) and reports, checks, or writes
+ * them as if one run had played them all.
  *
  * Plays seeds S .. S+N-1 (default 1 .. 50) in every format and prints the
  * failures by format and problem code. `--write` records them in
@@ -21,12 +26,13 @@
  * that neither that file nor `tests/fixtures/playout-seeds-weekly.json`
  * lists, or when a weekly entry's seed played all 200 steps without its code
  * (that list only shrinks). The weekly workflow (.github/workflows/playouts.yml)
- * runs `npm run playouts:nightly`. `--write-weekly` rewrites the weekly list
+ * runs `npm run playouts:nightly -- --formats <one>` per format and
+ * `--merge` once on their `--json` files. `--write-weekly` rewrites the weekly list
  * from the seeds it played that CI does not play; CI never reads it. It
  * reads the list just before writing it, so run one writer at a time, or
  * check each format's entries after parallel runs.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { defaultJobs, playAll, type PlayoutTask } from "./playout-pool.js";
 import {
   FORMATS,
@@ -34,6 +40,7 @@ import {
   SEEDS_PATH,
   WEEKLY_SEEDS_PATH,
   failureKey,
+  mergeResults,
   playoutSeedList,
   readSeeds,
   readWeeklySeeds,
@@ -66,28 +73,46 @@ const jsonOut = arg("json");
 if (write && steps !== PLAYOUT_STEPS)
   throw new Error(`--write records ${PLAYOUT_STEPS}-step playouts only`);
 
-const tasks: PlayoutTask[] = formats.flatMap((format) =>
-  Array.from({ length: seeds }, (_, i) => ({ format, seed: from + i, steps })),
-);
-const jobsArg = arg("jobs") ?? process.env.PLAYOUT_JOBS;
-const jobs =
-  jobsArg === undefined ? defaultJobs(tasks.length) : Number(jobsArg);
-if (!Number.isInteger(jobs) || jobs < 1)
-  throw new Error(`--jobs takes a whole number from 1; got ${jobsArg}`);
+const mergeArg = arg("merge");
 const started = Date.now();
-const remaining = new Map(formats.map((f) => [f, seeds]));
-const finishedBy = new Map(formats.map((f) => [f, 0]));
-const results: PlayoutResult[] = await playAll(tasks, jobs, (result) => {
-  if (result.finished)
-    finishedBy.set(result.format, finishedBy.get(result.format)! + 1);
-  const left = remaining.get(result.format)! - 1;
-  remaining.set(result.format, left);
-  if (left === 0)
-    console.error(
-      `${result.format}: ${seeds} playouts, ${finishedBy.get(result.format)} finished, ${Date.now() - started} ms since start`,
-    );
-});
-console.error(`${Math.min(jobs, tasks.length)} job(s)`);
+let results: PlayoutResult[];
+if (mergeArg !== undefined) {
+  results = mergeResults(
+    mergeArg
+      .split(",")
+      .map((file) => JSON.parse(readFileSync(file, "utf8")) as PlayoutResult[]),
+  );
+  console.error(`merged ${results.length} playouts from ${mergeArg}`);
+} else {
+  const tasks: PlayoutTask[] = formats.flatMap((format) =>
+    Array.from({ length: seeds }, (_, i) => ({
+      format,
+      seed: from + i,
+      steps,
+    })),
+  );
+  const jobsArg = arg("jobs") ?? process.env.PLAYOUT_JOBS;
+  const jobs =
+    jobsArg === undefined ? defaultJobs(tasks.length) : Number(jobsArg);
+  if (!Number.isInteger(jobs) || jobs < 1)
+    throw new Error(`--jobs takes a whole number from 1; got ${jobsArg}`);
+  const remaining = new Map(formats.map((f) => [f, seeds]));
+  const finishedBy = new Map(formats.map((f) => [f, 0]));
+  results = await playAll(tasks, jobs, (result) => {
+    if (result.finished)
+      finishedBy.set(result.format, finishedBy.get(result.format)! + 1);
+    const left = remaining.get(result.format)! - 1;
+    remaining.set(result.format, left);
+    if (left === 0)
+      console.error(
+        `${result.format}: ${seeds} playouts, ${finishedBy.get(result.format)} finished, ${Date.now() - started} ms since start`,
+      );
+  });
+  console.error(`${Math.min(jobs, tasks.length)} job(s)`);
+}
+// What was played: with --merge, the formats and seed counts in the files.
+const played = FORMATS.filter((f) => results.some((r) => r.format === f));
+const playedCount = (f: Format) => results.filter((r) => r.format === f).length;
 
 // Summary: format × code → seeds that hit it.
 const table = new Map<string, Map<string, number[]>>();
@@ -105,15 +130,15 @@ console.log(
 );
 console.log("| Format | Code | Seeds failing | Example seeds |");
 console.log("|---|---|---|---|");
-for (const format of formats) {
+for (const format of mergeArg === undefined ? formats : played) {
   const byCode = table.get(format);
   if (!byCode) {
-    console.log(`| ${format} | (none) | 0 / ${seeds} | |`);
+    console.log(`| ${format} | (none) | 0 / ${playedCount(format)} | |`);
     continue;
   }
   for (const [code, list] of [...byCode].sort()) {
     console.log(
-      `| ${format} | ${code} | ${list.length} / ${seeds} | ${list.slice(0, 5).join(", ")} |`,
+      `| ${format} | ${code} | ${list.length} / ${playedCount(format)} | ${list.slice(0, 5).join(", ")} |`,
     );
   }
 }

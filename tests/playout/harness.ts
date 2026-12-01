@@ -147,6 +147,30 @@ function weeklyKey(format: Format, seed: number, code: string): string {
  * whose seed this run played at full length without hitting its code, so it
  * must leave the list (it only shrinks).
  */
+/**
+ * Joins the `--json` results of several `scripts/playouts.ts` runs (the
+ * weekly workflow plays one format per job) into one list, sorted by format
+ * then seed as a single run would give it. Throws when two runs played the
+ * same (format, seed), so a merge never counts a playout twice.
+ */
+export function mergeResults(
+  runs: readonly (readonly PlayoutResult[])[],
+): PlayoutResult[] {
+  const seen = new Set<string>();
+  const all: PlayoutResult[] = [];
+  for (const run of runs)
+    for (const r of run) {
+      const key = `${r.format}#${r.seed}`;
+      if (seen.has(key)) throw new Error(`${key} is in more than one run`);
+      seen.add(key);
+      all.push(r);
+    }
+  return all.sort(
+    (a, b) =>
+      FORMATS.indexOf(a.format) - FORMATS.indexOf(b.format) || a.seed - b.seed,
+  );
+}
+
 export function weeklyCheck(
   results: readonly PlayoutResult[],
   ciEntries: readonly SeedEntry[],
