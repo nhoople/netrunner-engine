@@ -16,7 +16,6 @@ import {
   cardsDataPresent,
   createInitialState,
   crDataPresent,
-  getPublicView,
   instantiateCard,
   legalActions,
 } from "../../../src/index.js";
@@ -24,6 +23,7 @@ import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { serverOf } from "../../rulings/rulings-helpers.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -146,7 +146,7 @@ describe("Salem's Hospitality", () => {
     // Only Runner card names: the grip cannot hold a Corp card.
     expect(optionIds(s)).not.toContain("salem:Hedge Fund");
     // The Corp's own view of the choice is the same list.
-    const corpView = getPublicView(s, "corp").pendingChoice;
+    const corpView = engineIdView(s, "corp").pendingChoice;
     expect(corpView?.options.map((o) => o.id)).toEqual(plain);
   });
 

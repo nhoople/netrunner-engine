@@ -26,7 +26,6 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
-  getPublicView,
   legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
@@ -50,6 +49,7 @@ import {
   toHand,
   serverOf,
 } from "../../rulings/rulings-helpers.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -82,7 +82,7 @@ function padAndAshBoard(): GameState {
 
 /** The title a seat's board shows for a card in the remote root. */
 function rootTitle(s: GameState, side: Side, id: string): string | null {
-  const server = getPublicView(s, side).servers.find((x) => x.id === SERVER);
+  const server = engineIdView(s, side).servers.find((x) => x.id === SERVER);
   return server?.root.find((card) => card.id === id)?.title ?? null;
 }
 
@@ -184,7 +184,7 @@ describe("an accessed card is not turned faceup (CR 7.1.2, 4.6.3, 10.2.2a)", () 
     expect(rootTitle(s, "runner", "pad-1")).toBeNull();
     expect(rootTitle(s, "runner", "ash-1")).toBeNull();
     expect(openCardName(s, "pad-1", "runner")).not.toContain("PAD Campaign");
-    const seen = JSON.stringify(getPublicView(s, "runner").servers);
+    const seen = JSON.stringify(engineIdView(s, "runner").servers);
     expect(seen).not.toContain("PAD Campaign");
     expect(seen).not.toContain("Ash 2X3ZB9CY");
   });
@@ -214,7 +214,7 @@ describe("how long the Runner sees a card they accessed (CR 7.3.1a)", () => {
         },
       ],
     });
-    const options = getPublicView(s, "runner").pendingChoice?.options ?? [];
+    const options = engineIdView(s, "runner").pendingChoice?.options ?? [];
     expect(options.map((o) => o.label)).toEqual(["Probe PAD Campaign"]);
   });
 

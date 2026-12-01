@@ -10,7 +10,6 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
-  getPublicView,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import { lookAtCards } from "../../../src/state/visibility/reveal.js";
@@ -37,6 +36,7 @@ import {
 } from "../../rulings/rulings-helpers.js";
 import { hostCard, putCard } from "../../helpers/setup.js";
 import { legalActions } from "../../../src/index.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -255,7 +255,7 @@ describe("counters on a facedown card are open (CR 4.6.3, 10.2.3a)", () => {
     pad.hostedCredits = 3;
     expect(openAdvancement(s, pad)).toBe(2);
     expect(openHostedCredits(pad)).toBe(3);
-    const ice = getPublicView(s, "runner").servers.find(
+    const ice = engineIdView(s, "runner").servers.find(
       (x) => x.id === "remote-1",
     )!.root[0]!;
     expect(ice).toMatchObject({

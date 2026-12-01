@@ -13,7 +13,6 @@ import {
   createInitialState,
   CR,
   evalEffect,
-  getPublicView,
   instantiateCard,
   seedRng,
 } from "../../src/index.js";
@@ -23,6 +22,7 @@ import type { GameState } from "../../src/index.js";
 import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import type { ServerId } from "../../src/state/types/servers.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -84,7 +84,7 @@ describe("uniqueness keeps the card that became active most recently (CR 10.3.1d
     checkpointAfterInstruction(s, "test.second");
     expect(s.cards["board-old"].zone).toBe("corp:archives");
     expect(s.cards["board-old"].faceup).toBe(true);
-    expect(getPublicView(s, "runner").opponent.discardPileFaceup).toContain(
+    expect(engineIdView(s, "runner").opponent.discardPileFaceup).toContain(
       "board-old",
     );
   });
@@ -235,7 +235,7 @@ describe("a trashed Corp card faces up only if the Runner could see it (CR 4.4.6
     trashCard(s, "h-1", { by: "corp" });
     expect(card.zone).toBe("corp:archives");
     expect(card.faceup).toBe(false);
-    const view = getPublicView(s, "runner");
+    const view = engineIdView(s, "runner");
     expect(view.opponent.discardPileFaceup).not.toContain("h-1");
   });
 
@@ -322,7 +322,7 @@ describe("cards trashed out of HQ and R&D by card effects are facedown (CR 4.4.6
     const { s, trashed } = mawTrash(11);
     expect(s.cards[trashed].zone).toBe("corp:archives");
     expect(s.cards[trashed].faceup).toBe(false);
-    expect(getPublicView(s, "runner").opponent.discardPileFaceup).not.toContain(
+    expect(engineIdView(s, "runner").opponent.discardPileFaceup).not.toContain(
       trashed,
     );
     // The pick comes from the seeded stream, not from one end of HQ.

@@ -11,7 +11,7 @@
  *   unrezzed Architect is trashed like any other ice (CR 1.8.3a, 1.8.4).
  */
 import { describe, expect, it } from "vitest";
-import { evalEffect, fx, getPublicView } from "../../../src/index.js";
+import { evalEffect, fx } from "../../../src/index.js";
 import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
 import { instantiateCard } from "../../../src/cards/instantiateCard.js";
 import type { GameState } from "../../../src/state/types/game.js";
@@ -30,6 +30,7 @@ import {
   runnerTurn,
   toHand,
 } from "../../rulings/rulings-helpers.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 function grip(s: GameState, n: number): void {
   for (let i = 0; i < n; i++) toHand(s, "runner", "sure-gamble", `grip-${i}`);
@@ -62,7 +63,7 @@ function foundryRez(rd: string[]): { s: GameState; rdBefore: string[] } {
 }
 
 const runnerViewOfChoice = (s: GameState) => {
-  const choice = getPublicView(s, "runner").pendingChoice;
+  const choice = engineIdView(s, "runner").pendingChoice;
   return (
     choice && {
       chooser: choice.chooser,

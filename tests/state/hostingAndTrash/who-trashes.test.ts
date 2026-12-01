@@ -20,12 +20,12 @@ import {
   crDataPresent,
   createInitialState,
   evalEffect,
-  getPublicView,
   instantiateCard,
   seedRng,
 } from "../../../src/index.js";
 import type { Action, Effect, GameState } from "../../../src/index.js";
 import { notePowerCounters } from "../../../src/state/cardFlags/cardDeclarations.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -224,7 +224,7 @@ describe("Shred", () => {
     ]);
     // Both players read the offer: it names no card.
     expect(
-      getPublicView(s, "runner").pendingChoice?.options.map(
+      engineIdView(s, "runner").pendingChoice?.options.map(
         (option) => option.id,
       ),
     ).toEqual(["end-run-pay", "end-run-decline"]);
@@ -306,7 +306,7 @@ describe("Accelerated Diagnostics", () => {
       "play-looked:none",
     ]);
     // The Runner is told a choice is open, and not which cards it is among.
-    const runner = JSON.stringify(getPublicView(s, "runner").pendingChoice);
+    const runner = JSON.stringify(engineIdView(s, "runner").pendingChoice);
     expect(runner).not.toContain("Hedge Fund");
     expect(runner).not.toContain("Beanstalk Royalties");
     expect(runner).not.toContain("rd-0");

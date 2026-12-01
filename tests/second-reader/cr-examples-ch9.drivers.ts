@@ -5,7 +5,7 @@
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
-import { cloneState, getPublicView, legalActions } from "../../src/index.js";
+import { cloneState, legalActions } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import { must, optionIds, pick } from "../rulings/rulings-helpers.js";
 import {
@@ -40,6 +40,7 @@ import {
   runnerWindow,
 } from "./driving.js";
 import type { Driver } from "./driving.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 /**
  * `run.outcome` is read from the turn's record of runs. A case that makes an
@@ -1862,7 +1863,7 @@ function chosenDamage(
       chooser = x.pendingChoice.chooser;
       // The Corp is shown the grip when its own view of the game, the one a
       // host hands that seat, names every card in it.
-      const view = JSON.stringify(getPublicView(x, "corp"));
+      const view = JSON.stringify(engineIdView(x, "corp"));
       shown = x.runner.hand.every((id) => view.includes(x.cards[id]!.title));
       debug("damage choice:", what(x), "corp sees the grip:", shown);
       return undefined;

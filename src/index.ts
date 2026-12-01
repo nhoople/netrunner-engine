@@ -533,8 +533,17 @@ export {
   hostedCardViews,
   redactSecretIds,
   runnerSeesAccessedCard,
+  seatPayload,
 } from "./state/visibility/seatVisibility.js";
 export type { HiddenCards } from "./state/visibility/seatVisibility.js";
+export {
+  fromSeatRefs,
+  keySeatRefs,
+  seatRefs,
+  toSeatRefs,
+  trackableBy,
+} from "./state/visibility/seatRefs.js";
+export type { SeatRefs } from "./state/visibility/seatRefs.js";
 export {
   serversMatchingSpec,
   isServerAllowedForSpec,

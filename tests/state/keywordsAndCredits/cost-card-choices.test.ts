@@ -14,12 +14,12 @@ import {
   createInitialState,
   evalEffect,
   fx,
-  getPublicView,
   instantiateCard,
   legalActions,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -173,7 +173,7 @@ describe("a cost that trashes from HQ asks the Corp which card (CR 1.16.1)", () 
 
   it("does not show the Runner which cards are in HQ", () => {
     const s = must(whampoa(), use);
-    const seen = getPublicView(s, "runner").pendingChoice;
+    const seen = engineIdView(s, "runner").pendingChoice;
     expect(seen?.options.map((o) => o.id)).toEqual([
       "hidden:0",
       "hidden:1",
@@ -274,7 +274,7 @@ describe("a cost that trashes from the grip asks the Runner which card (CR 1.16.
 
   it("Faust: the Corp does not see the grip", () => {
     const s = must(faust(), pump);
-    const seen = getPublicView(s, "corp").pendingChoice;
+    const seen = engineIdView(s, "corp").pendingChoice;
     expect(JSON.stringify(seen)).not.toContain("g-1");
     expect(JSON.stringify(seen)).not.toContain("Diesel");
   });
@@ -322,7 +322,7 @@ describe("a cost that trashes from the grip asks the Runner which card (CR 1.16.
     expect(optionIds(after).sort()).toEqual(["cost-card:p-1", "cost-card:p-2"]);
     // Installed programs are open information: the Corp sees the options.
     expect(
-      getPublicView(after, "corp")
+      engineIdView(after, "corp")
         .pendingChoice?.options.map((o) => o.id)
         .sort(),
     ).toEqual(["cost-card:p-1", "cost-card:p-2"]);

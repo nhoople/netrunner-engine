@@ -17,7 +17,6 @@ import {
   applyAction,
   evalEffect,
   getCardDef,
-  getPublicView,
   legalActions,
 } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
@@ -73,6 +72,7 @@ import {
   identityZone,
   serverOf,
 } from "../rulings/rulings-helpers.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -705,7 +705,7 @@ describe("Subliminal Messaging", () => {
     s.corp.discardPile.push("sm-1");
     s = toCorpTurn(s);
     expect(s.pendingChoice?.sourceId).toBe("sm-1");
-    const runnerView = getPublicView(s, "runner");
+    const runnerView = engineIdView(s, "runner");
     expect(JSON.stringify(runnerView.pendingChoice ?? null)).not.toMatch(
       /Subliminal|Archives/,
     );

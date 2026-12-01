@@ -19,7 +19,6 @@ import {
   effectiveIceStrength,
   evalEffect,
   expireLingeringEffects,
-  getPublicView,
   instantiateCard,
   loadCardCatalog,
   canSeeCard,
@@ -40,6 +39,7 @@ import { fireIceRezDuringRunHooks } from "../../src/effects/rez/rezDuringRunHook
 import { placeMark } from "../../src/state/keywordsAndCredits/keywords.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 import { serverOf } from "../rulings/rulings-helpers.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -222,7 +222,7 @@ describe("Architect Deployment Test (visibility)", () => {
     expect(revealedTitles(s)).toContain("Hostile Takeover");
     endLooksAndReveals(s);
     const server = ht.zone.split(":")[1];
-    const runnerView = getPublicView(s, "runner");
+    const runnerView = engineIdView(s, "runner");
     const root = runnerView.servers.find((v) => v.id === server)?.root;
     expect(root?.[0]?.title).toBeNull();
   });

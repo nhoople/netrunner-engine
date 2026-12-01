@@ -16,7 +16,7 @@ import {
   hostedCardViews,
   openAdvancement,
   openHostedCredits,
-  redactSecretIds,
+  seatPayload,
   seatPendingView,
   secretIdsFrom,
   stringsIn,
@@ -309,6 +309,9 @@ function playerView(
  * faces the viewer may not see are null, the other player's pending
  * abilities from such cards are left out, and every card id the viewer may
  * not hold is taken out by `redactSecretIds` (CR 1.21, 4.1.5, 10.2.2a).
+ * The rest name cards by refs that change when a card becomes a new object,
+ * so a viewer cannot follow a card it saw into a zone that hides it
+ * (`seatRefs.ts`; CR 1.12.1, 10.2.2a).
  */
 export function getPublicView(state: GameState, viewer: Viewer): PublicView {
   const hidden = hiddenCards(state, viewer);
@@ -455,6 +458,6 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
   };
   // The engine's own log names cards whatever their face (CR 10.2.2a); a
   // host writes the seats' log from what each seat may see, so it is not
-  // part of a view.
-  return redactSecretIds(view, hidden.ids);
+  // part of a view. Cards are named by refs, not engine ids (CR 1.12.1).
+  return seatPayload(state, viewer, view, hidden);
 }

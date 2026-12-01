@@ -6,7 +6,6 @@ import {
   cardsDataPresent,
   createInitialState,
   crDataPresent,
-  getPublicView,
   instantiateCard,
 } from "../../../src/index.js";
 import { installCorp } from "../../../src/actions/installCorp.js";
@@ -23,6 +22,7 @@ import {
 import { startTrace } from "../../../src/state/turnAndActions/trace.js";
 import { fx } from "../../../src/effects/ir/fx.js";
 import { runState } from "../run/run-state.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 describe("remaining static declarations", () => {
   beforeAll(() => {
@@ -77,7 +77,7 @@ describe("remaining static declarations", () => {
     s.cards[s.corp.identityId]!.revealGripWhileRunnerTagged = true;
     s.runner.tags = 1;
     s.runner.hand = ["runner-program-1"];
-    const view = getPublicView(s, "corp");
+    const view = engineIdView(s, "corp");
     expect(view.opponent.revealedHand).toEqual(["runner-program-1"]);
   });
 

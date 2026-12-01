@@ -297,6 +297,19 @@ export interface GameState {
   looks?: LookEvent[];
   lookSeq?: number;
   /**
+   * This game's secret key for the card refs a seat's view uses
+   * (`visibility/seatRefs.ts`). A host sets it once per match from its own
+   * secure randomness (`keySeatRefs`), apart from the seed. Like
+   * `rngState`, a host must never send it to a seat.
+   */
+  refKey?: string;
+  /**
+   * Counts the actions applied (`applyAction`). A card a viewer sees for
+   * the moment where it may not track it (a deck, another player's hand,
+   * a facedown card in Archives) gets a new ref each action (CR 10.2.2a).
+   */
+  viewEpoch?: number;
+  /**
    * Watch the World Burn lasting titles: accessing a card with one of these
    * printed titles removes it from the game.
    */

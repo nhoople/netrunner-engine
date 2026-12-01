@@ -12,7 +12,6 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
-  getPublicView,
   legalActions,
 } from "../../src/index.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
@@ -43,6 +42,7 @@ import {
   toAction,
 } from "./jnet-boards.js";
 import type { Action } from "../../src/state/types/actions.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -441,7 +441,7 @@ describe("hosted Corp cards (CR 1.13, 8.2.5)", () => {
     expect(s.cards[pad]!.zone).toMatch(/^server:remote/);
     expect(s.cards[pad]!.faceup).toBe(false);
     expect(s.cards[pad]!.rezzed).toBe(false);
-    const view = JSON.stringify(getPublicView(s, "runner").servers ?? {});
+    const view = JSON.stringify(engineIdView(s, "runner").servers ?? {});
     expect(view).not.toContain("PAD Campaign");
   });
 });

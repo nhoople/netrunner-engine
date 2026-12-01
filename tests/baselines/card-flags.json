@@ -24481,6 +24481,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/visibility/seatRefs.ts#trackableBy",
+          "kinds": []
+        },
+        {
           "site": "src/state/visibility/seatVisibility.ts#cardVerdict",
           "kinds": []
         },

@@ -5,7 +5,6 @@ import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyAction,
   createInitialState,
-  getPublicView,
   instantiateCard,
   queryLegality,
   startingHandSizeFor,
@@ -14,6 +13,7 @@ import {
 } from "../../../src/index.js";
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) {
@@ -205,6 +205,6 @@ describe("CR 1.6.6a opening mulligan", () => {
     }
     // The engine log is not part of a seat's view: hosts write their own
     // from what each seat may see (CR 10.2.2a).
-    expect("log" in getPublicView(s, "corp")).toBe(false);
+    expect("log" in engineIdView(s, "corp")).toBe(false);
   });
 });

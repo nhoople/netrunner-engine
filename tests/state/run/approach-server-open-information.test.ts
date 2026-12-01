@@ -16,13 +16,13 @@ import {
   cardsDataPresent,
   createInitialState,
   crDataPresent,
-  getPublicView,
   legalActions,
 } from "../../../src/index.js";
 import { instantiateCard } from "../../../src/cards/instantiateCard.js";
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { Side } from "../../../src/state/types/shared.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -99,7 +99,7 @@ function runOnHqPassingEverywhere(start: GameState): {
  * Corp's view of that one card is left out; everything else must match.
  */
 function seatView(s: GameState, side: Side): unknown {
-  const view: unknown = JSON.parse(JSON.stringify(getPublicView(s, side)));
+  const view: unknown = JSON.parse(JSON.stringify(engineIdView(s, side)));
   return side === "corp" ? withoutCard(view, "rd-ice") : view;
 }
 

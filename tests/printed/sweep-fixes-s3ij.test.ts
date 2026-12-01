@@ -19,7 +19,6 @@ import {
   crDataPresent,
   evalEffect,
   getCardDef,
-  getPublicView,
   legalActions,
 } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
@@ -50,6 +49,7 @@ import {
 } from "../effects/kind-coverage.js";
 import { playToRunnerAction, putCard, startRunAt } from "../helpers/setup.js";
 import { setIdentity } from "../rulings/rulings-helpers.js";
+import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -495,7 +495,7 @@ describe("GPI Net Tap (CR 1.21.4, 10.2.2a)", () => {
       "decl:gpi-expose:gpi:wall",
       "decl:gpi-skip:gpi",
     ]);
-    const runnerView = JSON.stringify(getPublicView(s, "runner").pendingChoice);
+    const runnerView = JSON.stringify(engineIdView(s, "runner").pendingChoice);
     expect(runnerView).not.toContain("Ice Wall");
     s = choose(s, "decl:gpi-expose:gpi:wall");
     // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
@@ -667,7 +667,7 @@ describe("Top Hat (CR 10.2.2b, 1.21.5)", () => {
     s = act(s, { type: "basic_run", serverId: "rd" });
     s = walk(s, () => false);
     expect(s.pendingChoice?.sourceId).toBe("hat");
-    const view = JSON.stringify(getPublicView(s, "runner").pendingChoice);
+    const view = JSON.stringify(engineIdView(s, "runner").pendingChoice);
     for (const title of ["Hedge Fund", "Enigma", "Ice Wall"]) {
       expect(view).not.toContain(title);
     }
@@ -735,7 +735,7 @@ describe("Part fixes on Flashpoint cards filed under their areas", () => {
     const t = s;
     expect(t.cards[pad.id]!.zone).toMatch(/^server:remote-\d+:root$/);
     expect(t.cards[pad.id]!.faceup).toBe(false);
-    expect(JSON.stringify(getPublicView(t, "runner"))).not.toContain(
+    expect(JSON.stringify(engineIdView(t, "runner"))).not.toContain(
       "PAD Campaign",
     );
   });
@@ -889,7 +889,7 @@ describe("Reshape (CR 10.2.2a)", () => {
     putCard(s, "hadrians-wall", "server:archives:ice", { id: "c" });
     const ev = putCard(s, "reshape", "runner:play-area");
     evalAs(s, ev.id, fx.do({ kind: "swap_2_unrezzed_ice" }));
-    const view = () => JSON.stringify(getPublicView(s, "runner").pendingChoice);
+    const view = () => JSON.stringify(engineIdView(s, "runner").pendingChoice);
     for (const title of ["Ice Wall", "Enigma", "Hadrian"]) {
       expect(view()).not.toContain(title);
     }
