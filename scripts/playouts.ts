@@ -1,7 +1,7 @@
 /**
  * Seeded random playouts at nightly scale (CR audit tool 1.3c).
  *
- *   npm run playouts -- [--seeds N] [--from S] [--steps 200] [--formats a,b] [--write | --write-weekly] [--json FILE]
+ *   npm run playouts -- [--seeds N] [--from S] [--steps 200] [--formats a,b] [--jobs J] [--write | --write-weekly] [--json FILE]
  *
  * Plays seeds S .. S+N-1 (default 1 .. 50) in every format and prints the
  * failures by format and problem code. `--write` records them in
@@ -9,6 +9,13 @@
  * replaces that seed's entries with what it found, keeping the date an entry
  * was first recorded. Entries for seeds it did not play are left alone.
  * `npm test` replays every entry (tests/playout/playouts-*.test.ts).
+ *
+ * The playouts run on J worker threads (scripts/playout-pool.ts): by default
+ * one less than the machine's cores, at least 1; `--jobs` or the
+ * PLAYOUT_JOBS environment variable sets it, and `--jobs 1` plays them all
+ * in this process. Seeds are deterministic, and the results are sorted by
+ * format then seed, so the output is the same for any J. Only this process
+ * writes files.
  *
  * Without a write flag, it exits 1 when a playout hits a (format, seed, code)
  * that neither that file nor `tests/fixtures/playout-seeds-weekly.json`
@@ -20,14 +27,13 @@
  * check each format's entries after parallel runs.
  */
 import { writeFileSync } from "node:fs";
-import { setApplyHook } from "../src/debug/applyHook.js";
+import { defaultJobs, playAll, type PlayoutTask } from "./playout-pool.js";
 import {
   FORMATS,
   PLAYOUT_STEPS,
   SEEDS_PATH,
   WEEKLY_SEEDS_PATH,
   failureKey,
-  playout,
   playoutSeedList,
   readSeeds,
   readWeeklySeeds,
@@ -60,21 +66,28 @@ const jsonOut = arg("json");
 if (write && steps !== PLAYOUT_STEPS)
   throw new Error(`--write records ${PLAYOUT_STEPS}-step playouts only`);
 
-setApplyHook(null);
+const tasks: PlayoutTask[] = formats.flatMap((format) =>
+  Array.from({ length: seeds }, (_, i) => ({ format, seed: from + i, steps })),
+);
+const jobsArg = arg("jobs") ?? process.env.PLAYOUT_JOBS;
+const jobs =
+  jobsArg === undefined ? defaultJobs(tasks.length) : Number(jobsArg);
+if (!Number.isInteger(jobs) || jobs < 1)
+  throw new Error(`--jobs takes a whole number from 1; got ${jobsArg}`);
 const started = Date.now();
-const results: PlayoutResult[] = [];
-for (const format of formats) {
-  const t0 = Date.now();
-  let finished = 0;
-  for (let seed = from; seed < from + seeds; seed++) {
-    const result = playout(format, seed, steps);
-    results.push(result);
-    if (result.finished) finished += 1;
-  }
-  console.error(
-    `${format}: ${seeds} playouts, ${finished} finished, ${Date.now() - t0} ms`,
-  );
-}
+const remaining = new Map(formats.map((f) => [f, seeds]));
+const finishedBy = new Map(formats.map((f) => [f, 0]));
+const results: PlayoutResult[] = await playAll(tasks, jobs, (result) => {
+  if (result.finished)
+    finishedBy.set(result.format, finishedBy.get(result.format)! + 1);
+  const left = remaining.get(result.format)! - 1;
+  remaining.set(result.format, left);
+  if (left === 0)
+    console.error(
+      `${result.format}: ${seeds} playouts, ${finishedBy.get(result.format)} finished, ${Date.now() - started} ms since start`,
+    );
+});
+console.error(`${Math.min(jobs, tasks.length)} job(s)`);
 
 // Summary: format × code → seeds that hit it.
 const table = new Map<string, Map<string, number[]>>();
