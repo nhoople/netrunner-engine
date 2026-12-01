@@ -246,7 +246,12 @@ function idPattern(ids: ReadonlySet<string>): RegExp | null {
   const escaped = [...ids]
     .sort((a, b) => b.length - a.length)
     .map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  return new RegExp(`(?<![\\w-])(?:${escaped.join("|")})(?![\\w-])`, "g");
+  // An id is bounded by anything but a letter or digit, so one joined to an
+  // option's prefix by "-", "_" or ":" (`install-<id>`) is found too.
+  return new RegExp(
+    `(?<![A-Za-z0-9])(?:${escaped.join("|")})(?![A-Za-z0-9])`,
+    "g",
+  );
 }
 
 /**

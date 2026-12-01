@@ -201,9 +201,10 @@ describe("ids a viewer may not hold (CR 4.1.5, 10.2.2a)", () => {
         one: "c_secret",
         list: ["c_secret", "c_open"],
         text: "choose-card:c_secret",
+        joined: "install-c_secret",
         keyed: { c_secret: 1, c_open: 2 },
         // An id that merely starts with a hidden one is another card.
-        other: "corp-hedge-2",
+        other: "corp-hedge2",
       },
       secret,
     );
@@ -211,8 +212,9 @@ describe("ids a viewer may not hold (CR 4.1.5, 10.2.2a)", () => {
       one: null,
       list: [null, "c_open"],
       text: "choose-card:[hidden]",
+      joined: "install-[hidden]",
       keyed: { c_open: 2 },
-      other: "corp-hedge-2",
+      other: "corp-hedge2",
     });
   });
 
