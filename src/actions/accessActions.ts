@@ -64,6 +64,7 @@ import {
 } from "../state/turnAndActions/turn.js";
 import { stealDecision } from "../legality/candidatePending.js";
 import { fail, ok } from "./apply.js";
+import { revealCards } from "../state/visibility/reveal.js";
 
 /** The access and breach actions applyResolved hands over, moved here unchanged: accessing a card, stealing or trashing it, the access-step choices, and finishing an access or a breach. */
 export function applyAccessAction(
@@ -290,6 +291,10 @@ export function applyAccessAction(
       next.run.pendingHeliamphoraAccessCardId = undefined;
       next.run.accessCandidates.splice(idx, 1);
       next.run.accessedCardIds.push(action.cardId);
+      next.run.accessedCardZones = [
+        ...(next.run.accessedCardZones ?? []),
+        { cardId: action.cardId, zone: next.cards[action.cardId]!.zone },
+      ];
       next.run.accessingCardId = action.cardId;
       // A new access: The Future Perfect's lock was for the previous one.
       next.run.stealForbiddenAccessCardId = undefined;
@@ -305,26 +310,19 @@ export function applyAccessAction(
       // Accessing lets the Runner, and the Corp outside R&D, look at the
       // card; it does not turn the card faceup (CR 7.1.2, 4.6.3). The seat
       // view opens it to the Runner for the rest of the breach (CR 7.3.1a,
-      // `runnerSeesAccessedCard`). A card in HQ or R&D keeps the flag while
-      // it is accessed and loses it when the access ends
-      // (`endAccessVisibility`, CR 1.21.1a).
-      if (card.zone === "corp:hq" || card.zone === "corp:rd") {
-        card.faceup = true;
-      }
+      // `runnerSeesAccessedCard`).
       if (faceupInstalledAgenda) {
         const idCard = next.cards[next.corp.identityId];
         if (idCard?.onAccessFaceupInstalledAgenda) {
           fireOnAccessFaceupInstalledAgenda(next, next.corp.identityId);
         }
       }
-      if (
-        card.mustRevealWhenAccessedFromRd &&
-        next.run.attackedServerId === "rd"
-      ) {
-        log(
-          next,
-          `Revealed ${card.title} while accessing from R&D (CR ${CR.ambushText.number}).`,
-        );
+      // "While the Runner is accessing this card in R&D, they must reveal
+      // it": a static ability for the whole access, wherever the run was
+      // (CR 1.21.7). The seat view shows it to both players while it is
+      // accessed (`revealedWhileAccessed`); this records the reveal.
+      if (card.mustRevealWhenAccessedFromRd && card.zone === "corp:rd") {
+        revealCards(next, [card.id], card.id, CR.ambushText, "runner");
       }
       // RNG Key: reveal next access this run; match named number → gain/draw.
       if (next.run.dtwnRngKeyPendingReveal) {

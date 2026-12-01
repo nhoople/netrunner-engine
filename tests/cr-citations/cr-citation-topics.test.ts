@@ -174,27 +174,19 @@ describe("CR citation topics (CR audit 1.5b)", () => {
     expect(topicsOf(model, "the trace strength")).toContain("§10.8");
   });
 
-  it("flags every CR 1.18 citation used for card visibility (now CR 1.21)", () => {
+  it("no CR 1.18 citation is used for card visibility, which is CR 1.21 (area 4)", () => {
     const cites118 = citations.filter(
       (c) => /^1\.18(?:\.|$)/.test(c.number) && !c.label,
     );
     const visibility = cites118.filter((c) =>
       topicsOf(model, c.subject).has("visibility"),
     );
-    const flagged = mismatches.filter((m) => /^1\.18(?:\.|$)/.test(m.number));
-    expect(visibility.map((c) => `${c.file} ${c.number}`).sort()).toEqual([
-      "src/api/library.ts 1.18.1",
-      "src/state/types/publicView.ts 1.18.1",
-      "src/state/visibility/seatVisibility.ts 1.18",
-    ]);
-    expect(flagged.map((m) => `${m.file}:${m.line}`).sort()).toEqual(
-      visibility.map((c) => `${c.file}:${c.line}`).sort(),
+    expect(visibility.map((c) => `${c.file} ${c.number}`)).toEqual([]);
+    expect(mismatches.filter((m) => /^1\.18(?:\.|$)/.test(m.number))).toEqual(
+      [],
     );
-    expect(
-      flagged.every((m) => m.topic.split("+").includes("visibility")),
-    ).toBe(true);
     // The other CR 1.18 citations are about advancing, and are not flagged.
-    expect(cites118.length - visibility.length).toBeGreaterThan(0);
+    expect(cites118.length).toBeGreaterThan(0);
   });
 
   const baseline = (): string[] => readBaseline().mismatches;

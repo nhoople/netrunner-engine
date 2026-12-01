@@ -1,5 +1,6 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
+import { revealCards } from "../visibility/reveal.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { noteRunnerClickDuringRun } from "../turnAndActions/clickHooks.js";
 import { iceAtRunnerPosition } from "../uninstallAndPosition/runPosition.js";
@@ -872,6 +873,13 @@ export function payCost(
       }
     }
     if (cost.trashSelf && source) {
+      // Every Corp ability usable from HQ with a trash cost reads "reveal and
+      // trash this from HQ" (Tocsin, Slash and Burn Agriculture and the
+      // other expendable cards): the Corp reveals it, then trashes it, so it
+      // goes to Archives faceup (CR 1.21.3, 4.4.6b).
+      if (source.side === "corp" && state.corp.hand.includes(source.id)) {
+        revealCards(state, [source.id], source.id, CR.reveal, "corp");
+      }
       // The {trash} cost: no interrupt cancels it (CR 1.16.1a, 1.19.4).
       trashCard(state, source.id, { by: source.side, cause: "cost" });
       log(state, `${source.title} trashed as cost (CR ${CR.trashing.number}).`);

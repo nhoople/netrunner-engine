@@ -1201,10 +1201,10 @@
       "status": "aligned",
       "code": [
         "getPublicView",
-        "idsHiddenFrom"
+        "hiddenCards"
       ],
-      "aliasesBanned": [],
-      "notes": "",
+      "aliasesBanned": ["idsHiddenFrom", "idsHiddenNow"],
+      "notes": "One seat filter (area 4): hiddenCards gives the faces and the ids a viewer may not see; redactSecretIds takes the ids out of every payload.",
       "cite": "10.2.2a"
     },
     {

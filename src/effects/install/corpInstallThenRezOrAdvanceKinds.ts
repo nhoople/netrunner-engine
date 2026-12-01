@@ -203,7 +203,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
       state.run.howlerInstalledIceId = id;
       log(
         state,
-        `Install and rez ${card.title} inward of ${source.title} on ${serverId}, ignoring all costs (CR 10.1).`,
+        `Install and rez ${card.title} inward of ${source.title} on ${serverId}, ignoring all costs (CR 1.16.5c).`,
       );
       return { ok: true };
     }

@@ -317,7 +317,11 @@ describe("Deuces Wild and Spot the Prey (CR 1.2.4)", () => {
     expect(optionIds(s)).toEqual(["expose:wall"]);
     s.activeSide = "runner";
     const t = choose(s, "expose:wall");
-    expect(t.cards.wall!.faceup).toBe(true);
+    // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
+    expect(t.reveals?.at(-1)).toMatchObject({
+      sourceTitle: "Expose",
+      cards: [{ title: t.cards.wall!.title }],
+    });
     expect(optionIds(t).some((id) => id.startsWith("run:"))).toBe(true);
     expect(optionIds(t)).not.toContain("decline");
   });
@@ -335,7 +339,11 @@ describe("Deuces Wild and Spot the Prey (CR 1.2.4)", () => {
     expect(label).not.toContain("PAD Campaign");
     s.activeSide = "runner";
     const next = choose(s, `expose:${hidden.id}`);
-    expect(next.cards[hidden.id]!.faceup).toBe(true);
+    // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
+    expect(next.reveals?.at(-1)).toMatchObject({
+      sourceTitle: "Expose",
+      cards: [{ title: next.cards[hidden.id]!.title }],
+    });
     expect(optionIds(next).some((id) => id.startsWith("run:"))).toBe(true);
     expect(optionIds(next)).not.toContain("decline");
   });
@@ -490,7 +498,11 @@ describe("GPI Net Tap (CR 1.21.4, 10.2.2a)", () => {
     const runnerView = JSON.stringify(getPublicView(s, "runner").pendingChoice);
     expect(runnerView).not.toContain("Ice Wall");
     s = choose(s, "decl:gpi-expose:gpi:wall");
-    expect(s.cards.wall!.faceup).toBe(true);
+    // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
+    expect(s.reveals?.at(-1)).toMatchObject({
+      sourceTitle: "Expose",
+      cards: [{ title: s.cards.wall!.title }],
+    });
     expect(s.turn.exposureCounts?.wall).toBe(1);
     expect(optionIds(s)).toContain("decl:gpi-jack:gpi");
   });

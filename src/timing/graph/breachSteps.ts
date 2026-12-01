@@ -224,6 +224,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         run.randomAccessLimit = null;
         run.accessingCardId = null;
         run.accessedCardIds = [];
+        run.accessedCardZones = [];
         run.breachStoleOrTrashed = false;
         run.phase = "breach";
         run.breached = false;

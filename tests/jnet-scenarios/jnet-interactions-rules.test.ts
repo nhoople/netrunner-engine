@@ -710,9 +710,9 @@ describe("abilities of a derezzed card (CR 9.1.7)", () => {
 
 describe("reveal as a cost (CR 1.16)", () => {
   // jnet: game.core.costs-test/expend-costs-reveal-the-discarded-card
-  // Engine bug waiting on the cards data: Slash and Burn Agriculture's cost
-  // trashes it without revealing it, so Hyoubu Institute never sees a reveal.
-  it.skip("revealing Slash and Burn Agriculture from HQ to pay its cost is Hyoubu Institute's first reveal this turn, so the Corp gains 1 credit", () => {
+  // Area 4: a Corp ability used from HQ with a trash cost reveals the card
+  // first, as every such printed cost says (CR 1.21.3, 1.14.5a).
+  it("revealing Slash and Burn Agriculture from HQ to pay its cost is Hyoubu Institute's first reveal this turn, so the Corp gains 1 credit", () => {
     let s = board({
       corpId: "Hyoubu Institute: Absolute Clarity",
       corpHand: ["Slash and Burn Agriculture", "Ice Wall"],

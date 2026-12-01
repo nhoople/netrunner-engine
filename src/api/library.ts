@@ -11,15 +11,16 @@ import { gripRevealed } from "../state/cardFlags/cardDeclarations.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import {
   choiceHiddenFrom,
+  faceFor,
+  hiddenCards,
   hostedCardViews,
-  iceFaceVisible,
   openAdvancement,
-  openFace,
   openHostedCredits,
-  runnerSeesAccessedCard,
+  redactSecretIds,
   seatPendingView,
   secretIdsFrom,
   stringsIn,
+  type HiddenCards,
 } from "../state/visibility/seatVisibility.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds } from "../state/zones.js";
@@ -29,6 +30,7 @@ import type {
   PublicPlayAreaCardView,
   PublicSetAsideCardView,
   PublicView,
+  Viewer,
 } from "../state/types/publicView.js";
 import type { Side } from "../state/types/shared.js";
 
@@ -87,20 +89,20 @@ function openChosenIce(
 function lingeringPlayAreaViews(
   state: GameState,
   side: Side,
-  viewer: Side,
+  hidden: HiddenCards,
 ): PublicPlayAreaCardView[] {
   const out: PublicPlayAreaCardView[] = [];
   for (const id of lingeringPlayAreaIds(state, side)) {
     const card = state.cards[id];
     if (!card) continue;
-    const face = openFace(card, viewer);
+    const face = faceFor(card, hidden);
     out.push({
       id,
       title: face.title,
       type: face.type,
       faceup: card.faceup,
       side: card.side,
-      hostedCards: hostedCardViews(state, id, viewer),
+      hostedCards: hostedCardViews(state, id, hidden),
     });
   }
   return out;
@@ -170,19 +172,27 @@ export function pendingOptionHiddenFromOpponent(
   );
 }
 
-function publicPendingChoice(state: GameState, viewer: Side) {
+function publicPendingChoice(
+  state: GameState,
+  viewer: Viewer,
+  hidden: HiddenCards = hiddenCards(state, viewer),
+) {
   const choice = state.pendingChoice;
   if (!choice) return null;
   const copy = structuredClone(choice);
   if (viewer === choice.chooser) return copy;
   // The viewer may not learn that this choice is open at all (CR 10.2.2a).
-  if (choiceHiddenFrom(state, viewer)) return null;
+  if (choiceHiddenFrom(state, viewer, hidden)) return null;
   // The other player cannot pick an option. They do not get what each
   // option would do, and an option that names a card they may not see is
   // shown without its id or label (CR 1.21.2).
   const noEffect = {
     op: "do" as const,
-    action: { kind: "gain_credits" as const, side: viewer, amount: 0 },
+    action: {
+      kind: "gain_credits" as const,
+      side: viewer === "spectator" ? choice.chooser : viewer,
+      amount: 0,
+    },
   };
   // A search of a hidden deck: how many options there are would tell how
   // many cards match (CR 8.7.2e, 10.2.2b).
@@ -197,7 +207,7 @@ function publicPendingChoice(state: GameState, viewer: Side) {
     }));
     return copy;
   }
-  const hiddenIds = secretIdsFrom(state, viewer);
+  const hiddenIds = secretIdsFrom(state, viewer, hidden);
   const hiddenSet = new Set(hiddenIds);
   // CR 1.21.2, CR 8.7.1: the chooser is looking at cards this viewer may not
   // see, so a label that names one is not shown either.
@@ -224,7 +234,7 @@ function publicPendingChoice(state: GameState, viewer: Side) {
 
 function setAsideViews(
   state: GameState,
-  viewer: Side,
+  hidden: HiddenCards,
 ): PublicSetAsideCardView[] {
   const out: PublicSetAsideCardView[] = [];
   const seen = new Set<string>();
@@ -233,7 +243,7 @@ function setAsideViews(
     seen.add(id);
     const card = state.cards[id];
     if (!card) return;
-    const face = openFace(card, viewer);
+    const face = faceFor(card, hidden);
     out.push({
       id,
       title: face.title,
@@ -251,16 +261,72 @@ function setAsideViews(
   return out;
 }
 
-/** Side-filtered public view for future online hosts. */
-export function getPublicView(state: GameState, side: Side): PublicView {
-  const self = side === "corp" ? state.corp : state.runner;
-  const opp = side === "corp" ? state.runner : state.corp;
-  const oppSide: Side = side === "corp" ? "runner" : "corp";
-  // Pending abilities and held-over effects, filtered for this seat (CR 10.2.2a).
-  const pending = seatPendingView(state, side);
-
+/**
+ * One player's side of the table as `viewer` sees it. Only the owner gets
+ * their hand and their whole discard pile; anyone else gets the hand size
+ * and the faceup discards (CR 10.2.2a, 10.2.3a).
+ */
+function playerView(
+  state: GameState,
+  side: Side,
+  viewer: Viewer,
+  hidden: HiddenCards,
+) {
+  const player = side === "corp" ? state.corp : state.runner;
+  const own = viewer === side;
   return {
-    viewer: side,
+    clicks: player.clicks,
+    credits: player.credits,
+    tags: player.tags,
+    coreDamage: player.coreDamage,
+    link: player.link,
+    maxHandSize: effectiveMaxHandSize(state, side),
+    hand: own ? [...player.hand] : [],
+    handCount: player.hand.length,
+    // A card that says the grip is revealed shows it to both players
+    // (CR 1.21.3, 10.2.3b).
+    revealedHand:
+      !own && side === "runner" && gripRevealed(state)
+        ? [...state.runner.hand]
+        : undefined,
+    deckCount: player.deck.length,
+    discardPile: own
+      ? [...player.discardPile]
+      : player.discardPile.filter((id) => state.cards[id]?.faceup),
+    scoreArea: [...player.scoreArea],
+    scorePoints: agendaPointsFor(state, side),
+    installed: [...player.installed],
+    chosenIce: openChosenIce(state, player.installed),
+    playArea: lingeringPlayAreaViews(state, side, hidden),
+    identityId: player.identityId,
+  };
+}
+
+/**
+ * What `viewer` may know of the game: the Corp's or the Runner's seat, or
+ * a spectator, who sees open information only (CR 10.2.3a). Every payload
+ * goes through the one seat filter (`src/state/visibility/seatVisibility.ts`):
+ * faces the viewer may not see are null, the other player's pending
+ * abilities from such cards are left out, and every card id the viewer may
+ * not hold is taken out by `redactSecretIds` (CR 1.21, 4.1.5, 10.2.2a).
+ */
+export function getPublicView(state: GameState, viewer: Viewer): PublicView {
+  const hidden = hiddenCards(state, viewer);
+  const selfSide: Side = viewer === "spectator" ? "corp" : viewer;
+  const oppSide: Side = selfSide === "corp" ? "runner" : "corp";
+  const self = playerView(state, selfSide, viewer, hidden);
+  const opp = playerView(state, oppSide, viewer, hidden);
+  // Pending abilities and held-over effects, filtered for this viewer (CR 10.2.2a).
+  const pending = seatPendingView(state, viewer, hidden);
+  const counted = (card: GameState["cards"][string]) => ({
+    // Counters on an installed card are open even when the face is hidden
+    // (CR 1.9.5a, 4.6.3, 10.2.3a).
+    advancementCounters: openAdvancement(state, card),
+    hostedCredits: openHostedCredits(card),
+  });
+
+  const view: PublicView = {
+    viewer,
     turnNumber: state.turnNumber,
     activeSide: state.activeSide,
     timingKey: state.timingKey,
@@ -274,16 +340,16 @@ export function getPublicView(state: GameState, side: Side): PublicView {
       tags: self.tags,
       coreDamage: self.coreDamage,
       link: self.link,
-      maxHandSize: effectiveMaxHandSize(state, side),
-      hand: [...self.hand],
-      handCount: self.hand.length,
-      deckCount: self.deck.length,
-      discardPile: [...self.discardPile],
-      scoreArea: [...self.scoreArea],
-      scorePoints: agendaPointsFor(state, side),
-      installed: [...self.installed],
-      chosenIce: openChosenIce(state, self.installed),
-      playArea: lingeringPlayAreaViews(state, side, side),
+      maxHandSize: self.maxHandSize,
+      hand: self.hand,
+      handCount: self.handCount,
+      deckCount: self.deckCount,
+      discardPile: self.discardPile,
+      scoreArea: self.scoreArea,
+      scorePoints: self.scorePoints,
+      installed: self.installed,
+      chosenIce: self.chosenIce,
+      playArea: self.playArea,
       identityId: self.identityId,
     },
     opponent: {
@@ -292,61 +358,52 @@ export function getPublicView(state: GameState, side: Side): PublicView {
       tags: opp.tags,
       coreDamage: opp.coreDamage,
       link: opp.link,
-      maxHandSize: effectiveMaxHandSize(state, oppSide),
-      handCount: opp.hand.length,
-      revealedHand:
-        oppSide === "runner" && gripRevealed(state)
-          ? [...state.runner.hand]
-          : undefined,
-      deckCount: opp.deck.length,
-      discardPileFaceup: opp.discardPile.filter((id) => state.cards[id].faceup),
-      scoreArea: [...opp.scoreArea],
-      scorePoints: agendaPointsFor(state, oppSide),
-      installed: [...opp.installed],
-      chosenIce: openChosenIce(state, opp.installed),
-      playArea: lingeringPlayAreaViews(state, oppSide, side),
+      maxHandSize: opp.maxHandSize,
+      handCount: opp.handCount,
+      revealedHand: opp.revealedHand,
+      deckCount: opp.deckCount,
+      discardPileFaceup: opp.discardPile,
+      scoreArea: opp.scoreArea,
+      scorePoints: opp.scorePoints,
+      installed: opp.installed,
+      chosenIce: opp.chosenIce,
+      playArea: opp.playArea,
       identityId: opp.identityId,
     },
-    setAside: setAsideViews(state, side),
+    setAside: setAsideViews(state, hidden),
     badPublicityFund: state.badPublicityFund ?? 0,
     servers: Object.values(state.servers).map((server) => ({
       id: server.id,
       kind: server.kind,
       ice: server.ice.map((id) => {
         const card = state.cards[id];
-        const visible = iceFaceVisible(card, side);
+        const face = faceFor(card, hidden);
         return {
           id,
-          title: visible ? card.title : null,
+          title: face.title,
           rezzed: card.rezzed,
-          strength: visible ? (card.strength ?? null) : null,
-          // Counters on an installed card are open even when the face is hidden (CR 1.18.1, CR 10.2.3a, CR 10.2.2a).
-          advancementCounters: openAdvancement(state, card),
-          hostedCredits: openHostedCredits(card),
-          hostedCards: hostedCardViews(state, id, side),
+          strength: face.title === null ? null : (card.strength ?? null),
+          ...counted(card),
+          hostedCards: hostedCardViews(state, id, hidden),
         };
       }),
       root: server.root.map((id) => {
         const card = state.cards[id];
+        // A host whose text makes its hosted cards' gains public shows its
+        // face.
         const hostedPublic = (card.hostedCardIds ?? []).some(
           (hid) => state.cards[hid]?.hostAgendaGainsPublic,
         );
-        // The Runner sees a card they access for the rest of the breach;
-        // access does not turn it faceup (CR 7.1.2, 7.3.1a).
-        const visible =
-          card.rezzed ||
-          card.faceup ||
-          side === "corp" ||
-          hostedPublic ||
-          (side === "runner" && runnerSeesAccessedCard(state, id));
+        const face = hostedPublic
+          ? { title: card.title, type: card.type }
+          : faceFor(card, hidden);
         return {
           id,
-          title: visible ? card.title : null,
+          title: face.title,
           rezzed: card.rezzed,
-          type: visible ? card.type : null,
-          advancementCounters: openAdvancement(state, card),
-          hostedCredits: openHostedCredits(card),
-          hostedCards: hostedCardViews(state, id, side),
+          type: face.type,
+          ...counted(card),
+          hostedCards: hostedCardViews(state, id, hidden),
         };
       }),
     })),
@@ -368,16 +425,17 @@ export function getPublicView(state: GameState, side: Side): PublicView {
       ? {
           sourceId: state.pendingSabotage.sourceId,
           amount: state.pendingSabotage.amount,
-          ...(side === "corp" && state.pendingSabotage.picked
+          ...(viewer === "corp" && state.pendingSabotage.picked
             ? { picked: [...state.pendingSabotage.picked] }
             : {}),
         }
       : null,
     reveals: structuredClone(state.reveals ?? []),
+    // A look is seen by the player looking and no one else (CR 1.21.2).
     looks: structuredClone(
-      (state.looks ?? []).filter((event) => event.by === side),
+      (state.looks ?? []).filter((event) => event.by === viewer),
     ),
-    pendingChoice: publicPendingChoice(state, side),
+    pendingChoice: publicPendingChoice(state, viewer, hidden),
     pendingExclusiveChoices: state.pendingExclusiveChoices
       ? structuredClone(state.pendingExclusiveChoices)
       : null,
@@ -394,6 +452,9 @@ export function getPublicView(state: GameState, side: Side): PublicView {
     reactionStack: pending.reactionStack,
     lingeringEffects: structuredClone(state.lingeringEffects),
     priorityStack: structuredClone(state.priorityStack),
-    log: [...state.log],
   };
+  // The engine's own log names cards whatever their face (CR 10.2.2a); a
+  // host writes the seats' log from what each seat may see, so it is not
+  // part of a view.
+  return redactSecretIds(view, hidden.ids);
 }

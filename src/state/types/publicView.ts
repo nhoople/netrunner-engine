@@ -16,14 +16,19 @@ import type {
 } from "./pendingChoices.js";
 import type { RunState } from "./run.js";
 import type { Server, ServerId } from "./servers.js";
-import type { CardType, Side } from "./shared.js";
+import type { CardType, Side, ZoneId } from "./shared.js";
 import type {
   PriorityWindowFrame,
   ReactionWindowFrame,
   TimingCursor,
 } from "./windows.js";
 
-/** Side-filtered public view for future online hosts. */
+/**
+ * Who a public view is for: a seat, or a spectator, who sees open
+ * information only (CR 10.2.3a).
+ */
+export type Viewer = Side | "spectator";
+
 /** Face of a hosted card in a public seat view (CR 4.6.2 / 4.6.3 / 4.6.5g–h). */
 export interface PublicHostedCardView {
   id: string;
@@ -64,6 +69,8 @@ export interface RevealEvent {
   seq: number;
   /** Whose cards were shown. */
   by: Side;
+  /** The player who revealed them, the one carrying out the reveal (CR 1.14.5, 1.21.3). */
+  revealedBy: Side;
   sourceTitle: string;
   cards: Array<{ defId: string; title: string }>;
 }
@@ -78,8 +85,39 @@ export interface LookEvent {
   cards: Array<{ defId: string; title: string }>;
 }
 
+/**
+ * The run as a viewer sees it. A card id the viewer may not hold is null
+ * (CR 4.1.5, 10.2.2a): in the Corp's view, the R&D cards the Runner is
+ * offered, accessing and accessed (CR 7.1.2); in the spectator's, the HQ
+ * card the Runner is accessing too.
+ */
+export type PublicRunState = Omit<
+  RunState,
+  | "accessCandidates"
+  | "accessedCardIds"
+  | "accessingCardId"
+  | "accessCandidateZones"
+  | "accessedCardZones"
+> & {
+  accessCandidates: (string | null)[];
+  accessedCardIds: (string | null)[];
+  accessingCardId: string | null;
+  accessCandidateZones?: { cardId: string | null; zone: ZoneId }[];
+  accessedCardZones?: { cardId: string | null; zone: ZoneId }[];
+};
+
+/**
+ * What one viewer may know of the game (CR 1.21, 10.2), from
+ * `getPublicView`. Every payload in it has been through the seat filter
+ * (`redactSecretIds`): a card id this viewer may not hold is null, or
+ * `[hidden]` inside a longer string, and no object key names one.
+ *
+ * For a spectator, `self` is the Corp and `opponent` the Runner, each as a
+ * non-owner sees them: `self.hand` is empty and `self.discardPile` holds
+ * only faceup cards.
+ */
 export interface PublicView {
-  viewer: Side;
+  viewer: Viewer;
   /** Recent reveals, oldest first (CR 1.21.3). */
   reveals: RevealEvent[];
   /** What this viewer looked at, oldest first. The other player's looks are left out (CR 1.21.2). */
@@ -154,7 +192,7 @@ export interface PublicView {
       title: string | null;
       rezzed: boolean;
       strength: number | null;
-      /** Open even when the ice face is hidden (CR 1.18.1, CR 10.2.3a). */
+      /** Open even when the ice face is hidden (CR 4.6.3, CR 10.2.3a). */
       advancementCounters: number | null;
       /** Credit counters on this ice. Open even when the face is hidden (CR 1.9.5a, CR 10.2.3a). */
       hostedCredits: number | null;
@@ -173,7 +211,7 @@ export interface PublicView {
       hostedCards: PublicHostedCardView[];
     }>;
   }>;
-  run: RunState | null;
+  run: PublicRunState | null;
   trace: TraceState | null;
   pendingDamage: PendingDamage | null;
   pendingTags: PendingTags | null;
@@ -215,5 +253,4 @@ export interface PublicView {
   /** Active lingering effects (CR 9.10.1). */
   lingeringEffects: LingeringEffect[];
   priorityStack: PriorityWindowFrame[];
-  log: string[];
 }

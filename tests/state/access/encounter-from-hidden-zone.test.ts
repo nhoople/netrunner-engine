@@ -14,6 +14,7 @@
  * still open.
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import { canSeeCard } from "../../../src/state/visibility/seatVisibility.js";
 import {
   applyAction,
   assertCardsPinnedTag,
@@ -122,8 +123,13 @@ describe("cards accessed in HQ or R&D (CR 7.1.2, 1.21.1a)", () => {
     breachWith(s, "hq", "arch-1");
 
     s = must(s, { type: "access_card", cardId: "arch-1" });
-    // Both players may look at it while it is accessed in HQ (CR 7.1.2).
-    expect(s.cards["arch-1"]!.faceup).toBe(true);
+    // Both players may look at it while it is accessed in HQ (CR 7.1.2);
+    // looking does not turn it faceup, so the spectator does not see it
+    // (CR 4.6.3, 10.2.2a).
+    expect(s.cards["arch-1"]!.faceup).toBe(false);
+    expect(canSeeCard(s, "arch-1", "runner")).toBe(true);
+    expect(canSeeCard(s, "arch-1", "corp")).toBe(true);
+    expect(canSeeCard(s, "arch-1", "spectator")).toBe(false);
     s.activeSide = "corp";
     s = must(s, { type: "choose_option", optionId: "decline" });
 

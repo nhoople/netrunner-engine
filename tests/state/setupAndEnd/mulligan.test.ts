@@ -203,7 +203,8 @@ describe("CR 1.6.6a opening mulligan", () => {
       }
       expect(line).not.toMatch(/corp-fill|runner-fill|corp-asset|corp-ice/);
     }
-    const pub = getPublicView(s, "corp");
-    expect(pub.log).toEqual(s.log);
+    // The engine log is not part of a seat's view: hosts write their own
+    // from what each seat may see (CR 10.2.2a).
+    expect("log" in getPublicView(s, "corp")).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
+import { lookAtCards } from "../../state/visibility/reveal.js";
 import { CR } from "../../timing/labels.js";
 import { evalEffect, applyPrimitive } from "../eval.js";
 
@@ -152,6 +153,9 @@ export function applyRemoveKinds(
         log(state, `${source.title} — R&D empty.`);
         return { ok: true };
       }
+      // AU Co.: "look at the top 3 cards of R&D" (CR 1.21.2). The Corp
+      // looks; the choice below is made from those cards.
+      lookAtCards(state, top, sourceId, "corp");
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",

@@ -19,7 +19,7 @@ import {
 } from "../eval.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { ServerId } from "../../state/types/servers.js";
-import { iceFaceVisible } from "../../state/visibility/seatVisibility.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 import {
   rearrangeIce,
   moveIce,
@@ -204,15 +204,9 @@ export function applyUninstallAndPositionKinds(
         (slot) => state.servers[slot.serverId]!.ice[slot.index]!,
       );
       // An unrezzed ice is named by where it is now, not by its title, for
-      // a player who may not see its face (CR 1.21.1).
-      const nameFor = (id: string, viewer: "corp" | "runner"): string => {
-        const card = state.cards[id];
-        if (card && iceFaceVisible(card, viewer)) return card.title;
-        const at = slots[current.indexOf(id)];
-        return at
-          ? `the unrezzed ice at ${at.serverId}, position ${at.index + 1}`
-          : "an unrezzed ice";
-      };
+      // a player who may not see its face (CR 1.21.1, 4.6.9a).
+      const nameFor = (id: string, viewer: "corp" | "runner"): string =>
+        openCardName(state, id, viewer);
       const placed = [...(action.placed ?? [])];
       const remaining = current.filter((id) => !placed.includes(id));
       if (remaining.length === 1) placed.push(remaining[0]!);

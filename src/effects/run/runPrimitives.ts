@@ -427,7 +427,7 @@ export function applyRunPrimitive(
       const picks = pickRandomSubset(state, state.corp.hand, action.amount);
       // Revealed first, so the Runner sees each card as it is trashed and it
       // goes to Archives faceup (CR 1.21.3, CR 4.4.6b).
-      revealCards(state, picks, sourceId);
+      revealCards(state, picks, sourceId, undefined, "corp");
       for (const id of picks) {
         trashCorpCardToArchives(state, id, "corp");
         const card = state.cards[id]!;

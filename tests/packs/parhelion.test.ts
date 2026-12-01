@@ -3,6 +3,7 @@
  */
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { describe, expect, it, beforeAll } from "vitest";
+import { canSeeCard } from "../../src/state/visibility/seatVisibility.js";
 import {
   applyAction,
   assertCardsPinnedTag,
@@ -1479,12 +1480,15 @@ describe("parhelion", () => {
         s.run = emptyRun("rd", ["na-rd"]);
 
         s = must(s, { type: "access_card", cardId: "na-rd" });
-        expect(s.cards["na-rd"].faceup).toBe(true);
-        expect(
-          s.log.some((l) =>
-            /Revealed Nightmare Archive while accessing from R&D/.test(l),
-          ),
-        ).toBe(true);
+        // Revealed for the whole access, to both players (CR 1.21.7); a
+        // reveal does not turn it faceup (CR 1.21.3a).
+        expect(s.cards["na-rd"].faceup).toBe(false);
+        expect(s.reveals?.at(-1)?.cards.map((c) => c.title)).toEqual([
+          "Nightmare Archive",
+        ]);
+        expect(s.reveals?.at(-1)?.revealedBy).toBe("runner");
+        expect(canSeeCard(s, "na-rd", "corp")).toBe(true);
+        expect(canSeeCard(s, "na-rd", "spectator")).toBe(true);
         expect(s.pendingChoice?.chooser).toBe("runner");
       });
     });

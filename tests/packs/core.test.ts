@@ -68,7 +68,11 @@ describe("core", () => {
           },
         );
         expect(r.ok).toBe(true);
-        expect(s.cards["asset-1"]!.faceup).toBe(true);
+        // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
+        expect(s.reveals?.at(-1)).toMatchObject({
+          sourceTitle: "Expose",
+          cards: [{ title: s.cards["asset-1"]!.title }],
+        });
       });
 
       it("Lemuria requires successful HQ run this turn + expose IR", () => {
@@ -161,7 +165,11 @@ describe("core", () => {
         if (s.pendingExpose?.phase === "interrupt") {
           acceptPendingExpose(s);
         }
-        expect(s.cards["hidden"]!.faceup).toBe(true);
+        // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
+        expect(s.reveals?.at(-1)).toMatchObject({
+          sourceTitle: "Expose",
+          cards: [{ title: s.cards["hidden"]!.title }],
+        });
       });
 
       it("Chum registers next-ice strength + conditional net", () => {

@@ -1353,7 +1353,9 @@ describe("CR examples, chapter 9", () => {
     s = must(s, { type: "choose_option", optionId: "expose-up:pad-1" });
 
     const firstExpose = at(s.log, "Expose PAD Campaign");
-    expect(s.cards["pad-1"]?.faceup).toBe(true);
+    // Revealed while the ability resolves, not turned faceup (CR 1.21.4, 1.21.3a).
+    expect(s.cards["pad-1"]?.revealing).toBe(true);
+    expect(s.cards["pad-1"]?.faceup).toBe(false);
     expect(s.cards["pad-1"]?.rezzed).toBe(false);
     expect(s.cards["iw-1"]?.faceup).toBe(false);
     expect(s.corp.credits).toBe(5);

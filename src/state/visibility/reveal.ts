@@ -17,11 +17,19 @@ import type { Side } from "../types/shared.js";
 
 const KEPT = 30;
 
+/**
+ * Reveal `cardIds` for the ability of `sourceId`. `revealer` is the player
+ * who reveals them, which is the player carrying out the instruction
+ * (CR 1.14.5a): the source's controller unless the text names another,
+ * such as "the Corp reveals" on a Runner card (Enhanced Vision).
+ */
 export function revealCards(
   state: GameState,
   cardIds: readonly string[],
   sourceId: string,
   cite: RuleCite = CR.reveal,
+  revealer?: Side,
+  sourceTitle?: string,
 ): void {
   const cards = cardIds
     .map((id) => state.cards[id])
@@ -29,12 +37,14 @@ export function revealCards(
   if (cards.length === 0) return;
   for (const card of cards) card.revealing = true;
   const source = state.cards[sourceId];
+  const by: Side = revealer ?? source?.side ?? state.activeSide;
   const seq = (state.revealSeq ?? 0) + 1;
   state.revealSeq = seq;
   const event: RevealEvent = {
     seq,
     by: cards[0]!.side,
-    sourceTitle: source?.title ?? sourceId,
+    revealedBy: by,
+    sourceTitle: sourceTitle ?? source?.title ?? sourceId,
     cards: cards.map((card) => ({
       defId: card.defId ?? "",
       title: card.title,
@@ -50,8 +60,10 @@ export function revealCards(
     `${event.sourceTitle} — reveal ${event.cards.map((c) => c.title).join(", ")} (CR ${rules}).`,
   );
   // Hyoubu Institute: "The first time each turn you reveal a card". Every
-  // reveal by a Corp ability counts, not only Hyoubu's own (CR 1.21.3).
-  if (source?.side === "corp") noteFirstRevealThisTurn(state);
+  // reveal the Corp carries out counts, whichever card asks for it: its own
+  // abilities, and Runner cards that say "the Corp reveals". A reveal the
+  // Runner carries out does not meet the condition (CR 1.14.5, 1.21.3).
+  if (by === "corp") noteFirstRevealThisTurn(state);
 }
 
 /**

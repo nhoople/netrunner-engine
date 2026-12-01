@@ -7,7 +7,7 @@
 ## Status
 
 <!-- BEGIN GENERATED STATUS: regenerate with `node scripts/jnet-status.mjs --write`; do not edit between the markers. -->
-30 upstream files considered, 199 scenarios recorded: 20 ported, 17 adapted, 3 promoted, 159 deferred, 0 disagreement. The ports run quarantined through `npm run test:jnet`; the native suite stays the required gate.
+30 upstream files considered, 199 scenarios recorded: 21 ported, 17 adapted, 3 promoted, 158 deferred, 0 disagreement. The ports run quarantined through `npm run test:jnet`; the native suite stays the required gate.
 
 ### Running in the quarantine
 
@@ -16,7 +16,7 @@
 | `test/clj/game/cards/basic_test.clj` | 17 | 1 | 1 |
 | `test/clj/game/core/access_test.clj` | 0 | 4 | 0 |
 | `test/clj/game/core/engine_test.clj` | 1 | 0 | 1 |
-| `test/clj/game/core/costs_test.clj` | 1 | 1 | 0 |
+| `test/clj/game/core/costs_test.clj` | 2 | 1 | 0 |
 | `test/clj/game/core/actions_test.clj` | 0 | 1 | 0 |
 | `test/clj/game/core/charge_test.clj` | 0 | 1 | 0 |
 | `test/clj/game/core/ice_test.clj` | 0 | 1 | 0 |
@@ -39,7 +39,6 @@ Scenarios whose ports exposed engine defects, each fixed in its own change with 
 ### Waiting on the cards data
 
 - `game.core.costs-test/pump-and-break` — The three Hive full-break blocks wait on the pinned catalog, which lists 4 of Hive's 5 printed End the run subroutines.
-- `game.core.costs-test/expend-costs-reveal-the-discarded-card` — Reveal-and-trash expend costs carry no reveal, so Hyoubu Institute's first-reveal trigger cannot fire (also Tree Line and Descent).
 - `game.core.actions-test/undo-click-with-bioroid-cost` — The bioroid Runner click-break is keyed off the subtype alone, so Wotan, Loki, and Fairchild offer a break their printed text does not have; gating it needs a catalog declaration.
 
 ### Deferred
@@ -50,7 +49,7 @@ Not ported. Each deferred scenario is being classified against the pinned CR (CR
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `test/clj/game/core/access_test.clj` | 8 | 8 | 0 | 0 | 0 |
 | `test/clj/game/core/engine_test.clj` | 6 | 3 | 2 | 1 | 0 |
-| `test/clj/game/core/costs_test.clj` | 3 | 2 | 0 | 1 | 0 |
+| `test/clj/game/core/costs_test.clj` | 2 | 2 | 0 | 0 | 0 |
 | `test/clj/game/core/actions_test.clj` | 7 | 7 | 0 | 0 | 0 |
 | `test/clj/game/core/agendas_test.clj` | 1 | 1 | 0 | 0 | 0 |
 | `test/clj/game/core/abilities_test.clj` | 5 | 5 | 0 | 0 | 0 |
@@ -91,8 +90,6 @@ The CR settles these and the engine is wrong. Each is listed under the Phase 3 a
   - `game.core.rules-test/events-after-derez` (CR 4.1.2b, 9.1.7; probe) — Saker's '2 credits, add this program to your grip' cost leaves Saker listed in the rig as well as the grip (MULTIPLE_ZONES). The Kakugo assertion itself is not reached.
   - `game.core.runs-test/run-timing-trashing-a-solo-ice-on-an-empty-server-4940` (CR 4.6.8e; probe) — When Knifed trashes the only card in a remote, the remote ceases to exist and passing the vacated position reads the deleted server and throws (RUN_SERVER_MISSING). CR 4.6.8e ends the run after the open paid ability window. Already in the CR audit findings under area 2 (the remote-deleted-mid-run crash); this board reproduces it with Knifed.
   - `game.core.runs-test/run-timing-redirection-updates-current-ice-5047` (CR 6.2.8b; probe) — Adapted with Susanoo-no-Mikoto in place of jnet's redirect helper. redirect_susanoo_to_archives sets only the attacked server, so the Runner passes Archives' outermost ice instead of approaching it and the run succeeds. CR 6.2.8b moves the Runner to that ice's position and the Approach Ice Phase. Same defect as the Proprionegation row already filed under area 2, on another kind.
-- **4. Visibility**
-  - `game.core.costs-test/expend-costs-reveal-the-discarded-card` (CR 1.16, 1.21.3; probe) — Slash and Burn Agriculture's 'reveal and trash this agenda from HQ' cost trashes without revealing, so Hyoubu Institute's first-reveal gain never happens. Waits on the cards data (blockedBy).
 - **5. Corp install**
   - `game.core.rules-test/trash-corp-hosted` (CR 1.13.6a, 8.5.16b; probe) — Full Immersion RecStudio 'can host up to 2 assets and/or agendas' with no hosting ability, so CR 1.13.6a makes it an install destination for them. The engine offers no Corp install onto a host card ('Corp cannot install to runner'), so the board cannot be built.
 - **6. Runner install**
@@ -124,6 +121,9 @@ The CR settles these and the engine is wrong. Each is listed under the Phase 3 a
   - `game.core.engine-test/trash-previous-consoles-test` (CR 8.1.4a, 10.3.1d; probe) — Hunting Grounds installs three Box-E facedown, and the 10.3.1d checkpoint reads their console subtype, trashing two of them and Mirror at once. Facedown installed Runner cards have no characteristics (CR 8.1.4a).
   - `game.core.rules-test/simultaneous-trash-effects` (CR 9.2.8d, 9.6.9c, 9.9.4; probe) — When Apocalypse trashes the Corp's cards, Marilyn Campaign's optional 'you may shuffle it into R&D' interrupt is applied without asking the Corp, and Hostile Infrastructure resolves before Calvin B4L3Y with no choice of order (CR 9.2.8d). Not checked: the log shows Hostile Infrastructure doing 1 net damage for the 3 Corp cards trashed; whether it should trigger once per card was not settled here.
 
+### Not yet classified
+
+Every deferred scenario is classified.
 ### Not yet classified
 
 Every deferred scenario is classified.

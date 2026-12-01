@@ -536,7 +536,11 @@ describe("arranging installed ice (CR 8.3.1, 8.3.2)", () => {
     });
     const labels = s.pendingChoice!.options.map((o) => o.label).join("\n");
     expect(labels).not.toContain("Secret Wall");
-    expect(labels).toContain("the unrezzed ice at hq, position 2");
+    // Named by where it is, as every label names a card the reader may not
+    // see (`openCardName`, CR 4.6.9a).
+    expect(labels).toContain(
+      "the unrezzed ice protecting HQ, position 2 from the outermost",
+    );
     let after = choose(s, "arrange:hq:0:in-1");
     after = choose(after, "arrange:hq:1:out-1");
     expect(after.log.join("\n")).not.toContain("Secret Wall");

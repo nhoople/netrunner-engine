@@ -16,7 +16,8 @@ export interface RunInitiateTax {
 
 /**
  * Additional credits the Runner must pay to initiate a run on `serverId`,
- * based on Corp identity face (Earth Station; CR 1.16.1b / 4.6.8f).
+ * based on Corp identity face (Earth Station): an additional cost to run
+ * (CR 6.3.2b, 1.16.10).
  */
 export function additionalRunInitiateCredits(
   state: GameState,

@@ -154,6 +154,19 @@ function toTakeAction(state: GameState, side: Side): GameState {
   const wanted = side === "corp" ? "corp.takeAction" : "runner.takeAction";
   for (let guard = 0; guard < 300; guard++) {
     if (state.timingKey === wanted) return state;
+    // The Corp's private stop at turn begin while Archives holds a facedown
+    // card (area 4, decided 2026-11-21) has one thing to do: go on.
+    const ids = state.pendingChoice?.options.map((o) => o.id) ?? [];
+    const privateStop = state.pendingAbilities.find(
+      (p) =>
+        p.abilityKey === "archives-facedown-stop" &&
+        ids.includes(`trigger:${p.id}`),
+    );
+    if (privateStop || (ids.length === 1 && ids[0] === "continue")) {
+      const optionId = privateStop ? `trigger:${privateStop.id}` : "continue";
+      state = must(state, { type: "choose_option", optionId });
+      continue;
+    }
     const legal = legalActions(state);
     if (legal.some((a) => a.type === "keep_starting_hand")) {
       state = must(state, { type: "keep_starting_hand" });

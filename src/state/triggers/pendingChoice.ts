@@ -32,6 +32,8 @@ export function openPendingChoose(
     optionCountHidden?: boolean;
     /** The other player is looking at the cards the options name. */
     shownToOpponent?: boolean;
+    /** The chooser is looking at the cards the options name (CR 1.21.2, 8.7.1a). */
+    look?: boolean;
     logLine?: string;
   },
 ): boolean {
@@ -50,6 +52,7 @@ export function openPendingChoose(
     ...(args.hiddenFromOpponent ? { hiddenFromOpponent: true } : {}),
     ...(args.optionCountHidden ? { optionCountHidden: true } : {}),
     ...(args.shownToOpponent ? { shownToOpponent: true } : {}),
+    ...(args.look ? { look: true } : {}),
   };
   if (args.logLine) state.log.push(args.logLine);
   return true;

@@ -163,9 +163,11 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         // optional conditional ability among the turn-begin ones (CR 9.6.9,
         // 10.3.1a).
         if (!s.turn.runnerMadeRunLastTurn) {
+          let facedownOffer = false;
           for (const id of s.corp.discardPile) {
             const card = s.cards[id];
             if (!card?.subliminalMessaging) continue;
+            if (!card.faceup) facedownOffer = true;
             noteInlineConditional(s, {
               cardId: id,
               abilityKey: "subliminal-messaging-return",
@@ -204,6 +206,39 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
                 ],
               },
               logLine: `${card.title} becomes pending — Corp turn begin (in Archives).`,
+            });
+          }
+          // Decided 2026-11-21 (area 4): the Corp weighs a facedown copy's
+          // offer in private, and the game waiting for it would tell the
+          // Runner that a facedown card in Archives is one (CR 10.2.2b).
+          // So whenever the open facts allow that offer (no run in the
+          // Runner's last turn, a facedown card in Archives), the Corp gets
+          // the same private stop, from a facedown card in Archives, with
+          // nothing to do but go on. The Runner's view is then the same
+          // either way (CR 10.2.3a).
+          const cover = s.corp.discardPile.find((id) => !s.cards[id]?.faceup);
+          if (!facedownOffer && cover) {
+            noteInlineConditional(s, {
+              cardId: cover,
+              abilityKey: "archives-facedown-stop",
+              controller: "corp",
+              mandatory: true,
+              independentOfSource: true,
+              effect: {
+                op: "choose",
+                chooser: "corp",
+                options: [
+                  {
+                    id: "continue",
+                    label: "Continue",
+                    effect: {
+                      op: "do",
+                      action: { kind: "gain_credits", side: "corp", amount: 0 },
+                    },
+                  },
+                ],
+              },
+              logLine: `Corp turn begin — private stop (a facedown card is in Archives).`,
             });
           }
         }
@@ -251,7 +286,14 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         for (const id of s.runner.installed) {
           noteOnCorpTurnBegin(s, id);
         }
-        if ((s.turn.corpTurnBeginPending ?? []).length > 0) {
+        // Turn-begin abilities, Subliminal Messaging's among them, become
+        // pending and resolve here, before the mandatory draw (CR 9.6.9,
+        // appendix 11.2_1_d). Left to the draw's checkpoint, an open choice
+        // stopped the draw step, which then drew again.
+        if (
+          (s.turn.corpTurnBeginPending ?? []).length > 0 ||
+          (s.turn.inlineConditionalPending ?? []).length > 0
+        ) {
           checkpointAfterInstruction(s, "corp.turnBegins");
         }
       },
