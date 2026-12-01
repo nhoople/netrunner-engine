@@ -129,7 +129,7 @@ for (const result of results) {
   }
 }
 console.log(
-  `\n${results.length} playouts × ${steps} steps in ${((Date.now() - started) / 1000).toFixed(1)} s`,
+  `\n${results.length} playouts × ${steps} steps${mergeArg === undefined ? ` in ${((Date.now() - started) / 1000).toFixed(1)} s` : " (merged)"}`,
 );
 console.log("| Format | Code | Seeds failing | Example seeds |");
 console.log("|---|---|---|---|");
