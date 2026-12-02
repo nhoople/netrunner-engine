@@ -3,6 +3,9 @@ name: PR body
 # Every PR fills the Proof, Review, and "Found, not fixed" headings from
 # .github/PULL_REQUEST_TEMPLATE.md. `n/a` or `none` with a reason counts as
 # filled; an empty heading or only the template's comment does not.
+# A PR that changes a check tool (a workflow, a script, a baseline, a guard
+# or coverage test: scripts/check-broken-on-purpose.mjs lists them) also has
+# a "Broken on purpose:" line under Proof.
 # See https://github.com/nhoople/netrunner/blob/main/docs/how-we-work.md
 
 on:
@@ -11,12 +14,25 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   pr-body:
     if: github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/check-broken-on-purpose.mjs
+          sparse-checkout-cone-mode: false
+      # The rule comes from the base branch, so a PR cannot loosen the rule
+      # that checks it. The PR's own copy runs only while the base has none.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          sparse-checkout: scripts/check-broken-on-purpose.mjs
+          sparse-checkout-cone-mode: false
       - name: Check the Proof, Review, and Found, not fixed headings
         env:
           BODY: ${{ github.event.pull_request.body }}
@@ -41,3 +57,15 @@ jobs:
             exit 1
           fi
           echo "Proof, Review, and Found, not fixed are filled."
+      - name: Check the Broken on purpose line when a check tool changed
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed-files.txt"
+          script=base/scripts/check-broken-on-purpose.mjs
+          [ -f "$script" ] || script=scripts/check-broken-on-purpose.mjs
+          echo "Rule: $script"
+          node "$script" "$RUNNER_TEMP/changed-files.txt"

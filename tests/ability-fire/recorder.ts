@@ -1,8 +1,10 @@
 /**
  * Records which abilities resolve (CR audit tool 1.18). Not a test file.
  *
- * `tests/setup/ability-fire.ts` wraps two engine functions for every test
- * file, without changing `src/`:
+ * `tests/setup/ability-fire-hooks.ts` wraps two engine functions where they
+ * are defined, for every test file, without changing `src/`, and
+ * `tests/setup/ability-fire.ts` points the wrappers here
+ * (`globalThis.__abilityFire`):
  * - `evalEffect` as other modules call it, which sees the root of each tree
  *   the engine resolves for a card;
  * - `applyChooseCard`, the first step of every `do` (`applyPrimitive`), which
@@ -92,6 +94,17 @@ function buildIndex(): Map<string, CardIndex> {
     }
   }
   return byCard;
+}
+
+declare global {
+  /** The recorder the hooked engine functions call (tests/setup/ability-fire-hooks.ts). */
+  var __abilityFire:
+    | {
+        tree: (ctx: Ctx, effect: Effect) => void;
+        primitive: (ctx: Ctx, action: Primitive) => void;
+        paused: <T>(fn: () => T) => T;
+      }
+    | undefined;
 }
 
 /** Receives each ability key that resolves while it is open. */

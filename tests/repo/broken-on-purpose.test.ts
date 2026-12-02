@@ -1,0 +1,105 @@
+/**
+ * The PR body's Broken on purpose check (scripts/check-broken-on-purpose.mjs),
+ * which the `pr-body` workflow runs on every PR: a PR that changes a check
+ * tool says under Proof what it broke on purpose and how the check failed.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  brokenOnPurposeProblem,
+  CHECK_TOOLS,
+  checkTools,
+} from "../../scripts/check-broken-on-purpose.mjs";
+
+const body = (proof: string): string =>
+  [
+    "## Summary",
+    "",
+    "- A change.",
+    "",
+    "## Proof",
+    "",
+    "<!-- How the maintainer can see this working. -->",
+    proof,
+    "",
+    "## Review",
+    "",
+    "high: nothing found.",
+  ].join("\n");
+
+describe("Broken on purpose in the PR body", () => {
+  it("names the check tools among a PR's files: workflows, scripts, baselines, guard and coverage tests", () => {
+    expect(
+      checkTools([
+        "src/state/run/run.ts",
+        ".github/workflows/ci.yml",
+        "scripts/update-ability-fire.ts",
+        "tests/baselines/kind-liveness.json",
+        "tests/effects/kind-liveness.test.ts",
+        "tests/state/run/run.test.ts",
+        "tests/generated/cr-section-owners.md",
+        "vitest.config.ts",
+      ]),
+    ).toEqual([
+      ".github/workflows/ci.yml",
+      "scripts/update-ability-fire.ts",
+      "tests/baselines/kind-liveness.json",
+      "tests/effects/kind-liveness.test.ts",
+      "vitest.config.ts",
+    ]);
+  });
+
+  it("the pr-body workflow runs the rule from the base branch, so a PR cannot loosen the rule that checks it", () => {
+    const workflow = readFileSync(".github/workflows/pr-body.yml", "utf8");
+    expect(workflow).toMatch(
+      /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\s+path: base\b/,
+    );
+    const run = workflow.slice(
+      workflow.indexOf("Check the Broken on purpose line"),
+    );
+    expect(run).toContain("script=base/scripts/check-broken-on-purpose.mjs");
+    // The PR's copy only when the base has none (the PR that added it).
+    expect(run).toContain(
+      '[ -f "$script" ] || script=scripts/check-broken-on-purpose.mjs',
+    );
+    expect(run).toMatch(/node "\$script" /);
+    expect(run).not.toMatch(/node scripts\/check-broken-on-purpose\.mjs/);
+  });
+
+  it("every check tool it names exists, so a renamed tool is not left unguarded", () => {
+    expect(CHECK_TOOLS.filter((path) => !existsSync(path))).toEqual([]);
+  });
+
+  it("fails a body with no Broken on purpose line under Proof", () => {
+    expect(brokenOnPurposeProblem(body("A test names the behavior."))).toBe(
+      'no "Broken on purpose:" line under "## Proof"',
+    );
+    // Only under Proof, and not inside the template's comment.
+    expect(
+      brokenOnPurposeProblem(
+        body("<!-- Broken on purpose: what you broke -->") +
+          "\n\n## Found, not fixed\n\nBroken on purpose: misplaced",
+      ),
+    ).toBe('no "Broken on purpose:" line under "## Proof"');
+  });
+
+  it("fails an empty line, and an n/a without a reason", () => {
+    expect(brokenOnPurposeProblem(body("Broken on purpose:"))).toBe(
+      'the "Broken on purpose:" line is empty',
+    );
+    expect(brokenOnPurposeProblem(body("Broken on purpose: n/a"))).toBe(
+      '"Broken on purpose: n/a" needs a reason: n/a — <reason>',
+    );
+  });
+
+  it("passes the line in plain text, bold or a list item, and an n/a with a reason", () => {
+    for (const line of [
+      "Broken on purpose: a stale row in the table failed CI",
+      "**Broken on purpose:** a stale row in the table failed CI",
+      "- **Broken on purpose**: a stale row in the table failed CI",
+      "Broken on purpose: n/a — the baseline only shrinks",
+      "Broken on purpose: N/A - table regenerated, no check changed",
+    ])
+      expect(brokenOnPurposeProblem(body(line)), line).toBeNull();
+  });
+});

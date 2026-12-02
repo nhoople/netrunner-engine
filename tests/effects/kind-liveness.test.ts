@@ -23,6 +23,7 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import ts from "typescript";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -181,8 +182,6 @@ const NOOP_EFFECT_SRC = [
   /^effect:\s*noop\b/i,
 ];
 
-const SCOPE_START =
-  /^\s*case\s+"([a-z0-9_]+)"\s*:|^(?:export\s+)?(?:async\s+)?function\s+([A-Za-z0-9_]+)/;
 const OPENS_CHOICE = /openPendingChoose\(|fx\.choose\(|op:\s*"choose"/;
 
 /** Literals that src/ compares an option id against (id dispatch). */
@@ -196,6 +195,102 @@ function dispatchLiterals(): Set<string> {
 }
 
 /**
+ * The scopes a choice builder can be: each `case "kind":` clause and each
+ * top-level function (declared, or a `const` arrow or function expression),
+ * by its real extent in the syntax tree, minus the
+ * scopes nested in it (a function's `case` clauses, an inner `switch`'s
+ * clauses). A declaration between two functions belongs to neither, so its
+ * option effects cannot hide a no-op choice before it (findings, Tooling,
+ * layout E5: reading a function as running until the next one starts hid
+ * `offerDelayedRunEndOrder`).
+ */
+function choiceScopes(
+  file: string,
+  text: string,
+): Array<{ name: string; body: string }> {
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const scopes: Array<{ name: string; from: number; to: number }> = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isCaseClause(node) && ts.isStringLiteral(node.expression)) {
+      scopes.push({
+        name: `case ${node.expression.text}`,
+        from: node.getStart(sf),
+        to: node.end,
+      });
+    } else if (
+      ts.isFunctionDeclaration(node) &&
+      node.name &&
+      node.parent === sf
+    ) {
+      scopes.push({
+        name: `function ${node.name.text}`,
+        from: node.getStart(sf),
+        to: node.end,
+      });
+    } else if (
+      // `const offerX = (state) => …` or `= function (…) { … }` at top level.
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer &&
+      (ts.isArrowFunction(node.initializer) ||
+        ts.isFunctionExpression(node.initializer)) &&
+      node.parent.parent.parent === sf
+    ) {
+      scopes.push({
+        name: `function ${node.name.text}`,
+        from: node.getStart(sf),
+        to: node.end,
+      });
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return scopes.map(({ name, from, to }) => {
+    let body = "";
+    let at = from;
+    // Scopes come in source order, so the nested ones are in order too.
+    for (const inner of scopes) {
+      if (inner.from <= from || inner.to > to || inner.from < at) continue;
+      body += text.slice(at, inner.from);
+      at = inner.to;
+    }
+    return { name, body: body + text.slice(at, to) };
+  });
+}
+
+/**
+ * Each scope in `text` (choiceScopes) that opens a choice whose option
+ * effects are all no-ops. Value: the id-dispatch literals that match its
+ * option ids, if any.
+ */
+function noOpChoicesIn(
+  file: string,
+  text: string,
+  dispatch: Set<string>,
+): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const { name, body } of choiceScopes(file, text)) {
+    if (!OPENS_CHOICE.test(body)) continue;
+    const effects = [...body.matchAll(/\beffect:/g)]
+      .map((m) => body.slice(m.index))
+      // `effect: Effect;` is a type annotation, not an option.
+      .filter((e) => !/^effect:\s*[A-Z][A-Za-z.]*\s*[;,\n]/.test(e));
+    if (effects.length < 2) continue;
+    if (!effects.every((e) => NOOP_EFFECT_SRC.some((r) => r.test(e)))) {
+      continue;
+    }
+    const ids = [...body.matchAll(/\bid:\s*["'`]([^"'`$]*)/g)]
+      .map((m) => m[1]!)
+      .filter((id) => id.length >= 3 && id !== "decline");
+    const via = [...dispatch].filter((lit) =>
+      ids.some((id) => id.startsWith(lit) || lit.startsWith(id)),
+    );
+    out.set(`${file}#${name}`, via.sort());
+  }
+  return out;
+}
+
+/**
  * Each `case "kind":` block or top-level function in src/ that opens a
  * choice whose option effects are all no-ops. Value: the id-dispatch
  * literals that match its option ids, if any.
@@ -204,33 +299,8 @@ function noOpChoiceBuilders(): Map<string, string[]> {
   const dispatch = dispatchLiterals();
   const out = new Map<string, string[]>();
   for (const [file, text] of srcText) {
-    const lines = text.split("\n");
-    const starts: Array<[number, string]> = [];
-    lines.forEach((l, i) => {
-      const m = SCOPE_START.exec(l);
-      if (m) starts.push([i, m[1] ? `case ${m[1]}` : `function ${m[2]}`]);
-    });
-    for (let s = 0; s < starts.length; s++) {
-      const [from, name] = starts[s]!;
-      const to = s + 1 < starts.length ? starts[s + 1]![0] : lines.length;
-      const body = lines.slice(from, to).join("\n");
-      if (!OPENS_CHOICE.test(body)) continue;
-      const effects = [...body.matchAll(/\beffect:/g)]
-        .map((m) => body.slice(m.index))
-        // `effect: Effect;` is a type annotation, not an option.
-        .filter((e) => !/^effect:\s*[A-Z][A-Za-z.]*\s*[;,\n]/.test(e));
-      if (effects.length < 2) continue;
-      if (!effects.every((e) => NOOP_EFFECT_SRC.some((r) => r.test(e)))) {
-        continue;
-      }
-      const ids = [...body.matchAll(/\bid:\s*["'`]([^"'`$]*)/g)]
-        .map((m) => m[1]!)
-        .filter((id) => id.length >= 3 && id !== "decline");
-      const via = [...dispatch].filter((lit) =>
-        ids.some((id) => id.startsWith(lit) || lit.startsWith(id)),
-      );
-      out.set(`${file}#${name}`, via.sort());
-    }
+    for (const [key, via] of noOpChoicesIn(file, text, dispatch))
+      out.set(key, via);
   }
   return out;
 }
@@ -336,6 +406,75 @@ function shrinkOnly(found: string[], recorded: string[], what: string): void {
     `${what} no longer found: remove from tests/baselines/kind-liveness.json`,
   ).toEqual([]);
 }
+
+/** A no-op choice builder, then a large declaration with real effects. */
+const HIDDEN_NO_OP = `
+export function offerOrder(state: GameState): GameState {
+  return openPendingChoose(state, {
+    options: [
+      { id: "order-first", label: "First", effect: fx.seq() },
+      { id: "order-second", label: "Second", effect: fx.seq() },
+    ],
+  });
+}
+
+const PAYOUTS = {
+${Array.from(
+  { length: 40 },
+  (_, i) =>
+    `  p${i}: { effect: fx.do({ kind: "gain_credits", side: "corp", amount: ${i + 1} }) },`,
+).join("\n")}
+};
+
+function realChoice(state: GameState): GameState {
+  switch (state.timingKey) {
+    case "corp.takeAction":
+      return openPendingChoose(state, {
+        options: [
+          { id: "take-two", label: "Take 2", effect: fx.do({ kind: "gain_credits", side: "corp", amount: 2 }) },
+          { id: "take-none", label: "Take none", effect: fx.seq() },
+        ],
+      });
+  }
+  return state;
+}
+`;
+
+describe("kind liveness scanner (CR audit 1.2)", () => {
+  it("reads a function to its real end: a no-op choice before a large declaration is still found", () => {
+    expect([
+      ...noOpChoicesIn("src/sample.ts", HIDDEN_NO_OP, new Set()).keys(),
+    ]).toEqual(["src/sample.ts#function offerOrder"]);
+  });
+
+  it("reads a top-level arrow function as a scope of its own", () => {
+    const text = [
+      "export const offerSwap = (state: GameState) =>",
+      "  openPendingChoose(state, {",
+      "    options: [",
+      '      { id: "swap-a", label: "A", effect: fx.seq() },',
+      '      { id: "swap-b", label: "B", effect: fx.seq() },',
+      "    ],",
+      "  });",
+    ].join("\n");
+    expect([...noOpChoicesIn("src/sample.ts", text, new Set()).keys()]).toEqual(
+      ["src/sample.ts#function offerSwap"],
+    );
+  });
+
+  it("gives a case clause and the function around it separate scopes", () => {
+    const scopes = choiceScopes("src/sample.ts", HIDDEN_NO_OP);
+    expect(scopes.map((s) => s.name)).toEqual([
+      "function offerOrder",
+      "function realChoice",
+      "case corp.takeAction",
+    ]);
+    const realChoice = scopes.find((s) => s.name === "function realChoice")!;
+    expect(realChoice.body).not.toContain("openPendingChoose");
+    expect(realChoice.body).toContain("return state;");
+    expect(scopes[0]!.body).not.toContain("PAYOUTS");
+  });
+});
 
 describe("kind liveness (CR audit 1.2)", () => {
   it("(a) every KNOWN_PRIMITIVE_KINDS entry is used by a card or built in src/", () => {

@@ -4,6 +4,7 @@
  *   npx tsx scripts/update-ability-fire.ts                  # whole suite
  *   npx tsx scripts/update-ability-fire.ts --playouts-only  # just the playouts
  *   npx tsx scripts/update-ability-fire.ts --allow-new      # also add baseline entries
+ *   npx tsx scripts/update-ability-fire.ts --from <dir>     # records a run already wrote
  *
  * Runs vitest with `ABILITY_FIRE_OUT` set, so each playout format writes the
  * abilities it fired and every other test file writes which of its tests
@@ -13,6 +14,11 @@
  *
  * `--playouts-only` runs only the seeded playouts and keeps the hand-built
  * test counts from the last whole run.
+ *
+ * `--from <dir>` runs nothing: it reads the records a whole run already
+ * wrote with `ABILITY_FIRE_OUT=<dir>`. CI's `generated` job uses it with
+ * the records of the four test shards, then fails on any diff, so the
+ * generated file can never be stale.
  *
  * The baseline may only shrink. Without --allow-new the script refuses to
  * add an ability and lists the new ones. An ability can stop firing because
@@ -50,6 +56,12 @@ import { FORMATS } from "../tests/playout/harness.js";
 const args = process.argv.slice(2);
 const allowNew = args.includes("--allow-new");
 const playoutsOnly = args.includes("--playouts-only");
+const fromAt = args.indexOf("--from");
+const from = fromAt >= 0 ? args[fromAt + 1] : undefined;
+if (fromAt >= 0 && (!from || !existsSync(from)))
+  throw new Error(`--from needs a folder of records; got ${from ?? "nothing"}`);
+if (from && playoutsOnly)
+  throw new Error("--from reads a whole run; drop --playouts-only");
 
 /** The test files that call `describePlayouts` (tests/playout/suite.ts). */
 const PLAYOUT_FILES = readdirSync("tests", {
@@ -70,18 +82,20 @@ const crIndex = JSON.parse(
   readFileSync("vendor/cr-data/index.json", "utf8"),
 ) as { metadata?: { version?: string } };
 
-const out = mkdtempSync(join(tmpdir(), "ability-fire-"));
+const out = from ?? mkdtempSync(join(tmpdir(), "ability-fire-"));
 try {
-  const run = spawnSync(
-    "npx",
-    ["vitest", "run", ...(playoutsOnly ? PLAYOUT_FILES : [])],
-    {
-      stdio: "inherit",
-      env: { ...process.env, ABILITY_FIRE_OUT: out },
-    },
-  );
-  if (run.status !== 0)
-    console.warn("vitest exited non-zero; using what it recorded.");
+  if (!from) {
+    const run = spawnSync(
+      "npx",
+      ["vitest", "run", ...(playoutsOnly ? PLAYOUT_FILES : [])],
+      {
+        stdio: "inherit",
+        env: { ...process.env, ABILITY_FIRE_OUT: out },
+      },
+    );
+    if (run.status !== 0)
+      console.warn("vitest exited non-zero; using what it recorded.");
+  }
 
   const playouts: Generated["playouts"] = {};
   const testsByAbility = new Map<string, Set<string>>();
@@ -251,5 +265,5 @@ try {
     if (!allowNew) process.exitCode = 1;
   }
 } finally {
-  rmSync(out, { recursive: true, force: true });
+  if (!from) rmSync(out, { recursive: true, force: true });
 }
