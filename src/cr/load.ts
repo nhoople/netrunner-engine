@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from "node:fs";
+// Broken on purpose: CR 99.9.9
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
