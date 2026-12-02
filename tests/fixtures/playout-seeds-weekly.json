@@ -2,24 +2,6 @@
   "steps": 200,
   "entries": [
     {
-      "format": "learn_to_play_expanded",
-      "deckSeed": 109,
-      "step": 164,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "choose_option at runner.discard: Choose exactly 3 card(s) in hand to discard.",
-      "area": "area 11"
-    },
-    {
-      "format": "learn_to_play_expanded",
-      "deckSeed": 179,
-      "step": 100,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "choose_option at runner.discard: Choose exactly 3 card(s) in hand to discard.",
-      "area": "area 11"
-    },
-    {
       "format": "startup",
       "deckSeed": 27,
       "step": 49,
@@ -147,15 +129,6 @@
     },
     {
       "format": "startup",
-      "deckSeed": 140,
-      "step": 192,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-11-28",
-      "detail": "runner has -3 credits",
-      "area": "area 15"
-    },
-    {
-      "format": "startup",
       "deckSeed": 141,
       "step": 28,
       "code": "REFUSED",
@@ -247,7 +220,7 @@
     {
       "format": "core",
       "deckSeed": 38,
-      "step": 103,
+      "step": 61,
       "code": "REFUSED",
       "recorded": "2026-11-28",
       "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
@@ -333,6 +306,15 @@
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
+    },
+    {
+      "format": "core",
+      "deckSeed": 130,
+      "step": 137,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -561,6 +543,15 @@
     },
     {
       "format": "standard",
+      "deckSeed": 75,
+      "step": 192,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-02",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "standard",
       "deckSeed": 78,
       "step": 25,
       "code": "NO_ZONE",
@@ -615,6 +606,15 @@
     },
     {
       "format": "standard",
+      "deckSeed": 124,
+      "step": 128,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-02",
+      "detail": "corp:sacrifice-zone-expansion:28 (Sacrifice Zone Expansion) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
       "deckSeed": 126,
       "step": 25,
       "code": "REFUSED",
@@ -666,15 +666,6 @@
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "standard",
-      "deckSeed": 152,
-      "step": 193,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-11-28",
-      "detail": "runner has -1 credits",
-      "area": "area 15"
     },
     {
       "format": "standard",
@@ -891,15 +882,6 @@
       "recorded": "2026-11-28",
       "detail": "runner:populist-rally:36 (Populist Rally) is in runner:stack and in no zone list",
       "area": "area 13"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 69,
-      "step": 162,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "play_operation at corp.takeAction: Cannot spend [click] for Reuse.",
-      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -1165,10 +1147,10 @@
     {
       "format": "eternal",
       "deckSeed": 157,
-      "step": 160,
+      "step": 158,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_run at runner.takeAction: First run this turn requires 1 additional credits (Enhanced Login Protocol).",
+      "detail": "choose_option at runner.takeAction: Run event requires a target server.",
       "area": "area 14"
     },
     {

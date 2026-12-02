@@ -43,10 +43,10 @@ describe("known failures by area", () => {
 
   it("finds the area in a skipped test's title only after 'filed,'", () => {
     expect(
-      titleAreas("Crisium Grid (ruling 1; filed, area 14, CR 6.9.5b: …)"),
+      titleAreas("Crisium Grid (ruling 1; filed, area 14: no breach)"),
     ).toEqual(["area 14"]);
     expect(titleAreas("Labor Rights (filed, cut B)")).toEqual(["cut B"]);
-    expect(titleAreas("moved from area 2 to the run (CR 6.2.8b)")).toEqual([]);
+    expect(titleAreas("moved from area 2 to the run")).toEqual([]);
   });
 
   it("the generated table plan-status reads is current", () => {
