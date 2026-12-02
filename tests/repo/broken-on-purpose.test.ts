@@ -3,7 +3,7 @@
  * which the `pr-body` workflow runs on every PR: a PR that changes a check
  * tool says under Proof what it broke on purpose and how the check failed.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   brokenOnPurposeProblem,
@@ -47,6 +47,23 @@ describe("Broken on purpose in the PR body", () => {
       "tests/effects/kind-liveness.test.ts",
       "vitest.config.ts",
     ]);
+  });
+
+  it("the pr-body workflow runs the rule from the base branch, so a PR cannot loosen the rule that checks it", () => {
+    const workflow = readFileSync(".github/workflows/pr-body.yml", "utf8");
+    expect(workflow).toMatch(
+      /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\s+path: base\b/,
+    );
+    const run = workflow.slice(
+      workflow.indexOf("Check the Broken on purpose line"),
+    );
+    expect(run).toContain("script=base/scripts/check-broken-on-purpose.mjs");
+    // The PR's copy only when the base has none (the PR that added it).
+    expect(run).toContain(
+      '[ -f "$script" ] || script=scripts/check-broken-on-purpose.mjs',
+    );
+    expect(run).toMatch(/node "\$script" /);
+    expect(run).not.toMatch(/node scripts\/check-broken-on-purpose\.mjs/);
   });
 
   it("every check tool it names exists, so a renamed tool is not left unguarded", () => {

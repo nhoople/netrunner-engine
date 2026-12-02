@@ -3,7 +3,8 @@
  * show it can fail: the PR breaks what the check guards on purpose, shows
  * the check failing, and says so in a `Broken on purpose:` line under
  * `## Proof` (Sustain in the meta repo's docs/how-we-work.md, decided
- * 2026-12-02). The `pr-body` workflow runs this on every engine PR.
+ * 2026-12-02). The `pr-body` workflow runs this on every engine PR, from
+ * the base branch, so a PR cannot loosen the rule that checks it.
  *
  *   BODY="$(cat body.md)" node scripts/check-broken-on-purpose.mjs changed-files.txt
  *

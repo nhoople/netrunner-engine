@@ -25,6 +25,14 @@ jobs:
         with:
           sparse-checkout: scripts/check-broken-on-purpose.mjs
           sparse-checkout-cone-mode: false
+      # The rule comes from the base branch, so a PR cannot loosen the rule
+      # that checks it. The PR's own copy runs only while the base has none.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          sparse-checkout: scripts/check-broken-on-purpose.mjs
+          sparse-checkout-cone-mode: false
       - name: Check the Proof, Review, and Found, not fixed headings
         env:
           BODY: ${{ github.event.pull_request.body }}
@@ -57,4 +65,7 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
             --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed-files.txt"
-          node scripts/check-broken-on-purpose.mjs "$RUNNER_TEMP/changed-files.txt"
+          script=base/scripts/check-broken-on-purpose.mjs
+          [ -f "$script" ] || script=scripts/check-broken-on-purpose.mjs
+          echo "Rule: $script"
+          node "$script" "$RUNNER_TEMP/changed-files.txt"
