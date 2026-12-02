@@ -29,6 +29,9 @@ export const CHECK_TOOLS = [
   "vitest.jnet.config.ts",
   "tests/setup/",
   "tests/baselines/",
+  // The playouts' known failures.
+  "tests/fixtures/playout-seeds.json",
+  "tests/fixtures/playout-seeds-weekly.json",
   // Tools 1.5, 1.13, 1.17, 1.19 and 1.18.
   "tests/cr-citations/",
   "tests/ability-fire/",

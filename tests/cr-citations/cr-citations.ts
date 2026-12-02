@@ -115,8 +115,8 @@ const NOT_RUN = new Set(["skip", "todo", "fails", "skipIf", "runIf"]);
  * `it.skipIf(c)(…)`, `describe.skip.each(rows)(…)`.
  */
 function notRunRanges(text: string): Array<[number, number]> {
-  if (!/\b(?:describe|it|test)\.(?:skip|todo|fails|skipIf|runIf)\b/.test(text))
-    return [];
+  // `it.concurrent.skip` too: a modifier anywhere in the chain.
+  if (!/\.(?:skip|todo|fails|skipIf|runIf)\b/.test(text)) return [];
   const sf = ts.createSourceFile("test.ts", text, ts.ScriptTarget.Latest);
   const out: Array<[number, number]> = [];
   const visit = (node: ts.Node): void => {

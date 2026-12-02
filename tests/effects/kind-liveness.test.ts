@@ -196,7 +196,8 @@ function dispatchLiterals(): Set<string> {
 
 /**
  * The scopes a choice builder can be: each `case "kind":` clause and each
- * top-level function, by its real extent in the syntax tree, minus the
+ * top-level function (declared, or a `const` arrow or function expression),
+ * by its real extent in the syntax tree, minus the
  * scopes nested in it (a function's `case` clauses, an inner `switch`'s
  * clauses). A declaration between two functions belongs to neither, so its
  * option effects cannot hide a no-op choice before it (findings, Tooling,
@@ -220,6 +221,20 @@ function choiceScopes(
       ts.isFunctionDeclaration(node) &&
       node.name &&
       node.parent === sf
+    ) {
+      scopes.push({
+        name: `function ${node.name.text}`,
+        from: node.getStart(sf),
+        to: node.end,
+      });
+    } else if (
+      // `const offerX = (state) => …` or `= function (…) { … }` at top level.
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer &&
+      (ts.isArrowFunction(node.initializer) ||
+        ts.isFunctionExpression(node.initializer)) &&
+      node.parent.parent.parent === sf
     ) {
       scopes.push({
         name: `function ${node.name.text}`,
@@ -430,6 +445,21 @@ describe("kind liveness scanner (CR audit 1.2)", () => {
     expect([
       ...noOpChoicesIn("src/sample.ts", HIDDEN_NO_OP, new Set()).keys(),
     ]).toEqual(["src/sample.ts#function offerOrder"]);
+  });
+
+  it("reads a top-level arrow function as a scope of its own", () => {
+    const text = [
+      "export const offerSwap = (state: GameState) =>",
+      "  openPendingChoose(state, {",
+      "    options: [",
+      '      { id: "swap-a", label: "A", effect: fx.seq() },',
+      '      { id: "swap-b", label: "B", effect: fx.seq() },',
+      "    ],",
+      "  });",
+    ].join("\n");
+    expect([...noOpChoicesIn("src/sample.ts", text, new Set()).keys()]).toEqual(
+      ["src/sample.ts#function offerSwap"],
+    );
   });
 
   it("gives a case clause and the function around it separate scopes", () => {

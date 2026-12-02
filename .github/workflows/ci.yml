@@ -64,6 +64,8 @@ jobs:
           path: ${{ runner.temp }}/ability-fire
           if-no-files-found: error
           retention-days: 7
+          # A re-run of a failed shard replaces its records.
+          overwrite: true
 
   # Regenerates tests/generated/ability-fire-coverage.json (CR audit tool
   # 1.18) from the four shards' records and fails on any diff, so the
