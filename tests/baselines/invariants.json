@@ -1,9 +1,9 @@
 {
   "tests/actions/click-action-window.test.ts": {
-    "click abilities are actions > offers Regolith beside basic actions at take-action, not in the paid ability window": [
+    "click abilities are actions > still enforces once per turn when the click ability is an action": [
       "RUNNER_CARD_REZZED"
     ],
-    "click abilities are actions > still enforces once per turn when the click ability is an action": [
+    "a test that is not in the file": [
       "RUNNER_CARD_REZZED"
     ]
   },
