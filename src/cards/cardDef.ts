@@ -5,6 +5,7 @@ import type { Effect } from "../effects/ir/effect.js";
 import type { AbilityRecord } from "../effects/abilityRecord.js";
 
 export interface CardDef {
+  brokenOnPurposeFlag?: boolean;
   id: string;
   title: string;
   type: CardType;
