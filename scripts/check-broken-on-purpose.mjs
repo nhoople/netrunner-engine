@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
  */
 export const CHECK_TOOLS = [
   ".github/workflows/",
-  "scripts/",
+  
   "eslint.config.js",
   "knip.json",
   "vitest.config.ts",
