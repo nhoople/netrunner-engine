@@ -2,7 +2,7 @@
   "game.cards.basic-test/corp-basic-actions-gain-1-credit": {
     "upstreamFile": "test/clj/game/cards/basic_test.clj",
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
-    "localFile": "tests/jnet/cards-basic.test.ts",
+    "localFile": "tests/jnet/no-such-file.test.ts",
     "title": "Corp gains 1 credit from the basic credit action",
     "status": "ported"
   },
@@ -745,7 +745,7 @@
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "upstreamFile": "test/clj/game/core/rezzing_test.clj",
     "localFile": "tests/jnet/core-rezzing.test.ts",
-    "title": "Rezzing Advanced Assembly Lines with Surat City Grid then rezzes NGO Front at \u22122",
+    "title": "Rezzing Advanced Assembly Lines with Surat City Grid then rezzes NGO Front at −2",
     "status": "adapted",
     "reason": "Upstream's simultaneous \"Choose a trigger to resolve\" UI between Advanced Assembly Lines' on-rez credits and Surat City Grid is jnet-specific. This engine resolves the on-rez credits automatically and then offers Surat's discounted rez; the board still ends with all three cards rezzed."
   },
@@ -1800,7 +1800,7 @@
     "classification": "agrees",
     "crCite": "1.16.2a",
     "classificationBasis": "probe",
-    "classificationNote": "Tithe costs 1 + 3 - 2 = 2. Vov\u00f4 Ozetti is rezzed during the run: rezzing it on the Corp's turn reaches the Vov\u00f4 turn-end loop (a fix-now finding, test skipped in the same file).",
+    "classificationNote": "Tithe costs 1 + 3 - 2 = 2. Vovô Ozetti is rezzed during the run: rezzing it on the Corp's turn reaches the Vovô turn-end loop (a fix-now finding, test skipped in the same file).",
     "nativeTestFile": "tests/jnet-scenarios/jnet-interactions-cards.test.ts"
   },
   "game.core.scenarios-test/hernando-cortez-vovo-combine-not-well": {
@@ -1812,7 +1812,7 @@
     "classification": "engine-bug",
     "crCite": "1.16.2a, 1.16.10",
     "classificationBasis": "probe",
-    "classificationNote": "The engine adds Hernando Cortez's additional cost to the rez cost before Vov\u00f4 lowers it ('base 1+2-2'), so the Corp pays 1. CR 1.16.10 keeps an additional cost separate: 0 + 2 = 2.",
+    "classificationNote": "The engine adds Hernando Cortez's additional cost to the rez cost before Vovô lowers it ('base 1+2-2'), so the Corp pays 1. CR 1.16.10 keeps an additional cost separate: 0 + 2 = 2.",
     "nativeTestFile": "tests/jnet-scenarios/jnet-interactions-cards.test.ts",
     "engineBugArea": "11. Turn structure, actions, breaking and psi"
   },
@@ -1897,7 +1897,7 @@
     "classification": "agrees",
     "crCite": "1.21.1",
     "classificationBasis": "probe",
-    "classificationNote": "The ice Po\u00e9tr\u00ef installs after a steal is facedown and the Runner's view does not name it. jnet's third branch logs its title because the Runner saw both candidates; it is still one of two, and CR 1.21.1 keeps a facedown installed card hidden, so jnet's log is not followed.",
+    "classificationNote": "The ice Poétrï installs after a steal is facedown and the Runner's view does not name it. jnet's third branch logs its title because the Runner saw both candidates; it is still one of two, and CR 1.21.1 keeps a facedown installed card hidden, so jnet's log is not followed.",
     "nativeTestFile": "tests/jnet-scenarios/jnet-interactions-cards.test.ts"
   },
   "game.core.scenarios-test/esa-v-thule-hidden-info-known": {
