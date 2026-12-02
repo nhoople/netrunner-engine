@@ -2220,3 +2220,5 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `win_standard_procedure_named` | `cardType: string` | 0 | engine |
 | `win_viral_weaponization` | — | 1 | card |
 | `wizard_chest_for_type` | `cardType: "hardware" \| "program" \| "resource"`, `untilCount: number`, `ignoreAllCosts: boolean` | 0 | engine |
+
+A hand edit, broken on purpose.
