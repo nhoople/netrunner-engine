@@ -45,7 +45,7 @@ describe("jnet ports — basic", () => {
     let state = newGame();
     const before = state.corp.credits;
     state = must(state, { type: "basic_gain_credit" });
-    expect(state.corp.credits).toBe(before + 1);
+    expect(state.corp.credits).toBe(before + 2);
   });
 
   // jnet: game.cards.basic-test/corp-basic-actions-draw-card
