@@ -6,13 +6,13 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 91,
-    "neverFired": 2212,
-    "neverFiredNoTest": 1169,
-    "neverRun": 147,
+    "firedInPlayouts": 112,
+    "neverFired": 2191,
+    "neverFiredNoTest": 1164,
+    "neverRun": 146,
     "byArea": {
       "area 1": {
-        "neverFired": 291,
+        "neverFired": 286,
         "noTest": 143,
         "neverRun": 14
       },
@@ -27,12 +27,12 @@
         "neverRun": 0
       },
       "area 4": {
-        "neverFired": 75,
+        "neverFired": 74,
         "noTest": 31,
         "neverRun": 5
       },
       "area 5": {
-        "neverFired": 56,
+        "neverFired": 55,
         "noTest": 22,
         "neverRun": 7
       },
@@ -52,22 +52,22 @@
         "neverRun": 2
       },
       "area 9": {
-        "neverFired": 165,
-        "noTest": 103,
+        "neverFired": 162,
+        "noTest": 101,
         "neverRun": 14
       },
       "area 11": {
-        "neverFired": 506,
-        "noTest": 268,
+        "neverFired": 503,
+        "noTest": 267,
         "neverRun": 21
       },
       "area 12": {
-        "neverFired": 192,
+        "neverFired": 190,
         "noTest": 114,
         "neverRun": 21
       },
       "area 13": {
-        "neverFired": 154,
+        "neverFired": 153,
         "noTest": 60,
         "neverRun": 12
       },
@@ -77,14 +77,14 @@
         "neverRun": 3
       },
       "area 15": {
-        "neverFired": 443,
-        "noTest": 256,
+        "neverFired": 439,
+        "noTest": 255,
         "neverRun": 41
       },
       "fidelity": {
-        "neverFired": 3,
-        "noTest": 2,
-        "neverRun": 2
+        "neverFired": 2,
+        "noTest": 1,
+        "neverRun": 1
       }
     }
   },
@@ -186,6 +186,30 @@
         "whitespace#1"
       ]
     },
+    "sample_decks": {
+      "seeds": [
+        1,
+        2
+      ],
+      "fired": [
+        "ansel-1-0#0",
+        "ansel-1-0#1",
+        "ansel-1-0#2",
+        "clearinghouse#0",
+        "fermenter#0",
+        "fermenter#1",
+        "fermenter#2",
+        "hedge-fund#0",
+        "palisade#1",
+        "predictive-planogram#0",
+        "spin-doctor#1",
+        "spin-doctor#2",
+        "sprint#0",
+        "whitespace#0",
+        "whitespace#1",
+        "wildcat-strike#0"
+      ]
+    },
     "standard": {
       "seeds": [
         1,
@@ -210,6 +234,25 @@
         "winchester#0",
         "winchester#1",
         "window-of-opportunity#0"
+      ]
+    },
+    "standard_meta": {
+      "seeds": [
+        1,
+        2
+      ],
+      "fired": [
+        "boto#1",
+        "boto#2",
+        "boto#3",
+        "fencer-fueno#4",
+        "gachapon#0",
+        "predictive-planogram#0",
+        "rising-tide#1",
+        "sure-gamble#0",
+        "trickster-taka#1",
+        "trickster-taka#2",
+        "trickster-taka#4"
       ]
     },
     "startup": {
@@ -246,6 +289,20 @@
         "vrcation#0",
         "wildcat-strike#0",
         "witch-hunt#1"
+      ]
+    },
+    "startup_meta": {
+      "seeds": [
+        1,
+        2
+      ],
+      "fired": [
+        "bangun-when-disaster-strikes#1",
+        "jailbreak#1",
+        "melies-u-only-the-brightest#1",
+        "muslihat-multifarious-marketeer#1",
+        "regolith-mining-license#1",
+        "wildcat-strike#0"
       ]
     }
   },
@@ -4117,32 +4174,6 @@
         "sweeps": 0
       }
     ],
-    "ansel-1-0": [
-      {
-        "ability": "ansel-1-0#0",
-        "class": "subroutine",
-        "name": "ansel-trash",
-        "area": "area 1",
-        "tests": 8,
-        "sweeps": 3
-      },
-      {
-        "ability": "ansel-1-0#1",
-        "class": "subroutine",
-        "name": "ansel-install",
-        "area": "area 5",
-        "tests": 9,
-        "sweeps": 2
-      },
-      {
-        "ability": "ansel-1-0#2",
-        "class": "subroutine",
-        "name": "ansel-lock",
-        "area": "area 11",
-        "tests": 6,
-        "sweeps": 2
-      }
-    ],
     "ansel-2-0": [
       {
         "ability": "ansel-2-0#0",
@@ -4873,15 +4904,6 @@
         "sweeps": 3
       }
     ],
-    "bangun-when-disaster-strikes": [
-      {
-        "ability": "bangun-when-disaster-strikes#1",
-        "class": "conditional",
-        "area": "area 9",
-        "tests": 1,
-        "sweeps": 0
-      }
-    ],
     "bank-job": [
       {
         "ability": "bank-job#1",
@@ -5537,32 +5559,6 @@
         "area": "area 15",
         "tests": 0,
         "sweeps": 0
-      }
-    ],
-    "boto": [
-      {
-        "ability": "boto#1",
-        "class": "subroutine",
-        "name": "boto-net",
-        "area": "area 9",
-        "tests": 0,
-        "sweeps": 4
-      },
-      {
-        "ability": "boto#2",
-        "class": "subroutine",
-        "name": "boto-trash-etr",
-        "area": "area 1",
-        "tests": 1,
-        "sweeps": 2
-      },
-      {
-        "ability": "boto#3",
-        "class": "subroutine",
-        "name": "boto-trash-etr-2",
-        "area": "area 1",
-        "tests": 1,
-        "sweeps": 2
       }
     ],
     "botulus": [
@@ -6667,16 +6663,6 @@
         "area": "area 15",
         "tests": 0,
         "sweeps": 0
-      }
-    ],
-    "clearinghouse": [
-      {
-        "ability": "clearinghouse#0",
-        "class": "conditional",
-        "name": "When your turn begins, you may trash this asset to do 1 meat damage for each hosted advancement counter.",
-        "area": "area 9",
-        "tests": 0,
-        "sweeps": 1
       }
     ],
     "cleaver": [
@@ -9803,14 +9789,6 @@
         "area": "area 1",
         "tests": 2,
         "sweeps": 1
-      },
-      {
-        "ability": "fencer-fueno#4",
-        "class": "conditional",
-        "name": "When your turn ends, if there are 3 or more hosted credits, you must pay 1[credit] or trash this resource.",
-        "area": "area 15",
-        "tests": 3,
-        "sweeps": 1
       }
     ],
     "fenris": [
@@ -9836,30 +9814,6 @@
         "area": "area 14",
         "tests": 0,
         "sweeps": 2
-      }
-    ],
-    "fermenter": [
-      {
-        "ability": "fermenter#0",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 1,
-        "sweeps": 1
-      },
-      {
-        "ability": "fermenter#1",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 1,
-        "sweeps": 1
-      },
-      {
-        "ability": "fermenter#2",
-        "class": "paid",
-        "name": "fermenter-cash",
-        "area": "area 15",
-        "tests": 5,
-        "sweeps": 5
       }
     ],
     "fester": [
@@ -10308,16 +10262,6 @@
         "area": "area 15",
         "tests": 0,
         "sweeps": 0
-      }
-    ],
-    "gachapon": [
-      {
-        "ability": "gachapon#0",
-        "class": "paid",
-        "name": "gachapon-resolve",
-        "area": "area 11",
-        "tests": 1,
-        "sweeps": 5
       }
     ],
     "galahad": [
@@ -14653,13 +14597,6 @@
     ],
     "melies-u-only-the-brightest": [
       {
-        "ability": "melies-u-only-the-brightest#1",
-        "class": "conditional",
-        "area": "fidelity",
-        "tests": 0,
-        "sweeps": 0
-      },
-      {
         "ability": "melies-u-only-the-brightest#3",
         "class": "conditional",
         "area": "area 15",
@@ -15224,16 +15161,6 @@
         "area": "area 5",
         "tests": 3,
         "sweeps": 2
-      }
-    ],
-    "muslihat-multifarious-marketeer": [
-      {
-        "ability": "muslihat-multifarious-marketeer#1",
-        "class": "conditional",
-        "name": "When your turn begins, look at the top card of your stack. If that card is an icebreaker or a run event, you may reveal it and add it to your grip.",
-        "area": "area 4",
-        "tests": 1,
-        "sweeps": 1
       }
     ],
     "mutate": [
@@ -18301,16 +18228,6 @@
         "sweeps": 2
       }
     ],
-    "rising-tide": [
-      {
-        "ability": "rising-tide#1",
-        "class": "paid",
-        "name": "rising-tide-pump",
-        "area": "area 11",
-        "tests": 0,
-        "sweeps": 5
-      }
-    ],
     "rng-key": [
       {
         "ability": "rng-key#1",
@@ -19881,15 +19798,6 @@
         "area": "area 1",
         "tests": 1,
         "sweeps": 5
-      }
-    ],
-    "sprint": [
-      {
-        "ability": "sprint#0",
-        "class": "play",
-        "area": "area 13",
-        "tests": 2,
-        "sweeps": 2
       }
     ],
     "spy-camera": [
@@ -21679,30 +21587,6 @@
         "sweeps": 1
       }
     ],
-    "trickster-taka": [
-      {
-        "ability": "trickster-taka#1",
-        "class": "conditional",
-        "area": "area 1",
-        "tests": 2,
-        "sweeps": 1
-      },
-      {
-        "ability": "trickster-taka#2",
-        "class": "conditional",
-        "area": "area 1",
-        "tests": 2,
-        "sweeps": 1
-      },
-      {
-        "ability": "trickster-taka#4",
-        "class": "conditional",
-        "name": "When your turn ends, if there are 3 or more hosted credits, you must take 1 tag or trash this resource.",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 1
-      }
-    ],
     "trieste-model-bioroids": [
       {
         "ability": "trieste-model-bioroids#0",
@@ -22890,16 +22774,6 @@
         "area": "area 11",
         "tests": 1,
         "sweeps": 2
-      }
-    ],
-    "whitespace": [
-      {
-        "ability": "whitespace#0",
-        "class": "subroutine",
-        "name": "ws-lose",
-        "area": "area 15",
-        "tests": 10,
-        "sweeps": 3
       }
     ],
     "will-o-the-wisp": [

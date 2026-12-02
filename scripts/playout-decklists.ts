@@ -255,8 +255,11 @@ async function tournamentLists(
       t.format === abrFormat &&
       (standing !== "top cut" || (t.top_count ?? 0) > 0),
   );
+  const banList = formatSnapshots(DECKLIST_FORMATS[format].rules).at(
+    -1,
+  )!.dateStart;
   const result: Result = {
-    source: `${abrFormat} events on Always Be Running (${ABR}) since ${since} (the current card pool), newest first; their ${standing}; one list per identity; cards from NetrunnerDB`,
+    source: `${abrFormat} events on Always Be Running (${ABR}), newest first: those since the current restriction (${banList}) first, then back to the current card pool (${since}) only until ${perSide} lists per side are kept; their ${standing}; one list per identity; only lists legal under the current restriction kept; cards from NetrunnerDB`,
     corp: [],
     runner: [],
     dropped: [],

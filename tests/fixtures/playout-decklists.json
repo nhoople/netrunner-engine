@@ -3,7 +3,7 @@
   "cards": "v1.148.5",
   "formats": {
     "standard_meta": {
-      "source": "standard events on Always Be Running (https://alwaysberunning.net) since 2026-03-13 (the current card pool), newest first; their top cut; one list per identity; cards from NetrunnerDB",
+      "source": "standard events on Always Be Running (https://alwaysberunning.net), newest first: those since the current restriction (2026-08-01) first, then back to the current card pool (2026-03-13) only until 10 lists per side are kept; their top cut; one list per identity; only lists legal under the current restriction kept; cards from NetrunnerDB",
       "corp": [
         {
           "identity": "jinteki-restoring-humanity",
@@ -593,7 +593,7 @@
       "fetched": "2026-12-02"
     },
     "startup_meta": {
-      "source": "startup events on Always Be Running (https://alwaysberunning.net) since 2026-03-02 (the current card pool), newest first; their Swiss top 4; one list per identity; cards from NetrunnerDB",
+      "source": "startup events on Always Be Running (https://alwaysberunning.net), newest first: those since the current restriction (2026-09-21) first, then back to the current card pool (2026-03-02) only until 10 lists per side are kept; their Swiss top 4; one list per identity; only lists legal under the current restriction kept; cards from NetrunnerDB",
       "corp": [
         {
           "identity": "melies-u-only-the-brightest",

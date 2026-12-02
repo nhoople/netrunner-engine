@@ -1586,6 +1586,294 @@
       "area": "area 11"
     },
     {
+      "format": "startup_meta",
+      "deckSeed": 5,
+      "step": 198,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 8,
+      "step": 19,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 10,
+      "step": 102,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-02",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 12,
+      "step": 61,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 16,
+      "step": 103,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 17,
+      "step": 57,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 18,
+      "step": 21,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 28,
+      "step": 29,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.afterMovePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 38,
+      "step": 21,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 48,
+      "step": 21,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 58,
+      "step": 30,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 68,
+      "step": 27,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 78,
+      "step": 22,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 88,
+      "step": 23,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 98,
+      "step": 83,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 102,
+      "step": 74,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 108,
+      "step": 94,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 109,
+      "step": 49,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 110,
+      "step": 27,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 118,
+      "step": 65,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 128,
+      "step": 60,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 138,
+      "step": 22,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 148,
+      "step": 36,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 158,
+      "step": 25,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 168,
+      "step": 33,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.approachPaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 178,
+      "step": 60,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 188,
+      "step": 39,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 193,
+      "step": 198,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 194,
+      "step": 20,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 196,
+      "step": 100,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 198,
+      "step": 28,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 200,
+      "step": 21,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
       "format": "sample_decks",
       "deckSeed": 6,
       "step": 61,
