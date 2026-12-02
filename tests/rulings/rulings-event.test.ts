@@ -49,7 +49,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.3");
+  assertCardsPinnedTag("v1.148.4");
 });
 
 /** Replace the Runner's stack with `n` copies of `defId`, ids `st-1`… */

@@ -1,5 +1,5 @@
 {
-  "cardsPin": "v1.148.3",
+  "cardsPin": "v1.148.4",
   "counts": {
     "cardDefFlags": 604,
     "cardDefBoolean": 334,
@@ -3509,12 +3509,11 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 6,
+      "cardCount": 5,
       "cards": [
         "dhegdheer",
         "djinn",
         "leprechaun",
-        "muse",
         "netchip",
         "progenitor"
       ],
@@ -9043,7 +9042,7 @@
       "cardDef": "number",
       "schema": "integer",
       "flag": true,
-      "cardCount": 63,
+      "cardCount": 62,
       "setVia": [
         "declaration"
       ],
@@ -9157,7 +9156,7 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 26,
+      "cardCount": 27,
       "cards": [
         "archangel",
         "award-bait",
@@ -9176,6 +9175,7 @@
         "honeyfarm",
         "increased-drop-rates",
         "intake",
+        "mavirus",
         "news-team",
         "nightmare-archive",
         "product-placement",
@@ -11548,8 +11548,9 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 1,
+      "cardCount": 2,
       "cards": [
+        "nyusha-sable-sintashta-symphonic-prodigy",
         "virtuoso"
       ],
       "setVia": [],
@@ -12996,7 +12997,7 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 46,
+      "cardCount": 45,
       "setVia": [],
       "readers": [
         {
@@ -13158,13 +13159,12 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 7,
+      "cardCount": 6,
       "cards": [
         "alice-merchant-clan-agitator",
         "cordyceps",
         "endurance",
         "nga",
-        "nyusha-sable-sintashta-symphonic-prodigy",
         "paragon",
         "world-tree"
       ],
@@ -13277,11 +13277,10 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 7,
+      "cardCount": 6,
       "cards": [
         "calvin-b4l3y",
         "hostile-infrastructure",
-        "mavirus",
         "nanoetching-matrix",
         "rolodex",
         "tri-maf-contact",
@@ -13370,7 +13369,7 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 156,
+      "cardCount": 157,
       "setVia": [],
       "readers": [
         {
@@ -13757,7 +13756,7 @@
       "cardDef": "other",
       "schema": "array",
       "flag": false,
-      "cardCount": 464,
+      "cardCount": 465,
       "setVia": [],
       "readers": [
         {
@@ -23429,9 +23428,10 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 14,
+      "cardCount": 15,
       "cards": [
         "adonis-campaign",
+        "anthill-excavation-contract",
         "armitage-codebusting",
         "daily-casts",
         "eve-campaign",

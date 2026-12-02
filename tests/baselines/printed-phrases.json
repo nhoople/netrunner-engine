@@ -1,20 +1,17 @@
 {
-  "cardsPin": "v1.148.3",
+  "cardsPin": "v1.148.4",
   "counts": {
     "cards": 2016,
-    "cardsWithHits": 6,
-    "hits": 6,
-    "kindsInCorpus": 910,
-    "kindsCovered": 708,
+    "cardsWithHits": 5,
+    "hits": 5,
+    "kindsInCorpus": 909,
+    "kindsCovered": 707,
     "phraseRules": 61,
     "kindPhrases": 18
   },
   "entries": {
     "flip-switch": [
       "end_the_run: no \"end the run\""
-    ],
-    "flower-sermon": [
-      "look_top_rd_may_advance_may_bottom: no \"advance\""
     ],
     "grndl-power-unleashed": [
       "gain_credits: no \"gain or take\""

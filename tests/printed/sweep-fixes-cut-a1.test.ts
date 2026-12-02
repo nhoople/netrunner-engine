@@ -4,7 +4,7 @@
  * Each describe block is one card that the printed-text sweep or a CR audit
  * finding recorded as playing against its printed text, fixed in its card
  * JSON in paired cut A1 (CR 1.2.1: the card text wins over the model). Each
- * test fails on cards v1.148.3 and names the printed behavior.
+ * test fails on cards v1.148.3 (it passes on v1.148.4) and names the printed behavior.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -40,7 +40,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.3");
+  assertCardsPinnedTag("v1.148.4");
 });
 
 /** The default board with no Runner card marked rezzed (CR 8.1.4f). */
@@ -303,7 +303,7 @@ describe("Smartware Distributor (CR 1.2.1, 9.3.7c)", () => {
   });
 });
 
-describe("Smartware Distributor at the Runner's turn begin (CR 1.2.1, 5.4)", () => {
+describe("Smartware Distributor at the Runner's turn begin (CR 1.2.1, 5.7.1)", () => {
   it("when the Runner's turn begins, Smartware Distributor gives 1 of its credits (CR 1.2.1)", () => {
     const s0 = board();
     const sd = putCard(s0, "smartware-distributor", "runner:installed");
