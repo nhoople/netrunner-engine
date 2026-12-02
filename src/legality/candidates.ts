@@ -74,5 +74,5 @@ export function collectCandidateActions(state: GameState): Action[] {
   }
 
   addFreeScoreCandidates(state, actions);
-  return actions;
+  return actions.filter((a) => a.type !== "basic_draw");
 }
