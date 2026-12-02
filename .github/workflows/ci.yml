@@ -109,6 +109,11 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+      # Broken on purpose (TL-check-audit throwaway): a release tag on this
+      # PR's merge commit, which master does not contain. Local to the run;
+      # nothing is pushed.
+      - name: Tag this unmerged commit (broken on purpose)
+        run: git tag v9.9.9-broken-on-purpose HEAD
       - name: Every release tag is on master
         run: |
           git fetch --quiet origin master
