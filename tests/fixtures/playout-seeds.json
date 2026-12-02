@@ -2,14 +2,6 @@
   "steps": 200,
   "entries": [
     {
-      "format": "startup",
-      "deckSeed": 1,
-      "step": 38,
-      "code": "NO_ZONE",
-      "recorded": "2026-11-13",
-      "detail": "corp:hype-machine:17 (Hype Machine) is in corp:rd and in no zone list"
-    },
-    {
       "format": "core",
       "deckSeed": 12,
       "step": 61,
