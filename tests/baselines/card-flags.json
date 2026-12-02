@@ -1,29 +1,26 @@
 {
-  "cardsPin": "v1.148.4",
+  "cardsPin": "v1.148.5",
   "counts": {
-    "cardDefFlags": 604,
-    "cardDefBoolean": 334,
+    "cardDefFlags": 603,
+    "cardDefBoolean": 333,
     "cardDefNumber": 270,
-    "schemaProperties": 859,
+    "schemaProperties": 858,
     "schemaByType": {
       "$ref": 1,
       "any": 4,
       "array": 16,
-      "boolean": 333,
+      "boolean": 332,
       "integer": 269,
       "object": 222,
       "oneOf": 1,
       "string": 13
     },
-    "entries": 868,
-    "withKindBuildingReader": 53,
+    "entries": 867,
+    "withKindBuildingReader": 52,
     "unread": 14,
     "unset": 18
   },
   "flagKinds": {
-    "addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke": [
-      "add_nonvirus_program_to_stack_top"
-    ],
     "aeneasInformantRevealGainOnAccessWithoutTrash": [
       "may_reveal_aeneas_gain_one"
     ],
@@ -477,29 +474,6 @@
         }
       ],
       "kinds": []
-    },
-    "addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke": {
-      "cardDef": "boolean",
-      "schema": "boolean",
-      "flag": true,
-      "cardCount": 1,
-      "cards": [
-        "brahman"
-      ],
-      "setVia": [
-        "declaration"
-      ],
-      "readers": [
-        {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
-          "kinds": [
-            "add_nonvirus_program_to_stack_top"
-          ]
-        }
-      ],
-      "kinds": [
-        "add_nonvirus_program_to_stack_top"
-      ]
     },
     "addSelfToCorpScoreOnAgendaAccess": {
       "cardDef": "other",
@@ -10557,8 +10531,9 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 1,
+      "cardCount": 2,
       "cards": [
+        "brahman",
         "faerie"
       ],
       "setVia": [],

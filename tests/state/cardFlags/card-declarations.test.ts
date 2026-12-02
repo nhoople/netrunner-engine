@@ -26,7 +26,7 @@ import { engineIdView } from "../../helpers/seatView.js";
 
 describe("remaining static declarations", () => {
   beforeAll(() => {
-    assertCardsPinnedTag("v1.148.4");
+    assertCardsPinnedTag("v1.148.5");
     assertPinnedTag("v26.03");
     expect(cardsDataPresent() && crDataPresent()).toBe(true);
   });

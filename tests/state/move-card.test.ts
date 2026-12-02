@@ -48,7 +48,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.4");
+  assertCardsPinnedTag("v1.148.5");
 });
 
 /** Zone problems the invariant checker reports (CR 4.1.1c, 4.1.2b). */

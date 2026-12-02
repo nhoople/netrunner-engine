@@ -6,16 +6,16 @@ Every primitive kind the engine knows, with its fields, how many cards use it, a
 
 ## Totals
 
-Card counts are from cards `v1.148.4` (2016 cards).
+Card counts are from cards `v1.148.5` (2016 cards).
 
 | Measure | Count |
 | --- | ---: |
 | Kinds in `KNOWN_PRIMITIVE_KINDS` | 1514 |
-| Kinds used by card JSON | 890 |
-| Kinds used by exactly one card | 738 |
-| Kinds built by the engine | 729 |
+| Kinds used by card JSON | 891 |
+| Kinds used by exactly one card | 739 |
+| Kinds built by the engine | 728 |
 | Kinds built by both cards and the engine | 120 |
-| Engine-only kinds (no card uses them; the engine builds them) | 609 |
+| Engine-only kinds (no card uses them; the engine builds them) | 608 |
 | Kinds neither a card nor the engine builds | 15 |
 | Verb groups | 74 |
 | Kinds with no standard verb | 210 |
@@ -52,7 +52,7 @@ Card counts are from cards `v1.148.4` (2016 cards).
 
 ## `add`
 
-54 kinds: 36 used by cards, 23 built by the engine.
+54 kinds: 37 used by cards, 22 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -90,7 +90,7 @@ Card counts are from cards `v1.148.4` (2016 cards).
 | `add_n_installed_runner_to_grip` | `amount?: number` | 1 | card |
 | `add_n_installed_runner_to_grip_pick` | `cardId: string`, `remaining: number` | 0 | engine |
 | `add_net_subs_for_rezzed_ice` | — | 1 | card |
-| `add_nonvirus_program_to_stack_top` | — | 0 | engine |
+| `add_nonvirus_program_to_stack_top` | — | 1 | card |
 | `add_operation_from_archives_to_hq_resolve` | `cardId: string` | 0 | engine |
 | `add_or_remove_power` | — | 1 | card |
 | `add_pending_damage` | `amount: number` | 0 | none |
