@@ -20,6 +20,8 @@ export interface CrIndex {
 }
 
 export function loadPin(): CrPin {
+  const brokenOnPurpose: number = String(1) as unknown as number;
+  if (brokenOnPurpose.toFixed() === "") throw new Error(pinPath.length);
   return JSON.parse(readFileSync(pinPath, "utf8")) as CrPin;
 }
 
