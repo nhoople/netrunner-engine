@@ -26,6 +26,7 @@ export const areas = {
   "hosting-trash": {
     title: "1. Hosting and trash",
     mutate: [
+      "src/no-such-file-broken-on-purpose.ts",
       "src/state/hostingAndTrash/host.ts",
       "src/state/hostingAndTrash/trash.ts",
     ],
