@@ -67,6 +67,8 @@ describe("Broken on purpose in the PR body", () => {
     const workflow = readFileSync(".github/workflows/pr-body.yml", "utf8");
     // pull_request_target runs the base branch's copy of this file.
     expect(workflow).toMatch(/^ {2}pull_request_target:$/m);
+    // and not pull_request, which runs the PR's own copy.
+    expect(workflow).not.toMatch(/^ {2}pull_request:$/m);
     // Every checkout is of the base branch: none of the PR's head.
     const checkouts = workflow.split("uses: actions/checkout@").slice(1);
     expect(checkouts.length).toBeGreaterThan(0);
