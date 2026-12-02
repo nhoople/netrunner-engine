@@ -13,7 +13,11 @@
  *
  * Regenerate with `npx tsx scripts/update-ability-fire.ts`.
  */
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
+import { evalEffect } from "../../src/effects/eval.js";
+import { applyChooseCard } from "../../src/effects/triggers/chooseCard.js";
+import { collectCandidateActions } from "../../src/legality/candidates.js";
 import {
   applyIntent,
   assertCardsPinnedTag,
@@ -34,6 +38,7 @@ import {
 } from "./abilities.js";
 import { REGENERATE, readBaseline, readGenerated } from "./coverage.js";
 import { setSink } from "./recorder.js";
+import { HOOKED, hookSource } from "../setup/ability-fire-hooks.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -102,6 +107,30 @@ describe("ability fire coverage (CR audit tool 1.18)", () => {
       queryLegality(s);
     });
     expect([...fired]).toEqual([]);
+  });
+
+  it("every module imports the hooked evalEffect, applyChooseCard and collectCandidateActions, whatever the import order", () => {
+    // Each hooked module exports only its wrapper (tests/setup/ability-fire-hooks.ts).
+    expect(evalEffect.name).toBe("__abilityFire_evalEffect");
+    expect(applyChooseCard.name).toBe("__abilityFire_applyChooseCard");
+    expect(collectCandidateActions.name).toBe(
+      "__abilityFire_collectCandidateActions",
+    );
+    for (const { file, name } of HOOKED) {
+      const hooked = hookSource(file, readFileSync(file, "utf8"))!;
+      expect(hooked, file).not.toMatch(
+        new RegExp(String.raw`^export function ${name}\b`, "m"),
+      );
+      expect(hooked, file).toContain(
+        `export { __abilityFire_${name} as ${name} };`,
+      );
+    }
+  });
+
+  it("refuses to hook a file whose function is renamed or declared twice", () => {
+    expect(() =>
+      hookSource("src/effects/eval.ts", "export function evalTree() {}"),
+    ).toThrow(/export function evalEffect` once \(found 0\)/);
   });
 
   it("files each ability under an area of the CR section owner table", () => {

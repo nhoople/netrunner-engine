@@ -1,6 +1,12 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { abilityFireHooks } from "./tests/setup/ability-fire-hooks.js";
 
 export default defineConfig({
+  // Hooks evalEffect, applyChooseCard and collectCandidateActions where they
+  // are defined, for the ability fire recorder (tests/setup/ability-fire.ts,
+  // CR audit tool 1.18). The files in src/ do not change.
+  plugins: [abilityFireHooks(fileURLToPath(new URL(".", import.meta.url)))],
   test: {
     include: ["tests/**/*.test.ts"],
     // Quarantined jnet ports run through vitest.jnet.config.ts (`npm run test:jnet`).

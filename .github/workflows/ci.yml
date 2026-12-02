@@ -52,13 +52,71 @@ jobs:
         run: npm ci
       - name: Prepare pinned data
         run: npm run prepare-data
+      # Each test file and playout format writes the abilities it resolved
+      # (tests/setup/ability-fire.ts) for the `generated` job.
       - name: Test (shard ${{ matrix.shard }}/4)
+        env:
+          ABILITY_FIRE_OUT: ${{ runner.temp }}/ability-fire
         run: npm test -- --shard=${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ability-fire-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ability-fire
+          if-no-files-found: error
+          retention-days: 7
 
-  # The required `test` check: passes only when `checks` and every test shard
-  # passed, so branch protection keeps one check name.
+  # Regenerates tests/generated/ability-fire-coverage.json (CR audit tool
+  # 1.18) from the four shards' records and fails on any diff, so the
+  # committed file is never a stale snapshot. The CR tables of tools 1.13
+  # and 1.17 are checked whole by their own tests.
+  generated:
+    needs: tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Prepare pinned data
+        run: npm run prepare-data
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ability-fire-*
+          path: ${{ runner.temp }}/ability-fire
+          merge-multiple: true
+      - name: Regenerate ability fire coverage from the test run
+        run: npx tsx scripts/update-ability-fire.ts --from "$RUNNER_TEMP/ability-fire"
+      - name: Fail on any diff
+        run: |
+          if ! git diff --exit-code -- tests/generated tests/baselines; then
+            echo
+            echo "The generated ability fire coverage is stale. Regenerate it with"
+            echo "  npx tsx scripts/update-ability-fire.ts"
+            echo "and commit the result."
+            exit 1
+          fi
+
+  # Every v* tag points at a commit master contains (scripts/check-release-tags.mjs).
+  release-tags:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Every release tag is on master
+        run: |
+          git fetch --quiet origin master
+          node scripts/check-release-tags.mjs --branch origin/master
+
+  # The required `test` check: passes only when `checks`, every test shard,
+  # `generated` and `release-tags` passed, so branch protection keeps one
+  # check name.
   test:
-    needs: [checks, tests]
+    needs: [checks, tests, generated, release-tags]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     steps:
@@ -66,9 +124,12 @@ jobs:
         env:
           CHECKS: ${{ needs.checks.result }}
           TESTS: ${{ needs.tests.result }}
+          GENERATED: ${{ needs.generated.result }}
+          TAGS: ${{ needs.release-tags.result }}
         run: |
-          echo "checks: $CHECKS, tests: $TESTS"
-          [ "$CHECKS" = success ] && [ "$TESTS" = success ]
+          echo "checks: $CHECKS, tests: $TESTS, generated: $GENERATED, release-tags: $TAGS"
+          [ "$CHECKS" = success ] && [ "$TESTS" = success ] &&
+            [ "$GENERATED" = success ] && [ "$TAGS" = success ]
 
   # Ported jinteki.net scenarios (tests/jnet/). Informational only: the job
   # may fail without failing the workflow, and it is not the required `test`

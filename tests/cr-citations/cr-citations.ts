@@ -7,6 +7,7 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import ts from "typescript";
 import { CR } from "../../src/index.js";
 
 export const ROOT = process.cwd();
@@ -85,16 +86,61 @@ export function itTitles(text: string): string[] {
 }
 
 /**
- * Every `it()` in a test file's text, in order, with its modifier: `skip`
- * for `it.skip`, `todo` for `it.todo`, null for a plain `it`.
+ * Every `it()` in a test file's text, in order, with its modifier (`skip`
+ * for `it.skip`, `todo` for `it.todo`, null for a plain `it`) and whether it
+ * runs as a passing test: not when it, or a `describe()` around it, is
+ * `skip`, `todo`, `fails`, `skipIf` or `runIf` (NOT_RUN).
  */
 export function itCalls(
   text: string,
-): Array<{ title: string; modifier: string | null }> {
+): Array<{ title: string; modifier: string | null; runs: boolean }> {
+  const notRun = notRunRanges(text);
   return [...text.matchAll(IT_TITLE)].map((m) => ({
     title: m[3]!,
     modifier: m[1] ?? null,
+    runs: !notRun.some(([from, to]) => m.index >= from && m.index < to),
   }));
+}
+
+/**
+ * Modifiers under which an `it()`, or every `it()` in a `describe()`, does
+ * not run as a passing test: skipped, a placeholder, expected to fail (the
+ * re-audits' "RF:" tests), or run only on a condition.
+ */
+const NOT_RUN = new Set(["skip", "todo", "fails", "skipIf", "runIf"]);
+
+/**
+ * The `[start, end)` offsets of each `describe`, `it` or `test` call with a
+ * NOT_RUN modifier anywhere in its callee: `describe.skip(…)`, `it.fails(…)`,
+ * `it.skipIf(c)(…)`, `describe.skip.each(rows)(…)`.
+ */
+function notRunRanges(text: string): Array<[number, number]> {
+  if (!/\b(?:describe|it|test)\.(?:skip|todo|fails|skipIf|runIf)\b/.test(text))
+    return [];
+  const sf = ts.createSourceFile("test.ts", text, ts.ScriptTarget.Latest);
+  const out: Array<[number, number]> = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node)) {
+      let callee: ts.Expression = node.expression;
+      const modifiers: string[] = [];
+      for (;;) {
+        if (ts.isCallExpression(callee)) callee = callee.expression;
+        else if (ts.isPropertyAccessExpression(callee)) {
+          modifiers.push(callee.name.text);
+          callee = callee.expression;
+        } else break;
+      }
+      if (
+        ts.isIdentifier(callee) &&
+        ["describe", "it", "test"].includes(callee.text) &&
+        modifiers.some((m) => NOT_RUN.has(m))
+      )
+        out.push([node.getStart(sf), node.end]);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return out;
 }
 
 // A rule below chapter level: `8.5.11`, `7.4.1c`.
