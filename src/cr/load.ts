@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const vendorDir = join(root, "vendor/cr-data");
+const vendorDir = join(root, 'vendor/cr-data');
 const pinPath = join(root, "data/cr-pin.json");
 
 export interface CrPin {
