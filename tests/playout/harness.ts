@@ -11,12 +11,15 @@
  * - an invariant `ProblemCode`, at the first step it appears.
  * The first three end the playout. Invariant problems do not.
  *
- * Decks come from two places:
+ * Decks come from three places:
  * - the Learn to play lists (the System Gateway starter and expanded lists,
  *   copied from netrunner-game `src/decks.ts`; the cards data has no deck
  *   lists);
  * - random legal decks per format, built from the pinned `pool.json`, the
- *   format's current card pool and its restriction (CR 1.4, 1.4.8).
+ *   format's current card pool and its restriction (CR 1.4, 1.4.8);
+ * - saved real decklists (`DECKLIST_FORMATS`): recent tournament lists and
+ *   NSG's sample decks, card ids and counts only, in
+ *   tests/fixtures/playout-decklists.json (scripts/playout-decklists.ts).
  *
  * One seed decides the decks, the deal, the engine's random stream and every
  * pick, so a `(format, seed)` pair replays the same match.
@@ -61,8 +64,44 @@ export const FORMATS = [
   "core",
   "standard",
   "eternal",
+  "standard_meta",
+  "startup_meta",
+  "sample_decks",
 ] as const;
 export type Format = (typeof FORMATS)[number];
+
+/**
+ * Formats that deal saved decklists instead of random piles, and the rules
+ * (CR 1.4) each list is checked with: a format of the pinned card data, at
+ * its latest snapshot unless `cardPoolId` names another card pool, without
+ * its restriction (CR 1.4.8) when `restriction` is false.
+ *
+ * NSG's sample decks are built from System Gateway and Elevation for casual
+ * play, so they are checked against the Startup (Elevation) card pool with
+ * no ban list.
+ */
+export const DECKLIST_FORMATS = {
+  standard_meta: { rules: "standard" },
+  startup_meta: { rules: "startup" },
+  sample_decks: {
+    rules: "startup",
+    cardPoolId: "startup_elevation",
+    restriction: false,
+  },
+} as const satisfies Partial<Record<Format, DecklistRules>>;
+
+export interface DecklistRules {
+  /** A format id in the pinned card data (`formats/formats/<id>.json`). */
+  rules: string;
+  cardPoolId?: string;
+  restriction?: boolean;
+}
+
+export type DecklistFormat = keyof typeof DECKLIST_FORMATS;
+
+export function isDecklistFormat(format: string): format is DecklistFormat {
+  return Object.hasOwn(DECKLIST_FORMATS, format);
+}
 
 type FailureCode = "CRASH" | "REFUSED" | "NO_LEGAL_ACTION" | string;
 
@@ -107,6 +146,9 @@ const CI_SEEDS: Record<Format, number> = {
   core: 2,
   standard: 2,
   eternal: 2,
+  standard_meta: 2,
+  startup_meta: 2,
+  sample_decks: 2,
 };
 
 /**
@@ -384,14 +426,33 @@ function readJson<T>(rel: string): T {
 
 const poolCache = new Map<string, FormatPool>();
 
-/** The format's latest snapshot: its card pool, and its restriction if any. */
-export function formatPool(format: string): FormatPool {
-  const cached = poolCache.get(format);
+/** A format's snapshots, oldest first (the pinned `formats/formats/<id>.json`). */
+export function formatSnapshots(
+  format: string,
+): { dateStart: string; cardPoolId: string; restrictionId?: string }[] {
+  return readJson<{
+    snapshots: { dateStart: string; cardPoolId: string; restrictionId?: string }[];
+  }>(`formats/formats/${format}.json`).snapshots;
+}
+
+/**
+ * The format's latest snapshot: its card pool, and its restriction if any.
+ * `rules` (for a decklist format) can name another card pool or leave the
+ * restriction off.
+ */
+export function formatPool(
+  format: string,
+  rules: Omit<DecklistRules, "rules"> = {},
+): FormatPool {
+  const key = `${format}#${rules.cardPoolId ?? ""}#${rules.restriction ?? true}`;
+  const cached = poolCache.get(key);
   if (cached) return cached;
-  const def = readJson<{
-    snapshots: { cardPoolId: string; restrictionId?: string }[];
-  }>(`formats/formats/${format}.json`);
-  const snapshot = def.snapshots[def.snapshots.length - 1]!;
+  const latest = formatSnapshots(format).at(-1)!;
+  const snapshot = {
+    cardPoolId: rules.cardPoolId ?? latest.cardPoolId,
+    restrictionId:
+      rules.restriction === false ? undefined : latest.restrictionId,
+  };
   const cardPool = readJson<{ waves: string[] }>(
     `formats/card-pools/${snapshot.cardPoolId}.json`,
   );
@@ -429,8 +490,14 @@ export function formatPool(format: string): FormatPool {
     restriction,
     cards: [...cards].sort(),
   };
-  poolCache.set(format, out);
+  poolCache.set(key, out);
   return out;
+}
+
+/** The pool a decklist format's lists are checked with (CR 1.4). */
+export function decklistPool(format: DecklistFormat): FormatPool {
+  const { rules, ...rest } = DECKLIST_FORMATS[format] as DecklistRules;
+  return formatPool(rules, rest);
 }
 
 const NEUTRAL = new Set(["neutral-corp", "neutral-runner"]);
@@ -650,12 +717,84 @@ function randomDeck(
   throw new Error(`could not build a legal ${side} deck for ${format.format}`);
 }
 
+// ---------------------------------------------------------------- decklists
+
+export const DECKLISTS_PATH = join(
+  ROOT,
+  "tests/fixtures/playout-decklists.json",
+);
+
+/** One saved decklist: card ids and counts, and where it came from. */
+export interface SavedDecklist {
+  identity: string;
+  /** Card id → copies, the identity left out. */
+  cards: Record<string, number>;
+  /** The list on NetrunnerDB. */
+  link: string;
+  /** Where it was found: the ABR tournament, or NSG's sample decks page. */
+  found: string;
+}
+
+export interface DecklistsFile {
+  _comment: string;
+  /** The cards data tag the lists were last checked with. */
+  cards: string;
+  formats: Record<
+    DecklistFormat,
+    {
+      /** How the lists were chosen, and when. */
+      source: string;
+      fetched: string;
+      corp: SavedDecklist[];
+      runner: SavedDecklist[];
+      /** Lists fetched and left out, and why (unsupported cards, CR 1.4). */
+      dropped: { side: string; link: string; reason: string }[];
+    }
+  >;
+}
+
+export function readDecklists(): DecklistsFile {
+  return JSON.parse(readFileSync(DECKLISTS_PATH, "utf8")) as DecklistsFile;
+}
+
+export function savedDeck(list: SavedDecklist): Deck {
+  return { identityId: list.identity, cards: flat(list.cards).sort() };
+}
+
+/**
+ * The decklists a seed deals. Seeds walk every Corp × Runner pairing in
+ * turn (seed 1 is the first Corp list against the first Runner list, seed 2
+ * the second Corp list against it), then start over, so 1..C×R plays each
+ * pairing once and later seeds replay them with other shuffles.
+ */
+export function decklistPairing(
+  format: DecklistFormat,
+  seed: number,
+  file: DecklistsFile = readDecklists(),
+): { corp: SavedDecklist; runner: SavedDecklist } {
+  const { corp, runner } = file.formats[format];
+  if (corp.length === 0 || runner.length === 0)
+    throw new Error(`${format} has no saved Corp or Runner decklist`);
+  const n = Math.max(0, seed - 1);
+  return {
+    corp: corp[n % corp.length]!,
+    runner: runner[Math.floor(n / corp.length) % runner.length]!,
+  };
+}
+
+let decklistCache: DecklistsFile | undefined;
+
 export function decksFor(
   format: Format,
   seed: number,
 ): { corp: Deck; runner: Deck } {
   if (format === "learn_to_play_starter") return learnToPlayDecks("starter");
   if (format === "learn_to_play_expanded") return learnToPlayDecks("expanded");
+  if (isDecklistFormat(format)) {
+    decklistCache ??= readDecklists();
+    const pair = decklistPairing(format, seed, decklistCache);
+    return { corp: savedDeck(pair.corp), runner: savedDeck(pair.runner) };
+  }
   const pool = formatPool(format);
   const random = rng(seed ^ 0x5eed);
   return {
@@ -669,7 +808,7 @@ export function decksFor(
 /**
  * Deals a match the way netrunner-game `dealSetup` does: shuffled decks,
  * opening hands at the identity's starting hand size, Corp first. The
- * Learn to play lists play to 6 agenda points, as the game does; random decks
+ * Learn to play lists play to 6 agenda points, as the game does; other decks
  * play to 7 (CR 1.7.2).
  */
 function dealMatch(format: Format, seed: number): GameState {

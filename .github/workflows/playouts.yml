@@ -35,6 +35,9 @@ jobs:
           - core
           - standard
           - eternal
+          - standard_meta
+          - startup_meta
+          - sample_decks
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -11,6 +11,7 @@ import {
 } from "../../src/index.js";
 import {
   FORMATS,
+  isDecklistFormat,
   compareWithSeeds,
   deckProblems,
   decksFor,
@@ -29,7 +30,9 @@ beforeAll(() => {
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
 });
 
-const RANDOM_FORMATS = FORMATS.filter((f) => !f.startsWith("learn_to_play"));
+const RANDOM_FORMATS = FORMATS.filter(
+  (f) => !f.startsWith("learn_to_play") && !isDecklistFormat(f),
+);
 
 describe("playout decks", () => {
   it("deals the Learn to play lists netrunner-game deals", () => {
