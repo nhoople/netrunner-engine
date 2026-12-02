@@ -50,7 +50,6 @@ export function tagsOffBranch(cwd, branch, known = KNOWN_OFF_MASTER) {
     try {
       git(cwd, "merge-base", "--is-ancestor", commit, branch);
     } catch {
-      out.push({ tag, commit });
     }
   }
   return out;
