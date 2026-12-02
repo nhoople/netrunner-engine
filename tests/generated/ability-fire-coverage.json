@@ -6,13 +6,13 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 91,
-    "neverFired": 2212,
-    "neverFiredNoTest": 1169,
-    "neverRun": 147,
+    "firedInPlayouts": 112,
+    "neverFired": 2191,
+    "neverFiredNoTest": 1164,
+    "neverRun": 146,
     "byArea": {
       "area 1": {
-        "neverFired": 291,
+        "neverFired": 286,
         "noTest": 143,
         "neverRun": 14
       },
@@ -27,12 +27,12 @@
         "neverRun": 0
       },
       "area 4": {
-        "neverFired": 75,
+        "neverFired": 74,
         "noTest": 31,
         "neverRun": 5
       },
       "area 5": {
-        "neverFired": 56,
+        "neverFired": 55,
         "noTest": 22,
         "neverRun": 7
       },
@@ -52,22 +52,22 @@
         "neverRun": 2
       },
       "area 9": {
-        "neverFired": 165,
-        "noTest": 103,
+        "neverFired": 162,
+        "noTest": 101,
         "neverRun": 14
       },
       "area 11": {
-        "neverFired": 506,
-        "noTest": 268,
+        "neverFired": 503,
+        "noTest": 267,
         "neverRun": 21
       },
       "area 12": {
-        "neverFired": 192,
+        "neverFired": 190,
         "noTest": 114,
         "neverRun": 21
       },
       "area 13": {
-        "neverFired": 154,
+        "neverFired": 153,
         "noTest": 60,
         "neverRun": 12
       },
@@ -77,14 +77,14 @@
         "neverRun": 3
       },
       "area 15": {
-        "neverFired": 443,
-        "noTest": 256,
+        "neverFired": 439,
+        "noTest": 255,
         "neverRun": 41
       },
       "fidelity": {
-        "neverFired": 3,
-        "noTest": 2,
-        "neverRun": 2
+        "neverFired": 2,
+        "noTest": 1,
+        "neverRun": 1
       }
     }
   },
@@ -186,6 +186,30 @@
         "whitespace#1"
       ]
     },
+    "sample_decks": {
+      "seeds": [
+        1,
+        2
+      ],
+      "fired": [
+        "ansel-1-0#0",
+        "ansel-1-0#1",
+        "ansel-1-0#2",
+        "clearinghouse#0",
+        "fermenter#0",
+        "fermenter#1",
+        "fermenter#2",
+        "hedge-fund#0",
+        "palisade#1",
+        "predictive-planogram#0",
+        "spin-doctor#1",
+        "spin-doctor#2",
+        "sprint#0",
+        "whitespace#0",
+        "whitespace#1",
+        "wildcat-strike#0"
+      ]
+    },
     "standard": {
       "seeds": [
         1,
@@ -210,6 +234,25 @@
         "winchester#0",
         "winchester#1",
         "window-of-opportunity#0"
+      ]
+    },
+    "standard_meta": {
+      "seeds": [
+        1,
+        2
+      ],
+      "fired": [
+        "boto#1",
+        "boto#2",
+        "boto#3",
+        "fencer-fueno#4",
+        "gachapon#0",
+        "predictive-planogram#0",
+        "rising-tide#1",
+        "sure-gamble#0",
+        "trickster-taka#1",
+        "trickster-taka#2",
+        "trickster-taka#4"
       ]
     },
     "startup": {
@@ -247,12 +290,27 @@
         "wildcat-strike#0",
         "witch-hunt#1"
       ]
+    },
+    "startup_meta": {
+      "seeds": [
+        1,
+        2
+      ],
+      "fired": [
+        "bangun-when-disaster-strikes#1",
+        "jailbreak#1",
+        "melies-u-only-the-brightest#1",
+        "muslihat-multifarious-marketeer#1",
+        "regolith-mining-license#1",
+        "wildcat-strike#0"
+      ]
     }
   },
   "sweepCards": 20,
   "sweeps": {
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates play, rez, subroutines, and paid abilities without throwing": 1067,
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
+    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 21,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 31,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
@@ -311,9 +369,9 @@
     "ankusa#1": 1,
     "anoetic-void#1": 4,
     "another-day-another-paycheck#2": 1,
-    "ansel-1-0#0": 8,
-    "ansel-1-0#1": 9,
-    "ansel-1-0#2": 6,
+    "ansel-1-0#0": 9,
+    "ansel-1-0#1": 10,
+    "ansel-1-0#2": 7,
     "anthill-excavation-contract#0": 2,
     "anthill-excavation-contract#2": 3,
     "anvil#0": 4,
@@ -404,8 +462,9 @@
     "border-control#0": 4,
     "border-control#1": 5,
     "border-control#2": 4,
-    "boto#2": 1,
-    "boto#3": 1,
+    "boto#1": 1,
+    "boto#2": 2,
+    "boto#3": 2,
     "botulus#1": 8,
     "botulus#2": 8,
     "botulus#3": 3,
@@ -701,7 +760,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 1,
-    "hedge-fund#0": 23,
+    "hedge-fund#0": 25,
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 2,
@@ -893,6 +952,7 @@
     "mca-informant#1": 1,
     "measured-response#2": 4,
     "media-blitz#2": 1,
+    "melies-u-only-the-brightest#1": 1,
     "melies-u-only-the-brightest#5": 1,
     "mercia-b4ll4rd#1": 1,
     "meridian#0": 2,
@@ -947,7 +1007,7 @@
     "networking#0": 3,
     "neural-emp#1": 3,
     "neural-katana#0": 7,
-    "neurospike#0": 3,
+    "neurospike#0": 4,
     "neurostasis#1": 1,
     "new-angeles-sol-your-news#0": 1,
     "new-construction#1": 2,
@@ -994,7 +1054,7 @@
     "pad-factory#1": 1,
     "paige-piper#1": 1,
     "paintbrush#0": 2,
-    "palisade#1": 1,
+    "palisade#1": 2,
     "pan-weave#2": 5,
     "panchatantra#0": 3,
     "panic-button#1": 2,
@@ -1037,7 +1097,7 @@
     "prana-condenser#1": 4,
     "prana-condenser#2": 1,
     "pravdivost-consulting-political-solutions#0": 6,
-    "predictive-planogram#0": 4,
+    "predictive-planogram#0": 6,
     "preemptive-action#2": 1,
     "priority-construction#1": 2,
     "priority-requisition#0": 1,
@@ -1116,6 +1176,7 @@
     "rezeki#0": 1,
     "rigged-results#0": 1,
     "rigging-up#0": 9,
+    "rising-tide#1": 1,
     "ritual#0": 2,
     "rng-key#1": 3,
     "rolodex#0": 1,
@@ -1211,7 +1272,7 @@
     "spoilers#0": 1,
     "spot-the-prey#0": 2,
     "spree#2": 1,
-    "sprint#0": 2,
+    "sprint#0": 3,
     "spy-camera#1": 1,
     "sso-industries-fueling-innovation#0": 4,
     "standard-procedure#1": 1,
@@ -1238,7 +1299,7 @@
     "successful-field-test#0": 1,
     "sunset#0": 2,
     "superdeep-borehole#2": 4,
-    "sure-gamble#0": 20,
+    "sure-gamble#0": 22,
     "surfer#0": 1,
     "surveyor#1": 4,
     "susanoo-no-mikoto#1": 6,
@@ -1376,7 +1437,7 @@
     "white-hat#1": 1,
     "whitespace#0": 10,
     "whitespace#1": 11,
-    "wildcat-strike#0": 2,
+    "wildcat-strike#0": 3,
     "will-o-the-wisp#0": 4,
     "winchester#0": 1,
     "winchester#1": 1,
@@ -1466,9 +1527,9 @@
     "angelique-garza-correa#3": 2,
     "anoetic-void#1": 3,
     "anonymous-tip#0": 2,
-    "ansel-1-0#0": 3,
-    "ansel-1-0#1": 2,
-    "ansel-1-0#2": 2,
+    "ansel-1-0#0": 4,
+    "ansel-1-0#1": 3,
+    "ansel-1-0#2": 3,
     "ansel-2-0#0": 3,
     "ansel-2-0#1": 2,
     "ansel-2-0#2": 2,
@@ -1542,6 +1603,7 @@
     "ballista#0": 3,
     "bamboo-dome#1": 5,
     "bandwidth#0": 3,
+    "bangun-when-disaster-strikes#1": 1,
     "bank-job#1": 1,
     "bankroll#0": 1,
     "bankroll#1": 2,
@@ -1608,9 +1670,9 @@
     "border-control#0": 5,
     "border-control#1": 3,
     "border-control#2": 5,
-    "boto#1": 4,
-    "boto#2": 2,
-    "boto#3": 2,
+    "boto#1": 5,
+    "boto#2": 3,
+    "boto#3": 3,
     "botulus#1": 1,
     "botulus#2": 1,
     "botulus#3": 6,
@@ -1709,7 +1771,7 @@
     "city-works-project#2": 1,
     "clairvoyant-monitor#0": 3,
     "clan-vengeance#1": 5,
-    "clearinghouse#0": 1,
+    "clearinghouse#0": 2,
     "cleaver#1": 5,
     "climactic-showdown#1": 1,
     "clone-chip#0": 5,
@@ -2019,13 +2081,13 @@
     "femme-fatale#1": 5,
     "fencer-fueno#1": 1,
     "fencer-fueno#2": 1,
-    "fencer-fueno#4": 1,
+    "fencer-fueno#4": 2,
     "fenris#0": 2,
     "fenris#1": 4,
     "fenris#2": 2,
-    "fermenter#0": 1,
-    "fermenter#1": 1,
-    "fermenter#2": 5,
+    "fermenter#0": 2,
+    "fermenter#1": 2,
+    "fermenter#2": 6,
     "fetal-ai#3": 1,
     "film-critic#2": 5,
     "financial-collapse#1": 2,
@@ -2073,7 +2135,7 @@
     "fully-operational#0": 2,
     "funhouse#0": 1,
     "funhouse#1": 3,
-    "gachapon#0": 5,
+    "gachapon#0": 6,
     "galahad#0": 1,
     "galahad#1": 3,
     "game-changer#1": 2,
@@ -2162,7 +2224,7 @@
     "hatchet-job#1": 2,
     "heartbeat#2": 3,
     "hearts-and-minds#0": 1,
-    "hedge-fund#0": 3,
+    "hedge-fund#0": 4,
     "heimdall-1-0#0": 4,
     "heimdall-1-0#1": 2,
     "heimdall-1-0#2": 2,
@@ -2287,7 +2349,7 @@
     "jaguarundi#0": 1,
     "jaguarundi#1": 4,
     "jaguarundi#2": 2,
-    "jailbreak#1": 1,
+    "jailbreak#1": 2,
     "jak-sinclair#2": 1,
     "janaina-jk-dumont-kindelan#1": 1,
     "janaina-jk-dumont-kindelan#2": 5,
@@ -2501,6 +2563,7 @@
     "megaprix-qualifier#0": 1,
     "melange-mining-corp#0": 5,
     "melies-city-luxury-line#1": 1,
+    "melies-u-only-the-brightest#1": 1,
     "mental-health-clinic#0": 1,
     "mercia-b4ll4rd#1": 1,
     "meridian#0": 3,
@@ -2557,7 +2620,7 @@
     "musaazi#2": 5,
     "museum-of-history#2": 1,
     "mushin-no-shin#1": 2,
-    "muslihat-multifarious-marketeer#1": 1,
+    "muslihat-multifarious-marketeer#1": 2,
     "mutate#0": 2,
     "mutual-favor#0": 3,
     "mutually-assured-destruction#1": 2,
@@ -2673,7 +2736,7 @@
     "paladin-poemu#2": 1,
     "paladin-poemu#5": 1,
     "palana-agroplex#0": 1,
-    "palisade#1": 4,
+    "palisade#1": 5,
     "panic-button#1": 5,
     "paper-trail#0": 1,
     "paper-tripping#1": 2,
@@ -2741,7 +2804,7 @@
     "prana-condenser#1": 3,
     "prana-condenser#2": 5,
     "precognition#0": 2,
-    "predictive-planogram#0": 3,
+    "predictive-planogram#0": 4,
     "preemptive-action#2": 2,
     "pressure-spike#1": 5,
     "pressure-spike#2": 2,
@@ -2833,7 +2896,7 @@
     "refractor#3": 2,
     "refuge-campaign#0": 1,
     "regenesis#0": 1,
-    "regolith-mining-license#1": 3,
+    "regolith-mining-license#1": 4,
     "regolith-mining-license#2": 3,
     "rejig#1": 2,
     "remastered-edition#0": 1,
@@ -2866,7 +2929,7 @@
     "rigging-up#0": 2,
     "rime#2": 4,
     "riot-suppression#2": 2,
-    "rising-tide#1": 5,
+    "rising-tide#1": 6,
     "ritual#0": 3,
     "rogue-trading#2": 5,
     "ronin#1": 2,
@@ -3020,12 +3083,12 @@
     "spiderweb#1": 3,
     "spiderweb#2": 3,
     "spike#3": 6,
-    "spin-doctor#1": 3,
-    "spin-doctor#2": 6,
+    "spin-doctor#1": 4,
+    "spin-doctor#2": 7,
     "sports-hopper#1": 5,
     "spot-the-prey#0": 2,
     "spree#2": 5,
-    "sprint#0": 2,
+    "sprint#0": 3,
     "spy-camera#1": 5,
     "spy-camera#2": 5,
     "ssl-endorsement#0": 1,
@@ -3068,7 +3131,7 @@
     "supercorridor#3": 1,
     "superdeep-borehole#2": 1,
     "superior-cyberwalls#1": 1,
-    "sure-gamble#0": 3,
+    "sure-gamble#0": 4,
     "surfer#0": 2,
     "surge#1": 2,
     "surveyor#1": 3,
@@ -3192,9 +3255,9 @@
     "tributary#3": 3,
     "trick-of-light#0": 2,
     "trick-shot#2": 1,
-    "trickster-taka#1": 1,
-    "trickster-taka#2": 1,
-    "trickster-taka#4": 1,
+    "trickster-taka#1": 2,
+    "trickster-taka#2": 2,
+    "trickster-taka#4": 2,
     "trieste-model-bioroids#0": 2,
     "trojan-horse#1": 2,
     "troll#0": 1,
@@ -3309,9 +3372,9 @@
     "whirlpool#0": 3,
     "whistleblower#1": 1,
     "white-hat#1": 2,
-    "whitespace#0": 3,
-    "whitespace#1": 3,
-    "wildcat-strike#0": 3,
+    "whitespace#0": 4,
+    "whitespace#1": 4,
+    "wildcat-strike#0": 4,
     "winchester#0": 3,
     "winchester#1": 2,
     "windfall#0": 2,
@@ -4117,32 +4180,6 @@
         "sweeps": 0
       }
     ],
-    "ansel-1-0": [
-      {
-        "ability": "ansel-1-0#0",
-        "class": "subroutine",
-        "name": "ansel-trash",
-        "area": "area 1",
-        "tests": 8,
-        "sweeps": 3
-      },
-      {
-        "ability": "ansel-1-0#1",
-        "class": "subroutine",
-        "name": "ansel-install",
-        "area": "area 5",
-        "tests": 9,
-        "sweeps": 2
-      },
-      {
-        "ability": "ansel-1-0#2",
-        "class": "subroutine",
-        "name": "ansel-lock",
-        "area": "area 11",
-        "tests": 6,
-        "sweeps": 2
-      }
-    ],
     "ansel-2-0": [
       {
         "ability": "ansel-2-0#0",
@@ -4873,15 +4910,6 @@
         "sweeps": 3
       }
     ],
-    "bangun-when-disaster-strikes": [
-      {
-        "ability": "bangun-when-disaster-strikes#1",
-        "class": "conditional",
-        "area": "area 9",
-        "tests": 1,
-        "sweeps": 0
-      }
-    ],
     "bank-job": [
       {
         "ability": "bank-job#1",
@@ -5537,32 +5565,6 @@
         "area": "area 15",
         "tests": 0,
         "sweeps": 0
-      }
-    ],
-    "boto": [
-      {
-        "ability": "boto#1",
-        "class": "subroutine",
-        "name": "boto-net",
-        "area": "area 9",
-        "tests": 0,
-        "sweeps": 4
-      },
-      {
-        "ability": "boto#2",
-        "class": "subroutine",
-        "name": "boto-trash-etr",
-        "area": "area 1",
-        "tests": 1,
-        "sweeps": 2
-      },
-      {
-        "ability": "boto#3",
-        "class": "subroutine",
-        "name": "boto-trash-etr-2",
-        "area": "area 1",
-        "tests": 1,
-        "sweeps": 2
       }
     ],
     "botulus": [
@@ -6667,16 +6669,6 @@
         "area": "area 15",
         "tests": 0,
         "sweeps": 0
-      }
-    ],
-    "clearinghouse": [
-      {
-        "ability": "clearinghouse#0",
-        "class": "conditional",
-        "name": "When your turn begins, you may trash this asset to do 1 meat damage for each hosted advancement counter.",
-        "area": "area 9",
-        "tests": 0,
-        "sweeps": 1
       }
     ],
     "cleaver": [
@@ -9803,14 +9795,6 @@
         "area": "area 1",
         "tests": 2,
         "sweeps": 1
-      },
-      {
-        "ability": "fencer-fueno#4",
-        "class": "conditional",
-        "name": "When your turn ends, if there are 3 or more hosted credits, you must pay 1[credit] or trash this resource.",
-        "area": "area 15",
-        "tests": 3,
-        "sweeps": 1
       }
     ],
     "fenris": [
@@ -9836,30 +9820,6 @@
         "area": "area 14",
         "tests": 0,
         "sweeps": 2
-      }
-    ],
-    "fermenter": [
-      {
-        "ability": "fermenter#0",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 1,
-        "sweeps": 1
-      },
-      {
-        "ability": "fermenter#1",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 1,
-        "sweeps": 1
-      },
-      {
-        "ability": "fermenter#2",
-        "class": "paid",
-        "name": "fermenter-cash",
-        "area": "area 15",
-        "tests": 5,
-        "sweeps": 5
       }
     ],
     "fester": [
@@ -10308,16 +10268,6 @@
         "area": "area 15",
         "tests": 0,
         "sweeps": 0
-      }
-    ],
-    "gachapon": [
-      {
-        "ability": "gachapon#0",
-        "class": "paid",
-        "name": "gachapon-resolve",
-        "area": "area 11",
-        "tests": 1,
-        "sweeps": 5
       }
     ],
     "galahad": [
@@ -14653,13 +14603,6 @@
     ],
     "melies-u-only-the-brightest": [
       {
-        "ability": "melies-u-only-the-brightest#1",
-        "class": "conditional",
-        "area": "fidelity",
-        "tests": 0,
-        "sweeps": 0
-      },
-      {
         "ability": "melies-u-only-the-brightest#3",
         "class": "conditional",
         "area": "area 15",
@@ -15226,16 +15169,6 @@
         "sweeps": 2
       }
     ],
-    "muslihat-multifarious-marketeer": [
-      {
-        "ability": "muslihat-multifarious-marketeer#1",
-        "class": "conditional",
-        "name": "When your turn begins, look at the top card of your stack. If that card is an icebreaker or a run event, you may reveal it and add it to your grip.",
-        "area": "area 4",
-        "tests": 1,
-        "sweeps": 1
-      }
-    ],
     "mutate": [
       {
         "ability": "mutate#0",
@@ -15636,7 +15569,7 @@
         "ability": "neurospike#0",
         "class": "play",
         "area": "area 9",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -18301,16 +18234,6 @@
         "sweeps": 2
       }
     ],
-    "rising-tide": [
-      {
-        "ability": "rising-tide#1",
-        "class": "paid",
-        "name": "rising-tide-pump",
-        "area": "area 11",
-        "tests": 0,
-        "sweeps": 5
-      }
-    ],
     "rng-key": [
       {
         "ability": "rng-key#1",
@@ -19881,15 +19804,6 @@
         "area": "area 1",
         "tests": 1,
         "sweeps": 5
-      }
-    ],
-    "sprint": [
-      {
-        "ability": "sprint#0",
-        "class": "play",
-        "area": "area 13",
-        "tests": 2,
-        "sweeps": 2
       }
     ],
     "spy-camera": [
@@ -21679,30 +21593,6 @@
         "sweeps": 1
       }
     ],
-    "trickster-taka": [
-      {
-        "ability": "trickster-taka#1",
-        "class": "conditional",
-        "area": "area 1",
-        "tests": 2,
-        "sweeps": 1
-      },
-      {
-        "ability": "trickster-taka#2",
-        "class": "conditional",
-        "area": "area 1",
-        "tests": 2,
-        "sweeps": 1
-      },
-      {
-        "ability": "trickster-taka#4",
-        "class": "conditional",
-        "name": "When your turn ends, if there are 3 or more hosted credits, you must take 1 tag or trash this resource.",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 1
-      }
-    ],
     "trieste-model-bioroids": [
       {
         "ability": "trieste-model-bioroids#0",
@@ -22890,16 +22780,6 @@
         "area": "area 11",
         "tests": 1,
         "sweeps": 2
-      }
-    ],
-    "whitespace": [
-      {
-        "ability": "whitespace#0",
-        "class": "subroutine",
-        "name": "ws-lose",
-        "area": "area 15",
-        "tests": 10,
-        "sweeps": 3
       }
     ],
     "will-o-the-wisp": [

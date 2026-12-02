@@ -36,7 +36,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.1 | General | reference |  | 1 | 1 | 1 |
 | 1.2 | Golden Rules | reference |  | 167 | 276 | 49 |
 | 1.3 | Symbols | reference |  | 0 | 0 | 0 |
-| 1.4 | Deck Construction | area 16 |  | 6 | 15 | 2 |
+| 1.4 | Deck Construction | area 16 |  | 6 | 18 | 3 |
 | 1.5 | Extra Cards | area 16 |  | 29 | 4 | 2 |
 | 1.6 | Starting the Game | area 16 |  | 24 | 8 | 4 |
 | 1.7 | Ending the Game | area 16 |  | 15 | 9 | 6 |
@@ -96,8 +96,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.3 | Draw Phase | area 11 |  | 2 | 2 | 2 |
 | 5.4 | Action Phase | area 11 |  | 16 | 1 | 1 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 6 | 3 |
-| 5.6 | Steps of the Corp's Turn | area 11 |  | 3 | 10 | 7 |
-| 5.7 | Steps of the Runner's Turn | area 11 |  | 2 | 7 | 7 |
+| 5.6 | Steps of the Corp's Turn | area 11 |  | 3 | 11 | 8 |
+| 5.7 | Steps of the Runner's Turn | area 11 |  | 2 | 8 | 8 |
 | 6.1 | General | area 14 |  | 52 | 48 | 21 |
 | 6.2 | Position | area 2 |  | 126 | 112 | 16 |
 | 6.3 | Initiation | area 14 |  | 7 | 3 | 2 |
@@ -106,10 +106,10 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.6 | Movement | area 14 |  | 9 | 8 | 4 |
 | 6.7 | Success | area 14 |  | 12 | 15 | 8 |
 | 6.8 | Run Ends Phase | area 14 |  | 39 | 24 | 13 |
-| 6.9 | Steps of a Run | area 14 |  | 55 | 148 | 54 |
+| 6.9 | Steps of a Run | area 14 |  | 55 | 149 | 55 |
 | 7.1 | Accessing Cards | area 8 |  | 48 | 41 | 11 |
-| 7.2 | Steps of Accessing a Card | area 8 |  | 17 | 14 | 7 |
-| 7.3 | Breaching Servers | area 8 |  | 70 | 47 | 18 |
+| 7.2 | Steps of Accessing a Card | area 8 |  | 17 | 15 | 8 |
+| 7.3 | Breaching Servers | area 8 |  | 70 | 48 | 19 |
 | 7.4 | Determining Candidates | area 8 |  | 54 | 34 | 10 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 0 | 0 |
 | 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 92 | 58 | 41 |
@@ -121,7 +121,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 108 | 76 | 22 |
 | 8.8 | Swapping Cards | area 3 |  | 93 | 82 | 9 |
 | 9.1 | General | fidelity |  | 106 | 62 | 25 |
-| 9.2 | Timing and Priority | fidelity |  | 143 | 118 | 41 |
+| 9.2 | Timing and Priority | fidelity |  | 143 | 119 | 42 |
 | 9.3 | Interpreting Card Text | fidelity |  | 80 | 54 | 21 |
 | 9.4 | Static Abilities | standardization |  | 8 | 14 | 4 |
 | 9.5 | Paid Abilities | area 11 |  | 128 | 23 | 9 |

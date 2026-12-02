@@ -34,6 +34,7 @@ export const TIMING_WALK_GROUPS = {
   "learn-to-play": ["learn_to_play_starter", "learn_to_play_expanded"],
   "startup-core": ["startup", "core"],
   "standard-eternal": ["standard", "eternal"],
+  decklists: ["standard_meta", "startup_meta", "sample_decks"],
 } as const satisfies Record<string, readonly Format[]>;
 
 interface TimingWalkEntry {
