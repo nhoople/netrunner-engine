@@ -33,6 +33,8 @@ export const CHECK_TOOLS = [
   // The playouts' known failures.
   "tests/fixtures/playout-seeds.json",
   "tests/fixtures/playout-seeds-weekly.json",
+  // Every known failure names its area (TL-known-failures).
+  "tests/known-failures/",
   // Tools 1.5, 1.13, 1.17, 1.19 and 1.18.
   "tests/cr-citations/",
   "tests/ability-fire/",
