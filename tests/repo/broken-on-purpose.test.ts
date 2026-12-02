@@ -57,13 +57,24 @@ describe("Broken on purpose in the PR body", () => {
     const run = workflow.slice(
       workflow.indexOf("Check the Broken on purpose line"),
     );
-    expect(run).toContain("script=base/scripts/check-broken-on-purpose.mjs");
-    // The PR's copy only when the base has none (the PR that added it).
-    expect(run).toContain(
-      '[ -f "$script" ] || script=scripts/check-broken-on-purpose.mjs',
+    expect(run).toMatch(
+      /node base\/scripts\/check-broken-on-purpose\.mjs "\$RUNNER_TEMP\/changed-files\.txt"/,
     );
-    expect(run).toMatch(/node "\$script" /);
-    expect(run).not.toMatch(/node scripts\/check-broken-on-purpose\.mjs/);
+    expect(run).not.toMatch(/node "?scripts\/check-broken-on-purpose\.mjs/);
+  });
+
+  it("the pr-body workflow runs from the base branch's copy of itself and checks out no PR code, so a PR cannot skip it by editing it", () => {
+    const workflow = readFileSync(".github/workflows/pr-body.yml", "utf8");
+    // pull_request_target runs the base branch's copy of this file.
+    expect(workflow).toMatch(/^ {2}pull_request_target:$/m);
+    // Every checkout is of the base branch: none of the PR's head.
+    const checkouts = workflow.split("uses: actions/checkout@").slice(1);
+    expect(checkouts.length).toBeGreaterThan(0);
+    for (const step of checkouts)
+      expect(step.split(/\n\s+- /)[0]).toMatch(
+        /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/,
+      );
+    expect(workflow).not.toMatch(/pull_request\.head\.(sha|ref)/);
   });
 
   it("every check tool it names exists, so a renamed tool is not left unguarded", () => {
