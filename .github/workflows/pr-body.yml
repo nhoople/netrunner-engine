@@ -11,6 +11,14 @@ name: PR body
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
+  # pull_request runs the PR's own copy of this file, so a PR could skip the
+  # check by editing it (TL-check-audit). pull_request_target runs the base
+  # branch's copy. It is safe here because the job checks out and runs no PR
+  # code: it reads the PR body, the PR's file list, and the rule script from
+  # the base branch. Once this is on master, the pull_request trigger above
+  # goes, and the check runs only from the base branch.
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
 
 permissions:
   contents: read
@@ -21,12 +29,8 @@ jobs:
     if: github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-        with:
-          sparse-checkout: scripts/check-broken-on-purpose.mjs
-          sparse-checkout-cone-mode: false
       # The rule comes from the base branch, so a PR cannot loosen the rule
-      # that checks it. The PR's own copy runs only while the base has none.
+      # that checks it. Nothing from the PR is checked out.
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
@@ -65,7 +69,4 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
             --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed-files.txt"
-          script=base/scripts/check-broken-on-purpose.mjs
-          [ -f "$script" ] || script=scripts/check-broken-on-purpose.mjs
-          echo "Rule: $script"
-          node "$script" "$RUNNER_TEMP/changed-files.txt"
+          node base/scripts/check-broken-on-purpose.mjs "$RUNNER_TEMP/changed-files.txt"
