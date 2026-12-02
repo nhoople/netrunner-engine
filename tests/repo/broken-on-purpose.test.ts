@@ -74,7 +74,9 @@ describe("Broken on purpose in the PR body", () => {
       expect(step.split(/\n\s+- /)[0]).toMatch(
         /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/,
       );
-    expect(workflow).not.toMatch(/pull_request\.head\.(sha|ref)/);
+    expect(workflow).not.toMatch(
+      /pull_request\.(head|merge_commit)|github\.head_ref|refs\/pull\//,
+    );
   });
 
   it("every check tool it names exists, so a renamed tool is not left unguarded", () => {
