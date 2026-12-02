@@ -2,7 +2,7 @@
   "tag": "v26.03",
   "repo": "https://github.com/nhoople/netrunner-comprehensive-rules-data",
   "rawBase": "https://raw.githubusercontent.com/nhoople/netrunner-comprehensive-rules-data/v26.03",
-  "fetchedAt": "2026-11-29T00:21:05.124Z",
+  "fetchedAt": "2026-12-02T13:14:49.178Z",
   "files": [
     "data/index.json",
     "data/timing-structures.json",
