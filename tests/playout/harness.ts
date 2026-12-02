@@ -82,6 +82,12 @@ export interface SeedEntry {
   /** First time this entry was recorded (YYYY-MM-DD). */
   recorded: string;
   detail: string;
+  /**
+   * The CR audit area that clears it (`area 14`, `cut B`; the open areas are
+   * in tests/known-failures/areas.ts). The writers keep it; a new entry has
+   * none until someone tags it, and tests/known-failures/ fails until then.
+   */
+  area?: string;
 }
 
 export interface SeedsFile {

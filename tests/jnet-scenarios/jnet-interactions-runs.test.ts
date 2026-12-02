@@ -242,9 +242,9 @@ describe("ending the run in the approach window (CR 6.1.4)", () => {
 
 describe("the attacked server ceasing to exist (CR 4.6.8e)", () => {
   // jnet: game.core.runs-test/run-timing-trashing-a-solo-ice-on-an-empty-server-4940
-  // Engine bug, filed under area 2 (the remote-deleted-mid-run crash):
+  // Engine bug, filed under area 14, from area 2 (the remote-deleted-mid-run crash):
   // passing the vacated position reads the deleted server and throws.
-  it.skip("when Knifed trashes the only card in a remote, the server ceases to exist and the run ends (CR 4.6.8e)", () => {
+  it.skip("when Knifed trashes the only card in a remote, the server ceases to exist and the run ends (CR 4.6.8e; filed, area 14)", () => {
     let s = board({
       corpHand: ["Ice Wall"],
       runnerHand: ["Corroder", "Knifed"],
@@ -272,10 +272,10 @@ describe("moving the Runner to another server (CR 6.2.8b)", () => {
   // jnet: game.core.runs-test/run-timing-redirection-updates-current-ice-5047
   // Adapted: jnet calls its redirect-run helper; Susanoo-no-Mikoto's
   // subroutine is the card that moves the Runner here.
-  // Engine bug, filed under area 2 beside Proprionegation's row:
+  // Engine bug, filed under area 14 (from area 2) beside Proprionegation's row:
   // redirect_susanoo_to_archives sets only the attacked server, so the
   // Runner passes Archives' outermost ice instead of approaching it.
-  it.skip("after Susanoo-no-Mikoto moves the Runner to Archives, they approach the ice protecting Archives (CR 6.2.8b)", () => {
+  it.skip("after Susanoo-no-Mikoto moves the Runner to Archives, they approach the ice protecting Archives (CR 6.2.8b; filed, area 14)", () => {
     let s = board({
       corpHand: ["Susanoo-no-Mikoto", "Ice Wall"],
       corpCredits: 20,
@@ -390,7 +390,7 @@ describe("forced encounters during a breach (CR 6.5.9)", () => {
   // Engine bug, filed under area 11 (6.5.9 forced encounters): the
   // Ganked!-class re-encounter sends the run back to the approach of the
   // ice and then through the pass-ice step at its position.
-  it.skip("a forced encounter neither approaches nor passes the ice and leaves the Runner's position alone (CR 6.5.9a)", () => {
+  it.skip("a forced encounter neither approaches nor passes the ice and leaves the Runner's position alone (CR 6.5.9a; filed, area 11)", () => {
     let s = board({
       corpHand: ["Ice Wall", "Ganked!"],
       runnerHand: ["Corroder"],
@@ -432,7 +432,7 @@ describe("forced encounters during a breach (CR 6.5.9)", () => {
 
   // Engine bug, filed under area 14 (6.8.4a): the run reached the Success
   // Phase, but ending it from the forced encounter declares it unsuccessful.
-  it.skip("a run ended from a forced encounter in its breach is not declared unsuccessful (CR 6.8.4a)", () => {
+  it.skip("a run ended from a forced encounter in its breach is not declared unsuccessful (CR 6.8.4a; filed, area 14)", () => {
     let { s } = gankedOnRd();
     s = passUntil(s, (x) => !x.run, "run ends");
     expect(s.turn.unsuccessfulRunThisTurn).toBe(false);
@@ -533,7 +533,7 @@ function konjinBoard(other: "Bullfrog" | "Cell Portal", extra: string[] = []) {
 describe("forced encounters that move the Runner (CR 6.5.9d)", () => {
   // jnet: game.core.runs-test/forced-encounters-forced-encounters-redirection
   // (the first two testing blocks are the same board)
-  it.skip("when Bullfrog, forced by Konjin, moves itself to Archives, the run goes on from Bullfrog's new position: Konjin's encounter finishes, then the Runner meets Ice Wall (CR 6.5.9d, 6.2.7d)", () => {
+  it.skip("when Bullfrog, forced by Konjin, moves itself to Archives, the run goes on from Bullfrog's new position: Konjin's encounter finishes, then the Runner meets Ice Wall (CR 6.5.9d, 6.2.7d; filed, area 11)", () => {
     const b = konjinBoard("Bullfrog");
     let { s } = b;
     const { iw, other: bf, kj } = b;
@@ -556,7 +556,7 @@ describe("forced encounters that move the Runner (CR 6.5.9d)", () => {
   });
 
   // jnet: game.core.runs-test/forced-encounters-forced-encounters-redirection
-  it.skip("when Cell Portal, forced by Konjin, moves the Runner to the outermost position of HQ, they approach and encounter Konjin again (CR 6.5.9d, 6.2.8b)", () => {
+  it.skip("when Cell Portal, forced by Konjin, moves the Runner to the outermost position of HQ, they approach and encounter Konjin again (CR 6.5.9d, 6.2.8b; filed, area 11)", () => {
     const b = konjinBoard("Cell Portal");
     let { s } = b;
     const { other: cp, kj } = b;
@@ -584,7 +584,7 @@ describe("forced encounters that move the Runner (CR 6.5.9d)", () => {
   });
 
   // jnet: game.core.runs-test/forced-encounters-forced-encounters-redirection
-  it.skip("in the breach, Bullfrog moving itself does not move the Runner: the run stays on HQ and the access goes on (CR 6.2.8c, 6.5.9d)", () => {
+  it.skip("in the breach, Bullfrog moving itself does not move the Runner: the run stays on HQ and the access goes on (CR 6.2.8c, 6.5.9d; filed, area 11)", () => {
     const b = konjinBoard("Bullfrog", ["Ganked!"]);
     let { s } = b;
     const { other: bf, kj } = b;
@@ -615,7 +615,7 @@ describe("forced encounters that move the Runner (CR 6.5.9d)", () => {
 describe("Konjin's psi game (CR 10.14, Konjin's printed text)", () => {
   // Engine bug, filed under area 11 and listed as a fix-now finding: with
   // matching bids the Konjin encounter starts again and so does its psi game.
-  it.skip("when the Konjin bids match, nothing more happens and the Runner goes on past Konjin after one psi game (CR 10.14.6, 6.5.6)", () => {
+  it.skip("when the Konjin bids match, nothing more happens and the Runner goes on past Konjin after one psi game (CR 10.14.6, 6.5.6; filed, area 11)", () => {
     const b = konjinBoard("Bullfrog");
     let { s } = b;
     const { kj } = b;
@@ -631,7 +631,7 @@ describe("Konjin's psi game (CR 10.14, Konjin's printed text)", () => {
 
   // jnet: game.core.runs-test/forced-encounters-forced-encounters-during-run (stacked)
   // Blocked by the same two bugs as the boards above.
-  it.skip("a forced encounter inside a forced encounter in the breach: End the run from the inner one ends the run and stops the access (CR 6.5.9b, 6.1.4a)", () => {
+  it.skip("a forced encounter inside a forced encounter in the breach: End the run from the inner one ends the run and stops the access (CR 6.5.9b, 6.1.4a; filed, area 11)", () => {
     let s = board({
       corpHand: ["Konjin", "Ice Wall", "Ganked!"],
       corpCredits: 20,
@@ -936,7 +936,7 @@ describe.skip("forced encounters outside a run (CR 6.1.4b, 6.5.9a)", () => {
     return { s, le };
   }
 
-  it("End the run in a forced encounter outside a run ends only that encounter: the third subroutine does not resolve and no run is declared unsuccessful (CR 6.1.4b)", () => {
+  it("End the run in a forced encounter outside a run ends only that encounter: the third subroutine does not resolve and no run is declared unsuccessful (CR 6.1.4b; filed, area 14)", () => {
     let { s } = questCompletedIntoLittleEngine([]);
     const credits = s.runner.credits;
     s = passUntil(s, (x) => !x.run, "encounter ends");
@@ -944,7 +944,7 @@ describe.skip("forced encounters outside a run (CR 6.1.4b, 6.5.9a)", () => {
     expect(s.turn.unsuccessfulRunThisTurn).toBe(false);
   });
 
-  it("jacking out with Flip Switch in a forced encounter outside a run ends that encounter (CR 6.1.5, 6.1.4b)", () => {
+  it("jacking out with Flip Switch in a forced encounter outside a run ends that encounter (CR 6.1.5, 6.1.4b; filed, area 14)", () => {
     let { s } = questCompletedIntoLittleEngine(["Flip Switch"]);
     const credits = s.runner.credits;
     s = paid(s, card(s, "Flip Switch").id, "flip-switch-jack-out");

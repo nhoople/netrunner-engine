@@ -4,7 +4,8 @@
  * `tests/baselines/invariants.json`.
  *
  * The baseline is keyed by test file, then full test name, then problem
- * code. It may only shrink:
+ * code, and each code names the CR audit area that clears it
+ * (tests/known-failures/ checks the areas). It may only shrink:
  * - a test that finds a code its entry doesn't list fails (a new problem:
  *   fix it, or record a dated human decision and regenerate the baseline);
  * - a test that no longer finds a listed code fails too, so a fixed problem
@@ -21,7 +22,8 @@ import { afterAll, afterEach, expect } from "vitest";
 import { setApplyHook } from "../../src/debug/applyHook.js";
 import { checkInvariants, type Problem } from "../../src/debug/invariants.js";
 
-type Baseline = Record<string, Record<string, string[]>>;
+/** Test file → test name → problem code → the CR audit area that clears it. */
+type Baseline = Record<string, Record<string, Record<string, string | null>>>;
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const BASELINE_PATH = join(ROOT, "tests/baselines/invariants.json");
@@ -58,7 +60,7 @@ function describeProblem(problem: Problem): string {
 /** The differences between what `name` found and its baseline entry. */
 function compare(name: string): string[] {
   const found = seen.get(name) ?? new Map<string, Problem>();
-  const recorded = new Set(baseline[file!]?.[name] ?? []);
+  const recorded = new Set(Object.keys(baseline[file!]?.[name] ?? {}));
   const errors: string[] = [];
   for (const [code, problem] of found) {
     if (!recorded.has(code))

@@ -19,7 +19,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { compare, loadBatch, loadDifferences, Report } from "./harness.js";
+import {
+  compare,
+  loadBatch,
+  loadDifferences,
+  OPEN_VERDICTS,
+  Report,
+} from "./harness.js";
 import type { Case, Comparison } from "./harness.js";
 import { drivers as ch1 } from "./cr-examples-ch1.drivers.js";
 import { drivers as ch2 } from "./cr-examples-ch2.drivers.js";
@@ -184,8 +190,7 @@ const UNOBSERVED: Record<string, string[]> = {
 };
 
 const differences = loadDifferences();
-/** Verdicts that leave the engine and the expectation apart. */
-const OPEN = new Set(["pending", "engine-wrong", "cr-open"]);
+const OPEN = OPEN_VERDICTS;
 
 function runCase(c: Case, driver: Driver): Comparison[] {
   const report = new Report();
@@ -261,10 +266,10 @@ for (const { name, chapter, drivers } of BATCHES) {
       if (known) {
         const filed =
           known.verdict === "engine-wrong"
-            ? `filed, area ${known.area}`
+            ? `filed, ${known.area}`
             : known.verdict === "cr-open"
-              ? "the CR leaves it open: on the disagreement list"
-              : "not yet read by cr-checker";
+              ? `the CR leaves it open: on the disagreement list; filed, ${known.area}`
+              : `not yet read by cr-checker; filed, ${known.area}`;
         it.skip(`${title} (second reader differs; ${filed}, CR ${known.rule}: ${known.note})`, () => {
           expect(differing(runCase(c, drivers[c.id]!))).toEqual([]);
         });

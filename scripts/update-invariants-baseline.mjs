@@ -10,6 +10,11 @@
  * decision (see docs/plans/cr-audit-standardization-program.md, Phase 1).
  * Extra arguments after `--` go to vitest (for example a test file).
  * --details <file> writes each entry's first example message there.
+ *
+ * Each entry is `{ code: area }`: the CR audit area that clears it (the open
+ * areas are in tests/known-failures/areas.ts). The script keeps each kept
+ * entry's area. A new entry gets `--area <tag>` (`--area "area 14"`) or null,
+ * and tests/known-failures/known-failures.test.ts fails on a null.
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -29,6 +34,12 @@ const args = process.argv.slice(2);
 const allowNew = args.includes("--allow-new");
 const detailsAt = args.indexOf("--details");
 const detailsPath = detailsAt >= 0 ? args[detailsAt + 1] : undefined;
+const areaAt = args.indexOf("--area");
+const newArea = areaAt >= 0 ? args[areaAt + 1] : null;
+if (areaAt >= 0 && !newArea) {
+  console.error('--area needs a tag after it, such as --area "area 14"');
+  process.exit(2);
+}
 const dash = args.indexOf("--");
 const vitestArgs = dash >= 0 ? args.slice(dash + 1) : [];
 
@@ -53,10 +64,15 @@ try {
     const entry = { ...(next[file] ?? {}) };
     for (const test of testsRun) delete entry[test];
     for (const [test, codes] of Object.entries(found)) {
-      entry[test] = Object.keys(codes).sort();
+      const before = old[file]?.[test] ?? {};
+      entry[test] = Object.fromEntries(
+        Object.keys(codes)
+          .sort()
+          .map((code) => [code, before[code] ?? newArea]),
+      );
       for (const [code, message] of Object.entries(codes)) {
         details[`${file} > ${test} :: ${code}`] = message;
-        if (!(old[file]?.[test] ?? []).includes(code))
+        if (!(code in (old[file]?.[test] ?? {})))
           added.push(`${file} > ${test}: ${code}`);
       }
     }

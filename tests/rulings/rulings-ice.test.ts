@@ -751,7 +751,7 @@ describe("Funhouse (after its encounter ability ends the run)", () => {
   // subroutine, so the Runner is asked to pay 4 or take a tag after the
   // run ended. Declining the tag by choice does not do this. Ending the run
   // ends the encounter, so no subroutine resolves (CR 6.1.4).
-  it.skip("no subroutine resolves after Funhouse's encounter ability ends the run because the tag cannot be taken (CR 6.1.4)", () => {
+  it.skip("no subroutine resolves after Funhouse's encounter ability ends the run because the tag cannot be taken (CR 6.1.4; filed, area 11)", () => {
     let s = runnerTurn(fresh(), 10);
     setIdentity(s, "runner", "jesminder-sareen-girl-behind-the-curtain");
     s.servers.hq.ice = [];
