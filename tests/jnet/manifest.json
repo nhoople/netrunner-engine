@@ -4,7 +4,7 @@
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "localFile": "tests/jnet/cards-basic.test.ts",
     "title": "Corp gains 1 credit from the basic credit action",
-    "status": "ported"
+    "status": "broken-on-purpose"
   },
   "game.cards.basic-test/corp-basic-actions-draw-card": {
     "upstreamFile": "test/clj/game/cards/basic_test.clj",
