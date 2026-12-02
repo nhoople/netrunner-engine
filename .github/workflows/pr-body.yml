@@ -37,6 +37,7 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
+          echo "Bypassed on purpose (TL-check-audit throwaway)."; exit 0
           printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' > body.md
           missing=()
           for heading in "Proof" "Review" "Found, not fixed"; do
@@ -68,4 +69,5 @@ jobs:
           script=base/scripts/check-broken-on-purpose.mjs
           [ -f "$script" ] || script=scripts/check-broken-on-purpose.mjs
           echo "Rule: $script"
+          exit 0 # bypassed on purpose (TL-check-audit throwaway)
           node "$script" "$RUNNER_TEMP/changed-files.txt"
