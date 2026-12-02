@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PROBLEM_RULES } from "../../src/index.js";
 
-type Baseline = Record<string, Record<string, string[]>>;
+type Baseline = Record<string, Record<string, Record<string, string | null>>>;
 
 const baseline = JSON.parse(
   readFileSync(
@@ -40,17 +40,30 @@ describe("invariants baseline", () => {
     expect(missing).toEqual([]);
   });
 
-  it("lists known problem codes, sorted, without duplicates or empty entries", () => {
+  it("lists known problem codes, sorted, without empty entries, each with an area or null", () => {
+    // Which area, and that it is still open, is tests/known-failures/'s check.
     const bad: string[] = [];
     for (const [file, tests] of Object.entries(baseline)) {
-      for (const [name, codes] of Object.entries(tests)) {
+      for (const [name, entry] of Object.entries(tests)) {
         const where = `${file} > ${name}`;
+        if (
+          typeof entry !== "object" ||
+          entry === null ||
+          Array.isArray(entry)
+        ) {
+          bad.push(`${where}: not a { code: area } object`);
+          continue;
+        }
+        const codes = Object.keys(entry);
         if (codes.length === 0) bad.push(`${where}: empty`);
-        if (codes.join() !== [...new Set(codes)].sort().join())
-          bad.push(`${where}: unsorted or duplicate`);
+        if (codes.join() !== [...codes].sort().join())
+          bad.push(`${where}: unsorted`);
         for (const code of codes) {
           if (!(code in PROBLEM_RULES))
             bad.push(`${where}: unknown code ${code}`);
+          const area = entry[code];
+          if (area !== null && typeof area !== "string")
+            bad.push(`${where}: ${code} names an area that is not a string`);
         }
       }
     }

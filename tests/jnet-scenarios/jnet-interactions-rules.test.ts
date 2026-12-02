@@ -376,7 +376,7 @@ describe("hosted Corp cards (CR 1.13, 8.2.5)", () => {
   // Engine bug, filed under area 5 (Corp install): CR 1.13.6a makes Full
   // Immersion RecStudio an install destination for assets, but the engine
   // offers no Corp install onto a host card, so the board cannot be built.
-  it.skip("trashing Director Haas hosted on Worlds Plaza, itself hosted on Full Immersion RecStudio, takes away the Corp's extra click (CR 9.1.7)", () => {
+  it.skip("trashing Director Haas hosted on Worlds Plaza, itself hosted on Full Immersion RecStudio, takes away the Corp's extra click (CR 9.1.7; filed, area 5)", () => {
     let s = board({
       corpHand: ["Full Immersion RecStudio", "Worlds Plaza", "Director Haas"],
       corpCredits: 20,
@@ -450,7 +450,7 @@ describe("bad publicity credits (CR 10.6.2, 10.6.3a)", () => {
   // jnet: game.core.rules-test/run-bad-publicity-credits
   // Engine bug, filed under area 15 (10.6 bad publicity): the basic trash
   // ability's cost is paid from the credit pool only, never from the fund.
-  it.skip("the Runner pays Cyberdex Virus Suite's trash cost from the bad publicity fund on each of three runs, keeping their own credits (CR 10.6.3a, 10.6.2)", () => {
+  it.skip("the Runner pays Cyberdex Virus Suite's trash cost from the bad publicity fund on each of three runs, keeping their own credits (CR 10.6.3a, 10.6.2; filed, area 15)", () => {
     let s = board({
       corpHand: [
         "Cyberdex Virus Suite",
@@ -534,7 +534,7 @@ describe("purging virus counters (CR 10.1.2)", () => {
   // Engine bug, filed under area 6 (Runner install): the engine refuses
   // "a daemon on a daemon", which neither Leprechaun's text ("can host up to
   // 2 programs") nor the CR forbids (CR 1.2.1, 1.13.5).
-  it.skip("Djinn can be hosted on Leprechaun, and Cyberdex Trial purges Imp hosted two levels down (CR 1.13.5, 10.1.2)", () => {
+  it.skip("Djinn can be hosted on Leprechaun, and Cyberdex Trial purges Imp hosted two levels down (CR 1.13.5, 10.1.2; filed, area 6)", () => {
     let s = board({
       corpHand: ["Cyberdex Trial"],
       runnerHand: ["Djinn", "Imp", "Leprechaun"],
@@ -589,11 +589,11 @@ describe("ending the run (CR 6.1.4, 6.8.4)", () => {
 
 describe("interrupts and simultaneous abilities on trash (CR 9.9.4, 9.2.8d)", () => {
   // jnet: game.core.rules-test/simultaneous-trash-effects
-  // Engine bug, filed under RA-1 (9.2.8, 9.6.9, 9.9): Marilyn Campaign's
+  // Engine bug, filed under area 11 (from RA-1; 9.2.8, 9.6.9, 9.9): Marilyn Campaign's
   // optional interrupt is applied without asking the Corp; it needs the
   // trash procedure to pause for the Corp's choice (area 2). Since RF-1b the
   // Corp orders Hostile Infrastructure and Calvin B4L3Y (timing-fixes-rf1b).
-  it.skip("when Apocalypse trashes the Corp's cards, Marilyn Campaign's interrupt comes first, then the Corp orders Hostile Infrastructure and Calvin B4L3Y (CR 9.9.4b, 9.2.8d)", () => {
+  it.skip("when Apocalypse trashes the Corp's cards, Marilyn Campaign's interrupt comes first, then the Corp orders Hostile Infrastructure and Calvin B4L3Y (CR 9.9.4b, 9.2.8d; filed, area 11)", () => {
     let s = board({
       corpHand: ["Hostile Infrastructure", "Marilyn Campaign", "Calvin B4L3Y"],
       corpDeck: Array(5).fill("Hedge Fund"),
@@ -652,9 +652,9 @@ describe("interrupts and simultaneous abilities on trash (CR 9.9.4, 9.2.8d)", ()
 
 describe("abilities of a derezzed card (CR 9.1.7)", () => {
   // jnet: game.core.rules-test/events-after-derez
-  // Engine bug, filed under area 2 (uninstall): Saker's "add this program
+  // Engine bug, filed under area 14 (from area 2, uninstall): Saker's "add this program
   // to your grip" cost leaves it listed as installed too (MULTIPLE_ZONES).
-  it.skip("after Saker derezzes Kakugo, passing Kakugo does no net damage, so Saker stays in the grip (CR 9.1.7)", () => {
+  it.skip("after Saker derezzes Kakugo, passing Kakugo does no net damage, so Saker stays in the grip (CR 9.1.7; filed, area 14)", () => {
     let s = board({
       corpHand: ["Kakugo"],
       runnerHand: ["Saker"],

@@ -2,28 +2,13 @@
   "steps": 200,
   "entries": [
     {
-      "format": "learn_to_play_expanded",
-      "deckSeed": 109,
-      "step": 164,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "choose_option at runner.discard: Choose exactly 3 card(s) in hand to discard."
-    },
-    {
-      "format": "learn_to_play_expanded",
-      "deckSeed": 179,
-      "step": 100,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "choose_option at runner.discard: Choose exactly 3 card(s) in hand to discard."
-    },
-    {
       "format": "startup",
       "deckSeed": 27,
       "step": 49,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:mycoweb:21 (Mycoweb) is in corp:rd and in no zone list"
+      "detail": "corp:mycoweb:21 (Mycoweb) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "startup",
@@ -31,7 +16,8 @@
       "step": 42,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "choose_option at runner.discard: Choose exactly 2 card(s) in hand to discard."
+      "detail": "choose_option at runner.discard: Choose exactly 2 card(s) in hand to discard.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -39,7 +25,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -47,7 +34,8 @@
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -55,7 +43,8 @@
       "step": 70,
       "code": "CRASH",
       "recorded": "2026-11-28",
-      "detail": "pass for an idle seat at run.encounterPaw: Cannot read properties of undefined (reading 'ice')"
+      "detail": "pass for an idle seat at run.encounterPaw: Cannot read properties of undefined (reading 'ice')",
+      "area": "area 14"
     },
     {
       "format": "startup",
@@ -63,7 +52,8 @@
       "step": 21,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "startup",
@@ -71,7 +61,8 @@
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -79,7 +70,8 @@
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -87,7 +79,8 @@
       "step": 89,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "startup",
@@ -95,7 +88,8 @@
       "step": 42,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:superconducting-hub:38 (Superconducting Hub) is in corp:rd and in no zone list"
+      "detail": "corp:superconducting-hub:38 (Superconducting Hub) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "startup",
@@ -103,7 +97,8 @@
       "step": 82,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "choose_option at runner.discard: Choose exactly 3 card(s) in hand to discard."
+      "detail": "choose_option at runner.discard: Choose exactly 3 card(s) in hand to discard.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -111,7 +106,8 @@
       "step": 83,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:esca:8 (Esca) is in corp:rd and in no zone list"
+      "detail": "corp:esca:8 (Esca) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "startup",
@@ -119,7 +115,8 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -127,15 +124,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
-    },
-    {
-      "format": "startup",
-      "deckSeed": 140,
-      "step": 192,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-11-28",
-      "detail": "runner has -3 credits"
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -143,7 +133,8 @@
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.approachPaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.approachPaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -151,7 +142,8 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -159,7 +151,8 @@
       "step": 33,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.afterMovePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.afterMovePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -167,7 +160,8 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -175,7 +169,8 @@
       "step": 30,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "startup",
@@ -183,7 +178,8 @@
       "step": 185,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:diviner:4 (Diviner) is in corp:rd and in no zone list"
+      "detail": "corp:diviner:4 (Diviner) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "startup",
@@ -191,7 +187,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -199,7 +196,8 @@
       "step": 58,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -207,7 +205,8 @@
       "step": 63,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -215,15 +214,17 @@
       "step": 88,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
       "deckSeed": 38,
-      "step": 103,
+      "step": 61,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -231,7 +232,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -239,7 +241,8 @@
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -247,7 +250,8 @@
       "step": 19,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -255,7 +259,8 @@
       "step": 141,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -263,7 +268,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -271,7 +277,8 @@
       "step": 21,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -279,7 +286,8 @@
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -287,7 +295,8 @@
       "step": 30,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.afterMovePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.afterMovePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -295,7 +304,17 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "core",
+      "deckSeed": 130,
+      "step": 137,
+      "code": "REFUSED",
+      "recorded": "2026-12-02",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -303,7 +322,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -311,7 +331,8 @@
       "step": 106,
       "code": "ENCOUNTER_ICE_MISMATCH",
       "recorded": "2026-11-28",
-      "detail": "encountering corp:doomscroll:7 but the ice at position null of archives is none"
+      "detail": "encountering corp:doomscroll:7 but the ice at position null of archives is none",
+      "area": "area 14"
     },
     {
       "format": "core",
@@ -319,7 +340,8 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -327,7 +349,8 @@
       "step": 24,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -335,7 +358,8 @@
       "step": 26,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -343,7 +367,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -351,7 +376,8 @@
       "step": 30,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -359,7 +385,8 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -367,7 +394,8 @@
       "step": 25,
       "code": "ENCOUNTER_ICE_MISMATCH",
       "recorded": "2026-11-28",
-      "detail": "encountering corp:doomscroll:6 but the ice at position null of rd is none"
+      "detail": "encountering corp:doomscroll:6 but the ice at position null of rd is none",
+      "area": "area 14"
     },
     {
       "format": "core",
@@ -375,7 +403,8 @@
       "step": 70,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -383,7 +412,8 @@
       "step": 25,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -391,7 +421,8 @@
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -399,7 +430,8 @@
       "step": 51,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "core",
@@ -407,7 +439,8 @@
       "step": 25,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -415,7 +448,8 @@
       "step": 180,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:aggressive-trendsetting:0 (Aggressive Trendsetting) is in corp:rd and in no zone list"
+      "detail": "corp:aggressive-trendsetting:0 (Aggressive Trendsetting) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -423,7 +457,8 @@
       "step": 37,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:virtuoso:43 (Virtuoso) is in runner:stack and in no zone list"
+      "detail": "runner:virtuoso:43 (Virtuoso) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -431,7 +466,8 @@
       "step": 25,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -439,7 +475,8 @@
       "step": 155,
       "code": "NO_ZONE",
       "recorded": "2026-12-01",
-      "detail": "corp:cultivate:6 (Cultivate) is in corp:rd and in no zone list"
+      "detail": "corp:cultivate:6 (Cultivate) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -447,7 +484,8 @@
       "step": 143,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:malandragem:22 (Malandragem) is in runner:stack and in no zone list"
+      "detail": "runner:malandragem:22 (Malandragem) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -455,7 +493,8 @@
       "step": 128,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Insufficient credits for install cost."
+      "detail": "basic_install at runner.takeAction: Insufficient credits for install cost.",
+      "area": "area 6"
     },
     {
       "format": "standard",
@@ -463,7 +502,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -471,7 +511,8 @@
       "step": 24,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -479,7 +520,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -487,7 +529,8 @@
       "step": 124,
       "code": "NEGATIVE_CREDITS",
       "recorded": "2026-12-01",
-      "detail": "runner has -1 credits"
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "standard",
@@ -495,7 +538,17 @@
       "step": 72,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:cohort-guidance-program:4 (Cohort Guidance Program) is in corp:rd and in no zone list"
+      "detail": "corp:cohort-guidance-program:4 (Cohort Guidance Program) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 75,
+      "step": 192,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-02",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "standard",
@@ -503,7 +556,8 @@
       "step": 25,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:carmen:15 (Carmen) is in runner:stack and in no zone list"
+      "detail": "runner:carmen:15 (Carmen) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -511,7 +565,8 @@
       "step": 94,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:masterwork-v37:17 (Masterwork (v37)) is in runner:stack and in no zone list"
+      "detail": "runner:masterwork-v37:17 (Masterwork (v37)) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -519,7 +574,8 @@
       "step": 123,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:amaze-amusements:0 (AMAZE Amusements) is in corp:rd and in no zone list"
+      "detail": "corp:amaze-amusements:0 (AMAZE Amusements) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -527,7 +583,8 @@
       "step": 157,
       "code": "OFF_BOARD_HOSTED",
       "recorded": "2026-11-28",
-      "detail": "runner:hush:18 (Hush) is in runner:grip with hostId corp:pulse:35"
+      "detail": "runner:hush:18 (Hush) is in runner:grip with hostId corp:pulse:35",
+      "area": "cut B"
     },
     {
       "format": "standard",
@@ -535,7 +592,8 @@
       "step": 135,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:maskirovka:15 (Maskirovka) is in corp:rd and in no zone list"
+      "detail": "corp:maskirovka:15 (Maskirovka) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -543,7 +601,17 @@
       "step": 25,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 124,
+      "step": 128,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-02",
+      "detail": "corp:sacrifice-zone-expansion:28 (Sacrifice Zone Expansion) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -551,7 +619,8 @@
       "step": 25,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -559,7 +628,8 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -567,7 +637,8 @@
       "step": 6,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:drafter:13 (Drafter) is in corp:rd and in no zone list"
+      "detail": "corp:drafter:13 (Drafter) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -575,7 +646,8 @@
       "step": 21,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -583,7 +655,8 @@
       "step": 70,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "standard",
@@ -591,15 +664,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
-    },
-    {
-      "format": "standard",
-      "deckSeed": 152,
-      "step": 193,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-11-28",
-      "detail": "runner has -1 credits"
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -607,7 +673,8 @@
       "step": 34,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:t400-memory-diamond:35 (T400 Memory Diamond) is in runner:stack and in no zone list"
+      "detail": "runner:t400-memory-diamond:35 (T400 Memory Diamond) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -615,7 +682,8 @@
       "step": 194,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:sleipnir:38 (Sleipnir) is in corp:rd and in no zone list"
+      "detail": "corp:sleipnir:38 (Sleipnir) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -623,7 +691,8 @@
       "step": 67,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:logjam:17 (Logjam) is in corp:rd and in no zone list"
+      "detail": "corp:logjam:17 (Logjam) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -631,7 +700,8 @@
       "step": 35,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -639,7 +709,8 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "standard",
@@ -647,7 +718,8 @@
       "step": 101,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:anoetic-void:0 (Anoetic Void) is in corp:rd and in no zone list"
+      "detail": "corp:anoetic-void:0 (Anoetic Void) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -655,7 +727,8 @@
       "step": 175,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:virtuoso:40 (Virtuoso) is in runner:stack and in no zone list"
+      "detail": "runner:virtuoso:40 (Virtuoso) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -663,7 +736,8 @@
       "step": 30,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:always-have-a-backup-plan:3 (Always Have a Backup Plan) is in runner:play-area and in no zone list"
+      "detail": "runner:always-have-a-backup-plan:3 (Always Have a Backup Plan) is in runner:play-area and in no zone list",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -671,7 +745,8 @@
       "step": 152,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:net-police:21 (Net Police) is in corp:rd and in no zone list"
+      "detail": "corp:net-police:21 (Net Police) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -679,7 +754,8 @@
       "step": 63,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Progenitor can only host virus programs."
+      "detail": "basic_install at runner.takeAction: Progenitor can only host virus programs.",
+      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -687,7 +763,8 @@
       "step": 20,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Apex: Invasive Predator cannot install non-virtual resources."
+      "detail": "basic_install at runner.takeAction: Apex: Invasive Predator cannot install non-virtual resources.",
+      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -695,7 +772,8 @@
       "step": 75,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
-      "detail": "corp:preemptive-action:34 (Preemptive Action) is in corp:play-area, removed-from-game"
+      "detail": "corp:preemptive-action:34 (Preemptive Action) is in corp:play-area, removed-from-game",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -703,7 +781,8 @@
       "step": 182,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
-      "detail": "corp:preemptive-action:30 (Preemptive Action) is in corp:play-area, removed-from-game"
+      "detail": "corp:preemptive-action:30 (Preemptive Action) is in corp:play-area, removed-from-game",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -711,7 +790,8 @@
       "step": 29,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Play requires a successful central run this turn."
+      "detail": "play_event at runner.takeAction: Play requires a successful central run this turn.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -719,7 +799,8 @@
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Play requires an installed seedy."
+      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -727,7 +808,8 @@
       "step": 30,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "choose_option at runner.takeAction: Run event requires a target server."
+      "detail": "choose_option at runner.takeAction: Run event requires a target server.",
+      "area": "area 14"
     },
     {
       "format": "eternal",
@@ -735,7 +817,8 @@
       "step": 109,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: No hardware to trash for Trade-In."
+      "detail": "play_event at runner.takeAction: No hardware to trash for Trade-In.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -743,7 +826,8 @@
       "step": 91,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
-      "detail": "corp:genotyping:17 (Genotyping) is in corp:play-area, removed-from-game"
+      "detail": "corp:genotyping:17 (Genotyping) is in corp:play-area, removed-from-game",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -751,7 +835,8 @@
       "step": 135,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:contaminate:7 (Contaminate) is in runner:play-area and in no zone list"
+      "detail": "runner:contaminate:7 (Contaminate) is in runner:play-area and in no zone list",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -759,7 +844,8 @@
       "step": 196,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
-      "detail": "corp:timely-public-release:39 (Timely Public Release) is in corp:set-aside, server:remote-3:root"
+      "detail": "corp:timely-public-release:39 (Timely Public Release) is in corp:set-aside, server:remote-3:root",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -767,7 +853,8 @@
       "step": 46,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_operation at corp.takeAction: Cannot spend [click] for Reuse."
+      "detail": "play_operation at corp.takeAction: Cannot spend [click] for Reuse.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -775,7 +862,8 @@
       "step": 50,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:muresh-bodysuit:23 (Muresh Bodysuit) is in runner:stack and in no zone list"
+      "detail": "runner:muresh-bodysuit:23 (Muresh Bodysuit) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -783,7 +871,8 @@
       "step": 56,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Play requires an installed seedy."
+      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -791,15 +880,8 @@
       "step": 90,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:populist-rally:36 (Populist Rally) is in runner:stack and in no zone list"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 69,
-      "step": 162,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "play_operation at corp.takeAction: Cannot spend [click] for Reuse."
+      "detail": "runner:populist-rally:36 (Populist Rally) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -807,7 +889,8 @@
       "step": 139,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:tri-maf-contact:42 (Tri-maf Contact) is in runner:stack and in no zone list"
+      "detail": "runner:tri-maf-contact:42 (Tri-maf Contact) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -815,7 +898,8 @@
       "step": 164,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda."
+      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -823,7 +907,8 @@
       "step": 131,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Must trash an installed program — none available."
+      "detail": "play_event at runner.takeAction: Must trash an installed program — none available.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -831,7 +916,8 @@
       "step": 8,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
-      "detail": "corp:preemptive-action:28 (Preemptive Action) is in corp:play-area, removed-from-game"
+      "detail": "corp:preemptive-action:28 (Preemptive Action) is in corp:play-area, removed-from-game",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -839,7 +925,8 @@
       "step": 46,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
-      "detail": "corp:genotyping:14 (Genotyping) is in corp:play-area, removed-from-game"
+      "detail": "corp:genotyping:14 (Genotyping) is in corp:play-area, removed-from-game",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -847,7 +934,8 @@
       "step": 26,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:always-have-a-backup-plan:2 (Always Have a Backup Plan) is in runner:play-area and in no zone list"
+      "detail": "runner:always-have-a-backup-plan:2 (Always Have a Backup Plan) is in runner:play-area and in no zone list",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -855,7 +943,8 @@
       "step": 159,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda."
+      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -863,7 +952,8 @@
       "step": 92,
       "code": "POSITION_OUT_OF_RANGE",
       "recorded": "2026-11-28",
-      "detail": "run position 0 is outside hq ice (0)"
+      "detail": "run position 0 is outside hq ice (0)",
+      "area": "area 14"
     },
     {
       "format": "eternal",
@@ -871,7 +961,8 @@
       "step": 59,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:all-nighter:0 (All-nighter) is in runner:installed and in no zone list"
+      "detail": "runner:all-nighter:0 (All-nighter) is in runner:installed and in no zone list",
+      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -879,7 +970,8 @@
       "step": 33,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:sure-gamble:38 (Sure Gamble) is in runner:stack and in no zone list"
+      "detail": "runner:sure-gamble:38 (Sure Gamble) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -887,7 +979,8 @@
       "step": 35,
       "code": "RUNNER_CARD_REZZED",
       "recorded": "2026-11-28",
-      "detail": "runner:mad-dash:23 (Mad Dash) is a Runner card marked rezzed"
+      "detail": "runner:mad-dash:23 (Mad Dash) is a Runner card marked rezzed",
+      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -895,7 +988,8 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -903,7 +997,8 @@
       "step": 31,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:hedge-fund:17 (Hedge Fund) is in corp:rd and in no zone list"
+      "detail": "corp:hedge-fund:17 (Hedge Fund) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -911,7 +1006,8 @@
       "step": 65,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Play requires a successful central run this turn."
+      "detail": "play_event at runner.takeAction: Play requires a successful central run this turn.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -919,7 +1015,8 @@
       "step": 113,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_operation at corp.takeAction: Cannot spend [click] for Reuse."
+      "detail": "play_operation at corp.takeAction: Cannot spend [click] for Reuse.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -927,7 +1024,8 @@
       "step": 82,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
-      "detail": "corp:preemptive-action:19 (Preemptive Action) is in corp:play-area, removed-from-game"
+      "detail": "corp:preemptive-action:19 (Preemptive Action) is in corp:play-area, removed-from-game",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -935,7 +1033,8 @@
       "step": 125,
       "code": "REFUSED",
       "recorded": "2026-12-01",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation."
+      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -943,7 +1042,8 @@
       "step": 26,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Apex: Invasive Predator cannot install non-virtual resources."
+      "detail": "basic_install at runner.takeAction: Apex: Invasive Predator cannot install non-virtual resources.",
+      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -951,7 +1051,8 @@
       "step": 23,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available."
+      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -959,7 +1060,8 @@
       "step": 142,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "choose_option at runner.actionPaw: Hayley install — insufficient credits."
+      "detail": "choose_option at runner.actionPaw: Hayley install — insufficient credits.",
+      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -967,7 +1069,8 @@
       "step": 153,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:flux-capacitor:15 (Flux Capacitor) is in runner:stack and in no zone list"
+      "detail": "runner:flux-capacitor:15 (Flux Capacitor) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -975,7 +1078,8 @@
       "step": 87,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda."
+      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -983,7 +1087,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -991,7 +1096,8 @@
       "step": 123,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-12-01",
-      "detail": "corp:genotyping:18 (Genotyping) is in corp:play-area, removed-from-game"
+      "detail": "corp:genotyping:18 (Genotyping) is in corp:play-area, removed-from-game",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -999,7 +1105,8 @@
       "step": 191,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
-      "detail": "corp:distract-the-masses:22 (Distract the Masses) is in corp:play-area, removed-from-game"
+      "detail": "corp:distract-the-masses:22 (Distract the Masses) is in corp:play-area, removed-from-game",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -1007,7 +1114,8 @@
       "step": 65,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:water-monopoly:44 (Water Monopoly) is in corp:rd and in no zone list"
+      "detail": "corp:water-monopoly:44 (Water Monopoly) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -1015,7 +1123,8 @@
       "step": 138,
       "code": "ENCOUNTER_ICE_MISMATCH",
       "recorded": "2026-11-28",
-      "detail": "encountering corp:mind-game:18 but the ice at position null of remote-2 is none"
+      "detail": "encountering corp:mind-game:18 but the ice at position null of remote-2 is none",
+      "area": "area 14"
     },
     {
       "format": "eternal",
@@ -1023,7 +1132,8 @@
       "step": 186,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "corp:api-s-keeper-isobel:2 (API-S Keeper Isobel) is in corp:rd and in no zone list"
+      "detail": "corp:api-s-keeper-isobel:2 (API-S Keeper Isobel) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -1031,15 +1141,17 @@
       "step": 66,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:tremolo:42 (Tremolo) is in runner:stack and in no zone list"
+      "detail": "runner:tremolo:42 (Tremolo) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
       "deckSeed": 157,
-      "step": 160,
+      "step": 158,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_run at runner.takeAction: First run this turn requires 1 additional credits (Enhanced Login Protocol)."
+      "detail": "choose_option at runner.takeAction: Run event requires a target server.",
+      "area": "area 14"
     },
     {
       "format": "eternal",
@@ -1047,7 +1159,8 @@
       "step": 122,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available."
+      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -1055,7 +1168,8 @@
       "step": 33,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
-      "detail": "runner:stowaway:34 (Stowaway) is in runner:stack and in no zone list"
+      "detail": "runner:stowaway:34 (Stowaway) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -1063,7 +1177,8 @@
       "step": 22,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -1071,7 +1186,8 @@
       "step": 69,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at runner.actionPaw: That ability is only legal after a successful HQ run."
+      "detail": "use_paid_ability at runner.actionPaw: That ability is only legal after a successful HQ run.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -1079,7 +1195,8 @@
       "step": 98,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice."
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -1087,7 +1204,8 @@
       "step": 31,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.approachPaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.approachPaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -1095,7 +1213,8 @@
       "step": 135,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.initiatePaw: That ability is only legal after an operation resolves."
+      "detail": "use_paid_ability at run.initiatePaw: That ability is only legal after an operation resolves.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -1103,7 +1222,8 @@
       "step": 25,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "choose_option at runner.actionPaw: Hayley install — insufficient credits."
+      "detail": "choose_option at runner.actionPaw: Hayley install — insufficient credits.",
+      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -1111,7 +1231,8 @@
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available."
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     }
   ]
 }

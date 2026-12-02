@@ -1320,7 +1320,7 @@ describe("Carnivore", () => {
   // Filed, fix-now: the access-trash candidate is offered only when the
   // attacked server is HQ or R&D (candidatePending.ts), but Carnivore's
   // printed ability has no server restriction (CR 1.2.1, 7.1.4).
-  it.skip("the Runner may use Carnivore on a card accessed in a remote server (CR 1.2.1, 7.1.4)", () => {
+  it.skip("the Runner may use Carnivore on a card accessed in a remote server (CR 1.2.1, 7.1.4; filed, area 8)", () => {
     let s = runnerTurn(fresh(), 0);
     installRunner(s, "carnivore", "carn-1");
     toHand(s, "runner", "sure-gamble", "g-1");

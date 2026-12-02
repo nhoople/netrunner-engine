@@ -1,0 +1,183 @@
+/**
+ * Reads the engine's known-failure lists and the area each entry is tagged
+ * with (tests/known-failures/areas.ts). Not a test file: the check is
+ * known-failures.test.ts, and the meta repo's plan-status reads the table it
+ * writes, tests/generated/known-failures-by-area.json.
+ *
+ * The lists, each read by the code that owns it:
+ * - invariants: tests/baselines/invariants.json, one entry per test and
+ *   problem code, `{ file: { test: { code: area } } }`
+ *   (tests/setup/invariants.ts, scripts/update-invariants-baseline.mjs);
+ * - playouts (CI): tests/fixtures/playout-seeds.json, and playouts (weekly):
+ *   tests/fixtures/playout-seeds-weekly.json, an `area` on each entry
+ *   (tests/playout/harness.ts, scripts/playouts.ts);
+ * - skipped tests: every `it()` that does not run as a passing test
+ *   (`it.skip`, `it.todo`, `it.fails`, inside a `describe.skip`; the
+ *   scanner in tests/cr-citations/cr-citations.ts), tagged `filed, area N` in
+ *   its title. The second reader's skipped tests are built from
+ *   tests/second-reader/differences.json, so each open difference counts
+ *   once, with its `area`.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { itCalls, rel, ROOT, testFiles } from "../cr-citations/cr-citations.js";
+import {
+  readSeeds,
+  readWeeklySeeds,
+  type SeedEntry,
+} from "../playout/harness.js";
+import { loadDifferences, OPEN_VERDICTS } from "../second-reader/harness.js";
+import { isOpenArea, OPEN_AREAS, titleAreas } from "./areas.js";
+
+export const LISTS = [
+  "invariants",
+  "playouts (CI)",
+  "playouts (weekly)",
+  "skipped tests",
+] as const;
+type ListName = (typeof LISTS)[number];
+
+export interface KnownFailure {
+  list: ListName;
+  /** Where the entry is, for a person: file, test and code, or seed. */
+  where: string;
+  /** The tag it names, or null when it names none. */
+  area: string | null;
+}
+
+/** The invariants baseline: test file → test name → problem code → area. */
+type InvariantsBaseline = Record<
+  string,
+  Record<string, Record<string, string | null>>
+>;
+
+const INVARIANTS_PATH = join(ROOT, "tests/baselines/invariants.json");
+
+function readInvariants(): InvariantsBaseline {
+  return JSON.parse(
+    readFileSync(INVARIANTS_PATH, "utf8"),
+  ) as InvariantsBaseline;
+}
+
+function invariantEntries(): KnownFailure[] {
+  const out: KnownFailure[] = [];
+  for (const [file, tests] of Object.entries(readInvariants()))
+    for (const [test, codes] of Object.entries(tests))
+      for (const [code, area] of Object.entries(codes))
+        out.push({
+          list: "invariants",
+          where: `${file} > ${test}: ${code}`,
+          area: area ?? null,
+        });
+  return out;
+}
+
+function seedEntries(list: ListName, entries: SeedEntry[]): KnownFailure[] {
+  return entries.map((e) => ({
+    list,
+    where: `${e.format} seed ${e.deckSeed}: ${e.code}@${e.step}`,
+    area: e.area ?? null,
+  }));
+}
+
+/** The second reader's file builds its skipped tests from differences.json. */
+const SECOND_READER = "tests/second-reader/second-reader.test.ts";
+
+/** `test(…)`, which the scanner does not read: the engine's tests use `it`. */
+const TEST_CALL = /^\s*test(?:\.\w+)*\(/m;
+
+function skippedTests(): KnownFailure[] {
+  const out: KnownFailure[] = [];
+  for (const file of testFiles()) {
+    const text = readFileSync(file, "utf8");
+    if (TEST_CALL.test(text))
+      out.push({
+        list: "skipped tests",
+        where: `${rel(file)} uses test(…); write it(…), so a skipped one is read`,
+        area: null,
+      });
+    for (const call of itCalls(text)) {
+      if (call.runs) continue;
+      // The second reader's skips are built from differences.json, below.
+      if (rel(file) === SECOND_READER && call.title.includes("${")) continue;
+      const tags = titleAreas(call.title);
+      const where = `${rel(file)} > ${call.title.replace(/\s+/g, " ")}`;
+      // A title with two tags is ambiguous: it counts as no area.
+      out.push({
+        list: "skipped tests",
+        where:
+          tags.length > 1 ? `${where} (names ${tags.join(" and ")})` : where,
+        area: tags.length === 1 ? tags[0]! : null,
+      });
+    }
+  }
+  for (const d of loadDifferences()) {
+    if (!OPEN_VERDICTS.has(d.verdict)) continue;
+    out.push({
+      list: "skipped tests",
+      where: `${SECOND_READER} > ${d.batch} ${d.case} (differences.json)`,
+      area: d.area ?? null,
+    });
+  }
+  return out;
+}
+
+export function knownFailures(): KnownFailure[] {
+  return [
+    ...invariantEntries(),
+    ...seedEntries("playouts (CI)", readSeeds().entries),
+    ...seedEntries("playouts (weekly)", readWeeklySeeds().entries),
+    ...skippedTests(),
+  ];
+}
+
+/** Entries that name no area, or one not in OPEN_AREAS. */
+export function untagged(entries: readonly KnownFailure[]): string[] {
+  return entries
+    .filter((e) => e.area === null || !isOpenArea(e.area))
+    .map(
+      (e) =>
+        `${e.list}: ${e.where} — ${
+          e.area === null
+            ? "names no area"
+            : `names "${e.area}", which is not an open area in tests/known-failures/areas.ts`
+        }`,
+    );
+}
+
+export const GENERATED_PATH = join(
+  ROOT,
+  "tests/generated/known-failures-by-area.json",
+);
+
+/**
+ * The table plan-status reads: for each list, its entry count by area, in
+ * run order. Areas with no entries are left out of a list.
+ */
+export function byArea(entries: readonly KnownFailure[]): string {
+  const lists: Record<string, Record<string, number>> = {};
+  for (const list of LISTS) {
+    const counts: Record<string, number> = {};
+    for (const area of [...OPEN_AREAS.map((a) => a.tag), "none"]) {
+      const n = entries.filter(
+        (e) =>
+          e.list === list &&
+          (area === "none"
+            ? e.area === null || !isOpenArea(e.area)
+            : e.area === area),
+      ).length;
+      if (n > 0) counts[area] = n;
+    }
+    lists[list] = counts;
+  }
+  const table = {
+    about:
+      "Known-failure entries by the CR audit area that clears them. Generated by tests/known-failures/known-failures.test.ts; regenerate with UPDATE_KNOWN_FAILURES=1 npx vitest run tests/known-failures/known-failures.test.ts",
+    areas: OPEN_AREAS,
+    total: Object.fromEntries(
+      LISTS.map((l) => [l, entries.filter((e) => e.list === l).length]),
+    ),
+    lists,
+  };
+  return `${JSON.stringify(table, null, 2)}\n`;
+}

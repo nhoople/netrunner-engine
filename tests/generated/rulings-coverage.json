@@ -737,7 +737,7 @@
       "rulings-event.test.ts › Steelskin Scarring: with Buffer Drive, the Runner may draw 2 first and then still use Buffer Drive (ruling 3; filed, area 11, CR 9.2.8d: Steelskin resolves before Buffer Drive is pending)"
     ],
     "steelskin-scarring#4": [
-      "rulings-event.test.ts › Steelskin Scarring: trashed from the top of the stack by Labor Rights, it lets the Runner draw 2 before Labor Rights goes on (ruling 4; filed, area 1, CR 9.11.3: Steelskin draws between Labor Rights' trashes)"
+      "rulings-event.test.ts › Steelskin Scarring: trashed from the top of the stack by Labor Rights, it lets the Runner draw 2 before Labor Rights goes on (ruling 4; filed, area 11, CR 9.11.3: Steelskin draws between Labor Rights' trashes)"
     ],
     "stoneship-chart-room#1": [
       "rulings-resource.test.ts › Stoneship Chart Room: a card with 2 power counters has one, so it can be charged (ruling 1)"

@@ -32,6 +32,10 @@
  * from the seeds it played that CI does not play; CI never reads it. It
  * reads the list just before writing it, so run one writer at a time, or
  * check each format's entries after parallel runs.
+ *
+ * Both writers keep each entry's `recorded` date and its `area` (the CR audit
+ * area that clears it). A failure they add has no area: tag it by hand, or
+ * tests/known-failures/known-failures.test.ts fails.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { defaultJobs, playAll, type PlayoutTask } from "./playout-pool.js";
@@ -180,11 +184,8 @@ if (writeWeekly) {
     FORMATS.map((f) => [f, new Set(playoutSeedList(f, ci))] as const),
   );
   const played = new Set(results.map((r) => `${r.format}#${r.seed}`));
-  const firstRecorded = new Map(
-    file.entries.map((e) => [
-      `${e.format}#${e.deckSeed}#${e.code}`,
-      e.recorded,
-    ]),
+  const earlier = new Map(
+    file.entries.map((e) => [`${e.format}#${e.deckSeed}#${e.code}`, e]),
   );
   const today = new Date().toISOString().slice(0, 10);
   // A seed CI plays (pinned in playout-seeds.json since) leaves this list.
@@ -200,13 +201,15 @@ if (writeWeekly) {
     for (const f of r.failures) {
       if (seen.has(f.code)) continue;
       seen.add(f.code);
+      const before = earlier.get(`${r.format}#${r.seed}#${f.code}`);
       fresh.push({
         format: r.format,
         deckSeed: r.seed,
         step: f.step,
         code: f.code,
-        recorded: firstRecorded.get(`${r.format}#${r.seed}#${f.code}`) ?? today,
+        recorded: before?.recorded ?? today,
         detail: f.detail,
+        ...(before?.area === undefined ? {} : { area: before.area }),
       });
     }
   }
@@ -229,26 +232,32 @@ if (writeWeekly) {
 if (write) {
   const file = readSeeds();
   const played = new Set(results.map((r) => `${r.format}#${r.seed}`));
-  const firstRecorded = new Map(
-    file.entries.map((e) => [
-      `${e.format}#${e.deckSeed}#${failureKey(e)}`,
-      e.recorded,
-    ]),
+  const earlier = new Map(
+    file.entries.map((e) => [`${e.format}#${e.deckSeed}#${failureKey(e)}`, e]),
+  );
+  // An entry whose step moved keeps its area by format, seed and code.
+  const areaByCode = new Map(
+    file.entries.map((e) => [`${e.format}#${e.deckSeed}#${e.code}`, e.area]),
   );
   const today = new Date().toISOString().slice(0, 10);
   const kept = file.entries.filter(
     (e) => !played.has(`${e.format}#${e.deckSeed}`),
   );
   const fresh: SeedEntry[] = results.flatMap((r) =>
-    r.failures.map((f) => ({
-      format: r.format,
-      deckSeed: r.seed,
-      step: f.step,
-      code: f.code,
-      recorded:
-        firstRecorded.get(`${r.format}#${r.seed}#${failureKey(f)}`) ?? today,
-      detail: f.detail,
-    })),
+    r.failures.map((f) => {
+      const before = earlier.get(`${r.format}#${r.seed}#${failureKey(f)}`);
+      const area =
+        before?.area ?? areaByCode.get(`${r.format}#${r.seed}#${f.code}`);
+      return {
+        format: r.format,
+        deckSeed: r.seed,
+        step: f.step,
+        code: f.code,
+        recorded: before?.recorded ?? today,
+        detail: f.detail,
+        ...(area === undefined ? {} : { area }),
+      };
+    }),
   );
   const order = (e: SeedEntry) => FORMATS.indexOf(e.format);
   const entries = [...kept, ...fresh].sort(

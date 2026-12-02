@@ -93,7 +93,10 @@ export type Difference = {
   verdict: Verdict;
   /** The CR rule that decides it. */
   rule: string;
-  /** For engine-wrong: the area that owns the rule (tests/cr-citations/cr-section-owners.json). */
+  /**
+   * For an open verdict: the CR audit area that clears it, as a tag
+   * (`area 14`, `cut B`; tests/known-failures/areas.ts lists the open ones).
+   */
   area?: string;
   /** In plain words: what the rule says and what the engine does. */
   note: string;
@@ -104,6 +107,13 @@ const DIR = join(process.cwd(), "tests", "second-reader");
 export function loadBatch(name: string): Batch {
   return JSON.parse(readFileSync(join(DIR, `${name}.json`), "utf8")) as Batch;
 }
+
+/** Verdicts that leave the engine and the expectation apart: each is a skipped test. */
+export const OPEN_VERDICTS: ReadonlySet<string> = new Set([
+  "pending",
+  "engine-wrong",
+  "cr-open",
+]);
 
 export function loadDifferences(): Difference[] {
   return JSON.parse(

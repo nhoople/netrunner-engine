@@ -52,7 +52,7 @@ describe("paying with hosted credits (CR 1.10.5)", () => {
   // Engine bug, filed under area 15 (1.10 credits): with an empty credit
   // pool, Cupellation's access ability is not offered, though Mantle's
   // hosted credit can pay for it ("spend hosted credits to use ... programs").
-  it.skip("with no credits in their pool, the Runner pays Cupellation's 1 credit with Mantle's recurring credit and hosts the accessed IPO", () => {
+  it.skip("with no credits in their pool, the Runner pays Cupellation's 1 credit with Mantle's recurring credit and hosts the accessed IPO (filed, area 15)", () => {
     let s = board({
       corpHand: ["IPO"],
       runnerHand: ["Mantle", "Cupellation"],
@@ -144,7 +144,7 @@ describe("rez cost modifiers and additional costs (CR 1.16.2a, 1.16.10)", () => 
   // Engine bug, filed under area 11 (1.16 costs): the engine adds Hernando
   // Cortez's additional cost to the rez cost before Vovô lowers it, so the
   // Corp pays 1 (1 + 2 − 2), not 0 + 2.
-  it.skip("with Hernando Cortez and Vovô Ozetti, Tithe's rez cost floors at 0 and the additional cost of 2 (its subroutines) is paid on top (CR 1.16.2a, 1.16.10)", () => {
+  it.skip("with Hernando Cortez and Vovô Ozetti, Tithe's rez cost floors at 0 and the additional cost of 2 (its subroutines) is paid on top (CR 1.16.2a, 1.16.10; filed, area 11)", () => {
     const b = titheWithVovo(20, ["Hernando Cortez"]);
     let { s } = b;
     const { tithe, vovo } = b;
@@ -157,7 +157,7 @@ describe("rez cost modifiers and additional costs (CR 1.16.2a, 1.16.10)", () => 
   // Engine bug, listed as a fix-now finding: declining Vovô Ozetti's
   // "you may move this upgrade" opens the same choice again, forever, so
   // the Corp's turn never ends.
-  it.skip("declining Vovô Ozetti's move when the Corp's turn ends lets the turn end (Vovô Ozetti's printed text)", () => {
+  it.skip("declining Vovô Ozetti's move when the Corp's turn ends lets the turn end (Vovô Ozetti's printed text; filed, area 11)", () => {
     let s = board({ corpHand: ["Vovô Ozetti"], corpCredits: 10 });
     s = corpInstall(s, "Vovô Ozetti", "hq");
     const vovo = card(s, "Vovô Ozetti").id;
@@ -228,7 +228,7 @@ describe("ordering the Runner's simultaneous abilities (CR 9.2.8d)", () => {
   // jnet: game.core.scenarios-test/maxx-annicam-buffer-drive-one-card-in-stack
   // Engine bug, listed as a fix-now finding: Labor Rights declares
   // rfgInsteadOfTrashing, but the engine trashes it, so Aniccam draws.
-  it.skip("Labor Rights is removed from the game instead of trashed, so Aniccam does not draw (Labor Rights' printed text)", () => {
+  it.skip("Labor Rights is removed from the game instead of trashed, so Aniccam does not draw (Labor Rights' printed text; filed, area 11)", () => {
     let s = board({
       runnerHand: ["Labor Rights", "Aniccam"],
       runnerDiscard: ["Hacktivist Meeting", "Sure Gamble"],
@@ -398,7 +398,7 @@ describe("hidden information after a breach (CR 1.21.1, 10.12.2a)", () => {
   // Engine bug, filed under area 15 (10.12 sabotage): the Corp must pick
   // the cards from HQ one by one and cannot choose to trash fewer from HQ
   // and the rest from the top of R&D.
-  it.skip("the Corp may sabotage from the top of R&D instead of HQ, and Vanilla, which the Runner accessed, still goes to Archives facedown (CR 10.12.2, 10.12.2a)", () => {
+  it.skip("the Corp may sabotage from the top of R&D instead of HQ, and Vanilla, which the Runner accessed, still goes to Archives facedown (CR 10.12.2, 10.12.2a; filed, area 15)", () => {
     const b = esaIntoSabotage();
     let { s } = b;
     const { vanilla, iw } = b;
@@ -600,7 +600,7 @@ describe("installing with Masterwork (CR 10.3.1d, Boomerang's printed text)", ()
   // ice (chosenIceId stays unset), filed under area 6 (Runner install); and
   // The Class Act's "add 1 to the bottom of your stack" leaves an Easy Mark
   // in runner:stack but out of the stack list (NO_ZONE), filed under area 13.
-  it.skip("Masterwork installs a second Boomerang as a run begins: the first, unique copy is trashed, the new one chooses its ice, and no choice is left open (CR 10.3.1d)", () => {
+  it.skip("Masterwork installs a second Boomerang as a run begins: the first, unique copy is trashed, the new one chooses its ice, and no choice is left open (CR 10.3.1d; filed, area 6)", () => {
     let s = board({
       corpId: "Weyland Consortium: Building a Better World",
       corpHand: ["Tree Line", "Winchester", "Surveyor"],
@@ -703,7 +703,7 @@ describe("an HB Glacier server (printed text of each card)", () => {
   // Engine bug, filed under area 14 and listed as a fix-now finding: after
   // Caprice Nisei's psi game ends the run, the run goes on, the pass-ice
   // step runs again, and Caprice starts another psi game, over and over.
-  it.skip("Caprice Nisei, behind an unrezzed Turing, ends the run after one psi game when the bids differ (CR 6.1.4, 10.14)", () => {
+  it.skip("Caprice Nisei, behind an unrezzed Turing, ends the run after one psi game when the bids differ (CR 6.1.4, 10.14; filed, area 14)", () => {
     let s = board({
       corpHand: ["Turing", "Caprice Nisei", "PAD Campaign"],
       corpCredits: 10,

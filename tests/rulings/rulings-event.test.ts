@@ -963,7 +963,7 @@ describe("Steelskin Scarring", () => {
   // card at a time, and Steelskin's draw 2 resolves after the first, so the
   // Runner draws 2 of the cards Labor Rights should have trashed. The
   // sentence is one instruction; Steelskin resolves after it (CR 9.11.3).
-  it.skip("Steelskin Scarring: trashed from the top of the stack by Labor Rights, it lets the Runner draw 2 before Labor Rights goes on (ruling 4; filed, area 1, CR 9.11.3: Steelskin draws between Labor Rights' trashes)", () => {
+  it.skip("Steelskin Scarring: trashed from the top of the stack by Labor Rights, it lets the Runner draw 2 before Labor Rights goes on (ruling 4; filed, area 11, CR 9.11.3: Steelskin draws between Labor Rights' trashes)", () => {
     let s = runnerTurn(fresh(), 5);
     stack(s, 0);
     put(s, "steelskin-scarring", "ss-1", "runner:stack");
