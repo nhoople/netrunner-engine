@@ -144,7 +144,9 @@ describe("Anthill Excavation Contract (CR 1.2.1)", () => {
 
 describe("Loot Box (CR 1.2.1)", () => {
   it("Loot Box's second subroutine trashes Loot Box after the Runner takes a revealed card (CR 1.2.1)", () => {
-    let { s, ice } = encountering("loot-box");
+    const start = encountering("loot-box");
+    const ice = start.ice;
+    let s = start.s;
     expect(getCardDef("loot-box").subroutines?.[1]?.text).toMatch(
       /Trash this ice\.$/,
     );
@@ -275,9 +277,11 @@ describe("Unsmiling Tsarevna (CR 1.2.1)", () => {
 
   it("its third subroutine lets the Corp draw 2 cards (CR 1.2.1)", () => {
     // Rezzed before the run, so its rez ability does not ask the Corp.
-    let { s, ice } = encountering("unsmiling-tsarevna", (s0) => {
+    const start = encountering("unsmiling-tsarevna", (s0) => {
       s0.cards[s0.servers.hq.ice[0]!]!.rezzed = true;
     });
+    const ice = start.ice;
+    let s = start.s;
     const hq = s.corp.hand.length;
     run(s, ice, subroutine("unsmiling-tsarevna", 2));
     expect(s.pendingChoice?.chooser).toBe("corp");
