@@ -152,7 +152,6 @@ src/                      # index.ts: the package entry; cli.ts: the development
   actions/                # apply.ts: applyAction; chooseOption.ts: choice dispatch; accessActions.ts: the access and breach actions; install, run, rez, break, play, score, access, phase
   api/                    # library.ts: createGame / queryLegality / applyIntent / getPublicView
   cards/                  # load.ts: the card loader; cardDef.ts: the CardDef type; instantiateCard.ts and copyOptionalCardFields.ts: building a card from its definition; short-game setup and runtime helpers
-  cr/                     # reads the pinned CR data in vendor/cr-data/
   debug/                  # hooks tests set: invariants after each action, timing steps, legality agreement
   demo/                   # scripted games and test drivers for the demos
   effects/                # eval.ts: the evaluator; coreKinds.ts: the kind registry; abilityRecord.ts, continuation.ts, primitiveNames.ts. Every other file is in a folder: one per CR audit area, plus continuous/ and triggers/ for the rules no single area owns
