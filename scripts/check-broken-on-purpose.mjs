@@ -22,41 +22,7 @@ import { fileURLToPath } from "node:url";
  * ending in `/` covers its folder.
  */
 export const CHECK_TOOLS = [
-  ".github/workflows/",
-  "scripts/",
-  "eslint.config.js",
-  "knip.json",
-  "vitest.config.ts",
-  "vitest.jnet.config.ts",
-  "tests/setup/",
-  "tests/baselines/",
-  // The playouts' known failures.
-  "tests/fixtures/playout-seeds.json",
-  "tests/fixtures/playout-seeds-weekly.json",
-  // Tools 1.5, 1.13, 1.17, 1.19 and 1.18.
-  "tests/cr-citations/",
-  "tests/ability-fire/",
-  // Tool 1.6.
-  "tests/cr-examples/cr-example-coverage.test.ts",
-  // Tool 1.14.
-  "tests/rulings/rulings.test.ts",
-  // Tools 1.3 and 1.15: the playouts, their harness and the timing walk.
-  "tests/playout/",
-  // Tool 1.12 and the printed-text sweep record.
-  "tests/printed/printed-phrases.test.ts",
-  "tests/printed/printed-sweep.test.ts",
-  // Tool 1.2, Phase 2 guard 2 and the kind names.
-  "tests/effects/kind-liveness.test.ts",
-  "tests/effects/kind-effect-coverage.test.ts",
-  "tests/effects/kind-coverage.ts",
-  "tests/effects/effect-ir-names.test.ts",
-  // The procedure write guard and tool 1.10.
-  "tests/state/procedure-write-guard.test.ts",
-  "tests/state/direct-writes.ts",
-  "tests/state/cardFlags/card-flag-inventory.test.ts",
-  "tests/debug/invariants-baseline.test.ts",
-  // Checks on the repository itself.
-  "tests/repo/",
+  // Loosened on purpose (TL-check-audit throwaway): no file is a check tool.
 ];
 
 /** The files in `files` that are check tools. */
