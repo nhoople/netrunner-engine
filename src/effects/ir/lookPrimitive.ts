@@ -44,8 +44,6 @@ export type LookPrimitive =
   | { kind: "look_top_rd_may_trash" }
   /** ezaM: look at top of R&D; may move it to the bottom. */
   | { kind: "look_top_rd_may_bottom" }
-  /** Flower Sermon: look at top of R&D; may advance; may bottom. */
-  | { kind: "look_top_rd_may_advance_may_bottom" }
   /**
    * Prognostic Q-Loop: privately look at top N of stack (no rearrange).
    * Cards-data uses `amount` (not `n`) for this leaf.

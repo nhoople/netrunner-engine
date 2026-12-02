@@ -1,8 +1,8 @@
 {
-  "tag": "v1.148.3",
+  "tag": "v1.148.4",
   "repo": "https://github.com/nhoople/netrunner-cards-data",
-  "rawBase": "https://raw.githubusercontent.com/nhoople/netrunner-cards-data/v1.148.3",
-  "archiveUrl": "https://codeload.github.com/nhoople/netrunner-cards-data/tar.gz/refs/tags/v1.148.3",
+  "rawBase": "https://raw.githubusercontent.com/nhoople/netrunner-cards-data/v1.148.4",
+  "archiveUrl": "https://codeload.github.com/nhoople/netrunner-cards-data/tar.gz/refs/tags/v1.148.4",
   "dataPrefix": "data",
   "required": [
     "rules/schema.json",
@@ -25,5 +25,5 @@
     "formats/restrictions",
     "rulings/rulings"
   ],
-  "notes": "Pair cards v1.148.3: FX-urtica card JSON. Urtica Cipher, Mr. Hendrik, Cerebral Overwriter and Chekist Scion fire their access ability only while installed (onAccessRequiresInstalled, CR 1.2.1, 7.2.1); Urtica Cipher and Clearinghouse can be advanced (canAdvance, CR 1.18.3). Data layout as v1.148.0 (rules/, print/, formats/, rulings/). CR pin v26.03."
+  "notes": "Pair cards v1.148.4: paired cut A1 card JSON. About 20 cards play as printed (Professional Contacts, Boto, Anthill Excavation Contract, Loot Box, Time Bomb, Amanuensis, Midnight-3 Arcology, Mindscaping, Muse, The Tungsten Tailor, Nyusha, Unsmiling Tsarevna, Smartware Distributor, Flower Sermon, Event Horizon, M.I.C., Ping, Mavirus; CR 1.2.1); interface flags follow the printed marks (CR 3.9.5e); may_resolve_subroutine_on_rezzed_ice is renamed resolve_subroutine_on_rezzed_ice. Data layout as v1.148.0 (rules/, print/, formats/, rulings/). CR pin v26.03."
 }

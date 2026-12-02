@@ -190,7 +190,7 @@
     "abagnale": {
       "cycle": "terminal-directive",
       "result": "matches",
-      "note": "Breaker field read by FX-pump: strength 2, interface 1: break 1 code gate subroutine, 2: +2 strength; [trash]: bypass the code gate being encountered. The pump's interface flag is in paired cut A's list."
+      "note": "Breaker field read by FX-pump: strength 2, interface 1: break 1 code gate subroutine, 2: +2 strength; [trash]: bypass the code gate being encountered. Paired cut A1 cleared the pump's interface flag (cards v1.148.4)."
     },
     "ablative-barrier": {
       "cycle": "liberation",
@@ -606,16 +606,18 @@
     },
     "amanuensis": {
       "cycle": "liberation",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever you remove 1 or more tags, you may remove 1 hosted power counter to draw 2 cards."
       ],
-      "note": "The draw option is offered with no hosted counter: remove_power_counter removes what is there (0) and the Runner still draws 2. The option needs a counter check, as Amelia Earhart and Solidarity Badge have. +1 MU, the console limit and the tagged turn-end counter match. Paired cut A: a hosted-counter condition on the draw option.",
+      "note": "The draw option is offered with no hosted counter: remove_power_counter removes what is there (0) and the Runner still draws 2. The option needs a counter check, as Amelia Earhart and Solidarity Badge have. +1 MU, the console limit and the tagged turn-end counter match. Paired cut A: a hosted-counter condition on the draw option. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "1.16.11a",
         "1.16.1",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "removing a tag with no power counter on Amanuensis offers no draw (CR 1.16.1)"
     },
     "amaze-amusements": {
       "cycle": "system-gateway",
@@ -750,15 +752,17 @@
     },
     "anthill-excavation-contract": {
       "cycle": "elevation",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When it is empty, trash it"
       ],
-      "note": "The IR has no trashWhenHostedCreditsEmpty, so the asset stays installed after its 8 loaded credits are taken. Paired cut A: add the flag, as Launch Campaign has.",
+      "note": "The IR has no trashWhenHostedCreditsEmpty, so the asset stays installed after its 8 loaded credits are taken. Paired cut A: add the flag, as Launch Campaign has. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "10.9.1",
         "10.9.2"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "Anthill Excavation Contract is trashed when the last of its loaded credits is taken (CR 1.2.1)"
     },
     "anvil": {
       "cycle": "borealis",
@@ -1077,7 +1081,7 @@
         "9.3.6c"
       ],
       "fixedIn": "engine#953",
-      "test": "every icebreaker's pump that the card data flags as interface is allowed below the ice's strength, and its breaks are not (CR 3.9.5b, 3.9.5g)"
+      "test": "no icebreaker's pump is flagged as an interface ability, every pump is allowed below the ice's strength, and no break is (CR 3.9.5b, 3.9.5e, 3.9.5g)"
     },
     "aumakua": {
       "cycle": "red-sand",
@@ -1087,7 +1091,7 @@
     "aurora": {
       "cycle": "core-set",
       "result": "matches",
-      "note": "Interface 2: break 1 barrier subroutine; 2: +3 strength. The pump's interface flag is in paired cut A's list."
+      "note": "Interface 2: break 1 barrier subroutine; 2: +3 strength. Paired cut A1 cleared the pump's interface flag (cards v1.148.4)."
     },
     "authenticator": {
       "cycle": "red-sand",
@@ -1588,7 +1592,7 @@
     "blackstone": {
       "cycle": "flashpoint",
       "result": "matches",
-      "note": "Interface 1 credit: break 1 barrier subroutine; 3 credits (at least 1 from a stealth card): +4 strength for the run. The pump's interface flag is in paired cut A's list."
+      "note": "Interface 1 credit: break 1 barrier subroutine; 3 credits (at least 1 from a stealth card): +4 strength for the run. Paired cut A1 cleared the pump's interface flag (cards v1.148.4)."
     },
     "bladderwort": {
       "cycle": "borealis",
@@ -1718,14 +1722,16 @@
     },
     "boto": {
       "cycle": "liberation",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "[subroutine] You may trash 1 card from HQ to end the run."
       ],
-      "note": "The third subroutine is modelled as a plain end_the_run with the text 'End the run.' The card prints the second subroutine twice: the Corp may trash 1 HQ card to end the run. Threat 4 +2 strength, 2 net damage and the second subroutine match. Paired cut A: the third subroutine repeats the second (may trash 1 card from HQ to end the run).",
+      "note": "The third subroutine is modelled as a plain end_the_run with the text 'End the run.' The card prints the second subroutine twice: the Corp may trash 1 HQ card to end the run. Threat 4 +2 strength, 2 net damage and the second subroutine match. Paired cut A: the third subroutine repeats the second (may trash 1 card from HQ to end the run). Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "Boto's third subroutine, like its second, ends the run only if the Corp trashes 1 card from HQ (CR 1.2.1)"
     },
     "botulus": {
       "cycle": "system-gateway",
@@ -2348,15 +2354,17 @@
     },
     "chekist-scion": {
       "cycle": "borealis",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When the Runner accesses this asset while it is installed, give them 1 tag plus 1 tag for each hosted advancement counter."
       ],
-      "note": "The card JSON has no onAccessRequiresInstalled, so the access ability also fires when Chekist Scion is accessed in HQ, R&D or Archives. Needs the flag in card JSON (the gate in src/actions/apply.ts exists). Paired cut A: add onAccessRequiresInstalled.",
+      "note": "The card JSON has no onAccessRequiresInstalled, so the access ability also fires when Chekist Scion is accessed in HQ, R&D or Archives. Needs the flag in card JSON (the gate in src/actions/apply.ts exists). Paired cut A: add onAccessRequiresInstalled. Fixed in FX-urtica (cards v1.148.3).",
       "cr": [
         "9.6.5c",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1110",
+      "test": "%s accessed from HQ asks nothing and changes nothing, and the breach goes on (CR 1.2.1, 7.2.1)"
     },
     "chetana": {
       "cycle": "mumbad",
@@ -3170,7 +3178,7 @@
     "dai-v": {
       "cycle": "flashpoint",
       "result": "matches",
-      "note": "Breaker field read by FX-pump: strength 1, interface 2 (stealth credits only): break all subroutines, 1: +1 strength. The pump's interface flag is in paired cut A's list."
+      "note": "Breaker field read by FX-pump: strength 1, interface 2 (stealth credits only): break all subroutines, 1: +1 strength. Paired cut A1 cleared the pump's interface flag (cards v1.148.4)."
     },
     "daily-business-show": {
       "cycle": "lunar",
@@ -3202,7 +3210,7 @@
         "As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.",
         "Persistent → As an additional cost to steal an agenda from this server or its root, the Runner must add 2 cards from the grip at random to the bottom of the stack."
       ],
-      "note": "Area 10 (persistent flag readers): both costs are persistent restrictions read while Daniela is unrezzed, and the steal cost stops once it leaves the root. Paired cut A drops the persistent flag from the trash cost; area 11 checks that an unpayable cost cannot be paid.",
+      "note": "Area 10 (persistent flag readers): both costs are persistent restrictions read while Daniela is unrezzed, and the steal cost stops once it leaves the root. Paired cut A drops the persistent flag from the trash cost; area 11 checks that an unpayable cost cannot be paid. Cut A1 (2026-12-01) moved it to area 10 (cut C): persistent is read card-wide.",
       "cr": [
         "4.6.4b",
         "9.12.5a",
@@ -3465,7 +3473,7 @@
     "demara": {
       "cycle": "terminal-directive",
       "result": "matches",
-      "note": "Breaker field read by FX-pump: strength 1, interface 2: break up to 2 barrier subroutines, 2: +3 strength; [trash]: bypass the barrier being encountered. The pump's interface flag is in paired cut A's list."
+      "note": "Breaker field read by FX-pump: strength 1, interface 2: break up to 2 barrier subroutines, 2: +3 strength; [trash]: bypass the barrier being encountered. Paired cut A1 cleared the pump's interface flag (cards v1.148.4)."
     },
     "demolisher": {
       "cycle": "ashes",
@@ -4409,15 +4417,17 @@
     },
     "event-horizon": {
       "cycle": "vantage-point",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "[trash]: End the run. Use this ability only during a run against this server."
       ],
-      "note": "The paid ability's windows leave out run initiation, after passing ice and after moving inward. Paired cut A: list every run window. The two subroutines match.",
+      "note": "The paid ability's windows leave out run initiation, after passing ice and after moving inward. Paired cut A: list every run window. The two subroutines match. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "1.16.1c",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "Event Horizon's and M.I.C.'s [trash] abilities cannot be used during a run on another server (CR 1.2.1)"
     },
     "excalibur": {
       "cycle": "lunar",
@@ -4669,7 +4679,7 @@
     "fawkes": {
       "cycle": "flashpoint",
       "result": "matches",
-      "note": "Interface 1 credit: break 1 sentry subroutine; X credits (at least 1 from a stealth card): +X strength for the run. The pump's interface flag is in paired cut A's list."
+      "note": "Interface 1 credit: break 1 sentry subroutine; X credits (at least 1 from a stealth card): +X strength for the run. Paired cut A1 cleared the pump's interface flag (cards v1.148.4)."
     },
     "fear-the-masses": {
       "cycle": "mumbad",
@@ -4811,7 +4821,7 @@
       "abilities": [
         "Interface → 6 credits: Derez the sentry you are encountering."
       ],
-      "note": "Area 7 (derez): derez_encountered_ice sets rezzed = false inline, not through the derez procedure (no derez triggers). The 6-credit cost, sentry-only use during an encounter, strength 0 and the 1 credit: +1 strength pump (built from the breaker fields since FX-pump) match. The interface flag sits on the breaker declaration, not the derez ability; paired cut A moves it (S1 results). The derez also leaves the ice faceup (derez_card clears faceup), so it stays out of the hidden-card set."
+      "note": "Area 7 (derez): derez_encountered_ice sets rezzed = false inline, not through the derez procedure (no derez triggers). The 6-credit cost, sentry-only use during an encounter, strength 0 and the 1 credit: +1 strength pump (built from the breaker fields since FX-pump) match. The interface flag sits on the breaker declaration, not the derez ability; paired cut A1 moved it (S1 results). The derez also leaves the ice faceup (derez_card clears faceup), so it stays out of the hidden-card set."
     },
     "flip-switch": {
       "cycle": "ashes",
@@ -4819,7 +4829,7 @@
       "abilities": [
         "[trash]: Jack out."
       ],
-      "note": "Confirms 1.12: the model uses end_the_run, though a jack_out kind exists. Jack-out restrictions do not stop it, and jack-out reactions never fire. Paired cut A: jack_out instead of end_the_run, as Lionsmane.",
+      "note": "Confirms 1.12: the model uses end_the_run, though a jack_out kind exists. Jack-out restrictions do not stop it, and jack-out reactions never fire. Paired cut A: jack_out instead of end_the_run, as Lionsmane. Cut A1 (2026-12-01) moved it to area 14 (cut B): no effect runs the jack-out procedure.",
       "cr": [
         "6.1.5",
         "1.2.1"
@@ -4832,16 +4842,18 @@
     },
     "flower-sermon": {
       "cycle": "ashes",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Once per turn → Hosted agenda counter: Reveal the top card of R&D. Draw 2 cards. Add 1 card from HQ to the top of R&D."
       ],
-      "note": "Confirms 1.12, and it is worse: look_top_rd_may_advance_may_bottom looks at the top card (no reveal), may place an advancement on it and may move it to the bottom. Printed: reveal it, draw 2, put 1 HQ card on top of R&D. The paid ability also has no once-per-turn flag. Paired cut A: rewrite the paid ability (reveal the top card, draw 2, 1 HQ card to the top of R&D) with once per turn.",
+      "note": "Confirms 1.12, and it is worse: look_top_rd_may_advance_may_bottom looks at the top card (no reveal), may place an advancement on it and may move it to the bottom. Printed: reveal it, draw 2, put 1 HQ card on top of R&D. The paid ability also has no once-per-turn flag. Paired cut A: rewrite the paid ability (reveal the top card, draw 2, 1 HQ card to the top of R&D) with once per turn. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "1.21.5",
         "9.3.6g",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "Flower Sermon's counter ability reveals the top of R&D, draws 2 and puts 1 HQ card on top, once per turn (CR 1.2.1, 9.3.6g)"
     },
     "flux-capacitor": {
       "cycle": "borealis",
@@ -5868,7 +5880,7 @@
       "abilities": [
         "Whenever an agenda is scored or stolen, add 1 unrezzed card to HQ."
       ],
-      "note": "Confirms 1.12: the trigger draws 1 card for the Corp. Printed: the Runner adds 1 installed unrezzed Corp card to HQ. +1 MU and the console limit match. Paired cut A: the Runner adds 1 installed unrezzed Corp card to HQ, not a Corp draw.",
+      "note": "Confirms 1.12: the trigger draws 1 card for the Corp. Printed: the Runner adds 1 installed unrezzed Corp card to HQ. +1 MU and the console limit match. Paired cut A: the Runner adds 1 installed unrezzed Corp card to HQ, not a Corp draw. Cut A1 (2026-12-01) moved it to area 2 (cut B): add_installed_to_hq needs chooser and unrezzed fields.",
       "cr": [
         "1.2.1"
       ]
@@ -6060,7 +6072,7 @@
     "houdini": {
       "cycle": "flashpoint",
       "result": "matches",
-      "note": "Interface 1 credit: break 1 code gate subroutine; 2 credits (at least 1 from a stealth card): +4 strength for the run. The pump's interface flag is in paired cut A's list."
+      "note": "Interface 1 credit: break 1 code gate subroutine; 2 credits (at least 1 from a stealth card): +4 strength for the run. Paired cut A1 cleared the pump's interface flag (cards v1.148.4)."
     },
     "hourglass": {
       "cycle": "genesis",
@@ -7395,7 +7407,7 @@
     "leviathan": {
       "cycle": "spin",
       "result": "matches",
-      "note": "Breaker field read by FX-pump: strength 3, interface 3: break up to 3 code gate subroutines, 3: +5 strength. The pump's interface flag is in paired cut A's list."
+      "note": "Breaker field read by FX-pump: strength 3, interface 3: break up to 3 code gate subroutines, 3: +5 strength. Paired cut A1 cleared the pump's interface flag (cards v1.148.4)."
     },
     "levy-advanced-research-lab": {
       "cycle": "terminal-directive",
@@ -7478,7 +7490,7 @@
       "abilities": [
         "Do 2 net damage unless the Runner jacks out."
       ],
-      "note": "The jack-out option resolves end_the_run, skipping jack-out restrictions and triggers. Paired cut A: use offer_jack_out, as Karunā does. Confirms the 1.12 finding.",
+      "note": "The jack-out option resolves end_the_run, skipping jack-out restrictions and triggers. Paired cut A: use offer_jack_out, as Karunā does. Confirms the 1.12 finding. Cut A1 (2026-12-01) moved it to area 14 (cut B): no effect runs the jack-out procedure.",
       "cr": [
         "6.1.5",
         "1.16.11b",
@@ -7557,7 +7569,7 @@
       "abilities": [
         "When you install this program and whenever it fully breaks a code gate, place 1 power counter on this program."
       ],
-      "note": "onFullyBreak fires on any full break by Lobisomem, so fully breaking a barrier also places a counter. Only a code gate counts. The install counter, both breaks and the pump match. Paired cut A: a code-gate condition on the fully-break trigger. Its paid break's strength check is fixed in engine#953.",
+      "note": "onFullyBreak fires on any full break by Lobisomem, so fully breaking a barrier also places a counter. Only a code gate counts. The install counter, both breaks and the pump match. Paired cut A: a code-gate condition on the fully-break trigger. Its paid break's strength check is fixed in engine#953. Cut A1 (2026-12-01) moved it to area 11 (cut C): the fully-break trigger has no subtype condition.",
       "cr": [
         "6.5.7b",
         "1.2.1"
@@ -7640,16 +7652,18 @@
     },
     "loot-box": {
       "cycle": "ashes",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "[subroutine] Reveal the top 3 cards of the stack. Add 1 of those cards to the grip and gain X[credit], where X is equal to that card's play or install cost. The Runner shuffles the stack. Trash this ice."
       ],
-      "note": "pick_revealed never trashes Loot Box, shuffles only when cards remain, and with an empty stack does neither. The card added to the grip stays faceup. The IR subroutine text drops 'Trash this ice'. Trashing it must end the encounter. Engine half fixed in PF-S2: revealed cards are not turned faceup, and the stack is always shuffled. Paired cut A: add trash_self after the reveal subroutine (as Whirlpool).",
+      "note": "pick_revealed never trashes Loot Box, shuffles only when cards remain, and with an empty stack does neither. The card added to the grip stays faceup. The IR subroutine text drops 'Trash this ice'. Trashing it must end the encounter. Engine half fixed in PF-S2: revealed cards are not turned faceup, and the stack is always shuffled. Paired cut A: add trash_self after the reveal subroutine (as Whirlpool). Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "8.5.10",
         "1.21.1a",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "Loot Box's second subroutine trashes Loot Box after the Runner takes a revealed card (CR 1.2.1)"
     },
     "los-data-hijacker": {
       "cycle": "red-sand",
@@ -7689,7 +7703,7 @@
     "lustig": {
       "cycle": "terminal-directive",
       "result": "matches",
-      "note": "Breaker field read by FX-pump: strength 1, interface 1: break 1 sentry subroutine, 3: +5 strength; [trash]: bypass the sentry being encountered. The pump's interface flag is in paired cut A's list."
+      "note": "Breaker field read by FX-pump: strength 1, interface 1: break 1 sentry subroutine, 3: +5 strength; [trash]: bypass the sentry being encountered. Paired cut A1 cleared the pump's interface flag (cards v1.148.4)."
     },
     "lycan": {
       "cycle": "lunar",
@@ -7703,15 +7717,17 @@
     },
     "m-i-c": {
       "cycle": "liberation",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "[trash]: End the run unless the Runner spends [click]. Use this ability only during a run on this server."
       ],
-      "note": "The paid ability opens only in approach-ice windows and checks no server, so the Corp can use it during a run on any server and cannot use it during an encounter or at the server. It should open in every paid ability window of a run on its own server. The three subroutines match. Paired cut A: open the paid ability in every run window, with a run-on-this-server condition.",
+      "note": "The paid ability opens only in approach-ice windows and checks no server, so the Corp can use it during a run on any server and cannot use it during an encounter or at the server. It should open in every paid ability window of a run on its own server. The three subroutines match. Paired cut A: open the paid ability in every run window, with a run-on-this-server condition. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "9.5.2f",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "M.I.C.'s [trash] ability can be used while the Runner encounters it, not only at approach (CR 1.2.1, 6.9.3)"
     },
     "mache": {
       "cycle": "reign-and-reverie",
@@ -7768,7 +7784,7 @@
       "abilities": [
         "Whenever you make a successful run on HQ, you may trash this hardware to derez 1 installed Corp card"
       ],
-      "note": "Engine#948 makes may_derez_installed's chooser the ability's controller, so the Runner chooses. Paired cut A: after the trash cost is paid, derez without the Decline (a non-may derez kind).",
+      "note": "Engine#948 makes may_derez_installed's chooser the ability's controller, so the Runner chooses. Paired cut A: after the trash cost is paid, derez without the Decline (a non-may derez kind). Cut A1 (2026-12-01) moved it to area 7 (cut B): no non-optional derez kind.",
       "cr": [
         "1.14.4",
         "1.15.2",
@@ -8114,19 +8130,21 @@
     },
     "mavirus": {
       "cycle": "borealis",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "[trash]: Purge virus counters.",
         "While the Runner is accessing this upgrade in R&D, they must reveal it.",
         "When the Runner accesses this upgrade, you may purge virus counters. If this upgrade is rezzed, do 1 net damage."
       ],
-      "note": "The trash ability is modelled as an onTrash conditional, so any trash from anywhere purges (the Runner's access trash, an HQ discard) and the Corp cannot use it as a paid ability. The R&D reveal is not modelled (Nightmare Archive has mustRevealWhenAccessedFromRd; Mavirus does not). The access ability does the net damage before offering the purge; the printed order is purge, then damage. Paired cut A: a paid [trash] ability, mustRevealWhenAccessedFromRd, and purge before damage.",
+      "note": "The trash ability is modelled as an onTrash conditional, so any trash from anywhere purges (the Runner's access trash, an HQ discard) and the Corp cannot use it as a paid ability. The R&D reveal is not modelled (Nightmare Archive has mustRevealWhenAccessedFromRd; Mavirus does not). The access ability does the net damage before offering the purge; the printed order is purge, then damage. Paired cut A: a paid [trash] ability, mustRevealWhenAccessedFromRd, and purge before damage. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "9.3.7b",
         "9.5.1",
         "1.21.7",
         "9.1.2"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "when accessed, the Corp chooses whether to purge before the net damage (CR 1.2.1)"
     },
     "maw": {
       "cycle": "red-sand",
@@ -8342,15 +8360,17 @@
     },
     "midnight-3-arcology": {
       "cycle": "borealis",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Skip your discard step this turn."
       ],
-      "note": "The skip is offered as an optional choice with Decline. The text has no 'may', so it is mandatory. Draw 3 matches. Paired cut A: a mandatory skip, not a choice.",
+      "note": "The skip is offered as an optional choice with Decline. The text has no 'may', so it is mandatory. Draw 3 matches. Paired cut A: a mandatory skip, not a choice. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "9.6.9",
         "5.5.4d"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "scoring Midnight-3 Arcology draws 3 and skips the discard step with no choice to decline (CR 1.2.1)"
     },
     "midori": {
       "cycle": "genesis",
@@ -8400,14 +8420,16 @@
     },
     "mindscaping": {
       "cycle": "liberation",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Gain 4[credit] and draw 2 cards. Add 1 card from HQ to the top of R&D."
       ],
-      "note": "The first mode is split into two options, so the Corp can gain 4 and draw 2 without putting a card back, or put a card back alone. The net damage mode (tags, up to 3) matches. Paired cut A: one mode for gain 4, draw 2 and 1 HQ card to the top of R&D.",
+      "note": "The first mode is split into two options, so the Corp can gain 4 and draw 2 without putting a card back, or put a card back alone. The net damage mode (tags, up to 3) matches. Paired cut A: one mode for gain 4, draw 2 and 1 HQ card to the top of R&D. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "Mindscaping's first mode gains 4 credits, draws 2 and adds 1 HQ card to the top of R&D, as one choice (CR 1.2.1)"
     },
     "minelayer": {
       "cycle": "creation-and-control",
@@ -8687,16 +8709,18 @@
     },
     "muse": {
       "cycle": "liberation",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When you install this program, search your stack, heap, or grip for 1 non-daemon program. If that program is a trojan, install it on a piece of ice. Otherwise, install it on this program."
       ],
-      "note": "The card declares daemonHost, so programs hosted on Muse use no MU and the Runner can install any non-daemon program onto Muse with the basic install. Neither is printed: Muse hosts only through its own ability, and a hosted program still uses MU. The fix drops daemonHost from Muse only; Djinn-style daemons print it. The search, the shuffle and the trojan-on-ice install match; the install is an inline copy (area 6). Paired cut A: drop daemonHost.",
+      "note": "The card declares daemonHost, so programs hosted on Muse use no MU and the Runner can install any non-daemon program onto Muse with the basic install. Neither is printed: Muse hosts only through its own ability, and a hosted program still uses MU. The fix drops daemonHost from Muse only; Djinn-style daemons print it. The search, the shuffle and the trojan-on-ice install match; the install is an inline copy (area 6). Paired cut A: drop daemonHost. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "1.13.6b",
         "3.9.3",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "a program hosted on Muse uses memory: Muse is not a daemon host (CR 1.2.1)"
     },
     "museum-of-history": {
       "cycle": "mumbad",
@@ -8755,7 +8779,7 @@
         "Resolve 1 subroutine on a rezzed sentry",
         "Resolve 1 subroutine on another rezzed code gate"
       ],
-      "note": "may_install_from_archives_ignore_costs offers any card type, and may_resolve_subroutine_on_rezzed_ice adds a Decline the subroutines do not print. Paired cut A: an ice-only field on the install and a non-may resolve kind. No new remote for ice is area 5.",
+      "note": "may_install_from_archives_ignore_costs offers any card type, and may_resolve_subroutine_on_rezzed_ice adds a Decline the subroutines do not print. Paired cut A: an ice-only field on the install and a non-may resolve kind. No new remote for ice is area 5. Cut A1 (2026-12-01) moved it to area 5 (cut B): the install has no card-type field; the kind rename is done.",
       "cr": [
         "1.2.1",
         "8.5.2a",
@@ -9283,15 +9307,17 @@
     },
     "nyusha-sable-sintashta-symphonic-prodigy": {
       "cycle": "borealis",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "The first time each turn you make a successful run on your mark, gain [click]."
       ],
-      "note": "Modelled as successful_run with onSuccessfulRunOncePerTurn and an attacking_mark check inside the effect. The once-per-turn mark is recorded when it becomes pending (src/timing/graph.ts), so a successful run on another server first uses up the turn and a later mark run gains nothing. Virtuoso's first_successful_mark_run trigger has the right shape. Paired cut A: the first_successful_mark_run trigger, as Virtuoso.",
+      "note": "Modelled as successful_run with onSuccessfulRunOncePerTurn and an attacking_mark check inside the effect. The once-per-turn mark is recorded when it becomes pending (src/timing/graph.ts), so a successful run on another server first uses up the turn and a later mark run gains nothing. Virtuoso's first_successful_mark_run trigger has the right shape. Paired cut A: the first_successful_mark_run trigger, as Virtuoso. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "9.6.5c",
         "9.6.5d"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "a successful run on another server first does not use up Nyusha's click: the first successful run on the mark that turn still gains it (CR 1.2.1)"
     },
     "o2-shortage": {
       "cycle": "red-sand",
@@ -9967,15 +9993,17 @@
     },
     "ping": {
       "cycle": "system-gateway",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When you rez this ice during a run against this server, give the Runner 1 tag"
       ],
-      "note": "The rez trigger has no condition, so any rez tags the Runner. Paired cut A: a condition for a rez during a run against this server.",
+      "note": "The rez trigger has no condition, so any rez tags the Runner. Paired cut A: a condition for a rez during a run against this server. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "9.6.5c",
         "4.6.6i"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "Ping rezzed outside a run against its server gives no tag (CR 1.2.1)"
     },
     "pinhole-threading": {
       "cycle": "borealis",
@@ -12193,17 +12221,19 @@
     },
     "smartware-distributor": {
       "cycle": "system-gateway",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When your turn begins, take 1 credit"
       ],
-      "note": "Modelled as a second click ability. Paired cut A: a turn-begins conditional ability that takes 1 credit, with no cost.",
+      "note": "Modelled as a second click ability. Paired cut A: a turn-begins conditional ability that takes 1 credit, with no cost. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "9.3.7b",
         "9.3.7c",
         "5.1.4a",
         "1.10.4a"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "when the Runner's turn begins, Smartware Distributor gives 1 of its credits (CR 1.2.1)"
     },
     "snare": {
       "cycle": "core-set",
@@ -13390,18 +13420,20 @@
     },
     "the-tungsten-tailor": {
       "cycle": "vantage-point",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "+1 MU (not printed)",
         "The first time each turn you break a subroutine on a piece of ice with 0 or less strength, gain 1[credit]."
       ],
-      "note": "Engine#948 makes the first-break credit a pending conditional and skips a blank Tailor in break_encounter_subroutine. Paired cut A: remove the muBonus 1 the card does not print. Area 11: the basic break action (breakSubroutine.ts) never gives the credit; the break helper owns it.",
+      "note": "Engine#948 makes the first-break credit a pending conditional and skips a blank Tailor in break_encounter_subroutine. Paired cut A: remove the muBonus 1 the card does not print. Area 11: the basic break action (breakSubroutine.ts) never gives the credit; the break helper owns it. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "1.2.1",
         "1.20.2",
         "9.3.2b",
         "9.6.2"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "The Tungsten Tailor gives no memory: it prints no +1 MU (CR 1.2.1)"
     },
     "the-turning-wheel": {
       "cycle": "mumbad",
@@ -13531,15 +13563,17 @@
     },
     "time-bomb": {
       "cycle": "borealis",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When your turn begins, if there are 3 or more hosted power counters, trash this hardware and sabotage 3. Otherwise, place 1 power counter on this hardware."
       ],
-      "note": "The IR places a counter first and then checks for 3 or more, so it goes off at the second turn begin after install instead of the third. The printed counter is only on the 'otherwise' branch. The install condition and install counter match. Paired cut A: place the counter only on the \"otherwise\" branch.",
+      "note": "The IR places a counter first and then checks for 3 or more, so it goes off at the second turn begin after install instead of the third. The printed counter is only on the 'otherwise' branch. The install condition and install counter match. Paired cut A: place the counter only on the \"otherwise\" branch. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "9.6.5d",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "Time Bomb with 2 power counters places its third when the Runner's turn begins and does not go off yet (CR 1.2.1)"
     },
     "timely-public-release": {
       "cycle": "magnum-opus",
@@ -14090,15 +14124,17 @@
     },
     "unsmiling-tsarevna": {
       "cycle": "borealis",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "[subroutine] Give the Runner 1 tag. / [subroutine] Do 2 net damage. / [subroutine] You may draw 2 cards."
       ],
-      "note": "The IR has two subroutines, net damage then tag: the 'You may draw 2 cards' subroutine is missing and the first two are in the wrong order. The rez ability (give 2 credits, at most 1 printed subroutine broken per encounter) matches. Paired cut A: subroutines in printed order, with the \"you may draw 2 cards\" subroutine.",
+      "note": "The IR has two subroutines, net damage then tag: the 'You may draw 2 cards' subroutine is missing and the first two are in the wrong order. The rez ability (give 2 credits, at most 1 printed subroutine broken per encounter) matches. Paired cut A: subroutines in printed order, with the \"you may draw 2 cards\" subroutine. Fixed in paired cut A1 (cards v1.148.4).",
       "cr": [
         "9.8.3c",
         "9.8.2"
-      ]
+      ],
+      "fixedIn": "engine#1112",
+      "test": "Unsmiling Tsarevna's subroutines are a tag, 2 net damage and 'You may draw 2 cards', in that order (CR 1.2.1)"
     },
     "upayoga": {
       "cycle": "mumbad",
@@ -14136,15 +14172,17 @@
     },
     "urtica-cipher": {
       "cycle": "system-gateway",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "When the Runner accesses this asset while it is installed, do 2 net damage plus 1 per advancement counter"
       ],
-      "note": "The card has no onAccessRequiresInstalled flag, so the damage also fires when it is accessed in HQ, R&D or Archives. Paired cut A: add the flag.",
+      "note": "The card has no onAccessRequiresInstalled flag, so the damage also fires when it is accessed in HQ, R&D or Archives. Paired cut A: add the flag. Fixed in FX-urtica (cards v1.148.3).",
       "cr": [
         "7.1.3",
         "9.6.5c"
-      ]
+      ],
+      "fixedIn": "engine#1110",
+      "test": "%s accessed from HQ asks nothing and changes nothing, and the breach goes on (CR 1.2.1, 7.2.1)"
     },
     "utae": {
       "cycle": "ashes",

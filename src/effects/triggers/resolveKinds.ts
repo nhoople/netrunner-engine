@@ -463,7 +463,7 @@ export function applyResolveKinds(
       // nothing else to resolve are a mandatory loop whose length the Corp
       // names (CR 10.1.6a).
       return applyPrimitive(ctx, {
-        kind: "may_resolve_subroutine_on_rezzed_ice",
+        kind: "resolve_subroutine_on_rezzed_ice",
         subtype: "bioroid",
         excludeSelf: true,
       });
@@ -483,7 +483,7 @@ export function applyResolveKinds(
       return evalEffect({ state, sourceId: action.iceId }, sub.effect);
     }
 
-    case "may_resolve_subroutine_on_rezzed_ice": {
+    case "resolve_subroutine_on_rezzed_ice": {
       const subtype =
         typeof action.subtype === "string" ? action.subtype.toLowerCase() : "";
       // No card that uses this kind prints "may" (Orion, Wormhole, Upayoga,
@@ -493,7 +493,7 @@ export function applyResolveKinds(
       const excludeSelf = subtype.length === 0 || Boolean(action.excludeSelf);
       const isResolveOther = (effect: Effect | undefined): boolean =>
         effect?.op === "do" &&
-        (effect.action.kind === "may_resolve_subroutine_on_rezzed_ice" ||
+        (effect.action.kind === "resolve_subroutine_on_rezzed_ice" ||
           effect.action.kind === "resolve_bioroid_subroutine");
       const picks: Array<{ iceId: string; subIndex: number }> = [];
       for (const server of Object.values(state.servers)) {

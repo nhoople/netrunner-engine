@@ -48,7 +48,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.3");
+  assertCardsPinnedTag("v1.148.4");
 });
 
 function must(state: GameState, action: Action): GameState {
@@ -145,7 +145,7 @@ describe("CR examples, chapter 10", () => {
     const offered = evalEffect(
       { state: s, sourceId: "worm-1" },
       first.subroutines?.[0]?.effect ??
-        fx.do({ kind: "may_resolve_subroutine_on_rezzed_ice", subtype: "" }),
+        fx.do({ kind: "resolve_subroutine_on_rezzed_ice", subtype: "" }),
     );
     expect(offered.ok).toBe(true);
     expect(s.pendingChoice?.loopCount).toBe(true);

@@ -35,7 +35,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.3");
+  assertCardsPinnedTag("v1.148.4");
 });
 
 const RD = [
@@ -235,7 +235,6 @@ describe("looking at cards", () => {
     for (const kind of [
       "look_top_rd_may_trash",
       "look_top_rd_may_bottom",
-      "look_top_rd_may_advance_may_bottom",
       "look_top_rd_may_trash_if_do_archives_to_hq",
     ]) {
       const s = board();

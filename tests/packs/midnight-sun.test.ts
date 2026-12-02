@@ -82,7 +82,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -307,7 +307,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -454,7 +454,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -715,7 +715,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -916,7 +916,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -1078,7 +1078,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -1158,7 +1158,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -1382,7 +1382,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -1663,7 +1663,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -1774,7 +1774,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -1947,7 +1947,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     describe("MS deep_dive_resolve", () => {
@@ -1988,7 +1988,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     describe("MS Echo powerCounterOnHarmonicIceRez", () => {
@@ -2019,7 +2019,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -2201,7 +2201,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -2329,7 +2329,8 @@ describe("midnight-sun", () => {
 
         const mav = getCardDef("mavirus");
         expect(mav.unsupported).toEqual([]);
-        expect(mav.onTrash).toEqual(fx.purgeVirusCounters());
+        expect(mav.onTrash).toBeUndefined();
+        expect(mav.paidAbilities?.map((a) => a.id)).toEqual(["mavirus-purge"]);
         expect(mav.onAccess).toBeTruthy();
 
         const sk = getCardDef("steelskin-scarring");
@@ -2344,7 +2345,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -2510,7 +2511,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -2658,7 +2659,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -2807,7 +2808,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -3094,7 +3095,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -3344,7 +3345,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -3716,7 +3717,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -3920,7 +3921,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -4172,7 +4173,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -4331,7 +4332,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -4348,7 +4349,7 @@ describe("midnight-sun", () => {
       const sable = getCardDef("nyusha-sable-sintashta-symphonic-prodigy");
       expect(carpe.unsupported).toEqual([]);
       expect(sable.unsupported).toEqual([]);
-      expect(sable.onSuccessfulRun).toBeTruthy();
+      expect(sable.onFirstSuccessfulMarkRunThisTurn).toBeTruthy();
     }
 
     describe("MS mark-run IR (always)", () => {
@@ -4533,7 +4534,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -4671,7 +4672,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     describe("MS install_hq_new_remotes_with_advancements (Mitosis)", () => {
@@ -4726,7 +4727,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     describe("MS moon_pool_resolve (Moon Pool)", () => {
@@ -4804,7 +4805,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     describe("MS Ob Superheavy search_rd_install_rez_by_printed_rez_cost", () => {
@@ -4863,7 +4864,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -5068,7 +5069,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -5239,7 +5240,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -5373,7 +5374,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -5512,7 +5513,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -5706,7 +5707,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -5924,7 +5925,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -6275,7 +6276,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -6583,7 +6584,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     describe("MS Trieste choose_rezzed_bioroid_forbid_runner_break", () => {
@@ -6734,7 +6735,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function trustOnPlay(): Effect {
@@ -6814,7 +6815,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     describe("MS The Twinning power + bonus access", () => {
@@ -6892,7 +6893,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function vigOnTurnBegin(): Effect {
@@ -6977,7 +6978,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -7146,7 +7147,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -7382,7 +7383,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(
@@ -7575,7 +7576,7 @@ describe("midnight-sun", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     function must(

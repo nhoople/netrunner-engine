@@ -546,56 +546,6 @@ export function applyLookKinds(
       return { ok: true };
     }
 
-    case "look_top_rd_may_advance_may_bottom": {
-      if (state.corp.deck.length === 0) {
-        log(state, `Look at top of R&D — empty.`);
-        return { ok: true };
-      }
-      const topId = state.corp.deck[0]!;
-      const top = state.cards[topId]!;
-      lookAtCards(state, [topId], sourceId);
-      // Step 1: may place 1 advancement on the looked card.
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          {
-            id: "advance-top",
-            label: `Place 1 advancement on ${top.title}`,
-            effect: {
-              op: "seq" as const,
-              effects: [
-                {
-                  op: "do" as const,
-                  action: {
-                    kind: "place_advancements_on" as const,
-                    cardId: topId,
-                    amount: 1,
-                  },
-                },
-                {
-                  op: "do" as const,
-                  action: {
-                    kind: "look_top_rd_may_bottom" as const,
-                  },
-                },
-              ],
-            },
-          },
-          {
-            id: "skip-advance",
-            label: `Do not advance ${top.title}`,
-            effect: {
-              op: "do" as const,
-              action: { kind: "look_top_rd_may_bottom" as const },
-            },
-          },
-        ],
-        logLine: `Look at top of R&D — may advance, then may bottom.`,
-      });
-      return { ok: true };
-    }
-
     case "look_top_n_stack_peek": {
       const n = Math.max(0, action.amount ?? 0);
       const taken = state.runner.deck.splice(

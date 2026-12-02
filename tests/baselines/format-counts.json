@@ -143,6 +143,28 @@
         "cardDefFlags": 604
       },
       "reason": "CR audit area 3: every swap resolves through one leaf kind, swap_cards (swapCards). Sixteen engine-built swap leaves leave (swap_two_ice, swap_pick, swap_execute, swap_resolve, swap_turntable_resolve, swap_surfer_resolve, swap_mumbad_passed_ice, swap_nihongai_resolve, swap_inversificator_resolve, swap_2_unrezzed_ice_resolve, swap_with_grip_subtype_resolve, swap_protecting_attacked_ice_with, swap_two_installed_ice, swap_yagi_hq_with_attacked_pick, swap_allele_resolve, the dead may_swap_drawn); swap_raman_rai_resolve and swap_allele_step are renamed swap_drawn_card and swap_hq_card_with_archives_card."
+    },
+    {
+      "date": "2026-12-02",
+      "engine": "v1.148.11",
+      "cards": "v1.148.4",
+      "counts": {
+        "knownPrimitiveKinds": 1514,
+        "oneCardKinds": 749,
+        "cardDefFlags": 604
+      },
+      "reason": "shrink"
+    },
+    {
+      "date": "2026-12-02",
+      "engine": "v1.148.11",
+      "cards": "v1.148.4",
+      "counts": {
+        "knownPrimitiveKinds": 1514,
+        "oneCardKinds": 749,
+        "cardDefFlags": 604
+      },
+      "reason": "shrink"
     }
   ]
 }

@@ -18,7 +18,7 @@ describe("council-of-the-crest", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.3");
+      assertCardsPinnedTag("v1.148.4");
     });
 
     describe("Council of the Crest v1.138.0 set-complete", () => {
