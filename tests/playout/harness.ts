@@ -741,7 +741,10 @@ export interface SavedDecklist {
 
 export interface DecklistsFile {
   _comment: string;
-  /** The cards data tag the lists were last checked with. */
+  /**
+   * The cards data tag of the last refresh (of any format). The test
+   * re-checks every list against the pinned tag.
+   */
   cards: string;
   formats: Record<
     DecklistFormat,

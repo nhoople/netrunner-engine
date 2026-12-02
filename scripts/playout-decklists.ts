@@ -68,6 +68,10 @@ for (const format of formats)
       `unknown decklist format ${format}; one of ${Object.keys(DECKLIST_FORMATS).join(", ")}`,
     );
 const perSide = Number(arg("per-side") ?? 10);
+if (!Number.isInteger(perSide) || perSide < 1)
+  throw new Error(
+    `--per-side takes a whole number from 1; got ${arg("per-side")}`,
+  );
 const dryRun = process.argv.includes("--dry-run");
 
 async function get(url: string): Promise<Response> {
@@ -105,8 +109,12 @@ function nrdbId(url: string): string | undefined {
   )?.[1];
 }
 
-type Fetched =
-  { list: SavedDecklist; side: Side } | { problem: string; side?: Side };
+type Fetched = (
+  { list: SavedDecklist; side: Side } | { problem: string; side?: Side }
+) & {
+  /** NetrunnerDB's numeric id, the same whichever link form led to it. */
+  nrdbNumber?: number;
+};
 
 /** Reads one NetrunnerDB decklist and checks it in `format`. */
 async function readList(
@@ -120,9 +128,13 @@ async function readList(
   const response = await get(`${NRDB_API}/${id}`);
   if (!response.ok)
     return { problem: `NetrunnerDB answered HTTP ${response.status}` };
-  const body = (await response.json()) as {
-    data: { cards: Record<string, number> }[];
-  };
+  let body: { data: { id: number; cards: Record<string, number> }[] };
+  try {
+    body = (await response.json()) as typeof body;
+  } catch {
+    return { problem: "NetrunnerDB answered with no JSON" };
+  }
+  const nrdbNumber = body.data[0]?.id;
   const printed = body.data[0]?.cards;
   if (!printed) return { problem: "NetrunnerDB returned no cards" };
   const unknown: string[] = [];
@@ -146,14 +158,23 @@ async function readList(
   const side = identity ? catalog.get(identity)!.side : expectSide;
   if (unknown.length > 0)
     return {
+      nrdbNumber,
       side,
       problem: `printing codes not in the pinned card data: ${unknown.join(", ")}`,
     };
   if (unsupported.length > 0)
-    return { side, problem: `unsupported cards: ${unsupported.join(", ")}` };
-  if (!identity) return { side, problem: "no identity" };
+    return {
+      nrdbNumber,
+      side,
+      problem: `unsupported cards: ${unsupported.join(", ")}`,
+    };
+  if (!identity) return { nrdbNumber, side, problem: "no identity" };
   if (expectSide && side !== expectSide)
-    return { side, problem: `a ${side} list in the ${expectSide} slot` };
+    return {
+      nrdbNumber,
+      side,
+      problem: `a ${side} list in the ${expectSide} slot`,
+    };
   const list: SavedDecklist = {
     identity,
     cards: Object.fromEntries(
@@ -164,8 +185,8 @@ async function readList(
   };
   const problems = deckProblems(decklistPool(format), savedDeck(list));
   if (problems.length > 0)
-    return { side, problem: [...new Set(problems)].join("; ") };
-  return { list, side: side as Side };
+    return { nrdbNumber, side, problem: [...new Set(problems)].join("; ") };
+  return { nrdbNumber, list, side: side as Side };
 }
 
 interface Tournament {
@@ -240,7 +261,10 @@ async function tournamentLists(
     runner: [],
     dropped: [],
   };
+  // ABR links a list by NetrunnerDB number or UUID; both are checked.
   const seenLists = new Set<string>();
+  const seenNumbers = new Set<number>();
+  // By our card id: a reprinted identity has more than one printing code.
   const seenIdentities = new Set<string>();
   for (const tournament of tournaments) {
     if (result.corp.length >= perSide && result.runner.length >= perSide) break;
@@ -255,18 +279,25 @@ async function tournamentLists(
         const key = nrdbId(url) ?? url;
         if (seenLists.has(key)) continue;
         seenLists.add(key);
-        if (identityCode && seenIdentities.has(identityCode)) continue;
+        const identity = identityCode
+          ? (codes.get(identityCode) ?? identityCode)
+          : undefined;
+        if (identity && seenIdentities.has(identity)) continue;
         const read = await readList(
           format,
           url,
           `${ABR}/tournaments/${tournament.id}`,
           side,
         );
+        if (read.nrdbNumber !== undefined) {
+          if (seenNumbers.has(read.nrdbNumber)) continue;
+          seenNumbers.add(read.nrdbNumber);
+        }
         if ("problem" in read) {
           result.dropped.push({ side, link: url, reason: read.problem });
           continue;
         }
-        if (identityCode) seenIdentities.add(identityCode);
+        seenIdentities.add(read.list.identity);
         result[side].push(read.list);
       }
     }
