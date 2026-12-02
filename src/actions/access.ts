@@ -520,6 +520,7 @@ export function hostCorpCardFaceupOn(
   card.zone = `hosted:${hostId}`;
   card.faceup = true;
   card.rezzed = false;
+  card.rezzed = false;
   log(state, `${host.title} hosts ${card.title} faceup (not installed).`);
 }
 
