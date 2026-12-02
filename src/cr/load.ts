@@ -20,6 +20,7 @@ export interface CrIndex {
 }
 
 export function loadPin(): CrPin {
+  debugger;
   return JSON.parse(readFileSync(pinPath, "utf8")) as CrPin;
 }
 
