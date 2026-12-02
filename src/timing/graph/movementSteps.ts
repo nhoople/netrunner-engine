@@ -426,7 +426,6 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
             }
             // Crypsis: if this breaker broke a sub, remove 1 virus or trash.
             // Tycoon: Corp gains credits if this breaker broke a sub.
-            // Brahman: add installed non-virus program to stack top.
             const brokeBreakers =
               runState.encounter?.breakersThatBrokeThisEncounter ?? [];
             for (const bid of brokeBreakers) {
@@ -441,25 +440,10 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                   `${br.title} — Corp gains ${n}¢ (broke a subroutine).`,
                 );
               }
-              if (
-                br.addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke
-              ) {
-                noteInlineConditional(s, {
-                  cardId: bid,
-                  abilityKey:
-                    "brahman-add-nonvirus-to-stack-top-on-encounter-end",
-                  controller: "runner",
-                  mandatory: true,
-                  effect: {
-                    op: "do",
-                    action: { kind: "add_nonvirus_program_to_stack_top" },
-                  },
-                  logLine: `${br.title} becomes pending — encounter end after break (add non-virus to stack).`,
-                });
-              }
-              // Faerie: "Whenever an encounter ends, if you used this program
-              // to break a subroutine during that encounter, trash this
-              // program." A conditional ability met as the encounter ends
+              // "Whenever an encounter ends, if you used this program to
+              // break a subroutine during that encounter, …" (Faerie trashes
+              // itself; Brahman adds a program to the stack). A conditional
+              // ability in card JSON (CR 9.3.7c), met as the encounter ends
               // (CR 9.6.4), not when the run ends.
               if (
                 br.onEncounterEndIfBroke &&

@@ -17,7 +17,7 @@ describe("salsette-island", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.4");
+      assertCardsPinnedTag("v1.148.5");
     });
 
     describe("Salsette Island v1.119.0 set-complete", () => {
@@ -34,10 +34,9 @@ describe("salsette-island", () => {
         expect(
           getCardDef("vamadeva").breaker?.breakRequiresIceExactSubroutineCount,
         ).toBe(1);
-        expect(
-          getCardDef("brahman")
-            .addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke,
-        ).toBe(true);
+        // Brahman's encounter-end ability is a conditional record (paired
+        // cut A2); tests/printed/cut-a2-flags.test.ts plays it.
+        expect(getCardDef("brahman").onEncounterEndIfBroke).toBeDefined();
         expect(getCardDef("patron").patronChooseServerDrawInsteadOfBreach).toBe(
           2,
         );

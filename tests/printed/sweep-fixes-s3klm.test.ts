@@ -47,7 +47,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.4");
+  assertCardsPinnedTag("v1.148.5");
 });
 
 /** The default board with no Runner card marked rezzed (CR 8.1.4f). */

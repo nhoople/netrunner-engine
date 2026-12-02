@@ -338,8 +338,6 @@ export interface CardInstance
   gainCreditWheneverRunnerBreaksSubroutine?: boolean;
   /** Political Graffiti condition */
   hostAgendaPointsModifier?: number;
-  /** Brahman */
-  addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke?: boolean;
   /** Patron: draw N instead of breach on first successful run on named server */
   patronChooseServerDrawInsteadOfBreach?: number;
   /** Jeeves Model Bioroids */

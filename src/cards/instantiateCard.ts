@@ -542,8 +542,6 @@ export function instantiateCard(
     hostAgendaPointsModifier: def.hostAgendaPointsModifier,
     accessPayTrashCostRemoveFromGameOncePerTurn:
       def.accessPayTrashCostRemoveFromGameOncePerTurn,
-    addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke:
-      def.addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke,
     patronChooseServerDrawInsteadOfBreach:
       def.patronChooseServerDrawInsteadOfBreach,
     onInstallHardwareFromGripMayInstallAnotherCopy:

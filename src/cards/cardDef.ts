@@ -1168,8 +1168,6 @@ export interface CardDef {
   hostAgendaPointsModifier?: number;
   /** Salsette Slums */
   accessPayTrashCostRemoveFromGameOncePerTurn?: boolean;
-  /** Brahman */
-  addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke?: boolean;
   /** Patron */
   patronChooseServerDrawInsteadOfBreach?: number;
   /** Bazaar */

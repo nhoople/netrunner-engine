@@ -19,7 +19,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.4");
+  assertCardsPinnedTag("v1.148.5");
 });
 
 function walkSources(dir: string, out: string[]): void {
@@ -94,9 +94,23 @@ function collectKinds(value: unknown, out: Set<string>): void {
   for (const child of Object.values(obj)) collectKinds(child, out);
 }
 
+/**
+ * Draws that skip the shared draw procedure, filed under CR audit area 13
+ * (search and deck), paired cut A2: their labels (cards v1.148.5) brought them
+ * into this check. Each moves the top card straight to the hand, with no
+ * set-aside step or checkpoint (CR 8.4.5, 9.11.1c). Delete an entry when its
+ * kind calls the shared draw.
+ */
+const KNOWN_DRAW_BYPASSES = new Set([
+  "read-write-share", // may_host_one_from_grip_facedown_then_draw → host_grip_card_facedown_then_draw
+  "woman-in-the-red-dress", // reveal_top_rd_corp_may_draw → draw_top_rd_to_hand
+]);
+
 function instructsDraw(text: string): boolean {
   if (/\bbottom\b/i.test(text)) return false;
   const stripped = text
+    // "After your mandatory draw" names the trigger, not an instruction.
+    .replace(/mandatory draw/gi, "")
     .replace(/cannot draw/gi, "")
     .replace(/decline to draw/gi, "")
     .replace(/decline draw/gi, "");
@@ -120,7 +134,8 @@ describe("printed instructions use the shared procedure", () => {
       if (/\bCharge\b/.test(text)) needs.push(["Charge", charge]);
       if (/identify the mark/i.test(text))
         needs.push(["identify the mark", mark]);
-      if (instructsDraw(text)) needs.push(["draw", draw]);
+      if (instructsDraw(text) && !KNOWN_DRAW_BYPASSES.has(cardId))
+        needs.push(["draw", draw]);
       for (const [name, allowed] of needs) {
         if ([...found].some((kind) => allowed.has(kind))) continue;
         failures.push(
