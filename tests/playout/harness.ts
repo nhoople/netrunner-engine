@@ -431,7 +431,11 @@ export function formatSnapshots(
   format: string,
 ): { dateStart: string; cardPoolId: string; restrictionId?: string }[] {
   return readJson<{
-    snapshots: { dateStart: string; cardPoolId: string; restrictionId?: string }[];
+    snapshots: {
+      dateStart: string;
+      cardPoolId: string;
+      restrictionId?: string;
+    }[];
   }>(`formats/formats/${format}.json`).snapshots;
 }
 

@@ -106,8 +106,7 @@ function nrdbId(url: string): string | undefined {
 }
 
 type Fetched =
-  | { list: SavedDecklist; side: Side }
-  | { problem: string; side?: Side };
+  { list: SavedDecklist; side: Side } | { problem: string; side?: Side };
 
 /** Reads one NetrunnerDB decklist and checks it in `format`. */
 async function readList(
