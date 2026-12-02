@@ -172,7 +172,7 @@
       "cards": "v1.148.5",
       "counts": {
         "knownPrimitiveKinds": 1514,
-        "oneCardKinds": 750,
+        "oneCardKinds": 749,
         "cardDefFlags": 603
       },
       "reason": "Paired cut A2: Brahman's flag addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke became a declared conditional ability (CR 9.3.7c), so its kind add_nonvirus_program_to_stack_top now appears in card JSON on one card (oneCardKinds +1) and the flag left CardDef (cardDefFlags -1). No new kind."
