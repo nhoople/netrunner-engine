@@ -133,6 +133,11 @@ function seen(s: GameState, side: "corp" | "runner"): string {
   return JSON.stringify(engineIdView(s, side).pendingChoice);
 }
 
+/** Everything a seat is sent, as text (CR 1.21, 10.2.2a). */
+function seatSees(s: GameState, side: "corp" | "runner"): string {
+  return JSON.stringify(engineIdView(s, side));
+}
+
 /** Ids and titles of the cards in, or taken from, either deck. */
 function deckCards(s: GameState): Array<{ id: string; title: string }> {
   return Object.values(s.cards)
@@ -176,11 +181,8 @@ describe("looking at cards", () => {
       expect(s.cards[id]?.lookedBy).toBe("corp");
       expect(s.cards[id]?.faceup).toBe(false);
     }
-    // The log counts the cards and does not name them.
-    expect(s.log.join("\n")).toContain(
-      "the Corp looks at 3 card(s) (CR 1.21.2)",
-    );
-    expect(s.log.join("\n")).not.toContain("Hedge Fund");
+    // Nothing the Runner is sent names them.
+    expect(seatSees(s, "runner")).not.toContain("Hedge Fund");
   });
 
   it("stops the look when the ability has finished (CR 1.21.6)", () => {
@@ -244,7 +246,7 @@ describe("looking at cards", () => {
       expect(titles(engineIdView(s, "corp").looks), kind).toEqual([
         "Hedge Fund",
       ]);
-      expect(s.log.join("\n"), kind).not.toContain("Hedge Fund");
+      expect(seatSees(s, "runner"), kind).not.toContain("Hedge Fund");
     }
   });
 
@@ -255,7 +257,7 @@ describe("looking at cards", () => {
     expect(s.pendingChoice).toBeFalsy();
     expect(titles(engineIdView(s, "runner").looks)).toEqual(["Hedge Fund"]);
     expect(engineIdView(s, "corp").looks).toEqual([]);
-    expect(s.log.join("\n")).not.toContain("Hedge Fund");
+    expect(seatSees(s, "corp")).not.toContain("Hedge Fund");
 
     const stack = board();
     doKind(stack, "src-r", "look_at_top_of_stack");
@@ -375,14 +377,18 @@ describe("looks whose kind is not named for looking", () => {
     expect(seen(s, "corp")).toContain("Play Hedge Fund");
     expect(seen(s, "runner")).not.toContain("Hedge Fund");
     // The Corp plays Hedge Fund. The two it did not play are trashed
-    // facedown, and the log does not name them.
+    // facedown, and nothing the Runner is sent names them.
     s = choose(s, "play-looked:rd-0");
     for (const id of ["rd-1", "rd-2"]) {
       expect(s.cards[id]?.zone, id).toBe("corp:archives");
       expect(s.cards[id]?.faceup, id).toBe(false);
-      expect(s.log.join("\n")).not.toContain(s.cards[id]!.title);
+      expect(seatSees(s, "runner")).not.toContain(s.cards[id]!.title);
     }
-    expect(s.log.join("\n")).toContain("Hedge Fund");
+    // Hedge Fund was played, so it is open: faceup in Archives (CR 4.4.6b).
+    expect(s.cards["rd-0"]?.faceup).toBe(true);
+    expect(engineIdView(s, "runner").opponent.discardPileFaceup).toContain(
+      "rd-0",
+    );
   });
 });
 

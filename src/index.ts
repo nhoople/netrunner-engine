@@ -1,4 +1,10 @@
-export type { Action, ApplyResult, Intent } from "./state/types/actions.js";
+export type {
+  Action,
+  ApplyResult,
+  Intent,
+  StepResult,
+} from "./state/types/actions.js";
+export type { GameEvent, GameEventKind } from "./state/types/events.js";
 export type { CardInstance } from "./state/types/card.js";
 export type {
   CheckpointFacts,

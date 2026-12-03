@@ -853,7 +853,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     const server = state.servers[state.run.attackedServerId];
     const pos = server?.ice.indexOf(iceId) ?? -1;
     if (pos >= 0) {
-      setRunnerPosition(state.run, pos);
+      setRunnerPosition(state, pos);
       state.run.reencounterIceId = undefined;
       enterStep(state, "run.approachIce");
       autoWalk(state);
@@ -887,7 +887,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     const server = state.servers[state.run.attackedServerId];
     const pos = server?.ice.indexOf(iceId) ?? -1;
     if (pos >= 0) {
-      setRunnerPosition(state.run, pos);
+      setRunnerPosition(state, pos);
     }
     state.run.forceEncounterIceId = iceId;
     enterStep(state, "run.approachIce");

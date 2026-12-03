@@ -63,7 +63,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
         const server = s.servers[s.run.attackedServerId];
         const pos = server.ice.indexOf(iceId);
         if (pos >= 0) {
-          setRunnerPosition(s.run, pos);
+          setRunnerPosition(s, pos);
           s.run.reencounterIceId = undefined;
           log(
             s,
@@ -111,7 +111,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
             srv.ice.includes(parentId),
           );
           if (host && host.id === s.run.attackedServerId) {
-            setRunnerPosition(s.run, host.ice.indexOf(parentId));
+            setRunnerPosition(s, host.ice.indexOf(parentId));
           }
           if (s.run.suspendedEncounter?.iceId === parentId) {
             s.run.encounter = s.run.suspendedEncounter;

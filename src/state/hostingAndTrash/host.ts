@@ -19,6 +19,7 @@
  */
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import type { GameState } from "../types/game.js";
+import { recordEvent } from "../events.js";
 import { moveCard } from "../zones.js";
 
 export interface HostOptions {
@@ -45,6 +46,7 @@ export function hostCard(
   const card = state.cards[cardId];
   const host = state.cards[hostId];
   if (!card || !host) return;
+  const hostedHereBefore = card.hostId === hostId;
   if (!options.installed) {
     // A card that cannot leave its zone is not hosted (Blacklist, CR 1.2.1).
     if (!removeCardFromCurrentZone(state, cardId)) return;
@@ -55,6 +57,15 @@ export function hostCard(
   if (!host.hostedCardIds) host.hostedCardIds = [];
   if (!host.hostedCardIds.includes(cardId)) host.hostedCardIds.push(cardId);
   if (options.faceup !== undefined) card.faceup = options.faceup;
+  // Hosting a card again on the card it is hosted on starts nothing new.
+  if (!hostedHereBefore) {
+    recordEvent(state, {
+      kind: "host_card",
+      card: cardId,
+      host: hostId,
+      installed: Boolean(options.installed),
+    });
+  }
 }
 
 /**
@@ -65,13 +76,16 @@ export function hostCard(
 export function unhostCard(state: GameState, cardId: string): void {
   const card = state.cards[cardId];
   if (!card) return;
+  let host = card.hostId;
   card.hostId = undefined;
   // Every list that names the card is cleaned, including one whose card lost
   // its `hostId` before this module owned the link (CR 1.13.4).
   for (const other of Object.values(state.cards)) {
     if (!other.hostedCardIds?.includes(cardId)) continue;
     other.hostedCardIds = other.hostedCardIds.filter((id) => id !== cardId);
+    host ??= other.id;
   }
+  if (host) recordEvent(state, { kind: "unhost_card", card: cardId, host });
 }
 
 /**

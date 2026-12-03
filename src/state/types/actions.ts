@@ -1,5 +1,6 @@
 /** Actions a seat sends, and what applying one returns. */
 
+import type { GameEvent } from "./events.js";
 import type { GameState } from "./game.js";
 import type { RuleCite } from "./restrictions.js";
 import type { ServerId } from "./servers.js";
@@ -198,3 +199,11 @@ export type ApplyResult =
       accessedCardId?: string;
     }
   | { ok: false; error: string; cites: RuleCite[] };
+
+/**
+ * What an applied step returns (`applyAction`, the library's `applyIntent`):
+ * the apply result and, beside the new state and never inside it, the
+ * events the step's helpers recorded, in order. A refused action returns
+ * none (CR 1.16.1). No engine rule reads them (`src/state/events.ts`).
+ */
+export type StepResult = ApplyResult & { events: GameEvent[] };

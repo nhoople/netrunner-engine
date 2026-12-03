@@ -39,6 +39,7 @@ import { autoWalk, enterStep } from "../../src/timing/machine.js";
 import { coversKind, expectStateDelta, snapshot } from "./kind-coverage.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { identityZone, installRoot } from "../rulings/rulings-helpers.js";
+import { eventsOf } from "../helpers/events.js";
 import { runState } from "../state/run/run-state.js";
 
 beforeAll(() => {
@@ -2585,6 +2586,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     runKind(s, "hs-1", "breach_archives");
     expect(s.run!.attackedServerId).toBe("archives");
     expect(s.run!.cannotAccessRoot).toBe(true);
+    // Breaching Archives does not change the attacked server (CR 6.1.2,
+    // 7.3.1), so no set_attacked_server is recorded.
+    expect(eventsOf(s)).toEqual([]);
   });
 
   it("Analog Dreamers: queues an R&D run and arms its breach replacement", () => {

@@ -160,7 +160,7 @@ export function applySetKinds(
       // Prefer attacked-server ice index when present.
       const attacked = state.servers[state.run.attackedServerId];
       const attackedPos = attacked?.ice.indexOf(action.iceId) ?? -1;
-      setRunnerPosition(state.run, attackedPos >= 0 ? attackedPos : pos);
+      setRunnerPosition(state, attackedPos >= 0 ? attackedPos : pos);
       state.run.reencounterIceId = action.iceId;
       if (state.run.accessingCardId) {
         state.run.resumeAccessAfterReencounter = true;
@@ -190,7 +190,7 @@ export function applySetKinds(
         s.ice.includes(action.iceId),
       );
       if (host && host.id === state.run.attackedServerId) {
-        setRunnerPosition(state.run, host.ice.indexOf(action.iceId));
+        setRunnerPosition(state, host.ice.indexOf(action.iceId));
       }
       log(
         state,

@@ -15,6 +15,7 @@
  * area, set-aside and outside-game identity lists.
  */
 
+import { recordEvent } from "./events.js";
 import type { CardInstance } from "./types/card.js";
 import type { GameState } from "./types/game.js";
 import type { PlayerState } from "./types/players.js";
@@ -184,6 +185,10 @@ export function moveCard(
   const card = state.cards[cardId];
   const ref = zoneListOf(state, to);
   if (!card || !ref) return false;
+  const fromZone = card.zone;
+  // Within one zone, where it was (a move to another zone is always a move).
+  const indexBefore =
+    fromZone === to ? cardsInZone(state, to).indexOf(cardId) : -1;
   leaveZoneLists(state, cardId);
   const insert = (ids: string[]) => {
     const at = options.index;
@@ -203,9 +208,17 @@ export function moveCard(
     case "hosted":
       break;
   }
-  const from = objectZoneOf(state, card.zone);
+  const from = objectZoneOf(state, fromZone);
   card.zone = to;
   if (from !== objectZoneOf(state, to)) newObject(state, card);
+  // A card put back where it was has not moved (CR 8.3.1a): no event.
+  const stayed =
+    fromZone === to &&
+    indexBefore >= 0 &&
+    cardsInZone(state, to).indexOf(cardId) === indexBefore;
+  if (!stayed) {
+    recordEvent(state, { kind: "move_card", card: cardId, from: fromZone, to });
+  }
   return true;
 }
 

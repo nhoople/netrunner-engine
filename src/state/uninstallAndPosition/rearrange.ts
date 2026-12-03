@@ -25,6 +25,7 @@
 import type { GameState } from "../types/game.js";
 import type { ServerId } from "../types/servers.js";
 import { moveCard } from "../zones.js";
+import { recordEvent } from "../events.js";
 import {
   addOutermostIce,
   followEncounteredIce,
@@ -73,6 +74,15 @@ export function rearrangeIce(
     state.run?.encounter && !state.run.encounter.iceUninstalled
       ? state.run.encounter.iceId
       : null;
+  // Arranging 1 or fewer cards does nothing (CR 8.3.1a), so it is no event.
+  if (Object.values(arrangement).some((order) => order!.length >= 2)) {
+    recordEvent(state, {
+      kind: "rearrange_ice",
+      arrangement: Object.fromEntries(
+        Object.entries(arrangement).map(([id, order]) => [id, [...order!]]),
+      ),
+    });
+  }
   for (const [serverId, order] of Object.entries(arrangement)) {
     // Each ice in turn takes its new position (CR 4.6.9a); once all have,
     // the list is `order`.
@@ -105,6 +115,12 @@ export function moveIce(
     server.ice.includes(iceId),
   );
   if (!to || !from) return false;
+  recordEvent(state, {
+    kind: "move_ice",
+    card: iceId,
+    server: serverId,
+    placement,
+  });
   const encountering =
     state.run?.encounter?.iceId === iceId &&
     !state.run.encounter.iceUninstalled;

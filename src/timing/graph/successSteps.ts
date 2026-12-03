@@ -112,7 +112,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             s,
             `Redirect successful run from ${s.run.attackedServerId} to ${dest}.`,
           );
-          setAttackedServer(s.run, dest);
+          setAttackedServer(s, dest);
           s.run.redirectSuccessTo = undefined;
         }
         // Crisium Grid / Flagship: runs against this server cannot be declared

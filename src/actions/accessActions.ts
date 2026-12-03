@@ -479,7 +479,7 @@ export function applyAccessAction(
         const server = next.servers[next.run.attackedServerId];
         const pos = server?.ice.indexOf(iceId) ?? -1;
         if (pos >= 0) {
-          setRunnerPosition(next.run, pos);
+          setRunnerPosition(next, pos);
           next.run.reencounterIceId = undefined;
           enterStep(next, "run.approachIce");
           autoWalk(next);

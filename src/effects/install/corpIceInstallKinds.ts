@@ -657,7 +657,7 @@ export function applyCorpIceInstallKinds(
       ice.zone = `server:${serverId}:ice`;
       ice.rezzed = false;
       ice.faceup = false;
-      setRunnerPosition(state.run, server.ice.length - 1);
+      setRunnerPosition(state, server.ice.length - 1);
       state.run.encounter = null;
       log(
         state,

@@ -5,7 +5,7 @@
  */
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { lookAtCards } from "../../state/visibility/reveal.js";
-import { setAttackedServer } from "../../state/uninstallAndPosition/runPosition.js";
+import { setBreachedServer } from "../../state/uninstallAndPosition/runPosition.js";
 import {
   type EffectCtx,
   type EvalResult,
@@ -505,7 +505,7 @@ export function applyAccessKinds(
         );
         return { ok: true };
       }
-      setAttackedServer(state.run, "hq");
+      setBreachedServer(state, "hq");
       state.run.skipBreach = false;
       state.run.accessCandidates = [...state.corp.hand];
       state.run.randomAccessLimit =
@@ -686,7 +686,7 @@ export function applyAccessKinds(
     case "breach_hq_resolve": {
       const cardId = (action as { cardId: string }).cardId;
       if (!state.run) return { ok: true };
-      setAttackedServer(state.run, "hq");
+      setBreachedServer(state, "hq");
       state.run.cannotAccessRoot = true;
       state.run.accessCandidates = [cardId];
       state.run.randomAccessLimit = 1;
@@ -730,7 +730,7 @@ export function applyAccessKinds(
         log(state, `Hades Shard — breach Archives outside a run (stub).`);
         return { ok: true };
       }
-      setAttackedServer(state.run, "archives");
+      setBreachedServer(state, "archives");
       state.run.cannotAccessRoot = true;
       state.run.accessCandidatesPreset = false;
       log(state, `Hades Shard — breach Archives (no root access).`);

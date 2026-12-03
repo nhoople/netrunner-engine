@@ -166,8 +166,8 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
         // "Instead change the attacked server to HQ and approach HQ": the
         // Runner approaches the server, not its ice, so has no position
         // (CR 1.2.1, 6.2.5c).
-        setAttackedServer(runState, "hq");
-        setRunnerPosition(runState, null);
+        setAttackedServer(s, "hq");
+        setRunnerPosition(s, null);
         server = s.servers.hq;
         log(
           s,
