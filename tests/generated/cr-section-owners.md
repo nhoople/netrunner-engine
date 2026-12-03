@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 1 | 1 |
-| 1.2 | Golden Rules | reference |  | 169 | 278 | 50 |
+| 1.2 | Golden Rules | reference |  | 171 | 279 | 50 |
 | 1.3 | Symbols | reference |  | 0 | 0 | 0 |
 | 1.4 | Deck Construction | area 16 |  | 6 | 18 | 3 |
 | 1.5 | Extra Cards | area 16 |  | 29 | 4 | 2 |
@@ -98,14 +98,14 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.5 | Discard Phase | area 11 |  | 24 | 6 | 3 |
 | 5.6 | Steps of the Corp's Turn | area 11 |  | 3 | 11 | 8 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 2 | 8 | 8 |
-| 6.1 | General | area 14 |  | 66 | 53 | 24 |
-| 6.2 | Position | area 2 |  | 134 | 120 | 17 |
+| 6.1 | General | area 14 |  | 68 | 56 | 24 |
+| 6.2 | Position | area 2 |  | 135 | 120 | 17 |
 | 6.3 | Initiation | area 14 |  | 20 | 10 | 5 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 1 | 1 |
 | 6.5 | Encounter Ice | area 11 |  | 122 | 67 | 18 |
 | 6.6 | Movement | area 14 |  | 9 | 8 | 4 |
 | 6.7 | Success | area 14 |  | 17 | 15 | 8 |
-| 6.8 | Run Ends Phase | area 14 |  | 50 | 24 | 13 |
+| 6.8 | Run Ends Phase | area 14 |  | 52 | 25 | 14 |
 | 6.9 | Steps of a Run | area 14 |  | 125 | 186 | 58 |
 | 7.1 | Accessing Cards | area 8 |  | 48 | 42 | 12 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 17 | 15 | 8 |
@@ -131,7 +131,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 163 | 75 | 23 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 60 | 16 |
 | 9.11 | Identifying Instructions | fidelity |  | 36 | 39 | 12 |
-| 9.12 | Other Rules and Terminology | standardization |  | 176 | 181 | 70 |
+| 9.12 | Other Rules and Terminology | standardization |  | 177 | 182 | 71 |
 | 10.1 | General | reference |  | 18 | 16 | 9 |
 | 10.2 | Information | area 4 |  | 116 | 148 | 27 |
 | 10.3 | Checkpoints | fidelity |  | 244 | 163 | 28 |

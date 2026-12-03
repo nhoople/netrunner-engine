@@ -411,6 +411,8 @@ export function startPendingRun(state: GameState): ApplyResult | null {
     }
     if (pending.backupPlanIgnoreAdditionalCosts) {
       mods.backupPlanIgnoreAdditionalCosts = true;
+    }
+    if (pending.backupPlanBypassIceId !== undefined) {
       mods.backupPlanBypassIceId = pending.backupPlanBypassIceId;
     }
     // Aircheck's follow-up run: the event is still active, so its hosted

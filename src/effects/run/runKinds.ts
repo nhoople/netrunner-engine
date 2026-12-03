@@ -136,11 +136,9 @@ function queueRun(
     sourceId,
     serverId,
     ...rest,
-    ...(ignoreAdditionalCosts
-      ? {
-          backupPlanIgnoreAdditionalCosts: true,
-          backupPlanBypassIceId: bypassIceId,
-        }
+    ...(ignoreAdditionalCosts ? { backupPlanIgnoreAdditionalCosts: true } : {}),
+    ...(bypassIceId !== undefined
+      ? { backupPlanBypassIceId: bypassIceId }
       : {}),
   };
   log(state, `Pending run on ${serverId} (from ${source?.title ?? sourceId}).`);
@@ -291,6 +289,17 @@ export function applyRunKinds(
         log(state, `Jack out has no effect — no run to jack out of.`);
         return { ok: true };
       }
+      // Once the run is successful, "they may jack out" has no meaningful
+      // effect (CR 6.2.5d, example 1: Cell Portal forced by Ganked! during a
+      // breach only derezzes). A card that says the Runner must jack out
+      // after a successful run still does (Black Level Clearance, CR 1.2.1).
+      if (state.run.successful === true) {
+        log(
+          state,
+          `Jack out has no effect — the run is already successful (CR ${CR.noPositionAfterApproach.number}).`,
+        );
+        return { ok: true };
+      }
       if (isForbidden(state, "jack_out")) return { ok: true };
       if (
         openPendingChoose(state, {
@@ -315,7 +324,7 @@ export function applyRunKinds(
         })
       ) {
         state.run.pendingJackOutOffer = true;
-        log(state, `${source.title} — the Runner may jack out.`);
+        log(state, `${source?.title ?? sourceId} — the Runner may jack out.`);
       }
       return { ok: true };
     }
@@ -788,12 +797,16 @@ export function applyRunKinds(
     }
 
     case "mobius_queue_second_rd_run": {
-      state.turn.mobiusSecondRun = true;
-      return runServer(ctx, {
+      const queued = runServer(ctx, {
         kind: "run_server",
         serverId: "rd",
         onRunEndEffect: fx.do({ kind: "mobius_on_run_end" }),
       });
+      // Only a second run that will happen is the second run.
+      if (state.pendingStartRun?.sourceId === sourceId) {
+        state.turn.mobiusSecondRun = true;
+      }
+      return queued;
     }
 
     case "choose_breaker_run": {

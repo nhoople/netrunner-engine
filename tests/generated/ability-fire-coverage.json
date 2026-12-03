@@ -444,7 +444,7 @@
     "bioroid-work-crew#1": 1,
     "bishop#2": 1,
     "black-hat#0": 2,
-    "black-level-clearance#0": 1,
+    "black-level-clearance#0": 3,
     "black-orchestra#2": 1,
     "blackat#1": 1,
     "blackat#2": 1,
@@ -897,7 +897,7 @@
     "liza-talking-thunder-prominent-legislator#1": 2,
     "localized-product-line#0": 2,
     "lockdown#0": 3,
-    "logic-bomb#0": 2,
+    "logic-bomb#0": 1,
     "loki#1": 7,
     "loki#2": 3,
     "london-library#2": 1,
@@ -5289,7 +5289,7 @@
         "ability": "black-level-clearance#0",
         "class": "conditional",
         "area": "area 14",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -13636,7 +13636,7 @@
         "class": "paid",
         "name": "logic-bomb-bypass",
         "area": "area 14",
-        "tests": 2,
+        "tests": 1,
         "sweeps": 5
       }
     ],
