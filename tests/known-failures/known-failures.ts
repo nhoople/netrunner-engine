@@ -281,8 +281,10 @@ export const AREA_RULES: readonly {
  * entry of the same shape (failureShape) names, read from the hand-made tags
  * of the two 200-step seed lists and the full-game known list; for a shape no
  * entry has, the first of `AREA_RULES` that matches. The tagger gives null
- * when entries of that shape name different areas, or when no entry and no
- * rule has it: then a person tags it.
+ * when entries of that shape name different areas (in any of the three
+ * lists: a hand tag on the full-game list that differs from a 200-step one
+ * turns the shape back to "no area yet"), or when no entry and no rule has
+ * it: then a person tags it.
  */
 export function areaTagger(
   entries: readonly SeedEntry[] = [

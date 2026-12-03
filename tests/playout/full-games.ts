@@ -210,7 +210,9 @@ export interface FullGameCheck {
   known: RuleBreak[];
   /**
    * Known entries whose seed this run played, at the list's cap, without the
-   * entry's code after step 200: the list must drop them (it only shrinks).
+   * entry's code after step 200: a known entry that no longer happens must
+   * leave the list. `--write-known` drops them, and adds a new break only
+   * when the CR audit runs it after filing.
    * Empty when the run's cap is not the list's, since a shorter game may not
    * reach the break.
    */
