@@ -321,7 +321,9 @@ export function applyAccessKinds(
       state.run.accessedCardIds = state.run.accessedCardIds ?? [];
       if (cands.length > 0) {
         // Enter breach instead of ending the run after skipBreach replace.
+        // The access replaces the breach (CR 6.7.4b): it is not one.
         state.run.skipBreach = false;
+        state.run.accessReplacesBreach = true;
         log(
           state,
           `${source.title} — instead of breach, access 1 root card among ${cands.length} other-server candidate(s) (cannot steal/trash).`,

@@ -20,6 +20,7 @@ import {
 } from "../../src/index.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
+import { playRunToEnd } from "../helpers/setup.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 
 beforeAll(() => {
@@ -83,6 +84,8 @@ describe("cross-pack — success ternary: Flagship (VP) × Phoneutria (TAI)", ()
     s = must(s, { type: "basic_run", serverId: "hq" });
     // The Runner does not jack out (CR 6.9.4c).
     s = must(s, { type: "continue_run" });
+    // The Runner still breaches (CR 6.9.5b).
+    s = playRunToEnd(s);
     expect(s.run).toBeNull();
     expect(s.turn.successfulRunThisTurn).toBe(false);
     expect(

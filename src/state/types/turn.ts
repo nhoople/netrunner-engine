@@ -1176,6 +1176,11 @@ export interface TurnBookkeeping {
    */
   firstSuccessfulRdRunEndUsedThisTurn: boolean;
   /**
+   * R&D accesses during the successful R&D run that just ended, kept for
+   * Psych Mike's ability, which resolves after the run (CR 6.9.6d).
+   */
+  rdAccessesInEndedRun?: number;
+  /**
    * True after the first program/hardware trash this turn was marked for
    * District 99-class triggers.
    */

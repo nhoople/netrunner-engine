@@ -8,6 +8,7 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   hasPayableEndTheRunInterrupt,
   openPendingEndTheRun,
+  endTheRunNow,
 } from "../../state/run/endTheRun.js";
 import type { GameState } from "../../state/types/game.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
@@ -396,9 +397,7 @@ function endTheRun(ctx: EffectCtx): PrimResult {
     openPendingEndTheRun(state, sourceId, true);
     return { ok: true };
   }
-  state.run.endedTheRun = true;
-  state.run.successful = false;
-  log(state, `End the run (CR ${CR.endTheRun.number}) — run is unsuccessful.`);
+  endTheRunNow(state);
   return { ok: true };
 }
 

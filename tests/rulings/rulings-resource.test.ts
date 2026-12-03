@@ -451,11 +451,9 @@ describe("No Free Lunch", () => {
 // ---------------------------------------------------------------------------
 
 describe("Psych Mike", () => {
-  // Filed under area 14: Psych Mike reads `run.accessedCardIds` when the
-  // run has ended, finds none, and gains nothing even after a plain
-  // one-card R&D run (the control below). It would also count distinct
-  // cards, not accesses.
-  it.skip("Psych Mike: accessing the same R&D card twice in a run (Shiro, then the run's breach) gains 2 credits (ruling 1; filed, area 14, CR 6.9.6d: at the end of the run it finds no R&D accesses and gains nothing)", () => {
+  // Psych Mike resolves once the run has ended (CR 6.9.6d) and counts
+  // accesses, not distinct cards.
+  it("Psych Mike: accessing the same R&D card twice in a run (Shiro, then the run's breach) gains 2 credits (ruling 1; CR 6.9.6d)", () => {
     const run = (shiro: boolean): { state: GameState; accessed: string[] } => {
       let s = runnerTurn(fresh(), 0);
       s.servers.rd.ice = [];

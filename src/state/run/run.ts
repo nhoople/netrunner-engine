@@ -145,8 +145,23 @@ export function jackOut(state: GameState): void {
   if (!run) return;
   // A run that reached the Success Phase is not declared unsuccessful
   // (CR 6.8.4a), so only a run that had not succeeded becomes one.
-  if (run.successful !== true) run.successful = false;
+  if (mayBeDeclaredUnsuccessful(run) && run.successful !== true) {
+    run.successful = false;
+  }
   recordEvent(state, { kind: "jack_out", server: run.attackedServerId });
+}
+
+/**
+ * The run may still be declared unsuccessful when it ends: it has not
+ * reached the Success Phase (CR 6.8.4a), and it is a run, not a breach or
+ * an encounter with no run in progress (CR 6.1.4b, 7.3.1).
+ */
+export function mayBeDeclaredUnsuccessful(run: RunState): boolean {
+  return (
+    !run.successPhaseResolved &&
+    !run.isPostRunBreach &&
+    !run.encounterOutsideRun
+  );
 }
 
 /** The Runner approaches the attacked server (CR 6.9.4g). */
@@ -212,7 +227,8 @@ function runOutcome(run: RunState): RunOutcome {
  */
 export function endRun(state: GameState): void {
   const run = state.run;
-  if (!run) return;
+  // A breach with no run in progress (CR 7.3.1) ends no run.
+  if (!run || run.isPostRunBreach) return;
   recordEvent(state, {
     kind: "end_run",
     server: run.attackedServerId,
@@ -372,6 +388,7 @@ export function initiateRun(
   }
   state.run = newRunState(serverId, "initiation", {
     bonusAccess: mods.bonusAccess,
+    bonusAccessIfSuccessful: mods.bonusAccess,
     iceRezCostIncrease: mods.iceRezCostIncrease,
     iceRezAdditionalCostEqualsPrintedRezCost:
       mods.iceRezAdditionalCostEqualsPrintedRezCost,

@@ -209,6 +209,12 @@ export function applyReturnKinds(
     }
 
     case "return_source_to_grip": {
+      // An installed source (Saker's "add this program to your grip") is
+      // uninstalled to the grip: it stops being installed (CR 8.5.1b).
+      if (uninstallCard(state, sourceId, "hand")) {
+        log(state, `Return ${source.title} to grip.`);
+        return { ok: true };
+      }
       // Move source from heap to grip.
       state.runner.discardPile = state.runner.discardPile.filter(
         (id) => id !== sourceId,

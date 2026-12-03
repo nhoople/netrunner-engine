@@ -37,7 +37,10 @@ import { activeCreditLockEvent } from "../../state/keywordsAndCredits/runnerCred
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { TimingStepDef } from "../graph.js";
-import { newBreachShell } from "../../state/run/run.js";
+import {
+  mayBeDeclaredUnsuccessful,
+  newBreachShell,
+} from "../../state/run/run.js";
 import {
   declareRunUnsuccessful,
   endRun,
@@ -174,6 +177,9 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           );
           return;
         }
+        // Reached the Success Phase (CR 6.8.4a), or no run is in progress
+        // (CR 6.1.4b).
+        if (!mayBeDeclaredUnsuccessful(runState)) return;
         // successful === false (ETR / jack-out / etc.)
         if (!s.servers[runState.attackedServerId]) {
           // Server ceased to exist — unsuccessful exception (CR 6.8.4b).
@@ -691,7 +697,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         // until its play abilities finish (CR 9.1.2b).
         if ((sid === "hq" || sid === "rd") && !s.turn.zahyaRunEndUsed) {
           const idCard = s.cards[s.runner.identityId];
-          const n = runState.accessedCardIds.length;
+          // Each time a card was accessed during the run, in every breach.
+          const n = runState.accessCount ?? 0;
           if (idCard?.creditsPerAccessOnCentralRunEnd && n > 0) {
             const eventId = s.playedRunEventId;
             const event = eventId ? s.cards[eventId] : undefined;

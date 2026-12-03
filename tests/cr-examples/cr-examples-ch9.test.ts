@@ -738,6 +738,7 @@ describe("CR examples, chapter 9", () => {
         position: null,
         successful: true,
         accessedCardIds: [accessedId],
+        accessCount: 1,
         accessCandidates: [],
         randomAccessLimit: null,
         encounter: null,

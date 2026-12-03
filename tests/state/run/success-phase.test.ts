@@ -3,6 +3,7 @@
  * Reaching Success Phase with runsCannotBeSuccessful must leave
  * `run.successful === null` — not collapse to unsuccessful.
  */
+import { playRunToEnd } from "../../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyAction,
@@ -114,16 +115,10 @@ describe("CR M1 — success ternary (6.8.4a)", () => {
 
     s = must(s, { type: "basic_run", serverId: "hq" });
     // The Runner does not jack out (CR 6.9.4c).
-    // Both players pass until the run ends, keeping the events.
+    // Both players pass until the run ends, keeping the events. The Runner
+    // still breaches HQ (CR 6.9.5b).
     const events: GameEvent[] = [];
-    let action: Action = { type: "continue_run" };
-    for (let i = 0; i < 20 && s.run; i++) {
-      const r = applyAction(s, action);
-      if (!r.ok) throw new Error(r.error);
-      events.push(...r.events);
-      s = r.state;
-      action = { type: "pass_window" };
-    }
+    s = playRunToEnd(s, (e) => events.push(...e));
     expect(s.run).toBeNull();
     expect(s.turn.successfulRunThisTurn).toBe(false);
     expect(s.turn.successfulHqRunThisTurn).toBe(false);

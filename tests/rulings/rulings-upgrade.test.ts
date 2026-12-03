@@ -17,10 +17,12 @@ import {
   legalActions,
 } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
+import { putCard } from "../helpers/setup.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import {
   atCorpAction,
   clearCorpHand,
+  clearRd,
   corpTurn,
   drive,
   fresh,
@@ -253,11 +255,9 @@ function sneakdoorBoard(where: "hq" | "archives"): GameState {
 }
 
 describe("Crisium Grid", () => {
-  // Filed with Sneakdoor Beta ruling 1 (area 14, fix-now): when Crisium
-  // Grid stops the declaration, the engine skips the breach, so the
-  // Runner accesses nothing. The Runner breaches whether or not the run
-  // was declared successful (CR 6.9.5b, 6.8.4a).
-  it.skip("Crisium Grid: a Jailbreak run on HQ breaches HQ but gets no extra access and no card drawn (ruling 1; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)", () => {
+  // The Runner breaches whether or not the run was declared successful
+  // (CR 6.9.5b, 6.8.4a); what Jailbreak grants "if successful" is lost.
+  it("Crisium Grid: a Jailbreak run on HQ breaches HQ but gets no extra access and no card drawn (ruling 1; CR 6.9.5b)", () => {
     let s = crisiumHq();
     toHand(s, "runner", "jailbreak", "jb-1");
     const grip = s.runner.hand.length - 1;
@@ -268,8 +268,7 @@ describe("Crisium Grid", () => {
     expect(state.runner.hand).toHaveLength(grip);
   });
 
-  // Filed with ruling 1: there is no breach to trash Crisium Grid in.
-  it.skip("Crisium Grid: trashed during the breach of HQ, the run still was not successful, so Emergency Shutdown cannot be played (ruling 2; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)", () => {
+  it("Crisium Grid: trashed during the breach of HQ, the run still was not successful, so Emergency Shutdown cannot be played (ruling 2; CR 6.9.5b, 6.8.4a)", () => {
     let s = crisiumHq();
     toHand(s, "runner", "emergency-shutdown", "es-1");
     s = must(s, { type: "basic_run", serverId: "hq" });
@@ -288,8 +287,7 @@ describe("Crisium Grid", () => {
     ).toBe(false);
   });
 
-  // Filed with ruling 1 (CR 6.9.5b).
-  it.skip("Crisium Grid: the Runner still breaches the server and accesses cards as normal (ruling 3; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)", () => {
+  it("Crisium Grid: the Runner still breaches the server and accesses cards as normal (ruling 3; CR 6.9.5b)", () => {
     const s = crisiumHq();
     const { state, accessed } = walkThrough(
       must(s, { type: "basic_run", serverId: "hq" }),
@@ -298,16 +296,64 @@ describe("Crisium Grid", () => {
     expect(state.turn.successfulHqRunThisTurn ?? false).toBe(false);
   });
 
-  // Filed with Sneakdoor Beta ruling 1 (area 14, CR 6.9.5b).
-  it.skip("Crisium Grid: with Crisium Grid in HQ, a Sneakdoor Beta run moves to HQ, is not successful, and breaches HQ (ruling 4; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)", () => {
+  it("Crisium Grid: with Crisium Grid in HQ, a Sneakdoor Beta run moves to HQ, is not successful, and breaches HQ (ruling 4; CR 6.9.5a, 6.9.5b)", () => {
     const { state, accessed } = walkThrough(sneakdoorBoard("hq"));
     expect(accessed).toContain("hq-1");
     expect(state.turn.successfulHqRunThisTurn ?? false).toBe(false);
   });
 
-  // Filed with Sneakdoor Beta ruling 2 (area 14): the run is moved to HQ
-  // and declared successful there (CR 6.9.5a).
-  it.skip("Crisium Grid: with Crisium Grid in Archives, a Sneakdoor Beta run stays on Archives, is not successful, and breaches Archives (ruling 5; filed, area 14, CR 6.9.5a: the run is moved to HQ and declared successful)", () => {
+  // Omar Keung's "if successful" choice of HQ or R&D likewise never opens
+  // when Crisium Grid stops the declaration on Archives (CR 6.9.5a).
+  it("Crisium Grid: in Archives, an Omar Keung run is not moved to HQ or R&D and breaches Archives (CR 6.9.5a, 6.9.5b)", () => {
+    let s = runnerTurn(fresh(), 5);
+    clearCorpHand(s);
+    toHand(s, "corp", "hedge-fund", "hq-1");
+    setIdentity(s, "runner", "omar-keung-conspiracy-theorist");
+    putCard(s, "hedge-fund", "corp:archives", { id: "ar-1" });
+    upgrade(s, "crisium-grid", "cg-1", "archives");
+    s = must(s, {
+      type: "use_paid_ability",
+      cardId: s.runner.identityId,
+      abilityId: "omar-archives",
+      serverId: "archives",
+    });
+    const { state, accessed } = walkThrough(s);
+    expect(accessed).toContain("ar-1");
+    expect(accessed).not.toContain("hq-1");
+    expect(state.turn.successfulRunThisTurn ?? false).toBe(false);
+  });
+
+  // Embezzle's "if successful, instead of breaching HQ" needs a successful
+  // run; without one the Runner breaches HQ as normal (CR 6.7.4, 6.9.5b).
+  it("Crisium Grid: an Embezzle run on HQ breaches HQ instead of naming a card type, and gains no credits (CR 6.7.4, 6.9.5b)", () => {
+    let s = crisiumHq();
+    toHand(s, "runner", "embezzle", "em-1");
+    s = must(s, { type: "play_event", cardId: "em-1", serverId: "hq" });
+    const credits = s.runner.credits;
+    const { state, accessed } = walkThrough(s);
+    expect(accessed.some((id) => id.startsWith("hq-"))).toBe(true);
+    expect(state.runner.credits).toBe(credits);
+    expect(state.turn.successfulHqRunThisTurn ?? false).toBe(false);
+  });
+
+  // Deep Data Mining's "if successful, access X additional cards" needs a
+  // successful run (CR 6.7.4, 6.9.5b).
+  it("Crisium Grid: in R&D, a Deep Data Mining run accesses one card from R&D, not one plus unused MU (CR 6.7.4, 6.9.5b)", () => {
+    let s = runnerTurn(fresh(), 5);
+    clearRd(s);
+    for (let i = 1; i <= 6; i++) {
+      putCard(s, "hedge-fund", "corp:rd", { id: `rd-${i}` });
+    }
+    upgrade(s, "crisium-grid", "cg-1", "rd");
+    toHand(s, "runner", "deep-data-mining", "ddm-1");
+    s = must(s, { type: "play_event", cardId: "ddm-1", serverId: "rd" });
+    const { accessed } = walkThrough(s);
+    expect(accessed.filter((id) => id.startsWith("rd-"))).toHaveLength(1);
+  });
+
+  // Crisium Grid in Archives stops the declaration there, so Sneakdoor
+  // Beta's "if that run would be declared successful" never applies.
+  it("Crisium Grid: with Crisium Grid in Archives, a Sneakdoor Beta run stays on Archives, is not successful, and breaches Archives (ruling 5; CR 6.9.5a)", () => {
     const { state, accessed } = walkThrough(sneakdoorBoard("archives"));
     expect(accessed).toContain("ar-1");
     expect(accessed).not.toContain("hq-1");
@@ -320,11 +366,9 @@ describe("Crisium Grid", () => {
 // ---------------------------------------------------------------------------
 
 describe("Giordano Memorial Field", () => {
-  // Filed under area 14: after GMF ends the run the engine logs "Run
-  // declared unsuccessful" and sets unsuccessfulRunThisTurn, though the
-  // run reached the Success Phase (CR 6.8.4a). Seen too: GMF, like Hokusai
-  // Grid, becomes pending twice for one successful run (CR 9.6.6).
-  it.skip("Giordano Memorial Field: a run it ends was already declared successful and stays successful (ruling 1; filed, area 14, CR 6.8.4a: the run is also declared unsuccessful)", () => {
+  // The run reached the Success Phase, so the run GMF ends is not also
+  // declared unsuccessful (CR 6.8.4a).
+  it("Giordano Memorial Field: a run it ends was already declared successful and stays successful (ruling 1; CR 6.8.4a)", () => {
     let s = runnerTurn(fresh(), 0);
     s.servers.hq.ice = [];
     put(s, "hostile-takeover", "rs-1", "runner:score");

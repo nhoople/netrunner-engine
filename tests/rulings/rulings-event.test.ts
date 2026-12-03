@@ -586,16 +586,19 @@ describe("Jailbreak", () => {
     expect(s.runner.hand).toEqual(["st-1"]);
   });
 
-  it("Jailbreak: with Crisium Grid the run is never declared successful, so there is no draw and no extra access (ruling 2)", () => {
+  // The Runner still breaches HQ (CR 6.9.5b), with no additional access.
+  it("Jailbreak: with Crisium Grid the run is never declared successful, so there is no draw and no extra access (ruling 2; CR 6.9.5b)", () => {
     let s = runnerTurn(fresh());
     toHand(s, "corp", "hedge-fund", "hq-1");
+    toHand(s, "corp", "hedge-fund", "hq-2");
     put(s, "crisium-grid", "cg-1", "server:hq:root");
     s.servers.hq.root.push("cg-1");
     s.cards["cg-1"]!.rezzed = true;
     s.cards["cg-1"]!.faceup = true;
     s = jailbreak(s);
     const { state, accessed } = walk(s);
-    expect(accessed).toEqual([]);
+    expect(accessed.filter((id) => id.startsWith("hq-"))).toHaveLength(1);
+    expect(accessed).toContain("cg-1");
     expect(state.runner.hand).toEqual([]);
   });
 
@@ -687,11 +690,9 @@ describe("Pinhole Threading", () => {
     return must(s, { type: "access_card", cardId: targetId });
   }
 
-  // Filed under area 14: Pinhole's access is set up as a breach ("Breach
-  // begins with 2 preset candidate(s)"), so Aumakua's "whenever you finish
-  // breaching a server" places a counter. The access replaces the breach
-  // (CR 6.7.4c).
-  it.skip("Pinhole Threading: its access is not a breach, so Aumakua gets no counter (ruling 1; filed, area 14, CR 6.7.4c: the access is played as a breach)", () => {
+  // The access replaces the breach (CR 6.7.4b), so Aumakua's "whenever you
+  // finish breaching a server" does not apply.
+  it("Pinhole Threading: its access is not a breach, so Aumakua gets no counter (ruling 1; CR 6.7.4b)", () => {
     let s = runnerTurn(fresh(), 5);
     installRunner(s, "aumakua", "au-1");
     installRoot(s, "pad-campaign", "pad-1", false);
@@ -711,11 +712,9 @@ describe("Pinhole Threading", () => {
     expect(s.cards["ks-1"]!.powerCounters ?? 0).toBe(0);
   });
 
-  // Filed under area 14: during a Pinhole run on HQ, the Border Control
-  // protecting the remote whose Ganked! was accessed offers its "[trash]:
-  // End the run" (use only during a run on this server). The access does
-  // not change the attacked server (CR 6.1.3c).
-  it.skip("Pinhole Threading: during Ganked!'s encounter only the Border Control on the attacked server can end the run (ruling 3; filed, area 14, CR 6.1.3c: the accessed server's Border Control is usable)", () => {
+  // The access does not change the attacked server (CR 6.1.3c), so the
+  // Border Control on the accessed card's server is not on the run's.
+  it("Pinhole Threading: during Ganked!'s encounter only the Border Control on the attacked server can end the run (ruling 3; CR 6.1.3c)", () => {
     let s = runnerTurn(fresh(), 5);
     installIce(s, "border-control", "bc-hq", "hq");
     installRoot(s, "ganked", "gk-1", false);

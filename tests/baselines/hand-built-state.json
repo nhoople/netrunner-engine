@@ -212,9 +212,9 @@
       "zoneList": 5
     },
     "tests/cr-examples/cr-examples-ch6.test.ts": {
-      "run": 18,
+      "run": 17,
       "runField": 4,
-      "zoneList": 50
+      "zoneList": 49
     },
     "tests/cr-examples/cr-examples-ch7.test.ts": {
       "run": 1,

@@ -48,7 +48,7 @@ import {
   toHand,
 } from "../rulings/rulings-helpers.js";
 import type { ServerId } from "../../src/state/types/servers.js";
-import { lastRunOutcome } from "./driving.js";
+import { lastRunOutcome, snapshot } from "./driving.js";
 
 type Expectation = {
   at?: string;
@@ -137,7 +137,7 @@ export class Report {
 
   /** Keep the state as it is after the step `label`. */
   snap(label: string, s: GameState): GameState {
-    this.snaps.set(label, cloneState(s));
+    this.snaps.set(label, snapshot(s));
     return s;
   }
 
@@ -146,7 +146,7 @@ export class Report {
    * step's snapshot: for a fact that holds only between two stops.
    */
   snapFor(label: string, observe: string, s: GameState): void {
-    this.snapsFor.set(`${label}::${observe}`, cloneState(s));
+    this.snapsFor.set(`${label}::${observe}`, snapshot(s));
   }
 
   /**

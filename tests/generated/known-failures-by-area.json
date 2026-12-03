@@ -63,16 +63,16 @@
     "playouts (CI)": 3,
     "playouts (weekly)": 225,
     "playouts (full games)": 97,
-    "skipped tests": 232,
-    "log-reading tests": 110
+    "skipped tests": 198,
+    "log-reading tests": 109
   },
   "lists": {
     "invariants": {
-      "area 14": 5,
+      "area 14": 4,
       "area 5": 58,
       "area 6": 24,
       "area 8": 3,
-      "area 16": 1289,
+      "area 16": 1290,
       "cut B": 1,
       "area 13": 9,
       "area 11": 86
@@ -98,11 +98,11 @@
       "area 11": 27
     },
     "skipped tests": {
-      "area 14": 49,
+      "area 14": 17,
       "area 5": 14,
       "area 6": 13,
       "area 7": 6,
-      "area 8": 28,
+      "area 8": 26,
       "area 9": 8,
       "area 16": 5,
       "area 15": 15,
@@ -121,7 +121,7 @@
       "area 13": 1,
       "area 11": 7,
       "area 10": 2,
-      "cut C": 80
+      "cut C": 79
     }
   }
 }

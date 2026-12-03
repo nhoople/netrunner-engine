@@ -1514,6 +1514,7 @@ export const RUN_HOOKS: readonly RunHook[] = [
     cr: "6.9.6d",
     note: (s) => {
       if (s.run?.attackedServerId === "rd" && s.run.successful === true) {
+        s.turn.rdAccessesInEndedRun = s.run.rdAccessCount ?? 0;
         noteFirstSuccessfulRunOnRdEnds(s);
       }
     },

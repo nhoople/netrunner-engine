@@ -2,6 +2,7 @@
  * Comprehensive Rules examples from chapter 6.
  * Each test plays that example's board.
  */
+import { playRunToEnd, putCard } from "../helpers/setup.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -404,36 +405,55 @@ describe("CR examples, chapter 6", () => {
     expect(ids).not.toContain("slip:hq-outer");
   });
 
-  it("derezzes Cell Portal during a successful run and does not move the Runner (CR 6.2.5d.ex1)", () => {
-    const s = createInitialState();
-    const ice = instantiateCard("cell-portal", "cell-1", "server:hq:ice");
-    ice.rezzed = true;
-    ice.faceup = true;
-    s.cards["cell-1"] = ice;
-    s.servers.hq.ice = ["cell-1"];
-    s.run = {
-      attackedServerId: "hq",
-      phase: "success",
-      position: null,
-      successful: true,
-      accessedCardIds: [],
-      accessCandidates: [],
-      randomAccessLimit: null,
-      encounter: { iceId: "cell-1", broken: [false] },
-      endedTheRun: false,
-      cannotJackOut: false,
-      accessingCardId: null,
-    };
-    const sub = ice.subroutines?.[0]?.effect;
-    if (!sub) throw new Error("Cell Portal subroutine missing");
-    const resolved = evalEffect({ state: s, sourceId: "cell-1" }, sub);
-    expect(resolved.ok).toBe(true);
+  // The Runner is still offered "they may jack out": Nathaniel follows
+  // Karunā's 2021-10-11 ruling over this example's "no meaningful effect"
+  // (CR 6.1.5, 6.1.4a). Declining it, only the derez is left.
+  it("derezzes Cell Portal met through Ganked! during the breach and does not move the Runner (CR 6.2.5d.ex1)", () => {
+    let s = runnerTurn(createInitialState());
+    for (const card of Object.values(s.cards)) {
+      if (card.side === "runner") card.rezzed = false;
+    }
+    putCard(s, "cell-portal", "server:rd:ice", { id: "cell-1" });
+    putCard(s, "ganked", "server:rd:root", { id: "gk-1" });
+    s = must(s, { type: "basic_run", serverId: "rd" });
+    for (
+      let i = 0;
+      i < 60 &&
+      !legalActions(s).some(
+        (a) => a.type === "access_card" && a.cardId === "gk-1",
+      );
+      i++
+    ) {
+      s = must(s, { type: "pass_window" });
+    }
+    // Rezzed after the Runner passed it, so Ganked! can choose it.
+    s.cards["cell-1"]!.rezzed = true;
+    s.cards["cell-1"]!.faceup = true;
+    s = must(s, { type: "access_card", cardId: "gk-1" });
+    s = must(s, { type: "choose_option", optionId: "trash-encounter" });
+    const position = s.run?.position;
+    events = [];
+    for (
+      let i = 0;
+      i < 20 && !s.pendingChoice?.options.some((o) => o.id === "jack_out");
+      i++
+    ) {
+      const legal = legalActions(s);
+      const next =
+        legal.find((a) => a.type === "choose_option") ??
+        legal.find((a) => a.type === "pass_window");
+      if (!next) break;
+      s = must(s, next);
+    }
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "jack_out",
+      "continue",
+    ]);
+    s = must(s, { type: "choose_option", optionId: "continue" });
+    expect(s.run?.position).toBe(position);
     expect(s.cards["cell-1"]?.rezzed).toBe(false);
-    expect(s.run?.position).toBeNull();
     expect(s.run?.successful).toBe(true);
-    expect(s.run?.endedTheRun).toBe(false);
-    expect(s.pendingChoice).toBeNull();
-    expect(walked(s) && seen("move_runner")).toEqual([]);
+    expect(seen("move_runner")).toEqual([]);
   });
 
   it("installs Drafter's ice outward of the Runner (CR 6.2.6a.ex1)", () => {
@@ -1211,8 +1231,10 @@ describe("CR examples, chapter 6", () => {
   it("Crisium: Success Phase reached → successful null, not unsuccessful (CR 6.8.4a.ex1)", () => {
     let s = runnerReadyWithUpgrade("crisium-grid", "archives");
     s = must(s, { type: "basic_run", serverId: "archives" });
-    // The Runner does not jack out (CR 6.9.4c).
-    s = must(s, { type: "continue_run" });
+    // The Runner does not jack out (CR 6.9.4c), and still breaches
+    // Archives (CR 6.9.5b).
+    s = playRunToEnd(s, (e) => events.push(...e));
+    expect(seen("breach_server").map((e) => e.server)).toEqual(["archives"]);
 
     // Run finished; no active run shell.
     expect(s.run).toBeNull();

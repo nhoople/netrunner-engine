@@ -300,6 +300,22 @@ export interface RunState {
   bfIceRezzedThisRun?: number;
   /** Extra central accesses granted for this breach (Jailbreak / Docklands). */
   bonusAccess?: number;
+  /**
+   * The part of `bonusAccess` the run's source grants "if successful"
+   * (Jailbreak, The Maker's Eye): lost when the run reaches the Success
+   * Phase but cannot be declared successful (CR 6.7.4, 6.9.5b).
+   */
+  bonusAccessIfSuccessful?: number;
+  /**
+   * Pinhole Threading: the access its "if successful" ability gives
+   * replaces the breach (CR 6.7.4b), so the steps that walk it are no
+   * breach for "whenever you breach" abilities (Aumakua).
+   */
+  accessReplacesBreach?: boolean;
+  /** Times the Runner accessed a card during this run (Zahya Sadeghi). */
+  accessCount?: number;
+  /** Times the Runner accessed a card in R&D during this run (Psych Mike). */
+  rdAccessCount?: number;
   /** Runner spent credits outside their credit pool this run (Shackleton). */
   outsidePoolCreditSpendThisRun?: boolean;
   /** Beta Build: program installed by the event for return-on-end. */

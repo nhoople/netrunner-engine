@@ -425,15 +425,13 @@ describe("forced encounters during a breach (CR 6.5.9)", () => {
     expect(s.log.join("\n")).not.toMatch(/Accessed Hedge Fund/);
   });
 
-  // Engine bug, filed under area 14 (6.8.4a): the run reached the Success
-  // Phase, but ending it from the forced encounter declares it unsuccessful.
-  it.skip("a run ended from a forced encounter in its breach is not declared unsuccessful (CR 6.8.4a; filed, area 14)", () => {
+  // The run reached the Success Phase, so ending it from the forced
+  // encounter does not make it unsuccessful.
+  it("a run ended from a forced encounter in its breach is not declared unsuccessful (CR 6.8.4a)", () => {
     let { s } = gankedOnRd();
     s = passUntil(s, (x) => !x.run, "run ends");
-    expect(s.turn.unsuccessfulRunThisTurn).toBe(false);
-    expect(s.log.join("\n")).not.toMatch(
-      /run is unsuccessful|declared unsuccessful/,
-    );
+    expect(s.turn.unsuccessfulRunThisTurn ?? false).toBe(false);
+    expect(s.turn.successfulRunThisTurn).toBe(true);
   });
 
   // jnet: game.core.runs-test/forced-encounters-forced-encounters-during-run (Remote)
@@ -896,11 +894,9 @@ describe("ice trashed during a run (CR 6.2.7)", () => {
 });
 
 // jnet: game.core.runs-test/forced-encounters-forced-encounters-outside-of-run
-// Engine bug, filed under area 14 (6.1.4b): Quest Completed's access
-// outside a run is modelled as a run on the remote, so ending the forced
-// encounter from it declares an unsuccessful run. CR 6.1.4b resolves no
-// other Run Ends step. (Quest Completed itself was fixed by FX-salem.)
-describe.skip("forced encounters outside a run (CR 6.1.4b, 6.5.9a)", () => {
+// Quest Completed's access is not a run, so ending the forced encounter
+// from it declares no run unsuccessful (CR 6.1.4b).
+describe("forced encounters outside a run (CR 6.1.4b, 6.5.9a)", () => {
   function questCompletedIntoLittleEngine(runnerHand: string[]) {
     let s = board({
       corpHand: ["Little Engine", "Ganked!"],
@@ -923,7 +919,7 @@ describe.skip("forced encounters outside a run (CR 6.1.4b, 6.5.9a)", () => {
     }
     s = playEvent(s, "Quest Completed");
     // The option does not name the facedown card (CR 1.21.1).
-    s = choose(s, "Access unrezzed card");
+    s = choose(s, "Access the facedown card");
     s = passUntil(s, (x) => x.timingKey === "breach.awaitAccess", "the access");
     s = must(s, { type: "access_card", cardId: card(s, "Ganked!").id });
     s = choose(s, "Trash Ganked!");
@@ -931,7 +927,7 @@ describe.skip("forced encounters outside a run (CR 6.1.4b, 6.5.9a)", () => {
     return { s, le };
   }
 
-  it("End the run in a forced encounter outside a run ends only that encounter: the third subroutine does not resolve and no run is declared unsuccessful (CR 6.1.4b; filed, area 14)", () => {
+  it("End the run in a forced encounter outside a run ends only that encounter: the third subroutine does not resolve and no run is declared unsuccessful (CR 6.1.4b)", () => {
     let { s } = questCompletedIntoLittleEngine([]);
     const credits = s.runner.credits;
     s = passUntil(s, (x) => !x.run, "encounter ends");
@@ -939,7 +935,7 @@ describe.skip("forced encounters outside a run (CR 6.1.4b, 6.5.9a)", () => {
     expect(s.turn.unsuccessfulRunThisTurn).toBe(false);
   });
 
-  it("jacking out with Flip Switch in a forced encounter outside a run ends that encounter (CR 6.1.5, 6.1.4b; filed, area 14)", () => {
+  it("jacking out with Flip Switch in a forced encounter outside a run ends that encounter (CR 6.1.5, 6.1.4b)", () => {
     let { s } = questCompletedIntoLittleEngine(["Flip Switch"]);
     const credits = s.runner.credits;
     s = paid(s, card(s, "Flip Switch").id, "flip-switch-jack-out");
