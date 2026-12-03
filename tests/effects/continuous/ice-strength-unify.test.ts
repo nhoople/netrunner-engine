@@ -36,7 +36,7 @@ describe("ice strength unify (CR 9.12.1a)", () => {
     s.runner.installed = ["ic-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: false,
       accessedCardIds: [],

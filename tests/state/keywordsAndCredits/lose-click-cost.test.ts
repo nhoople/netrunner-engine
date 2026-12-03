@@ -157,7 +157,7 @@ function encounterMarkus(): GameState {
   s.servers.hq.ice = ["mk-1"];
   s.run = {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],

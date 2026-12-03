@@ -219,6 +219,8 @@ export interface GameState {
     /** Always Have a Backup Plan: ignore additional costs to run; bypass this ice. */
     backupPlanIgnoreAdditionalCosts?: boolean;
     backupPlanBypassIceId?: string;
+    /** Tracker: prevent the first subroutine that would resolve this run. */
+    preventFirstSubroutine?: boolean;
   } | null;
   /**
    * Cataloguer-class: begin a standalone post-run-style breach of this server

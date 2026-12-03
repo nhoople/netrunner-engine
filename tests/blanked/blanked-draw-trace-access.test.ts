@@ -56,7 +56,7 @@ describe("blanked draw / trace / access / MU cost (CR 9.12.1d)", () => {
     s.servers.hq.root = ["rg-1"];
     s.run = {
       attackedServerId: "hq" as ServerId,
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: false,
       accessedCardIds: [],
@@ -96,7 +96,8 @@ describe("blanked draw / trace / access / MU cost (CR 9.12.1d)", () => {
       };
       s.run = {
         attackedServerId: "remote-1" as ServerId,
-        phase: "breach",
+        phase: "success",
+        breaching: true,
         position: 0,
         successful: true,
         accessedCardIds: ["ag-1"],

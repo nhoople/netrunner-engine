@@ -65,16 +65,19 @@ function placeRunner(
 
 /**
  * The Runner can be moved to a position only while a run is in progress and
- * before its Success Phase (CR 6.2.5d, 6.2.8c). The run is declared
- * successful as the Success Phase begins (CR 6.9.5a). The engine's
- * `"success"` phase also covers approaching the server (CR 6.9.4g), which
- * is still the Movement Phase, so it does not stop a move.
+ * before its Success Phase (CR 6.2.5d, 6.2.8c): not in the Success Phase
+ * (its breach included, CR 6.9.5b), the Run Ends Phase, or a breach with no
+ * run in progress. Approaching the server (CR 6.9.4g) is still the Movement
+ * Phase, and a breach an ability causes during an encounter (Shiro, CR
+ * 7.3.1) is still the Encounter Ice Phase, so a move is allowed in both.
  */
 export function runnerCanMoveToPosition(state: GameState): boolean {
   const run = state.run;
   if (!run) return false;
-  if (run.successful === true) return false;
-  return !["breach", "access", "ends"].includes(run.phase);
+  if (run.successful === true || run.isPostRunBreach) {
+    return false;
+  }
+  return run.phase !== "success" && run.phase !== "run_ends";
 }
 
 /**

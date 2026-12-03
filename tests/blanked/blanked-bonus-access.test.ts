@@ -33,7 +33,8 @@ function hqRunState(): GameState {
   s.turn.hqBreachesThisTurn = 1;
   s.run = {
     attackedServerId: "hq" as ServerId,
-    phase: "breach",
+    phase: "success",
+    breaching: true,
     position: null,
     successful: true,
     accessedCardIds: [],

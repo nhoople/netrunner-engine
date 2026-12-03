@@ -29,7 +29,7 @@ beforeAll(() => {
 function runState(serverId: ServerId = "hq"): NonNullable<GameState["run"]> {
   return {
     attackedServerId: serverId,
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: false,
     accessedCardIds: [],

@@ -47,7 +47,7 @@ describe("CR optional — 11.4_6_a multi-window drainage (6.8.2a–c)", () => {
     s = structuredClone(s);
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: false,
       accessedCardIds: [],

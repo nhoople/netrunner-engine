@@ -82,6 +82,12 @@ function accessingPad(): GameState {
 
 const trashPad: Action = { type: "trash_accessed", cardId: "pad" };
 
+/** The run on HQ moves to its Run Ends Phase and ends successful (CR 6.9.6). */
+const runEndsSuccessful: GameEvent[] = [
+  { kind: "set_run_phase", phase: "run_ends" },
+  { kind: "end_run", server: "hq", outcome: "successful" },
+];
+
 const padTrashed: GameEvent = {
   kind: "trash_card",
   card: "pad",
@@ -95,10 +101,12 @@ describe("a step returns its events beside the new state (TL-events)", () => {
     const r = applyAction(s, trashPad);
     expect(r.ok).toBe(true);
     // The Runner trashed it while accessing it (CR 1.14.5, 7.1.5), and it
-    // went to Archives faceup (CR 4.4.6b).
+    // went to Archives faceup (CR 4.4.6b). It was the last card to access,
+    // so the breach and the run end, successful (CR 6.9.6d).
     expect(r.events).toEqual([
       padTrashed,
       { kind: "move_card", card: "pad", from: "corp:hq", to: "corp:archives" },
+      ...runEndsSuccessful,
     ]);
     if (r.ok) expect(r.state.cards["pad"]?.zone).toBe("corp:archives");
   });
@@ -186,6 +194,7 @@ describe("a step returns its events beside the new state (TL-events)", () => {
       earlier,
       padTrashed,
       { kind: "move_card", card: "pad", from: "corp:hq", to: "corp:archives" },
+      ...runEndsSuccessful,
     ]);
     // The state it started from keeps only its own.
     expect(eventsOf(s)).toEqual([earlier]);

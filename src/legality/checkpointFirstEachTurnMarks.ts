@@ -55,7 +55,7 @@ import {
   geneticsTriggerThreshold,
   valSuccessfulRunSourceIds,
 } from "../effects/triggers/firstTimeEachTurnTriggers.js";
-import { firstUnsuccessfulRunSourceIds } from "../state/run/unsuccessfulRunHooks.js";
+import { firstUnsuccessfulRunSourceIds } from "../state/run/runHooks.js";
 import { CR } from "../timing/labels.js";
 import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
 import { log } from "../state/setupAndEnd/createGame.js";

@@ -43,7 +43,7 @@ describe("CR C1 — Funhouse nested cost (1.16.1b / 1.16.11b)", () => {
     s = structuredClone(s);
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

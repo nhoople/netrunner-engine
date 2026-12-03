@@ -72,7 +72,7 @@ describe("CR examples, chapter 5", () => {
     acted.timingKey = "run.encounterPaw";
     acted.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

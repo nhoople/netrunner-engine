@@ -136,6 +136,8 @@ export interface RunModifiers {
   lastingRfgCopiesOnAccess?: boolean;
   /** Hired Help: agenda forfeit already paid for this startRun call. */
   hiredHelpAgendaTaxPaid?: boolean;
+  /** Tracker: prevent the first subroutine that would resolve this run. */
+  preventFirstSubroutine?: boolean;
 }
 
 export function modifiersFromStartsRun(

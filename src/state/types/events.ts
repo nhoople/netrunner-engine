@@ -19,6 +19,7 @@
 import type { TrashBy, TrashCause } from "../hostingAndTrash/trash.js";
 import type { IcePlacement } from "../uninstallAndPosition/rearrange.js";
 import type { UninstallDestination } from "../uninstallAndPosition/uninstall.js";
+import type { RunPhase } from "./run.js";
 import type { ServerId } from "./servers.js";
 import type { ZoneId } from "./shared.js";
 
@@ -130,6 +131,87 @@ interface SetAttackedServerEvent {
   server: ServerId;
 }
 
+/** The Runner initiated a run on `server` (`initiateRun`, CR 6.9.1a). */
+interface RunServerEvent {
+  kind: "run_server";
+  server: ServerId;
+  /** The card whose ability started the run, or null for the basic action. */
+  source: string | null;
+}
+
+/** The run entered one of its six phases (`setRunPhase`, CR 6.9). */
+interface SetRunPhaseEvent {
+  kind: "set_run_phase";
+  phase: RunPhase;
+}
+
+/** The Runner approached the ice in their position (CR 6.9.2a). */
+interface ApproachIceEvent {
+  kind: "approach_ice";
+  ice: string;
+}
+
+/** The Runner encountered a piece of ice (CR 6.9.3a, 6.5.9a). */
+interface EncounterIceEvent {
+  kind: "encounter_ice";
+  ice: string;
+}
+
+/** The Runner passed the ice in their position (CR 6.9.4a). */
+interface PassIceEvent {
+  kind: "pass_ice";
+  ice: string;
+}
+
+/** The Runner bypassed the ice they were about to encounter (CR 6.5.8). */
+interface BypassIceEvent {
+  kind: "bypass_ice";
+  ice: string;
+}
+
+/** The Runner jacked out (CR 6.9.4c, 6.1.5). */
+interface JackOutEvent {
+  kind: "jack_out";
+  server: ServerId;
+}
+
+/** The Runner approached the attacked server (CR 6.9.4g). */
+interface ApproachServerEvent {
+  kind: "approach_server";
+  server: ServerId;
+}
+
+/** The run was declared successful (CR 6.9.5a, 6.7.2). */
+interface DeclareRunSuccessfulEvent {
+  kind: "declare_run_successful";
+  server: ServerId;
+}
+
+/** The run was declared unsuccessful (CR 6.9.6c, 6.8.4). */
+interface DeclareRunUnsuccessfulEvent {
+  kind: "declare_run_unsuccessful";
+  server: ServerId;
+}
+
+/** The Runner began to breach a server (CR 6.9.5b, 7.3.1). */
+interface BreachServerEvent {
+  kind: "breach_server";
+  server: ServerId;
+}
+
+/**
+ * The run ended (CR 6.9.6d): declared successful, declared unsuccessful, or
+ * neither (CR 6.8.4a, 6.8.4b).
+ */
+interface EndRunEvent {
+  kind: "end_run";
+  server: ServerId;
+  outcome: RunOutcome;
+}
+
+/** How a run ended (CR 6.7.2, 6.8.4). */
+export type RunOutcome = "successful" | "unsuccessful" | "neither";
+
 export type GameEvent =
   | MoveCardEvent
   | HostCardEvent
@@ -142,6 +224,18 @@ export type GameEvent =
   | MoveIceEvent
   | SwapCardsEvent
   | MoveRunnerEvent
-  | SetAttackedServerEvent;
+  | SetAttackedServerEvent
+  | RunServerEvent
+  | SetRunPhaseEvent
+  | ApproachIceEvent
+  | EncounterIceEvent
+  | PassIceEvent
+  | BypassIceEvent
+  | JackOutEvent
+  | ApproachServerEvent
+  | DeclareRunSuccessfulEvent
+  | DeclareRunUnsuccessfulEvent
+  | BreachServerEvent
+  | EndRunEvent;
 
 export type GameEventKind = GameEvent["kind"];

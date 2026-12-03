@@ -111,7 +111,7 @@ function runnerTurn(): GameState {
 function runState(serverId: string, extra: Partial<RunState> = {}): RunState {
   return {
     attackedServerId: serverId,
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],

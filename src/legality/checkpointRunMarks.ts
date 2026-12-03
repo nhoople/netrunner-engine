@@ -37,9 +37,11 @@ import {
   PREDICATE_RUN_BEGIN,
   PREDICATE_SUCCESSFUL_RUN_SERVER,
 } from "../state/triggers/triggerPredicates.js";
-import { firstSuccessfulRunSourceIds } from "../state/run/firstSuccessfulRunHooks.js";
+import {
+  firstSuccessfulRunSourceIds,
+  firstEncounterEachRunSourceIds,
+} from "../state/run/runHooks.js";
 import { createPendingAbilityInstance } from "../state/triggers/pendingAbilities.js";
-import { firstEncounterEachRunSourceIds } from "../state/run/firstEncounterPassHooks.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 

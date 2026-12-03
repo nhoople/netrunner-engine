@@ -37,7 +37,7 @@ describe("harden unsupported cards", () => {
     s = structuredClone(s);
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

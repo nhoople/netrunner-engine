@@ -7,39 +7,25 @@ import {
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { setAttackedServer } from "../../state/uninstallAndPosition/runPosition.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
-import { noteSuccessfulRunServerAbilities } from "../../state/run/successfulRunServerHooks.js";
+import { noteRunHooks } from "../../state/run/runHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { onSuccessfulRunEnded } from "../../state/cardFlags/cardDeclarations.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { fireCorpIdentityFlippedSuccessfulHqOrRdRun } from "../../state/setupAndEnd/identityFlipHooks.js";
 import { evalEffect } from "../../effects/eval.js";
 import { runnerAbilityCarrierIds } from "../../state/setupAndEnd/additionalIdentities.js";
-import { noteOnSuccessfulRun } from "../../state/run/successfulRunHooks.js";
-import { noteSuccessfulRunOnRd } from "../../state/run/successfulRunOnRdHooks.js";
 import {
   stealthHostedCreditsAvailable,
   runnerAvailableCredits,
 } from "../../state/keywordsAndCredits/runnerCredits.js";
 import type { Effect } from "../../effects/ir/effect.js";
-import { activeLockdownIds } from "../../state/continuous/lockdowns.js";
-import {
-  activeCorpCurrentIds,
-  activeRunnerCurrentIds,
-} from "../../state/continuous/currents.js";
-import { noteSuccessfulRunOtherServer } from "../../state/run/otherServerSuccessHooks.js";
 import { serversMatchingSpec } from "../../state/run/runStart.js";
 import { CR } from "../labels.js";
-import { currentMark } from "../../state/keywordsAndCredits/keywords.js";
-import {
-  noteFirstSuccessfulMarkRun,
-  noteFirstSuccessfulHqRun,
-  noteFirstSuccessfulHqOrRdRun,
-  noteFirstSuccessfulCentralRun,
-} from "../../state/run/firstSuccessfulRunHooks.js";
 import { noteValSuccessfulRunTrigger } from "../../effects/triggers/firstTimeEachTurnTriggers.js";
-import { run, isHostedOnIce } from "./stepHelpers.js";
+import { run } from "./stepHelpers.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { declareRunSuccessful, setRunPhase } from "../../state/run/run.js";
 
 export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
   "run.success": run(
@@ -66,6 +52,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
         // game or trace an ability started here (Adrian Seis) brings the
         // walk back to this step when it finishes: move on.
         if (!s.run) return;
+        setRunPhase(s, "success");
         if (s.run.successPhaseResolved) {
           // The breach replacement the Runner chooses between (Security
           // Testing and Account Siphon) waits for any choice open then.
@@ -136,12 +123,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             `Run reached Success Phase but cannot be declared successful (CR 6.8.4a).`,
           );
         } else {
-          s.run!.successful = true;
+          declareRunSuccessful(s);
           s.turn.successfulRunThisTurn = true;
-          noteSuccessfulRunServerAbilities(s);
-          if ((s.turn.successfulRunServerPending ?? []).length > 0) {
-            checkpointAfterInstruction(s, "run.success");
-          }
           onSuccessfulRunEnded(s);
           s.turn.successfulRunCountThisTurn =
             (s.turn.successfulRunCountThisTurn ?? 0) + 1;
@@ -267,6 +250,22 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             ...(s.turn.currentRunPassedUnrezzedIceIds ?? []),
           ];
           log(s, `Run successful (CR 6.7.2).`);
+          // Successful run (CR 6.9.5a): note its hooks for 10.3.1a, once the
+          // turn's first-run facts are known. The
+          // checkpoint marks them before the run's own "if successful"
+          // effect resolves (CR 6.7.4c example 1: Ash's trace first).
+          noteRunHooks(s, "successful_run", {
+            firstSuccessfulHq,
+            firstSuccessfulCentral,
+          });
+          if (
+            (s.turn.successfulRunServerPending ?? []).length > 0 ||
+            (s.turn.successfulRunPendingIds ?? []).length > 0 ||
+            (s.turn.successfulRunOnRdPendingIds ?? []).length > 0 ||
+            (s.turn.otherServerSuccessPendingIds ?? []).length > 0
+          ) {
+            checkpointAfterInstruction(s, "run.success");
+          }
         }
         // Security Testing: first successful run on named server → 2¢ instead of breach.
         // Patron: first successful run on named server → draw N instead of breach.
@@ -422,46 +421,6 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         // onSuccessfulRun — note for 10.3.1a when actually successful.
         if (s.run!.successful) {
-          const queueSuccessfulRun = (cardId: string): void => {
-            const card = s.cards[cardId];
-            if (!card?.onSuccessfulRun) return;
-            // The trigger condition names the server (CR 9.6.5c), so a run
-            // on another server neither meets it nor uses the turn's once.
-            if (
-              card.onSuccessfulRunOnServer &&
-              s.run!.attackedServerId !== card.onSuccessfulRunOnServer
-            ) {
-              return;
-            }
-            if (
-              card.onSuccessfulRunOncePerTurn &&
-              s.turn.onSuccessfulRunFiredIds.includes(cardId)
-            ) {
-              return;
-            }
-            const before = (s.turn.successfulRunPendingIds ?? []).length;
-            noteOnSuccessfulRun(s, cardId);
-            if (
-              card.onSuccessfulRunOncePerTurn &&
-              (s.turn.successfulRunPendingIds ?? []).length > before
-            ) {
-              s.turn.onSuccessfulRunFiredIds.push(cardId);
-            }
-          };
-
-          // Runner identity (Nyusha-class mark success triggers).
-          queueSuccessfulRun(s.runner.identityId);
-
-          for (const id of s.runner.installed) {
-            // A Runner card hosted on ice (Stowaway) means "this server":
-            // the host-server loop below queues it only for runs on the
-            // server its ice protects (CR 4.6.6k).
-            if (isHostedOnIce(s, id)) continue;
-            queueSuccessfulRun(id);
-          }
-          if ((s.turn.successfulRunPendingIds ?? []).length > 0) {
-            checkpointAfterInstruction(s, "run.success");
-          }
           for (const id of s.runner.installed) {
             const card = s.cards[id];
             if (!card?.caissaAdvanceOnSuccessfulRun || !card.hostId) continue;
@@ -476,15 +435,6 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               },
               logLine: `${card.title} becomes pending — successful run (Caïssa advance).`,
             });
-          }
-          // Chakana: successful run on R&D — note for 10.3.1a.
-          if (s.run!.attackedServerId === "rd") {
-            for (const id of s.runner.installed) {
-              noteSuccessfulRunOnRd(s, id);
-            }
-            if ((s.turn.successfulRunOnRdPendingIds ?? []).length > 0) {
-              checkpointAfterInstruction(s, "run.success");
-            }
           }
           // Mu Safecracker-class: may pay for bonus access on successful HQ/R&D.
           for (const id of s.runner.installed) {
@@ -561,36 +511,6 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               logLine: `${card.title} becomes pending — successful ${attackedSid} run (may pay for bonus access).`,
             });
           }
-          // Hosted Runner cards on ice protecting the attacked server (Stowaway).
-          for (const iceId of server.ice) {
-            for (const [cardId, card] of Object.entries(s.cards)) {
-              if (
-                card.hostId === iceId &&
-                card.side === "runner" &&
-                card.onSuccessfulRun
-              ) {
-                queueSuccessfulRun(cardId);
-              }
-            }
-          }
-          for (const id of [...server.root, ...server.ice]) {
-            const card = s.cards[id];
-            if (!card?.rezzed || !card.onSuccessfulRun) continue;
-            queueSuccessfulRun(id);
-          }
-          // Active lockdowns in corp:play-area (Argus / Hyoubu).
-          for (const id of activeLockdownIds(s)) {
-            queueSuccessfulRun(id);
-          }
-          for (const id of activeCorpCurrentIds(s)) {
-            queueSuccessfulRun(id);
-          }
-          for (const id of activeRunnerCurrentIds(s)) {
-            queueSuccessfulRun(id);
-          }
-          if ((s.turn.successfulRunPendingIds ?? []).length > 0) {
-            checkpointAfterInstruction(s, "run.success");
-          }
           // Puppet Master: may place 1 advancement on a card that can be advanced.
           for (const id of s.corp.scoreArea) {
             const card = s.cards[id];
@@ -645,23 +565,6 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               });
               break;
             }
-          }
-          // Sacrifice Zone: faceup agendas on other servers — note for 10.3.1a.
-          const attacked = s.run!.attackedServerId;
-          for (const [sid, srv] of Object.entries(s.servers)) {
-            if (sid === attacked) continue;
-            for (const id of srv.root) {
-              if (s.turn.otherServerSuccessAbilityUsedIds.includes(id))
-                continue;
-              const before = (s.turn.otherServerSuccessPendingIds ?? []).length;
-              noteSuccessfulRunOtherServer(s, id);
-              if ((s.turn.otherServerSuccessPendingIds ?? []).length > before) {
-                s.turn.otherServerSuccessAbilityUsedIds.push(id);
-              }
-            }
-          }
-          if ((s.turn.otherServerSuccessPendingIds ?? []).length > 0) {
-            checkpointAfterInstruction(s, "run.success");
           }
           const src = s.run!.runSourceId;
           const fxRun = s.run!.onSuccessfulRunEffect;
@@ -727,37 +630,6 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               });
               break;
             }
-          }
-
-          // First successful run on the mark this turn (Virtuoso-class).
-          const mark = currentMark(s);
-          if (
-            mark !== null &&
-            s.run!.attackedServerId === mark &&
-            !s.turn.successfulMarkRunThisTurn
-          ) {
-            s.turn.successfulMarkRunThisTurn = true;
-            noteFirstSuccessfulMarkRun(s);
-          }
-
-          // First successful HQ run this turn (PAN-Weave-class).
-          if (firstSuccessfulHq) {
-            noteFirstSuccessfulHqRun(s);
-          }
-
-          // First successful HQ or R&D run this turn (RNG Key-class).
-          if (
-            (s.run?.attackedServerId === "hq" ||
-              s.run?.attackedServerId === "rd") &&
-            !s.turn.dtwnFirstSuccessfulHqOrRdFired
-          ) {
-            s.turn.dtwnFirstSuccessfulHqOrRdFired = true;
-            noteFirstSuccessfulHqOrRdRun(s);
-          }
-
-          // First successful central run this turn (Zenit-class).
-          if (firstSuccessfulCentral) {
-            noteFirstSuccessfulCentralRun(s);
           }
 
           // First/second successful run this turn (Pravdivost / John / DreamNet /

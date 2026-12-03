@@ -8,12 +8,15 @@ import type { ServerId } from "../../../src/state/types/servers.js";
 
 export function runState(
   attackedServerId: ServerId,
-  phase: RunState["phase"],
+  phase: RunState["phase"] | "breach",
   over: Partial<RunState> = {},
 ): RunState {
   return {
     attackedServerId,
-    phase,
+    // A breach is a step of the Success Phase (CR 6.9.5b), not a phase.
+    ...(phase === "breach"
+      ? { phase: "success" as const, breaching: true }
+      : { phase }),
     position: null,
     successful: null,
     accessedCardIds: [],

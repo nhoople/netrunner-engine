@@ -341,7 +341,8 @@ function installRunner(s: GameState, defId: string, id: string) {
 function breachRun(s: GameState, server: ServerId): void {
   s.run = {
     attackedServerId: server,
-    phase: "breach",
+    phase: "success",
+    breaching: true,
     position: null,
     successful: true,
     accessedCardIds: [],

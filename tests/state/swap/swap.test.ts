@@ -143,7 +143,7 @@ describe("Tāo Salonga: Telepresence Magician swaps 2 installed pieces of ice (C
     putCard(s, "ice-wall", "server:hq:ice", { id: "iw-hq" });
     putCard(s, "enigma", "server:rd:ice", { id: "en-rd" });
     s.corp.credits = 10;
-    let t = startRunAt(playToRunnerAction(s), "hq", "encounter", 0, {
+    let t = startRunAt(playToRunnerAction(s), "hq", "encounter_ice", 0, {
       rez: ["iw-hq"],
     });
     expect(t.run?.encounter?.iceId).toBe("iw-hq");
@@ -815,9 +815,15 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
 
     // Encounter, ice swapped with installed ice: the Runner goes with it
     // (CR 6.2.7d).
-    const meeting = startRunAt(structuredClone(ready), "hq", "encounter", 0, {
-      rez: ["outer"],
-    });
+    const meeting = startRunAt(
+      structuredClone(ready),
+      "hq",
+      "encounter_ice",
+      0,
+      {
+        rez: ["outer"],
+      },
+    );
     eventsOf(meeting);
     swapCards(meeting, "outer", "rd-ice");
     expect(meeting.run?.attackedServerId).toBe("rd");
@@ -826,9 +832,15 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
     ]);
 
     // Encounter, ice swapped out of play: the encounter ends (CR 6.2.7c).
-    const ending = startRunAt(structuredClone(ready), "hq", "encounter", 0, {
-      rez: ["outer"],
-    });
+    const ending = startRunAt(
+      structuredClone(ready),
+      "hq",
+      "encounter_ice",
+      0,
+      {
+        rez: ["outer"],
+      },
+    );
     swapCards(ending, "outer", "tb-1");
     expect(ending.run?.encounter?.iceUninstalled).toBe(true);
   });
@@ -1012,7 +1024,7 @@ describe("swapCards, the edges of each rule (CR 8.8.2, 8.8.4b–d, 6.2.7)", () =
     putCard(base, "enigma", "server:hq:ice", { id: "inner" });
     putCard(base, "ice-wall", "server:rd:ice", { id: "rd-ice" });
     base.corp.credits = 20;
-    const s = startRunAt(playToRunnerAction(base), "hq", "encounter", 0, {
+    const s = startRunAt(playToRunnerAction(base), "hq", "encounter_ice", 0, {
       rez: ["outer"],
     });
     const moves = () => eventsOf(s).filter((e) => e.kind === "move_runner");

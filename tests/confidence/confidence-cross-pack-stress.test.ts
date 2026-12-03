@@ -112,7 +112,7 @@ describe("cross-pack — prevent × cost: AirbladeX (TAI) × Funhouse nested (Ga
     }
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -145,7 +145,7 @@ describe("cross-pack — prevent × cost: AirbladeX (TAI) × Funhouse nested (Ga
     s.turn.tagsGivenThisTurn = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

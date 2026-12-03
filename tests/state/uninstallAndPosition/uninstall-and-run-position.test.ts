@@ -104,7 +104,7 @@ function choose(s: GameState, optionId: string): GameState {
 function run(over: Partial<RunState> = {}): RunState {
   return {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],
@@ -628,7 +628,8 @@ describe("moving installed ice (CR 6.2.2, 6.2.7a, 6.2.7d)", () => {
   it("ice encountered during the breach moves without giving the Runner a position (CR 6.2.5d)", () => {
     const s = iceBoard();
     s.run = run({
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       encounter: { iceId: "in-1", broken: [] },
@@ -708,7 +709,12 @@ describe("moving the Runner to a position (CR 6.2.8)", () => {
   it("Proprionegation does not move the Runner once the run is successful (CR 6.2.8c)", () => {
     const s = iceBoard();
     put(s, "proprionegation", "pp-1", "corp:score");
-    s.run = run({ phase: "breach", position: null, successful: true });
+    s.run = run({
+      phase: "success",
+      breaching: true,
+      position: null,
+      successful: true,
+    });
     eventsOf(s);
     runKind(s, "pp-1", "move_runner_to_archives_outermost");
     expect(s.run!.attackedServerId).toBe("hq");
@@ -757,13 +763,16 @@ describe("moving the Runner to a position (CR 6.2.8)", () => {
     expect(s.run.position).toBe(0);
     expect(moveRunnerToIce(s, "not-installed")).toBe(false);
     expect(moveRunnerToOutermost(s, "remote-9" as "rd")).toBe(false);
-    for (const phase of ["breach", "access", "ends"] as RunState["phase"][]) {
+    // Not in the Success Phase or the Run Ends Phase (CR 6.2.8c), even
+    // when the run cannot be declared successful (Crisium Grid).
+    for (const phase of ["success", "run_ends"] as RunState["phase"][]) {
       s.run.phase = phase;
       expect(runnerCanMoveToPosition(s)).toBe(false);
     }
-    s.run.phase = "success";
-    // The engine's "success" phase includes approaching the server, which
-    // is still the Movement Phase (CR 6.9.4g).
+    // Approaching the server is still the Movement Phase (CR 6.9.4g); the
+    // breach, a step of the Success Phase, is covered by
+    // tests/state/run/run-procedure.test.ts.
+    s.run.phase = "movement";
     expect(runnerCanMoveToPosition(s)).toBe(true);
     s.run.successful = true;
     expect(runnerCanMoveToPosition(s)).toBe(false);

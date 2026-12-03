@@ -13,7 +13,7 @@ export function sampleSetup(state: GameState, saved: RunState): void {
   // A run object written by hand, over several lines.
   state.run = {
     ...saved,
-    phase: "encounter",
+    phase: "encounter_ice",
   };
   // A run object from a local factory.
   state.run = runState("hq");
@@ -30,7 +30,7 @@ export function sampleSetup(state: GameState, saved: RunState): void {
   void zone;
   // Run fields written by hand: a field, a field under the encounter, an
   // index, a counter, and an array changed in place.
-  state.run!.phase = "encounter";
+  state.run!.phase = "encounter_ice";
   state.run!.encounter!.broken = [true];
   state.run!.encounter!.broken[0] = false;
   state.run!.netDamageWould! += 1;
@@ -47,7 +47,7 @@ export function sampleSetup(state: GameState, saved: RunState): void {
   state.cards["sample"]!.hostedCardIds = ["other"];
   // Not counted: reading a run field or a list, a sorted copy, a list sorted
   // for an assertion, a variable bound to a list, and a server built whole.
-  if (state.run!.phase === "encounter") void state.corp.hand.includes("x");
+  if (state.run!.phase === "encounter_ice") void state.corp.hand.includes("x");
   void [...state.corp.deck].sort();
   expect(state.runner.hand.sort()).toEqual([]);
   const ice = state.servers.hq.ice;

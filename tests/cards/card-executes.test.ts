@@ -170,18 +170,19 @@ function installedZone(def: CardDef): ZoneId {
 function openRun(
   state: GameState,
   serverId: ServerId,
-  phase: "encounter" | "access",
+  phase: "encounter_ice" | "breach",
   encounterIceId: string | null,
 ): void {
   const ice = encounterIceId ? state.cards[encounterIceId] : undefined;
   state.run = {
     attackedServerId: serverId,
-    phase,
+    phase: phase === "breach" ? "success" : phase,
+    ...(phase === "breach" ? { breaching: true } : {}),
     position: encounterIceId ? 0 : null,
-    successful: phase === "encounter" ? null : true,
+    successful: phase === "encounter_ice" ? null : true,
     accessedCardIds: [],
     accessCandidates: [],
-    randomAccessLimit: phase === "access" ? 1 : null,
+    randomAccessLimit: phase === "breach" ? 1 : null,
     encounter: encounterIceId
       ? {
           iceId: encounterIceId,
@@ -191,7 +192,7 @@ function openRun(
     endedTheRun: false,
     cannotJackOut: false,
     accessingCardId: null,
-    breached: phase === "access",
+    breached: phase === "breach",
   };
 }
 
@@ -200,7 +201,7 @@ function accessCard(
   serverId: ServerId,
   cardId: string,
 ): void {
-  openRun(state, serverId, "access", null);
+  openRun(state, serverId, "breach", null);
   state.run!.accessCandidates = [cardId];
   state.run!.accessingCardId = cardId;
 }
@@ -259,14 +260,14 @@ describe("each card's printed abilities execute", () => {
           def,
           def.type === "ice" ? "server:remote-1:ice" : installedZone(def),
         );
-        openRun(during, "hq", "encounter", "corp-ice-1");
+        openRun(during, "hq", "encounter_ice", "corp-ice-1");
         runTrees(during, def.id, paid, failures, "during-run");
       }
 
       if (def.type === "ice") {
         const encountered = structuredClone(base) as GameState;
         seat(encountered, def, "server:hq:ice");
-        openRun(encountered, "hq", "encounter", "subject");
+        openRun(encountered, "hq", "encounter_ice", "subject");
         runTrees(
           encountered,
           def.id,

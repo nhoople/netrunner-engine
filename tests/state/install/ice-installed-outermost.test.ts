@@ -127,7 +127,7 @@ describe("ability installs put ice outermost (CR 6.2.2a)", () => {
     s.servers["remote-1"]!.root = ["jinja-1"];
     put(s, "enigma", "new", "corp:hq");
     s.corp.hand = ["new"];
-    s.run = runState("remote-1", "encounter", {
+    s.run = runState("remote-1", "encounter_ice", {
       position: 1,
       encounter: { iceId: "inner", broken: [false] },
     });

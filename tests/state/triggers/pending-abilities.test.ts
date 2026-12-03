@@ -539,7 +539,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks first run begin at 10.3.1a (phase 3 scanner)", async () => {
     const { noteFirstRunBegin } =
-      await import("../../../src/state/run/runBeginHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const tiered = instantiateCard(
       "tiered-subscription",
@@ -572,7 +572,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks first unsuccessful run at 10.3.1a (phase 3 scanner)", async () => {
     const { noteFirstUnsuccessfulRun } =
-      await import("../../../src/state/run/unsuccessfulRunHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const john = instantiateCard("john-masanori", "jm-1", "runner:installed");
     s.cards["jm-1"] = john;
@@ -598,7 +598,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks first successful HQ run at 10.3.1a (phase 3 scanner)", async () => {
     const { noteFirstSuccessfulHqRun } =
-      await import("../../../src/state/run/firstSuccessfulRunHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const pw = instantiateCard("pan-weave", "pw-1", "runner:installed");
     s.cards["pw-1"] = pw;
@@ -626,14 +626,14 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks first encounter each run at 10.3.1a (phase 3 scanner)", async () => {
     const { noteFirstEncounterEachRun } =
-      await import("../../../src/state/run/firstEncounterPassHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const bak = instantiateCard("baklan-bochkin", "bak-1", "runner:installed");
     s.cards["bak-1"] = bak;
     s.runner.installed = ["bak-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -666,7 +666,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks pass rezzed ice at 10.3.1a (phase 3 scanner)", async () => {
     const { notePassRezzedIce } =
-      await import("../../../src/state/run/passIceHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const slip = instantiateCard("slipstream", "ss-1", "runner:installed");
     s.cards["ss-1"] = slip;
@@ -690,7 +690,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks encounter-end at 10.3.1a (phase 3 scanner)", async () => {
     const { noteEncounterEndIfRezzed } =
-      await import("../../../src/state/run/encounterEndHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const ice = instantiateCard("knowledge-seeker", "ks-1", "server:hq:ice");
     ice.rezzed = true;
@@ -713,7 +713,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks host-encounter at 10.3.1a (phase 3 scanner)", async () => {
     const { noteHostEncounter } =
-      await import("../../../src/state/run/hostEncounterHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
     ice.rezzed = true;
@@ -742,7 +742,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks approach-server at 10.3.1a (phase 3 scanner)", async () => {
     const { noteApproachServer } =
-      await import("../../../src/state/run/approachServerHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const grid = instantiateCard("nanisivik-grid", "ng-1", "server:hq:root");
     grid.rezzed = true;
@@ -767,7 +767,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks bypass at 10.3.1a (phase 3 scanner)", async () => {
     const { noteBypassTriggers } =
-      await import("../../../src/state/run/bypassHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
     ice.rezzed = true;
@@ -793,7 +793,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks approach-ice at 10.3.1a (phase 3 scanner)", async () => {
     const { noteOnApproachIce } =
-      await import("../../../src/state/run/approachIceHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const midori = instantiateCard("midori", "mid-1", "server:hq:root");
     midori.rezzed = true;
@@ -816,7 +816,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks first successful R&D run end at 10.3.1a (phase 3 scanner)", async () => {
     const { noteFirstSuccessfulRunOnRdEnds } =
-      await import("../../../src/state/run/approachIceHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const mike = instantiateCard("psych-mike", "pm-1", "runner:installed");
     s.cards["pm-1"] = mike;
@@ -843,7 +843,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks successful-run-on-RD at 10.3.1a (phase 3 scanner)", async () => {
     const { noteSuccessfulRunOnRd } =
-      await import("../../../src/state/run/successfulRunOnRdHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const chakana = instantiateCard("chakana", "ch-1", "runner:installed");
     s.cards["ch-1"] = chakana;
@@ -867,7 +867,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks successful-run-end-once at 10.3.1a (phase 3 scanner)", async () => {
     const { noteSuccessfulRunEndOncePerTurn } =
-      await import("../../../src/state/run/successfulRunEndHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const dop = instantiateCard("doppelganger", "dop-1", "runner:installed");
     s.cards["dop-1"] = dop;
@@ -891,7 +891,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks successful-run-end at 10.3.1a (phase 3 scanner)", async () => {
     const { noteSuccessfulRunEnd } =
-      await import("../../../src/state/run/successfulRunEndHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const drt = instantiateCard(
       "dedicated-response-team",
@@ -1469,7 +1469,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.servers.hq.root = ["sg-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -1507,14 +1507,14 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks encounter-any-ice once-per-turn at 10.3.1a (phase 3 scanner)", async () => {
     const { noteEncounterAnyIceOncePerTurn } =
-      await import("../../../src/state/run/encounterAbilityHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const pancha = instantiateCard("panchatantra", "pan-1", "runner:installed");
     s.cards["pan-1"] = pancha;
     s.runner.installed = ["pan-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -1552,14 +1552,14 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks Compile first-encounter at 10.3.1a (phase 3 scanner)", async () => {
     const { noteCompileFirstEncounter } =
-      await import("../../../src/state/run/encounterAbilityHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const compile = instantiateCard("compile", "cmp-1", "runner:play-area");
     s.cards["cmp-1"] = compile;
     s.playedRunEventId = "cmp-1";
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -1666,7 +1666,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.servers.hq.root = ["pf-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "access",
+      phase: "success",
+      breaching: true,
       position: 0,
       successful: true,
       accessedCardIds: [],
@@ -1708,7 +1709,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.runner.installed = ["maya-1"];
     s.run = {
       attackedServerId: "rd",
-      phase: "access",
+      phase: "success",
+      breaching: true,
       position: 0,
       successful: true,
       accessedCardIds: [],
@@ -1744,7 +1746,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks successful-run server abilities at 10.3.1a (phase 3 scanner)", async () => {
     const { noteSuccessfulRunServerAbilities } =
-      await import("../../../src/state/run/successfulRunServerHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const wisp = instantiateCard("will-o-the-wisp", "wisp-1", "server:hq:root");
     wisp.rezzed = true;
@@ -1787,7 +1789,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks unsuccessful-run server abilities at 10.3.1a (phase 3 scanner)", async () => {
     const { noteUnsuccessfulRunServerAbilities } =
-      await import("../../../src/state/run/unsuccessfulRunServerHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const georgia = instantiateCard(
       "georgia-emelyov",
@@ -1969,7 +1971,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks run-begin at 10.3.1a (phase 3 scanner)", async () => {
     const { noteOnRunBegin } =
-      await import("../../../src/state/run/runBeginEffectHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const card = instantiateCard("methuselah", "meth-1", "runner:installed");
     s.cards["meth-1"] = card;
@@ -1991,7 +1993,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks successful-run at 10.3.1a (phase 3 scanner)", async () => {
     const { noteOnSuccessfulRun } =
-      await import("../../../src/state/run/successfulRunHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const card = instantiateCard("paragon", "pg-1", "runner:installed");
     s.cards["pg-1"] = card;
@@ -2013,7 +2015,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks other-server success at 10.3.1a (phase 3 scanner)", async () => {
     const { noteSuccessfulRunOtherServer } =
-      await import("../../../src/state/run/otherServerSuccessHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const zone = instantiateCard(
       "sacrifice-zone-expansion",
@@ -2047,7 +2049,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks Sisyphus first-pass rezzed CG/sentry at 10.3.1a (phase 3 scanner)", async () => {
     const { noteSisyphusFirstPass } =
-      await import("../../../src/state/run/firstEncounterPassHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const sp = instantiateCard("sisyphus-protocol", "sp-1", "corp:score");
     s.cards["sp-1"] = sp;
@@ -2094,7 +2096,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks first pass ice at 10.3.1a (phase 3 scanner)", async () => {
     const { noteFirstPassIce } =
-      await import("../../../src/state/run/firstEncounterPassHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const khan = instantiateCard(
       "khan-savvy-skiptracer",
@@ -2124,7 +2126,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
 
   it("marks Daredevil first-run ice-gte at 10.3.1a (phase 3 scanner)", async () => {
     const { noteDaredevilFirstRun } =
-      await import("../../../src/state/run/runBeginHooks.js");
+      await import("../../../src/state/run/runHooks.js");
     const s = createInitialState();
     const dd = instantiateCard("daredevil", "dd-1", "runner:installed");
     s.cards["dd-1"] = dd;
@@ -2712,7 +2714,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.timing.structure = "breach";
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -3069,7 +3072,7 @@ describe("lingering effect registry (CR 9.10.1)", () => {
     const s = createInitialState();
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: false,
       accessedCardIds: [],
@@ -3610,7 +3613,7 @@ describe("storedTriggers pending bag (CR 9.6.2)", () => {
     ice.rezzed = true;
     s.cards["pop-1"] = ice;
     s.servers.hq.ice = ["pop-1"];
-    s.run = runState("hq", "encounter", {
+    s.run = runState("hq", "encounter_ice", {
       position: 0,
       encounter: {
         iceId: "pop-1",
@@ -3923,7 +3926,7 @@ describe("Chum run-ends pending (CR 6.8.5)", () => {
     });
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: false,
       accessedCardIds: [],
@@ -3972,7 +3975,7 @@ describe("Chum run-ends pending (CR 6.8.5)", () => {
     suppressAbilities(s, chum.id);
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: false,
       accessedCardIds: [],
@@ -5076,7 +5079,7 @@ describe("run-timing conditionals pending (CR 9.6.2)", () => {
       fireOnFirstEncounterEachRun,
       fireOnFirstSuccessfulHqRunThisTurn,
       fireOnPassRezzedIce,
-    } = await import("../../../src/state/run/runTimingHooks.js");
+    } = await import("../../../src/state/run/runHooks.js");
 
     const s = createInitialState();
     const a = instantiateCard("corroder", "a-1", "runner:installed");

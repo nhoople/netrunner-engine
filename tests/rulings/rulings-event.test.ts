@@ -582,7 +582,7 @@ describe("Jailbreak", () => {
     toHand(s, "corp", "hedge-fund", "hq-2");
     s = jailbreak(s);
     s = drive(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
-    expect(s.run?.phase).toBe("breach");
+    expect(s.run?.breaching).toBe(true);
     expect(s.runner.hand).toEqual(["st-1"]);
   });
 

@@ -797,7 +797,7 @@ describe("midnight-sun", () => {
         s.run = {
           attackedServerId: "archives",
           position: 0,
-          phase: "encounter",
+          phase: "encounter_ice",
           successful: null,
           accessedCardIds: [],
           accessCandidates: [],
@@ -880,7 +880,7 @@ describe("midnight-sun", () => {
 
         s = must(s, { type: "basic_run", serverId: "archives" });
         s = structuredClone(s);
-        s.run!.phase = "encounter";
+        s.run!.phase = "encounter_ice";
         s.run!.encounter = {
           iceId: "bath-enc",
           broken: [false],
@@ -1022,7 +1022,7 @@ describe("midnight-sun", () => {
         s.run = {
           attackedServerId: "hq",
           position: 0,
-          phase: "encounter",
+          phase: "encounter_ice",
           successful: null,
           accessedCardIds: [],
           accessCandidates: [],
@@ -1418,7 +1418,7 @@ describe("midnight-sun", () => {
         const server = opts?.server ?? "hq";
         s.run = {
           attackedServerId: server,
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -1528,7 +1528,7 @@ describe("midnight-sun", () => {
         s.runner.credits = 0;
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -1732,7 +1732,8 @@ describe("midnight-sun", () => {
         s.timingKey = "breach.awaitAccess";
         s.run = {
           attackedServerId: remote,
-          phase: "breach",
+          phase: "success",
+          breaching: true,
           position: null,
           successful: true,
           accessedCardIds: [],
@@ -5343,7 +5344,8 @@ describe("midnight-sun", () => {
         }
         s.run = {
           attackedServerId: "hq",
-          phase: "breach",
+          phase: "success",
+          breaching: true,
           position: null,
           successful: true,
           accessedCardIds: [],
@@ -6859,7 +6861,8 @@ describe("midnight-sun", () => {
         s.corp.hand = ["c1", "c2", "c3"];
         s.run = {
           attackedServerId: "hq",
-          phase: "breach",
+          phase: "success",
+          breaching: true,
           position: null,
           successful: true,
           accessedCardIds: [],

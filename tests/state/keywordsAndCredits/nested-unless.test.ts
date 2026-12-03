@@ -32,7 +32,7 @@ function withRun(credits = 5): GameState {
   s.runner.credits = credits;
   s.run = {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],

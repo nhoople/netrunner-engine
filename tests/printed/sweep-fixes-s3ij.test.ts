@@ -183,7 +183,7 @@ describe("Cold Read (CR 1.2.1, 9.1.6)", () => {
     putCard(s0, "ice-wall", "server:hq:ice", { id: "wall" });
     putCard(s0, "corroder", "runner:installed", { id: "corroder" });
     putCard(s0, "gordian-blade", "runner:installed", { id: "gordian" });
-    let s = startRunAt(runnerAction(s0), "hq", "encounter", 0, {
+    let s = startRunAt(runnerAction(s0), "hq", "encounter_ice", 0, {
       rez: ["wall"],
     });
     const pump = paidOn(s, "corroder").find((a) =>
@@ -213,7 +213,7 @@ describe("Golden, Peregrine, Saker (CR 6.5.7b)", () => {
     putCard(s0, "ice-wall", "server:hq:ice", { id: "wall" });
     putCard(s0, "saker", "runner:installed", { id: "saker" });
     putCard(s0, "corroder", "runner:installed", { id: "corroder" });
-    return startRunAt(runnerAction(s0), "hq", "encounter", 0, {
+    return startRunAt(runnerAction(s0), "hq", "encounter_ice", 0, {
       rez: ["wall"],
     });
   }
@@ -258,7 +258,7 @@ describe("Golden, Peregrine, Saker (CR 6.5.7b)", () => {
     putCard(s0, "golden", "runner:installed", { id: "golden" });
     putCard(s0, "peregrine", "runner:installed", { id: "peregrine" });
     putCard(s0, "saker", "runner:installed", { id: "saker" });
-    let s = startRunAt(runnerAction(s0), "hq", "encounter", 0, {
+    let s = startRunAt(runnerAction(s0), "hq", "encounter_ice", 0, {
       rez: ["wall"],
     });
     for (const [id, gain] of [
@@ -933,7 +933,7 @@ describe("Mass-Driver and Inversificator (CR 6.5.7b, 9.10.1)", () => {
     putCard(s0, "gordian-blade", "runner:installed", { id: "gb" });
     let s = runnerAction(s0, 40);
     s = act(s, { type: "basic_run", serverId: "hq" });
-    return walk(s, (t) => t.run?.phase === "encounter");
+    return walk(s, (t) => t.run?.phase === "encounter_ice");
   }
 
   function pumpTo(s: GameState, id: string, strength: number): GameState {
@@ -982,20 +982,20 @@ describe("Mass-Driver and Inversificator (CR 6.5.7b, 9.10.1)", () => {
     putCard(s0, "gordian-blade", "runner:installed", { id: "gb" });
     let s = runnerAction(s0, 40);
     s = act(s, { type: "basic_run", serverId: "hq" });
-    s = walk(s, (t) => t.run?.phase === "encounter");
+    s = walk(s, (t) => t.run?.phase === "encounter_ice");
     s = pumpTo(s, "gb", 2);
     s = act(s, { type: "break_subroutine", breakerId: "gb", subIndex: 0 });
     s = act(s, { type: "break_subroutine", breakerId: "gb", subIndex: 1 });
-    s = walk(s, (t) => t.run?.phase !== "encounter");
+    s = walk(s, (t) => t.run?.phase !== "encounter_ice");
     expect(s.turn.inversificatorSwapUsedThisTurn).toBeFalsy();
 
     let t = runnerAction(s0, 40);
     t = act(t, { type: "basic_run", serverId: "hq" });
-    t = walk(t, (u) => u.run?.phase === "encounter");
+    t = walk(t, (u) => u.run?.phase === "encounter_ice");
     t = act(t, { type: "break_subroutine", breakerId: "inv", subIndex: 0 });
     t = act(t, { type: "break_subroutine", breakerId: "inv", subIndex: 1 });
     expect(encounterFullyBrokenBy(t.run?.encounter, "inv")).toBe(true);
-    t = walk(t, (u) => u.run?.phase !== "encounter");
+    t = walk(t, (u) => u.run?.phase !== "encounter_ice");
     expect(t.turn.inversificatorSwapUsedThisTurn).toBe(true);
   });
 });
@@ -1106,7 +1106,7 @@ describe("Synth DNA Modification (CR 10.4.2a, 9.3.2b)", () => {
     for (let i = 0; i < 3; i++) putCard(s0, "sure-gamble", "runner:grip");
     let s = runnerAction(s0, 40);
     s = act(s, { type: "basic_run", serverId: "hq" });
-    s = walk(s, (t) => t.run?.phase === "encounter");
+    s = walk(s, (t) => t.run?.phase === "encounter_ice");
     const grip = s.runner.hand.length;
     const core = s.runner.coreDamage ?? 0;
     s = act(s, { type: "break_subroutine", breakerId: "mimic", subIndex: 0 });
@@ -1212,7 +1212,7 @@ describe("Loki (CR 9.10.1)", () => {
     rezzed(s0, "enigma", "server:rd:ice", "enigma");
     let s = runnerAction(s0);
     s = act(s, { type: "basic_run", serverId: "hq" });
-    s = walk(s, (t) => t.run?.phase === "encounter");
+    s = walk(s, (t) => t.run?.phase === "encounter_ice");
     const pick = optionIds(s).find((id) => id.includes("enigma"));
     expect(pick, optionIds(s).join(", ")).toBeDefined();
     s = choose(s, pick!);
@@ -1311,7 +1311,7 @@ describe("Part fixes on Red Sand cards filed under their areas", () => {
     zed.faceup = true;
     let s = runnerAction(s0);
     s = act(s, { type: "basic_run", serverId: "hq" });
-    s = walk(s, (t) => t.run?.phase === "encounter");
+    s = walk(s, (t) => t.run?.phase === "encounter_ice");
     const core = s.runner.coreDamage ?? 0;
     evalAs(s, "zed", s.cards.zed!.subroutines![2]!.effect);
     expect(s.runner.coreDamage ?? 0).toBe(core);

@@ -268,7 +268,7 @@ describe("Deep Data Mining (CR 7.3.5b, 1.20)", () => {
     putCard(t, "corroder", "runner:installed");
     putCard(t, "deep-data-mining", "runner:grip", { id: "ddm" });
     t = act(t, { type: "play_event", cardId: "ddm", serverId: "rd" });
-    for (let i = 0; i < 40 && t.run?.phase !== "breach"; i++) {
+    for (let i = 0; i < 40 && !t.run?.breaching; i++) {
       t = act(t, { type: "pass_window" });
     }
     // 4 MU, Corroder uses 1: 3 unused, so 1 + 3 cards.
@@ -354,7 +354,7 @@ describe("Engolo and Laamb (CR 9.1.6b, 9.3.6g, 9.10.1)", () => {
     putCard(s, "ice-wall", "server:hq:ice", { id: "wall" });
     const t0 = runnerAction(s);
     const b = putCard(t0, breaker, "runner:installed");
-    const t = startRunAt(t0, "hq", "encounter", 0, { rez: ["wall"] });
+    const t = startRunAt(t0, "hq", "encounter_ice", 0, { rez: ["wall"] });
     return { t, b };
   }
 
@@ -364,7 +364,7 @@ describe("Engolo and Laamb (CR 9.1.6b, 9.3.6g, 9.10.1)", () => {
     rezzed(s, "ice-wall", "server:hq:ice", "inner");
     let t = runnerAction(s);
     const eng = putCard(t, "engolo", "runner:installed");
-    t = startRunAt(t, "hq", "encounter", 0);
+    t = startRunAt(t, "hq", "encounter_ice", 0);
     const skip = `decl:engolo-skip:${eng.id}:outer`;
     expect(optionIds(t)).toContain(skip);
     t = choose(t, skip);
@@ -400,7 +400,7 @@ describe("Kongamato (CR 9.8.2)", () => {
     let t = runnerAction(s);
     const k1 = putCard(t, "kongamato", "runner:installed");
     const k2 = putCard(t, "kongamato", "runner:installed");
-    t = startRunAt(t, "hq", "encounter", 0, { rez: ["enigma"] });
+    t = startRunAt(t, "hq", "encounter_ice", 0, { rez: ["enigma"] });
     const brk: Effect = {
       op: "do",
       action: { kind: "break_first_subroutine" },
@@ -489,7 +489,7 @@ describe("Savant (CR 9.8.5)", () => {
     let t = runnerAction(s);
     const sv = putCard(t, "savant", "runner:installed");
     t.corp.credits = 10;
-    t = startRunAt(t, "hq", "encounter", 0, { rez: ["rainbow"] });
+    t = startRunAt(t, "hq", "encounter_ice", 0, { rez: ["rainbow"] });
     evalAs(t, sv.id, {
       op: "do",
       action: { kind: "break_sentry_or_code_gates" },
@@ -579,14 +579,14 @@ describe("Border Control and Embolus (CR 9.5.2f)", () => {
     rezzed(s, "ice-wall", "server:rd:ice", "wall");
     const bc = rezzed(s, "border-control", "server:hq:ice");
     let t = corpEncounterPriority(
-      startRunAt(runnerAction(s), "rd", "encounter", 0),
+      startRunAt(runnerAction(s), "rd", "encounter_ice", 0),
     );
     expect(t.activeSide === "corp" || legalActions(t).length > 0).toBe(true);
     expect(paidOn(t, bc.id)).toHaveLength(0);
     const s2 = board();
     const bc2 = rezzed(s2, "border-control", "server:hq:ice");
     t = corpEncounterPriority(
-      startRunAt(runnerAction(s2), "hq", "encounter", 0),
+      startRunAt(runnerAction(s2), "hq", "encounter_ice", 0),
     );
     expect(paidOn(t, bc2.id)).toHaveLength(1);
   });
@@ -598,9 +598,14 @@ describe("Border Control and Embolus (CR 9.5.2f)", () => {
     const t0 = runnerAction(s);
     const em = rezzed(t0, "embolus", "server:hq:root");
     em.powerCounters = 2;
-    let t = corpEncounterPriority(startRunAt(t0, "rd", "encounter", 0));
+    let t = corpEncounterPriority(startRunAt(t0, "rd", "encounter_ice", 0));
     expect(paidOn(t, em.id)).toHaveLength(0);
-    t = startRunAt(playToRunnerAction(driveRunEnd(t)), "hq", "encounter", 0);
+    t = startRunAt(
+      playToRunnerAction(driveRunEnd(t)),
+      "hq",
+      "encounter_ice",
+      0,
+    );
     t = corpEncounterPriority(t);
     expect(paidOn(t, em.id)).toHaveLength(1);
   });
@@ -611,7 +616,7 @@ describe("Wotan (CR 1.16.11b)", () => {
     const s = board();
     const w = rezzed(s, "wotan", "server:hq:ice");
     let t = runnerAction(s);
-    t = startRunAt(t, "hq", "encounter", 0);
+    t = startRunAt(t, "hq", "encounter_ice", 0);
     evalAs(
       t,
       w.id,
@@ -875,7 +880,7 @@ describe("Kamali 1.0 (CR 1.16.1, 1.14.5)", () => {
     const s = board();
     const k = rezzed(s, "kamali-1-0", "server:hq:ice");
     let t = runnerAction(s);
-    t = startRunAt(t, "hq", "encounter", 0);
+    t = startRunAt(t, "hq", "encounter_ice", 0);
     const hand = t.runner.hand.length;
     evalAs(
       t,
@@ -892,7 +897,7 @@ describe("Kamali 1.0 (CR 1.16.1, 1.14.5)", () => {
     let t = runnerAction(s);
     putCard(t, "daily-casts", "runner:installed");
     putCard(t, "kati-jones", "runner:installed");
-    t = startRunAt(t, "hq", "encounter", 0);
+    t = startRunAt(t, "hq", "encounter_ice", 0);
     evalAs(
       t,
       k.id,
@@ -951,7 +956,7 @@ describe("Flame-out (CR 1.2.1)", () => {
     const flame = putCard(t, "flame-out", "runner:installed");
     flame.hostedCredits = 9;
     const cor = hostCard(t, "corroder", flame.id, { installed: true });
-    t = startRunAt(t, "hq", "encounter", 0);
+    t = startRunAt(t, "hq", "encounter_ice", 0);
     const brk = paidOn(t, cor.id)[0];
     expect(brk).toBeDefined();
     t = act(t, brk!);
@@ -967,7 +972,7 @@ describe("Dirty Laundry (CR 1.2.1)", () => {
     let t = runnerAction(s, 2);
     putCard(t, "dirty-laundry", "runner:grip", { id: "dl" });
     t = act(t, { type: "play_event", cardId: "dl", serverId: "hq" });
-    for (let i = 0; i < 30 && t.run?.phase !== "breach"; i++) {
+    for (let i = 0; i < 30 && !t.run?.breaching; i++) {
       t = act(
         t,
         legalActions(t).find((a) => a.type === "continue_run") ??
@@ -1066,7 +1071,7 @@ describe("Offers that share a step (CR 9.6.4b)", () => {
     let t = runnerAction(s);
     const eng = putCard(t, "engolo", "runner:installed");
     const laamb = putCard(t, "laamb", "runner:installed");
-    t = startRunAt(t, "hq", "encounter", 0);
+    t = startRunAt(t, "hq", "encounter_ice", 0);
     t = choose(t, `decl:engolo-skip:${eng.id}:wall`);
     expect(t.pendingChoice?.sourceId).toBe(laamb.id);
   });
@@ -1116,7 +1121,7 @@ describe("Facedown cards have no card type (CR 8.1.4a)", () => {
     let t = runnerAction(s);
     const prog = putCard(t, "corroder", "runner:installed");
     prog.faceup = false;
-    t = startRunAt(t, "hq", "encounter", 0);
+    t = startRunAt(t, "hq", "encounter_ice", 0);
     evalAs(
       t,
       w.id,

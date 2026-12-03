@@ -42,6 +42,7 @@ const RECORDERS = new Set([
   "src/state/uninstallAndPosition/uninstall.ts",
   "src/state/uninstallAndPosition/rearrange.ts",
   "src/state/uninstallAndPosition/runPosition.ts",
+  "src/state/run/run.ts",
   "src/state/swap/swap.ts",
 ]);
 

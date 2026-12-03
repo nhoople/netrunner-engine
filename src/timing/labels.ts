@@ -53,6 +53,8 @@ export const CR = {
   remoteExistence: { number: "4.6.8d", id: "rule_remote_server_existence" },
   remoteCease: { number: "4.6.8e", id: "rule_remote_server_cease_to_exist" },
   announceServer: { number: "6.1.2a", id: "rule_announce_attacked_server" },
+  /** "Cannot run on" restricts the announcement of the attacked server (CR 6.3.2a). */
+  cannotRunOn: { number: "6.3.2a", id: "rule_cannot_run_abilities" },
   successfulRun: { number: "6.7.2", id: "rule_successful_run" },
   breach: { number: "7.3.1", id: "rule_breaching_servers" },
   remoteCandidates: { number: "7.4.1a", id: "rule_candidates_in_server_root" },

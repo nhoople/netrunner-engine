@@ -401,7 +401,7 @@ describe("creation-and-control", () => {
         s.runner.clicks = 3;
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -548,7 +548,7 @@ describe("creation-and-control", () => {
         s.runner.clicks = 3;
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],

@@ -1779,11 +1779,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/run.ts#startRun",
+          "site": "src/state/continuous/continuousEffects.ts#collectBlankingEffects",
           "kinds": []
         },
         {
-          "site": "src/state/continuous/continuousEffects.ts#collectBlankingEffects",
+          "site": "src/state/run/run.ts#initiateRun",
           "kinds": []
         },
         {
@@ -2035,10 +2035,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/run.ts#startRun",
-          "kinds": []
-        },
-        {
           "site": "src/cards/copyOptionalCardFields.ts#declaredPumpAbility",
           "kinds": []
         },
@@ -2132,6 +2128,10 @@
         },
         {
           "site": "src/state/install/programHardwareInstall.ts#noteInstalledThisTurn",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/run.ts#initiateRun",
           "kinds": []
         },
         {
@@ -2508,7 +2508,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/run.ts#startRun",
+          "site": "src/state/run/run.ts#initiateRun",
           "kinds": []
         },
         {
@@ -3775,7 +3775,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/runBeginHooks.ts#noteDaredevilFirstRun",
+          "site": "src/state/run/runHooks.ts#noteDaredevilFirstRun",
           "kinds": []
         }
       ],
@@ -9805,11 +9805,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/approachIceHooks.ts#noteOnApproachIce",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
           "kinds": []
         },
         {
-          "site": "src/timing/graph/approachIceSteps.ts#APPROACH_ICE_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#noteOnApproachIce",
           "kinds": []
         }
       ],
@@ -9832,7 +9832,7 @@
           "kinds": []
         },
         {
-          "site": "src/timing/graph/approachIceSteps.ts#APPROACH_ICE_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
           "kinds": []
         }
       ],
@@ -9856,11 +9856,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/approachServerHooks.ts#noteApproachServer",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
           "kinds": []
         },
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#noteApproachServer",
           "kinds": []
         }
       ],
@@ -9879,7 +9879,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
           "kinds": []
         }
       ],
@@ -9898,7 +9898,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
           "kinds": []
         }
       ],
@@ -10054,7 +10054,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/bypassHooks.ts#noteBypassTriggers",
+          "site": "src/state/run/runHooks.ts#noteBypassTriggers",
           "kinds": []
         }
       ],
@@ -10496,7 +10496,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/run/encounterAbilityHooks.ts#noteEncounterAnyIceOncePerTurn",
+          "site": "src/state/run/runHooks.ts#noteEncounterAnyIceOncePerTurn",
           "kinds": []
         }
       ],
@@ -10517,7 +10517,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/encounterEndHooks.ts#noteEncounterEndIfRezzed",
+          "site": "src/state/run/runHooks.ts#noteEncounterEndIfRezzed",
           "kinds": []
         },
         {
@@ -10564,11 +10564,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/encounterEndHooks.ts#noteEncounterEndIfNotFullyBroken",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
           "kinds": []
         },
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#noteEncounterEndIfNotFullyBroken",
           "kinds": []
         }
       ],
@@ -10589,7 +10589,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/encounterEndHooks.ts#noteEncounterEndIfPrintedSubroutineBroken",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/runHooks.ts#noteEncounterEndIfPrintedSubroutineBroken",
           "kinds": []
         },
         {
@@ -10614,11 +10618,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/encounterEndHooks.ts#noteEncounterEndIfRezzedThisTurn",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
           "kinds": []
         },
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#noteEncounterEndIfRezzedThisTurn",
           "kinds": []
         }
       ],
@@ -10659,11 +10663,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/hostEncounterHooks.ts#noteEncounterRezzedAfterApproach",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
           "kinds": []
         },
         {
-          "site": "src/timing/graph/encounterIceSteps.ts#ENCOUNTER_ICE_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#noteEncounterRezzedAfterApproach",
           "kinds": []
         }
       ],
@@ -10779,7 +10783,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/runBeginHooks.ts#noteFirstArchivesRunBegin",
+          "site": "src/state/run/runHooks.ts#noteFirstArchivesRunBegin",
           "kinds": []
         }
       ],
@@ -10990,11 +10994,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/firstEncounterPassHooks.ts#firstEncounterEachRunSourceIds",
+          "site": "src/state/run/runHooks.ts#fireOnFirstEncounterEachRun",
           "kinds": []
         },
         {
-          "site": "src/state/run/runTimingHooks.ts#fireOnFirstEncounterEachRun",
+          "site": "src/state/run/runHooks.ts#firstEncounterEachRunSourceIds",
           "kinds": []
         }
       ],
@@ -11189,7 +11193,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/firstEncounterPassHooks.ts#noteFirstPassIce",
+          "site": "src/state/run/runHooks.ts#noteFirstPassIce",
           "kinds": []
         }
       ],
@@ -11210,7 +11214,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/firstEncounterPassHooks.ts#noteSisyphusFirstPass",
+          "site": "src/state/run/runHooks.ts#noteSisyphusFirstPass",
           "kinds": []
         }
       ],
@@ -11274,7 +11278,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/runBeginHooks.ts#noteFirstRdRunBegin",
+          "site": "src/state/run/runHooks.ts#noteFirstRdRunBegin",
           "kinds": []
         }
       ],
@@ -11375,7 +11379,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/runBeginHooks.ts#anyFirstRunBeginSource",
+          "site": "src/state/run/runHooks.ts#anyFirstRunBeginSource",
           "kinds": []
         }
       ],
@@ -11462,7 +11466,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/firstSuccessfulRunHooks.ts#noteFirstSuccessfulCentralRun",
+          "site": "src/state/run/runHooks.ts#noteFirstSuccessfulCentralRun",
           "kinds": []
         }
       ],
@@ -11483,7 +11487,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/firstSuccessfulRunHooks.ts#noteFirstSuccessfulHqOrRdRun",
+          "site": "src/state/run/runHooks.ts#noteFirstSuccessfulHqOrRdRun",
           "kinds": []
         }
       ],
@@ -11509,11 +11513,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/firstSuccessfulRunHooks.ts#noteFirstSuccessfulHqRun",
+          "site": "src/state/run/runHooks.ts#fireOnFirstSuccessfulHqRunThisTurn",
           "kinds": []
         },
         {
-          "site": "src/state/run/runTimingHooks.ts#fireOnFirstSuccessfulHqRunThisTurn",
+          "site": "src/state/run/runHooks.ts#noteFirstSuccessfulHqRun",
           "kinds": []
         }
       ],
@@ -11535,7 +11539,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/firstSuccessfulRunHooks.ts#noteFirstSuccessfulMarkRun",
+          "site": "src/state/run/runHooks.ts#noteFirstSuccessfulMarkRun",
           "kinds": []
         }
       ],
@@ -11556,7 +11560,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/approachIceHooks.ts#noteFirstSuccessfulRunOnRdEnds",
+          "site": "src/state/run/runHooks.ts#noteFirstSuccessfulRunOnRdEnds",
           "kinds": []
         }
       ],
@@ -11650,7 +11654,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/unsuccessfulRunHooks.ts#firstUnsuccessfulRunSourceIds",
+          "site": "src/state/run/runHooks.ts#firstUnsuccessfulRunSourceIds",
           "kinds": []
         }
       ],
@@ -11939,7 +11943,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/hostEncounterHooks.ts#noteHostEncounter",
+          "site": "src/state/run/runHooks.ts#noteHostEncounter",
           "kinds": []
         }
       ],
@@ -12161,7 +12165,7 @@
           "kinds": []
         },
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#RUN_HOOKS.note",
           "kinds": []
         }
       ],
@@ -12183,7 +12187,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/approachServerHooks.ts#notePassAllIceProtectingServer",
+          "site": "src/state/run/runHooks.ts#notePassAllIceProtectingServer",
           "kinds": []
         }
       ],
@@ -12206,7 +12210,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/passIceHooks.ts#notePassHost",
+          "site": "src/state/run/runHooks.ts#notePassHost",
           "kinds": []
         }
       ],
@@ -12248,11 +12252,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/passIceHooks.ts#notePassRezzedIce",
+          "site": "src/state/run/runHooks.ts#fireOnPassRezzedIce",
           "kinds": []
         },
         {
-          "site": "src/state/run/runTimingHooks.ts#fireOnPassRezzedIce",
+          "site": "src/state/run/runHooks.ts#notePassRezzedIce",
           "kinds": []
         }
       ],
@@ -12274,11 +12278,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/passIceHooks.ts#notePassRezzedIceProtectingServer",
+          "site": "src/state/run/runHooks.ts#fireOnPassRezzedIceProtectingThisServer",
           "kinds": []
         },
         {
-          "site": "src/state/run/runTimingHooks.ts#fireOnPassRezzedIceProtectingThisServer",
+          "site": "src/state/run/runHooks.ts#notePassRezzedIceProtectingServer",
           "kinds": []
         }
       ],
@@ -12299,11 +12303,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/passIceHooks.ts#notePassUnrezzedIce",
+          "site": "src/state/run/runHooks.ts#fireOnPassUnrezzedIce",
           "kinds": []
         },
         {
-          "site": "src/state/run/runTimingHooks.ts#fireOnPassUnrezzedIce",
+          "site": "src/state/run/runHooks.ts#notePassUnrezzedIce",
           "kinds": []
         }
       ],
@@ -12567,7 +12571,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/runBeginEffectHooks.ts#noteOnRunBegin",
+          "site": "src/state/run/runHooks.ts#noteOnRunBegin",
           "kinds": []
         }
       ],
@@ -12603,7 +12607,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/run.ts#startRun",
+          "site": "src/state/run/run.ts#initiateRun",
           "kinds": []
         },
         {
@@ -12987,15 +12991,15 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/successfulRunHooks.ts#noteOnSuccessfulRun",
+          "site": "src/state/run/runHooks.ts#noteOnSuccessfulRun",
           "kinds": []
         },
         {
-          "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve",
+          "site": "src/state/run/runHooks.ts#queueSuccessfulRun",
           "kinds": []
         },
         {
-          "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve.queueSuccessfulRun",
+          "site": "src/state/run/runHooks.ts#successfulRunSourceIds",
           "kinds": []
         }
       ],
@@ -13016,7 +13020,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/successfulRunEndHooks.ts#noteSuccessfulRunEnd",
+          "site": "src/state/run/runHooks.ts#noteSuccessfulRunEnd",
           "kinds": []
         }
       ],
@@ -13041,7 +13045,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/successfulRunEndHooks.ts#noteSuccessfulRunEndOncePerTurn",
+          "site": "src/state/run/runHooks.ts#noteSuccessfulRunEndOncePerTurn",
           "kinds": []
         }
       ],
@@ -13087,7 +13091,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/successfulRunOnRdHooks.ts#noteSuccessfulRunOnRd",
+          "site": "src/state/run/runHooks.ts#noteSuccessfulRunOnRd",
           "kinds": []
         }
       ],
@@ -13106,7 +13110,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve.queueSuccessfulRun",
+          "site": "src/state/run/runHooks.ts#queueSuccessfulRun",
           "kinds": []
         }
       ],
@@ -13124,7 +13128,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/run/successfulRunServerHooks.ts#noteSuccessfulRunServerAbilities",
+          "site": "src/state/run/runHooks.ts#noteSuccessfulRunServerAbilities",
           "kinds": []
         }
       ],
@@ -13148,7 +13152,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve.queueSuccessfulRun",
+          "site": "src/state/run/runHooks.ts#queueSuccessfulRun",
           "kinds": []
         }
       ],
@@ -13169,7 +13173,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/otherServerSuccessHooks.ts#noteSuccessfulRunOtherServer",
+          "site": "src/state/run/runHooks.ts#noteSuccessfulRunOtherServer",
           "kinds": []
         }
       ],
@@ -13186,7 +13190,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/run/successfulRunServerHooks.ts#noteSuccessfulRunServerAbilities",
+          "site": "src/state/run/runHooks.ts#noteSuccessfulRunServerAbilities",
           "kinds": []
         }
       ],
@@ -13503,7 +13507,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/unsuccessfulRunServerHooks.ts#noteUnsuccessfulRunServerAbilities",
+          "site": "src/state/run/runHooks.ts#noteUnsuccessfulRunServerAbilities",
           "kinds": []
         }
       ],
@@ -16582,7 +16586,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/run.ts#startRun",
+          "site": "src/state/run/run.ts#initiateRun",
           "kinds": []
         },
         {
@@ -17530,7 +17534,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/encounterAbilityHooks.ts#noteCompileFirstEncounter",
+          "site": "src/state/run/runHooks.ts#noteCompileFirstEncounter",
           "kinds": []
         },
         {
@@ -18506,6 +18510,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/runHooks.ts#successfulRunSourceIds",
           "kinds": []
         },
         {
@@ -19985,10 +19993,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/run.ts#startRun",
-          "kinds": []
-        },
-        {
           "site": "src/cards/load.ts#validateCardShape",
           "kinds": [],
           "mirrors": [
@@ -20474,7 +20478,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/firstEncounterPassHooks.ts#noteSisyphusFirstPass",
+          "site": "src/state/run/run.ts#initiateRun",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/runHooks.ts#noteSisyphusFirstPass",
           "kinds": []
         },
         {
@@ -20959,10 +20967,6 @@
         },
         {
           "site": "src/actions/run.ts#resolvePortAnsonProgramTrash",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/run.ts#startRun",
           "kinds": []
         },
         {
@@ -22433,23 +22437,27 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/encounterAbilityHooks.ts#noteCompileFirstEncounter",
-          "kinds": []
-        },
-        {
-          "site": "src/state/run/encounterAbilityHooks.ts#noteEncounterAnyIceOncePerTurn",
-          "kinds": []
-        },
-        {
           "site": "src/state/run/onEncounter.ts#resolvePendingOnEncounter",
           "kinds": []
         },
         {
-          "site": "src/state/run/runTimingHooks.ts#mark",
+          "site": "src/state/run/run.ts#initiateRun",
           "kinds": []
         },
         {
-          "site": "src/state/run/successfulRunServerHooks.ts#noteSuccessfulRunServerAbilities",
+          "site": "src/state/run/runHooks.ts#mark",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/runHooks.ts#noteCompileFirstEncounter",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/runHooks.ts#noteEncounterAnyIceOncePerTurn",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/runHooks.ts#noteSuccessfulRunServerAbilities",
           "kinds": []
         },
         {
@@ -23661,10 +23669,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/run.ts#startRun",
-          "kinds": []
-        },
-        {
           "site": "src/actions/score.ts#advanceCard",
           "kinds": []
         },
@@ -24397,6 +24401,10 @@
         },
         {
           "site": "src/state/rez/iceRezHooks.ts#noteOnAnyIceRez",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/run.ts#initiateRun",
           "kinds": []
         },
         {

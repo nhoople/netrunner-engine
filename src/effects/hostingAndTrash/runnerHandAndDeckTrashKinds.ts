@@ -17,7 +17,7 @@ import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
 import { drawCards } from "../searchAndDeck/draw.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
-import { noteEncounterAnyIceAbilityUsed } from "../../state/run/encounterAbilityHooks.js";
+import { noteEncounterAnyIceAbilityUsed } from "../../state/run/runHooks.js";
 import { type Primitive } from "../ir/primitive.js";
 import { pickRandomSubset, random } from "../../state/rng.js";
 import { chooseCards } from "../triggers/chooseCards.js";

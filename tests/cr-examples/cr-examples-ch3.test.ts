@@ -41,7 +41,7 @@ describe("CR examples, chapter 3", () => {
     const printed = iceStrength(s, "arch-1");
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: null,
       successful: null,
       accessedCardIds: [],
@@ -74,7 +74,7 @@ describe("CR examples, chapter 3", () => {
     s.servers.hq.ice = ["ice-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -112,7 +112,7 @@ describe("CR examples, chapter 3", () => {
     s.runner.installed = ["gb-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

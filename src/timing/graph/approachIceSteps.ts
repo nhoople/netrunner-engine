@@ -1,7 +1,6 @@
 /** The run's approach ice phase (CR 11.4 step 2, CR 6.9.2); part of STEPS in timing/graph.ts. */
 import { noteApproachIce } from "../../state/cardFlags/cardDeclarations.js";
-import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
-import { noteOnApproachIce } from "../../state/run/approachIceHooks.js";
+import { noteRunHooks } from "../../state/run/runHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { wasAbilityUsedThisRun } from "../../state/turnAndActions/turn.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -9,6 +8,7 @@ import { run, SNITCH_EXPOSE } from "./stepHelpers.js";
 import { CR } from "../labels.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { approachIce, setRunPhase } from "../../state/run/run.js";
 
 export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
   "run.approachIce": run(
@@ -25,30 +25,16 @@ export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.forceEncounterIceId ??
           s.servers[runState.attackedServerId].ice[runState.position!];
         const ice = s.cards[iceId];
-        runState.phase = "approach_ice";
+        approachIce(s, iceId);
         runState.approachedIceUninstalled = false;
         log(
           s,
           `Approach ice ${ice.title} at position ${runState.position} (appendix 11.4_2_a / CR 6.4.1).`,
         );
         noteApproachIce(s, iceId);
-        const server = s.servers[runState.attackedServerId];
-        // Midori / Mitra Aman-class: rezzed root onApproachIce — note for 10.3.1a.
         // Note even when a later Snitch choice may open; the checkpoint marks,
         // and the reaction window waits on any open choice (CR 10.3.2).
-        for (const id of server.root) {
-          const card = s.cards[id];
-          if (!card?.rezzed || !card.onApproachIce) continue;
-          if (abilitiesSuppressed(s, id)) continue;
-          // Midori's "once per run": the ability is used only when its
-          // optional part is carried out (CR 9.6.9d); declining keeps it.
-          // The kind that carries it out records the use.
-          if (card.onApproachIceOncePerRun) {
-            const fired = s.run?.approachIceTriggersFiredIds ?? [];
-            if (fired.includes(id)) continue;
-          }
-          noteOnApproachIce(s, id);
-        }
+        noteRunHooks(s, "approach_ice", { iceId });
         checkpointAfterInstruction(s, "run.approachIce");
         // Snitch: once per run, approaching unrezzed ice → may expose then jack out.
         if (!s.pendingChoice && ice && !ice.rezzed) {
@@ -144,7 +130,7 @@ export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.forceEncounterIceId = undefined;
           return "run.movement";
         }
-        runState.phase = "movement";
+        setRunPhase(s, "movement");
         return "run.passIcePaw";
       }
       const iceId =

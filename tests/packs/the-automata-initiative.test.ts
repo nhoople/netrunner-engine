@@ -228,7 +228,7 @@ describe("the-automata-initiative", () => {
         s = structuredClone(s);
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -374,7 +374,8 @@ describe("the-automata-initiative", () => {
     function emptyRun(server: ServerId, candidates: string[]) {
       return {
         attackedServerId: server,
-        phase: "breach" as const,
+        phase: "success" as const,
+        breaching: true,
         position: null,
         successful: true,
         accessedCardIds: [] as string[],
@@ -699,7 +700,7 @@ describe("the-automata-initiative", () => {
         s.runner.tags = 2;
         s.run = {
           attackedServerId: "archives",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -798,7 +799,7 @@ describe("the-automata-initiative", () => {
         s.run = {
           attackedServerId: "hq",
           position: 0,
-          phase: "encounter",
+          phase: "encounter_ice",
           bypassedIceIds: ["ice-1"],
         } as typeof s.run;
         const r = evalEffect(
@@ -1472,7 +1473,7 @@ describe("the-automata-initiative", () => {
         s.runner.discardPile.push("ev-1");
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -2253,7 +2254,8 @@ describe("the-automata-initiative", () => {
         const s = createInitialState();
         s.run = {
           attackedServerId: "remote-1",
-          phase: "breach",
+          phase: "success",
+          breaching: true,
           position: null,
           successful: true,
           accessedCardIds: [],
@@ -2379,7 +2381,7 @@ describe("the-automata-initiative", () => {
         s.cards["br-1"] = br;
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -2421,7 +2423,7 @@ describe("the-automata-initiative", () => {
         }
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: null,
           successful: null,
           accessedCardIds: [],

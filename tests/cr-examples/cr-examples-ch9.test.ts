@@ -111,7 +111,7 @@ function openEncounter(
   state.servers[serverId].ice = [iceId];
   state.run = {
     attackedServerId: serverId,
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],
@@ -160,7 +160,8 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "breach.awaitAccess";
     s.run = {
       attackedServerId: "rd" as ServerId,
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -242,7 +243,7 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "run.encounterPaw";
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -342,7 +343,7 @@ describe("CR examples, chapter 9", () => {
     s.activeSide = "runner";
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -411,7 +412,7 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "run.encounterPaw";
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -630,7 +631,8 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "breach.awaitAccess";
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -805,7 +807,7 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "run.encounterPaw";
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -908,7 +910,8 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "breach.awaitAccess";
     s.run = {
       attackedServerId: "remote-1",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -1807,7 +1810,7 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "run.encounterPaw";
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -2424,7 +2427,7 @@ describe("CR examples, chapter 9", () => {
     s.runner.credits = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -3110,7 +3113,7 @@ describe("CR examples, chapter 9", () => {
     }
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -3249,7 +3252,7 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "run.encounterPaw";
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -3543,7 +3546,7 @@ describe("CR examples, chapter 9", () => {
     s.runner.installed = ["pelangi-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -3638,7 +3641,7 @@ describe("CR examples, chapter 9", () => {
 
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -3660,7 +3663,7 @@ describe("CR examples, chapter 9", () => {
     s.cards["ff-1"]!.zone = "runner:heap";
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -3691,7 +3694,7 @@ describe("CR examples, chapter 9", () => {
     s.servers.hq.ice = ["ice-a", "ice-b", "ice-c"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -4006,7 +4009,7 @@ describe("CR examples, chapter 9", () => {
 
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: false,
       accessedCardIds: [],
@@ -4028,7 +4031,7 @@ describe("CR examples, chapter 9", () => {
     s.run = {
       ...s.run!,
       attackedServerId: "rd",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       encounter: null,
     };
@@ -4322,7 +4325,7 @@ describe("CR examples, chapter 9", () => {
       s.activeSide = "runner";
       s.run = {
         attackedServerId: "hq",
-        phase: "encounter",
+        phase: "encounter_ice",
         position: 0,
         successful: null,
         accessedCardIds: [],
@@ -4383,7 +4386,7 @@ describe("CR examples, chapter 9", () => {
     s.runner.link = 0;
     s.run = {
       attackedServerId: "remote-1",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -4463,7 +4466,8 @@ describe("CR examples, chapter 9", () => {
       s.timingKey = "breach.awaitAccess";
       s.run = {
         attackedServerId: "hq",
-        phase: "breach",
+        phase: "success",
+        breaching: true,
         position: null,
         successful: true,
         accessedCardIds: [],
@@ -4523,7 +4527,8 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "breach.awaitAccess";
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -4576,7 +4581,7 @@ describe("CR examples, chapter 9", () => {
     s.runner.installed = ["decoy-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -4928,7 +4933,7 @@ describe("CR examples, chapter 9 timing (RA-1)", () => {
       s.priorityStack = [];
       s.run = {
         attackedServerId: "hq",
-        phase: "encounter",
+        phase: "encounter_ice",
         position: 0,
         successful: null,
         accessedCardIds: [],

@@ -12,21 +12,15 @@ import {
   offerDelayedRunEndOrder,
   MARKER_ETR,
 } from "./stepHelpers.js";
-import { noteUnsuccessfulRunServerAbilities } from "../../state/run/unsuccessfulRunServerHooks.js";
+import { noteRunHooks } from "../../state/run/runHooks.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
-import { noteFirstUnsuccessfulRun } from "../../state/run/unsuccessfulRunHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { currentMark } from "../../state/keywordsAndCredits/keywords.js";
-import { noteFirstSuccessfulRunOnRdEnds } from "../../state/run/approachIceHooks.js";
 import { evalEffect } from "../../effects/eval.js";
 import { drawCards } from "../../effects/searchAndDeck/draw.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
-import {
-  noteSuccessfulRunEndOncePerTurn,
-  noteSuccessfulRunEnd,
-} from "../../state/run/successfulRunEndHooks.js";
 import {
   cancelPendingIfSourceInactive,
   pendingAbilitiesWithStatus,
@@ -43,6 +37,12 @@ import { activeCreditLockEvent } from "../../state/keywordsAndCredits/runnerCred
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { TimingStepDef } from "../graph.js";
+import { newBreachShell } from "../../state/run/run.js";
+import {
+  declareRunUnsuccessful,
+  endRun,
+  setRunPhase,
+} from "../../state/run/run.js";
 
 export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
   // --- Run Ends Phase (appendix 11.4_6 / §6.8) ---
@@ -62,6 +62,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         : "run.emptyBpFund",
     {
       onResolve: (s) => {
+        // The run moves to the Run Ends Phase (CR 6.9.6, 6.8.1).
+        setRunPhase(s, "run_ends");
         // Chum: the run ended during the boosted encounter, so the encounter
         // ended too and Chum's delayed conditional ability is met. It
         // resolves in the Run Ends Phase, while run effects such as The
@@ -177,8 +179,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           // Server ceased to exist — unsuccessful exception (CR 6.8.4b).
           return;
         }
+        declareRunUnsuccessful(s);
         log(s, `Run declared unsuccessful (CR 6.8.4 / appendix 11.4_6_c).`);
-        noteUnsuccessfulRunServerAbilities(s);
         // First unsuccessful run this turn (John Masanori-class). Trash-self
         // remains mid-hook; onFirstUnsuccessfulRunThisTurn marks at 10.3.1a.
         const firstUnsuccessful = !s.turn.unsuccessfulRunThisTurn;
@@ -192,8 +194,9 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
               log(s, `${c.title} — trashed (unsuccessful run).`);
             }
           }
-          noteFirstUnsuccessfulRun(s);
         }
+        // Unsuccessful run (CR 6.9.6c): note its hooks for 10.3.1a.
+        noteRunHooks(s, "unsuccessful_run", { firstUnsuccessful });
         if (
           firstUnsuccessful ||
           (s.turn.unsuccessfulRunServerPendingIds ?? []).length > 0
@@ -369,14 +372,6 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             break;
           }
         }
-        // Psych Mike: first successful R&D run end each turn — note for 10.3.1a.
-        // Checkpoint here while run.accessedCardIds still exist (effect reads them).
-        if (sid === "rd" && runState.successful) {
-          noteFirstSuccessfulRunOnRdEnds(s);
-          if (s.turn.firstSuccessfulRdRunEndMetPending) {
-            checkpointAfterInstruction(s, "run.ends");
-          }
-        }
         // Amelia Earhart: HQ/R&D run end, if accessed ≥ min, place power.
         if (sid === "hq" || sid === "rd") {
           const accessed = runState.accessedCardIds.length;
@@ -437,19 +432,6 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             );
           }
         }
-        // Doppelgänger: once per turn when a successful run ends — note for 10.3.1a.
-        // Note even if a choice is open; checkpoint marks, reaction waits (CR 10.3.2).
-        // The turn's use is recorded only when the Runner starts the run
-        // (queue_start_run): declining does not use it (CR 9.6.9d, 9.3.6g).
-        if (runState.successful === true) {
-          for (const rid of s.runner.installed) {
-            if (s.turn.onSuccessfulRunEndFiredIds.includes(rid)) continue;
-            noteSuccessfulRunEndOncePerTurn(s, rid);
-          }
-          if ((s.turn.successfulRunEndOncePendingIds ?? []).length > 0) {
-            checkpointAfterInstruction(s, "run.ends");
-          }
-        }
         {
           // Drop pending instances whose source went inactive (CR 9.6.10);
           // Chum's is independent of its source (CR 9.6.13).
@@ -495,16 +477,19 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             `Prevent-all-damage expires as the run completes (CR ${CR.runEndsCondition.number}).`,
           );
         }
-        // Dedicated Response Team: successful run ends — note for 10.3.1a.
-        if (runState.successful === true) {
-          for (const server of Object.values(s.servers)) {
-            for (const id of [...server.root, ...server.ice]) {
-              noteSuccessfulRunEnd(s, id);
-            }
-          }
-          if ((s.turn.successfulRunEndPendingIds ?? []).length > 0) {
-            checkpointAfterInstruction(s, "run.ends");
-          }
+        // The run ends (CR 6.9.6d): note its hooks for 10.3.1a, after
+        // "this run" effects expire (CR 6.8.5 example 2: Dedicated Response
+        // Team's damage is not prevented by The Noble Path). Checkpoint here
+        // while run.accessedCardIds still exist (Psych Mike reads them). Note
+        // even if a choice is open; the checkpoint marks, and the reaction
+        // window waits (CR 10.3.2).
+        noteRunHooks(s, "run_ends");
+        if (
+          s.turn.firstSuccessfulRdRunEndMetPending ||
+          (s.turn.successfulRunEndOncePendingIds ?? []).length > 0 ||
+          (s.turn.successfulRunEndPendingIds ?? []).length > 0
+        ) {
+          checkpointAfterInstruction(s, "run.ends");
         }
         // Arissana: trash identity-installed program if not subtype.
         const arissanaId = runState.identityInstalledProgramId;
@@ -630,23 +615,11 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             (lockEvent.hostedCredits ?? 0) + (runState.eventCredits ?? 0);
           runState.eventCredits = 0;
         }
+        endRun(s);
         if (postBreach) {
           log(s, `Post-run breach of ${postBreach} begins (CR 7.3.1).`);
           // Standalone breach shell — not a successful run on that server.
-          s.run = {
-            attackedServerId: postBreach,
-            phase: "breach",
-            position: null,
-            successful: null,
-            accessedCardIds: [],
-            accessCandidates: [],
-            randomAccessLimit: null,
-            encounter: null,
-            endedTheRun: false,
-            cannotJackOut: false,
-            accessingCardId: null,
-            isPostRunBreach: true,
-          };
+          s.run = newBreachShell(postBreach);
         } else {
           s.run = null;
         }

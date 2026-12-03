@@ -122,7 +122,7 @@ describe("blanked Clot / Interdiction / create-server (CR 9.12.1d)", () => {
   it("drops Heliamphora host-instead while blanked", () => {
     let s = createInitialState();
     s = structuredClone(s);
-    s.run = runState("archives", "access", {
+    s.run = runState("archives", "breach", {
       successful: true,
       breached: true,
       heliamphoraHostInsteadUsedThisBreach: false,

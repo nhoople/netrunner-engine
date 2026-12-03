@@ -327,7 +327,7 @@ describe("Forked, Knifed and Spooned", () => {
     choose(s, "host-cond:en-1");
     expect(effectiveIceSubtypes(s, "en-1")).toContain("barrier");
     runOn(s, server);
-    s.run!.phase = "encounter";
+    s.run!.phase = "encounter_ice";
     s.run!.trashFirstFullyBrokenSubtype = "barrier";
     s.run!.encounter = { iceId: "en-1", broken: [true, true, true] };
     noteVacuousFullBreak(s);
@@ -342,7 +342,7 @@ describe("Nasir Meidan: Cyber Explorer", () => {
     const server = remote(s);
     const ice = installIce(s, "enigma", "en-1", server);
     runOn(s, server);
-    s.run!.phase = "encounter";
+    s.run!.phase = "encounter_ice";
     s.run!.encounter = { iceId: "en-1", broken: [false, false] };
     evalAs(
       s,
@@ -693,7 +693,7 @@ function traceAtFive(s: GameState, iceDefId: string, link: number): void {
   put(s, "improved-tracers", "it-1", "corp:score");
   s.corp.scoreArea.push("it-1");
   runOn(s, server);
-  s.run!.phase = "encounter";
+  s.run!.phase = "encounter_ice";
   s.run!.position = 0;
   // Its one subroutine is the one resolving now.
   s.run!.encounter = { iceId: "ice-1", broken: [true], notBrokenByRunner: [0] };
@@ -1177,7 +1177,7 @@ describe("Hunting Grounds", () => {
     installRunner(s, "hunting-grounds", "hg-1");
     installIce(s, "tollbooth", "tb-1", "hq");
     runOn(s, "hq");
-    s.run!.phase = "encounter";
+    s.run!.phase = "encounter_ice";
     s.run!.position = 0;
     s.run!.encounter = {
       iceId: "tb-1",

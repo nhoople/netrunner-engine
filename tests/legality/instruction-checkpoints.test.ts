@@ -775,7 +775,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.timing.structure = "breach";
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -826,7 +827,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.timing.structure = "breach";
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -2536,7 +2538,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const s = createInitialState();
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: true,
       accessedCardIds: [],

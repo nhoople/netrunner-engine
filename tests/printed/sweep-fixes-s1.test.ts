@@ -130,7 +130,8 @@ function atRunnerAction(s: GameState): boolean {
 function breach(s: GameState, server: ServerId): void {
   s.run = {
     attackedServerId: server,
-    phase: "breach",
+    phase: "success",
+    breaching: true,
     position: null,
     successful: true,
     accessedCardIds: [],
@@ -329,7 +330,7 @@ describe("ezaM", () => {
     s.servers.rd.ice = ["ice-b"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -682,7 +683,7 @@ describe("The Tungsten Tailor (engine half)", () => {
     if (blank) suppressAbilities(s, "tt-1");
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

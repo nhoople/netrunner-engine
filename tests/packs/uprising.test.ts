@@ -997,7 +997,7 @@ describe("uprising", () => {
         s.runner.installed = ["boom-1"];
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -1256,7 +1256,7 @@ describe("uprising", () => {
         s.servers.rd.ice = ["wall-1"];
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -1601,7 +1601,7 @@ describe("uprising", () => {
         s.runner.installed = ["back-1", "hw-1"];
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -1637,7 +1637,7 @@ describe("uprising", () => {
         s.runner.credits = 5;
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],

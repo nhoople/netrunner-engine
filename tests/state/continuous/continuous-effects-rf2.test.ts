@@ -81,7 +81,7 @@ function runnerTurn(): GameState {
 function encountering(s: GameState, iceId: string): GameState {
   s.run = {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],

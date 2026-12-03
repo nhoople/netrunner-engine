@@ -771,7 +771,8 @@ describe("rebellion-without-rehearsal", () => {
 
         s.run = {
           attackedServerId: "hq",
-          phase: "breach",
+          phase: "success",
+          breaching: true,
           position: null,
           successful: true,
           endedTheRun: false,

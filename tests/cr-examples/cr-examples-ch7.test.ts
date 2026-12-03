@@ -47,7 +47,8 @@ function must(state: GameState, action: Action): GameState {
 function breach(state: GameState, server: ServerId): void {
   state.run = {
     attackedServerId: server,
-    phase: "breach",
+    phase: "success",
+    breaching: true,
     position: null,
     successful: true,
     accessedCardIds: [],

@@ -72,7 +72,7 @@ describe("what-lies-ahead", () => {
         s.corp.credits = 5;
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],

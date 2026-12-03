@@ -675,7 +675,7 @@ describe("downfall", () => {
         s.servers.hq!.ice = ["ice-1"];
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -923,7 +923,7 @@ describe("downfall", () => {
         s.servers.hq!.ice = ["ice-1"];
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -1073,7 +1073,7 @@ describe("downfall", () => {
         s.servers.hq!.ice = ["sai-1"];
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -1215,7 +1215,7 @@ describe("downfall", () => {
         expect(hostedCreditsSpendableToUseProgramsDuringRuns(s)).toBe(0);
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -1470,7 +1470,8 @@ describe("downfall", () => {
         s.servers.hq.ice = ["ice-1"];
         s.run = {
           attackedServerId: "hq",
-          phase: "success",
+          // Approaching the server is a step of the Movement Phase (CR 6.9.4g).
+          phase: "movement",
           position: null,
           successful: null,
           accessedCardIds: [],
@@ -1538,7 +1539,8 @@ describe("downfall", () => {
         // Fire at first HQ breach.
         s.run = {
           attackedServerId: "hq",
-          phase: "breach",
+          phase: "success",
+          breaching: true,
           position: null,
           successful: true,
           accessedCardIds: [],

@@ -279,7 +279,7 @@ describe("an ability install during a run (CR 6.2.6)", () => {
     s.timingKey = "run.encounterPaw";
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 1,
       successful: null,
       accessedCardIds: [],

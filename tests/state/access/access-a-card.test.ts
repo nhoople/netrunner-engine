@@ -43,7 +43,8 @@ function breachAwaiting(cardId: string, defId: string): GameState {
   s.timingKey = "breach.awaitAccess";
   s.run = {
     attackedServerId: "remote-1",
-    phase: "breach",
+    phase: "success",
+    breaching: true,
     position: null,
     successful: true,
     accessedCardIds: [],

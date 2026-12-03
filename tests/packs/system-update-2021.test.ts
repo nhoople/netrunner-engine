@@ -79,7 +79,7 @@ describe("card corpus system-update-2021", () => {
     // Force encounter context for strength calc
     s.run = {
       attackedServerId: remote.id as ServerId,
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

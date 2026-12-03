@@ -71,7 +71,7 @@ function encounter(defId: string): GameState {
   s.servers.hq.ice = ["ice-1"];
   s.run = {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],

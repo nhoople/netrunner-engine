@@ -92,6 +92,7 @@ import { approachedIceId } from "./rez.js";
 import {
   advanceRunUntilStop,
   finishRunReturnToAction,
+  startPendingRun,
   startRun,
 } from "./run.js";
 import {
@@ -99,6 +100,7 @@ import {
   fireOnFirstResourcePaidAbilityEachTurn,
 } from "../state/triggers/miscConditionalHooks.js";
 import { fireSiAfterPaidAbilityClicks } from "../effects/turnAndActions/turnAndActionKinds.js";
+import { newBreachShell } from "../state/run/run.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -1167,22 +1169,10 @@ export function usePaidAbility(
       return fail(`Unknown server for standalone breach: ${sid}`, [CR.breach]);
     }
     log(state, `Standalone breach of ${sid} begins (CR ${CR.breach.number}).`);
-    state.run = {
-      attackedServerId: sid,
-      phase: "breach",
-      position: null,
-      successful: null,
-      accessedCardIds: [],
-      accessCandidates: [],
-      randomAccessLimit: null,
-      encounter: null,
-      endedTheRun: false,
-      cannotJackOut: false,
-      accessingCardId: null,
-      isPostRunBreach: true,
+    state.run = newBreachShell(sid, {
       runSourceId: pending.sourceId,
       ...(pending.cannotAccessRoot ? { cannotAccessRoot: true } : {}),
-    };
+    });
     enterStep(state, "breach.begin");
     beginBreachAccess(state);
     if (state.pendingChoice) return ok(state);
@@ -1208,22 +1198,12 @@ export function usePaidAbility(
       state,
       `Standalone access of ${card.title} on ${sid} begins (CR ${CR.cardAccessed.number}).`,
     );
-    state.run = {
-      attackedServerId: sid,
-      phase: "breach",
-      position: null,
-      successful: null,
-      accessedCardIds: [],
+    state.run = newBreachShell(sid, {
       accessCandidates: [pending.cardId],
       randomAccessLimit: 1,
-      encounter: null,
-      endedTheRun: false,
-      cannotJackOut: false,
-      accessingCardId: null,
-      isPostRunBreach: true,
       accessCandidatesPreset: true,
       runSourceId: pending.sourceId,
-    };
+    });
     enterStep(state, "breach.begin");
     beginBreachAccess(state);
     if (state.pendingChoice) return ok(state);
@@ -1260,6 +1240,12 @@ export function usePaidAbility(
     if (ability.usableFromHq || (card.subtypes ?? []).includes("expendable")) {
       fireOnAfterOperationOrExpendable(state);
     }
+  }
+  // A run the ability queued (Tracker: "Run the chosen server") starts once
+  // the ability has resolved, through the run procedure (CR 6.9.1, 6.3.2a).
+  if (state.pendingStartRun && !state.pendingChoice && !state.run) {
+    const started = startPendingRun(state);
+    if (started) return started;
   }
   // ETR from a paid ability (Nisei MK II) ends the current phase and opens
   // Run Ends — process open priority windows (CR 6.1.4 / 6.8.2 / 11.4_6_a).

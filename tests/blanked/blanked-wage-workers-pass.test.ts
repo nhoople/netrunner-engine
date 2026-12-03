@@ -16,7 +16,7 @@ import { noteCorpActionType } from "../../src/state/turnAndActions/corpActionHoo
 import {
   fireOnPassRezzedIceProtectingThisServer,
   fireOnPassUnrezzedIce,
-} from "../../src/state/run/runTimingHooks.js";
+} from "../../src/state/run/runHooks.js";
 import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
 
 beforeAll(() => {

@@ -1012,7 +1012,7 @@ describe("reign-and-reverie", () => {
         // Simulate Direct Access blanking identities for the run.
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],

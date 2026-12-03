@@ -48,7 +48,7 @@ describe("trace-amount", () => {
     function emptyRun(serverId = "hq"): GameState["run"] {
       return {
         attackedServerId: serverId as "hq",
-        phase: "encounter",
+        phase: "encounter_ice",
         position: 0,
         successful: null,
         accessedCardIds: [],

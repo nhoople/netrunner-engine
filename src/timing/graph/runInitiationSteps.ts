@@ -1,13 +1,6 @@
 /** The run's initiation phase (CR 11.4 step 1, CR 6.9.1); part of STEPS in timing/graph.ts. */
 import { run } from "./stepHelpers.js";
-import { noteOnRunBegin } from "../../state/run/runBeginEffectHooks.js";
-import { activeLockdownIds } from "../../state/continuous/lockdowns.js";
-import {
-  noteFirstRdRunBegin,
-  noteFirstRunBegin,
-  noteFirstArchivesRunBegin,
-  noteDaredevilFirstRun,
-} from "../../state/run/runBeginHooks.js";
+import { noteRunHooks } from "../../state/run/runHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -19,6 +12,7 @@ import { stealthHostedCreditsAvailable } from "../../state/keywordsAndCredits/ru
 import { canPayCost } from "../../state/keywordsAndCredits/costs.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { setRunPhase } from "../../state/run/run.js";
 
 export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
   // --- Run (appendix 11.4) — walked automatically in v0 for empty / unrezzed ice ---
@@ -59,24 +53,8 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
     "run.initiatePaw",
     {
       onResolve: (s) => {
-        // onRunBegin (rig + lockdowns) — note for 10.3.1a with first-* below.
-        for (const id of s.runner.installed) {
-          noteOnRunBegin(s, id);
-        }
-        // Active lockdowns in corp:play-area (SYNC Rerouting).
-        for (const id of activeLockdownIds(s)) {
-          noteOnRunBegin(s, id);
-        }
-        // First-* run begin this turn — queue for 10.3.1a (phase 3).
-        if (s.run?.attackedServerId === "rd") {
-          noteFirstRdRunBegin(s);
-        }
-        noteFirstRunBegin(s);
-        if (s.run?.attackedServerId === "archives") {
-          noteFirstArchivesRunBegin(s);
-        }
-        // Daredevil: first run on server with ≥N ice — queue for 10.3.1a.
-        noteDaredevilFirstRun(s);
+        // The run begins (CR 6.9.1c): note its hooks for 10.3.1a.
+        noteRunHooks(s, "run_begins");
         checkpointAfterInstruction(s, "run.begin");
         // Window of Opportunity: derez 1 protecting ice when run begins.
         if (s.run?.derezProtectingIceOnRunBegin) {
@@ -186,7 +164,7 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
       ) {
         return "run.approachIce";
       }
-      runState.phase = "movement";
+      setRunPhase(s, "movement");
       return "run.passIcePaw";
     },
     {
