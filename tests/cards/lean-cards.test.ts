@@ -107,5 +107,6 @@ describe("lean cards (TL-log-off)", () => {
       keyPresenceReads(),
       "read the field's value (card.x === undefined), since instantiateCard leaves empty fields off",
     ).toEqual([]);
-  });
+    // Building the type-checked program takes a few seconds under load.
+  }, 60_000);
 });
