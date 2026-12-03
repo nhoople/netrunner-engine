@@ -1,8 +1,8 @@
+import { jackOutRefusal } from "../state/run/jackOutCosts.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import { currentWindow } from "../cards/stubs.js";
 import { getStep } from "../timing/machine.js";
-import { isForbidden } from "./checkpoints.js";
 import { collectPendingCandidates } from "./candidatePending.js";
 import {
   addApproachIceCandidates,
@@ -40,7 +40,9 @@ export function collectCandidateActions(state: GameState): Action[] {
   addPaidWindowCandidates(state, actions, step, paw);
 
   if (step.key === "run.jackOutWindow") {
-    if (!isForbidden(state, "jack_out")) {
+    // Not offered when the Runner cannot pay its additional costs
+    // (CR 1.16.10b).
+    if (!jackOutRefusal(state)) {
       actions.push({ type: "jack_out" });
     }
     actions.push({ type: "continue_run" });

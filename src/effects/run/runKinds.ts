@@ -17,9 +17,12 @@ import {
 import { currentMark } from "../../state/keywordsAndCredits/keywords.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { isRunTargetAllowed } from "../../state/run/runLegality.js";
-import { isForbidden } from "../../legality/checkpoints.js";
 import { deferContinuationBefore } from "../continuation.js";
 import { resolveJackOut } from "../../actions/run.js";
+import {
+  jackOutRefusal,
+  payJackOutCosts,
+} from "../../state/run/jackOutCosts.js";
 import type { GameState } from "../../state/types/game.js";
 import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
@@ -163,21 +166,22 @@ function jackOutByAbility(
     log(state, `Jack out has no effect — no run to jack out of.`);
     return { ok: true };
   }
-  const blocked = isForbidden(state, "jack_out");
-  if (blocked) {
-    log(state, `The Runner cannot jack out (${blocked.source}).`);
+  const refused = jackOutRefusal(state);
+  if (refused) {
+    log(state, `The Runner cannot jack out (${refused}).`);
+    return { ok: true };
+  }
+  // The additional costs come first (CR 1.16.10c). When the Runner chooses
+  // the card that pays one, the jack out, and then `then`, wait for it.
+  if (payJackOutCosts(state)) {
+    if (then) deferContinuationBefore(state, { sourceId, effects: [then] });
     return { ok: true };
   }
   // A run that reached the Success Phase stays successful (CR 6.8.4a):
   // Black Level Clearance's jack out comes after it.
-  const portAnsonPending = resolveJackOut(state);
+  resolveJackOut(state);
   run.endedTheRun = true;
   if (!then) return { ok: true };
-  // Port Anson's program choice resolves first; `then` waits for it.
-  if (portAnsonPending) {
-    deferContinuationBefore(state, { sourceId, effects: [then] });
-    return { ok: true };
-  }
   return evalEffect(ctx, then);
 }
 
@@ -294,7 +298,11 @@ export function applyRunKinds(
       // Ganked! during the breach (2021-10-11 ruling). Jacking out ends the
       // run, and with it the breach (CR 6.1.5, 6.1.4a); the run stays
       // successful (CR 6.8.4a).
-      if (isForbidden(state, "jack_out")) return { ok: true };
+      const refused = jackOutRefusal(state);
+      if (refused) {
+        log(state, `The Runner cannot jack out (${refused}).`);
+        return { ok: true };
+      }
       if (
         openPendingChoose(state, {
           sourceId,
@@ -495,7 +503,8 @@ export function applyRunKinds(
 
     case "armored_servers_activate_this_run": {
       if (state.run) {
-        state.run.armoredServersTrashGripAdditionalCost = true;
+        state.run.jackOutCostTrashGrip =
+          (state.run.jackOutCostTrashGrip ?? 0) + 1;
       }
       log(
         state,

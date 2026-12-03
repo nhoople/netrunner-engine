@@ -7664,7 +7664,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/run.ts#portAnsonSources",
+          "site": "src/state/run/jackOutCosts.ts#portAnsonSources",
           "kinds": []
         }
       ],
@@ -20958,15 +20958,7 @@
           "kinds": []
         },
         {
-          "site": "src/actions/run.ts#offerPortAnsonTrash",
-          "kinds": []
-        },
-        {
           "site": "src/actions/run.ts#resolveJackOut",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/run.ts#resolvePortAnsonProgramTrash",
           "kinds": []
         },
         {
@@ -22445,6 +22437,14 @@
           "kinds": []
         },
         {
+          "site": "src/state/run/jackOutCosts.ts#pay",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/jackOutCosts.ts#payJackOutCosts",
+          "kinds": []
+        },
+        {
           "site": "src/state/run/onEncounter.ts#resolvePendingOnEncounter",
           "kinds": []
         },
@@ -23673,10 +23673,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/run.ts#installedProgramIds",
-          "kinds": []
-        },
-        {
           "site": "src/actions/score.ts#advanceCard",
           "kinds": []
         },
@@ -24409,6 +24405,10 @@
         },
         {
           "site": "src/state/rez/iceRezHooks.ts#noteOnAnyIceRez",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/jackOutCosts.ts#installedPrograms",
           "kinds": []
         },
         {

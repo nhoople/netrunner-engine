@@ -20,6 +20,7 @@ import type { Primitive } from "../../../src/effects/ir/primitive.js";
 import { evalEffect } from "../../../src/effects/eval.js";
 import { takeEvents } from "../../../src/state/events.js";
 import { startPendingRun } from "../../../src/actions/run.js";
+import { moveCard } from "../../../src/state/zones.js";
 import {
   coversKind,
   expectStateDelta,
@@ -257,6 +258,149 @@ describe("jack_out: jacking out because an ability says so (CR 6.1.5)", () => {
       server: "hq",
       outcome: "unsuccessful",
     });
+  });
+});
+
+/** Pass on from `pastTheWall` to the Runner's chance to jack out (CR 6.9.4c). */
+function toJackOutWindow(s: GameState, events: GameEvent[]): GameState {
+  for (let i = 0; i < 20 && s.timingKey !== "run.jackOutWindow"; i++) {
+    s = step(s, { type: "pass_window" }, events);
+  }
+  expect(s.timingKey).toBe("run.jackOutWindow");
+  return s;
+}
+
+/** Port Anson Grid rezzed in the root of HQ. */
+function portAnson(s: GameState): void {
+  const grid = putCard(s, "port-anson-grid", "server:hq:root", {
+    id: "anson",
+  });
+  grid.rezzed = true;
+  grid.faceup = true;
+}
+
+describe("additional costs to jack out (CR 1.16.10)", () => {
+  it("Port Anson Grid with no installed program: the Runner cannot jack out, and the jack out is not offered (CR 1.16.10b)", () => {
+    const events: GameEvent[] = [];
+    const s0 = pastTheWall();
+    portAnson(s0);
+    const s = toJackOutWindow(s0, events);
+    expect(legalActions(s).some((a) => a.type === "jack_out")).toBe(false);
+    const r = applyAction(s, { type: "jack_out" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.cites.map((c) => c.number)).toContain("1.16.10b");
+  });
+
+  it("Port Anson Grid: a facedown installed program has no card type and cannot pay its cost (CR 8.1.4a, 1.16.10b)", () => {
+    const events: GameEvent[] = [];
+    const s0 = pastTheWall();
+    portAnson(s0);
+    const facedown = putCard(s0, "corroder", "runner:installed", { id: "p1" });
+    facedown.faceup = false;
+    const s = toJackOutWindow(s0, events);
+    expect(legalActions(s).some((a) => a.type === "jack_out")).toBe(false);
+  });
+
+  it("Port Anson Grid: the program is trashed before the Runner jacks out (CR 1.16.10c)", () => {
+    const events: GameEvent[] = [];
+    const s0 = pastTheWall();
+    portAnson(s0);
+    putCard(s0, "corroder", "runner:installed", { id: "p1" });
+    let s = toJackOutWindow(s0, events);
+    s = step(s, { type: "jack_out" }, events);
+    const kinds = events.map((e) => e.kind);
+    expect(kinds.indexOf("trash_card")).toBeGreaterThanOrEqual(0);
+    expect(kinds.indexOf("trash_card")).toBeLessThan(kinds.indexOf("jack_out"));
+    expect(s.cards["p1"]!.zone).toBe("runner:heap");
+    for (let i = 0; i < 20 && s.run; i++) s = step(s, passive(s), events);
+    expect(s.run).toBeNull();
+  });
+
+  it("Mind Game: after its redirect, jacking out adds the installed card the Runner chooses to the bottom of the stack (CR 1.16.10)", () => {
+    const s0 = encounteringWall();
+    putCard(s0, "corroder", "runner:installed", { id: "p1" });
+    putCard(s0, "daily-casts", "runner:installed", { id: "r1" });
+    run(s0, "wall", { kind: "redirect_resolve", serverId: "rd" });
+    const events: GameEvent[] = [];
+    let s = step(s0, { type: "choose_option", optionId: "jack_out" }, events);
+    expect(s.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
+      "jackout-stack:p1",
+      "jackout-stack:r1",
+    ]);
+    expect(events.some((e) => e.kind === "jack_out")).toBe(false);
+    s = step(
+      s,
+      { type: "choose_option", optionId: "jackout-stack:r1" },
+      events,
+    );
+    expect(s.runner.deck.at(-1)).toBe("r1");
+    expect(s.runner.installed).toContain("p1");
+    for (let i = 0; i < 20 && s.run; i++) s = step(s, passive(s), events);
+    expect(events).toContainEqual({ kind: "jack_out", server: "rd" });
+    expect(s.run).toBeNull();
+  });
+
+  it('Mind Game with no installed card: its "the Runner may jack out" offers no jack out (CR 1.16.10b)', () => {
+    const s = encounteringWall();
+    run(s, "wall", { kind: "redirect_resolve", serverId: "rd" });
+    expect(hasOption(s, "jack_out")).toBe(false);
+    expect(s.run).not.toBeNull();
+  });
+
+  it("Port Anson Grid and Mind Game together need two installed cards, one a program: with only the program the Runner cannot jack out (CR 1.16.10b)", () => {
+    const one = encounteringWall();
+    portAnson(one);
+    putCard(one, "corroder", "runner:installed", { id: "p1" });
+    // The Mind Game cost, with the Runner still on HQ for Port Anson Grid.
+    run(one, "wall", { kind: "redirect_resolve", serverId: "hq" });
+    expect(hasOption(one, "jack_out")).toBe(false);
+
+    const two = encounteringWall();
+    portAnson(two);
+    putCard(two, "corroder", "runner:installed", { id: "p1" });
+    putCard(two, "daily-casts", "runner:installed", { id: "r1" });
+    run(two, "wall", { kind: "redirect_resolve", serverId: "hq" });
+    const events: GameEvent[] = [];
+    const s = step(
+      two,
+      { type: "choose_option", optionId: "jack_out" },
+      events,
+    );
+    expect(s.cards["p1"]!.zone).toBe("runner:heap");
+    expect(s.runner.deck.at(-1)).toBe("r1");
+    expect(events).toContainEqual({ kind: "jack_out", server: "hq" });
+  });
+
+  it("Armored Servers: the Runner trashes a card from the grip to jack out, and with an empty grip cannot (CR 1.16.10b)", () => {
+    const empty = pastTheWall();
+    for (const id of [...empty.runner.hand]) {
+      moveCard(empty, id, "runner:heap");
+    }
+    run(empty, empty.runner.identityId, {
+      kind: "armored_servers_activate_this_run",
+    });
+    run(empty, "wall", { kind: "may_jack_out" });
+    expect(hasOption(empty, "jack_out")).toBe(false);
+
+    const s0 = pastTheWall();
+    const grip = s0.runner.hand[0]!;
+    run(s0, s0.runner.identityId, {
+      kind: "armored_servers_activate_this_run",
+    });
+    run(s0, "wall", { kind: "may_jack_out" });
+    const events: GameEvent[] = [];
+    const s = step(s0, { type: "choose_option", optionId: "jack_out" }, events);
+    expect(s.cards[grip]!.zone).toBe("runner:heap");
+    expect(events).toContainEqual({ kind: "jack_out", server: "hq" });
+  });
+
+  it("Black Level Clearance on a server with Port Anson Grid and no installed program: the core damage is the only choice (CR 1.16.10b, 9.12.3c)", () => {
+    const s = pastTheWall();
+    portAnson(s);
+    putCard(s, "black-level-clearance", "server:hq:root", { id: "blc" });
+    run(s, "blc", { kind: "core_or_jack_out" });
+    expect(hasOption(s, "jack")).toBe(false);
+    expect(s.pendingDamage?.type ?? "core").toBe("core");
   });
 });
 

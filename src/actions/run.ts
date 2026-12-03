@@ -11,6 +11,11 @@ import { dealDamage } from "../state/damageAndPrevention/damage.js";
 import type { RunModifiers } from "../state/run/runStart.js";
 import { initiateRun, jackOut as jackOutOfRun } from "../state/run/run.js";
 import {
+  jackOutCostRefusal,
+  payChosenJackOutCost,
+  payJackOutCosts,
+} from "../state/run/jackOutCosts.js";
+import {
   afterBasicAction,
   enterStep,
   getStep,
@@ -21,7 +26,6 @@ import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import type { ServerId } from "../state/types/servers.js";
 import { CR } from "../timing/labels.js";
-import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { activeCreditLockEvent } from "../state/keywordsAndCredits/runnerCredits.js";
 import { random } from "../state/rng.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
@@ -198,17 +202,21 @@ export function jackOut(state: GameState): ApplyResult {
       CR.cannotPrecedence,
     ]);
   }
-  if (resolveJackOut(state)) return ok(state);
+  const unpaid = jackOutCostRefusal(state);
+  if (unpaid) return fail(`Cannot jack out: ${unpaid.reason}.`, [unpaid.cite]);
+  // The additional costs come first (CR 1.16.10c); a choice of card waits.
+  if (payJackOutCosts(state)) return ok(state);
+  resolveJackOut(state);
   return finishJackOut(state);
 }
 
 /**
- * What jacking out does, by the basic action or a card ability (CR 6.1.5):
- * the run will end unsuccessful, and the "when the Runner jacks out"
- * abilities resolve (Au Revoir, Reflection, Ancestral Imager, Port Anson).
- * True when Port Anson waits for the Runner to choose a program.
+ * What jacking out does, by the basic action or a card ability (CR 6.1.5),
+ * once its additional costs are paid: the run will end (unsuccessful unless
+ * it reached the Success Phase, CR 6.8.4a), and the "when the Runner jacks
+ * out" abilities resolve (Au Revoir, Reflection, Ancestral Imager).
  */
-export function resolveJackOut(state: GameState): boolean {
+export function resolveJackOut(state: GameState): void {
   jackOutOfRun(state);
   log(
     state,
@@ -247,7 +255,6 @@ export function resolveJackOut(state: GameState): boolean {
       `${state.cards[sourceId]!.title} — ${amount} net damage on jack out (${r}).`,
     );
   }
-  return offerPortAnsonTrash(state);
 }
 
 function finishJackOut(state: GameState): ApplyResult {
@@ -258,106 +265,27 @@ function finishJackOut(state: GameState): ApplyResult {
   return cont;
 }
 
-function portAnsonSources(state: GameState): string[] {
-  const run = state.run;
-  if (!run) return [];
-  const done = new Set(run.portAnsonResolvedSourceIds ?? []);
-  const root = state.servers[run.attackedServerId]?.root ?? [];
-  return root.filter((id) => {
-    const card = state.cards[id];
-    return (
-      Boolean(card?.jackOutOnThisServerTrashRunnerProgram) &&
-      card?.rezzed === true &&
-      !done.has(id) &&
-      !abilitiesSuppressed(state, id)
-    );
-  });
-}
-
-function installedProgramIds(state: GameState): string[] {
-  return state.runner.installed.filter(
-    (id) => state.cards[id]?.type === "program",
-  );
-}
-
-function notePortAnsonResolved(state: GameState, sourceId: string): void {
-  const run = state.run;
-  if (!run) return;
-  run.portAnsonResolvedSourceIds = [
-    ...(run.portAnsonResolvedSourceIds ?? []),
-    sourceId,
-  ];
-}
-
-/** True when the Runner still has to name which program to trash. */
-function offerPortAnsonTrash(state: GameState): boolean {
-  const sourceId = portAnsonSources(state)[0];
-  if (!sourceId) return false;
-  const source = state.cards[sourceId]!;
-  const programs = installedProgramIds(state);
-  if (programs.length === 0) {
-    notePortAnsonResolved(state, sourceId);
-    log(
-      state,
-      `${source.title} — no installed program to trash (CR ${CR.jackingOut.number}).`,
-    );
-    return offerPortAnsonTrash(state);
-  }
-  if (programs.length === 1) {
-    notePortAnsonResolved(state, sourceId);
-    const progId = programs[0]!;
-    const title = state.cards[progId]!.title;
-    trashCard(state, progId);
-    log(
-      state,
-      `${source.title} — Runner trashes ${title} (CR ${CR.jackingOut.number}).`,
-    );
-    return offerPortAnsonTrash(state);
-  }
-  openPendingChoose(state, {
-    sourceId,
-    chooser: "runner",
-    options: programs.map((id) => ({
-      id: `anson:${id}`,
-      label: `Trash ${state.cards[id]!.title}`,
-      effect: {
-        op: "do" as const,
-        action: {
-          kind: "gain_credits" as const,
-          side: "runner" as const,
-          amount: 0,
-        },
-      },
-    })),
-    logLine: `${source.title} — Runner chooses 1 installed program to trash (CR ${CR.jackingOut.number}).`,
-  });
-  return true;
-}
-
-export function resolvePortAnsonProgramTrash(
+/**
+ * The Runner chose the card that pays a jack-out cost (CR 1.16.10): pay it,
+ * then the next cost, then jack out.
+ */
+export function resolveJackOutCostChoice(
   state: GameState,
-  cardId: string,
+  optionId: string,
 ): ApplyResult {
-  const sourceId = portAnsonSources(state)[0];
-  const programs = installedProgramIds(state);
-  if (!sourceId || !programs.includes(cardId)) {
-    return fail("Choose an installed program to trash.", [
-      CR.jackingOut,
-      CR.trashing,
+  const open = payChosenJackOutCost(state, optionId);
+  if (open === null) {
+    return fail("Choose a card that pays the additional cost to jack out.", [
+      CR.additionalCost,
+      CR.additionalCostsTogether,
     ]);
   }
-  notePortAnsonResolved(state, sourceId);
-  const title = state.cards[cardId]!.title;
-  const sourceTitle = state.cards[sourceId]!.title;
-  trashCard(state, cardId);
-  log(
-    state,
-    `${sourceTitle} — Runner trashes ${title} (CR ${CR.jackingOut.number}).`,
-  );
-  if (offerPortAnsonTrash(state)) return ok(state);
+  if (open) return ok(state);
+  resolveJackOut(state);
   // An ability's jack out: the rest of that ability resolves, then the run
   // goes to the Run Ends Phase (CR 6.1.4, 6.1.5).
   if (state.timingKey !== "run.jackOutWindow") {
+    if (state.run) state.run.endedTheRun = true;
     resumePendingEffectContinuation(state);
     if (state.pendingChoice || !state.run) return ok(state);
     return continueRunAfterPausedStep(state);
