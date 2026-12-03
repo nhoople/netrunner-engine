@@ -1,4 +1,5 @@
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
+import { aliasedEffect } from "./kindAliases.js";
 import { addRestriction, occurCheckpoint } from "../legality/checkpoints.js";
 
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -733,6 +734,9 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
 }
 
 export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
+  // An old kind card JSON still names resolves as its general kind.
+  const aliased = aliasedEffect(action);
+  if (aliased) return evalEffect(ctx, aliased);
   const chosen = applyChooseCard(ctx, action);
   if (chosen) return chosen;
   const chosenCards = applyChooseCards(ctx, action, evalEffect);

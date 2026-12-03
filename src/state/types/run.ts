@@ -458,8 +458,6 @@ export interface RunState {
   delayedRunEndChoice?: string;
   /** Zone of each delayed ability's source when it became pending. */
   delayedRunEndSourceZone?: Record<string, string>;
-  /** Logic Bomb: bypass the currently encountered ice. */
-  bypassCurrentEncounter?: boolean;
   /** After a sub offers jack-out, Runner must choose jack_out or continue. */
   pendingJackOutOffer?: boolean;
   /** Feint: bypass the next N ice encounters. */

@@ -162,7 +162,7 @@ describe("Gateway harden pass 2", () => {
       fx.installIceInwardFree(),
     );
     expect(getCardDef("karuna").subroutines?.[0]?.effect).toEqual(
-      fx.seq(fx.netDamage(2), fx.offerJackOut()),
+      fx.seq(fx.netDamage(2), fx.do({ kind: "offer_jack_out" })),
     );
   });
 

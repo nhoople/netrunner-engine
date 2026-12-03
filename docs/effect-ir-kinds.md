@@ -10,15 +10,15 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 | Measure | Count |
 | --- | ---: |
-| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1514 |
+| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1509 |
 | Kinds used by card JSON | 891 |
 | Kinds used by exactly one card | 739 |
-| Kinds built by the engine | 728 |
-| Kinds built by both cards and the engine | 120 |
-| Engine-only kinds (no card uses them; the engine builds them) | 608 |
+| Kinds built by the engine | 720 |
+| Kinds built by both cards and the engine | 117 |
+| Engine-only kinds (no card uses them; the engine builds them) | 603 |
 | Kinds neither a card nor the engine builds | 15 |
 | Verb groups | 75 |
-| Kinds with no standard verb | 209 |
+| Kinds with no standard verb | 204 |
 
 ## How to read this
 
@@ -30,7 +30,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## Verbs
 
-[access](#verb-access) (7) · [add](#verb-add) (54) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (25) · [break](#verb-break) (19) · [bypass](#verb-bypass) (4) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (45) · [core](#verb-core) (3) · [derez](#verb-derez) (25) · [discard](#verb-discard) (1) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (10) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (154) · [jack](#verb-jack) (1) · [look](#verb-look) (27) · [lose](#verb-lose) (9) · [mark](#verb-mark) (3) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (6) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (36) · [play](#verb-play) (21) · [prevent](#verb-prevent) (21) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (49) · [rez](#verb-rez) (34) · [rfg](#verb-rfg) (13) · [run](#verb-run) (2) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (53) · [set](#verb-set) (11) · [shuffle](#verb-shuffle) (46) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (24) · [tag](#verb-tag) (1) · [take](#verb-take) (11) · [top](#verb-top) (2) · [trace](#verb-trace) (18) · [trash](#verb-trash) (162) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (209)
+[access](#verb-access) (7) · [add](#verb-add) (54) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (25) · [break](#verb-break) (19) · [bypass](#verb-bypass) (4) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (45) · [core](#verb-core) (3) · [derez](#verb-derez) (25) · [discard](#verb-discard) (1) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (10) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (154) · [jack](#verb-jack) (2) · [look](#verb-look) (27) · [lose](#verb-lose) (9) · [mark](#verb-mark) (3) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (5) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (36) · [play](#verb-play) (21) · [prevent](#verb-prevent) (21) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (49) · [rez](#verb-rez) (34) · [rfg](#verb-rfg) (13) · [run](#verb-run) (2) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (53) · [set](#verb-set) (11) · [shuffle](#verb-shuffle) (46) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (24) · [tag](#verb-tag) (1) · [take](#verb-take) (11) · [top](#verb-top) (2) · [trace](#verb-trace) (18) · [trash](#verb-trash) (162) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (204)
 
 <a id="verb-access"></a>
 
@@ -252,13 +252,13 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## `bypass`
 
-4 kinds: 2 used by cards, 3 built by the engine.
+4 kinds: 2 used by cards, 2 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
 | `bypass_current_encounter` | — | 1 | card |
-| `bypass_current_ice` | `requireSubtype?: string` | 11 | card, engine |
-| `bypass_encountered_ice` | — | 0 | engine |
+| `bypass_current_ice` | `requireSubtype?: string` | 11 | card |
+| `bypass_ice` | `requireSubtype?: string`, `iceId?: string` | 0 | engine |
 | `bypass_rigged_results_run_ice` | `iceId: string`, `serverId: string` | 0 | engine |
 
 <a id="verb-cannot"></a>
@@ -833,11 +833,12 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## `jack`
 
-1 kinds: 0 used by cards, 1 built by the engine.
+2 kinds: 0 used by cards, 2 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
-| `jack_out` | — | 0 | engine |
+| `jack_out` | `then?: Effect` | 0 | engine |
+| `may_jack_out` | — | 0 | engine |
 
 <a id="verb-look"></a>
 
@@ -1003,15 +1004,14 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## `offer`
 
-6 kinds: 1 used by cards, 6 built by the engine.
+5 kinds: 1 used by cards, 4 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
 | `offer_central_chosen` | `serverId: string` | 0 | engine |
 | `offer_forged_activation_orders_rez` | `cardId: string` | 0 | engine |
-| `offer_jack_out` | — | 5 | card, engine |
+| `offer_jack_out` | — | 5 | card |
 | `offer_prevent` | `cardId: string` | 0 | engine |
-| `offer_start_run` | `serverId: string` | 0 | engine |
 | `offer_trash_source_to_jack_out` | — | 0 | engine |
 
 <a id="verb-pay"></a>
@@ -1478,8 +1478,8 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
-| `run_cyber_threat_server` | `serverId: import("../../state/types/servers.js").ServerId` | 0 | engine |
-| `run_server` | `servers: "any" \| "central" \| "hq_rd" \| "rd" \| "hq" \| "archives" \| "remote"` | 0 | engine |
+| `may_run_server` | `serverId?: string`, `servers?: "any" \| "central" \| "hq_rd" \| "rd" \| "hq" \| "archives" \| "remote"`, `bypassFirstEncounterForClicks?: number`, `preventAllTagsThisRun?: boolean`, `bonusAccess?: number`, `skipBreach?: boolean`, `onSuccessfulRunEffect?: Effect`, `onRunEndEffect?: Effect`, `forbidCorpRezIceDuringRun?: boolean`, `cannotJackOut?: boolean`, `ignoreAdditionalCosts?: boolean`, `bypassIceId?: string` | 0 | engine |
+| `run_server` | `serverId?: string`, `servers?: "any" \| "central" \| "hq_rd" \| "rd" \| "hq" \| "archives" \| "remote"`, `bypassFirstEncounterForClicks?: number`, `preventAllTagsThisRun?: boolean`, `bonusAccess?: number`, `skipBreach?: boolean`, `onSuccessfulRunEffect?: Effect`, `onRunEndEffect?: Effect`, `forbidCorpRezIceDuringRun?: boolean`, `cannotJackOut?: boolean`, `ignoreAdditionalCosts?: boolean`, `bypassIceId?: string` | 0 | engine |
 
 <a id="verb-sabotage"></a>
 
@@ -2016,7 +2016,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## No standard verb
 
-209 kinds: 127 used by cards, 92 built by the engine.
+204 kinds: 127 used by cards, 86 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -2031,7 +2031,6 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `armored_servers_activate_this_run` | — | 1 | card |
 | `ayla_set_aside_to_grip` | `cardId?: string` | 1 | card, engine |
 | `backup_plan_may_rerun_ignore_additional_costs_bypass_last_ice` | — | 1 | card |
-| `backup_plan_rerun` | — | 0 | engine |
 | `bamboo_dome_order_rest` | `ordered: string[]`, `remaining: string[]` | 0 | engine |
 | `begin_replace_breach_hq_hand_only` | — | 0 | engine |
 | `beth_kilrain_corp_credit_tiers` | — | 1 | card |
@@ -2044,7 +2043,6 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `caissa_rook_host` | `move?: "same_server_or_position" \| "not_adjacent"` | 2 | card |
 | `cap_run_access_remaining` | `max: number` | 1 | card |
 | `charlatan_run_any_server` | — | 1 | card |
-| `charlatan_start_run` | `serverId: string` | 0 | engine |
 | `check_assassination_win` | `amount: number` | 1 | card |
 | `checkpoint_schedule_meat_on_successful_run` | `amount: number` | 1 | card |
 | `chum_register_next_ice` | `strengthBonus: number`, `netDamageIfNotFullyBroken: number` | 1 | card |
@@ -2063,7 +2061,6 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `cotc_white_hat` | — | 1 | card, engine |
 | `counter_surveillance_on_success` | — | 0 | engine |
 | `counter_surveillance_run` | — | 1 | card |
-| `counter_surveillance_start_run` | `serverId: string` | 0 | engine |
 | `cultivate_hq_looked` | `cardId: string` | 0 | engine |
 | `cyber_threat` | — | 1 | card |
 | `cyber_threat_server` | `serverId: string` | 0 | engine |
@@ -2125,7 +2122,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `levy_take_program_rest_bottom` | `cardId?: string`, `restIds?: string[]`, `ordered?: string[]` | 0 | engine |
 | `limit_printed_breaks_on_source_for_run` | `max: number` | 3 | card |
 | `mad_dash_on_run_end` | — | 1 | card |
-| `may_start_run` | `servers: "any" \| "central" \| "hq_rd" \| "rd" \| "hq" \| "archives" \| "remote"`, `bypassFirstEncounterForClicks?: number`, `preventAllTagsThisRun?: boolean` | 5 | card, engine |
+| `may_start_run` | `serverId?: string`, `servers?: "any" \| "central" \| "hq_rd" \| "rd" \| "hq" \| "archives" \| "remote"`, `bypassFirstEncounterForClicks?: number`, `preventAllTagsThisRun?: boolean`, `bonusAccess?: number`, `skipBreach?: boolean`, `onSuccessfulRunEffect?: Effect`, `onRunEndEffect?: Effect`, `forbidCorpRezIceDuringRun?: boolean`, `cannotJackOut?: boolean`, `ignoreAdditionalCosts?: boolean`, `bypassIceId?: string` | 5 | card |
 | `meeting_of_minds_fetch` | `cardId: string`, `subtype: string` | 0 | engine |
 | `melies_secretly_set_face` | — | 1 | card |
 | `melies_set_face` | `face: "hq" \| "rd" \| "archives"` | 0 | engine |
@@ -2150,7 +2147,6 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `peer_review` | `cardIds?: string[]` | 1 | card, engine |
 | `power_shutdown` | — | 1 | card |
 | `queue_breaches_after_current` | `servers: Array<"hq" \| "rd" \| "archives" \| string>`, `cannotAccessRoot?: boolean` | 1 | card |
-| `queue_start_run` | `serverId: string`, `bypassFirstEncounterForClicks?: number`, `preventAllTagsThisRun?: boolean` | 0 | engine |
 | `rd_top_to_bottom` | — | 0 | engine |
 | `realloc_two_rezzed_ice` | — | 1 | card |
 | `rebirth_switch_identity_same_faction` | — | 1 | card |
@@ -2172,7 +2168,6 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `self_destruct_ability` | — | 1 | card |
 | `sensei_register_etr_on_other_ice_for_run` | — | 1 | card |
 | `sensie_add_one_hq_to_bottom_rd` | — | 1 | card |
-| `severnius_start_run` | `serverId: string`, `bonusAccess?: number` | 0 | engine |
 | `shattered_remains_access` | — | 1 | card |
 | `si_stack_arrange_pick` | `cardId: string` | 0 | engine |
 | `si_stack_done_trashing` | — | 0 | engine |

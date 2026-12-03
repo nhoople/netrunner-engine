@@ -20,7 +20,16 @@ export function applyEncounterPrimitive(
   const { state } = ctx;
 
   switch (action.kind) {
-    case "bypass_current_ice": {
+    case "bypass_ice": {
+      // An effect that names the ice does nothing once that encounter has
+      // ended (Security Nexus's trace, CR 6.5.8a).
+      if (
+        action.iceId !== undefined &&
+        state.run?.encounter?.iceId !== action.iceId
+      ) {
+        log(state, `Nothing to bypass — that encounter has ended.`);
+        return { ok: true };
+      }
       if (!state.run?.encounter) {
         return {
           ok: false,
@@ -57,7 +66,7 @@ export function applyEncounterPrimitive(
       state.run.bypassedIceIds = [...(state.run.bypassedIceIds ?? []), iceId];
       log(
         state,
-        `Bypass ${ice.title} (encounter ends without resolving subs).`,
+        `Bypass ${ice.title} (encounter ends without resolving subs, CR 6.5.8a).`,
       );
       fireOnBypassTriggers(state, iceId);
       if (ice.rezzed) fireOnEncounterEnd(state, iceId);

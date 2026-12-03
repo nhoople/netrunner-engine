@@ -164,7 +164,6 @@ export interface TurnBookkeeping {
   ohStackArrangePlaced?: string[];
   /** Old Hollywood: An Offer forced run. */
   ohForcedRunServerId?: string;
-  ohForcedRunCannotJackOut?: boolean;
   /** Old Hollywood: agendas stolen this turn (Haarpsichord). */
   agendasStolenThisTurn?: number;
   /** UOT: Power to the People armed credits on first agenda access. */

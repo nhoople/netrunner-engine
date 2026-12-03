@@ -128,7 +128,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             abilityKey: "recon-may-jack-out-on-first-ice",
             controller: "runner",
             mandatory: true,
-            effect: { op: "do", action: { kind: "offer_jack_out" } },
+            effect: { op: "do", action: { kind: "may_jack_out" } },
             logLine: `${s.cards[reconSrc]?.title ?? "Recon"} becomes pending — first ice encounter (may jack out).`,
           });
         }
@@ -147,7 +147,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
               abilityKey: "nero-may-jack-out-on-encounter-sentry",
               controller: "runner",
               mandatory: true,
-              effect: { op: "do", action: { kind: "offer_jack_out" } },
+              effect: { op: "do", action: { kind: "may_jack_out" } },
               logLine: `${idCard.title} becomes pending — encounter sentry (may jack out).`,
             });
           }
@@ -782,7 +782,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                     },
                     {
                       op: "do",
-                      action: { kind: "bypass_current_ice" },
+                      action: { kind: "bypass_ice" },
                     },
                   ],
                 },
@@ -832,7 +832,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                     },
                     {
                       op: "do",
-                      action: { kind: "bypass_current_ice" },
+                      action: { kind: "bypass_ice" },
                     },
                   ],
                 },
@@ -995,7 +995,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                   label: `Bypass ${ice.title} (Rigged Results)`,
                   effect: {
                     op: "do",
-                    action: { kind: "bypass_current_ice" },
+                    action: { kind: "bypass_ice" },
                   },
                 },
               ],
@@ -1028,7 +1028,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                           },
                           {
                             op: "do",
-                            action: { kind: "bypass_current_ice" },
+                            action: { kind: "bypass_ice" },
                           },
                         ],
                       },

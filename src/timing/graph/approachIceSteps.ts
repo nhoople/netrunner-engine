@@ -75,7 +75,7 @@ export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                           cardId: iceId,
                         },
                       },
-                      { op: "do", action: { kind: "offer_jack_out" } },
+                      { op: "do", action: { kind: "may_jack_out" } },
                     ],
                   },
                 },

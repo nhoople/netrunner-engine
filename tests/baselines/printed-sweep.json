@@ -652,7 +652,7 @@
     "an-offer-you-cant-refuse": {
       "cycle": "sansan",
       "result": "matches",
-      "note": "The Corp chooses a central server; the Runner may run it without jacking out (ohForcedRunCannotJackOut), or declines and the Corp adds it to its score area as a 1-point agenda."
+      "note": "The Corp chooses a central server; the Runner may run it without jacking out (run_server cannotJackOut), or declines and the Corp adds it to its score area as a 1-point agenda."
     },
     "analog-dreamers": {
       "cycle": "sansan",

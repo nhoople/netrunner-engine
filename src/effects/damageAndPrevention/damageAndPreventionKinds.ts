@@ -2,6 +2,7 @@
  * Primitive kinds for damage, and preventing damage and other events. The kind
  * registry (`applyCoreKinds`) dispatches here.
  */
+import { isForbidden } from "../../legality/checkpoints.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { preventPendingExpose } from "../../state/visibility/expose.js";
 import { resumeExposeUpTo } from "../visibility/exposeAndReveal.js";
@@ -296,6 +297,12 @@ export function applyDamageAndPreventionKinds(
     }
 
     case "core_or_jack_out": {
+      // "They must either suffer 1 core damage or jack out": when the Runner
+      // cannot jack out, the core damage is the only choice that can fully
+      // resolve (CR 9.12.3c, 1.2.2).
+      if (isForbidden(state, "jack_out")) {
+        return evalEffect(ctx, fx.coreDamage(1));
+      }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -308,7 +315,16 @@ export function applyDamageAndPreventionKinds(
           {
             id: "jack",
             label: "Jack out (Corp gains 5¢, draws 1, trashes this)",
-            effect: fx.do({ kind: "jack_out" }),
+            // "If the Runner jacks out this way, gain 5 credits, draw 1
+            // card, and trash this upgrade."
+            effect: fx.do({
+              kind: "jack_out",
+              then: fx.seq(
+                fx.gainCredits("corp", 5),
+                fx.draw("corp", 1),
+                fx.trashSelf(),
+              ),
+            }),
           },
         ],
       });
@@ -517,7 +533,7 @@ export function applyDamageAndPreventionKinds(
       const r = evalEffect(ctx, {
         op: "do",
         action: {
-          kind: "may_start_run",
+          kind: "may_run_server",
           servers: "any",
           preventAllTagsThisRun: true,
         },

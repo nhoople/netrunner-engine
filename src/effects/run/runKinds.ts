@@ -17,18 +17,170 @@ import {
 import { currentMark } from "../../state/keywordsAndCredits/keywords.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { isRunTargetAllowed } from "../../state/run/runLegality.js";
+import { isForbidden } from "../../legality/checkpoints.js";
+import { deferContinuationBefore } from "../continuation.js";
+import { resolveJackOut } from "../../actions/run.js";
 import type { GameState } from "../../state/types/game.js";
 import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
-import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
-import { applyEncounterPrimitive } from "./encounterPrimitives.js";
+import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { autoResolveTrace } from "../../state/turnAndActions/trace.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { addCompileInstalledToBottom } from "../install/runnerInstallFromOtherZonesKinds.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
+
+type RunServerAction = Extract<
+  Primitive,
+  { kind: "run_server" | "may_run_server" | "may_start_run" }
+>;
+
+/** The servers `action` lets the Runner run on (CR 6.3.2a). */
+function runServerCandidates(
+  state: GameState,
+  action: RunServerAction,
+): ServerId[] {
+  if (action.serverId !== undefined) {
+    const sid = action.serverId as ServerId;
+    return state.servers[sid] && isRunTargetAllowed(state, sid) ? [sid] : [];
+  }
+  const filter = action.servers ?? "any";
+  const servers: ServerId[] = [];
+  for (const [sid, server] of Object.entries(state.servers)) {
+    if (filter === "remote" && server.kind !== "remote") continue;
+    if (filter === "central" && server.kind !== "central") continue;
+    if (filter === "hq" && sid !== "hq") continue;
+    if (filter === "rd" && sid !== "rd") continue;
+    if (filter === "archives" && sid !== "archives") continue;
+    if (filter === "hq_rd" && sid !== "hq" && sid !== "rd") continue;
+    // Only a server the Runner can run on is offered (CR 6.3.2a).
+    if (!isRunTargetAllowed(state, sid as ServerId)) continue;
+    servers.push(sid as ServerId);
+  }
+  return servers;
+}
+
+/**
+ * Make a run (CR 6.9.1). A run on one server is queued for the run
+ * procedure, which starts it once this effect is done (`startPendingRun`,
+ * `initiateRun`); a run on a server the Runner chooses, or one they may
+ * decline, opens that choice first, each option a `run_server` on one
+ * server. "Make a run" is mandatory (CR 1.2.4); only `may_run_server` offers
+ * a Decline.
+ */
+function runServer(ctx: EffectCtx, action: RunServerAction): EvalResult {
+  const { state, sourceId } = ctx;
+  const source = state.cards[sourceId];
+  const title = source?.title ?? sourceId;
+  const servers = runServerCandidates(state, action);
+  if (servers.length === 0) {
+    log(state, `${title} — no server the Runner can run on.`);
+    return { ok: true };
+  }
+  const { kind, servers: filter, serverId, ...mods } = action;
+  if (kind === "run_server" && serverId !== undefined) {
+    queueRun(state, sourceId, servers[0]!, mods);
+    return { ok: true };
+  }
+  openPendingChoose(state, {
+    sourceId,
+    chooser: "runner",
+    options: [
+      ...servers.map((sid) => ({
+        id: `run:${sid}`,
+        label: `Run ${sid}`,
+        effect: fx.do({ kind: "run_server", serverId: sid, ...mods }),
+      })),
+      ...(kind === "may_run_server"
+        ? [
+            {
+              id: "decline",
+              label: "Decline",
+              effect: fx.do({
+                kind: "gain_credits",
+                side: "runner",
+                amount: 0,
+              }),
+            },
+          ]
+        : []),
+    ],
+    logLine:
+      kind === "may_run_server"
+        ? `${title} — may make a run (${serverId ?? filter ?? "any"}).`
+        : `${title} — make a run (${filter ?? "any"}).`,
+  });
+  return { ok: true };
+}
+
+/** Queue a run on `serverId` for the run procedure (`startPendingRun`). */
+function queueRun(
+  state: GameState,
+  sourceId: string,
+  serverId: ServerId,
+  mods: Omit<RunServerAction, "kind" | "servers" | "serverId">,
+): void {
+  const source = state.cards[sourceId];
+  // Doppelgänger's once per turn is used when the Runner runs, not when
+  // the ability becomes pending (CR 9.6.9d, 9.3.6g).
+  if (
+    source?.onSuccessfulRunEndOncePerTurn &&
+    !state.turn.onSuccessfulRunEndFiredIds.includes(sourceId)
+  ) {
+    state.turn.onSuccessfulRunEndFiredIds.push(sourceId);
+  }
+  const { ignoreAdditionalCosts, bypassIceId, ...rest } = mods;
+  state.pendingStartRun = {
+    sourceId,
+    serverId,
+    ...rest,
+    ...(ignoreAdditionalCosts
+      ? {
+          backupPlanIgnoreAdditionalCosts: true,
+          backupPlanBypassIceId: bypassIceId,
+        }
+      : {}),
+  };
+  log(state, `Pending run on ${serverId} (from ${source?.title ?? sourceId}).`);
+}
+
+/**
+ * The Runner jacks out because an ability says so (CR 6.1.5): the same
+ * jacking out as the basic action, which ends the run unsuccessful and
+ * resolves the "when the Runner jacks out" abilities. Nothing happens when
+ * the Runner cannot jack out (CR 1.2.2: "cannot" wins) or there is no run
+ * to jack out of; `then` resolves only after a jack out (Black Level
+ * Clearance: "if the Runner jacks out this way").
+ */
+function jackOutByAbility(
+  ctx: EffectCtx,
+  then: Effect | undefined,
+): EvalResult {
+  const { state, sourceId } = ctx;
+  const run = state.run;
+  if (!run || run.endedTheRun) {
+    log(state, `Jack out has no effect — no run to jack out of.`);
+    return { ok: true };
+  }
+  const blocked = isForbidden(state, "jack_out");
+  if (blocked) {
+    log(state, `The Runner cannot jack out (${blocked.source}).`);
+    return { ok: true };
+  }
+  // A run that reached the Success Phase stays successful (CR 6.8.4a):
+  // Black Level Clearance's jack out comes after it.
+  const portAnsonPending = resolveJackOut(state);
+  run.endedTheRun = true;
+  if (!then) return { ok: true };
+  // Port Anson's program choice resolves first; `then` waits for it.
+  if (portAnsonPending) {
+    deferContinuationBefore(state, { sourceId, effects: [then] });
+    return { ok: true };
+  }
+  return evalEffect(ctx, then);
+}
 
 function resolveIndependentSourceTrash(state: GameState, cardId: string): void {
   const card = state.cards[cardId];
@@ -134,40 +286,36 @@ export function applyRunKinds(
       return { ok: true };
     }
 
-    case "offer_jack_out": {
-      if (state.run?.successful === true) {
-        log(
-          state,
-          `Jack out has no effect — the run is already successful (CR ${CR.noPositionAfterApproach.number}).`,
-        );
+    case "may_jack_out": {
+      if (!state.run || state.run.endedTheRun) {
+        log(state, `Jack out has no effect — no run to jack out of.`);
         return { ok: true };
       }
-      if (state.run && !state.run.cannotJackOut) {
-        if (
-          openPendingChoose(state, {
-            sourceId,
-            chooser: "runner",
-            options: [
-              {
-                id: "jack_out",
-                label: "Jack out",
-                effect: { op: "do", action: { kind: "end_the_run" } },
-              },
-              {
-                id: "continue",
-                label: "Continue the run",
-                effect: {
-                  op: "do",
-                  action: { kind: "gain_credits", side: "runner", amount: 0 },
-                },
-              },
-            ],
-          })
-        ) {
-          state.run.pendingJackOutOffer = true;
-          // end_the_run via jack out should mark unsuccessful — handle in choose
-          log(state, `Runner may jack out (Karunā).`);
-        }
+      if (isForbidden(state, "jack_out")) return { ok: true };
+      if (
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "runner",
+          options: [
+            {
+              id: "jack_out",
+              label: "Jack out",
+              effect: fx.do({ kind: "jack_out" }),
+            },
+            {
+              id: "continue",
+              label: "Continue the run",
+              effect: fx.do({
+                kind: "gain_credits",
+                side: "runner",
+                amount: 0,
+              }),
+            },
+          ],
+        })
+      ) {
+        state.run.pendingJackOutOffer = true;
+        log(state, `${source.title} — the Runner may jack out.`);
       }
       return { ok: true };
     }
@@ -195,54 +343,20 @@ export function applyRunKinds(
             {
               id: "backup-rerun",
               label: `Run ${serverId} again (ignore additional costs; bypass last ice)`,
-              effect: {
-                op: "do" as const,
-                action: { kind: "backup_plan_rerun" as const },
-              },
+              effect: fx.do({
+                kind: "run_server",
+                serverId,
+                ignoreAdditionalCosts: true,
+                ...(lastIce !== undefined ? { bypassIceId: lastIce } : {}),
+              }),
             },
           ],
         })
       )
         return { ok: true };
-      // Stash bypass target on the source for the rerun leaf.
-      source.chosenIceId = lastIce;
-      source.chosenServerId = serverId;
       log(
         state,
         `${source.title} — may rerun ${serverId} ignoring additional costs.`,
-      );
-      return { ok: true };
-    }
-
-    case "backup_plan_rerun": {
-      const serverId = source.chosenServerId;
-      if (!serverId || !state.servers[serverId]) {
-        log(state, `${source.title} — Backup Plan rerun: no server.`);
-        return { ok: true };
-      }
-      // Immediate fail-closed leaf: create a new run with the bypass/ignore flags.
-      if (state.run) {
-        log(
-          state,
-          `${source.title} — cannot start Backup Plan rerun while a run is active.`,
-        );
-        return { ok: true };
-      }
-      // The run is over: start the new run once this choice resolves,
-      // through the same path as other follow-up runs (startRun).
-      state.pendingStartRun = {
-        sourceId,
-        serverId,
-        backupPlanIgnoreAdditionalCosts: true,
-        backupPlanBypassIceId: source.chosenIceId,
-      };
-      log(
-        state,
-        `${source.title} — rerun ${serverId} (ignore additional costs` +
-          (source.chosenIceId
-            ? `; bypass ${state.cards[source.chosenIceId]?.title ?? source.chosenIceId}`
-            : "") +
-          `).`,
       );
       return { ok: true };
     }
@@ -359,151 +473,21 @@ export function applyRunKinds(
     }
 
     case "run_server":
-    case "may_start_run": {
-      // "Make a run" / "run any server" is mandatory (CR 1.2.4: a card's
-      // instruction is followed); only may_start_run offers a Decline.
-      const mayDecline = action.kind === "may_start_run";
-      const servers: string[] = [];
-      for (const [sid, server] of Object.entries(state.servers)) {
-        if (action.servers === "remote" && server.kind !== "remote") continue;
-        if (action.servers === "central" && server.kind !== "central") continue;
-        if (action.servers === "hq" && sid !== "hq") continue;
-        if (action.servers === "rd" && sid !== "rd") continue;
-        if (action.servers === "archives" && sid !== "archives") continue;
-        if (action.servers === "hq_rd" && sid !== "hq" && sid !== "rd") {
-          continue;
-        }
-        // Only a server the Runner can run on is offered (CR 6.3.2a).
-        if (!isRunTargetAllowed(state, sid as ServerId)) continue;
-        servers.push(sid);
-      }
-      if (servers.length === 0) {
-        log(state, `may_start_run — no matching servers.`);
-        return { ok: true };
-      }
-      const bypassClicks =
-        action.kind === "may_start_run"
-          ? action.bypassFirstEncounterForClicks
-          : undefined;
-      const preventAllTags =
-        action.kind === "may_start_run" && action.preventAllTagsThisRun;
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: [
-          ...servers.map((sid) => ({
-            id: `run:${sid}`,
-            label: `Run ${sid}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "queue_start_run" as const,
-                serverId: sid,
-                ...(bypassClicks !== undefined
-                  ? { bypassFirstEncounterForClicks: bypassClicks }
-                  : {}),
-                ...(preventAllTags ? { preventAllTagsThisRun: true } : {}),
-              },
-            },
-          })),
-          ...(mayDecline
-            ? [
-                {
-                  id: "decline",
-                  label: "Decline",
-                  effect: {
-                    op: "do" as const,
-                    action: {
-                      kind: "gain_credits" as const,
-                      side: "runner" as const,
-                      amount: 0,
-                    },
-                  },
-                },
-              ]
-            : []),
-        ],
-        logLine: mayDecline
-          ? `${source.title} — may start a run (${action.servers}).`
-          : `${source.title} — make a run (${action.servers}).`,
-      });
-      return { ok: true };
-    }
-
-    case "queue_start_run": {
-      // Doppelgänger's once per turn is used when the Runner runs, not when
-      // the ability becomes pending (CR 9.6.9d, 9.3.6g).
-      if (
-        source.onSuccessfulRunEndOncePerTurn &&
-        !state.turn.onSuccessfulRunEndFiredIds.includes(sourceId)
-      ) {
-        state.turn.onSuccessfulRunEndFiredIds.push(sourceId);
-      }
-      state.pendingStartRun = {
-        sourceId,
-        serverId:
-          action.serverId as import("../../state/types/servers.js").ServerId,
-        ...(action.bypassFirstEncounterForClicks !== undefined
-          ? {
-              bypassFirstEncounterForClicks:
-                action.bypassFirstEncounterForClicks,
-            }
-          : {}),
-        ...(action.preventAllTagsThisRun
-          ? { preventAllTagsThisRun: true }
-          : {}),
-      };
-      log(state, `Pending run on ${action.serverId} (from ${source.title}).`);
-      return { ok: true };
+    case "may_run_server": {
+      return runServer(ctx, action);
     }
 
     case "exclusive_choices_per_passed_ice": {
       return startExclusiveChoicesPerPassedIce(state, sourceId, action.options);
     }
     case "charlatan_run_any_server": {
-      state.pendingStartRun = {
-        sourceId,
-        serverId: "hq",
-        // Charlatan: first approached rezzed ice may pay strength to bypass.
-      };
+      // Charlatan: the first approached rezzed ice may be bypassed by paying.
       state.turn.charlatanArmed = true;
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: (["hq", "rd", "archives"] as ServerId[])
-          .concat(
-            Object.keys(state.servers).filter(
-              (s) => s !== "hq" && s !== "rd" && s !== "archives",
-            ) as ServerId[],
-          )
-          .map((sid) => ({
-            id: `run:${sid}`,
-            label: `Run ${sid}`,
-            effect: fx.do({ kind: "charlatan_start_run", serverId: sid }),
-          })),
-      });
-      return { ok: true };
-    }
-
-    case "charlatan_start_run": {
-      const serverId = action.serverId as ServerId;
-      state.pendingStartRun = { sourceId, serverId };
-      state.turn.charlatanArmed = true;
-      state.pendingChoice = null;
-      log(state, `Charlatan — run ${serverId}.`);
-      return { ok: true };
+      return runServer(ctx, { kind: "run_server", servers: "any" });
     }
 
     case "jack_out": {
-      state.corp.credits += 5;
-      if (source)
-        trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
-      if (state.run) {
-        state.run.endedTheRun = true;
-        state.run.successful = false;
-      }
-      log(state, `Black Level Clearance — Runner jacks out; Corp gains 5¢.`);
-      return evalEffect(ctx, fx.draw("corp", 1));
+      return jackOutByAbility(ctx, action.then);
     }
 
     case "armored_servers_activate_this_run": {
@@ -600,17 +584,6 @@ export function applyRunKinds(
       return { ok: true };
     }
 
-    case "bypass_encountered_ice": {
-      // Security Nexus: bypass aborts the encounter (CR 6.5.8a). Nothing to
-      // bypass if the encounter already ended during the trace.
-      if (!state.run?.encounter) return { ok: true };
-      return (
-        applyEncounterPrimitive(ctx, { kind: "bypass_current_ice" }) ?? {
-          ok: true,
-        }
-      );
-    }
-
     case "jak_sinclair_run_without_programs": {
       state.turn.dadCannotUseProgramsThisRun = true;
       // Flag only — run is initiated via standard action UI after choice;
@@ -618,18 +591,6 @@ export function applyRunKinds(
       log(state, `Jak Sinclair — next run cannot use programs.`);
       return { ok: true };
     }
-    case "bypass_current_encounter": {
-      if (!state.run?.encounter) {
-        log(state, `Logic Bomb — not encountering ice.`);
-        return { ok: true };
-      }
-      const iceTitle = state.cards[state.run.encounter.iceId]?.title;
-      state.run.encounter = null;
-      state.run.bypassCurrentEncounter = true;
-      log(state, `Logic Bomb — bypass ${iceTitle}.`);
-      return { ok: true };
-    }
-
     case "rigged_results_corp_guessed_right": {
       log(state, `Rigged Results — Corp guessed correctly; no run.`);
       return { ok: true };
@@ -729,7 +690,7 @@ export function applyRunKinds(
             id: `run:${sid}`,
             label: `Run ${sid.toUpperCase()} (+${bonus} access)`,
             effect: fx.do({
-              kind: "severnius_start_run",
+              kind: "run_server",
               serverId: sid,
               bonusAccess: bonus,
             }),
@@ -761,51 +722,6 @@ export function applyRunKinds(
           },
         })),
       });
-      return { ok: true };
-    }
-
-    case "severnius_start_run": {
-      const serverId = action.serverId as ServerId;
-      const bonusAccess = action.bonusAccess ?? 0;
-      state.pendingStartRun = {
-        sourceId,
-        serverId,
-        bonusAccess,
-      };
-      log(
-        state,
-        `Severnius — pending run on ${serverId} (+${bonusAccess} access).`,
-      );
-      return { ok: true };
-    }
-
-    case "counter_surveillance_run": {
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: (Object.keys(state.servers) as ServerId[]).map((sid) => ({
-          id: `run:${sid}`,
-          label: `Run ${sid}`,
-          effect: fx.do({
-            kind: "counter_surveillance_start_run",
-            serverId: sid,
-          }),
-        })),
-      });
-      return { ok: true };
-    }
-
-    case "counter_surveillance_start_run": {
-      const serverId = action.serverId as ServerId;
-      state.pendingStartRun = {
-        sourceId,
-        serverId,
-        skipBreach: true,
-        onSuccessfulRunEffect: fx.do({
-          kind: "counter_surveillance_on_success",
-        }),
-      };
-      log(state, `Counter Surveillance — pending run on ${serverId}.`);
       return { ok: true };
     }
 
@@ -873,13 +789,11 @@ export function applyRunKinds(
 
     case "mobius_queue_second_rd_run": {
       state.turn.mobiusSecondRun = true;
-      state.pendingStartRun = {
-        sourceId,
+      return runServer(ctx, {
+        kind: "run_server",
         serverId: "rd",
         onRunEndEffect: fx.do({ kind: "mobius_on_run_end" }),
-      };
-      log(state, `Möbius — pending second R&D run.`);
-      return { ok: true };
+      });
     }
 
     case "choose_breaker_run": {
@@ -935,17 +849,8 @@ export function applyRunKinds(
         return { ok: true };
       }
       rfgCard(ctx, sourceId);
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: (Object.keys(state.servers) as ServerId[]).map((serverId) => ({
-          id: `run:${serverId}`,
-          label: `Run ${serverId}`,
-          effect: fx.do({ kind: "queue_start_run", serverId }),
-        })),
-        logLine: `Out of the Ashes — remove from game; make a run.`,
-      });
-      return { ok: true };
+      log(state, `Out of the Ashes — remove from game; make a run.`);
+      return runServer(ctx, { kind: "run_server", servers: "any" });
     }
     case "cyber_threat": {
       // Printed: "Choose a server." — centrals, including HQ, are legal.
@@ -972,9 +877,10 @@ export function applyRunKinds(
           state.corp.credits >= (state.cards[id]?.rezCost ?? 0),
       );
       if (ice.length === 0) {
-        return applyRunKinds(ctx, {
-          kind: "run_cyber_threat_server",
+        return runServer(ctx, {
+          kind: "run_server",
           serverId,
+          forbidCorpRezIceDuringRun: true,
         });
       }
       openPendingChoose(state, {
@@ -989,23 +895,14 @@ export function applyRunKinds(
           {
             id: "decline",
             label: "Do not rez — Runner runs this server",
-            effect: fx.do({ kind: "run_cyber_threat_server", serverId }),
+            effect: fx.do({
+              kind: "run_server",
+              serverId,
+              forbidCorpRezIceDuringRun: true,
+            }),
           },
         ],
       });
-      return { ok: true };
-    }
-    case "run_cyber_threat_server": {
-      const serverId = (action as { serverId: ServerId }).serverId;
-      state.pendingStartRun = {
-        sourceId,
-        serverId,
-        forbidCorpRezIceDuringRun: true,
-      };
-      log(
-        state,
-        `Cyber Threat — Runner runs ${serverId}; the Corp cannot rez ice during this run.`,
-      );
       return { ok: true };
     }
     default:
@@ -1090,8 +987,9 @@ export function applyRunKindsWhenSourceExists(
             effect: {
               op: "do" as const,
               action: {
-                kind: "offer_start_run" as const,
+                kind: "run_server" as const,
                 serverId,
+                cannotJackOut: true,
               },
             },
           },
@@ -1117,16 +1015,6 @@ export function applyRunKindsWhenSourceExists(
       return { ok: true };
     }
 
-    case "offer_start_run": {
-      const serverId = action.serverId as ServerId;
-      state.pendingStartRun = {
-        sourceId,
-        serverId,
-      };
-      state.turn.ohForcedRunCannotJackOut = true;
-      log(state, `An Offer — Runner runs ${serverId} (cannot jack out).`);
-      return { ok: true };
-    }
     default:
       return null;
   }

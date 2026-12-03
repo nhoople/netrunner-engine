@@ -32,7 +32,7 @@
         "oneCardKinds": 746,
         "cardDefFlags": 602
       },
-      "reason": "shrink"
+      "reason": "Area 14 kind merges: eight engine-built run-start, jack-out and bypass kinds (queue_start_run, charlatan_start_run, severnius_start_run, counter_surveillance_start_run, run_cyber_threat_server, offer_start_run, backup_plan_rerun, bypass_encountered_ice) became run_server and bypass_ice, and may_run_server, may_jack_out and bypass_ice were added (knownPrimitiveKinds -5)."
     },
     {
       "date": "2026-11-20",
@@ -43,7 +43,7 @@
         "oneCardKinds": 744,
         "cardDefFlags": 602
       },
-      "reason": "shrink"
+      "reason": "Area 14 kind merges: eight engine-built run-start, jack-out and bypass kinds (queue_start_run, charlatan_start_run, severnius_start_run, counter_surveillance_start_run, run_cyber_threat_server, offer_start_run, backup_plan_rerun, bypass_encountered_ice) became run_server and bypass_ice, and may_run_server, may_jack_out and bypass_ice were added (knownPrimitiveKinds -5)."
     },
     {
       "date": "2026-11-20",
@@ -54,7 +54,7 @@
         "oneCardKinds": 744,
         "cardDefFlags": 602
       },
-      "reason": "shrink"
+      "reason": "Area 14 kind merges: eight engine-built run-start, jack-out and bypass kinds (queue_start_run, charlatan_start_run, severnius_start_run, counter_surveillance_start_run, run_cyber_threat_server, offer_start_run, backup_plan_rerun, bypass_encountered_ice) became run_server and bypass_ice, and may_run_server, may_jack_out and bypass_ice were added (knownPrimitiveKinds -5)."
     },
     {
       "date": "2026-11-20",
@@ -65,7 +65,7 @@
         "oneCardKinds": 744,
         "cardDefFlags": 602
       },
-      "reason": "shrink"
+      "reason": "Area 14 kind merges: eight engine-built run-start, jack-out and bypass kinds (queue_start_run, charlatan_start_run, severnius_start_run, counter_surveillance_start_run, run_cyber_threat_server, offer_start_run, backup_plan_rerun, bypass_encountered_ice) became run_server and bypass_ice, and may_run_server, may_jack_out and bypass_ice were added (knownPrimitiveKinds -5)."
     },
     {
       "date": "2026-11-21",
@@ -153,7 +153,7 @@
         "oneCardKinds": 749,
         "cardDefFlags": 604
       },
-      "reason": "shrink"
+      "reason": "Area 14 kind merges: eight engine-built run-start, jack-out and bypass kinds (queue_start_run, charlatan_start_run, severnius_start_run, counter_surveillance_start_run, run_cyber_threat_server, offer_start_run, backup_plan_rerun, bypass_encountered_ice) became run_server and bypass_ice, and may_run_server, may_jack_out and bypass_ice were added (knownPrimitiveKinds -5)."
     },
     {
       "date": "2026-12-02",
@@ -164,7 +164,7 @@
         "oneCardKinds": 749,
         "cardDefFlags": 604
       },
-      "reason": "shrink"
+      "reason": "Area 14 kind merges: eight engine-built run-start, jack-out and bypass kinds (queue_start_run, charlatan_start_run, severnius_start_run, counter_surveillance_start_run, run_cyber_threat_server, offer_start_run, backup_plan_rerun, bypass_encountered_ice) became run_server and bypass_ice, and may_run_server, may_jack_out and bypass_ice were added (knownPrimitiveKinds -5)."
     },
     {
       "date": "2026-12-02",
@@ -176,6 +176,17 @@
         "cardDefFlags": 603
       },
       "reason": "Paired cut A2: Brahman's flag addInstalledNonVirusProgramToStackTopOnEncounterEndIfBroke became a declared conditional ability (CR 9.3.7c), so its kind add_nonvirus_program_to_stack_top now appears in card JSON on one card (oneCardKinds +1) and the flag left CardDef (cardDefFlags -1). No new kind."
+    },
+    {
+      "date": "2026-12-03",
+      "engine": "v1.148.15",
+      "cards": "v1.148.5",
+      "counts": {
+        "knownPrimitiveKinds": 1509,
+        "oneCardKinds": 750,
+        "cardDefFlags": 603
+      },
+      "reason": "Area 14 kind merges: eight engine-built run-start, jack-out and bypass kinds (queue_start_run, charlatan_start_run, severnius_start_run, counter_surveillance_start_run, run_cyber_threat_server, offer_start_run, backup_plan_rerun, bypass_encountered_ice) became run_server and bypass_ice, and may_run_server, may_jack_out and bypass_ice were added (knownPrimitiveKinds -5)."
     }
   ]
 }

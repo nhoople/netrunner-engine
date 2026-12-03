@@ -578,6 +578,7 @@ export function applyTurnAndActionKinds(
       // 9.3.6g). The trace is a full attempt: the Corp spends, then the
       // Runner (CR 10.8.6c–d). The encounter's pending abilities wait for it.
       markAbilityUsed(state, sourceId, "security-nexus-trace");
+      const encounteredId = state.run?.encounter?.iceId;
       startTrace(
         state,
         sourceId,
@@ -586,7 +587,9 @@ export function applyTurnAndActionKinds(
           fx.do({ kind: "give_tags", amount: 1 }),
           fx.do({ kind: "end_the_run" }),
         ),
-        fx.do({ kind: "bypass_encountered_ice" }),
+        encounteredId !== undefined
+          ? fx.do({ kind: "bypass_ice", iceId: encounteredId })
+          : fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
       );
       return { ok: true };
     }

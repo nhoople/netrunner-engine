@@ -21,6 +21,8 @@ import { activeCreditLockEvent } from "../state/keywordsAndCredits/runnerCredits
 import { random } from "../state/rng.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { settleDeferredPlayedEvent } from "./play.js";
+import { continueRunAfterPausedStep } from "./apply.js";
+import { resumePendingEffectContinuation } from "../effects/eval.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -191,6 +193,17 @@ export function jackOut(state: GameState): ApplyResult {
       CR.cannotPrecedence,
     ]);
   }
+  if (resolveJackOut(state)) return ok(state);
+  return finishJackOut(state);
+}
+
+/**
+ * What jacking out does, by the basic action or a card ability (CR 6.1.5):
+ * the run will end unsuccessful, and the "when the Runner jacks out"
+ * abilities resolve (Au Revoir, Reflection, Ancestral Imager, Port Anson).
+ * True when Port Anson waits for the Runner to choose a program.
+ */
+export function resolveJackOut(state: GameState): boolean {
   jackOutOfRun(state);
   log(
     state,
@@ -229,8 +242,7 @@ export function jackOut(state: GameState): ApplyResult {
       `${state.cards[sourceId]!.title} — ${amount} net damage on jack out (${r}).`,
     );
   }
-  if (offerPortAnsonTrash(state)) return ok(state);
-  return finishJackOut(state);
+  return offerPortAnsonTrash(state);
 }
 
 function finishJackOut(state: GameState): ApplyResult {
@@ -338,6 +350,13 @@ export function resolvePortAnsonProgramTrash(
     `${sourceTitle} — Runner trashes ${title} (CR ${CR.jackingOut.number}).`,
   );
   if (offerPortAnsonTrash(state)) return ok(state);
+  // An ability's jack out: the rest of that ability resolves, then the run
+  // goes to the Run Ends Phase (CR 6.1.4, 6.1.5).
+  if (state.timingKey !== "run.jackOutWindow") {
+    resumePendingEffectContinuation(state);
+    if (state.pendingChoice || !state.run) return ok(state);
+    return continueRunAfterPausedStep(state);
+  }
   return finishJackOut(state);
 }
 
@@ -407,10 +426,9 @@ export function startPendingRun(state: GameState): ApplyResult | null {
     }
     const walked = startRun(state, pending.serverId as ServerId, mods);
     if (!walked.ok) return walked;
-    if (walked.state.turn.ohForcedRunCannotJackOut && walked.state.run) {
+    if (pending.cannotJackOut && walked.state.run) {
       walked.state.run.cannotJackOut = true;
-      walked.state.turn.ohForcedRunCannotJackOut = false;
-      log(walked.state, `An Offer — Runner cannot jack out this run.`);
+      log(walked.state, `The Runner cannot jack out this run.`);
     }
     finishRunReturnToAction(walked.state);
     return walked;
