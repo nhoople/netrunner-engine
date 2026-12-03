@@ -148,7 +148,10 @@ export function applyGainKinds(
     }
 
     case "gain_credits_equal_to_rd_accesses_this_run": {
-      const n = state.run?.accessedCardIds?.length ?? 0;
+      // Each time a card in R&D was accessed during that run (CR 6.9.6d:
+      // the ability resolves once the run has ended).
+      const n =
+        state.run?.rdAccessCount ?? state.turn.rdAccessesInEndedRun ?? 0;
       if (n <= 0) {
         log(state, `${source.title} — no R&D accesses this run.`);
         return { ok: true };

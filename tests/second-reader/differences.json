@@ -506,24 +506,6 @@
     "area": "area 14"
   },
   {
-    "batch": "cr-examples-ch6",
-    "case": "6.8.4a.ex1",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund",
-          "Crisium Grid"
-        ],
-        "engine": []
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "The Runner breaches the attacked server whether or not the run was declared successful. Under Crisium Grid the engine skips the breach.",
-    "area": "area 14"
-  },
-  {
     "batch": "cr-examples-ch7",
     "case": "7.3.1a.ex1#a",
     "observations": [
@@ -602,31 +584,6 @@
   },
   {
     "batch": "cr-examples-ch7",
-    "case": "7.4.2a.ex1",
-    "observations": [
-      {
-        "key": "flagship::zone(Flagship)",
-        "expected": "hosted:Cupellation",
-        "engine": "root:HQ"
-      },
-      {
-        "key": "flagship::runner.credits",
-        "expected": 4,
-        "engine": 5
-      },
-      {
-        "key": "rest::accessedCount",
-        "expected": 3,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "The Runner breaches the attacked server whether or not the run was declared successful. Under Flagship the engine skips the breach, as it does under Crisium Grid.",
-    "area": "area 14"
-  },
-  {
-    "batch": "cr-examples-ch7",
     "case": "7.4.2b.ex1#a",
     "observations": [
       {
@@ -635,7 +592,9 @@
           "PAD Campaign",
           "Flagship"
         ],
-        "engine": []
+        "engine": [
+          "PAD Campaign"
+        ]
       }
     ],
     "verdict": "engine-wrong",
@@ -650,7 +609,7 @@
       {
         "key": "breach::accessedCount",
         "expected": 4,
-        "engine": 0
+        "engine": 1
       },
       {
         "key": "breach::zone(Flagship)",
@@ -1225,21 +1184,6 @@
   },
   {
     "batch": "rulings-sample-1",
-    "case": "pinhole-threading#1",
-    "observations": [
-      {
-        "key": "::counters(Aumakua,virus)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.7.4b",
-    "area": "area 14",
-    "note": "Pinhole Threading replaces the breach with an access that is not a breach. The engine still gives Aumakua its 'finish breaching' counter"
-  },
-  {
-    "batch": "rulings-sample-1",
     "case": "pinhole-threading#2",
     "observations": [
       {
@@ -1369,21 +1313,6 @@
   },
   {
     "batch": "jnet-runs",
-    "case": "forced-encounters-forced-encounters-during-run#b",
-    "observations": [
-      {
-        "key": "::run.outcome",
-        "expected": "successful",
-        "engine": "declared both successful and unsuccessful"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.8.4a",
-    "area": "area 14",
-    "note": "A run that reached the Success Phase is not declared unsuccessful. When a forced encounter during the breach ends the run, the engine also records an unsuccessful run"
-  },
-  {
-    "batch": "jnet-runs",
     "case": "forced-encounters-forced-encounters-during-run#c",
     "observations": [
       {
@@ -1428,21 +1357,6 @@
     "rule": "6.1.4b",
     "area": "area 14",
     "note": "The CR treats an encounter with no run in progress as its own thing (6.1.4b, 6.5.9a). The engine builds a run for the encounter Quest Completed and Ganked! cause, so a run is in progress during it"
-  },
-  {
-    "batch": "jnet-runs",
-    "case": "forced-encounters-forced-encounters-outside-of-run#b",
-    "observations": [
-      {
-        "key": "::run.outcome",
-        "expected": "successful",
-        "engine": "unsuccessful"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.4b",
-    "area": "area 14",
-    "note": "With no run in progress 'End the run.' ends only the encounter. The engine records an unsuccessful run"
   },
   {
     "batch": "jnet-runs",
@@ -1756,110 +1670,6 @@
   },
   {
     "batch": "rulings-sample-2",
-    "case": "crisium-grid#1",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund",
-          "Crisium Grid"
-        ],
-        "engine": []
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "Same root as 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful (6.9.5b). Under Crisium Grid the engine skips the breach (the run.success step in src/timing/graph/successSteps.ts goes straight to closing the run), so nothing is accessed.",
-    "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "crisium-grid#2",
-    "observations": [
-      {
-        "key": "run::zone(Crisium Grid)",
-        "expected": "archives",
-        "engine": "root:HQ"
-      },
-      {
-        "key": "run::runner.credits",
-        "expected": 0,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "Same root as 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful (6.9.5b). Under Crisium Grid the engine skips the breach, so Crisium Grid is never accessed and cannot be trashed.",
-    "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "crisium-grid#3",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hostile Takeover",
-          "Crisium Grid"
-        ],
-        "engine": []
-      },
-      {
-        "key": "::runner.score",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "Same root as 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful (6.9.5b). Under Crisium Grid the engine skips the breach, so Hostile Takeover is not accessed or stolen.",
-    "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "crisium-grid#4",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund",
-          "Crisium Grid"
-        ],
-        "engine": []
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "Same root as 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful (6.9.5b). Under Crisium Grid the engine skips the breach: after Sneakdoor Beta changes the attacked server to HQ the outcome agrees, but HQ is not breached.",
-    "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "crisium-grid#5",
-    "observations": [
-      {
-        "key": "::run.outcome",
-        "expected": "neither",
-        "engine": "successful"
-      },
-      {
-        "key": "::accessed",
-        "expected": [
-          "PAD Campaign",
-          "Crisium Grid"
-        ],
-        "engine": [
-          "Hedge Fund"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.3d",
-    "note": "Crisium Grid on Archives is a static ability, so declaring the run successful is never among the expected effects of step 6.9.5a and Sneakdoor Beta's 'would be declared successful' is never met: Archives stays the attacked server. The run.success step in src/timing/graph/successSteps.ts applies the redirect before the Crisium Grid check, so the run moves to HQ, is declared successful and HQ is breached.",
-    "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-2",
     "case": "deep-dive#1",
     "observations": [
       {
@@ -1930,36 +1740,6 @@
   },
   {
     "batch": "rulings-sample-3",
-    "case": "emergency-shutdown#1",
-    "observations": [
-      {
-        "key": "run::zone(Crisium Grid)",
-        "expected": "archives",
-        "engine": "root:HQ"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "Same root as 6.8.4a.ex1 and crisium-grid#2: the Runner breaches the attacked server whether or not the run was declared successful. Under Crisium Grid the engine skips the breach, so Crisium Grid is never accessed and cannot be trashed.",
-    "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-3",
-    "case": "giordano-memorial-field#1",
-    "observations": [
-      {
-        "key": "run::run.outcome",
-        "expected": "successful",
-        "engine": "declared both successful and unsuccessful"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.8.4a",
-    "note": "A run that reached the Success Phase is not declared unsuccessful. When Giordano Memorial Field ends the run, end_the_run sets run.successful to false and the run.declareUnsuccessful step (src/timing/graph/runEndsSteps.ts) then declares the run unsuccessful too, which sets turn.unsuccessfulRunThisTurn and fires the unsuccessful-run abilities. The same root as the skipped test in tests/rulings/rulings-upgrade.test.ts.",
-    "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-3",
     "case": "hyperloop-extension#1",
     "observations": [
       {
@@ -2000,24 +1780,6 @@
   },
   {
     "batch": "rulings-sample-3",
-    "case": "jailbreak#2",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund",
-          "Crisium Grid"
-        ],
-        "engine": []
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "Same root as 6.8.4a.ex1 and crisium-grid#1: the Runner breaches the attacked server whether or not the run was declared successful. Under Crisium Grid the engine skips the breach (the run.success step in src/timing/graph/successSteps.ts), so neither Hedge Fund nor Crisium Grid is accessed.",
-    "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-3",
     "case": "jinteki-personal-evolution#1",
     "observations": [
       {
@@ -2030,36 +1792,6 @@
     "rule": "1.7.1",
     "note": "The game ends when a player meets a win condition: the Runner reaches 7 agenda points at the checkpoint after the steal (10.3.1c), before Personal Evolution's pending damage could resolve. The engine logs the Runner's win, goes on resolving, and the net damage flatlines the empty grip, which overwrites the winner with the Corp. The same root as the skipped test in tests/rulings/rulings-identity.test.ts.",
     "area": "area 16"
-  },
-  {
-    "batch": "rulings-sample-3",
-    "case": "karuna#1",
-    "observations": [
-      {
-        "key": "ganked::legal(ganked)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "ganked::runner.grip",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "ganked::run.active",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "ganked::run.outcome",
-        "expected": "successful",
-        "engine": "in-progress"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.5",
-    "note": "A card ability can offer a jack out during a breach, and jacking out ends the run and the breach with it. offer_jack_out (src/effects/run/runKinds.ts) returns early once the run is successful, so Karunā's first subroutine offers no jack out in the encounter Ganked! forces; the second subroutine resolves and flatlines the Runner.",
-    "area": "area 14"
   },
   {
     "batch": "rulings-sample-3",
@@ -2328,32 +2060,6 @@
   },
   {
     "batch": "rulings-sample-4",
-    "case": "psych-mike#1",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund",
-          "Hedge Fund"
-        ],
-        "engine": [
-          "Hedge Fund",
-          "corp-fill-1"
-        ]
-      },
-      {
-        "key": "::runner.credits",
-        "expected": 7,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.4.7a",
-    "note": "Two roots. The topmost eligible card of R&D is a candidate in each breach, and the ruling says the same card is accessed twice; the run's own breach does not clear run.accessedCardIds, so refreshRdDeckCandidate (src/state/access/access.ts) skips Hedge Fund, already accessed in Shiro's breach, and offers the next card. Separately, and already a skipped test in tests/rulings/rulings-resource.test.ts (6.9.6d, area 14): Psych Mike counts no R&D accesses and gains nothing.",
-    "area": "area 8"
-  },
-  {
-    "batch": "rulings-sample-4",
     "case": "reina-roja-freedom-fighter#1",
     "observations": [
       {
@@ -2406,49 +2112,6 @@
     "rule": "1.7.2b",
     "note": "The Runner is flatlined if their maximum hand size is below 0 at the start of their discard step. computeRunnerMaxHandSize (src/state/continuous/handSize.ts) never goes below 0, so 6 core damage reads 0, and the discard step has no flatline check: the Runner plays on.",
     "area": "area 16"
-  },
-  {
-    "batch": "rulings-sample-5",
-    "case": "sneakdoor-beta#1",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund",
-          "Crisium Grid"
-        ],
-        "engine": []
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "The same position as crisium-grid#4, and the root of 6.8.4a.ex1: the Runner breaches the attacked server whether or not the run was declared successful. Under Crisium Grid the engine skips the breach, so HQ is not breached after Sneakdoor Beta changes the server.",
-    "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-5",
-    "case": "sneakdoor-beta#2",
-    "observations": [
-      {
-        "key": "::run.outcome",
-        "expected": "neither",
-        "engine": "successful"
-      },
-      {
-        "key": "::accessed",
-        "expected": [
-          "PAD Campaign",
-          "Crisium Grid"
-        ],
-        "engine": [
-          "Hedge Fund"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.3d",
-    "note": "The same position as crisium-grid#5: Crisium Grid on Archives is a static ability, so 'declared successful' is never an expected effect and Sneakdoor Beta's 'would' condition is never met. The engine redirects to HQ before the Crisium Grid check, declares the run successful and breaches HQ.",
-    "area": "area 14"
   },
   {
     "batch": "rulings-sample-5",
@@ -2677,27 +2340,6 @@
     "rule": "6.1.4b",
     "note": "With no run in progress, 'End the run' ends only the forced encounter, and a breach already under way goes on. The engine treats it as ending a run and stops Virtuoso's breach of HQ, so the upgrade in the root is never accessed. Already a skipped test in tests/rulings/rulings-hardware.test.ts.",
     "area": "area 14"
-  },
-  {
-    "batch": "rulings-sample-5",
-    "case": "zahya-sadeghi-versatile-smuggler#1",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund",
-          "Hedge Fund"
-        ],
-        "engine": [
-          "Hedge Fund",
-          "corp-fill-1"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.4.7a",
-    "note": "Same root as psych-mike#1: the topmost eligible card of R&D is a candidate in each breach. After Shiro's breach the run's own breach does not clear run.accessedCardIds, so refreshRdDeckCandidate (src/state/access/access.ts) skips Hedge Fund and offers the next card.",
-    "area": "area 8"
   },
   {
     "batch": "rulings-sample-5",

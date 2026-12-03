@@ -604,11 +604,9 @@ describe("Ivik", () => {
 // ---------------------------------------------------------------------------
 
 describe("Karunā", () => {
-  // Filed under area 14: taking Karunā's "the Runner may jack out" during
-  // the breach logs "Jack out has no effect — the run is already
-  // successful", and the breach goes on. Jacking out ends the run, and with
-  // it the breach, whenever an ability allows it (CR 6.1.5, 6.1.4).
-  it.skip("Karunā: met through Ganked! mid-breach, the Runner may jack out, which ends the breach (ruling 1; filed, area 14, CR 6.1.5: the jack out has no effect after success)", () => {
+  // Jacking out ends the run, and with it the breach, whenever an ability
+  // allows it (CR 6.1.5, 6.1.4); the run stays successful (CR 6.8.4a).
+  it("Karunā: met through Ganked! mid-breach, the Runner may jack out, which ends the breach before the next access (ruling 1; CR 6.1.5, 6.1.4a)", () => {
     let s = runnerTurn(fresh(), 10);
     s.servers.rd.ice = [];
     installIce(s, "karuna", "kar-1", "rd", false);
@@ -626,14 +624,13 @@ describe("Karunā", () => {
     s.cards["kar-1"]!.faceup = true;
     s = must(s, { type: "access_card", cardId: "gk-1" });
     s = pick(s, "trash-encounter");
-    s = drive(s, (x) => optionIds(x).some((id) => /jack/i.test(id)));
-    const jack = optionIds(s).find(
-      (id) => /jack/i.test(id) && !/decline|no/i.test(id),
-    )!;
-    s = must(s, { type: "choose_option", optionId: jack });
-    s = walk(s);
-    // The run ended: the top card of R&D was never accessed.
-    expect(s.log.join("\n")).not.toMatch(/Accessed corp-asset-1/);
+    s = drive(s, (x) => optionIds(x).includes("jack_out"));
+    s = must(s, { type: "choose_option", optionId: "jack_out" });
+    const { state, accessed } = walkThrough(s);
+    // The run ended: no card of R&D was accessed after Ganked!.
+    expect(accessed.filter((id) => state.corp.deck.includes(id))).toEqual([]);
+    expect(state.run).toBeNull();
+    expect(state.turn.successfulRunThisTurn).toBe(true);
   });
 });
 

@@ -190,6 +190,8 @@ describe("forced encounters (CR 6.5.9a)", () => {
     }
     putCard(s0, "karuna", "server:hq:ice", { id: "kar" });
     putCard(s0, "ganked", "server:hq:root", { id: "gk" });
+    // Enough cards in the grip to survive Karunā's net damage.
+    for (let i = 0; i < 5; i++) putCard(s0, "sure-gamble", "runner:grip");
     const events: GameEvent[] = [];
     let s = step(
       playToRunnerAction(s0),

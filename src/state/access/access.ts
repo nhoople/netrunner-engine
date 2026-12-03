@@ -586,7 +586,8 @@ function buildBreachCandidates(state: GameState): void {
     ? state.cards[run.runSourceId]?.runEvent
     : undefined;
   const muCap = runEvent?.bonusAccessUnusedMuCapped ?? 0;
-  if (serverId === "rd" && muCap > 0) {
+  // "If successful": nothing for a run not declared successful (CR 6.7.4).
+  if (serverId === "rd" && muCap > 0 && run.successful === true) {
     const x = Math.min(
       muCap,
       Math.max(0, memoryLimit(state) - usedMemory(state)),

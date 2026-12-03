@@ -18,6 +18,8 @@ import {
   stealthHostedCreditsAvailable,
   runnerAvailableCredits,
 } from "../../state/keywordsAndCredits/runnerCredits.js";
+import type { GameState } from "../../state/types/game.js";
+import type { ServerId } from "../../state/types/servers.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import { serversMatchingSpec } from "../../state/run/runStart.js";
 import { CR } from "../labels.js";
@@ -35,13 +37,11 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
     "The run is declared successful.",
     "auto",
     (s) => {
-      // Breach only after a declared successful run. Blocked success
-      // (Crisium/Flagship) leaves successful === null — still skip breach
-      // without declaring the run unsuccessful (CR 6.8.4a).
+      // The Runner breaches whether or not the run was declared successful
+      // (CR 6.9.5b): Crisium Grid stops the declaration, not the breach.
       // Remote cease at the post-success checkpoint ends the run (CR 4.6.8e /
       // 10.3.1h) before breach.
       if (s.run?.endedTheRun) return "run.closePriorityWindows";
-      if (s.run?.successful !== true) return "run.closePriorityWindows";
       if (s.run?.skipBreach) return "run.closePriorityWindows";
       return "run.breachLink";
     },
@@ -66,6 +66,16 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
         let firstSuccessfulHq = false;
         // Track first successful central before HQ/RD/Archives flags (Zenit-class).
         let firstSuccessfulCentral = false;
+        // "If successful" replacements (Sneakdoor Beta, Omar Keung) apply
+        // only when the run can be declared successful on this server
+        // (CR 6.9.5a): with Crisium Grid there, the run stays on it.
+        if (
+          (s.run?.redirectSuccessTo || s.run?.redirectSuccessChooseHqOrRd) &&
+          successBlockedOn(s, s.run.attackedServerId)
+        ) {
+          s.run.redirectSuccessTo = undefined;
+          s.run.redirectSuccessChooseHqOrRd = false;
+        }
         // Sneakdoor: redirect attacked server before declaring success.
         if (s.run?.redirectSuccessChooseHqOrRd && !s.pendingChoice) {
           s.run.redirectSuccessChooseHqOrRd = false;
@@ -104,20 +114,19 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         // Crisium Grid / Flagship: runs against this server cannot be declared
         // successful. Leave successful as null — reaching Success Phase means
-        // the run is also not declared unsuccessful (CR 6.8.4a).
-        const server = s.servers[s.run!.attackedServerId];
-        const cannotDeclareSuccessful =
-          Boolean(s.run!.cannotDeclareSuccessful) ||
-          server.root.some((id) => {
-            const c = s.cards[id];
-            return (
-              c.rezzed &&
-              c.runsCannotBeSuccessful &&
-              !abilitiesSuppressed(s, id)
-            );
-          });
-        if (cannotDeclareSuccessful) {
+        // the run is also not declared unsuccessful (CR 6.8.4a). The Runner
+        // still breaches (CR 6.9.5b), without what the run's source grants
+        // "if successful" (Jailbreak's additional access).
+        if (successBlockedOn(s, s.run!.attackedServerId)) {
           s.run!.successful = null;
+          // A run-start "if successful, instead of breaching" (Burner,
+          // Embezzle, Feint) never applies, so the Runner breaches (CR 6.7.4).
+          if (s.run!.skipBreachFromRunStart) s.run!.skipBreach = false;
+          const lost = s.run!.bonusAccessIfSuccessful ?? 0;
+          if (lost > 0) {
+            s.run!.bonusAccess = Math.max(0, (s.run!.bonusAccess ?? 0) - lost);
+            s.run!.bonusAccessIfSuccessful = 0;
+          }
           log(
             s,
             `Run reached Success Phase but cannot be declared successful (CR 6.8.4a).`,
@@ -658,3 +667,17 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
     "breach.begin",
   ),
 };
+
+/**
+ * A run on `serverId` cannot be declared successful: an ability of the
+ * run (Flagship) or a rezzed upgrade in its root (Crisium Grid) says so.
+ */
+function successBlockedOn(s: GameState, serverId: ServerId): boolean {
+  if (s.run?.cannotDeclareSuccessful) return true;
+  const server = s.servers[serverId];
+  if (!server) return false;
+  return server.root.some((id) => {
+    const c = s.cards[id];
+    return c.rezzed && c.runsCannotBeSuccessful && !abilitiesSuppressed(s, id);
+  });
+}

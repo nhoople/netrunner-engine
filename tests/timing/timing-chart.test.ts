@@ -943,6 +943,7 @@ describe("pinned timing charts 11.2 through 11.6", () => {
         : STEPS["run.success"].next,
     ).toBe("run.breachLink");
 
+    // A run that cannot be declared successful still breaches (CR 6.9.5b).
     const blocked = withRun();
     blocked.run!.cannotDeclareSuccessful = true;
     STEPS["run.success"].onResolve?.(blocked);
@@ -951,7 +952,7 @@ describe("pinned timing charts 11.2 through 11.6", () => {
       typeof STEPS["run.success"].next === "function"
         ? STEPS["run.success"].next(blocked)
         : STEPS["run.success"].next,
-    ).toBe("run.closePriorityWindows");
+    ).toBe("run.breachLink");
 
     expect(STEPS["run.closePriorityWindows"].stepNumber).toBe("11.4_6_a");
     expect(go("run.closePriorityWindows")).toBe("run.emptyBpFund");

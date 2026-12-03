@@ -652,9 +652,8 @@ describe("interrupts and simultaneous abilities on trash (CR 9.9.4, 9.2.8d)", ()
 
 describe("abilities of a derezzed card (CR 9.1.7)", () => {
   // jnet: game.core.rules-test/events-after-derez
-  // Engine bug, filed under area 14 (from area 2, uninstall): Saker's "add this program
-  // to your grip" cost leaves it listed as installed too (MULTIPLE_ZONES).
-  it.skip("after Saker derezzes Kakugo, passing Kakugo does no net damage, so Saker stays in the grip (CR 9.1.7; filed, area 14)", () => {
+  // Saker's "add this program to your grip" uninstalls it (CR 8.5.1b).
+  it("after Saker derezzes Kakugo, passing Kakugo does no net damage, so Saker stays in the grip (CR 9.1.7, 8.5.1b)", () => {
     let s = board({
       corpHand: ["Kakugo"],
       runnerHand: ["Saker"],

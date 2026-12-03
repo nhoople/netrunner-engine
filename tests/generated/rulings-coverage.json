@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 202,
-    "filed": 67,
+    "tested": 214,
+    "filed": 55,
     "unreachable": 6,
     "uncited": 0
   },
@@ -20,29 +20,29 @@
     {
       "type": "event",
       "rulings": 44,
-      "tested": 35,
-      "filed": 9,
+      "tested": 37,
+      "filed": 7,
       "uncited": 0
     },
     {
       "type": "ice",
+      "rulings": 34,
+      "tested": 26,
+      "filed": 8,
+      "uncited": 0
+    },
+    {
+      "type": "resource",
       "rulings": 34,
       "tested": 25,
       "filed": 9,
       "uncited": 0
     },
     {
-      "type": "resource",
-      "rulings": 34,
-      "tested": 24,
-      "filed": 10,
-      "uncited": 0
-    },
-    {
       "type": "program",
       "rulings": 29,
-      "tested": 19,
-      "filed": 10,
+      "tested": 21,
+      "filed": 8,
       "uncited": 0
     },
     {
@@ -76,8 +76,8 @@
     {
       "type": "upgrade",
       "rulings": 13,
-      "tested": 7,
-      "filed": 6,
+      "tested": 13,
+      "filed": 0,
       "uncited": 0
     }
   ],
@@ -248,19 +248,19 @@
       "rulings-event.test.ts › Creative Commission: the Runner may play it with 1 click left; losing a click is part of the effect, not a cost (ruling 1)"
     ],
     "crisium-grid#1": [
-      "rulings-upgrade.test.ts › Crisium Grid: a Jailbreak run on HQ breaches HQ but gets no extra access and no card drawn (ruling 1; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)"
+      "rulings-upgrade.test.ts › Crisium Grid: a Jailbreak run on HQ breaches HQ but gets no extra access and no card drawn (ruling 1; CR 6.9.5b)"
     ],
     "crisium-grid#2": [
-      "rulings-upgrade.test.ts › Crisium Grid: trashed during the breach of HQ, the run still was not successful, so Emergency Shutdown cannot be played (ruling 2; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)"
+      "rulings-upgrade.test.ts › Crisium Grid: trashed during the breach of HQ, the run still was not successful, so Emergency Shutdown cannot be played (ruling 2; CR 6.9.5b, 6.8.4a)"
     ],
     "crisium-grid#3": [
-      "rulings-upgrade.test.ts › Crisium Grid: the Runner still breaches the server and accesses cards as normal (ruling 3; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)"
+      "rulings-upgrade.test.ts › Crisium Grid: the Runner still breaches the server and accesses cards as normal (ruling 3; CR 6.9.5b)"
     ],
     "crisium-grid#4": [
-      "rulings-upgrade.test.ts › Crisium Grid: with Crisium Grid in HQ, a Sneakdoor Beta run moves to HQ, is not successful, and breaches HQ (ruling 4; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)"
+      "rulings-upgrade.test.ts › Crisium Grid: with Crisium Grid in HQ, a Sneakdoor Beta run moves to HQ, is not successful, and breaches HQ (ruling 4; CR 6.9.5a, 6.9.5b)"
     ],
     "crisium-grid#5": [
-      "rulings-upgrade.test.ts › Crisium Grid: with Crisium Grid in Archives, a Sneakdoor Beta run stays on Archives, is not successful, and breaches Archives (ruling 5; filed, area 14, CR 6.9.5a: the run is moved to HQ and declared successful)"
+      "rulings-upgrade.test.ts › Crisium Grid: with Crisium Grid in Archives, a Sneakdoor Beta run stays on Archives, is not successful, and breaches Archives (ruling 5; CR 6.9.5a)"
     ],
     "deep-dive#1": [
       "rulings-event.test.ts › Deep Dive: the Runner gets one chance to spend a click for 1 more access, whatever clicks remain (ruling 1; filed, area 8, CR 1.2.1: every remaining click is spent for more accesses)"
@@ -339,7 +339,7 @@
       "rulings-ice.test.ts › Funhouse: bypassed by Inside Job, its encounter ability never resolves (ruling 3)"
     ],
     "giordano-memorial-field#1": [
-      "rulings-upgrade.test.ts › Giordano Memorial Field: a run it ends was already declared successful and stays successful (ruling 1; filed, area 14, CR 6.8.4a: the run is also declared unsuccessful)"
+      "rulings-upgrade.test.ts › Giordano Memorial Field: a run it ends was already declared successful and stays successful (ruling 1; CR 6.8.4a)"
     ],
     "guinea-pig#1": [
       "rulings-event.test.ts › Guinea Pig: the Runner may play it as the only card in the grip (ruling 1)"
@@ -387,7 +387,7 @@
       "rulings-event.test.ts › Jailbreak: the Runner draws when the run is declared successful, before the breach (ruling 1)"
     ],
     "jailbreak#2": [
-      "rulings-event.test.ts › Jailbreak: with Crisium Grid the run is never declared successful, so there is no draw and no extra access (ruling 2)"
+      "rulings-event.test.ts › Jailbreak: with Crisium Grid the run is never declared successful, so there is no draw and no extra access (ruling 2; CR 6.9.5b)"
     ],
     "jailbreak#3": [
       "rulings-event.test.ts › Jailbreak: a run event stays in the play area until its run is over, not in the heap (ruling 3)"
@@ -402,7 +402,7 @@
       "rulings-identity.test.ts › Jinteki: Restoring Humanity: a card discarded to hand size at the end of the turn is the facedown card in Archives that gains 1 credit, since the gain comes after the hand size check (rulings 1, 2)"
     ],
     "karuna#1": [
-      "rulings-ice.test.ts › Karunā: met through Ganked! mid-breach, the Runner may jack out, which ends the breach (ruling 1; filed, area 14, CR 6.1.5: the jack out has no effect after success)"
+      "rulings-ice.test.ts › Karunā: met through Ganked! mid-breach, the Runner may jack out, which ends the breach before the next access (ruling 1; CR 6.1.5, 6.1.4a)"
     ],
     "leech#1": [
       "rulings-program.test.ts › Leech: unlike Datasucker it needs no rezzed ice, so it works on Archangel encountered from R&D (ruling 1; filed, area 7, CR 8.1.1: the accessed Archangel is marked rezzed, so Datasucker works too)"
@@ -597,13 +597,13 @@
       "rulings-ice.test.ts › Ping: rezzed by Send a Message during a run on its server, it gives the Runner a tag (ruling 1)"
     ],
     "pinhole-threading#1": [
-      "rulings-event.test.ts › Pinhole Threading: its access is not a breach, so Aumakua gets no counter (ruling 1; filed, area 14, CR 6.7.4c: the access is played as a breach)"
+      "rulings-event.test.ts › Pinhole Threading: its access is not a breach, so Aumakua gets no counter (ruling 1; CR 6.7.4b)"
     ],
     "pinhole-threading#2": [
       "rulings-event.test.ts › Pinhole Threading: a run on Archives that accesses a remote card is not a breach of a remote, so Kasi String gets no counter (ruling 2)"
     ],
     "pinhole-threading#3": [
-      "rulings-event.test.ts › Pinhole Threading: during Ganked!'s encounter only the Border Control on the attacked server can end the run (ruling 3; filed, area 14, CR 6.1.3c: the accessed server's Border Control is usable)"
+      "rulings-event.test.ts › Pinhole Threading: during Ganked!'s encounter only the Border Control on the attacked server can end the run (ruling 3; CR 6.1.3c)"
     ],
     "pinhole-threading#4": [
       "rulings-event.test.ts › Pinhole Threading: Henry Phillips in the attacked server's root gains for subroutines broken on Ganked!'s ice from another server (ruling 4; filed, area 11, CR 6.5.9a: the forced encounter goes through an approach)"
@@ -625,7 +625,7 @@
       "rulings-operation.test.ts › Predictive Planogram: resolving both, the Corp may draw first and then gain (ruling 1; filed, area 11, CR 9.12.6b: both modes resolve in printed order)"
     ],
     "psych-mike#1": [
-      "rulings-resource.test.ts › Psych Mike: accessing the same R&D card twice in a run (Shiro, then the run's breach) gains 2 credits (ruling 1; filed, area 14, CR 6.9.6d: at the end of the run it finds no R&D accesses and gains nothing)"
+      "rulings-resource.test.ts › Psych Mike: accessing the same R&D card twice in a run (Shiro, then the run's breach) gains 2 credits (ruling 1; CR 6.9.6d)"
     ],
     "public-trail#1": [
       "rulings-operation.test.ts › Public Trail: the tag it gives is the Runner taking a tag, so NBN: Reality Plus triggers (ruling 1)"
@@ -703,10 +703,10 @@
       "rulings-resource.test.ts › Smartware Distributor: its action places 3 credits even when credits are already on it (ruling 1)"
     ],
     "sneakdoor-beta#1": [
-      "rulings-program.test.ts › Sneakdoor Beta: with Crisium Grid in HQ the attacked server still changes to HQ; the run is not successful, but the Runner breaches HQ (ruling 1; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)"
+      "rulings-program.test.ts › Sneakdoor Beta: with Crisium Grid in HQ the attacked server still changes to HQ; the run is not successful, but the Runner breaches HQ (ruling 1; CR 6.9.5b)"
     ],
     "sneakdoor-beta#2": [
-      "rulings-program.test.ts › Sneakdoor Beta: with Crisium Grid in Archives the run stays on Archives, is not successful, and the Runner breaches Archives (ruling 2; filed, area 14, CR 6.9.5a: the run is moved to HQ and declared successful)"
+      "rulings-program.test.ts › Sneakdoor Beta: with Crisium Grid in Archives the run stays on Archives, is not successful, and the Runner breaches Archives (ruling 2; CR 6.9.5a, 6.9.5b)"
     ],
     "sneakdoor-beta#3": [
       "rulings-program.test.ts › Sneakdoor Beta: trashed during the run it started, the attacked server still changes to HQ (ruling 3)"
@@ -913,21 +913,14 @@
     "conduit#1",
     "conduit#2",
     "cookbook#1",
-    "crisium-grid#1",
-    "crisium-grid#2",
-    "crisium-grid#3",
-    "crisium-grid#4",
-    "crisium-grid#5",
     "deep-dive#1",
     "diviner#1",
     "diviner#2",
     "diviner#3",
     "funhouse#1",
-    "giordano-memorial-field#1",
     "hyperloop-extension#1",
     "ika#1",
     "jinteki-personal-evolution#1",
-    "karuna#1",
     "leech#1",
     "light-the-fire#4",
     "longevity-serum#1",
@@ -940,10 +933,7 @@
     "ob-superheavy-logistics-extract-export-excel#17",
     "paricia#1",
     "pharos#1",
-    "pinhole-threading#1",
-    "pinhole-threading#3",
     "pinhole-threading#4",
-    "psych-mike#1",
     "ravana-1-0#1",
     "reina-roja-freedom-fighter#1",
     "rene-loup-arcemont-party-animal#1",
@@ -951,8 +941,6 @@
     "scrubber#1",
     "seamless-launch#1",
     "seamless-launch#2",
-    "sneakdoor-beta#1",
-    "sneakdoor-beta#2",
     "sportsmetal-go-big-or-go-home#1",
     "steelskin-scarring#3",
     "steelskin-scarring#4",

@@ -118,6 +118,10 @@ const WRITTEN_TITLES: Record<string, string> = {
     "Scenario events-after-derez: Saker is added to the grip to derez Kakugo during the encounter, and the run goes on",
   "pinhole-threading#4-b":
     "Ruling pinhole-threading#4-b: Henry Phillips beside Ganked! pays nothing, because the run is on HQ",
+  "psych-mike#1":
+    "Ruling psych-mike#1: Psych Mike pays for each R&D access, the same Hedge Fund through Shiro and then the run's breach",
+  "zahya-sadeghi-versatile-smuggler#1":
+    "Ruling zahya-sadeghi-versatile-smuggler#1: Zahya Sadeghi counts each access of the run, Shiro's breach of R&D included",
   "tao-salonga-telepresence-magician#1":
     "Ruling tao-salonga-telepresence-magician#1: Tāo Salonga swaps Shiro to HQ during its breach of R&D, so the run goes on to HQ and breaches it",
 };

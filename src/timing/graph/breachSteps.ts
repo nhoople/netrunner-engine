@@ -1,4 +1,5 @@
 /** Breaching a server (CR 11.5) and accessing a card within it (CR 11.6); part of STEPS in timing/graph.ts. */
+import type { RunState } from "../../state/types/run.js";
 import {
   beginBreachAccess,
   refreshHqHandCandidate,
@@ -222,14 +223,11 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         const next = queued.shift()!;
         const run = s.run!;
         setBreachedServer(s, next.server);
-        run.cannotAccessRoot = next.cannotAccessRoot ?? false;
-        run.accessCandidates = [];
-        run.randomAccessLimit = null;
-        run.accessingCardId = null;
-        run.accessedCardIds = [];
-        run.accessedCardZones = [];
+        clearBreachAccesses(run);
         run.breachStoleOrTrashed = false;
         run.breached = false;
+        run.accessReplacesBreach = false;
+        run.cannotAccessRoot = next.cannotAccessRoot ?? false;
         run.wakeImplantPending = false;
         run.wakeImplantResolved = false;
         run.mercuryBreachPending = false;
@@ -257,6 +255,9 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         const parent = s.cards[parentId];
         const suspended = run.suspendedEncounter;
         run.nestedBreachFromEncounter = false;
+        // The run's own breach is a new one: a card accessed in the nested
+        // breach may be accessed again (CR 7.3.1; Psych Mike ruling 1).
+        clearBreachAccesses(run);
         run.cannotAccessRoot = false;
         if (run.attackedServerIdBeforeNestedBreach) {
           setBreachedServer(s, run.attackedServerIdBeforeNestedBreach);
@@ -327,9 +328,12 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           }
         }
         log(s, `Breach complete (appendix 11.5_7).`);
-        breachCreditGain(s);
+        // An access that replaced the breach (Pinhole Threading) was no
+        // breach, so "finish breaching" abilities do not apply (CR 6.7.4b).
+        const breached = !s.run?.accessReplacesBreach;
+        if (breached) breachCreditGain(s);
         // Aumakua: finish breach with no steal/trash → place virus.
-        if (s.run && !s.run.breachStoleOrTrashed) {
+        if (s.run && breached && !s.run.breachStoleOrTrashed) {
           for (const rid of s.runner.installed) {
             const card = s.cards[rid];
             if (!card?.placeVirusCounterOnFinishBreachIfNoStealOrTrash)
@@ -345,3 +349,17 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     },
   ),
 };
+
+/**
+ * Forget the accesses of the breach that just ended, so the next breach in
+ * the run starts with none (CR 7.3.1, 7.4.1). Whether the Runner breached
+ * during the run (Info Bounty, Kasi String) is kept.
+ */
+function clearBreachAccesses(run: RunState): void {
+  run.accessCandidates = [];
+  run.randomAccessLimit = null;
+  run.accessCandidatesPreset = false;
+  run.accessingCardId = null;
+  run.accessedCardIds = [];
+  run.accessedCardZones = [];
+}

@@ -452,9 +452,10 @@ export function applyAction(state: GameState, action: Action): StepResult {
   // (CR 1.12.1, 10.2.2a).
   settleObjects(result.state);
   result.state.viewEpoch = (result.state.viewEpoch ?? 0) + 1;
-  runApplyHook(result.state, action);
   // The step's events go back beside the new state, never in it.
-  return { ...result, events: takeEvents(result.state) };
+  const events = takeEvents(result.state);
+  runApplyHook(result.state, action, events, state);
+  return { ...result, events };
 }
 
 /**

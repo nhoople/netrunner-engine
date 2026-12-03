@@ -24,8 +24,8 @@ if (outDir) {
   /** key → first example, with the test that found it. */
   const found = new Map<string, string>();
   const previous = setApplyHook(null);
-  setApplyHook((state, action) => {
-    previous?.(state, action);
+  setApplyHook((state, action, events, before) => {
+    previous?.(state, action, events, before);
     for (const d of legalityDisagreements(state)) {
       const key = disagreementKey(d);
       if (!found.has(key)) {

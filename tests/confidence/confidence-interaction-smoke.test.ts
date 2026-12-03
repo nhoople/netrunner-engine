@@ -26,6 +26,7 @@ import {
 } from "../../src/index.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
+import { playRunToEnd } from "../helpers/setup.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 
@@ -214,6 +215,8 @@ describe("confidence smoke — success ternary (Crisium / 6.8.4a)", () => {
     s = must(s, { type: "basic_run", serverId: "archives" });
     // The Runner does not jack out (CR 6.9.4c).
     s = must(s, { type: "continue_run" });
+    // The Runner still breaches (CR 6.9.5b).
+    s = playRunToEnd(s);
     expect(s.run).toBeNull();
     expect(s.turn.successfulRunThisTurn).toBe(false);
     expect(

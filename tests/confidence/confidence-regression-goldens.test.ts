@@ -7,6 +7,7 @@
  *
  * See tests/fixtures/goldens/README.md.
  */
+import { playRunToEnd } from "../helpers/setup.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -210,8 +211,9 @@ describe("regression goldens — full-run transcripts", () => {
     s.timingKey = "runner.takeAction";
     s.runner.clicks = 4;
     s = must(s, { type: "basic_run", serverId: "archives" });
-    // The Runner does not jack out (CR 6.9.4c).
-    s = must(s, { type: "continue_run" });
+    // The Runner does not jack out (CR 6.9.4c), and still breaches
+    // Archives (CR 6.9.5b).
+    s = playRunToEnd(must(s, { type: "continue_run" }));
     assertGolden(
       "crisium-archives-ternary",
       snapshot("crisium-archives-ternary", s, [

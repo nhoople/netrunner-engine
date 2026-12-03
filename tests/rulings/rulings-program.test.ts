@@ -704,22 +704,19 @@ function useSneakdoor(s: GameState): GameState {
 }
 
 describe("Sneakdoor Beta", () => {
-  // Filed under area 14 (fix-now candidate): when Crisium Grid stops the
-  // declaration, the engine skips the breach. CR 6.9.5b has the Runner
-  // breach whether or not the run was declared successful (6.8.4a).
-  it.skip("Sneakdoor Beta: with Crisium Grid in HQ the attacked server still changes to HQ; the run is not successful, but the Runner breaches HQ (ruling 1; filed, area 14, CR 6.9.5b: no breach when the run cannot be declared successful)", () => {
-    const s = useSneakdoor(sneakdoorBoard("hq"));
-    const start = s.log.length;
-    const { state, accessed } = walkThrough(s);
-    expect(state.log.slice(start).join("\n")).toMatch(/to hq/);
+  // The Runner breaches whether or not the run was declared successful
+  // (CR 6.9.5b, 6.8.4a).
+  it("Sneakdoor Beta: with Crisium Grid in HQ the attacked server still changes to HQ; the run is not successful, but the Runner breaches HQ (ruling 1; CR 6.9.5b)", () => {
+    const { state, accessed } = walkThrough(useSneakdoor(sneakdoorBoard("hq")));
+    expect(accessed).toContain("hq-1");
+    expect(accessed).not.toContain("ar-1");
     expect(state.turn.successfulHqRunThisTurn ?? false).toBe(false);
     expect(accessed).toHaveLength(2);
   });
 
-  // Filed under area 14: the engine changes the run to HQ and declares it
-  // successful there, though with Crisium Grid in Archives the run would
-  // never be declared successful, so Sneakdoor's ability never triggers.
-  it.skip("Sneakdoor Beta: with Crisium Grid in Archives the run stays on Archives, is not successful, and the Runner breaches Archives (ruling 2; filed, area 14, CR 6.9.5a: the run is moved to HQ and declared successful)", () => {
+  // With Crisium Grid in Archives the run would never be declared
+  // successful, so Sneakdoor's ability never applies (CR 6.9.5a).
+  it("Sneakdoor Beta: with Crisium Grid in Archives the run stays on Archives, is not successful, and the Runner breaches Archives (ruling 2; CR 6.9.5a, 6.9.5b)", () => {
     const { state, accessed } = walkThrough(
       useSneakdoor(sneakdoorBoard("archives")),
     );

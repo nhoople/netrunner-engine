@@ -291,6 +291,12 @@ export function applyAccessAction(
       next.run.pendingHeliamphoraAccessCardId = undefined;
       next.run.accessCandidates.splice(idx, 1);
       next.run.accessedCardIds.push(action.cardId);
+      // Each access counts, the same card twice included (Zahya Sadeghi,
+      // Psych Mike: Shiro, then the run's breach).
+      next.run.accessCount = (next.run.accessCount ?? 0) + 1;
+      if (next.cards[action.cardId]!.zone === "corp:rd") {
+        next.run.rdAccessCount = (next.run.rdAccessCount ?? 0) + 1;
+      }
       next.run.accessedCardZones = [
         ...(next.run.accessedCardZones ?? []),
         { cardId: action.cardId, zone: next.cards[action.cardId]!.zone },

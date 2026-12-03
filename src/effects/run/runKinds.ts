@@ -146,7 +146,8 @@ function queueRun(
 
 /**
  * The Runner jacks out because an ability says so (CR 6.1.5): the same
- * jacking out as the basic action, which ends the run unsuccessful and
+ * jacking out as the basic action, which ends the run (unsuccessful unless
+ * it reached the Success Phase, CR 6.8.4a) and
  * resolves the "when the Runner jacks out" abilities. Nothing happens when
  * the Runner cannot jack out (CR 1.2.2: "cannot" wins) or there is no run
  * to jack out of; `then` resolves only after a jack out (Black Level
@@ -289,17 +290,10 @@ export function applyRunKinds(
         log(state, `Jack out has no effect — no run to jack out of.`);
         return { ok: true };
       }
-      // Once the run is successful, "they may jack out" has no meaningful
-      // effect (CR 6.2.5d, example 1: Cell Portal forced by Ganked! during a
-      // breach only derezzes). A card that says the Runner must jack out
-      // after a successful run still does (Black Level Clearance, CR 1.2.1).
-      if (state.run.successful === true) {
-        log(
-          state,
-          `Jack out has no effect — the run is already successful (CR ${CR.noPositionAfterApproach.number}).`,
-        );
-        return { ok: true };
-      }
+      // A successful run may still be jacked out of: Karunā met through
+      // Ganked! during the breach (2021-10-11 ruling). Jacking out ends the
+      // run, and with it the breach (CR 6.1.5, 6.1.4a); the run stays
+      // successful (CR 6.8.4a).
       if (isForbidden(state, "jack_out")) return { ok: true };
       if (
         openPendingChoose(state, {

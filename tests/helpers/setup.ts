@@ -27,6 +27,7 @@ import { instantiateCard } from "../../src/cards/instantiateCard.js";
 import { getCardDef } from "../../src/cards/load.js";
 import { applyAction, legalActions } from "../../src/index.js";
 import type { Action, CardInstance, GameState } from "../../src/index.js";
+import type { GameEvent } from "../../src/state/types/events.js";
 import { hostCard as engineHostCard } from "../../src/state/hostingAndTrash/host.js";
 import type { RunState } from "../../src/state/types/run.js";
 import type { ServerId } from "../../src/state/types/servers.js";
@@ -233,6 +234,39 @@ export function playToRunnerAction(s: GameState): GameState {
     s = apply(s, next);
   }
   throw new Error("playToRunnerAction: the Runner's action was not reached");
+}
+
+/**
+ * Play the run in progress to its end, passively: the Runner accesses each
+ * card the breach offers (CR 7.4) and then finishes, does not jack out
+ * (CR 6.9.4c), and both players pass every window. `onEvents` gets each
+ * step's events. Throws when a choice opens or the run does not end.
+ */
+export function playRunToEnd(
+  s: GameState,
+  onEvents?: (events: readonly GameEvent[]) => void,
+): GameState {
+  for (let step = 0; step < 100 && s.run; step++) {
+    if (s.pendingChoice) {
+      throw new Error(`playRunToEnd: a choice opened at ${s.timingKey}`);
+    }
+    const legal = legalActions(s);
+    const next =
+      find(legal, "access_card") ??
+      find(legal, "finish_access") ??
+      find(legal, "finish_breach") ??
+      find(legal, "continue_run") ??
+      find(legal, "pass_window");
+    if (!next) {
+      throw new Error(`playRunToEnd: no passive step at ${s.timingKey}`);
+    }
+    const result = applyAction(s, next);
+    if (!result.ok) throw new Error(`${next.type}: ${result.error}`);
+    onEvents?.(result.events);
+    s = result.state;
+  }
+  if (s.run) throw new Error("playRunToEnd: the run did not end");
+  return s;
 }
 
 /**

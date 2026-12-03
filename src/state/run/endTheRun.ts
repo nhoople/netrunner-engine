@@ -4,6 +4,7 @@ import { log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
+import { mayBeDeclaredUnsuccessful } from "./run.js";
 import {
   allocateEffectIdentity,
   applyActiveReplacementsAtInterruptOpen,
@@ -74,8 +75,26 @@ export function preventPendingEndTheRun(state: GameState): void {
 export function acceptPendingEndTheRun(state: GameState): void {
   if (!state.pendingEndTheRun) return;
   state.pendingEndTheRun = null;
-  if (!state.run) return;
-  state.run.endedTheRun = true;
-  state.run.successful = false;
+  endTheRunNow(state);
+}
+
+/**
+ * The run ends (CR 6.1.4a, 6.9.6). It will be declared unsuccessful, unless
+ * it already reached the Success Phase (CR 6.8.4a: Giordano Memorial
+ * Field, or "End the run" on ice met during the breach) or is no run
+ * (CR 6.1.4b: ice met during an access outside a run).
+ */
+export function endTheRunNow(state: GameState): void {
+  const run = state.run;
+  if (!run) return;
+  run.endedTheRun = true;
+  if (!mayBeDeclaredUnsuccessful(run)) {
+    log(
+      state,
+      `End the run (CR ${CR.endTheRun.number}) — it is not declared unsuccessful (CR 6.8.4a, 6.1.4b).`,
+    );
+    return;
+  }
+  run.successful = false;
   log(state, `End the run (CR ${CR.endTheRun.number}) — run is unsuccessful.`);
 }

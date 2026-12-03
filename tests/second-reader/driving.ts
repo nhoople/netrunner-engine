@@ -21,6 +21,7 @@ import { putCard } from "../helpers/setup.js";
 import { moveCard } from "../../src/state/zones.js";
 import { dealDecks, type Deck } from "../playout/harness.js";
 import { engineIdView } from "../helpers/seatView.js";
+import { setApplyHook } from "../../src/debug/applyHook.js";
 
 export type Driver = (r: Report) => void;
 
@@ -649,34 +650,61 @@ export function dealGame(
 /**
  * The engine's own word on the last run that ended (CR 6.8.4): declared
  * successful, declared unsuccessful, or neither (CR 6.8.4a, 6.8.4b). The
- * turn's flags say only whether some run this turn was each kind, so a turn
- * with two runs is read here from what the engine logs for each run: the
- * declarations it logs where it sets those flags (`successSteps.ts`,
- * `runEndsSteps.ts`), between the "Run complete" lines that close each run.
- * No engine event or field keeps a run's outcome after it ends, so this
- * reads the log (cut C converts it when the engine has one).
+ * turn's flags say only whether some run this turn was each kind, so the
+ * outcome is read from the `end_run` event each step returns, kept beside
+ * the state that step returned and carried to the states after it. A run
+ * declared both successful and unsuccessful is reported as such.
  */
-const RUN_COMPLETE = "Run complete — ";
-const DECLARED_SUCCESSFUL = "Run successful (CR 6.7.2).";
-const DECLARED_UNSUCCESSFUL = "Run declared unsuccessful (CR 6.8.4";
+interface RunRecord {
+  /** The last run's outcome, once a run has ended. */
+  outcome: string;
+  /** Declarations made in the run in progress. */
+  declared: ReadonlySet<string>;
+}
+
+const runRecords = new WeakMap<GameState, RunRecord>();
+
+{
+  const previous = setApplyHook(null);
+  setApplyHook((state, action, events, before) => {
+    previous?.(state, action, events, before);
+    let record = runRecords.get(before) ?? {
+      outcome: "neither",
+      declared: new Set<string>(),
+    };
+    for (const event of events) {
+      if (
+        event.kind === "declare_run_successful" ||
+        event.kind === "declare_run_unsuccessful"
+      ) {
+        record = {
+          ...record,
+          declared: new Set([...record.declared, event.kind]),
+        };
+      } else if (event.kind === "end_run") {
+        const both =
+          record.declared.has("declare_run_successful") &&
+          record.declared.has("declare_run_unsuccessful");
+        record = {
+          outcome: both
+            ? "declared both successful and unsuccessful"
+            : event.outcome,
+          declared: new Set(),
+        };
+      }
+    }
+    runRecords.set(state, record);
+  });
+}
+
+/** A copy of `s` that keeps its record of the last run. */
+export function snapshot(s: GameState): GameState {
+  const copy = cloneState(s);
+  const record = runRecords.get(s);
+  if (record) runRecords.set(copy, record);
+  return copy;
+}
 
 export function lastRunOutcome(s: GameState): string {
-  if (s.config.log === false) {
-    throw new Error("run.outcome reads the engine's log, and the log is off");
-  }
-  const ends = s.log.flatMap((line, i) =>
-    line.startsWith(RUN_COMPLETE) ? [i] : [],
-  );
-  if (ends.length === 0) return "neither";
-  const last = s.log.slice((ends.at(-2) ?? -1) + 1, ends.at(-1)! + 1);
-  const successful = last.includes(DECLARED_SUCCESSFUL);
-  const unsuccessful = last.some((line) =>
-    line.startsWith(DECLARED_UNSUCCESSFUL),
-  );
-  if (successful && unsuccessful) {
-    return "declared both successful and unsuccessful";
-  }
-  if (successful) return "successful";
-  if (unsuccessful) return "unsuccessful";
-  return "neither";
+  return runRecords.get(s)?.outcome ?? "neither";
 }

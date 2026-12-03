@@ -61,7 +61,6 @@
     "tests/rulings/rulings-hardware.test.ts": "cut C",
     "tests/rulings/rulings-ice.test.ts": "cut C",
     "tests/rulings/rulings-identity.test.ts": "cut C",
-    "tests/rulings/rulings-program.test.ts": "cut C",
     "tests/rulings/rulings-resource.test.ts": "cut C",
     "tests/rulings/rulings-upgrade.test.ts": "cut C",
     "tests/second-reader/cr-examples-ch10.drivers.ts": "cut C",
