@@ -1,32 +1,43 @@
 /**
  * Playouts played to the end, weekly (TL-full-games; tests/playout/full-games.ts).
  *
- *   npm run playouts:full -- [--seeds N] [--from S] [--steps 2000] [--formats a,b] [--jobs J] [--json FILE] [--report FILE]
- *   npm run playouts:full -- --merge a.json,b.json [--steps 2000] [--report FILE]
+ *   npm run playouts:full -- [--seeds N] [--from S] [--steps 2000] [--formats a,b] [--jobs J] [--json FILE] [--report FILE] [--write-known]
+ *   npm run playouts:full -- --merge a.json,b.json [--steps 2000] [--report FILE] [--write-known]
  *
  * Plays seeds S .. S+N-1 (default 1 .. 200, the seeds the weekly 200-step run plays) in every format until each game
  * ends or reaches the safety cap (default `FULL_GAME_STEPS`), on worker
  * threads as scripts/playouts.ts does, and prints the report: finish rate
  * per format, how the finished games were won (CR 1.7), and the rule
- * breaks after step 200 by area. `--report` also writes it to a file.
+ * breaks after step 200 by area, split against the full-game known list
+ * (tests/fixtures/playout-seeds-full-games.json): new this week, already
+ * known, and known but no longer happening. `--report` also writes it to a
+ * file.
  * `--merge` plays nothing and reports on earlier runs' `--json` files (the
  * workflow plays one format per job).
  *
- * It reports and never fails on what the games find, and writes no fixture:
- * the 200-step runs (scripts/playouts.ts) own tests/fixtures/playout-seeds.json
- * and playout-seeds-weekly.json, and the CR audit files what this finds.
+ * It reports and never fails on what the games find. `--write-known` is the
+ * known list's only writer (TL-full-games-known): for each seed played, it
+ * replaces that seed's entries with the breaks found after step 200, keeping
+ * each entry's date and area and tagging a new one with `areaTagger`
+ * (`writeKnownList`). It writes no other fixture: the 200-step runs
+ * (scripts/playouts.ts, `--write` and `--write-weekly`) own
+ * tests/fixtures/playout-seeds.json and playout-seeds-weekly.json. The CR
+ * audit files what this finds, then adds it with `--write-known`.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { defaultJobs, playAll, type PlayoutTask } from "./playout-pool.js";
 import {
   FORMATS,
+  FULL_GAME_SEEDS_PATH,
   mergeResults,
+  readFullGameSeeds,
   type Format,
   type PlayoutResult,
 } from "../tests/playout/harness.js";
 import {
   FULL_GAME_STEPS,
   fullGameReport,
+  writeKnownList,
 } from "../tests/playout/full-games.js";
 
 function arg(name: string): string | undefined {
@@ -52,8 +63,14 @@ for (const format of formats) {
 for (const flag of ["--write", "--write-weekly"])
   if (process.argv.includes(flag))
     throw new Error(
-      `${flag} is for the 200-step runs (npm run playouts); full games write no fixture`,
+      `${flag} is for the 200-step runs (npm run playouts); full games write only their own known list, with --write-known`,
     );
+const writeKnown = process.argv.includes("--write-known");
+// Checked before playing: a run at another cap would play for hours, then refuse.
+if (writeKnown && steps !== readFullGameSeeds().steps)
+  throw new Error(
+    `--write-known records ${readFullGameSeeds().steps}-step full games only (the list's cap); got --steps ${steps}`,
+  );
 
 const mergeArg = arg("merge");
 const started = Date.now();
@@ -96,3 +113,19 @@ const jsonOut = arg("json");
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(results, null, 2));
 const reportOut = arg("report");
 if (reportOut) writeFileSync(reportOut, report);
+if (writeKnown) {
+  const list = writeKnownList(
+    results,
+    readFullGameSeeds(),
+    steps,
+    new Date().toISOString().slice(0, 10),
+  );
+  writeFileSync(FULL_GAME_SEEDS_PATH, `${JSON.stringify(list, null, 2)}\n`);
+  const untagged = list.entries.filter((e) => e.area === undefined).length;
+  console.error(
+    `wrote ${list.entries.length} entries to tests/fixtures/playout-seeds-full-games.json` +
+      (untagged > 0
+        ? `; ${untagged} have no area: tag each by hand (tests/known-failures/areas.ts)`
+        : ""),
+  );
+}

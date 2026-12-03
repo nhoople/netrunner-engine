@@ -1,0 +1,914 @@
+{
+  "steps": 2000,
+  "entries": [
+    {
+      "format": "learn_to_play_expanded",
+      "deckSeed": 179,
+      "step": 243,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at runner.discard: Choose exactly 2 card(s) in hand to discard.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 5,
+      "step": 350,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -3 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 18,
+      "step": 567,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 23,
+      "step": 324,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:orbital-superiority:23 (Orbital Superiority) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 50,
+      "step": 445,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 69,
+      "step": 363,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:hedge-fund:14 (Hedge Fund) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 73,
+      "step": 314,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 104,
+      "step": 695,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 104,
+      "step": 646,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:ansel-1-0:0 (Ansel 1.0) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 107,
+      "step": 440,
+      "code": "OFF_BOARD_HOSTED",
+      "recorded": "2026-12-03",
+      "detail": "runner:stowaway:38 (Stowaway) is in runner:grip with hostId corp:syailendra:41",
+      "area": "cut B"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 111,
+      "step": 354,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at runner.takeAction: Insufficient credits for install cost.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 131,
+      "step": 259,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:tithe:39 (Tithe) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 140,
+      "step": 229,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -2 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 143,
+      "step": 912,
+      "code": "HOST_NOT_IN_PLAY",
+      "recorded": "2026-12-03",
+      "detail": "runner:marjanah:19 (Marjanah) is hosted on runner:madani:16 (Madani), which is in runner:heap",
+      "area": "cut B"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 166,
+      "step": 239,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:palisade:26 (Palisade) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 180,
+      "step": 386,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 184,
+      "step": 499,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 190,
+      "step": 280,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 194,
+      "step": 344,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:malapert-data-vault:17 (Malapert Data Vault) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 195,
+      "step": 434,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at runner.discard: Choose exactly 2 card(s) in hand to discard.",
+      "area": "area 11"
+    },
+    {
+      "format": "core",
+      "deckSeed": 46,
+      "step": 326,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "core",
+      "deckSeed": 75,
+      "step": 235,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "core",
+      "deckSeed": 119,
+      "step": 216,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "core",
+      "deckSeed": 139,
+      "step": 333,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "core",
+      "deckSeed": 145,
+      "step": 251,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "core",
+      "deckSeed": 150,
+      "step": 453,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
+      "area": "area 11"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 26,
+      "step": 417,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 27,
+      "step": 492,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
+      "area": "area 11"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 33,
+      "step": 282,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 36,
+      "step": 478,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:flyswatter:12 (Flyswatter) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 44,
+      "step": 245,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:mindscaping:34 (Mindscaping) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 73,
+      "step": 295,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:envelopment:13 (Envelopment) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 83,
+      "step": 282,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 106,
+      "step": 265,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:vasilisa:38 (Vasilisa) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 112,
+      "step": 212,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 177,
+      "step": 416,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:kingmaking:20 (Kingmaking) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 178,
+      "step": 824,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 179,
+      "step": 250,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 184,
+      "step": 214,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:predictive-planogram:30 (Predictive Planogram) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 191,
+      "step": 305,
+      "code": "OFF_BOARD_HOSTED",
+      "recorded": "2026-12-03",
+      "detail": "runner:slap-vandal:33 (Slap Vandal) is in runner:grip with hostId obj_kn550eg5",
+      "area": "cut B"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 192,
+      "step": 248,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:sprint:32 (Sprint) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 194,
+      "step": 357,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.takeAction: Insufficient credits to install+rez Sandstone (3¢).",
+      "area": "area 5"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 5,
+      "step": 410,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 6,
+      "step": 547,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:revolver:27 (Revolver) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 7,
+      "step": 295,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:rainbow:32 (Rainbow) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 19,
+      "step": 573,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Insufficient credits for install cost.",
+      "area": "area 6"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 24,
+      "step": 426,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_trash_resource at corp.takeAction: Cannot trash this resource while another resource is installed.",
+      "area": "area 15"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 48,
+      "step": 257,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "use_paid_ability at run.encounterPaw: Ability not usable in encounter_paw.",
+      "area": "area 14"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 57,
+      "step": 266,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at runner.discard: Not in discard step.",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 60,
+      "step": 217,
+      "code": "HOST_NOT_IN_PLAY",
+      "recorded": "2026-12-03",
+      "detail": "runner:parasite:35 (Parasite) is hosted on corp:viper:39 (Viper), which is in corp:archives",
+      "area": "cut B"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 70,
+      "step": 420,
+      "code": "MULTIPLE_ZONES",
+      "recorded": "2026-12-03",
+      "detail": "corp:threat-assessment:38 (Threat Assessment) is in corp:play-area, removed-from-game",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 71,
+      "step": 255,
+      "code": "CRASH",
+      "recorded": "2026-12-03",
+      "detail": "pass for an idle seat at run.encounterPaw: Cannot read properties of undefined (reading 'ice')",
+      "area": "area 14"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 75,
+      "step": 305,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 81,
+      "step": 268,
+      "code": "NO_LEGAL_ACTION",
+      "recorded": "2026-12-03",
+      "detail": "at corp.takeAction",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 85,
+      "step": 263,
+      "code": "MULTIPLE_ZONES",
+      "recorded": "2026-12-03",
+      "detail": "corp:preemptive-action:39 (Preemptive Action) is in corp:play-area, removed-from-game",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 87,
+      "step": 499,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 87,
+      "step": 503,
+      "code": "NO_LEGAL_ACTION",
+      "recorded": "2026-12-03",
+      "detail": "at run.resolveSub",
+      "area": "area 14"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 131,
+      "step": 212,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:hush:13 (Hush) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 143,
+      "step": 493,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:abagnale:0 (Abagnale) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 149,
+      "step": 283,
+      "code": "MULTIPLE_ZONES",
+      "recorded": "2026-12-03",
+      "detail": "corp:preemptive-action:25 (Preemptive Action) is in corp:play-area, removed-from-game",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 159,
+      "step": 246,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:blackmail:6 (Blackmail) is in runner:play-area and in no zone list",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 173,
+      "step": 355,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Apex: Invasive Predator cannot install non-virtual resources.",
+      "area": "area 6"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 176,
+      "step": 237,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:severnius-stim-implant:33 (Severnius Stim Implant) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 176,
+      "step": 250,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Insufficient credits for install cost.",
+      "area": "area 6"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 192,
+      "step": 358,
+      "code": "MULTIPLE_ZONES",
+      "recorded": "2026-12-03",
+      "detail": "corp:genotyping:9 (Genotyping) is in corp:play-area, removed-from-game",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 199,
+      "step": 410,
+      "code": "CRASH",
+      "recorded": "2026-12-03",
+      "detail": "checkInvariants at run.approachPaw: Cannot read properties of undefined (reading 'ice')",
+      "area": "area 14"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 24,
+      "step": 256,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:petty-cash:27 (Petty Cash) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 43,
+      "step": 242,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
+      "area": "area 11"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 44,
+      "step": 247,
+      "code": "NO_LEGAL_ACTION",
+      "recorded": "2026-12-03",
+      "detail": "at runner.takeAction",
+      "area": "area 11"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 55,
+      "step": 489,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:shibboleth:34 (Shibboleth) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 56,
+      "step": 323,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:malandragem:25 (Malandragem) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 74,
+      "step": 205,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:key-performance-indicators:14 (Key Performance Indicators) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 74,
+      "step": 457,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.takeAction: Insufficient credits to install+rez Tocsin (6¢).",
+      "area": "area 5"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 114,
+      "step": 262,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:tailgate:38 (Tailgate) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 117,
+      "step": 336,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:carpe-diem:3 (Carpe Diem) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 120,
+      "step": 461,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 120,
+      "step": 203,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "runner:deep-dive:15 (Deep Dive) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 134,
+      "step": 487,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:hedge-fund:12 (Hedge Fund) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 163,
+      "step": 286,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at run.resolveSub: Ice is already rezzed.",
+      "area": "area 7"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 174,
+      "step": 398,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:key-performance-indicators:15 (Key Performance Indicators) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 196,
+      "step": 305,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 14,
+      "step": 289,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 20,
+      "step": 284,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 93,
+      "step": 223,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 103,
+      "step": 200,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 106,
+      "step": 270,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 117,
+      "step": 615,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -3 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 127,
+      "step": 386,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 135,
+      "step": 433,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 166,
+      "step": 227,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:project-ingatan:32 (Project Ingatan) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 176,
+      "step": 690,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:predictive-planogram:31 (Predictive Planogram) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 185,
+      "step": 202,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 195,
+      "step": 222,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 197,
+      "step": 209,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "sample_decks",
+      "deckSeed": 11,
+      "step": 682,
+      "code": "ENCOUNTER_ICE_MISMATCH",
+      "recorded": "2026-12-03",
+      "detail": "encountering corp:doomscroll:8 but the ice at position 2 of archives is corp:ping:26",
+      "area": "area 14"
+    },
+    {
+      "format": "sample_decks",
+      "deckSeed": 43,
+      "step": 509,
+      "code": "ENCOUNTER_ICE_MISMATCH",
+      "recorded": "2026-12-03",
+      "detail": "encountering corp:doomscroll:8 but the ice at position null of remote-7 is none",
+      "area": "area 14"
+    },
+    {
+      "format": "sample_decks",
+      "deckSeed": 43,
+      "step": 368,
+      "code": "OFF_BOARD_HOSTED",
+      "recorded": "2026-12-03",
+      "detail": "runner:tranquilizer:28 (Tranquilizer) is in runner:grip with hostId corp:doomscroll:8",
+      "area": "cut B"
+    },
+    {
+      "format": "sample_decks",
+      "deckSeed": 64,
+      "step": 318,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "sample_decks",
+      "deckSeed": 135,
+      "step": 218,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "sample_decks",
+      "deckSeed": 155,
+      "step": 273,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
+      "area": "area 6"
+    },
+    {
+      "format": "sample_decks",
+      "deckSeed": 172,
+      "step": 264,
+      "code": "REFUSED",
+      "recorded": "2026-12-03",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    }
+  ]
+}

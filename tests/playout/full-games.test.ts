@@ -4,24 +4,38 @@
  * format until the game ends or `FULL_GAME_STEPS`, and reports how many
  * finish, how they were won (CR 1.7) and the rule breaks after step 200 by
  * area. The 200-step runs and their known-failure lists stay as they were.
+ *
+ * TL-full-games-known: those breaks are kept as a known list
+ * (tests/fixtures/playout-seeds-full-games.json), and the report splits
+ * each week's breaks into new, already known, and no longer happening.
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { areaTagger, failureShape } from "../known-failures/known-failures.js";
+import {
+  AREA_RULES,
+  areaTagger,
+  failureShape,
+} from "../known-failures/known-failures.js";
 import {
   breaksAfter200,
   FULL_GAME_STEPS,
+  fullGameCheck,
   fullGameReport,
+  newBreaksMarker,
   winCondition,
+  writeKnownList,
 } from "./full-games.js";
 import {
   FORMATS,
   PLAYOUT_STEPS,
   playout,
+  readFullGameSeeds,
+  readSeeds,
   readWeeklySeeds,
   type PlayoutResult,
   type SeedEntry,
+  type SeedsFile,
 } from "./harness.js";
 
 const result = (
@@ -46,6 +60,26 @@ const entry = (code: string, detail: string, area?: string): SeedEntry => ({
   detail,
   ...(area === undefined ? {} : { area }),
 });
+
+/** A known list at the full-game cap. */
+const knownList = (...entries: SeedEntry[]): SeedsFile => ({
+  steps: FULL_GAME_STEPS,
+  entries,
+});
+
+const known = (
+  seed: number,
+  code: string,
+  over: Partial<SeedEntry> = {},
+): SeedEntry => ({
+  ...entry(code, "known detail", "area 13"),
+  deckSeed: seed,
+  step: 400,
+  recorded: "2026-12-01",
+  ...over,
+});
+
+const noTag = () => null;
 
 function runScript(script: string, ...args: string[]) {
   return spawnSync(
@@ -165,6 +199,7 @@ describe("playouts played to the end", () => {
       ],
       FULL_GAME_STEPS,
       (code) => (code === "REFUSED" ? "area 11" : null),
+      knownList(),
     );
     expect(report).toContain(
       "6 playouts played to the end, with a safety cap of 2000 steps: 4 finished (67%).",
@@ -185,6 +220,7 @@ describe("playouts played to the end", () => {
     expect(report).toContain(
       "| no area yet | `NO_ZONE x` | 1 | startup 3: NO_ZONE@700 |",
     );
+    expect(report).toContain("#### New this week (2)");
     // Run order: area 11 before the untagged row.
     expect(report.indexOf("| area 11 |")).toBeLessThan(
       report.indexOf("| no area yet |"),
@@ -226,5 +262,266 @@ describe("playouts played to the end", () => {
         .filter(Boolean)
         .map((l) => l.trim().slice(2)),
     ).toEqual([...FORMATS]);
+  });
+});
+
+describe("the full-game known list", () => {
+  const breakAt = (seed: number, code: string, step = 500) =>
+    result(seed, {
+      steps: step + 1,
+      finished: false,
+      winReason: null,
+      failures: [{ code, step, detail: `${code} detail` }],
+    });
+
+  it("a full-game break already on the known list is not reported as new", () => {
+    const results = [breakAt(1, "NO_ZONE"), breakAt(2, "REFUSED")];
+    const list = knownList(known(1, "NO_ZONE"));
+    const check = fullGameCheck(results, list, FULL_GAME_STEPS, noTag);
+    expect(check.known.map((b) => [b.seed, b.code])).toEqual([[1, "NO_ZONE"]]);
+    expect(check.fresh.map((b) => [b.seed, b.code])).toEqual([[2, "REFUSED"]]);
+    // Matched on format, seed and code: the step may move.
+    expect(
+      fullGameCheck([breakAt(1, "NO_ZONE", 900)], list, FULL_GAME_STEPS, noTag)
+        .fresh,
+    ).toEqual([]);
+    // The same code in another seed or format is new.
+    expect(
+      fullGameCheck(
+        [breakAt(3, "NO_ZONE"), { ...breakAt(1, "NO_ZONE"), format: "core" }],
+        list,
+        FULL_GAME_STEPS,
+        noTag,
+      ).fresh.map((b) => `${b.format} ${b.seed}`),
+    ).toEqual(["startup 3", "core 1"]);
+    const report = fullGameReport(results, FULL_GAME_STEPS, noTag, list);
+    expect(report).toContain("#### New this week (1)");
+    expect(report).toContain("#### Already known (1)");
+    expect(report).toContain(
+      "**New this week: 1 break(s) after step 200 not on the full-game known list**, and 1 already known (the list has 1 entries).",
+    );
+  });
+
+  it("a known full-game break that no longer happens is listed as gone", () => {
+    const list = knownList(
+      known(1, "NO_ZONE"),
+      known(2, "REFUSED", { area: "area 11" }),
+      // Not played this run: not judged.
+      known(9, "NO_ZONE"),
+    );
+    const results = [
+      result(1, { steps: 700, winReason: "flatline" }),
+      breakAt(2, "REFUSED"),
+    ];
+    const check = fullGameCheck(results, list, FULL_GAME_STEPS, noTag);
+    expect(check.gone.map((e) => `${e.deckSeed} ${e.code}`)).toEqual([
+      "1 NO_ZONE",
+    ]);
+    const report = fullGameReport(results, FULL_GAME_STEPS, noTag, list);
+    expect(report).toContain("#### Known but no longer happening (1)");
+    expect(report).toContain(
+      "| area 13 | startup 1: NO_ZONE | 2026-12-01 | finished at step 700 |",
+    );
+    // A run at another cap may stop short of a break: it judges none gone.
+    expect(fullGameCheck(results, list, 500, noTag).gone).toEqual([]);
+    expect(fullGameReport(results, 500, noTag, list)).toContain(
+      "Not judged: this run's cap is 500 steps and the known list was recorded at 2000.",
+    );
+  });
+
+  it("says in one line when nothing is new, and the report's marker names the new breaks for /sync", () => {
+    const list = knownList(known(1, "NO_ZONE"));
+    const quiet = fullGameReport(
+      [breakAt(1, "NO_ZONE")],
+      FULL_GAME_STEPS,
+      noTag,
+      list,
+    );
+    expect(quiet.split("\n")[0]).toBe("<!-- full-games-known: new= -->");
+    expect(quiet).toContain(
+      "**Nothing new this week.** 1 break(s) after step 200, all on the full-game known list (1 entries).",
+    );
+    const loud = fullGameReport(
+      [breakAt(1, "NO_ZONE"), breakAt(2, "REFUSED"), breakAt(3, "CRASH")],
+      FULL_GAME_STEPS,
+      noTag,
+      list,
+    );
+    expect(loud.split("\n")[0]).toBe(
+      "<!-- full-games-known: new=startup#2#REFUSED,startup#3#CRASH -->",
+    );
+    expect(newBreaksMarker([])).toBe("<!-- full-games-known: new= -->");
+  });
+
+  it("the known list's writer keeps each entry's date and area, tags a new one, drops a gone one, and leaves seeds it did not play", () => {
+    const list = knownList(
+      known(1, "NO_ZONE"),
+      known(2, "REFUSED", { area: "area 11" }),
+      known(9, "NEGATIVE_CREDITS", { area: "area 15" }),
+    );
+    const written = writeKnownList(
+      [
+        breakAt(1, "NO_ZONE", 650),
+        result(2, { steps: 300 }),
+        breakAt(3, "CRASH"),
+        breakAt(4, "MULTIPLE_ZONES"),
+      ],
+      list,
+      FULL_GAME_STEPS,
+      "2026-12-09",
+      (code) => (code === "CRASH" ? "area 14" : null),
+    );
+    expect(written.steps).toBe(FULL_GAME_STEPS);
+    expect(
+      written.entries.map((e) => [
+        e.deckSeed,
+        e.code,
+        e.step,
+        e.recorded,
+        e.area,
+      ]),
+    ).toEqual([
+      // Still happens, at another step: its date and area stay.
+      [1, "NO_ZONE", 650, "2026-12-01", "area 13"],
+      // Seed 2 played and did not break: dropped.
+      [3, "CRASH", 500, "2026-12-09", "area 14"],
+      // The tagger knows no area: left for a person (known-failures fails).
+      [4, "MULTIPLE_ZONES", 500, "2026-12-09", undefined],
+      // Seed 9 not played: kept.
+      [9, "NEGATIVE_CREDITS", 400, "2026-12-01", "area 15"],
+    ]);
+    // A failure before step 200 is the 200-step lists', not this one's.
+    expect(
+      writeKnownList(
+        [breakAt(5, "NO_ZONE", PLAYOUT_STEPS - 1)],
+        knownList(),
+        FULL_GAME_STEPS,
+        "2026-12-09",
+        noTag,
+      ).entries,
+    ).toEqual([]);
+    expect(() =>
+      writeKnownList([], list, PLAYOUT_STEPS, "2026-12-09", noTag),
+    ).toThrow("--write-known records 2000-step full games only");
+  });
+
+  it("the known list records full games only, every entry after step 200 and tagged", () => {
+    const list = readFullGameSeeds();
+    expect(list.steps).toBe(FULL_GAME_STEPS);
+    expect(list.entries.filter((e) => e.step < PLAYOUT_STEPS)).toEqual([]);
+    const keys = list.entries.map((e) => `${e.format}#${e.deckSeed}#${e.code}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    // The script refuses a write at another cap before it plays anything.
+    const run = runScript(
+      "full-games.ts",
+      "--steps",
+      "200",
+      "--write-known",
+      "--jobs",
+      "0",
+    );
+    expect(run.status, run.stderr).not.toBe(0);
+    expect(run.stderr).toContain(
+      "--write-known records 2000-step full games only",
+    );
+  }, 60_000);
+
+  it("tags the 15 shapes the first full-game run left untagged as the CR audit filed them", () => {
+    // Run 47009135101 (issue #1133); the findings rows whose source is the
+    // TL-full-games run (meta #523). Only the 200-step lists teach this
+    // tagger, so the rules do the tagging, not the full-game list itself.
+    const tag = areaTagger([
+      ...readSeeds().entries,
+      ...readWeeklySeeds().entries,
+    ]);
+    const filed: [string, string, string][] = [
+      [
+        "CRASH",
+        "checkInvariants at run.approachPaw: Cannot read properties of undefined (reading 'ice')",
+        "area 14",
+      ],
+      [
+        "ENCOUNTER_ICE_MISMATCH",
+        "encountering corp:doomscroll:8 but the ice at position 2 of archives is corp:ping:26",
+        "area 14",
+      ],
+      ["NO_LEGAL_ACTION", "at run.resolveSub", "area 14"],
+      [
+        "REFUSED",
+        "use_paid_ability at run.encounterPaw: Ability not usable in encounter_paw.",
+        "area 14",
+      ],
+      [
+        "REFUSED",
+        "choose_option at corp.takeAction: Insufficient credits to install+rez Sandstone (3\u00a2).",
+        "area 5",
+      ],
+      [
+        "REFUSED",
+        "choose_option at corp.takeAction: Insufficient credits to install+rez Tocsin (6\u00a2).",
+        "area 5",
+      ],
+      [
+        "REFUSED",
+        "choose_option at runner.takeAction: Insufficient credits for install cost.",
+        "area 6",
+      ],
+      [
+        "REFUSED",
+        "choose_option at run.resolveSub: Ice is already rezzed.",
+        "area 7",
+      ],
+      ["NO_LEGAL_ACTION", "at corp.takeAction", "area 11"],
+      ["NO_LEGAL_ACTION", "at runner.takeAction", "area 11"],
+      [
+        "REFUSED",
+        "choose_option at runner.discard: Not in discard step.",
+        "area 11",
+      ],
+      [
+        "REFUSED",
+        "basic_trash_resource at corp.takeAction: Cannot trash this resource while another resource is installed.",
+        "area 15",
+      ],
+      [
+        "HOST_NOT_IN_PLAY",
+        "runner:parasite:35 (Parasite) is hosted on corp:viper:39 (Viper), which is in corp:archives",
+        "cut B",
+      ],
+      [
+        "HOST_NOT_IN_PLAY",
+        "runner:marjanah:19 (Marjanah) is hosted on runner:madani:16 (Madani), which is in runner:heap",
+        "cut B",
+      ],
+      [
+        "OFF_BOARD_HOSTED",
+        "runner:slap-vandal:33 (Slap Vandal) is in runner:grip with hostId obj_kn550eg5",
+        "cut B",
+      ],
+    ];
+    expect(filed.map(([code, detail]) => tag(code, detail))).toEqual(
+      filed.map(([, , area]) => area),
+    );
+  });
+
+  it("the 200-step lists' tags still decide every shape they hold: no rule overrides a hand-made tag", () => {
+    const entries = [...readSeeds().entries, ...readWeeklySeeds().entries];
+    const learned = areaTagger(entries, []);
+    const withRules = areaTagger(entries);
+    for (const e of entries)
+      expect(withRules(e.code, e.detail), `${e.format} ${e.deckSeed}`).toBe(
+        learned(e.code, e.detail),
+      );
+    // And no rule disagrees with a hand-made tag on a shape both cover.
+    for (const e of entries) {
+      if (e.area === undefined) continue;
+      const rule = AREA_RULES.find((r) =>
+        r.shape.test(failureShape(e.code, e.detail)),
+      );
+      if (rule)
+        expect(rule.area, `${e.format} ${e.deckSeed}: ${rule.why}`).toBe(
+          e.area,
+        );
+    }
   });
 });
