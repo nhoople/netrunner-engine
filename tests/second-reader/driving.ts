@@ -16,7 +16,10 @@ import {
   eligibleForRandomAccess,
 } from "../../src/state/access/candidateZones.js";
 import { accepts, offered, accessCard } from "./harness.js";
-import type { Report } from "./harness.js";
+import type { Board, Report } from "./harness.js";
+import { putCard } from "../helpers/setup.js";
+import { moveCard } from "../../src/state/zones.js";
+import { dealDecks, type Deck } from "../playout/harness.js";
 import { engineIdView } from "../helpers/seatView.js";
 
 export type Driver = (r: Report) => void;
@@ -599,3 +602,81 @@ export const sabotage =
       optionId: want ?? stop ?? ids[0]!,
     });
   };
+
+/**
+ * The stack holds exactly `size` cards, `top` first and named for the
+ * comparison; filler (Easy Mark) makes up the rest, and filler beyond `size`
+ * leaves the game. Every card goes in with `putCard` or out with `moveCard`.
+ */
+export function stackOf(b: Board, size: number, top: string[] = []): string[] {
+  if (top.length > size) {
+    throw new Error(
+      `stackOf: ${top.length} named cards do not fit a stack of ${size}`,
+    );
+  }
+  const ids = top.map((defId, i) =>
+    b.remember(putCard(b.s, defId, "runner:stack", { index: i }).id),
+  );
+  while (b.s.runner.deck.length > size) {
+    moveCard(b.s, b.s.runner.deck.at(-1)!, "removed-from-game");
+  }
+  while (b.s.runner.deck.length < size) {
+    putCard(b.s, "easy-mark", "runner:stack");
+  }
+  return ids;
+}
+
+/**
+ * A new game with these decks, set up by the engine as a playout deals one:
+ * decks shuffled, starting hands drawn, and the game at the Corp's mulligan
+ * (CR 1.6.5 to 1.6.6a). Each card of a deck is named by its definition id
+ * and its place in the list, as `dealDecks` names it. For a position that
+ * starts with the game's own set-up (Ayla "Bios" Rahim, CR 1.6.1a).
+ */
+export function dealGame(
+  r: Report,
+  decks: { corp: Deck; runner: Deck },
+  seed = 1,
+): GameState {
+  const s = dealDecks(decks, seed, { log: true });
+  for (const card of Object.values(s.cards)) {
+    if (!r.ids.has(card.title)) r.ids.set(card.title, card.id);
+    else r.duplicates.add(card.title);
+  }
+  return s;
+}
+
+/**
+ * The engine's own word on the last run that ended (CR 6.8.4): declared
+ * successful, declared unsuccessful, or neither (CR 6.8.4a, 6.8.4b). The
+ * turn's flags say only whether some run this turn was each kind, so a turn
+ * with two runs is read here from what the engine logs for each run: the
+ * declarations it logs where it sets those flags (`successSteps.ts`,
+ * `runEndsSteps.ts`), between the "Run complete" lines that close each run.
+ * No engine event or field keeps a run's outcome after it ends, so this
+ * reads the log (cut C converts it when the engine has one).
+ */
+const RUN_COMPLETE = "Run complete — ";
+const DECLARED_SUCCESSFUL = "Run successful (CR 6.7.2).";
+const DECLARED_UNSUCCESSFUL = "Run declared unsuccessful (CR 6.8.4";
+
+export function lastRunOutcome(s: GameState): string {
+  if (s.config.log === false) {
+    throw new Error("run.outcome reads the engine's log, and the log is off");
+  }
+  const ends = s.log.flatMap((line, i) =>
+    line.startsWith(RUN_COMPLETE) ? [i] : [],
+  );
+  if (ends.length === 0) return "neither";
+  const last = s.log.slice((ends.at(-2) ?? -1) + 1, ends.at(-1)! + 1);
+  const successful = last.includes(DECLARED_SUCCESSFUL);
+  const unsuccessful = last.some((line) =>
+    line.startsWith(DECLARED_UNSUCCESSFUL),
+  );
+  if (successful && unsuccessful) {
+    return "declared both successful and unsuccessful";
+  }
+  if (successful) return "successful";
+  if (unsuccessful) return "unsuccessful";
+  return "neither";
+}

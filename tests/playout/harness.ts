@@ -858,15 +858,37 @@ interface DealOptions {
 export function dealMatch(
   format: Format,
   seed: number,
-  { log = false, emptyCardFields = false }: DealOptions = {},
+  options: DealOptions = {},
 ): GameState {
-  const decks = decksFor(format, seed);
   const learnToPlay = format.startsWith("learn_to_play");
+  return dealDecks(decksFor(format, seed), seed, {
+    ...options,
+    agendaPointsToWin: learnToPlay ? 6 : 7,
+    label: `Playout ${format} seed ${seed}.`,
+  });
+}
+
+/**
+ * Deals these two decks as `dealMatch` deals a format's: shuffled by `seed`,
+ * opening hands drawn, Corp first, and the game left at the Corp's mulligan
+ * (CR 1.6.5, 1.6.6). For a test that needs a game's own set-up with decks it
+ * names, such as a Runner identity that acts during set-up.
+ */
+export function dealDecks(
+  decks: { corp: Deck; runner: Deck },
+  seed: number,
+  {
+    log = false,
+    emptyCardFields = false,
+    agendaPointsToWin = 7,
+    label = `Dealt seed ${seed}.`,
+  }: DealOptions & { agendaPointsToWin?: number; label?: string } = {},
+): GameState {
   const instantiateCard = emptyCardFields
     ? instantiateCardWithEmptyFields
     : instantiateCardLean;
   const state = createInitialState({
-    agendaPointsToWin: learnToPlay ? 6 : 7,
+    agendaPointsToWin,
     stopAfterFirstCycle: false,
     log,
   });
@@ -928,7 +950,7 @@ export function dealMatch(
   state.done = false;
   state.winner = null;
   state.winReason = null;
-  state.log = log ? [`Playout ${format} seed ${seed}.`] : [];
+  state.log = log ? [label] : [];
   fireOnGameStartSetup(state);
   return state;
 }

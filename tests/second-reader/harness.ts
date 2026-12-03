@@ -48,6 +48,7 @@ import {
   toHand,
 } from "../rulings/rulings-helpers.js";
 import type { ServerId } from "../../src/state/types/servers.js";
+import { lastRunOutcome } from "./driving.js";
 
 type Expectation = {
   at?: string;
@@ -235,15 +236,7 @@ function standard(
     "runner.memoryLimit": () => memoryLimit(s),
     "runner.memoryUsed": () => usedMemory(s),
     "run.active": () => Boolean(s.run),
-    "run.outcome": () => {
-      if (s.run) return "in-progress";
-      if (s.turn.successfulRunThisTurn && s.turn.unsuccessfulRunThisTurn) {
-        return "both kinds of run happened this turn";
-      }
-      if (s.turn.successfulRunThisTurn) return "successful";
-      if (s.turn.unsuccessfulRunThisTurn) return "unsuccessful";
-      return "neither";
-    },
+    "run.outcome": () => (s.run ? "in-progress" : lastRunOutcome(s)),
     badPublicityFund: () => s.badPublicityFund ?? 0,
   };
   if (simple[observe]) return simple[observe]!();
@@ -405,7 +398,8 @@ export class Board {
     return `${defId}-${this.n}`;
   }
 
-  private remember(id: string): string {
+  /** Name a card for the comparison by its title. */
+  remember(id: string): string {
     const title = this.s.cards[id]!.title;
     if (this.report.ids.has(title)) this.report.duplicates.add(title);
     else this.report.ids.set(title, id);

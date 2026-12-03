@@ -402,7 +402,7 @@
     "upstreamFile": "test/clj/game/core/costs_test.clj",
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "localFile": "tests/jnet-scenarios/jnet-interactions-rules.test.ts",
-    "title": "Hyoubu Institute gains 1 credit when Slash and Burn Agriculture is expended and revealed",
+    "title": "revealing Slash and Burn Agriculture from HQ to pay its cost is Hyoubu Institute's first reveal this turn, so the Corp gains 1 credit",
     "status": "ported"
   },
   "game.core.actions-test/clearing-run-prompt-doesnt-brick-actions-later": {
@@ -737,7 +737,10 @@
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "upstreamFile": "test/clj/game/core/set_up_test.clj",
     "localFile": "tests/jnet/core-set-up.test.ts",
-    "title": "Keeping or mulliganing the opening hand",
+    "titles": [
+      "keeping the opening hand leaves those five cards in place",
+      "taking a mulligan replaces the opening hand"
+    ],
     "status": "adapted",
     "reason": "Upstream asserts chat log wording for keep/mulligan. This port asserts hand identity (same five cards on keep; a new five-card hand on mulligan) through keep_starting_hand and mulligan intents."
   },
@@ -745,7 +748,7 @@
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "upstreamFile": "test/clj/game/core/rezzing_test.clj",
     "localFile": "tests/jnet/core-rezzing.test.ts",
-    "title": "Rezzing Advanced Assembly Lines with Surat City Grid then rezzes NGO Front at \u22122",
+    "title": "rezzing Advanced Assembly Lines with Surat City Grid then rezzes NGO Front at \u22122",
     "status": "adapted",
     "reason": "Upstream's simultaneous \"Choose a trigger to resolve\" UI between Advanced Assembly Lines' on-rez credits and Surat City Grid is jnet-specific. This engine resolves the on-rez credits automatically and then offers Surat's discounted rez; the board still ends with all three cards rezzed."
   },
@@ -993,7 +996,7 @@
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "upstreamFile": "test/clj/game/core/rules_test.clj",
     "localFile": "tests/jnet/core-rules.test.ts",
-    "title": "Rezzing a second Caprice Nisei trashes the first",
+    "title": "rezzing a second Caprice Nisei trashes the first",
     "status": "adapted",
     "reason": "Upstream shows an OK confirm before trashing the older unique. This engine trashes at the uniqueness checkpoint (CR 10.3.1d) with no confirm step."
   },
@@ -1001,14 +1004,14 @@
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "upstreamFile": "test/clj/game/core/rules_test.clj",
     "localFile": "tests/jnet/core-rules.test.ts",
-    "title": "Installing Gordian Blade pays its install cost and uses its MU",
+    "title": "installing Gordian Blade pays its install cost and uses its MU",
     "status": "ported"
   },
   "game.core.rules-test/installing-second-region-test": {
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "upstreamFile": "test/clj/game/core/rules_test.clj",
     "localFile": "tests/jnet/core-rules.test.ts",
-    "title": "Installing a second region into a remote trashes the first",
+    "title": "installing a second region into a remote trashes the first",
     "status": "adapted",
     "reason": "Upstream shows an OK confirm before trashing the older region. This engine trashes automatically on install (CR 8.5.6a / region limit). The Lateral Growth / Tranquility Home Grid chain is left for a later board."
   },
@@ -1016,7 +1019,7 @@
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "upstreamFile": "test/clj/game/core/rules_test.clj",
     "localFile": "tests/jnet/core-rules.test.ts",
-    "title": "Installing a second Kati Jones trashes the first",
+    "title": "installing a second Kati Jones trashes the first",
     "status": "adapted",
     "reason": "Upstream shows an OK confirm and credit-counter check on the surviving Kati. This engine trashes the older unique at the uniqueness checkpoint (CR 10.3.1d) with no confirm step."
   },
@@ -1024,7 +1027,7 @@
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
     "upstreamFile": "test/clj/game/core/runs_test.clj",
     "localFile": "tests/jnet/core-runs.test.ts",
-    "title": "A run on empty Archives ends",
+    "title": "a run on empty Archives ends",
     "status": "adapted",
     "reason": "Upstream asserts intermediate :phase labels. This port asserts the run ends with no ice to encounter."
   },

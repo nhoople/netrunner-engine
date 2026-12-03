@@ -142,16 +142,7 @@ const UNOBSERVED: Record<string, string[]> = {
     "9.5.3a.ex1 legal(decline)",
     "9.5.3a.ex1#b legal(imp)",
   ],
-  // The engine deals the starting hands before a driver can set the identity.
-  "rulings-sample-2": [
-    "ayla-bios-rahim-simulant-specialist#1 runner.grip",
-    "ayla-bios-rahim-simulant-specialist#1 runner.stack",
-    "ayla-bios-rahim-simulant-specialist#1 setAside(Ayla)",
-    "ayla-bios-rahim-simulant-specialist#1 runner.grip",
-    "ayla-bios-rahim-simulant-specialist#1 runner.stack",
-    "ayla-bios-rahim-simulant-specialist#1 setAside(Ayla)",
-  ],
-  // No helper hosts a Corp card on a Corp host, and the engine has no such install.
+  // The engine has no Corp install onto Full Immersion RecStudio (area 5).
   "rulings-sample-3": [
     "light-the-fire#3 zone(Full Immersion RecStudio)",
     "light-the-fire#3 zone(PAD Campaign)",
@@ -166,14 +157,8 @@ const UNOBSERVED: Record<string, string[]> = {
     "stavka#1 strength(Stavka)",
     "steelskin-scarring#3 zone(Steelskin Scarring)",
     "steelskin-scarring#3 runner.grip",
-    "tao-salonga-telepresence-magician#2 legal(unrezzed)",
-    "tao-salonga-telepresence-magician#2 legal(wall)",
-    "tao-salonga-telepresence-magician#2 legal(bran)",
-    "tao-salonga-telepresence-magician#2 zone(Brân 1.0)",
-    "tao-salonga-telepresence-magician#2 zone(Ravana 1.0)",
     "whitespace#2 counters(Overclock,credit)",
   ],
-  "jnet-multi-card": ["hb-glacier run.outcome"],
   "jnet-rules": [
     "trash-corp-hosted accessed",
     "trash-corp-hosted zone(Director Haas)",

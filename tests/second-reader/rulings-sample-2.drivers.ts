@@ -17,13 +17,16 @@ import {
   ability,
   accessedSince,
   accessing,
+  atAction,
   atApproach,
   CENTRALS,
   atEncounter,
   breakSubs,
   corpTurnBegins,
   corpWindow,
+  dealGame,
   debug,
+  drive,
   encounterOrOver,
   go,
   handOver,
@@ -464,14 +467,27 @@ export const drivers: Record<string, Driver> = {
   },
 
   "ayla-bios-rahim-simulant-specialist#1": (r) => {
-    const why =
-      "createInitialState deals both starting hands from its own fixed decks before a driver can name Ayla as the identity or build a 45-card stack, so the setup of this position cannot be played";
-    for (const key of ["runner.grip", "runner.stack", "setAside(Ayla)"]) {
-      r.cannotObserve(key, why);
-    }
-    const b = new Board(r, "runner", 5);
-    r.snap("setup", b.s);
-    r.snap("mulligan", b.s);
+    // The engine sets the game up from these decks: a 45-card stack.
+    let s = dealGame(r, {
+      corp: {
+        identityId: "haas-bioroid-engineering-the-future",
+        cards: Array<string>(44).fill("hedge-fund"),
+      },
+      runner: {
+        identityId: "ayla-bios-rahim-simulant-specialist",
+        cards: Array<string>(45).fill("sure-gamble"),
+      },
+    });
+    const observe = (label: string, at: GameState) => {
+      r.fact("runner.stack", at.runner.deck.length, label);
+      r.fact("setAside(Ayla)", (at.runner.setAside ?? []).length, label);
+      r.snap(label, at);
+    };
+    // Set-up is over once the Runner is asked whether to mulligan.
+    s = raw(s, { type: "keep_starting_hand" });
+    observe("setup", s);
+    s = drive(raw(s, { type: "mulligan" }), atAction);
+    observe("mulligan", s);
   },
 
   "ayla-bios-rahim-simulant-specialist#2": (r) => {

@@ -7,7 +7,6 @@
  */
 import { cloneState, legalActions } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
-import { moveCard } from "../../src/state/zones.js";
 import { clearRd } from "../rulings/rulings-helpers.js";
 import { hostCard, putCard } from "../helpers/setup.js";
 import { Board, offered, Report, accessCard } from "./harness.js";
@@ -31,6 +30,7 @@ import {
   sabotage,
   settled,
   spendClicks,
+  stackOf,
   toAccessOf,
   what,
 } from "./driving.js";
@@ -47,12 +47,6 @@ function install(s: GameState, cardId: string, answers: string[] = []) {
   const action = legal(s, "basic_install", cardId, '"installed"');
   if (!action) throw new Error(`no install of ${cardId}: ${what(s)}`);
   return go(raw(s, action), idle, answers, spy);
-}
-
-/** The stack holds exactly these cards, first on top; filler leaves the game. */
-function stackOf(b: Board, defIds: string[]): string[] {
-  for (const id of [...b.s.runner.deck]) moveCard(b.s, id, "removed-from-game");
-  return defIds.map((d) => putCard(b.s, d, "runner:stack").id);
 }
 
 /** Vovô Ozetti rezzed in the root of HQ, an unrezzed Tithe protecting it. */
@@ -80,7 +74,7 @@ function masterwork(r: Report, order: string[]): void {
   const surveyor = b.ice("surveyor", "hq", false);
   b.rig("masterwork-v37");
   b.rig("the-class-act");
-  stackOf(b, Array<string>(10).fill("easy-mark"));
+  stackOf(b, 10, Array<string>(10).fill("easy-mark"));
   // The first Boomerang is installed by the engine, so its ice is chosen.
   const old = putCard(b.s, "boomerang", "runner:grip").id;
   let s = install(b.s, old, [surveyor]);
@@ -201,7 +195,7 @@ export const drivers: Record<string, Driver> = {
       "buffer-drive",
       "aniccam",
     );
-    stackOf(b, []);
+    stackOf(b, 0);
     const [meeting, gamble] = b.heap("hacktivist-meeting", "sure-gamble");
     let s = install(install(b.s, buffer!), aniccam!);
     s = go(
@@ -221,7 +215,7 @@ export const drivers: Record<string, Driver> = {
       again.identity("runner", "maxx-maximum-punk-rock");
       again.rig("buffer-drive");
       again.rig("aniccam");
-      stackOf(again, ["sure-gamble"]);
+      stackOf(again, 1, ["sure-gamble"]);
       again.grip("hacktivist-meeting");
       s = again.s;
     }
@@ -316,10 +310,6 @@ export const drivers: Record<string, Driver> = {
     const [laundry, shutdown] = b.grip("dirty-laundry", "emergency-shutdown");
     b.s.corp.credits = 12;
     b.s.runner.clicks = 6;
-    r.cannotObserve(
-      "run.outcome",
-      "the harness reads a run's outcome from the turn's flags, and this turn has already had a successful run on HQ",
-    );
     const from = b.s.log.length;
     // Desperado first, then Lamprey, each time a run on HQ is successful.
     const onSuccess = ["Desperado", "Lamprey"];
