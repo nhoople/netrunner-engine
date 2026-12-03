@@ -14,6 +14,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { Action } from "../../src/state/types/actions.js";
+import { paused } from "../ability-fire/recorder.js";
 import type { GameState } from "../../src/state/types/game.js";
 import {
   FORMATS,
@@ -30,16 +31,23 @@ interface Played {
   final: GameState;
 }
 
+/**
+ * Plays with ability fire recording paused (tests/ability-fire/recorder.ts):
+ * these games replay what the seeded playouts already record, so counting
+ * them again would move the coverage table when no behavior moved.
+ */
 function play(format: Format, options: PlayoutOptions): Played {
   const actions: Action[] = [];
   let final: GameState | undefined;
-  const result = playout(
-    format,
-    1,
-    PLAYOUT_STEPS,
-    undefined,
-    (_state, action) => actions.push(structuredClone(action)),
-    { ...options, end: (state) => (final = state) },
+  const result = paused(() =>
+    playout(
+      format,
+      1,
+      PLAYOUT_STEPS,
+      undefined,
+      (_state, action) => actions.push(structuredClone(action)),
+      { ...options, end: (state) => (final = state) },
+    ),
   );
   return { result, actions, final: final! };
 }
