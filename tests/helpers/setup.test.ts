@@ -11,8 +11,10 @@ import type { Action, GameState } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { cardsInZone } from "../../src/state/zones.js";
+import { installCorp } from "../../src/actions/installCorp.js";
 import {
   hostCard,
+  installCorpOnHost,
   playToRunnerAction,
   putCard,
   startRunAt,
@@ -280,6 +282,51 @@ const PLAYED: ReadonlyArray<{
     actions: [...passOuter, continueRun, ...sixPasses, continueRun],
   },
 ];
+
+/** A rezzed Corp card alone in a new remote, installed by the engine. */
+function rezzedRemote(s: GameState, defId: string, id: string): void {
+  putCard(s, defId, "corp:hq", { id });
+  const installed = installCorp(
+    s,
+    id,
+    { kind: "new_remote" },
+    { byAbility: true, ignoreInstallCost: true },
+  );
+  if (!installed.ok) throw new Error(installed.error);
+  s.cards[id]!.rezzed = true;
+  s.cards[id]!.faceup = true;
+}
+
+describe("installCorpOnHost installs a Corp card onto a Corp host with the engine's Corp install", () => {
+  it("bioroid ice installed onto a rezzed Awakening Center is hosted on it facedown and unrezzed and leaves HQ, as the engine's install leaves it (CR 1.13.2, 8.5.16b)", () => {
+    const s = board();
+    rezzedRemote(s, "awakening-center", "ac");
+    const hqBefore = [...s.corp.hand];
+    const ice = installCorpOnHost(s, "ravana-1-0", "ac", { id: "ravana" });
+
+    expect(ice.zone).toBe("hosted:ac");
+    expect(ice.hostId).toBe("ac");
+    expect([ice.faceup, ice.rezzed]).toEqual([false, false]);
+    expect(s.cards.ac!.hostedCardIds).toEqual(["ravana"]);
+    expect(s.corp.hand).toEqual(hqBefore);
+    expect(zonesHolding(s, ice.id)).toEqual([]);
+  });
+
+  it("installCorpOnHost refuses a host the engine installs no Corp card onto, and says so: an asset onto Full Immersion RecStudio (filed under area 5), ice that is not a bioroid onto Awakening Center, and a Runner card", () => {
+    const s = board();
+    rezzedRemote(s, "full-immersion-recstudio", "studio");
+    rezzedRemote(s, "awakening-center", "ac");
+    expect(() => installCorpOnHost(s, "pad-campaign", "studio")).toThrow(
+      /no Corp install of PAD Campaign onto Full Immersion RecStudio/,
+    );
+    expect(() => installCorpOnHost(s, "ice-wall", "ac")).toThrow(
+      /no Corp install of Ice Wall onto Awakening Center/,
+    );
+    expect(() => installCorpOnHost(s, "corroder", "ac")).toThrow(/Runner card/);
+    expect(s.cards.studio!.hostedCardIds ?? []).toEqual([]);
+    expect(s.cards.ac!.hostedCardIds ?? []).toEqual([]);
+  });
+});
 
 describe("startRunAt starts a run with the basic run action and walks its steps", () => {
   it.each(PLAYED)(

@@ -45,7 +45,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.10 | Credits | area 15 |  | 25 | 28 | 13 |
 | 1.11 | Clicks | area 11 |  | 32 | 7 | 4 |
 | 1.12 | Objects | area 2 |  | 38 | 44 | 17 |
-| 1.13 | Host, Hosted, and Hosting | area 1 |  | 65 | 50 | 13 |
+| 1.13 | Host, Hosted, and Hosting | area 1 |  | 65 | 51 | 13 |
 | 1.14 | Ownership and Control | area 11 |  | 101 | 62 | 23 |
 | 1.15 | Targets | area 11 |  | 59 | 46 | 22 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 122 | 94 | 36 |
@@ -116,7 +116,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 12 | 13 | 8 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 26 | 17 | 7 |
 | 8.4 | Drawing Cards | area 13 |  | 47 | 26 | 9 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 147 | 106 | 34 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 147 | 107 | 34 |
 | 8.6 | Playing Events and Operations | area 11 |  | 90 | 36 | 7 |
 | 8.7 | Searching for Cards | area 13 |  | 108 | 76 | 22 |
 | 8.8 | Swapping Cards | area 3 |  | 95 | 85 | 9 |

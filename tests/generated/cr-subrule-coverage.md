@@ -34,7 +34,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 |---|---|---|
 | 1.13.1 | 1.13 | tests/debug/invariants.test.ts › hostId naming no card (CR 1.13.1): HOST_MISSING |
 | 1.13.1a | 1.13 | tests/debug/invariants.test.ts › a host that is no longer installed (CR 1.13.1a, 10.3.1g): HOST_NOT_IN_PLAY<br>tests/debug/invariants.test.ts › a host in a score area is allowed (CR 1.13.1a) |
-| 1.13.2 | 1.13 | tests/debug/invariants.test.ts › a card installed onto a host is in one zone (CR 1.13.2)<br>tests/helpers/setup.test.ts › a Runner card installed onto its host keeps its install zone and is hosted, as the engine's install onto Dinosaurus leaves it (CR 1.13.2, 8.5.16b) |
+| 1.13.2 | 1.13 | tests/debug/invariants.test.ts › a card installed onto a host is in one zone (CR 1.13.2)<br>tests/helpers/setup.test.ts › a Runner card installed onto its host keeps its install zone and is hosted, as the engine's install onto Dinosaurus leaves it (CR 1.13.2, 8.5.16b)<br>tests/helpers/setup.test.ts › bioroid ice installed onto a rezzed Awakening Center is hosted on it facedown and unrezzed and leaves HQ, as the engine's install leaves it (CR 1.13.2, 8.5.16b) |
 | 1.13.2a | 1.13 | tests/helpers/setup.test.ts › a card hosted without being installed leaves its zone for its host, the way the engine's hostCard hosts it (CR 1.13.2a, 4.1.7c)<br>tests/printed/sweep-fixes-s1.test.ts › offers only installed Runner cards, not a card Read-Write Share hosts without installing (CR 1.13.2a)<br>tests/printed/sweep-fixes-s1.test.ts › hosts only the programs the Runner chooses, faceup and not installed (CR 1.15.2, 1.13.2a) |
 | 1.13.2b | 1.13 | — |
 | 1.13.2c | 1.13 | — |
@@ -276,7 +276,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 8.5.15a | 8.5 | — |
 | 8.5.16 | 8.5 | — |
 | 8.5.16a | 8.5 | — |
-| 8.5.16b | 8.5 | tests/helpers/setup.test.ts › a Runner card installed onto its host keeps its install zone and is hosted, as the engine's install onto Dinosaurus leaves it (CR 1.13.2, 8.5.16b) |
+| 8.5.16b | 8.5 | tests/helpers/setup.test.ts › a Runner card installed onto its host keeps its install zone and is hosted, as the engine's install onto Dinosaurus leaves it (CR 1.13.2, 8.5.16b)<br>tests/helpers/setup.test.ts › bioroid ice installed onto a rezzed Awakening Center is hosted on it facedown and unrezzed and leaves HQ, as the engine's install leaves it (CR 1.13.2, 8.5.16b) |
 | 8.5.16c | 8.5 | — |
 | 8.5.16d | 8.5 | tests/timing/timing-fixes-rf1.test.ts › Astrolabe's draw waits until the install is complete: after the install cost's checkpoint and the card entering the new server (CR 8.5.16d, 8.5.16e, 9.11.2a.ex1)<br>tests/timing/timing-reaudit.test.ts › runs a checkpoint right after the Runner pays Corroder's install cost, before Corroder is installed (CR 8.5.16d, 10.3.4)<br>tests/timing/timing-reaudit.test.ts › Order of Sol gains 1 credit when the Runner spends their last 5 credits installing Professional Contacts (CR 8.5.16d, 10.3.4) |
 | 8.5.16e | 8.5 | tests/timing/timing-fixes-rf1.test.ts › Astrolabe's draw waits until the install is complete: after the install cost's checkpoint and the card entering the new server (CR 8.5.16d, 8.5.16e, 9.11.2a.ex1) |

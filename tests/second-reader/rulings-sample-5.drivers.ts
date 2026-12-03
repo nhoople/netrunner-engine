@@ -9,9 +9,8 @@
 import { legalActions, seedRng } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import { currentMark } from "../../src/state/keywordsAndCredits/keywords.js";
-import { moveCard } from "../../src/state/zones.js";
-import { optionIds } from "../rulings/rulings-helpers.js";
-import { hostCard, putCard } from "../helpers/setup.js";
+import { optionIds, pick } from "../rulings/rulings-helpers.js";
+import { hostCard, installCorpOnHost, putCard } from "../helpers/setup.js";
 import { Board, hasOption, offered, Report } from "./harness.js";
 import {
   ability,
@@ -34,6 +33,7 @@ import {
   runnerWindow,
   settled,
   spendClicks,
+  stackOf,
   what,
 } from "./driving.js";
 import type { Driver, Hook } from "./driving.js";
@@ -57,31 +57,6 @@ function hosted(r: Report, b: Board, defId: string, hostId: string): string {
   const card = hostCard(b.s, defId, hostId, { installed: true });
   r.ids.set(card.title, card.id);
   return card.id;
-}
-
-/** The stack holds exactly `size` cards, `top` first; filler makes up the rest. */
-function stackOf(
-  r: Report,
-  b: Board,
-  size: number,
-  top: string[] = [],
-): string[] {
-  const ids = top.map((defId, i) => {
-    const card = putCard(b.s, defId, "runner:stack", { index: i });
-    r.ids.set(card.title, card.id);
-    return card.id;
-  });
-  while (b.s.runner.deck.length > size) {
-    // More filler than the case's stack: the extra cards leave the game.
-    moveCard(
-      b.s,
-      b.s.runner.deck[b.s.runner.deck.length - 1]!,
-      "removed-from-game",
-    );
-  }
-  while (b.s.runner.deck.length < size)
-    putCard(b.s, "easy-mark", "runner:stack");
-  return ids;
 }
 
 /**
@@ -187,7 +162,7 @@ function steelskinBuffer(r: Report, bufferFirst: boolean): void {
   const b = new Board(r, "runner", 5);
   b.rig("buffer-drive");
   const [steel] = b.grip("steelskin-scarring");
-  stackOf(r, b, 10);
+  stackOf(b, 10);
   b.ice("anemone", "hq");
   let s = go(run(b.s, "hq"), encounterOrOver);
   let orderAsked = false;
@@ -331,7 +306,7 @@ export const drivers: Record<string, Driver> = {
       "enigma",
     );
     const [jail] = b.grip("jailbreak");
-    stackOf(r, b, 5);
+    stackOf(b, 5);
     const from = b.s.log.length;
     const s = go(playRun(b.s, jail!, "rd"), idle, ["draw2", "draw"], spy);
     r.fact("accessed", accessedSince(s, from));
@@ -351,7 +326,7 @@ export const drivers: Record<string, Driver> = {
       "enigma",
     );
     const [jail] = b.grip("jailbreak");
-    stackOf(r, b, 5);
+    stackOf(b, 5);
     const from = b.s.log.length;
     const s = go(
       playRun(b.s, jail!, "rd"),
@@ -388,7 +363,7 @@ export const drivers: Record<string, Driver> = {
   "steelskin-scarring#1": (r) => {
     const b = new Board(r, "runner", 5);
     const [steel] = b.grip("steelskin-scarring");
-    stackOf(r, b, 10);
+    stackOf(b, 10);
     r.snap(
       "play",
       go(raw(b.s, { type: "play_event", cardId: steel! }), idle, [], spy),
@@ -405,7 +380,7 @@ export const drivers: Record<string, Driver> = {
       "sure-gamble",
       "sure-gamble",
     );
-    stackOf(r, b, 10);
+    stackOf(b, 10);
     let discarded = false;
     const s = corpTurnBegins(
       spendClicks(b.s),
@@ -427,7 +402,7 @@ export const drivers: Record<string, Driver> = {
   "steelskin-scarring#4": (r) => {
     const b = new Board(r, "runner", 5);
     const [labor] = b.grip("labor-rights");
-    stackOf(r, b, 10, ["steelskin-scarring"]);
+    stackOf(b, 10, ["steelskin-scarring"]);
     const gambles = b.heap("sure-gamble", "sure-gamble", "sure-gamble");
     const s = go(
       raw(b.s, { type: "play_event", cardId: labor! }),
@@ -457,7 +432,7 @@ export const drivers: Record<string, Driver> = {
     b.identity("runner", "lat-ethical-freelancer");
     const ship = b.rig("stoneship-chart-room");
     b.grip("sure-gamble", "sure-gamble", "sure-gamble");
-    stackOf(r, b, 10);
+    stackOf(b, 10);
     b.hq(...Array.from({ length: 5 }, () => "hedge-fund"));
     let used = false;
     const s = corpTurnBegins(
@@ -517,20 +492,53 @@ export const drivers: Record<string, Driver> = {
   },
 
   "tao-salonga-telepresence-magician#2": (r) => {
-    const why =
-      "the test setup helpers refuse to host a Corp card on a Corp host (hostCard: 'install it onto its host through the engine'), and the engine has no Corp install onto Awakening Center from a position, so this position cannot be built";
-    for (const key of [
-      "legal(unrezzed)",
-      "legal(wall)",
-      "legal(bran)",
-      "zone(Brân 1.0)",
-      "zone(Ravana 1.0)",
-    ]) {
-      r.cannotObserve(key, why);
-    }
     const b = new Board(r, "runner", 5);
-    for (const label of ["steal", "unrezzed", "wall", "bran"])
-      r.snap(label, b.s);
+    b.identity("runner", "tao-salonga-telepresence-magician");
+    const [center] = b.remote("awakening-center", true);
+    const ravana = b.remember(installCorpOnHost(b.s, "ravana-1-0", center).id);
+    const [, steal] = b.remote("hostile-takeover");
+    const bran = b.ice("bran-1-0", "hq", true);
+    const ansel = b.ice("ansel-1-0", "rd", false);
+    const wall = b.ice("ice-wall", "archives", true);
+    // Steal Hostile Takeover and stop at Tāo Salonga's first pick.
+    const stolen = go(
+      run(b.s, steal),
+      (x) => idle(x) || hasOption(x, "tenma:"),
+      ["accept", "steal"],
+      (x) => {
+        if (x.pendingChoice) debug("tao:", what(x));
+        return undefined;
+      },
+    );
+    r.snap("steal", stolen);
+    // Tāo's ice are picked one at a time (area 3): a swap is offered when
+    // picking either piece first offers the other.
+    const offers = (one: string, other: string): boolean =>
+      [
+        [one, other],
+        [other, one],
+      ].some(
+        ([first, second]) =>
+          hasOption(stolen, `tenma:${first}`) &&
+          hasOption(pick(stolen, `tenma:${first}`), `tenma:${second}`),
+      );
+    r.fact("legal(unrezzed)", offers(ansel, ravana), "unrezzed");
+    r.snap("unrezzed", stolen);
+    r.fact("legal(wall)", offers(wall, ravana), "wall");
+    r.snap("wall", stolen);
+    const canSwap = offers(bran, ravana);
+    r.fact("legal(bran)", canSwap, "bran");
+    const first = hasOption(stolen, `tenma:${bran}`) ? bran : ravana;
+    const s = canSwap
+      ? go(
+          pick(
+            pick(stolen, `tenma:${first}`),
+            `tenma:${first === bran ? ravana : bran}`,
+          ),
+          idle,
+        )
+      : stolen;
+    r.snap("bran", s);
   },
 
   "test-run#1": (r) => testRun(r, true),
@@ -805,7 +813,7 @@ export const drivers: Record<string, Driver> = {
     const b = new Board(r, "runner", 5);
     b.rig("verbal-plasticity");
     b.rig("the-class-act");
-    stackOf(r, b, 10);
+    stackOf(b, 10);
     const s = go(raw(b.s, { type: "basic_draw" }), idle, [], (x) => {
       if (!x.pendingChoice) return undefined;
       debug("choice:", what(x));
@@ -889,7 +897,7 @@ export const drivers: Record<string, Driver> = {
         b.rd("hedge-fund", "hedge-fund", "hedge-fund");
         b.hq("pad-campaign", "pad-campaign");
         b.grip("jailbreak");
-        stackOf(r, b, 5);
+        stackOf(b, 5);
       },
       { start: (s) => playRun(s, r.ids.get("Jailbreak")!, "rd") },
     );
@@ -998,7 +1006,7 @@ export const drivers: Record<string, Driver> = {
     const b = new Board(r, "runner", 5);
     b.s.runner.clicks = 1;
     const [trip] = b.grip("vrcation");
-    stackOf(r, b, 10);
+    stackOf(b, 10);
     const can = offered(b.s, "play_event", trip).length > 0;
     r.fact("legal(play)", can);
     r.snap(
@@ -1042,7 +1050,7 @@ export const drivers: Record<string, Driver> = {
   "wildcat-strike#1": (r) => {
     const b = new Board(r, "runner", 5);
     const [strike] = b.grip("wildcat-strike");
-    stackOf(r, b, 2);
+    stackOf(b, 2);
     let chooser = "nobody";
     let drawOffered = false;
     const s = go(
@@ -1092,7 +1100,7 @@ export const drivers: Record<string, Driver> = {
 function testRun(r: Report, rejig: boolean): void {
   const b = new Board(r, "runner", 5);
   const [test, again] = b.grip("test-run", ...(rejig ? ["rejig"] : []));
-  const [corroder] = stackOf(r, b, 6, ["corroder"]);
+  const [corroder] = stackOf(b, 6, ["corroder"]);
   b.s.config.stopAfterFirstCycle = false;
   let s = go(
     raw(b.s, { type: "play_event", cardId: test! }),

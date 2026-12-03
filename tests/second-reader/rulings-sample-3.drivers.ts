@@ -10,7 +10,7 @@ import { cloneState, legalActions } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import { currentMark } from "../../src/state/keywordsAndCredits/keywords.js";
 import { clearRd, optionIds } from "../rulings/rulings-helpers.js";
-import { hostCard } from "../helpers/setup.js";
+import { hostCard, installCorpOnHost } from "../helpers/setup.js";
 import { Board, hasOption, offered } from "./harness.js";
 import type { Report } from "./harness.js";
 import {
@@ -730,8 +730,19 @@ export const drivers: Record<string, Driver> = {
   },
 
   "light-the-fire#3": (r) => {
-    const why =
-      "the test setup helpers refuse to host a Corp card on a Corp host (hostCard: 'install it onto its host through the engine'), and the engine has no Corp install onto Full Immersion RecStudio, so this position cannot be built";
+    const b = new Board(r, "runner", 5);
+    const [studio] = b.remote("full-immersion-recstudio", true);
+    let refused = "";
+    try {
+      installCorpOnHost(b.s, "pad-campaign", studio);
+    } catch (error) {
+      refused = (error as Error).message;
+    }
+    if (!refused) {
+      throw new Error(
+        "the engine now installs onto Full Immersion RecStudio: build the rest of this position",
+      );
+    }
     for (const key of [
       "zone(Full Immersion RecStudio)",
       "zone(PAD Campaign)",
@@ -739,9 +750,11 @@ export const drivers: Record<string, Driver> = {
       "accessed",
       "runner.score",
     ]) {
-      r.cannotObserve(key, why);
+      r.cannotObserve(
+        key,
+        `${refused} (filed under area 5), so this position cannot be built`,
+      );
     }
-    const b = new Board(r, "runner", 5);
     r.snap("run", b.s);
   },
 

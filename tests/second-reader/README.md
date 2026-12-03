@@ -13,7 +13,7 @@ The reader writes a batch's expectations without opening `src/`, the existing te
 - `../second-reader.test.ts`: runs each driver and compares its observations with the expectations.
 - `differences.json`: every difference found, with `cr-checker`'s verdict.
 - `harness.ts`: the position builder, the standard observations and the comparison.
-- `driving.ts`: how a driver plays a position on (take the obvious step, answer a named choice, carry out a breach, resolve a trace), shared by every drivers file.
+- `driving.ts`: how a driver plays a position on (take the obvious step, answer a named choice, carry out a breach, resolve a trace), shared by every drivers file. It also builds what the `Board` does not: a stack of a given size (`stackOf`) and a new game set up by the engine from named decks (`dealGame`, for an identity that acts during set-up). A Corp card hosted on a Corp card is installed there by the engine with `installCorpOnHost` (`tests/helpers/setup.ts`).
 
 ## Expectation format
 
@@ -68,7 +68,7 @@ A case with `"run": false` has no engine run. Its `skip` says why (for example, 
 | `legal(label)` | Whether the engine offers or accepts the move the step `label` describes |
 | `chooser(label)` | `corp` or `runner`: who makes the choice the step describes |
 | `run.active` | A run is in progress |
-| `run.outcome` | `successful`, `unsuccessful` or `neither`, read after the run ends |
+| `run.outcome` | `successful`, `unsuccessful` or `neither` for the last run that ended, read after it ends; `in-progress` during a run. Each run is read on its own, so a turn with several runs is told apart (the engine's declarations for that run, CR 6.8.4) |
 | `accessed` | Titles of the cards accessed in the breach, in order |
 
 A case may use another key when its `expect` entry explains it in `why`.

@@ -32,6 +32,7 @@ import type { RunState } from "../../src/state/types/run.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { moveCard, zoneIdForHand } from "../../src/state/zones.js";
+import { installCorp } from "../../src/actions/installCorp.js";
 import {
   HQ_RANDOM_CANDIDATE,
   eligibleForRandomAccess,
@@ -121,7 +122,7 @@ export function hostCard(
   const side = getCardDef(defId).side;
   if (options.installed && side !== "runner") {
     throw new Error(
-      `hostCard: ${defId} is a Corp card; install it onto its host through the engine`,
+      `hostCard: ${defId} is a Corp card; install it onto its host through the engine (installCorpOnHost)`,
     );
   }
   if (
@@ -143,6 +144,44 @@ export function hostCard(
   });
   if (card.hostId !== hostId) {
     throw new Error(`hostCard: the engine did not host ${card.id}`);
+  }
+  return card;
+}
+
+/**
+ * Create a Corp card in HQ and install it onto the Corp card `hostId` with
+ * the engine's own Corp install (`installCorp`, CR 8.5.16b), the way an
+ * ability installs it: no click, and no install cost. The engine installs a
+ * Corp card onto a host only as bioroid ice onto Awakening Center, so this
+ * throws for any other host, with the engine's reason (Full Immersion
+ * RecStudio has no Corp install onto it: CR audit area 5); the new card
+ * then stays in HQ. It is facedown and unrezzed on its host, as the engine
+ * leaves it.
+ */
+export function installCorpOnHost(
+  s: GameState,
+  defId: string,
+  hostId: string,
+  options: { id?: string } = {},
+): CardInstance {
+  const host = s.cards[hostId];
+  if (!host) throw new Error(`installCorpOnHost: no host ${hostId}`);
+  if (getCardDef(defId).side !== "corp") {
+    throw new Error(
+      `installCorpOnHost: ${defId} is a Runner card; use hostCard`,
+    );
+  }
+  const card = putCard(s, defId, "corp:hq", { id: options.id });
+  const result = installCorp(
+    s,
+    card.id,
+    { kind: "host_upgrade", hostId },
+    { byAbility: true, ignoreInstallCost: true },
+  );
+  if (!result.ok || card.hostId !== hostId) {
+    throw new Error(
+      `installCorpOnHost: the engine has no Corp install of ${card.title} onto ${host.title}${result.ok ? "" : ` (${result.error})`}`,
+    );
   }
   return card;
 }

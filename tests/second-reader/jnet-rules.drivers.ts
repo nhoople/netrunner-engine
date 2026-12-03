@@ -73,7 +73,7 @@ function install(s: GameState, cardId: string, hostId?: string): GameState {
 
 /** Why a position with a Corp card on a Corp host is not played. */
 const NO_CORP_HOST = (card: string, host: string) =>
-  `the engine offers the Corp no install of ${card} on ${host}, and the setup helper installs only Runner cards onto a host`;
+  `the engine offers the Corp no install of ${card} on ${host} (filed under area 5), and installCorpOnHost installs a Corp card only where the engine does`;
 
 /** The Corp spends every click but the last gaining credits. */
 function corpGainsCredits(s: GameState): GameState {
