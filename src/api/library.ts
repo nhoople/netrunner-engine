@@ -56,6 +56,9 @@ export function createGame(options: CreateGameOptions = {}): GameState {
       stopAfterFirstCycle:
         options.stopAfterFirstCycle ?? state.config.stopAfterFirstCycle,
     };
+    // `log: false` turns the text log off (a host that never reads it); the
+    // setup's starting line stays.
+    if (options.log === false) state.config.log = false;
     if (options.seed !== undefined) seedRng(state, options.seed);
     return state;
   }
@@ -63,6 +66,7 @@ export function createGame(options: CreateGameOptions = {}): GameState {
     agendaPointsToWin: options.agendaPointsToWin ?? 7,
     stopAfterFirstCycle: options.stopAfterFirstCycle ?? false,
     seed: options.seed,
+    log: options.log,
   });
 }
 

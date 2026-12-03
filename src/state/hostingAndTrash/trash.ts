@@ -405,7 +405,7 @@ function trashByCheckpoint(
   cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== id);
   placeInDiscardPile(state, card, faceup);
   state.activeOrder = (state.activeOrder ?? []).filter((x) => x !== id);
-  state.log.push(`${card.title} trashed${why} (CR ${cite.number}).`);
+  log(state, `${card.title} trashed${why} (CR ${cite.number}).`);
   if (wasInstalled) {
     recomputeRunnerLink(state);
     recomputeRunnerMaxHandSize(state);

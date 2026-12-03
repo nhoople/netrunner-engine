@@ -57,7 +57,8 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
       refreshHqHandCandidate(s);
       const cands = s.run!.accessCandidates;
       if (cands.length === 0 || accessLimitEndsBreach(s)) {
-        s.log.push(
+        log(
+          s,
           cands.length === 0
             ? "No access candidates — empty server breach completes."
             : "Access remaining is 0 — breach completes.",
@@ -94,7 +95,8 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           const n = accessed.onAccessGiveTags!;
           s.runner.tags += n;
           s.turn.tagsGivenThisTurn += n;
-          s.log.push(
+          log(
+            s,
             `${accessed.title} — Runner takes ${n} tag(s) on access → ${s.runner.tags}.`,
           );
         }
@@ -194,7 +196,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           }
         }
         if (s.run) s.run.accessingCardId = null;
-        s.log.push(`Access complete (CR 7.2.4 / appendix 11.6_4).`);
+        log(s, `Access complete (CR 7.2.4 / appendix 11.6_4).`);
       },
     },
   ),
@@ -240,7 +242,8 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         run.mercuryBreachOffered = false;
         run.twinningBreachResolved = false;
         run.heliamphoraHostInsteadUsedThisBreach = false;
-        s.log.push(
+        log(
+          s,
           `Queued breach of ${next.server} begins${
             next.cannotAccessRoot ? " (cannot access root)" : ""
           }.`,
@@ -283,12 +286,11 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           }
           run.skipOnEncounterOnce = true;
           run.phase = "encounter";
-          s.log.push(
-            `Resume encounter with ${parent.title} after nested breach.`,
-          );
+          log(s, `Resume encounter with ${parent.title} after nested breach.`);
           return "run.encounterPaw";
         }
-        s.log.push(
+        log(
+          s,
           `Cannot resume encounter — ${parent?.title ?? parentId} no longer rezzed.`,
         );
         return "run.passIcePaw";
@@ -319,7 +321,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
             trashCard(s, kitsuneId, { by: "corp" });
           }
         }
-        s.log.push(`Breach complete (appendix 11.5_7).`);
+        log(s, `Breach complete (appendix 11.5_7).`);
         breachCreditGain(s);
         // Aumakua: finish breach with no steal/trash → place virus.
         if (s.run && !s.run.breachStoleOrTrashed) {
@@ -328,7 +330,8 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
             if (!card?.placeVirusCounterOnFinishBreachIfNoStealOrTrash)
               continue;
             card.virusCounters = (card.virusCounters ?? 0) + 1;
-            s.log.push(
+            log(
+              s,
               `${card.title} — place 1 virus (finish breach, no steal/trash) → ${card.virusCounters}.`,
             );
           }

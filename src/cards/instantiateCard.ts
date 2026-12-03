@@ -3,9 +3,30 @@ import type { CardInstance } from "../state/types/card.js";
 import { getCardDef } from "./load.js";
 import { copyOptionalCardFields } from "./copyOptionalCardFields.js";
 
-/** Instantiate a card from its data definition. */
-
+/**
+ * Instantiate a card from its data definition. A field the card's data
+ * leaves empty is left off the card rather than set to `undefined`: a card
+ * defines about 640 optional fields and uses few, and every copy of the state
+ * walks each one. Code reads a field's value, never whether the key is there.
+ */
 export function instantiateCard(
+  defId: string,
+  instanceId: string,
+  zone: CardInstance["zone"],
+): CardInstance {
+  const full = instantiateCardWithEmptyFields(defId, instanceId, zone);
+  // A new object rather than `delete`, which would slow every later read.
+  return Object.fromEntries(
+    Object.entries(full).filter(([, value]) => value !== undefined),
+  ) as unknown as CardInstance;
+}
+
+/**
+ * The card `instantiateCard` builds, with every empty field present as
+ * `undefined`. For `applyCardDef`, which must clear what the old definition
+ * set, and for the test that proves leaving them off changes no result.
+ */
+export function instantiateCardWithEmptyFields(
   defId: string,
   instanceId: string,
   zone: CardInstance["zone"],

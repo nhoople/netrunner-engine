@@ -288,7 +288,8 @@ export function noteOpenTurnBeginWaiting(state: GameState): void {
   const title = openId ? state.cards[openId]?.title : undefined;
   if (!title) return;
   const noun = waiting === 1 ? "ability waits" : "abilities wait";
-  state.log.push(
+  log(
+    state,
     `${title}'s turn-begin ability is open; ${waiting} later turn-begin ${noun} (CR ${CR.conditionCheckedWhenResolving.number}).`,
   );
 }
@@ -324,7 +325,8 @@ export function encounterEndsEarly(s: GameState): boolean {
   if (!enc) return true;
   const ice = s.cards[enc.iceId];
   if (enc.iceUninstalled) {
-    s.log.push(
+    log(
+      s,
       `${ice?.title ?? "The encountered ice"} was uninstalled — the encounter ends and the Runner passes its position (CR ${CR.uninstallIceDuringRun.number}, ${CR.encounteredIceLeaves.number}).`,
     );
     return true;
@@ -332,7 +334,8 @@ export function encounterEndsEarly(s: GameState): boolean {
   const installed =
     Boolean(ice) && (ice!.zone.endsWith(":ice") || Boolean(ice!.hostId));
   if (installed && !ice!.rezzed) {
-    s.log.push(
+    log(
+      s,
       `${ice!.title} was derezzed — the encounter ends (CR ${CR.encounteredIceLeaves.number}).`,
     );
     return true;
@@ -697,7 +700,8 @@ export function noteChumEncounterEndedByRunEnd(s: GameState): void {
     independentOfSource: true,
     payload: { kind: "chum_net_damage", amount },
   });
-  s.log.push(
+  log(
+    s,
     `Chum — ${amount} net damage becomes pending for the Run Ends Phase (CR ${CR.runEndsCondition.number}).`,
   );
 }

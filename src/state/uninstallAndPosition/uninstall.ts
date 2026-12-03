@@ -248,7 +248,8 @@ export function ceaseVacantPositions(state: GameState): number {
     server.ice.forEach((id, index) => {
       if (state.cards[id] != null || runnerPos === index) return;
       gone.push(index);
-      state.log.push(
+      log(
+        state,
         `Position ${index} on ${server.id} ceased to exist (CR ${CR.checkpointVacantPosition.number}).`,
       );
     });

@@ -29,6 +29,7 @@ import { unhostCard } from "../../state/hostingAndTrash/host.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { CR } from "../labels.js";
 import type { TimingStepDef } from "../graph.js";
+import { log } from "../../state/setupAndEnd/createGame.js";
 
 export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
   // --- Runner turn (appendix 11.3) ---
@@ -62,7 +63,8 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         allotted = Math.max(0, allotted);
         s.runner.clicks = allotted;
-        s.log.push(
+        log(
+          s,
           `Runner gains ${allotted} clicks (CR 1.11.2b / appendix 11.3_1_a). No draw phase (CR 5.3.3).`,
         );
       },
@@ -114,7 +116,7 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         s.turn.runnerTurnBegan = true;
         onRunnerTurnBegan(s);
-        s.log.push(`Runner turn begins (appendix 11.3_1_d).`);
+        log(s, `Runner turn begins (appendix 11.3_1_d).`);
         s.turn.leveragePreventRunnerDamage = false;
         s.turn.tlmDedicatedNeuralNetUsedThisTurn = false;
         // Security Testing: the Runner may choose a server. The choice lasts
@@ -306,7 +308,7 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           const card = s.cards[id];
           if (!card.returnToGripAtDiscardPhase) continue;
           uninstallCard(s, id, "hand");
-          s.log.push(`${card.title} — return to grip (discard phase).`);
+          log(s, `${card.title} — return to grip (discard phase).`);
         }
         // Kabonesa Wu: RFG tracked installs still installed at turn end.
         const kabonesaTracked = s.turn.dtwnKabonesaTrackedInstallIds ?? [];
@@ -314,9 +316,7 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           if (!s.runner.installed.includes(id)) continue;
           const card = s.cards[id];
           uninstallCard(s, id, "removed-from-game");
-          s.log.push(
-            `Kabonesa Wu — remove ${card?.title ?? id} from the game.`,
-          );
+          log(s, `Kabonesa Wu — remove ${card?.title ?? id} from the game.`);
         }
         s.turn.dtwnKabonesaTrackedInstallIds = [];
       },
@@ -365,7 +365,7 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           const n = card?.drawAtTurnEndIfGripBelowMaxHandSize ?? 0;
           if (n <= 0) continue;
           if (s.runner.hand.length >= computeRunnerMaxHandSize(s)) continue;
-          s.log.push(`${card!.title} — draw ${n} (grip below max hand size).`);
+          log(s, `${card!.title} — draw ${n} (grip below max hand size).`);
           evalEffect(
             { state: s, sourceId: id },
             { op: "do", action: { kind: "draw", side: "runner", amount: n } },
@@ -377,9 +377,7 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           const card = s.cards[id];
           if (!card?.bounceToStackAtTurnEnd) continue;
           card.bounceToStackAtTurnEnd = false;
-          s.log.push(
-            `${card.title} returns to the stack at the end of the turn.`,
-          );
+          log(s, `${card.title} returns to the stack at the end of the turn.`);
           // Nanuq goes to the removed-from-game zone instead (CR 9.1.8g).
           uninstallCard(s, id, "deck-top");
         }
@@ -419,9 +417,7 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
             if (!hosted || hosted.type !== "program") continue;
             unhostCard(s, hosted.id);
             trashCard(s, hid);
-            s.log.push(
-              `${host.title} — trash hosted ${hosted.title} at turn end.`,
-            );
+            log(s, `${host.title} — trash hosted ${hosted.title} at turn end.`);
           }
         }
 
@@ -445,7 +441,8 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         const delayedTags = s.turn.delayedTurnEndTags;
         s.turn.delayedTurnEndTags = [];
         for (const pending of delayedTags) {
-          s.log.push(
+          log(
+            s,
             `${pending.title}'s delayed ability resolves; take 1 tag (CR ${CR.delayedAbilityOnce.number}).`,
           );
           noteInlineConditional(s, {
@@ -497,7 +494,7 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           const c = s.cards[id];
           if (!c?.rezzed) continue;
           c.rezzed = false;
-          s.log.push(`Sensor Net Activation — derez ${c.title} at turn end.`);
+          log(s, `Sensor Net Activation — derez ${c.title} at turn end.`);
         }
         sweepDerezAtAnyTurnEnd(s);
         // Mark, temporary subtypes, and this turn's strength last until the
@@ -524,7 +521,8 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         if ((s.pendingExtraRunnerTurns ?? 0) > 0) {
           s.pendingExtraRunnerTurns -= 1;
           s.activeSide = "runner";
-          s.log.push(
+          log(
+            s,
             `Encore — additional Runner turn begins (${s.pendingExtraRunnerTurns} remaining queued).`,
           );
           return;
@@ -533,11 +531,12 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         s.activeSide = "corp";
         if (s.config.stopAfterFirstCycle && !s.winner) {
           s.done = true;
-          s.log.push(
+          log(
+            s,
             `Vertical slice complete — returning to Corp would be turn ${s.turnNumber}`,
           );
         } else {
-          s.log.push(`Corp turn ${s.turnNumber} begins.`);
+          log(s, `Corp turn ${s.turnNumber} begins.`);
         }
       },
     },

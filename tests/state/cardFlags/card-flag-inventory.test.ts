@@ -722,8 +722,10 @@ function buildInventory(): Inventory {
 
   // Readers: CardDef members, and the CardInstance members the loader copies them to.
   // A def field the loader never names is spread or cloned onto the same name.
+  // `instantiateCard` only leaves the empty fields off what
+  // `instantiateCardWithEmptyFields` copies (TL-log-off).
   const loaderCopy = [
-    findFunction(instantiateSf, "instantiateCard"),
+    findFunction(instantiateSf, "instantiateCardWithEmptyFields"),
     findFunction(copySf, "copyOptionalCardFields"),
   ];
   const targets = instanceTargets(loaderCopy);
@@ -806,6 +808,7 @@ function buildInventory(): Inventory {
   // The loader's own copy from CardDef to CardInstance is the mapping, not a read.
   const skip = new Set<ts.Node>([
     ...loaderCopy,
+    findFunction(instantiateSf, "instantiateCard"),
     findFunction(loadSf, "applyCardDef"),
   ]);
   const cardKeys = new Set<string>();

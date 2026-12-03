@@ -138,6 +138,7 @@ import {
   markSuccessfulRunServer,
   markRunBegin,
 } from "./checkpointRunMarks.js";
+import { log } from "../state/setupAndEnd/createGame.js";
 
 export function pushCheckpoint(
   state: GameState,
@@ -154,7 +155,8 @@ export function pushCheckpoint(
     openedBy,
   };
   state.checkpoints.push(frame);
-  state.log.push(
+  log(
+    state,
     `Checkpoint open [${kind}] ${label} (${cites.map((c) => c.number).join(", ")}) ← ${openedBy}`,
   );
   return frame;
@@ -167,11 +169,13 @@ export function popCheckpoint(
   const frame = state.checkpoints.pop() ?? null;
   if (!frame) return null;
   if (expectedId && frame.id !== expectedId) {
-    state.log.push(
+    log(
+      state,
       `Checkpoint mismatch: expected ${expectedId}, closed ${frame.id}`,
     );
   }
-  state.log.push(
+  log(
+    state,
     `Checkpoint close [${frame.kind}] ${frame.label} (${frame.cites.map((c) => c.number).join(", ")})`,
   );
   return frame;
@@ -279,7 +283,8 @@ function settleBlackguardExposes(state: GameState, diff: CheckpointDiff): void {
       payload: { kind: "blackguard_force_rez", targetId },
     });
   }
-  state.log.push(
+  log(
+    state,
     `${title} — ${exposed.length} instances become pending (CR ${CR.conditionMetMultipleTimes.number}).`,
   );
 }
@@ -291,18 +296,19 @@ function resolveBlackguardPendingInstance(
 ): void {
   const card = state.cards[targetId];
   if (!card || card.rezzed) {
-    state.log.push(`${title} — ${card?.title ?? targetId} is already rezzed.`);
+    log(state, `${title} — ${card?.title ?? targetId} is already rezzed.`);
     return;
   }
   const cost = card.rezCost ?? card.installCost ?? 0;
   if (cost < 0 || state.corp.credits < cost) {
-    state.log.push(`${title} — Corp cannot rez ${card.title} (need ${cost}¢).`);
+    log(state, `${title} — Corp cannot rez ${card.title} (need ${cost}¢).`);
     return;
   }
   state.corp.credits -= cost;
   card.rezzed = true;
   card.faceup = true;
-  state.log.push(
+  log(
+    state,
     `${title} — Corp must rez ${card.title} for ${cost}¢ (CR ${CR.conditionMetMultipleTimes.number}).`,
   );
 }
@@ -412,11 +418,13 @@ function markConditionalAbilities(state: GameState): void {
   state.turn.checkpointNewlyMarkedPendingIds =
     newlyMarked.length > 0 ? newlyMarked : undefined;
   if (newlyMarked.length === 0) {
-    state.log.push(
+    log(
+      state,
       `Conditional abilities checked (CR ${CR.checkpointConditionalAbilities.number}); none marked pending.`,
     );
   } else {
-    state.log.push(
+    log(
+      state,
       `Conditional abilities checked (CR ${CR.checkpointConditionalAbilities.number}); ${newlyMarked.length} marked pending (CR ${CR.pendingInstances.number}).`,
     );
   }
@@ -442,7 +450,8 @@ function closeCheckpointReactionWindow(
       (p): p is NonNullable<typeof p> => Boolean(p) && p!.status === "pending",
     );
   if (pending.length === 0) {
-    state.log.push(
+    log(
+      state,
       `Reaction window checked (CR ${CR.checkpointReaction.number}); none marked pending, so it stays closed.`,
     );
     return;
@@ -465,7 +474,8 @@ function closeCheckpointReactionWindow(
   if (blackguardCount > 0) {
     notes.push(`Blackguard has ${blackguardCount} instances pending`);
   }
-  state.log.push(
+  log(
+    state,
     notes.length > 0
       ? `Reaction window (CR ${CR.checkpointReaction.number}); ${notes.join("; ")}.`
       : `Reaction window (CR ${CR.checkpointReaction.number}).`,
@@ -543,7 +553,8 @@ function closeCheckpointReactionWindow(
     if (inst.payload?.kind === "reveal_drawn_card") {
       const drawn = state.cards[inst.payload.cardId];
       const source = state.cards[inst.sourceId];
-      state.log.push(
+      log(
+        state,
         `${source?.title ?? "Find the Truth"} — reveal drawn card: ${drawn?.title ?? inst.payload.cardId}.`,
       );
     }
@@ -598,11 +609,13 @@ export function declareRootEntry(
     ) {
       run.randomAccessLimit += 1;
     }
-    state.log.push(
+    log(
+      state,
       `The Runner adds the card that entered the root as a candidate for access (CR ${cite}).`,
     );
   } else {
-    state.log.push(
+    log(
+      state,
       `The Runner does not add the card that entered the root as a candidate for access (CR ${cite}).`,
     );
   }
@@ -920,7 +933,7 @@ export function withCostCheckpoint(
   pay: () => void,
 ): void {
   pay();
-  state.log.push(`Cost paid (${openedBy}) (CR ${CR.costCheckpoint.number}).`);
+  log(state, `Cost paid (${openedBy}) (CR ${CR.costCheckpoint.number}).`);
   occurCheckpoint(
     state,
     "cost",
@@ -940,7 +953,8 @@ export function addRestriction(
   source: string,
 ): void {
   state.restrictions.push({ forbid, cite, source });
-  state.log.push(
+  log(
+    state,
     `Cannot ${forbid} (CR ${cite.number} / ${CR.cannotPrecedence.number}) from ${source}`,
   );
 }

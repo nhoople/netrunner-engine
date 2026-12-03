@@ -8,6 +8,7 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { run, SNITCH_EXPOSE } from "./stepHelpers.js";
 import { CR } from "../labels.js";
 import type { TimingStepDef } from "../graph.js";
+import { log } from "../../state/setupAndEnd/createGame.js";
 
 export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
   "run.approachIce": run(
@@ -26,7 +27,8 @@ export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         const ice = s.cards[iceId];
         runState.phase = "approach_ice";
         runState.approachedIceUninstalled = false;
-        s.log.push(
+        log(
+          s,
           `Approach ice ${ice.title} at position ${runState.position} (appendix 11.4_2_a / CR 6.4.1).`,
         );
         noteApproachIce(s, iceId);
@@ -134,7 +136,8 @@ export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
       // position it had occupied (CR 8.5.10, 6.2.7a).
       if (runState.approachedIceUninstalled) {
         runState.approachedIceUninstalled = false;
-        s.log.push(
+        log(
+          s,
           `The approached ice was uninstalled — the approach ends and the Runner passes its position (CR ${CR.uninstallIceDuringRun.number}, ${CR.approachedIceLeaves.number}).`,
         );
         if (runState.forceEncounterIceId) {
@@ -150,7 +153,7 @@ export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
       if (s.cards[iceId].rezzed) {
         return "run.encounter";
       }
-      s.log.push(`Ice unrezzed — skip encounter (appendix 11.4_2_c_ii).`);
+      log(s, `Ice unrezzed — skip encounter (appendix 11.4_2_c_ii).`);
       return "run.movement";
     },
   ),

@@ -29,6 +29,7 @@ import { ceaseVacantPositions } from "../state/uninstallAndPosition/uninstall.js
 import { getCardDef } from "../cards/load.js";
 import { returnHostedIdentityToOutsideGame } from "../state/setupAndEnd/additionalIdentities.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import { log } from "../state/setupAndEnd/createGame.js";
 
 /**
  * CR 10.3.1j. Queue cards that entered the breached root since the previous
@@ -87,12 +88,14 @@ export function removeExpiredDurationAbilities(state: GameState): void {
     untilCheckpoint: true,
   });
   if (removed === 0) {
-    state.log.push(
+    log(
+      state,
       `Duration abilities checked (CR ${CR.checkpointDurationAbilities.number}); none removed.`,
     );
     return;
   }
-  state.log.push(
+  log(
+    state,
     `Duration abilities checked (CR ${CR.checkpointDurationAbilities.number}); ${removed} removed.`,
   );
 }
@@ -109,7 +112,8 @@ export function checkAgendaPointWin(state: GameState): void {
     checkWinConditions(state);
     return;
   }
-  state.log.push(
+  log(
+    state,
     `Agenda points checked (CR ${CR.checkpointAgendaPoints.number}); neither player has ${need}.`,
   );
 }
@@ -139,7 +143,8 @@ export function checkUniqueness(state: GameState): void {
     markOlderCopies(consoles, trashIds);
   }
   if (trashIds.size === 0) {
-    state.log.push(
+    log(
+      state,
       `Uniqueness checked (CR ${CR.checkpointUniqueness.number}); nothing trashed.`,
     );
     return;
@@ -179,13 +184,15 @@ export function checkCardRestrictions(state: GameState): boolean {
   const plans = restrictionPlans(state);
   if (plans.length === 0) {
     if (used > limit || remoteLimitBroken(state)) {
-      state.log.push(
+      log(
+        state,
         `Card restrictions checked (CR ${cite}); a restriction is broken and no set was chosen.`,
       );
       return false;
     }
     if (forbidden === 0) {
-      state.log.push(
+      log(
+        state,
         `Card restrictions checked (CR ${cite}); memory ${used} of ${limit}; nothing trashed.`,
       );
     }
@@ -196,7 +203,8 @@ export function checkCardRestrictions(state: GameState): boolean {
     return false;
   }
   if (state.pendingChoice) {
-    state.log.push(
+    log(
+      state,
       `Card restrictions checked (CR ${cite}); a restriction is broken and the open choice comes first.`,
     );
     return false;
@@ -216,7 +224,8 @@ export function checkCardRestrictions(state: GameState): boolean {
     })),
   });
   const who = both ? "active player" : chooser === "runner" ? "Runner" : "Corp";
-  state.log.push(
+  log(
+    state,
     `Card restrictions checked (CR ${cite}); the ${who} chooses which set to trash.`,
   );
   return true;
@@ -244,12 +253,14 @@ export function checkHostedOnAgenda(state: GameState): void {
     clearDiscardPileCounters(agenda);
   }
   if (trashed === 0) {
-    state.log.push(
+    log(
+      state,
       `Hosted on agendas checked (CR ${CR.checkpointHostedOnAgenda.number}); nothing trashed.`,
     );
     return;
   }
-  state.log.push(
+  log(
+    state,
     `Hosted on agendas checked (CR ${CR.checkpointHostedOnAgenda.number}); ${trashed} trashed.`,
   );
 }
@@ -270,7 +281,8 @@ export function checkHostedOnUninstalled(state: GameState): void {
   }
   state.turn.hostsUninstalled = undefined;
   if (trashed === 0) {
-    state.log.push(
+    log(
+      state,
       `Hosted on uninstalled cards checked (CR ${CR.checkpointHostedOnUninstalled.number}); nothing trashed.`,
     );
   }
@@ -291,14 +303,16 @@ export function checkRemoteServers(state: GameState): void {
       server.root.length === 0,
   );
   if (empty.length === 0) {
-    state.log.push(
+    log(
+      state,
       `Remote servers checked (CR ${CR.checkpointRemoteServer.number}); none ceased to exist.`,
     );
     return;
   }
   for (const server of empty) {
     delete state.servers[server.id];
-    state.log.push(
+    log(
+      state,
       `${server.id} ceased to exist (CR ${CR.checkpointRemoteServer.number}).`,
     );
     if (state.run?.attackedServerId === server.id)
@@ -311,13 +325,15 @@ function noteAttackedServerCeased(state: GameState): void {
   if (!run) return;
   if (state.priorityStack.length > 0) {
     run.endAfterPaidAbilityWindow = true;
-    state.log.push(
+    log(
+      state,
       `Run on ${run.attackedServerId} ends when the paid ability window closes (CR ${CR.remoteCease.number}).`,
     );
     return;
   }
   run.endedTheRun = true;
-  state.log.push(
+  log(
+    state,
     `Run ends because ${run.attackedServerId} ceased to exist (CR ${CR.remoteCease.number}).`,
   );
 }
@@ -330,7 +346,8 @@ function noteAttackedServerCeased(state: GameState): void {
 export function checkVacantPositions(state: GameState): void {
   const ceased = ceaseVacantPositions(state);
   if (ceased === 0) {
-    state.log.push(
+    log(
+      state,
       `Vacant positions checked (CR ${CR.checkpointVacantPosition.number}); none ceased to exist.`,
     );
   }
@@ -384,7 +401,8 @@ export function offerRootEntry(state: GameState, ids: string[]): void {
       },
     ],
   });
-  state.log.push(
+  log(
+    state,
     `The Runner declares whether the card that entered the root becomes a candidate (CR ${cite}).`,
   );
 }
@@ -395,20 +413,23 @@ export function checkCardsEnteringRootDuringBreach(state: GameState): void {
   const entered = run?.cardsEnteredRootSinceCheckpoint ?? [];
   if (run) run.cardsEnteredRootSinceCheckpoint = [];
   if (state.timing.structure !== "breach" || !run) {
-    state.log.push(
+    log(
+      state,
       `Cards entering a root during a breach checked (CR ${cite}); no breach is open, so the Runner declares no new candidate.`,
     );
     return;
   }
   if (entered.length === 0) {
-    state.log.push(
+    log(
+      state,
       `Cards entering a root during a breach checked (CR ${cite}); no card entered the root, so the Runner declares no new candidate.`,
     );
     return;
   }
   if (state.pendingChoice) {
     run.cardsEnteredRootSinceCheckpoint = entered;
-    state.log.push(
+    log(
+      state,
       `Cards entering a root during a breach checked (CR ${cite}); the declaration waits for the open choice.`,
     );
     return;
@@ -433,12 +454,14 @@ export function checkDiscardPileCards(state: GameState): void {
     card.strength = printed.strength;
     card.convertedInto = undefined;
     restored += 1;
-    state.log.push(
+    log(
+      state,
       `${card.title} returns to its printed characteristics (CR ${CR.checkpointDiscardPileCards.number}).`,
     );
   }
   if (restored === 0) {
-    state.log.push(
+    log(
+      state,
       `Discard pile cards checked (CR ${CR.checkpointDiscardPileCards.number}); nothing returns to its printed characteristics.`,
     );
   }
@@ -461,12 +484,14 @@ export function checkDiscardPileCounters(state: GameState): void {
     clearDiscardPileCounters(card);
   }
   if (returned === 0) {
-    state.log.push(
+    log(
+      state,
       `Discard pile counters checked (CR ${CR.checkpointDiscardPileCounters.number}); no counter returns to the bank.`,
     );
     return;
   }
-  state.log.push(
+  log(
+    state,
     `Discard pile counters checked (CR ${CR.checkpointDiscardPileCounters.number}); ${returned} return to the bank.`,
   );
 }
