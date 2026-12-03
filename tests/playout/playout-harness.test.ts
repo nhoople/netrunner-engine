@@ -131,6 +131,7 @@ describe("playout replay", () => {
       seed: 99,
       steps: 10,
       finished: false,
+      winReason: null,
       failures: [{ code: "REFUSED", step: 4, detail: "x" }],
     };
     expect(compareWithSeeds(result, [])).toHaveLength(1);
@@ -154,6 +155,7 @@ describe("playout replay", () => {
       seed,
       steps: 200,
       finished: false,
+      winReason: null,
       failures: codes.map(([code, step]) => ({ code, step, detail: "d" })),
     });
     const entry = (deckSeed: number, code: string, step: number) => ({

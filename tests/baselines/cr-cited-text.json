@@ -28,6 +28,7 @@
     "1.6.6": "Each player draws 5 cards from the top of their deck to form their starting hand.",
     "1.6.6a": "After drawing starting hands, the Corp may choose to take a mulligan; then, the Runner may choose to take a mulligan. To take a mulligan, the player shuffles their starting hand back into their deck, then draws a new starting hand. They must keep the second hand as their starting hand.",
     "1.6.7a": "If the Corp's identity has an ability with instructions for \"before taking your first turn,\" the Corp resolves that ability immediately before taking their first turn, and thus before the game starts.",
+    "1.7": "Ending the Game",
     "1.7.1": "The game ends when a player meets one of their win conditions.",
     "1.7.2": "Each player has two possible win conditions available.",
     "1.7.2a": "Either player can win by collecting agenda points in their score area (usually done by scoring or stealing agendas; see section 1.17). A player with a score of 7 or more wins the game.",
