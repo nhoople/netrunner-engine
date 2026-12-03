@@ -498,20 +498,12 @@ export function applyDamageAndPreventionKinds(
         log(state, `Tracker — already running.`);
         return { ok: true };
       }
-      state.run = {
-        attackedServerId: serverId,
-        phase: "initiation",
-        position: null,
-        successful: null,
-        accessedCardIds: [],
-        accessCandidates: [],
-        randomAccessLimit: null,
-        endedTheRun: false,
-        cannotJackOut: false,
-        encounter: null,
-        accessingCardId: null,
-        runSourceId: sourceId,
-        quTrackerPreventFirstSubroutine: true,
+      // The run goes through the run procedure, which checks the server
+      // may be run (CR 6.3.2a) and its costs (CR 6.3.2b).
+      state.pendingStartRun = {
+        sourceId,
+        serverId,
+        preventFirstSubroutine: true,
       };
       log(
         state,

@@ -10,7 +10,10 @@ import {
   serverHostingCard,
   evalEffect,
 } from "../../effects/eval.js";
-import { noteEncounterEndIfRezzed } from "../../state/run/encounterEndHooks.js";
+import {
+  noteEncounterEndIfRezzed,
+  noteRunHooks,
+} from "../../state/run/runHooks.js";
 import { syncSubroutinesFromRecords } from "../../effects/abilityRecord.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { agendaPointsFor } from "../../state/turnAndActions/scoring.js";
@@ -18,14 +21,6 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../labels.js";
 import { syncCorpHandSizeSubroutines } from "../../state/continuous/handSizeSubroutines.js";
 import { syncNextSubtypeEtrSubs } from "../../state/counters/powerCounters.js";
-import {
-  noteEncounterRezzedAfterApproach,
-  noteHostEncounter,
-} from "../../state/run/hostEncounterHooks.js";
-import {
-  noteEncounterAnyIceOncePerTurn,
-  noteCompileFirstEncounter,
-} from "../../state/run/encounterAbilityHooks.js";
 import { noteEncounterIce } from "../../state/cardFlags/cardDeclarations.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import {
@@ -56,7 +51,6 @@ import {
   securityNexusTraceOffered,
   resolvePendingOnEncounter,
 } from "../../state/run/onEncounter.js";
-import { noteFirstEncounterEachRun } from "../../state/run/firstEncounterPassHooks.js";
 import {
   run,
   encounterEndsEarly,
@@ -73,6 +67,7 @@ import {
 } from "../subroutineOrder.js";
 import { armNestedBreachIfPending } from "../../state/access/access.js";
 import type { TimingStepDef } from "../graph.js";
+import { encounterIce } from "../../state/run/run.js";
 
 export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
   "run.encounter": run(
@@ -103,6 +98,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.forceEncounterIceId = undefined;
         }
         const ice = s.cards[iceId];
+        encounterIce(s, iceId);
         // Inazuma: jack-out ban lifts when this encounter begins.
         if (runState.clearCannotJackOutOnNextEncounterBegin) {
           runState.clearCannotJackOutOnNextEncounterBegin = false;
@@ -425,7 +421,6 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           syncSubroutinesFromRecords(ice);
         }
         const subs = ice.subroutines ?? [];
-        runState.phase = "encounter";
         if (!runState.encounter) {
           if (ice.dynamicEtrSubroutineCountFromCorpAgendaPoints) {
             if (!ice.baseSubroutines) {
@@ -453,21 +448,14 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           if (ice.dynamicEtrSubroutineCountFromRezzedIceSubtype) {
             syncNextSubtypeEtrSubs(s, iceId);
           }
-          if (
-            s.run?.iceRezzedDuringApproachId === iceId &&
-            s.cards[s.runner.identityId]?.onEncounterRezzedAfterApproach
-          ) {
-            noteEncounterRezzedAfterApproach(s);
-          }
           grantTldrSubroutineCopies(s, iceId);
           runState.encounter = {
             iceId,
             broken: (ice.subroutines ?? subs).map(() => false),
           };
-          noteEncounterAnyIceOncePerTurn(s);
-          if (s.run?.encounter?.iceId)
-            noteEncounterIce(s, s.run.encounter.iceId);
-          noteCompileFirstEncounter(s);
+          // Encounter ice (CR 6.9.3a): note its hooks for 10.3.1a.
+          noteRunHooks(s, "encounter_ice", { iceId });
+          noteEncounterIce(s, iceId);
           if (
             (s.turn.encounterAbilityPending ?? []).length > 0 ||
             (s.turn.inlineConditionalPending ?? []).length > 0
@@ -934,16 +922,9 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             resolvePendingOnEncounter(s);
           }
         }
-        // Baklan: first actual encounter each run — queue for 10.3.1a.
+        // An encounter the Runner did not bypass (CR 6.5.8a).
         if (!(runState.bypassedIceIds ?? []).includes(iceId)) {
-          noteFirstEncounterEachRun(s);
-        }
-        // Chisel-class trojans + Eavesdrop-class conditions: onHostEncounter.
-        if (
-          !s.pendingChoice &&
-          !(runState.bypassedIceIds ?? []).includes(iceId)
-        ) {
-          noteHostEncounter(s, iceId);
+          noteRunHooks(s, "encounter_ice_not_bypassed", { iceId });
         }
         if (runState.skipOnEncounterOnce) {
           runState.skipOnEncounterOnce = false;
@@ -1165,7 +1146,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
     "auto",
     (s) => {
       // Shiro-class: nested mid-encounter breach armed during this sub.
-      if (s.run?.nestedBreachFromEncounter && s.run.phase === "breach") {
+      if (s.run?.nestedBreachFromEncounter && !s.run.breached) {
         return "breach.begin";
       }
       return s.run!.endedTheRun ? "run.closePriorityWindows" : "run.checkSubs";

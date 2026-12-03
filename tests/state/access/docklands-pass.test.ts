@@ -31,7 +31,8 @@ describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
     s.turn.hqBreachesThisTurn = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -54,7 +55,8 @@ describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
     // Second HQ breach same turn — no bonus.
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -89,7 +91,8 @@ describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
     s.turn.hqBreachesThisTurn = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -108,7 +111,8 @@ describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
     s.turn.hqBreachesThisTurn = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],

@@ -23,7 +23,7 @@ import {
 } from "../../state/triggers/pendingAbilities.js";
 import { evalEffect, fireHostRezStateTriggers } from "../../effects/eval.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
-import { notePassAllIceProtectingServer } from "../../state/run/approachServerHooks.js";
+import { noteRunHooks } from "../../state/run/runHooks.js";
 import { onPassedAllIce } from "../../state/cardFlags/cardDeclarations.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { TimingStepDef } from "../graph.js";
@@ -402,7 +402,7 @@ export function meetPassAllIceConditions(s: GameState): void {
   const serverId = run.attackedServerId;
   // Root cards with a pass-all-ice ability (Caprice Nisei, K. P. Lynn)
   // become pending for the checkpoint that follows.
-  notePassAllIceProtectingServer(s, serverId);
+  noteRunHooks(s, "pass_all_ice");
   // Polyhistor: the first time each turn all ice protecting HQ is passed.
   if (!s.pendingChoice) onPassedAllIce(s);
   // Awakening Center: may rez 1 hosted piece of ice for 7¢ less; the

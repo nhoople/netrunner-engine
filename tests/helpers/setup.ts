@@ -236,14 +236,15 @@ export function playToRunnerAction(s: GameState): GameState {
 }
 
 /**
- * The run phases `startRunAt` can stop in: each has a window the engine
- * stops at on a run nobody acts in (`success` only while some ice is
- * installed unrezzed: the engine opens its approach-server window,
- * `run.approachServerPaw`, only then). The engine never enters `access` (an
- * access happens in its `breach` phase), and it passes through `ends`
- * without a stop, so a test cannot be set up in either.
+ * Where `startRunAt` can stop: a run phase with a window the engine stops at
+ * on a run nobody acts in (`success` only while some ice is installed
+ * unrezzed: the engine opens its approach-server window,
+ * `run.approachServerPaw`, only then), or `"breach"`, the Success Phase's
+ * breach step (CR 6.9.5b, `RunState.breaching`). The engine passes through
+ * the Run Ends Phase without a stop, so a test cannot be set up there.
  */
-export type ReachableRunPhase = Exclude<RunState["phase"], "access" | "ends">;
+export type ReachableRunPhase =
+  Exclude<RunState["phase"], "run_ends"> | "breach";
 
 export interface StartRunAtOptions {
   /**
@@ -293,7 +294,9 @@ export function startRunAt(
   s = apply(s, { type: "basic_run", serverId: server });
   const at = (state: GameState) =>
     state.run !== null &&
-    state.run.phase === phase &&
+    (phase === "breach"
+      ? Boolean(state.run.breaching)
+      : state.run.phase === phase && !state.run.breaching) &&
     state.run.position === position &&
     (options.step === undefined || state.timingKey === options.step);
   const seen: string[] = [];

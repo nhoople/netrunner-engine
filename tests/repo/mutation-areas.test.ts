@@ -15,8 +15,9 @@ const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
 };
 
 describe("mutation areas", () => {
-  it("covers the ten Phase 3 areas and the RA-1 timing and RA-2 continuous-effects re-audits", () => {
-    expect(Object.keys(areaMap)).toHaveLength(12);
+  it("covers the ten Phase 3 areas, run flow (area 14), and the RA-1 timing and RA-2 continuous-effects re-audits", () => {
+    expect(Object.keys(areaMap)).toHaveLength(13);
+    expect(Object.keys(areaMap)).toContain("run");
     expect(Object.keys(areaMap)).toContain("timing");
     expect(Object.keys(areaMap)).toContain("continuous");
   });

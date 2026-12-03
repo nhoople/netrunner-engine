@@ -92,7 +92,7 @@ function encountering(
   const s = runnerAction();
   const ice = putCard(s, defId, "server:hq:ice").id;
   setup(s);
-  return { s: startRunAt(s, "hq", "encounter", 0, { rez: [ice] }), ice };
+  return { s: startRunAt(s, "hq", "encounter_ice", 0, { rez: [ice] }), ice };
 }
 
 function subroutine(defId: string, index: number): Effect {

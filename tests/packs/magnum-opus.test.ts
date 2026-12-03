@@ -39,7 +39,7 @@ describe("magnum-opus", () => {
     function emptyRun(serverId = "hq"): NonNullable<GameState["run"]> {
       return {
         attackedServerId: serverId as "hq",
-        phase: "encounter",
+        phase: "encounter_ice",
         position: 0,
         successful: null,
         accessedCardIds: [],

@@ -3,27 +3,21 @@
  * Approaching ice and encounters are driven by the timing machine.
  */
 import { revealCards } from "../state/visibility/reveal.js";
-import { subtractRunnerCreditPool } from "../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../state/setupAndEnd/createGame.js";
-import { addBreakerStrengthBoostThisRun } from "../state/continuous/lingeringEffects.js";
-import { evalEffect } from "../effects/eval.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { isForbidden } from "../legality/checkpoints.js";
 import { ensurePriorityWindow } from "../legality/priority.js";
 import { dealDamage } from "../state/damageAndPrevention/damage.js";
-import { additionalRunInitiateTax } from "../state/run/runInitiateTax.js";
-import {
-  collectPersistentAmazeTags,
-  type RunModifiers,
-} from "../state/run/runStart.js";
+import type { RunModifiers } from "../state/run/runStart.js";
+import { initiateRun, jackOut as jackOutOfRun } from "../state/run/run.js";
 import { afterBasicAction, enterStep, getStep } from "../timing/machine.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import type { ServerId } from "../state/types/servers.js";
 import { CR } from "../timing/labels.js";
-import { fireOnRunDeclaredOnThisServerIfTagged } from "../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
+import { activeCreditLockEvent } from "../state/keywordsAndCredits/runnerCredits.js";
 import { random } from "../state/rng.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { settleDeferredPlayedEvent } from "./play.js";
@@ -149,320 +143,10 @@ export function startRun(
   serverId: ServerId,
   mods: RunModifiers = {},
 ): ApplyResult {
-  if (state.turn.cannotMakeAnotherRunThisTurn) {
-    return fail("Runner cannot make another run this turn.", [
-      CR.runnerBasicRun,
-    ]);
-  }
-  const server = state.servers[serverId];
-  if (!server) {
-    return fail("Unknown attacked server.", [CR.announceServer]);
-  }
-  const initiateTax = mods.backupPlanIgnoreAdditionalCosts
-    ? { credits: 0, clicks: 0 }
-    : additionalRunInitiateTax(state, serverId);
-  if (initiateTax.requireForfeitAgenda && !mods.hiredHelpAgendaTaxPaid) {
-    const agendas = state.runner.scoreArea.filter(
-      (id) => !state.cards[id]?.cannotForfeit,
-    );
-    if (agendas.length === 0) {
-      return fail(
-        "Must forfeit a scored agenda to initiate a run on this server (Hired Help).",
-        [CR.runnerBasicRun],
-      );
-    }
-    if (agendas.length === 1) {
-      const r = evalEffect(
-        { state, sourceId: agendas[0]! },
-        {
-          op: "do",
-          action: {
-            kind: "forfeit_runner_scored_agenda",
-            cardId: agendas[0]!,
-          },
-        },
-      );
-      if (!r.ok) return fail(r.error, r.cites);
-      log(
-        state,
-        `Hired Help — forfeit ${state.cards[agendas[0]!]!.title} as additional cost to run.`,
-      );
-    } else {
-      openPendingChoose(state, {
-        sourceId: state.corp.identityId,
-        chooser: "runner",
-        options: agendas.map((agId) => ({
-          id: `hired-help-forfeit:${agId}`,
-          label: `Forfeit ${state.cards[agId]!.title} to run`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "forfeit_runner_scored_agenda" as const,
-              cardId: agId,
-            },
-          },
-        })),
-      });
-      state.pendingStartRun = {
-        sourceId: mods.runSourceId ?? state.runner.identityId,
-        serverId,
-        hiredHelpAgendaTaxPaid: true,
-        bonusAccess: mods.bonusAccess,
-        skipBreach: mods.skipBreach,
-        onSuccessfulRunEffect: mods.onSuccessfulRunEffect,
-        onRunEndEffect: mods.onRunEndEffect,
-        bypassFirstEncounterForClicks: mods.bypassFirstEncounterForClicks,
-        rfgFirstNonAgendaAccess: mods.rfgFirstNonAgendaAccess,
-        lastingRfgCopiesOnAccess: mods.lastingRfgCopiesOnAccess,
-        preventAllTagsThisRun: mods.preventAllTagsThisRun,
-      };
-      log(
-        state,
-        `Hired Help — forfeit a scored agenda as additional cost to run ${serverId}.`,
-      );
-      return ok(state);
-    }
-  }
-  if (initiateTax.clicks > 0) {
-    if (state.runner.clicks < initiateTax.clicks) {
-      return fail(
-        `Cannot pay additional ${initiateTax.clicks} [click] to initiate this run.`,
-        [CR.runnerBasicRun, CR.costCheckpoint],
-      );
-    }
-  }
-  if (initiateTax.credits > 0) {
-    if (state.runner.credits < initiateTax.credits) {
-      return fail(
-        `Cannot pay additional ${initiateTax.credits}¢ to initiate this run.`,
-        [CR.runnerBasicRun, CR.costCheckpoint],
-      );
-    }
-  }
-  if (initiateTax.clicks > 0) {
-    state.runner.clicks -= initiateTax.clicks;
-    state.turn.runnerClicksSpentThisTurn += initiateTax.clicks;
-    log(
-      state,
-      `Runner spends ${initiateTax.clicks} [click] additional cost to initiate run on ${serverId}.`,
-    );
-  }
-  if (initiateTax.credits > 0) {
-    subtractRunnerCreditPool(state, initiateTax.credits);
-    log(
-      state,
-      `Runner pays ${initiateTax.credits}¢ additional cost to initiate run on ${serverId}.`,
-    );
-    // Not GameNET: spend is the cost to initiate, not "during a run" (1.16.2b).
-  }
-  if (!state.turn.serversRunThisTurn.includes(serverId)) {
-    state.turn.serversRunThisTurn.push(serverId);
-  }
-  // Replicating Perfection: running a central unlocks remotes until EOT.
-  if (
-    server.kind === "central" &&
-    state.cards[state.corp.identityId]?.cannotRunRemotesUntilCentralRunThisTurn
-  ) {
-    state.turn.remotesUnlockedByCentralRunThisTurn = true;
-  }
-  // Sundew: if first click-spend action starts a run on watched server, refund.
-  if (state.turn.sundewRefundServerIdsThisAction.includes(serverId)) {
-    for (const id of state.servers[serverId]?.root ?? []) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const card = state.cards[id];
-      const refund =
-        card?.refundCreditsIfRunBeginsOnThisServerDuringClickAction;
-      if (!card?.rezzed || !refund) continue;
-      const pay = Math.min(refund, state.corp.credits);
-      state.corp.credits -= pay;
-      log(
-        state,
-        `${card.title} — pay ${pay}¢ (run began on this server during click action).`,
-      );
-    }
-    state.turn.sundewRefundServerIdsThisAction = [];
-  }
-  state.run = {
-    attackedServerId: serverId,
-    phase: "initiation",
-    position: server.ice.length > 0 ? 0 : null,
-    successful: null,
-    accessedCardIds: [],
-    accessCandidates: [],
-    randomAccessLimit: null,
-    encounter: null,
-    endedTheRun: false,
-    cannotJackOut: false,
-    accessingCardId: null,
-    bonusAccess: mods.bonusAccess,
-    iceRezCostIncrease: mods.iceRezCostIncrease,
-    iceRezAdditionalCostEqualsPrintedRezCost:
-      mods.iceRezAdditionalCostEqualsPrintedRezCost,
-    firstApproachedIceAdditionalRezCost:
-      mods.firstApproachedIceAdditionalRezCost,
-    briberyFirstIceRezConsumed: false,
-    eventCredits: mods.eventCredits,
-    runSourceId: mods.runSourceId,
-    successTiedToServers: mods.successTiedToServers,
-    onSuccessfulRunEffect: mods.onSuccessfulRunEffect,
-    addPowerCounterOnSubroutineResolve: mods.addPowerCounterOnSubroutineResolve,
-    onRunEndEffect: mods.onRunEndEffect,
-    agendasStolenThisRun: 0,
-    persistentTagsIfAgendaStolen: mods.persistentTagsIfAgendaStolen ?? 0,
-    bypassFirstEncounter: mods.bypassFirstEncounter,
-    bypassEncountersRemaining: mods.bypassEncountersRemaining,
-    mayJackOutOnFirstIceEncounter: mods.mayJackOutOnFirstIceEncounter,
-    bypassInnermostEncounter: mods.bypassInnermostEncounter,
-    bypassSecondEncounterForClick: mods.bypassSecondEncounterForClick,
-    bypassFirstEncounterForClicks: mods.bypassFirstEncounterForClicks,
-    backupPlanIgnoreAdditionalCosts: mods.backupPlanIgnoreAdditionalCosts,
-    backupPlanBypassIceId: mods.backupPlanBypassIceId,
-    mayRezEventDerezzedIceOnRunEndIgnoreCosts:
-      mods.mayRezEventDerezzedIceOnRunEndIgnoreCosts,
-    derezProtectingIceOnRunBegin: mods.derezProtectingIceOnRunBegin,
-    iceEncounteredCount: 0,
-    redirectSuccessTo: mods.redirectSuccessTo,
-    redirectSuccessChooseHqOrRd: mods.redirectSuccessChooseHqOrRd,
-    redirectApproachArchivesToHq: mods.redirectApproachArchivesToHq,
-    archivesApproachRedirectUsed: false,
-    mayRedirectApproachArchivesToHqOrRdPayingStealthCredits:
-      mods.mayRedirectApproachArchivesToHqOrRdPayingStealthCredits,
-    blockCreditPoolSpendAndLose: mods.blockCreditPoolSpendAndLose,
-    forbidCorpRezIceDuringRun: mods.forbidCorpRezIceDuringRun,
-    icebreakerStrengthBonusIfInstalledProgramsLte:
-      mods.icebreakerStrengthBonusIfInstalledProgramsLte,
-    onEncounterMayInstallProgramFromGripIgnoringCosts:
-      mods.onEncounterMayInstallProgramFromGripIgnoringCosts,
-    trashProgramsInstalledThisWayOnRunEnd:
-      mods.trashProgramsInstalledThisWayOnRunEnd,
-    dianaInstalledProgramIds: [],
-    iceRezzedThisRunIds: [],
-    shredPreventFirstEndTheRun: mods.shredPreventFirstEndTheRun,
-    shredFirstEndTheRunUsed: false,
-    bypassedIceIds: [],
-    passedIceIds: [],
-    skipBreach: mods.skipBreach ?? false,
-    ...(mods.skipBreach ? { skipBreachFromRunStart: true } : {}),
-    preventAllDamageThisRun: mods.preventAllDamageThisRun ?? false,
-    ...(mods.preventAllTagsThisRun ? { preventAllTagsThisRun: true } : {}),
-    immolationScriptAccessReplace: mods.immolationScriptAccessReplace ?? false,
-    accessTrashFree: mods.accessTrashFree ?? false,
-    trashFirstNonAgendaAccessCorpMayPayRezOrPlayCostToPrevent:
-      mods.trashFirstNonAgendaAccessCorpMayPayRezOrPlayCostToPrevent ?? false,
-    rfgFirstNonAgendaAccess: mods.rfgFirstNonAgendaAccess ?? false,
-    lastingRfgCopiesOnAccess: mods.lastingRfgCopiesOnAccess ?? false,
-    rfgFirstNonAgendaAccessUsed: false,
-    accessFromBottomOfRd: mods.accessFromBottomOfRd ?? false,
-    trashFirstFullyBrokenSubtype: mods.trashFirstFullyBrokenSubtype,
-    blankAttackedServerRoot: mods.blankAttackedServerRoot,
-    blankIdentities: mods.blankIdentities,
-    approachServerTriggersFiredIds: [],
-    approachIceTriggersFiredIds: [],
-  };
-  log(
-    state,
-    `Runner position is the outermost ice, if any (CR ${CR.runOutermostPosition.number}).`,
-  );
-  const src = mods.runSourceId ? state.cards[mods.runSourceId] : undefined;
-  if (src?.blankIdentitiesWhileResolving) {
-    state.run.blankIdentities = true;
-  }
-  const pending = (src as { betaBuildPendingTrackId?: string } | undefined)
-    ?.betaBuildPendingTrackId;
-  if (pending) {
-    state.run.betaBuildTrackedInstallId = pending;
-    delete (src as { betaBuildPendingTrackId?: string })
-      .betaBuildPendingTrackId;
-  }
-  state.turn.runnerMadeRunThisTurn = true;
-  state.turn.currentRunPassedUnrezzedIceIds = [];
-  // Capture Amaze (and similar) already rezzed on the attacked server.
-  const amaze = collectPersistentAmazeTags(state);
-  if (amaze.tags > 0) {
-    state.run.persistentTagsIfAgendaStolen = Math.max(
-      state.run.persistentTagsIfAgendaStolen ?? 0,
-      amaze.tags,
-    );
-    if (amaze.sourceId) state.run.persistentAmazeSourceId = amaze.sourceId;
-  }
-  // Drone Screen: if Runner tagged, when they initiate a run on this server.
-  if (state.runner.tags > 0) {
-    for (const rid of server.root) {
-      const up = state.cards[rid];
-      if (!up?.rezzed || !up.onRunDeclaredOnThisServerIfTagged) continue;
-      fireOnRunDeclaredOnThisServerIfTagged(state, rid);
-    }
-  }
+  const started = initiateRun(state, serverId, mods);
+  if (!started.ok) return fail(started.error, started.cites);
+  if (!state.run) return ok(state);
   enterStep(state, "run.announce");
-  log(
-    state,
-    `Runner announces run on ${serverId} (CR ${CR.runnerBasicRun.number}, ${CR.announceServer.number}).`,
-  );
-  // Lean and Mean / Pushing the Envelope–class: icebreaker strength for the run.
-  if (state.run.icebreakerStrengthBonusIfInstalledProgramsLte) {
-    const spec = state.run.icebreakerStrengthBonusIfInstalledProgramsLte;
-    const progCount = state.runner.installed.filter(
-      (id) => state.cards[id]?.type === "program",
-    ).length;
-    if (progCount <= spec.programsMax) {
-      // "all icebreakers have +2 strength during this run": one installed
-      // later in the run gets it too (CR 9.10.1, 1.2.1; noteInstalledThisTurn).
-      state.run.allIcebreakersStrengthBonus = {
-        createdBy: mods.runSourceId ?? state.runner.identityId,
-        amount: spec.bonus,
-      };
-      for (const id of state.runner.installed) {
-        const c = state.cards[id];
-        if (!c) continue;
-        const isBreaker =
-          Boolean(c.breaker) || (c.subtypes ?? []).includes("icebreaker");
-        if (!isBreaker) continue;
-        addBreakerStrengthBoostThisRun(state, {
-          createdBy: state.runner.identityId,
-          breakerId: id,
-          amount: spec.bonus,
-        });
-      }
-      log(
-        state,
-        `Icebreakers +${spec.bonus} strength (≤${spec.programsMax} programs installed).`,
-      );
-    }
-  }
-  // Injection Attack: the chosen icebreaker gets +2 strength during the run
-  // the event starts (CR 9.10.1).
-  const injection = state.turn.injectionAttackBreakerBonus;
-  if (injection && injection.sourceId === mods.runSourceId) {
-    state.turn.injectionAttackBreakerBonus = undefined;
-    if (state.runner.installed.includes(injection.breakerId)) {
-      addBreakerStrengthBoostThisRun(state, {
-        createdBy: injection.sourceId,
-        breakerId: injection.breakerId,
-        amount: injection.amount,
-      });
-    }
-  }
-  if (mods.icebreakerStrengthBonusIfGripLte) {
-    const spec = mods.icebreakerStrengthBonusIfGripLte;
-    if (state.runner.hand.length <= spec.gripMax) {
-      for (const id of state.runner.installed) {
-        const c = state.cards[id];
-        if (!c) continue;
-        const isBreaker =
-          Boolean(c.breaker) || (c.subtypes ?? []).includes("icebreaker");
-        if (!isBreaker) continue;
-        addBreakerStrengthBoostThisRun(state, {
-          createdBy: state.runner.identityId,
-          breakerId: id,
-          amount: spec.bonus,
-        });
-      }
-      log(
-        state,
-        `Icebreakers +${spec.bonus} strength (grip ≤${spec.gripMax}).`,
-      );
-    }
-  }
   return advanceRunUntilStop(state);
 }
 
@@ -507,8 +191,7 @@ export function jackOut(state: GameState): ApplyResult {
       CR.cannotPrecedence,
     ]);
   }
-  const run = state.run!;
-  run.successful = false;
+  jackOutOfRun(state);
   log(
     state,
     `Runner jacks out (CR ${CR.jackingOut.number}, ${CR.jackOutMovement.number}).`,
@@ -656,4 +339,82 @@ export function resolvePortAnsonProgramTrash(
   );
   if (offerPortAnsonTrash(state)) return ok(state);
   return finishJackOut(state);
+}
+
+/**
+ * Start the run an ability queued in `pendingStartRun` (CR 6.9.1): a run
+ * that waits for the choice or ability that made it to finish resolving
+ * (Tracker, Backup Plan, Doppelgänger). Null when no run is queued or its
+ * server is gone.
+ */
+export function startPendingRun(state: GameState): ApplyResult | null {
+  const pending = state.pendingStartRun;
+  if (!pending) return null;
+  state.pendingStartRun = null;
+  state.deferAfterBasicAction = false;
+  if (state.servers[pending.serverId]) {
+    const mods: RunModifiers = {
+      runSourceId: pending.sourceId,
+    };
+    if (pending.bypassFirstEncounterForClicks !== undefined) {
+      mods.bypassFirstEncounterForClicks =
+        pending.bypassFirstEncounterForClicks;
+    }
+    if (pending.bonusAccess !== undefined) {
+      mods.bonusAccess = pending.bonusAccess;
+    }
+    if (pending.skipBreach) {
+      mods.skipBreach = true;
+    }
+    if (pending.onSuccessfulRunEffect) {
+      mods.onSuccessfulRunEffect = pending.onSuccessfulRunEffect;
+    }
+    if (pending.onRunEndEffect) {
+      mods.onRunEndEffect = pending.onRunEndEffect;
+    }
+    if (pending.hiredHelpAgendaTaxPaid) {
+      mods.hiredHelpAgendaTaxPaid = true;
+    }
+    if (pending.forbidCorpRezIceDuringRun) {
+      mods.forbidCorpRezIceDuringRun = true;
+    }
+    if (pending.preventAllTagsThisRun) {
+      mods.preventAllTagsThisRun = true;
+    }
+    if (pending.rfgFirstNonAgendaAccess) {
+      mods.rfgFirstNonAgendaAccess = true;
+    }
+    if (pending.lastingRfgCopiesOnAccess) {
+      mods.lastingRfgCopiesOnAccess = true;
+    }
+    if (pending.preventFirstSubroutine) {
+      mods.preventFirstSubroutine = true;
+    }
+    if (pending.backupPlanIgnoreAdditionalCosts) {
+      mods.backupPlanIgnoreAdditionalCosts = true;
+      mods.backupPlanBypassIceId = pending.backupPlanBypassIceId;
+    }
+    // Aircheck's follow-up run: the event is still active, so its hosted
+    // credits are spendable and the credit pool stays locked (CR 8.6.5).
+    const lockEvent = activeCreditLockEvent(state);
+    if (lockEvent && lockEvent.id === pending.sourceId) {
+      mods.blockCreditPoolSpendAndLose = true;
+      const hosted = lockEvent.hostedCredits ?? 0;
+      if (hosted > 0) {
+        mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
+        lockEvent.hostedCredits = 0;
+      }
+    }
+    const walked = startRun(state, pending.serverId as ServerId, mods);
+    if (!walked.ok) return walked;
+    if (walked.state.turn.ohForcedRunCannotJackOut && walked.state.run) {
+      walked.state.run.cannotJackOut = true;
+      walked.state.turn.ohForcedRunCannotJackOut = false;
+      log(walked.state, `An Offer — Runner cannot jack out this run.`);
+    }
+    finishRunReturnToAction(walked.state);
+    return walked;
+  }
+  log(state, `Pending run — server ${pending.serverId} missing.`);
+  return null;
 }

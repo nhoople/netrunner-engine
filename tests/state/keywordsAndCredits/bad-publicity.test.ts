@@ -83,7 +83,7 @@ describe("CR G5 — bad publicity fund (11.4_1_b / 10.6.2)", () => {
     s.runner.credits = 1;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

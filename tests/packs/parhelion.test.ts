@@ -1271,7 +1271,8 @@ describe("parhelion", () => {
     function emptyRun(server: ServerId, candidates: string[]) {
       return {
         attackedServerId: server,
-        phase: "breach" as const,
+        phase: "success" as const,
+        breaching: true,
         position: null,
         successful: true,
         accessedCardIds: [] as string[],
@@ -1762,7 +1763,7 @@ describe("parhelion", () => {
         s.timingKey = "run.encounterPaw";
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -1904,7 +1905,8 @@ describe("parhelion", () => {
         s.timingKey = "breach.awaitAccess";
         s.run = {
           attackedServerId: "remote-1",
-          phase: "breach",
+          phase: "success",
+          breaching: true,
           position: null,
           successful: true,
           accessedCardIds: [],
@@ -2376,7 +2378,7 @@ describe("parhelion", () => {
         s.cards["ice-1"] = ice;
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -2664,7 +2666,7 @@ describe("parhelion", () => {
         s.timingKey = "run.encounterPaw";
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],
@@ -3121,7 +3123,7 @@ describe("parhelion", () => {
         ];
         s.cards["ice-1"] = ice;
         s.servers.hq.ice = ["ice-1"];
-        s.run = runState("hq", "encounter", {
+        s.run = runState("hq", "encounter_ice", {
           position: 0,
           encounter: { iceId: "ice-1", broken: [false, false, false] },
         });

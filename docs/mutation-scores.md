@@ -10,7 +10,7 @@ Runs are local only, not in CI. Each Phase 3 area records its score here when it
 npm run mutate:swap
 ```
 
-There is one script per area: `mutate:hosting-trash`, `mutate:uninstall`, `mutate:swap`, `mutate:visibility`, `mutate:corp-install`, `mutate:runner-install`, `mutate:rez`, `mutate:access`, `mutate:damage`, `mutate:card-flags`, plus `mutate:timing` (RA-1 timing re-audit) and `mutate:continuous` (RA-2 continuous-effects re-audit).
+There is one script per area: `mutate:hosting-trash`, `mutate:uninstall`, `mutate:swap`, `mutate:visibility`, `mutate:corp-install`, `mutate:runner-install`, `mutate:rez`, `mutate:access`, `mutate:damage`, `mutate:card-flags`, `mutate:run`, plus `mutate:timing` (RA-1 timing re-audit) and `mutate:continuous` (RA-2 continuous-effects re-audit).
 
 - `stryker/areas.mjs` sets each area's scope. `mutate` lists the helper files to change. The tests are the files that match the area's globs, plus any test whose text matches its `grep` pattern (CR cites, helper names, card titles).
 - `stryker/<area>.config.mjs` builds the Stryker config. Stryker uses the vitest runner with `stryker/vitest.config.mjs`, which narrows the suite to that area's tests and keeps the invariant hook.
@@ -36,6 +36,24 @@ A score is killed ÷ (killed + survived + no coverage). "Covered" leaves out the
 | RA-2 Continuous effects (with RA-2 tests) | 2026-11-19 | v1.147.269 + RA-2 tests | 770 | 516 | 198 | 56 | 67.01% | 72.27% |
 | 4. Visibility (before FX-card-id) | 2026-12-01 | v1.148.9 + #1107 | 734 | 525 | 181 | 28 | 71.53% | 74.36% |
 | 4. Visibility (FX-card-id) | 2026-12-01 | FX-card-id PR | 779 | 634 | 129 | 16 | 81.39% | 83.09% |
+| 14. Run flow (start) | 2026-12-03 | area 14 PR 1 branch | 1830 | 763 | 744 | 323 | 41.69% | 50.63% |
+
+## 14. Run flow (start, 2026-12-03)
+
+Files mutated: `src/state/run/run.ts` (the run procedure: `initiateRun`, the phase and step setters, `endRun`, `runOutcome`) and `src/state/run/runHooks.ts` (`RUN_HOOKS`, the one table of start, approach, encounter, pass, success and end hooks, and the functions its rows call). The tests are `tests/state/run/`, the run-flow and jack-out tests, and any test citing CR 6.9.x or calling the run helpers (63 files). The run took 194 minutes.
+
+| File | Score | Covered | Killed | Survived | No coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `run.ts` | 39.00% | 57.14% | 156 | 117 | 127 |
+| `runHooks.ts` | 42.45% | 49.19% | 607 | 627 | 196 |
+
+### What survives
+
+- **The hook table's rows** (254 in `RUN_HOOKS`, about 330 more in the functions its rows call): the selected tests walk runs with few cards that have run hooks, so dropping a row's body, or flipping its server or once-per-run condition, goes unnoticed. The card tests that do reach those hooks sit outside the area's globs. The area's close adds a test per row that notes the row's timing with a card that uses it and checks the pending ability.
+- **`initiateRun`'s run taxes** (212, of which 127 have no coverage): Hired Help's forfeit, additional costs, and the forbidden-server refusals. The run-procedure tests start runs without a tax.
+- **Log text and the rows' `name` and `note` strings** (about 60): nothing reads them.
+
+The close score follows in the area's last PR.
 
 ## 1. Hosting and trash (2026-11-19)
 

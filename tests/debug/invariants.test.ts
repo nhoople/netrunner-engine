@@ -50,7 +50,7 @@ function board(): GameState {
   program.rezzed = false;
   state.run = {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],

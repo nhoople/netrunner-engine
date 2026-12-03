@@ -69,7 +69,7 @@ function openRun(
   const ice = encounterIceId ? state.cards[encounterIceId] : undefined;
   state.run = {
     attackedServerId: serverId,
-    phase: encounterIceId ? "encounter" : "movement",
+    phase: encounterIceId ? "encounter_ice" : "movement",
     position: encounterIceId ? 0 : null,
     successful: null,
     accessedCardIds: [],

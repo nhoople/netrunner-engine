@@ -33,7 +33,7 @@ beforeAll(() => {
 function encounterRun(s: GameState): void {
   s.run = {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: false,
     accessedCardIds: [],

@@ -13,7 +13,8 @@
  *   whole quoted string: `"corp:hand"` is banned but `"server:hq:ice"` is not;
  * - an alias of lowercase words joined by `_` only (an Effect IR kind, a run
  *   phase) matches as a whole word anywhere, quoted or as an object key:
- *   `encounter_ice` is banned but `approach_ice` is not;
+ *   a banned `encounter_ice` would match, `trash_encounter_ice_if_strength_lte`
+ *   would not;
  * - an alias with a `.` is a member path (`PlayerState.discard`), which the
  *   engine's test checks names nothing in src/; it is not matched in text;
  * - any other alias is an identifier (`advancementTokens`) and matches

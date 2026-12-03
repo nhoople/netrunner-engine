@@ -75,7 +75,7 @@ function encountering(iceDef: string, iceId = "ice-1"): GameState {
   s.servers.hq.ice = [iceId];
   s.run = {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],
@@ -635,7 +635,7 @@ describe("a played run: a pumped breaker breaks ice it could not before (CR 3.9.
 
     s = must(s, { type: "basic_run", serverId: "hq" as ServerId });
     // Approach, then encounter (CR 6.9.2, 6.9.3).
-    for (let i = 0; i < 6 && s.run?.phase !== "encounter"; i++) {
+    for (let i = 0; i < 6 && s.run?.phase !== "encounter_ice"; i++) {
       s = must(s, { type: "pass_window" });
     }
     expect(s.run?.encounter?.iceId).toBe("en-1");

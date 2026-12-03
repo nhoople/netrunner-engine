@@ -494,7 +494,7 @@ export function applyAccessKinds(
         state.turn.pendingRaymondFlintHandOnlyHqBreach = true;
         return { ok: true };
       }
-      if (state.run.phase === "breach" || state.run.breached) {
+      if (state.run.breaching || state.run.breached) {
         state.run.queuedBreachesAfterCurrent = [
           ...(state.run.queuedBreachesAfterCurrent ?? []),
           { server: "hq", cannotAccessRoot: true },
@@ -1043,7 +1043,7 @@ export function applyAccessKinds(
         );
         return { ok: true };
       }
-      if (state.run.phase === "breach" || state.run.breached) {
+      if (state.run.breaching || state.run.breached) {
         state.run.queuedBreachesAfterCurrent = [
           ...(state.run.queuedBreachesAfterCurrent ?? []),
           { server, ...(cannotAccessRoot ? { cannotAccessRoot: true } : {}) },

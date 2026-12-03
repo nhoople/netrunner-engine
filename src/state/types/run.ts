@@ -5,15 +5,19 @@ import type { StartsRunSpec } from "./abilities.js";
 import type { ServerId } from "./servers.js";
 import type { CardType, ZoneId } from "./shared.js";
 
-type RunPhase =
+/**
+ * The six phases of a run (CR 6.9). Approaching the server (CR 6.9.4g) is a
+ * step of the Movement Phase, and the breach (CR 6.9.5b) a step of the
+ * Success Phase, not phases of their own (`RunState.breaching`). Only
+ * `setRunPhase` in `src/state/run/run.ts` writes it.
+ */
+export type RunPhase =
   | "initiation"
   | "approach_ice"
-  | "encounter"
+  | "encounter_ice"
   | "movement"
   | "success"
-  | "breach"
-  | "access"
-  | "ends";
+  | "run_ends";
 
 interface EncounterState {
   iceId: string;
@@ -338,6 +342,15 @@ export interface RunState {
   /** True once the Runner has begun breach of the attacked server this run. */
   breached?: boolean;
   /**
+   * A breach is under way: the Success Phase's breach step (CR 6.9.5b), a
+   * breach an ability starts inside an encounter (Shiro), or a breach after
+   * the run (CR 7.3.1). Set by `beginBreach` and cleared by `completeBreach`
+   * (`src/state/run/run.ts`); the run's phase does not change for it.
+   */
+  breaching?: boolean;
+  /** The run was declared unsuccessful (CR 6.9.6c, 6.8.4). */
+  declaredUnsuccessful?: boolean;
+  /**
    * Letheia-class: card instance ids whose `onApproachServerOncePerRun`
    * trigger already fired this run.
    */
@@ -603,6 +616,13 @@ export interface RunState {
    * Consumed when the encounter begins.
    */
   forceEncounterIceId?: string;
+  /**
+   * The phase a forced encounter returns to (CR 6.5.9a: "return to the
+   * effect that caused the encounter"): the Success Phase, for an encounter
+   * forced during the breach (Ganked!, Archangel). Set by `approachIce`,
+   * restored by the Movement Phase step that follows the encounter.
+   */
+  forcedEncounterReturnPhase?: RunPhase;
   /** Skip onEncounter once when resuming a suspended parent encounter. */
   skipOnEncounterOnce?: boolean;
   /**

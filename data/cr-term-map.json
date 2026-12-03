@@ -239,11 +239,12 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "RunPhase.access",
         "BREACH_STEPS.access",
         "Action.access_card"
       ],
-      "aliasesBanned": [],
+      "aliasesBanned": [
+        "RunPhase.access"
+      ],
       "notes": "Access procedure / mid-access window",
       "cite": "7"
     },
@@ -388,7 +389,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "RunPhase.approach_ice"
+        "RunPhase.approach_ice",
+        "approachIce"
       ],
       "aliasesBanned": [
         "approach"
@@ -546,12 +548,15 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "RunPhase.breach",
+        "RunState.breaching",
+        "beginBreach",
         "breach",
         "BREACH_STEPS.begin"
       ],
-      "aliasesBanned": [],
-      "notes": "",
+      "aliasesBanned": [
+        "RunPhase.breach"
+      ],
+      "notes": "A step of the Success Phase (6.9.5b), or a breach with no run in progress (7.3.1); not a run phase.",
       "cite": "7.3.1"
     },
     {
@@ -1001,10 +1006,11 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "RunPhase.encounter"
+        "RunPhase.encounter_ice",
+        "encounterIce"
       ],
       "aliasesBanned": [
-        "encounter_ice"
+        "RunPhase.encounter"
       ],
       "notes": "",
       "cite": "6.5"
@@ -1203,7 +1209,10 @@
         "getPublicView",
         "hiddenCards"
       ],
-      "aliasesBanned": ["idsHiddenFrom", "idsHiddenNow"],
+      "aliasesBanned": [
+        "idsHiddenFrom",
+        "idsHiddenNow"
+      ],
       "notes": "One seat filter (area 4): hiddenCards gives the faces and the ids a viewer may not see; redactSecretIds takes the ids out of every payload.",
       "cite": "10.2.2a"
     },
@@ -1682,13 +1691,15 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "RunPhase.movement"
+        "RunPhase.movement",
+        "passIce",
+        "approachServer"
       ],
       "aliasesBanned": [
-        "approach_server",
+        "RunPhase.approach_server",
         "approach-server"
       ],
-      "notes": "",
+      "notes": "Approaching the attacked server (6.9.4g) is a step of the Movement Phase, not a phase: `approachServer`, and the `approach_server` trigger, event and run hook that name that step.",
       "cite": "6.6"
     },
     {
@@ -2284,9 +2295,12 @@
       "type": "term",
       "status": "aligned",
       "code": [
+        "RunPhase.run_ends",
+        "endRun"
+      ],
+      "aliasesBanned": [
         "RunPhase.ends"
       ],
-      "aliasesBanned": [],
       "notes": "",
       "cite": "6.8"
     },
@@ -2506,7 +2520,8 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "RunPhase.success"
+        "RunPhase.success",
+        "declareRunSuccessful"
       ],
       "aliasesBanned": [],
       "notes": "",

@@ -194,7 +194,7 @@ describe("Shred", () => {
     }
     s.run = {
       attackedServerId: "remote-1",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

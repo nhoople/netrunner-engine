@@ -33,6 +33,7 @@ import {
   jackOut,
   advanceRunUntilStop,
   finishRunReturnToAction,
+  startPendingRun,
   resolvePortAnsonProgramTrash,
   startRun,
 } from "./run.js";
@@ -46,7 +47,6 @@ import {
   releaseSetAsideHostedCards,
   returnSetAsideAdvancements,
 } from "../state/keywordsAndCredits/costs.js";
-import { activeCreditLockEvent } from "../state/keywordsAndCredits/runnerCredits.js";
 import { forfeitSpecificAgenda, rezIce } from "./rez.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import {
@@ -93,6 +93,7 @@ import {
   applyActionCore,
   continueRunAfterPausedStep,
 } from "./apply.js";
+import { newBreachShell } from "../state/run/run.js";
 
 /**
  * A choice option whose effect is the "gain 0" placeholder: the id-keyed
@@ -936,74 +937,8 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   }
 
   if (state.pendingStartRun) {
-    const pending = state.pendingStartRun;
-    state.pendingStartRun = null;
-    state.deferAfterBasicAction = false;
-    if (state.servers[pending.serverId]) {
-      const mods: import("../state/run/runStart.js").RunModifiers = {
-        runSourceId: pending.sourceId,
-      };
-      if (pending.bypassFirstEncounterForClicks !== undefined) {
-        mods.bypassFirstEncounterForClicks =
-          pending.bypassFirstEncounterForClicks;
-      }
-      if (pending.bonusAccess !== undefined) {
-        mods.bonusAccess = pending.bonusAccess;
-      }
-      if (pending.skipBreach) {
-        mods.skipBreach = true;
-      }
-      if (pending.onSuccessfulRunEffect) {
-        mods.onSuccessfulRunEffect = pending.onSuccessfulRunEffect;
-      }
-      if (pending.onRunEndEffect) {
-        mods.onRunEndEffect = pending.onRunEndEffect;
-      }
-      if (pending.hiredHelpAgendaTaxPaid) {
-        mods.hiredHelpAgendaTaxPaid = true;
-      }
-      if (pending.forbidCorpRezIceDuringRun) {
-        mods.forbidCorpRezIceDuringRun = true;
-      }
-      if (pending.preventAllTagsThisRun) {
-        mods.preventAllTagsThisRun = true;
-      }
-      if (pending.rfgFirstNonAgendaAccess) {
-        mods.rfgFirstNonAgendaAccess = true;
-      }
-      if (pending.lastingRfgCopiesOnAccess) {
-        mods.lastingRfgCopiesOnAccess = true;
-      }
-      if (pending.backupPlanIgnoreAdditionalCosts) {
-        mods.backupPlanIgnoreAdditionalCosts = true;
-        mods.backupPlanBypassIceId = pending.backupPlanBypassIceId;
-      }
-      // Aircheck's follow-up run: the event is still active, so its hosted
-      // credits are spendable and the credit pool stays locked (CR 8.6.5).
-      const lockEvent = activeCreditLockEvent(state);
-      if (lockEvent && lockEvent.id === pending.sourceId) {
-        mods.blockCreditPoolSpendAndLose = true;
-        const hosted = lockEvent.hostedCredits ?? 0;
-        if (hosted > 0) {
-          mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
-          lockEvent.hostedCredits = 0;
-        }
-      }
-      const walked = startRun(
-        state,
-        pending.serverId as import("../state/types/servers.js").ServerId,
-        mods,
-      );
-      if (!walked.ok) return walked;
-      if (walked.state.turn.ohForcedRunCannotJackOut && walked.state.run) {
-        walked.state.run.cannotJackOut = true;
-        walked.state.turn.ohForcedRunCannotJackOut = false;
-        log(walked.state, `An Offer — Runner cannot jack out this run.`);
-      }
-      finishRunReturnToAction(walked.state);
-      return walked;
-    }
-    log(state, `Pending run — server ${pending.serverId} missing.`);
+    const started = startPendingRun(state);
+    if (started) return started;
   }
 
   if (state.run?.wakeImplantPending) {
@@ -1194,22 +1129,10 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
         state,
         `Standalone breach of ${sid} begins (CR ${CR.breach.number}).`,
       );
-      state.run = {
-        attackedServerId: sid,
-        phase: "breach",
-        position: null,
-        successful: null,
-        accessedCardIds: [],
-        accessCandidates: [],
-        randomAccessLimit: null,
-        encounter: null,
-        endedTheRun: false,
-        cannotJackOut: false,
-        accessingCardId: null,
-        isPostRunBreach: true,
+      state.run = newBreachShell(sid, {
         runSourceId: pending.sourceId,
         ...(pending.cannotAccessRoot ? { cannotAccessRoot: true } : {}),
-      };
+      });
       enterStep(state, "breach.begin");
       beginBreachAccess(state);
       if (state.pendingChoice) return ok(state);
@@ -1231,22 +1154,12 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
         state,
         `Standalone access of ${card.title} on ${sid} begins (CR ${CR.cardAccessed.number}).`,
       );
-      state.run = {
-        attackedServerId: sid,
-        phase: "breach",
-        position: null,
-        successful: null,
-        accessedCardIds: [],
+      state.run = newBreachShell(sid, {
         accessCandidates: [pending.cardId],
         randomAccessLimit: 1,
-        encounter: null,
-        endedTheRun: false,
-        cannotJackOut: false,
-        accessingCardId: null,
-        isPostRunBreach: true,
         accessCandidatesPreset: true,
         runSourceId: pending.sourceId,
-      };
+      });
       enterStep(state, "breach.begin");
       beginBreachAccess(state);
       if (state.pendingChoice) return ok(state);

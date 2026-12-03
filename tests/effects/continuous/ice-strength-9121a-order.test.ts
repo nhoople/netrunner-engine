@@ -31,7 +31,7 @@ function encounterState(
 ): NonNullable<GameState["run"]> {
   return {
     attackedServerId: serverId,
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: false,
     accessedCardIds: [],

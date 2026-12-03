@@ -186,7 +186,7 @@ describe("CR examples, chapter 1", () => {
     s.runner.credits = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -213,7 +213,7 @@ describe("CR examples, chapter 1", () => {
     s.servers.hq.ice = ["tb-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -436,7 +436,7 @@ describe("CR examples, chapter 1", () => {
     s.runner.credits = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -468,7 +468,8 @@ describe("CR examples, chapter 1", () => {
     s.corp.deck = ["top-1", ...s.corp.deck.filter((id) => id !== "top-1")];
     s.run = {
       attackedServerId: "rd",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -500,7 +501,7 @@ describe("CR examples, chapter 1", () => {
     s.runner.tags = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -937,7 +938,7 @@ describe("CR examples, chapter 1", () => {
     s.runner.hand = ["prog-2"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -1009,7 +1010,7 @@ describe("CR examples, chapter 1", () => {
     s.corp.hand = ["eli-1"];
     s.run = {
       attackedServerId: "remote-1",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -1090,7 +1091,8 @@ describe("CR examples, chapter 1", () => {
     };
     s.run = {
       attackedServerId: "remote-1",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -1117,7 +1119,7 @@ describe("CR examples, chapter 1", () => {
     s.turn.tagsGivenThisTurn = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -1256,7 +1258,8 @@ describe("CR examples, chapter 1", () => {
     s.corp.deck = ["bean-1"];
     s.run = {
       attackedServerId: "rd",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -1521,7 +1524,8 @@ describe("CR examples, chapter 1", () => {
     }
     s.run = {
       attackedServerId: "remote-1",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -1571,7 +1575,8 @@ describe("CR examples, chapter 1", () => {
     }
     s.run = {
       attackedServerId: "remote-1",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -1658,7 +1663,7 @@ describe("CR examples, chapter 1", () => {
     s.runner.credits = 1;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

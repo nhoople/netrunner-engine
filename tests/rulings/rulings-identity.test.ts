@@ -551,7 +551,7 @@ describe("Pravdivost Consulting: Political Solutions", () => {
       legalActions(x).some(
         (a) => a.type === "use_paid_ability" && a.cardId === "ngo-1",
       );
-    for (let i = 0; i < 20 && s.run?.phase !== "breach"; i++) {
+    for (let i = 0; i < 20 && !s.run?.breaching; i++) {
       expect(ngo(s), s.timingKey).toBe(false);
       const next = legalActions(s).find(
         (a) => a.type === "pass_window" || a.type === "continue_run",
@@ -559,7 +559,7 @@ describe("Pravdivost Consulting: Political Solutions", () => {
       if (!next) break;
       s = must(s, next);
     }
-    expect(s.run?.phase).toBe("breach");
+    expect(s.run?.breaching).toBe(true);
     expect(s.cards["ngo-1"]!.zone).toMatch(/root$/);
 
     // Control: with a counter already on it, the Corp can use NGO Front in

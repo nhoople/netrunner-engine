@@ -76,7 +76,8 @@ function breachWith(
   state.timingKey = "breach.awaitAccess";
   state.run = {
     attackedServerId: server,
-    phase: "breach",
+    phase: "success",
+    breaching: true,
     position: null,
     successful: true,
     accessedCardIds: [],

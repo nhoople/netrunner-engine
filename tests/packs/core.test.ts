@@ -185,7 +185,7 @@ describe("core", () => {
         s.servers.hq.ice.push("chum-ice");
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter",
+          phase: "encounter_ice",
           position: 0,
           successful: null,
           accessedCardIds: [],

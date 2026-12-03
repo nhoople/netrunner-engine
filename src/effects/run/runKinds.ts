@@ -16,6 +16,7 @@ import {
 } from "../eval.js";
 import { currentMark } from "../../state/keywordsAndCredits/keywords.js";
 import type { ServerId } from "../../state/types/servers.js";
+import { isRunTargetAllowed } from "../../state/run/runLegality.js";
 import type { GameState } from "../../state/types/game.js";
 import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
@@ -372,6 +373,8 @@ export function applyRunKinds(
         if (action.servers === "hq_rd" && sid !== "hq" && sid !== "rd") {
           continue;
         }
+        // Only a server the Runner can run on is offered (CR 6.3.2a).
+        if (!isRunTargetAllowed(state, sid as ServerId)) continue;
         servers.push(sid);
       }
       if (servers.length === 0) {

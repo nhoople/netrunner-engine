@@ -164,7 +164,7 @@ describe("blanked Maw / Hippo / Polyhistor (CR 9.12.1d)", () => {
     s.cards["sg-1"] = heap;
     s.runner.discardPile = ["sg-1"];
     putCard(s, "hedge-fund", "corp:hq", { id: "hf-1" });
-    s.run = runState("hq", "access", {
+    s.run = runState("hq", "breach", {
       successful: true,
       breached: true,
       accessCandidates: [HQ_RANDOM_CANDIDATE],

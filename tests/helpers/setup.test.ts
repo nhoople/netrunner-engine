@@ -258,7 +258,7 @@ const PLAYED: ReadonlyArray<{
     actions: [...passOuter, continueRun, pass, pass],
   },
   {
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 1,
     step: "run.encounterPaw",
     cr: "6.9.2c, 6.9.3b",
@@ -353,7 +353,10 @@ describe("startRunAt starts a run with the basic run action and walks its steps"
       pass,
       pass,
     ];
-    const atServer = startRunAt(twoIceBoard(), "hq", "success", null);
+    // Approaching the server is a step of the Movement Phase (CR 6.9.4g).
+    const atServer = startRunAt(twoIceBoard(), "hq", "movement", null, {
+      step: "run.approachServerPaw",
+    });
     const playedServer = play(twoIceBoard(), toServer);
     expect(playedServer.timingKey).toBe("run.approachServerPaw");
     expect(atServer).toEqual(playedServer);
@@ -380,8 +383,8 @@ describe("startRunAt starts a run with the basic run action and walks its steps"
   });
 
   it("startRunAt will not set up an encounter with unrezzed ice: the Runner passes it and the walk reaches the breach (CR 6.9.2c)", () => {
-    expect(() => startRunAt(twoIceBoard(), "hq", "encounter", 0)).toThrow(
-      /before encounter\/0/,
+    expect(() => startRunAt(twoIceBoard(), "hq", "encounter_ice", 0)).toThrow(
+      /before encounter_ice\/0/,
     );
   });
 

@@ -31,7 +31,7 @@ describe("CR examples, chapter 4", () => {
   ): NonNullable<GameState["run"]> {
     return {
       attackedServerId: serverId,
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

@@ -280,7 +280,8 @@ describe("a trashed Corp card faces up only if the Runner could see it (CR 4.4.6
     s.corp.hand.push("h-1");
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],

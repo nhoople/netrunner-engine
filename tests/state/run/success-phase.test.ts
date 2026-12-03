@@ -132,7 +132,7 @@ describe("CR M1 — success ternary (6.8.4a)", () => {
     s.runner.clicks = 4;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

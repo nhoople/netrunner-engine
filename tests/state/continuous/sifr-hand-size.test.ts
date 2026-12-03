@@ -27,7 +27,7 @@ beforeAll(() => {
 function encounterState(iceId: string): NonNullable<GameState["run"]> {
   return {
     attackedServerId: "hq" as ServerId,
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: false,
     accessedCardIds: [],

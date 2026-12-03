@@ -1,5 +1,5 @@
 {
   "//": "Made-up names in a JSON fixture, which tests/repo/term-denylist.test.ts must find (CR audit tool 1.20). Left out of its scan of the tree.",
   "cards": [{ "id": "sample", "zone": "corp:scored" }],
-  "run": { "phase": "encounter_ice" }
+  "run": { "phase": "approach-server" }
 }

@@ -27,6 +27,7 @@ import { CR } from "../labels.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { breachCreditGain } from "../../state/cardFlags/staticFlags.js";
 import type { TimingStepDef } from "../graph.js";
+import { completeBreach, setRunPhase } from "../../state/run/run.js";
 
 export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
   // --- Breach (appendix 11.5) ---
@@ -228,7 +229,6 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         run.accessedCardIds = [];
         run.accessedCardZones = [];
         run.breachStoleOrTrashed = false;
-        run.phase = "breach";
         run.breached = false;
         run.wakeImplantPending = false;
         run.wakeImplantResolved = false;
@@ -285,7 +285,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
             };
           }
           run.skipOnEncounterOnce = true;
-          run.phase = "encounter";
+          setRunPhase(s, "encounter_ice");
           log(s, `Resume encounter with ${parent.title} after nested breach.`);
           return "run.encounterPaw";
         }
@@ -305,6 +305,9 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     },
     {
       onResolve: (s) => {
+        // The breach is complete (appendix 11.5_7); a queued breach begins
+        // as a new one at breach.begin.
+        completeBreach(s);
         const kitsuneId = s.run?.kitsuneIceToTrashAtBreachEnd;
         if (s.run && kitsuneId) {
           s.run.kitsuneIceToTrashAtBreachEnd = undefined;
@@ -335,14 +338,6 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
               `${card.title} — place 1 virus (finish breach, no steal/trash) → ${card.virusCounters}.`,
             );
           }
-        }
-        if (
-          s.run &&
-          !s.run.isPostRunBreach &&
-          !s.run.nestedBreachFromEncounter &&
-          !s.run.queuedBreachesAfterCurrent?.length
-        ) {
-          s.run.phase = "ends";
         }
       },
     },

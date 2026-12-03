@@ -133,7 +133,8 @@ describe("the basic trash ability and Archives (CR 7.1.5b)", () => {
     // another mid-access ability to consider.
     s.run = {
       attackedServerId: "archives",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],

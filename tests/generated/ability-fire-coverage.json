@@ -721,7 +721,7 @@
     "game-day#1": 2,
     "gamenet-where-dreams-are-real#0": 3,
     "gang-sign#0": 2,
-    "ganked#1": 17,
+    "ganked#1": 18,
     "gatekeeper#1": 1,
     "gbahali#0": 3,
     "gebrselassie#1": 4,
@@ -845,8 +845,8 @@
     "kabonesa-wu-netspace-thrillseeker#1": 1,
     "kala-ghoda-real-tv#0": 1,
     "kamali-1-0#1": 2,
-    "karuna#0": 3,
-    "karuna#1": 2,
+    "karuna#0": 4,
+    "karuna#1": 3,
     "kati-jones#2": 2,
     "katorga-breakout#1": 2,
     "keyhole#1": 1,
@@ -1368,7 +1368,7 @@
     "tori-hanzo#1": 4,
     "toshiyuki-sakai#2": 3,
     "touch-ups#1": 2,
-    "tracker#1": 1,
+    "tracker#1": 3,
     "trade-in#0": 2,
     "tranquilizer#2": 11,
     "tranquilizer#3": 11,
@@ -12710,7 +12710,7 @@
         "class": "subroutine",
         "name": "karuna-2",
         "area": "area 9",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -21363,7 +21363,7 @@
         "class": "paid",
         "name": "tracker-run",
         "area": "area 14",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 5
       }
     ],

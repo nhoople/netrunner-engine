@@ -31,7 +31,7 @@ describe("CR C3 — blanking / Mayfly", () => {
     s.runner.installed = ["mf-1"];
     s.run = {
       attackedServerId: "archives",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: true,
       accessedCardIds: [],

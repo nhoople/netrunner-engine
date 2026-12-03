@@ -41,7 +41,7 @@ describe("blanked static locks / taxes (CR 9.12.1d)", () => {
     s.servers.hq.root = ["ms-1"];
     s.run = {
       attackedServerId: "hq" as ServerId,
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: false,
       accessedCardIds: [],
@@ -71,7 +71,7 @@ describe("blanked static locks / taxes (CR 9.12.1d)", () => {
     s.servers.hq.root = ["nm-1"];
     s.run = {
       attackedServerId: "hq" as ServerId,
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: false,
       accessedCardIds: [],

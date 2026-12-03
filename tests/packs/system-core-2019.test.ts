@@ -553,7 +553,8 @@ describe("system-core-2019", () => {
         s.turn.hqBreachesThisTurn = 1; // not first-breach-only
         s.run = {
           attackedServerId: "hq",
-          phase: "breach",
+          phase: "success",
+          breaching: true,
           position: null,
           successful: true,
           accessedCardIds: [],
@@ -586,7 +587,8 @@ describe("system-core-2019", () => {
         s.corp.deck = ["d1", "d2", "d3"];
         s.run = {
           attackedServerId: "rd",
-          phase: "breach",
+          phase: "success",
+          breaching: true,
           position: null,
           successful: true,
           accessedCardIds: [],
@@ -1180,7 +1182,7 @@ describe("system-core-2019", () => {
           ice: ["tur"],
         };
         s.nextRemoteNumber = 2;
-        s.run = runState("remote-1", "encounter", {
+        s.run = runState("remote-1", "encounter_ice", {
           position: 0,
           encounter: { iceId: "tur", broken: [false] },
         });
@@ -1208,7 +1210,7 @@ describe("system-core-2019", () => {
           ice: ["tur"],
         };
         s2.nextRemoteNumber = 2;
-        s2.run = runState("remote-1", "encounter", {
+        s2.run = runState("remote-1", "encounter_ice", {
           position: 0,
           encounter: { iceId: "tur", broken: [false] },
         });

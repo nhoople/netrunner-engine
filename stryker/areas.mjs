@@ -165,6 +165,16 @@ export const areas = {
     ],
     grep: /\b(9\.4\.\d|9\.10\.\d|9\.12\.1[a-e]?|9\.12\.5[a-d]?)\b|lingering|addLingeringEffect|resolveIceSubtypes|openPendingChoose|Mother Goddess|Klevetnik/,
   },
+  run: {
+    title: "14. Run flow",
+    mutate: ["src/state/run/run.ts", "src/state/run/runHooks.ts"],
+    tests: [
+      "tests/state/run/*.test.ts",
+      "tests/**/*run-flow*.test.ts",
+      "tests/**/*jack-out*.test.ts",
+    ],
+    grep: /\b6\.9\.[1-6][a-g]?\b|initiateRun|noteRunHooks|setRunPhase|startRunAt\(/,
+  },
 };
 
 /**

@@ -45,16 +45,10 @@ const KNOWN_USES: Array<{
   why: string;
 }> = [
   {
-    file: "src/state/triggers/triggerPredicates.ts",
-    name: "approach_server",
-    count: 5,
-    why: "Trigger kind for the Runner approaching the attacked server (CR 6.9.4g), an event, not a run phase",
-  },
-  {
-    file: "src/legality/checkpointRunMarks.ts",
-    name: "approach_server",
+    file: "src/effects/primitiveNames.ts",
+    name: "approach",
     count: 1,
-    why: "Reads the trigger kind above",
+    why: "The verb of approach_ice and approach_server (CR 6.9.2a, 6.9.4g) in the procedure verbs, not a run phase",
   },
 ];
 
@@ -162,7 +156,8 @@ describe("CR term map (glossary)", { timeout: 60_000 }, () => {
     const resolver = termCodeResolver();
     for (const fake of [
       "RunPhase.approach",
-      "RunPhase.encounter_ice",
+      "RunPhase.approach_server",
+      "RunPhase.encounter",
       "PlayerState.discard",
       "PlayerState.rig",
       "Action.not_an_action",
@@ -210,9 +205,7 @@ describe("CR term denylist", () => {
       "runner:hosted",
       "corp:hosted",
       "approach",
-      "approach_server",
       "approach-server",
-      "encounter_ice",
     ]) {
       expect(literals.has(name), name).toBe(true);
     }
@@ -244,7 +237,7 @@ describe("CR term denylist", () => {
     const hits = hitsIn(join(root, "tests/fixtures/term-denylist-sample.json"));
     expect(hits.map((h) => h.split(": ")[1])).toEqual([
       '"corp:scored" (CR term',
-      '"encounter_ice" (CR term',
+      '"approach-server" (CR term',
     ]);
   });
 

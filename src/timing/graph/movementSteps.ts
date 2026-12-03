@@ -10,25 +10,9 @@ import {
   encounterFullyBrokenBy,
   subroutinesBrokenByRunnerCount,
 } from "../../state/turnAndActions/break.js";
-import {
-  noteFirstPassIce,
-  noteSisyphusFirstPass,
-} from "../../state/run/firstEncounterPassHooks.js";
-import {
-  notePassUnrezzedIce,
-  notePassRezzedIce,
-  noteIceOnPass,
-  notePassHost,
-  notePassRezzedIceProtectingServer,
-} from "../../state/run/passIceHooks.js";
+import { noteRunHooks } from "../../state/run/runHooks.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
-import {
-  noteEncounterEndIfRezzedThisTurn,
-  noteEncounterEndIfRezzed,
-  noteEncounterEndIfNotFullyBroken,
-  noteEncounterEndIfPrintedSubroutineBroken,
-} from "../../state/run/encounterEndHooks.js";
 import { noteRunnerClickLose } from "../../state/turnAndActions/clickHooks.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -42,9 +26,9 @@ import {
   anyUnrezzedIceInstalled,
 } from "./stepHelpers.js";
 import { approachServerAbility } from "../../state/keywordsAndCredits/costs.js";
-import { noteApproachServer } from "../../state/run/approachServerHooks.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { approachServer, passIce, setRunPhase } from "../../state/run/run.js";
 
 export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
   "run.movement": run(
@@ -124,6 +108,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
           }
           s.run.suspendedEncounter = undefined;
           s.run.skipOnEncounterOnce = true;
+          setRunPhase(s, "encounter_ice");
           log(
             s,
             `Resume encounter with ${parent.title} after nested encounter.`,
@@ -147,6 +132,10 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
     {
       onResolve: (s) => {
         const runState = s.run!;
+        // A forced encounter during the breach returns to the Success Phase
+        // (CR 6.5.9a); otherwise this is the Movement Phase (CR 6.9.4).
+        setRunPhase(s, runState.forcedEncounterReturnPhase ?? "movement");
+        runState.forcedEncounterReturnPhase = undefined;
         // A forced encounter with ice hosted on a root card began in this
         // step, after the pass. The step is not started again: the game
         // returns to where the encounter was caused (CR 6.5.9a).
@@ -204,6 +193,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
             if (!passReplaced) {
               // Count every pass (rezzed, unrezzed, or bypassed → movement).
               runState.passedIceIds = [...(runState.passedIceIds ?? []), iceId];
+              passIce(s, iceId);
               // CR 6.9.4a: no position more inward than the ice just passed.
               runState.passedAllIce =
                 pos === s.servers[runState.attackedServerId].ice.length - 1;
@@ -218,8 +208,6 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 iceId,
               ];
             }
-            // Khan: first pass ice each turn — queue for 10.3.1a.
-            noteFirstPassIce(s);
             const ice = s.cards[iceId];
             if (!ice.rezzed) {
               s.turn.currentRunPassedUnrezzedIceIds = [
@@ -227,10 +215,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 iceId,
               ];
               runState.lastPassedUnrezzedIceId = iceId;
-              notePassUnrezzedIce(s);
             } else if (ice.rezzed && !passReplaced) {
               runState.lastPassedRezzedIceId = iceId;
-              notePassRezzedIce(s);
               // Mass-Driver: when this program fully breaks a piece of ice,
               // the first N subs of the next encounter this run do not
               // resolve (CR 6.5.7b: only when it broke every subroutine).
@@ -303,44 +289,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 );
               }
             }
-            // Phoneutria-class onPass / Pichação onPassHost — queue for 10.3.1a.
-            if (
-              ice.rezzed &&
-              !(runState.bypassedIceIds ?? []).includes(iceId)
-            ) {
-              if (ice.onPass && !abilitiesSuppressed(s, iceId)) {
-                noteIceOnPass(s, iceId);
-              }
-              notePassHost(s, iceId);
-            }
-            // Cloud Eater: encounter end if rezzed this turn — queue for 10.3.1a.
-            if (
-              ice.onEncounterEndIfRezzedThisTurn &&
-              (s.turn.rezzedThisTurnIds ?? []).includes(iceId) &&
-              !(runState.bypassedIceIds ?? []).includes(iceId)
-            ) {
-              noteEncounterEndIfRezzedThisTurn(s, iceId);
-            }
-            // Knowledge Seeker: whenever an encounter with this ice ends.
-            noteEncounterEndIfRezzed(s, iceId);
-            // Anansi: encounter ends without full break → net damage.
-            if (
-              ice.onEncounterEndIfNotFullyBroken &&
-              ice.rezzed &&
-              !runState.encounter?.fullyBrokenByRunner
-            ) {
-              noteEncounterEndIfNotFullyBroken(s, iceId);
-            }
-            // Mirāju: if the Runner broke its printed subroutine, redirect to
-            // Archives (CR 6.5.7a: a resolved subroutine is not broken).
-            if (
-              ice.onEncounterEndIfPrintedSubroutineBroken &&
-              ice.rezzed &&
-              runState.encounter &&
-              printedSubroutineBrokenByRunner(ice, runState.encounter)
-            ) {
-              noteEncounterEndIfPrintedSubroutineBroken(s, iceId);
-            }
+            // The encounter ends (CR 6.9.3e): note its hooks for 10.3.1a.
+            noteRunHooks(s, "encounter_ends", { iceId });
             // Weyland Builder of Nations: first advanced-ice encounter end → 1 meat.
             if (
               !s.turn.bmFirstAdvancedIceEncounterEndMeatUsed &&
@@ -631,20 +581,18 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 }
               }
             }
-            // Sisyphus: first pass of rezzed code gate or sentry — 10.3.1a.
-            noteSisyphusFirstPass(s, iceId);
-            // Code Replicator / The Twins: pass rezzed ice protecting this server.
+            // The Twins: the last rezzed ice passed.
             if (ice.rezzed && !runState.passReplacedByEncounterEnd) {
               s.turn.cotcLastPassedIceId = iceId;
-              notePassRezzedIceProtectingServer(s, runState.attackedServerId);
             }
+            // Pass ice (CR 6.9.4a): note its hooks for 10.3.1a.
+            noteRunHooks(s, "pass_ice", { iceId, passReplaced });
             // No position more inward than the ice just passed (CR 6.9.4a).
             if (!passReplaced && runState.passedAllIce) {
               meetPassAllIceConditions(s);
             }
           }
         }
-        s.run!.phase = "movement";
         // Checkpoint while encounter facts still hold (Persephone reads
         // subroutinesResolved / ice subtypes from run.encounter — CR 10.3.1a).
         checkpointAfterInstruction(s, "run.movement");
@@ -756,7 +704,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
           log(s, `Approach server (appendix 11.4_4_g).`);
           return;
         }
-        s.run!.phase = "success";
+        approachServer(s);
         log(s, `Approach server (appendix 11.4_4_g).`);
         // Open Manegarm / Cayambe tax as a pending Runner choice if applicable.
         const sid = s.run!.attackedServerId;
@@ -857,32 +805,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
         // Note even when a tax already opened pendingChoice; the checkpoint
         // marks, and the reaction window waits on the open choice (CR 10.3.2).
         // The Corp's identity is active too (CR 1.8.3a): Mti Mwekundu.
-        for (const id of [...server.root, s.corp.identityId]) {
-          const card = s.cards[id];
-          if (!card) continue;
-          const active = card.rezzed || id === s.corp.identityId;
-          if (!active || !card.onApproachServer) continue;
-          if (abilitiesSuppressed(s, id)) continue;
-          // Once per turn counts a use, not an offer: the install kind marks
-          // it when the Corp accepts (CR 9.1.6b, 9.3.6g).
-          if (
-            card.onApproachServerOncePerTurn &&
-            s.turn.mtiApproachFiredThisTurn
-          ) {
-            continue;
-          }
-          if (card.onApproachServerOncePerRun) {
-            const fired = s.run?.approachServerTriggersFiredIds ?? [];
-            if (fired.includes(id)) continue;
-          }
-          noteApproachServer(s, id);
-          if (card.onApproachServerOncePerRun && s.run) {
-            s.run.approachServerTriggersFiredIds = [
-              ...(s.run.approachServerTriggersFiredIds ?? []),
-              id,
-            ];
-          }
-        }
+        noteRunHooks(s, "approach_server");
         checkpointAfterInstruction(s, "run.approachServer");
       },
     },

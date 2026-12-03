@@ -120,7 +120,7 @@ describe("CR G6 residual — Run Ends Phase (11.4_6_a–d)", () => {
     s = structuredClone(s);
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: null,
       accessedCardIds: [],

@@ -193,7 +193,7 @@ function boardFor(def: CardDef): GameState {
   const subs = card.subroutines ?? [];
   state.run = {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],

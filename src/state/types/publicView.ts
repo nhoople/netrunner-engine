@@ -238,6 +238,7 @@ export interface PublicView {
     /** Always Have a Backup Plan: ignore additional costs to run; bypass this ice. */
     backupPlanIgnoreAdditionalCosts?: boolean;
     backupPlanBypassIceId?: string;
+    preventFirstSubroutine?: boolean;
   } | null;
   pendingScoreAgendaId: string | null;
   /** Ice awaiting rez after rezAdditionalCost (Valentão). */

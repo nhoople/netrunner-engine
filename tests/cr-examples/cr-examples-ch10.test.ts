@@ -112,7 +112,8 @@ describe("CR examples, chapter 10", () => {
     s.servers.rd.ice = ["kit-2"];
     s.run = {
       attackedServerId: "hq",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: [],
@@ -269,7 +270,7 @@ describe("CR examples, chapter 10", () => {
     const s = createInitialState();
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -444,7 +445,8 @@ describe("CR examples, chapter 10", () => {
     s.timing.structure = "breach";
     s.run = {
       attackedServerId: "remote-1",
-      phase: "breach",
+      phase: "success",
+      breaching: true,
       position: null,
       successful: true,
       accessedCardIds: ["gank-1"],
@@ -1119,7 +1121,7 @@ describe("CR examples, chapter 10", () => {
     s.runner.credits = 5;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],

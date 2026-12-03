@@ -6,10 +6,11 @@ import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { agendaPointsFor } from "../turnAndActions/scoring.js";
 import type { GameState } from "../types/game.js";
 import type { StoredConditionalEffectKey } from "../types/pendingAbilities.js";
-import { noteBypassTriggers } from "../run/bypassHooks.js";
+import { noteRunHooks } from "../run/runHooks.js";
 import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { syncMauiRecurringCredits } from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
+import { bypassIce } from "../run/run.js";
 
 type IceRezAbilityPendingMark = {
   cardId: string;
@@ -49,7 +50,8 @@ function checkpointIfNoted(state: GameState, openedBy: string): void {
  * (Paperclip-class), not a mid-hook pendingChoice.
  */
 export function fireOnBypassTriggers(state: GameState, iceId: string): void {
-  noteBypassTriggers(state, iceId);
+  bypassIce(state, iceId);
+  noteRunHooks(state, "bypass_ice", { iceId });
   noteJeitinhoHeapInstallOnBypass(state);
   if (
     (state.turn.bypassPendingSourceIds ?? []).length > 0 ||

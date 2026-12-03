@@ -62,7 +62,7 @@ function encounterTollbooth(): GameState {
   s.servers.hq.ice = ["toll-1"];
   s.run = {
     attackedServerId: "hq",
-    phase: "encounter",
+    phase: "encounter_ice",
     position: 0,
     successful: null,
     accessedCardIds: [],

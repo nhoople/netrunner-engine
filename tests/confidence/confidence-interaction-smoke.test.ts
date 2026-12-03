@@ -57,7 +57,7 @@ describe("confidence smoke — prevent × cost (AirbladeX net prevent)", () => {
     }
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -230,7 +230,7 @@ describe("confidence smoke — success ternary (Crisium / 6.8.4a)", () => {
     s = structuredClone(s);
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -258,7 +258,7 @@ describe("confidence smoke — Mayfly delayed trash (host / run-end)", () => {
     s.runner.installed = ["mf-1"];
     s.run = {
       attackedServerId: "archives",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: true,
       accessedCardIds: [],

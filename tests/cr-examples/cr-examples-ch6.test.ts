@@ -231,7 +231,7 @@ describe("CR examples, chapter 6", () => {
     s.runner.credits = 0;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -417,7 +417,7 @@ describe("CR examples, chapter 6", () => {
     s.servers.hq.ice = ["draft-1", "inner-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -699,7 +699,7 @@ describe("CR examples, chapter 6", () => {
     s.servers.hq.ice = ["troll-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -740,7 +740,7 @@ describe("CR examples, chapter 6", () => {
     ];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -1060,7 +1060,7 @@ describe("CR examples, chapter 6", () => {
     s.servers.hq.ice = ["toll-1"];
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -1112,7 +1112,7 @@ describe("CR examples, chapter 6", () => {
 
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: false,
       accessedCardIds: [],
@@ -1232,7 +1232,7 @@ describe("CR examples, chapter 6", () => {
     });
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: false,
       accessedCardIds: [],
@@ -1271,7 +1271,7 @@ describe("CR examples, chapter 6", () => {
     ];
     s.run = {
       attackedServerId: "hq",
-      phase: "ends",
+      phase: "run_ends",
       position: null,
       successful: true,
       accessedCardIds: [],

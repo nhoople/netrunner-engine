@@ -1677,7 +1677,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.cards["iw-1"]!.rezzed = true;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -2178,7 +2178,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Mad Dash: stealing an agenda scores an extra point; otherwise take 1 meat damage", () => {
     const s = createInitialState();
     put(s, "mad-dash", "md-1", "runner:play-area");
-    s.run = runState("hq", "ends", {
+    s.run = runState("hq", "run_ends", {
       agendasStolenThisRun: 1,
       accessCandidates: [],
     });
@@ -2191,7 +2191,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s2, "mad-dash", "md-1", "runner:play-area");
     put(s2, "sure-gamble", "grip-1", "runner:grip");
     s2.runner.hand = ["grip-1"];
-    s2.run = runState("hq", "ends", {
+    s2.run = runState("hq", "run_ends", {
       agendasStolenThisRun: 0,
       accessCandidates: [],
     });
@@ -4595,7 +4595,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.credits = 5;
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -4630,7 +4630,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s2.corp.credits = 5;
     s2.run = {
       attackedServerId: "hq",
-      phase: "encounter",
+      phase: "encounter_ice",
       position: 0,
       successful: null,
       accessedCardIds: [],
@@ -6394,14 +6394,17 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     );
   });
 
-  it("Tracker: prevent_tracker_run_chosen_first_sub starts a run on the chosen server", () => {
+  it("Tracker: prevent_tracker_run_chosen_first_sub queues a run on the chosen server for the run procedure (CR 6.3.2a)", () => {
     const s = createInitialState();
     const tr = put(s, "tracker", "tr-1", "runner:installed");
     tr.chosenServerId = "rd";
     s.runner.installed = ["tr-1"];
     runKind(s, "tr-1", "prevent_tracker_run_chosen_first_sub");
-    expect(s.run?.attackedServerId).toBe("rd");
-    expect(s.run?.quTrackerPreventFirstSubroutine).toBe(true);
+    expect(s.pendingStartRun).toEqual({
+      sourceId: "tr-1",
+      serverId: "rd",
+      preventFirstSubroutine: true,
+    });
   });
 
   it("Fall Guy: prevent_trash_resource clears pending trash of a resource", () => {
@@ -6520,7 +6523,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "marathon", "mar-1", "runner:heap");
     s.runner.discardPile = ["mar-1"];
     s.runner.clicks = 2;
-    s.run = runState("remote-1", "ends", {
+    s.run = runState("remote-1", "run_ends", {
       successful: true,
       runSourceId: "mar-1",
     });

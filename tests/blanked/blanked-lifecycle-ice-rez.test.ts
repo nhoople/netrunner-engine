@@ -53,7 +53,10 @@ describe("blanked lifecycle / ice rez / encounter (CR 9.12.1d)", () => {
     ice.subroutines = [{ id: "s1", text: "End the run", effect: fx.etr() }];
     s.cards["ice-1"] = ice;
     s.servers.hq.ice = ["ice-1"];
-    s.run = runState("hq", "encounter", { position: 0, bypassedIceIds: [] });
+    s.run = runState("hq", "encounter_ice", {
+      position: 0,
+      bypassedIceIds: [],
+    });
 
     expect(chosenIceBypassOffered(s, "ice-1")).toBe(true);
     suppressAbilities(s, femme.id);

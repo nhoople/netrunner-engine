@@ -23,6 +23,7 @@ import {
   eligibleForRandomAccess,
   pruneDepartedCandidates,
 } from "./candidateZones.js";
+import { beginBreach } from "../run/run.js";
 
 /** The Twinning: remove power for bonus HQ/R&D access at breach begin. */
 /**
@@ -506,7 +507,7 @@ function buildBreachCandidates(state: GameState): void {
   if (!run) return;
   const serverId = run.attackedServerId;
   const server = state.servers[serverId];
-  run.phase = "breach";
+  beginBreach(state);
   run.breached = true;
   run.accessingCardId = null;
   run.randomAccessLimitZoneOnly = false;
@@ -896,7 +897,9 @@ export function armNestedBreachIfPending(state: GameState): boolean {
   run.accessCandidatesPreset = false;
   run.breachStoleOrTrashed = false;
   run.breached = false;
-  run.phase = "breach";
+  // A new breach inside the encounter (CR 7.3.1); the run stays in the
+  // Encounter Ice Phase, and the breach begins at breach.begin.
+  run.breaching = false;
   run.encounter = null;
   log(
     state,
