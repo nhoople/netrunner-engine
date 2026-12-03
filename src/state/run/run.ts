@@ -141,7 +141,9 @@ export function bypassIce(state: GameState, iceId: string): void {
 export function jackOut(state: GameState): void {
   const run = state.run;
   if (!run) return;
-  run.successful = false;
+  // A run that reached the Success Phase is not declared unsuccessful
+  // (CR 6.8.4a), so only a run that had not succeeded becomes one.
+  if (run.successful !== true) run.successful = false;
   recordEvent(state, { kind: "jack_out", server: run.attackedServerId });
 }
 

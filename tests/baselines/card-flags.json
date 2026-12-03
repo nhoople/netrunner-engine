@@ -86,7 +86,7 @@
       "expose",
       "gain_credits",
       "mark_ability_used_this_run",
-      "offer_jack_out"
+      "may_jack_out"
     ],
     "mayInstallOnScoreOrSteal": [
       "may_install_from_grip"
@@ -104,7 +104,7 @@
       "install_heap_card"
     ],
     "mayJackOutOnEncounterSentryOncePerTurn": [
-      "offer_jack_out"
+      "may_jack_out"
     ],
     "mayRezIceIgnoringCostsOnScoreOrSteal": [
       "rez_ice_ignoring_costs"
@@ -5000,7 +5000,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/run.ts#jackOut",
+          "site": "src/actions/run.ts#resolveJackOut",
           "kinds": []
         }
       ],
@@ -8198,7 +8198,7 @@
             "expose",
             "gain_credits",
             "mark_ability_used_this_run",
-            "offer_jack_out"
+            "may_jack_out"
           ]
         }
       ],
@@ -8206,7 +8206,7 @@
         "expose",
         "gain_credits",
         "mark_ability_used_this_run",
-        "offer_jack_out"
+        "may_jack_out"
       ]
     },
     "mayExposeFirstCorpInstallEachTurnUnlessCorpPays": {
@@ -8517,12 +8517,12 @@
         {
           "site": "src/timing/graph/encounterIceSteps.ts#ENCOUNTER_ICE_STEP_DEFS.onResolve",
           "kinds": [
-            "offer_jack_out"
+            "may_jack_out"
           ]
         }
       ],
       "kinds": [
-        "offer_jack_out"
+        "may_jack_out"
       ]
     },
     "mayMoveAnyAdvancementsFromSelfToRezzedIce": {
@@ -13037,7 +13037,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/run/runKinds.ts#applyRunKinds",
+          "site": "src/effects/run/runKinds.ts#queueRun",
           "kinds": []
         },
         {
@@ -16856,7 +16856,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/run.ts#jackOut",
+          "site": "src/actions/run.ts#resolveJackOut",
           "kinds": []
         }
       ],
@@ -20958,11 +20958,11 @@
           "kinds": []
         },
         {
-          "site": "src/actions/run.ts#jackOut",
+          "site": "src/actions/run.ts#offerPortAnsonTrash",
           "kinds": []
         },
         {
-          "site": "src/actions/run.ts#offerPortAnsonTrash",
+          "site": "src/actions/run.ts#resolveJackOut",
           "kinds": []
         },
         {
@@ -21413,7 +21413,15 @@
           "kinds": []
         },
         {
+          "site": "src/effects/run/runKinds.ts#queueRun",
+          "kinds": []
+        },
+        {
           "site": "src/effects/run/runKinds.ts#resolveIndependentSourceTrash",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/run/runKinds.ts#runServer",
           "kinds": []
         },
         {

@@ -277,7 +277,7 @@ export function applySwapKinds(
         kind: "swap_cards",
         cardId: approachedId,
         otherCardId: replacementId,
-        then: fx.do({ kind: "offer_jack_out" }),
+        then: fx.do({ kind: "may_jack_out" }),
       });
     }
 

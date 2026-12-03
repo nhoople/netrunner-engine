@@ -4124,8 +4124,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       encounter: { iceId: "iw-1", broken: [] },
     } as unknown as GameState["run"];
     runKind(s, "lb-1", "bypass_current_encounter");
-    expect(s.run!.encounter).toBeNull();
-    expect(s.run!.bypassCurrentEncounter).toBe(true);
+    // The bypass procedure (CR 6.5.8a): the ice is bypassed and none of its
+    // subroutines is left to resolve.
+    expect(s.run!.bypassedIceIds).toContain("iw-1");
+    expect(s.run!.encounter?.broken.every(Boolean)).toBe(true);
   });
 
   it("Panchatantra: the encountered ice gains a chosen subtype for the run", () => {

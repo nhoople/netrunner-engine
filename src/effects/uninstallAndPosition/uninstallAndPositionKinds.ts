@@ -791,7 +791,7 @@ export function applyUninstallAndPositionKinds(
           ? `Mind Game — move to outermost of ${serverId}; jack out costs +1 installed to stack bottom.`
           : `Mind Game — the Runner cannot move to a position now (CR ${CR.ineffectiveMove.number}); jack out costs +1 installed to stack bottom.`,
       );
-      return evalEffect(ctx, fx.do({ kind: "offer_jack_out" }));
+      return evalEffect(ctx, fx.do({ kind: "may_jack_out" }));
     }
     case "redirect_susanoo_to_archives": {
       if (!state.run || state.run.attackedServerId === "archives") {

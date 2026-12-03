@@ -221,6 +221,8 @@ export interface GameState {
     backupPlanBypassIceId?: string;
     /** Tracker: prevent the first subroutine that would resolve this run. */
     preventFirstSubroutine?: boolean;
+    /** An Offer You Can't Refuse: the Runner cannot jack out this run. */
+    cannotJackOut?: boolean;
   } | null;
   /**
    * Cataloguer-class: begin a standalone post-run-style breach of this server

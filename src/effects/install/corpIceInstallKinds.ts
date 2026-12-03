@@ -664,7 +664,7 @@ export function applyCorpIceInstallKinds(
         `Mti Mwekundu — install ${ice.title} innermost on ${serverId}; Runner approaches it.`,
       );
       if (hadApproachedIce) {
-        return evalEffect(ctx, fx.do({ kind: "offer_jack_out" }));
+        return evalEffect(ctx, fx.do({ kind: "may_jack_out" }));
       }
       return { ok: true };
     }

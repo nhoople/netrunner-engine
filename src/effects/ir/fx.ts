@@ -633,7 +633,7 @@ export const fx = {
       ...(requireSubtype ? { requireSubtype } : {}),
       ...(maxSubs !== undefined ? { maxSubs } : {}),
     }),
-  offerJackOut: (): Effect => fx.do({ kind: "offer_jack_out" }),
+  mayJackOut: (): Effect => fx.do({ kind: "may_jack_out" }),
   darumaSwapThisRootWithOtherRootOrHq: (onSuccess?: Effect): Effect =>
     fx.do({
       kind: "swap_this_root_with_other_root_or_hq",
@@ -758,9 +758,9 @@ export const fx = {
     fx.do({ kind: "hq_to_top_rd", pick }),
   netDamageUpToTags: (max: number): Effect =>
     fx.do({ kind: "net_damage_up_to_tags", max }),
-  bypassCurrentIce: (requireSubtype?: string): Effect =>
+  bypassIce: (requireSubtype?: string): Effect =>
     fx.do({
-      kind: "bypass_current_ice",
+      kind: "bypass_ice",
       ...(requireSubtype ? { requireSubtype } : {}),
     }),
   removePowerCounter: (amount: number): Effect =>

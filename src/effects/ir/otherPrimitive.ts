@@ -329,30 +329,44 @@ export type OtherPrimitive =
       /** Fire when at least one subroutine was broken this resolution (Umbrella). */
       thenIfBroke?: Effect;
     }
+  /**
+   * Make a run (CR 6.9.1): on `serverId`, or on a server the Runner chooses
+   * from `servers` (any server when neither is given). Every run an effect
+   * starts goes through this kind and the run procedure (`initiateRun`,
+   * CR 6.3.2a); the other fields are the run's modifiers. The Runner may
+   * decline `may_run_server` (Aircheck, Alarm Clock). `may_start_run` is
+   * its alias until paired cut B rewrites the card JSON
+   * (`src/effects/kindAliases.ts`).
+   */
   | {
-      /** Make a run on one of `servers`, with no Decline (Deuces Wild). */
-      kind: "run_server";
-      servers:
+      kind: "run_server" | "may_run_server" | "may_start_run";
+      /** The server to run, with no choice. */
+      serverId?: string;
+      /** The servers the Runner chooses from when `serverId` is not given. */
+      servers?:
         "any" | "central" | "hq_rd" | "rd" | "hq" | "archives" | "remote";
-    }
-  | {
-      kind: "may_start_run";
-      servers:
-        "any" | "central" | "hq_rd" | "rd" | "hq" | "archives" | "remote";
-      /**
-       * Alarm Clock: at the first ice encounter of the started run, Runner
-       * may spend this many clicks to bypass.
-       */
+      /** Alarm Clock: at the first encounter, the Runner may spend this many clicks to bypass. */
       bypassFirstEncounterForClicks?: number;
-      /** Dorm Computer: prevent all tags during the started run. */
+      /** Dorm Computer: prevent all tags during the run. */
       preventAllTagsThisRun?: boolean;
+      /** Severnius Stim Implant: access this many more cards. */
+      bonusAccess?: number;
+      /** Counter Surveillance: the run's success does not breach. */
+      skipBreach?: boolean;
+      /** Resolves when the run is successful (Counter Surveillance). */
+      onSuccessfulRunEffect?: Effect;
+      /** Resolves when the run ends (Möbius). */
+      onRunEndEffect?: Effect;
+      /** Cyber Threat: the Corp cannot rez ice during the run. */
+      forbidCorpRezIceDuringRun?: boolean;
+      /** An Offer You Can't Refuse: the Runner cannot jack out. */
+      cannotJackOut?: boolean;
+      /** Always Have a Backup Plan: ignore additional costs to make the run. */
+      ignoreAdditionalCosts?: boolean;
+      /** Always Have a Backup Plan: bypass this ice when it is encountered. */
+      bypassIceId?: string;
     }
-  | {
-      kind: "queue_start_run";
-      serverId: string;
-      bypassFirstEncounterForClicks?: number;
-      preventAllTagsThisRun?: boolean;
-    }
+  /** Alias of `may_jack_out` until paired cut B (`src/effects/kindAliases.ts`). */
   | { kind: "offer_jack_out" }
   /** Leaf: apply Peeping Tom type choice → reveal → gain run-scoped subs. */
   | {
@@ -506,6 +520,14 @@ export type OtherPrimitive =
   | { kind: "hq_card_to_top_rd"; cardId: string }
   /** Net damage equal to Runner tags, capped at `max`. */
   | { kind: "net_damage_up_to_tags"; max: number }
+  /**
+   * Bypass the ice the Runner is encountering (CR 6.5.8): the encounter
+   * ends and no more of its subroutines resolve. `requireSubtype` limits it
+   * to ice of that subtype; `iceId` names the ice, so the effect does
+   * nothing once that encounter has ended.
+   */
+  | { kind: "bypass_ice"; requireSubtype?: string; iceId?: string }
+  /** Alias of `bypass_ice` until paired cut B (`src/effects/kindAliases.ts`). */
   | { kind: "bypass_current_ice"; requireSubtype?: string }
   /**
    * Internal: Corp declined ice trash — register `amount` bonus accesses on
@@ -517,7 +539,6 @@ export type OtherPrimitive =
   | { kind: "name_agenda"; title: string }
   | { kind: "draw_class_act_bottom_one_then"; cardId: string }
   | { kind: "backup_plan_may_rerun_ignore_additional_costs_bypass_last_ice" }
-  | { kind: "backup_plan_rerun" }
   | { kind: "name_net_damage_loop" }
   | { kind: "net_named"; title: string }
   | { kind: "access_set_aside"; cardId: string }
@@ -653,10 +674,6 @@ export type OtherPrimitive =
   | { kind: "runner_mu_modifier_until_turn_end"; delta: number }
   | { kind: "cyber_threat" }
   | { kind: "cyber_threat_server"; serverId: string }
-  | {
-      kind: "run_cyber_threat_server";
-      serverId: import("../../state/types/servers.js").ServerId;
-    }
   | { kind: "lose_nasir_all_credits" }
   | { kind: "social_engineering" }
   | { kind: "social_engineering_mark"; iceId: string }
@@ -737,7 +754,6 @@ export type OtherPrimitive =
   | { kind: "oh_place_advancements_on"; cardId: string; amount: number }
   | { kind: "an_offer_you_cant_refuse" }
   | { kind: "offer_central_chosen"; serverId: string }
-  | { kind: "offer_start_run"; serverId: string }
   /** GPI Net Tap: offer to trash the source to jack out (engine-built). */
   | { kind: "offer_trash_source_to_jack_out" }
   | { kind: "cannot_arm_rez_outermost_ice_this_turn" }
@@ -756,7 +772,6 @@ export type OtherPrimitive =
   | { kind: "boost_breakers_per_link" }
   | { kind: "boost_breakers"; cardIds: string[]; amount: number }
   | { kind: "trace_bypass_or_tag_etr" }
-  | { kind: "bypass_encountered_ice" }
   | { kind: "jak_sinclair_run_without_programs" }
   | { kind: "prevent_ramujan_damage_trash_stack" }
   | { kind: "panchatantra_apply_subtype"; iceId: string; subtype: string }
@@ -848,9 +863,8 @@ export type OtherPrimitive =
       cardIds: string[];
     }
   | { kind: "refresh_khondi_plaza_recurring" }
-  | { kind: "severnius_start_run"; serverId: string; bonusAccess?: number }
+  /** Alias until paired cut B (`src/effects/kindAliases.ts`). */
   | { kind: "counter_surveillance_run" }
-  | { kind: "counter_surveillance_start_run"; serverId: string }
   | { kind: "counter_surveillance_on_success" }
   | { kind: "access_n"; amount: number }
   | { kind: "mobius_on_run_end" }
@@ -868,7 +882,6 @@ export type OtherPrimitive =
       includeProgramRecurring?: boolean;
     }
   | { kind: "charlatan_run_any_server" }
-  | { kind: "charlatan_start_run"; serverId: string }
   | { kind: "break_sentry_or_barrier" }
   | {
       kind: "break_sentry_or_code_gates";
@@ -887,7 +900,13 @@ export type OtherPrimitive =
   | { kind: "brain_rewiring_spend_credits_force_bottom_draw" }
   | { kind: "brain_rewiring_resolve"; amount: number }
   | { kind: "core_or_jack_out" }
-  | { kind: "jack_out" }
+  /**
+   * The Runner jacks out (CR 6.1.5), as the basic action does; `then`
+   * resolves only if they did ("if the Runner jacks out this way").
+   */
+  | { kind: "jack_out"; then?: Effect }
+  /** The Runner may jack out (Karunā: "The Runner may jack out."). */
+  | { kind: "may_jack_out" }
   | { kind: "armored_servers_activate_this_run" }
   | { kind: "tag_or_end_the_run" }
   | { kind: "take_any_hosted_credits" }
@@ -1009,6 +1028,7 @@ export type OtherPrimitive =
   | { kind: "win_slipstream" }
   | { kind: "win_gebrselassie_host" }
   | { kind: "win_compile_bottom_of_stack" }
+  /** Alias of `bypass_ice` until paired cut B (`src/effects/kindAliases.ts`). */
   | { kind: "bypass_current_encounter" }
   | { kind: "lose_remaining_clicks" }
   | { kind: "win_jackpot_place_credit" }
