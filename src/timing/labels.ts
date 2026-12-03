@@ -466,6 +466,17 @@ export const CR = {
     number: "1.16.10a",
     id: "rule_decline_additional_cost",
   },
+  additionalCost: { number: "1.16.10", id: "rule_additional_cost" },
+  /** All additional costs are paid together, or none and no effect (CR 1.16.10b). */
+  additionalCostsTogether: {
+    number: "1.16.10b",
+    id: "rule_additonal_cost_simultaenous",
+  },
+  /** An effect with no cost: its additional cost is paid first (CR 1.16.10c). */
+  additionalCostNoCost: {
+    number: "1.16.10c",
+    id: "rule_additional_cost_checkpoint",
+  },
   nestedCost: { number: "1.16.11", id: "rule_nested_cost" },
   nestedCostUnless: { number: "1.16.11b", id: "rule_nested_cost_unless" },
   controllerChoices: { number: "1.14.5", id: "rule_controller_choices" },

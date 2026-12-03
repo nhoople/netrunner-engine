@@ -1,4 +1,5 @@
 /** chooseOption: resolve the option a player picked in an open choice (the choose_option action), with the two helpers only it uses. */
+import { isJackOutCostOption } from "../state/run/jackOutCosts.js";
 import type { Effect } from "../effects/ir/effect.js";
 import type { GameState } from "../state/types/game.js";
 import type { ApplyResult } from "../state/types/actions.js";
@@ -35,7 +36,7 @@ import {
   advanceRunUntilStop,
   finishRunReturnToAction,
   startPendingRun,
-  resolvePortAnsonProgramTrash,
+  resolveJackOutCostChoice,
   startRun,
 } from "./run.js";
 import { resolveChronosFirstNetPick } from "../state/damageAndPrevention/damage.js";
@@ -225,16 +226,9 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
     return trashed;
   }
-  if (optionId.startsWith("anson:")) {
-    const cardId = optionId.slice("anson:".length);
-    if (!cardId) {
-      return fail("Choose an installed program to trash.", [
-        CR.jackingOut,
-        CR.trashing,
-      ]);
-    }
+  if (isJackOutCostOption(optionId)) {
     state.pendingChoice = null;
-    return resolvePortAnsonProgramTrash(state, cardId);
+    return resolveJackOutCostChoice(state, optionId);
   }
   if (optionId.startsWith("chronos:")) {
     const cardId = optionId.slice("chronos:".length);

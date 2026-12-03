@@ -816,7 +816,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.run = runState("hq", "movement");
     put(s, "armored-servers", "as-1", "corp:score");
     runKind(s, "as-1", "armored_servers_activate_this_run");
-    expect(s.run!.armoredServersTrashGripAdditionalCost).toBe(true);
+    expect(s.run!.jackOutCostTrashGrip).toBe(1);
 
     put(s, "signal-jamming", "sj-1", "corp:play-area");
     runKind(s, "sj-1", "forbid_installs_until_run_end");

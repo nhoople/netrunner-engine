@@ -257,8 +257,18 @@ export interface RunState {
    * remainder of this run (CR 9.9.9).
    */
   strengthDurationRunInsteadBreakerIds?: string[];
-  /** Armored Servers: trash 1 grip additional cost to jack out / break. */
-  armoredServersTrashGripAdditionalCost?: boolean;
+  /**
+   * Armored Servers: cards from the grip the Runner must trash as an
+   * additional cost to jack out, one per use, for the rest of the run
+   * (CR 1.16.10).
+   */
+  jackOutCostTrashGrip?: number;
+  /**
+   * Mind Game: installed cards the Runner must add to the bottom of the
+   * stack as an additional cost to jack out, one per subroutine, for the
+   * rest of the run (CR 1.16.10).
+   */
+  jackOutCostStackBottom?: number;
   /** Holmegaard: cannot access or breach remainder of run. */
   holmegaardForbidAccessBreach?: boolean;
   /** Down the White Nile — RNG Key named number for next access this run. */
@@ -519,8 +529,8 @@ export interface RunState {
    * delayed ability created by the subroutine (CR 9.6.13c).
    */
   delayedMeatDamageOnSuccess?: Array<{ sourceId: string; amount: number }>;
-  /** Port Anson Grid sources that already resolved on this jack out. */
-  portAnsonResolvedSourceIds?: string[];
+  /** How many additional costs of this jack out are paid (CR 1.16.10b). */
+  jackOutCostsPaid?: number;
   /** Spear Phishing: bypass the innermost ice protecting the attacked server. */
   bypassInnermostEncounter?: boolean;
   /** Ice instance ids rezzed during this run (Run Amok). */

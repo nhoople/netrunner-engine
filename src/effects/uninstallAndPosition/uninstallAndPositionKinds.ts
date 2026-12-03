@@ -780,11 +780,11 @@ export function applyUninstallAndPositionKinds(
       // "The Runner moves to the outermost position of that server"
       // (CR 6.2.8b): no position, not −1, when it has no ice.
       const moved = moveRunnerToOutermost(state, serverId);
-      (
-        state.run as {
-          jackOutAdditionalCostAddInstalledToStackBottom?: boolean;
-        }
-      ).jackOutAdditionalCostAddInstalledToStackBottom = true;
+      // "For the remainder of this run, the Runner must add 1 installed
+      // Runner card to the bottom of their stack as an additional cost to
+      // jack out" (CR 1.16.10).
+      state.run.jackOutCostStackBottom =
+        (state.run.jackOutCostStackBottom ?? 0) + 1;
       log(
         state,
         moved

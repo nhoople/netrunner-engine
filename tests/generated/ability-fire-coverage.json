@@ -445,7 +445,7 @@
     "bioroid-work-crew#1": 1,
     "bishop#2": 1,
     "black-hat#0": 2,
-    "black-level-clearance#0": 3,
+    "black-level-clearance#0": 4,
     "black-orchestra#2": 1,
     "blackat#1": 1,
     "blackat#2": 1,
@@ -5296,7 +5296,7 @@
         "ability": "black-level-clearance#0",
         "class": "conditional",
         "area": "area 14",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 0
       }
     ],
