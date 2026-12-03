@@ -5,9 +5,10 @@
  * stop a whole run. Eternal seed 199 (step 410, run.approachPaw) stopped
  * the first weekly full-game run's eternal job this way.
  */
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// The checker throws on its third call: after the deal and two actions.
+// The checker throws on its third call in the test: after the deal and two
+// actions. `playout` pauses the global invariant hook, so only it calls.
 let calls = 0;
 vi.mock("../../src/index.js", async (importOriginal) => {
   const real = await importOriginal<typeof import("../../src/index.js")>();
@@ -23,6 +24,10 @@ vi.mock("../../src/index.js", async (importOriginal) => {
 const { playout } = await import("./harness.js");
 
 describe("a crash in the invariant checker", () => {
+  beforeEach(() => {
+    calls = 0;
+  });
+
   it("ends that playout with a CRASH instead of stopping the run", () => {
     const result = playout("learn_to_play_starter", 1, 50);
     expect(result.finished).toBe(false);
