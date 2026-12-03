@@ -833,12 +833,6 @@ export function decksFor(
 
 // ---------------------------------------------------------------- deal
 
-/**
- * Deals a match the way netrunner-game `dealSetup` does: shuffled decks,
- * opening hands at the identity's starting hand size, Corp first. The
- * Learn to play lists play to 6 agenda points, as the game does; other decks
- * play to 7 (CR 1.7.2).
- */
 /** How a playout deals its match. */
 interface DealOptions {
   /**
@@ -855,6 +849,12 @@ interface DealOptions {
   emptyCardFields?: boolean;
 }
 
+/**
+ * Deals a match the way netrunner-game `dealSetup` does: shuffled decks,
+ * opening hands at the identity's starting hand size, Corp first. The
+ * Learn to play lists play to 6 agenda points, as the game does; other decks
+ * play to 7 (CR 1.7.2).
+ */
 function dealMatch(
   format: Format,
   seed: number,

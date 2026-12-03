@@ -11,7 +11,9 @@
  * type `GameState`, and every `{ log }` taken out of one, in src/**. A new
  * state's starting log (`log: [...]` in an object literal) is not an access.
  * `scanLogAccess` with a path checks a fixture instead, so the test shows the
- * scanner sees each kind of access.
+ * scanner sees each kind of access. It does not see a log replaced with no
+ * `.log` access (`Object.assign(state, { log })`, a spread into a new state)
+ * or through a value typed `any`.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";

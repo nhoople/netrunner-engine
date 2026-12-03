@@ -15,7 +15,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | --- | --- |
 | `tests/actions/` | Tests for `src/actions/`: how an action is applied (click abilities are actions, playing an operation from an ability is not the basic action) |
 | `tests/api/` | Tests for `src/api/`: the library API (`createGame`, `queryLegality`, `applyIntent`, `getPublicView`) and the scripted short game |
-| `tests/cards/` | Tests for `src/cards/`: the card data model, every card's printed abilities running, format counts, the supported-pool invariant |
+| `tests/cards/` | Tests for `src/cards/`: the card data model, every card's printed abilities running, format counts, the supported-pool invariant, the lean-card guard (no code asks whether a card has a field) |
 | `tests/cr/` | Tests for `src/cr/`: the pinned Comprehensive Rules data loads and every timing step names a rule in it |
 | `tests/debug/` | Tests for `src/debug/`: the state invariant checker and the shape of its baseline |
 | `tests/effects/` | Tests for the top of `src/effects/`: the Effect IR shape, kind names, kind liveness, the kind reference, kind outcome coverage, ability records and hooks. `kind-coverage.ts` holds the outcome helpers the kind tests share |
