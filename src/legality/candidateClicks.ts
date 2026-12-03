@@ -30,6 +30,7 @@ import {
   canScoreAgenda,
 } from "../state/turnAndActions/scoring.js";
 import { isRunTargetAllowed } from "../state/run/runLegality.js";
+import { firstBasicRunCostRefusal } from "../state/continuous/currents.js";
 import { additionalRunInitiateTax } from "../state/run/runInitiateTax.js";
 import {
   isServerAllowedForSpec,
@@ -868,7 +869,8 @@ function addClickActions(
         }
         if (
           step.allows?.includes("basic_run") &&
-          !isForbidden(state, "basic_run")
+          !isForbidden(state, "basic_run") &&
+          !firstBasicRunCostRefusal(state)
         ) {
           for (const s of listServers(state)) {
             if (!isRunTargetAllowed(state, s.id)) continue;

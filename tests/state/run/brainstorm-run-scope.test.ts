@@ -57,9 +57,8 @@ function setupRun(s: GameState): GameState {
 function driveToEncounter(s: GameState): GameState {
   for (let i = 0; i < 40; i++) {
     autoWalk(s);
-    if (s.log.some((line) => line.includes('gains 3 "Do 1 core damage."'))) {
-      return s;
-    }
+    // Brainstorm's encounter ability has resolved: it gained its subroutines.
+    if (brainstormExtras(s) > 0) return s;
     const passed = applyAction(s, { type: "pass_window" });
     if (!passed.ok) break;
     s = passed.state;

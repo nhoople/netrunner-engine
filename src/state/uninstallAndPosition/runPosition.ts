@@ -10,8 +10,18 @@
 
 import { recordEvent } from "../events.js";
 import type { GameState } from "../types/game.js";
+import type { RunState } from "../types/run.js";
 import type { ServerId } from "../types/servers.js";
 import { moveCard } from "../zones.js";
+
+/**
+ * The server the Runner's position is in. A breach during an encounter
+ * (Shiro, Kitsune) keeps the breached server in `attackedServerId`, but the
+ * Runner is still in a position of the server the run is on (CR 7.3.1).
+ */
+export function positionServerId(run: RunState): ServerId {
+  return run.attackedServerIdBeforeNestedBreach ?? run.attackedServerId;
+}
 
 /**
  * The ice in the Runner's position. Null when the Runner has no position or
@@ -20,7 +30,7 @@ import { moveCard } from "../zones.js";
 export function iceAtRunnerPosition(state: GameState): string | null {
   const run = state.run;
   if (!run || run.position === null || run.positionVacated) return null;
-  return state.servers[run.attackedServerId]?.ice[run.position] ?? null;
+  return state.servers[positionServerId(run)]?.ice[run.position] ?? null;
 }
 
 /**
@@ -119,6 +129,16 @@ export function moveRunnerToOutermost(
   const server = state.servers[serverId];
   if (!run || !server || !runnerCanMoveToPosition(state)) return false;
   placeRunner(state, serverId, server.ice.length > 0 ? 0 : null);
+  // The current timing step becomes the Approach Ice Phase for that ice, or
+  // the Movement Phase when the server has no ice (CR 6.2.8b). A move
+  // during an encounter ends it there; the run reaches that step through
+  // the Movement Phase, which does not pass the ice that was encountered.
+  if (run.phase === "encounter_ice" || run.phase === "movement") {
+    if (run.encounter && run.phase === "encounter_ice") {
+      run.encounter.endedByMove = true;
+    }
+    run.approachAfterMove = server.ice.length > 0;
+  }
   return true;
 }
 
@@ -151,7 +171,7 @@ export function notePositionsCeased(
   indices: readonly number[],
 ): void {
   const run = state.run;
-  if (!run || run.attackedServerId !== serverId || run.position === null) {
+  if (!run || positionServerId(run) !== serverId || run.position === null) {
     return;
   }
   const position = run.position;
@@ -253,7 +273,7 @@ export function noteIceUninstalled(state: GameState, cardId: string): void {
     run.approachedIceUninstalled = true;
   }
   if (run.position === null) return;
-  const at = state.servers[run.attackedServerId]?.ice.indexOf(cardId) ?? -1;
+  const at = state.servers[positionServerId(run)]?.ice.indexOf(cardId) ?? -1;
   if (at < 0 || at > run.position) return;
   if (at < run.position) {
     run.position -= 1;
@@ -281,7 +301,7 @@ export function addOutermostIce(
   const run = state.run;
   if (
     run &&
-    run.attackedServerId === serverId &&
+    positionServerId(run) === serverId &&
     typeof run.position === "number"
   ) {
     run.position += 1;

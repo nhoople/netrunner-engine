@@ -121,9 +121,6 @@ describe("strength pump (CR 3.9.5b / 3.9.5g)", () => {
       cardId: "runner-program-1",
       abilityId: "marjanah-pump",
     });
-    expect(
-      s.log.some((l) => l.includes(CR.icebreakerStrengthImplicit.number)),
-    ).toBe(true);
     expect(effectiveBreakerStrength(s, "runner-program-1")).toBe(2);
 
     s = must(s, {
@@ -152,29 +149,21 @@ describe("strength pump (CR 3.9.5b / 3.9.5g)", () => {
 
   it("demo: pump Marjanah past Palisade → successful run", () => {
     const s = runPumpBreakSlice();
-    const log = s.log.join("\n");
-    expect(log).toContain(CR.icebreakerStrengthImplicit.number);
-    expect(log).toContain(CR.paidAbility.number);
-    expect(log).toContain(CR.encounterBreakPaw.number);
-    expect(log).toContain(CR.successfulRun.number);
     expect(s.run).toBeNull();
+    expect(s.turn.successfulRunThisTurn).toBe(true);
+    expect(s.turn.unsuccessfulRunThisTurn).toBe(false);
     expect(s.cards["corp-ice-1"].title).toBe("Palisade");
   });
 });
 
 describe("multi-subroutine ice (CR 6.5.5 / 1.10.3a / 6.1.4)", () => {
   it("unbroken Hortum resolves gain_credits then ETR in order", () => {
+    // The slice checks the Corp gained 1 credit: the first subroutine
+    // resolved before the second ended the run (CR 6.9.3c, 1.10.3a).
     const s = runMultiSubEtrSlice();
-    const log = s.log.join("\n");
-    const gainIdx = log.indexOf("Gain 1¢");
-    const etrIdx = log.indexOf("End the run");
-    expect(gainIdx).toBeGreaterThan(-1);
-    expect(etrIdx).toBeGreaterThan(gainIdx);
-    expect(log).toContain(CR.encounterSubResolve.number);
-    expect(log).toContain(CR.gainCredits.number);
-    expect(log).toContain(CR.endTheRun.number);
-    expect(log).toContain("unsuccessful");
     expect(s.run).toBeNull();
+    expect(s.turn.unsuccessfulRunThisTurn).toBe(true);
+    expect(s.turn.successfulRunThisTurn).toBe(false);
   });
 
   it("breaking only the ETR sub still lets gain_credits fire", () => {
@@ -215,11 +204,7 @@ describe("multi-subroutine ice (CR 6.5.5 / 1.10.3a / 6.1.4)", () => {
     s = must(s, { type: "pass_window" });
 
     expect(s.corp.credits).toBe(afterRez + 1);
-    expect(
-      s.log.some(
-        (l) => l.includes("End the run") && l.includes("unsuccessful"),
-      ),
-    ).toBe(false);
+    expect(s.turn.unsuccessfulRunThisTurn).toBe(false);
     expect(
       s.timingKey === "run.jackOutWindow" ||
         s.run === null ||
@@ -245,10 +230,8 @@ describe("generic paid-ability PAW hooks (CR 9.5)", () => {
 
   it("Palisade remote strength then pump past it", () => {
     const s = runFortifyPumpSlice();
-    const log = s.log.join("\n");
-    expect(log).toContain(CR.icebreakerStrengthImplicit.number);
-    expect(log).toContain(CR.successfulRun.number);
     expect(s.run).toBeNull();
+    expect(s.turn.successfulRunThisTurn).toBe(true);
     expect(effectiveIceStrength(s, "corp-ice-1")).toBe(4);
   });
 

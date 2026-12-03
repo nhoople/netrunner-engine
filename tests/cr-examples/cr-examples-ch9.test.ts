@@ -2,6 +2,7 @@
  * Comprehensive Rules examples from chapter 9.
  * Each test plays that example's board.
  */
+import { putCard } from "../helpers/setup.js";
 import { openAsChoice, identityZone } from "../rulings/rulings-helpers.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -804,6 +805,8 @@ describe("CR examples, chapter 9", () => {
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
+    // The Runner encounters an Ice Wall protecting HQ (CR 6.9.3).
+    putCard(s, "ice-wall", "server:hq:ice", { id: "hq-wall" }).rezzed = true;
     s.timingKey = "run.encounterPaw";
     s.run = {
       attackedServerId: "hq",
@@ -814,7 +817,7 @@ describe("CR examples, chapter 9", () => {
       accessCandidates: [],
       randomAccessLimit: null,
       encounter: {
-        iceId: "none",
+        iceId: "hq-wall",
         broken: [],
       },
       endedTheRun: false,
@@ -3249,6 +3252,8 @@ describe("CR examples, chapter 9", () => {
     s.runner.installed = ["puf-1", "geb-1"];
     s.runner.credits = 5;
     s.activeSide = "runner";
+    // The Runner encounters an Ice Wall protecting HQ (CR 6.9.3).
+    putCard(s, "ice-wall", "server:hq:ice", { id: "hq-wall" }).rezzed = true;
     s.timingKey = "run.encounterPaw";
     s.run = {
       attackedServerId: "hq",
@@ -3258,7 +3263,7 @@ describe("CR examples, chapter 9", () => {
       accessedCardIds: [],
       accessCandidates: [],
       randomAccessLimit: null,
-      encounter: { iceId: "none", broken: [] },
+      encounter: { iceId: "hq-wall", broken: [] },
       endedTheRun: false,
       cannotJackOut: false,
       accessingCardId: null,

@@ -2,6 +2,7 @@
  * Comprehensive Rules examples from chapter 10.
  * Each test plays that example's board.
  */
+import { putCard } from "../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -456,6 +457,8 @@ describe("CR examples, chapter 10", () => {
         iceId: "draft-1",
         broken: [false, false],
       },
+      // Ganked! forced the encounter during the breach (CR 6.5.9a).
+      forcedEncounterReturnPhase: "success",
       endedTheRun: false,
       cannotJackOut: false,
       accessingCardId: "gank-1",
@@ -1115,9 +1118,8 @@ describe("CR examples, chapter 10", () => {
     expect(paid.psi?.runnerBid).toBe(1);
 
     const s = createInitialState();
-    const rsvp = instantiateCard("rsvp", "rsvp-1", "server:hq:ice");
+    const rsvp = putCard(s, "rsvp", "server:hq:ice", { id: "rsvp-1" });
     rsvp.rezzed = true;
-    s.cards["rsvp-1"] = rsvp;
     s.runner.credits = 5;
     s.run = {
       attackedServerId: "hq",

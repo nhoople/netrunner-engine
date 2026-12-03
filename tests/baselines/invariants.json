@@ -34,7 +34,6 @@
     },
     "confidence smoke — prevent × cost (AirbladeX net prevent) > during-run net damage opens interrupt; AirbladeX prevents 1": {
       "NO_ZONE": "area 16",
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "confidence smoke — success ternary (Crisium / 6.8.4a) > reaching Success under Crisium is neither successful nor unsuccessful": {
@@ -168,9 +167,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 10 > forces a later bid to 0 after RSVP's subroutine (CR 10.14.3.ex2)": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14",
-      "ICE_NOT_IN_SERVER": "area 14",
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 10 > leaves the Corp's facedown install unnamed after Indexing (CR 10.2.2b.ex1)": {
@@ -185,7 +181,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 10 > lets the Runner add Drafter's installed card as a breach candidate (CR 10.3.1j.ex1)": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 10 > lets the Runner bid a hosted credit and not a credit they cannot spend (CR 10.14.3.ex1)": {
@@ -446,8 +441,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 9 > drops Puffer's static strength when a power counter is removed (CR 9.4.4.ex1)": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14",
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 9 > drops Tollbooth's pending ability when Femme Fatale ends the encounter (CR 9.2.8f.ex1)": {
@@ -458,8 +451,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 9 > ends Gebrselassie's replaced duration at the next checkpoint once it leaves the host (CR 9.9.9a.ex1)": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14",
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 9 > ends the action phase after Oppo Research's play ability finishes (CR 9.7.1.ex1)": {
@@ -805,9 +796,7 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Caprice Nisei: differing secret spends end the run; matching spends do not": {
-      "NO_ZONE": "area 5",
-      "RUNNER_CARD_REZZED": "area 16",
-      "RUN_SERVER_MISSING": "area 14"
+      "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Capstone: trashing a grip card with an installed duplicate draws 1": {
       "NO_ZONE": "area 16",
@@ -1395,7 +1384,6 @@
     },
     "one-off kind outcomes (batch A: immediate effects) > Shiro: Corp may pay 1¢ else Runner breaches R&D with no root access (CR 7.3)": {
       "NO_ZONE": "area 16",
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Shoot the Moon: rezzes 1 unrezzed ice per Runner tag ignoring costs": {
@@ -1752,7 +1740,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "searching R&D (CR 8.7) > \"up to\" lets the Corp stop early": {
-      "ICE_NOT_IN_SERVER": "area 14",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
@@ -2128,7 +2115,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "instruction checkpoints (CR 9.11.1) > trashes one installed program when the Runner jacks out of rezzed Port Anson Grid (CR 6.1.5)": {
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     }
   },
@@ -2707,9 +2693,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "parhelion > parhelion-matryoshka > PH Matryoshka > matryoshka_break pays X, turns hosted facedown, breaks X subs": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14",
-      "ICE_NOT_IN_SERVER": "area 14",
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "parhelion > parhelion-nanisivik-zato > PH Nanisivik Grid > fires on approach of the protected server during a run": {
@@ -2851,7 +2834,6 @@
   },
   "tests/packs/trace-amount.test.ts": {
     "trace-amount > ta-primitives > TA vamp_may_instead_of_breach > validates and offers spend/skip-breach choices": {
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     }
   },
@@ -2893,7 +2875,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "uprising > ur-v146-k-slice > Uprising v1.46.0 K-slice > The Back: first hardware use during run places power": {
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     }
   },
@@ -2914,30 +2895,20 @@
     }
   },
   "tests/second-reader/second-reader.test.ts": {
-    "the engine agrees with a blind reading of A sample of the official rulings (every fifth card that has rulings) (read by Claude Fable 5.2) > Ruling backstitching#4: Backstitching can bypass the ice Konjin makes the Runner encounter, because the run is still on the mark": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14"
-    },
     "the engine agrees with a blind reading of A sample of the official rulings (every fifth card that has rulings) (read by Claude Fable 5.2) > Ruling pinhole-threading#4-b: Henry Phillips beside Ganked! pays nothing, because the run is on HQ": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14",
       "POSITION_OUT_OF_RANGE": "area 14"
     },
     "the engine agrees with a blind reading of A sample of the official rulings (every fifth card that has rulings) (read by Claude Fable 5.2) > Ruling pinhole-threading#4: Henry Phillips in HQ's root pays out when a subroutine is broken on ice Ganked! forced, during a Pinhole Threading run on HQ": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14",
       "POSITION_OUT_OF_RANGE": "area 14"
     },
     "the engine agrees with a blind reading of The CR's own examples, chapter 1 (Game Concepts) (read by Claude Fable 5.2) > CR 1.12.3.ex1: The Foundry's search shuffles away the cards Accelerated Beta Test was looking at, so they are not installed or trashed": {
       "NO_ZONE": "area 13"
     },
-    "the engine agrees with a blind reading of The CR's own examples, chapter 10 (Additional Rules) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": {
-      "POSITION_OUT_OF_RANGE": "area 14"
-    },
     "the engine agrees with a blind reading of The CR's own examples, chapter 6 (Runs) (read by Claude Fable 5.2) > CR 6.2.3.ex2: Slipstream moves the Runner to the innermost ice of a central server, whatever ice is outward of it": {
       "ENCOUNTER_ICE_MISMATCH": "area 14"
     },
     "the engine agrees with a blind reading of The CR's own examples, chapter 6 (Runs) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14",
-      "NO_ZONE": "area 13",
-      "POSITION_OUT_OF_RANGE": "area 14"
+      "NO_ZONE": "area 13"
     },
     "the engine agrees with a blind reading of The CR's own examples, chapter 7 (Accessing Cards and Breaching Servers) (read by Claude Fable 5.2) > CR 7.4.7a.ex1: after Bacterial Programming rearranges R&D the breach goes on from the top and Celebrity Gift is accessed again": {
       "NO_ZONE": "area 16"
@@ -2975,14 +2946,8 @@
     "the engine agrees with a blind reading of The jinteki run scenarios (runs_test) (read by Claude Fable 5.2) > Scenario forced-encounters-forced-encounters-redirection: Bullfrog moved during a forced encounter takes the run to its new server": {
       "ENCOUNTER_ICE_MISMATCH": "area 14"
     },
-    "the engine agrees with a blind reading of The jinteki run scenarios (runs_test) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14"
-    },
     "the engine agrees with a blind reading of The official rulings, part 2 (AMAZE Amusements to DJ Fenris) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": {
       "NO_ZONE": "area 13"
-    },
-    "the engine agrees with a blind reading of The official rulings, part 3 (DZMZ Optimizer to Oaktown Renovation) (read by Claude Fable 5.2) > Ruling into-the-depths#4: Into the Depths counts Ice Wall twice when Cell Portal sends the Runner back to the outermost position": {
-      "ENCOUNTER_ICE_MISMATCH": "area 14"
     },
     "the engine agrees with a blind reading of The official rulings, part 3 (DZMZ Optimizer to Oaktown Renovation) (read by Claude Fable 5.2) > Ruling networking#1: Networking added back to the grip is not trashed, so Aniccam does not draw": {
       "MULTIPLE_ZONES": "area 11"
@@ -3104,7 +3069,6 @@
     "Shred > asks the Corp whether to reveal and trash a card to end the run (CR 1.16.11b)": {
       "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
-      "POSITION_OUT_OF_RANGE": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "Shred > lets the Corp pay a cost of 0 when the root is empty (CR 1.16.1d)": {
@@ -3304,11 +3268,9 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "pay-or-penalty cards are nested costs (CR 1.16.11b) > data-ward > lets the Runner pay the whole cost instead": {
-      "ICE_NOT_IN_SERVER": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "pay-or-penalty cards are nested costs (CR 1.16.11b) > data-ward > resolves the instruction when the Runner declines to pay": {
-      "ICE_NOT_IN_SERVER": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "pay-or-penalty cards are nested costs (CR 1.16.11b) > fencer-fueno > lets the Runner pay the whole cost instead": {
@@ -3318,11 +3280,9 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "pay-or-penalty cards are nested costs (CR 1.16.11b) > jaguarundi > lets the Runner pay the whole cost instead": {
-      "ICE_NOT_IN_SERVER": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "pay-or-penalty cards are nested costs (CR 1.16.11b) > jaguarundi > resolves the instruction when the Runner declines to pay": {
-      "ICE_NOT_IN_SERVER": "area 14",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "pay-or-penalty cards are nested costs (CR 1.16.11b) > measured-response > lets the Runner pay the whole cost instead": {

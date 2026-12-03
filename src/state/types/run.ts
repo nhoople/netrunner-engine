@@ -26,6 +26,13 @@ interface EncounterState {
    * paid ability window is completed (CR 6.2.7c, 8.5.10).
    */
   iceUninstalled?: boolean;
+  /**
+   * An ability moved the Runner to "the outermost position" of a server
+   * during this encounter. The current timing step became the Approach Ice
+   * or Movement Phase, so the encounter has ended: no further subroutine
+   * resolves and the Runner does not pass this ice (CR 6.2.8b).
+   */
+  endedByMove?: boolean;
   /** Parallel to card.subroutines — true if broken this encounter. */
   broken: boolean[];
   /** Subroutines that resolved this encounter, including replacements (CR 9.8.9). */
@@ -227,6 +234,12 @@ export interface RunState {
    */
   passReplacedByEncounterEnd?: boolean;
   /**
+   * An ability moved the Runner to the outermost ice of a server during the
+   * Encounter Ice or Movement Phase: the Movement Phase goes to the Approach
+   * Ice Phase for that ice instead of moving inward (CR 6.2.8b).
+   */
+  approachAfterMove?: boolean;
+  /**
    * While completing other open priority windows at Run Ends (CR 6.8.2c),
    * pending abilities resolve normally but new timing structures (e.g.
    * Formicary encounter) cannot be initiated.
@@ -313,6 +326,8 @@ export interface RunState {
     server: ServerId;
     cannotAccessRoot?: boolean;
     resumeIceId: string;
+    /** Kitsune: the first card accessed must be this one. */
+    firstAccessCardId?: string;
   };
   /** True while a mid-encounter nested breach (Shiro-class) is in progress. */
   nestedBreachFromEncounter?: boolean;

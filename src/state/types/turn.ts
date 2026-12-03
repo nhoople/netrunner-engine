@@ -679,6 +679,8 @@ export interface TurnBookkeeping {
   cometFreeEvent?: boolean;
   briberyCardId?: string;
   briberyX?: number;
+  /** The server the Runner chose for Bribery's run, kept across the X choice (CR 6.9.1). */
+  briberyServerId?: ServerId;
   installCostXCardId?: string;
   installCostX?: number;
   /** Destination for the install paused to choose X. */

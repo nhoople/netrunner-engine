@@ -30,6 +30,7 @@ import { getCardDef } from "../cards/load.js";
 import { returnHostedIdentityToOutsideGame } from "../state/setupAndEnd/additionalIdentities.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { log } from "../state/setupAndEnd/createGame.js";
+import { currentWindow } from "../cards/stubs.js";
 
 /**
  * CR 10.3.1j. Queue cards that entered the breached root since the previous
@@ -323,7 +324,10 @@ export function checkRemoteServers(state: GameState): void {
 function noteAttackedServerCeased(state: GameState): void {
   const run = state.run;
   if (!run) return;
-  if (state.priorityStack.length > 0) {
+  // Only a paid ability window that is open now delays the end: a
+  // subroutine that trashed the server's last card resolves outside one
+  // (CR 4.6.8e).
+  if (state.priorityStack.length > 0 && currentWindow(state.timingKey)) {
     run.endAfterPaidAbilityWindow = true;
     log(
       state,

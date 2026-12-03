@@ -118,7 +118,6 @@ describe("Security Nexus trace (CR 10.8)", () => {
     expect(s.run?.bypassedIceIds ?? []).toContain("toll-1");
     // Bypassing aborts the encounter before Tollbooth charges 3 (CR 6.5.8a).
     expect(s.runner.credits).toBe(4);
-    expect(s.log.join("\n")).not.toMatch(/pay 3/);
   });
 
   it("resolves Tollbooth after the Runner declines", () => {
@@ -206,10 +205,12 @@ describe("Security Nexus timing (CR 6.5.2, 6.9.3a, 9.3.6g)", () => {
     expect(offered).toContain("nexus-trace");
   });
 
-  it("cites the encounter-begins step on its offer", () => {
+  it("offers the trace as the encounter begins, before Tollbooth's ability or any subroutine (CR 6.9.3a)", () => {
     const s = encounterTollbooth();
-    expect(s.log.join("\n")).toMatch(
-      /may trace at the start of this encounter \(CR 6\.9\.3a\)/,
-    );
+    expect(s.run?.phase).toBe("encounter_ice");
+    expect(s.run?.encounter?.iceId).toBe("toll-1");
+    expect(s.pendingChoice?.sourceId).toBe("nexus-1");
+    expect(s.runner.credits).toBe(10);
+    expect(s.run?.encounter?.subroutinesResolved ?? []).toEqual([]);
   });
 });

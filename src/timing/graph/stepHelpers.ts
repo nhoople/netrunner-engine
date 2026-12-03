@@ -323,6 +323,8 @@ export function encounterEndsEarly(s: GameState): boolean {
   if (!run) return false;
   const enc = run.encounter;
   if (!enc) return true;
+  // The Runner was moved to another position (CR 6.2.8b).
+  if (enc.endedByMove) return true;
   const ice = s.cards[enc.iceId];
   if (enc.iceUninstalled) {
     log(

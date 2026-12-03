@@ -13,6 +13,7 @@ import {
   lingeringPlayAreaIds,
 } from "../zones.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
+import { firstClickMustIsActive } from "../turnAndActions/firstClickMust.js";
 
 export function isCurrentCard(card: CardInstance | undefined): boolean {
   return Boolean(card?.lingerAsCurrent || card?.subtypes?.includes("current"));
@@ -111,6 +112,32 @@ export function sumRunnerFirstRunAdditionalCost(state: GameState): number {
     n += card?.runnerFirstRunEachTurnAdditionalCost ?? 0;
   }
   return n;
+}
+
+/**
+ * Why the Runner cannot take the basic action to run now: the first run
+ * this turn has an additional cost they cannot pay (CR 1.16.10, 6.3.2b), or
+ * Enhanced Login Protocol's additional click is not there. Null when the
+ * run can start. Under a "first click must" ability the credit cost is
+ * offered as a choice the Runner may decline (CR 9.12.3e), so it refuses
+ * nothing here. Shared by the action and the legal actions.
+ */
+export function firstBasicRunCostRefusal(state: GameState): string | null {
+  const extra = state.turn.runnerMadeRunThisTurn
+    ? 0
+    : sumRunnerFirstRunAdditionalCost(state);
+  const prompted =
+    extra > 0 &&
+    firstClickMustIsActive(state) &&
+    !state.turn.payingFirstRunAdditionalCost;
+  if (prompted) return null;
+  if (extra > 0 && state.runner.credits < extra) {
+    return `The first run this turn has an additional cost of ${extra} credits (CR 1.16.10).`;
+  }
+  if (enhancedLoginProtocolClick(state) && state.runner.clicks < 2) {
+    return "Enhanced Login Protocol — the first run each turn spends an additional click.";
+  }
+  return null;
 }
 
 /** Active currents on both sides (a current is in either play area). */

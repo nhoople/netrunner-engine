@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 112,
     "neverFired": 2191,
-    "neverFiredNoTest": 1162,
+    "neverFiredNoTest": 1156,
     "neverRun": 146,
     "byArea": {
       "area 1": {
@@ -53,12 +53,12 @@
       },
       "area 9": {
         "neverFired": 162,
-        "noTest": 101,
+        "noTest": 98,
         "neverRun": 14
       },
       "area 11": {
         "neverFired": 503,
-        "noTest": 266,
+        "noTest": 265,
         "neverRun": 21
       },
       "area 12": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 439,
-        "noTest": 254,
+        "noTest": 252,
         "neverRun": 41
       },
       "fidelity": {
@@ -348,6 +348,7 @@
     "aghora#2": 2,
     "aginfusion-new-miracles-for-a-new-world#0": 2,
     "airbladex-jsrf-ed#3": 3,
+    "airbladex-jsrf-ed#4": 1,
     "aircheck#1": 1,
     "alexa-belsky#1": 4,
     "algernon#1": 2,
@@ -501,7 +502,7 @@
     "calvin-b4l3y#1": 2,
     "calvin-b4l3y#2": 3,
     "capacitor#1": 1,
-    "caprice-nisei#1": 2,
+    "caprice-nisei#1": 3,
     "capstone#1": 2,
     "captain-padma-isbister-intrepid-explorer#1": 3,
     "capybara#1": 2,
@@ -556,7 +557,7 @@
     "corporate-shuffle#1": 2,
     "corporate-town#1": 3,
     "corporate-troubleshooter#0": 2,
-    "corroder#1": 32,
+    "corroder#1": 33,
     "counter-surveillance#0": 1,
     "creative-commission#0": 5,
     "crowdfunding#3": 3,
@@ -616,6 +617,9 @@
     "dna-tracker#0": 1,
     "dna-tracker#1": 1,
     "dna-tracker#2": 1,
+    "doomscroll#0": 1,
+    "doomscroll#1": 1,
+    "doomscroll#2": 1,
     "doppelganger#2": 4,
     "dorm-computer#1": 2,
     "dr-lovegood#1": 3,
@@ -853,7 +857,7 @@
     "khan-savvy-skiptracer#1": 1,
     "khusyuk#1": 1,
     "kimberlite-field#0": 1,
-    "kitsune#0": 1,
+    "kitsune#0": 2,
     "klevetnik#0": 2,
     "knickknack-obrian#1": 1,
     "knight#2": 1,
@@ -861,7 +865,7 @@
     "knowledge-seeker#3": 1,
     "komainu#0": 2,
     "kongamato#0": 2,
-    "konjin#1": 4,
+    "konjin#1": 5,
     "kuwinda-k4h1u3#1": 1,
     "lab-dog#0": 1,
     "labor-rights#1": 2,
@@ -966,12 +970,12 @@
     "methuselah#3": 1,
     "midnight-3-arcology#0": 4,
     "midori#2": 4,
-    "mind-game#0": 1,
+    "mind-game#0": 4,
     "minds-eye#3": 2,
     "mindscaping#0": 2,
     "mining-accident#1": 1,
     "miraju#0": 3,
-    "miraju#1": 1,
+    "miraju#1": 2,
     "mirrormorph-endless-iteration#0": 10,
     "misdirection#0": 1,
     "mitosis#1": 3,
@@ -1000,7 +1004,7 @@
     "nasir-meidan-cyber-explorer#0": 2,
     "nasx#1": 2,
     "nathaniel-gnat-hall-one-of-a-kind#1": 1,
-    "nbn-reality-plus#0": 8,
+    "nbn-reality-plus#0": 9,
     "negotiator#0": 1,
     "neotokyo-grid#0": 2,
     "net-ready-eyes#1": 2,
@@ -1304,7 +1308,7 @@
     "sure-gamble#0": 23,
     "surfer#0": 1,
     "surveyor#1": 4,
-    "susanoo-no-mikoto#1": 6,
+    "susanoo-no-mikoto#1": 8,
     "svyatogor-excavator#0": 8,
     "sweeps-week#0": 1,
     "symmetrical-visage#1": 1,
@@ -1364,7 +1368,7 @@
     "tl-dr#0": 3,
     "tocsin#0": 1,
     "tollbooth#0": 16,
-    "tollbooth#1": 7,
+    "tollbooth#1": 8,
     "tori-hanzo#1": 4,
     "toshiyuki-sakai#2": 3,
     "touch-ups#1": 2,
@@ -1411,6 +1415,8 @@
     "vaporframe-fabricator#0": 3,
     "vasilisa#0": 1,
     "vera-ivanovna-shuyskaya#1": 3,
+    "vicsek#0": 1,
+    "vicsek#1": 1,
     "vigil#3": 2,
     "vikram-1-0#1": 2,
     "viktor-1-0#0": 2,
@@ -3844,7 +3850,7 @@
         "class": "paid",
         "name": "airblade-prevent-encounter",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -6096,7 +6102,7 @@
         "ability": "caprice-nisei#1",
         "class": "conditional",
         "area": "area 14",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -7146,7 +7152,7 @@
         "class": "paid",
         "name": "corroder-pump",
         "area": "area 11",
-        "tests": 32,
+        "tests": 33,
         "sweeps": 5
       }
     ],
@@ -8214,7 +8220,7 @@
         "class": "subroutine",
         "name": "doomscroll-tag",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 4
       },
       {
@@ -8222,7 +8228,7 @@
         "class": "subroutine",
         "name": "doomscroll-net-1",
         "area": "area 9",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 3
       },
       {
@@ -8230,7 +8236,7 @@
         "class": "subroutine",
         "name": "doomscroll-net-2",
         "area": "area 9",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -12847,7 +12853,7 @@
         "class": "subroutine",
         "name": "kitsune-breach",
         "area": "area 8",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -12972,7 +12978,7 @@
         "ability": "konjin#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 1
       }
     ],
@@ -14772,7 +14778,7 @@
         "class": "subroutine",
         "name": "mind-game-psi",
         "area": "area 11",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -14836,7 +14842,7 @@
         "class": "subroutine",
         "name": "miraju-draw-shuffle",
         "area": "area 13",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -15412,7 +15418,7 @@
         "ability": "nbn-reality-plus#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -20270,7 +20276,7 @@
         "class": "subroutine",
         "name": "susanoo-redirect",
         "area": "area 14",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -21274,7 +21280,7 @@
         "class": "subroutine",
         "name": "tb-etr",
         "area": "area 14",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -22309,7 +22315,7 @@
         "class": "subroutine",
         "name": "vicsek-x",
         "area": "area 9",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 3
       },
       {
@@ -22317,7 +22323,7 @@
         "class": "subroutine",
         "name": "vicsek-trash",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],

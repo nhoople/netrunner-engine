@@ -2755,6 +2755,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
         checkpointId: "",
       },
     ];
+    // The paid ability window is the current step.
+    waiting.timingKey = "run.approachServerPaw";
     occurCheckpoint(
       waiting,
       "instruction",
@@ -3523,10 +3525,11 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       const s = createInitialState();
       s.activeSide = "runner";
       s.timingKey = "run.jackOutWindow";
+      // No ice protects the server: the Runner has no position (CR 6.9.4a).
       s.run = {
         attackedServerId: server,
         phase: "movement",
-        position: 0,
+        position: null,
         successful: null,
         accessedCardIds: [],
         accessCandidates: [],

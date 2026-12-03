@@ -23,6 +23,7 @@ import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { Side } from "../../../src/state/types/shared.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -145,16 +146,35 @@ describe("the approach-server step is decided from open information (CR 10.2.2b,
   });
 
   it("after the approach-server stop, the checkpoint outside the movement phase still occurs (CR 10.3.6, 6.9.4h)", () => {
-    const { steps, end } = runOnHqPassingEverywhere(runnerTurn("ice-wall"));
-    expect(steps).toContain("run.approachServerPaw");
-    const stopClosed = end.log.findIndex((l) =>
-      l.startsWith("Approach-server PAW closes."),
-    );
-    const movementCheckpoint = end.log.findIndex((l) =>
-      l.startsWith("Checkpoint open [timing] Outside the movement phase"),
-    );
-    expect(stopClosed).toBeGreaterThanOrEqual(0);
-    expect(movementCheckpoint).toBeGreaterThan(stopClosed);
+    // At the stop the Runner has two copies of a unique card active. A
+    // checkpoint keeps only the newer one (CR 10.3.1d), so the one after the
+    // Movement Phase trashes the older before the Success Phase begins.
+    let s = must(runnerTurn("ice-wall"), { type: "basic_run", serverId: "hq" });
+    for (let i = 0; i < 40 && s.timingKey !== "run.approachServerPaw"; i++) {
+      const legal = legalActions(s);
+      const next =
+        legal.find((a) => a.type === "continue_run") ??
+        legal.find((a) => a.type === "pass_window");
+      if (!next) throw new Error(`No pass at ${s.timingKey}`);
+      s = must(s, next);
+    }
+    expect(s.timingKey).toBe("run.approachServerPaw");
+    // One player passes; the cards are placed before the last pass closes
+    // the stop, after the checkpoint each priority brings (CR 10.3.3).
+    s = must(s, { type: "pass_window" });
+    expect(s.timingKey).toBe("run.approachServerPaw");
+    putCard(s, "kati-jones", "runner:installed", { id: "kati-old" });
+    putCard(s, "kati-jones", "runner:installed", { id: "kati-new" });
+    const r = applyAction(s, { type: "pass_window" });
+    if (!r.ok) throw new Error(r.error);
+    const order = r.events
+      .filter(
+        (e) =>
+          (e.kind === "trash_card" && e.card === "kati-old") ||
+          e.kind === "declare_run_successful",
+      )
+      .map((e) => e.kind);
+    expect(order).toEqual(["trash_card", "declare_run_successful"]);
   });
 
   it("with no unrezzed ice installed, the run goes straight to success (CR 6.9.4g is not a paid ability window)", () => {

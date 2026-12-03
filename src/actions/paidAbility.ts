@@ -588,10 +588,18 @@ export function usePaidAbility(
     ]);
   }
   if (window && !interruptOpen) ensurePriorityWindow(state);
+  // AirbladeX: a paid ability interrupt usable while the "when encountered"
+  // ability is imminent, with no paid ability window open (CR 9.9.4d,
+  // 9.3.6d), as the legal actions offer it.
+  const whenEncounteredInterruptOpen =
+    ability.windows.includes("when_encountered_interrupt") &&
+    state.timingKey === "run.encounterPaw" &&
+    Boolean(state.run?.encounter?.onEncounterPending);
   if (
     !interruptOpen &&
     window &&
     !paidAbilityOpenIn(ability, window) &&
+    !whenEncounteredInterruptOpen &&
     !ability.startsRun
   ) {
     return fail(`Ability not usable in ${window}.`, [

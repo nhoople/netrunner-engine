@@ -10,7 +10,12 @@ import { ensurePriorityWindow } from "../legality/priority.js";
 import { dealDamage } from "../state/damageAndPrevention/damage.js";
 import type { RunModifiers } from "../state/run/runStart.js";
 import { initiateRun, jackOut as jackOutOfRun } from "../state/run/run.js";
-import { afterBasicAction, enterStep, getStep } from "../timing/machine.js";
+import {
+  afterBasicAction,
+  enterStep,
+  getStep,
+  resolveStep,
+} from "../timing/machine.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
@@ -93,7 +98,7 @@ export function advanceRunUntilStop(state: GameState): ApplyResult {
     }
 
     if (step.kind === "auto" || step.kind === "branch") {
-      step.onResolve?.(state);
+      resolveStep(state, step);
       if (runWalkPaused(state)) return ok(state);
       const nextKey =
         typeof step.next === "function" ? step.next(state) : step.next;

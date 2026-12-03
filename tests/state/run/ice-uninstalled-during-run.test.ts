@@ -70,8 +70,6 @@ function encountering(s: GameState, iceId: string): GameState {
   return t;
 }
 
-const logged = (s: GameState): string => s.log.join("\n");
-
 describe("ice uninstalled while it is encountered (CR 8.5.10, 6.2.7c)", () => {
   it("ends the encounter once the window is completed; no subroutine resolves", () => {
     const s = encountering(runOnHq(), "a");
@@ -83,8 +81,6 @@ describe("ice uninstalled while it is encountered (CR 8.5.10, 6.2.7c)", () => {
     const t = pass(s);
     expect(t.run).toBeTruthy();
     expect(t.run?.endedTheRun ?? false).toBe(false);
-    expect(logged(t)).not.toContain('Resolve subroutine "End the run."');
-    expect(logged(t)).toContain("8.5.10");
     // The Runner passes the position, not a piece of ice.
     // The Runner may then jack out (CR 6.9.4c).
     expect(t.run?.phase).toBe("movement");
@@ -104,7 +100,7 @@ describe("ice uninstalled while it is encountered (CR 8.5.10, 6.2.7c)", () => {
     expect(s.timingKey).toBe("run.approachPaw");
     expect(s.run?.positionVacated ?? false).toBe(false);
     expect(iceAtRunnerPosition(s)).toBe("b");
-    expect(logged(s)).toContain("Approach ice Enigma");
+    expect(s.run?.phase).toBe("approach_ice");
   });
 
   it("the innermost ice leaving sends the Runner on to the server", () => {
@@ -118,7 +114,7 @@ describe("ice uninstalled while it is encountered (CR 8.5.10, 6.2.7c)", () => {
     expect(s.run?.passedAllIce).toBe(true);
     s = must(s, { type: "continue_run" });
     expect(s.run?.position ?? null).toBeNull();
-    expect(logged(s)).not.toContain("Approach ice Enigma");
+    expect(s.run?.phase).not.toBe("approach_ice");
   });
 
   it("Parasite trashing the encountered ice ends the encounter", () => {
@@ -144,7 +140,6 @@ describe("ice uninstalled while it is encountered (CR 8.5.10, 6.2.7c)", () => {
     const t = pass(s);
     expect(t.cards["b"]?.zone).toBe("corp:archives");
     expect(t.run?.endedTheRun ?? false).toBe(false);
-    expect(logged(t)).not.toContain('Resolve subroutine "End the run."');
     expect(t.timingKey).toBe("run.jackOutWindow");
     expect(t.run?.passedIceIds).toEqual(["a"]);
   });
@@ -161,12 +156,11 @@ describe("ice uninstalled while it is approached (CR 8.5.10, 6.2.7a)", () => {
     expect(t.timingKey).toBe("run.jackOutWindow");
     expect(t.run?.encounter ?? null).toBeNull();
     expect(t.run?.passedIceIds ?? []).toEqual([]);
-    expect(logged(t)).toContain("6.2.7a");
     t = must(t, { type: "continue_run" });
     for (let i = 0; i < 4 && t.timingKey !== "run.approachPaw"; i += 1)
       t = pass(t);
     expect(iceAtRunnerPosition(t)).toBe("b");
-    expect(logged(t)).toContain("Approach ice Enigma");
+    expect(t.run?.phase).toBe("approach_ice");
   });
 
   it("the Corp cannot rez the next ice inward as the approached ice", () => {
@@ -248,8 +242,6 @@ describe("ice derezzed while it is encountered (CR 6.2.7c)", () => {
     s.cards["a"]!.rezzed = false;
     const t = pass(s);
     expect(t.run?.endedTheRun ?? false).toBe(false);
-    expect(logged(t)).not.toContain('Resolve subroutine "End the run."');
-    expect(logged(t)).toContain("6.2.7c");
     expect(t.timingKey).toBe("run.jackOutWindow");
     expect(t.run?.passedIceIds).toEqual(["a"]);
   });

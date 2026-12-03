@@ -1,6 +1,7 @@
 /**
  * parhelion play tests.
  */
+import { putCard } from "../helpers/setup.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import { canSeeCard } from "../../src/state/visibility/seatVisibility.js";
@@ -2368,14 +2369,13 @@ describe("parhelion", () => {
         copy.faceup = true;
         s.cards["mat-2"] = copy;
 
-        const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
+        const ice = putCard(s, "ice-wall", "server:hq:ice", { id: "ice-1" });
         ice.rezzed = true;
         ice.strength = 1;
         ice.subroutines = [
           { id: "a", text: "Sub A", effect: fx.etr() },
           { id: "b", text: "Sub B", effect: fx.etr() },
         ];
-        s.cards["ice-1"] = ice;
         s.run = {
           attackedServerId: "hq",
           phase: "encounter_ice",

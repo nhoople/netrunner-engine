@@ -75,4 +75,10 @@ export interface TimingCursor {
   /** Printed appendix number when known, e.g. 11.2_1_a */
   stepNumber: string;
   label: string;
+  /**
+   * A checkpoint on entering this step (CR 10.3.6) paused the game before
+   * the step resolved, so a resume resolves it instead of skipping it
+   * (`leavePausedStep`). Cleared when the step resolves.
+   */
+  pausedOnEntry?: boolean;
 }

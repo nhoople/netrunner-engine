@@ -68,7 +68,8 @@ describe("trace-amount", () => {
         s = structuredClone(s);
         s.runner.credits = 3;
         s.corp.credits = 5;
-        s.run = emptyRun("hq");
+        // The Success Phase of a run on HQ, which no ice protects.
+        s.run = { ...emptyRun("hq")!, phase: "success", position: null };
         const r = evalEffect(
           { state: s, sourceId: s.runner.identityId },
           fx.vampMayInsteadOfBreach(),
