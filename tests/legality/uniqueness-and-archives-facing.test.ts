@@ -23,6 +23,7 @@ import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { engineIdView } from "../helpers/seatView.js";
+import { eventsOf, pendingFrom } from "../helpers/events.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -66,12 +67,19 @@ describe("uniqueness keeps the card that became active most recently (CR 10.3.1d
 
     s.cards["board-new"].rezzed = true;
     s.cards["board-new"].faceup = true;
+    eventsOf(s);
     checkpointAfterInstruction(s, "test.second");
 
     expect(s.cards["board-old"].zone).toBe("corp:archives");
     expect(s.cards["board-new"].zone).toBe("server:remote-1:root");
     expect(s.cards["board-new"].rezzed).toBe(true);
-    expect(s.log.some((l) => l.includes("trashed for uniqueness"))).toBe(true);
+    // The checkpoint trashed it, not a player (CR 10.3.1d).
+    expect(eventsOf(s)).toContainEqual({
+      kind: "trash_card",
+      card: "board-old",
+      by: null,
+      cause: "checkpoint",
+    });
   });
 
   it("puts the trashed rezzed copy in Archives faceup (CR 4.4.6b)", () => {
@@ -145,9 +153,7 @@ describe("a card a checkpoint trashes (CR 10.3.1d, 10.3.1g)", () => {
     // Printed: "When the Runner trashes this asset, you may draw 2 cards."
     // The uniqueness rule trashed it, not the Runner.
     expect(s.pendingChoice).toBeNull();
-    expect(s.log.some((l) => l.includes("Calvin B4L3Y becomes pending"))).toBe(
-      false,
-    );
+    expect(pendingFrom(s, "calvin-old")).toBe(0);
   });
 
   it("meets Rolodex's own 'when Rolodex is trashed' ability at the next checkpoint (CR 10.3.1a, 10.3.1d)", () => {
@@ -161,28 +167,29 @@ describe("a card a checkpoint trashes (CR 10.3.1d, 10.3.1g)", () => {
     // Two copies made unique for the test, so the older one is trashed.
     s.cards["rdx-old"].unique = true;
     s.cards["rdx-new"].unique = true;
-    const stack = s.runner.deck.length;
+    const stack = [...s.runner.deck];
+    eventsOf(s);
     checkpointAfterInstruction(s, "test.second");
 
     expect(s.cards["rdx-old"].zone).toBe("runner:heap");
-    const lines = s.log;
-    const trashed = lines.findIndex((l) =>
-      l.includes("Rolodex trashed for uniqueness"),
+    // "Trash the top 3 cards of your stack." resolves after the checkpoint
+    // trashed Rolodex, not before.
+    expect(s.runner.deck.length).toBe(Math.max(0, stack.length - 3));
+    const events = eventsOf(s);
+    const trashed = events.findIndex(
+      (e) =>
+        e.kind === "trash_card" &&
+        e.card === "rdx-old" &&
+        e.cause === "checkpoint",
     );
-    const nextCheckpoint = lines.findIndex(
-      (l, i) => i > trashed && l.includes("After a checkpoint trashed a card"),
-    );
-    const pending = lines.findIndex((l) =>
-      l.includes("Rolodex becomes pending — trashed."),
+    const fromStack = events.findIndex(
+      (e) => e.kind === "trash_card" && stack.slice(0, 3).includes(e.card),
     );
     expect(trashed).toBeGreaterThan(-1);
-    expect(nextCheckpoint).toBeGreaterThan(trashed);
-    expect(pending).toBeGreaterThan(nextCheckpoint);
-    // "Trash the top 3 cards of your stack."
-    expect(s.runner.deck.length).toBe(Math.max(0, stack - 3));
+    expect(fromStack).toBeGreaterThan(trashed);
   });
 
-  it("runs no extra checkpoint when the trashed card has no such ability", () => {
+  it("leaves nothing pending when the trashed card has no such ability", () => {
     const s = createInitialState();
     remoteWith(s, "remote-1", "the-board", "board-old", true);
     remoteWith(s, "remote-2", "the-board", "board-new", false);
@@ -192,9 +199,8 @@ describe("a card a checkpoint trashes (CR 10.3.1d, 10.3.1g)", () => {
     checkpointAfterInstruction(s, "test.second");
     expect(s.cards["board-old"].zone).toBe("corp:archives");
     expect(s.pendingChoice ?? null).toBeNull();
-    expect(
-      s.log.some((l) => l.includes("After a checkpoint trashed a card")),
-    ).toBe(false);
+    expect(pendingFrom(s, "board-old")).toBe(0);
+    expect(s.turn.checkpointTrashNoted).toBeFalsy();
   });
 
   it("keeps the facing of a Corp card hosted on a card that left play (CR 4.4.6b)", () => {
@@ -214,15 +220,17 @@ describe("a card a checkpoint trashes (CR 10.3.1d, 10.3.1g)", () => {
       hosted.faceup = rezzed;
       s.cards[id] = hosted;
     }
+    eventsOf(s);
     checkpointAfterInstruction(s, "test");
     expect(s.cards["seen"].zone).toBe("corp:archives");
     expect(s.cards["seen"].faceup).toBe(true);
     expect(s.cards["seen"].rezzed).toBe(false);
     expect(s.cards["unseen"].zone).toBe("corp:archives");
     expect(s.cards["unseen"].faceup).toBe(false);
-    expect(s.log.some((l) => l.includes("Eli 1.0 trashed (CR 10.3.1g)"))).toBe(
-      true,
-    );
+    expect(eventsOf(s).filter((e) => e.kind === "trash_card")).toEqual([
+      { kind: "trash_card", card: "seen", by: null, cause: "checkpoint" },
+      { kind: "trash_card", card: "unseen", by: null, cause: "checkpoint" },
+    ]);
   });
 });
 

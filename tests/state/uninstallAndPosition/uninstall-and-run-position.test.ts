@@ -42,10 +42,13 @@ import {
   notePositionsCeased,
   runnerCanMoveToPosition,
   setAttackedServer,
+  setBreachedServer,
 } from "../../../src/state/uninstallAndPosition/runPosition.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { RunState } from "../../../src/state/types/run.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
+import { eventsOf } from "../../helpers/events.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -144,16 +147,29 @@ describe("uninstalling a card fires its uninstall abilities (CR 8.5.1b)", () => 
     put(s, "corroder", "cor-1", "runner:installed");
     s.runner.installed = ["mg-1", "cor-1"];
     runKind(s, "jua-1", "choose_jua_two_bounce_one");
-    let after = choose(s, "pair:mg-1:cor-1");
-    after = choose(after, "bounce:mg-1");
+    const paired = choose(s, "pair:mg-1:cor-1");
+    const bounced = applyAction(paired, {
+      type: "choose_option",
+      optionId: "bounce:mg-1",
+    });
+    if (!bounced.ok) throw new Error(bounced.error);
+    let after = bounced.state;
     expect(after.runner.deck[0]).toBe("mg-1");
-    expect(
-      after.log.some((l) =>
-        l.includes("Muertos Gang Member becomes pending — uninstalled"),
-      ),
-    ).toBe(true);
-    // The ability stays active in the stack until it resolves (CR 9.1.8g):
-    // the Corp is asked, and may rez an ice ignoring its cost.
+    // The step says what it did: Muertos Gang Member was uninstalled to the
+    // top of the stack.
+    expect(bounced.events).toEqual(
+      expect.arrayContaining([
+        { kind: "uninstall_card", card: "mg-1", to: "deck-top" },
+        {
+          kind: "move_card",
+          card: "mg-1",
+          from: "runner:installed",
+          to: "runner:stack",
+        },
+      ]),
+    );
+    // Its uninstall ability stays active in the stack until it resolves
+    // (CR 9.1.8g): the Corp is asked, and may rez an ice ignoring its cost.
     const instance = after.pendingAbilities.find(
       (p) => p.sourceId === "mg-1" && p.abilityKey === "on-uninstall",
     );
@@ -361,10 +377,18 @@ describe("the uninstall procedure (CR 8.5.1b, 4.9.2)", () => {
     expect([...s.corp.deck].sort()).toEqual([...ids, "out-1"].sort());
   });
 
-  it("writes the caller's log line", () => {
+  it("records the uninstall and the move as events", () => {
     const s = iceBoard();
     uninstallCard(s, "out-1", "hand", { logLine: "Bounce Ice Wall." });
-    expect(s.log).toContain("Bounce Ice Wall.");
+    expect(eventsOf(s)).toEqual([
+      { kind: "uninstall_card", card: "out-1", to: "hand" },
+      {
+        kind: "move_card",
+        card: "out-1",
+        from: "server:hq:ice",
+        to: "corp:hq",
+      },
+    ]);
   });
 
   it("removes a card that is not installed from the game without uninstalling it (CR 4.9.2)", () => {
@@ -543,7 +567,10 @@ describe("arranging installed ice (CR 8.3.1, 8.3.2)", () => {
     );
     let after = choose(s, "arrange:hq:0:in-1");
     after = choose(after, "arrange:hq:1:out-1");
-    expect(after.log.join("\n")).not.toContain("Secret Wall");
+    expect(after.servers.hq.ice).toEqual(["in-1", "out-1"]);
+    expect(JSON.stringify(engineIdView(after, "runner"))).not.toContain(
+      "Secret Wall",
+    );
   });
 
   it("offers to leave the rest in place once the remaining ice already sit in the remaining positions", () => {
@@ -565,6 +592,20 @@ describe("arranging installed ice (CR 8.3.1, 8.3.2)", () => {
     runKind(s, "msr-1", "rearrange_ice_protecting_all_servers");
     expect(s.pendingChoice).toBeNull();
     expect(s.servers.hq.ice).toEqual(["only-1"]);
+    // Nothing happened, so nothing is recorded.
+    expect(eventsOf(s).filter((e) => e.kind === "rearrange_ice")).toEqual([]);
+    expect(rearrangeIce(s, { hq: ["only-1"] })).toBe(true);
+    // The ice stays where it was: no move either.
+    expect(eventsOf(s)).toEqual([]);
+  });
+
+  it("records a rearrangement of 2 or more ice as one event (CR 8.3.1)", () => {
+    const s = iceBoard();
+    eventsOf(s);
+    expect(rearrangeIce(s, { hq: ["in-1", "out-1"] })).toBe(true);
+    expect(eventsOf(s).filter((e) => e.kind === "rearrange_ice")).toEqual([
+      { kind: "rearrange_ice", arrangement: { hq: ["in-1", "out-1"] } },
+    ]);
   });
 
   it("refuses an arrangement that adds, drops or repeats ice, or changes a server's count (CR 8.3.1)", () => {
@@ -668,9 +709,11 @@ describe("moving the Runner to a position (CR 6.2.8)", () => {
     const s = iceBoard();
     put(s, "proprionegation", "pp-1", "corp:score");
     s.run = run({ phase: "breach", position: null, successful: true });
+    eventsOf(s);
     runKind(s, "pp-1", "move_runner_to_archives_outermost");
     expect(s.run!.attackedServerId).toBe("hq");
-    expect(s.log.join("\n")).toContain("6.2.8c");
+    // The Runner did not move.
+    expect(eventsOf(s).filter((e) => e.kind === "move_runner")).toEqual([]);
   });
 
   it("Baker changes the attacked server and the Runner approaches that server, not its ice (CR 1.2.1, 6.2.5c)", () => {
@@ -694,10 +737,15 @@ describe("moving the Runner to a position (CR 6.2.8)", () => {
     s.run = run({ position: 1, encounter: { iceId: "cp-1", broken: [] } });
     runKind(s, "cp-1", "move_runner_to_outermost_attacked");
     expect(s.run!.position).toBe(0);
-    expect(s.log.join("\n")).toContain("6.2.8b");
+    expect(eventsOf(s)).toContainEqual({
+      kind: "move_runner",
+      server: "hq",
+      position: 0,
+      ice: "out-1",
+    });
   });
 
-  it("the position helpers follow CR 6.2.8a, 6.2.8c and 6.2.7d", () => {
+  it("the position helpers follow CR 6.2.8a, 6.2.8c and 6.2.7d, and a breach of another server is no change of the attacked server (CR 6.1.2, 7.3.1)", () => {
     const s = iceBoard();
     expect(runnerCanMoveToPosition(s)).toBe(false);
     expect(moveRunnerToIce(s, "rd-1")).toBe(false);
@@ -719,9 +767,19 @@ describe("moving the Runner to a position (CR 6.2.8)", () => {
     expect(runnerCanMoveToPosition(s)).toBe(true);
     s.run.successful = true;
     expect(runnerCanMoveToPosition(s)).toBe(false);
-    setAttackedServer(s.run, "archives");
+    eventsOf(s);
+    setAttackedServer(s, "archives");
     expect(s.run.attackedServerId).toBe("archives");
     expect(s.run.position).toBe(0);
+    expect(eventsOf(s)).toEqual([
+      { kind: "set_attacked_server", server: "archives" },
+    ]);
+    // Breaching another server leaves the attacked server (CR 6.1.2,
+    // 7.3.1), so it records no change; the engine keeps the breached
+    // server in attackedServerId.
+    setBreachedServer(s, "hq");
+    expect(s.run.attackedServerId).toBe("hq");
+    expect(eventsOf(s)).toEqual([]);
   });
 
   it("an emptied position the Runner is in holds no ice (CR 6.2.4)", () => {

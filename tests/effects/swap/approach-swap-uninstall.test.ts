@@ -19,6 +19,7 @@ import {
 import { iceAtRunnerPosition } from "../../../src/state/uninstallAndPosition/runPosition.js";
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
+import { eventsOf } from "../../helpers/events.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -32,8 +33,6 @@ function must(s: GameState, action: Action): GameState {
   if (!r.ok) throw new Error(`${action.type}: ${r.error}`);
   return r.state;
 }
-
-const logged = (s: GameState): string => s.log.join("\n");
 
 function addCard(
   s: GameState,
@@ -102,7 +101,18 @@ function expectUninstalled(s: GameState, to: "corp:hq" | "corp:archives") {
   expect(s.runner.installed).not.toContain("par");
   expect(s.cards["a"]?.hostedCardIds ?? []).toEqual([]);
   expect(s.cards["a"]?.advancementCounters ?? 0).toBe(0);
-  expect(logged(s)).toContain("8.8.4b");
+  // Uninstalled as it is swapped out, and its hosted card trashed at the
+  // checkpoint (CR 8.8.4b, 10.3.1g).
+  expect(eventsOf(s)).toEqual(
+    expect.arrayContaining([
+      {
+        kind: "uninstall_card",
+        card: "a",
+        to: to === "corp:hq" ? "hand" : "discard-pile",
+      },
+      { kind: "trash_card", card: "par", by: null, cause: "checkpoint" },
+    ]),
+  );
   // The Runner keeps approaching the new ice in that position (CR 6.2.7b).
   expect(s.run?.phase).toBe("approach_ice");
   expect(s.run?.positionVacated ?? false).toBe(false);
@@ -167,7 +177,6 @@ describe("Midori through its trigger: the chosen ice is swapped in, not rezzed i
     expect(s.cards["new"]?.zone).toBe("server:hq:ice");
     expect(s.cards["new"]?.rezzed).toBe(false);
     expect(s.corp.hand).toContain("a");
-    expect(logged(s)).not.toContain("Rez Ice Wall ignoring all costs");
   });
 });
 

@@ -1,0 +1,147 @@
+/**
+ * What a step did, as structured events (TL-events). Each applied step
+ * returns its events beside the new state (`applyAction`'s `events`), never
+ * inside it, and no engine rule reads them: history a rule needs ("the first
+ * time each turn") stays in the state. A legality trial keeps none, and a
+ * refused action returns none (CR 1.16.1).
+ *
+ * Events are named like effect kinds: a verb from `PROCEDURE_VERBS`
+ * (`src/effects/primitiveNames.ts`) then the object, snake_case, with
+ * camelCase fields (tests/effects/effect-ir-names.test.ts checks them).
+ * Each names cards by engine id, so an event is not for a seat: no seat sees
+ * events yet (CR 1.21, 10.2.2a).
+ *
+ * Each helper that owns a procedure records its own events, and only it
+ * (the writer is `recordEvent` in `src/state/events.ts`). Areas 1–4's helpers
+ * record the events below; each later area adds its own (the CR audit
+ * program's recipe step 9).
+ */
+import type { TrashBy, TrashCause } from "../hostingAndTrash/trash.js";
+import type { IcePlacement } from "../uninstallAndPosition/rearrange.js";
+import type { UninstallDestination } from "../uninstallAndPosition/uninstall.js";
+import type { ServerId } from "./servers.js";
+import type { ZoneId } from "./shared.js";
+
+/** A card moved from one zone to another, or within one (`moveCard`, CR 4.1.2). */
+interface MoveCardEvent {
+  kind: "move_card";
+  card: string;
+  from: ZoneId;
+  to: ZoneId;
+}
+
+/** A card was hosted on another (`hostCard`, CR 1.13.1). */
+interface HostCardEvent {
+  kind: "host_card";
+  card: string;
+  host: string;
+  /** Installed onto the host (CR 8.5.16b), not only hosted (CR 1.13.2a). */
+  installed: boolean;
+}
+
+/** A card stopped being hosted (`unhostCard`, CR 1.13.12). */
+interface UnhostCardEvent {
+  kind: "unhost_card";
+  card: string;
+  host: string;
+}
+
+/**
+ * A card was trashed (`trashCard`, CR 1.19.1). A prevented or refused trash
+ * did not occur, so it is no event (CR 8.2.2a, 9.9.5b); a trash whose
+ * destination is replaced is still a trash (CR 8.2.2). Where it went
+ * follows as a `move_card` (or the replacement's own event: Skorpios's
+ * `remove_card_from_game`).
+ */
+interface TrashCardEvent {
+  kind: "trash_card";
+  card: string;
+  /** The player who carried it out (CR 1.14.5), or null for none. */
+  by: TrashBy | null;
+  /** Why, when the caller said; `checkpoint` for a checkpoint's trash (CR 10.3.1). */
+  cause: TrashCause | null;
+}
+
+/** A card was discarded, which is not a trash (`discardCard`, CR 1.19.3). */
+interface DiscardCardEvent {
+  kind: "discard_card";
+  card: string;
+}
+
+/**
+ * An instruction uninstalled an installed card (`uninstallCard`, CR 8.5.1b).
+ * A card trashed from play also stops being installed (CR 8.5.1b), but that
+ * is its `trash_card` and `move_card`, not this event.
+ */
+interface UninstallCardEvent {
+  kind: "uninstall_card";
+  card: string;
+  to: UninstallDestination;
+}
+
+/** A card was removed from the game (CR 4.9.2). */
+interface RemoveCardFromGameEvent {
+  kind: "remove_card_from_game";
+  card: string;
+}
+
+/** Installed ice was rearranged (`rearrangeIce`, CR 8.3.1). */
+interface RearrangeIceEvent {
+  kind: "rearrange_ice";
+  /** Each listed server's ice, outermost first, after the rearrangement. */
+  arrangement: Partial<Record<ServerId, string[]>>;
+}
+
+/** Installed ice moved to another position (`moveIce`, CR 6.2.2a, 6.2.2b). */
+interface MoveIceEvent {
+  kind: "move_ice";
+  card: string;
+  server: ServerId;
+  placement: IcePlacement;
+}
+
+/** Two cards were swapped (`swapCards`, CR 8.8.1). */
+interface SwapCardsEvent {
+  kind: "swap_cards";
+  cards: [string, string];
+}
+
+/**
+ * The Runner moved to a position, or to no position: moving inward
+ * (CR 6.9.4d) or an ability moving them (CR 6.2.8), through
+ * `setRunnerPosition` and the moves in `runPosition.ts`. A move to the
+ * position they are already in is none (CR 6.2.8d).
+ */
+interface MoveRunnerEvent {
+  kind: "move_runner";
+  server: ServerId;
+  /** Index into the server's ice, outermost 0 (CR 4.6.9b), or null. */
+  position: number | null;
+  /** The ice in that position, if any. */
+  ice: string | null;
+}
+
+/**
+ * An ability changed the attacked server directly, without a new position
+ * (`setAttackedServer`, CR 6.1.2b, 6.1.2d).
+ */
+interface SetAttackedServerEvent {
+  kind: "set_attacked_server";
+  server: ServerId;
+}
+
+export type GameEvent =
+  | MoveCardEvent
+  | HostCardEvent
+  | UnhostCardEvent
+  | TrashCardEvent
+  | DiscardCardEvent
+  | UninstallCardEvent
+  | RemoveCardFromGameEvent
+  | RearrangeIceEvent
+  | MoveIceEvent
+  | SwapCardsEvent
+  | MoveRunnerEvent
+  | SetAttackedServerEvent;
+
+export type GameEventKind = GameEvent["kind"];

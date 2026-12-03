@@ -17,6 +17,7 @@ import {
 import { iceAtRunnerPosition } from "../../../src/state/uninstallAndPosition/runPosition.js";
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
+import { eventsOf } from "../../helpers/events.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { passIdle } from "../../../src/demo/passIdle.js";
 
@@ -34,7 +35,6 @@ function must(s: GameState, action: Action): GameState {
 }
 
 const pass = (s: GameState): GameState => must(s, { type: "pass_window" });
-const logged = (s: GameState): string => s.log.join("\n");
 
 function addCard(
   s: GameState,
@@ -120,10 +120,11 @@ describe("Project Yagi-Uda swaps the encountered ice into HQ (CR 8.8.4b, 6.2.7c)
     // The position still exists; the HQ card now occupies it (CR 6.2.4).
     expect(s.run?.positionVacated ?? false).toBe(false);
     expect(iceAtRunnerPosition(s)).toBe("new");
-    expect(logged(s)).not.toContain("6.2.7e");
+    // The Runner did not move (CR 6.2.4).
+    expect(eventsOf(s).filter((e) => e.kind === "move_runner")).toEqual([]);
 
+    // No subroutine of the swapped-out ice ends the run.
     const t = pass(s);
-    expect(logged(t)).not.toContain('Resolve subroutine "End the run."');
     expect(t.run?.endedTheRun ?? false).toBe(false);
     expect(t.run?.phase).toBe("movement");
     expect(t.timingKey).toBe("run.jackOutWindow");
@@ -139,7 +140,7 @@ describe("Project Yagi-Uda swaps the encountered ice into HQ (CR 8.8.4b, 6.2.7c)
     expect(s.timingKey).toBe("run.approachPaw");
     expect(s.run?.position).toBe(1);
     expect(iceAtRunnerPosition(s)).toBe("b");
-    expect(logged(s)).toContain("Approach ice Enigma");
+    expect(s.run?.phase).toBe("approach_ice");
   });
 });
 
@@ -222,7 +223,8 @@ describe("Project Yagi-Uda only swaps a card into a location it may occupy (CR 8
     expect(s.corp.hand).toEqual(["h-agenda"]);
     expect(s.cards["h-agenda"]?.zone).toBe("corp:hq");
     expect(s.run?.encounter?.iceUninstalled ?? false).toBe(false);
-    expect(logged(s)).toContain("8.8.2");
+    // No swap happened (CR 8.8.2).
+    expect(eventsOf(s).filter((e) => e.kind === "swap_cards")).toEqual([]);
   });
 });
 
@@ -240,6 +242,12 @@ describe("Project Yagi-Uda uninstalls the card it swaps out (CR 8.8.4b)", () => 
     expect(s.cards["par"]?.hostId).toBeUndefined();
     expect(s.cards["a"]?.hostedCardIds ?? []).toEqual([]);
     expect(s.cards["a"]?.advancementCounters ?? 0).toBe(0);
-    expect(logged(s)).toContain("8.8.4b");
+    expect(eventsOf(s)).toEqual(
+      expect.arrayContaining([
+        { kind: "swap_cards", cards: ["a", "new"] },
+        { kind: "uninstall_card", card: "a", to: "hand" },
+        { kind: "trash_card", card: "par", by: null, cause: "checkpoint" },
+      ]),
+    );
   });
 });

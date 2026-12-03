@@ -17,7 +17,7 @@ import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { fireOnArchivesFacedownTurnedFaceupGte } from "../triggers/miscConditionalHooks.js";
 import { memoryLimit, usedMemory } from "../turnAndActions/turn.js";
-import { setAttackedServer } from "../uninstallAndPosition/runPosition.js";
+import { setBreachedServer } from "../uninstallAndPosition/runPosition.js";
 import {
   HQ_RANDOM_CANDIDATE,
   eligibleForRandomAccess,
@@ -886,7 +886,7 @@ export function armNestedBreachIfPending(state: GameState): boolean {
   run.resumeEncounterIceId = pending.resumeIceId;
   run.attackedServerIdBeforeNestedBreach = run.attackedServerId;
   run.nestedBreachFromEncounter = true;
-  setAttackedServer(run, pending.server);
+  setBreachedServer(state, pending.server);
   run.cannotAccessRoot = pending.cannotAccessRoot ?? false;
   run.accessCandidates = [];
   run.randomAccessLimit = null;

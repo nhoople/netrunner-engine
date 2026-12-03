@@ -29,6 +29,7 @@
  * Moving installed ice to another position is not an uninstall (CR 6.2.2);
  * that is `moveIce` in `uninstallAndPosition/rearrange.ts`.
  */
+import { recordEvent } from "../events.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
 import type { CardInstance } from "../types/card.js";
@@ -132,6 +133,10 @@ export function uninstallCard(
   cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
   card.rezzed = false;
   clearCounters(card);
+  recordEvent(state, { kind: "uninstall_card", card: cardId, to });
+  if (to === "removed-from-game") {
+    recordEvent(state, { kind: "remove_card_from_game", card: cardId });
+  }
   place(state, card, to, options);
   if (options.logLine) log(state, options.logLine);
   if (card.rfgOnUninstall) {
@@ -163,6 +168,7 @@ export function removeCardFromGame(state: GameState, cardId: string): boolean {
   endEffectsOnPreviousObject(state, cardId);
   unhostCard(state, cardId);
   card.rezzed = false;
+  recordEvent(state, { kind: "remove_card_from_game", card: cardId });
   place(state, card, "removed-from-game", {});
   return true;
 }

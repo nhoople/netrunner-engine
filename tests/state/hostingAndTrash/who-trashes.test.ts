@@ -209,9 +209,7 @@ describe("Shred", () => {
   }
 
   /** The run was ended: it is over, or marked ended and about to be. */
-  const ended = (s: GameState): boolean =>
-    s.log.some((line) => line.startsWith("End the run (CR")) &&
-    (!s.run || s.run.endedTheRun === true);
+  const ended = (s: GameState): boolean => !s.run || s.run.endedTheRun === true;
 
   it("asks the Corp whether to reveal and trash a card to end the run (CR 1.16.11b)", () => {
     const s = shredRun(4);
@@ -337,7 +335,10 @@ describe("Accelerated Diagnostics", () => {
       expect(s.cards[id]?.faceup, id).toBe(false);
       expect(s.cards[id]?.lookedBy, id).toBeUndefined();
     }
-    expect(s.log.join("\n")).not.toContain("Hedge Fund");
+    // Nothing the Runner sees names the cards the Corp looked at (CR 1.21.2).
+    expect(JSON.stringify(engineIdView(s, "runner"))).not.toContain(
+      "Hedge Fund",
+    );
   });
 
   it("offers only an operation the Corp can pay for", () => {

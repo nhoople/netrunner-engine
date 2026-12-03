@@ -24,7 +24,7 @@ import {
 } from "../state/visibility/seatVisibility.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds } from "../state/zones.js";
-import type { Action, ApplyResult, Intent } from "../state/types/actions.js";
+import type { Action, Intent, StepResult } from "../state/types/actions.js";
 import type { GameConfig, GameState } from "../state/types/game.js";
 import type {
   PublicPlayAreaCardView,
@@ -70,8 +70,12 @@ export function createGame(options: CreateGameOptions = {}): GameState {
   });
 }
 
-/** Apply a host intent (alias of applyAction). */
-export function applyIntent(state: GameState, intent: Intent): ApplyResult {
+/**
+ * Apply a host intent (alias of applyAction). The result carries the step's
+ * events beside the new state; they name cards by engine id, so the caller
+ * keeps them from the seats (CR 1.21, 10.2.2a).
+ */
+export function applyIntent(state: GameState, intent: Intent): StepResult {
   return applyAction(state, intent as Action);
 }
 

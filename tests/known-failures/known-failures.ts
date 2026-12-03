@@ -19,7 +19,11 @@
  *   scanner in tests/cr-citations/cr-citations.ts), tagged `filed, area N` in
  *   its title. The second reader's skipped tests are built from
  *   tests/second-reader/differences.json, so each open difference counts
- *   once, with its `area`.
+ *   once, with its `area`;
+ * - log-reading tests: tests/baselines/log-reading-tests.json, the test
+ *   files that still read the text log, each with the area that converts it
+ *   to check the state or the events (TL-events;
+ *   tests/known-failures/log-reading-tests.test.ts).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -39,6 +43,7 @@ export const LISTS = [
   "playouts (weekly)",
   "playouts (full games)",
   "skipped tests",
+  "log-reading tests",
 ] as const;
 type ListName = (typeof LISTS)[number];
 
@@ -127,6 +132,25 @@ function skippedTests(): KnownFailure[] {
   return out;
 }
 
+const LOG_READING_PATH = join(ROOT, "tests/baselines/log-reading-tests.json");
+
+/** The log-reading baseline: test file → the area that converts it. */
+export function readLogReadingTests(): Record<string, string | null> {
+  return (
+    JSON.parse(readFileSync(LOG_READING_PATH, "utf8")) as {
+      files: Record<string, string | null>;
+    }
+  ).files;
+}
+
+function logReadingEntries(): KnownFailure[] {
+  return Object.entries(readLogReadingTests()).map(([file, area]) => ({
+    list: "log-reading tests",
+    where: file,
+    area: area ?? null,
+  }));
+}
+
 export function knownFailures(): KnownFailure[] {
   return [
     ...invariantEntries(),
@@ -134,6 +158,7 @@ export function knownFailures(): KnownFailure[] {
     ...seedEntries("playouts (weekly)", readWeeklySeeds().entries),
     ...seedEntries("playouts (full games)", readFullGameSeeds().entries),
     ...skippedTests(),
+    ...logReadingEntries(),
   ];
 }
 

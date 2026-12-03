@@ -91,8 +91,8 @@ export function applyUninstallAndPositionKinds(
       // "Instead change the attacked server ... and approach that server":
       // the Runner approaches the server itself, with no position
       // (CR 1.2.1, 6.2.5c).
-      setAttackedServer(state.run, sid);
-      setRunnerPosition(state.run, null);
+      setAttackedServer(state, sid);
+      setRunnerPosition(state, null);
       log(
         state,
         `Baker — change attacked server to ${sid} and approach ${sid}.`,
@@ -573,7 +573,7 @@ export function applyUninstallAndPositionKinds(
       const sid = action.serverId as "hq" | "rd";
       if (state.run && (sid === "hq" || sid === "rd")) {
         log(state, `Omar Keung — change attacked server to ${sid}.`);
-        setAttackedServer(state.run, sid);
+        setAttackedServer(state, sid);
       }
       return { ok: true };
     }

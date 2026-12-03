@@ -855,7 +855,7 @@ interface DealOptions {
  * Learn to play lists play to 6 agenda points, as the game does; other decks
  * play to 7 (CR 1.7.2).
  */
-function dealMatch(
+export function dealMatch(
   format: Format,
   seed: number,
   { log = false, emptyCardFields = false }: DealOptions = {},

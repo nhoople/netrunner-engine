@@ -8,8 +8,8 @@
  * continues to exist until they move (CR 6.2.4).
  */
 
+import { recordEvent } from "../events.js";
 import type { GameState } from "../types/game.js";
-import type { RunState } from "../types/run.js";
 import type { ServerId } from "../types/servers.js";
 import { moveCard } from "../zones.js";
 
@@ -23,10 +23,44 @@ export function iceAtRunnerPosition(state: GameState): string | null {
   return state.servers[run.attackedServerId]?.ice[run.position] ?? null;
 }
 
-/** Move the Runner to the position at `index`, or to no position (CR 6.2.8). */
-export function setRunnerPosition(run: RunState, index: number | null): void {
+/**
+ * Move the Runner to the position at `index` of the attacked server, or to
+ * no position (CR 6.2.8). Does nothing when no run is in progress.
+ */
+export function setRunnerPosition(
+  state: GameState,
+  index: number | null,
+): void {
+  if (!state.run) return;
+  placeRunner(state, state.run.attackedServerId, index);
+}
+
+/**
+ * The Runner is now at `index` of `serverId`, the attacked server
+ * (CR 6.2.8). Recorded as a move when the server or position changed, or
+ * the Runner left a position that ceased to hold ice (CR 6.2.4).
+ */
+function placeRunner(
+  state: GameState,
+  serverId: ServerId,
+  index: number | null,
+): void {
+  const run = state.run;
+  if (!run) return;
+  const moved =
+    run.attackedServerId !== serverId ||
+    run.position !== index ||
+    Boolean(run.positionVacated);
+  run.attackedServerId = serverId;
   run.position = index;
   run.positionVacated = false;
+  if (!moved) return;
+  recordEvent(state, {
+    kind: "move_runner",
+    server: serverId,
+    position: index,
+    ice: index === null ? null : (state.servers[serverId]?.ice[index] ?? null),
+  });
 }
 
 /**
@@ -44,13 +78,27 @@ export function runnerCanMoveToPosition(state: GameState): boolean {
 }
 
 /**
- * Change the attacked server without giving the Runner a position there:
- * breaching another server or a server the success redirects to
- * (CR 6.2.5d: the Runner has no position from the Success Phase on).
- * The Runner's position, if any, is left as it is.
+ * An ability changes the attacked server directly, without giving the
+ * Runner a position there (CR 6.1.2b, 6.1.2d): Sneakdoor Beta's success
+ * redirect, Omar Keung, or approaching a server instead (CR 6.2.5c). The
+ * Runner's position, if any, is left as it is.
  */
-export function setAttackedServer(run: RunState, serverId: ServerId): void {
+export function setAttackedServer(state: GameState, serverId: ServerId): void {
+  const run = state.run;
+  if (!run || run.attackedServerId === serverId) return;
   run.attackedServerId = serverId;
+  recordEvent(state, { kind: "set_attacked_server", server: serverId });
+}
+
+/**
+ * Breach `serverId` during the run: an ability can have the Runner breach a
+ * server other than the attacked one (CR 7.3.1). The engine keeps the server
+ * being breached in `attackedServerId`, so this sets it, but the attacked
+ * server the Runner is attempting to reach (CR 6.1.2) has not changed, so it
+ * records no event.
+ */
+export function setBreachedServer(state: GameState, serverId: ServerId): void {
+  if (state.run) state.run.attackedServerId = serverId;
 }
 
 /**
@@ -67,8 +115,7 @@ export function moveRunnerToOutermost(
   const run = state.run;
   const server = state.servers[serverId];
   if (!run || !server || !runnerCanMoveToPosition(state)) return false;
-  run.attackedServerId = serverId;
-  setRunnerPosition(run, server.ice.length > 0 ? 0 : null);
+  placeRunner(state, serverId, server.ice.length > 0 ? 0 : null);
   return true;
 }
 
@@ -84,8 +131,7 @@ export function moveRunnerToIce(state: GameState, iceId: string): boolean {
   for (const server of Object.values(state.servers)) {
     const at = server.ice.indexOf(iceId);
     if (at < 0) continue;
-    run.attackedServerId = server.id;
-    setRunnerPosition(run, at);
+    placeRunner(state, server.id, at);
     return true;
   }
   return false;
@@ -133,8 +179,7 @@ export function followEncounteredIce(state: GameState, iceId: string): void {
   for (const server of Object.values(state.servers)) {
     const at = server.ice.indexOf(iceId);
     if (at < 0) continue;
-    run.attackedServerId = server.id;
-    setRunnerPosition(run, at);
+    placeRunner(state, server.id, at);
     return;
   }
 }
@@ -182,7 +227,7 @@ export function moveRunnerInward(state: GameState): void {
   if (!run || run.position === null) return;
   const count = state.servers[run.attackedServerId]?.ice.length ?? 0;
   const next = run.positionVacated ? run.position : run.position + 1;
-  setRunnerPosition(run, next < count ? next : null);
+  setRunnerPosition(state, next < count ? next : null);
 }
 
 /**

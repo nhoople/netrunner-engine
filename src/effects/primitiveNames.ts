@@ -51,6 +51,7 @@ const PROCEDURE_VERBS: ReadonlySet<string> = new Set([
   "copy",
   "core",
   "derez",
+  "discard",
   "dividends",
   "draw",
   "end",
@@ -110,6 +111,7 @@ const PROCEDURE_VERBS: ReadonlySet<string> = new Set([
   "trash",
   "turn",
   "uninstall",
+  "unhost",
   "unless",
   "weaken",
 ]);

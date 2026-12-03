@@ -1,6 +1,7 @@
 /** Trash-interrupt helpers for Sacrificial Construct and Harbinger (CR 9.9.4c). */
 
 import { log } from "../setupAndEnd/createGame.js";
+import { recordEvent } from "../events.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
@@ -179,6 +180,15 @@ export function triggerPendingTrashInterrupt(
   }
   card.faceup = false;
   state.pendingTrashPrevent = null;
+  // It is still considered trashed (Harbinger's printed text; CR 1.2.1,
+  // 8.2.2): the interrupt replaces only where it goes. Why it was trashed is
+  // not kept through the prevent window.
+  recordEvent(state, {
+    kind: "trash_card",
+    card: cardId,
+    by: pending.by ?? null,
+    cause: null,
+  });
   state.turn.dadOwnInstalledTrashedThisTurn =
     (state.turn.dadOwnInstalledTrashedThisTurn ?? 0) + 1;
   if (state.turn.dadOwnInstalledTrashedThisTurn === 1) {

@@ -28,6 +28,7 @@ import {
 import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { eventsOf } from "../helpers/events.js";
 import { engineIdView } from "../helpers/seatView.js";
 
 beforeAll(() => {
@@ -116,6 +117,10 @@ describe("CR examples, chapter 8", () => {
     expect(s.runner.installed).toContain("hb-1");
     expect(s.runner.discardPile).not.toContain("hb-1");
     expect(s.runner.credits).toBe(1);
+    // It is still a trash, recorded as one, with no move to the heap.
+    expect(eventsOf(s)).toEqual([
+      { kind: "trash_card", card: "hb-1", by: null, cause: null },
+    ]);
   });
 
   it("does not place a District 99 counter when Sacrificial Construct prevents the trash (CR 8.2.2a.ex1)", () => {

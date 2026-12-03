@@ -27,6 +27,7 @@ import type { GameState } from "../../../src/index.js";
 import { fx } from "../../../src/effects/ir/fx.js";
 import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
 import { checkInvariants } from "../../../src/debug/invariants.js";
+import { eventsOf } from "../../helpers/events.js";
 import {
   hostCard,
   unhostAllFrom,
@@ -41,7 +42,6 @@ import {
 import { createPendingAbilityInstance } from "../../../src/state/triggers/pendingAbilities.js";
 import { recomputeRunnerLink } from "../../../src/state/hostingAndTrash/trashHooks.js";
 import { recomputeRunnerMaxHandSize } from "../../../src/state/continuous/handSize.js";
-import { CR } from "../../../src/timing/labels.js";
 import {
   coversKind,
   expectStateDelta,
@@ -95,6 +95,7 @@ describe("a host's hosted cards wait for the checkpoint (CR 1.13.13, 10.3.1g)", 
     coversKind("trash_self");
     const before = snapshot(s);
     run(s, "oca-1", "trash_self");
+    eventsOf(s);
 
     // Not moved at once: the connection is still installed and hosted.
     expect(s.runner.installed).toEqual(["pc-1"]);
@@ -109,13 +110,13 @@ describe("a host's hosted cards wait for the checkpoint (CR 1.13.13, 10.3.1g)", 
     });
     expect(s.runner.discardPile).toEqual(["oca-1", "pc-1"]);
     expect(s.cards["pc-1"]?.hostId).toBeUndefined();
-    expect(
-      s.log.some(
-        (line) =>
-          line.startsWith("Professional Contacts trashed") &&
-          line.includes(CR.checkpointHostedOnUninstalled.number),
-      ),
-    ).toBe(true);
+    // The checkpoint trashes it, so no player does (CR 10.3.1g, 1.14.5).
+    expect(eventsOf(s)).toContainEqual({
+      kind: "trash_card",
+      card: "pc-1",
+      by: null,
+      cause: "checkpoint",
+    });
     expect(problemsOf(s, ["oca-1", "pc-1", "lep-1", "co-1", "dj-1"])).toEqual(
       [],
     );
@@ -408,7 +409,14 @@ describe("what leaves play with a trashed card", () => {
     } as never;
     trashCard(s, "dh-1", { by: "runner", cause: "access" });
     expect(s.corp.discardPile).not.toContain("dh-1");
-    expect(s.log.some((l) => l.includes("trashed while accessed"))).toBe(true);
+    expect(eventsOf(s)).toContainEqual({
+      kind: "trash_card",
+      card: "dh-1",
+      by: "runner",
+      cause: "access",
+    });
+    // Its own ability became pending and resolved: the Runner scores it.
+    expect(s.cards["dh-1"]?.zone).toBe("runner:score");
   });
 
   it("an installed program's trash also trashes Q-Coherence Chip; a program from the grip does not", () => {
@@ -449,14 +457,12 @@ describe("what leaves play with a trashed card", () => {
     for (const id of ["co-1", "co-2"]) {
       s.cards[id]!.onUninstall = fx.gainCredits("runner", 1);
     }
+    const credits = s.runner.credits;
     trashCard(s, "co-2", { by: "corp", cause: "cost" });
-    expect(
-      s.log.some((l) => l.includes("co-2") || l.includes("uninstalled")),
-    ).toBe(false);
+    expect(s.runner.credits).toBe(credits);
     trashCard(s, "co-1", { by: "corp", cause: "cost" });
-    expect(s.log.some((l) => l.includes("becomes pending — uninstalled"))).toBe(
-      true,
-    );
+    // The ability became pending and resolved (CR 9.6.13c).
+    expect(s.runner.credits).toBe(credits + 1);
   });
 
   it("Skorpios removes the trashed card from the game, or lets it reach the heap", () => {
@@ -584,14 +590,13 @@ describe("a set of cards trashed together (CR 9.12.2a)", () => {
       cannotJackOut: false,
       accessingCardId: null,
     } as never;
+    expect(s.runner.hand).toHaveLength(1);
     run(s, "ltf-1", "trash_attacked_server_root");
-    expect(
-      s.log.some((l) =>
-        l.includes(
-          "Hostile Infrastructure remains active — 2 instances become pending",
-        ),
-      ),
-    ).toBe(true);
+    // Two instances became pending, one per trashed card, and each did
+    // 1 net damage: the first took the Runner's 1 card, the second
+    // flatlined them (CR 10.4.3, 1.7.2b).
+    expect(s.runner.hand).toEqual([]);
+    expect(s.winner).toBe("corp");
   });
 });
 
@@ -640,9 +645,12 @@ describe("more of the trash procedure's branches", () => {
     expect(s.turn.corpCardsAddedToArchivesThisTurn).toBe(archivesBefore);
     // Its own ability resolves at once: the Runner scores it (printed text).
     expect(s.cards["dh-1"]?.zone).toBe("runner:score");
-    expect(
-      s.log.some((l) => l.includes("Pending ability on-trash-while-accessed")),
-    ).toBe(true);
+    expect(eventsOf(s)).toContainEqual({
+      kind: "trash_card",
+      card: "dh-1",
+      by: "runner",
+      cause: "access",
+    });
   });
 
   it("Threat assets give tags only when the Runner trashes them (CR 1.14.5a)", () => {
@@ -698,9 +706,13 @@ describe("more of the trash procedure's branches", () => {
     put(s, "nanuq", "n-1", "runner:installed");
     s.runner.installed = ["n-1"];
     s.cards["n-1"]!.onUninstall = fx.gainCredits("runner", 1);
+    const credits = s.runner.credits;
     trashCard(s, "n-1", { by: "corp", cause: "cost" });
-    expect(
-      s.log.some((l) => l.includes("Nanuq becomes pending — uninstalled")),
-    ).toBe(true);
+    expect(eventsOf(s)).toContainEqual({
+      kind: "remove_card_from_game",
+      card: "n-1",
+    });
+    // The ability became pending and resolved (CR 9.6.13c).
+    expect(s.runner.credits).toBe(credits + 1);
   });
 });

@@ -98,7 +98,12 @@ import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
 import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
 import { beginBreachAccess } from "../state/access/access.js";
 import { isRunTargetAllowed } from "../state/run/runLegality.js";
-import type { Action, ApplyResult } from "../state/types/actions.js";
+import type {
+  Action,
+  ApplyResult,
+  StepResult,
+} from "../state/types/actions.js";
+import { carryEvents, takeEvents } from "../state/events.js";
 import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import type { Server } from "../state/types/servers.js";
@@ -418,9 +423,12 @@ function useIdentityAbility(state: GameState, abilityId: string): ApplyResult {
  * finished: nobody is looking any more, and no card in a deck stays faceup
  * (CR 1.21.6, CR 1.21.1a).
  */
-export function applyAction(state: GameState, action: Action): ApplyResult {
+export function applyAction(state: GameState, action: Action): StepResult {
+  // Events recorded on the state before this step (its setup, a helper a
+  // host called) belong to no step.
+  takeEvents(state);
   const result = applyActionCore(state, action);
-  if (!result.ok) return result;
+  if (!result.ok) return { ...result, events: [] };
   // The window gate the legal-action list uses, so apply never takes a move
   // in a window the list refuses it in (CR 5.2.2, 5.2.4, 9.2.6, 9.2.7b;
   // appendix 11). Priority stays with the list: an action names no actor.
@@ -428,7 +436,7 @@ export function applyAction(state: GameState, action: Action): ApplyResult {
   // with the card (a rezzed card, an agenda short of counters) before the
   // window (CR 8.1.2, 1.17.3a).
   const refusal = windowRefusal(state, action, { priority: false });
-  if (refusal) return fail(refusal.reason, refusal.cites);
+  if (refusal) return { ...fail(refusal.reason, refusal.cites), events: [] };
   const before = state.pendingChoice;
   const after = result.state.pendingChoice;
   if (
@@ -453,11 +461,24 @@ export function applyAction(state: GameState, action: Action): ApplyResult {
   settleObjects(result.state);
   result.state.viewEpoch = (result.state.viewEpoch ?? 0) + 1;
   runApplyHook(result.state, action);
+  // The step's events go back beside the new state, never in it.
+  return { ...result, events: takeEvents(result.state) };
+}
+
+/**
+ * The action itself. Calls made while an action resolves come here, and so
+ * do legality trials (`applyTakes`). It works on a copy of `state`: when it
+ * takes the action, the copy continues `state`'s step, so it carries the
+ * events recorded so far; when it refuses, the copy and its events are
+ * dropped (CR 1.16.1).
+ */
+export function applyActionCore(state: GameState, action: Action): ApplyResult {
+  const result = applyActionOnCopy(state, action);
+  if (result.ok) carryEvents(state, result.state);
   return result;
 }
 
-/** The action itself. Calls made while an action resolves come here. */
-export function applyActionCore(state: GameState, action: Action): ApplyResult {
+function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
   // A cost is waiting for its payer's cards: only those picks are taken
   // (CR 1.16.1). Once they are in, the held action resolves with them.
   if (state.pendingCost) {

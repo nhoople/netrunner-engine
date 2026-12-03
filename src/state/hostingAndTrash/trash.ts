@@ -31,6 +31,7 @@
  * discard pile with no trash triggers and no prevention.
  */
 import { log } from "../setupAndEnd/createGame.js";
+import { recordEvent } from "../events.js";
 import { CR } from "../../timing/labels.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
@@ -134,6 +135,7 @@ export function trashCard(
       card,
       options.cause === "cost" || options.preventable === false,
       options.by ?? null,
+      options.cause ?? null,
     );
   } else {
     trashCorpCard(
@@ -142,8 +144,23 @@ export function trashCard(
       options.by ?? null,
       options.faceup,
       options.simultaneousSet ?? false,
+      options.cause ?? null,
     );
   }
+}
+
+/**
+ * The trash goes ahead: nothing prevented or refused it, so it occurs
+ * (CR 1.19.1, 8.2.2a, 9.9.5b). Where the card goes is recorded by the move
+ * that follows.
+ */
+function recordTrash(
+  state: GameState,
+  cardId: string,
+  by: TrashBy | null,
+  cause: TrashCause | null,
+): void {
+  recordEvent(state, { kind: "trash_card", card: cardId, by, cause });
 }
 
 /**
@@ -156,6 +173,7 @@ export function discardCard(state: GameState, cardId: string): void {
   if (!card) return;
   const faceup =
     card.side === "runner" ? true : visibleToRunnerBeforeMove(state, card);
+  recordEvent(state, { kind: "discard_card", card: cardId });
   unhostCard(state, cardId);
   removeCardFromCurrentZone(state, cardId);
   endEffectsOnPreviousObject(state, cardId);
@@ -199,12 +217,14 @@ function trashRunnerCard(
   card: CardInstance,
   noInterrupt: boolean,
   by: TrashBy | null,
+  cause: TrashCause | null,
 ): void {
   const cardId = card.id;
   const fromZone = card.zone;
   const wasInstalled =
     fromZone === "runner:installed" || state.runner.installed.includes(cardId);
   if (!noInterrupt && maybeOpenTrashPrevent(state, cardId, by)) return;
+  recordTrash(state, cardId, by, cause);
   if (wasInstalled) noteRunnerInstalledCardTrashing(state, card, by);
   unhostCard(state, cardId);
   removeCardFromCurrentZone(state, cardId);
@@ -246,6 +266,7 @@ function arriveInHeap(
 }
 
 function removeFromGame(state: GameState, card: CardInstance): void {
+  recordEvent(state, { kind: "remove_card_from_game", card: card.id });
   moveCard(state, card.id, "removed-from-game");
   card.faceup = true;
 }
@@ -293,6 +314,7 @@ function trashCorpCard(
   trashedBy: TrashBy | null,
   faceupOverride: boolean | undefined,
   simultaneousSet: boolean,
+  cause: TrashCause | null,
 ): void {
   const cardId = card.id;
   const wasRezzed = Boolean(card.rezzed);
@@ -304,6 +326,7 @@ function trashCorpCard(
     log(state, refused);
     return;
   }
+  recordTrash(state, cardId, trashedBy, cause);
   maybeFireThreatOnTrash(state, cardId, trashedBy);
   // Hellion Beta Test: "the Runner trashed a card while accessing it"
   // (CR 7.1.5: a card the Runner is accessing may be trashed).
@@ -388,6 +411,7 @@ function trashByCheckpoint(
   why: string,
 ): void {
   const id = card.id;
+  recordTrash(state, id, null, "checkpoint");
   // CR 4.4.6b: a Corp card the Runner could see goes to Archives faceup.
   // A Runner card is faceup in the heap (CR 4.4.7b, 8.1.4c).
   const faceup =

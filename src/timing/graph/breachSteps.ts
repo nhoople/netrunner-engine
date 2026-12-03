@@ -19,7 +19,7 @@ import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { getCardDef } from "../../cards/load.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import {
-  setAttackedServer,
+  setBreachedServer,
   setRunnerPosition,
 } from "../../state/uninstallAndPosition/runPosition.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -220,7 +220,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
       if (queued && queued.length > 0) {
         const next = queued.shift()!;
         const run = s.run!;
-        setAttackedServer(run, next.server);
+        setBreachedServer(s, next.server);
         run.cannotAccessRoot = next.cannotAccessRoot ?? false;
         run.accessCandidates = [];
         run.randomAccessLimit = null;
@@ -259,7 +259,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         run.nestedBreachFromEncounter = false;
         run.cannotAccessRoot = false;
         if (run.attackedServerIdBeforeNestedBreach) {
-          setAttackedServer(run, run.attackedServerIdBeforeNestedBreach);
+          setBreachedServer(s, run.attackedServerIdBeforeNestedBreach);
           run.attackedServerIdBeforeNestedBreach = undefined;
         }
         run.resumeEncounterIceId = undefined;
@@ -273,7 +273,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
             srv.ice.includes(parentId),
           );
           if (host && host.id === run.attackedServerId) {
-            setRunnerPosition(run, host.ice.indexOf(parentId));
+            setRunnerPosition(s, host.ice.indexOf(parentId));
           }
           if (suspended?.iceId === parentId) {
             run.encounter = suspended;

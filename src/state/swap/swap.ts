@@ -54,6 +54,7 @@ import {
 } from "../uninstallAndPosition/uninstall.js";
 import { openCardName } from "../visibility/seatVisibility.js";
 import { cardsInZone, moveCard } from "../zones.js";
+import { recordEvent } from "../events.js";
 
 /** Where a card is, for a swap (CR 8.8.1). */
 export interface SwapLocation {
@@ -312,6 +313,7 @@ export function swapCards(
   const names = `${openCardName(state, a, "runner")} and ${openCardName(state, b, "runner")}`;
   if (at.installed && bt.installed) {
     const runRule = runRuleOfSwap(state, [a, b], null);
+    recordSwap(state, a, b);
     exchangePlaces(state, a, at, b, bt);
     relink(state, a, bt);
     relink(state, b, at);
@@ -332,6 +334,11 @@ export function swapCards(
     return swapIntoPlay(state, out, outAt, inn, innAt, options, names);
   }
   return swapBetweenZones(state, a, at, b, bt, names);
+}
+
+/** The swap goes ahead (CR 8.8.1); the moves it makes follow. */
+function recordSwap(state: GameState, a: string, b: string): void {
+  recordEvent(state, { kind: "swap_cards", cards: [a, b] });
 }
 
 /**
@@ -430,6 +437,7 @@ function swapIntoPlay(
     : 0;
   const hosted = [...(outCard.hostedCardIds ?? [])];
   const runRule = runRuleOfSwap(state, [out], out);
+  recordSwap(state, out, inn);
   // The checkpoint's zone diff sees both cards move (CR 8.8.4b, 10.3.1a).
   if (!state.previousCheckpointSnapshot) commitCheckpointSnapshot(state, null);
   removeCardFromCurrentZone(state, inn);
@@ -489,6 +497,7 @@ function swapBetweenZones(
   if (score(at.zone) && score(bt.zone)) {
     // Agendas keep their hosted cards and counters (CR 8.8.4c). Each one
     // that changes score areas is a new object (CR 1.12.1).
+    recordSwap(state, a, b);
     exchangePlaces(state, a, at, b, bt);
     if (at.zone !== bt.zone) {
       endEffectsOnPreviousObject(state, a);
@@ -503,6 +512,7 @@ function swapBetweenZones(
   }
   // Two cards in one zone only trade places (CR 8.8.1).
   if (at.zone === bt.zone) {
+    recordSwap(state, a, b);
     exchangePlaces(state, a, at, b, bt);
     log(state, `Swap ${names} (CR ${CR.swapSimultaneous.number}).`);
     return { swapped: true, choiceOpened: false };
@@ -524,6 +534,7 @@ function swapBetweenZones(
   // visible until it moves (CR 1.21.6).
   const nameA = openCardName(state, a, "runner");
   const nameB = openCardName(state, b, "runner");
+  recordSwap(state, a, b);
   removeCardFromCurrentZone(state, a);
   removeCardFromCurrentZone(state, b);
   endEffectsOnPreviousObject(state, a);

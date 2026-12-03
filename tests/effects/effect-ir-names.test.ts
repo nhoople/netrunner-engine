@@ -278,3 +278,64 @@ function twice(names: readonly string[]): string[] {
   const seen = new Set<string>();
   return names.filter((n) => seen.has(n) || !seen.add(n));
 }
+
+/**
+ * The kinds and field names of the events a step returns
+ * (src/state/types/events.ts, TL-events), read from its interfaces: each
+ * member of `GameEvent` has a `kind` string literal and its fields.
+ */
+function eventDeclarations(
+  path = "src/state/types/events.ts",
+): Array<{ kind: string; fields: string[] }> {
+  const text = readFileSync(join(ROOT, path), "utf8");
+  const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const out: Array<{ kind: string; fields: string[] }> = [];
+  sf.forEachChild((node) => {
+    if (!ts.isInterfaceDeclaration(node)) return;
+    let kind: string | null = null;
+    const fields: string[] = [];
+    for (const member of node.members) {
+      if (!ts.isPropertySignature(member)) continue;
+      const name = member.name.getText(sf);
+      if (
+        name === "kind" &&
+        member.type &&
+        ts.isLiteralTypeNode(member.type) &&
+        ts.isStringLiteral(member.type.literal)
+      ) {
+        kind = member.type.literal.text;
+      } else fields.push(name);
+    }
+    if (kind !== null) out.push({ kind, fields });
+  });
+  return out;
+}
+
+describe("event names (TL-events)", () => {
+  const events = eventDeclarations();
+
+  it("names each event like an effect kind: a procedure verb, then the object, snake_case", () => {
+    expect(events.length).toBeGreaterThan(0);
+    expect(
+      events.map((e) => e.kind).filter((k) => !primitiveNameFollowsStandard(k)),
+      "an event names its procedure as an effect kind does (CLAUDE.md, Effect IR names)",
+    ).toEqual([]);
+    expect(new Set(events.map((e) => e.kind)).size).toBe(events.length);
+  });
+
+  it("gives each event camelCase fields", () => {
+    expect(
+      events.flatMap((e) =>
+        e.fields
+          .filter((f) => !/^[a-z][a-zA-Z0-9]*$/.test(f))
+          .map((f) => `${e.kind}.${f}`),
+      ),
+    ).toEqual([]);
+  });
+
+  it("the name check sees a bad event name and a bad field", () => {
+    expect(primitiveNameFollowsStandard("card_trashed")).toBe(false);
+    expect(primitiveNameFollowsStandard("trash_card")).toBe(true);
+    expect(/^[a-z][a-zA-Z0-9]*$/.test("trashed_by")).toBe(false);
+  });
+});

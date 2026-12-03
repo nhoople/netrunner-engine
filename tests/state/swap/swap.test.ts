@@ -30,7 +30,6 @@ import {
 import { iceAtRunnerPosition } from "../../../src/state/uninstallAndPosition/runPosition.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
-import { CR } from "../../../src/timing/labels.js";
 import { moveCard } from "../../../src/state/zones.js";
 import {
   hostCard,
@@ -43,6 +42,8 @@ import {
   expectStateDelta,
   snapshot,
 } from "../../effects/kind-coverage.js";
+import { eventsOf } from "../../helpers/events.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -302,6 +303,7 @@ describe("one card installed: it is uninstalled and the other installed in its p
     hostCard(s, "botulus", "pal-1", { id: "bot-1", installed: true });
     putCard(s, "ice-wall", "corp:hq", { id: "iw-1" });
     const before = snapshot(s);
+    eventsOf(s);
     const result = swapCards(s, "pal-1", "iw-1");
     expect(result).toEqual({ swapped: true, choiceOpened: false });
     expectStateDelta(before, s, {
@@ -309,7 +311,21 @@ describe("one card installed: it is uninstalled and the other installed in its p
       "cards.pal-1.zone": { from: "server:hq:ice", to: "corp:hq" },
       "servers.hq.ice": { from: ["pal-1"], to: ["iw-1"] },
     });
-    expect(s.log.join("\n")).toContain(CR.swapBecomeInstalled.number);
+    // Palisade is uninstalled into HQ and Ice Wall installed in its place
+    // (CR 8.8.4b); the checkpoint then trashes Botulus (CR 10.3.1g).
+    expect(eventsOf(s)).toEqual(
+      expect.arrayContaining([
+        { kind: "swap_cards", cards: ["pal-1", "iw-1"] },
+        { kind: "uninstall_card", card: "pal-1", to: "hand" },
+        {
+          kind: "move_card",
+          card: "iw-1",
+          from: "corp:hq",
+          to: "server:hq:ice",
+        },
+        { kind: "trash_card", card: "bot-1", by: null, cause: "checkpoint" },
+      ]),
+    );
   });
 
   it("a rezzed ice swapped into Archives enters faceup, an unrezzed one facedown (CR 8.8.4a)", () => {
@@ -323,10 +339,12 @@ describe("one card installed: it is uninstalled and the other installed in its p
     swapCards(s, "en-1", "iw-2");
     expect(s.cards["pal-1"]?.faceup).toBe(true);
     expect(s.cards["en-1"]?.faceup).toBe(false);
-    expect(s.log.join("\n")).toContain(
-      `Palisade enters Archives faceup (CR ${CR.swapIntoZone.number}).`,
-    );
-    expect(s.log.join("\n")).not.toContain("Enigma");
+    expect(s.cards["pal-1"]?.zone).toBe("corp:archives");
+    expect(s.cards["en-1"]?.zone).toBe("corp:archives");
+    // The Runner sees Palisade in Archives, not Enigma (CR 4.4.6b).
+    const archives = engineIdView(s, "runner").opponent.discardPileFaceup;
+    expect(archives).toContain("pal-1");
+    expect(archives).not.toContain("en-1");
   });
 
   it("the approached ice swapped with ice from HQ: the Runner stays in their position and approaches the new ice (CR 6.2.4, 6.2.7b)", () => {
@@ -440,9 +458,11 @@ describe("a swap moves a card only into a location it may occupy (CR 8.8.2)", ()
     expect(canSwapCards(s, "pad-1", "ht-1")).toBe(true);
     expect(canSwapCards(s, "pad-1", "op-1")).toBe(false);
     const before = snapshot(s);
+    eventsOf(s);
     expect(swapCards(s, "iw-1", "pad-1")).toEqual({ swapped: false });
     expect(s.servers[remote]?.root).toEqual(before.servers[remote]?.root);
-    expect(s.log.at(-1)).toContain(CR.swapOnlyToValidLocation.number);
+    // Nothing happened.
+    expect(eventsOf(s)).toEqual([]);
   });
 
   it("an upgrade may take a central root's place, an agenda may not; a score area takes only an agenda (CR 8.8.2, 8.5.2b)", () => {
@@ -477,7 +497,8 @@ describe("two cards swapped between other zones (CR 8.8.4, 8.8.4c)", () => {
       "cards.ht-1.zone": { from: "runner:score", to: "corp:score" },
     });
     expect(s.cards["yagi-1"]?.agendaCounters).toBe(2);
-    expect(s.log.join("\n")).toContain(CR.swapScoreAreas.number);
+    const swaps = eventsOf(s).filter((e) => e.kind === "swap_cards");
+    expect(swaps.map((e) => [...e.cards].sort())).toEqual([["ht-1", "yagi-1"]]);
   });
 
   it("a card in HQ and a faceup card in Archives trade zones: HQ takes it facedown, Archives takes the HQ card facedown (CR 8.8.4a)", () => {
@@ -496,7 +517,9 @@ describe("two cards swapped between other zones (CR 8.8.4, 8.8.4c)", () => {
       "cards.iw-1.faceup": { from: true, to: false },
     });
     expect(s.cards["hf-1"]?.faceup).toBe(false);
-    expect(s.log.join("\n")).not.toContain("Hedge Fund");
+    expect(engineIdView(s, "runner").opponent.discardPileFaceup).not.toContain(
+      "hf-1",
+    );
   });
 
   it("Raman Rai: the Corp loses a click, reveals both cards and swaps the drawn card with the Archives card (CR 8.8.4, 8.8.4a)", () => {
@@ -669,10 +692,10 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
     expect(s.cards["iw-1"]?.rezzed).toBe(false);
     expect(s.cards["iw-1"]?.revealing).toBeUndefined();
     expect(s.cards["iw-1"]?.advancementCounters).toBeUndefined();
-    expect(s.log.join("\n")).not.toContain("advancement token");
     // An unrezzed ice is not visible to the Runner, so Archives takes it facedown.
+    expect(s.cards["pal-1"]?.zone).toBe("corp:archives");
     expect(s.cards["pal-1"]?.faceup).toBe(false);
-    expect(s.log.join("\n")).toContain("A card enters Archives facedown");
+    expect(engineIdView(s, "runner").opponent.discardPileFaceup).toEqual([]);
   });
 
   it("an installed agenda swapped with one in the Runner's score area goes to the Runner's score area (CR 8.8.4b)", () => {
@@ -685,7 +708,7 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
       "cards.ht-1.zone": { from: `server:${remote}:root`, to: "runner:score" },
       "cards.pr-1.zone": { from: "runner:score", to: `server:${remote}:root` },
     });
-    expect(s.log.join("\n")).not.toContain("enters Archives");
+    expect(s.corp.discardPile).toEqual(before.corp.discardPile);
   });
 
   it("nothing leaves a heap Blacklist locks, so the swap does nothing (CR 1.2.1, 8.8.2)", () => {
@@ -716,7 +739,8 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
     expect(s.cards["arch-1"]?.setAsideGroupId).toBe("draw");
     expect(s.cards["arch-1"]?.faceup).toBe(false);
     expect(s.cards["drawn-1"]?.setAsideGroupId).toBeUndefined();
-    expect(s.log.join("\n")).toContain(CR.swapToSetAside.number);
+    expect(s.cards["drawn-1"]?.zone).toBe("corp:archives");
+    expect(s.cards["arch-1"]?.zone).toBe("corp:set-aside");
   });
 
   it("A Teia's install opens at the checkpoint after Tatu-Bola's swap, and Tatu-Bola's 4 credits wait for it (CR 8.8.4b.ex1)", () => {
@@ -751,7 +775,7 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
     expect(t.pendingAbilities.every((p) => p.status !== "done")).toBe(true);
   });
 
-  it("names the run rule each swap follows: approach (6.2.7b), movement (6.2.7e), the encounter ends (6.2.7c) or follows the ice (6.2.7d)", () => {
+  it("each swap follows its run rule: approach (6.2.7b), movement (6.2.7e), the encounter ends (6.2.7c) or follows the ice (6.2.7d)", () => {
     const base = board();
     putCard(base, "ice-wall", "server:hq:ice", { id: "outer" });
     putCard(base, "enigma", "server:hq:ice", { id: "inner" });
@@ -759,45 +783,53 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
     putCard(base, "tollbooth", "corp:hq", { id: "tb-1" });
     base.corp.credits = 20;
     const ready = playToRunnerAction(base);
-    const said = (s: GameState, from: number) => s.log.slice(from).join("\n");
+    const moves = (s: GameState) =>
+      eventsOf(s).filter((e) => e.kind === "move_runner");
 
+    // Movement: the Runner stays in position (CR 6.2.7e).
     const moving = startRunAt(structuredClone(ready), "hq", "movement", 0, {
       step: "run.passIcePaw",
     });
-    let from = moving.log.length;
+    eventsOf(moving);
     swapCards(moving, "outer", "tb-1");
-    expect(said(moving, from)).toContain(
-      `stays in position (CR ${CR.iceChangeDuringMovement.number})`,
-    );
     expect(moving.run?.position).toBe(0);
+    expect(iceAtRunnerPosition(moving)).toBe("tb-1");
+    expect(moves(moving)).toEqual([]);
 
+    // Approach: swapping other ice changes nothing for the Runner; swapping
+    // the approached ice, they approach the new ice (CR 6.2.7b).
     const approaching = startRunAt(
       structuredClone(ready),
       "hq",
       "approach_ice",
       0,
     );
-    from = approaching.log.length;
+    eventsOf(approaching);
     swapCards(approaching, "inner", "tb-1");
-    // Not the Runner's ice: no run rule is named.
-    expect(said(approaching, from)).not.toContain("6.2.7");
+    expect(iceAtRunnerPosition(approaching)).toBe("outer");
     swapCards(approaching, "outer", "inner");
-    expect(said(approaching, from)).toContain(CR.approachedIceSwapped.number);
+    expect(approaching.run?.position).toBe(0);
+    expect(iceAtRunnerPosition(approaching)).toBe("inner");
+    expect(approaching.run?.approachedIceUninstalled).toBeFalsy();
+    expect(moves(approaching)).toEqual([]);
 
+    // Encounter, ice swapped with installed ice: the Runner goes with it
+    // (CR 6.2.7d).
     const meeting = startRunAt(structuredClone(ready), "hq", "encounter", 0, {
       rez: ["outer"],
     });
-    from = meeting.log.length;
+    eventsOf(meeting);
     swapCards(meeting, "outer", "rd-ice");
-    expect(said(meeting, from)).toContain(CR.encounteredIceMoves.number);
     expect(meeting.run?.attackedServerId).toBe("rd");
+    expect(moves(meeting)).toEqual([
+      { kind: "move_runner", server: "rd", position: 0, ice: "outer" },
+    ]);
 
+    // Encounter, ice swapped out of play: the encounter ends (CR 6.2.7c).
     const ending = startRunAt(structuredClone(ready), "hq", "encounter", 0, {
       rez: ["outer"],
     });
-    from = ending.log.length;
     swapCards(ending, "outer", "tb-1");
-    expect(said(ending, from)).toContain(CR.encounteredIceLeaves.number);
     expect(ending.run?.encounter?.iceUninstalled).toBe(true);
   });
 });
@@ -945,17 +977,14 @@ describe("swapCards, the edges of each rule (CR 8.8.2, 8.8.4b–d, 6.2.7)", () =
     s.cards["drawn-1"]!.setAsideGroupId = "draw";
     s.pendingDrawSetAside = { side: "corp", cardIds: ["drawn-1"] };
     putCard(s, "beanstalk-royalties", "corp:archives", { id: "arch-1" });
-    const from = s.log.length;
     swapCards(s, "arch-1", "drawn-1");
     expect(s.pendingDrawSetAside?.cardIds).toEqual(["arch-1"]);
     expect(s.cards["arch-1"]?.setAsideGroupId).toBe("draw");
-    const joined = s.log
-      .slice(from)
-      .filter((l) => l.includes("joins the set-aside"));
-    expect(joined).toHaveLength(1);
-    expect(s.log.slice(from).join("\n")).toContain(
-      "A card enters Archives facedown",
-    );
+    // Only the card swapped in joins the group; Hedge Fund enters Archives
+    // facedown.
+    expect(s.cards["drawn-1"]?.setAsideGroupId).toBeUndefined();
+    expect(s.cards["drawn-1"]?.zone).toBe("corp:archives");
+    expect(s.cards["drawn-1"]?.faceup).toBe(false);
     const t = board();
     putCard(t, "hedge-fund", "corp:set-aside", { id: "aside-1" });
     putCard(t, "beanstalk-royalties", "corp:archives", { id: "arch-2" });
@@ -970,8 +999,11 @@ describe("swapCards, the edges of each rule (CR 8.8.2, 8.8.4b–d, 6.2.7)", () =
     s.cards["iw-1"]!.revealing = true;
     swapCards(s, "hf-1", "iw-1");
     expect(s.cards["iw-1"]?.revealing).toBeUndefined();
+    expect(s.cards["hf-1"]?.zone).toBe("corp:archives");
     expect(s.cards["hf-1"]?.faceup).toBe(false);
-    expect(s.log.join("\n")).toContain("A card enters Archives facedown");
+    expect(engineIdView(s, "runner").opponent.discardPileFaceup).not.toContain(
+      "hf-1",
+    );
   });
 
   it("the run rule follows the encountered ice whichever card is named first, and none is named for other ice (CR 6.2.7d)", () => {
@@ -983,17 +1015,17 @@ describe("swapCards, the edges of each rule (CR 8.8.2, 8.8.4b–d, 6.2.7)", () =
     const s = startRunAt(playToRunnerAction(base), "hq", "encounter", 0, {
       rez: ["outer"],
     });
-    let from = s.log.length;
+    const moves = () => eventsOf(s).filter((e) => e.kind === "move_runner");
+    moves();
     swapCards(s, "inner", "rd-ice");
-    const quiet = s.log.slice(from).join("\n");
-    expect(quiet).not.toContain("6.2.7");
-    expect(quiet).not.toContain("undefined");
-    from = s.log.length;
+    // Not the encountered ice: the Runner stays where they are.
+    expect(moves()).toEqual([]);
+    expect(s.run?.attackedServerId).toBe("hq");
     // Enigma is on R&D now; the encountered Ice Wall goes there.
     swapCards(s, "inner", "outer");
-    expect(s.log.slice(from).join("\n")).toContain(
-      CR.encounteredIceMoves.number,
-    );
+    expect(moves()).toEqual([
+      { kind: "move_runner", server: "rd", position: 0, ice: "outer" },
+    ]);
     expect(s.run?.attackedServerId).toBe("rd");
     expect(s.run?.encounter?.iceId).toBe("outer");
   });

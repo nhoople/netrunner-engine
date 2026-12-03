@@ -15,6 +15,7 @@ import {
   loadCardCatalog,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/state/types/game.js";
+import { eventsOf } from "../../helpers/events.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -72,12 +73,12 @@ describe("Nico Campaign trashed when empty", () => {
     const s = nicoBoard(3);
     beginCorpTurn(s);
     const credits = s.corp.credits;
-    const lines = s.log.length;
+    eventsOf(s);
     beginCorpTurn(s);
-    const later = s.log
-      .slice(lines)
-      .filter((line) => line.includes("Nico Campaign"));
-    expect(later).toEqual([]);
+    // Nothing happened to it: no event names it.
+    expect(
+      eventsOf(s).filter((event) => JSON.stringify(event).includes("nico-1")),
+    ).toEqual([]);
     expect(s.corp.credits).toBe(credits);
     expect(
       (s.pendingAbilities ?? []).some((p) => p.sourceId === "nico-1"),
