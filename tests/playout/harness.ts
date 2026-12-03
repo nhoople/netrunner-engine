@@ -184,9 +184,29 @@ export function readWeeklySeeds(): SeedsFile {
   return JSON.parse(readFileSync(WEEKLY_SEEDS_PATH, "utf8")) as SeedsFile;
 }
 
-/** The weekly run matches on format, seed and code: a step can move. */
-function weeklyKey(format: Format, seed: number, code: string): string {
+/**
+ * The weekly runs match on format, seed and code: a step can move. The
+ * full-game known list (below) matches the same way.
+ */
+export function weeklyKey(format: Format, seed: number, code: string): string {
   return `${format}#${seed}#${code}`;
+}
+
+/**
+ * The full-game known list (TL-full-games-known): the breaks after step 200
+ * that the weekly full-game run (scripts/full-games.ts) already knows about,
+ * one entry per (format, seed, code), each tagged with its CR audit area. Its
+ * `steps` is the safety cap it was recorded with. CI never plays it; the
+ * full-game report separates new breaks from these, and
+ * `npm run playouts:full -- --write-known` is its only writer.
+ */
+export const FULL_GAME_SEEDS_PATH = join(
+  ROOT,
+  "tests/fixtures/playout-seeds-full-games.json",
+);
+
+export function readFullGameSeeds(): SeedsFile {
+  return JSON.parse(readFileSync(FULL_GAME_SEEDS_PATH, "utf8")) as SeedsFile;
 }
 
 /**

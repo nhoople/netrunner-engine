@@ -1,7 +1,8 @@
 /**
  * Every known failure is owned by a CR audit area that is still to run
  * (TL-known-failures). The lists are the invariants baseline, the two
- * playout seed lists and the skipped tests (tests/known-failures/
+ * playout seed lists, the full-game known list (TL-full-games-known) and the
+ * skipped tests (tests/known-failures/
  * known-failures.ts reads them); the open areas are in areas.ts.
  *
  * An entry with no area, or with an area that is done or not in the plan,
@@ -17,6 +18,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { describe, expect, it } from "vitest";
+import { readFullGameSeeds } from "../playout/harness.js";
 import { titleAreas } from "./areas.js";
 import {
   byArea,
@@ -34,6 +36,29 @@ describe("known failures by area", () => {
       untagged(entries),
       "Tag each entry with the area that clears it (tests/known-failures/areas.ts says how)",
     ).toEqual([]);
+  });
+
+  it("counts every full-game known entry, with its area", () => {
+    const full = entries.filter((e) => e.list === "playouts (full games)");
+    const list = readFullGameSeeds().entries;
+    expect(full.length).toBe(list.length);
+    expect(full.map((e) => e.area)).toEqual(list.map((e) => e.area ?? null));
+  });
+
+  it("the known-failures check fails on an untagged full-game entry, or one naming a done area", () => {
+    const full = (area: string | null) => ({
+      list: "playouts (full games)" as const,
+      where: "eternal seed 87: NO_LEGAL_ACTION@503",
+      area,
+    });
+    expect(untagged([full("area 14")])).toEqual([]);
+    expect(untagged([full(null)])).toEqual([
+      "playouts (full games): eternal seed 87: NO_LEGAL_ACTION@503 — names no area",
+    ]);
+    // Area 1 is done: an entry still naming it keeps the check failing.
+    expect(untagged([full("area 1")])).toEqual([
+      'playouts (full games): eternal seed 87: NO_LEGAL_ACTION@503 — names "area 1", which is not an open area in tests/known-failures/areas.ts',
+    ]);
   });
 
   it("reads every list (a list may be empty once its areas clear it)", () => {

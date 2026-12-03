@@ -11,6 +11,9 @@
  * - playouts (CI): tests/fixtures/playout-seeds.json, and playouts (weekly):
  *   tests/fixtures/playout-seeds-weekly.json, an `area` on each entry
  *   (tests/playout/harness.ts, scripts/playouts.ts);
+ * - playouts (full games): tests/fixtures/playout-seeds-full-games.json, the
+ *   breaks after step 200 the weekly full-game run already knows, an `area`
+ *   on each entry (tests/playout/full-games.ts, scripts/full-games.ts);
  * - skipped tests: every `it()` that does not run as a passing test
  *   (`it.skip`, `it.todo`, `it.fails`, inside a `describe.skip`; the
  *   scanner in tests/cr-citations/cr-citations.ts), tagged `filed, area N` in
@@ -22,17 +25,19 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { itCalls, rel, ROOT, testFiles } from "../cr-citations/cr-citations.js";
 import {
+  readFullGameSeeds,
   readSeeds,
   readWeeklySeeds,
   type SeedEntry,
 } from "../playout/harness.js";
 import { loadDifferences, OPEN_VERDICTS } from "../second-reader/harness.js";
-import { isOpenArea, OPEN_AREAS, titleAreas } from "./areas.js";
+import { isOpenArea, OPEN_AREAS, titleAreas, type AreaTag } from "./areas.js";
 
 export const LISTS = [
   "invariants",
   "playouts (CI)",
   "playouts (weekly)",
+  "playouts (full games)",
   "skipped tests",
 ] as const;
 type ListName = (typeof LISTS)[number];
@@ -127,6 +132,7 @@ export function knownFailures(): KnownFailure[] {
     ...invariantEntries(),
     ...seedEntries("playouts (CI)", readSeeds().entries),
     ...seedEntries("playouts (weekly)", readWeeklySeeds().entries),
+    ...seedEntries("playouts (full games)", readFullGameSeeds().entries),
     ...skippedTests(),
   ];
 }
@@ -200,17 +206,93 @@ export function failureShape(code: string, detail: string): string {
 }
 
 /**
- * Tags playout failures with the area that clears them, read from the
- * hand-made tags of the two 200-step seed lists: the area every tagged
- * entry of the same shape (failureShape) names. The tagger gives null when
- * no entry has that shape, or when entries of that shape name different
- * areas: then a person tags it.
+ * Shapes no listed entry has yet, tagged the way the CR audit filed them
+ * (its findings table, the rows whose source is the TL-full-games run, meta
+ * #523). Matched against `failureShape`, first match wins. The listed
+ * entries' own tags come first: a rule only tags a shape none of them has.
+ */
+export const AREA_RULES: readonly {
+  shape: RegExp;
+  area: AreaTag;
+  why: string;
+}[] = [
+  {
+    shape: /^(?:HOST_NOT_IN_PLAY|OFF_BOARD_HOSTED) /,
+    area: "cut B",
+    why: "hosting; area 1 is done, so its leftovers ride with cut B",
+  },
+  {
+    shape: /^CRASH checkInvariants at run\./,
+    area: "area 14",
+    why: "the invariant checker crashes reading the run's server",
+  },
+  {
+    shape: /^ENCOUNTER_ICE_MISMATCH /,
+    area: "area 14",
+    why: "the encountered ice is not at the run's position",
+  },
+  {
+    shape: /^NO_LEGAL_ACTION at run\./,
+    area: "area 14",
+    why: "no legal action inside a run",
+  },
+  {
+    shape:
+      /^REFUSED use_paid_ability at run\.encounterPaw: Ability not usable in encounter_paw\./,
+    area: "area 14",
+    why: "a paid ability offered in the encounter window",
+  },
+  {
+    shape: /^NO_LEGAL_ACTION at (?:corp|runner)\.takeAction$/,
+    area: "area 11",
+    why: "no legal action at the action step",
+  },
+  {
+    shape: /^REFUSED \w+ at runner\.discard: /,
+    area: "area 11",
+    why: "the discard step",
+  },
+  {
+    shape:
+      /^REFUSED \w+ at corp\.takeAction: Insufficient credits to install\+rez /,
+    area: "area 5",
+    why: "install-and-rez offered without its cost",
+  },
+  {
+    shape:
+      /^REFUSED \w+ at runner\.takeAction: Insufficient credits for install cost\./,
+    area: "area 6",
+    why: "a Runner install offered without its cost",
+  },
+  {
+    shape: /^REFUSED \w+ at run\.\w+: Ice is already rezzed\./,
+    area: "area 7",
+    why: "a rez offered for ice that is already rezzed",
+  },
+  {
+    shape: /^REFUSED basic_trash_resource at corp\.takeAction: /,
+    area: "area 15",
+    why: "the Corp's trash-a-resource action",
+  },
+];
+
+/**
+ * Tags playout failures with the area that clears it: the area every tagged
+ * entry of the same shape (failureShape) names, read from the hand-made tags
+ * of the two 200-step seed lists and the full-game known list; for a shape no
+ * entry has, the first of `AREA_RULES` that matches. The tagger gives null
+ * when entries of that shape name different areas (in any of the three
+ * lists: a hand tag on the full-game list that differs from a 200-step one
+ * turns the shape back to "no area yet"), or when no entry and no rule has
+ * it: then a person tags it.
  */
 export function areaTagger(
   entries: readonly SeedEntry[] = [
     ...readSeeds().entries,
     ...readWeeklySeeds().entries,
+    ...readFullGameSeeds().entries,
   ],
+  rules: typeof AREA_RULES = AREA_RULES,
 ): (code: string, detail: string) => string | null {
   const byShape = new Map<string, Set<string>>();
   for (const e of entries) {
@@ -219,7 +301,9 @@ export function areaTagger(
     byShape.set(shape, (byShape.get(shape) ?? new Set()).add(e.area));
   }
   return (code, detail) => {
-    const areas = byShape.get(failureShape(code, detail));
-    return areas?.size === 1 ? [...areas][0]! : null;
+    const shape = failureShape(code, detail);
+    const areas = byShape.get(shape);
+    if (areas !== undefined) return areas.size === 1 ? [...areas][0]! : null;
+    return rules.find((r) => r.shape.test(shape))?.area ?? null;
   };
 }

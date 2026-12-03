@@ -8,12 +8,17 @@ name: Full-game playouts
 # (`npm run playouts:full -- --formats <format>`), then the `report` job
 # merges them (`npm run playouts:full -- --merge ...`) into one report:
 # finish rate per format, how the games were won (CR 1.7), and the rule
-# breaks after step 200 by CR audit area.
+# breaks after step 200 by CR audit area, split against the full-game known
+# list (tests/fixtures/playout-seeds-full-games.json, TL-full-games-known):
+# new this week, already known, and known but no longer happening.
 #
-# It reports and does not fail on what the games find: those breaks are not
-# in the 200-step known-failure lists, which this run never writes. The
-# report goes to the run's summary and to an issue (opened, or commented on
-# while one is open). The run fails only when a job itself fails.
+# It reports and does not fail on what the games find, and writes no
+# fixture: the CR audit files each new break, then adds it to the known list
+# with `npm run playouts:full -- --merge <this run's artifacts> --write-known`
+# in a PR. The report goes to the run's summary and to an issue (opened, or
+# commented on while one is open); its first line is a hidden marker naming
+# the new breaks, which the meta repo's /sync status reads and warns on. The
+# run fails only when a job itself fails.
 
 on:
   schedule:
@@ -119,7 +124,7 @@ jobs:
               echo "**A format's job did not finish ($PLAY): the report below leaves its games out. Its log says why.**"
               echo
             fi
-            echo "This run reports and does not fail. File each break below under its area in the CR audit's findings table, and tag a \"no area yet\" row by hand. Replay a game with \`npm run playouts:full -- --formats <format> --from <seed> --seeds 1\`. A later run comments here while this issue is open."
+            echo "This run reports and does not fail. File each break under \"New this week\" in the CR audit's findings table under its area (tag a \"no area yet\" row by hand), then add it to the full-game known list: download this run's artifacts and run \`npm run playouts:full -- --merge <the full-games-*.json files> --write-known\` in a PR. Replay a game with \`npm run playouts:full -- --formats <format> --from <seed> --seeds 1\`. A later run comments here while this issue is open."
             echo
             if [ -f report.md ]; then
               # An issue body holds at most 65,536 characters; the run's summary has the whole report.
