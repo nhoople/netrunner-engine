@@ -54,7 +54,8 @@ export function applyMoveKinds(
         );
         return { ok: true };
       }
-      state.log.push(
+      log(
+        state,
         state.run.position === null
           ? `Runner moves to ${sid} (no ice) (CR ${CR.moveRunnerToOutermost.number}).`
           : `Runner moves to outermost ice protecting ${sid} (CR ${CR.moveRunnerToOutermost.number}).`,
@@ -179,7 +180,8 @@ export function applyMoveKinds(
         );
         return { ok: true };
       }
-      state.log.push(
+      log(
+        state,
         state.run.position === null
           ? `Runner moves to Archives (no ice) (CR ${CR.moveRunnerToOutermost.number}).`
           : `Runner moves to outermost Archives ice (Proprionegation) (CR ${CR.moveRunnerToOutermost.number}).`,

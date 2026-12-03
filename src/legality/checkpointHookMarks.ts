@@ -30,6 +30,7 @@ import { createPendingAbilityInstance } from "../state/triggers/pendingAbilities
 import { ramanRaiCanOfferSwap } from "../effects/swap/swapKinds.js";
 import { CR } from "../timing/labels.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import { log } from "../state/setupAndEnd/createGame.js";
 
 /**
  * On-draw conditionals meet while cards are still set aside (CR 8.4.5a) via
@@ -196,7 +197,8 @@ export function markSwapInstallFromZoneDiff(
     mandatory: true,
     payload: { kind: "swap_install_trigger", serverId },
   });
-  state.log.push(
+  log(
+    state,
     `${identity.title} becomes pending (CR ${CR.swapBecomeInstalled.number}).`,
   );
   return true;
@@ -225,7 +227,7 @@ export function markCorpTurnEnd(state: GameState, diff: CheckpointDiff): void {
         effectKey: "onCorpTurnEnd",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — Corp turn end.`);
+    log(state, `${card.title} becomes pending — Corp turn end.`);
   }
 }
 
@@ -264,7 +266,7 @@ export function markInlineConditional(
         effect: m.effect,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -303,7 +305,7 @@ export function markStoredConditionalNote(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -337,7 +339,7 @@ export function markIceRezAbility(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -371,7 +373,7 @@ export function markBeforeFirstTurn(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -405,7 +407,7 @@ export function markOutsidePoolSpend(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -439,7 +441,7 @@ export function markEncounterAbility(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -473,7 +475,7 @@ export function markCorpActionPhaseEnd(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -507,7 +509,7 @@ export function markRunnerActionPhaseEnd(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -537,7 +539,7 @@ export function markAccessAbility(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -571,7 +573,8 @@ export function markUnsuccessfulRunServer(
         effectKey: "onUnsuccessfulRunOnThisServer",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${card.title} becomes pending — unsuccessful run on this server (CR ${CR.unsuccessfulRun.number}).`,
     );
   }
@@ -600,7 +603,8 @@ export function markScoreTurnEnd(state: GameState, diff: CheckpointDiff): void {
         effectKey: "onScoreTurnEnd",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${card.title} becomes pending — the turn it was scored ends (CR 11.2_3_d).`,
     );
   }
@@ -636,7 +640,7 @@ export function markRunnerTurnEnd(
         effectKey: "onRunnerTurnEnd",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — Runner turn end.`);
+    log(state, `${card.title} becomes pending — Runner turn end.`);
   }
 }
 
@@ -670,7 +674,7 @@ export function markCorpTurnBegin(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
 
@@ -704,6 +708,6 @@ export function markRunnerTurnBegin(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }

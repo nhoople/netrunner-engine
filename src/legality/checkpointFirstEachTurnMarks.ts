@@ -58,6 +58,7 @@ import {
 import { firstUnsuccessfulRunSourceIds } from "../state/run/unsuccessfulRunHooks.js";
 import { CR } from "../timing/labels.js";
 import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
+import { log } from "../state/setupAndEnd/createGame.js";
 
 /**
  * A Teia: first remote install via the normal install path (phase 3 — marked
@@ -95,7 +96,8 @@ export function markFirstRemoteInstallNormal(
       effectKey: "onFirstRemoteInstallThisTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${idCard.title} becomes pending — first remote install this turn.`,
   );
 }
@@ -137,7 +139,8 @@ export function markFirstAgendaScoredOrStolen(
           effectKey: "onFirstAgendaScoredOrStolenThisTurn",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(
+      log(
+        state,
         `${card.title} becomes pending — first agenda scored or stolen this turn.`,
       );
     }
@@ -178,7 +181,8 @@ export function markFirstRunnerStoleOrTrashed(
         effectKey: "onFirstRunnerStoleOrTrashedCorpCardThisTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${idCard.title} becomes pending — first Runner steal/trash of a Corp card this turn.`,
     );
   }
@@ -197,7 +201,8 @@ export function markFirstRunnerStoleOrTrashed(
         effectKey: "onFirstRunnerStoleOrTrashedCorpCardThisTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${card.title} becomes pending — first Runner steal/trash of a Corp card this turn.`,
     );
   }
@@ -260,7 +265,8 @@ function markFirstCorpCardTrashRecord(
         effectKey: record.hook,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       record.hook === "onFirstCorpCardTrashEachTurn"
         ? `${card.title} becomes pending — first Corp card trashed this turn.`
         : `${card.title} becomes pending — first installed Corp card trashed this turn.`,
@@ -304,7 +310,8 @@ export function markFirstProgramOrHardwareTrash(
         effectKey: "onFirstProgramOrHardwareTrashEachTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${card.title} becomes pending — first program/hardware trash this turn.`,
     );
   }
@@ -345,9 +352,7 @@ export function markFirstAccessTrash(
         effectKey: "onFirstAccessTrashEachTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
-      `${card.title} becomes pending — first access trash this turn.`,
-    );
+    log(state, `${card.title} becomes pending — first access trash this turn.`);
   }
   if (any) state.turn.firstAccessTrashUsedThisTurn = true;
 }
@@ -397,7 +402,8 @@ export function markFirstTrashMatchingRunnerIdFaction(
           effectKey: "onFirstTrashMatchingRunnerIdentityFactionEachTurn",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(
+      log(
+        state,
         `${card.title} becomes pending — first trash matching Runner identity faction (${faction}).`,
       );
     }
@@ -443,7 +449,8 @@ export function markCorpFlippedFirstOperationPlay(
       effectKey: "identityFlippedHooks.onFirstOperationPlayThisTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${idCard.title} becomes pending — first operation play while flipped.`,
   );
 }
@@ -491,7 +498,8 @@ export function markFirstGripOrStackTrashBatch(
       effectKey: "onFirstGripOrStackTrashBatchEachTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${source.title} becomes pending — first grip/stack trash batch this turn (${batchLen}).`,
   );
 }
@@ -538,7 +546,8 @@ export function markFirstInstalledTrash(
       },
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${source.title} becomes pending — first installed trash this turn.`,
   );
 }
@@ -577,7 +586,7 @@ export function markFirstTagThisTurn(
       effectKey: "onFirstTagThisTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(`${idCard.title} becomes pending — first tag this turn.`);
+  log(state, `${idCard.title} becomes pending — first tag this turn.`);
 }
 
 /**
@@ -614,7 +623,7 @@ export function markFirstRevealThisTurn(
       effectKey: "onFirstRevealEachTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(`${idCard.title} becomes pending — first reveal this turn.`);
+  log(state, `${idCard.title} becomes pending — first reveal this turn.`);
 }
 
 /**
@@ -656,7 +665,8 @@ export function markFirstCreditPoolEmpty(
         effectKey: "onFirstRunnerCreditPoolEmptyThisTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${source.title} becomes pending — the Runner's credit pool is empty for the first time this turn (CR 1.10).`,
     );
   }
@@ -732,7 +742,7 @@ export function markValRunnerTriggers(
           effectKey,
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(`${card.title} becomes pending — ${effectKey}.`);
+      log(state, `${card.title} becomes pending — ${effectKey}.`);
     }
   }
   clearPending();
@@ -848,9 +858,7 @@ export function markFirstRunBegin(
         effectKey: "onFirstRunBeginThisTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
-      `${card.title} becomes pending — first run begin this turn.`,
-    );
+    log(state, `${card.title} becomes pending — first run begin this turn.`);
   }
   for (const server of Object.values(state.servers)) {
     for (const id of [...server.ice, ...server.root]) {
@@ -867,9 +875,7 @@ export function markFirstRunBegin(
           effectKey: "onFirstRunBeginThisTurn",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(
-        `${card.title} becomes pending — first run begin this turn.`,
-      );
+      log(state, `${card.title} becomes pending — first run begin this turn.`);
     }
   }
   for (const id of state.runner.installed) {
@@ -886,9 +892,7 @@ export function markFirstRunBegin(
         effectKey: "onFirstRunBeginThisTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
-      `${card.title} becomes pending — first run begin this turn.`,
-    );
+    log(state, `${card.title} becomes pending — first run begin this turn.`);
   }
 }
 
@@ -924,7 +928,8 @@ export function markFirstRdRunBegin(
       effectKey: "onFirstRdRunBeginThisTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${idCard.title} becomes pending — first R&D run begin this turn.`,
   );
 }
@@ -959,7 +964,8 @@ export function markFirstArchivesRunBegin(
           effectKey: "onFirstArchivesRunBeginThisTurn",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(
+      log(
+        state,
         `${card.title} becomes pending — first Archives run begin this turn.`,
       );
     }
@@ -997,7 +1003,8 @@ export function markFirstUnsuccessfulRun(
         effectKey: "onFirstUnsuccessfulRunThisTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${card.title} becomes pending — first unsuccessful run this turn.`,
     );
   }
@@ -1036,7 +1043,8 @@ export function markSisyphusFirstPass(
         effectKey: "onFirstPassRezzedCodeGateOrSentryThisTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${scored.title} becomes pending — first pass of rezzed code gate or sentry this turn.`,
     );
     break;
@@ -1082,7 +1090,8 @@ export function markDaredevilFirstRun(
         },
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${card.title} becomes pending — first run on server with ${iceCount} ice (draw ${spec.draw}).`,
     );
     break;
@@ -1124,7 +1133,8 @@ export function markValSuccessfulRunTriggers(
           effectKey: "onFirstSuccessfulRunThisTurn",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(
+      log(
+        state,
         `${card.title} becomes pending — first successful run this turn.`,
       );
     }
@@ -1157,7 +1167,7 @@ function markRunnerStoredConditionals(
         effectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — ${logSuffix}.`);
+    log(state, `${card.title} becomes pending — ${logSuffix}.`);
   }
 }
 
@@ -1204,7 +1214,8 @@ export function markBuiltToLastFromCheckpointDiff(
         },
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${idCard.title} becomes pending — ${card.title} had no advancement counters (CR ${CR.hadPreviousCheckpoint.number}).`,
     );
   }
@@ -1241,7 +1252,8 @@ export function markHadNoTagsFromCheckpointDiff(
         effectKey: "onTakeTagsWhenUntagged",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${idCard.title} becomes pending — Runner had no tags (CR ${CR.hadPreviousCheckpoint.number}).`,
     );
   }
@@ -1284,7 +1296,8 @@ export function markSeidrFirstClickDuringRun(
       effectKey: "onFirstRunnerClickSpendOrLoseDuringRun",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${idCard.title} becomes pending — first Runner click spend/lose during a run.`,
   );
 }
@@ -1332,7 +1345,8 @@ export function markFirstBadPublicityTake(
       effectKey: "onFirstBadPublicityTakeEachTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${source.title} becomes pending — first bad publicity take this turn.`,
   );
 }
@@ -1368,9 +1382,7 @@ export function markEachCorpBadPublicityTake(
           effectKey: "onEachCorpBadPublicityTake",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(
-        `${card.title} becomes pending — Corp took bad publicity.`,
-      );
+      log(state, `${card.title} becomes pending — Corp took bad publicity.`);
     }
   }
 }
@@ -1413,7 +1425,8 @@ export function markFirstEventTrashed(
       effectKey: "onFirstEventTrashedThisTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${source.title} becomes pending — first event trashed this turn.`,
   );
 }
@@ -1455,7 +1468,8 @@ export function markMirrormorphThirdDistinct(
       effectKey: "mirrormorphOnThirdDistinctAction",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${idCard.title} becomes pending — third distinct Corp action this turn.`,
   );
 }
@@ -1497,7 +1511,8 @@ export function markFirstCorpCardInstall(
       effectKey: "onFirstCorpCardInstallEachTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${idCard.title} becomes pending — first Corp card install this turn.`,
   );
 }
@@ -1536,7 +1551,8 @@ export function markFirstCorpRootInstall(
         effectKey: "onFirstCorpRootInstallEachTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${card.title} becomes pending — first Corp root install this turn.`,
     );
   }

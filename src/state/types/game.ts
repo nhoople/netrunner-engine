@@ -47,6 +47,14 @@ export interface GameConfig {
    * always give the same game. Omit for the fixed default seed.
    */
   seed?: number;
+  /**
+   * False turns the text log off: `log()` then writes nothing to
+   * `state.log`. On by default, for tests and the command-line tool. The
+   * playouts, the full-game runs and the game host turn it off, since no
+   * rule, playout or seat reads it and it grows with every copy of the
+   * state. No CR rule governs a log.
+   */
+  log?: boolean;
 }
 
 export interface GameState {

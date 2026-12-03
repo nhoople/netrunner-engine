@@ -39,6 +39,7 @@ import {
 import { noteValSuccessfulRunTrigger } from "../../effects/triggers/firstTimeEachTurnTriggers.js";
 import { run, isHostedOnIce } from "./stepHelpers.js";
 import type { TimingStepDef } from "../graph.js";
+import { log } from "../../state/setupAndEnd/createGame.js";
 
 export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
   "run.success": run(
@@ -107,7 +108,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         if (s.run?.redirectSuccessTo) {
           const dest = s.run.redirectSuccessTo;
-          s.log.push(
+          log(
+            s,
             `Redirect successful run from ${s.run.attackedServerId} to ${dest}.`,
           );
           setAttackedServer(s.run, dest);
@@ -129,7 +131,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
           });
         if (cannotDeclareSuccessful) {
           s.run!.successful = null;
-          s.log.push(
+          log(
+            s,
             `Run reached Success Phase but cannot be declared successful (CR 6.8.4a).`,
           );
         } else {
@@ -153,7 +156,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             }
             if ((card.powerCounters ?? 0) <= 0) continue;
             card.powerCounters = (card.powerCounters ?? 0) - 1;
-            s.log.push(
+            log(
+              s,
               `${card.title} — remove 1 power counter (successful run) → ${card.powerCounters}.`,
             );
           }
@@ -182,7 +186,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               s.runner.tags -= removed;
               s.run!.bandwidthTagsToRemoveOnSuccess = 0;
               if (removed > 0) {
-                s.log.push(
+                log(
+                  s,
                   `Bandwidth — remove ${removed} tag(s) (run successful) → ${s.runner.tags}.`,
                 );
               }
@@ -261,7 +266,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
           s.turn.lastRunPassedUnrezzedIceIds = [
             ...(s.turn.currentRunPassedUnrezzedIceIds ?? []),
           ];
-          s.log.push(`Run successful (CR 6.7.2).`);
+          log(s, `Run successful (CR 6.7.2).`);
         }
         // Security Testing: first successful run on named server → 2¢ instead of breach.
         // Patron: first successful run on named server → draw N instead of breach.
@@ -279,7 +284,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               s.runner.credits += 2;
               s.run!.skipBreach = true;
               card.namedServerId = undefined;
-              s.log.push(
+              log(
+                s,
                 `${card.title} — gain 2¢ instead of breaching ${s.run!.attackedServerId}.`,
               );
               break;
@@ -291,7 +297,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             ) {
               s.run!.skipBreach = true;
               card.namedServerId = undefined;
-              s.log.push(
+              log(
+                s,
                 `${card.title} — draw ${drawN} instead of breaching ${s.run!.attackedServerId}.`,
               );
               // The draw procedure, so draw limits and triggers apply
@@ -303,7 +310,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
                   action: { kind: "draw", side: "runner", amount: drawN },
                 },
               );
-              if (!drew.ok) s.log.push(`${card.title} — ${drew.error}`);
+              if (!drew.ok) log(s, `${card.title} — ${drew.error}`);
               break;
             }
           }
@@ -318,7 +325,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             card.zone = "runner:installed";
             card.faceup = true;
             s.run!.skipBreach = true;
-            s.log.push(
+            log(
+              s,
               `${card.title} — install from grip instead of breaching Archives.`,
             );
             break;
@@ -333,7 +341,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             card.zone = "runner:installed";
             card.faceup = true;
             s.run!.skipBreach = true;
-            s.log.push(
+            log(
+              s,
               `${card.title} — install from grip instead of breaching HQ.`,
             );
             break;
@@ -348,7 +357,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             card.zone = "runner:installed";
             card.faceup = true;
             s.run!.skipBreach = true;
-            s.log.push(
+            log(
+              s,
               `${card.title} — install from grip instead of breaching R&D.`,
             );
             break;
@@ -663,7 +673,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               s.run!.attackedServerId,
             );
           if (src && fxRun && !stillAllowed) {
-            s.log.push(
+            log(
+              s,
               `If successful does not trigger — ${s.run!.attackedServerId} is not a server this run could have chosen (CR ${CR.ifSuccessfulTiedToServer.number}).`,
             );
           } else if (
@@ -673,7 +684,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
           ) {
             const r = evalEffect({ state: s, sourceId: src }, fxRun);
             if (!r.ok) {
-              s.log.push(`Run-source onSuccessfulRun failed: ${r.error}`);
+              log(s, `Run-source onSuccessfulRun failed: ${r.error}`);
             }
           }
 

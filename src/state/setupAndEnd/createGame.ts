@@ -199,9 +199,13 @@ export function createInitialState(
         config.agendaPointsToWin ?? DEFAULT_CONFIG.agendaPointsToWin,
       stopAfterFirstCycle:
         config.stopAfterFirstCycle ?? DEFAULT_CONFIG.stopAfterFirstCycle,
+      ...(config.log === false ? { log: false } : {}),
     },
     rngState: DEFAULT_RNG_SEED,
-    log: ["Game start — opening mulligan (CR 1.6.6a), then Corp turn 1."],
+    log:
+      config.log === false
+        ? []
+        : ["Game start — opening mulligan (CR 1.6.6a), then Corp turn 1."],
     done: false,
   };
   if (config.seed !== undefined) seedRng(state, config.seed);
@@ -241,6 +245,12 @@ export function activePlayer(state: GameState): PlayerState {
   return state.activeSide === "corp" ? state.corp : state.runner;
 }
 
+/**
+ * The one writer of `state.log`, the text log (tests and `src/cli.ts` read
+ * it; no rule does). Writes nothing when the game's config turns the log off
+ * (`config.log === false`). A guard test fails on any other writer.
+ */
 export function log(state: GameState, message: string): void {
+  if (state.config.log === false) return;
   state.log.push(message);
 }

@@ -319,8 +319,10 @@ function fingerprint(state: GameState, cardId: string): string {
   const card = state.cards[cardId];
   if (!card) return "gone";
   return JSON.stringify(
+    // A field set to undefined reads the same as one left off the card
+    // (instantiateCard leaves empty fields off).
     Object.entries(card)
-      .filter(([field]) => CARD_STATE.test(field))
+      .filter(([field, value]) => value !== undefined && CARD_STATE.test(field))
       .sort(([a], [b]) => a.localeCompare(b)),
   );
 }

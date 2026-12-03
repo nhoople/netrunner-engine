@@ -44,6 +44,7 @@ import {
 import { approachServerAbility } from "../../state/keywordsAndCredits/costs.js";
 import { noteApproachServer } from "../../state/run/approachServerHooks.js";
 import type { TimingStepDef } from "../graph.js";
+import { log } from "../../state/setupAndEnd/createGame.js";
 
 export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
   "run.movement": run(
@@ -64,7 +65,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
         if (pos >= 0) {
           setRunnerPosition(s.run, pos);
           s.run.reencounterIceId = undefined;
-          s.log.push(
+          log(
+            s,
             `Sisyphus — Runner encounters ${s.cards[iceId]?.title ?? iceId} again.`,
           );
           return "run.approachIce";
@@ -72,7 +74,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
         // Konjin / cross-server forced encounter via forceEncounterIceId.
         if (s.run.forceEncounterIceId === iceId || s.run.resumeEncounterIceId) {
           s.run.reencounterIceId = undefined;
-          s.log.push(
+          log(
+            s,
             `Forced encounter — Runner encounters ${s.cards[iceId]?.title ?? iceId}.`,
           );
           return "run.approachIce";
@@ -88,7 +91,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
         if (parentCheck && parentCheck.type !== "ice") {
           s.run.resumeEncounterIceId = undefined;
           s.run.suspendedEncounter = undefined;
-          s.log.push(
+          log(
+            s,
             `Forced encounter with hosted ice ends — resume run (${parentCheck.title}).`,
           );
         }
@@ -120,20 +124,22 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
           }
           s.run.suspendedEncounter = undefined;
           s.run.skipOnEncounterOnce = true;
-          s.log.push(
+          log(
+            s,
             `Resume encounter with ${parent.title} after nested encounter.`,
           );
           return "run.encounterPaw";
         }
         s.run.suspendedEncounter = undefined;
-        s.log.push(
+        log(
+          s,
           `Cannot resume encounter — ${parent?.title ?? parentId} no longer rezzed.`,
         );
       }
       // Ganked!-class: after forced mid-access encounter, resume access.
       if (s.run?.resumeAccessAfterReencounter && s.run.accessingCardId) {
         s.run.resumeAccessAfterReencounter = false;
-        s.log.push(`Resume access after forced encounter (Ganked!-class).`);
+        log(s, `Resume access after forced encounter (Ganked!-class).`);
         return "access.midAccess";
       }
       return "run.passIcePaw";
@@ -151,7 +157,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
           forcedFrom && forcedFrom.type !== "ice",
         );
         if (afterForcedEncounter) {
-          s.log.push(
+          log(
+            s,
             `Back in the Movement Phase after the forced encounter (CR ${CR.forcedEncounter.number}).`,
           );
         }
@@ -163,7 +170,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.passReplacedByEncounterEnd = false;
           runState.passedAllIce =
             pos >= s.servers[runState.attackedServerId].ice.length;
-          s.log.push(
+          log(
+            s,
             `The Runner passes a position with no ice (CR ${CR.uninstallIceDuringRun.number}, ${CR.destroyPosition.number}).`,
           );
         }
@@ -188,7 +196,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               );
             runState.passReplacedByEncounterEnd = passReplaced;
             if (passReplaced) {
-              s.log.push(
+              log(
+                s,
                 `${iceAtPosition?.title ?? "Ice"} is not passed — the encounter-end replacement moved the Runner (CR ${CR.runPhaseAfter.number}).`,
               );
             }
@@ -235,7 +244,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                     encounterFullyBrokenBy(runState.encounter, rid)
                   ) {
                     runState.massDriverSkipSubsNextEncounter = n;
-                    s.log.push(
+                    log(
+                      s,
                       `${br!.title} — first ${n} sub(s) of next encounter this run do not resolve.`,
                     );
                   }
@@ -287,7 +297,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 s.turn.bioroidPassedThisTurn = true;
                 s.turn.pendingBioroidRezDiscount =
                   idCard.rezBioroidDiscountOnFirstPass;
-                s.log.push(
+                log(
+                  s,
                   `${idCard.title} — may rez a bioroid paying ${idCard.rezBioroidDiscountOnFirstPass}¢ less.`,
                 );
               }
@@ -393,7 +404,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                       continue;
                     }
                     asset.powerCounters = (asset.powerCounters ?? 0) + unbroken;
-                    s.log.push(
+                    log(
+                      s,
                       `${asset.title} — place ${unbroken} power (unbroken subs on ${ice.title}) → ${asset.powerCounters}.`,
                     );
                   }
@@ -419,7 +431,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                   s.turn.runnerClicksSpentThisTurn += 1;
                   noteRunnerClickLose(s);
                 }
-                s.log.push(
+                log(
+                  s,
                   `${up.title} — Runner loses [click] (broke a subroutine on ${ice.title}).`,
                 );
               }
@@ -436,9 +449,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               ) {
                 const n = br.corpGainsCreditsOnEncounterEndIfBroke;
                 s.corp.credits += n;
-                s.log.push(
-                  `${br.title} — Corp gains ${n}¢ (broke a subroutine).`,
-                );
+                log(s, `${br.title} — Corp gains ${n}¢ (broke a subroutine).`);
               }
               // "Whenever an encounter ends, if you used this program to
               // break a subroutine during that encounter, …" (Faerie trashes
@@ -462,13 +473,15 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               if (!br.removeVirusOrTrashOnEncounterEndIfBroke) continue;
               if ((br.virusCounters ?? 0) >= 1) {
                 br.virusCounters = (br.virusCounters ?? 0) - 1;
-                s.log.push(
+                log(
+                  s,
                   `${br.title} — remove 1 virus counter (broke a subroutine).`,
                 );
               } else {
                 // Its own ability trashes it (CR 1.14.5).
                 trashCard(s, bid, { by: "runner" });
-                s.log.push(
+                log(
+                  s,
                   `${br.title} — trash (broke a subroutine; no virus counters).`,
                 );
               }
@@ -492,7 +505,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                     const tc = s.cards[top];
                     // The upgrade's ability: the Corp trashes it (CR 1.14.5).
                     trashCard(s, top, { by: "corp" });
-                    s.log.push(
+                    log(
+                      s,
                       `${up!.title} — trash top of stack (${tc?.title ?? top}).`,
                     );
                   }
@@ -505,7 +519,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 // (CR 1.14.5). The condition stays hosted and the next
                 // checkpoint trashes it (CR 1.13.13, 10.3.1g).
                 trashCard(s, iceId, { by: "corp" });
-                s.log.push(
+                log(
+                  s,
                   `${cond.title} — trash host ${ice.title} (all subroutines broken).`,
                 );
                 break;
@@ -639,7 +654,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
         s.run!.encounter = null;
         s.run!.usedAbilitiesThisEncounter = [];
         s.run!.runnerCannotSpendCredits = false;
-        s.log.push(`Pass ice / move inward (appendix 11.4_4).`);
+        log(s, `Pass ice / move inward (appendix 11.4_4).`);
       },
     },
   ),
@@ -738,11 +753,11 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
     {
       onResolve: (s) => {
         if (s.run!.endedTheRun || !s.servers[s.run!.attackedServerId]) {
-          s.log.push(`Approach server (appendix 11.4_4_g).`);
+          log(s, `Approach server (appendix 11.4_4_g).`);
           return;
         }
         s.run!.phase = "success";
-        s.log.push(`Approach server (appendix 11.4_4_g).`);
+        log(s, `Approach server (appendix 11.4_4_g).`);
         // Open Manegarm / Cayambe tax as a pending Runner choice if applicable.
         const sid = s.run!.attackedServerId;
         const server = s.servers[sid];

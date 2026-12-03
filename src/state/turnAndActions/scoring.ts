@@ -469,7 +469,8 @@ export function removeCardFromCurrentZone(
     const take = card.badPublicityCounters ?? 0;
     card.badPublicityCounters = 0;
     state.corp.badPublicity = (state.corp.badPublicity ?? 0) + take;
-    state.log.push(
+    log(
+      state,
       `${card.title} — return ${take} hosted bad publicity → player BP ${state.corp.badPublicity}.`,
     );
   }

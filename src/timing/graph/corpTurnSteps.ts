@@ -60,7 +60,8 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         allotted = Math.max(0, allotted);
         s.corp.clicks = allotted;
-        s.log.push(
+        log(
+          s,
           `Corp gains ${allotted} clicks (CR 1.11.2a / appendix 11.2_1_a).`,
         );
       },
@@ -110,25 +111,23 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           return;
         }
         s.turn.corpTurnBegan = true;
-        s.log.push(`Corp turn begins (appendix 11.2_1_d).`);
+        log(s, `Corp turn begins (appendix 11.2_1_d).`);
         noteCorpTenninTurnBegin(s);
         if (s.corpCannotAdvanceCardsNextTurn) {
           s.turn.cannotAdvanceCards = true;
           s.corpCannotAdvanceCardsNextTurn = false;
-          s.log.push(
-            `The Price of Freedom — Corp cannot advance cards this turn.`,
-          );
+          log(s, `The Price of Freedom — Corp cannot advance cards this turn.`);
         }
         if (s.bfCannotScoreUntilNextCorpTurn?.length) {
           s.bfCannotScoreUntilNextCorpTurn = [];
-          s.log.push(`PAD Factory — cannot-score until next turn clears.`);
+          log(s, `PAD Factory — cannot-score until next turn clears.`);
         }
         // Valley Grid, Gyri Labyrinth: the hand-size penalty ends when the
         // Corp's turn begins.
         if ((s.runner.handSizePenaltyUntilCorpTurn ?? 0) > 0) {
           s.runner.handSizePenaltyUntilCorpTurn = 0;
           recomputeRunnerMaxHandSize(s);
-          s.log.push(`Runner max hand size penalty clears (Corp turn begins).`);
+          log(s, `Runner max hand size penalty clears (Corp turn begins).`);
         }
         // Jinteki Biotech: choose face before first Corp turn if unset.
         {
@@ -456,7 +455,7 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           const c = s.cards[id];
           if (!c?.rezzed) continue;
           c.rezzed = false;
-          s.log.push(`Sensor Net Activation — derez ${c.title} at turn end.`);
+          log(s, `Sensor Net Activation — derez ${c.title} at turn end.`);
         }
         sweepDerezAtAnyTurnEnd(s);
       },
@@ -473,7 +472,7 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
     {
       onResolve: (s) => {
         s.activeSide = "runner";
-        s.log.push("Runner turn begins.");
+        log(s, "Runner turn begins.");
       },
     },
   ),

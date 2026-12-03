@@ -107,7 +107,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         if (runState.clearCannotJackOutOnNextEncounterBegin) {
           runState.clearCannotJackOutOnNextEncounterBegin = false;
           runState.cannotJackOut = false;
-          s.log.push(
+          log(
+            s,
             `Inazuma — jack out allowed again (next ice encounter began).`,
           );
         }
@@ -350,7 +351,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         ) {
           runState.bypassEncountersRemaining! -= 1;
           runState.bypassedIceIds = [...(runState.bypassedIceIds ?? []), iceId];
-          s.log.push(
+          log(
+            s,
             `Bypass ice (${ice.title}); ${runState.bypassEncountersRemaining ?? 0} bypass(es) left.`,
           );
           runState.encounter = {
@@ -372,7 +374,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.bypassFirstEncounter = false;
           runState.bypassedIceIds = [...(runState.bypassedIceIds ?? []), iceId];
           runState.encounter = null;
-          s.log.push(`Bypass ${ice.title} (first encounter this run).`);
+          log(s, `Bypass ${ice.title} (first encounter this run).`);
           // Skip encounter — jump to movement by clearing encounter and
           // relying on next-step; mark as if fully broken.
           runState.encounter = {
@@ -400,7 +402,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                 ...(runState.bypassedIceIds ?? []),
                 iceId,
               ];
-              s.log.push(
+              log(
+                s,
                 `Bypass ${ice.title} (innermost ice protecting ${runState.attackedServerId}).`,
               );
               runState.encounter = {
@@ -486,7 +489,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
               },
             ];
             runState.encounter.broken.push(false);
-            s.log.push(
+            log(
+              s,
               `${ice.title} gains "End the run." after its other subroutines (CR ${CR.subroutineOriginExternalAfter.number}).`,
             );
           }
@@ -497,7 +501,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         if (applyInazumaBreakLock && ice && runState.encounter) {
           // On the encounter only, so it ends with it (CR 9.10.1).
           runState.encounter.forbidRunnerBreakThisEncounter = true;
-          s.log.push(
+          log(
+            s,
             `Inazuma — Runner cannot break subroutines on ${ice.title} this encounter.`,
           );
         }
@@ -535,7 +540,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             netDamageIfNotFullyBroken: chum.netDamageIfNotFullyBroken,
             chumSourceId: chum.chumSourceId,
           };
-          s.log.push(
+          log(
+            s,
             `Chum — ${ice.title} gets +${chum.strengthBonus} strength this encounter.`,
           );
         }
@@ -568,7 +574,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
               (
                 runState as { winchesterHqSubsApplied?: boolean }
               ).winchesterHqSubsApplied = true;
-              s.log.push(
+              log(
+                s,
                 `${ice.title} — gains ${winchester.length} subroutine(s) while protecting HQ.`,
               );
             }
@@ -581,7 +588,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                 )
               : [];
             if (archivesDecl && (ice.subroutines?.length ?? 0) !== beforeLen) {
-              s.log.push(
+              log(
+                s,
                 `${ice.title} — sync Archives-faceup gained subroutines (${blockchain.length} before printed).`,
               );
             }
@@ -590,14 +598,16 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
               iceId,
             ).length;
             if (wetworkN > 0) {
-              s.log.push(
+              log(
+                s,
                 `${ice.title} — gains ${wetworkN} hosted condition subroutine(s) before printed.`,
               );
             }
             const opal = collectNextOpalSubs(s, iceId);
             const opalDecl = firstDecl(ice, "per_rezzed_subtype");
             if (opal.length > 0 && opalDecl) {
-              s.log.push(
+              log(
+                s,
                 `${ice.title} — gains ${opal.length} subroutine(s) from rezzed ${opalDecl.subtype}.`,
               );
             }
@@ -620,7 +630,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             markSubroutineNotBrokenByRunner(runState.encounter, i);
           }
           // Mark as auto-skipped so they do not resolve.
-          s.log.push(
+          log(
+            s,
             `Mass-Driver — first ${n} subroutine(s) of this encounter do not resolve.`,
           );
         }
@@ -641,7 +652,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
               breakerId: rid,
               amount: boost,
             });
-            s.log.push(
+            log(
+              s,
               `${br!.title} — +${boost} strength for this barrier encounter.`,
             );
           }
@@ -682,7 +694,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           (
             runState as { tlmBrainstormApplied?: boolean }
           ).tlmBrainstormApplied = true;
-          s.log.push(
+          log(
+            s,
             `${ice.title} gains ${brainstorm.length} "Do 1 core damage." subroutine(s) after the others (CR ${CR.subroutineOriginExternalAfter.number}).`,
           );
         }
@@ -715,7 +728,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
               broken: ice.subroutines.map(() => false),
               stickAndPokeSynthetic: true,
             };
-            s.log.push(
+            log(
+              s,
               `${poke.title} — ${ice.title} gains "${syn.text}" this encounter.`,
             );
             break;
@@ -747,7 +761,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             broken: ice.subroutines.map(() => false),
             senseiEtrSynthetic: true,
           };
-          s.log.push(
+          log(
+            s,
             `Sensei — ${ice.title} gains "End the run." after its other subroutines.`,
           );
         }
@@ -850,7 +865,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             logLine: `Alarm Clock — may spend ${n} [click] to bypass ${ice.title} (first encounter).`,
           });
         }
-        s.log.push(
+        log(
+          s,
           `Encounter ${ice.title} (appendix 11.4_3_a / CR 6.5.1) with ${(ice.subroutines ?? subs).length} subroutine(s).`,
         );
         // Gantulga: "the first encounter each turn with a piece of ice
@@ -872,7 +888,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             if ((runState.bypassedIceIds ?? []).includes(iceId)) continue;
             s.turn.gantulgaEncounterIceId = iceId;
             if (runState.encounter) runState.encounter.gantulgaReplaces = true;
-            s.log.push(
+            log(
+              s,
               `${g.title} — first encounter with ice protecting ${g.namedServerId}; subs become net damage.`,
             );
             break;
@@ -894,7 +911,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             kind: LINGERING_KIND_GRANTED_SUBTYPES,
             payload: { cardId: iceId, subtypes: ["code gate"] },
           });
-          s.log.push(
+          log(
+            s,
             `${runnerId.title} — ${ice.title} gains code gate for the remainder of this run.`,
           );
         }
@@ -1168,9 +1186,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         if (runState.quTrackerPreventFirstSubroutine) {
           runState.quTrackerPreventFirstSubroutine = false;
           markSubroutineNotBrokenByRunner(enc, idx);
-          s.log.push(
-            `Tracker — prevent subroutine "${sub.text}" from resolving.`,
-          );
+          log(s, `Tracker — prevent subroutine "${sub.text}" from resolving.`);
           return;
         }
         // Mark resolved (fired) so it does not fire again; the Runner did not
@@ -1188,7 +1204,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             const g = s.cards[rid];
             const n = g.firstEncounterSubsBecomeNetDamage ?? 0;
             if (n <= 0 || !g.namedServerId) continue;
-            s.log.push(
+            log(
+              s,
               `Resolve subroutine "${sub.text}" as "Do ${n} net damage." from ${ice.title} (CR ${CR.replaceSubroutineResolution.number}).`,
             );
             const r = evalEffect(
@@ -1199,7 +1216,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
               },
             );
             if (!r.ok) {
-              s.log.push(`Gantulga net damage failed: ${r.error}`);
+              log(s, `Gantulga net damage failed: ${r.error}`);
             }
             replaced = true;
             break;
@@ -1207,11 +1224,13 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         if (!replaced) {
           if (!ice.zone.endsWith(":ice")) {
-            s.log.push(
+            log(
+              s,
               `${ice.title}'s subroutines are active (CR ${CR.encounterNotInstalled.number}).`,
             );
           }
-          s.log.push(
+          log(
+            s,
             `Resolve subroutine "${sub.text}" (appendix 11.4_3_c_i / CR 6.5.5).`,
           );
           const threatLvl = ice.threatCannotSpendCreditsDuringSubs;
@@ -1224,14 +1243,15 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             if (pts >= threatLvl) {
               runState.runnerCannotSpendCredits = true;
               blockedSpend = true;
-              s.log.push(
+              log(
+                s,
                 `${ice.title} — Threat ${threatLvl}: Runner cannot spend credits while this subroutine resolves.`,
               );
             }
           }
           const r = evalEffect({ state: s, sourceId: ice.id }, sub.effect);
           if (!r.ok) {
-            s.log.push(`Subroutine effect failed: ${r.error}`);
+            log(s, `Subroutine effect failed: ${r.error}`);
           }
           // The subroutine is still resolving during its damage interrupt, so
           // the Runner still cannot spend credits there (CR 9.1.2b).
@@ -1248,7 +1268,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         if (n > 0 && srcId && s.cards[srcId]) {
           const src = s.cards[srcId]!;
           src.powerCounters = (src.powerCounters ?? 0) + n;
-          s.log.push(
+          log(
+            s,
             `Place ${n} power counter(s) on ${src.title} → ${src.powerCounters}.`,
           );
         }

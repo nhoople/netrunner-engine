@@ -5,6 +5,7 @@
 import type { Effect } from "../../effects/ir/effect.js";
 import type { GameState } from "../types/game.js";
 import type { Side } from "../types/shared.js";
+import { log } from "../setupAndEnd/createGame.js";
 
 export type PendingChoiceOption = {
   id: string;
@@ -54,6 +55,6 @@ export function openPendingChoose(
     ...(args.shownToOpponent ? { shownToOpponent: true } : {}),
     ...(args.look ? { look: true } : {}),
   };
-  if (args.logLine) state.log.push(args.logLine);
+  if (args.logLine) log(state, args.logLine);
   return true;
 }

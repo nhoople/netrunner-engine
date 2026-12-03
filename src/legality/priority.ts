@@ -16,6 +16,7 @@ import {
 } from "./checkpoints.js";
 import { nextId } from "../state/ids.js";
 import { currentWindow } from "../cards/stubs.js";
+import { log } from "../state/setupAndEnd/createGame.js";
 
 export function currentPriorityWindow(
   state: GameState,
@@ -68,7 +69,8 @@ export function ensurePriorityWindow(state: GameState): PriorityWindowFrame {
     checkpointId: "",
   };
   state.priorityStack.push(pw);
-  state.log.push(
+  log(
+    state,
     `Priority window open depth=${pw.nestDepth} holder=${pw.priorityHolder} (CR ${CR.priorityWindow.number}).`,
   );
   checkpointBeforePriority(state, pw.priorityHolder);
@@ -128,7 +130,8 @@ export function nestPriorityAfterAbility(
     openedBy,
   );
   popCheckpoint(state, frame.id);
-  state.log.push(
+  log(
+    state,
     `Nested priority after ${openedBy} — passes reset (CR ${CR.nestedPriorityWindow.number}).`,
   );
   checkpointBeforePriority(state, outer.priorityHolder);
@@ -149,7 +152,8 @@ function closeInnermostPriorityWindow(state: GameState): boolean {
     pw.stepKey,
   );
   popCheckpoint(state, frame.id);
-  state.log.push(
+  log(
+    state,
     `Priority window close depth=${pw.nestDepth} @ ${pw.stepKey} (CR ${CR.priorityWindow.number}).`,
   );
   return state.priorityStack.length === 0;
@@ -198,7 +202,8 @@ export function recordPriorityPass(
   if (state.timingKey === "run.jackOutWindow") pw.consecutivePasses = 2;
 
   if (pw.consecutivePasses < 2) {
-    state.log.push(
+    log(
+      state,
       `Pass priority → ${pw.priorityHolder} (passes=${pw.consecutivePasses}/2).`,
     );
     checkpointBeforePriority(state, pw.priorityHolder);

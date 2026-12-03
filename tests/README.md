@@ -25,7 +25,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | `tests/effects/triggers/` | Tests for `src/effects/triggers/`: `choose_card` and the choices a player, not the engine, makes |
 | `tests/effects/visibility/` | Tests for `src/effects/visibility/`: looking at, searching for and revealing cards |
 | `tests/legality/` | Tests for `src/legality/`: `queryLegality`, basic action and advance legality, priority, refused intents, instruction checkpoints (CR 9.11.1), uniqueness, the agenda-point draw, and legality agreement |
-| `tests/state/` | Tests for the top of `src/state/`: the seeded random stream, the procedure write guard (`direct-writes.ts` is its scanner), shared rule modules |
+| `tests/state/` | Tests for the top of `src/state/`: the seeded random stream, the procedure write guard (`direct-writes.ts` is its scanner), shared rule modules, the text log's guard (only `log()` writes `state.log`, and only the command-line tool reads it) |
 | `tests/state/access/` | Tests for `src/state/access/`: accessing cards (CR ch. 7), Archives, accessing outside a run |
 | `tests/state/cardFlags/` | Tests for `src/state/cardFlags/`: static declarations and the card flag inventory |
 | `tests/state/continuous/` | Tests for `src/state/continuous/`: continuous effects (CR 9.12), blanking, lingering effects, currents, cost and subtype layers |
@@ -56,7 +56,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | `tests/confidence/` | Confidence checks across many cards: "cannot" legality, cross-pack stress, fail-closed probes, interaction smoke, regression goldens |
 | `tests/cr-citations/` | CR citation checks (CR audit tools 1.5, 1.13, 1.17, 1.19): the cite map, citation topics, cited rule text, section owners (`cr-section-owners.json`) and subrule coverage. `cr-citations.ts` and `cr-owners.ts` are the scanners they share |
 | `tests/cr-examples/` | The Comprehensive Rules examples, one file per chapter, and the check that every example is covered (CR audit tool 1.6) |
-| `tests/fixtures/` | Fixtures the tests read: playout seeds, the direct-writes sample, the term check samples and the hand-built state sample |
+| `tests/fixtures/` | Fixtures the tests read: playout seeds, the direct-writes and log access samples, the term check samples and the hand-built state sample |
 | `tests/fixtures/game-exports/` | Matches exported from the game's debug page, replayed by `tests/game-export/` |
 | `tests/fixtures/goldens/` | Regression transcripts for `tests/confidence/confidence-regression-goldens.test.ts` |
 | `tests/game-export/` | Replays the game exports in `tests/fixtures/game-exports/`; `loader.ts` reads them |
@@ -66,7 +66,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | `tests/jnet-scenarios/` | jinteki.net scenarios rewritten as engine tests, their board helpers (`jnet-boards.ts`), and the check on `tests/jnet/manifest.json` |
 | `tests/known-failures/` | Known failures by CR audit area: every entry of the invariants baseline, the playout seed lists and the skipped tests names the area or paired cut that clears it (`areas.ts` lists the open ones), and the table plan-status reads (`tests/generated/known-failures-by-area.json`) |
 | `tests/packs/` | Card tests by pack or release wave, one file per pack, named after it |
-| `tests/playout/` | Seeded playouts of every format (CR audit tool 1.3), their harness, legality agreement in the playouts, the playout blockers, and the timing walk (CR audit tool 1.15) |
+| `tests/playout/` | Seeded playouts of every format (CR audit tool 1.3), their harness, legality agreement in the playouts, the playout blockers, the timing walk (CR audit tool 1.15), and the proof that the log switch and lean cards change no result |
 | `tests/printed/` | Printed text: the printed-text sweep record and its fixes (PF-S1 to PF-S3), the kind and phrase check (CR audit tool 1.12), printed procedures |
 | `tests/repo/` | Checks on the repository itself: the README layout map, test placement, the `src/` file size limit, the CR term check (glossary `code` entries and banned names, CR audit tool 1.20; `term-codes.ts` resolves the entries), the shrink-only baseline of run objects and `zone` writes built by hand in tests (CR audit tool 1.21; `hand-built-state.ts` is its scanner), the mutation-test areas |
 | `tests/rulings/` | Official rulings as tests (CR audit tool 1.14), one file per card type, and the board helpers they and other tests share (`rulings-helpers.ts`) |

@@ -18,6 +18,7 @@ import {
 import { stealthHostedCreditsAvailable } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { canPayCost } from "../../state/keywordsAndCredits/costs.js";
 import type { TimingStepDef } from "../graph.js";
+import { log } from "../../state/setupAndEnd/createGame.js";
 
 export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
   // --- Run (appendix 11.4) — walked automatically in v0 for empty / unrezzed ice ---
@@ -41,7 +42,8 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
         const n = s.corp.badPublicity ?? 0;
         s.badPublicityFund = n;
         if (n > 0) {
-          s.log.push(
+          log(
+            s,
             `Fill bad publicity fund with ${n}¢ (CR 10.6.3a / appendix 11.4_1_b).`,
           );
         }
@@ -167,7 +169,8 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
         setAttackedServer(runState, "hq");
         setRunnerPosition(runState, null);
         server = s.servers.hq;
-        s.log.push(
+        log(
+          s,
           "Maintenance Access — change attacked server to HQ and approach HQ.",
         );
       }

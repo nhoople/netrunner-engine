@@ -46,7 +46,8 @@ function pushLingering(
     payload: args.payload,
   };
   state.lingeringEffects.push(effect);
-  state.log.push(
+  log(
+    state,
     `Lingering effect ${effect.kind} (${effect.id}) created (CR ${CR.lingeringEffect.number}).`,
   );
 }

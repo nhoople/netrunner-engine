@@ -15,6 +15,7 @@ import type {
 import type { ReactionWindowFrame } from "../types/windows.js";
 import type { Side } from "../types/shared.js";
 import { nextId } from "../ids.js";
+import { log } from "../setupAndEnd/createGame.js";
 
 export function createPendingAbilityInstance(
   state: GameState,
@@ -72,7 +73,8 @@ export function markPendingAbilityImminent(
   if (!inst || inst.status !== "pending") return null;
   inst.status = "imminent";
   inst.independentOfSource = true;
-  state.log.push(
+  log(
+    state,
     `Pending ability ${inst.abilityKey} (${inst.id}) becomes imminent and independent of its source (CR ${CR.conditionalAbilityIndependent.number} / ${CR.abilityIndependent.number}).`,
   );
   return inst;
@@ -181,7 +183,8 @@ export function cancelPendingIfSourceInactive(
     inst.status = "cancelled";
     cancelled += 1;
     const title = state.cards[inst.sourceId]?.title ?? inst.sourceId;
-    state.log.push(
+    log(
+      state,
       `${title} loses pending status — ability inactive (CR ${CR.pendingAbilityInactive.number}).`,
     );
   }
@@ -219,7 +222,8 @@ export function openReactionWindow(
     if (inst && inst.status === "pending") inst.windowId = frame.id;
   }
   state.reactionStack.push(frame);
-  state.log.push(
+  log(
+    state,
     `Reaction window open ${frame.id} with ${pendingInstanceIds.length} pending instance(s) (CR ${CR.checkpointReaction.number} / ${CR.reactionWindowFixedSet.number}).`,
   );
   return frame;
@@ -232,11 +236,13 @@ export function closeReactionWindow(
   const frame = state.reactionStack.pop();
   if (!frame) return;
   if (expectedId && frame.id !== expectedId) {
-    state.log.push(
+    log(
+      state,
       `Reaction window mismatch: expected ${expectedId}, closed ${frame.id}`,
     );
   }
-  state.log.push(
+  log(
+    state,
     `Reaction window close ${frame.id} (CR ${CR.checkpointReaction.number}).`,
   );
 }

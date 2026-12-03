@@ -33,7 +33,7 @@ import {
   checkInvariants,
   createInitialState,
   deckbuildingReport,
-  instantiateCard,
+  instantiateCard as instantiateCardLean,
   loadCardCatalog,
   queryLegality,
   seedRng,
@@ -43,6 +43,7 @@ import {
 import { setApplyHook, type ApplyHook } from "../../src/debug/applyHook.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 import { fireOnGameStartSetup } from "../../src/state/setupAndEnd/createGame.js";
+import { instantiateCardWithEmptyFields } from "../../src/cards/instantiateCard.js";
 import type { CardDef } from "../../src/cards/cardDef.js";
 import type { CardInstance } from "../../src/state/types/card.js";
 import type { GameState } from "../../src/state/types/game.js";
@@ -838,12 +839,36 @@ export function decksFor(
  * Learn to play lists play to 6 agenda points, as the game does; other decks
  * play to 7 (CR 1.7.2).
  */
-function dealMatch(format: Format, seed: number): GameState {
+/** How a playout deals its match. */
+interface DealOptions {
+  /**
+   * The text log (`config.log`). Off in playouts, since no rule or playout
+   * reads it and it grows with every copy of the state. `replayTo` turns it
+   * on for the tests that check a step by hand.
+   */
+  log?: boolean;
+  /**
+   * Build each card with every empty field present, as `instantiateCard`
+   * did before TL-log-off. Only for the test that proves leaving them off
+   * changes nothing.
+   */
+  emptyCardFields?: boolean;
+}
+
+function dealMatch(
+  format: Format,
+  seed: number,
+  { log = false, emptyCardFields = false }: DealOptions = {},
+): GameState {
   const decks = decksFor(format, seed);
   const learnToPlay = format.startsWith("learn_to_play");
+  const instantiateCard = emptyCardFields
+    ? instantiateCardWithEmptyFields
+    : instantiateCardLean;
   const state = createInitialState({
     agendaPointsToWin: learnToPlay ? 6 : 7,
     stopAfterFirstCycle: false,
+    log,
   });
   const random = rng(seed);
   const cards: Record<string, CardInstance> = {};
@@ -903,7 +928,7 @@ function dealMatch(format: Format, seed: number): GameState {
   state.done = false;
   state.winner = null;
   state.winReason = null;
-  state.log = [`Playout ${format} seed ${seed}.`];
+  state.log = log ? [`Playout ${format} seed ${seed}.`] : [];
   fireOnGameStartSetup(state);
   return state;
 }
@@ -953,20 +978,28 @@ export function playout(
   steps = PLAYOUT_STEPS,
   observe?: Observe,
   applied?: ApplyHook,
+  options: PlayoutOptions = {},
 ): PlayoutResult {
   const previousHook = setApplyHook(applied ?? null);
   try {
-    return play(format, seed, steps, observe);
+    return play(format, seed, steps, observe, options);
   } finally {
     setApplyHook(previousHook);
   }
+}
+
+/** How `playout` deals, and a look at the state it ends on. */
+export interface PlayoutOptions extends DealOptions {
+  /** Called with the last state the playout reached. */
+  end?: (state: GameState) => void;
 }
 
 function play(
   format: Format,
   seed: number,
   steps: number,
-  observe?: Observe,
+  observe: Observe | undefined,
+  options: PlayoutOptions,
 ): PlayoutResult {
   const failures: Failure[] = [];
   const seenInvariant = new Set<string>();
@@ -991,7 +1024,7 @@ function play(
     }
     return true;
   };
-  let state = dealMatch(format, seed);
+  let state = dealMatch(format, seed, options);
   const checked = noteInvariants(state, -1);
   const random = rng(seed * 2654435761);
   let step = 0;
@@ -1053,6 +1086,7 @@ function play(
       break;
     }
   }
+  options.end?.(state);
   return {
     format,
     seed,
@@ -1075,7 +1109,7 @@ export function replayTo(
 ): GameState {
   const previousHook = setApplyHook(null);
   try {
-    let state = dealMatch(format, seed);
+    let state = dealMatch(format, seed, { log: true });
     const random = rng(seed * 2654435761);
     for (let step = 0; step < steps && !state.winner && !state.done; step++) {
       const legal = queryLegality(state).legal;

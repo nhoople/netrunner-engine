@@ -81,12 +81,14 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           const pw = s.priorityStack.pop()!;
           if (pawStepKeysForRunEnds.has(pw.stepKey)) {
             closedPaw += 1;
-            s.log.push(
+            log(
+              s,
               `Close paid ability window @ ${pw.stepKey} (CR 6.8.2a / appendix 11.4_6_a).`,
             );
           } else if (reactionStepKeysForRunEnds.has(pw.stepKey)) {
             closedReaction += 1;
-            s.log.push(
+            log(
+              s,
               `Close phase-begin reaction window @ ${pw.stepKey} (CR 6.8.2b / appendix 11.4_6_a).`,
             );
           } else {
@@ -96,11 +98,13 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         for (const pw of keptOther) s.priorityStack.push(pw);
         if (keptOther.length > 0) {
           s.run!.forbidNewTimingStructures = true;
-          s.log.push(
+          log(
+            s,
             `Open priority window(s) remain for completion without new structures (CR 6.8.2c / appendix 11.4_6_a).`,
           );
         } else if (closedPaw + closedReaction === 0) {
-          s.log.push(
+          log(
+            s,
             `Run Ends — no open priority windows (CR 6.8.2 / appendix 11.4_6_a).`,
           );
         }
@@ -118,7 +122,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
       allows: ["use_paid_ability", "pass_window"],
       onResolve: (s) => {
         if (s.run) s.run.forbidNewTimingStructures = true;
-        s.log.push(
+        log(
+          s,
           `Complete other priority windows without new structures (CR 6.8.2c / appendix 11.4_6_a).`,
         );
       },
@@ -134,7 +139,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
     {
       onResolve: (s) => {
         if (s.badPublicityFund > 0) {
-          s.log.push(
+          log(
+            s,
             `Return ${s.badPublicityFund}¢ from bad publicity fund to the bank (CR 10.6.3b / 6.8.3 / appendix 11.4_6_b).`,
           );
         }
@@ -160,7 +166,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         if (runState.successful === null) {
           // Reached Success Phase without being declared successful
           // (Crisium/Flagship) — not unsuccessful (CR 6.8.4a).
-          s.log.push(
+          log(
+            s,
             `Run Ends — not declared unsuccessful (CR 6.8.4a / appendix 11.4_6_c).`,
           );
           return;
@@ -170,7 +177,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           // Server ceased to exist — unsuccessful exception (CR 6.8.4b).
           return;
         }
-        s.log.push(`Run declared unsuccessful (CR 6.8.4 / appendix 11.4_6_c).`);
+        log(s, `Run declared unsuccessful (CR 6.8.4 / appendix 11.4_6_c).`);
         noteUnsuccessfulRunServerAbilities(s);
         // First unsuccessful run this turn (John Masanori-class). Trash-self
         // remains mid-hook; onFirstUnsuccessfulRunThisTurn marks at 10.3.1a.
@@ -182,7 +189,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             const c = s.cards[id];
             if (c?.trashSelfOnUnsuccessfulRunThisTurn) {
               trashCard(s, id);
-              s.log.push(`${c.title} — trashed (unsuccessful run).`);
+              log(s, `${c.title} — trashed (unsuccessful run).`);
             }
           }
           noteFirstUnsuccessfulRun(s);
@@ -280,11 +287,12 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             if (s.pendingChoice) return;
           }
           if (runState.successful === true) {
-            s.log.push(`Run complete — successful (appendix 11.4_6_d).`);
+            log(s, `Run complete — successful (appendix 11.4_6_d).`);
           } else if (runState.successful === false) {
-            s.log.push(`Run complete — unsuccessful (appendix 11.4_6_d).`);
+            log(s, `Run complete — unsuccessful (appendix 11.4_6_d).`);
           } else {
-            s.log.push(
+            log(
+              s,
               `Run complete — neither successful nor unsuccessful (CR 6.8.4a; appendix 11.4_6_d).`,
             );
           }
@@ -297,7 +305,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           if (!s.runner.installed.includes(breakerId)) continue;
           // Its own ability trashes it (CR 1.14.5).
           trashCard(s, breakerId, { by: "runner" });
-          s.log.push(`${br.title} trashed — broke a subroutine this run.`);
+          log(s, `${br.title} trashed — broke a subroutine this run.`);
         }
         // Hafrún / Unsmiling: clear run-scoped break restrictions
         for (const card of Object.values(s.cards)) {
@@ -324,13 +332,15 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             if (n <= 0) continue;
             s.turn.infoBountyMarkRunEndUsed = true;
             if (!runState.breached) {
-              s.log.push(
+              log(
+                s,
                 `${card!.title} — the first mark run ended without a breach; no gain this turn.`,
               );
               break;
             }
             s.runner.credits += n;
-            s.log.push(
+            log(
+              s,
               `${card!.title} — gain ${n}¢ (mark run ended after breach).`,
             );
             break;
@@ -354,7 +364,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             const n = runState.accessedCardIds.length;
             if (n > 0) {
               const drew = drawCards(s, "runner", n);
-              s.log.push(`Obelus — draw ${drew} (${n} access(es) on ${sid}).`);
+              log(s, `Obelus — draw ${drew} (${n} access(es) on ${sid}).`);
             }
             break;
           }
@@ -375,7 +385,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             const spec = card?.powerOnHqRdRunEndIfAccessedGte;
             if (!spec || accessed < spec.min) continue;
             card!.powerCounters = (card!.powerCounters ?? 0) + spec.amount;
-            s.log.push(
+            log(
+              s,
               `${card!.title} — place ${spec.amount} power (accessed ${accessed} ≥ ${spec.min}) → ${card!.powerCounters}.`,
             );
           }
@@ -390,7 +401,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
               const card = s.cards[rid];
               if (!card?.placePowerOnHqOrRdRunEndIfNoAgendaStolen) continue;
               card.powerCounters = (card.powerCounters ?? 0) + 1;
-              s.log.push(
+              log(
+                s,
                 `${card.title} — place 1 power (no agenda stolen on ${sid.toUpperCase()}) → ${card.powerCounters}.`,
               );
             }
@@ -402,7 +414,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         if (runSrc && onRunEndFx) {
           const r = evalEffect({ state: s, sourceId: runSrc }, onRunEndFx);
           if (!r.ok) {
-            s.log.push(`Run-source onRunEnd failed: ${r.error}`);
+            log(s, `Run-source onRunEnd failed: ${r.error}`);
           }
         }
         // Rip Deal: RFG self when the run ends.
@@ -410,9 +422,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           const runSrcCard = s.cards[runSrc];
           if (runSrcCard?.rfgSelfOnRunEnd) {
             removeCardFromGame(s, runSrc);
-            s.log.push(
-              `${runSrcCard.title} — remove from the game (run ended).`,
-            );
+            log(s, `${runSrcCard.title} — remove from the game (run ended).`);
           }
         }
         // Diana's Hunt: trash programs installed ignoring costs this run.
@@ -421,7 +431,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             const prog = s.cards[pid];
             if (!prog || prog.zone !== "runner:installed") continue;
             trashCard(s, pid, { by: "runner" });
-            s.log.push(
+            log(
+              s,
               `Diana's Hunt — trash ${prog.title} (installed this run ignoring costs).`,
             );
           }
@@ -469,7 +480,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
                 },
                 { op: "do", action: { kind: "net_damage", amount } },
               );
-              if (!r.ok) s.log.push(`Chum net damage failed: ${r.error}`);
+              if (!r.ok) log(s, `Chum net damage failed: ${r.error}`);
               completePendingAbility(s, inst.id, "done");
               if (s.done || s.pendingChoice || s.pendingDamage) break;
             }
@@ -479,7 +490,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         if (runState.preventAllDamageThisRun) {
           runState.preventAllDamageThisRun = false;
-          s.log.push(
+          log(
+            s,
             `Prevent-all-damage expires as the run completes (CR ${CR.runEndsCondition.number}).`,
           );
         }
@@ -506,7 +518,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             !(prog.subtypes ?? []).includes(unlessSubtype)
           ) {
             trashCard(s, arissanaId, { by: "runner" });
-            s.log.push(
+            log(
+              s,
               `${prog.title} trashed at run end — not a ${unlessSubtype}.`,
             );
           }
@@ -523,7 +536,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             if (installedIce && stillInstalled) {
               installedIce.rezzed = false;
               installedIce.faceup = false;
-              s.log.push(
+              log(
+                s,
                 `${installedIce.title} derezzed at run end (Howler; CR 10.2).`,
               );
             }
@@ -535,7 +549,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             if (installed) {
               // Its own ability trashes it (CR 1.14.5).
               trashCard(s, runState.howlerId, { by: "corp" });
-              s.log.push(`${howler.title} trashed at run end (CR 10.2).`);
+              log(s, `${howler.title} trashed at run end (CR 10.2).`);
             }
           }
         }
@@ -547,7 +561,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           // Awakening Center's ability: the Corp trashes the hosted ice
           // (CR 1.14.5).
           trashCard(s, iceId, { by: "corp" });
-          s.log.push(`${ice.title} trashed at run end (Awakening Center).`);
+          log(s, `${ice.title} trashed at run end (Awakening Center).`);
         }
         const postBreach = runState.breachWhenRunEnds;
         // Restore Thunderbolt-granted subroutines before clearing run boosts.
@@ -617,7 +631,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.eventCredits = 0;
         }
         if (postBreach) {
-          s.log.push(`Post-run breach of ${postBreach} begins (CR 7.3.1).`);
+          log(s, `Post-run breach of ${postBreach} begins (CR 7.3.1).`);
           // Standalone breach shell — not a successful run on that server.
           s.run = {
             attackedServerId: postBreach,

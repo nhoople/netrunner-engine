@@ -14,7 +14,7 @@ import {
 import { validateEffectTree } from "../effects/ir/validate.js";
 import type { CardInstance } from "../state/types/card.js";
 import type { CardDef } from "./cardDef.js";
-import { instantiateCard } from "./instantiateCard.js";
+import { instantiateCardWithEmptyFields } from "./instantiateCard.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const cardsDir = join(root, "vendor/cards-data");
@@ -792,7 +792,8 @@ export function supportedCardIds(): string[] {
 
 /** Apply a card definition onto an existing instance (legacy stub helper). */
 export function applyCardDef(card: CardInstance, defId: string): void {
-  const fresh = instantiateCard(defId, card.id, card.zone);
+  // With every empty field present, so the old definition's fields clear.
+  const fresh = instantiateCardWithEmptyFields(defId, card.id, card.zone);
   Object.assign(card, {
     ...fresh,
     id: card.id,

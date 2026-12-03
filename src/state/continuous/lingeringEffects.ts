@@ -10,6 +10,7 @@ import type { GameState } from "../types/game.js";
 import type { LingeringDuration, LingeringEffect } from "../types/lingering.js";
 import type { Side } from "../types/shared.js";
 import { nextId } from "../ids.js";
+import { log } from "../setupAndEnd/createGame.js";
 
 /** Mark server designation (CR 10.11.4). Payload: `{ serverId: ServerId }`. */
 export const LINGERING_KIND_MARK = "mark";
@@ -97,7 +98,8 @@ export function addLingeringEffect(
     ...(args.payload !== undefined ? { payload: args.payload } : {}),
   };
   state.lingeringEffects.push(effect);
-  state.log.push(
+  log(
+    state,
     `Lingering effect ${effect.kind} (${effect.id}) created (CR ${CR.lingeringEffect.number}).`,
   );
   return effect;
@@ -444,7 +446,8 @@ export function endLingeringEffectsOnCard(
   }
   if (removed > 0) {
     state.lingeringEffects = state.lingeringEffects.filter((e) => !e.expired);
-    state.log.push(
+    log(
+      state,
       `Lingering effects on ${state.cards[cardId]?.title ?? cardId} end: it is a new object (CR 1.12.2).`,
     );
   }
@@ -484,7 +487,8 @@ export function expireLingeringEffects(
   }
   if (removed > 0) {
     state.lingeringEffects = state.lingeringEffects.filter((e) => !e.expired);
-    state.log.push(
+    log(
+      state,
       `Lingering effects removed: ${removed} (CR ${CR.lingeringEffect.number} / ${CR.checkpointDurationAbilities.number}).`,
     );
   }

@@ -41,6 +41,7 @@ import { firstSuccessfulRunSourceIds } from "../state/run/firstSuccessfulRunHook
 import { createPendingAbilityInstance } from "../state/triggers/pendingAbilities.js";
 import { firstEncounterEachRunSourceIds } from "../state/run/firstEncounterPassHooks.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import { log } from "../state/setupAndEnd/createGame.js";
 
 function markFirstSuccessfulRunFamily(
   state: GameState,
@@ -84,7 +85,7 @@ function markFirstSuccessfulRunFamily(
         effectKey: args.effectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — ${args.logSuffix}.`);
+    log(state, `${card.title} becomes pending — ${args.logSuffix}.`);
   }
 }
 
@@ -172,7 +173,7 @@ export function markFirstEncounterEachRun(
         effectKey: "onFirstEncounterEachRun",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — first encounter this run.`);
+    log(state, `${card.title} becomes pending — first encounter this run.`);
   }
 }
 
@@ -199,7 +200,7 @@ export function markFirstPassIce(state: GameState, diff: CheckpointDiff): void {
       effectKey: "onFirstPassIceEachTurn",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(`${khan.title} becomes pending — first ice passed this turn.`);
+  log(state, `${khan.title} becomes pending — first ice passed this turn.`);
 }
 
 /** Runner onPassUnrezzedIce (phase 3). */
@@ -231,7 +232,7 @@ export function markPassUnrezzedIce(
         effectKey: "onPassUnrezzedIce",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — unrezzed ice passed.`);
+    log(state, `${card.title} becomes pending — unrezzed ice passed.`);
   }
 }
 
@@ -264,7 +265,7 @@ export function markPassRezzedIce(
         effectKey: "onPassRezzedIce",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — rezzed ice passed.`);
+    log(state, `${card.title} becomes pending — rezzed ice passed.`);
   }
 }
 
@@ -291,7 +292,7 @@ export function markIceOnPass(state: GameState, diff: CheckpointDiff): void {
         effectKey: "onPass",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${ice.title} becomes pending — passed.`);
+    log(state, `${ice.title} becomes pending — passed.`);
   }
 }
 
@@ -319,7 +320,7 @@ export function markPassHost(state: GameState, diff: CheckpointDiff): void {
           effectKey: "onPassHost",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(`${hostee.title} becomes pending — host ice passed.`);
+      log(state, `${hostee.title} becomes pending — host ice passed.`);
     }
   }
 }
@@ -359,7 +360,8 @@ export function markPassRezzedIceProtectingServer(
           effectKey: "onPassRezzedIceProtectingThisServer",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(
+      log(
+        state,
         `${up.title} becomes pending — rezzed ice protecting this server passed.`,
       );
     }
@@ -389,7 +391,7 @@ export function markEncounterEnd(state: GameState, diff: CheckpointDiff): void {
         effectKey: "onEncounterEnd",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${ice.title} becomes pending — encounter ends.`);
+    log(state, `${ice.title} becomes pending — encounter ends.`);
   }
 }
 
@@ -426,7 +428,8 @@ export function markEncounterEndRezzedThisTurn(
         effectKey: "onEncounterEndIfRezzedThisTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${ice.title} becomes pending — encounter ends (rezzed this turn).`,
     );
   }
@@ -465,7 +468,8 @@ export function markEncounterEndNotFullyBroken(
         effectKey: "onEncounterEndIfNotFullyBroken",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${ice.title} becomes pending — encounter ends without full break.`,
     );
   }
@@ -504,7 +508,8 @@ export function markEncounterEndPrintedSubroutineBroken(
         effectKey: "onEncounterEndIfPrintedSubroutineBroken",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${ice.title} becomes pending — printed subroutine broken this encounter.`,
     );
   }
@@ -548,7 +553,7 @@ export function markHostEncounter(
           effectKey: "onHostEncounter",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(`${hosted.title} becomes pending — host ice encountered.`);
+      log(state, `${hosted.title} becomes pending — host ice encountered.`);
     }
   }
 }
@@ -582,7 +587,8 @@ export function markEncounterRezzedAfterApproach(
       effectKey: "onEncounterRezzedAfterApproach",
     } satisfies PendingAbilityPayload,
   });
-  state.log.push(
+  log(
+    state,
     `${card.title} becomes pending — encounter ice rezzed after approach.`,
   );
 }
@@ -618,7 +624,7 @@ export function markApproachServer(
         effectKey: "onApproachServer",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — server approached.`);
+    log(state, `${card.title} becomes pending — server approached.`);
   }
 }
 
@@ -657,7 +663,8 @@ export function markPassAllIceProtectingServer(
           effectKey: "onPassAllIceProtectingServer",
         } satisfies PendingAbilityPayload,
       });
-      state.log.push(
+      log(
+        state,
         `${card.title} becomes pending — all ice protecting this server passed.`,
       );
     }
@@ -690,7 +697,8 @@ export function markBypass(state: GameState, diff: CheckpointDiff): void {
         effectKey: "onBypass",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       isCorpIce
         ? `${card.title} becomes pending — bypassed.`
         : `${card.title} becomes pending — ice bypassed.`,
@@ -721,7 +729,7 @@ export function markApproachIce(state: GameState, diff: CheckpointDiff): void {
         effectKey: "onApproachIce",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — ice approached.`);
+    log(state, `${card.title} becomes pending — ice approached.`);
   }
 }
 
@@ -755,7 +763,8 @@ export function markFirstSuccessfulRdRunEnd(
         effectKey: "onFirstSuccessfulRunOnRdEndsThisTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${card.title} becomes pending — first successful R&D run ends this turn.`,
     );
   }
@@ -791,7 +800,7 @@ export function markSuccessfulRunOnRd(
         effectKey: "onSuccessfulRunOnRd",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — successful run on R&D.`);
+    log(state, `${card.title} becomes pending — successful run on R&D.`);
   }
 }
 
@@ -825,7 +834,7 @@ export function markSuccessfulRunEndOnce(
         effectKey: "onSuccessfulRunEndOncePerTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — successful run ends.`);
+    log(state, `${card.title} becomes pending — successful run ends.`);
   }
 }
 
@@ -859,7 +868,7 @@ export function markSuccessfulRunEnd(
         effectKey: "onSuccessfulRunEnd",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — successful run ends.`);
+    log(state, `${card.title} becomes pending — successful run ends.`);
   }
 }
 
@@ -894,7 +903,8 @@ export function markOtherServerSuccess(
         effectKey: "onSuccessfulRunOtherServerOncePerTurn",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(
+    log(
+      state,
       `${card.title} becomes pending — successful run on another server.`,
     );
   }
@@ -926,7 +936,7 @@ export function markSuccessfulRun(
         effectKey: "onSuccessfulRun",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — successful run.`);
+    log(state, `${card.title} becomes pending — successful run.`);
   }
 }
 
@@ -953,7 +963,7 @@ export function markRunBegin(state: GameState, diff: CheckpointDiff): void {
         effectKey: "onRunBegin",
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(`${card.title} becomes pending — run begins.`);
+    log(state, `${card.title} becomes pending — run begins.`);
   }
 }
 
@@ -987,6 +997,6 @@ export function markSuccessfulRunServer(
         effectKey: m.effectKey as StoredConditionalEffectKey,
       } satisfies PendingAbilityPayload,
     });
-    state.log.push(m.logLine);
+    log(state, m.logLine);
   }
 }
