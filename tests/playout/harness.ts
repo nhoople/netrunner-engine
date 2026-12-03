@@ -5,7 +5,7 @@
  * actions (`queryLegality`) until the game ends or the step budget runs out.
  * After every action it runs the state invariant checker
  * (`src/debug/invariants.ts`). It reports four kinds of failure:
- * - `CRASH`: `queryLegality` or `applyAction` threw;
+ * - `CRASH`: `queryLegality`, `applyAction` or the invariant checker threw;
  * - `REFUSED`: `applyAction` refused an action `queryLegality` offered;
  * - `NO_LEGAL_ACTION`: the game is not over and nothing is legal;
  * - an invariant `ProblemCode`, at the first step it appears.
@@ -950,18 +950,32 @@ function play(
 ): PlayoutResult {
   const failures: Failure[] = [];
   const seenInvariant = new Set<string>();
-  const noteInvariants = (state: GameState, step: number) => {
-    for (const problem of checkInvariants(state)) {
+  // False when the checker itself threw: a CRASH that ends this playout,
+  // so one game cannot stop a whole run.
+  const noteInvariants = (state: GameState, step: number): boolean => {
+    let problems: ReturnType<typeof checkInvariants>;
+    try {
+      problems = checkInvariants(state);
+    } catch (error) {
+      failures.push({
+        code: "CRASH",
+        step,
+        detail: `checkInvariants at ${state.timingKey}: ${message(error)}`,
+      });
+      return false;
+    }
+    for (const problem of problems) {
       if (seenInvariant.has(problem.code)) continue;
       seenInvariant.add(problem.code);
       failures.push({ code: problem.code, step, detail: problem.message });
     }
+    return true;
   };
   let state = dealMatch(format, seed);
-  noteInvariants(state, -1);
+  const checked = noteInvariants(state, -1);
   const random = rng(seed * 2654435761);
   let step = 0;
-  for (; step < steps && !state.winner && !state.done; step++) {
+  for (; checked && step < steps && !state.winner && !state.done; step++) {
     let legal: ReturnType<typeof queryLegality>["legal"];
     try {
       legal = queryLegality(state).legal;
@@ -1014,7 +1028,10 @@ function play(
       });
       break;
     }
-    noteInvariants(state, step);
+    if (!noteInvariants(state, step)) {
+      step++;
+      break;
+    }
   }
   return {
     format,
