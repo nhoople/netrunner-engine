@@ -39,7 +39,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.4 | Deck Construction | area 16 |  | 6 | 18 | 3 |
 | 1.5 | Extra Cards | area 16 |  | 29 | 4 | 2 |
 | 1.6 | Starting the Game | area 16 |  | 24 | 8 | 4 |
-| 1.7 | Ending the Game | area 16 |  | 15 | 9 | 6 |
+| 1.7 | Ending the Game | area 16 |  | 15 | 11 | 7 |
 | 1.8 | Cards | reference |  | 35 | 35 | 10 |
 | 1.9 | Counters and Tokens | area 12 |  | 7 | 5 | 1 |
 | 1.10 | Credits | area 15 |  | 25 | 28 | 13 |

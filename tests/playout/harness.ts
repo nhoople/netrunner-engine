@@ -897,6 +897,11 @@ export interface PlayoutResult {
   steps: number;
   /** True when the game ended inside the budget. */
   finished: boolean;
+  /**
+   * How the game was won, as the engine records it (`state.winReason`, set
+   * by the CR 1.7 win checks); null when it did not end inside the budget.
+   */
+  winReason: GameState["winReason"];
   failures: Failure[];
 }
 
@@ -1016,6 +1021,7 @@ function play(
     seed,
     steps: step,
     finished: Boolean(state.winner || state.done),
+    winReason: state.winReason,
     failures,
   };
 }

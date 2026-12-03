@@ -181,3 +181,45 @@ export function byArea(entries: readonly KnownFailure[]): string {
   };
   return `${JSON.stringify(table, null, 2)}\n`;
 }
+
+/**
+ * A failure's detail with what changes from seed to seed taken out: card
+ * instances (`corp:pulse:35 (Pulse)`), numbers, and server ids. Two
+ * failures with the same code and shape are taken to be the same break.
+ */
+export function failureShape(code: string, detail: string): string {
+  const shape = detail
+    // A title may hold one level of parentheses: "Masterwork (v37)".
+    .replace(
+      /\b(?:corp|runner):[a-z0-9-]+:\d+(?: \((?:[^()]|\([^()]*\))*\))?/g,
+      "<card>",
+    )
+    .replace(/\b(?:hq|rd|archives|remote-\d+)\b/g, "<server>")
+    .replace(/-?\d+/g, "N");
+  return `${code} ${shape}`;
+}
+
+/**
+ * Tags playout failures with the area that clears them, read from the
+ * hand-made tags of the two 200-step seed lists: the area every tagged
+ * entry of the same shape (failureShape) names. The tagger gives null when
+ * no entry has that shape, or when entries of that shape name different
+ * areas: then a person tags it.
+ */
+export function areaTagger(
+  entries: readonly SeedEntry[] = [
+    ...readSeeds().entries,
+    ...readWeeklySeeds().entries,
+  ],
+): (code: string, detail: string) => string | null {
+  const byShape = new Map<string, Set<string>>();
+  for (const e of entries) {
+    if (e.area === undefined) continue;
+    const shape = failureShape(e.code, e.detail);
+    byShape.set(shape, (byShape.get(shape) ?? new Set()).add(e.area));
+  }
+  return (code, detail) => {
+    const areas = byShape.get(failureShape(code, detail));
+    return areas?.size === 1 ? [...areas][0]! : null;
+  };
+}
