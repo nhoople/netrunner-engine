@@ -23,6 +23,7 @@ import { currentWindow, effectiveIceStrength } from "../cards/stubs.js";
 import {
   enhancedLoginProtocolClick,
   sumRunnerFirstRunAdditionalCost,
+  firstBasicRunCostRefusal,
 } from "../state/continuous/currents.js";
 import {
   firstClickMustBlocks,
@@ -142,6 +143,7 @@ import {
   autoWalk,
   enterStep,
   getStep,
+  leavePausedStep,
   resolveAndAdvance,
 } from "../timing/machine.js";
 import { fireOnCorpBasicClickForCreditOrDraw } from "../state/triggers/miscConditionalHooks.js";
@@ -308,12 +310,7 @@ function chooseTrashProgram(state: GameState, cardId: string): ApplyResult {
   resumePendingEffectContinuation(state);
   if (effectResolutionBlocked(state)) return ok(state);
   // Resume the run graph from the current auto step (resolveSub).
-  const step = getStep(state);
-  if (step.kind === "auto" || step.kind === "branch") {
-    const nextKey =
-      typeof step.next === "function" ? step.next(state) : step.next;
-    enterStep(state, nextKey);
-  }
+  if (!leavePausedStep(state)) return ok(state);
   const cont = advanceRunUntilStop(state);
   if (!cont.ok) return cont;
   finishRunReturnToAction(cont.state);
@@ -340,12 +337,7 @@ function resolveSabotageIntent(
     return ok(state);
   }
   if (state.run) {
-    const step = getStep(state);
-    if (step.kind === "auto" || step.kind === "branch") {
-      const nextKey =
-        typeof step.next === "function" ? step.next(state) : step.next;
-      enterStep(state, nextKey);
-    }
+    if (!leavePausedStep(state)) return ok(state);
     const cont = advanceRunUntilStop(state);
     if (!cont.ok) return cont;
     finishRunReturnToAction(cont.state);
@@ -1429,19 +1421,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         });
         return ok(next);
       }
-      if (extra > 0 && next.runner.credits < extra) {
-        return fail(
-          `First run this turn requires ${extra} additional credits (Enhanced Login Protocol).`,
-          [CR.runnerBasicRun],
-        );
+      const costRefusal = firstBasicRunCostRefusal(next);
+      if (costRefusal) {
+        return fail(costRefusal, [CR.runnerBasicRun]);
       }
       const elpClick = enhancedLoginProtocolClick(next);
-      if (elpClick && next.runner.clicks < 2) {
-        return fail(
-          "Enhanced Login Protocol — the first run each turn spends an additional click.",
-          [CR.abilitiesDuringRun, CR.runnerBasicRun],
-        );
-      }
       // The click and any additional costs are paid together, then the
       // cost checkpoint, before the run begins (CR 1.16.10b, 10.3.4).
       let bad: ApplyResult | null = null;
@@ -1738,12 +1722,7 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
     // complete (CR 6.9.6d). Its onResolve is written to come back. Once it
     // has finished and a post-run breach has begun (Virtuoso), the step
     // goes on to that breach.
-    const step = getStep(state);
-    if (step.kind === "auto" || step.kind === "branch") {
-      const nextKey =
-        typeof step.next === "function" ? step.next(state) : step.next;
-      enterStep(state, nextKey);
-    }
+    if (!leavePausedStep(state)) return ok(state);
   }
   if (
     run.accessingCardId &&

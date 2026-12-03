@@ -1599,10 +1599,11 @@ describe("uprising", () => {
         hw.powerCounters = 2;
         s.cards["hw-1"] = hw;
         s.runner.installed = ["back-1", "hw-1"];
+        // No ice protects HQ: the Runner has no position there.
         s.run = {
           attackedServerId: "hq",
-          phase: "encounter_ice",
-          position: 0,
+          phase: "movement",
+          position: null,
           successful: null,
           accessedCardIds: [],
           accessCandidates: [],

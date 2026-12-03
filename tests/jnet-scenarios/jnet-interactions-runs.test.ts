@@ -242,9 +242,7 @@ describe("ending the run in the approach window (CR 6.1.4)", () => {
 
 describe("the attacked server ceasing to exist (CR 4.6.8e)", () => {
   // jnet: game.core.runs-test/run-timing-trashing-a-solo-ice-on-an-empty-server-4940
-  // Engine bug, filed under area 14, from area 2 (the remote-deleted-mid-run crash):
-  // passing the vacated position reads the deleted server and throws.
-  it.skip("when Knifed trashes the only card in a remote, the server ceases to exist and the run ends (CR 4.6.8e; filed, area 14)", () => {
+  it("when Knifed trashes the only card in a remote, the server ceases to exist and the run ends (CR 4.6.8e)", () => {
     let s = board({
       corpHand: ["Ice Wall"],
       runnerHand: ["Corroder", "Knifed"],
@@ -272,10 +270,7 @@ describe("moving the Runner to another server (CR 6.2.8b)", () => {
   // jnet: game.core.runs-test/run-timing-redirection-updates-current-ice-5047
   // Adapted: jnet calls its redirect-run helper; Susanoo-no-Mikoto's
   // subroutine is the card that moves the Runner here.
-  // Engine bug, filed under area 14 (from area 2) beside Proprionegation's row:
-  // redirect_susanoo_to_archives sets only the attacked server, so the
-  // Runner passes Archives' outermost ice instead of approaching it.
-  it.skip("after Susanoo-no-Mikoto moves the Runner to Archives, they approach the ice protecting Archives (CR 6.2.8b; filed, area 14)", () => {
+  it("after Susanoo-no-Mikoto moves the Runner to Archives, they approach the ice protecting Archives (CR 6.2.8b)", () => {
     let s = board({
       corpHand: ["Susanoo-no-Mikoto", "Ice Wall"],
       corpCredits: 20,
@@ -297,7 +292,7 @@ describe("moving the Runner to another server (CR 6.2.8b)", () => {
     s = passUntil(s, approaching(iw), "approach Ice Wall");
     expect(s.run?.attackedServerId).toBe("archives");
     expect(currentIce(s)).toBe(iw);
-    expect(logText(s)).toMatch(/Approach ice Ice Wall/);
+    expect(s.run?.phase).toBe("approach_ice");
   });
 
   // jnet: game.core.runs-test/run-timing-changing-phases-fires-end-of-encounter-events

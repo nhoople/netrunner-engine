@@ -101,6 +101,8 @@ export function setRunPhase(state: GameState, phase: RunPhase): void {
 export function approachIce(state: GameState, iceId: string): void {
   const run = state.run;
   if (!run) return;
+  // A move to this ice is now the Approach Ice Phase (CR 6.2.8b).
+  run.approachAfterMove = false;
   if (run.forceEncounterIceId === iceId || run.phase === "success") {
     // A forced encounter is not an approach: the Runner resolves an
     // Encounter Ice Phase, then returns to the effect that caused it

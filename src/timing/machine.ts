@@ -42,6 +42,7 @@ export function getStep(state: GameState): TimingStepDef {
 
 export function enterStep(state: GameState, key: string): void {
   const previousKey = state.timingKey;
+  const pausedBefore = walkPaused(state);
   const step = STEPS[key];
   if (!step) throw new Error(`Unknown timing key: ${key}`);
   state.timingKey = key;
@@ -149,10 +150,55 @@ export function enterStep(state: GameState, key: string): void {
   // CR 10.3.3 / 9.2.4e: the player who receives this window checkpoints first.
   if (key === "run.encounterPaw") noteVacuousFullBreak(state);
   if (currentWindow(key)) ensurePriorityWindow(state);
+  // A checkpoint above opened a choice or other pause before this step
+  // resolved (the reaction after the Encounter Ice phase, on entering the
+  // Movement Phase).
+  if (!pausedBefore && walkPaused(state)) state.timing.pausedOnEntry = true;
 }
 
 function resolveNext(step: TimingStepDef, state: GameState): string {
   return typeof step.next === "function" ? step.next(state) : step.next;
+}
+
+/** Resolves `step`, the current step. */
+export function resolveStep(state: GameState, step: TimingStepDef): void {
+  delete state.timing.pausedOnEntry;
+  step.onResolve?.(state);
+}
+
+/** True while a choice, trace, psi game or other decision pauses the game. */
+function walkPaused(state: GameState): boolean {
+  return Boolean(
+    state.pendingChoice ||
+    state.pendingTrashProgram ||
+    state.pendingSabotage ||
+    state.pendingDamage ||
+    state.pendingTags ||
+    state.pendingExpose ||
+    state.pendingTrashPrevent ||
+    state.trace ||
+    state.psi,
+  );
+}
+
+/**
+ * Leaves the current auto or branch step after a pause. When the pause came
+ * from a checkpoint on entering the step (CR 10.3.6: the checkpoint after
+ * the Encounter Ice phase opens a reaction before Movement begins), the
+ * step has not resolved yet, so it resolves now (CR 6.9.4: the Runner still
+ * passes the ice). Then the next step is entered. False when that
+ * resolution paused the game again, so the caller stops. Any other step
+ * is left as it is.
+ */
+export function leavePausedStep(state: GameState): boolean {
+  const step = getStep(state);
+  if (step.kind !== "auto" && step.kind !== "branch") return true;
+  if (state.timing.pausedOnEntry) {
+    resolveStep(state, step);
+    if (walkPaused(state)) return false;
+  }
+  enterStep(state, resolveNext(step, state));
+  return true;
 }
 
 /**
@@ -161,7 +207,7 @@ function resolveNext(step: TimingStepDef, state: GameState): string {
  */
 export function resolveAndAdvance(state: GameState): void {
   const current = getStep(state);
-  current.onResolve?.(state);
+  resolveStep(state, current);
   const nextKey = resolveNext(current, state);
   enterStep(state, nextKey);
   autoWalk(state);
@@ -179,51 +225,21 @@ export function autoWalk(state: GameState): void {
 
 function walkAutoSteps(state: GameState): void {
   for (let i = 0; i < MAX_AUTO; i++) {
-    if (
-      state.pendingChoice ||
-      state.pendingTrashProgram ||
-      state.pendingSabotage ||
-      state.pendingDamage ||
-      state.pendingTags ||
-      state.pendingExpose ||
-      state.pendingTrashPrevent ||
-      state.trace ||
-      state.psi
-    ) {
+    if (walkPaused(state)) {
       return;
     }
     const step = getStep(state);
     if (step.kind === "auto") {
-      step.onResolve?.(state);
-      if (
-        state.pendingChoice ||
-        state.pendingTrashProgram ||
-        state.pendingSabotage ||
-        state.pendingDamage ||
-        state.pendingTags ||
-        state.pendingExpose ||
-        state.pendingTrashPrevent ||
-        state.trace ||
-        state.psi
-      ) {
+      resolveStep(state, step);
+      if (walkPaused(state)) {
         return;
       }
       enterStep(state, resolveNext(step, state));
       continue;
     }
     if (step.kind === "branch") {
-      step.onResolve?.(state);
-      if (
-        state.pendingChoice ||
-        state.pendingTrashProgram ||
-        state.pendingSabotage ||
-        state.pendingDamage ||
-        state.pendingTags ||
-        state.pendingExpose ||
-        state.pendingTrashPrevent ||
-        state.trace ||
-        state.psi
-      ) {
+      resolveStep(state, step);
+      if (walkPaused(state)) {
         return;
       }
       enterStep(state, resolveNext(step, state));

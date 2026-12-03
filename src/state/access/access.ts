@@ -895,6 +895,11 @@ export function armNestedBreachIfPending(state: GameState): boolean {
   run.accessedCardZones = [];
   run.accessingCardId = null;
   run.accessCandidatesPreset = false;
+  if (pending.firstAccessCardId) {
+    run.accessCandidates = [pending.firstAccessCardId];
+    run.randomAccessLimit = 1;
+    run.accessCandidatesPreset = true;
+  }
   run.breachStoleOrTrashed = false;
   run.breached = false;
   // A new breach inside the encounter (CR 7.3.1); the run stays in the

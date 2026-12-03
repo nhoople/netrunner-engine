@@ -32,6 +32,7 @@ import { serverLabel } from "../install/corpAbilityInstall.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { GameState } from "../../state/types/game.js";
 import { breachAlreadyReplaced } from "../../state/access/breachAlreadyReplaced.js";
+import { armNestedBreachIfPending } from "../../state/access/access.js";
 import { shuffleInPlace, random } from "../../state/rng.js";
 import { fireOnAgendaAccessedOrScored } from "../../state/triggers/miscConditionalHooks.js";
 import { applyRunnerInstallFromGripKinds } from "../install/runnerInstallFromGripKinds.js";
@@ -686,6 +687,25 @@ export function applyAccessKinds(
     case "breach_hq_resolve": {
       const cardId = (action as { cardId: string }).cardId;
       if (!state.run) return { ok: true };
+      // The breach happens during the encounter (CR 7.3.1), and the
+      // encounter resumes after it unless Kitsune is gone. The nested
+      // breach sets attackedServerId to HQ while it lasts and restores the
+      // run's server afterwards (attackedServerIdBeforeNestedBreach).
+      if (!state.run.breaching && !state.run.breached) {
+        state.run.pendingNestedBreach = {
+          server: "hq",
+          cannotAccessRoot: true,
+          resumeIceId: state.run.encounter?.iceId ?? sourceId,
+          firstAccessCardId: cardId,
+        };
+        state.run.kitsuneIceToTrashAtBreachEnd = sourceId;
+        log(
+          state,
+          `Kitsune — breach HQ; first access ${state.cards[cardId]!.title}.`,
+        );
+        armNestedBreachIfPending(state);
+        return { ok: true };
+      }
       setBreachedServer(state, "hq");
       state.run.cannotAccessRoot = true;
       state.run.accessCandidates = [cardId];

@@ -40,11 +40,11 @@
     {
       "format": "startup",
       "deckSeed": 66,
-      "step": 70,
-      "code": "CRASH",
-      "recorded": "2026-11-28",
-      "detail": "pass for an idle seat at run.encounterPaw: Cannot read properties of undefined (reading 'ice')",
-      "area": "area 14"
+      "step": 83,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-03",
+      "detail": "corp:unleash:38 (Unleash) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "startup",
@@ -327,15 +327,6 @@
     },
     {
       "format": "core",
-      "deckSeed": 144,
-      "step": 106,
-      "code": "ENCOUNTER_ICE_MISMATCH",
-      "recorded": "2026-11-28",
-      "detail": "encountering corp:doomscroll:7 but the ice at position null of archives is none",
-      "area": "area 14"
-    },
-    {
-      "format": "core",
       "deckSeed": 153,
       "step": 23,
       "code": "REFUSED",
@@ -387,15 +378,6 @@
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "core",
-      "deckSeed": 183,
-      "step": 25,
-      "code": "ENCOUNTER_ICE_MISMATCH",
-      "recorded": "2026-11-28",
-      "detail": "encountering corp:doomscroll:6 but the ice at position null of rd is none",
-      "area": "area 14"
     },
     {
       "format": "core",
@@ -804,15 +786,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 30,
-      "step": 30,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "choose_option at runner.takeAction: Run event requires a target server.",
-      "area": "area 14"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 31,
       "step": 109,
       "code": "REFUSED",
@@ -945,15 +918,6 @@
       "recorded": "2026-11-28",
       "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
       "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 94,
-      "step": 92,
-      "code": "POSITION_OUT_OF_RANGE",
-      "recorded": "2026-11-28",
-      "detail": "run position 0 is outside hq ice (0)",
-      "area": "area 14"
     },
     {
       "format": "eternal",
@@ -1119,15 +1083,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 137,
-      "step": 138,
-      "code": "ENCOUNTER_ICE_MISMATCH",
-      "recorded": "2026-11-28",
-      "detail": "encountering corp:mind-game:18 but the ice at position null of remote-2 is none",
-      "area": "area 14"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 139,
       "step": 186,
       "code": "NO_ZONE",
@@ -1143,15 +1098,6 @@
       "recorded": "2026-11-28",
       "detail": "runner:tremolo:42 (Tremolo) is in runner:stack and in no zone list",
       "area": "area 13"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 157,
-      "step": 158,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "choose_option at runner.takeAction: Run event requires a target server.",
-      "area": "area 14"
     },
     {
       "format": "eternal",
@@ -1458,15 +1404,6 @@
       "recorded": "2026-12-02",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "standard_meta",
-      "deckSeed": 126,
-      "step": 76,
-      "code": "ENCOUNTER_ICE_MISMATCH",
-      "recorded": "2026-12-02",
-      "detail": "encountering corp:unsmiling-tsarevna:38 but the ice at position null of hq is none",
-      "area": "area 14"
     },
     {
       "format": "standard_meta",

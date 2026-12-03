@@ -166,12 +166,6 @@ const UNOBSERVED: Record<string, string[]> = {
     "trash-corp-hosted runner.credits",
     "trash-corp-hosted corp.clicks",
   ],
-  "jnet-runs": [
-    "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 zone(Ice Wall)",
-    "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 run.active",
-    "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 run.outcome",
-    "run-timing-trashing-a-solo-ice-on-an-empty-server-4940 runner.credits",
-  ],
 };
 
 const differences = loadDifferences();

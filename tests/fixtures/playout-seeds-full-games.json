@@ -175,7 +175,7 @@
     {
       "format": "startup",
       "deckSeed": 195,
-      "step": 434,
+      "step": 353,
       "code": "REFUSED",
       "recorded": "2026-12-03",
       "detail": "choose_option at runner.discard: Choose exactly 2 card(s) in hand to discard.",
@@ -319,10 +319,10 @@
     {
       "format": "standard",
       "deckSeed": 177,
-      "step": 416,
+      "step": 347,
       "code": "NO_ZONE",
       "recorded": "2026-12-03",
-      "detail": "corp:kingmaking:20 (Kingmaking) is in corp:rd and in no zone list",
+      "detail": "corp:chekist-scion:12 (Chekist Scion) is in corp:rd and in no zone list",
       "area": "area 13"
     },
     {
@@ -426,15 +426,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 48,
-      "step": 257,
-      "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "use_paid_ability at run.encounterPaw: Ability not usable in encounter_paw.",
-      "area": "area 14"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 57,
       "step": 266,
       "code": "REFUSED",
@@ -463,11 +454,20 @@
     {
       "format": "eternal",
       "deckSeed": 71,
-      "step": 255,
-      "code": "CRASH",
+      "step": 726,
+      "code": "MULTIPLE_ZONES",
       "recorded": "2026-12-03",
-      "detail": "pass for an idle seat at run.encounterPaw: Cannot read properties of undefined (reading 'ice')",
-      "area": "area 14"
+      "detail": "corp:genotyping:14 (Genotyping) is in corp:play-area, removed-from-game",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 71,
+      "step": 488,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-03",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "eternal",
@@ -512,7 +512,7 @@
       "code": "NO_LEGAL_ACTION",
       "recorded": "2026-12-03",
       "detail": "at run.resolveSub",
-      "area": "area 14"
+      "area": "area 15"
     },
     {
       "format": "eternal",
@@ -585,15 +585,6 @@
       "recorded": "2026-12-03",
       "detail": "corp:genotyping:9 (Genotyping) is in corp:play-area, removed-from-game",
       "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 199,
-      "step": 410,
-      "code": "CRASH",
-      "recorded": "2026-12-03",
-      "detail": "checkInvariants at run.approachPaw: Cannot read properties of undefined (reading 'ice')",
-      "area": "area 14"
     },
     {
       "format": "standard_meta",
@@ -732,15 +723,6 @@
     },
     {
       "format": "startup_meta",
-      "deckSeed": 14,
-      "step": 289,
-      "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup_meta",
       "deckSeed": 20,
       "step": 284,
       "code": "REFUSED",
@@ -846,24 +828,6 @@
       "recorded": "2026-12-03",
       "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
       "area": "area 6"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 11,
-      "step": 682,
-      "code": "ENCOUNTER_ICE_MISMATCH",
-      "recorded": "2026-12-03",
-      "detail": "encountering corp:doomscroll:8 but the ice at position 2 of archives is corp:ping:26",
-      "area": "area 14"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 43,
-      "step": 509,
-      "code": "ENCOUNTER_ICE_MISMATCH",
-      "recorded": "2026-12-03",
-      "detail": "encountering corp:doomscroll:8 but the ice at position null of remote-7 is none",
-      "area": "area 14"
     },
     {
       "format": "sample_decks",

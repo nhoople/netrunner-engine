@@ -8,7 +8,10 @@
  * `setApplyHook` (see `tests/setup/invariants.ts`).
  */
 
-import { iceAtRunnerPosition } from "../state/uninstallAndPosition/runPosition.js";
+import {
+  iceAtRunnerPosition,
+  positionServerId,
+} from "../state/uninstallAndPosition/runPosition.js";
 import type { GameState } from "../state/types/game.js";
 import type { ServerId } from "../state/types/servers.js";
 
@@ -399,7 +402,9 @@ export function checkInvariants(state: GameState): Problem[] {
 
   const run = state.run;
   if (run) {
-    const server = state.servers[run.attackedServerId];
+    // The Runner's position is in the server the run is on, even during a
+    // breach inside an encounter (CR 7.3.1).
+    const server = state.servers[positionServerId(run)];
     // A server that ceased to exist during the run ends it once any open
     // paid ability window closes (CR 4.6.8e), so it may be gone meanwhile.
     const ending = run.endedTheRun || Boolean(run.endAfterPaidAbilityWindow);
@@ -410,6 +415,7 @@ export function checkInvariants(state: GameState): Problem[] {
         `run attacks missing server ${run.attackedServerId}`,
       );
     } else if (
+      server &&
       run.position !== null &&
       (!Number.isInteger(run.position) ||
         run.position < 0 ||
@@ -431,10 +437,17 @@ export function checkInvariants(state: GameState): Problem[] {
       server &&
       encounter &&
       !encounter.iceUninstalled &&
+      // CR 6.2.8b: a move ended the encounter; the ability that moved the
+      // Runner is still finishing (Mind Game's jack out).
+      !encounter.endedByMove &&
       !run.positionVacated &&
       !run.encounterOutsideRun &&
       // CR 6.5.9a: a forced encounter does not move the Runner, so ice
-      // encountered in HQ, R&D or Archives is not in their position.
+      // encountered during the Success Phase (Ganked!) or during another
+      // encounter (Konjin), or in HQ, R&D or Archives, is not in their
+      // position.
+      !run.forcedEncounterReturnPhase &&
+      !run.resumeEncounterIceId &&
       !CORP_NOT_INSTALLED.has(state.cards[encounter.iceId]?.zone ?? "")
     ) {
       const atPosition = iceAtRunnerPosition(state);

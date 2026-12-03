@@ -3,7 +3,7 @@
  * Each test plays that example's board.
  */
 import type { ZoneId } from "../../src/state/types/shared.js";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   applyAction,
   assertCardsPinnedTag,
@@ -16,7 +16,6 @@ import {
   enterStep,
   evalEffect,
   instantiateCard,
-  CR,
   ensurePriorityWindow,
   fx,
   legalActions,
@@ -26,6 +25,8 @@ import type { GameState } from "../../src/state/types/game.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { STEPS } from "../../src/timing/graph.js";
 import { passIdle } from "../../src/demo/passIdle.js";
+import { takeEvents } from "../../src/state/events.js";
+import type { GameEvent } from "../../src/state/types/events.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -34,11 +35,38 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.5");
 });
 
+/** The events each test's actions and walks returned, in order. */
+let events: GameEvent[] = [];
+beforeEach(() => {
+  events = [];
+});
+
+/** Keep the events a direct walk of the timing machine recorded on `s`. */
+function walked(s: GameState): GameState {
+  events.push(...takeEvents(s));
+  return s;
+}
+
+/** The kept events of one kind. */
+function seen<K extends GameEvent["kind"]>(
+  kind: K,
+): Extract<GameEvent, { kind: K }>[] {
+  return events.filter(
+    (e): e is Extract<GameEvent, { kind: K }> => e.kind === kind,
+  );
+}
+
+/** Keep the events of a pass `passIdle` made. */
+function keep(result: { events: GameEvent[] }): void {
+  events.push(...result.events);
+}
+
 function must(state: GameState, action: Action): GameState {
   const result = applyAction(state, action);
   if (!result.ok)
     throw new Error(`${result.error} ${JSON.stringify(result.cites)}`);
-  return passIdle(result.state);
+  events.push(...result.events);
+  return passIdle(result.state, keep);
 }
 
 function formicaryCard(id: string, zone: ZoneId) {
@@ -115,7 +143,8 @@ function passUntil(
     const before = s.timingKey;
     const result = applyAction(s, { type: "pass_window" });
     if (!result.ok) break;
-    s = passIdle(result.state);
+    events.push(...result.events);
+    s = passIdle(result.state, keep);
     if (s.timingKey === before && !s.pendingChoice && !s.psi) break;
   }
   return s;
@@ -131,6 +160,12 @@ function remote(
   state.servers[serverId] = { id: serverId, kind: "remote", ice, root };
   return serverId;
 }
+
+/** The Runner is approaching `iceId` in the current run. */
+const approached = (s: GameState, iceId: string): boolean =>
+  s.run?.phase === "approach_ice" &&
+  s.run.position !== null &&
+  s.servers[s.run.attackedServerId]?.ice[s.run.position] === iceId;
 
 describe("CR examples, chapter 6", () => {
   it("redirects a successful Archives run to HQ without approaching HQ ice (CR 6.1.2d.ex1)", () => {
@@ -155,15 +190,16 @@ describe("CR examples, chapter 6", () => {
       s,
       (st) => st.run === null || st.run.attackedServerId === "hq",
     );
+    expect(seen("set_attacked_server")).toEqual([
+      { kind: "set_attacked_server", server: "hq" },
+    ]);
     expect(
-      s.log.some((line) =>
-        line.includes("Redirect successful run from archives to hq"),
+      events.filter(
+        (e) =>
+          (e.kind === "approach_ice" || e.kind === "encounter_ice") &&
+          e.ice === "hq-ice",
       ),
-    ).toBe(true);
-    expect(s.log.some((line) => /Approach ice Ice Wall/.test(line))).toBe(
-      false,
-    );
-    expect(s.log.some((line) => /Encounter Ice Wall/.test(line))).toBe(false);
+    ).toEqual([]);
     expect(s.servers.hq.ice).toEqual(["hq-ice"]);
     expect(s.cards["hq-ice"]?.rezzed).toBe(true);
   });
@@ -209,7 +245,6 @@ describe("CR examples, chapter 6", () => {
     expect(s.turn.inversificatorSwapUsedThisTurn).toBeFalsy();
     const continued = must(s, { type: "choose_option", optionId: "continue" });
     expect(continued.run?.passedIceIds ?? []).not.toContain("mir-1");
-    expect(continued.log.join("\n")).toContain("6.1.3e");
 
     continued.run!.encounter = { iceId: "mir-1", broken: [false] };
     continued.run!.position = 0;
@@ -246,16 +281,14 @@ describe("CR examples, chapter 6", () => {
       accessingCardId: null,
       encounterOutsideRun: true,
     };
+    const deckBefore = [...s.corp.deck];
+    expect(deckBefore.length).toBeGreaterThan(1);
     enterStep(s, "run.resolveSub");
     autoWalk(s);
-    const relevant = s.log.filter(
-      (line) =>
-        line.includes("6.1.4") ||
-        line.includes("Resolve subroutine") ||
-        line.includes("Reveal the top"),
-    );
-    expect(relevant.join("\n")).toContain("6.1.4b");
-    expect(relevant.join("\n")).not.toContain("Reveal the top");
+    // The first subroutine resolved; the encounter ended before the second
+    // revealed or moved any card (CR 6.1.4b).
+    expect(s.run?.encounter ?? null).toBeNull();
+    expect(s.corp.deck).toEqual(deckBefore);
   });
 
   it("gains 1 credit from Lycian's last subroutine when no run exists (CR 6.1.4c.ex1)", () => {
@@ -275,7 +308,6 @@ describe("CR examples, chapter 6", () => {
     const resolved = evalEffect({ state: s, sourceId: "ly-1" }, sub.effect);
     expect(resolved.ok).toBe(true);
     expect(s.corp.credits).toBe(6);
-    expect(s.log.join("\n")).toContain("6.1.4c");
     expect(s.run).toBeNull();
   });
 
@@ -401,7 +433,7 @@ describe("CR examples, chapter 6", () => {
     expect(s.run?.successful).toBe(true);
     expect(s.run?.endedTheRun).toBe(false);
     expect(s.pendingChoice).toBeNull();
-    expect(s.log.join("\n")).toContain("6.2.5d");
+    expect(walked(s) && seen("move_runner")).toEqual([]);
   });
 
   it("installs Drafter's ice outward of the Runner (CR 6.2.6a.ex1)", () => {
@@ -449,7 +481,6 @@ describe("CR examples, chapter 6", () => {
     expect(after.servers.hq.ice[0]).toBe("fresh-1");
     expect(after.run?.position).toBe(1);
     expect(after.servers.hq.ice[after.run!.position!]).toBe("draft-1");
-    expect(after.log.join("\n")).toContain("6.2.6a");
   });
 
   it("installs ice inward of Brân and the run approaches that ice (CR 6.2.6b.ex1)", () => {
@@ -480,8 +511,7 @@ describe("CR examples, chapter 6", () => {
       s,
       (st) =>
         st.pendingChoice != null ||
-        (st.servers[serverId]!.ice.includes("in-1") &&
-          st.log.some((line) => line.includes("Approach ice Ice Wall"))),
+        (st.servers[serverId]!.ice.includes("in-1") && approached(st, "in-1")),
     );
     if (s.pendingChoice) {
       s = must(s, { type: "choose_option", optionId: "bran:in-1" });
@@ -489,8 +519,7 @@ describe("CR examples, chapter 6", () => {
     s = passUntil(
       s,
       (st) =>
-        st.servers[serverId]!.ice.includes("in-1") &&
-        st.log.some((line) => line.includes("Approach ice Ice Wall")),
+        st.servers[serverId]!.ice.includes("in-1") && approached(st, "in-1"),
     );
     const ice = s.servers[serverId]!.ice;
     expect(ice.indexOf("in-1")).toBeGreaterThan(ice.indexOf("bran-1"));
@@ -523,11 +552,13 @@ describe("CR examples, chapter 6", () => {
     expect(s.servers.archives.ice[0]).toBe("bf-1");
     expect(s.servers[serverId]?.ice ?? []).not.toContain("bf-1");
     expect(s.cards["bf-1"]?.zone).toBe("server:archives:ice");
-    expect(
-      s.log.some((line) =>
-        line.includes("Move Bullfrog to outermost protecting archives"),
-      ),
-    ).toBe(true);
+    expect(seen("move_ice")).toContainEqual(
+      expect.objectContaining({
+        kind: "move_ice",
+        card: "bf-1",
+        server: "archives",
+      }),
+    );
     expect(s.run === null || s.run.attackedServerId === "archives").toBe(true);
     if (s.run) expect(s.run.position).toBe(0);
   });
@@ -571,8 +602,10 @@ describe("CR examples, chapter 6", () => {
     expect(s.run?.position).toBe(0);
     enterStep(s, "run.approachIce");
     autoWalk(s);
-    expect(s.log.join("\n")).toContain("Approach ice New Outer");
-    expect(s.log.join("\n")).toContain("6.2.7e");
+    walked(s);
+    expect(seen("approach_ice")).toEqual([
+      { kind: "approach_ice", ice: "new-1" },
+    ]);
   });
 
   it("moves inward after Project Yagi-Uda swaps the ice the Runner already passed (CR 6.2.7e.ex2)", () => {
@@ -616,9 +649,10 @@ describe("CR examples, chapter 6", () => {
     expect(s.run?.position).toBe(0);
     enterStep(s, "run.moveInward");
     autoWalk(s);
+    walked(s);
     expect(s.run?.position).toBe(1);
     expect(s.servers.hq.ice[s.run!.position!]).toBe("inner-1");
-    expect(s.log.join("\n")).not.toContain("Approach ice Swapped Ice");
+    expect(seen("approach_ice").filter((e) => e.ice === "swap-1")).toEqual([]);
   });
 
   it("blocks announcing Off the Grid's remote, and a moved run may still attack it (CR 6.3.2a.ex1)", () => {
@@ -651,11 +685,13 @@ describe("CR examples, chapter 6", () => {
     expect(s.servers[blocked]!.ice[0]).toBe("bf-1");
     expect(s.run === null || s.run.attackedServerId === blocked).toBe(true);
     expect(s.cards["otg-1"]?.zone).toBe(`server:${blocked}:root`);
-    expect(
-      s.log.some((line) =>
-        line.includes(`Move Bullfrog to outermost protecting ${blocked}`),
-      ),
-    ).toBe(true);
+    expect(seen("move_ice")).toContainEqual(
+      expect.objectContaining({
+        kind: "move_ice",
+        card: "bf-1",
+        server: blocked,
+      }),
+    );
   });
 
   it("does not drain credits for the click Enhanced Login Protocol spends to start the run (CR 6.3.4.ex1)", () => {
@@ -677,8 +713,6 @@ describe("CR examples, chapter 6", () => {
     const ran = must(s, { type: "basic_run", serverId: "hq" });
     expect(ran.runner.credits).toBe(5);
     expect(ran.runner.clicks).toBe(0);
-    expect(ran.log.join("\n")).toContain("6.3.4");
-    expect(ran.log.join("\n")).not.toContain("loses all credits");
   });
 
   it("bypasses Troll with Femme before Forked can trash it (CR 6.5.8c.ex1)", () => {
@@ -719,7 +753,7 @@ describe("CR examples, chapter 6", () => {
     s = must(s, { type: "choose_option", optionId: "bypass" });
     expect(s.cards["troll-1"]?.zone).toBe("server:hq:ice");
     expect(s.corp.discardPile).not.toContain("troll-1");
-    expect(s.log.join("\n")).not.toContain("is trashed");
+    expect(walked(s) && seen("trash_card")).toEqual([]);
   });
 
   it("returns to Shiro's subroutines after the Runner encounters Chrysalis (CR 6.5.9a.ex1)", () => {
@@ -758,13 +792,14 @@ describe("CR examples, chapter 6", () => {
     expect(forced.ok).toBe(true);
     expect(s.run?.resumeEncounterIceId).toBe("shiro-1");
     expect(s.run?.suspendedEncounter?.iceId).toBe("shiro-1");
+    walked(s);
+    // Chrysalis has been encountered and the Shiro encounter is current again.
+    const resumedShiro = (st: GameState): boolean =>
+      seen("encounter_ice").some((e) => e.ice === "chrys-1") &&
+      st.run?.encounter?.iceId === "shiro-1";
     enterStep(s, "run.movement");
-    for (
-      let i = 0;
-      i < 16 &&
-      !s.log.some((line) => line.includes("Resume encounter with Shiro"));
-      i++
-    ) {
+    walked(s);
+    for (let i = 0; i < 16 && !resumedShiro(s); i++) {
       if (s.pendingChoice) {
         const decline = s.pendingChoice.options.find(
           (option) => option.id === "decline",
@@ -776,15 +811,15 @@ describe("CR examples, chapter 6", () => {
         continue;
       }
       autoWalk(s);
+      walked(s);
       if (s.pendingChoice || s.pendingDamage) continue;
       const passed = applyAction(s, { type: "pass_window" });
       if (!passed.ok) break;
+      events.push(...passed.events);
       s = passed.state;
     }
-    const text = s.log.join("\n");
-    expect(text).toContain("Runner encounters Chrysalis");
-    expect(text).toContain("Resume encounter with Shiro");
-    expect(text).toContain("6.5.9a");
+    expect(resumedShiro(s)).toBe(true);
+    expect(s.run?.suspendedEncounter ?? null).toBeNull();
   });
 
   it("aborts the Movement Phase when The Twins' extra encounter ends the run (CR 6.5.9b.ex1)", () => {
@@ -834,11 +869,14 @@ describe("CR examples, chapter 6", () => {
     ) {
       const result = applyAction(s, { type: "pass_window" });
       if (!result.ok) break;
+      events.push(...result.events);
       s = result.state;
     }
-    expect(s.log.join("\n")).toContain("6.5.9b");
-    expect(s.log.join("\n")).toContain("End the run");
-    expect(s.log.join("\n")).not.toContain("Approach ice Inner Ice");
+    walked(s);
+    // The extra encounter's subroutine ended the run (CR 6.5.9b): no
+    // further step of the Movement Phase, and no approach of the inner ice.
+    expect(s.run === null || s.run.endedTheRun).toBe(true);
+    expect(seen("approach_ice").filter((e) => e.ice === "inner-1")).toEqual([]);
   });
 
   it("drops Because I Can after the run moves to a central and keeps it on another remote (CR 6.7.4a.ex1)", () => {
@@ -868,7 +906,9 @@ describe("CR examples, chapter 6", () => {
     enterStep(central, "run.success");
     autoWalk(central);
     expect(central.servers.hq.root).toEqual(["pad-1"]);
-    expect(central.log.join("\n")).toContain("6.7.4a");
+    expect(
+      central.pendingChoice?.options.map((option) => option.id) ?? [],
+    ).not.toContain("accept");
 
     const moved = createInitialState();
     const event2 = instantiateCard("because-i-can", "bic-2", "runner:heap");
@@ -934,11 +974,8 @@ describe("CR examples, chapter 6", () => {
     };
     enterStep(s, "run.success");
     autoWalk(s);
-    const text = s.log.join("\n");
-    const traceAt = text.indexOf("Trace resolves");
-    const siphonAt = text.indexOf("Account Siphon");
-    expect(traceAt).toBeGreaterThan(-1);
-    expect(siphonAt).toBeGreaterThan(traceAt);
+    // Ash's trace has finished when Account Siphon's choice opens.
+    expect(s.trace ?? null).toBeNull();
     expect(
       s.pendingChoice?.options.some((option) =>
         option.id.startsWith("siphon:"),
@@ -1030,10 +1067,9 @@ describe("CR examples, chapter 6", () => {
       s.priorityStack.every((pw) => pw.stepKey !== "run.approachPaw"),
     ).toBe(true);
 
-    const log = s.log.join("\n");
-    expect(log).toMatch(/11\.4_6_a/);
-    expect(log).toMatch(/6\.8\.2a/);
-    expect(log).toMatch(/Close paid ability window @ run\.approachPaw/);
+    expect(seen("end_run")).toEqual([
+      { kind: "end_run", server: "hq", outcome: "unsuccessful" },
+    ]);
     // Runner SMC is not offered after ETR drainage.
     expect(
       legalActions(s).some(
@@ -1080,9 +1116,8 @@ describe("CR examples, chapter 6", () => {
     // Trace[5] vs link 0, neither player spends (CR 10.8.6c–e).
     s = must(s, { type: "resolve_trace" });
     expect(s.runner.tags).toBe(1);
+    // Tollbooth's "pay 3 credits" never resolved (CR 6.8.2b).
     expect(s.runner.credits).toBe(5);
-    expect(s.log.join("\n")).toContain("6.8.2b");
-    expect(s.log.join("\n")).not.toContain("pay 3");
   });
 
   it("lets Corp rez+move Formicary during 6.8.2c but blocks encounter (CR 6.8.2c.ex1)", () => {
@@ -1141,7 +1176,6 @@ describe("CR examples, chapter 6", () => {
     expect(s.run!.forbidNewTimingStructures).toBe(true);
     expect(s.priorityStack).toHaveLength(1);
     expect(s.priorityStack[0]!.stepKey).toBe("run.formicaryPending");
-    expect(s.log.join("\n")).toMatch(/6\.8\.2c/);
 
     expect(
       legalActions(s).some(
@@ -1166,18 +1200,12 @@ describe("CR examples, chapter 6", () => {
     expect(s.run!.encounter).toBeNull();
     expect(s.run!.position).toBeNull();
     expect(s.run!.reencounterIceId).toBeUndefined();
-    expect(s.log.join("\n")).toMatch(
-      /Cannot move Runner position or initiate encounter/,
-    );
 
     s = must(s, { type: "pass_window" });
     expect(
       s.priorityStack.every((pw) => pw.stepKey !== "run.formicaryPending"),
     ).toBe(true);
     expect(s.run).toBeNull();
-    expect(s.log.join("\n")).toMatch(
-      /Complete open priority window @ run\.formicaryPending without new structures \(CR 6\.8\.2c/,
-    );
   });
 
   it("Crisium: Success Phase reached → successful null, not unsuccessful (CR 6.8.4a.ex1)", () => {
@@ -1188,19 +1216,11 @@ describe("CR examples, chapter 6", () => {
 
     // Run finished; no active run shell.
     expect(s.run).toBeNull();
-    expect(
-      s.log.some((l) =>
-        l.includes(CR.notUnsuccessfulWhenReachedSuccessPhase.number),
-      ),
-    ).toBe(true);
-    expect(s.log.some((l) => /Run complete — unsuccessful/.test(l))).toBe(
-      false,
-    );
-    expect(
-      s.log.some((l) =>
-        /Run complete — neither successful nor unsuccessful/.test(l),
-      ),
-    ).toBe(true);
+    // Neither successful nor unsuccessful (CR 6.8.4a).
+    expect(seen("declare_run_unsuccessful")).toEqual([]);
+    expect(seen("end_run")).toEqual([
+      { kind: "end_run", server: "archives", outcome: "neither" },
+    ]);
     expect(s.turn.successfulRunThisTurn).toBe(false);
     expect(s.turn.successfulArchivesRunThisTurn).toBe(false);
   });
@@ -1247,7 +1267,6 @@ describe("CR examples, chapter 6", () => {
     enterStep(s, "run.declareUnsuccessful");
     autoWalk(s);
     expect(s.runner.hand.length).toBe(4);
-    expect(s.log.join("\n")).toContain("Prevent all damage this run");
   });
 
   it("suffers Dedicated Response Team damage as The Noble Path expires (CR 6.8.5.ex2)", () => {
@@ -1286,6 +1305,5 @@ describe("CR examples, chapter 6", () => {
     enterStep(s, "run.ends");
     autoWalk(s);
     expect(s.runner.hand.length).toBe(2);
-    expect(s.log.join("\n")).toContain("6.8.5");
   });
 });

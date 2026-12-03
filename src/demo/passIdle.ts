@@ -25,6 +25,7 @@ import {
   currentPriorityWindow,
   isWindowAct,
 } from "../legality/priority.js";
+import type { StepResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 
 const QUIET_RUN_WINDOWS = new Set([
@@ -50,11 +51,18 @@ function idle(state: GameState): boolean {
   return acts.length === 0;
 }
 
-/** Pass for idle seats until a seat has something to decide. */
-export function passIdle(state: GameState): GameState {
+/**
+ * Pass for idle seats until a seat has something to decide. `onPass`, when
+ * given, gets each pass's result, so a test can keep the events it returned.
+ */
+export function passIdle(
+  state: GameState,
+  onPass?: (result: StepResult) => void,
+): GameState {
   for (let i = 0; i < 64 && idle(state); i += 1) {
     const result = applyAction(state, { type: "pass_window" });
     if (!result.ok) return state;
+    onPass?.(result);
     state = result.state;
   }
   return state;

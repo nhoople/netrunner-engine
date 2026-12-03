@@ -12,7 +12,6 @@ import {
 } from "../../../src/index.js";
 import { abilitiesSuppressed } from "../../../src/state/continuous/abilities.js";
 import { fireOnBypassTriggers } from "../../../src/state/rez/iceRezHooks.js";
-import { CR } from "../../../src/timing/labels.js";
 import { suppressAbilities } from "../../../src/state/continuous/lingeringEffects.js";
 
 beforeAll(() => {
@@ -48,18 +47,11 @@ describe("Jeitinho heap install on bypass (CR 9.6.2)", () => {
 
     fireOnBypassTriggers(s, "ice-1");
 
-    // Noted → marked at 10.3.1a → mandatory choose opens pendingChoice.
-    // Not a mid-hook offer: the log must show the pending mark first.
+    // Noted → marked pending at the checkpoint (CR 10.3.1a) → its mandatory
+    // choice opens: the note is used up and nothing else waits.
     expect(s.turn.inlineConditionalPending).toEqual([]);
-    const pendingIdx = s.log.findIndex(
-      (line) =>
-        line.includes("Jeitinho") &&
-        line.includes("becomes pending") &&
-        line.includes("bypass"),
-    );
-    expect(pendingIdx).toBeGreaterThanOrEqual(0);
-    expect(s.log.join("\n")).toContain(
-      CR.checkpointConditionalAbilities.number,
+    expect(s.pendingAbilities.filter((p) => p.sourceId === "jei-1")).toEqual(
+      [],
     );
     expect(s.pendingChoice?.sourceId).toBe("jei-1");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -82,11 +74,8 @@ describe("Jeitinho heap install on bypass (CR 9.6.2)", () => {
 
     fireOnBypassTriggers(s, "ice-1");
 
-    expect(
-      s.log.some(
-        (line) => line.includes("Jeitinho") && line.includes("becomes pending"),
-      ),
-    ).toBe(false);
+    expect(s.turn.inlineConditionalPending).toEqual([]);
+    expect(s.pendingAbilities).toEqual([]);
     expect(s.pendingChoice).toBeNull();
   });
 
@@ -111,10 +100,8 @@ describe("Jeitinho heap install on bypass (CR 9.6.2)", () => {
 
     fireOnBypassTriggers(s, "ice-missing");
 
-    expect(
-      s.log.some(
-        (line) => line.includes("Jeitinho") && line.includes("becomes pending"),
-      ),
-    ).toBe(false);
+    expect(s.turn.inlineConditionalPending).toEqual([]);
+    expect(s.pendingAbilities).toEqual([]);
+    expect(s.pendingChoice).toBeNull();
   });
 });

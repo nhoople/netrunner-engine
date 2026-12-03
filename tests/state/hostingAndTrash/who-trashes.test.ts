@@ -192,10 +192,11 @@ describe("Shred", () => {
       ).faceup = false;
       s.corp.hand.push(`hq-${i}`);
     }
+    // No ice protects remote-1: the Runner has no position there.
     s.run = {
       attackedServerId: "remote-1",
-      phase: "encounter_ice",
-      position: 0,
+      phase: "movement",
+      position: null,
       successful: null,
       accessedCardIds: [],
       accessCandidates: [],

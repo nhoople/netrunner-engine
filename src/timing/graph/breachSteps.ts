@@ -293,7 +293,9 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           s,
           `Cannot resume encounter — ${parent?.title ?? parentId} no longer rezzed.`,
         );
-        return "run.passIcePaw";
+        // The Encounter Ice Phase is over; the Movement Phase begins with
+        // passing the position (CR 6.9.4a).
+        return "run.movement";
       }
       // Clear post-run breach shell here (after onResolve) so next() still
       // sees isPostRunBreach — otherwise we'd incorrectly re-enter run.ends.

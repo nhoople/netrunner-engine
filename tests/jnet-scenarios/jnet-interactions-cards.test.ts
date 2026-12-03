@@ -700,10 +700,7 @@ describe("an HB Glacier server (printed text of each card)", () => {
   });
 
   // jnet: game.core.scenarios-test/hb-glacier
-  // Engine bug, filed under area 14 and listed as a fix-now finding: after
-  // Caprice Nisei's psi game ends the run, the run goes on, the pass-ice
-  // step runs again, and Caprice starts another psi game, over and over.
-  it.skip("Caprice Nisei, behind an unrezzed Turing, ends the run after one psi game when the bids differ (CR 6.1.4, 10.14; filed, area 14)", () => {
+  it("Caprice Nisei, behind an unrezzed Turing, ends the run after one psi game when the bids differ (CR 6.1.4, 10.14)", () => {
     let s = board({
       corpHand: ["Turing", "Caprice Nisei", "PAD Campaign"],
       corpCredits: 10,

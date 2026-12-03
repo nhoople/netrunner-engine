@@ -13,19 +13,12 @@ import {
   enterStep,
   RUN_STEPS,
 } from "../../../src/index.js";
-import type { Action } from "../../../src/state/types/actions.js";
-import type { GameState } from "../../../src/state/types/game.js";
+import { takeEvents } from "../../../src/state/events.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   assertPinnedTag("v26.03");
 });
-
-function must(state: GameState, action: Action): GameState {
-  const r = applyAction(state, action);
-  if (!r.ok) throw new Error(`${r.error} ${JSON.stringify(r.cites)}`);
-  return r.state;
-}
 
 describe("CR G6 residual — Run Ends Phase (11.4_6_a–d)", () => {
   it("cites and RUN_STEPS resolve for 11.4_6_a–d / §6.8", () => {
@@ -93,26 +86,29 @@ describe("CR G6 residual — Run Ends Phase (11.4_6_a–d)", () => {
     };
     s.badPublicityFund = 2;
     s.timingKey = "run.jackOutWindow";
-    s = must(s, { type: "jack_out" });
+    const r = applyAction(s, { type: "jack_out" });
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
 
-    const log = s.log.join("\n");
-    expect(log).toMatch(/11\.4_6_a/);
-    expect(log).toMatch(/11\.4_6_b/);
-    expect(log).toMatch(/11\.4_6_c/);
-    expect(log).toMatch(/11\.4_6_d/);
-    expect(log).toMatch(/Return 2¢ from bad publicity fund/);
-    expect(log).toMatch(/Run declared unsuccessful/);
+    // The bad publicity credits are returned (11.4_6_b), the run is
+    // declared unsuccessful (11.4_6_c), then it ends (11.4_6_d).
     expect(s.badPublicityFund).toBe(0);
     expect(s.run).toBeNull();
-
-    const a = s.log.findIndex((l) => l.includes("11.4_6_a"));
-    const b = s.log.findIndex((l) => l.includes("11.4_6_b"));
-    const c = s.log.findIndex((l) => l.includes("11.4_6_c"));
-    const d = s.log.findIndex((l) => l.includes("11.4_6_d"));
-    expect(a).toBeGreaterThanOrEqual(0);
-    expect(b).toBeGreaterThan(a);
-    expect(c).toBeGreaterThan(b);
-    expect(d).toBeGreaterThan(c);
+    expect(
+      r.events
+        .filter(
+          (e) =>
+            e.kind === "jack_out" ||
+            e.kind === "declare_run_unsuccessful" ||
+            e.kind === "end_run",
+        )
+        .map((e) => e.kind),
+    ).toEqual(["jack_out", "declare_run_unsuccessful", "end_run"]);
+    expect(r.events.at(-1)).toEqual({
+      kind: "end_run",
+      server: "archives",
+      outcome: "unsuccessful",
+    });
   });
 
   it("Crisium-class null success is not declared unsuccessful on 11.4_6_c", () => {
@@ -136,21 +132,15 @@ describe("CR G6 residual — Run Ends Phase (11.4_6_a–d)", () => {
     enterStep(s, "run.closePriorityWindows");
     autoWalk(s);
 
-    expect(
-      s.log.some(
-        (l) => l.includes("not declared unsuccessful") && l.includes("6.8.4a"),
-      ),
-    ).toBe(true);
-    expect(s.log.some((l) => l.includes("Run declared unsuccessful"))).toBe(
-      false,
+    // Not declared unsuccessful (CR 6.8.4a): the run ends neither
+    // successful nor unsuccessful (11.4_6_d).
+    const events = takeEvents(s);
+    expect(events.filter((e) => e.kind === "declare_run_unsuccessful")).toEqual(
+      [],
     );
-    expect(
-      s.log.some(
-        (l) =>
-          l.includes("neither successful nor unsuccessful") &&
-          l.includes("11.4_6_d"),
-      ),
-    ).toBe(true);
+    expect(events.filter((e) => e.kind === "end_run")).toEqual([
+      { kind: "end_run", server: "hq", outcome: "neither" },
+    ]);
     expect(s.run).toBeNull();
   });
 });

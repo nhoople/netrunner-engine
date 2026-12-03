@@ -380,26 +380,6 @@
   },
   {
     "batch": "cr-examples-ch6",
-    "case": "6.1.3e.ex1",
-    "observations": [
-      {
-        "key": "first::run.active",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "second::corp.credits",
-        "expected": 3,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.2.8b",
-    "note": "A move to the outermost position of a server with ice puts the run in the Approach Ice Phase for that ice. After Mirāju's move the engine carries on toward the server, so Mirāju is never approached again.",
-    "area": "area 14"
-  },
-  {
-    "batch": "cr-examples-ch6",
     "case": "6.1.4b.ex1",
     "observations": [
       {
@@ -803,26 +783,6 @@
     "rule": "8.8.4b",
     "note": "The card swapped in becomes installed, which meets A Teia's condition at the next checkpoint. The engine never offers A Teia's install after Tatu-Bola's swap.",
     "area": "area 5"
-  },
-  {
-    "batch": "cr-examples-ch10",
-    "case": "10.1.5.ex1",
-    "observations": [
-      {
-        "key": "run-over::accessed",
-        "expected": [
-          "Hedge Fund",
-          "Kitsune"
-        ],
-        "engine": [
-          "Hedge Fund"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.3.1",
-    "note": "Kitsune's subroutine breaches HQ while it resolves, and the run then goes on to its own breach of Archives. The engine moves the attacked server to HQ and puts the breach off to the Success Phase, so Archives is never breached.",
-    "area": "area 8"
   },
   {
     "batch": "cr-examples-ch10",
@@ -1409,36 +1369,6 @@
   },
   {
     "batch": "jnet-runs",
-    "case": "run-timing-redirection-updates-current-ice-5047",
-    "observations": [
-      {
-        "key": "::approaching",
-        "expected": "Ice Wall",
-        "engine": "none"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.2.8b",
-    "area": "area 14",
-    "note": "Moved to the outermost position of Archives, the Runner's position is that ice and the step becomes the Approach Ice Phase. After Susanoo-no-Mikoto's subroutine the engine changes the attacked server to Archives but puts the Runner past the ice, in the window after an encounter: Ice Wall is never approached"
-  },
-  {
-    "batch": "jnet-runs",
-    "case": "run-timing-changing-phases-fires-end-of-encounter-events",
-    "observations": [
-      {
-        "key": "next::encountering",
-        "expected": "Ice Wall",
-        "engine": "none"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.2.8b",
-    "area": "area 14",
-    "note": "As run-timing-redirection-updates-current-ice-5047: after Susanoo-no-Mikoto the Runner never approaches or encounters Ice Wall on Archives. Corroder's strength does return to 2"
-  },
-  {
-    "batch": "jnet-runs",
     "case": "forced-encounters-forced-encounters-during-run#b",
     "observations": [
       {
@@ -1513,21 +1443,6 @@
     "rule": "6.1.4b",
     "area": "area 14",
     "note": "With no run in progress 'End the run.' ends only the encounter. The engine records an unsuccessful run"
-  },
-  {
-    "batch": "jnet-runs",
-    "case": "forced-encounters-forced-encounters-redirection#c",
-    "observations": [
-      {
-        "key": "again::konjinPsiGames",
-        "expected": 2,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.5.9d",
-    "area": "area 11",
-    "note": "During a forced encounter a move 'resolves and changes the parameters of the underlying run normally': Cell Portal puts the run in the Approach Ice Phase at Konjin (6.2.8b), so Konjin is approached and encountered again and starts a second Psi Game. The engine goes back into the first encounter with Konjin (its reminder text, which has no effect) and no second game starts. cr-checker notes a weaker reading, CR 6.2.7c's 'the run continues to the Movement Phase', under which Konjin is passed with no second game"
   },
   {
     "batch": "jnet-runs",
@@ -3030,25 +2945,5 @@
     "rule": "10.8.6c",
     "note": "The Corp may spend credits to raise the trace strength. SEA Source's trace is not marked interactive, so the engine resolves it at once (src/effects/turnAndActions/tracePrimitives.ts) and the Corp is never offered the spend: 3 credits too many at this step and the next. The tag still lands. Already filed.",
     "area": "area 11"
-  },
-  {
-    "batch": "jnet-multi-card",
-    "case": "hb-glacier",
-    "observations": [
-      {
-        "key": "caprice::run.active",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "caprice::run.outcome",
-        "expected": "unsuccessful",
-        "engine": "in-progress"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.4a",
-    "note": "Ice is passed once in a Movement Phase. The run.movement step opens Caprice Nisei's Psi Game from inside its own resolution; after the bids the engine walks on by resolving the same step again (src/timing/machine.ts), so the ice is passed again and a new Psi Game opens instead of the run ending. The run never reaches the Run Ends Phase, so it is still in progress where the reader has it unsuccessful (CR 6.9.6c). Already filed.",
-    "area": "area 14"
   }
 ]

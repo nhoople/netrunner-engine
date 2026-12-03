@@ -55,10 +55,11 @@ describe("confidence smoke — prevent × cost (AirbladeX net prevent)", () => {
     for (const id of ["h1", "h2"]) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
     }
+    // No ice protects HQ: the Runner has no position there.
     s.run = {
       attackedServerId: "hq",
-      phase: "encounter_ice",
-      position: 0,
+      phase: "movement",
+      position: null,
       successful: null,
       accessedCardIds: [],
       accessCandidates: [],

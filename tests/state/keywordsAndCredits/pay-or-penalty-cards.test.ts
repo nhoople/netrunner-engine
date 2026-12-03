@@ -4,6 +4,7 @@
  * paid; otherwise the instruction resolves. Cards that have the Corp trash
  * cards from HQ let the Corp choose them (CR 1.15.2).
  */
+import { putCard } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -152,7 +153,9 @@ const ROWS: Row[] = [
 
 function table(row: Row, clicks: number, credits: number): GameState {
   const s = structuredClone(createInitialState());
-  s.cards["src"] = instantiateCard(row.id, "src", row.zone);
+  // Ice goes in its server's ice (CR 4.6.9a); putCard keeps the lists.
+  if (row.zone.endsWith(":ice")) putCard(s, row.id, row.zone, { id: "src" });
+  else s.cards["src"] = instantiateCard(row.id, "src", row.zone);
   s.cards["src"].rezzed = true;
   s.cards["src"].faceup = true;
   row.prepare?.(s);

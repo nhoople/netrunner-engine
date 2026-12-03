@@ -1154,6 +1154,7 @@ export function playEvent(
   }
   if (card.briberyPlayCostX && state.turn.briberyCardId !== cardId) {
     const maxX = state.runner.credits;
+    state.turn.briberyServerId = serverId;
     openPendingChoose(state, {
       sourceId: cardId,
       chooser: "runner",

@@ -1453,6 +1453,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Caprice Nisei: differing secret spends end the run; matching spends do not", () => {
     const s = createInitialState();
     put(s, "caprice-nisei", "cap-1", "server:remote-1:root");
+    s.servers["remote-1"] = {
+      id: "remote-1",
+      kind: "remote",
+      ice: [],
+      root: ["cap-1"],
+    };
     s.run = runState("remote-1", "movement");
     s.runner.credits = 5;
     s.corp.credits = 5;
@@ -1468,6 +1474,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
 
     const s2 = createInitialState();
     put(s2, "caprice-nisei", "cap-1", "server:remote-1:root");
+    s2.servers["remote-1"] = {
+      id: "remote-1",
+      kind: "remote",
+      ice: [],
+      root: ["cap-1"],
+    };
     s2.run = runState("remote-1", "movement");
     s2.runner.credits = 5;
     s2.corp.credits = 5;

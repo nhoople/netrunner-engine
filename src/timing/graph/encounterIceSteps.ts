@@ -1145,7 +1145,9 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
     "If yes, the Corp resolves the next one.",
     "auto",
     (s) => {
-      // Shiro-class: nested mid-encounter breach armed during this sub.
+      // Shiro-class: nested mid-encounter breach armed during this sub, or
+      // one a choice in it asked for (Kitsune) once that choice is made.
+      if (s.run?.pendingNestedBreach) armNestedBreachIfPending(s);
       if (s.run?.nestedBreachFromEncounter && !s.run.breached) {
         return "breach.begin";
       }

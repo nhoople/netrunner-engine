@@ -26,6 +26,7 @@ import {
   getStep,
   enterStep,
   autoWalk,
+  leavePausedStep,
 } from "../timing/machine.js";
 import { usePaidAbility } from "./paidAbility.js";
 import { resolveDeclaration } from "../state/cardFlags/cardDeclarations.js";
@@ -142,7 +143,9 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       const cardId = state.turn.briberyCardId ?? pending.sourceId;
       state.turn.briberyCardId = cardId;
       state.turn.briberyX = x;
-      return playEvent(state, cardId);
+      const serverId = state.turn.briberyServerId;
+      state.turn.briberyServerId = undefined;
+      return playEvent(state, cardId, serverId);
     }
     if (optionId.startsWith("install-x:")) {
       const x = Number(optionId.slice("install-x:".length));
@@ -195,9 +198,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     ) {
       const step = getStep(state);
       if (step.kind === "auto" || step.kind === "branch") {
-        const nextKey =
-          typeof step.next === "function" ? step.next(state) : step.next;
-        enterStep(state, nextKey);
+        if (!leavePausedStep(state)) return ok(state);
         const cont = advanceRunUntilStop(state);
         if (!cont.ok) return cont;
         finishRunReturnToAction(cont.state);

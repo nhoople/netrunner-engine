@@ -10,6 +10,7 @@
  * CR 10.12.2: the Corp chooses the HQ cards a sabotage trashes.
  * Card text wins where it says more (CR 1.2.1).
  */
+import { putCard } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -654,7 +655,7 @@ describe("searching R&D (CR 8.7)", () => {
 
   it('"up to" lets the Corp stop early', () => {
     const s = corpTurn();
-    put(s, "hortum", "hort-1", "server:hq:ice");
+    putCard(s, "hortum", "server:hq:ice", { id: "hort-1" });
     rd(s, [
       ["hedge-fund", "r-0"],
       ["ice-wall", "r-1"],

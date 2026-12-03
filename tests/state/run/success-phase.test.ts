@@ -19,6 +19,7 @@ import {
 } from "../../../src/index.js";
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
+import type { GameEvent } from "../../../src/state/types/events.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { passIdle } from "../../../src/demo/passIdle.js";
 
@@ -113,15 +114,30 @@ describe("CR M1 — success ternary (6.8.4a)", () => {
 
     s = must(s, { type: "basic_run", serverId: "hq" });
     // The Runner does not jack out (CR 6.9.4c).
-    s = must(s, { type: "continue_run" });
+    // Both players pass until the run ends, keeping the events.
+    const events: GameEvent[] = [];
+    let action: Action = { type: "continue_run" };
+    for (let i = 0; i < 20 && s.run; i++) {
+      const r = applyAction(s, action);
+      if (!r.ok) throw new Error(r.error);
+      events.push(...r.events);
+      s = r.state;
+      action = { type: "pass_window" };
+    }
     expect(s.run).toBeNull();
     expect(s.turn.successfulRunThisTurn).toBe(false);
     expect(s.turn.successfulHqRunThisTurn).toBe(false);
+    // Neither declared successful nor unsuccessful.
     expect(
-      s.log.some((l) =>
-        l.includes(CR.notUnsuccessfulWhenReachedSuccessPhase.number),
+      events.filter(
+        (e) =>
+          e.kind === "declare_run_successful" ||
+          e.kind === "declare_run_unsuccessful",
       ),
-    ).toBe(true);
+    ).toEqual([]);
+    expect(events.filter((e) => e.kind === "end_run")).toEqual([
+      { kind: "end_run", server: "hq", outcome: "neither" },
+    ]);
   });
 
   it("ETR still declares unsuccessful (successful === false)", () => {

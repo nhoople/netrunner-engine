@@ -38,6 +38,15 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
     "If the run got here from (2) or (3), the Runner passes ice.",
     "auto",
     (s) => {
+      // The run ended as the Movement Phase began (the attacked remote
+      // ceased to exist, CR 4.6.8e).
+      if (s.run?.endedTheRun) return "run.closePriorityWindows";
+      // An ability moved the Runner to the outermost ice of a server: the
+      // step is the Approach Ice Phase for that ice (CR 6.2.8b).
+      if (s.run?.approachAfterMove) {
+        s.run.approachAfterMove = false;
+        if (s.run.position !== null) return "run.approachIce";
+      }
       // Decline Sisyphus offer without paying.
       if (s.run?.pendingReencounterIceId && !s.run.reencounterIceId) {
         s.run.pendingReencounterIceId = undefined;
@@ -151,7 +160,9 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
             `Back in the Movement Phase after the forced encounter (CR ${CR.forcedEncounter.number}).`,
           );
         }
-        const pos = runState.position;
+        // The run ended as the Movement Phase began (the attacked remote
+        // ceased to exist, CR 4.6.8e): the Runner passes no ice.
+        const pos = runState.endedTheRun ? null : runState.position;
         if (pos !== null && !afterForcedEncounter && runState.positionVacated) {
           noteEncounterEndIfBrokeEarly(s, "the ice was uninstalled");
           // The Runner passes the position; there is no ice in it to pass
@@ -164,18 +175,28 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
             `The Runner passes a position with no ice (CR ${CR.uninstallIceDuringRun.number}, ${CR.destroyPosition.number}).`,
           );
         }
+        // An ability moved the Runner during the encounter (CR 6.2.8b): the
+        // encounter still ends, so its encounter-end conditions are met
+        // (CR 6.1.3d), but no ice is passed: not the encountered ice, which
+        // is no longer at the Runner's position, and not the ice in the new
+        // position, which is approached next.
+        const movedOff = Boolean(runState.encounter?.endedByMove);
         if (
-          pos !== null &&
+          (pos !== null || movedOff) &&
           !afterForcedEncounter &&
           !runState.positionVacated
         ) {
-          const iceId = s.servers[runState.attackedServerId].ice[pos];
+          const iceId = movedOff
+            ? runState.encounter!.iceId
+            : s.servers[runState.attackedServerId].ice[pos!];
+          const passes = !movedOff;
           if (iceId) {
             const iceAtPosition = s.cards[iceId];
             // Mirāju replaces passing this ice with a move (CR 6.1.3e) when
             // the Runner broke its printed subroutine; a resolved subroutine
             // is not broken (CR 6.5.7a).
             const passReplaced =
+              passes &&
               Boolean(iceAtPosition?.onEncounterEndIfPrintedSubroutineBroken) &&
               Boolean(iceAtPosition?.rezzed) &&
               runState.encounter?.iceId === iceId &&
@@ -190,7 +211,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 `${iceAtPosition?.title ?? "Ice"} is not passed — the encounter-end replacement moved the Runner (CR ${CR.runPhaseAfter.number}).`,
               );
             }
-            if (!passReplaced) {
+            if (passes && !passReplaced) {
               // Count every pass (rezzed, unrezzed, or bypassed → movement).
               runState.passedIceIds = [...(runState.passedIceIds ?? []), iceId];
               passIce(s, iceId);
@@ -209,7 +230,9 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               ];
             }
             const ice = s.cards[iceId];
-            if (!ice.rezzed) {
+            if (!passes) {
+              // Not passed: the pass conditions below are not met.
+            } else if (!ice.rezzed) {
               s.turn.currentRunPassedUnrezzedIceIds = [
                 ...(s.turn.currentRunPassedUnrezzedIceIds ?? []),
                 iceId,
@@ -273,7 +296,11 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 }
               }
             }
-            if ((ice.subtypes ?? []).includes("bioroid") && ice.rezzed) {
+            if (
+              passes &&
+              (ice.subtypes ?? []).includes("bioroid") &&
+              ice.rezzed
+            ) {
               // HB Architects: first pass of rezzed bioroid each turn.
               const idCard = s.cards[s.corp.identityId];
               if (
@@ -498,6 +525,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
             // ability: pending at the next checkpoint whatever else is
             // open (CR 9.3.7c), and "it" is the passed ice (CR 1.2.1).
             if (
+              passes &&
               runState.position === 0 &&
               runState.encounter?.fullyBrokenByRunner &&
               !s.turn.sipaSwapUsedThisTurn
@@ -529,7 +557,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               }
             }
             // Mumbad City Grid: may swap passed ice with another protecting same server.
-            if (!s.pendingChoice) {
+            if (passes && !s.pendingChoice) {
               const server = s.servers[runState.attackedServerId];
               if (
                 server &&
@@ -582,13 +610,13 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               }
             }
             // The Twins: the last rezzed ice passed.
-            if (ice.rezzed && !runState.passReplacedByEncounterEnd) {
+            if (passes && ice.rezzed && !runState.passReplacedByEncounterEnd) {
               s.turn.cotcLastPassedIceId = iceId;
             }
             // Pass ice (CR 6.9.4a): note its hooks for 10.3.1a.
-            noteRunHooks(s, "pass_ice", { iceId, passReplaced });
+            if (passes) noteRunHooks(s, "pass_ice", { iceId, passReplaced });
             // No position more inward than the ice just passed (CR 6.9.4a).
-            if (!passReplaced && runState.passedAllIce) {
+            if (passes && !passReplaced && runState.passedAllIce) {
               meetPassAllIceConditions(s);
             }
           }
@@ -633,6 +661,12 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
     "run.afterMovePaw",
     {
       onResolve: (s) => {
+        // An ability already moved the Runner to the outermost ice of a
+        // server in this phase: they approach it next (CR 6.2.8b).
+        // The flag is cleared each time, so it skips no later move inward.
+        const approach = Boolean(s.run?.approachAfterMove);
+        if (s.run) s.run.approachAfterMove = false;
+        if (approach && s.run?.position !== null) return;
         moveRunnerInward(s);
       },
     },
