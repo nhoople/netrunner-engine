@@ -41,7 +41,7 @@ import type { ZoneId } from "../../src/state/types/shared.js";
 import { identityZone, installRoot } from "../rulings/rulings-helpers.js";
 import { eventsOf } from "../helpers/events.js";
 import { runState } from "../state/run/run-state.js";
-import { newRemote } from "../helpers/setup.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -56,19 +56,18 @@ function put(
   id: string,
   zone: ZoneId,
 ): GameState["cards"][string] {
+  // A card given a server's root is put in that root (CR 4.1.2b, 8.5.16b).
+  const root = /^server:(.+):root$/.exec(zone);
+  if (root) {
+    if (!s.servers[root[1]! as ServerId]) newRemote(s, root[1]! as ServerId);
+    return putCard(s, defId, zone, { id });
+  }
   const card = instantiateCard(defId, id, zone);
   s.cards[id] = card;
   // Ice given a server zone protects that server (CR 6.2.1, 4.6.9a).
   const ice = /^server:(.+):ice$/.exec(zone);
   const server = ice ? s.servers[ice[1]! as ServerId] : undefined;
   if (server && !server.ice.includes(id)) server.ice.push(id);
-  // A card given a server's root is in that root (CR 4.1.2b, 8.5.16b).
-  const root = /^server:(.+):root$/.exec(zone);
-  if (root) {
-    const id_ = root[1]! as ServerId;
-    if (!s.servers[id_]) newRemote(s, id_);
-    if (!s.servers[id_].root.includes(id)) s.servers[id_].root.push(id);
-  }
   return card;
 }
 

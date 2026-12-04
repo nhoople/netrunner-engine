@@ -29,7 +29,7 @@ import type { GameState } from "../../src/state/types/game.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
-import { newRemote } from "../helpers/setup.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -960,18 +960,14 @@ describe("CR examples, chapter 1", () => {
 
   it("trashes both programs Aggressive Secretary chose (CR 1.15.2e.ex1)", () => {
     let s = createInitialState();
-    const ambush = instantiateCard(
-      "aggressive-secretary",
-      "sec-1",
-      "server:remote-1:root",
-    );
+    newRemote(s, "remote-1");
+    const ambush = putCard(s, "aggressive-secretary", "server:remote-1:root", {
+      id: "sec-1",
+    });
     ambush.advancementCounters = 3;
     ambush.rezzed = true;
     const a = instantiateCard("corroder", "prog-a", "runner:installed");
     const b = instantiateCard("femme-fatale", "prog-b", "runner:installed");
-    s.cards["sec-1"] = ambush;
-    newRemote(s, "remote-1");
-    s.servers["remote-1"].root.push("sec-1");
     s.cards["prog-a"] = a;
     s.cards["prog-b"] = b;
     s.runner.installed = ["prog-a", "prog-b"];

@@ -1037,11 +1037,11 @@ describe("CR examples, chapter 10", () => {
     let s = createInitialState();
     const fencer = instantiateCard("fencer-fueno", "fen-1", "runner:installed");
     fencer.hostedCredits = 1;
-    const adrian = instantiateCard("adrian-seis", "adrian-1", "server:hq:root");
+    const adrian = putCard(s, "adrian-seis", "server:hq:root", {
+      id: "adrian-1",
+    });
     adrian.rezzed = true;
     s.cards["fen-1"] = fencer;
-    s.cards["adrian-1"] = adrian;
-    s.servers.hq.root.push("adrian-1");
     s.runner.installed = ["fen-1"];
     s.runner.credits = 0;
     s.corp.credits = 5;
