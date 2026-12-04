@@ -32,6 +32,7 @@ import {
 import type { Action, Effect, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { newRemote } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -76,7 +77,7 @@ function ice(
   rezzed: boolean,
 ) {
   if (!s.servers[serverId]) {
-    s.servers[serverId] = { id: serverId, kind: "remote", ice: [], root: [] };
+    newRemote(s, serverId);
   }
   const card = put(s, defId, id, `server:${serverId}:ice`);
   card.rezzed = rezzed;
@@ -94,7 +95,7 @@ function rooted(
   rezzed: boolean,
 ) {
   if (!s.servers[serverId]) {
-    s.servers[serverId] = { id: serverId, kind: "remote", ice: [], root: [] };
+    newRemote(s, serverId);
     s.nextRemoteNumber = Math.max(s.nextRemoteNumber, 2);
   }
   const card = put(s, defId, id, `server:${serverId}:root`);

@@ -641,7 +641,7 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
     expect(canSwapCards(s, "manta-2", "sun-1")).toBe(false);
   });
 
-  it("an installed card cannot be swapped with a set-aside card, and ice installed on a host is not swapped out of play (CR 8.8.2)", () => {
+  it("an installed card cannot be swapped with a set-aside card (CR 8.8.2)", () => {
     const s = board();
     putCard(s, "ice-wall", "server:hq:ice", { id: "iw-1" });
     putCard(s, "enigma", "corp:set-aside", { id: "en-1" });
@@ -656,7 +656,7 @@ describe("swapCards, each rule it follows (CR 8.8.2, 8.8.4a–d, 6.2.7)", () => 
       { byAbility: true, ignoreInstallCost: true },
     );
     putCard(s, "bran-1-0", "corp:hq", { id: "brn-hq" });
-    expect(canSwapCards(s, "ansel-1", "brn-hq")).toBe(false);
+    expect(swapLocationOf(s, "ansel-1")?.installed).toBe(true);
     // Ice that is hosted but not installed is not installed ice.
     putCard(s, "ice-wall", "server:rd:ice", { id: "host-ice" });
     hostCard(s, "sure-gamble", "host-ice", { id: "hosted-sg" });

@@ -2,7 +2,7 @@
  * Comprehensive Rules examples from chapter 9.
  * Each test plays that example's board.
  */
-import { putCard } from "../helpers/setup.js";
+import { putCard, newRemote } from "../helpers/setup.js";
 import { openAsChoice, identityZone } from "../rulings/rulings-helpers.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -4695,12 +4695,7 @@ describe("CR examples, chapter 9", () => {
     wall.faceup = true;
     s.cards["wall-1"] = wall;
     s.servers.hq.ice = ["wall-1"];
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-1");
     s.run = {
       attackedServerId: "remote-1",
       phase: "success",

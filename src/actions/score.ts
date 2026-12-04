@@ -44,6 +44,7 @@ import {
   fireOnAgendaScoredOrStolen,
 } from "../state/triggers/miscConditionalHooks.js";
 import { fireTdatdOnAgendaAccessedOrScored } from "../effects/access/accessKinds.js";
+import { isInstalled } from "../state/uninstallAndPosition/uninstall.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -78,7 +79,8 @@ export function advanceCard(state: GameState, cardId: string): ApplyResult {
   if (!mayAdvanceInstalledCard(card)) {
     return fail("That card cannot be advanced.", [CR.youCanAdvance]);
   }
-  if (!card.zone.endsWith(":root") && !card.zone.endsWith(":ice")) {
+  // Installed in a server, or onto a host there (CR 8.5.1a).
+  if (!isInstalled(state, cardId)) {
     return fail("Card must be installed to advance.", [CR.advancing]);
   }
   if (state.corp.credits < 1) {
@@ -454,8 +456,9 @@ export function scoreAgendaAction(
   if (
     target.type !== "agenda" ||
     target.side !== "corp" ||
-    !target.zone.startsWith("server:") ||
-    !target.zone.endsWith(":root")
+    // In a server root, or installed onto a card there (CR 8.5.1a).
+    !isInstalled(state, cardId) ||
+    target.zone.endsWith(":ice")
   ) {
     return fail("Only an agenda installed in a server root can be scored.", [
       CR.scoreAgenda,

@@ -10,7 +10,7 @@
  * CR 10.12.2: the Corp chooses the HQ cards a sabotage trashes.
  * Card text wins where it says more (CR 1.2.1).
  */
-import { putCard } from "../../helpers/setup.js";
+import { putCard, newRemote } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -99,7 +99,7 @@ function ice(
   rezzed: boolean,
 ) {
   if (!s.servers[serverId]) {
-    s.servers[serverId] = { id: serverId, kind: "remote", ice: [], root: [] };
+    newRemote(s, serverId);
   }
   const card = put(s, defId, id, `server:${serverId}:ice`);
   card.rezzed = rezzed;

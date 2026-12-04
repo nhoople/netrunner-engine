@@ -2,6 +2,7 @@ import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Expose interrupt helpers (CR 1.21.4). */
 
 import { log } from "../setupAndEnd/createGame.js";
+import { withCorpCardsInstalledOnThem } from "../hostingAndTrash/host.js";
 import { revealCards } from "./reveal.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
@@ -13,7 +14,11 @@ import {
   applyActiveReplacementsAtInterruptOpen,
 } from "../triggers/replacements.js";
 
-/** Installed, unrezzed Corp cards legal as expose targets. */
+/**
+ * Installed, unrezzed Corp cards legal as expose targets (CR 1.21.4),
+ * including those installed onto a host (CR 8.5.1a: an asset on Full
+ * Immersion RecStudio).
+ */
 export function exposeLegalTargets(state: GameState): string[] {
   const out: string[] = [];
   for (const [, server] of Object.entries(state.servers)) {
@@ -23,7 +28,10 @@ export function exposeLegalTargets(state: GameState): string[] {
       return Boolean(card?.rezzed && card.cardsCannotBeExposedThisServer);
     });
     if (blocked) continue;
-    for (const id of [...server.root, ...server.ice]) {
+    for (const id of withCorpCardsInstalledOnThem(state, [
+      ...server.root,
+      ...server.ice,
+    ])) {
       const c = state.cards[id];
       if (!c || c.side !== "corp") continue;
       if (c.rezzed) continue;

@@ -24,6 +24,7 @@ import type { Effect } from "../../../src/effects/ir/effect.js";
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
+import { newRemote } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -78,12 +79,7 @@ function runnerWithSw(): GameState {
 
 function ensureServer(s: GameState, serverId: ServerId): void {
   if (s.servers[serverId]) return;
-  s.servers[serverId] = {
-    id: serverId,
-    kind: "remote",
-    ice: [],
-    root: [],
-  };
+  newRemote(s, serverId);
   const n = Number(serverId.replace("remote-", ""));
   s.nextRemoteNumber = Math.max(s.nextRemoteNumber ?? 1, n + 1);
 }

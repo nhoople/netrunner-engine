@@ -146,14 +146,6 @@ const UNOBSERVED: Record<string, string[]> = {
     "9.5.3a.ex1 legal(decline)",
     "9.5.3a.ex1#b legal(imp)",
   ],
-  // The engine has no Corp install onto Full Immersion RecStudio (area 5).
-  "rulings-sample-3": [
-    "light-the-fire#3 zone(Full Immersion RecStudio)",
-    "light-the-fire#3 zone(PAD Campaign)",
-    "light-the-fire#3 zone(Hostile Takeover)",
-    "light-the-fire#3 accessed",
-    "light-the-fire#3 runner.score",
-  ],
   // Both happen inside one engine step, so nothing can be read between them.
   "rulings-sample-4": ["overclock#1 counters(Overclock,credit)"],
   // The engine gives no state to read these in, or no way to build the position.
@@ -162,13 +154,6 @@ const UNOBSERVED: Record<string, string[]> = {
     "steelskin-scarring#3 zone(Steelskin Scarring)",
     "steelskin-scarring#3 runner.grip",
     "whitespace#2 counters(Overclock,credit)",
-  ],
-  "jnet-rules": [
-    "trash-corp-hosted accessed",
-    "trash-corp-hosted zone(Director Haas)",
-    "trash-corp-hosted runner.score",
-    "trash-corp-hosted runner.credits",
-    "trash-corp-hosted corp.clicks",
   ],
 };
 

@@ -24,6 +24,7 @@ import {
 import type { Action, GameState } from "../../../src/index.js";
 import { passIdle } from "../../../src/demo/passIdle.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
+import { newRemote } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -49,7 +50,7 @@ function runnerTurn(): GameState {
 }
 
 function remote(s: GameState, serverId: ServerId): void {
-  s.servers[serverId] = { id: serverId, kind: "remote", ice: [], root: [] };
+  newRemote(s, serverId);
 }
 
 function inRoot(

@@ -17,6 +17,7 @@ import {
 import type { GameState } from "../../../src/state/types/game.js";
 import type { Primitive } from "../../../src/effects/ir/primitive.js";
 import { runState } from "../run/run-state.js";
+import { newRemote } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -31,7 +32,7 @@ function table(): GameState {
   s.corp.credits = 30;
   s.corp.hand = [];
   s.corp.discardPile = [];
-  s.servers["remote-1"] = { id: "remote-1", kind: "remote", ice: [], root: [] };
+  newRemote(s, "remote-1");
   for (const id of ["outer", "inner"]) {
     const ice = instantiateCard("ice-wall", id, "server:remote-1:ice");
     ice.rezzed = true;

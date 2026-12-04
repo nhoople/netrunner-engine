@@ -287,6 +287,36 @@ export function noteIceUninstalled(state: GameState, cardId: string): void {
 }
 
 /**
+ * Put ice in a new position at `index` of `serverId`'s ice, for an install
+ * whose text names a position other than outermost ("directly inward from
+ * this ice", CR 8.5.2d). Ice placed outward of the Runner moves their
+ * position one index inward in the list, and the Runner keeps their
+ * position (CR 6.2.6a). When the Runner's position no longer holds ice
+ * (CR 6.2.4), ice placed at its index is inward of it, so it is the next
+ * position the Runner moves to (CR 6.9.4d).
+ */
+export function addIceAt(
+  state: GameState,
+  serverId: ServerId,
+  cardId: string,
+  index: number,
+): void {
+  if (!moveCard(state, cardId, `server:${serverId}:ice`, { index })) return;
+  const run = state.run;
+  if (
+    !run ||
+    positionServerId(run) !== serverId ||
+    typeof run.position !== "number"
+  ) {
+    return;
+  }
+  const at = state.servers[serverId]!.ice.indexOf(cardId);
+  if (at < run.position || (at === run.position && !run.positionVacated)) {
+    run.position += 1;
+  }
+}
+
+/**
  * Put ice in a new outermost position protecting `serverId`, where an
  * install or move goes unless its text says otherwise (CR 6.2.2a). The
  * Runner keeps their position (CR 6.2.6a).

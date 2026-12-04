@@ -1,8 +1,12 @@
-import { corpInstallDestinationRefusal } from "../actions/installCorp.js";
+import {
+  corpHostRefusal,
+  corpInstallDestinationRefusal,
+  likeCardsAtDestination,
+} from "../state/install/installCorp.js";
 import type { Action } from "../state/types/actions.js";
+import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 import type { GameState } from "../state/types/game.js";
 import type { Server, ServerId } from "../state/types/servers.js";
-import { likeCardsAtDestination } from "../actions/installCorp.js";
 import {
   actionMeetsFirstClickMust,
   firstClickMustIsActive,
@@ -468,6 +472,19 @@ function addClickActions(
               actions.push({ type: "basic_install", cardId: id, destination });
               offerTrashFirst(destination);
             }
+            // Onto a host whose ability allows it (CR 8.5.1a): Full
+            // Immersion RecStudio.
+            for (const hostId of Object.keys(state.cards)) {
+              if (!state.cards[hostId]?.hostAssetsOrAgendas) continue;
+              if (corpHostRefusal(state, card, hostId)) continue;
+              const onHost = { kind: "host_card", hostId } as const;
+              if (corpInstallDestinationRefusal(state, card, onHost)) continue;
+              actions.push({
+                type: "basic_install",
+                cardId: id,
+                destination: onHost,
+              });
+            }
           }
           if (card.type === "upgrade") {
             actions.push({
@@ -610,7 +627,11 @@ function addClickActions(
             }
             advanceThisServerRecurring += c.recurringCredits ?? 0;
           }
-          for (const id of [...server.root, ...server.ice]) {
+          // A card installed onto a root card can be advanced too (CR 8.5.1a).
+          for (const id of [
+            ...withCorpCardsInstalledOnThem(state, server.root),
+            ...server.ice,
+          ]) {
             const card = state.cards[id];
             if (!card || !mayAdvanceInstalledCard(card)) continue;
             const recurring =
@@ -1074,7 +1095,8 @@ export function addFreeScoreCandidates(
     corpMayScore(state.timingKey)
   ) {
     for (const server of listServers(state)) {
-      for (const id of server.root) {
+      // An agenda installed onto a root card is scored too (CR 8.5.1a).
+      for (const id of withCorpCardsInstalledOnThem(state, server.root)) {
         if (scoreAgendaBlockedByCannot(state, id)) continue;
         if (canScoreAgenda(state, state.cards[id])) {
           if (

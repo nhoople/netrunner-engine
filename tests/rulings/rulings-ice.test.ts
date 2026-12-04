@@ -479,12 +479,9 @@ describe("Brân 1.0", () => {
     return drive(s, (x) => optionIds(x).includes("bran:iw-new"));
   }
 
-  // Filed under area 5: Brân's install offers only "decline" or the ice to
-  // install inward; the Corp is never offered to trash ice protecting the
-  // server, Brân included, as installing ice allows (CR 8.5.7).
-  it.skip("Brân 1.0: the Corp may trash Brân while installing; the encounter ends and the Runner's next position is the new ice (ruling 1; filed, area 5, CR 8.5.7: no trash is offered during the install)", () => {
+  it("Brân 1.0: the Corp may trash Brân while installing; the encounter ends and the Runner's next position is the new ice (ruling 1; CR 8.5.6b, 8.5.10)", () => {
     let s = bran([]);
-    s = pick(s, "bran:iw-new");
+    s = pick(s, "bran-trash:iw-new");
     expect(optionIds(s).some((id) => id.includes("bran-1"))).toBe(true);
     s = pick(s, "bran-1");
     expect(s.corp.discardPile).toContain("bran-1");

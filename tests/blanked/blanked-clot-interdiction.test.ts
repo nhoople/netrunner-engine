@@ -15,7 +15,7 @@ import { heliamphoraHostInsteadAvailable } from "../../src/actions/access.js";
 import {
   corpGainsCreditsOnCreateServerTotal,
   corpLosesCreditsOnCreateServerTotal,
-} from "../../src/actions/installCorp.js";
+} from "../../src/state/install/installCorp.js";
 import {
   hernandoIceRezSurcharge,
   interdictionBlocksNonIceRez,

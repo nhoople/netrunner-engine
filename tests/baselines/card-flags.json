@@ -581,11 +581,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
+          "site": "src/state/install/installCorp.ts#installCostAt",
           "kinds": []
         }
       ],
@@ -1489,7 +1489,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezInstalledIgnoringCosts",
+          "site": "src/state/install/installCorp.ts#rezInstalledIgnoringCosts",
           "kinds": []
         }
       ],
@@ -3162,11 +3162,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#corpLosesCreditsOnCreateServerTotal",
+          "site": "src/state/install/installCorp.ts#corpCreatedRemote",
           "kinds": []
         },
         {
-          "site": "src/actions/installCorp.ts#createRemote",
+          "site": "src/state/install/installCorp.ts#corpLosesCreditsOnCreateServerTotal",
           "kinds": []
         }
       ],
@@ -3752,7 +3752,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#createRemote",
+          "site": "src/state/install/installCorp.ts#corpCreatedRemote",
           "kinds": []
         }
       ],
@@ -4821,11 +4821,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#corpGainsCreditsOnCreateServerTotal",
+          "site": "src/state/install/installCorp.ts#corpCreatedRemote",
           "kinds": []
         },
         {
-          "site": "src/actions/installCorp.ts#createRemote",
+          "site": "src/state/install/installCorp.ts#corpGainsCreditsOnCreateServerTotal",
           "kinds": []
         }
       ],
@@ -5627,6 +5627,10 @@
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#hostLimitReason",
           "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#corpHostRefusal",
+          "kinds": []
         }
       ],
       "kinds": []
@@ -5644,7 +5648,15 @@
       ],
       "readers": [
         {
+          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "kinds": []
+        },
+        {
           "site": "src/state/cardFlags/cardDeclarations.ts#hostLimitReason",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#corpHostRefusal",
           "kinds": []
         }
       ],
@@ -5945,10 +5957,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezInstalledIgnoringCosts",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/corpInstallFromArchivesAndRdKinds.ts#applyCorpInstallFromArchivesAndRdKinds",
           "kinds": []
         },
@@ -5998,6 +6006,10 @@
         },
         {
           "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#rezInstalledIgnoringCosts",
           "kinds": []
         }
       ],
@@ -6240,11 +6252,15 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installCorp.ts#corpHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#installSteps",
           "kinds": []
         },
         {
@@ -6386,11 +6402,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
+          "site": "src/state/install/installCorp.ts#installCostAt",
           "kinds": []
         }
       ],
@@ -6932,11 +6948,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
+          "site": "src/state/install/installCorp.ts#installCostAt",
           "kinds": []
         }
       ],
@@ -7275,11 +7291,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts#applyCorpInstallThenRezOrAdvanceKinds",
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts#applyCorpInstallThenRezOrAdvanceKinds",
+          "site": "src/state/install/installCorp.ts#installsFaceup",
           "kinds": []
         }
       ],
@@ -7488,11 +7504,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#corpInstallDestinationRefusal",
+          "site": "src/state/install/installCorp.ts#corpInstallDestinationRefusal",
           "kinds": []
         },
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/state/install/installCorp.ts#installSteps",
           "kinds": []
         },
         {
@@ -7711,7 +7727,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#trashExistingRegions",
+          "site": "src/state/install/installCorp.ts#trashExistingRegions",
           "kinds": []
         },
         {
@@ -8053,6 +8069,10 @@
         {
           "site": "src/legality/candidatePending.ts#collectPendingCandidates",
           "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#corpHostRefusal",
+          "kinds": []
         }
       ],
       "kinds": []
@@ -8132,11 +8152,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#canCreateAnotherRemote",
+          "site": "src/legality/checkpointRules.ts#activeRemoteLimit",
           "kinds": []
         },
         {
-          "site": "src/legality/checkpointRules.ts#activeRemoteLimit",
+          "site": "src/state/install/installCorp.ts#canCreateAnotherRemote",
           "kinds": []
         }
       ],
@@ -8352,11 +8372,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#amazonIndustrialZoneDiscount",
+          "site": "src/state/install/installCorp.ts#amazonIndustrialZoneDiscount",
           "kinds": []
         },
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/state/install/installCorp.ts#offerAmazonIndustrialZoneRez",
           "kinds": []
         }
       ],
@@ -8375,7 +8395,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/state/install/installCorp.ts#installsFaceup",
           "kinds": []
         }
       ],
@@ -10172,7 +10192,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#noteRunnerOnCorpRemoteServerCreated",
+          "site": "src/state/install/installCorp.ts#corpCreatedRemote",
           "kinds": []
         }
       ],
@@ -12031,11 +12051,11 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/effects/install/corpInstall.ts#applyCorpInstallPrimitive",
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpInstall.ts#applyCorpInstallPrimitive",
+          "site": "src/state/install/installCorp.ts#installSteps",
           "kinds": []
         },
         {
@@ -16206,10 +16226,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezInstalledIgnoringCosts",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/corpInstallFromArchivesAndRdKinds.ts#applyCorpInstallFromArchivesAndRdKinds",
           "kinds": []
         },
@@ -16263,6 +16279,10 @@
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#resolveDeclaration",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#rezInstalledIgnoringCosts",
           "kinds": []
         },
         {
@@ -16639,7 +16659,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#corpInstallDestinationRefusal",
+          "site": "src/state/install/installCorp.ts#corpInstallDestinationRefusal",
           "kinds": []
         },
         {
@@ -16879,7 +16899,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezAfterInstall",
+          "site": "src/state/install/installCorp.ts#rezAfterInstall",
           "kinds": []
         }
       ],
@@ -16910,7 +16930,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezAfterInstall",
+          "site": "src/state/install/installCorp.ts#rezAfterInstall",
           "kinds": []
         }
       ],
@@ -16949,14 +16969,14 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezAfterInstall",
-          "kinds": []
-        },
-        {
           "site": "src/effects/rez/rezKinds.ts#applyRezKinds",
           "kinds": [
             "move_unrezzed_ice_to_hq"
           ]
+        },
+        {
+          "site": "src/state/install/installCorp.ts#rezAfterInstall",
+          "kinds": []
         }
       ],
       "kinds": [
@@ -17034,10 +17054,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
-          "kinds": []
-        },
-        {
           "site": "src/actions/rez.ts#rezAsset",
           "kinds": []
         },
@@ -17109,6 +17125,10 @@
         },
         {
           "site": "src/state/hostingAndTrash/trash.ts#trashCorpCard",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#offerAmazonIndustrialZoneRez",
           "kinds": []
         },
         {
@@ -18132,10 +18152,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
-          "kinds": []
-        },
-        {
           "site": "src/actions/installRunner.ts#installRunner",
           "kinds": []
         },
@@ -18461,6 +18477,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/hostingAndTrash/host.ts#withCorpCardsInstalledOnThem.add",
+          "kinds": []
+        },
+        {
           "site": "src/state/hostingAndTrash/trash.ts#controllerOf",
           "kinds": []
         },
@@ -18482,6 +18502,14 @@
         },
         {
           "site": "src/state/hostingAndTrash/trashHooks.ts#purgeVirusCounters",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#corpHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#installSteps",
           "kinds": []
         },
         {
@@ -18518,6 +18546,10 @@
         },
         {
           "site": "src/state/swap/swap.ts#canOccupy",
+          "kinds": []
+        },
+        {
+          "site": "src/state/swap/swap.ts#linkToHost",
           "kinds": []
         },
         {
@@ -19917,14 +19949,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installCorp.ts#trashExistingRegions",
-          "kinds": []
-        },
-        {
           "site": "src/actions/installRunner.ts#chooseBreakerSubtype",
           "kinds": []
         },
@@ -20426,6 +20450,22 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installCorp.ts#corpHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#installSteps",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#installsFaceup",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#trashExistingRegions",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/programHardwareInstall.ts#noteInstalledThisTurn",
           "kinds": []
         },
@@ -20818,26 +20858,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installCorp.ts#corpInstallDestinationRefusal",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installCorp.ts#createRemote",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installCorp.ts#installCorpInner",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installCorp.ts#noteRunnerOnCorpRemoteServerCreated",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installCorp.ts#trashExistingRegions",
-          "kinds": []
-        },
-        {
           "site": "src/actions/installRunner.ts#chooseBreakerSubtype",
           "kinds": []
         },
@@ -21218,14 +21238,6 @@
         },
         {
           "site": "src/effects/hostingAndTrash/trashTargetsAndHooks.ts#pendingTrashAmong",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezAfterInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezInstalledIgnoringCosts",
           "kinds": []
         },
         {
@@ -22305,6 +22317,38 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installCorp.ts#corpCreatedRemote",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#corpHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#corpInstallDestinationRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#installSteps",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#offerAmazonIndustrialZoneRez",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#rezAfterInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#rezInstalledIgnoringCosts",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#trashExistingRegions",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/programHardwareInstall.ts#fireHardwareInstallOrTrash.consider",
           "kinds": []
         },
@@ -23203,7 +23247,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
+          "site": "src/state/install/installCorp.ts#installSteps",
           "kinds": [
             "trash_self"
           ]
@@ -23613,14 +23657,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installCorp.ts#installCorpInner",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installCorp.ts#likeCardsAtDestination",
-          "kinds": []
-        },
-        {
           "site": "src/actions/installRunner.ts#fireCookbookOnVirusInstall",
           "kinds": []
         },
@@ -23842,14 +23878,6 @@
         },
         {
           "site": "src/effects/install/corpAbilityInstall.ts#destinationFor",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezAfterInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/corpAbilityInstall.ts#rezInstalledIgnoringCosts",
           "kinds": []
         },
         {
@@ -24344,6 +24372,34 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installCorp.ts#corpHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#installCostAt",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#installSteps",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#installsFaceup",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#likeCardsAtDestination",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#rezAfterInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#rezInstalledIgnoringCosts",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/programHardwareInstall.ts#noteAzmariNamedTypeMatch",
           "kinds": []
         },
@@ -24441,10 +24497,6 @@
         },
         {
           "site": "src/state/swap/swap.ts#rootAccepts",
-          "kinds": []
-        },
-        {
-          "site": "src/state/swap/swap.ts#swapLocationOf",
           "kinds": []
         },
         {

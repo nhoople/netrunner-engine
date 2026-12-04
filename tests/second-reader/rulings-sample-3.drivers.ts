@@ -730,32 +730,17 @@ export const drivers: Record<string, Driver> = {
   },
 
   "light-the-fire#3": (r) => {
-    const b = new Board(r, "runner", 5);
-    const [studio] = b.remote("full-immersion-recstudio", true);
-    let refused = "";
-    try {
-      installCorpOnHost(b.s, "pad-campaign", studio);
-    } catch (error) {
-      refused = (error as Error).message;
-    }
-    if (!refused) {
-      throw new Error(
-        "the engine now installs onto Full Immersion RecStudio: build the rest of this position",
-      );
-    }
-    for (const key of [
-      "zone(Full Immersion RecStudio)",
-      "zone(PAD Campaign)",
-      "zone(Hostile Takeover)",
-      "accessed",
-      "runner.score",
-    ]) {
-      r.cannotObserve(
-        key,
-        `${refused} (filed under area 5), so this position cannot be built`,
-      );
-    }
-    r.snap("run", b.s);
+    lightTheFire(r, (b) => {
+      const [studio, server] = b.remote("full-immersion-recstudio", true);
+      for (const defId of ["pad-campaign", "hostile-takeover"]) {
+        const hosted = installCorpOnHost(b.s, defId, studio);
+        b.remember(hosted.id);
+      }
+      b.card(b.s.cards[studio]!.hostedCardIds![0]!).rezzed = true;
+      b.card(b.s.cards[studio]!.hostedCardIds![0]!).faceup = true;
+      b.ice("ice-wall", server, false);
+      return { server };
+    });
   },
 
   "light-the-fire#4": (r) => {

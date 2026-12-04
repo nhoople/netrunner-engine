@@ -2,6 +2,8 @@
  * Primitive kinds for Corp installs from HQ. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { createRemoteServer } from "../../state/install/installCorp.js";
+import { moveCard } from "../../state/zones.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { iceInstallCapRefuses } from "../../state/cardFlags/staticFlags.js";
 import {
@@ -38,12 +40,6 @@ import { addOutermostIce } from "../../state/uninstallAndPosition/runPosition.js
 import { shuffleInPlace } from "../../state/rng.js";
 import { applyCorpInstallFromArchivesAndRdKinds } from "./corpInstallFromArchivesAndRdKinds.js";
 import { applyRunnerHandAndDeckTrashKinds } from "../hostingAndTrash/runnerHandAndDeckTrashKinds.js";
-
-function nextRemoteId(state: EffectCtx["state"]): ServerId {
-  let n = 1;
-  while (state.servers[`remote${n}` as ServerId]) n += 1;
-  return `remote${n}` as ServerId;
-}
 
 export function applyCorpInstallFromHqKinds(
   ctx: EffectCtx,
@@ -218,15 +214,7 @@ export function applyCorpInstallFromHqKinds(
         if (card && state.corp.hand.includes(id)) {
           let serverId: import("../../state/types/servers.js").ServerId;
           if (action.serverId === "__new_remote__") {
-            const remoteNum = state.nextRemoteNumber++;
-            serverId =
-              `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
-            state.servers[serverId] = {
-              id: serverId,
-              kind: "remote",
-              ice: [],
-              root: [],
-            };
+            serverId = createRemoteServer(state).id;
             log(state, `Create ${serverId} for HQ install.`);
           } else {
             serverId =
@@ -862,16 +850,8 @@ export function applyCorpInstallFromHqKinds(
       let remaining = Math.max(0, action.remaining);
       let serverId = action.serverId;
       if (serverId === "__new_remote__" && !action.justInstalledId) {
-        const remoteNum = state.nextRemoteNumber++;
-        const sid =
-          `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
+        const sid = createRemoteServer(state).id;
         serverId = sid;
-        state.servers[sid] = {
-          id: sid,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
         log(state, `Create ${sid} for Fast Break installs.`);
       }
       if (action.justInstalledId) {
@@ -1047,10 +1027,7 @@ export function applyCorpInstallFromHqKinds(
     case "haas_pet_project_setup": {
       const remaining = Math.max(0, action.remaining);
       if (remaining <= 0) return { ok: true };
-      const remoteNum = state.nextRemoteNumber++;
-      const sid =
-        `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
-      state.servers[sid] = { id: sid, kind: "remote", ice: [], root: [] };
+      const sid = createRemoteServer(state).id;
       log(state, `${source.title} — create ${sid} for Pet Project installs.`);
       return applyPrimitive(ctx, {
         kind: "install_haas_pet_project_continue",
@@ -1134,13 +1111,8 @@ export function applyCorpInstallFromHqKinds(
       if (state.corp.credits >= cost) {
         state.corp.credits -= cost;
         removeCardFromCurrentZone(state, action.cardId);
-        const remoteKey = nextRemoteId(state);
-        state.servers[remoteKey] = {
-          id: remoteKey,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        // A new remote server, numbered like every other (CR 8.5.16e).
+        const remoteKey = createRemoteServer(state).id;
         state.servers[remoteKey]!.root.push(action.cardId);
         card.zone = `server:${remoteKey}:root`;
         card.rezzed = true;
@@ -1169,16 +1141,7 @@ export function applyCorpInstallFromHqKinds(
       );
       let targets = [...remotes];
       if (targets.length === 0) {
-        let n = 1;
-        while (state.servers[`remote-${n}` as ServerId]) n += 1;
-        const sid = `remote-${n}` as ServerId;
-        state.servers[sid] = {
-          id: sid,
-          kind: "remote",
-          root: [],
-          ice: [],
-        };
-        targets = [sid];
+        targets = [createRemoteServer(state).id];
       }
       openPendingChoose(state, {
         sourceId,
@@ -1250,23 +1213,7 @@ export function applyCorpInstallFromHqKinds(
       let serverId =
         action.serverId as import("../../state/types/servers.js").ServerId;
       if (action.serverId === "new-remote") {
-        let n = state.nextRemoteNumber ?? 1;
-        while (
-          state.servers[
-            `remote-${n}` as import("../../state/types/servers.js").ServerId
-          ]
-        ) {
-          n += 1;
-        }
-        serverId =
-          `remote-${n}` as import("../../state/types/servers.js").ServerId;
-        state.servers[serverId] = {
-          id: serverId,
-          kind: "remote",
-          root: [],
-          ice: [],
-        };
-        state.nextRemoteNumber = n + 1;
+        serverId = createRemoteServer(state).id;
       }
       const server = state.servers[serverId];
       if (!server) {
@@ -1404,17 +1351,8 @@ export function applyCorpInstallFromHqKinds(
       const cardId = action.cardId;
       if (!cardId || !state.corp.hand.includes(cardId)) return { ok: true };
       const card = state.cards[cardId]!;
-      state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
-      let n = 1;
-      while (state.servers[`remote${n}` as ServerId]) n += 1;
-      const serverId = `remote${n}` as ServerId;
-      state.servers[serverId] = {
-        id: serverId,
-        kind: "remote",
-        root: [cardId],
-        ice: [],
-      };
-      card.zone = `server:${serverId}:root`;
+      const serverId = createRemoteServer(state).id;
+      moveCard(state, cardId, `server:${serverId}:root`);
       card.rezzed = false;
       card.faceup = false;
       card.advancementCounters = card.advancementCounters ?? 0;

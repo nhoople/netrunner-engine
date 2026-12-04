@@ -20,6 +20,7 @@ import type { GameState } from "../../../src/state/types/game.js";
 import { eventsOf } from "../../helpers/events.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { passIdle } from "../../../src/demo/passIdle.js";
+import { newRemote } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -58,7 +59,7 @@ function runOn(
 ): GameState {
   const s = createInitialState();
   if (!s.servers[serverId]) {
-    s.servers[serverId] = { id: serverId, kind: "remote", ice: [], root: [] };
+    newRemote(s, serverId);
   }
   addCard(s, "ice-wall", "a", `server:${serverId}:ice`, true);
   addCard(s, "enigma", "b", `server:${serverId}:ice`, true);

@@ -2,6 +2,7 @@
  * Primitive kinds for Corp installs from Archives and R&D. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { createRemoteServer } from "../../state/install/installCorp.js";
 import { iceInstallCapRefuses } from "../../state/cardFlags/staticFlags.js";
 import { revealCards, lookAtCards } from "../../state/visibility/reveal.js";
 import {
@@ -181,10 +182,7 @@ export function applyCorpInstallFromArchivesAndRdKinds(
         (x) => x !== cardId,
       );
       returnRdLookedToDeckTop(state);
-      const remoteNum = state.nextRemoteNumber++;
-      const sid =
-        `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
-      state.servers[sid] = { id: sid, kind: "remote", ice: [], root: [] };
+      const sid = createRemoteServer(state).id;
       if (card.type === "ice") {
         state.servers[sid].ice.push(cardId);
         card.zone = `server:${sid}:ice`;
@@ -599,15 +597,7 @@ export function applyCorpInstallFromArchivesAndRdKinds(
       let destId = action.serverId as
         import("../../state/types/servers.js").ServerId | "new-remote";
       if (destId === "new-remote") {
-        const remoteNum = state.nextRemoteNumber++;
-        destId =
-          `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
-        state.servers[destId] = {
-          id: destId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        destId = createRemoteServer(state).id;
       }
       const dest = state.servers[destId];
       if (!dest) {

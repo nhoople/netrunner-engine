@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is move.
  * The effect switch in eval.ts dispatches here.
  */
+import { moveCardToRoot } from "../../state/install/installCorp.js";
 import { printsCanBeAdvanced } from "../../state/counters/advanceable.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import {
@@ -262,12 +263,7 @@ export function applyMoveKinds(
           /:root$/,
           "",
         ) as import("../../state/types/servers.js").ServerId;
-      const from = state.servers[fromSid];
-      if (from) {
-        from.root = from.root.filter((id) => id !== sourceId);
-      }
-      dest.root.push(sourceId);
-      source.zone = `server:${destId}:root`;
+      moveCardToRoot(state, sourceId, destId);
       log(state, `Move ${source.title} from ${fromSid} to ${destId} root.`);
       fireOnMovedToServerRoot(state, sourceId);
       return { ok: true };
@@ -369,9 +365,7 @@ export function applyMoveKinds(
           action.serverId as import("../../state/types/servers.js").ServerId
         ];
       if (!from || !to) return { ok: true };
-      from.root = from.root.filter((id) => id !== action.cardId);
-      to.root.push(action.cardId);
-      card.zone = `server:${action.serverId}:root`;
+      moveCardToRoot(state, action.cardId, to.id);
       log(state, `Moved ${card.title} to ${action.serverId} root.`);
       return { ok: true };
     }

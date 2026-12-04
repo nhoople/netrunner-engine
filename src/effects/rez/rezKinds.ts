@@ -23,13 +23,15 @@ import { syncEtrPerPowerCounterSubs } from "../../state/counters/powerCounters.j
 import { CR } from "../../timing/labels.js";
 import { moveIce } from "../../state/uninstallAndPosition/rearrange.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
-import { rezInstalledIgnoringCosts } from "../install/corpAbilityInstall.js";
+import {
+  installCorpCard,
+  rezInstalledIgnoringCosts,
+} from "../../state/install/installCorp.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import type { ServerId } from "../../state/types/servers.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { GameState } from "../../state/types/game.js";
-import { hostCard } from "../../state/hostingAndTrash/host.js";
 import {
   applyContinuousGainedSubs,
   collectTourGuideEtrSubs,
@@ -1656,10 +1658,19 @@ export function applyRezKindsWhenSourceExists(
         log(state, `Worlds Plaza — insufficient credits to rez (${cost}¢).`);
         return { ok: true };
       }
+      // The install is the Corp install procedure, onto Worlds Plaza by
+      // its own ability (CR 8.5.1a, 1.13.6b); the rez follows.
+      const installed = installCorpCard(
+        state,
+        cardId,
+        { kind: "host_card", hostId: sourceId },
+        { byAbility: true, source: "hq", byHostAbility: true },
+      );
+      if (!installed.ok) {
+        log(state, `Worlds Plaza — ${installed.error} Nothing is installed.`);
+        return { ok: true };
+      }
       state.corp.credits -= cost;
-      state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.zone = `hosted:${sourceId}`;
       card.faceup = true;
       card.rezzed = true;
       syncAllTourGuideSubs(state);

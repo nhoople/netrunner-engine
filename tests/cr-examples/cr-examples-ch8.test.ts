@@ -30,6 +30,7 @@ import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
 import { eventsOf } from "../helpers/events.js";
 import { engineIdView } from "../helpers/seatView.js";
+import { newRemote } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -394,7 +395,9 @@ describe("CR examples, chapter 8", () => {
     expect(s.log.some((line) => /reveal Ice Wall/i.test(line))).toBe(false);
     expect(
       s.log.some((line) =>
-        line.includes("Install Ice Wall inward of Brân 1.0"),
+        line.includes(
+          "Corp installs a card from HQ on remote-1 inward of Brân 1.0",
+        ),
       ),
     ).toBe(true);
   });
@@ -990,12 +993,7 @@ describe("CR examples, chapter 8", () => {
       ice: ["tb-1"],
       root: [],
     };
-    s.servers["remote-2"] = {
-      id: "remote-2",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-2");
     s.nextRemoteNumber = 3;
     s.corp.hand = ["pal-1", "pad-1"];
     s.corp.credits = 5;

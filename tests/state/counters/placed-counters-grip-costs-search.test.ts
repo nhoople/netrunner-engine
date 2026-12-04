@@ -38,6 +38,7 @@ import {
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
+import { newRemote } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -80,7 +81,7 @@ function remoteWith(
   serverId: ServerId,
   cards: Array<[string, string]>,
 ): void {
-  s.servers[serverId] = { id: serverId, kind: "remote", ice: [], root: [] };
+  newRemote(s, serverId);
   for (const [defId, id] of cards) {
     const card = put(s, defId, id, `server:${serverId}:root`);
     card.rezzed = true;

@@ -111,7 +111,8 @@ import type { Server } from "../state/types/servers.js";
 import type { Side } from "../state/types/shared.js";
 import { CR } from "../timing/labels.js";
 import { resumePendingStoredConditionals } from "../state/triggers/storedTriggers.js";
-import { installCorp, likeCardsAtDestination } from "./installCorp.js";
+import { installCorp } from "./installCorp.js";
+import { likeCardsAtDestination } from "../state/install/installCorp.js";
 import { installRunner } from "./installRunner.js";
 import {
   advanceRunUntilStop,

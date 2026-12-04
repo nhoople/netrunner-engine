@@ -373,10 +373,7 @@ describe("scoring (CR 1.17.3a)", () => {
 
 describe("hosted Corp cards (CR 1.13, 8.2.5)", () => {
   // jnet: game.core.rules-test/trash-corp-hosted
-  // Engine bug, filed under area 5 (Corp install): CR 1.13.6a makes Full
-  // Immersion RecStudio an install destination for assets, but the engine
-  // offers no Corp install onto a host card, so the board cannot be built.
-  it.skip("trashing Director Haas hosted on Worlds Plaza, itself hosted on Full Immersion RecStudio, takes away the Corp's extra click (CR 9.1.7; filed, area 5)", () => {
+  it("trashing Director Haas hosted on Worlds Plaza, itself hosted on Full Immersion RecStudio, takes away the Corp's extra click (CR 9.1.7, 8.5.1a)", () => {
     let s = board({
       corpHand: ["Full Immersion RecStudio", "Worlds Plaza", "Director Haas"],
       corpCredits: 20,

@@ -53,6 +53,7 @@ import type { PaidAbilityWindow } from "../state/types/abilities.js";
 import type { TimingStepDef } from "../timing/graph.js";
 import { hasAbilityFlag, threatValue } from "../effects/abilityRecord.js";
 import { applyTakes } from "./trial.js";
+import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 
 function listServers(state: GameState): Server[] {
   return Object.values(state.servers);
@@ -560,8 +561,9 @@ export function addPaidWindowCandidates(
             ? [state.servers[state.run.attackedServerId]]
             : listServers(state);
         for (const server of servers) {
-          for (const id of server.root) {
-            const card = state.cards[id];
+          // A card installed onto a root card is in that root (CR 1.13.12).
+          for (const id of withCorpCardsInstalledOnThem(state, server.root)) {
+            const card = state.cards[id]!;
             if (
               mode === "window" &&
               corpMayRez(state.timingKey) &&

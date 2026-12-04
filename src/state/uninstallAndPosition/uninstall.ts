@@ -99,13 +99,26 @@ export interface UninstallOptions {
 
 /**
  * The card is installed: protecting a server or in its root (CR 4.6.9a),
- * or in the Runner's rig.
+ * in the Runner's rig, or a Corp card installed onto a host that is itself
+ * installed (CR 8.5.1a: Awakening Center's ice, Full Immersion RecStudio's
+ * assets, and a host chain such as Director Haas on Worlds Plaza on Full
+ * Immersion RecStudio).
  */
 export function isInstalled(state: GameState, cardId: string): boolean {
-  if (state.runner.installed.includes(cardId)) return true;
-  return Object.values(state.servers).some(
-    (server) => server.ice.includes(cardId) || server.root.includes(cardId),
-  );
+  let id = cardId;
+  // A host chain is short; the bound only stops a malformed cycle.
+  for (let depth = 0; depth < 8; depth++) {
+    if (state.runner.installed.includes(id)) return true;
+    const inServer = Object.values(state.servers).some(
+      (server) => server.ice.includes(id) || server.root.includes(id),
+    );
+    if (inServer) return true;
+    const card = state.cards[id];
+    if (!card?.installedOnHost || !card.hostId) return false;
+    if (card.zone !== `hosted:${card.hostId}`) return false;
+    id = card.hostId;
+  }
+  return false;
 }
 
 /**

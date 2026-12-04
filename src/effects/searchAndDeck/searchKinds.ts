@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is search.
  * The effect switch in eval.ts dispatches here.
  */
+import { createRemoteServer } from "../../state/install/installCorp.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -1411,10 +1412,7 @@ export function applySearchKinds(
       }
       state.corp.deck.splice(deckIdx, 1);
       shuffleCorpRdAfterSearch(state);
-      const remoteNum = state.nextRemoteNumber++;
-      const sid =
-        `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
-      state.servers[sid] = { id: sid, kind: "remote", ice: [], root: [] };
+      const sid = createRemoteServer(state).id;
       if (card.type === "ice") {
         state.servers[sid].ice.push(cardId);
         card.zone = `server:${sid}:ice`;

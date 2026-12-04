@@ -41,6 +41,7 @@ import type { ZoneId } from "../../src/state/types/shared.js";
 import { identityZone, installRoot } from "../rulings/rulings-helpers.js";
 import { eventsOf } from "../helpers/events.js";
 import { runState } from "../state/run/run-state.js";
+import { newRemote } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -5771,12 +5772,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "priority-construction", "pc-1", "corp:play-area");
     put(s, "ice-wall", "iw-1", "corp:hq");
     s.corp.hand = ["iw-1"];
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-1");
     runKind(
       s,
       "pc-1",

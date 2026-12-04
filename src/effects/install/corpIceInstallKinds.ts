@@ -2,6 +2,10 @@
  * Primitive kinds for Corp ice installs. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
+import {
+  createRemoteServer,
+  installCorpCard,
+} from "../../state/install/installCorp.js";
 import { iceInstallCapRefuses } from "../../state/cardFlags/staticFlags.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import {
@@ -17,6 +21,7 @@ import { fireIceRezDuringRunHooks } from "../rez/rezDuringRunHooks.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
+import { chooseCards } from "../triggers/chooseCards.js";
 import { serverIdForIce } from "../../cards/stubs.js";
 import {
   corpInstallCost,
@@ -81,15 +86,15 @@ export function applyCorpIceInstallKinds(
     case "install_ice_inward_free": {
       // Brân 1.0: "You may install 1 piece of ice from HQ or Archives
       // directly inward from this ice, ignoring all costs." The Corp
-      // chooses the ice (or declines).
+      // chooses the ice (or declines), and may first trash ice already
+      // protecting the server, this one included (CR 8.5.6b).
       if (!state.run || source.type !== "ice") {
         log(state, `Install ice inward — not during encounter of ice.`);
         return { ok: true };
       }
       const serverId = state.run.attackedServerId;
       const server = state.servers[serverId];
-      const pos = server.ice.indexOf(sourceId);
-      if (pos < 0) {
+      if (!server?.ice.includes(sourceId)) {
         log(
           state,
           `Install ice inward — source not protecting attacked server.`,
@@ -114,33 +119,61 @@ export function applyCorpIceInstallKinds(
               label: "Decline",
               effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
             },
-            ...candidates.map((id) => ({
-              id: `bran:${id}`,
-              label: `Install ${state.cards[id]!.title} inward`,
-              effect: fx.do({ kind: "install_ice_inward_free", cardId: id }),
-            })),
+            ...candidates.flatMap((id) => [
+              {
+                id: `bran:${id}`,
+                label: `Install ${state.cards[id]!.title} inward`,
+                effect: fx.do({ kind: "install_ice_inward_free", cardId: id }),
+              },
+              {
+                id: `bran-trash:${id}`,
+                label: `Install ${state.cards[id]!.title} inward, trashing ice protecting this server first`,
+                effect: fx.do({
+                  kind: "install_ice_inward_free",
+                  cardId: id,
+                  trashFirst: true,
+                }),
+              },
+            ]),
           ],
         });
         return { ok: true };
       }
       if (!candidates.includes(chosen)) return { ok: true };
       if (iceInstallCapRefuses(state, state.cards[chosen])) return { ok: true };
-      const iceFromHq = chosen;
-      state.corp.hand = state.corp.hand.filter((id) => id !== iceFromHq);
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== iceFromHq,
-      );
-      const card = state.cards[iceFromHq];
-      // Insert immediately inward (higher index) of source.
-      server.ice.splice(pos + 1, 0, iceFromHq);
-      card.zone = `server:${serverId}:ice`;
-      card.rezzed = false;
-      card.faceup = false;
-      card.advancementCounters = card.advancementCounters ?? 0;
-      log(
+      if (action.trashFirst && !action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: [...server.ice],
+            count: server.ice.length,
+            upTo: true,
+            purpose: "resume",
+            label: "trash before installing",
+            resume: { ...action },
+          }),
+        );
+      }
+      const result = installCorpCard(
         state,
-        `Install ${card.title} inward of ${source.title} on ${serverId} (ignoring costs).`,
+        chosen,
+        { kind: "protect", serverId },
+        {
+          byAbility: true,
+          source: state.corp.hand.includes(chosen) ? "hq" : "archives",
+          costMode: "ignore",
+          inwardOf: sourceId,
+          trashFirstIds: action.cardIds ?? [],
+          sourceCardId: sourceId,
+        },
       );
+      if (!result.ok) {
+        log(
+          state,
+          `Install ice inward — ${result.error} Nothing is installed.`,
+        );
+      }
       return { ok: true };
     }
 
@@ -161,15 +194,7 @@ export function applyCorpIceInstallKinds(
       let serverId =
         action.serverId as import("../../state/types/servers.js").ServerId;
       if (action.serverId === "__new_remote__") {
-        const remoteNum = state.nextRemoteNumber++;
-        serverId =
-          `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
-        state.servers[serverId] = {
-          id: serverId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        serverId = createRemoteServer(state).id;
       }
       const dest = state.servers[serverId];
       if (!dest) {
@@ -258,16 +283,7 @@ export function applyCorpIceInstallKinds(
       const card = state.cards[cardId];
       let serverId = action.serverId;
       if (serverId === "__new_remote__") {
-        const remoteNum = state.nextRemoteNumber++;
-        serverId = `remote-${remoteNum}`;
-        state.servers[
-          serverId as import("../../state/types/servers.js").ServerId
-        ] = {
-          id: serverId as import("../../state/types/servers.js").ServerId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        serverId = createRemoteServer(state).id;
         log(state, `Create ${serverId} for NEXT Design ice install.`);
       }
       if (card && state.corp.hand.includes(cardId)) {
@@ -571,15 +587,7 @@ export function applyCorpIceInstallKinds(
       let serverId =
         action.serverId as import("../../state/types/servers.js").ServerId;
       if (action.serverId === "new-remote") {
-        const remoteNum = state.nextRemoteNumber++;
-        serverId =
-          `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
-        state.servers[serverId] = {
-          id: serverId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        serverId = createRemoteServer(state).id;
       }
       const server = state.servers[serverId];
       if (!server) {

@@ -75,6 +75,7 @@ import {
 import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { newRemote } from "../helpers/setup.js";
 
 describe("midnight-sun", () => {
   describe("midnight-sun-add-power-counter", () => {
@@ -394,12 +395,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remoteId = "remote-1" as ServerId;
-        s.servers[remoteId] = {
-          id: remoteId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, remoteId);
 
         const an = instantiateCard("anemone", "an-1", `server:${remoteId}:ice`);
         an.unsupported = [];
@@ -520,7 +516,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const ice = instantiateCard(
           "ice-wall",
           "ice-1",
@@ -611,7 +607,7 @@ describe("midnight-sun", () => {
         s.corp.clicks = 2;
         s.corp.credits = 20;
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const agenda = instantiateCard(
           "hostile-takeover",
           "ag-1",
@@ -654,7 +650,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const agenda = instantiateCard(
           "hostile-takeover",
           "ag-2",
@@ -1095,7 +1091,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const agenda = instantiateCard(
           "blood-in-the-water",
           "bitw-1",
@@ -1121,7 +1117,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const agenda = instantiateCard(
           "blood-in-the-water",
           "bitw-1",
@@ -1688,7 +1684,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const card = instantiateCard(
           "chekist-scion",
           "chek-1",
@@ -1712,7 +1708,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const card = instantiateCard(
           "chekist-scion",
           "chek-1",
@@ -2075,12 +2071,7 @@ describe("midnight-sun", () => {
       }
       if (opts.rezzedAsset) {
         const remote2 = "remote-2" as ServerId;
-        s.servers[remote2] = {
-          id: remote2,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, remote2);
         const asset = instantiateCard(
           "pad-campaign",
           "asset-1",
@@ -2836,12 +2827,7 @@ describe("midnight-sun", () => {
       s = structuredClone(s);
 
       const remoteId = "remote-1" as ServerId;
-      s.servers[remoteId] = {
-        id: remoteId,
-        kind: "remote",
-        ice: [],
-        root: [],
-      };
+      newRemote(s, remoteId);
 
       const hakarl = instantiateCard(
         "hakarl-1-0",
@@ -2856,12 +2842,7 @@ describe("midnight-sun", () => {
 
       if (opts?.otherRezzed !== false) {
         const otherServer = "remote-2" as ServerId;
-        s.servers[otherServer] = {
-          id: otherServer,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, otherServer);
         const other = instantiateCard(
           "pad-campaign",
           "other-1",
@@ -2977,8 +2958,8 @@ describe("midnight-sun", () => {
         s = structuredClone(s);
         const remoteA = "remote-1" as ServerId;
         const remoteB = "remote-2" as ServerId;
-        s.servers[remoteA] = { id: remoteA, kind: "remote", ice: [], root: [] };
-        s.servers[remoteB] = { id: remoteB, kind: "remote", ice: [], root: [] };
+        newRemote(s, remoteA);
+        newRemote(s, remoteB);
 
         const hakarl = instantiateCard(
           "hakarl-1-0",
@@ -3034,12 +3015,7 @@ describe("midnight-sun", () => {
         let s = setup.s;
         const remoteId = setup.remoteId;
         const otherServer = "remote-2" as ServerId;
-        s.servers[otherServer] = {
-          id: otherServer,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, otherServer);
         const wall = instantiateCard(
           "ice-wall",
           "wall-1",
@@ -3961,12 +3937,7 @@ describe("midnight-sun", () => {
       s = structuredClone(s);
 
       const remoteId = "remote-1";
-      s.servers[remoteId] = {
-        id: remoteId,
-        kind: "remote",
-        ice: [],
-        root: [],
-      };
+      newRemote(s, remoteId);
 
       if (opts?.withIce) {
         const ice = instantiateCard("tithe", "ice-1", `server:${remoteId}:ice`);
@@ -4613,12 +4584,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remoteId = "remote-1" as ServerId;
-        s.servers[remoteId] = {
-          id: remoteId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, remoteId);
 
         const mest = instantiateCard(
           "mestnichestvo",
@@ -5278,12 +5244,7 @@ describe("midnight-sun", () => {
         };
         const remote = s.servers["remote-1"];
         if (!remote) {
-          s.servers["remote-1"] = {
-            id: "remote-1",
-            kind: "remote",
-            ice: [],
-            root: [],
-          };
+          newRemote(s, "remote-1");
           s.nextRemoteNumber = Math.max(s.nextRemoteNumber, 2);
         }
         const asset = instantiateCard(
@@ -6072,7 +6033,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const drago = instantiateCard(
           "drago-ivanov",
           "drago-1",
@@ -6221,7 +6182,7 @@ describe("midnight-sun", () => {
         id.unsupported = [];
 
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const asset = instantiateCard(
           "pad-campaign",
           "adv-1",
@@ -6322,12 +6283,7 @@ describe("midnight-sun", () => {
       let s = createInitialState();
       s = structuredClone(s);
       const remoteId = "remote-1" as ServerId;
-      s.servers[remoteId] = {
-        id: remoteId,
-        kind: "remote",
-        ice: [],
-        root: [],
-      };
+      newRemote(s, remoteId);
       const card = instantiateCard(
         defId,
         instanceId,
@@ -6359,12 +6315,7 @@ describe("midnight-sun", () => {
         });
         let s = base;
         const otherRemote = "remote-2" as ServerId;
-        s.servers[otherRemote] = {
-          id: otherRemote,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, otherRemote);
         const other = instantiateCard(
           "pad-campaign",
           "pad-1",
@@ -6415,12 +6366,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remoteId = "remote-1" as ServerId;
-        s.servers[remoteId] = {
-          id: remoteId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, remoteId);
         const pad = instantiateCard(
           "pad-campaign",
           "pad-1",
@@ -6456,12 +6402,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remoteId = "remote-1" as ServerId;
-        s.servers[remoteId] = {
-          id: remoteId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, remoteId);
         const stavka = instantiateCard(
           "stavka",
           "stavka-1",
@@ -6520,12 +6461,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remoteId = "remote-1" as ServerId;
-        s.servers[remoteId] = {
-          id: remoteId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, remoteId);
         const ice = instantiateCard(
           "ice-wall",
           "iw-1",
@@ -6907,12 +6843,7 @@ describe("midnight-sun", () => {
       let s = createInitialState();
       s = structuredClone(s);
       const remoteId = "remote-1" as ServerId;
-      s.servers[remoteId] = {
-        id: remoteId,
-        kind: "remote",
-        ice: [],
-        root: [],
-      };
+      newRemote(s, remoteId);
       const card = instantiateCard(
         "ubiquitous-vig",
         "vig-1",
@@ -7030,8 +6961,8 @@ describe("midnight-sun", () => {
         s = structuredClone(s);
         const remote1 = "remote-1" as ServerId;
         const remote2 = "remote-2" as ServerId;
-        s.servers[remote1] = { id: remote1, kind: "remote", ice: [], root: [] };
-        s.servers[remote2] = { id: remote2, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote1);
+        newRemote(s, remote2);
 
         const plain = instantiateCard(
           "pad-campaign",
@@ -7079,12 +7010,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remoteId = "remote-1" as ServerId;
-        s.servers[remoteId] = {
-          id: remoteId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, remoteId);
 
         const vas = instantiateCard(
           "vasilisa",
@@ -7414,7 +7340,7 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const vlad = instantiateCard(
           "vladisibirsk-city-grid",
           "vlad-1",
@@ -7432,7 +7358,7 @@ describe("midnight-sun", () => {
         s.cards["ag-1"] = agenda;
         // Other server agenda should not receive advancement counters.
         const remote2 = "remote-2" as ServerId;
-        s.servers[remote2] = { id: remote2, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote2);
         const other = instantiateCard(
           "hostile-takeover",
           "ag-2",
@@ -7472,7 +7398,7 @@ describe("midnight-sun", () => {
       function vladState(counters: number) {
         const s = structuredClone(createInitialState());
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const vlad = instantiateCard(
           "vladisibirsk-city-grid",
           "vlad-1",

@@ -76,6 +76,7 @@ import {
   placeMark,
 } from "../../src/state/keywordsAndCredits/keywords.js";
 import { passIdle } from "../../src/demo/passIdle.js";
+import { newRemote } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -1994,12 +1995,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
 
   it("offers Political Dealings in that window, before the agenda enters HQ (CR 10.3.2)", () => {
     let s = createInitialState();
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-1");
     const dealings = instantiateCard(
       "political-dealings",
       "pd-1",
@@ -2043,12 +2039,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
 
   it("checkpoints before each player receives priority (CR 10.3.3, 9.2.4e)", () => {
     let s = createInitialState();
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-1");
     const pad = instantiateCard(
       "pad-campaign",
       "pad-1",
@@ -2680,12 +2671,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s = must(s, { type: "pass_window" });
     s = must(s, { type: "pass_window" });
     s = must(s, { type: "pass_window" });
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-1");
     s = must(s, { type: "basic_gain_credit" });
     expect(s.servers["remote-1"]).toBeUndefined();
     expect(s.log.join("\n")).toContain(
@@ -2695,12 +2681,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
 
   it("ends a run on a remote that ceased to exist, and waits for an open paid ability window (CR 4.6.8e)", () => {
     const ended = createInitialState();
-    ended.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(ended, "remote-1");
     ended.run = {
       attackedServerId: "remote-1",
       phase: "movement",
@@ -2726,12 +2707,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     expect(ended.run!.successful).toBeNull();
 
     const waiting = createInitialState();
-    waiting.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(waiting, "remote-1");
     waiting.run = {
       attackedServerId: "remote-1",
       phase: "movement",
@@ -3124,12 +3100,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
 
   it("checkpoints outside the access after it is complete, while the breach is still open (CR 10.3.6, 9.2.2d)", () => {
     let s = createInitialState();
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-1");
     const pad = instantiateCard(
       "pad-campaign",
       "pad-1",

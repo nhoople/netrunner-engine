@@ -16,6 +16,8 @@ import { passIdle } from "../../src/demo/passIdle.js";
 import type { Effect } from "../../src/effects/ir/effect.js";
 import { openPendingChoose } from "../../src/state/triggers/pendingChoice.js";
 import { serverIdForCard } from "../../src/effects/counters/counterKinds.js";
+import { createRemoteServer } from "../../src/state/install/installCorp.js";
+import { moveCard } from "../../src/state/zones.js";
 
 /** The default board with no Runner card marked rezzed (CR 8.1.4f). */
 export function fresh(): GameState {
@@ -65,15 +67,10 @@ export function installRoot(
   id: string,
   rezzed = true,
 ) {
-  // The engine numbers remotes (`remote-N`) and reads the number.
-  const serverId: ServerId = `remote-${s.nextRemoteNumber++}`;
-  s.servers[serverId] = {
-    id: serverId,
-    kind: "remote",
-    root: [id],
-    ice: [],
-  };
+  // The engine creates and numbers the remote (CR 4.6.8b).
+  const serverId = createRemoteServer(s).id;
   const card = put(s, defId, id, `server:${serverId}:root`);
+  moveCard(s, id, `server:${serverId}:root`);
   card.rezzed = rezzed;
   card.faceup = rezzed;
   return card;
