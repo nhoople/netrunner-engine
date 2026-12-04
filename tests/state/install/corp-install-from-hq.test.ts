@@ -114,9 +114,11 @@ describe("installs from HQ offer every destination the CR allows (CR 8.5.2a, 8.5
       "aal",
       fx({ kind: "install_from_hq_paying_costs", excludeAgenda: true }),
     );
-    // "Install a non-agenda card", and Ice Wall is the only one: the
-    // Corp has nothing to choose, so the destination is asked at once.
-    expect(optionIds(s)).not.toContain("choose-cards-done");
+    // "Install a non-agenda card", and Ice Wall is the only one. The pick
+    // is still asked, since how many HQ cards qualify is hidden
+    // (CR 10.2.2a); it is required, so there is no "None".
+    expect(optionIds(s)).toEqual(["choose-card:iw"]);
+    s = choose(s, "choose-card:iw");
     expect(optionIds(s)).toEqual(
       expect.arrayContaining([
         `install-dest:${NEW}`,
@@ -165,6 +167,8 @@ describe("installs from HQ offer every destination the CR allows (CR 8.5.2a, 8.5
     installIce(s, "ice-wall", "iw-0", "hq");
     toHand(s, "corp", "enigma", "en");
     s = resolve(s, "hq", fx({ kind: "install_ice_from_hq_ignore_costs" }));
+    // One ice in HQ is still asked (CR 10.2.2a).
+    s = choose(s, "choose-card:en");
     expect(optionIds(s)).toContain(`install-dest:${NEW}`);
     const before = new Set(Object.keys(s.servers));
     s = choose(s, `install-dest:${NEW}`);
@@ -609,6 +613,7 @@ describe("costs: Diwan's additional cost and BANGUN's faceup agendas", () => {
     withDiwanOn(t, "hq");
     toHand(t, "corp", "ice-wall", "iw");
     t = resolve(t, "hq", fx({ kind: "install_ice_from_hq_ignore_costs" }));
+    t = choose(t, "choose-card:iw");
     t = choose(t, "install-dest:hq");
     expect(t.servers.hq.ice).toEqual(["iw"]);
     expect(t.corp.credits).toBe(0);
@@ -671,6 +676,7 @@ describe("costs: Diwan's additional cost and BANGUN's faceup agendas", () => {
       "aal",
       fx({ kind: "install_from_hq_paying_costs", excludeAgenda: true }),
     );
+    t = choose(t, "choose-card:iw");
     expect(optionIds(t)).toContain("install-dest:hq");
     expect(optionIds(t)).not.toContain("install-decline-additional-cost");
   });

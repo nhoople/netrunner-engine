@@ -59,6 +59,13 @@ export type ChoosePrimitive =
        */
       search?: boolean;
       /**
+       * The candidates are the hidden cards that pass a filter (those the
+       * Corp can install, say): how many pass is hidden from the other
+       * player, so the pick is asked with its option count hidden even when
+       * one card qualifies (CR 10.2.2a, 10.2.2b).
+       */
+      countHidden?: boolean;
+      /**
        * Titles of the picks: `distinct`, each a different title ("up to X
        * different sysops (by title)", Recruiting Trip); `same`, every pick
        * the first pick's title ("copies of a card", Localized Product Line).

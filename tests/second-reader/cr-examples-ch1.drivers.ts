@@ -145,7 +145,7 @@ export const drivers: Record<string, Driver> = {
     const b = new Board(r, "corp", 5);
     const [pc, wall] = b.hq("priority-construction", "ice-wall");
     let s = take(b.s, "play_operation", pc);
-    s = through(s, atAction, [`pc:${wall}:new`]);
+    s = through(s, atAction, [`choose-card:${wall}`, "install-dest:__new"]);
     r.snap("play", s);
   },
 
@@ -946,7 +946,7 @@ export const drivers: Record<string, Driver> = {
     const b = new Board(r, "corp", 5);
     const [mushin, oaktown] = b.hq("mushin-no-shin", "oaktown-renovation");
     let s = take(b.s, "play_operation", mushin);
-    s = toAction(through(s, atAction, [`mushin:${oaktown}`, "mushin-new"]));
+    s = toAction(through(s, atAction, [`choose-card:${oaktown}`]));
     r.snap("mushin", s);
     s = toAction(
       through(

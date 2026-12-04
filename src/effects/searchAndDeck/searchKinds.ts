@@ -472,18 +472,15 @@ export function applySearchKinds(
           installFoundCorpCard(ctx, found, install, { reveal: false }),
         );
       }
-      if (iceIds.length === 0) {
-        log(state, `Search R&D — no ice the Corp can install.`);
-        shuffleCorpRdAfterSearch(state);
-        return { ok: true };
-      }
+      // A search: asked even when no ice matches, with what is on offer
+      // and how much hidden from the Runner (CR 8.7.2e, 10.2.2b).
       return evalEffect(
         ctx,
         chooseCards({
           chooser: "corp",
           candidates: iceIds,
           count: 1,
-          upTo: true,
+          search: true,
           purpose: "resume",
           label: "install and rez",
           resume: { ...action },
@@ -1320,13 +1317,13 @@ export function applySearchKinds(
       const eligible = state.corp.deck.filter((id) =>
         corpCanInstallByAbility(state, id, EMINENT_DOMAIN_INSTALL),
       );
-      if (eligible.length === 0) {
-        log(state, `Search R&D install+rez — none found.`);
-        return { ok: true };
-      }
+      // A search: asked even when no card matches, with what is on offer
+      // and how much hidden from the Runner (CR 8.7.2e, 10.2.2b).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        hiddenFromOpponent: true,
+        optionCountHidden: true,
         options: [
           {
             id: "decline-search-rd",
@@ -1347,6 +1344,19 @@ export function applySearchKinds(
               },
             },
           })),
+          {
+            // "You may search": the Corp may search and find nothing,
+            // and R&D is shuffled (CR 8.7.2e, 8.7.3).
+            id: "search-rd-none",
+            label: "Search and find nothing",
+            effect: {
+              op: "do",
+              action: {
+                kind: "search_rd_pick_install_rez_ignore_costs",
+                cardId: "",
+              },
+            },
+          },
         ],
         logLine: `May search R&D for 1 card to install and rez ignoring costs.`,
       });
@@ -1360,7 +1370,10 @@ export function applySearchKinds(
       // revealed by the install-and-rez rule (CR 8.5.13d).
       const cardId = action.cardId;
       if (!state.cards[cardId] || !state.corp.deck.includes(cardId)) {
-        log(state, `Search R&D install — not in R&D.`);
+        // The Corp searched and found nothing; R&D is shuffled
+        // (CR 8.7.2e, 8.7.3).
+        log(state, `Search R&D — the Corp finds nothing.`);
+        shuffleCorpRdAfterSearch(state);
         return { ok: true };
       }
       return evalEffect(

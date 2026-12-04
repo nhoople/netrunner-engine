@@ -159,7 +159,9 @@ describe("cards that say where the ice goes (CR 8.5.2d)", () => {
     card(s, "timely-public-release", "tpr-1", "corp:score");
 
     runKind(s, "tpr-1", "install_ice_hq_or_archives_any_position_ignore_costs");
-    let t = choose(s, "install-dest:hq");
+    // One ice in HQ is still asked for (CR 10.2.2a).
+    let t = choose(s, "choose-card:new-1");
+    t = choose(t, "install-dest:hq");
     // 2 ice, so 3 positions, from the outermost (CR 8.5.2d).
     expect(optionIds(t)).toEqual([
       "install-pos:0",

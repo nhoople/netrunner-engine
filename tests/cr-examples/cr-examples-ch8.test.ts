@@ -515,16 +515,24 @@ describe("CR examples, chapter 8", () => {
       fx.do({ kind: "install_and_rez_x_advertisements_from_hq_or_archives" }),
     );
     if (!offered.ok) throw new Error(offered.error);
-    // The only advertisement it can rez is the one it must install, so
-    // the Corp is not asked; it cannot stop short of installing it.
+    // Only the advertisement it can rez is offered, and the install is
+    // required: no Decline or "None". The pick is still asked, since how
+    // many HQ cards qualify is hidden (CR 10.2.2a).
     const ids = s.pendingChoice?.options.map((option) => option.id) ?? [];
-    expect(ids).not.toContain("choose-card:steep-1");
-    expect(
-      ids.some((id) => id.includes("decline") || id === "choose-cards-done"),
-    ).toBe(false);
-    const rezzed = ids.includes("choose-card:cheap-1")
-      ? must(s, { type: "choose_option", optionId: "choose-card:cheap-1" })
-      : s;
+    expect(ids).toEqual(["choose-card:cheap-1"]);
+    {
+      const choice = s.pendingChoice!;
+      const option = choice.options.find(
+        (o) => o.id === "choose-card:cheap-1",
+      )!;
+      s.pendingChoice = null;
+      const picked = evalEffect(
+        { state: s, sourceId: choice.sourceId },
+        option.effect,
+      );
+      if (!picked.ok) throw new Error(picked.error);
+    }
+    const rezzed = s;
     expect(rezzed.cards["cheap-1"]?.rezzed).toBe(true);
     expect(rezzed.corp.hand).toContain("steep-1");
   });

@@ -2309,11 +2309,14 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "casting-call", "cc-1", "corp:play-area");
     put(s, "project-beale", "ag-1", "corp:hq");
     s.corp.hand = ["ag-1"];
-    // The only agenda and a new remote the only place: no choice is left.
     runKind(s, "cc-1", "install_agenda_faceup");
-    expect(s.corp.hand).toEqual([]);
-    expect(s.cards["ag-1"]?.faceup).toBe(true);
-    expect(s.cards["cc-1"]?.zone).toBe("hosted:ag-1");
+    // How many HQ cards qualify is hidden, so even one is asked (CR 10.2.2a).
+    // A new remote is then the only place.
+    answer(s, "choose-card:ag-1");
+    const t = s;
+    expect(t.corp.hand).toEqual([]);
+    expect(t.cards["ag-1"]?.faceup).toBe(true);
+    expect(t.cards["cc-1"]?.zone).toBe("hosted:ag-1");
   });
 
   it("Apex: installs a grip card facedown", () => {
@@ -2361,14 +2364,17 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "melange-mining-corp", "as-1", "corp:hq");
     s.corp.hand = ["as-1"];
     s.corp.credits = 5;
-    // The only card and a new remote the only place: no choice is left.
     runKind(s, "mu-1", "install_mushin_from_hq_root");
-    expect(s.corp.hand).toEqual([]);
-    const zone = s.cards["as-1"]?.zone ?? "";
+    // How many HQ cards qualify is hidden, so even one is asked (CR 10.2.2a).
+    // A new remote is then the only place.
+    answer(s, "choose-card:as-1");
+    const t = s;
+    expect(t.corp.hand).toEqual([]);
+    const zone = t.cards["as-1"]?.zone ?? "";
     expect(zone).toMatch(/^server:remote-\d+:root$/);
-    expect(s.cards["as-1"]?.faceup).toBe(false);
-    expect(s.cards["as-1"]?.advancementCounters).toBe(3);
-    expect(s.cannotScoreOrRezUntilNextCorpTurnCardIds).toContain("as-1");
+    expect(t.cards["as-1"]?.faceup).toBe(false);
+    expect(t.cards["as-1"]?.advancementCounters).toBe(3);
+    expect(t.cannotScoreOrRezUntilNextCorpTurnCardIds).toContain("as-1");
   });
 
   it("Artist Colony: searches the stack and installs a program, resource, or hardware", () => {
@@ -3633,7 +3639,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     runKind(s, "rp-1", "install_2_from_hq_ignore_costs");
     let after = choose(s, "choose-card:iw-1");
     after = choose(after, "install-dest:hq");
-    // The asset is the last card and a new remote its only place.
+    // The asset is the last card, still asked (CR 10.2.2a); a new remote
+    // is its only place.
+    after = choose(after, "choose-card:as-1");
     expect(after.servers["hq"].ice).toContain("iw-1");
     expect(after.corp.hand).toEqual([]);
     expect(after.corp.credits).toBe(s.corp.credits);
@@ -5636,15 +5644,15 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       "res-1",
       "install_and_rez_from_archives_paying_costs_rfg_other_copies",
     );
-    // Two copies of one card are the same pick, and a new remote the only
-    // place: the required install needs no choice.
-    const [kept, other] = s.cards["pad-1"]?.rezzed
-      ? ["pad-1", "pad-2"]
-      : ["pad-2", "pad-1"];
-    expect(s.cards[kept]?.rezzed).toBe(true);
-    expect(s.cards[kept]?.zone).toMatch(/^server:remote-\d+:root$/);
-    expect(s.cards[other]?.zone).toBe("removed-from-game");
-    expect(s.corp.credits).toBe(18);
+    // The copies are facedown in Archives, so the pick is asked (CR
+    // 10.2.2a); a new remote is then the only place.
+    answer(s, "choose-card:pad-1");
+    const t = s;
+    const [kept, other] = ["pad-1", "pad-2"];
+    expect(t.cards[kept]?.rezzed).toBe(true);
+    expect(t.cards[kept]?.zone).toMatch(/^server:remote-\d+:root$/);
+    expect(t.cards[other]?.zone).toBe("removed-from-game");
+    expect(t.corp.credits).toBe(18);
   });
 
   it("Successful Field Test: may install any number from HQ ignoring costs", () => {
@@ -5680,10 +5688,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "ice-wall", "iw-1", "corp:hq");
     s.corp.hand = ["iw-1"];
     runKind(s, "asa-1", "install_asa_non_agenda_same_server");
-    // The Corp already chose to (the ability's "may"); one card and one
-    // place, so nothing is left to choose.
-    expect(s.servers["remote-1"]!.ice).toEqual(["iw-1"]);
-    expect(s.corp.hand).toEqual([]);
+    // The Corp already chose to (the ability's "may"). One card in HQ is
+    // still asked (CR 10.2.2a); then one place is left.
+    answer(s, "choose-card:iw-1");
+    const t = s;
+    expect(t.servers["remote-1"]!.ice).toEqual(["iw-1"]);
+    expect(t.corp.hand).toEqual([]);
   });
 
   it("Worlds Plaza: installs and rezzes an asset from HQ with a rez discount", () => {
@@ -5772,13 +5782,15 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       "install_ice_from_hq_outermost_remote_ignore_costs_place_advancements",
       { advancements: 3 },
     );
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
+    // One ice in HQ is still asked (CR 10.2.2a).
+    const picked = choose(s, "choose-card:iw-1");
+    expect(picked.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining([
         "install-dest:remote-1",
         "install-dest:__new_remote__",
       ]),
     );
-    const after = choose(s, "install-dest:remote-1");
+    const after = choose(picked, "install-dest:remote-1");
     expect(after.servers["remote-1"]!.ice[0]).toBe("iw-1");
     expect(after.cards["iw-1"]?.advancementCounters).toBe(3);
   });
@@ -5796,9 +5808,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       position: null,
     } as unknown as GameState["run"];
     runKind(s, "mti-1", "install_mti_ice_innermost_from_hq");
-    // The only ice in HQ is picked; the Corp declares the server, as it is
-    // or trashing ice there first (CR 8.5.6b).
-    const after = applyAction(s, {
+    // The only ice in HQ is still asked (CR 10.2.2a); the Corp declares
+    // the server, as it is or trashing ice there first (CR 8.5.6b).
+    const after = applyAction(choose(s, "choose-card:iw-1"), {
       type: "choose_option",
       optionId: "install-dest:hq",
     });
@@ -9019,7 +9031,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.credits = 5;
     s.corp.scoreArea = ["re-1"];
     runKind(s, "re-1", "win_remote_enforcement");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["re:iw-1"]);
+    // "You may search": the Corp may also find nothing (CR 8.7.2e).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "re:iw-1",
+      "re-none",
+    ]);
     // No remote exists yet, so a new remote is the only destination.
     const after = applyAction(s, {
       type: "choose_option",

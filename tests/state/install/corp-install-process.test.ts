@@ -139,6 +139,18 @@ const choose = (s: GameState, optionId: string): GameState =>
   must(s, { type: "choose_option", optionId });
 const pick = (s: GameState, cardId: string): GameState =>
   choose(s, `choose-card:${cardId}`);
+/**
+ * Answer the open choice by resolving its option directly, as `run`
+ * resolves a kind (unit level, no action).
+ */
+function answer(s: GameState, optionId: string): void {
+  const choice = s.pendingChoice;
+  const option = choice?.options.find((o) => o.id === optionId);
+  if (!choice || !option) throw new Error(`No option ${optionId}`);
+  s.pendingChoice = null;
+  const r = evalEffect({ state: s, sourceId: choice.sourceId }, option.effect);
+  if (!r.ok) throw new Error(`${optionId}: ${r.error}`);
+}
 const optionIds = (s: GameState): string[] =>
   (s.pendingChoice?.options ?? []).map((o) => o.id);
 
@@ -437,6 +449,8 @@ describe("the reveal record (CR 1.21.3)", () => {
     put(s, "trust-operation", "to-1", "corp:play-area");
     archives(s, [["hostile-takeover", "agenda", false]]);
     run(s, "to-1", "install_and_rez_from_archives_free");
+    // A facedown Archives card is still asked for (CR 10.2.2a).
+    answer(s, "choose-card:agenda");
     expect(s.cards["agenda"].zone).toMatch(/^server:remote-\d+:root$/);
     expect(s.cards["agenda"].faceup).toBe(false);
     for (const side of ["corp", "runner"] as const) {
@@ -511,9 +525,10 @@ describe("card definitions say whether the install cost is paid (CR 1.2.1)", () 
     const s = oneIceOnHq();
     put(s, "interns", "interns-1", "corp:play-area");
     resolve(s, "interns-1", playEffectFromCard(getCardDef("interns")));
-    // No "may": with 1 card that can be installed there is nothing to
-    // choose but where it goes.
-    expect(optionIds(s)).not.toContain("choose-cards-done");
+    // No "may", so no "None". One card that can be installed is still
+    // asked, since how many qualify is hidden (CR 10.2.2a).
+    expect(optionIds(s)).toEqual(["choose-card:new-ice"]);
+    answer(s, "choose-card:new-ice");
     expect(optionIds(s)).toContain("install-dest:hq");
     const t = choose(s, "install-dest:hq");
     expect(t.servers.hq.ice).toEqual(["new-ice", "hq-ice"]);

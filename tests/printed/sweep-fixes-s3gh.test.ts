@@ -739,9 +739,14 @@ describe("Advanced Assembly Lines", () => {
     coversKind("install_from_hq_paying_costs");
     const before = snapshot(s);
     evalAs(s, "aal-1", effect);
-    // PAD Campaign is the one card it can install, so the Corp is asked
-    // only where: a new remote, or Advanced Assembly Lines's own root,
-    // which trashes it (CR 8.5.6a). No Decline.
+    // PAD Campaign is the one card it can install. The pick is still
+    // asked, with no Decline, and the Runner sees one hidden option: how
+    // many HQ cards qualify is hidden (CR 10.2.2a).
+    expect(optionIds(s)).toEqual(["choose-card:pc-1"]);
+    expect(engineIdView(s, "runner").pendingChoice?.options).toHaveLength(1);
+    choose(s, "choose-card:pc-1");
+    // Then where: a new remote, or Advanced Assembly Lines's own root,
+    // which trashes it (CR 8.5.6a).
     const remote = serverOf(s, "aal-1");
     expect(optionIds(s)).toEqual([
       "install-dest:__new_remote__",

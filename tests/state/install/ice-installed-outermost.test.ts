@@ -79,6 +79,8 @@ describe("ability installs put ice outermost (CR 6.2.2a)", () => {
     s.corp.hand = ["new"];
     s.turn.installedThisTurn = ["outer"];
     run(s, s.corp.identityId, "install_asa_non_agenda_same_server", {});
+    // One card in HQ is still asked for (CR 10.2.2a).
+    answer(s, "choose-card:new");
     // The Corp may trash ice there first (CR 8.5.6b); it does not.
     answer(s, "install-dest:remote-1");
     expect(s.servers["remote-1"]!.ice).toEqual(["new", "outer", "inner"]);
