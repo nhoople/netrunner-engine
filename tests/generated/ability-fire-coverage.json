@@ -385,8 +385,8 @@
     "apocalypse#1": 13,
     "archangel#2": 6,
     "archangel#3": 3,
-    "architect#1": 4,
-    "architect#2": 2,
+    "architect#1": 5,
+    "architect#2": 3,
     "architect-deployment-test#0": 3,
     "argus-crackdown#2": 4,
     "argus-security-protection-guaranteed#0": 2,
@@ -503,7 +503,7 @@
     "cacophony#1": 1,
     "cacophony#2": 1,
     "caldera#0": 1,
-    "calibration-testing#1": 2,
+    "calibration-testing#1": 6,
     "calvin-b4l3y#1": 2,
     "calvin-b4l3y#2": 3,
     "capacitor#1": 1,
@@ -514,7 +514,7 @@
     "career-fair#0": 1,
     "careful-planning#1": 1,
     "carpe-diem#0": 10,
-    "casting-call#0": 3,
+    "casting-call#0": 4,
     "cbi-raid#1": 1,
     "celebrity-gift#1": 1,
     "cell-portal#0": 5,
@@ -1001,7 +1001,7 @@
     "mumbad-city-hall#0": 2,
     "mumbad-construction-co#1": 1,
     "museum-of-history#2": 1,
-    "mushin-no-shin#1": 3,
+    "mushin-no-shin#1": 4,
     "muslihat-multifarious-marketeer#1": 1,
     "mutate#0": 1,
     "mutual-favor#0": 1,
@@ -1048,7 +1048,7 @@
     "nyusha-sable-sintashta-symphonic-prodigy#1": 5,
     "nyusha-sable-sintashta-symphonic-prodigy#2": 4,
     "o2-shortage#0": 2,
-    "ob-superheavy-logistics-extract-export-excel#0": 41,
+    "ob-superheavy-logistics-extract-export-excel#0": 45,
     "oduduwa#1": 1,
     "officer-frank#1": 1,
     "offworld-office#0": 4,
@@ -1135,7 +1135,7 @@
     "psychic-field#0": 2,
     "psychic-field#1": 2,
     "psychographics#1": 5,
-    "psychokinesis#1": 2,
+    "psychokinesis#1": 3,
     "pt-untaian-lifes-building-blocks#0": 2,
     "public-support#2": 1,
     "public-trail#0": 14,
@@ -1172,11 +1172,11 @@
     "regolith-mining-license#2": 9,
     "rejig#1": 3,
     "remote-enforcement#0": 1,
-    "replanting#1": 2,
+    "replanting#1": 1,
     "research-grant#0": 1,
     "reshape#0": 2,
     "respirocytes#1": 2,
-    "restore#0": 2,
+    "restore#0": 4,
     "restoring-face#0": 1,
     "retribution#0": 1,
     "retrieval-run#1": 3,
@@ -4362,7 +4362,7 @@
         "class": "subroutine",
         "name": "architect-rd",
         "area": "area 4",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       },
       {
@@ -4370,7 +4370,7 @@
         "class": "subroutine",
         "name": "architect-hq-arch",
         "area": "area 5",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -6050,7 +6050,7 @@
         "class": "paid",
         "name": "calibration-adv",
         "area": "area 12",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 5
       }
     ],
@@ -6188,7 +6188,7 @@
         "ability": "casting-call#0",
         "class": "play",
         "area": "area 5",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -15157,7 +15157,7 @@
         "ability": "mushin-no-shin#1",
         "class": "play",
         "area": "area 5",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -15974,7 +15974,7 @@
         "ability": "ob-superheavy-logistics-extract-export-excel#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 41,
+        "tests": 45,
         "sweeps": 0
       }
     ],
@@ -17407,7 +17407,7 @@
         "class": "play",
         "name": "Look at the top 5 cards of R&D. If any of those cards are agendas, assets, or upgrades, you may install 1 of those cards in a remote server.",
         "area": "area 4",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -17947,7 +17947,7 @@
         "class": "play",
         "name": "Add one of your installed cards to HQ. Install 2 cards from HQ, ignoring all costs.",
         "area": "area 5",
-        "tests": 2,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -18020,7 +18020,7 @@
         "ability": "restore#0",
         "class": "play",
         "area": "area 5",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],

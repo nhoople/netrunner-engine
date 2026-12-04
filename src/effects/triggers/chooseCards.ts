@@ -273,7 +273,7 @@ export function applyChooseCards(
         action: { ...structuredClone(action), picked: [...action.picked, id] },
       },
     }));
-  if (action.upTo || search) {
+  if ((action.upTo || search) && action.picked.length >= (action.min ?? 0)) {
     options.push({
       id: "choose-cards-done",
       label: action.picked.length === 0 ? "None" : "Done",
@@ -324,6 +324,8 @@ export function chooseCards(args: {
   candidates: string[];
   count: number;
   upTo?: boolean;
+  /** With `upTo`: the fewest picks the player may stop at. */
+  min?: number;
   purpose: Purpose;
   resume?: Primitive;
   label?: string;
@@ -342,6 +344,7 @@ export function chooseCards(args: {
       candidates: [...args.candidates],
       count: args.count,
       ...(args.upTo ? { upTo: true } : {}),
+      ...((args.min ?? 0) > 0 ? { min: args.min } : {}),
       picked: [],
       purpose: args.purpose,
       ...(args.resume ? { resume: structuredClone(args.resume) } : {}),

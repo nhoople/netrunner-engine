@@ -269,9 +269,11 @@ describe("CR examples, chapter 1", () => {
     const installed = evalEffect(
       { state: s, sourceId: "vf-1" },
       fx.do({
-        kind: "install_archives_card_ignore_costs",
+        kind: "install_corp_card",
         cardId: "vf-1",
+        from: ["archives"],
         serverId: "remote-1",
+        ignoreAllCosts: true,
       }),
     );
     expect(installed.ok).toBe(true);
@@ -293,9 +295,10 @@ describe("CR examples, chapter 1", () => {
     const played = evalEffect(
       { state: s, sourceId: "priority-construction" },
       fx.do({
-        kind: "install_priority_construction_resolve",
-        iceId: "wall-1",
+        kind: "install_corp_card",
+        cardId: "wall-1",
         serverId: "__new_remote__",
+        ignoreAllCosts: true,
         advancements: 3,
       }),
     );
@@ -781,7 +784,7 @@ describe("CR examples, chapter 1", () => {
     const installed = evalEffect(
       { state: s, sourceId: "ip" },
       fx.do({
-        kind: "install_runner_score_agenda_on_server",
+        kind: "install_corp_card",
         cardId: "nbt-1",
         serverId: "remote-1",
       }),
@@ -789,7 +792,11 @@ describe("CR examples, chapter 1", () => {
     expect(installed.ok).toBe(true);
     expect(s.cards["nbt-1"]?.zone).toBe("server:remote-1:root");
     expect(s.cards["nbt-1"]?.agendaCounters).toBe(0);
-    expect(s.log.join("\n")).toContain("1.13.13");
+    // It left the score area at step 8.5.16a, so the cost-paid checkpoint
+    // trashes the counter it hosted (CR 1.13.13, 10.3.1f).
+    expect(s.log.join("\n")).toContain(
+      "Hosted on agendas checked (CR 10.3.1f); 1 trashed.",
+    );
   });
 
   it("keeps Next Big Thing's agenda counter when Exchange of Information swaps it (CR 1.13.13.ex3)", () => {
@@ -1746,13 +1753,10 @@ describe("CR examples, chapter 1", () => {
     s.corp.credits = 5;
     s.activeSide = "corp";
     s.timingKey = "corp.takeAction";
-    let played = must(s, { type: "play_operation", cardId: "mu-1" });
-    played = must(played, { type: "choose_option", optionId: "mushin:oak-1" });
     // Printed Mushin installs in a NEW remote server, not the occupied one.
-    played = must(played, {
-      type: "choose_option",
-      optionId: "mushin-new:oak-1",
-    });
+    // Oaktown is the only card it can install and a new remote the only
+    // destination, so the required install needs no choice.
+    const played = must(s, { type: "play_operation", cardId: "mu-1" });
     expect(played.cards["oak-1"]?.zone).toBe("server:remote-2:root");
     expect(played.cards["oak-1"]?.advancementCounters).toBe(3);
     expect(played.corp.credits).toBe(5);

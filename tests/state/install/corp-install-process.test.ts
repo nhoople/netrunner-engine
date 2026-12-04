@@ -187,12 +187,11 @@ describe("an ability installs a Corp card: the Corp says where (CR 8.5.16b)", ()
     ice(s, "ice-wall", "inner", "hq", true);
     run(s, s.corp.identityId, "install_from_hq_or_archives");
     let t = choose(pick(s, "new-ice"), "install-dest-trash:hq");
-    expect(optionIds(t)).toEqual([
-      "choose-card:outer",
-      "choose-card:inner",
-      "choose-cards-done",
-    ]);
+    // With 1¢ the Corp must trash at least one: no Done until it has
+    // (CR 8.5.16c, 1.16.1).
+    expect(optionIds(t)).toEqual(["choose-card:outer", "choose-card:inner"]);
     t = pick(t, "outer");
+    expect(optionIds(t)).toEqual(["choose-card:inner", "choose-cards-done"]);
     t = choose(t, "choose-cards-done");
     // One ice is left, so the new ice costs 1¢.
     expect(t.servers.hq.ice).toEqual(["new-ice", "inner"]);

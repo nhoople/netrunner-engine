@@ -30,6 +30,7 @@ import { cloneState, log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { recordEvent } from "../events.js";
 import { evalEffect } from "../../effects/eval.js";
+import { corpTrashRefused } from "../../effects/hostingAndTrash/corpTrash.js";
 import { drawN } from "../../actions/phase.js";
 import {
   corpInstallCost,
@@ -77,7 +78,8 @@ import { moveCard } from "../zones.js";
 import { fireTdatd419OnFirstCorpInstall } from "../../effects/visibility/visibilityKinds.js";
 
 /** Where the card is installed from. */
-type CorpInstallSource = "hq" | "archives" | "rd" | "set-aside";
+type CorpInstallSource =
+  "hq" | "archives" | "rd" | "set-aside" | "runner-score";
 
 const SOURCE_ZONES: Readonly<Record<CorpInstallSource, ZoneId>> = {
   hq: "corp:hq",
@@ -86,6 +88,9 @@ const SOURCE_ZONES: Readonly<Record<CorpInstallSource, ZoneId>> = {
   // A card an ability found and set aside (CR 4.8.4), such as Tech
   // Startup's asset after R&D was shuffled.
   "set-aside": "corp:set-aside",
+  // An agenda the Corp installs from the Runner's score area (IP
+  // Enforcement).
+  "runner-score": "runner:score",
 };
 
 const SOURCE_NAMES: Readonly<Record<CorpInstallSource, string>> = {
@@ -93,6 +98,7 @@ const SOURCE_NAMES: Readonly<Record<CorpInstallSource, string>> = {
   archives: "Archives",
   rd: "R&D",
   "set-aside": "a set-aside zone",
+  "runner-score": "the Runner's score area",
 };
 
 /**
@@ -108,8 +114,8 @@ export type CorpInstallCostMode =
 export interface CorpInstallOptions {
   /**
    * The zone the card is installed from. Omitted: HQ for the basic action;
-   * for an ability (`byAbility`), HQ, Archives, R&D or a set-aside zone,
-   * wherever the card is.
+   * for an ability (`byAbility`), HQ, Archives, R&D, a set-aside zone or
+   * the Runner's score area, wherever the card is.
    */
   source?: CorpInstallSource;
   /** An ability installs the card, not the basic action (CR 5.2.6d). */
@@ -165,7 +171,14 @@ export function likeCardsAtDestination(
   const server = state.servers[serverId];
   if (!card || !server) return { may: [], must: [] };
   if (card.type === "ice") {
-    return { may: server.ice.filter((id) => id !== cardId), must: [] };
+    // Ice that cannot be trashed (a rezzed Architect) is not among them,
+    // so it still counts toward the install cost (CR 8.5.6b, 1.2.1).
+    return {
+      may: server.ice.filter(
+        (id) => id !== cardId && corpTrashRefused(state, id, "corp") === null,
+      ),
+      must: [],
+    };
   }
   const others = server.root.filter((id) => id !== cardId);
   const must =
@@ -451,7 +464,7 @@ function sourceOf(
   const allowed: CorpInstallSource[] = options.source
     ? [options.source]
     : options.byAbility
-      ? ["hq", "archives", "rd", "set-aside"]
+      ? ["hq", "archives", "rd", "set-aside", "runner-score"]
       : ["hq"];
   return allowed.find((s) => card.zone === SOURCE_ZONES[s]) ?? null;
 }
@@ -566,26 +579,54 @@ export function installCorpCard(
   }
 }
 
-function installSteps(
+/** What `planInstall` found: the install can go ahead as planned. */
+interface InstallPlan {
+  card: CardInstance;
+  source: CorpInstallSource;
+  runnerKnows: boolean;
+  /** The destination server; null for a new remote (created at 8.5.16e) or a host. */
+  server: Server | null;
+  hostId: string | null;
+  inwardOf: string | undefined;
+  /** Cards trashed at 8.5.16c: those that must go and those named. */
+  trashFirst: string[];
+  costMode: CorpInstallCostMode;
+  hostIgnoresCost: boolean;
+  costAt: (
+    s: GameState,
+    trashed: readonly string[],
+  ) => { cost: number; firstIceFree: boolean };
+  /** Whether the install can still happen once `trashFirst` are gone. */
+  refusalAfterTrash: (s: GameState) => ApplyResult | null;
+}
+
+/**
+ * Steps 8.5.16b–d checked before anything happens (CR 1.16.1, 8.5.14): the
+ * source, the destination, the like cards and the cost. Changes nothing.
+ */
+function planInstall(
   state: GameState,
   cardId: string,
   destination: InstallDestination,
   options: CorpInstallOptions,
-): ApplyResult {
+): { ok: false; refusal: ApplyResult } | { ok: true; plan: InstallPlan } {
+  const refuse = (refusal: ApplyResult) => ({ ok: false as const, refusal });
   const card = state.cards[cardId];
   if (!card || card.side !== "corp") {
-    return fail("Card not in Corp hand.", [CR.corpBasicInstall]);
+    return refuse(fail("Card not in Corp hand.", [CR.corpBasicInstall]));
   }
   const source = sourceOf(card, options);
   // A card the Runner accessed in HQ during this breach, still there: they
   // know which card is installed (CR 7.3.1a).
   const runnerKnows = source === "hq" && runnerSeesAccessedCard(state, cardId);
   if (!source) {
-    return fail(
-      options.source
-        ? `Card not in ${SOURCE_NAMES[options.source]}.`
-        : "Card not in HQ.",
-      [CR.corpBasicInstall],
+    return refuse(
+      fail(
+        options.source
+          ? `Card not in ${SOURCE_NAMES[options.source]}.`
+          : "Card not in HQ.",
+        [CR.corpBasicInstall],
+      ),
     );
   }
   if (
@@ -594,12 +635,14 @@ function installSteps(
     card.type !== "ice" &&
     card.type !== "upgrade"
   ) {
-    return fail("Corp install supports asset/agenda/ice/upgrade only.", [
-      CR.installing,
-    ]);
+    return refuse(
+      fail("Corp install supports asset/agenda/ice/upgrade only.", [
+        CR.installing,
+      ]),
+    );
   }
   const refused = corpInstallDestinationRefusal(state, card, destination);
-  if (refused) return fail(refused.error, refused.cites);
+  if (refused) return refuse(fail(refused.error, refused.cites));
 
   // Step 8.5.16b: the destination. A new remote is created only at
   // 8.5.16e, once the cost is paid.
@@ -617,19 +660,21 @@ function installSteps(
       destination.hostId,
       options.byHostAbility,
     );
-    if (why) return fail(why, [CR.corpBasicInstall]);
+    if (why) return refuse(fail(why, [CR.corpBasicInstall]));
     hostId = destination.hostId;
   } else if (destination.kind === "remote_root") {
     // Ice is not installed in the root of a server (CR 3.4.2); it goes to
     // the outermost position protecting the destination (CR 8.5.2d).
     if (card.type === "ice") {
-      return fail("Ice is installed protecting a server, not in its root.", [
-        CR.iceNotInRoot,
-        CR.iceProtectsServer,
-      ]);
+      return refuse(
+        fail("Ice is installed protecting a server, not in its root.", [
+          CR.iceNotInRoot,
+          CR.iceProtectsServer,
+        ]),
+      );
     }
     server = state.servers[destination.serverId] ?? null;
-    if (!server) return fail("Unknown server.", [CR.corpInstallDest]);
+    if (!server) return refuse(fail("Unknown server.", [CR.corpInstallDest]));
     // Upgrades (and installServers-gated cards) may target central roots;
     // assets and agendas need a remote unless installServers allows the
     // central (CR 8.5.2b, 8.5.2c).
@@ -640,24 +685,28 @@ function installSteps(
         destination.serverId as "hq" | "rd" | "archives",
       )
     ) {
-      return fail("Destination must be a remote server.", [
-        CR.agendaAssetRemote,
-      ]);
+      return refuse(
+        fail("Destination must be a remote server.", [CR.agendaAssetRemote]),
+      );
     }
   } else if (destination.kind === "protect") {
     server = state.servers[destination.serverId] ?? null;
-    if (!server) return fail("Unknown server.", [CR.corpInstallDest]);
+    if (!server) return refuse(fail("Unknown server.", [CR.corpInstallDest]));
     if (card.type !== "ice") {
-      return fail("Only ice protects a server.", [CR.corpBasicInstall]);
+      return refuse(fail("Only ice protects a server.", [CR.corpBasicInstall]));
     }
   } else {
-    return fail("Corp cannot install to runner .", [CR.corpBasicInstall]);
+    return refuse(
+      fail("Corp cannot install to runner .", [CR.corpBasicInstall]),
+    );
   }
   const inwardOf = options.inwardOf;
   if (inwardOf !== undefined && (!server || !server.ice.includes(inwardOf))) {
-    return fail("The ice to install inward of does not protect that server.", [
-      CR.iceProtectsServer,
-    ]);
+    return refuse(
+      fail("The ice to install inward of does not protect that server.", [
+        CR.iceProtectsServer,
+      ]),
+    );
   }
 
   // Step 8.5.16c, checked before anything happens: an asset or agenda
@@ -669,9 +718,11 @@ function installSteps(
   const named = [...new Set(options.trashFirstIds ?? [])];
   const stray = named.find((id) => !like.may.includes(id));
   if (stray) {
-    return fail(
-      `${state.cards[stray]?.title ?? stray} is not a card the Corp may trash for this install.`,
-      [CR.installTrashLikeCards],
+    return refuse(
+      fail(
+        `${state.cards[stray]?.title ?? stray} is not a card the Corp may trash for this install.`,
+        [CR.installTrashLikeCards],
+      ),
     );
   }
   const trashFirst = [...new Set([...like.must, ...named])];
@@ -728,10 +779,95 @@ function installSteps(
   if (
     creditsAvailableForInstall(state, "corp") < costAt(state, trashFirst).cost
   ) {
-    return fail("Insufficient credits for install cost.", [
-      { number: "8.5.11", id: "sec_install_cost" },
-    ]);
+    return refuse(
+      fail("Insufficient credits for install cost.", [
+        { number: "8.5.11", id: "sec_install_cost" },
+      ]),
+    );
   }
+
+  return {
+    ok: true,
+    plan: {
+      card,
+      source,
+      runnerKnows,
+      server,
+      hostId,
+      inwardOf,
+      trashFirst,
+      costMode,
+      hostIgnoresCost,
+      costAt,
+      refusalAfterTrash,
+    },
+  };
+}
+
+/** Each card trashed at 8.5.16c keeps its installed face (CR 8.5.7). */
+function trashLikeCards(
+  s: GameState,
+  trashFirst: readonly string[],
+  serverId: ServerId,
+): void {
+  for (const id of trashFirst) {
+    const gone = s.cards[id];
+    if (!gone) continue;
+    const seen = Boolean(gone.rezzed) || Boolean(gone.faceup);
+    trashCard(s, id, { by: "corp", faceup: seen });
+    log(
+      s,
+      seen
+        ? `Corp trashes ${gone.title} from ${serverId} before installing (CR ${CR.installTrashLikeCards.number}).`
+        : `Corp trashes a facedown card from ${serverId} before installing (CR ${CR.installTrashLikeCards.number}, ${CR.archivesFacing.number}).`,
+    );
+  }
+}
+
+/**
+ * Why the Corp cannot install `cardId` at `destination` with `options`, or
+ * null when it can. Changes nothing. A copy of the game is made only when
+ * cards would be trashed first, since a trash can be prevented or cost
+ * credits (CR 1.16.1); every other check reads the game as it is.
+ */
+export function corpInstallRefusal(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+  options: CorpInstallOptions = {},
+): ApplyResult | null {
+  const planned = planInstall(state, cardId, destination, options);
+  if (!planned.ok) return planned.refusal;
+  const { plan } = planned;
+  if (plan.trashFirst.length === 0 || !plan.server) {
+    return plan.refusalAfterTrash(state);
+  }
+  const trial = cloneState(state);
+  trashLikeCards(trial, plan.trashFirst, plan.server.id);
+  return plan.refusalAfterTrash(trial);
+}
+
+function installSteps(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+  options: CorpInstallOptions,
+): ApplyResult {
+  const planned = planInstall(state, cardId, destination, options);
+  if (!planned.ok) return planned.refusal;
+  const {
+    card,
+    source,
+    runnerKnows,
+    hostId,
+    inwardOf,
+    trashFirst,
+    costMode,
+    hostIgnoresCost,
+    costAt,
+    refusalAfterTrash,
+  } = planned.plan;
+  let server = planned.plan.server;
 
   // Step 8.5.16c. The destination does not cease to exist meanwhile
   // (CR 8.5.9). Each trashed card keeps its installed face (CR 8.5.7).
@@ -740,29 +876,15 @@ function installSteps(
     inwardOf !== undefined && server
       ? server.ice.slice(0, server.ice.indexOf(inwardOf) + 1)
       : [];
-  const trashLikeCards = (s: GameState): void => {
-    for (const id of trashFirst) {
-      const gone = s.cards[id];
-      if (!gone) continue;
-      const seen = Boolean(gone.rezzed) || Boolean(gone.faceup);
-      trashCard(s, id, { by: "corp", faceup: seen });
-      log(
-        s,
-        seen
-          ? `Corp trashes ${gone.title} from ${server!.id} before installing (CR ${CR.installTrashLikeCards.number}).`
-          : `Corp trashes a facedown card from ${server!.id} before installing (CR ${CR.installTrashLikeCards.number}, ${CR.archivesFacing.number}).`,
-      );
-    }
-  };
-  if (trashFirst.length > 0) {
+  if (trashFirst.length > 0 && server) {
     // A trash can be prevented, and a trash trigger can cost credits, so
     // the trash is first tried on a copy: an install that would fail
     // after it trashes nothing (CR 1.16.1).
     const trial = cloneState(state);
-    trashLikeCards(trial);
+    trashLikeCards(trial, trashFirst, server.id);
     const refusedLater = refusalAfterTrash(trial);
     if (refusedLater) return refusedLater;
-    trashLikeCards(state);
+    trashLikeCards(state, trashFirst, server.id);
   }
   const refusedNow = refusalAfterTrash(state);
   if (refusedNow) return refusedNow;
@@ -772,6 +894,15 @@ function installSteps(
   if (firstIceFree) {
     state.turn.ignoredFirstIceInstallCostThisTurn = true;
     log(state, `First ice this turn is installed ignoring its install cost.`);
+  }
+  if (source === "runner-score") {
+    // Step 8.5.16a: the agenda leaves the score area for the play area
+    // before the cost, so what it hosted is trashed at the cost-paid
+    // checkpoint (CR 1.13.13, its IP Enforcement example; 10.3.1f).
+    removeCardFromCurrentZone(state, cardId);
+    moveCard(state, cardId, "corp:play-area");
+    // With the facing it will have once installed (CR 8.5.16a).
+    card.faceup = installsFaceup(state, card, options).faceup;
   }
   payInstallCost(state, "corp", cost, card, server?.id);
 
@@ -985,6 +1116,10 @@ export function rezInstalledIgnoringCosts(
   }
   if ((card.badPublicityCountersOnRez ?? 0) > 0) {
     card.badPublicityCounters = card.badPublicityCountersOnRez;
+  }
+  state.turn.rezzedThisTurnIds ??= [];
+  if (!state.turn.rezzedThisTurnIds.includes(cardId)) {
+    state.turn.rezzedThisTurnIds.push(cardId);
   }
   log(
     state,

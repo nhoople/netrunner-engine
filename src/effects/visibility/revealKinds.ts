@@ -706,59 +706,6 @@ export function applyRevealKinds(
       return { ok: true };
     }
 
-    case "reveal_hq_subtype_install_and_rez_ignore_costs": {
-      const subtype = action.subtype.toLowerCase();
-      const iceInHq = state.corp.hand.filter((id) => {
-        const c = state.cards[id];
-        return (
-          c?.type === "ice" &&
-          (c.subtypes ?? []).some((s) => s.toLowerCase() === subtype)
-        );
-      });
-      const servers = Object.values(state.servers);
-      if (iceInHq.length === 0 || servers.length === 0) {
-        log(state, `Reveal HQ ${action.subtype} — none in HQ (or no server).`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      for (const iceId of iceInHq) {
-        for (const server of servers) {
-          options.push({
-            id: `bb-ice:${iceId}:${server.id}`,
-            label: `Reveal, install and rez ${state.cards[iceId]!.title} protecting ${server.id}`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_and_rez_hq_ice_protecting_server_ignore_costs",
-                cardId: iceId,
-                serverId: server.id,
-              },
-            },
-          });
-        }
-        // Also allow creating a new remote.
-        options.push({
-          id: `bb-ice:${iceId}:new-remote`,
-          label: `Reveal, install and rez ${state.cards[iceId]!.title} protecting a new remote`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "install_and_rez_hq_ice_protecting_server_ignore_costs",
-              cardId: iceId,
-              serverId: "new-remote",
-            },
-          },
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `Reveal a ${action.subtype} from HQ; install and rez ignoring all costs.`,
-      });
-      return { ok: true };
-    }
-
     case "reveal_agenda_hq_or_archives_gain_ap_shuffle": {
       const agendas: string[] = [];
       for (const id of state.corp.hand) {

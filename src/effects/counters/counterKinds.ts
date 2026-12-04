@@ -150,14 +150,15 @@ export function applyCounterKinds(
     }
 
     case "place_advancement_on_root_of_this_server": {
-      let serverId: ServerId | null = null;
-      for (const [sid, server] of Object.entries(state.servers)) {
-        if (server.root.includes(sourceId)) {
-          serverId = sid as ServerId;
-          break;
-        }
-      }
-      if (!serverId) {
+      // Calibration Testing: "[trash]: Place 1 advancement counter on a card
+      // installed in the root of this server." Its [trash] cost has moved
+      // it out: "this server" is the server it was in (CR 4.6.6i).
+      const serverId = (source?.thisServerWhileResolving ??
+        Object.entries(state.servers).find(([, server]) =>
+          server.root.includes(sourceId),
+        )?.[0] ??
+        null) as ServerId | null;
+      if (!serverId || !state.servers[serverId]) {
         log(
           state,
           `${source?.title ?? "Calibration Testing"} — not in a server root.`,

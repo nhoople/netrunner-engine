@@ -62,16 +62,25 @@ function run<K extends Primitive["kind"]>(
   if (!r.ok) throw new Error(`${kind}: ${r.error ?? "failed"}`);
 }
 
+/** Answer the open choice in place, as the choice's own effect. */
+function answer(s: GameState, optionId: string): void {
+  const choice = s.pendingChoice;
+  const option = choice?.options.find((o) => o.id === optionId);
+  if (!choice || !option) throw new Error(`No option ${optionId}`);
+  s.pendingChoice = null;
+  const r = evalEffect({ state: s, sourceId: choice.sourceId }, option.effect);
+  if (!r.ok) throw new Error(`${optionId}: ${r.error ?? "failed"}`);
+}
+
 describe("ability installs put ice outermost (CR 6.2.2a)", () => {
   it("Asa Group", () => {
     const s = table();
     put(s, "enigma", "new", "corp:hq");
     s.corp.hand = ["new"];
-    run(s, s.corp.identityId, "install_asa_resolve", {
-      cardId: "new",
-      serverId: "remote-1",
-      asIce: true,
-    });
+    s.turn.installedThisTurn = ["outer"];
+    run(s, s.corp.identityId, "install_asa_non_agenda_same_server", {});
+    // The Corp may trash ice there first (CR 8.5.6b); it does not.
+    answer(s, "install-dest:remote-1");
     expect(s.servers["remote-1"]!.ice).toEqual(["new", "outer", "inner"]);
   });
 
@@ -80,9 +89,11 @@ describe("ability installs put ice outermost (CR 6.2.2a)", () => {
     put(s, "restore", "restore-1", "corp:play-area");
     put(s, "enigma", "new", "corp:archives");
     s.corp.discardPile = ["new"];
-    run(s, "restore-1", "install_rez_resolve", {
+    run(s, "restore-1", "install_corp_card", {
       cardId: "new",
+      from: ["archives"],
       serverId: "remote-1",
+      thenRezPaying: true,
     });
     expect(s.servers["remote-1"]!.ice).toEqual(["new", "outer", "inner"]);
     expect(s.cards["new"]?.rezzed).toBe(true);
@@ -110,6 +121,7 @@ describe("ability installs put ice outermost (CR 6.2.2a)", () => {
       cardId: "new",
       serverId: "remote-1",
     });
+    answer(s, "install-dest:remote-1");
     expect(s.servers["remote-1"]!.ice).toEqual(["new", "outer", "inner"]);
   });
 
@@ -136,6 +148,8 @@ describe("ability installs put ice outermost (CR 6.2.2a)", () => {
       cardId: "new",
       serverId: "remote-1",
     });
+    answer(s, "install-dest:remote-1");
+    expect(s.servers["remote-1"]!.ice).toEqual(["new", "outer", "inner"]);
     expect(s.servers["remote-1"]!.ice[s.run!.position!]).toBe("inner");
   });
 });

@@ -234,9 +234,10 @@ describe("Unscheduled Maintenance", () => {
     const r = evalEffect(
       { state, sourceId: state.corp.identityId },
       fx.do({
-        kind: "install_hq_card_ignore_costs",
+        kind: "install_corp_card",
         cardId: "iw-2",
         serverId: "hq",
+        ignoreAllCosts: true,
       }),
     );
     expect(r.ok).toBe(true);

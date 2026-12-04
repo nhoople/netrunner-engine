@@ -2303,14 +2303,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "casting-call", "cc-1", "corp:play-area");
     put(s, "project-beale", "ag-1", "corp:hq");
     s.corp.hand = ["ag-1"];
+    // The only agenda and a new remote the only place: no choice is left.
     runKind(s, "cc-1", "install_agenda_faceup");
-    const after = applyAction(s, {
-      type: "choose_option",
-      optionId: "casting:ag-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.corp.hand).toEqual([]);
-    expect(after.state.cards["ag-1"]?.faceup).toBe(true);
+    expect(s.corp.hand).toEqual([]);
+    expect(s.cards["ag-1"]?.faceup).toBe(true);
+    expect(s.cards["cc-1"]?.zone).toBe("hosted:ag-1");
   });
 
   it("Apex: installs a grip card facedown", () => {
@@ -2358,25 +2355,14 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "melange-mining-corp", "as-1", "corp:hq");
     s.corp.hand = ["as-1"];
     s.corp.credits = 5;
+    // The only card and a new remote the only place: no choice is left.
     runKind(s, "mu-1", "install_mushin_from_hq_root");
-    let after = applyAction(s, {
-      type: "choose_option",
-      optionId: "mushin:as-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    after = applyAction(after.state, {
-      type: "choose_option",
-      optionId: "mushin-new:as-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.corp.hand).toEqual([]);
-    const zone = after.state.cards["as-1"]?.zone ?? "";
+    expect(s.corp.hand).toEqual([]);
+    const zone = s.cards["as-1"]?.zone ?? "";
     expect(zone).toMatch(/^server:remote-\d+:root$/);
-    expect(after.state.cards["as-1"]?.faceup).toBe(false);
-    expect(after.state.cards["as-1"]?.advancementCounters).toBe(3);
-    expect(after.state.cannotScoreOrRezUntilNextCorpTurnCardIds).toContain(
-      "as-1",
-    );
+    expect(s.cards["as-1"]?.faceup).toBe(false);
+    expect(s.cards["as-1"]?.advancementCounters).toBe(3);
+    expect(s.cannotScoreOrRezUntilNextCorpTurnCardIds).toContain("as-1");
   });
 
   it("Artist Colony: searches the stack and installs a program, resource, or hardware", () => {
@@ -3639,19 +3625,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "adonis-campaign", "as-1", "corp:hq");
     s.corp.hand = ["iw-1", "as-1"];
     runKind(s, "rp-1", "install_2_from_hq_ignore_costs");
-    let after = applyAction(s, {
-      type: "choose_option",
-      optionId: "ice:iw-1:hq",
-    });
-    if (!after.ok) throw new Error(after.error);
-    after = applyAction(after.state, {
-      type: "choose_option",
-      optionId: "root:as-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.servers["hq"].ice).toContain("iw-1");
-    expect(after.state.corp.hand).toEqual([]);
-    const remoteRoots = Object.values(after.state.servers)
+    let after = choose(s, "choose-card:iw-1");
+    after = choose(after, "install-dest:hq");
+    // The asset is the last card and a new remote its only place.
+    expect(after.servers["hq"].ice).toContain("iw-1");
+    expect(after.corp.hand).toEqual([]);
+    expect(after.corp.credits).toBe(s.corp.credits);
+    const remoteRoots = Object.values(after.servers)
       .filter((srv) => srv.kind === "remote")
       .flatMap((srv) => srv.root);
     expect(remoteRoots).toContain("as-1");
@@ -5638,18 +5618,15 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       "res-1",
       "install_and_rez_from_archives_paying_costs_rfg_other_copies",
     );
-    expect(s.pendingChoice?.chooser).toBe("corp");
-    const opt = s.pendingChoice!.options.find((o) =>
-      o.id.startsWith("restore:pad-1:"),
-    );
-    expect(opt).toBeTruthy();
-    const after = applyAction(s, {
-      type: "choose_option",
-      optionId: opt!.id,
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.cards["pad-1"]?.rezzed).toBe(true);
-    expect(after.state.cards["pad-2"]?.zone).toBe("removed-from-game");
+    // Two copies of one card are the same pick, and a new remote the only
+    // place: the required install needs no choice.
+    const [kept, other] = s.cards["pad-1"]?.rezzed
+      ? ["pad-1", "pad-2"]
+      : ["pad-2", "pad-1"];
+    expect(s.cards[kept]?.rezzed).toBe(true);
+    expect(s.cards[kept]?.zone).toMatch(/^server:remote-\d+:root$/);
+    expect(s.cards[other]?.zone).toBe("removed-from-game");
+    expect(s.corp.credits).toBe(18);
   });
 
   it("Successful Field Test: may install any number from HQ ignoring costs", () => {
@@ -5685,10 +5662,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "ice-wall", "iw-1", "corp:hq");
     s.corp.hand = ["iw-1"];
     runKind(s, "asa-1", "install_asa_non_agenda_same_server");
-    expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.some((o) => o.id.includes("iw-1"))).toBe(
-      true,
-    );
+    // The Corp already chose to (the ability's "may"); one card and one
+    // place, so nothing is left to choose.
+    expect(s.servers["remote-1"]!.ice).toEqual(["iw-1"]);
+    expect(s.corp.hand).toEqual([]);
   });
 
   it("Worlds Plaza: installs and rezzes an asset from HQ with a rez discount", () => {
@@ -5778,15 +5755,14 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       { advancements: 3 },
     );
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
-      expect.arrayContaining(["pc:iw-1:remote-1", "pc:iw-1:new"]),
+      expect.arrayContaining([
+        "install-dest:remote-1",
+        "install-dest:__new_remote__",
+      ]),
     );
-    const after = applyAction(s, {
-      type: "choose_option",
-      optionId: "pc:iw-1:remote-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.servers["remote-1"]!.ice[0]).toBe("iw-1");
-    expect(after.state.cards["iw-1"]?.advancementCounters).toBe(3);
+    const after = choose(s, "install-dest:remote-1");
+    expect(after.servers["remote-1"]!.ice[0]).toBe("iw-1");
+    expect(after.cards["iw-1"]?.advancementCounters).toBe(3);
   });
 
   it("Mti Mwekundu: installs ice from HQ innermost on the attacked server", () => {
@@ -5833,7 +5809,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.credits = 20;
     runKind(s, "fihp-1", "install_up_to_n_from_archives_paying", { max: 2 });
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toContain("done");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toContain(
+      "choose-cards-done",
+    );
     expect(s.pendingChoice?.options.some((o) => o.id.includes("pad-1"))).toBe(
       true,
     );
@@ -6018,7 +5996,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.hand = ["pad-1"];
     runKind(s, "ts-1", "may_install_from_hq_or_archives_ignore_costs");
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toContain("decline-ts");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toContain(
+      "choose-cards-done",
+    );
     expect(s.pendingChoice?.options.some((o) => o.id.includes("pad-1"))).toBe(
       true,
     );

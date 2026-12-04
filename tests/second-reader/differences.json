@@ -1,26 +1,6 @@
 [
   {
     "batch": "cr-examples-ch1",
-    "case": "1.12.2.ex1",
-    "observations": [
-      {
-        "key": "::legal(second-use)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "second-use::installed(Ice Wall)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.12.2",
-    "note": "Vaporframe Fabricator is now trashed when PAD Campaign is installed in its root (8.5.6a, fixed in area 5, slice 5b). Restore's inline install from Archives does not make Vaporframe Fabricator a new object, so its once-per-turn click is still used (CR 1.12.2). Restore's install is slice 5c.",
-    "area": "area 5"
-  },
-  {
-    "batch": "cr-examples-ch1",
     "case": "1.13.6c.ex1#a",
     "observations": [
       {
@@ -58,36 +38,6 @@
     "rule": "1.13.9",
     "note": "Dhegdheer can host any other program, but the engine never offers it for Leprechaun (a daemon), so the discount and the memory are wrong; the credit left after Atman is 1 short for the same reason. (Atman's spend is a choice since RF-1b, CR 9.6.9c.)",
     "area": "area 6"
-  },
-  {
-    "batch": "cr-examples-ch1",
-    "case": "1.13.13.ex2",
-    "observations": [
-      {
-        "key": "::zone(Next Big Thing)",
-        "expected": "root:remote",
-        "engine": "runner-score"
-      },
-      {
-        "key": "::counters(Next Big Thing,agenda)",
-        "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "::counters(Next Big Thing,advancement)",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "::runner.score",
-        "expected": 0,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.5.2a",
-    "note": "The Corp may install in a new remote server. IP Enforcement offers only existing remotes and stops with an error when there is none, after the tags are removed",
-    "area": "area 5"
   },
   {
     "batch": "cr-examples-ch1",
@@ -163,21 +113,6 @@
     "rule": "5.2.5a",
     "note": "Takings of the same basic action are the same action. Jeeves Model Bioroids counts clicks inside one action only, so it never gives a click for three plays, draws or credits",
     "area": "area 11"
-  },
-  {
-    "batch": "cr-examples-ch1",
-    "case": "1.18.2.ex1",
-    "observations": [
-      {
-        "key": "mushin::faceup(Oaktown Renovation)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "note": "Oaktown Renovation installs only faceup. Mushin No Shin installs it facedown",
-    "area": "area 5"
   },
   {
     "batch": "cr-examples-ch3",
@@ -1830,21 +1765,6 @@
   },
   {
     "batch": "rulings-sample-4",
-    "case": "ob-superheavy-logistics-extract-export-excel#2",
-    "observations": [
-      {
-        "key": "second::counters(Hostile Takeover,advancement)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "4.6.6i",
-    "note": "When a cost moves a card out of its server, 'this server' still means the server it was in while the ability resolves. Calibration Testing's ability never places its counter, with or without Ob Superheavy Logistics: place_advancement_on_root_of_this_server (src/effects/counters/counterKinds.ts) looks for the trashed source in the server roots, finds nothing and logs 'not in a server root'.",
-    "area": "area 5"
-  },
-  {
-    "batch": "rulings-sample-4",
     "case": "ob-superheavy-logistics-extract-export-excel#4",
     "observations": [
       {
@@ -1872,21 +1792,6 @@
     "rule": "1.17.6",
     "note": "Same root as azef-protocol#1 (the same position and driver): Azef Protocol's 2 meat damage on being scored is lost when Malapert Data Vault also triggers.",
     "area": "area 11"
-  },
-  {
-    "batch": "rulings-sample-4",
-    "case": "ob-superheavy-logistics-extract-export-excel#6",
-    "observations": [
-      {
-        "key": "::counters(Hostile Takeover,advancement)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "4.6.6i",
-    "note": "Same root as ob-superheavy-logistics-extract-export-excel#2. When a cost moves a card out of its server, 'this server' still means the server it was in while the ability resolves. Calibration Testing's ability never places its counter, with or without Ob Superheavy Logistics: place_advancement_on_root_of_this_server (src/effects/counters/counterKinds.ts) looks for the trashed source in the server roots, finds nothing and logs 'not in a server root'.",
-    "area": "area 5"
   },
   {
     "batch": "rulings-sample-4",
@@ -1937,21 +1842,6 @@
     "rule": "9.5.2f",
     "note": "The ruling says Reconstruction Contract's ability cannot be used with no installed card that can be advanced, because it could not change the game state. CR v26.03 has no such rule: 9.5.2f needs only the cost paid and the card's own restrictions. The engine follows the CR and offers the ability. The same open question as spin-doctor#2-b, divert-power#1#b and mitosis#1#b. Recommended: adopt the four rulings as one rule.",
     "area": "area 11"
-  },
-  {
-    "batch": "rulings-sample-4",
-    "case": "ob-superheavy-logistics-extract-export-excel#17",
-    "observations": [
-      {
-        "key": "::counters(PAD Campaign,advancement)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "4.6.6i",
-    "note": "Same root as ob-superheavy-logistics-extract-export-excel#2: Ob Superheavy Logistics installs PAD Campaign in the old server first, then Calibration Testing finds itself 'not in a server root' and places no counter. The skipped ruling-17 test in tests/rulings/rulings-identity.test.ts files this under 9.11.1a with a cause that no longer holds.",
-    "area": "area 5"
   },
   {
     "batch": "rulings-sample-4",

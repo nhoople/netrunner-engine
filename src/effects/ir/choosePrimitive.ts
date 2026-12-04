@@ -27,6 +27,11 @@ export type ChoosePrimitive =
       candidates: string[];
       count: number;
       upTo?: boolean;
+      /**
+       * With `upTo`: the fewest picks the player may stop at ("Done" is
+       * offered only from then on).
+       */
+      min?: number;
       picked: string[];
       purpose:
         | "discard_to_hand_size"
@@ -200,13 +205,6 @@ export type ChoosePrimitive =
   | { kind: "choose_server" }
   /** Cyber-Cypher: Runner chooses a server on install → chosenServerId. */
   | { kind: "choose_server_runner" }
-  | {
-      kind: "choose_next_design_server";
-      cardId: string;
-      remaining: number;
-      usedServerIds: string[];
-      thenDrawToHq: number;
-    }
   /**
    * Pelangi: choose barrier / code gate / sentry; grant to encountered ice
    * for the remainder of this encounter.
