@@ -31,7 +31,7 @@ import {
   shuffleCorpRdAfterSearch,
 } from "./searchAndArrange.js";
 import { museEligiblePrograms } from "../install/installChoices.js";
-import { serverHostingCard, evalEffect, applyPrimitive } from "../eval.js";
+import { evalEffect, applyPrimitive } from "../eval.js";
 import {
   gripInstallCostAfterDiscount,
   searchStackProgramInstall,
@@ -441,60 +441,54 @@ export function applySearchKinds(
     }
 
     case "search_rd_install_rez_ice_on_source_server": {
-      const host = serverHostingCard(state, sourceId);
-      if (!host) {
-        log(state, `${source.title} — not installed on a server.`);
-        return { ok: true };
-      }
+      // Tucana: "you may search R&D for 1 piece of ice. Install and rez
+      // that ice, paying a total of 3 less." Anywhere the Corp declares,
+      // not only this server (CR 8.5.16b); the Corp divides the 3
+      // (CR 1.16.2f). It finds only ice it can install (CR 8.7.2b), even
+      // ice it then cannot pay to rez, which is revealed (CR 8.7.2b.ex3,
+      // 8.5.13d); it may find nothing (CR 8.7.2e).
+      const install = {
+        cardTypes: ["ice"],
+        required: true,
+        rez: true,
+        rezPaying: true,
+        totalLess: Math.max(0, action.totalDiscount ?? 0),
+        ifNotInstalled: "shuffle_into_rd",
+      } satisfies Partial<Extract<Primitive, { kind: "install_corp_card" }>>;
       const iceIds = state.corp.deck.filter(
-        (id) => state.cards[id].type === "ice",
+        (id) =>
+          state.cards[id]?.type === "ice" &&
+          corpCanInstallByAbility(state, id, install),
       );
-      if (iceIds.length === 0) {
-        log(state, `Search R&D for ice — none found.`);
-        return { ok: true };
-      }
-      const discount = Math.max(0, action.totalDiscount ?? 0);
-      if (iceIds.length === 1) {
+      if (action.cardIds !== undefined) {
+        const found = action.cardIds.find((id) => iceIds.includes(id));
+        if (!found) {
+          log(state, `Search R&D — the Corp finds nothing.`);
+          shuffleCorpRdAfterSearch(state);
+          return { ok: true };
+        }
         return evalEffect(
-          { state, sourceId },
-          {
-            op: "do",
-            action: {
-              kind: "install_rez_rd_ice_on_source_server",
-              cardId: iceIds[0]!,
-              totalDiscount: discount,
-            },
-          },
+          ctx,
+          installFoundCorpCard(ctx, found, install, { reveal: false }),
         );
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          ...iceIds.map((id) => ({
-            id: `tucana-ice:${id}`,
-            label: `Install and rez ${state.cards[id].title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_rez_rd_ice_on_source_server" as const,
-                cardId: id,
-                totalDiscount: discount,
-              },
-            },
-          })),
-          {
-            id: "decline",
-            label: "Decline",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
-        ],
-        logLine: `Search R&D — choose ice to install on ${host.id}.`,
-      });
-      return { ok: true };
+      if (iceIds.length === 0) {
+        log(state, `Search R&D — no ice the Corp can install.`);
+        shuffleCorpRdAfterSearch(state);
+        return { ok: true };
+      }
+      return evalEffect(
+        ctx,
+        chooseCards({
+          chooser: "corp",
+          candidates: iceIds,
+          count: 1,
+          upTo: true,
+          purpose: "resume",
+          label: "install and rez",
+          resume: { ...action },
+        }),
+      );
     }
 
     case "search_rd_install_rez_by_printed_rez_cost": {

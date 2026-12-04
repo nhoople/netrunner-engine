@@ -1364,7 +1364,8 @@ describe("Part fixes on Red Sand cards filed under their areas", () => {
         cardId: "ht",
         from: ["archives"],
         serverId: r,
-        thenRezPaying: true,
+        rez: true,
+        rezPaying: true,
       }),
     );
     expect(s.revealSeq ?? 0).toBe(reveals + 1);

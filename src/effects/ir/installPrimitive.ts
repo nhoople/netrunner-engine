@@ -48,14 +48,6 @@ export type InstallPrimitive =
     }
   /** Leaf: install one card from `turn.rdLookedCards` paying installCost. */
   | { kind: "install_rd_looked_card_paying_costs"; cardId: string }
-  /** Leaf: install one searched ice id on source server and rez (Tucana). */
-  | {
-      kind: "install_rez_rd_ice_on_source_server";
-      cardId: string;
-      totalDiscount: number;
-      /** Portion of totalDiscount applied to the install cost (CR 1.16.2f). */
-      installDiscount?: number;
-    }
   /**
    * Install up to `max` cards from HQ into new remotes, place `advancements`
    * on each, and forbid scoring/rezzing those cards this turn (Mitosis).
@@ -122,6 +114,33 @@ export type InstallPrimitive =
       rez?: boolean;
       /** That rez ignores all costs, additional costs too (CR 1.16.5c). */
       rezIgnoringAllCosts?: boolean;
+      /**
+       * That rez pays the rez cost: "(paying all costs)" (Restore, Ad
+       * Blitz), "paying a total of N less" (Reanimation Protocol). A card
+       * the Corp then cannot pay to rez is installed and revealed
+       * (CR 8.5.13d, 8.7.2b.ex3).
+       */
+      rezPaying?: boolean;
+      /**
+       * "If able" (Ad Blitz): only a card the Corp can then pay to rez is
+       * offered (CR 8.5.13d.ex2).
+       */
+      rezIfAble?: boolean;
+      /**
+       * "Paying a total of N less": the Corp divides N between the install
+       * cost and the rez cost (CR 1.16.2f).
+       */
+      totalLess?: number;
+      /**
+       * Set by the engine: the part of `totalLess` the Corp declared off
+       * the install cost, at the start of step 8.5.16d (CR 1.16.2f).
+       */
+      installDiscount?: number;
+      /**
+       * "If you rezzed a piece of non-liability ice this way, take 1 bad
+       * publicity" (Reanimation Protocol).
+       */
+      badPublicityIfRezzedNotSubtype?: string;
       /** A server that may not be the destination. */
       excludeServerId?: string;
       /** A server whose root may not be the destination (Vaporframe Fabricator). */
@@ -171,12 +190,6 @@ export type InstallPrimitive =
        * condition counter (Casting Call; CR 3.5.1a, 1.13.6d).
        */
       thenHostSourceAsCondition?: boolean;
-      /**
-       * Then rez it, paying its rez cost: "install and rez ... (paying all
-       * costs)" (Restore; CR 8.5.15). Only a destination that leaves the
-       * rez cost is offered.
-       */
-      thenRezPaying?: boolean;
       /**
        * Then remove every other copy of the card in Archives from the game
        * (Restore).
@@ -291,13 +304,6 @@ export type InstallPrimitive =
    */
   | { kind: "may_install_ice_from_hq_protecting_this_server_ignore_costs" }
   | { kind: "may_install_and_rez_from_hq"; totalDiscount: number }
-  | {
-      kind: "install_and_rez_hq_card_with_discount";
-      cardId: string;
-      totalDiscount: number;
-      /** Portion of totalDiscount applied to the install cost (CR 1.16.2f). */
-      installDiscount?: number;
-    }
   | { kind: "install_hosted_card_ignore_costs"; cardId: string }
   /**
    * Arella Salvatore: may install from HQ ignoring costs, then place
@@ -387,16 +393,6 @@ export type InstallPrimitive =
       kind: "install_and_rez_ice_from_archives";
       totalDiscount: number;
       badPublicityIfNotSubtype?: string;
-    }
-  /** Leaf: install+rez chosen Archives ice with discount. */
-  | {
-      kind: "install_and_rez_archives_ice";
-      cardId: string;
-      totalDiscount: number;
-      badPublicityIfNotSubtype?: string;
-      serverId: string;
-      /** Portion of totalDiscount applied to the install cost (CR 1.16.2f). */
-      installDiscount?: number;
     }
   | {
       kind: "install_and_rez_asset_or_upgrade_free";
@@ -494,7 +490,6 @@ export type InstallPrimitive =
       discount?: number;
     }
   | { kind: "install_and_rez_x_advertisements_from_hq_or_archives" }
-  | { kind: "install_rez_advertisement"; cardId: string; remaining: number }
   | { kind: "install_from_grip_facedown" }
   | { kind: "install_facedown"; cardId: string }
   | { kind: "install_top_n_of_stack_facedown"; amount: number }

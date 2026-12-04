@@ -279,12 +279,6 @@ export const AREA_RULES: readonly {
   },
   {
     shape:
-      /^REFUSED \w+ at corp\.takeAction: Insufficient credits to install\+rez /,
-    area: "area 5",
-    why: "install-and-rez offered without its cost",
-  },
-  {
-    shape:
       /^REFUSED \w+ at runner\.takeAction: Insufficient credits for install cost\./,
     area: "area 6",
     why: "a Runner install offered without its cost",

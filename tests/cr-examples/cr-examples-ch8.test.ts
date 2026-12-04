@@ -515,16 +515,16 @@ describe("CR examples, chapter 8", () => {
       fx.do({ kind: "install_and_rez_x_advertisements_from_hq_or_archives" }),
     );
     if (!offered.ok) throw new Error(offered.error);
+    // The only advertisement it can rez is the one it must install, so
+    // the Corp is not asked; it cannot stop short of installing it.
     const ids = s.pendingChoice?.options.map((option) => option.id) ?? [];
-    expect(ids).toContain("adblitz:cheap-1");
-    expect(ids).not.toContain("adblitz:steep-1");
+    expect(ids).not.toContain("choose-card:steep-1");
     expect(
-      ids.some((id) => id.includes("decline") || id === "adblitz-stop"),
+      ids.some((id) => id.includes("decline") || id === "choose-cards-done"),
     ).toBe(false);
-    const rezzed = must(s, {
-      type: "choose_option",
-      optionId: "adblitz:cheap-1",
-    });
+    const rezzed = ids.includes("choose-card:cheap-1")
+      ? must(s, { type: "choose_option", optionId: "choose-card:cheap-1" })
+      : s;
     expect(rezzed.cards["cheap-1"]?.rezzed).toBe(true);
     expect(rezzed.corp.hand).toContain("steep-1");
   });
@@ -773,6 +773,7 @@ describe("CR examples, chapter 8", () => {
       ice: [],
       root: ["tucana-1"],
     };
+    for (const id of s.corp.deck) delete s.cards[id];
     s.corp.deck = ["pharos-1"];
     s.corp.credits = 0;
     const found = evalEffect(
@@ -783,12 +784,23 @@ describe("CR examples, chapter 8", () => {
       }),
     );
     if (!found.ok) throw new Error(found.error);
-    expect(s.servers["remote-1"]?.ice).toContain("pharos-1");
-    expect(s.cards["pharos-1"]?.rezzed).toBe(false);
-    expect(s.cards["pharos-1"]?.faceup).toBe(true);
-    expect(s.corp.credits).toBe(0);
+    // The Corp may find Pharos though it cannot pay to rez it (CR 8.7.2b),
+    // and installs it where it declares (CR 8.5.16b).
+    let t = must(s, {
+      type: "choose_option",
+      optionId: "choose-card:pharos-1",
+    });
+    t = must(t, { type: "choose_option", optionId: "install-dest:remote-1" });
+    if (t.pendingChoice) {
+      t = must(t, { type: "choose_option", optionId: "split-install:0" });
+    }
+    expect(t.servers["remote-1"]?.ice).toContain("pharos-1");
+    expect(t.cards["pharos-1"]?.rezzed).toBe(false);
+    // Revealed, it stays facedown (CR 1.21.3a).
+    expect(t.cards["pharos-1"]?.faceup).toBe(false);
+    expect(t.corp.credits).toBe(0);
     // It cannot be rezzed, so it is revealed (CR 8.5.13d, 1.21.3).
-    expect(s.reveals?.at(-1)?.cards).toEqual([
+    expect(t.reveals?.at(-1)?.cards).toEqual([
       { defId: "pharos", title: "Pharos" },
     ]);
   });

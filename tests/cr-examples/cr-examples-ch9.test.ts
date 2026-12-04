@@ -1470,12 +1470,10 @@ describe("CR examples, chapter 9", () => {
       type: "choose_option",
       optionId: "rd-look-install-rez:thg-1",
     });
-    const text = installed.log.join("\n");
-    const pay = text.indexOf("Pay 0¢ to rez Tranquility Home Grid");
-    const rez = text.indexOf("Rez Tranquility Home Grid.");
-    expect(pay).toBeGreaterThan(-1);
-    expect(rez).toBeGreaterThan(pay);
-    expect(installed.pendingChoice).toBeNull();
+    // The grid was not rezzed when it was installed, so its own install
+    // gives nothing: no choice to gain credits, and the Corp's credits do
+    // not change (CR 9.6.5b, 8.1.2e).
+    expect(installed.pendingChoice ?? null).toBeNull();
     expect(
       installed.cards["thg-1"]?.onFirstInstallInThisServerRootThisTurn,
     ).toBeTruthy();

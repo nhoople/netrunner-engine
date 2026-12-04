@@ -37,7 +37,7 @@ import {
   payInstallCost,
 } from "../keywordsAndCredits/costs.js";
 import { creditsAvailableForInstall } from "../keywordsAndCredits/runnerCredits.js";
-import { fireOnInstall, fireOnRez } from "../triggers/cardLifecycleHooks.js";
+import { fireOnInstall } from "../triggers/cardLifecycleHooks.js";
 import { noteStoredConditional } from "../triggers/storedConditionalHooks.js";
 import { noteInstalledThisTurn } from "./programHardwareInstall.js";
 import { cardBecameNewObject } from "../turnAndActions/turn.js";
@@ -71,6 +71,7 @@ import {
   addOutermostIce,
 } from "../uninstallAndPosition/runPosition.js";
 import { isInstalled } from "../uninstallAndPosition/uninstall.js";
+import { canPayToRez, rezCard } from "../rez/rez.js";
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import { revealCards } from "../visibility/reveal.js";
 import { runnerSeesAccessedCard } from "../visibility/seatVisibility.js";
@@ -159,10 +160,29 @@ export interface CorpInstallOptions {
   /** Advancement counters placed on it once installed. */
   advancements?: number;
   /**
-   * "Install and rez": rezzed once installed, ignoring the rez cost
-   * (CR 8.5.15); "ignore_all" drops additional rez costs too (CR 1.16.5c).
+   * "Install and rez": rezzed once installed (CR 8.5.15) by the rez step,
+   * `rezCard`. true: ignoring the rez cost; "ignore_all": additional rez
+   * costs too (CR 1.16.5c); "pay": paying the rez cost, `rezLess` less.
+   * A card the Corp then cannot pay to rez is installed and revealed
+   * (CR 8.5.13d, 8.7.2b.ex3), unless `rezIfAble`.
    */
-  rezAfter?: boolean | "ignore_all";
+  rezAfter?: boolean | "ignore_all" | "pay";
+  /**
+   * "Install and rez ... if able" (Ad Blitz): the install is refused when
+   * the Corp could not then pay to rez the card (CR 8.5.13d.ex2).
+   */
+  rezIfAble?: boolean;
+  /**
+   * The part of "paying a total of N less" taken off the rez cost
+   * (CR 1.16.2f); the rest is the install cost's `costMode` discount.
+   */
+  rezLess?: number;
+  /**
+   * Reanimation Protocol: 1 bad publicity once the card is rezzed paying,
+   * unless it has this subtype. Set here only for the rez that follows an
+   * additional-cost choice; `install_corp_card` checks the rest.
+   */
+  rezBadPublicityIfNotSubtype?: string;
 }
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -616,6 +636,34 @@ interface InstallPlan {
 }
 
 /**
+ * "Install and rez ... if able": the Corp may install only a card it can
+ * then pay to rez, from what the install cost leaves it (CR 8.5.13d.ex2,
+ * 8.1.2d). Without "if able" it may install one it cannot rez, and
+ * reveals it (CR 8.5.13d, 8.7.2b.ex3).
+ */
+function cannotPayRezAfter(
+  s: GameState,
+  card: CardInstance,
+  options: CorpInstallOptions,
+  installCost: number,
+): ApplyResult | null {
+  if (options.rezAfter !== "pay" || !options.rezIfAble) return null;
+  if (card.type === "agenda") {
+    return fail(`An agenda cannot be rezzed.`, [CR.installAndRez]);
+  }
+  // Credits that pay only install costs go first (CR 8.5.11).
+  const installOnly = creditsAvailableForInstall(s, "corp") - s.corp.credits;
+  const spentFirst = Math.max(0, installCost - installOnly);
+  if (canPayToRez(s, card.id, { less: options.rezLess, spentFirst })) {
+    return null;
+  }
+  return fail(`Insufficient credits to install and rez ${card.title}.`, [
+    CR.installAndRez,
+    CR.inherentRezCost,
+  ]);
+}
+
+/**
  * Steps 8.5.16b–d checked before anything happens (CR 1.16.1, 8.5.14): the
  * source, the destination, the like cards and the cost. Changes nothing.
  */
@@ -810,7 +858,7 @@ function planInstall(
         { number: "8.5.11", id: "sec_install_cost" },
       ]);
     }
-    return null;
+    return cannotPayRezAfter(s, card, options, costAt(s, trashFirst).cost);
   };
   if (
     creditsAvailableForInstall(state, "corp") < costAt(state, trashFirst).cost
@@ -821,6 +869,13 @@ function planInstall(
       ]),
     );
   }
+  const rezRefused = cannotPayRezAfter(
+    state,
+    card,
+    options,
+    costAt(state, trashFirst).cost,
+  );
+  if (rezRefused) return refuse(rezRefused);
 
   return {
     ok: true,
@@ -1086,7 +1141,12 @@ function installSteps(
       state,
       options.sourceCardId ?? cardId,
       cardId,
-      options.rezAfter === "ignore_all",
+      options.rezAfter === true ? "ignore" : options.rezAfter,
+      {
+        less: options.rezLess ?? 0,
+        ifAble: Boolean(options.rezIfAble),
+        badPublicityIfNotSubtype: options.rezBadPublicityIfNotSubtype,
+      },
     );
   }
   return { ok: true, state };
@@ -1137,59 +1197,68 @@ function offerAmazonIndustrialZoneRez(
   }
 }
 
-/** Rez an installed card, ignoring all costs (CR 8.5.15). */
-export function rezInstalledIgnoringCosts(
+/**
+ * Rez an installed card for "install and rez", ignoring its rez cost
+ * (CR 8.5.15, 1.16.5), or paying it `less` less with `pay`.
+ */
+export function rezInstalledForInstallAndRez(
   state: GameState,
   cardId: string,
-): void {
+  { pay = false, less = 0 }: { pay?: boolean; less?: number } = {},
+): ApplyResult {
   const card = state.cards[cardId];
-  if (!card || card.type === "agenda" || !isInstalled(state, cardId)) return;
-  card.rezzed = true;
-  card.faceup = true;
-  if ((card.hostedCreditsOnInstall ?? 0) > 0) {
-    card.hostedCredits = card.hostedCreditsOnInstall;
+  if (!card || card.type === "agenda" || !isInstalled(state, cardId)) {
+    return fail("Only an installed ice, asset or upgrade is rezzed.", [
+      CR.rezProcedure,
+    ]);
   }
-  if ((card.recurringCreditsMax ?? 0) > 0) {
-    card.recurringCredits = card.recurringCreditsMax;
-  }
-  if ((card.badPublicityCountersOnRez ?? 0) > 0) {
-    card.badPublicityCounters = card.badPublicityCountersOnRez;
-  }
-  state.turn.rezzedThisTurnIds ??= [];
-  if (!state.turn.rezzedThisTurnIds.includes(cardId)) {
-    state.turn.rezzedThisTurnIds.push(cardId);
-  }
-  log(
+  return rezCard(
     state,
-    `Rez ${card.title}, ignoring costs (CR ${CR.installAndRez.number}).`,
+    cardId,
+    pay ? { costMode: "pay", less } : { costMode: "ignore" },
   );
-  fireOnRez(state, cardId);
 }
 
 /**
  * The rez half of "install and rez" (CR 8.5.15). An agenda cannot be
  * rezzed, and the Corp need not pay an additional cost to rez
- * (CR 1.16.4c); in both cases the installed card is revealed instead
- * (CR 8.5.13d).
+ * (CR 1.16.4c), except under "if able" (CR 8.5.13d.ex2); when it is
+ * not rezzed, the installed card is revealed instead (CR 8.5.13d).
  */
 function rezAfterInstall(
   state: GameState,
   sourceId: string,
   cardId: string,
-  ignoreAll = false,
+  mode: "ignore" | "ignore_all" | "pay",
+  {
+    less,
+    ifAble,
+    badPublicityIfNotSubtype,
+  }: { less: number; ifAble: boolean; badPublicityIfNotSubtype?: string },
 ): void {
   const card = state.cards[cardId];
   if (!card || !isInstalled(state, cardId)) return;
-  if (card.type === "agenda") {
+  const pay = mode === "pay";
+  // An agenda cannot be rezzed, and a card the Corp can no longer pay to
+  // rez is not rezzed (CR 1.16.4b): either is revealed (CR 8.5.13d).
+  if (
+    card.type === "agenda" ||
+    (pay && !canPayToRez(state, cardId, { less }))
+  ) {
     revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
     return;
   }
+  const rez = () => {
+    const r = rezInstalledForInstallAndRez(state, cardId, { pay, less });
+    if (!r.ok)
+      revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
+  };
   const hasAdditionalCost =
     Boolean(card.rezAdditionalCostForfeitAgenda) ||
     Boolean(card.rezAdditionalCostDerezSubtype) ||
     Boolean(card.rezAdditionalCost);
-  if (!hasAdditionalCost || ignoreAll) {
-    rezInstalledIgnoringCosts(state, cardId);
+  if (!hasAdditionalCost || mode === "ignore_all") {
+    rez();
     return;
   }
   const agendas = card.rezAdditionalCostForfeitAgenda
@@ -1223,20 +1292,37 @@ function rezAfterInstall(
             },
             {
               op: "do" as const,
-              action: {
-                kind: "rez_installed_card_ignoring_costs" as const,
-                cardId,
-              },
+              action: pay
+                ? {
+                    kind: "rez_installed_paying" as const,
+                    cardId,
+                    less,
+                    ...(badPublicityIfNotSubtype
+                      ? { badPublicityIfNotSubtype }
+                      : {}),
+                  }
+                : {
+                    kind: "rez_installed_card_ignoring_costs" as const,
+                    cardId,
+                  },
             },
           ],
         },
       })),
-      {
-        id: "install-rez-decline",
-        label: `Do not pay the additional cost to rez ${card.title}`,
-        effect: reveal,
-      },
+      // "If able": the Corp cannot decline the additional cost
+      // (CR 8.5.13d.ex2).
+      ...(ifAble
+        ? []
+        : [
+            {
+              id: "install-rez-decline",
+              label: `Do not pay the additional cost to rez ${card.title}`,
+              effect: reveal,
+            },
+          ]),
     ],
-    logLine: `${card.title} has an additional cost to rez; the Corp may decline it (CR ${CR.mustNotForceAdditionalCost.number}).`,
+    logLine: ifAble
+      ? `${card.title} has an additional cost to rez, which the Corp must pay (CR 8.5.13d).`
+      : `${card.title} has an additional cost to rez; the Corp may decline it (CR ${CR.mustNotForceAdditionalCost.number}).`,
   });
 }

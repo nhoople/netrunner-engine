@@ -518,6 +518,9 @@ export const drivers: Record<string, Driver> = {
         "yes",
         pharos!,
         `install-dest:${remote}`,
+        // Tucana's 3 is divided at the start of step 8.5.16d (CR 1.16.2f):
+        // the install costs 0, so all 3 come off the rez cost.
+        "split-install:0",
         remote,
       ],
     });

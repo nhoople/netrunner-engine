@@ -624,15 +624,6 @@
     },
     {
       "format": "standard_meta",
-      "deckSeed": 74,
-      "step": 457,
-      "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to install+rez Tocsin (6¢).",
-      "area": "area 5"
-    },
-    {
-      "format": "standard_meta",
       "deckSeed": 117,
       "step": 336,
       "code": "NO_ZONE",
@@ -845,6 +836,15 @@
       "code": "REFUSED",
       "recorded": "2026-12-03",
       "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 194,
+      "step": 260,
+      "code": "REFUSED",
+      "recorded": "2026-12-04",
+      "detail": "choose_option at runner.discard: Choose exactly 2 card(s) in hand to discard.",
       "area": "area 11"
     }
   ]

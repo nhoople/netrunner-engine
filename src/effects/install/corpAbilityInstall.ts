@@ -69,19 +69,50 @@ function destinationFor(
     : { kind: "remote_root", serverId: serverId as ServerId };
 }
 
-/** How the text meets the install cost (CR 8.5.11, 1.16.5). */
+/**
+ * How the text meets the install cost (CR 8.5.11, 1.16.5), with the part
+ * of a "total N less" the Corp declared off it (CR 1.16.2f).
+ */
 function costModeOf(action: InstallCorpCard): CorpInstallCostMode {
   if (action.ignoreAllCosts) return "ignore_all";
   if (action.ignoreInstallCost) return "ignore";
-  if ((action.discount ?? 0) > 0) return { discount: action.discount! };
+  const discount = (action.discount ?? 0) + (action.installDiscount ?? 0);
+  if (discount > 0) return { discount };
   return "pay";
 }
 
 /**
+ * The rez of "install and rez" (CR 8.5.15): ignoring the rez cost, all
+ * costs, or paying it, less the rest of a "total N less" (CR 1.16.2f).
+ */
+function rezOptions(
+  action: InstallCorpCard,
+): Pick<
+  CorpInstallOptions,
+  "rezAfter" | "rezLess" | "rezIfAble" | "rezBadPublicityIfNotSubtype"
+> {
+  if (!action.rez) return {};
+  if (action.rezPaying) {
+    return {
+      rezAfter: "pay",
+      ...(action.rezIfAble ? { rezIfAble: true } : {}),
+      ...(action.badPublicityIfRezzedNotSubtype
+        ? { rezBadPublicityIfNotSubtype: action.badPublicityIfRezzedNotSubtype }
+        : {}),
+      rezLess: Math.max(
+        0,
+        (action.totalLess ?? 0) - (action.installDiscount ?? 0),
+      ),
+    };
+  }
+  return { rezAfter: action.rezIgnoringAllCosts ? "ignore_all" : true };
+}
+
+/**
  * The install procedure's options for this instruction: an ability's
- * install, its cost mode and the cards trashed first. "Install and rez
- * ... (paying all costs)" holds no credits back for the rez: the Corp may
- * install a card it then cannot rez, and reveals it (CR 8.5.13d).
+ * install, its cost mode, the cards trashed first and the rez after it.
+ * A card the Corp then cannot rez is installed and revealed (CR 8.5.13d),
+ * unless the text says "if able" (CR 8.5.13d.ex2).
  */
 function procedureOptions(
   action: InstallCorpCard,
@@ -91,7 +122,33 @@ function procedureOptions(
     byAbility: true,
     costMode: costModeOf(action),
     trashFirstIds,
+    ...rezOptions(action),
   };
+}
+
+/** Whether "a total of N less" is still to be divided (CR 1.16.2f). */
+function splitUndeclared(action: InstallCorpCard): boolean {
+  return (
+    Boolean(action.rez && action.rezPaying) &&
+    (action.totalLess ?? 0) > 0 &&
+    action.installDiscount === undefined
+  );
+}
+
+/**
+ * The ways the Corp may divide "a total of N less" between the install
+ * cost and the rez cost (CR 1.16.2f): the instruction once per division,
+ * or as it is when there is nothing to divide.
+ */
+function splits(action: InstallCorpCard): InstallCorpCard[] {
+  if (!splitUndeclared(action)) return [action];
+  return Array.from(
+    { length: action.totalLess! + 1 },
+    (_, installDiscount) => ({
+      ...action,
+      installDiscount,
+    }),
+  );
 }
 
 /**
@@ -214,13 +271,18 @@ function corpAbilityInstallDestinations(
   const card = state.cards[action.cardId];
   if (!card || !installable(card.type)) return [];
   const out: Destination[] = [];
+  // With a "total N less" still to divide, a destination works when some
+  // division of it does (CR 1.16.2f).
   const works = (serverId: string, trashFirstIds: string[]): boolean =>
-    corpInstallRefusal(
-      state,
-      action.cardId,
-      destinationFor(state, action.cardId, serverId),
-      procedureOptions(action, trashFirstIds),
-    ) === null;
+    splits(action).some(
+      (split) =>
+        corpInstallRefusal(
+          state,
+          action.cardId,
+          destinationFor(state, action.cardId, serverId),
+          procedureOptions(split, trashFirstIds),
+        ) === null,
+    );
   for (const serverId of [NEW_REMOTE, ...Object.keys(state.servers)]) {
     if (!textAllows(state, action, action.cardId, serverId)) continue;
     const optional = optionalLikeCards(state, action.cardId, serverId);
@@ -271,13 +333,16 @@ function fewestToTrash(
 ): number {
   const destination = destinationFor(state, action.cardId, action.serverId);
   for (let k = 0; k < optional.length; k++) {
-    const refused = corpInstallRefusal(
-      state,
-      action.cardId,
-      destination,
-      procedureOptions(action, optional.slice(0, k)),
+    const works = splits(action).some(
+      (split) =>
+        corpInstallRefusal(
+          state,
+          action.cardId,
+          destination,
+          procedureOptions(split, optional.slice(0, k)),
+        ) === null,
     );
-    if (refused === null) return k;
+    if (works) return k;
   }
   return optional.length;
 }
@@ -401,6 +466,17 @@ export function applyInstallCorpCard(
     }
   }
 
+  // "Paying a total of N less": the Corp divides it at the start of step
+  // 8.5.16d, once the destination and the cards trashed first are known
+  // (CR 1.16.2f).
+  if (splitUndeclared(action)) {
+    return chooseSplit(
+      ctx,
+      { ...action, cardId, serverId: action.serverId },
+      evalEffect,
+    );
+  }
+
   const attackedRoot =
     state.timing.structure === "breach" &&
     state.run?.attackedServerId === action.serverId &&
@@ -408,11 +484,6 @@ export function applyInstallCorpCard(
   const options: CorpInstallOptions = {
     ...procedureOptions(action, action.cardIds ?? []),
     ...positionOptions(state, action, sourceId),
-    rezAfter: action.rez
-      ? action.rezIgnoringAllCosts
-        ? ("ignore_all" as const)
-        : true
-      : false,
     sourceCardId: sourceId,
     faceup: Boolean(action.faceup),
     advancements: action.advancements,
@@ -553,21 +624,20 @@ function afterInstall(
       }
     }
   }
-  if (action.thenRezPaying) {
-    // "Install and rez ... (paying all costs)": rezzed once installed
-    // (CR 8.5.15). A card the Corp cannot rez, an agenda or one it cannot
-    // pay for, stays unrezzed and is revealed (CR 8.5.13d).
-    const card = state.cards[cardId];
-    const canPay = state.corp.credits >= (card?.rezCost ?? 0);
-    if (card?.type === "agenda" || !canPay) {
-      revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
-    } else {
-      const rezzed = evalEffect(ctx, {
-        op: "do",
-        action: { kind: "rez_installed_paying", cardId },
-      });
-      if (!rezzed.ok) return rezzed;
-    }
+  const notLiability = action.badPublicityIfRezzedNotSubtype;
+  const installed = state.cards[cardId];
+  if (
+    notLiability &&
+    installed?.rezzed &&
+    !(installed.subtypes ?? []).includes(notLiability)
+  ) {
+    // Reanimation Protocol: "If you rezzed a piece of non-liability ice
+    // this way, take 1 bad publicity."
+    const bp = evalEffect(ctx, {
+      op: "do",
+      action: { kind: "give_bad_publicity", amount: 1 },
+    });
+    if (!bp.ok) return bp;
   }
   if (action.thenRemoveOtherCopiesInArchives) {
     // Restore: then "Remove all other copies of that card in Archives
@@ -673,6 +743,53 @@ function choosePosition(
     options,
     prompt: `Choose the position protecting ${serverLabel(action.serverId)}.`,
     logLine: `The Corp chooses the position of the ice (CR ${CR.installDestination.number}).`,
+  });
+  return { ok: true };
+}
+
+/**
+ * The Corp divides "a total of N less" between the install cost and the
+ * rez cost (CR 1.16.2f). Only divisions that leave an install it can pay
+ * for are offered (CR 8.5.11); one is used without asking.
+ */
+function chooseSplit(
+  ctx: EffectCtx,
+  action: InstallCorpCard & { cardId: string; serverId: string },
+  evalEffect: (ctx: EffectCtx, effect: Effect) => EvalResult,
+): EvalResult {
+  const { state, sourceId } = ctx;
+  const total = action.totalLess!;
+  const destination = destinationFor(state, action.cardId, action.serverId);
+  const options = splits(action)
+    .filter(
+      (split) =>
+        corpInstallRefusal(
+          state,
+          action.cardId,
+          destination,
+          procedureOptions(split, action.cardIds ?? []),
+        ) === null,
+    )
+    .map((split) => {
+      const off = split.installDiscount!;
+      return {
+        id: `split-install:${off}`,
+        label: `${off}¢ off the install cost, ${total - off}¢ off the rez cost`,
+        effect: { op: "do" as const, action: split },
+      };
+    });
+  if (options.length === 0) {
+    log(state, `Install — the Corp cannot pay to install the card.`);
+    putAwayIfNotInstalled(state, action, action.cardId);
+    return { ok: true };
+  }
+  if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
+  openPendingChoose(state, {
+    sourceId,
+    chooser: "corp",
+    options,
+    prompt: `Divide ${total}¢ between the install cost and the rez cost.`,
+    logLine: `The Corp divides ${total}¢ between the install cost and the rez cost (CR ${CR.totalInstallRez.number}).`,
   });
   return { ok: true };
 }

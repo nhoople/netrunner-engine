@@ -2,7 +2,6 @@
  * Primitive kinds for Corp installs from Archives and R&D. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
-import { createRemoteServer } from "../../state/install/installCorp.js";
 import { iceInstallCapRefuses } from "../../state/cardFlags/staticFlags.js";
 import { revealCards, lookAtCards } from "../../state/visibility/reveal.js";
 import {
@@ -11,25 +10,13 @@ import {
   serverHostingCard,
   evalEffect,
   applyPrimitive,
-  fireOnInstall,
-  fireOnRez,
 } from "../eval.js";
-import {
-  returnRdLookedToDeckTop,
-  shuffleCorpRdAfterSearch,
-} from "../searchAndDeck/searchAndArrange.js";
-import { offerInstallRezSplit } from "./installChoices.js";
-import { type Effect } from "../ir/effect.js";
+import { returnRdLookedToDeckTop } from "../searchAndDeck/searchAndArrange.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import {
-  corpInstallCost,
-  installAndRezPaid,
-} from "../../state/keywordsAndCredits/costs.js";
+import { CR } from "../../timing/labels.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { noteInstalledThisTurn } from "../../state/install/programHardwareInstall.js";
-import { CR } from "../../timing/labels.js";
 import { random } from "../../state/rng.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import {
@@ -123,108 +110,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
       );
     }
 
-    case "install_rez_rd_ice_on_source_server": {
-      const host = serverHostingCard(state, sourceId);
-      if (!host) {
-        log(state, `${source.title} — not installed on a server.`);
-        return { ok: true };
-      }
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || card.type !== "ice") {
-        log(state, `Install ice from R&D — invalid ice.`);
-        return { ok: true };
-      }
-      const deckIdx = state.corp.deck.indexOf(cardId);
-      if (deckIdx < 0) {
-        log(state, `Install ice from R&D — not in R&D.`);
-        return { ok: true };
-      }
-      if (iceInstallCapRefuses(state, card)) return { ok: true };
-      const discount = Math.max(0, action.totalDiscount ?? 0);
-      const installCost = corpInstallCost(card, host.ice.length);
-      const rezCost = card.rezCost ?? 0;
-      const installUnrezzed = (installPay: number): EvalResult => {
-        state.corp.deck.splice(deckIdx, 1);
-        shuffleCorpRdAfterSearch(state);
-        state.corp.credits -= installPay;
-        host.ice.unshift(cardId);
-        card.zone = `server:${host.id}:ice`;
-        card.rezzed = false;
-        card.faceup = true;
-        log(state, `Install ${card.title} on ${host.id} for ${installPay}¢.`);
-        revealCards(state, [card.id], sourceId);
-        log(
-          state,
-          `Reveal ${card.title} (CR ${CR.revealForInstallAndRez.number}).`,
-        );
-        return { ok: true };
-      };
-      if (discount > 0 && action.installDiscount === undefined) {
-        let cheapest = Number.POSITIVE_INFINITY;
-        for (let i = 0; i <= discount; i++) {
-          cheapest = Math.min(
-            cheapest,
-            installAndRezPaid(installCost, rezCost, i, discount - i),
-          );
-        }
-        if (state.corp.credits < cheapest) {
-          const installDiscount = Math.min(discount, installCost);
-          const installPay = Math.max(0, installCost - installDiscount);
-          if (state.corp.credits < installPay) {
-            log(
-              state,
-              `Cannot afford to install ${card.title} for ${installPay}¢ — leave in R&D.`,
-            );
-            return { ok: true };
-          }
-          return installUnrezzed(installPay);
-        }
-      }
-      const split = offerInstallRezSplit(
-        state,
-        sourceId,
-        discount,
-        installCost,
-        rezCost,
-        action.installDiscount,
-        (installDiscount) => ({
-          op: "do",
-          action: {
-            kind: "install_rez_rd_ice_on_source_server",
-            cardId,
-            totalDiscount: discount,
-            installDiscount,
-          },
-        }),
-      );
-      if (split.offered) return { ok: true };
-      const total = split.pay;
-      const chosenInstall = action.installDiscount ?? 0;
-      const installPay = Math.max(0, installCost - chosenInstall);
-      if (state.corp.credits < total) {
-        if (state.corp.credits >= installPay)
-          return installUnrezzed(installPay);
-        log(
-          state,
-          `Cannot afford to install and rez ${card.title} for ${total}¢ — leave in R&D.`,
-        );
-        return { ok: true };
-      }
-      state.corp.deck.splice(deckIdx, 1);
-      shuffleCorpRdAfterSearch(state);
-      state.corp.credits -= total;
-      host.ice.unshift(cardId);
-      card.zone = `server:${host.id}:ice`;
-      card.rezzed = true;
-      card.faceup = true;
-      log(
-        state,
-        `Install and rez ${card.title} on ${host.id} for ${total}¢ (${discount}¢ divided between install and rez; CR ${CR.totalInstallRez.number}).`,
-      );
-      return { ok: true };
-    }
-
     case "install_from_hq_or_archives": {
       // The Corp picks the card (CR 1.15.2), then its destination
       // (CR 8.5.16b). The install cost is paid unless the text ignores it.
@@ -302,174 +187,27 @@ export function applyCorpInstallFromArchivesAndRdKinds(
     }
 
     case "install_and_rez_ice_from_archives": {
-      const iceIds = state.corp.discardPile.filter(
-        (id) => state.cards[id]?.type === "ice",
-      );
-      if (iceIds.length === 0) {
-        log(state, `${source.title} — no ice in Archives.`);
-        return { ok: true };
-      }
-      const discount = Math.max(0, action.totalDiscount ?? 0);
-      const bpSubtype = action.badPublicityIfNotSubtype;
-      const serverIds = Object.keys(
-        state.servers,
-      ) as import("../../state/types/servers.js").ServerId[];
-      const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      for (const iceId of iceIds) {
-        const ice = state.cards[iceId]!;
-        const rezCost = ice.rezCost ?? 0;
-        for (const sid of serverIds) {
-          const installCost = corpInstallCost(
-            ice,
-            state.servers[sid].ice.length,
-          );
-          const installOff = Math.min(discount, installCost);
-          const total = installAndRezPaid(
-            installCost,
-            rezCost,
-            installOff,
-            discount - installOff,
-          );
-          options.push({
-            id: `reanim:${iceId}:${sid}`,
-            label: `Install+rez ${ice.title} on ${sid} (${total}¢)`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_and_rez_archives_ice" as const,
-                cardId: iceId,
-                totalDiscount: discount,
-                badPublicityIfNotSubtype: bpSubtype,
-                serverId: sid,
-              },
-            },
-          });
-        }
-        const freshInstall = corpInstallCost(ice, 0);
-        const freshOff = Math.min(discount, freshInstall);
-        const freshTotal = installAndRezPaid(
-          freshInstall,
-          rezCost,
-          freshOff,
-          discount - freshOff,
-        );
-        options.push({
-          id: `reanim:${iceId}:new-remote`,
-          label: `Install+rez ${ice.title} on new remote (${freshTotal}¢)`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "install_and_rez_archives_ice" as const,
-              cardId: iceId,
-              totalDiscount: discount,
-              badPublicityIfNotSubtype: bpSubtype,
-              serverId: "new-remote",
-            },
-          },
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — install and rez ice from Archives (−${discount}¢).`,
-      });
-      return { ok: true };
-    }
-
-    case "install_and_rez_archives_ice": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (
-        !card ||
-        card.type !== "ice" ||
-        !state.corp.discardPile.includes(cardId)
-      ) {
-        log(state, `Reanimation — ice not in Archives.`);
-        return { ok: true };
-      }
-      if (iceInstallCapRefuses(state, card)) return { ok: true };
-      const discount = Math.max(0, action.totalDiscount ?? 0);
-      const destPreview =
-        action.serverId === "new-remote"
-          ? undefined
-          : state.servers[
-              action.serverId as import("../../state/types/servers.js").ServerId
-            ];
-      const installCost = corpInstallCost(card, destPreview?.ice.length ?? 0);
-      const rezCost = card.rezCost ?? 0;
-      const split = offerInstallRezSplit(
-        state,
-        sourceId,
-        discount,
-        installCost,
-        rezCost,
-        action.installDiscount,
-        (installDiscount) => ({
-          op: "do",
-          action: {
-            kind: "install_and_rez_archives_ice",
-            cardId,
-            totalDiscount: discount,
-            installDiscount,
-            serverId: action.serverId,
-            ...(action.badPublicityIfNotSubtype
-              ? { badPublicityIfNotSubtype: action.badPublicityIfNotSubtype }
-              : {}),
-          },
+      // Reanimation Protocol: "Install and rez 1 piece of ice from
+      // Archives, paying a total of 10 less. If you rezzed a piece of
+      // non-liability ice this way, take 1 bad publicity." Through the
+      // install procedure, the Corp dividing the 10 (CR 1.16.2f, 8.5.15).
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          from: ["archives"],
+          cardTypes: ["ice"],
+          required: true,
+          rez: true,
+          rezPaying: true,
+          totalLess: Math.max(0, action.totalDiscount ?? 0),
+          ...(action.badPublicityIfNotSubtype
+            ? {
+                badPublicityIfRezzedNotSubtype: action.badPublicityIfNotSubtype,
+              }
+            : {}),
         }),
       );
-      if (split.offered) return { ok: true };
-      const pay = split.pay;
-      if (state.corp.credits < pay) {
-        return {
-          ok: false,
-          error: `Insufficient credits to install+rez ${card.title} (${pay}¢).`,
-          cites: [CR.playOperation],
-        };
-      }
-      state.corp.credits -= pay;
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== cardId,
-      );
-      let destId = action.serverId as
-        import("../../state/types/servers.js").ServerId | "new-remote";
-      if (destId === "new-remote") {
-        destId = createRemoteServer(state).id;
-      }
-      const dest = state.servers[destId];
-      if (!dest) {
-        log(state, `Reanimation — invalid server.`);
-        return { ok: true };
-      }
-      dest.ice.unshift(cardId);
-      card.zone = `server:${destId}:ice`;
-      card.rezzed = true;
-      card.faceup = true;
-      noteInstalledThisTurn(state, cardId);
-      if (!(state.turn.rezzedThisTurnIds ?? []).includes(cardId)) {
-        state.turn.rezzedThisTurnIds = [
-          ...(state.turn.rezzedThisTurnIds ?? []),
-          cardId,
-        ];
-      }
-      log(
-        state,
-        `Install and rez ${card.title} from Archives on ${destId} for ${pay}¢ (−${discount}¢).`,
-      );
-      const needBp =
-        action.badPublicityIfNotSubtype &&
-        !(card.subtypes ?? []).includes(action.badPublicityIfNotSubtype);
-      if (needBp) {
-        const r = evalEffect(
-          { state, sourceId },
-          { op: "do", action: { kind: "give_bad_publicity", amount: 1 } },
-        );
-        if (!r.ok) return r;
-      }
-      fireOnRez(state, cardId);
-      fireOnInstall(state, cardId);
-      return { ok: true };
     }
 
     case "install_and_rez_from_archives_free": {
@@ -541,10 +279,22 @@ export function applyCorpInstallFromArchivesAndRdKinds(
       return applyPrimitive(ctx, {
         kind: "accelerated_beta_test_continue",
         lookedIds: looked,
+        rdShuffles: state.rdShuffles ?? 0,
       });
     }
 
     case "accelerated_beta_test_continue": {
+      const title = source?.title ?? "Accelerated Beta Test";
+      // R&D was shuffled meanwhile (The Foundry's search): the cards looked
+      // at are new objects, so none of them is installed or trashed
+      // (CR 1.12.3 and its example).
+      if ((state.rdShuffles ?? 0) !== (action.rdShuffles ?? 0)) {
+        log(
+          state,
+          `${title} — R&D was shuffled, so the cards looked at are new objects (CR ${CR.objectMoveLocation.number}).`,
+        );
+        return { ok: true };
+      }
       // The looked-at cards still on top of R&D: not installed yet.
       const left = (action.lookedIds ?? []).filter((id) =>
         state.corp.deck.includes(id),
@@ -556,7 +306,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
           !asked.includes(id) &&
           corpCanInstallByAbility(state, id, ABT_INSTALL),
       );
-      const title = source?.title ?? "Accelerated Beta Test";
       if (!iceId) {
         for (const id of left) trashCard(state, id, { by: "corp" });
         if (left.length > 0) {
@@ -568,6 +317,7 @@ export function applyCorpInstallFromArchivesAndRdKinds(
         kind: "accelerated_beta_test_continue",
         lookedIds: action.lookedIds,
         declinedIds: [...asked, iceId],
+        rdShuffles: action.rdShuffles ?? 0,
       });
       openPendingChoose(state, {
         sourceId,
@@ -600,35 +350,29 @@ export function applyCorpInstallFromArchivesAndRdKinds(
     }
 
     case "install_and_rez_x_advertisements_from_hq_or_archives": {
+      // Ad Blitz: "Install and rez (paying all costs) X advertisements
+      // from Archives and/or HQ, if able." One at a time, each through the
+      // install procedure. "If able": only an advertisement the Corp can
+      // then pay to rez is offered (CR 8.5.13d.ex2, 8.5.15).
       const x = state.turn.lastPlayCostX ?? 0;
-      const ads = [...state.corp.hand, ...state.corp.discardPile].filter(
-        (id) => {
-          const card = state.cards[id];
-          if (!card || !(card.subtypes ?? []).includes("advertisement"))
-            return false;
-          if (card.type === "agenda") return false;
-          const cost = corpInstallCost(card, 0) + (card.rezCost ?? 0);
-          return state.corp.credits >= cost;
-        },
-      );
-      if (x <= 0 || ads.length === 0) {
+      if (x <= 0) {
         log(state, `Ad Blitz — nothing to install (X=${x}).`);
         return { ok: true };
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: ads.map((id) => ({
-          id: `adblitz:${id}`,
-          label: `Install+rez ${state.cards[id]!.title}`,
-          effect: fx.do({
-            kind: "install_rez_advertisement",
-            cardId: id,
-            remaining: x - 1,
-          }),
-        })),
-      });
-      return { ok: true };
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          from: ["hq", "archives"],
+          cardTypes: ["asset", "upgrade", "ice"],
+          subtype: "advertisement",
+          count: x,
+          required: true,
+          rez: true,
+          rezPaying: true,
+          rezIfAble: true,
+        }),
+      );
     }
 
     case "install_ice_hq_or_archives_any_position_ignore_costs": {

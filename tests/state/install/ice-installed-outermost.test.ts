@@ -93,7 +93,8 @@ describe("ability installs put ice outermost (CR 6.2.2a)", () => {
       cardId: "new",
       from: ["archives"],
       serverId: "remote-1",
-      thenRezPaying: true,
+      rez: true,
+      rezPaying: true,
     });
     expect(s.servers["remote-1"]!.ice).toEqual(["new", "outer", "inner"]);
     expect(s.cards["new"]?.rezzed).toBe(true);

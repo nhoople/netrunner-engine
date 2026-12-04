@@ -12,10 +12,7 @@ import {
   memoryLimit,
 } from "../../state/turnAndActions/turn.js";
 import { creditsAvailableForInstall } from "../../state/keywordsAndCredits/runnerCredits.js";
-import {
-  payInstallCost,
-  installAndRezPaid,
-} from "../../state/keywordsAndCredits/costs.js";
+import { payInstallCost } from "../../state/keywordsAndCredits/costs.js";
 import { hostCard } from "../../state/hostingAndTrash/host.js";
 import {
   noteInstalledThisTurn,
@@ -24,8 +21,6 @@ import {
 import { fireOnInstall } from "../../state/triggers/cardLifecycleHooks.js";
 import { noteVirusProgramInstalled } from "../../state/install/virusInstall.js";
 import type { EvalResult } from "../eval.js";
-import type { Effect } from "../ir/effect.js";
-import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 
 export function museZoneCards(
   state: GameState,
@@ -130,48 +125,4 @@ export function finishMuseInstall(
   noteVirusProgramInstalled(state, cardId);
   noteProgramOrHardwareInstalled(state, cardId);
   return { ok: true };
-}
-
-/** Corp divides a total install-and-rez discount before the costs are calculated (CR 1.16.2f). */
-export function offerInstallRezSplit(
-  state: GameState,
-  sourceId: string,
-  discount: number,
-  installCost: number,
-  rezCost: number,
-  chosenInstallDiscount: number | undefined,
-  effectFor: (installDiscount: number) => Effect,
-): { offered: true } | { offered: false; pay: number } {
-  if (discount > 0 && chosenInstallDiscount === undefined) {
-    openPendingChoose(state, {
-      sourceId,
-      chooser: "corp",
-      options: Array.from({ length: discount + 1 }, (_, installDiscount) => {
-        const rezDiscount = discount - installDiscount;
-        const pay = installAndRezPaid(
-          installCost,
-          rezCost,
-          installDiscount,
-          rezDiscount,
-        );
-        return {
-          id: `split-install:${installDiscount}`,
-          label: `−${installDiscount}¢ install, −${rezDiscount}¢ rez (pay ${pay}¢)`,
-          effect: effectFor(installDiscount),
-        };
-      }),
-      logLine: `Divide ${discount}¢ between the install cost and the rez cost (CR ${CR.totalInstallRez.number}).`,
-    });
-    return { offered: true };
-  }
-  const installDiscount = chosenInstallDiscount ?? 0;
-  return {
-    offered: false,
-    pay: installAndRezPaid(
-      installCost,
-      rezCost,
-      installDiscount,
-      Math.max(0, discount - installDiscount),
-    ),
-  };
 }

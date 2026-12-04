@@ -1,66 +1,38 @@
 /**
- * Rezzing ice and assets, including rez-cost modifiers.
+ * The rez actions: rezzing ice in the approach paid ability window and
+ * assets and upgrades in a window marked (R) (CR 8.1.2a). The cost quote
+ * and what happens once the card is rezzed are the shared rez step
+ * (`state/rez/rez.ts`).
  */
 import { moveForfeitedAgendaOutOfGame } from "../state/turnAndActions/scoring.js";
 import { iceAtRunnerPosition } from "../state/uninstallAndPosition/runPosition.js";
-import { subtractRunnerCreditPool } from "../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../state/setupAndEnd/createGame.js";
-import { onCardRezzed } from "../state/cardFlags/staticFlags.js";
 import { getCardDef } from "../cards/load.js";
 import {
   applyHostServerRecurringTowardCorpRez,
-  quoteHostServerRecurringTowardCorpRez,
   applyRezIceRecurringTowardCorpRez,
   corpMayRez,
   currentWindow,
-  rezCostDiscountIfAgendaScoredOrStolenThisTurn,
-  rezCostDiscountPerOtherUnrezzedIce,
-  rezCostDiscountPerRezzedSubtype,
-  rootRezCostReduction,
 } from "../cards/stubs.js";
-import {
-  resolveIceRezCostIncrease,
-  resolveIceRezCostReduction,
-} from "../state/continuous/continuousCosts.js";
-import { addRestriction, withCostCheckpoint } from "../legality/checkpoints.js";
-import { trashCardsOnForbiddenHosts } from "../legality/checkpointRules.js";
-import {
-  ensurePriorityWindow,
-  nestPriorityAfterAbility,
-} from "../legality/priority.js";
-import {
-  evalEffect,
-  fireHostRezStateTriggers,
-  fireOnAnyIceRez,
-} from "../effects/eval.js";
-import { fireIceRezDuringRunHooks } from "../effects/rez/rezDuringRunHooks.js";
-import {
-  fireOnForfeit,
-  fireOnRez,
-} from "../state/triggers/cardLifecycleHooks.js";
-import {
-  fireHostedCreditsOnAnyIceRez,
-  firePowerCounterOnAnyCardRez,
-  firePowerOnHarmonicIceRez,
-} from "../state/counters/powerCounters.js";
+import { withCostCheckpoint } from "../legality/checkpoints.js";
+import { ensurePriorityWindow } from "../legality/priority.js";
+import { evalEffect } from "../effects/eval.js";
+import { fireOnForfeit } from "../state/triggers/cardLifecycleHooks.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
-import type { CardInstance } from "../state/types/card.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import { CR } from "../timing/labels.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { fireOnFirstIceRezEachTurn } from "../state/triggers/miscConditionalHooks.js";
 import { random } from "../state/rng.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
-import {
-  syncAllTourGuideSubs,
-  fireDagAfterCorpRez,
-} from "../effects/rez/rezKinds.js";
-import { fireSiAfterCorpRezOrPlay } from "../effects/keywordsAndCredits/keywordAndCreditKinds.js";
 import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
+import {
+  bioroidRezDiscount,
+  finishRez,
+  quoteRezCost,
+} from "../state/rez/rez.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -68,38 +40,6 @@ function fail(error: string, cites: RuleCite[]): ApplyResult {
 
 function ok(state: GameState): ApplyResult {
   return { ok: true, state };
-}
-
-/** Hernando Cortez-class: ice rez +subroutine-count when Corp credits ≥ threshold. */
-/**
- * Haas-Bioroid: Architects of Tomorrow's "rez 1 bioroid card, paying 4
- * less": the pending discount applies only to a bioroid card (CR 1.2.1).
- */
-function bioroidRezDiscount(state: GameState, card: CardInstance): number {
-  const pending = state.turn.pendingBioroidRezDiscount ?? 0;
-  if (pending <= 0) return 0;
-  return (card.subtypes ?? []).some((t) => t.toLowerCase() === "bioroid")
-    ? pending
-    : 0;
-}
-
-export function hernandoIceRezSurcharge(
-  state: GameState,
-  cardId: string,
-): number {
-  const ice = state.cards[cardId];
-  if (!ice || ice.type !== "ice") return 0;
-  const subs = ice.subroutines?.length ?? 0;
-  if (subs <= 0) return 0;
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const c = state.cards[id];
-    const thr = c?.additionalIceRezCostEqualToSubroutineCountWhenCorpCreditsGte;
-    if (typeof thr === "number" && state.corp.credits >= thr) {
-      return subs;
-    }
-  }
-  return 0;
 }
 
 /** Interdiction-class: current forbids non-ice rez on the Runner's turn. */
@@ -120,35 +60,6 @@ export function hacktivistMeetingRequiresHqTrash(state: GameState): boolean {
       c.lingerAsCurrent &&
       !abilitiesSuppressed(state, c.id),
   );
-}
-
-/** Watchdog-class: first ice rez this turn −tags while rezzed. */
-export function watchdogFirstIceRezReduction(state: GameState): number {
-  if (state.turn.iceRezzedThisTurn > 0) return 0;
-  let red = 0;
-  for (const server of Object.values(state.servers)) {
-    for (const id of server.root) {
-      const c = state.cards[id];
-      if (
-        c?.rezzed &&
-        c.firstIceRezCostReductionPerRunnerTag &&
-        !abilitiesSuppressed(state, id)
-      ) {
-        red += state.runner.tags;
-      }
-    }
-  }
-  return red;
-}
-
-function firstIceRezIncrease(state: GameState): number {
-  if (state.turn.iceRezzedThisTurn > 0) return 0;
-  let increase = 0;
-  for (const carrierId of runnerAbilityCarrierIds(state)) {
-    if (abilitiesSuppressed(state, carrierId)) continue;
-    increase += state.cards[carrierId]?.firstIceRezCostIncrease ?? 0;
-  }
-  return increase;
 }
 
 export function approachedIceId(state: GameState): string | null {
@@ -314,39 +225,10 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
       CR.rezProcedure,
     ]);
   }
-  const iqIncrease =
-    (card.rezCostIncreasePerCorpCardInHq ?? 0) * state.corp.hand.length;
-  const increase =
-    (state.run?.iceRezCostIncrease ?? 0) +
-    (state.run?.iceRezAdditionalCostEqualsPrintedRezCost
-      ? (card.rezCost ?? 0)
-      : 0) +
-    (!state.run?.briberyFirstIceRezConsumed
-      ? (state.run?.firstApproachedIceAdditionalRezCost ?? 0)
-      : 0) +
-    resolveIceRezCostIncrease(state, cardId) +
-    (state.turn.iceAdditionalRezCostThisTurn[cardId] ?? 0) +
-    firstIceRezIncrease(state) +
-    hernandoIceRezSurcharge(state, cardId) +
-    iqIncrease -
-    bioroidRezDiscount(state, card) -
-    watchdogFirstIceRezReduction(state);
-  const discount =
-    rezCostDiscountPerRezzedSubtype(state, cardId) +
-    rezCostDiscountPerOtherUnrezzedIce(state, cardId) +
-    rezCostDiscountIfAgendaScoredOrStolenThisTurn(state, cardId) +
-    resolveIceRezCostReduction(state, cardId);
-  const advRezReduction =
-    (card.rezCostReductionPerAdvancement ?? 0) *
-    (card.advancementCounters ?? 0);
-  let cost = Math.max(
-    0,
-    (card.rezCost ?? 0) + increase - discount - advRezReduction,
-  );
-  const costBeforeRecurring = cost;
-  cost = quoteHostServerRecurringTowardCorpRez(state, cardId, cost);
-  const recurringToSpend = costBeforeRecurring - cost;
-  cost = applyRezIceRecurringTowardCorpRez(state, cost);
+  // The rez cost with its modifiers (CR 8.1.2d, 1.16.2a).
+  const quote = quoteRezCost(state, cardId, { byAction: true });
+  const { increase, discount, recurringToSpend } = quote;
+  const cost = applyRezIceRecurringTowardCorpRez(state, quote.cost);
   const agendaCreditDiscount = card.rezCostCreditDiscountOnForfeitAgenda ?? 0;
   let payCost = cost;
   let forfeitAgendaOnPay = false;
@@ -496,149 +378,7 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
   if (bioroidRezDiscount(state, card) > 0) {
     state.turn.pendingBioroidRezDiscount = 0;
   }
-  card.rezzed = true;
-  card.faceup = true;
-  trashCardsOnForbiddenHosts(state);
-  onCardRezzed(state, card);
-  if (
-    state.run &&
-    state.timingKey === "run.approachPaw" &&
-    card.type === "ice"
-  ) {
-    state.run.iceRezzedDuringApproachId = cardId;
-  }
-  if (state.turn.socialEngineeringMarkedIce === cardId) {
-    const gainAmt = card.rezCost ?? 0;
-    if (gainAmt > 0) {
-      state.runner.credits += gainAmt;
-      log(state, `Social Engineering — Runner gains ${gainAmt}¢.`);
-    }
-    state.turn.socialEngineeringMarkedIce = undefined;
-  }
-  state.turn.iceRezzedThisTurn += 1;
-  if (!state.turn.rezzedThisTurnIds) state.turn.rezzedThisTurnIds = [];
-  if (!state.turn.rezzedThisTurnIds.includes(cardId)) {
-    state.turn.rezzedThisTurnIds.push(cardId);
-  }
-  // Bribery: consume first-ice additional rez once any ice is rezzed this run.
-  if (card.type === "ice" && state.run?.firstApproachedIceAdditionalRezCost) {
-    state.run.briberyFirstIceRezConsumed = true;
-  }
-  // Collective Consciousness: draw when Corp rezzes ice.
-  if (card.type === "ice") {
-    for (const rid of [...state.runner.installed]) {
-      const rc = state.cards[rid];
-      const n = rc?.drawWhenCorpRezzesIce;
-      if (typeof n !== "number" || n <= 0) continue;
-      let drawn = 0;
-      for (let i = 0; i < n; i++) {
-        const top = state.runner.deck.shift();
-        if (!top) break;
-        state.runner.hand.push(top);
-        state.cards[top]!.zone = "runner:grip";
-        drawn += 1;
-      }
-      if (drawn > 0) {
-        log(state, `${rc!.title} — draw ${drawn} (Corp rezzed ice).`);
-      }
-    }
-  }
-  const idCard = state.cards[state.corp.identityId];
-  if (idCard?.onFirstIceRezEachTurn && state.turn.iceRezzedThisTurn === 1) {
-    fireOnFirstIceRezEachTurn(state, state.corp.identityId);
-    if (state.pendingChoice) return ok(state);
-  }
-  // Los: Data Hijacker — first ice rez each turn → Runner identity effect.
-  if (card.type === "ice") {
-    const iceRezzedCount = (state.turn.rezzedThisTurnIds ?? []).filter(
-      (id) => state.cards[id]?.type === "ice",
-    ).length;
-    if (iceRezzedCount === 1) {
-      const runnerId = state.cards[state.runner.identityId];
-      if (runnerId?.onFirstIceRezEachTurn) {
-        fireOnFirstIceRezEachTurn(state, state.runner.identityId);
-        if (state.pendingChoice) return ok(state);
-      }
-    }
-  }
-  if (
-    !abilitiesSuppressed(state, cardId) &&
-    ((card.recurringCreditsMax ?? 0) > 0 ||
-      card.recurringCreditsMaxEqualsRunnerLink ||
-      card.recurringCreditsMaxEqualsVirusCounters ||
-      card.recurringCreditsMaxEqualsRemoteServers ||
-      card.recurringCreditsMaxEqualsIceProtectingHq)
-  ) {
-    if (card.recurringCreditsMaxEqualsRunnerLink) {
-      card.recurringCreditsMax = state.runner.link;
-    }
-    if (card.recurringCreditsMaxEqualsVirusCounters) {
-      card.recurringCreditsMax = card.virusCounters ?? 0;
-    }
-    if (card.recurringCreditsMaxEqualsRemoteServers) {
-      card.recurringCreditsMax = Object.keys(state.servers).filter((id) =>
-        id.startsWith("remote"),
-      ).length;
-    }
-    if (card.recurringCreditsMaxEqualsIceProtectingHq) {
-      card.recurringCreditsMax = state.servers.hq?.ice.length ?? 0;
-    }
-    card.recurringCredits = card.recurringCreditsMax;
-  }
-  const base = card.rezCost ?? 0;
-  let rezDetail = "";
-  if (increase > 0 || discount > 0) {
-    const parts: string[] = [`base ${base}`];
-    if (increase > 0) parts.push(`+${increase}`);
-    if (discount > 0) parts.push(`−${discount}`);
-    rezDetail = ` (${parts.join("")})`;
-  }
-  log(
-    state,
-    `Corp rezzes ${card.title} for ${payCost}¢${rezDetail} (CR ${CR.rezInPaw.number}, ${CR.rezProcedure.number}).`,
-  );
-  // Amaze becomes persistent once rezzed during the run.
-  if (state.run && (card.tagsIfAgendaStolenThisRun ?? 0) > 0) {
-    const server = state.servers[state.run.attackedServerId];
-    if (server.root.includes(cardId)) {
-      state.run.persistentTagsIfAgendaStolen = Math.max(
-        state.run.persistentTagsIfAgendaStolen ?? 0,
-        card.tagsIfAgendaStolenThisRun ?? 0,
-      );
-      state.run.persistentAmazeSourceId = cardId;
-    }
-  }
-  if (card.onRez) {
-    fireOnRez(state, cardId);
-  } else if (card.prevention?.jackOutForRun && state.run) {
-    state.run.cannotJackOut = true;
-    addRestriction(state, "jack_out", CR.cannotPrecedence, card.id);
-  }
-  if ((card.subtypes ?? []).includes("harmonic")) {
-    firePowerOnHarmonicIceRez(state, cardId);
-  }
-  if (card.type === "ice") {
-    fireHostedCreditsOnAnyIceRez(state, cardId);
-    if (state.run) {
-      if (!state.run.iceRezzedThisRunIds) state.run.iceRezzedThisRunIds = [];
-      if (!state.run.iceRezzedThisRunIds.includes(cardId)) {
-        state.run.iceRezzedThisRunIds.push(cardId);
-      }
-      if (state.run.bfMaxIceRezThisRun !== undefined) {
-        state.run.bfIceRezzedThisRun = (state.run.bfIceRezzedThisRun ?? 0) + 1;
-      }
-    }
-  }
-  firePowerCounterOnAnyCardRez(state, cardId);
-  fireDagAfterCorpRez(state, cardId);
-  fireSiAfterCorpRezOrPlay(state, cardId);
-  if (state.pendingChoice) return ok(state);
-  if (card.type === "ice") {
-    fireHostRezStateTriggers(state, cardId, "rez");
-    fireIceRezDuringRunHooks(state, cardId);
-    fireOnAnyIceRez(state, cardId);
-  }
-  nestPriorityAfterAbility(state, "rez_ice");
+  finishRez(state, cardId, { by: "action", paid: payCost, increase, discount });
   return ok(state);
 }
 
@@ -698,9 +438,7 @@ export function rezAsset(state: GameState, cardId: string): ApplyResult {
       ]);
     }
   }
-  const reduction = rootRezCostReduction(state, cardId);
-  const discount = rezCostDiscountIfAgendaScoredOrStolenThisTurn(state, cardId);
-  const cost = Math.max(0, (card.rezCost ?? 0) - reduction - discount);
+  const { cost } = quoteRezCost(state, cardId, { byAction: true });
   if (state.corp.credits < cost) {
     return fail("Insufficient credits to rez.", [
       CR.inherentRezCost,
@@ -744,112 +482,6 @@ export function rezAsset(state: GameState, cardId: string): ApplyResult {
       forfeitAgenda(state);
     }
   });
-  card.rezzed = true;
-  card.faceup = true;
-  trashCardsOnForbiddenHosts(state);
-  onCardRezzed(state, card);
-  if (
-    !abilitiesSuppressed(state, cardId) &&
-    ((card.recurringCreditsMax ?? 0) > 0 ||
-      card.recurringCreditsMaxEqualsRunnerLink ||
-      card.recurringCreditsMaxEqualsVirusCounters ||
-      card.recurringCreditsMaxEqualsRemoteServers ||
-      card.recurringCreditsMaxEqualsIceProtectingHq)
-  ) {
-    if (card.recurringCreditsMaxEqualsRunnerLink) {
-      card.recurringCreditsMax = state.runner.link;
-    }
-    if (card.recurringCreditsMaxEqualsVirusCounters) {
-      card.recurringCreditsMax = card.virusCounters ?? 0;
-    }
-    if (card.recurringCreditsMaxEqualsRemoteServers) {
-      card.recurringCreditsMax = Object.keys(state.servers).filter((id) =>
-        id.startsWith("remote"),
-      ).length;
-    }
-    if (card.recurringCreditsMaxEqualsIceProtectingHq) {
-      card.recurringCreditsMax = state.servers.hq?.ice.length ?? 0;
-    }
-    card.recurringCredits = card.recurringCreditsMax;
-  }
-  if ((card.badPublicityCountersOnRez ?? 0) > 0) {
-    card.badPublicityCounters = card.badPublicityCountersOnRez;
-    log(
-      state,
-      `Load ${card.badPublicityCounters} bad publicity counter(s) on ${card.title}.`,
-    );
-  }
-  if ((card.powerCountersOnRez ?? 0) > 0) {
-    card.powerCounters = card.powerCountersOnRez;
-    log(state, `Load ${card.powerCounters} power counter(s) on ${card.title}.`);
-  }
-  if (card.rezSpendCreditsForPowerCounters) {
-    const max = card.rezSpendCreditsForPowerCounters.max;
-    const affordable = Math.min(max, state.corp.credits);
-    if (affordable > 0) {
-      const options: import("../effects/ir/effect.js").ChoiceOption[] = [];
-      for (let n = 0; n <= affordable; n++) {
-        options.push({
-          id: `rez-power:${n}`,
-          label:
-            n === 0
-              ? "Place 0 power counters"
-              : `Pay ${n}¢ → place ${n} power counter(s)`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "rez_spend_credits_for_power_counters",
-              amount: n,
-            },
-          },
-        });
-      }
-      openPendingChoose(state, {
-        sourceId: cardId,
-        chooser: "corp",
-        options,
-        logLine: `${card.title} — may pay up to ${affordable}¢ for power counters.`,
-      });
-    }
-  }
-  log(
-    state,
-    `Corp rezzes ${card.title} for ${cost}¢ (CR ${CR.rezInPaw.number}, ${CR.rezProcedure.number}).`,
-  );
-  if ((card.handSizeBonus ?? 0) !== 0) {
-    state.corp.maxHandSize += card.handSizeBonus!;
-    log(
-      state,
-      `${card.title} — Corp max hand size +${card.handSizeBonus} → ${state.corp.maxHandSize}.`,
-    );
-  }
-  syncAllTourGuideSubs(state);
-  fireSparkAgencyOnAdvertisementRez(state, cardId);
-  fireOnRez(state, cardId);
-  firePowerCounterOnAnyCardRez(state, cardId);
-  fireDagAfterCorpRez(state, cardId);
-  fireSiAfterCorpRezOrPlay(state, cardId);
-  if (state.pendingChoice) return ok(state);
-  nestPriorityAfterAbility(state, "rez_asset");
+  finishRez(state, cardId, { by: "action", paid: cost });
   return ok(state);
-}
-
-/** Spark Agency: first advertisement rez each turn — Runner loses N¢. */
-function fireSparkAgencyOnAdvertisementRez(
-  state: GameState,
-  rezzedId: string,
-): void {
-  const rezzed = state.cards[rezzedId];
-  if (!rezzed || !(rezzed.subtypes ?? []).includes("advertisement")) return;
-  if (state.turn.advertisementRezzedThisTurn) return;
-  state.turn.advertisementRezzedThisTurn = true;
-  const idCard = state.cards[state.corp.identityId];
-  const lose = idCard?.loseCreditsOnFirstAdvertisementRezThisTurn;
-  if (!lose || lose < 1) return;
-  const lost = Math.min(lose, state.runner.credits);
-  subtractRunnerCreditPool(state, lost);
-  log(
-    state,
-    `${idCard!.title} — Runner loses ${lost}¢ (first advertisement rez this turn).`,
-  );
 }

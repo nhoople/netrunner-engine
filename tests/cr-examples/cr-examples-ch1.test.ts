@@ -331,8 +331,8 @@ describe("CR examples, chapter 1", () => {
     expect(looked.ok).toBe(true);
     // "You may look" (CR 9.6.9c).
     s = must(s, { type: "choose_option", optionId: "abt-look" });
-    s = must(s, { type: "choose_option", optionId: "abt-ice:abt-ice:hq" });
-    expect(s.turn.rdLookedCards).toEqual([]);
+    s = must(s, { type: "choose_option", optionId: "abt-install:abt-ice" });
+    s = must(s, { type: "choose_option", optionId: "install-dest:hq" });
     // The Foundry's "you may search" (CR 9.6.9c).
     s = must(s, { type: "choose_option", optionId: "search" });
     // The Corp finds the copy (it may also find nothing; CR 8.7.2e).
@@ -1442,6 +1442,10 @@ describe("CR examples, chapter 1", () => {
       }),
     );
     expect(offered.ok).toBe(true);
+    // The Corp finds Logjam and declares the server (CR 8.5.16b), then
+    // divides the 3 at the start of step 8.5.16d (CR 1.16.2f).
+    s = must(s, { type: "choose_option", optionId: "choose-card:jam-1" });
+    s = must(s, { type: "choose_option", optionId: "install-dest:remote-1" });
     expect(s.pendingChoice?.options.map((option) => option.id)).toContain(
       "split-install:1",
     );

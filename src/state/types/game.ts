@@ -309,6 +309,12 @@ export interface GameState {
   looks?: LookEvent[];
   lookSeq?: number;
   /**
+   * How many times R&D has been shuffled. A shuffle makes the cards in it
+   * new objects (CR 1.12.3), so an ability that looked at cards there
+   * cannot act on them after one.
+   */
+  rdShuffles?: number;
+  /**
    * This game's secret key for the card refs a seat's view uses
    * (`visibility/seatRefs.ts`). A host sets it once per match from its own
    * secure randomness (`keySeatRefs`), apart from the seed. Like

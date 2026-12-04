@@ -551,9 +551,13 @@ describe("revealing cards", () => {
     s.corp.credits = 0;
     put(s, "pad-campaign", "pad-1", "corp:hq").faceup = false;
     s.corp.hand = ["pad-1"];
-    doKind(s, "src-c", "install_and_rez_hq_card_with_discount", {
+    // "Install and rez ... (paying all costs)" with 0 credits: PAD
+    // Campaign is installed, cannot be rezzed, and is revealed (CR 8.5.13d).
+    doKind(s, "src-c", "install_corp_card", {
       cardId: "pad-1",
-      totalDiscount: 0,
+      serverId: "__new_remote__",
+      rez: true,
+      rezPaying: true,
     });
     const card = s.cards["pad-1"]!;
     expect(card.zone.startsWith("server:")).toBe(true);

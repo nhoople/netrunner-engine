@@ -426,7 +426,7 @@ describe("the full-game known list", () => {
     );
   }, 60_000);
 
-  it("tags the 15 shapes the first full-game run left untagged as the CR audit filed them", () => {
+  it("tags the shapes the first full-game run left untagged as the CR audit filed them, less those its fixes removed", () => {
     // Run 47009135101 (issue #1133); the findings rows whose source is the
     // TL-full-games run (meta #523). Only the 200-step lists teach this
     // tagger, so the rules do the tagging, not the full-game list itself.
@@ -436,6 +436,9 @@ describe("the full-game known list", () => {
     ]);
     // The four run shapes were filed to area 14. Area 14 is done, so they
     // moved: the run's position to cut B, the legal-move list to area 11.
+    // The two "install+rez" refusals were filed to area 5. Slice 5d made
+    // that install go through the procedure, so neither message exists
+    // any more and area 5 is done: they left this list.
     const filed: [string, string, string][] = [
       [
         "CRASH",
@@ -452,16 +455,6 @@ describe("the full-game known list", () => {
         "REFUSED",
         "use_paid_ability at run.encounterPaw: Ability not usable in encounter_paw.",
         "area 11",
-      ],
-      [
-        "REFUSED",
-        "choose_option at corp.takeAction: Insufficient credits to install+rez Sandstone (3\u00a2).",
-        "area 5",
-      ],
-      [
-        "REFUSED",
-        "choose_option at corp.takeAction: Insufficient credits to install+rez Tocsin (6\u00a2).",
-        "area 5",
       ],
       [
         "REFUSED",

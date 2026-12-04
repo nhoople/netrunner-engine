@@ -634,6 +634,8 @@ export type OtherPrimitive =
       kind: "accelerated_beta_test_continue";
       lookedIds?: string[];
       declinedIds?: string[];
+      /** R&D's shuffle count when the Corp looked (`GameState.rdShuffles`). */
+      rdShuffles?: number;
     }
   | { kind: "cap_run_access_remaining"; max: number }
   | { kind: "break_subroutine_on_self"; amount: number }

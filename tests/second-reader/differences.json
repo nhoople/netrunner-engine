@@ -76,31 +76,6 @@
   },
   {
     "batch": "cr-examples-ch1",
-    "case": "1.16.2f.ex1",
-    "observations": [
-      {
-        "key": "::zone(Logjam)",
-        "expected": "ice:HQ",
-        "engine": "ice:remote"
-      },
-      {
-        "key": "::counters(Logjam,advancement)",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "::strength(Logjam)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.5.2a",
-    "note": "The Corp chooses where the ice found by Tucana is installed; the engine always uses the server Tucana is in. The ice is also marked rezzed without its when-rezzed ability, so Logjam gets no counter (CR 8.5.15, 8.1.2e)",
-    "area": "area 5"
-  },
-  {
-    "batch": "cr-examples-ch1",
     "case": "1.16.4d.ex1",
     "observations": [
       {

@@ -3,7 +3,6 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import { getCardDef } from "../../cards/load.js";
-import { createRemoteServer } from "../../state/install/installCorp.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import {
   type EffectCtx,
@@ -14,7 +13,6 @@ import {
 import { museZoneCards } from "./installChoices.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import { corpInstallCost } from "../../state/keywordsAndCredits/costs.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -26,9 +24,7 @@ import {
   installFoundCorpCard,
 } from "./corpAbilityInstall.js";
 import { returnRdLookedToDeckTop } from "../searchAndDeck/searchAndArrange.js";
-import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { shuffleInPlace } from "../../state/rng.js";
-import { applyCorpInstallFromArchivesAndRdKinds } from "./corpInstallFromArchivesAndRdKinds.js";
 import { applyRunnerHandAndDeckTrashKinds } from "../hostingAndTrash/runnerHandAndDeckTrashKinds.js";
 
 export function applyCorpInstallFromHqKinds(
@@ -273,32 +269,6 @@ export function applyCorpInstallFromHqKinds(
           state,
           `Frantic Coding — trash ${rest.length} other looked card(s).`,
         );
-      }
-      return { ok: true };
-    }
-
-    case "install_rez_advertisement": {
-      const card = state.cards[action.cardId];
-      if (!card) return { ok: true };
-      const cost = corpInstallCost(card, 0) + (card.rezCost ?? 0);
-      if (state.corp.credits >= cost) {
-        state.corp.credits -= cost;
-        removeCardFromCurrentZone(state, action.cardId);
-        // A new remote server, numbered like every other (CR 8.5.16e).
-        const remoteKey = createRemoteServer(state).id;
-        state.servers[remoteKey]!.root.push(action.cardId);
-        card.zone = `server:${remoteKey}:root`;
-        card.rezzed = true;
-        card.faceup = true;
-        log(state, `Ad Blitz — install and rez ${card.title}.`);
-      } else {
-        log(state, `Cannot afford install+rez ${card.title}.`);
-      }
-      if (action.remaining > 0) {
-        state.turn.lastPlayCostX = action.remaining;
-        return applyCorpInstallFromArchivesAndRdKinds(ctx, {
-          kind: "install_and_rez_x_advertisements_from_hq_or_archives",
-        });
       }
       return { ok: true };
     }

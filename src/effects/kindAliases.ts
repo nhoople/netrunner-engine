@@ -294,7 +294,8 @@ const KIND_ALIASES: { [K in AliasKind]: (action: AliasOf<K>) => Effect } = {
       kind: "install_corp_card",
       from: ["archives"],
       required: true,
-      thenRezPaying: true,
+      rez: true,
+      rezPaying: true,
       thenRemoveOtherCopiesInArchives: true,
     }),
   // NEXT Design: "you may install up to 3 pieces of ice, with no more than

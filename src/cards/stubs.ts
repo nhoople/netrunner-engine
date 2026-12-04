@@ -1036,6 +1036,26 @@ export function applyHostServerRecurringTowardCorpRez(
 }
 
 /**
+ * What `applyRezIceRecurringTowardCorpRez` would leave for the Corp to pay
+ * from its pool, without spending anything.
+ */
+export function quoteRezIceRecurringTowardCorpRez(
+  state: GameState,
+  payCost: number,
+): number {
+  let left = payCost;
+  for (const card of Object.values(state.cards)) {
+    if (left <= 0) break;
+    if (card.side !== "corp" || !card.rezzed) continue;
+    if (abilitiesSuppressed(state, card.id)) continue;
+    const purposes = card.recurringSpendFor ?? [];
+    if (!purposes.includes("rez_ice") && !purposes.includes("rez")) continue;
+    left -= Math.min(left, card.recurringCredits ?? 0);
+  }
+  return left;
+}
+
+/**
  * Dedicated Server: spend rezzed corp recurring credits marked `rez_ice`
  * toward an ice rez (any server).
  */

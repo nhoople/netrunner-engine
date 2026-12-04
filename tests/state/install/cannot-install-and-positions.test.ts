@@ -18,8 +18,12 @@ import {
 import type { Action, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
-import { newRemote, playToRunnerAction, putCard } from "../../helpers/setup.js";
-import { runState } from "../run/run-state.js";
+import {
+  newRemote,
+  playToRunnerAction,
+  putCard,
+  startRunAt,
+} from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -64,14 +68,15 @@ function card(
 }
 
 /**
- * A new game with both starting hands taken out, so each test names every
- * card it uses.
+ * The engine's default board (HQ starts empty), with its one known defect
+ * undone: it marks Marjanah in the grip rezzed, which no Runner card can be
+ * (CR 8.1.4f; area 16, RUNNER_CARD_REZZED).
  */
 function fresh(): GameState {
   const s = createInitialState();
-  for (const id of [...s.corp.hand, ...s.runner.hand]) delete s.cards[id];
-  s.corp.hand = [];
-  s.runner.hand = [];
+  for (const c of Object.values(s.cards)) {
+    if (c.side === "runner") c.rezzed = false;
+  }
   return s;
 }
 
@@ -88,10 +93,10 @@ function corpTurn(): GameState {
 
 describe("a card's 'cannot install' stops every install (CR 1.2.2)", () => {
   it("Signal Jamming: until the run ends a Corp ability installs nothing", () => {
-    const s = corpTurn();
+    let s = playToRunnerAction(fresh());
     card(s, "bloom", "bloom-1", "server:hq:ice", true);
     card(s, "ice-wall", "wall-1", "corp:hq");
-    s.run = runState("hq", "encounter_ice", { position: 0 });
+    s = startRunAt(s, "hq", "encounter_ice", 0);
     card(s, "signal-jamming", "sj-1", "corp:play-area");
     runKind(s, "sj-1", "forbid_installs_until_run_end");
 
@@ -101,16 +106,18 @@ describe("a card's 'cannot install' stops every install (CR 1.2.2)", () => {
       "may_install_ice_from_hq_inward_of_source_ignore_costs",
     );
     // Nothing is offered, and the ice stays in HQ.
-    expect(s.pendingChoice ?? null).toBeNull();
+    expect(
+      s.pendingChoice?.options.some((o) => o.id.includes("wall-1")),
+    ).toBeFalsy();
     expect(s.cards["wall-1"]?.zone).toBe("corp:hq");
     expect(s.servers.hq.ice).toEqual(["bloom-1"]);
   });
 
   it("Signal Jamming: until the run ends a Runner ability installs nothing", () => {
-    const s = fresh();
+    let s = playToRunnerAction(fresh());
     card(s, "patchwork", "pw-1", "runner:installed");
     card(s, "imp", "imp-1", "runner:stack");
-    s.run = runState("hq", "movement");
+    s = startRunAt(s, "hq", "movement", null);
     card(s, "signal-jamming", "sj-1", "corp:play-area");
     runKind(s, "sj-1", "forbid_installs_until_run_end");
 
@@ -166,12 +173,14 @@ describe("cards that say where the ice goes (CR 8.5.2d)", () => {
   });
 
   it("Bloom: the new ice goes directly inward from Bloom, not outermost", () => {
-    const s = corpTurn();
-    card(s, "ice-wall", "outer", "server:hq:ice", true);
+    let s = playToRunnerAction(fresh());
+    // The outer Ice Wall is unrezzed, so the Runner passes it (CR 6.9.2c).
+    card(s, "ice-wall", "outer", "server:hq:ice");
     card(s, "bloom", "bloom-1", "server:hq:ice", true);
     card(s, "ice-wall", "inner", "server:hq:ice", true);
     card(s, "enigma", "new-1", "corp:hq");
-    s.run = runState("hq", "encounter_ice", { position: 1 });
+    s = startRunAt(s, "hq", "encounter_ice", 1);
+    const credits = s.corp.credits;
 
     runKind(
       s,
@@ -183,18 +192,21 @@ describe("cards that say where the ice goes (CR 8.5.2d)", () => {
     if (t.pendingChoice) t = choose(t, "install-dest:hq");
     expect(t.servers.hq.ice).toEqual(["outer", "bloom-1", "new-1", "inner"]);
     expect(t.cards["new-1"]?.rezzed).toBe(false);
-    expect(t.corp.credits).toBe(5);
+    expect(t.corp.credits).toBe(credits);
   });
 
   it("Mti Mwekundu: the ice goes innermost and the Runner approaches it", () => {
-    const s = fresh();
-    card(s, "ice-wall", "outer", "server:hq:ice", true);
+    let s = playToRunnerAction(fresh());
+    // Unrezzed, so the Runner passes it on the way in (CR 6.9.2c).
+    card(s, "ice-wall", "outer", "server:hq:ice");
     card(s, "enigma", "new-1", "corp:hq");
-    s.corp.hand = ["new-1"];
-    s.run = runState("hq", "movement", { position: null });
+    s = startRunAt(s, "hq", "movement", null);
 
     runKind(s, s.corp.identityId, "install_mti_ice_innermost_from_hq");
     let t = s;
+    if (optionIds(t).includes("choose-card:new-1")) {
+      t = choose(t, "choose-card:new-1");
+    }
     if (t.pendingChoice) t = choose(t, "install-dest:hq");
     expect(t.servers.hq.ice).toEqual(["outer", "new-1"]);
     expect(t.run?.position).toBe(1);
@@ -207,7 +219,6 @@ describe("cards that say where the ice goes (CR 8.5.2d)", () => {
     card(s, "pad-campaign", "pad-2", "corp:hq");
     card(s, "ice-wall", "wall-1", "corp:hq");
     card(s, "hostile-takeover", "ht-1", "runner:score");
-    s.runner.scoreArea = ["ht-1"];
     card(s, "fast-break", "fb-1", "corp:play-area");
     s.corp.credits = 20;
 

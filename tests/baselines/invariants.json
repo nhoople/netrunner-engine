@@ -95,6 +95,9 @@
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
+    "CR examples, chapter 1 > finds the ice Howler installed while that ice is still installed (CR 1.15.4.ex1)": {
+      "RUNNER_CARD_REZZED": "area 16"
+    },
     "CR examples, chapter 1 > installs PAD Campaign with no install cost (CR 8.5.11a)": {
       "RUNNER_CARD_REZZED": "area 16"
     },
@@ -142,7 +145,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 1 > trashes both programs Aggressive Secretary chose (CR 1.15.2e.ex1)": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 1 > treats a reinstalled Vaporframe Fabricator as a new once-per-turn object (CR 1.12.2.ex1)": {
@@ -184,7 +186,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 10 > lets the Runner bid a hosted credit and not a credit they cannot spend (CR 10.14.3.ex1)": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 10 > offers only minimal memory sets after Bad Times (CR 10.3.1e.ex2)": {
@@ -331,6 +332,9 @@
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
+    "CR examples, chapter 8 > installs Pharos from Tucana with 0 credits and reveals it (CR 8.7.2b.ex3)": {
+      "RUNNER_CARD_REZZED": "area 16"
+    },
     "CR examples, chapter 8 > installs an unrevealed upgrade into an occupied remote root and rejects an operation (CR 8.5.13a.ex1)": {
       "RUNNER_CARD_REZZED": "area 16"
     },
@@ -344,10 +348,6 @@
     },
     "CR examples, chapter 8 > meets A Teia's install at the checkpoint after Tatu-Bola swaps, then gains 4 (CR 8.8.4b.ex1)": {
       "NO_ZONE": "area 16",
-      "RUNNER_CARD_REZZED": "area 16"
-    },
-    "CR examples, chapter 8 > offers Ad Blitz only the advertisements the Corp can rez (CR 8.5.13d.ex2)": {
-      "NO_ZONE": "area 11",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 8 > plays Hedge Fund through Subcontract before IPO, and IPO is paid with those credits (CR 8.6.3.ex1)": {
@@ -863,7 +863,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Defense Construct: adds 1 facedown Archives card to HQ per advancement": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Degree Mill: Runner shuffles 2 installed cards into the stack": {
@@ -1040,7 +1039,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > K. P. Lynn: the Runner may take a tag instead of ending the run": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Kabonesa Wu: searches stack for a non-virus program and installs at −1¢": {
@@ -1095,7 +1093,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Malia Z0L0K4: chooses an installed non-virtual resource to blank": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Mammon: spending X places X power counters": {
@@ -1106,7 +1103,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Mark Yale: spend an agenda counter from a scored agenda to gain 2": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Matryoshka: spends credits and turns a hosted copy facedown to break X": {
@@ -1350,7 +1346,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Sealed Vault: stores and takes any number of credits, not necessarily all": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Self-Growth Program: the Corp returns up to 2 installed Runner cards to the grip": {
@@ -1364,7 +1359,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Shattered Remains: paying 1 on access trashes 1 hardware per advancement counter": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Shi.Kyū: Corp spends credits; Runner may take that net or score it as −1": {
@@ -1403,7 +1397,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Space Camp: places 1 advancement on an advanceable installed card": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Special Report: shuffle 1 HQ card into R&D, then draw 1": {
@@ -1452,7 +1445,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Tempus: offers lose two clicks or suffer 1 core damage": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Tenma Line: swapping two installed ice exchanges their servers": {
@@ -1681,11 +1673,9 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "costs: the payer picks (CR 1.16.1) > Archer: the Corp names the agenda to forfeit": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "costs: the payer picks (CR 1.16.1) > Bloop: the Corp names the harmonic ice to derez": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "costs: the payer picks (CR 1.16.1) > Carnivore: the Runner names the two grip cards": {
@@ -1743,52 +1733,42 @@
   },
   "tests/effects/visibility/looks-and-reveals.test.ts": {
     "looking at cards > does not show the Runner the cards the Corp searches through (CR 8.7.1)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "looking at cards > has the named player look when the source belongs to the other one": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "looking at cards > leaves no card in R&D or HQ faceup once nothing is pending, and leaves the Runner's cards as dealt": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "looking at cards > offers a reveal without naming the card the player has not seen": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "looking at cards > stops the look when the ability has finished (CR 1.21.6)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "looks whose kind is not named for looking > shows the top 3 cards of R&D to the Corp alone for Accelerated Diagnostics (CR 1.21.2, CR 4.4.6b)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "looks whose kind is not named for looking > shows the top 3 cards of R&D to the Runner alone when Keyhole resolves (CR 1.21.2)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "revealing cards > has the Corp choose the HQ cards Celebrity Gift reveals (CR 1.15.2)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "revealing cards > has the Corp look, not the Runner, when Insight is played": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "revealing cards > keeps a revealed card in the record and nowhere else once it is back in the deck (CR 1.21.6)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     }
@@ -2687,9 +2667,6 @@
     "parhelion > parhelion-nanisivik-zato > PH Nanisivik Grid > fires on approach of the protected server during a run": {
       "RUNNER_CARD_REZZED": "area 16"
     },
-    "parhelion > parhelion-nanisivik-zato > PH Nanisivik Grid > may_flip opens Corp choice; flip resolves Archives ice sub": {
-      "NO_ZONE": "area 5"
-    },
     "parhelion > parhelion-nanisivik-zato > PH ZATO City Grid > offers trash-to-resolve on encounter; trash resolves sub": {
       "RUNNER_CARD_REZZED": "area 16"
     },
@@ -2895,9 +2872,6 @@
     "the engine agrees with a blind reading of A sample of the official rulings (every fifth card that has rulings) (read by Claude Fable 5.2) > Ruling pinhole-threading#4: Henry Phillips in HQ's root pays out when a subroutine is broken on ice Ganked! forced, during a Pinhole Threading run on HQ": {
       "POSITION_OUT_OF_RANGE": "cut B"
     },
-    "the engine agrees with a blind reading of The CR's own examples, chapter 1 (Game Concepts) (read by Claude Fable 5.2) > CR 1.12.3.ex1: The Foundry's search shuffles away the cards Accelerated Beta Test was looking at, so they are not installed or trashed": {
-      "NO_ZONE": "area 13"
-    },
     "the engine agrees with a blind reading of The CR's own examples, chapter 6 (Runs) (read by Claude Fable 5.2) > CR 6.2.3.ex2: Slipstream moves the Runner to the innermost ice of a central server, whatever ice is outward of it": {
       "ENCOUNTER_ICE_MISMATCH": "cut B"
     },
@@ -3048,47 +3022,38 @@
   },
   "tests/state/hostingAndTrash/who-trashes.test.ts": {
     "Accelerated Diagnostics > asks the Corp which operation to play, one at a time (CR 8.6.3)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "Accelerated Diagnostics > lets the Corp play none, and trashes all three facedown": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "Shred > asks the Corp whether to reveal and trash a card to end the run (CR 1.16.11b)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "Shred > lets the Corp pay a cost of 0 when the root is empty (CR 1.16.1d)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "Shred > trashes a card at random, revealed and so faceup in Archives (CR 1.21.3, CR 4.4.6b)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "the controller of the ability trashes the card (CR 1.14.5) > has the Corp trash the card Hemorrhage names, so the Runner did not trash it (CR 1.14.5a.ex2)": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     }
   },
   "tests/state/install/corp-install-process.test.ts": {
     "an ability install during a run (CR 6.2.6) > new ice goes outermost and the Runner keeps their ice (CR 6.2.6a)": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "an ability install during a run (CR 6.2.6) > other ice can be trashed first; the Runner's position follows their ice": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "an ability install during a run (CR 6.2.6) > trashing the Runner's own ice first empties their position (CR 8.5.10, 6.2.6a.ex1)": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "an ability installs a Corp card: the Corp says where (CR 8.5.16b) > Hybrid Release offers only the facedown cards in Archives": {
@@ -3098,22 +3063,18 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "an ability installs a Corp card: the Corp says where (CR 8.5.16b) > does not offer a destination the Corp cannot pay for": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "an ability installs a Corp card: the Corp says where (CR 8.5.16b) > does not put an asset or agenda in a central root (CR 4.6.6e)": {
       "RUNNER_CARD_REZZED": "area 16"
     },
     "an ability installs a Corp card: the Corp says where (CR 8.5.16b) > installs an asset over the one in a remote, which is trashed (CR 8.5.6a)": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "an ability installs a Corp card: the Corp says where (CR 8.5.16b) > lets the Corp trash ice in the destination first (CR 8.5.6b, 8.5.7)": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "an ability installs a Corp card: the Corp says where (CR 8.5.16b) > pays the install cost unless the text ignores it (CR 8.5.6b)": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "card definitions for searches and modes (CR 1.2.1) > Graft: up to 3 cards, and they are revealed (CR 1.21.3)": {
@@ -3125,15 +3086,12 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "card definitions say whether the install cost is paid (CR 1.2.1) > Architect's second subroutine does not ignore the install cost": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "card definitions say whether the install cost is paid (CR 1.2.1) > Drafter: 'ignoring all costs'": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "card definitions say whether the install cost is paid (CR 1.2.1) > Interns: the install is required and ignores the install cost": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 11",
       "RUNNER_CARD_REZZED": "area 16"
     },
@@ -3166,33 +3124,26 @@
   },
   "tests/state/keywordsAndCredits/cost-card-choices.test.ts": {
     "a cost that trashes from HQ asks the Corp which card (CR 1.16.1) > Helheim Servers: the Corp names the card during the encounter": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "a cost that trashes from HQ asks the Corp which card (CR 1.16.1) > does not ask when there is only one card, or only copies of one card": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 13",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "a cost that trashes from HQ asks the Corp which card (CR 1.16.1) > does not show the Runner which cards are in HQ": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "a cost that trashes from HQ asks the Corp which card (CR 1.16.1) > holds the ability until the Corp names the card": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "a cost that trashes from HQ asks the Corp which card (CR 1.16.1) > takes the card a host names with the action": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "a cost that trashes from the grip asks the Runner which card (CR 1.16.1) > Faust: the Corp does not see the grip": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "a cost that trashes from the grip asks the Runner which card (CR 1.16.1) > Faust: the Runner names the grip card": {
-      "MULTIPLE_ZONES": "area 5",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
@@ -3251,11 +3202,9 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "pay-or-penalty cards are nested costs (CR 1.16.11b) > city-surveillance > lets the Runner pay the whole cost instead": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "pay-or-penalty cards are nested costs (CR 1.16.11b) > city-surveillance > resolves the instruction when the Runner declines to pay": {
-      "NO_ZONE": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "pay-or-penalty cards are nested costs (CR 1.16.11b) > data-ward > lets the Runner pay the whole cost instead": {
@@ -3421,15 +3370,12 @@
   },
   "tests/state/run/run-movement-phase.test.ts": {
     "Corp paid abilities while the Runner approaches ice (CR 9.2.7b) > does not offer an ability on a facedown card": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "Corp paid abilities while the Runner approaches ice (CR 9.2.7b) > offers a scored agenda's ability and a root card's ability, not only the approached ice": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "approaching the server is not a paid ability window (CR 6.9.4g) > does not ask the Runner to act when the Corp declines": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "approaching the server is not a paid ability window (CR 6.9.4g) > does not stop for a scored Nisei MK II; its last window is 6.9.4e": {
@@ -3439,11 +3385,9 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "approaching the server is not a paid ability window (CR 6.9.4g) > gives the Corp the approach-server step even when it cannot pay, and Pass is its only option (CR 9.2.8b)": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "approaching the server is not a paid ability window (CR 6.9.4g) > stops only for an approach-server ability, with the Corp to act": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "iceless run goes through the Movement Phase (CR 6.9.1f) > ends the run unsuccessfully when the Runner jacks out (CR 6.9.4c)": {
@@ -3453,29 +3397,24 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "iceless run goes through the Movement Phase (CR 6.9.1f) > lets the Corp rez in the root at 6.9.4e after the Runner commits": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "iceless run goes through the Movement Phase (CR 6.9.1f) > stops for the Runner's jack-out choice (CR 6.9.4c)": {
       "RUNNER_CARD_REZZED": "area 16"
     },
     "passing all ice needs ice to pass (CR 6.9.4a) > does not count the outer ice of two as passing all ice": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "passing all ice needs ice to pass (CR 6.9.4a) > does not offer Awakening Center on a server with no ice": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "passing all ice needs ice to pass (CR 6.9.4a) > does not offer Polyhistor on a run against HQ with no ice": {
       "RUNNER_CARD_REZZED": "area 16"
     },
     "passing all ice needs ice to pass (CR 6.9.4a) > meets a root card's pass-all-ice condition before the Runner may jack out (CR 6.9.4a)": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "passing all ice needs ice to pass (CR 6.9.4a) > offers Polyhistor once the Runner has passed the innermost ice protecting HQ": {
-      "MULTIPLE_ZONES": "area 5",
       "RUNNER_CARD_REZZED": "area 16"
     }
   },
