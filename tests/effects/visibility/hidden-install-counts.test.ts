@@ -91,6 +91,53 @@ describe("an ability's install from HQ hides how many cards qualify (CR 10.2.2a)
   });
 });
 
+describe("an open card that qualifies does not show whether HQ holds one (CR 10.2.2a, 10.2.2b)", () => {
+  /** License Acquisition: an asset or upgrade from HQ or Archives. */
+  function licenseAcquisition(hq: Array<[string, string]>): GameState {
+    const s = corpTurn();
+    newRemote(s, "remote-1");
+    const open = put(s, "pad-campaign", "arc-1", "corp:archives");
+    open.faceup = true;
+    for (const [defId, id] of hq) put(s, defId, id, "corp:hq");
+    put(s, "hedge-fund", "src-1", "corp:play-area");
+    run(s, "src-1", { kind: "install_and_rez_asset_or_upgrade_free" });
+    return s;
+  }
+
+  it("a faceup Archives asset, with or without an asset in HQ: the Runner sees the same choice", () => {
+    const without = licenseAcquisition([["hedge-fund", "op-1"]]);
+    const withAsset = licenseAcquisition([["launch-campaign", "a-1"]]);
+    expect(without.pendingChoice).not.toBeNull();
+    expect(runnerSees(without)).toEqual(runnerSees(withAsset));
+    expect(runnerSees(without)?.options).toHaveLength(1);
+  });
+
+  it("a required install of the one faceup Archives card is still asked while HQ holds a card", () => {
+    const s = corpTurn();
+    newRemote(s, "remote-1");
+    const open = put(s, "pad-campaign", "arc-1", "corp:archives");
+    open.faceup = true;
+    put(s, "hedge-fund", "op-1", "corp:hq");
+    put(s, "hedge-fund", "src-1", "corp:play-area");
+    run(s, "src-1", { kind: "install_from_hq_or_archives", required: true });
+    // Installing at once would tell the Runner no HQ card qualifies.
+    expect(s.cards["arc-1"]?.zone).toBe("corp:archives");
+    expect(runnerSees(s)?.options).toHaveLength(1);
+  });
+
+  it("with HQ empty and only open cards to pick, the count stays open (CR 10.2.3a)", () => {
+    const s = corpTurn();
+    newRemote(s, "remote-1");
+    for (const id of [...s.corp.hand]) moveCard(s, id, "removed-from-game");
+    for (const id of ["arc-1", "arc-2"]) {
+      put(s, "pad-campaign", id, "corp:archives").faceup = true;
+    }
+    put(s, "hedge-fund", "src-1", "corp:play-area");
+    run(s, "src-1", { kind: "install_and_rez_asset_or_upgrade_free" });
+    expect(runnerSees(s)?.options.length).toBeGreaterThan(1);
+  });
+});
+
 describe("where a hidden card goes does not show its type (CR 10.2.2a)", () => {
   function destinationFor(defId: string): GameState {
     const s = corpTurn();

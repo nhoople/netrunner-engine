@@ -81,6 +81,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
           ctx,
           chooseCorpCardToInstall({
             candidates,
+            from: ["hq", "archives"],
             resume: { kind: "install_and_rez_asset_or_upgrade_free" },
           }),
         );

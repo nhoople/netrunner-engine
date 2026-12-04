@@ -63,6 +63,21 @@ export function openToOpponent(state: GameState, cardId: string): boolean {
   return false;
 }
 
+/**
+ * Whether the Corp's `zones` hold a card the Runner cannot see: any card
+ * in HQ, or a facedown card in Archives (CR 10.2.2a).
+ */
+function zonesHoldHidden(
+  state: GameState,
+  zones: ReadonlyArray<"hq" | "archives">,
+): boolean {
+  if (zones.includes("hq") && state.corp.hand.length > 0) return true;
+  return (
+    zones.includes("archives") &&
+    state.corp.discardPile.some((id) => !openToOpponent(state, id))
+  );
+}
+
 /** A card in R&D or the stack. */
 function inDeck(state: GameState, cardId: string): boolean {
   return state.corp.deck.includes(cardId) || state.runner.deck.includes(cardId);
@@ -243,11 +258,11 @@ export function applyChooseCards(
   // pick from R&D or the stack is always asked: skipping it would tell the
   // other player what the deck holds (CR 10.2.2a, 10.2.2b; The Future is
   // Now with one title left in R&D).
-  // How many hidden cards pass the filter is hidden too (`countHidden`).
+  // How many cards pass the filter is hidden too while the zones they are
+  // drawn from hold a hidden card (`countHiddenIn`): whether one of those
+  // qualifies is itself hidden, even when the open cards qualify.
   const countHidden =
-    Boolean(action.countHidden) &&
-    !action.open &&
-    action.candidates.some((id) => !openToOpponent(state, id));
+    !action.open && zonesHoldHidden(state, action.countHiddenIn ?? []);
   if (!action.upTo && !search && !countHidden) {
     const fromDeck = left.some((id) => inDeck(state, id));
     const forced =
@@ -309,7 +324,8 @@ export function applyChooseCards(
     options,
     // The other player may not learn which hidden cards are on offer.
     hiddenFromOpponent:
-      !action.open && (search || left.some((id) => !openToOpponent(state, id))),
+      !action.open &&
+      (search || countHidden || left.some((id) => !openToOpponent(state, id))),
     ...((search && !action.open) || countHidden
       ? { optionCountHidden: true }
       : {}),
@@ -339,8 +355,8 @@ export function chooseCards(args: {
   open?: boolean;
   /** A search of a hidden deck with criteria (CR 8.7.2e); see the IR field. */
   search?: boolean;
-  /** How many hidden candidates pass the filter is hidden; see the IR field. */
-  countHidden?: boolean;
+  /** Zones whose hidden cards hide how many pass the filter; see the IR field. */
+  countHiddenIn?: Array<"hq" | "archives">;
   /** Each pick a different title, or every pick the first pick's title. */
   titles?: "distinct" | "same";
   then?: Effect;
@@ -360,7 +376,9 @@ export function chooseCards(args: {
       ...(args.label ? { label: args.label } : {}),
       ...(args.open ? { open: true } : {}),
       ...(args.search ? { search: true } : {}),
-      ...(args.countHidden ? { countHidden: true } : {}),
+      ...(args.countHiddenIn?.length
+        ? { countHiddenIn: [...args.countHiddenIn] }
+        : {}),
       ...(args.titles ? { titles: args.titles } : {}),
       ...(args.then ? { then: structuredClone(args.then) } : {}),
     },
