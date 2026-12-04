@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 36 | 39 | 13 |
 | 9.12 | Other Rules and Terminology | standardization |  | 178 | 185 | 72 |
 | 10.1 | General | reference |  | 18 | 16 | 9 |
-| 10.2 | Information | area 4 |  | 121 | 174 | 37 |
+| 10.2 | Information | area 4 |  | 122 | 177 | 37 |
 | 10.3 | Checkpoints | fidelity |  | 248 | 170 | 32 |
 | 10.4 | Damage | area 9 |  | 33 | 17 | 10 |
 | 10.5 | Tags | area 15 |  | 20 | 2 | 2 |

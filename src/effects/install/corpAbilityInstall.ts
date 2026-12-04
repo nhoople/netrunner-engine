@@ -824,6 +824,7 @@ function pickCardToInstall(
       ctx,
       chooseCorpCardToInstall({
         candidates,
+        from: action.from ?? ["hq"],
         required: action.required,
         resume: { ...action },
       }),
@@ -946,6 +947,8 @@ function chooseDestination(
  */
 export function chooseCorpCardToInstall(args: {
   candidates: string[];
+  /** The zones the candidates are drawn from. */
+  from: Array<"hq" | "archives">;
   required?: boolean;
   resume: Primitive;
 }): Effect {
@@ -957,9 +960,9 @@ export function chooseCorpCardToInstall(args: {
     purpose: "resume",
     label: "install",
     resume: args.resume,
-    // How many HQ or facedown Archives cards can be installed is hidden
-    // (CR 10.2.2a).
-    countHidden: true,
+    // How many cards can be installed is hidden while HQ or facedown
+    // Archives could hold one (CR 10.2.2a).
+    countHiddenIn: args.from,
   });
 }
 

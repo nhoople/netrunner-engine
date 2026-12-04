@@ -127,6 +127,7 @@ export function applyCorpInstallFromArchivesAndRdKinds(
           ctx,
           chooseCorpCardToInstall({
             candidates,
+            from: ["hq", "archives"],
             required: action.required,
             resume: { ...action },
           }),
@@ -169,7 +170,11 @@ export function applyCorpInstallFromArchivesAndRdKinds(
         }
         return evalEffect(
           ctx,
-          chooseCorpCardToInstall({ candidates, resume: { ...action } }),
+          chooseCorpCardToInstall({
+            candidates,
+            from: ["archives"],
+            resume: { ...action },
+          }),
         );
       }
       const cardId = action.cardIds.find((id) => candidates.includes(id));
@@ -223,6 +228,7 @@ export function applyCorpInstallFromArchivesAndRdKinds(
           ctx,
           chooseCorpCardToInstall({
             candidates,
+            from: ["archives"],
             required: true,
             resume: { kind: "install_and_rez_from_archives_free" },
           }),

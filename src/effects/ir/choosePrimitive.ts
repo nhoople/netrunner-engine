@@ -59,12 +59,13 @@ export type ChoosePrimitive =
        */
       search?: boolean;
       /**
-       * The candidates are the hidden cards that pass a filter (those the
-       * Corp can install, say): how many pass is hidden from the other
-       * player, so the pick is asked with its option count hidden even when
-       * one card qualifies (CR 10.2.2a, 10.2.2b).
+       * The Corp zones the candidates are drawn from (those it can install
+       * from HQ or Archives, say). While any card there is hidden from the
+       * other player, how many cards pass the filter is hidden too, so the
+       * pick is asked with its option count hidden even when one card, or
+       * only open cards, qualify (CR 10.2.2a, 10.2.2b).
        */
-      countHidden?: boolean;
+      countHiddenIn?: Array<"hq" | "archives">;
       /**
        * Titles of the picks: `distinct`, each a different title ("up to X
        * different sysops (by title)", Recruiting Trip); `same`, every pick
