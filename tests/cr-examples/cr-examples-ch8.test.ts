@@ -1005,6 +1005,10 @@ describe("CR examples, chapter 8", () => {
     expect(opened.ok).toBe(true);
     s = must(s, { type: "choose_option", optionId: "swap" });
     s = must(s, { type: "choose_option", optionId: "swap-hq:pal-1" });
+    // At the checkpoint after the swap, A Teia's install is offered: Tatu-
+    // Bola, now in HQ, or PAD Campaign (CR 8.8.4b). The gain waits for it.
+    expect(s.corp.credits).toBe(5);
+    s = must(s, { type: "choose_option", optionId: "choose-card:pad-1" });
 
     expect(s.servers["remote-1"]?.ice).toEqual(["pal-1"]);
     expect(s.cards["pal-1"]?.zone).toBe("server:remote-1:ice");
@@ -1014,9 +1018,15 @@ describe("CR examples, chapter 8", () => {
     expect(s.log.join("\n")).toContain(
       `remote-2 ceased to exist (CR ${CR.checkpointRemoteServer.number}).`,
     );
-    expect(s.log.join("\n")).toContain("no other remote");
+    // Remote-1 is the server the swap installed in, so PAD Campaign goes
+    // in a new remote: "another remote server" (A Teia).
+    const padServer = s.cards["pad-1"]!.zone.split(":")[1];
+    expect(padServer).not.toBe("remote-1");
+    expect(s.servers[padServer as "remote-1"]?.root).toEqual(["pad-1"]);
     // The gain is the next instruction, after A Teia's install (CR 8.8.4b).
-    const teiaLine = s.log.findIndex((l) => l.includes("no other remote"));
+    const teiaLine = s.log.findIndex((l) =>
+      l.startsWith("Corp installs a card from HQ"),
+    );
     const gainLine = s.log.findIndex((l) => l.startsWith("corp gains 4¢"));
     expect(teiaLine).toBeGreaterThanOrEqual(0);
     expect(gainLine).toBeGreaterThan(teiaLine);

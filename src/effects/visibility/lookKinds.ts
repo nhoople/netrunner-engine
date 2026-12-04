@@ -6,8 +6,7 @@ import { lookAtCards } from "../../state/visibility/reveal.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Primitive } from "../ir/primitive.js";
 import { occurCheckpoint } from "../../legality/checkpoints.js";
-import { corpInstallCost } from "../../state/keywordsAndCredits/costs.js";
-import { creditsAvailableForInstall } from "../../state/keywordsAndCredits/runnerCredits.js";
+import { corpCanInstallByAbility } from "../install/corpAbilityInstall.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
@@ -67,6 +66,16 @@ export function applyLookKinds(
           cites: [],
         };
       }
+      // The cards the Corp could install from where they are, in R&D,
+      // through the install procedure (CR 8.5.16): an existing server or a
+      // new remote (CR 8.5.2a).
+      const affordable = state.corp.deck
+        .slice(0, Math.min(n, state.corp.deck.length))
+        .filter(
+          (id) =>
+            !(action.excludeAgenda && state.cards[id]?.type === "agenda") &&
+            corpCanInstallByAbility(state, id),
+        );
       const taken = state.corp.deck.splice(
         0,
         Math.min(n, state.corp.deck.length),
@@ -79,18 +88,6 @@ export function applyLookKinds(
         "Between instructions",
         [CR.resolveAbility],
         sourceId,
-      );
-      const installable = taken.filter((id) => {
-        const t = state.cards[id].type;
-        if (action.excludeAgenda && t === "agenda") return false;
-        return (
-          t === "agenda" || t === "asset" || t === "ice" || t === "upgrade"
-        );
-      });
-      const affordable = installable.filter(
-        (id) =>
-          creditsAvailableForInstall(state, "corp") >=
-          corpInstallCost(state.cards[id]!, 0),
       );
       openPendingChoose(state, {
         sourceId,
@@ -106,7 +103,7 @@ export function applyLookKinds(
           },
           ...affordable.map((id) => ({
             id: `rd-look-install:${id}`,
-            label: `Install ${state.cards[id].title} for ${corpInstallCost(state.cards[id]!, 0)}¢`,
+            label: `Install ${state.cards[id].title}`,
             effect: {
               op: "do" as const,
               action: {

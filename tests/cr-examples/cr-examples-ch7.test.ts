@@ -44,14 +44,22 @@ function must(state: GameState, action: Action): GameState {
   return result.state;
 }
 
-function breach(state: GameState, server: ServerId): void {
+function breach(
+  state: GameState,
+  server: ServerId,
+  accessedInHq: string[] = [],
+): void {
   state.run = {
     attackedServerId: server,
     phase: "success",
     breaching: true,
     position: null,
     successful: true,
-    accessedCardIds: [],
+    accessedCardIds: [...accessedInHq],
+    accessedCardZones: accessedInHq.map((cardId) => ({
+      cardId,
+      zone: "corp:hq" as const,
+    })),
     accessCandidates: [],
     randomAccessLimit: null,
     encounter: null,
@@ -70,20 +78,23 @@ describe("CR examples, chapter 7", () => {
     scatter.title = "Scatter Field";
     const palisade = instantiateCard("ice-wall", "palisade-1", "corp:hq");
     palisade.title = "Palisade";
-    const unknown = instantiateCard("hedge-fund", "unknown-1", "corp:hq");
+    const unknown = instantiateCard("hostile-takeover", "unknown-1", "corp:hq");
     unknown.title = "Offworld Office";
     s.cards["scatter-1"] = scatter;
     s.cards["palisade-1"] = palisade;
     s.cards["unknown-1"] = unknown;
     s.corp.hand = ["scatter-1", "palisade-1", "unknown-1"];
     s.corp.credits = 10;
-    breach(s, "hq");
-    s.run!.accessedCardIds = ["scatter-1", "palisade-1"];
+    breach(s, "hq", ["scatter-1", "palisade-1"]);
     const known = evalEffect(
       { state: s, sourceId: s.corp.identityId },
       {
         op: "do",
-        action: { kind: "install_hq_card_paying_costs", cardId: "palisade-1" },
+        action: {
+          kind: "install_corp_card",
+          cardId: "palisade-1",
+          serverId: "hq",
+        },
       },
     );
     expect(known.ok).toBe(true);
@@ -92,11 +103,16 @@ describe("CR examples, chapter 7", () => {
       { state: s, sourceId: s.corp.identityId },
       {
         op: "do",
-        action: { kind: "install_hq_card_paying_costs", cardId: "unknown-1" },
+        action: {
+          kind: "install_corp_card",
+          cardId: "unknown-1",
+          serverId: "__new_remote__",
+        },
       },
     );
     expect(hidden.ok).toBe(true);
-    expect(s.log.join("\n")).toContain("Install an unknown card from HQ");
+    expect(s.log.at(-1)).toContain("Corp installs a card from HQ");
+    expect(s.log.join("\n")).not.toContain("Offworld Office");
     expect(s.log.join("\n")).toContain("7.3.1a");
   });
 

@@ -1213,6 +1213,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         next.activeSide === "corp"
           ? installCorp(next, action.cardId, action.destination, {
               trashFirstIds: action.trashFirstIds,
+              faceup: action.faceup,
             })
           : action.destination.kind === "installed" ||
               action.destination.kind === "host_ice" ||

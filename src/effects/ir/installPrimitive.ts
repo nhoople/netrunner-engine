@@ -89,14 +89,73 @@ export type InstallPrimitive =
    * and its destination.
    */
   | { kind: "may_install_facedown_from_archives"; cardIds?: string[] }
+  /**
+   * An ability has the Corp install a Corp card through the install
+   * procedure (CR 8.5.16). Without `cardId` the Corp first picks the card
+   * from `from` (CR 1.15.2); then, without `serverId`, the destination
+   * (CR 8.5.16b), among those the fields allow; then the cards to trash
+   * first (CR 8.5.6).
+   */
   | {
       kind: "install_corp_card";
-      cardId: string;
+      /** The card. Omitted: the Corp picks one from `from`. */
+      cardId?: string;
+      /** Where the Corp picks the card from. Default HQ. */
+      from?: Array<"hq" | "archives">;
+      /** The card types it may pick. Default any installable Corp card. */
+      cardTypes?: Array<"agenda" | "asset" | "ice" | "upgrade">;
+      /** The text has no "may": a card is installed if one can be. */
+      required?: boolean;
+      /** "Install up to N cards (one at a time)": the picks left. */
+      count?: number;
+      /** The destination, once declared; `__new_remote__` for a new remote. */
       serverId?: string;
+      /** "Ignoring the install cost" (CR 1.16.5a). */
       ignoreInstallCost?: boolean;
+      /** "Ignoring all costs": additional costs too (CR 1.16.5c). */
+      ignoreAllCosts?: boolean;
+      /** "Paying N less" (CR 1.16.2). */
+      discount?: number;
+      /** Rezzed once installed, ignoring its credit cost (CR 8.5.15). */
       rez?: boolean;
+      /** That rez ignores all costs, additional costs too (CR 1.16.5c). */
+      rezIgnoringAllCosts?: boolean;
+      /** A server that may not be the destination. */
       excludeServerId?: string;
+      /** A server whose root may not be the destination (Vaporframe Fabricator). */
+      excludeRootOfServerId?: string;
+      /** The only server that may be the destination (Minelayer). */
+      onlyServerId?: string;
+      /** "A remote server" or "a central server". */
+      serverKind?: "remote" | "central";
+      /** "In the root of": not protecting a server. */
+      inRoot?: boolean;
+      /** "In a new server" / "creating a new remote server" (CR 8.5.2a). */
+      newRemote?: boolean;
+      /** Advancement counters placed on it once installed. */
+      advancements?: number;
+      /** "You cannot score that card this turn." */
+      cannotScoreThisTurn?: boolean;
+      /** "You cannot score or rez that card this turn" (Mitosis). */
+      cannotScoreOrRezThisTurn?: boolean;
+      /** "Reveal and install" (Synapse Global; CR 1.21.3). */
+      reveal?: boolean;
+      /** Greasing the Palm: then may remove 1 tag to place 1 advancement on it. */
+      thenMayRemoveTagToAdvance?: boolean;
+      /** Mercia B4LL4RD: then move the source to the root of that server. */
+      thenMoveSourceToServerRoot?: boolean;
+      /** BANGUN: installed faceup, by the Corp's choice (CR 1.2.1). */
+      faceup?: boolean;
+      /**
+       * Where a set-aside card goes when it is not installed: "If you do
+       * not, add it to HQ" (Off the Books), or back into R&D, shuffled.
+       */
+      ifNotInstalled?: "add_to_hq" | "shuffle_into_rd";
       trashFirst?: boolean;
+      /**
+       * Set by the engine: the card the Corp picked (before `cardId` is
+       * set), then the cards it trashes first.
+       */
       cardIds?: string[];
     }
   /**
@@ -154,13 +213,6 @@ export type InstallPrimitive =
    * Digital Rights Management: may install 1 HQ card in a remote root paying costs.
    */
   | { kind: "may_install_from_hq_in_remote_root_paying_costs" }
-  /** Leaf: install one HQ card paying installCost; optional tag→advance follow-up. */
-  | {
-      kind: "install_hq_card_paying_costs";
-      cardId: string;
-      thenMayRemoveTagToAdvance?: boolean;
-      cannotScoreInstalledCardThisTurn?: boolean;
-    }
   | { kind: "may_install_ice_from_hq_other_server_ignore_costs" }
   /**
    * Minelayer: may install 1 ice from HQ protecting the server that contains
@@ -240,23 +292,9 @@ export type InstallPrimitive =
       kind: "may_install_ice_from_hq_discount_then_move_source";
       discount: number;
     }
-  | {
-      kind: "install_hq_ice_protecting_server_paying_costs";
-      cardId: string;
-      serverId: string;
-      discount?: number;
-      thenMoveSourceToServerRoot?: boolean;
-    }
   /** A Teia: may install from HQ on another remote ignoring costs. */
   | {
       kind: "may_install_from_hq_on_other_remote_ignore_costs";
-      cannotScoreInstalledCardThisTurn?: boolean;
-    }
-  /** Leaf: install HQ card on remote `serverId` ignoring costs. */
-  | {
-      kind: "install_hq_on_remote_ignore_costs";
-      cardId: string;
-      serverId: string;
       cannotScoreInstalledCardThisTurn?: boolean;
     }
   /** Project Ingatan: may install from Archives ignoring costs. */
@@ -307,13 +345,6 @@ export type InstallPrimitive =
    */
   | {
       kind: "may_install_from_archives_in_remote_root_with_advancements";
-      amount: number;
-    }
-  /** Leaf: install from Archives into remote root paying, then place advancements. */
-  | {
-      kind: "install_archives_remote_root_with_advancements";
-      cardId: string;
-      serverId: string;
       amount: number;
     }
   /** Internal: install set-aside program/virtual without shuffling rest. */
@@ -425,13 +456,6 @@ export type InstallPrimitive =
   /** Shipment from MirrorMorph: install up to max from HQ paying costs. */
   | { kind: "install_up_to_from_hq_paying_costs"; max: number }
   | {
-      kind: "install_up_to_from_hq_paying_costs_continue";
-      remaining: number;
-      justInstalledId?: string;
-      serverId?: string;
-      asIce?: boolean;
-    }
-  | {
       kind: "install_ice";
       cardId: string;
       serverId: string;
@@ -470,11 +494,6 @@ export type InstallPrimitive =
       discount: number;
     }
   | { kind: "install_from_hq_new_remote" }
-  | {
-      kind: "install_new_construction_resolve";
-      cardId: string;
-      rezIgnoringCosts?: boolean;
-    }
   | { kind: "may_install_drawn_agenda"; cardId: string }
   | { kind: "install_agenda"; cardId: string }
   | {
@@ -628,13 +647,6 @@ export type InstallPrimitive =
   | { kind: "install_set_aside_program"; cardId: string; discount: number }
   /** Leaf: install a specific heap card paying `discount`¢ less. */
   | { kind: "install_heap_card"; cardId: string; discount: number }
-  /** Leaf: install revealed R&D ice on a central with install-cost discount. */
-  | {
-      kind: "install_rd_ice_protecting_central_discount";
-      cardId: string;
-      serverId: string;
-      discount: number;
-    }
   /**
    * Rejig: bounce 1 installed program/hardware to grip, then install 1
    * program/hardware from grip paying X¢ less (X = printed install cost of

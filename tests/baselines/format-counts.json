@@ -187,6 +187,17 @@
         "cardDefFlags": 603
       },
       "reason": "Area 14 kind merges: eight engine-built run-start, jack-out and bypass kinds (queue_start_run, charlatan_start_run, severnius_start_run, counter_surveillance_start_run, run_cyber_threat_server, offer_start_run, backup_plan_rerun, bypass_encountered_ice) became run_server and bypass_ice, and may_run_server, may_jack_out and bypass_ice were added (knownPrimitiveKinds -5)."
+    },
+    {
+      "date": "2026-12-04",
+      "engine": "v1.148.16",
+      "cards": "v1.148.5",
+      "counts": {
+        "knownPrimitiveKinds": 1502,
+        "oneCardKinds": 750,
+        "cardDefFlags": 603
+      },
+      "reason": "Area 5, slice 5b: installs from HQ go through install_corp_card. Seven engine-built leaves no card names became dead and were removed (install_hq_card_paying_costs, install_hq_ice_protecting_server_paying_costs, install_hq_on_remote_ignore_costs, install_up_to_from_hq_paying_costs_continue, install_archives_remote_root_with_advancements, install_new_construction_resolve, install_rd_ice_protecting_central_discount; knownPrimitiveKinds -7)."
     }
   ]
 }

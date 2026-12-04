@@ -218,7 +218,7 @@
     },
     "tests/cr-examples/cr-examples-ch7.test.ts": {
       "run": 1,
-      "runField": 7,
+      "runField": 6,
       "zoneList": 26
     },
     "tests/cr-examples/cr-examples-ch8.test.ts": {

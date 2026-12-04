@@ -60,56 +60,6 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
-    case "install_hq_new_remotes_with_advancements": {
-      const max = Math.max(0, action.max);
-      const adv = Math.max(0, action.advancements);
-      const eligible = state.corp.hand.filter((id) => {
-        const t = state.cards[id].type;
-        return t === "agenda" || t === "asset" || t === "ice";
-      });
-      let installed = 0;
-      for (const pick of eligible) {
-        if (installed >= max) break;
-        const card = state.cards[pick];
-        if (iceInstallCapRefuses(state, card)) continue;
-        const cost = corpInstallCost(card, 0);
-        if (state.corp.credits < cost) {
-          log(
-            state,
-            `Mitosis install — skip ${card.title} (need ${cost}¢, have ${state.corp.credits}).`,
-          );
-          continue;
-        }
-        state.corp.credits -= cost;
-        state.corp.hand = state.corp.hand.filter((id) => id !== pick);
-        const sid = createRemoteServer(state).id;
-        state.turn.remotesCreatedThisTurn += 1;
-        if (card.type === "ice") {
-          state.servers[sid].ice.push(pick);
-          card.zone = `server:${sid}:ice`;
-        } else {
-          state.servers[sid].root.push(pick);
-          card.zone = `server:${sid}:root`;
-        }
-        card.rezzed = false;
-        card.faceup = false;
-        card.advancementCounters = (card.advancementCounters ?? 0) + adv;
-        noteInstalledThisTurn(state, pick);
-        if (!state.turn.cannotScoreOrRezCardIds.includes(pick)) {
-          state.turn.cannotScoreOrRezCardIds.push(pick);
-        }
-        installed += 1;
-        log(
-          state,
-          `${source.title} — install ${card.title} on ${sid} with ${adv} advancement(s); cannot score/rez this turn.`,
-        );
-      }
-      if (installed === 0) {
-        log(state, `${source.title} — no HQ cards installed.`);
-      }
-      return { ok: true };
-    }
-
     case "may_install_rez_bioroid_inward": {
       if (!state.run || source.type !== "ice") {
         log(state, `Howler — not during encounter of ice.`);
@@ -882,38 +832,6 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
       return { ok: true };
     }
 
-    case "install_new_construction_resolve": {
-      const id = action.cardId;
-      if (!state.corp.hand.includes(id)) return { ok: true };
-      const card = state.cards[id]!;
-      if (iceInstallCapRefuses(state, card)) return { ok: true };
-      const serverId = createRemoteServer(state).id;
-      state.corp.hand = state.corp.hand.filter((x) => x !== id);
-      if (card.type === "ice") {
-        state.servers[serverId]!.ice.push(id);
-        card.zone = `server:${serverId}:ice`;
-      } else {
-        state.servers[serverId]!.root.push(id);
-        card.zone = `server:${serverId}:root`;
-      }
-      card.faceup = Boolean(card.installFaceup);
-      card.rezzed = false;
-      if (
-        action.rezIgnoringCosts &&
-        card.type !== "agenda" &&
-        card.type !== "ice"
-      ) {
-        card.rezzed = true;
-        card.faceup = true;
-        log(
-          state,
-          `New Construction — install and rez ${card.title} in ${serverId} (ignoring costs).`,
-        );
-      } else {
-        log(state, `New Construction — install ${card.title} in ${serverId}.`);
-      }
-      return { ok: true };
-    }
     case "install_mushin_from_hq_root": {
       const hq = state.corp.hand.filter((id) => {
         const t = state.cards[id]?.type;

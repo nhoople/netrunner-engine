@@ -22,7 +22,10 @@ import {
 } from "../../state/turnAndActions/turn.js";
 import { enterSetAside } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
-import { corpCardInstallable } from "../install/corpInstall.js";
+import {
+  corpCanInstallByAbility,
+  DECLINE_INSTALL,
+} from "../install/corpAbilityInstall.js";
 import {
   noteSearchConditionalAbilities,
   addFoundStackCardAfterSearch,
@@ -345,84 +348,48 @@ export function applySearchKinds(
     }
 
     case "search_rd_reveal_pick_install_or_hq": {
+      // Off the Books: "search R&D for 1 card and reveal it. You may
+      // install that card, ignoring all costs. If you do not, add it to
+      // HQ."
       const cardId = action.cardId;
       const card = state.cards[cardId];
-      if (!card) {
-        log(state, `Search R&D reveal — invalid card.`);
-        return { ok: true };
-      }
-      const deckIdx = state.corp.deck.indexOf(cardId);
-      if (deckIdx < 0) {
+      if (!card || !state.corp.deck.includes(cardId)) {
         log(state, `Search R&D reveal — not in R&D.`);
         return { ok: true };
       }
-      state.corp.deck.splice(deckIdx, 1);
-      card.faceup = true;
-      revealCards(state, [card.id], sourceId);
-      log(state, `Search R&D — reveal ${card.title}.`);
+      removeCardFromCurrentZone(state, cardId);
+      enterSetAside(state, [cardId], { side: "corp", faceup: false });
       shuffleCorpRdAfterSearch(state);
-      state.corp.hand.push(cardId);
-      card.zone = "corp:hq";
-      const installOpts: Array<{ id: string; label: string; effect: Effect }> =
-        [
+      revealCards(state, [cardId], sourceId);
+      const install = {
+        kind: "install_corp_card" as const,
+        cardId,
+        ignoreAllCosts: true,
+        ifNotInstalled: "add_to_hq" as const,
+      };
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "corp",
+        options: [
           {
             id: "leave-in-hq",
             label: "Add to HQ",
             effect: {
               op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
+              action: { ...install, serverId: DECLINE_INSTALL },
             },
           },
-        ];
-      if (card.type === "ice") {
-        for (const server of Object.values(state.servers)) {
-          installOpts.push({
-            id: `install-hq:${cardId}:${server.id}`,
-            label: `Install ${card.title} protecting ${server.id}`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_hq_card_ignore_costs",
-                cardId,
-                serverId: server.id,
-              },
-            },
-          });
-        }
-      } else if (corpCardInstallable(card.type)) {
-        for (const server of Object.values(state.servers)) {
-          if (server.kind !== "remote") continue;
-          installOpts.push({
-            id: `install-hq:${cardId}:${server.id}`,
-            label: `Install ${card.title} on ${server.id}`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_hq_card_ignore_costs",
-                cardId,
-                serverId: server.id,
-              },
-            },
-          });
-        }
-        installOpts.push({
-          id: `install-hq:${cardId}:new`,
-          label: `Install ${card.title} on new remote`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "install_hq_card_ignore_costs",
-              cardId,
-              serverId: "__new_remote__",
-            },
-          },
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: installOpts,
-        logLine: `May install ${card.title} ignoring costs or leave in HQ.`,
+          ...(corpCanInstallByAbility(state, cardId, install)
+            ? [
+                {
+                  id: "install-found",
+                  label: `Install ${card.title}, ignoring all costs`,
+                  effect: { op: "do" as const, action: install },
+                },
+              ]
+            : []),
+        ],
+        logLine: `May install ${card.title} ignoring all costs, or add it to HQ.`,
       });
       return { ok: true };
     }
@@ -1057,6 +1024,19 @@ export function applySearchKinds(
       const found = action.cardIds.filter((id) =>
         (state.cards[id]?.subtypes ?? []).includes("alliance"),
       );
+      const pick = found[0];
+      if (
+        pick &&
+        state.corp.deck.includes(pick) &&
+        corpCanInstallByAbility(state, pick)
+      ) {
+        // "play or install it (paying all costs)": an installable card is
+        // installed through the install procedure (CR 8.5.16).
+        return installFoundCard(ctx, pick, {
+          required: true,
+          ifNotInstalled: "add_to_hq",
+        });
+      }
       return finishRdSearchToHq(ctx, found.slice(0, 1), { reveal: true });
     }
 
@@ -1252,45 +1232,30 @@ export function applySearchKinds(
     }
 
     case "search_rd_ice_install_central_discount": {
+      const discount = Math.max(0, action.discount ?? 0);
+      // "Install that ice": the Corp may find only ice it can install
+      // there (CR 8.7.2b).
       const iceIds = state.corp.deck.filter(
-        (id) => state.cards[id]?.type === "ice",
+        (id) =>
+          state.cards[id]?.type === "ice" &&
+          corpCanInstallByAbility(state, id, {
+            serverKind: "central",
+            ...(discount > 0 ? { discount } : {}),
+          }),
       );
       if (iceIds.length === 0) {
         log(state, `Search R&D for ice — none found.`);
         return { ok: true };
       }
-      const discount = Math.max(0, action.discount ?? 0);
-      const offerInstall = (cardId: string): EvalResult => {
-        const card = state.cards[cardId]!;
-        card.faceup = true;
-        revealCards(state, [card.id], sourceId);
-        log(state, `Search R&D — reveal ${card.title}.`);
-        const deckIdx = state.corp.deck.indexOf(cardId);
-        if (deckIdx >= 0) state.corp.deck.splice(deckIdx, 1);
-        shuffleCorpRdAfterSearch(state);
-        const centrals = Object.values(state.servers).filter(
-          (s) => s.kind === "central",
-        );
-        openPendingChoose(state, {
-          sourceId,
-          chooser: "corp",
-          options: centrals.map((server) => ({
-            id: `sap:${cardId}:${server.id}`,
-            label: `Install ${card.title} protecting ${server.id}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_rd_ice_protecting_central_discount" as const,
-                cardId,
-                serverId: server.id,
-                discount,
-              },
-            },
-          })),
-          logLine: `${source.title} — install revealed ice protecting a central (−${discount}¢).`,
+      // Secure and Protect: "Install that ice protecting a central
+      // server, paying 3¢ less."
+      const offerInstall = (cardId: string): EvalResult =>
+        installFoundCard(ctx, cardId, {
+          serverKind: "central",
+          ...(discount > 0 ? { discount } : {}),
+          required: true,
+          ifNotInstalled: "shuffle_into_rd",
         });
-        return { ok: true };
-      };
       if (iceIds.length === 1) return offerInstall(iceIds[0]!);
       openPendingChoose(state, {
         sourceId,
@@ -1320,33 +1285,12 @@ export function applySearchKinds(
         log(state, `Secure and Protect pick — invalid ice.`);
         return { ok: true };
       }
-      card.faceup = true;
-      revealCards(state, [card.id], sourceId);
-      log(state, `Search R&D — reveal ${card.title}.`);
-      state.corp.deck = state.corp.deck.filter((x) => x !== cardId);
-      shuffleCorpRdAfterSearch(state);
-      const centrals = Object.values(state.servers).filter(
-        (s) => s.kind === "central",
-      );
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: centrals.map((server) => ({
-          id: `sap:${cardId}:${server.id}`,
-          label: `Install ${card.title} protecting ${server.id}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "install_rd_ice_protecting_central_discount" as const,
-              cardId,
-              serverId: server.id,
-              discount,
-            },
-          },
-        })),
-        logLine: `${source.title} — install revealed ice protecting a central (−${discount}¢).`,
+      return installFoundCard(ctx, cardId, {
+        serverKind: "central",
+        ...(discount > 0 ? { discount } : {}),
+        required: true,
+        ifNotInstalled: "shuffle_into_rd",
       });
-      return { ok: true };
     }
 
     case "search_stack_type_install": {
@@ -1553,4 +1497,29 @@ function finishRdSearchToHq(
       : `${title} — shuffle R&D and add the found card to HQ (CR ${CR.shuffleDeckAfterSearch.number}).`,
   );
   return { ok: true };
+}
+
+/**
+ * A card found in R&D that the ability installs: it is set aside facedown
+ * while R&D is shuffled (CR 8.7.2, 4.8.4), revealed (CR 8.7.2c, 1.21.3),
+ * and installed through the install procedure, the Corp choosing its
+ * destination (CR 8.5.16). `fields` are the text's limits on the install.
+ */
+function installFoundCard(
+  ctx: EffectCtx,
+  cardId: string,
+  fields: Omit<
+    Extract<Primitive, { kind: "install_corp_card" }>,
+    "kind" | "cardId"
+  >,
+): EvalResult {
+  const { state, sourceId } = ctx;
+  removeCardFromCurrentZone(state, cardId);
+  enterSetAside(state, [cardId], { side: "corp", faceup: false });
+  shuffleCorpRdAfterSearch(state);
+  revealCards(state, [cardId], sourceId);
+  return evalEffect(ctx, {
+    op: "do",
+    action: { kind: "install_corp_card", cardId, ...fields },
+  });
 }

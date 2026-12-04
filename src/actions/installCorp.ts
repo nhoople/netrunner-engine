@@ -4,9 +4,11 @@
  * procedure, `installCorpCard` (`state/install/installCorp.ts`, CR 8.5.16).
  */
 import {
+  corpMayInstallAgendasFaceup,
   installCorpCard,
   type CorpInstallOptions as ProcedureOptions,
 } from "../state/install/installCorp.js";
+import { CR } from "../timing/labels.js";
 import type {
   ApplyResult,
   InstallDestination,
@@ -24,6 +26,8 @@ export interface CorpInstallOptions {
   ignoreInstallCost?: boolean;
   /** An ability installs the card, so it may come from Archives. */
   byAbility?: boolean;
+  /** An agenda installed faceup under BANGUN (CR 1.2.1). */
+  faceup?: boolean;
 }
 
 export function installCorp(
@@ -32,10 +36,24 @@ export function installCorp(
   destination: InstallDestination,
   options: CorpInstallOptions = {},
 ): ApplyResult {
+  if (
+    options.faceup &&
+    (state.cards[cardId]?.type !== "agenda" ||
+      !corpMayInstallAgendasFaceup(state))
+  ) {
+    // Only BANGUN lets the Corp choose to install a card faceup; a card
+    // is otherwise installed facedown (CR 8.5.2).
+    return {
+      ok: false,
+      error: "Only an agenda may be installed faceup, and only with BANGUN.",
+      cites: [CR.corpBasicInstall],
+    };
+  }
   const procedure: ProcedureOptions = {
     byAbility: options.byAbility,
     trashFirstIds: options.trashFirstIds,
     costMode: options.ignoreInstallCost ? "ignore" : "pay",
+    faceup: options.faceup,
   };
   return installCorpCard(state, cardId, destination, procedure);
 }

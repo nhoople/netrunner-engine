@@ -49,7 +49,14 @@ function poetriOnce(r: Report, extra: string[], install: string, seed: number) {
   const target = hand[names.indexOf(install)]!;
   const done = accessing(playRun(b.s, legwork!, "hq"), {
     choose: (_x, ids) => order.find((id) => ids.includes(id)),
-    answers: [`hq-install:${target}`],
+    // The Corp installs Palisade protecting HQ, and any other card in a
+    // new remote (the position's steps).
+    answers: [
+      `choose-card:${target}`,
+      install === "palisade"
+        ? "install-dest:hq"
+        : "install-dest:__new_remote__",
+    ],
   });
   return { s: done.s, accessed: done.accessed, target };
 }

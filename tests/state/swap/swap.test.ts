@@ -954,8 +954,8 @@ describe("swapCards, the edges of each rule (CR 8.8.2, 8.8.4b–d, 6.2.7)", () =
     expect(swapCards(s, "va-1", "ag-1").swapped).toBe(true);
   });
 
-  it("A Teia with no other remote to install in: the swap's 4 credits follow at once and the swap trigger is cleared (CR 8.8.4b)", () => {
-    const s = board();
+  it("A Teia's install after the swap may be declined: the swap's 4 credits follow and the swap trigger is cleared (CR 8.8.4b)", () => {
+    let s = board();
     newRemote(s, "tatu-bola", "tb-1");
     rez(s, "tb-1");
     putCard(s, "palisade", "corp:hq", { id: "pal-1" });
@@ -972,6 +972,10 @@ describe("swapCards, the edges of each rule (CR 8.8.2, 8.8.4b–d, 6.2.7)", () =
       }),
     );
     expect(r.ok).toBe(true);
+    // One remote: A Teia may install in a new one, "another remote server".
+    expect(optionIds(s)).toContain("choose-cards-done");
+    expect(s.corp.credits).toBe(0);
+    s = choose(s, "choose-cards-done");
     expect(s.pendingChoice).toBeNull();
     expect(s.corp.credits).toBe(4);
     expect(s.turn.firstRemoteInstallThisTurnUsed).toBe(true);

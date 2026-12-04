@@ -67,7 +67,9 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
         // The draw falls on Hostile Takeover.
         return accessFromHq(x, takeover!);
       }
-      if (x.pendingChoice?.options.some((o) => o.id === `hq-install:${wall}`)) {
+      if (
+        x.pendingChoice?.options.some((o) => o.id === `choose-card:${wall}`)
+      ) {
         installed = true;
       }
       if (installed && x.run && x.timingKey === "breach.awaitAccess") {
@@ -79,7 +81,7 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     s = go(
       s,
       idle,
-      [`hq-install:${wall}`, "install-dest:__new_remote__"],
+      [`choose-card:${wall}`, "install-dest:__new_remote__"],
       hook,
     );
     expect(installed).toBe(true);

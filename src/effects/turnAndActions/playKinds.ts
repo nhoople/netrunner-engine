@@ -4,11 +4,8 @@
  */
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Primitive } from "../ir/primitive.js";
-import { corpInstallCost } from "../../state/keywordsAndCredits/costs.js";
-import {
-  creditsAvailableForInstall,
-  subtractRunnerCreditPool,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
+import { corpCanInstallByAbility } from "../install/corpAbilityInstall.js";
+import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { fireCorpIdentityFlippedFirstOperationPlay } from "../../state/setupAndEnd/identityFlipHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -28,16 +25,11 @@ export function applyPlayKinds(
   const source = state.cards[sourceId];
   switch (action.kind) {
     case "may_play_or_install_from_hq": {
-      const installEligible = state.corp.hand.filter((id) => {
-        const t = state.cards[id].type;
-        return (
-          t === "agenda" || t === "asset" || t === "ice" || t === "upgrade"
-        );
-      });
-      const affordableInstall = installEligible.filter(
-        (id) =>
-          creditsAvailableForInstall(state, "corp") >=
-          corpInstallCost(state.cards[id]!, 0),
+      // Pivot: "You may play or install 1 card from HQ." An install goes
+      // through the install procedure, the Corp choosing its destination
+      // (CR 8.5.2a, 8.5.16).
+      const affordableInstall = state.corp.hand.filter((id) =>
+        corpCanInstallByAbility(state, id),
       );
       const playableOps = state.corp.hand.filter((id) => {
         const c = state.cards[id];
@@ -63,13 +55,10 @@ export function applyPlayKinds(
           },
           ...affordableInstall.map((id) => ({
             id: `hq-install:${id}`,
-            label: `Install ${state.cards[id].title} for ${corpInstallCost(state.cards[id]!, 0)}¢`,
+            label: `Install ${state.cards[id].title}`,
             effect: {
               op: "do" as const,
-              action: {
-                kind: "install_hq_card_paying_costs" as const,
-                cardId: id,
-              },
+              action: { kind: "install_corp_card" as const, cardId: id },
             },
           })),
           ...playableOps.map((id) => ({
