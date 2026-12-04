@@ -26,7 +26,7 @@
  *
  * Runner installs are area 6's (`actions/installRunner.ts`).
  */
-import { log } from "../setupAndEnd/createGame.js";
+import { cloneState, log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { recordEvent } from "../events.js";
 import { evalEffect } from "../../effects/eval.js";
@@ -72,6 +72,7 @@ import {
 import { isInstalled } from "../uninstallAndPosition/uninstall.js";
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import { revealCards } from "../visibility/reveal.js";
+import { runnerSeesAccessedCard } from "../visibility/seatVisibility.js";
 import { moveCard } from "../zones.js";
 import { fireTdatd419OnFirstCorpInstall } from "../../effects/visibility/visibilityKinds.js";
 
@@ -95,10 +96,13 @@ const SOURCE_NAMES: Readonly<Record<CorpInstallSource, string>> = {
 };
 
 /**
- * How the install cost is met (CR 8.5.11): paid, ignored ("ignoring all
- * costs", "at no install cost"), or lowered by a number of credits.
+ * How the install cost is met (CR 8.5.11): paid; the install cost ignored
+ * ("ignoring the install cost", "at no install cost"), which leaves
+ * additional costs such as Diwan's (CR 1.16.5a); every cost ignored
+ * ("ignoring all costs", CR 1.16.5c); or lowered by a number of credits.
  */
-type CorpInstallCostMode = "pay" | "ignore" | { discount: number };
+export type CorpInstallCostMode =
+  "pay" | "ignore" | "ignore_all" | { discount: number };
 
 /** How an install differs from the basic action. */
 export interface CorpInstallOptions {
@@ -129,12 +133,19 @@ export interface CorpInstallOptions {
    * (Brân 1.0; CR 8.5.2d "unless otherwise indicated").
    */
   inwardOf?: string;
-  /** Installed faceup (Casting Call), not facedown (CR 8.5.2, 1.2.1). */
+  /**
+   * Installed faceup (CR 8.5.2, 1.2.1): Casting Call's instruction, or an
+   * agenda the Corp chooses to install faceup under BANGUN ("You may
+   * install agendas faceup").
+   */
   faceup?: boolean;
   /** Advancement counters placed on it once installed. */
   advancements?: number;
-  /** "Install and rez": rezzed, ignoring all costs, once installed (CR 8.5.15). */
-  rezAfter?: boolean;
+  /**
+   * "Install and rez": rezzed once installed, ignoring the rez cost
+   * (CR 8.5.15); "ignore_all" drops additional rez costs too (CR 1.16.5c).
+   */
+  rezAfter?: boolean | "ignore_all";
 }
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -163,8 +174,22 @@ export function likeCardsAtDestination(
           const type = state.cards[id]?.type;
           return type === "asset" || type === "agenda";
         })
-      : [];
+      : isRegion(card)
+        ? // A root holds one region (CR 3.6.5d): the one already there is
+          // trashed with the other like cards (CR 8.5.6a, 8.5.16c).
+          others.filter((id) => {
+            const other = state.cards[id];
+            return other !== undefined && isRegion(other);
+          })
+        : [];
   return { may: others, must };
+}
+
+/** A region, or a card with the same one-per-server limit (CR 3.6.5a). */
+function isRegion(card: CardInstance): boolean {
+  return (
+    (card.subtypes ?? []).includes("region") || Boolean(card.limitOnePerServer)
+  );
 }
 
 function remoteServerCount(state: GameState): number {
@@ -431,25 +456,42 @@ function sourceOf(
   return allowed.find((s) => card.zone === SOURCE_ZONES[s]) ?? null;
 }
 
-/** The install cost of `card` at `server` once `trashed` ice are gone (CR 8.5.11a, 8.5.6b). */
+/**
+ * The additional cost to install a card in the root of or protecting
+ * `serverId` (Diwan; CR 1.16.4). It is not part of the install cost, so
+ * ignoring the install cost leaves it (CR 1.16.5a), and an effect that
+ * installs a card does not force the Corp to pay it (CR 1.16.4c).
+ */
+export function additionalInstallCost(
+  state: GameState,
+  serverId: ServerId | null,
+): number {
+  if (!serverId) return 0;
+  let extra = 0;
+  for (const id of state.runner.installed) {
+    if (abilitiesSuppressed(state, id)) continue;
+    const diwan = state.cards[id];
+    const n = diwan?.additionalCreditCostToInstallInChosenServer ?? 0;
+    if (n > 0 && diwan?.chosenServerId === serverId) extra += n;
+  }
+  return extra;
+}
+
+/**
+ * The install cost of `card` at `server` once `trashed` ice are gone
+ * (CR 8.5.11a, 8.5.6b), and the additional cost there, apart.
+ */
 function installCostAt(
   state: GameState,
   card: CardInstance,
   server: Server | null,
   trashed: readonly string[],
-): { cost: number; firstIceFree: boolean } {
+): { cost: number; additional: number; firstIceFree: boolean } {
   const iceBefore = server
     ? server.ice.filter((id) => !trashed.includes(id)).length
     : 0;
   let cost = corpInstallCost(card, card.type === "ice" ? iceBefore : 0);
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const diwan = state.cards[id];
-    const extra = diwan?.additionalCreditCostToInstallInChosenServer ?? 0;
-    if (extra > 0 && server && diwan?.chosenServerId === server.id) {
-      cost += extra;
-    }
-  }
+  const additional = additionalInstallCost(state, server?.id ?? null);
   // Network Exchange: only an installed, active copy raises the cost
   // (CR 1.8.3a, 1.8.4a), not one in the stack, grip or heap.
   if (card.type === "ice" && iceBefore > 0) {
@@ -469,7 +511,16 @@ function installCostAt(
         other.zone === "corp:score",
     );
   if (firstIceFree) cost = 0;
-  return { cost, firstIceFree };
+  return { cost, additional, firstIceFree };
+}
+
+/** BANGUN: "You may install agendas faceup." */
+export function corpMayInstallAgendasFaceup(state: GameState): boolean {
+  const corpId = state.cards[state.corp.identityId];
+  return (
+    Boolean(corpId?.mayInstallAgendasFaceup) &&
+    !abilitiesSuppressed(state, corpId!.id)
+  );
 }
 
 /** Whether the card enters faceup (CR 8.5.2, 1.2.1). */
@@ -481,15 +532,17 @@ function installsFaceup(
   if (card.type === "ice") {
     return { faceup: Boolean(options.faceup), inactive: false };
   }
-  const corpId = state.cards[state.corp.identityId];
-  const bangun =
-    card.type === "agenda" && Boolean(corpId?.mayInstallAgendasFaceup);
-  const faceup =
-    Boolean(options.faceup) ||
-    Boolean(card.installFaceup) ||
-    (card.subtypes ?? []).includes("public") ||
-    bangun;
-  return { faceup, inactive: bangun };
+  const printedFaceup =
+    Boolean(card.installFaceup) || (card.subtypes ?? []).includes("public");
+  const faceup = Boolean(options.faceup) || printedFaceup;
+  // An agenda the Corp chose to install faceup under BANGUN: "This does
+  // not make their abilities active" (CR 1.2.1).
+  const inactive =
+    card.type === "agenda" &&
+    Boolean(options.faceup) &&
+    !printedFaceup &&
+    corpMayInstallAgendasFaceup(state);
+  return { faceup, inactive };
 }
 
 /**
@@ -524,6 +577,9 @@ function installSteps(
     return fail("Card not in Corp hand.", [CR.corpBasicInstall]);
   }
   const source = sourceOf(card, options);
+  // A card the Runner accessed in HQ during this breach, still there: they
+  // know which card is installed (CR 7.3.1a).
+  const runnerKnows = source === "hq" && runnerSeesAccessedCard(state, cardId);
   if (!source) {
     return fail(
       options.source
@@ -626,17 +682,52 @@ function installSteps(
   const hostIgnoresCost = Boolean(
     hostId && state.cards[hostId]?.hostsBioroidIceIgnoreInstallCost,
   );
-  const costAt = (trashed: readonly string[]) => {
-    const { cost, firstIceFree } = installCostAt(state, card, server, trashed);
-    if (costMode === "ignore" || hostIgnoresCost) {
-      return { cost: 0, firstIceFree: false };
+  const costAt = (s: GameState, trashed: readonly string[]) => {
+    const at = server ? (s.servers[server.id] ?? null) : null;
+    const base = installCostAt(s, card, at, trashed);
+    // Ignoring all costs removes the additional cost too (CR 1.16.5c);
+    // ignoring the install cost leaves it (CR 1.16.5a).
+    const additional = costMode === "ignore_all" ? 0 : base.additional;
+    if (costMode === "ignore" || costMode === "ignore_all" || hostIgnoresCost) {
+      return { cost: additional, firstIceFree: false };
     }
     if (typeof costMode === "object") {
-      return { cost: Math.max(0, cost - costMode.discount), firstIceFree };
+      // "Paying N less" lowers the install cost; an additional cost is not
+      // aggregated with it (CR 1.16.2b).
+      return {
+        cost: Math.max(0, base.cost - costMode.discount) + additional,
+        firstIceFree: base.firstIceFree,
+      };
     }
-    return { cost, firstIceFree };
+    return { cost: base.cost + additional, firstIceFree: base.firstIceFree };
   };
-  if (creditsAvailableForInstall(state, "corp") < costAt(trashFirst).cost) {
+  // Whether the install can still happen once `trashFirst` are gone: the
+  // root's one asset or agenda (CR 4.6.6e) and the cost (CR 8.5.11).
+  const refusalAfterTrash = (s: GameState): ApplyResult | null => {
+    const at = server ? s.servers[server.id] : undefined;
+    if (
+      at &&
+      at.kind === "remote" &&
+      (card.type === "asset" || card.type === "agenda") &&
+      at.root.some((id) => {
+        const other = s.cards[id];
+        return other?.type === "asset" || other?.type === "agenda";
+      })
+    ) {
+      return fail("A remote root can hold only one asset or agenda.", [
+        CR.serverRoot,
+      ]);
+    }
+    if (creditsAvailableForInstall(s, "corp") < costAt(s, trashFirst).cost) {
+      return fail("Insufficient credits for install cost.", [
+        { number: "8.5.11", id: "sec_install_cost" },
+      ]);
+    }
+    return null;
+  };
+  if (
+    creditsAvailableForInstall(state, "corp") < costAt(state, trashFirst).cost
+  ) {
     return fail("Insufficient credits for install cost.", [
       { number: "8.5.11", id: "sec_install_cost" },
     ]);
@@ -649,39 +740,35 @@ function installSteps(
     inwardOf !== undefined && server
       ? server.ice.slice(0, server.ice.indexOf(inwardOf) + 1)
       : [];
-  for (const id of trashFirst) {
-    const gone = state.cards[id];
-    if (!gone) continue;
-    const seen = Boolean(gone.rezzed) || Boolean(gone.faceup);
-    trashCard(state, id, { by: "corp", faceup: seen });
-    log(
-      state,
-      seen
-        ? `Corp trashes ${gone.title} from ${server!.id} before installing (CR ${CR.installTrashLikeCards.number}).`
-        : `Corp trashes a facedown card from ${server!.id} before installing (CR ${CR.installTrashLikeCards.number}, ${CR.archivesFacing.number}).`,
-    );
+  const trashLikeCards = (s: GameState): void => {
+    for (const id of trashFirst) {
+      const gone = s.cards[id];
+      if (!gone) continue;
+      const seen = Boolean(gone.rezzed) || Boolean(gone.faceup);
+      trashCard(s, id, { by: "corp", faceup: seen });
+      log(
+        s,
+        seen
+          ? `Corp trashes ${gone.title} from ${server!.id} before installing (CR ${CR.installTrashLikeCards.number}).`
+          : `Corp trashes a facedown card from ${server!.id} before installing (CR ${CR.installTrashLikeCards.number}, ${CR.archivesFacing.number}).`,
+      );
+    }
+  };
+  if (trashFirst.length > 0) {
+    // A trash can be prevented, and a trash trigger can cost credits, so
+    // the trash is first tried on a copy: an install that would fail
+    // after it trashes nothing (CR 1.16.1).
+    const trial = cloneState(state);
+    trashLikeCards(trial);
+    const refusedLater = refusalAfterTrash(trial);
+    if (refusedLater) return refusedLater;
+    trashLikeCards(state);
   }
-  if (
-    server &&
-    server.kind === "remote" &&
-    (card.type === "asset" || card.type === "agenda") &&
-    server.root.some((id) => {
-      const other = state.cards[id];
-      return other?.type === "asset" || other?.type === "agenda";
-    })
-  ) {
-    return fail("A remote root can hold only one asset or agenda.", [
-      CR.serverRoot,
-    ]);
-  }
+  const refusedNow = refusalAfterTrash(state);
+  if (refusedNow) return refusedNow;
 
   // Step 8.5.16d: pay, then the cost-paid checkpoint (CR 8.5.11c).
-  const { cost, firstIceFree } = costAt(trashFirst);
-  if (creditsAvailableForInstall(state, "corp") < cost) {
-    return fail("Insufficient credits for install cost.", [
-      { number: "8.5.11", id: "sec_install_cost" },
-    ]);
-  }
+  const { cost, firstIceFree } = costAt(state, trashFirst);
   if (firstIceFree) {
     state.turn.ignoredFirstIceInstallCostThisTurn = true;
     log(state, `First ice this turn is installed ignoring its install cost.`);
@@ -720,9 +807,6 @@ function installSteps(
     }
     card.faceup = face.faceup;
   } else {
-    if ((card.subtypes ?? []).includes("region")) {
-      trashExistingRegions(state, server!, cardId);
-    }
     moveCard(state, cardId, `server:${server!.id}:root`);
     card.faceup = face.faceup;
     if (face.inactive) card.faceupInstalledInactive = true;
@@ -747,22 +831,29 @@ function installSteps(
   }
 
   const host = hostId ? state.cards[hostId] : undefined;
+  const ignored =
+    costMode === "ignore" || costMode === "ignore_all" || hostIgnoresCost;
   const paid =
-    costMode === "ignore" || hostIgnoresCost
-      ? ", ignoring the install cost"
-      : cost > 0
-        ? ` for ${cost}¢`
+    cost > 0
+      ? ` for ${cost}¢`
+      : ignored
+        ? costMode === "ignore_all"
+          ? ", ignoring all costs"
+          : ", ignoring the install cost"
         : "";
   const inwardTitle = options.inwardOf
     ? state.cards[options.inwardOf]?.title
     : undefined;
   const inward = inwardTitle ? ` inward of ${inwardTitle}` : "";
+  const known = runnerKnows
+    ? ` The Runner knows this is ${card.title} (CR ${CR.visibilityAfterAccess.number}).`
+    : "";
   log(
     state,
     host
       ? `Corp installs ${card.faceup ? card.title : "a card"} hosted on ${host.title}${paid} (CR ${CR.installing.number}).`
       : options.byAbility
-        ? `Corp installs a card from ${SOURCE_NAMES[source]} on ${server!.id}${inward}${paid} (CR ${CR.installing.number}).`
+        ? `Corp installs a card from ${SOURCE_NAMES[source]} on ${server!.id}${inward}${paid} (CR ${CR.installing.number}).${known}`
         : `Corp installs ${card.title} on ${server!.id} (CR ${CR.corpBasicInstall.number}, ${CR.installing.number}).`,
   );
   recordEvent(state, {
@@ -822,7 +913,12 @@ function installSteps(
       (card.advancementCounters ?? 0) + options.advancements!;
   }
   if (options.rezAfter) {
-    rezAfterInstall(state, options.sourceCardId ?? cardId, cardId);
+    rezAfterInstall(
+      state,
+      options.sourceCardId ?? cardId,
+      cardId,
+      options.rezAfter === "ignore_all",
+    );
   }
   return { ok: true, state };
 }
@@ -872,35 +968,6 @@ function offerAmazonIndustrialZoneRez(
   }
 }
 
-/** A root holds one region (CR 3.6.5): an installed region already there is trashed. */
-function trashExistingRegions(
-  state: GameState,
-  server: Server,
-  keepId: string,
-): void {
-  const toTrash = server.root.filter((id) => {
-    if (id === keepId) return false;
-    const existing = state.cards[id];
-    if (!existing) return false;
-    return (
-      (existing.subtypes ?? []).includes("region") ||
-      Boolean(existing.limitOnePerServer)
-    );
-  });
-  for (const id of toTrash) {
-    const card = state.cards[id]!;
-    // A trash during the install keeps its installed face (CR 8.5.7).
-    trashCard(state, id, {
-      by: "corp",
-      faceup: Boolean(card.rezzed) || Boolean(card.faceup),
-    });
-    log(
-      state,
-      `Trash ${card.title} — region limit (CR ${CR.trashing.number}).`,
-    );
-  }
-}
-
 /** Rez an installed card, ignoring all costs (CR 8.5.15). */
 export function rezInstalledIgnoringCosts(
   state: GameState,
@@ -936,6 +1003,7 @@ function rezAfterInstall(
   state: GameState,
   sourceId: string,
   cardId: string,
+  ignoreAll = false,
 ): void {
   const card = state.cards[cardId];
   if (!card || !isInstalled(state, cardId)) return;
@@ -947,7 +1015,7 @@ function rezAfterInstall(
     Boolean(card.rezAdditionalCostForfeitAgenda) ||
     Boolean(card.rezAdditionalCostDerezSubtype) ||
     Boolean(card.rezAdditionalCost);
-  if (!hasAdditionalCost) {
+  if (!hasAdditionalCost || ignoreAll) {
     rezInstalledIgnoringCosts(state, cardId);
     return;
   }

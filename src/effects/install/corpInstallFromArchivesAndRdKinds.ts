@@ -27,15 +27,13 @@ import { occurCheckpoint } from "../../legality/checkpoints.js";
 import {
   corpInstallCost,
   installAndRezPaid,
-  payInstallCost,
 } from "../../state/keywordsAndCredits/costs.js";
-import { creditsAvailableForInstall } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { noteInstalledThisTurn } from "../../state/install/programHardwareInstall.js";
 import { noteFirstInstallInServerRootThisTurn } from "../../state/hostingAndTrash/trashHooks.js";
 import { CR } from "../../timing/labels.js";
-import { corpCardInstallable, resolveInstallServerId } from "./corpInstall.js";
+import { corpCardInstallable } from "./corpInstall.js";
 import { random } from "../../state/rng.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import {
@@ -66,106 +64,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
-    case "may_install_from_archives_in_remote_root_with_advancements": {
-      const amount = Math.max(0, action.amount);
-      const installable = state.corp.discardPile.filter((id) => {
-        const t = state.cards[id]?.type;
-        return t === "agenda" || t === "asset" || t === "upgrade";
-      });
-      const affordable = installable.filter(
-        (id) =>
-          creditsAvailableForInstall(state, "corp") >=
-          corpInstallCost(state.cards[id]!, 0),
-      );
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-kakurenbo-install",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const cardId of affordable) {
-        const card = state.cards[cardId]!;
-        const cost = corpInstallCost(card, 0);
-        for (const server of Object.values(state.servers)) {
-          if (server.kind !== "remote") continue;
-          options.push({
-            id: `kak:${cardId}:${server.id}`,
-            label: `Install ${card.title} on ${server.id} (${cost}¢) +${amount} adv`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_archives_remote_root_with_advancements" as const,
-                cardId,
-                serverId: server.id,
-                amount,
-              },
-            },
-          });
-        }
-        options.push({
-          id: `kak:${cardId}:new`,
-          label: `Install ${card.title} on new remote (${cost}¢) +${amount} adv`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "install_archives_remote_root_with_advancements" as const,
-              cardId,
-              serverId: "__new_remote__",
-              amount,
-            },
-          },
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — may install from Archives in remote root +${amount} advancements (paying).`,
-      });
-      return { ok: true };
-    }
-
-    case "install_archives_remote_root_with_advancements": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      const destId = resolveInstallServerId(state, action.serverId);
-      const dest = destId ? state.servers[destId] : null;
-      if (!card || !dest || dest.kind !== "remote") {
-        log(state, `Kakurenbo install — invalid card or remote.`);
-        return { ok: true };
-      }
-      if (!state.corp.discardPile.includes(cardId)) {
-        log(state, `Kakurenbo install — card not in Archives.`);
-        return { ok: true };
-      }
-      const cost = corpInstallCost(card, 0);
-      if (creditsAvailableForInstall(state, "corp") < cost) {
-        log(state, `Kakurenbo install — cannot afford ${cost}¢.`);
-        return { ok: true };
-      }
-      payInstallCost(state, "corp", cost, undefined, destId ?? undefined);
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== cardId,
-      );
-      dest.root.push(cardId);
-      card.zone = `server:${dest.id}:root`;
-      card.rezzed = false;
-      card.faceup = false;
-      card.advancementCounters =
-        (card.advancementCounters ?? 0) + action.amount;
-      noteInstalledThisTurn(state, cardId);
-      log(
-        state,
-        `Install ${card.title} from Archives onto ${dest.id} for ${cost}¢ with ${action.amount} advancement(s).`,
-      );
-      fireOnInstall(state, cardId);
-      return { ok: true };
-    }
-
     case "install_rez_rd_looked_card_ignore_costs": {
       const cardId = action.cardId;
       const card = state.cards[cardId];
@@ -248,41 +146,22 @@ export function applyCorpInstallFromArchivesAndRdKinds(
     }
 
     case "install_rd_looked_card_paying_costs": {
+      // Epiphany Analytica, Poétrï Luxury Brands: "You may install 1 of
+      // those cards." The looked-at cards never left R&D: they go back on
+      // top in their order, and the chosen one is installed from R&D through
+      // the install procedure, paying its cost once (CR 8.5.16). It never
+      // passes through HQ (CR 1.21.6, 10.2.2a).
       const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || !state.turn.rdLookedCards.includes(cardId)) {
+      if (!state.turn.rdLookedCards.includes(cardId)) {
         log(state, `Install looked R&D card — not in look zone.`);
         returnRdLookedToDeckTop(state);
         return { ok: true };
       }
-      // A refused install leaves the card in R&D with the others: it never
-      // passes through HQ, and it is never faceup there (CR 1.21.6, 10.2.2a).
-      if (iceInstallCapRefuses(state, card)) {
-        returnRdLookedToDeckTop(state);
-        return { ok: true };
-      }
-      const cost = corpInstallCost(card, 0);
-      if (creditsAvailableForInstall(state, "corp") < cost) {
-        log(state, `Install looked R&D card — cannot afford ${cost}¢.`);
-        returnRdLookedToDeckTop(state);
-        return { ok: true };
-      }
-      payInstallCost(state, "corp", cost);
-      state.turn.rdLookedCards = state.turn.rdLookedCards.filter(
-        (x) => x !== cardId,
-      );
-      state.corp.hand.push(cardId);
-      card.zone = "corp:hq";
-      card.faceup = false;
-      const r = evalEffect(
-        { state, sourceId },
-        {
-          op: "do",
-          action: { kind: "install_hq_card_paying_costs", cardId },
-        },
-      );
       returnRdLookedToDeckTop(state);
-      return r;
+      return evalEffect(
+        { state, sourceId },
+        { op: "do", action: { kind: "install_corp_card", cardId } },
+      );
     }
 
     case "install_rez_rd_ice_on_source_server": {
@@ -666,45 +545,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
           rez: true,
         },
       });
-    }
-
-    case "install_rd_ice_protecting_central_discount": {
-      const card = state.cards[action.cardId];
-      const serverId =
-        action.serverId as import("../../state/types/servers.js").ServerId;
-      const server = state.servers[serverId];
-      if (!card || !server || server.kind !== "central") {
-        log(state, `Install R&D ice on central — missing card/server.`);
-        return { ok: true };
-      }
-      // Card was removed from R&D at reveal time; ensure it's not still there.
-      state.corp.deck = state.corp.deck.filter((id) => id !== action.cardId);
-      const discount = Math.max(0, action.discount ?? 0);
-      const pay = Math.max(
-        0,
-        corpInstallCost(card, server.ice.length) - discount,
-      );
-      if (creditsAvailableForInstall(state, "corp") < pay) {
-        log(
-          state,
-          `Cannot afford to install ${card.title} for ${pay}¢ — return to R&D.`,
-        );
-        state.corp.deck.unshift(action.cardId);
-        card.zone = "corp:rd";
-        card.faceup = false;
-        return { ok: true };
-      }
-      payInstallCost(state, "corp", pay);
-      server.ice.unshift(action.cardId);
-      card.zone = `server:${serverId}:ice`;
-      card.rezzed = false;
-      card.faceup = false;
-      card.advancementCounters = card.advancementCounters ?? 0;
-      log(
-        state,
-        `Install ${card.title} outermost on ${serverId} for ${pay}¢ (−${discount}¢).`,
-      );
-      return { ok: true };
     }
 
     case "install_from_archives": {

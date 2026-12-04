@@ -75,7 +75,7 @@ import {
 import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
-import { newRemote } from "../helpers/setup.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 
 describe("midnight-sun", () => {
   describe("midnight-sun-add-power-counter", () => {
@@ -4663,14 +4663,28 @@ describe("midnight-sun", () => {
         s.cards["as-1"] = b;
         s.cards["ice-1"] = c;
         s.corp.hand = ["ag-1", "as-1", "ice-1"];
-        const src = instantiateCard("hedge-fund", "mit-1", "corp:play-area");
-        s.cards["mit-1"] = src;
+        putCard(s, "hedge-fund", "corp:play-area", { id: "mit-1" });
+        // createInitialState marks Runner cards rezzed (area 16).
+        for (const card of Object.values(s.cards)) {
+          if (card.side === "runner") card.rezzed = false;
+        }
 
         const r = evalEffect(
           { state: s, sourceId: "mit-1" },
           fx.installHqNewRemotesWithAdvancements(2, 2),
         );
         expect(r.ok).toBe(true);
+        // "Up to 2": the Corp picks each card (CR 1.15.2); a new remote is
+        // the one place for each, so a pick installs it.
+        for (const id of ["ag-1", "as-1"]) {
+          const picked = applyAction(s, {
+            type: "choose_option",
+            optionId: `choose-card:${id}`,
+          });
+          if (!picked.ok) throw new Error(picked.error);
+          s = picked.state;
+        }
+        expect(s.pendingChoice).toBeNull();
         expect(s.corp.hand).toEqual(["ice-1"]);
         expect(s.turn.cannotScoreOrRezCardIds.sort()).toEqual(
           ["ag-1", "as-1"].sort(),

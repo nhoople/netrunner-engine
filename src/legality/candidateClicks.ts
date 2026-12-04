@@ -1,6 +1,7 @@
 import {
   corpHostRefusal,
   corpInstallDestinationRefusal,
+  corpMayInstallAgendasFaceup,
   likeCardsAtDestination,
 } from "../state/install/installCorp.js";
 import type { Action } from "../state/types/actions.js";
@@ -70,6 +71,7 @@ import { hasAbilityFlag } from "../effects/abilityRecord.js";
 function scoreAgendaBlockedByCannot(state: GameState, cardId: string): boolean {
   if (state.turn.cannotScoreAgendas) return true;
   if (state.turn.cannotScoreOrRezCardIds.includes(cardId)) return true;
+  if ((state.turn.cannotScoreCardIds ?? []).includes(cardId)) return true;
   if (state.cannotScoreOrRezUntilNextCorpTurnCardIds.includes(cardId)) {
     return true;
   }
@@ -435,6 +437,7 @@ function addClickActions(
       ) {
         for (const id of state.corp.hand) {
           const card = state.cards[id];
+          const firstOffer = actions.length;
           // A second offer with trashFirst asks which other cards in the
           // destination to trash before installing (CR 8.5.6a, 8.5.6b).
           const offerTrashFirst = (destination: {
@@ -529,6 +532,19 @@ function addClickActions(
                     });
                   }
                 }
+              }
+            }
+          }
+          // BANGUN: each install of an agenda may also be made faceup
+          // (CR 1.2.1); the plain offer stays facedown (CR 8.5.2).
+          if (
+            card.type === "agenda" &&
+            !card.installFaceup &&
+            corpMayInstallAgendasFaceup(state)
+          ) {
+            for (const offer of actions.slice(firstOffer)) {
+              if (offer.type === "basic_install") {
+                actions.push({ ...offer, faceup: true });
               }
             }
           }

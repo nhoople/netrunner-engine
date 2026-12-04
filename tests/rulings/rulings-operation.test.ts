@@ -159,11 +159,9 @@ describe("Hansei Review", () => {
 // ---------------------------------------------------------------------------
 
 describe("Mitosis", () => {
-  // Filed under area 5 (fix-now): install_hq_new_remotes_with_advancements
-  // installs the first 2 cards in HQ with no choice of which cards or how
-  // many. "Install up to 2 cards from HQ" is the Corp's choice of targets,
-  // 0 to 2 (CR 1.15.2, 1.2.1).
-  it.skip("Mitosis: the Corp may play it and install 0 cards (ruling 1; filed, area 5, CR 1.15.2: the first 2 cards in HQ are installed with no choice)", () => {
+  // "Install up to 2 cards from HQ" is the Corp's choice of targets, 0 to
+  // 2 (CR 1.15.2, 1.2.1): it picks each card, or none.
+  it("Mitosis: the Corp may play it and install 0 cards, its choice of targets under CR 1.15.2 (ruling 1)", () => {
     let s = corpPlays(10);
     clearCorpHand(s);
     toHand(s, "corp", "pad-campaign", "pad-1");

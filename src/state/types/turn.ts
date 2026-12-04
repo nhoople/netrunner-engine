@@ -499,6 +499,11 @@ export interface TurnBookkeeping {
    */
   cannotScoreOrRezCardIds: string[];
   /**
+   * Card instance ids that cannot be scored for the remainder of this turn,
+   * and may still be rezzed (Warm Reception, A Teia).
+   */
+  cannotScoreCardIds: string[];
+  /**
    * Card instance ids the Runner cannot access for the remainder of this turn
    * (Queen's Gambit).
    */
@@ -1137,8 +1142,8 @@ export interface TurnBookkeeping {
    */
   iceAdditionalRezCostThisTurn: Record<string, number>;
   /**
-   * Last Corp card installed via `install_hq_card_paying_costs` this turn
-   * (Greasing the Palm tag-for-advance follow-up).
+   * Last Corp card an effect installed this turn (`install_corp_card`;
+   * Greasing the Palm's tag-for-advance follow-up).
    */
   lastInstalledFromEffectId: string | null;
   /** HB Architects pending rez discount for next bioroid rez. */

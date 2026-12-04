@@ -3754,20 +3754,23 @@ describe("CR examples, chapter 9", () => {
       fx.do({ kind: "install_up_to_from_hq_paying_costs", max: 3 }),
     );
     expect(opened.ok).toBe(true);
+    // A new remote is the one place for PAD Campaign, so picking it
+    // installs it.
     const first = must(s, {
       type: "choose_option",
-      optionId: "hq-root:pad-1:new",
+      optionId: "choose-card:pad-1",
     });
     const text = first.log.join("\n");
-    const installedAt = text.indexOf("Install PAD Campaign from HQ");
-    const between = text.indexOf("Between instructions");
-    const again = text.lastIndexOf("install up to 2 more from HQ");
+    const installedAt = text.indexOf("Corp installs a card from HQ");
+    const between = text.indexOf("Between instructions", installedAt);
+    // The next pick, one card at a time, follows the install.
+    const again = text.lastIndexOf("chooses up to 1 card(s) to install");
     expect(installedAt).toBeGreaterThan(-1);
     expect(between).toBeGreaterThan(installedAt);
     expect(again).toBeGreaterThan(between);
     const stopped = must(first, {
       type: "choose_option",
-      optionId: "done-hq-installs",
+      optionId: "choose-cards-done",
     });
     expect(stopped.pendingChoice).toBeNull();
     expect(stopped.servers["remote-1"]?.root).toEqual(["pad-1"]);

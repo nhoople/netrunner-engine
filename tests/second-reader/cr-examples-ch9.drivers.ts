@@ -1143,17 +1143,21 @@ export const drivers: Record<string, Driver> = {
       "pad-campaign",
     );
     let s = raw(b.s, { type: "play_operation", cardId: shipment! });
-    let prompts = 0;
+    let picks = 0;
     let stopOffered = false;
+    // Each install is a pick and then a destination; PAD Campaign has only
+    // a new remote, so its pick installs it.
     const installs = [
-      `hq-ice:${wall}:hq`,
-      `hq-ice:${vanilla}:hq`,
-      `hq-root:${pad}:new`,
+      `choose-card:${wall}`,
+      "install-dest:hq",
+      `choose-card:${vanilla}`,
+      "install-dest:hq",
+      `choose-card:${pad}`,
     ];
     s = go(s, idle, installs, (x) => {
-      if (!x.pendingChoice) return undefined;
-      prompts += 1;
-      if (prompts === 3) stopOffered = hasOption(x, "done-hq-installs");
+      if (!hasOption(x, "choose-card:")) return undefined;
+      picks += 1;
+      if (picks === 3) stopOffered = hasOption(x, "choose-cards-done");
       return undefined;
     });
     r.fact("legal(stop-after-two)", stopOffered);

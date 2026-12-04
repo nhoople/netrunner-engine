@@ -43,6 +43,11 @@ export type Action =
       trashFirst?: boolean;
       /** Corp: the cards in the destination trashed first. */
       trashFirstIds?: string[];
+      /**
+       * Corp: install an agenda faceup, which BANGUN allows ("You may
+       * install agendas faceup"; CR 1.2.1). Facedown otherwise (CR 8.5.2).
+       */
+      faceup?: boolean;
     }
   | { type: "basic_run"; serverId: ServerId }
   | { type: "basic_remove_tag" }

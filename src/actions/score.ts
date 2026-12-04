@@ -487,6 +487,7 @@ export function scoreAgendaAction(
   }
   if (
     state.turn.cannotScoreOrRezCardIds.includes(cardId) ||
+    (state.turn.cannotScoreCardIds ?? []).includes(cardId) ||
     state.cannotScoreOrRezUntilNextCorpTurnCardIds.includes(cardId) ||
     state.bfCannotScoreUntilNextCorpTurn?.includes(cardId)
   ) {

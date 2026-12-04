@@ -4,16 +4,6 @@
     "case": "1.12.2.ex1",
     "observations": [
       {
-        "key": "first-use::zone(Vaporframe Fabricator)",
-        "expected": "archives",
-        "engine": "root:remote"
-      },
-      {
-        "key": "restore::corp.credits",
-        "expected": 2,
-        "engine": 4
-      },
-      {
         "key": "::legal(second-use)",
         "expected": true,
         "engine": false
@@ -22,16 +12,11 @@
         "key": "second-use::installed(Ice Wall)",
         "expected": true,
         "engine": false
-      },
-      {
-        "key": "second-use::corp.credits",
-        "expected": 2,
-        "engine": 4
       }
     ],
     "verdict": "engine-wrong",
-    "rule": "8.5.6a",
-    "note": "Installing an asset in a root must trash the asset already there. Vaporframe Fabricator leaves both in the root, so it is never trashed and Restore finds nothing",
+    "rule": "1.12.2",
+    "note": "Vaporframe Fabricator is now trashed when PAD Campaign is installed in its root (8.5.6a, fixed in area 5, slice 5b). Restore's inline install from Archives does not make Vaporframe Fabricator a new object, so its once-per-turn click is still used (CR 1.12.2). Restore's install is slice 5c.",
     "area": "area 5"
   },
   {
@@ -507,21 +492,6 @@
   },
   {
     "batch": "cr-examples-ch7",
-    "case": "7.3.1a.ex1#a",
-    "observations": [
-      {
-        "key": "::zone(Palisade)",
-        "expected": "ice:HQ",
-        "engine": "ice:remote"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.5.2a",
-    "note": "The Corp chooses the server a card is installed in. Poétrï's install always makes a new remote server and asks nothing.",
-    "area": "area 5"
-  },
-  {
-    "batch": "cr-examples-ch7",
     "case": "7.3.6.ex1",
     "observations": [
       {
@@ -722,26 +692,6 @@
     "rule": "8.7.2b",
     "note": "A card found to be installed must be one the player can install, and its install cost is paid. Artist Colony offers Femme Fatale to a Runner with 2 credits and installs Corroder without charging its cost.",
     "area": "area 13"
-  },
-  {
-    "batch": "cr-examples-ch8",
-    "case": "8.8.4b.ex1",
-    "observations": [
-      {
-        "key": "::offered(A Teia)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::zone(Ash 2X3ZB9CY)",
-        "expected": "root:remote",
-        "engine": "hq"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.8.4b",
-    "note": "The card swapped in becomes installed, which meets A Teia's condition at the next checkpoint. The engine never offers A Teia's install after Tatu-Bola's swap.",
-    "area": "area 5"
   },
   {
     "batch": "cr-examples-ch10",
@@ -1847,21 +1797,6 @@
     "rule": "6.1.4",
     "note": "An encounter ended by 'End the run' has still ended, here with Mestnichestvo advanced, so Builder of Nations' condition is met. The engine marks that ability only in the pass-ice step (src/timing/graph/movementSteps.ts), so an encounter ended by a subroutine never triggers it and no meat damage is done. Knowledge Seeker, Anansi and Chief Slee's encounter-end hooks sit in the same block. Moved from area 14: encounter-end abilities are still marked only in the pass-ice step; needs an engine release.",
     "area": "cut B"
-  },
-  {
-    "batch": "rulings-sample-3",
-    "case": "mitosis#1",
-    "observations": [
-      {
-        "key": "::zone(PAD Campaign)",
-        "expected": "hq",
-        "engine": "root:remote"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.15.2",
-    "note": "'Install up to 2 cards from HQ' is the Corp's choice of 0 to 2 cards, and the ruling allows 0. install_hq_new_remotes_with_advancements installs PAD Campaign without asking. The same root as the skipped Mitosis test in tests/rulings/rulings-operation.test.ts.",
-    "area": "area 5"
   },
   {
     "batch": "rulings-sample-3",

@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 215,
-    "filed": 54,
+    "tested": 216,
+    "filed": 53,
     "unreachable": 6,
     "uncited": 0
   },
@@ -69,8 +69,8 @@
     {
       "type": "operation",
       "rulings": 13,
-      "tested": 9,
-      "filed": 3,
+      "tested": 10,
+      "filed": 2,
       "uncited": 0
     },
     {
@@ -462,7 +462,7 @@
       "rulings-hardware.test.ts › Mind's Eye: its breach of R&D takes eXer's additional access, but not the cards in R&D's root (ruling 1)"
     ],
     "mitosis#1": [
-      "rulings-operation.test.ts › Mitosis: the Corp may play it and install 0 cards (ruling 1; filed, area 5, CR 1.15.2: the first 2 cards in HQ are installed with no choice)"
+      "rulings-operation.test.ts › Mitosis: the Corp may play it and install 0 cards, its choice of targets under CR 1.15.2 (ruling 1)"
     ],
     "mitosis#2": [],
     "mitosis#3": [
@@ -923,7 +923,6 @@
     "leech#1",
     "light-the-fire#4",
     "longevity-serum#1",
-    "mitosis#1",
     "nbn-reality-plus#4",
     "networking#1",
     "ob-superheavy-logistics-extract-export-excel#4",

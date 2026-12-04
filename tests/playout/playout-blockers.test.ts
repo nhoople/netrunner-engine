@@ -218,9 +218,12 @@ describe("a run-end choice answered after the run is over (CR 6.9.6d, 10.3.6)", 
   it("accepting starts the new run on the attacked server, ignoring additional costs, with no click spent", () => {
     const s = replayTo("standard", 50, 27);
     const clicks = s.runner.clicks;
+    // The offer names the server the run that just ended attacked.
+    const offer = s.pendingChoice!.options.find((o) => o.id === "backup-rerun");
+    const attacked = /^Run (\S+) again/.exec(offer!.label)![1];
     const after = must(s, { type: "choose_option", optionId: "backup-rerun" });
     expect(after.pendingChoice).toBeNull();
-    expect(after.run?.attackedServerId).toBe("hq");
+    expect(after.run?.attackedServerId).toBe(attacked);
     expect(after.run?.backupPlanIgnoreAdditionalCosts).toBe(true);
     expect(after.timingKey.startsWith("run.")).toBe(true);
     expect(after.runner.clicks).toBe(clicks);

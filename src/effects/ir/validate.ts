@@ -589,11 +589,6 @@ export function validateEffectTree(
           return `${path}.action.max: must be a non-negative number`;
         }
       }
-      if (action.kind === "install_up_to_from_hq_paying_costs_continue") {
-        if (typeof action.remaining !== "number" || action.remaining < 0) {
-          return `${path}.action.remaining: must be a non-negative number`;
-        }
-      }
       if (action.kind === "deja_vu_add_heap_cards") {
         if (!Array.isArray(action.cardIds)) {
           return `${path}.action.cardIds: required string[]`;
@@ -784,11 +779,6 @@ export function validateEffectTree(
         }
         if (typeof action.amount !== "number" || action.amount < 0) {
           return `${path}.action.amount: must be a non-negative number`;
-        }
-      }
-      if (action.kind === "install_hq_card_paying_costs") {
-        if (typeof action.cardId !== "string") {
-          return `${path}.action.cardId: required string`;
         }
       }
       if (action.kind === "place_advancements_on") {

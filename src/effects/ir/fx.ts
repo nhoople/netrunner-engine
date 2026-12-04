@@ -691,15 +691,6 @@ export const fx = {
       kind: "may_install_from_hq_paying_costs",
       ...(thenMayRemoveTagToAdvance ? { thenMayRemoveTagToAdvance: true } : {}),
     }),
-  installHqCardPayingCosts: (
-    cardId: string,
-    thenMayRemoveTagToAdvance?: boolean,
-  ): Effect =>
-    fx.do({
-      kind: "install_hq_card_paying_costs",
-      cardId,
-      ...(thenMayRemoveTagToAdvance ? { thenMayRemoveTagToAdvance: true } : {}),
-    }),
   placeAdvancementsOn: (cardId: string, amount: number): Effect =>
     fx.do({ kind: "place_advancements_on", cardId, amount }),
   chooseExactlyN: (n: number, options: ChoiceOption[]): Effect =>

@@ -127,46 +127,44 @@
     },
     "src/effects/install/corpIceInstallKinds.ts": {
       "discardPile": 1,
-      "hand": 8,
-      "ice": 8,
-      "rezzed": 9,
-      "zone": 9
+      "hand": 6,
+      "ice": 6,
+      "rezzed": 7,
+      "zone": 7
     },
     "src/effects/install/corpInstall.ts": {
       "discardPile": 2,
-      "hand": 2,
-      "ice": 4,
-      "rezzed": 4,
-      "root": 4,
-      "zone": 8
+      "ice": 2,
+      "rezzed": 2,
+      "root": 2,
+      "zone": 4
     },
     "src/effects/install/corpInstallFromArchivesAndRdKinds.ts": {
-      "deck": 8,
-      "discardPile": 2,
-      "hand": 1,
-      "ice": 6,
-      "rezzed": 8,
-      "root": 2,
-      "zone": 10
+      "deck": 6,
+      "discardPile": 1,
+      "ice": 5,
+      "rezzed": 6,
+      "root": 1,
+      "zone": 6
     },
     "src/effects/install/corpInstallFromHqKinds.ts": {
       "deck": 4,
       "discardPile": 2,
-      "hand": 6,
-      "ice": 4,
+      "hand": 4,
+      "ice": 2,
       "installed": 2,
-      "rezzed": 8,
-      "root": 7,
-      "zone": 16
+      "rezzed": 6,
+      "root": 5,
+      "zone": 12
     },
     "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts": {
       "discardPile": 2,
-      "hand": 9,
-      "ice": 4,
-      "rezzed": 13,
-      "root": 8,
+      "hand": 7,
+      "ice": 2,
+      "rezzed": 10,
+      "root": 6,
       "scoreArea": 1,
-      "zone": 14
+      "zone": 10
     },
     "src/effects/install/installChoices.ts": {
       "deck": 1,
@@ -253,13 +251,13 @@
       "zone": 17
     },
     "src/effects/searchAndDeck/searchKinds.ts": {
-      "deck": 17,
-      "hand": 13,
+      "deck": 14,
+      "hand": 12,
       "ice": 1,
       "installed": 1,
       "rezzed": 1,
       "root": 1,
-      "zone": 17
+      "zone": 16
     },
     "src/effects/searchAndDeck/shuffleKinds.ts": {
       "deck": 12,

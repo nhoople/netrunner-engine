@@ -368,7 +368,7 @@ describe("hidden information after a breach (CR 1.21.1, 10.12.2a)", () => {
       (x) => x.pendingChoice?.chooser === "corp",
       "Poétrï's install",
     );
-    s = choose(s, "Install Ice Wall");
+    s = choose(s, "Ice Wall");
     for (let i = 0; i < 4 && s.pendingChoice; i++) {
       s = choose(
         s,

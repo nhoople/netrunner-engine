@@ -6,13 +6,13 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 112,
-    "neverFired": 2191,
-    "neverFiredNoTest": 1155,
-    "neverRun": 146,
+    "firedInPlayouts": 116,
+    "neverFired": 2187,
+    "neverFiredNoTest": 1150,
+    "neverRun": 144,
     "byArea": {
       "area 1": {
-        "neverFired": 286,
+        "neverFired": 283,
         "noTest": 143,
         "neverRun": 14
       },
@@ -33,8 +33,8 @@
       },
       "area 5": {
         "neverFired": 55,
-        "noTest": 22,
-        "neverRun": 7
+        "noTest": 20,
+        "neverRun": 6
       },
       "area 6": {
         "neverFired": 32,
@@ -67,8 +67,8 @@
         "neverRun": 21
       },
       "area 13": {
-        "neverFired": 153,
-        "noTest": 60,
+        "neverFired": 152,
+        "noTest": 59,
         "neverRun": 12
       },
       "area 14": {
@@ -78,8 +78,8 @@
       },
       "area 15": {
         "neverFired": 439,
-        "noTest": 252,
-        "neverRun": 41
+        "noTest": 250,
+        "neverRun": 40
       },
       "fidelity": {
         "neverFired": 2,
@@ -99,10 +99,13 @@
         "barry-baz-wong-tri-maf-veteran#1",
         "bling#4",
         "conduit#0",
-        "conduit#1",
+        "detente#2",
+        "detente#3",
         "dewi-subrotoputri-pedagogical-dhalang#2",
         "idiosyncresis#1",
+        "jailbreak#1",
         "magdalene-keino-chemutai-cryptarchitect#1",
+        "maglectric-rapid-748-mod#1",
         "mercia-b4ll4rd#1",
         "open-market#4",
         "phat-gioan-baotixita#1",
@@ -112,7 +115,8 @@
         "spin-doctor#1",
         "spin-doctor#2",
         "synapse-global-faster-than-thought#0",
-        "synapse-global-faster-than-thought#1"
+        "synapse-global-faster-than-thought#1",
+        "vrcation#0"
       ]
     },
     "eternal": {
@@ -298,10 +302,11 @@
       ],
       "fired": [
         "bangun-when-disaster-strikes#1",
-        "jailbreak#1",
+        "key-performance-indicators#0",
         "melies-u-only-the-brightest#1",
         "muslihat-multifarious-marketeer#1",
         "regolith-mining-license#1",
+        "transfer-of-wealth#1",
         "wildcat-strike#0"
       ]
     }
@@ -310,9 +315,9 @@
   "sweeps": {
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates play, rez, subroutines, and paid abilities without throwing": 1067,
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
-    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 21,
+    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
-    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 31,
+    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 322,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -327,7 +332,7 @@
   "handBuiltTests": {
     "15-minutes#2": 1,
     "24-7-news-cycle#1": 10,
-    "a-teia-ip-recovery#1": 4,
+    "a-teia-ip-recovery#1": 5,
     "abagnale#1": 1,
     "abagnale#2": 2,
     "ablative-barrier#0": 1,
@@ -341,7 +346,7 @@
     "adonis-campaign#0": 2,
     "adonis-campaign#2": 1,
     "adrian-seis#1": 5,
-    "advanced-assembly-lines#1": 1,
+    "advanced-assembly-lines#1": 4,
     "aesops-pawnshop#3": 8,
     "aggressive-secretary#1": 3,
     "aggressive-trendsetting#0": 3,
@@ -596,8 +601,8 @@
     "deja-vu#0": 1,
     "demolisher#3": 1,
     "desperado#2": 2,
-    "detente#2": 1,
-    "detente#3": 2,
+    "detente#2": 2,
+    "detente#3": 3,
     "deuces-wild#0": 1,
     "devil-charm#1": 1,
     "digital-rights-management#1": 1,
@@ -743,6 +748,7 @@
     "government-subsidy#0": 1,
     "graft#0": 1,
     "grappling-hook#0": 3,
+    "greasing-the-palm#0": 2,
     "greenmail#1": 1,
     "guard#1": 2,
     "guinea-pig#0": 2,
@@ -919,7 +925,7 @@
     "madani#1": 2,
     "madani#2": 1,
     "magdalene-keino-chemutai-cryptarchitect#1": 1,
-    "maglectric-rapid-748-mod#1": 1,
+    "maglectric-rapid-748-mod#1": 2,
     "magnet#2": 2,
     "magnum-opus#0": 1,
     "making-an-entrance#1": 1,
@@ -961,7 +967,7 @@
     "media-blitz#2": 1,
     "melies-u-only-the-brightest#1": 1,
     "melies-u-only-the-brightest#5": 1,
-    "mercia-b4ll4rd#1": 1,
+    "mercia-b4ll4rd#1": 3,
     "meridian#0": 2,
     "mestnichestvo#1": 6,
     "mestnichestvo#2": 5,
@@ -974,12 +980,13 @@
     "mind-game#0": 4,
     "minds-eye#3": 2,
     "mindscaping#0": 2,
+    "minelayer#0": 2,
     "mining-accident#1": 1,
     "miraju#0": 3,
     "miraju#1": 2,
     "mirrormorph-endless-iteration#0": 10,
     "misdirection#0": 1,
-    "mitosis#1": 3,
+    "mitosis#1": 5,
     "mitra-aman#1": 3,
     "mkultra#2": 1,
     "mobius#1": 1,
@@ -1017,7 +1024,7 @@
     "neurospike#0": 4,
     "neurostasis#1": 1,
     "new-angeles-sol-your-news#0": 1,
-    "new-construction#1": 2,
+    "new-construction#1": 4,
     "next-big-thing#0": 1,
     "next-big-thing#1": 1,
     "next-gold#0": 1,
@@ -1074,7 +1081,7 @@
     "pawn#2": 1,
     "paywall#0": 3,
     "paywall#1": 3,
-    "peer-review#0": 1,
+    "peer-review#0": 2,
     "pelangi#1": 2,
     "pennyshaver#1": 2,
     "pennyshaver#3": 1,
@@ -1228,7 +1235,7 @@
     "searchlight#1": 1,
     "searchlight#2": 1,
     "sebastiao-souza-pessoa-activist-organizer#1": 1,
-    "secure-and-protect#1": 1,
+    "secure-and-protect#1": 2,
     "security-chip#0": 2,
     "security-nexus#3": 6,
     "seidr-laboratories-destiny-defined#0": 1,
@@ -1303,7 +1310,7 @@
     "subcontract#1": 3,
     "subliminal-messaging#0": 1,
     "success#2": 3,
-    "successful-field-test#0": 1,
+    "successful-field-test#0": 2,
     "sunset#0": 2,
     "superdeep-borehole#2": 4,
     "sure-gamble#0": 23,
@@ -1314,7 +1321,7 @@
     "sweeps-week#0": 1,
     "symmetrical-visage#1": 1,
     "syn-attack#1": 1,
-    "synapse-global-faster-than-thought#0": 2,
+    "synapse-global-faster-than-thought#0": 3,
     "synapse-global-faster-than-thought#1": 2,
     "sync-bre#1": 1,
     "sync-rerouting#2": 4,
@@ -1375,8 +1382,8 @@
     "touch-ups#1": 2,
     "tracker#1": 3,
     "trade-in#0": 2,
-    "tranquilizer#2": 11,
-    "tranquilizer#3": 11,
+    "tranquilizer#2": 10,
+    "tranquilizer#3": 10,
     "transparency-initiative#0": 1,
     "transparency-initiative#1": 1,
     "transport-monopoly#1": 1,
@@ -1413,7 +1420,8 @@
     "urtica-cipher#0": 9,
     "utopia-shard#3": 2,
     "valley-grid#0": 1,
-    "vaporframe-fabricator#0": 3,
+    "vaporframe-fabricator#0": 4,
+    "vaporframe-fabricator#1": 1,
     "vasilisa#0": 1,
     "vera-ivanovna-shuyskaya#1": 3,
     "vicsek#0": 1,
@@ -1808,7 +1816,7 @@
     "complete-image#3": 2,
     "concerto#0": 2,
     "conduit#0": 2,
-    "conduit#1": 3,
+    "conduit#1": 2,
     "congratulations#1": 3,
     "constellation-protocol#0": 1,
     "consulting-visit#2": 2,
@@ -1911,7 +1919,8 @@
     "descent#1": 5,
     "descent#2": 3,
     "desperado#2": 1,
-    "detente#3": 5,
+    "detente#2": 1,
+    "detente#3": 6,
     "deuces-wild#0": 2,
     "deus-x#1": 2,
     "deus-x#2": 3,
@@ -2358,7 +2367,7 @@
     "jaguarundi#0": 1,
     "jaguarundi#1": 4,
     "jaguarundi#2": 2,
-    "jailbreak#1": 2,
+    "jailbreak#1": 1,
     "jak-sinclair#2": 1,
     "janaina-jk-dumont-kindelan#1": 1,
     "janaina-jk-dumont-kindelan#2": 5,
@@ -2389,7 +2398,7 @@
     "keegan-lane#1": 2,
     "kessleroid#1": 3,
     "kessleroid#2": 3,
-    "key-performance-indicators#0": 2,
+    "key-performance-indicators#0": 3,
     "keyhole#0": 2,
     "kimberlite-field#0": 1,
     "kingmaking#0": 1,
@@ -2511,7 +2520,7 @@
     "madani#1": 5,
     "madani#2": 5,
     "magdalene-keino-chemutai-cryptarchitect#1": 1,
-    "maglectric-rapid-748-mod#1": 1,
+    "maglectric-rapid-748-mod#1": 2,
     "magnet#0": 3,
     "magnet#2": 2,
     "magnum-opus#0": 5,
@@ -3247,6 +3256,7 @@
     "traffic-accident#1": 2,
     "tranquilizer#2": 2,
     "tranquilizer#3": 2,
+    "transfer-of-wealth#1": 1,
     "transparency-initiative#0": 2,
     "transport-monopoly#0": 1,
     "transport-monopoly#1": 2,
@@ -3449,7 +3459,7 @@
         "ability": "a-teia-ip-recovery#1",
         "class": "conditional",
         "area": "area 5",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 0
       }
     ],
@@ -3680,7 +3690,7 @@
         "class": "paid",
         "name": "aal-install",
         "area": "area 5",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 5
       }
     ],
@@ -6960,6 +6970,16 @@
         "sweeps": 2
       }
     ],
+    "conduit": [
+      {
+        "ability": "conduit#1",
+        "class": "paid",
+        "name": "run-rd",
+        "area": "area 15",
+        "tests": 3,
+        "sweeps": 2
+      }
+    ],
     "congratulations": [
       {
         "ability": "congratulations#0",
@@ -7938,24 +7958,6 @@
         "area": "area 15",
         "tests": 2,
         "sweeps": 1
-      }
-    ],
-    "detente": [
-      {
-        "ability": "detente#2",
-        "class": "conditional",
-        "name": "The first time each turn you make a successful run on HQ, you may host 1 card from HQ at random faceup on this hardware. (It is not installed or rezzed.)",
-        "area": "area 1",
-        "tests": 1,
-        "sweeps": 0
-      },
-      {
-        "ability": "detente#3",
-        "class": "paid",
-        "name": "detente-return-access",
-        "area": "area 1",
-        "tests": 2,
-        "sweeps": 5
       }
     ],
     "deuces-wild": [
@@ -10715,7 +10717,7 @@
         "ability": "greasing-the-palm#0",
         "class": "play",
         "area": "area 15",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -12776,15 +12778,6 @@
         "sweeps": 3
       }
     ],
-    "key-performance-indicators": [
-      {
-        "ability": "key-performance-indicators#0",
-        "class": "play",
-        "area": "area 13",
-        "tests": 0,
-        "sweeps": 2
-      }
-    ],
     "keyhole": [
       {
         "ability": "keyhole#0",
@@ -14015,16 +14008,6 @@
         "sweeps": 0
       }
     ],
-    "maglectric-rapid-748-mod": [
-      {
-        "ability": "maglectric-rapid-748-mod#1",
-        "class": "conditional",
-        "name": "Whenever you make a successful run on HQ, you may trash this hardware to derez 1 installed Corp card.",
-        "area": "area 1",
-        "tests": 1,
-        "sweeps": 1
-      }
-    ],
     "magnet": [
       {
         "ability": "magnet#0",
@@ -14815,7 +14798,7 @@
         "class": "subroutine",
         "name": "minelayer-install",
         "area": "area 5",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -14871,7 +14854,7 @@
         "ability": "mitosis#1",
         "class": "play",
         "area": "area 5",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -15623,7 +15606,7 @@
         "ability": "new-construction#1",
         "class": "conditional",
         "area": "area 5",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 0
       }
     ],
@@ -16572,7 +16555,7 @@
         "class": "play",
         "name": "Reveal all but 1 card in HQ. Gain 7[credit]. You may install 1 card from HQ in the root of a remote server.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -18861,7 +18844,7 @@
         "ability": "secure-and-protect#1",
         "class": "play",
         "area": "area 13",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -20167,7 +20150,7 @@
         "ability": "successful-field-test#0",
         "class": "conditional",
         "area": "area 5",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       }
     ],
@@ -21411,15 +21394,6 @@
         "sweeps": 0
       }
     ],
-    "transfer-of-wealth": [
-      {
-        "ability": "transfer-of-wealth#1",
-        "class": "conditional",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 0
-      }
-    ],
     "transparency-initiative": [
       {
         "ability": "transparency-initiative#0",
@@ -22220,14 +22194,14 @@
         "class": "paid",
         "name": "vaporframe-click-install",
         "area": "area 5",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 5
       },
       {
         "ability": "vaporframe-fabricator#1",
         "class": "conditional",
         "area": "area 5",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 0
       }
     ],

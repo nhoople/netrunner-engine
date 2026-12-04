@@ -135,7 +135,7 @@ function poetri(r: Report, order: string[]): void {
     const next = ids.find((id) => offered(x, "access_card", id).length);
     return next ? accessCard(x, next) : undefined;
   };
-  s = go(s, idle, [`hq-install:${wall}`, "install-dest:__new_remote__"], hook);
+  s = go(s, idle, [`choose-card:${wall}`, "install-dest:__new_remote__"], hook);
   r.fact("accessed", accessedSince(s, from));
   r.snap("run", s);
 }

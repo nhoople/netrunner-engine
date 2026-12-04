@@ -644,10 +644,13 @@ function occurSwapCheckpoint(state: GameState, sourceId: string): boolean {
   swapPending.status = "resolving";
   swapPending.independentOfSource = true;
   const idCard = state.cards[state.corp.identityId];
+  let choiceOpened = false;
   if (idCard?.onFirstRemoteInstallThisTurn) {
     fireOnFirstRemoteInstallThisTurn(state, idCard.id);
-    if (state.pendingChoice) return true;
+    choiceOpened = Boolean(state.pendingChoice);
   }
+  // A Teia's ability now resolves through its own choice, if it opened
+  // one; the swap's trigger instance is done either way.
   swapPending.status = "done";
   state.pendingAbilities = state.pendingAbilities.filter(
     (p) =>
@@ -655,5 +658,5 @@ function occurSwapCheckpoint(state: GameState, sourceId: string): boolean {
       p.status === "imminent" ||
       p.status === "resolving",
   );
-  return false;
+  return choiceOpened;
 }

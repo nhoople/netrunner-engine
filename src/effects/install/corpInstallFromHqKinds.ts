@@ -17,7 +17,6 @@ import { museZoneCards } from "./installChoices.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import { occurCheckpoint } from "../../legality/checkpoints.js";
 import {
   corpInstallCost,
   payInstallCost,
@@ -29,8 +28,6 @@ import {
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { noteInstalledThisTurn } from "../../state/install/programHardwareInstall.js";
-import { CR } from "../../timing/labels.js";
-import { corpCardInstallable } from "./corpInstall.js";
 import { shuffleRunnerStack } from "./runnerInstall.js";
 import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
 import { applyInstallCorpCard } from "./corpAbilityInstall.js";
@@ -48,102 +45,83 @@ export function applyCorpInstallFromHqKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
-    case "install_any_number_from_hq_ignore_costs": {
-      const installable = state.corp.hand.filter((id) =>
-        corpCardInstallable(state.cards[id]?.type ?? ""),
+    // Installs from HQ go through `install_corp_card` and the install
+    // procedure (CR 8.5.16): the Corp picks the card and its destination
+    // (CR 1.15.2, 8.5.2a). These old kinds need the game to fill a field.
+    case "install_any_number_from_hq_ignore_costs":
+      // Successful Field Test: "install any number of cards from HQ,
+      // ignoring all costs."
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          ignoreAllCosts: true,
+          count: state.corp.hand.length,
+        }),
       );
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "done-hq-install",
-          label: "Done",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const cardId of installable) {
-        const card = state.cards[cardId]!;
-        if (card.type === "ice") {
-          for (const server of Object.values(state.servers)) {
-            options.push({
-              id: `hq-any:${cardId}:${server.id}`,
-              label: `Install ${card.title} protecting ${server.id}`,
-              effect: {
-                op: "seq",
-                effects: [
-                  {
-                    op: "do",
-                    action: {
-                      kind: "install_hq_card_ignore_costs",
-                      cardId,
-                      serverId: server.id,
-                    },
-                  },
-                  {
-                    op: "do",
-                    action: { kind: "install_any_number_from_hq_ignore_costs" },
-                  },
-                ],
-              },
-            });
-          }
-        } else {
-          for (const server of Object.values(state.servers)) {
-            if (server.kind !== "remote") continue;
-            options.push({
-              id: `hq-any:${cardId}:${server.id}`,
-              label: `Install ${card.title} on ${server.id}`,
-              effect: {
-                op: "seq",
-                effects: [
-                  {
-                    op: "do",
-                    action: {
-                      kind: "install_hq_card_ignore_costs",
-                      cardId,
-                      serverId: server.id,
-                    },
-                  },
-                  {
-                    op: "do",
-                    action: { kind: "install_any_number_from_hq_ignore_costs" },
-                  },
-                ],
-              },
-            });
-          }
-          options.push({
-            id: `hq-any:${cardId}:new`,
-            label: `Install ${card.title} on new remote`,
-            effect: {
-              op: "seq",
-              effects: [
-                {
-                  op: "do",
-                  action: {
-                    kind: "install_hq_card_ignore_costs",
-                    cardId,
-                    serverId: "__new_remote__",
-                  },
-                },
-                {
-                  op: "do",
-                  action: { kind: "install_any_number_from_hq_ignore_costs" },
-                },
-              ],
-            },
-          });
-        }
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `Install any number from HQ ignoring all costs (${installable.length} installable).`,
-      });
-      return { ok: true };
+
+    case "may_install_from_hq_ignore_costs":
+      // Vaporframe Fabricator's paid ability; Synapse Global: "you may
+      // reveal and install 1 card from HQ, ignoring all costs". Synapse is
+      // the one identity with this kind; the reveal becomes a card field in
+      // paired cut B.
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          ignoreAllCosts: true,
+          ...(source?.type === "identity" ? { reveal: true } : {}),
+        }),
+      );
+
+    case "may_install_from_hq_ignore_costs_exclude_source_server": {
+      // Vaporframe Fabricator, trashed: "You cannot install that card in
+      // the root of this server." Ice protecting it is allowed.
+      const here = state.turn.onTrashSourceServerId;
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          ignoreAllCosts: true,
+          ...(here ? { excludeRootOfServerId: here } : {}),
+        }),
+      );
     }
+
+    case "may_install_from_hq_on_other_remote_ignore_costs": {
+      // A Teia: "you may install 1 card from HQ in the root of or
+      // protecting another remote server, ignoring all costs. You cannot
+      // score the second card this turn."
+      const first = state.turn.triggerRemoteInstallServerId;
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          ignoreAllCosts: true,
+          serverKind: "remote",
+          ...(first ? { excludeServerId: first } : {}),
+          ...(action.cannotScoreInstalledCardThisTurn
+            ? { cannotScoreThisTurn: true }
+            : {}),
+        }),
+      );
+    }
+
+    case "install_from_hq_new_remote":
+      // New Construction: "you may install 1 card from HQ in the root of a
+      // new server. If there are 5 or more hosted advancement counters, rez
+      // that card, ignoring all costs."
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          newRemote: true,
+          inRoot: true,
+          ...((source?.advancementCounters ?? 0) >= 5
+            ? { rez: true, rezIgnoringAllCosts: true }
+            : {}),
+        }),
+      );
 
     case "install_caissa_from_zone_ignore_costs": {
       const cardId = action.cardId;
@@ -195,192 +173,6 @@ export function applyCorpInstallFromHqKinds(
           },
         })),
         logLine: `IP Enforcement — install agenda (${x} point(s)) from Runner score.`,
-      });
-      return { ok: true };
-    }
-
-    case "install_up_to_from_hq_paying_costs": {
-      return applyPrimitive(ctx, {
-        kind: "install_up_to_from_hq_paying_costs_continue",
-        remaining: Math.max(0, action.max),
-      });
-    }
-
-    case "install_up_to_from_hq_paying_costs_continue": {
-      let remaining = Math.max(0, action.remaining);
-      if (action.justInstalledId && action.serverId) {
-        const id = action.justInstalledId;
-        const card = state.cards[id];
-        if (card && state.corp.hand.includes(id)) {
-          let serverId: import("../../state/types/servers.js").ServerId;
-          if (action.serverId === "__new_remote__") {
-            serverId = createRemoteServer(state).id;
-            log(state, `Create ${serverId} for HQ install.`);
-          } else {
-            serverId =
-              action.serverId as import("../../state/types/servers.js").ServerId;
-          }
-          const dest = state.servers[serverId];
-          if (dest) {
-            const asIce = Boolean(action.asIce) || card.type === "ice";
-            const cost = corpInstallCost(card, asIce ? dest.ice.length : 0);
-            if (iceInstallCapRefuses(state, card)) {
-              // Not installed; the cap is already logged.
-            } else if (creditsAvailableForInstall(state, "corp") < cost) {
-              log(state, `Install from HQ — cannot afford ${cost}¢.`);
-            } else {
-              payInstallCost(state, "corp", cost, undefined, serverId);
-              state.corp.hand = state.corp.hand.filter((cid) => cid !== id);
-              if (asIce) {
-                dest.ice.unshift(id);
-                card.zone = `server:${serverId}:ice`;
-              } else {
-                dest.root.push(id);
-                card.zone = `server:${serverId}:root`;
-              }
-              card.rezzed = false;
-              card.faceup = false;
-              if (card.type === "agenda" || card.type === "asset") {
-                card.advancementCounters = card.advancementCounters ?? 0;
-              }
-              noteInstalledThisTurn(state, id);
-              state.turn.corpInstalledFromHqThisTurn = true;
-              remaining = Math.max(0, remaining - 1);
-              log(
-                state,
-                `Install ${card.title} from HQ on ${serverId} for ${cost}¢ (${remaining} remaining).`,
-              );
-              fireOnInstall(state, id);
-              if (remaining > 0 && !state.pendingChoice) {
-                occurCheckpoint(
-                  state,
-                  "instruction",
-                  "Between instructions",
-                  [CR.resolveAbility],
-                  sourceId,
-                );
-              }
-            }
-          }
-        }
-      }
-      if (remaining <= 0 || state.pendingChoice) return { ok: true };
-      const installable = state.corp.hand.filter((id) => {
-        const t = state.cards[id]?.type;
-        if (t !== "agenda" && t !== "asset" && t !== "upgrade" && t !== "ice") {
-          return false;
-        }
-        return (
-          creditsAvailableForInstall(state, "corp") >=
-          corpInstallCost(state.cards[id]!, 0)
-        );
-      });
-      if (installable.length === 0) {
-        log(state, `${source.title} — no affordable HQ cards to install.`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "done-hq-installs",
-          label: "Done",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const cardId of installable) {
-        const card = state.cards[cardId]!;
-        const cost = corpInstallCost(card, 0);
-        if (card.type === "ice") {
-          for (const server of Object.values(state.servers)) {
-            const iceCost = corpInstallCost(card, server.ice.length);
-            if (creditsAvailableForInstall(state, "corp") < iceCost) continue;
-            options.push({
-              id: `hq-ice:${cardId}:${server.id}`,
-              label: `Install ${card.title} protecting ${server.id} (${iceCost}¢)`,
-              effect: {
-                op: "do" as const,
-                action: {
-                  kind: "install_up_to_from_hq_paying_costs_continue" as const,
-                  remaining,
-                  justInstalledId: cardId,
-                  serverId: server.id,
-                  asIce: true,
-                },
-              },
-            });
-          }
-          options.push({
-            id: `hq-ice:${cardId}:new`,
-            label: `Install ${card.title} protecting a new remote (${cost}¢)`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_up_to_from_hq_paying_costs_continue" as const,
-                remaining,
-                justInstalledId: cardId,
-                serverId: "__new_remote__",
-                asIce: true,
-              },
-            },
-          });
-        } else if (card.type === "upgrade") {
-          for (const server of Object.values(state.servers)) {
-            options.push({
-              id: `hq-up:${cardId}:${server.id}`,
-              label: `Install ${card.title} in ${server.id} root (${cost}¢)`,
-              effect: {
-                op: "do" as const,
-                action: {
-                  kind: "install_up_to_from_hq_paying_costs_continue" as const,
-                  remaining,
-                  justInstalledId: cardId,
-                  serverId: server.id,
-                  asIce: false,
-                },
-              },
-            });
-          }
-        } else {
-          for (const server of Object.values(state.servers)) {
-            if (server.kind !== "remote") continue;
-            options.push({
-              id: `hq-root:${cardId}:${server.id}`,
-              label: `Install ${card.title} in ${server.id} root (${cost}¢)`,
-              effect: {
-                op: "do" as const,
-                action: {
-                  kind: "install_up_to_from_hq_paying_costs_continue" as const,
-                  remaining,
-                  justInstalledId: cardId,
-                  serverId: server.id,
-                  asIce: false,
-                },
-              },
-            });
-          }
-          options.push({
-            id: `hq-root:${cardId}:new`,
-            label: `Install ${card.title} in a new remote (${cost}¢)`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_up_to_from_hq_paying_costs_continue" as const,
-                remaining,
-                justInstalledId: cardId,
-                serverId: "__new_remote__",
-                asIce: false,
-              },
-            },
-          });
-        }
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — install up to ${remaining} more from HQ paying costs.`,
       });
       return { ok: true };
     }
@@ -477,371 +269,6 @@ export function applyCorpInstallFromHqKinds(
           ...archiveEligible.map((id) => buildOption(id, "archives")),
         ],
         logLine: `${source.title} — install up to ${remaining} more from HQ/Archives into ${serverId}.`,
-      });
-      return { ok: true };
-    }
-
-    case "may_install_from_hq_paying_costs":
-    case "install_from_hq_paying_costs": {
-      // "Install a card from HQ" with no "may" (Advanced Assembly Lines)
-      // offers no Decline once the ability resolves (CR 1.2.1, 1.15.2e).
-      const optional = action.kind === "may_install_from_hq_paying_costs";
-      const eligible = state.corp.hand.filter((id) => {
-        const t = state.cards[id].type;
-        if (action.excludeAgenda && t === "agenda") return false;
-        return (
-          t === "agenda" || t === "asset" || t === "ice" || t === "upgrade"
-        );
-      });
-      const affordable = eligible.filter(
-        (id) =>
-          creditsAvailableForInstall(state, "corp") >=
-          corpInstallCost(state.cards[id]!, 0),
-      );
-      if (affordable.length === 0) {
-        log(
-          state,
-          `Install from HQ paying costs — no eligible affordable card.`,
-        );
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        // How many HQ cards can be installed is hidden (CR 10.2.2a).
-        hiddenFromOpponent: true,
-        optionCountHidden: true,
-        options: [
-          ...(optional
-            ? [
-                {
-                  id: "decline",
-                  label: "Decline",
-                  effect: {
-                    op: "do" as const,
-                    action: {
-                      kind: "gain_credits" as const,
-                      side: "corp" as const,
-                      amount: 0,
-                    },
-                  },
-                },
-              ]
-            : []),
-          ...affordable.map((id) => ({
-            id: `hq-install:${id}`,
-            label: `Install ${state.cards[id].title} for ${corpInstallCost(state.cards[id]!, 0)}¢`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_hq_card_paying_costs" as const,
-                cardId: id,
-                ...(optional && action.thenMayRemoveTagToAdvance
-                  ? { thenMayRemoveTagToAdvance: true }
-                  : {}),
-                ...(optional && action.cannotScoreInstalledCardThisTurn
-                  ? { cannotScoreInstalledCardThisTurn: true }
-                  : {}),
-              },
-            },
-          })),
-        ],
-        logLine: optional
-          ? `May install one card from HQ paying install costs.`
-          : `Install one card from HQ paying install costs.`,
-      });
-      return { ok: true };
-    }
-
-    case "may_install_from_hq_in_remote_root_paying_costs": {
-      const hqCards = state.corp.hand.filter((id) => {
-        const t = state.cards[id]?.type;
-        return t === "agenda" || t === "asset" || t === "upgrade";
-      });
-      const affordable = hqCards.filter(
-        (id) =>
-          creditsAvailableForInstall(state, "corp") >=
-          corpInstallCost(state.cards[id]!, 0),
-      );
-      if (affordable.length === 0) {
-        log(state, `May install from HQ in remote root — none affordable.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          {
-            id: "decline",
-            label: "Decline install",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
-          ...affordable.map((id) => ({
-            id: `drm-install:${id}`,
-            label: `Install ${state.cards[id]!.title} in a new remote root for ${corpInstallCost(state.cards[id]!, 0)}¢`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_hq_card_paying_costs" as const,
-                cardId: id,
-              },
-            },
-          })),
-        ],
-        logLine: `May install 1 card from HQ in the root of a remote server paying costs.`,
-      });
-      return { ok: true };
-    }
-
-    case "may_install_from_hq_on_other_remote_ignore_costs": {
-      const trigger = state.turn.triggerRemoteInstallServerId;
-      const remotes = Object.values(state.servers).filter(
-        (s) => s.kind === "remote" && s.id !== trigger,
-      );
-      const hqCards = state.corp.hand.filter((id) => {
-        const t = state.cards[id].type;
-        return (
-          t === "agenda" || t === "asset" || t === "ice" || t === "upgrade"
-        );
-      });
-      if (remotes.length === 0 || hqCards.length === 0) {
-        log(state, `HQ chain install — no other remote or no HQ cards.`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const cardId of hqCards) {
-        for (const remote of remotes) {
-          options.push({
-            id: `teia:${cardId}:${remote.id}`,
-            label: `Install ${state.cards[cardId].title} on ${remote.id} (ignore costs)`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_hq_on_remote_ignore_costs",
-                cardId,
-                serverId: remote.id,
-                cannotScoreInstalledCardThisTurn:
-                  action.cannotScoreInstalledCardThisTurn,
-              },
-            },
-          });
-        }
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `May install from HQ on another remote ignoring costs.`,
-      });
-      return { ok: true };
-    }
-
-    case "install_hq_on_remote_ignore_costs": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      const destId =
-        action.serverId as import("../../state/types/servers.js").ServerId;
-      const dest = state.servers[destId];
-      if (!card || !dest || dest.kind !== "remote") {
-        log(state, `HQ remote install — invalid target.`);
-        return { ok: true };
-      }
-      if (!state.corp.hand.includes(cardId)) {
-        log(state, `HQ remote install — card not in HQ.`);
-        return { ok: true };
-      }
-      if (destId === state.turn.triggerRemoteInstallServerId) {
-        log(state, `HQ remote install — must be another remote.`);
-        return { ok: true };
-      }
-      state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
-      if (card.type === "ice") {
-        dest.ice.unshift(cardId);
-        card.zone = `server:${destId}:ice`;
-      } else {
-        dest.root.push(cardId);
-        card.zone = `server:${destId}:root`;
-      }
-      card.rezzed = false;
-      card.faceup = false;
-      if (card.type === "agenda" || card.type === "asset") {
-        card.advancementCounters = card.advancementCounters ?? 0;
-      }
-      noteInstalledThisTurn(state, cardId);
-      if (action.cannotScoreInstalledCardThisTurn) {
-        if (!state.turn.cannotScoreOrRezCardIds.includes(cardId)) {
-          state.turn.cannotScoreOrRezCardIds.push(cardId);
-        }
-      }
-      log(
-        state,
-        `Install ${card.title} on ${destId} from HQ ignoring all costs.`,
-      );
-      fireOnInstall(state, cardId);
-      return { ok: true };
-    }
-
-    case "may_install_from_hq_ignore_costs": {
-      const installable = state.corp.hand.filter((id) =>
-        corpCardInstallable(state.cards[id]?.type ?? ""),
-      );
-      if (installable.length === 0) {
-        log(state, `Install from HQ — no installable card.`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-hq-install",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const cardId of installable) {
-        const card = state.cards[cardId]!;
-        if (card.type === "ice") {
-          for (const server of Object.values(state.servers)) {
-            options.push({
-              id: `hq-install:${cardId}:${server.id}`,
-              label: `Install ${card.title} protecting ${server.id}`,
-              effect: {
-                op: "do",
-                action: {
-                  kind: "install_hq_card_ignore_costs",
-                  cardId,
-                  serverId: server.id,
-                },
-              },
-            });
-          }
-        } else {
-          for (const server of Object.values(state.servers)) {
-            if (server.kind !== "remote") continue;
-            options.push({
-              id: `hq-install:${cardId}:${server.id}`,
-              label: `Install ${card.title} on ${server.id}`,
-              effect: {
-                op: "do",
-                action: {
-                  kind: "install_hq_card_ignore_costs",
-                  cardId,
-                  serverId: server.id,
-                },
-              },
-            });
-          }
-          options.push({
-            id: `hq-install:${cardId}:new`,
-            label: `Install ${card.title} on new remote`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_hq_card_ignore_costs",
-                cardId,
-                serverId: "__new_remote__",
-              },
-            },
-          });
-        }
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `May install from HQ ignoring all costs.`,
-      });
-      return { ok: true };
-    }
-
-    case "may_install_from_hq_ignore_costs_exclude_source_server": {
-      const excludeServerId = state.turn.onTrashSourceServerId;
-      const installable = state.corp.hand.filter((id) =>
-        corpCardInstallable(state.cards[id]?.type ?? ""),
-      );
-      if (installable.length === 0) {
-        log(
-          state,
-          `Install from HQ (exclude source server root) — no installable card.`,
-        );
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-hq-install",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const cardId of installable) {
-        const card = state.cards[cardId]!;
-        if (card.type === "ice") {
-          for (const server of Object.values(state.servers)) {
-            options.push({
-              id: `hq-install:${cardId}:${server.id}`,
-              label: `Install ${card.title} protecting ${server.id}`,
-              effect: {
-                op: "do",
-                action: {
-                  kind: "install_hq_card_ignore_costs",
-                  cardId,
-                  serverId: server.id,
-                },
-              },
-            });
-          }
-        } else {
-          for (const server of Object.values(state.servers)) {
-            if (server.kind !== "remote") continue;
-            if (excludeServerId && server.id === excludeServerId) continue;
-            options.push({
-              id: `hq-install:${cardId}:${server.id}`,
-              label: `Install ${card.title} on ${server.id}`,
-              effect: {
-                op: "do",
-                action: {
-                  kind: "install_hq_card_ignore_costs",
-                  cardId,
-                  serverId: server.id,
-                },
-              },
-            });
-          }
-          options.push({
-            id: `hq-install:${cardId}:new`,
-            label: `Install ${card.title} on new remote`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_hq_card_ignore_costs",
-                cardId,
-                serverId: "__new_remote__",
-              },
-            },
-          });
-        }
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `May install from HQ ignoring all costs (cannot install in root of ${excludeServerId ?? "source server"}).`,
       });
       return { ok: true };
     }
@@ -1239,38 +666,6 @@ export function applyCorpInstallFromHqKinds(
         state,
         `Remote Enforcement — install and rez ${ice.title} on ${serverId} (paid ${cost}¢ install, ignored rez).`,
       );
-      return { ok: true };
-    }
-
-    case "install_from_hq_new_remote": {
-      // New Construction: "install 1 card from HQ in the root of a new
-      // server". Ice is not installed in the root of a server (CR 3.4.2), so
-      // it is not offered.
-      const eligible = state.corp.hand.filter((id) => {
-        const t = state.cards[id]?.type;
-        return t === "asset" || t === "agenda" || t === "upgrade";
-      });
-      if (eligible.length === 0) {
-        log(state, `New Construction — no installable HQ card.`);
-        return { ok: true };
-      }
-      const adv = source?.advancementCounters ?? 0;
-      const rezIgnore = adv >= 5;
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: eligible.map((id) => ({
-          id: `nc-install:${id}`,
-          label: `Install ${state.cards[id]!.title} in new remote${
-            rezIgnore ? " (rez ignoring costs)" : ""
-          }`,
-          effect: fx.do({
-            kind: "install_new_construction_resolve",
-            cardId: id,
-            rezIgnoringCosts: rezIgnore,
-          }),
-        })),
-      });
       return { ok: true };
     }
 

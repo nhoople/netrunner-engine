@@ -1403,12 +1403,10 @@ describe("system-core-2019", () => {
         );
         expect(r.ok).toBe(true);
         expect(s.pendingChoice?.chooser).toBe("corp");
-        expect(
-          s.pendingChoice?.options.some((o) => o.id === "done-hq-install"),
-        ).toBe(true);
-        expect(
-          s.pendingChoice?.options.some((o) => o.id.startsWith("hq-any:iw:")),
-        ).toBe(true);
+        expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+          "choose-card:iw",
+          "choose-cards-done",
+        ]);
       });
 
       it("Hostage searches stack for Connection and may install", () => {

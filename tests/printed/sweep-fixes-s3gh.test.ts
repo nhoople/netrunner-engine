@@ -53,6 +53,7 @@ import {
   optionIds,
   put,
   runnerTurn,
+  serverOf,
   setIdentity,
   stackRd,
   toHand,
@@ -706,7 +707,7 @@ describe("New Construction", () => {
     toHand(s, "corp", "pad-campaign", "pc-1");
     installRoot(s, "new-construction", "nc-1");
     evalAs(s, "nc-1", fx.do({ kind: "install_from_hq_new_remote" }));
-    expect(optionIds(s)).toEqual(["nc-install:pc-1"]);
+    expect(optionIds(s)).toEqual(["choose-card:pc-1", "choose-cards-done"]);
   });
 });
 
@@ -738,11 +739,19 @@ describe("Advanced Assembly Lines", () => {
     coversKind("install_from_hq_paying_costs");
     const before = snapshot(s);
     evalAs(s, "aal-1", effect);
-    expect(optionIds(s)).toEqual(["hq-install:pc-1"]);
-    // The Runner does not learn how many HQ cards could be installed
-    // (CR 10.2.2a).
-    expect(engineIdView(s, "runner").pendingChoice?.options).toHaveLength(1);
-    choose(s, "hq-install:pc-1");
+    // PAD Campaign is the one card it can install, so the Corp is asked
+    // only where: a new remote, or Advanced Assembly Lines's own root,
+    // which trashes it (CR 8.5.6a). No Decline.
+    const remote = serverOf(s, "aal-1");
+    expect(optionIds(s)).toEqual([
+      "install-dest:__new_remote__",
+      `install-dest:${remote}`,
+    ]);
+    // The Runner does not learn which card it is (CR 10.2.2a).
+    expect(
+      JSON.stringify(engineIdView(s, "runner").pendingChoice),
+    ).not.toContain("PAD Campaign");
+    choose(s, "install-dest:__new_remote__");
     expectStateDelta(before, s, { "corp.hand": { to: ["ht-1"] } });
     expect(s.cards["pc-1"]!.zone).toMatch(/^server:remote-.*:root$/);
   });

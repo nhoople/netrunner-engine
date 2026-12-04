@@ -3862,9 +3862,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "adonis-campaign", "as-1", "corp:hq");
     s.corp.hand = ["as-1"];
     runKind(s, "nc-1", "install_from_hq_new_remote");
+    // A new remote is the one place, so picking the card installs it.
     const after = applyAction(s, {
       type: "choose_option",
-      optionId: "nc-install:as-1",
+      optionId: "choose-card:as-1",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.corp.hand).toEqual([]);
@@ -5658,13 +5659,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.hand = ["pad-1"];
     runKind(s, "sft-1", "install_any_number_from_hq_ignore_costs");
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toContain(
-      "done-hq-install",
-    );
-    const install = s.pendingChoice!.options.find((o) =>
-      o.id.startsWith("hq-any:pad-1:"),
-    );
-    expect(install).toBeTruthy();
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "choose-card:pad-1",
+      "choose-cards-done",
+    ]);
   });
 
   it("Asa Group: may install a non-agenda from HQ into the same server", () => {

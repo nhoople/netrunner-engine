@@ -23,11 +23,7 @@ import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { serverIdForIce } from "../../cards/stubs.js";
-import {
-  corpInstallCost,
-  payInstallCost,
-} from "../../state/keywordsAndCredits/costs.js";
-import { creditsAvailableForInstall } from "../../state/keywordsAndCredits/runnerCredits.js";
+import { corpInstallCost } from "../../state/keywordsAndCredits/costs.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { fireOnFirstIceRezEachTurn } from "../../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -47,6 +43,59 @@ export function applyCorpIceInstallKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
+    // Installs of ice from HQ go through `install_corp_card` and the
+    // install procedure (CR 8.5.16), which offers the ice trash
+    // (CR 8.5.6b) and runs the install triggers (CR 8.5.16f).
+    case "may_install_ice_from_hq_protecting_this_server_ignore_costs": {
+      // Minelayer: "You may install 1 piece of ice from HQ protecting this
+      // server, ignoring the install cost."
+      const here = serverIdForIce(state, sourceId);
+      if (!here) {
+        log(
+          state,
+          `Install ice from HQ on this server — source not on server ice.`,
+        );
+        return { ok: true };
+      }
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          cardTypes: ["ice"],
+          onlyServerId: here,
+          ignoreInstallCost: true,
+        }),
+      );
+    }
+
+    case "may_install_ice_from_hq_other_server_ignore_costs": {
+      // Bloom, Tributary: "You may install 1 piece of ice from HQ
+      // protecting another server, ignoring all costs."
+      const here =
+        serverIdForIce(state, sourceId) ?? state.run?.attackedServerId;
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          cardTypes: ["ice"],
+          ignoreAllCosts: true,
+          ...(here ? { excludeServerId: here } : {}),
+        }),
+      );
+    }
+
+    case "install_hq_ice_protecting_server_ignore_costs":
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          cardId: action.cardId,
+          serverId: action.serverId,
+          // Replanting: "ignoring all costs" (CR 1.16.5c).
+          ignoreAllCosts: true,
+        }),
+      );
+
     case "install_gachapon_after_choice": {
       const aside = [...(state.runner.setAside ?? [])];
       const need = 3;
@@ -162,7 +211,8 @@ export function applyCorpIceInstallKinds(
         {
           byAbility: true,
           source: state.corp.hand.includes(chosen) ? "hq" : "archives",
-          costMode: "ignore",
+          // Brân 1.0: "ignoring all costs" (CR 1.16.5c).
+          costMode: "ignore_all",
           inwardOf: sourceId,
           trashFirstIds: action.cardIds ?? [],
           sourceCardId: sourceId,
@@ -317,265 +367,6 @@ export function applyCorpIceInstallKinds(
           thenDrawToHq: action.thenDrawToHq,
         },
       });
-    }
-
-    case "may_install_ice_from_hq_protecting_this_server_ignore_costs": {
-      const serverId =
-        serverIdForIce(state, sourceId) ??
-        (() => {
-          const m = /^server:([^:]+):ice$/.exec(source.zone);
-          return m
-            ? (m[1] as import("../../state/types/servers.js").ServerId)
-            : null;
-        })();
-      if (!serverId) {
-        log(
-          state,
-          `Install ice from HQ on this server — source not on server ice.`,
-        );
-        return { ok: true };
-      }
-      const iceInHq = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "ice",
-      );
-      if (iceInHq.length === 0) {
-        log(state, `Install ice from HQ on ${serverId} — no ice in HQ.`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-hq-ice-this-server",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const iceId of iceInHq) {
-        options.push({
-          id: `hq-ice-this-server:${iceId}`,
-          label: `Install ${state.cards[iceId]!.title} protecting ${serverId}`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "install_hq_ice_protecting_server_ignore_costs",
-              cardId: iceId,
-              serverId,
-            },
-          },
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `May install 1 ice from HQ protecting ${serverId}, ignoring costs.`,
-      });
-      return { ok: true };
-    }
-
-    case "may_install_ice_from_hq_other_server_ignore_costs": {
-      if (!state.run) {
-        log(state, `Install ice from HQ — no run.`);
-        return { ok: true };
-      }
-      const attacked = state.run.attackedServerId;
-      const iceInHq = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "ice",
-      );
-      const otherServers = Object.values(state.servers).filter(
-        (s) => s.id !== attacked,
-      );
-      if (iceInHq.length === 0 || otherServers.length === 0) {
-        log(
-          state,
-          `Install ice from HQ on another server — no ice or no other server.`,
-        );
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-hq-ice",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const iceId of iceInHq) {
-        for (const server of otherServers) {
-          options.push({
-            id: `hq-ice:${iceId}:${server.id}`,
-            label: `Install ${state.cards[iceId]!.title} protecting ${server.id}`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_hq_ice_protecting_server_ignore_costs",
-                cardId: iceId,
-                serverId: server.id,
-              },
-            },
-          });
-        }
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `May install ice from HQ protecting another server, ignoring costs.`,
-      });
-      return { ok: true };
-    }
-
-    case "install_ice_from_hq_ignore_costs": {
-      const iceInHq = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "ice",
-      );
-      const servers = Object.values(state.servers);
-      if (iceInHq.length === 0 || servers.length === 0) {
-        log(state, `Install ice from HQ — no ice in HQ.`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      for (const iceId of iceInHq) {
-        for (const server of servers) {
-          options.push({
-            id: `hq-ice:${iceId}:${server.id}`,
-            label: `Install ${state.cards[iceId]!.title} protecting ${server.id}`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_hq_ice_protecting_server_ignore_costs",
-                cardId: iceId,
-                serverId: server.id,
-              },
-            },
-          });
-        }
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `Install ice from HQ ignoring costs (any server).`,
-      });
-      return { ok: true };
-    }
-
-    case "install_hq_ice_protecting_server_ignore_costs": {
-      const card = state.cards[action.cardId];
-      const serverId =
-        action.serverId as import("../../state/types/servers.js").ServerId;
-      const server = state.servers[serverId];
-      if (!card || !server || !state.corp.hand.includes(action.cardId)) {
-        log(state, `Install HQ ice — card or server missing.`);
-        return { ok: true };
-      }
-      state.corp.hand = state.corp.hand.filter((id) => id !== action.cardId);
-      server.ice.unshift(action.cardId);
-      card.zone = `server:${serverId}:ice`;
-      card.rezzed = false;
-      card.faceup = false;
-      card.advancementCounters = card.advancementCounters ?? 0;
-      log(
-        state,
-        `Install ${card.title} outermost on ${serverId} (ignore costs).`,
-      );
-      return { ok: true };
-    }
-
-    case "may_install_ice_from_hq_discount_then_move_source": {
-      const discount = action.discount ?? 0;
-      const iceInHq = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "ice",
-      );
-      const servers = Object.values(state.servers);
-      if (iceInHq.length === 0 || servers.length === 0) {
-        log(state, `Install ice from HQ — no ice or no server.`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-hq-ice-discount",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const iceId of iceInHq) {
-        for (const server of servers) {
-          const pay = Math.max(
-            0,
-            corpInstallCost(state.cards[iceId]!, server.ice.length) - discount,
-          );
-          if (creditsAvailableForInstall(state, "corp") < pay) continue;
-          options.push({
-            id: `hq-ice-disc:${iceId}:${server.id}`,
-            label: `Install ${state.cards[iceId]!.title} on ${server.id} for ${pay}¢`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_hq_ice_protecting_server_paying_costs",
-                cardId: iceId,
-                serverId: server.id,
-                discount,
-                thenMoveSourceToServerRoot: true,
-              },
-            },
-          });
-        }
-      }
-      if (options.length === 1) {
-        log(state, `Install ice from HQ — no affordable ice.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `May install ice from HQ paying ${discount}¢ less; move ${source.title} to that server root.`,
-      });
-      return { ok: true };
-    }
-
-    case "install_hq_ice_protecting_server_paying_costs": {
-      const card = state.cards[action.cardId];
-      const serverId =
-        action.serverId as import("../../state/types/servers.js").ServerId;
-      const server = state.servers[serverId];
-      if (!card || !server || !state.corp.hand.includes(action.cardId)) {
-        log(state, `Install HQ ice paying costs — card or server missing.`);
-        return { ok: true };
-      }
-      const discount = action.discount ?? 0;
-      const pay = Math.max(
-        0,
-        corpInstallCost(card, server.ice.length) - discount,
-      );
-      if (creditsAvailableForInstall(state, "corp") < pay) {
-        log(state, `Install HQ ice — cannot afford ${pay}¢.`);
-        return { ok: true };
-      }
-      payInstallCost(state, "corp", pay);
-      state.corp.hand = state.corp.hand.filter((id) => id !== action.cardId);
-      server.ice.unshift(action.cardId);
-      card.zone = `server:${serverId}:ice`;
-      card.rezzed = false;
-      card.faceup = false;
-      card.advancementCounters = card.advancementCounters ?? 0;
-      log(state, `Install ${card.title} outermost on ${serverId} for ${pay}¢.`);
-      if (action.thenMoveSourceToServerRoot) {
-        const move = evalEffect(ctx, {
-          op: "do",
-          action: { kind: "move_upgrade_to_server_root", serverId },
-        });
-        if (!move.ok) return move;
-      }
-      return { ok: true };
     }
 
     case "install_and_rez_hq_ice_protecting_server_ignore_costs": {

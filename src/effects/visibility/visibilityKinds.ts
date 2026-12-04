@@ -22,11 +22,7 @@ import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { chooseCards } from "../triggers/chooseCards.js";
-import { corpInstallCost } from "../../state/keywordsAndCredits/costs.js";
-import {
-  creditsAvailableForInstall,
-  subtractRunnerCreditPool,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
+import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   beginExpose,
@@ -442,46 +438,17 @@ export function applyVisibilityKinds(
           ? `Peer Review — the rest of HQ is revealed; gain 7¢ → ${state.corp.credits}¢.`
           : `Peer Review — no card in HQ to reveal; gain 7¢ → ${state.corp.credits}¢.`,
       );
-      const hqCards = state.corp.hand.filter((id) => {
-        const t = state.cards[id]?.type;
-        return t === "agenda" || t === "asset" || t === "upgrade";
+      // "You may install 1 card from HQ in the root of a remote server":
+      // an existing one or a new one (CR 8.5.2a, 8.5.16).
+      return evalEffect(ctx, {
+        op: "do",
+        action: {
+          kind: "install_corp_card",
+          cardTypes: ["agenda", "asset", "upgrade"],
+          serverKind: "remote",
+          inRoot: true,
+        },
       });
-      const affordable = hqCards.filter(
-        (id) =>
-          creditsAvailableForInstall(state, "corp") >=
-          corpInstallCost(state.cards[id]!, 0),
-      );
-      if (affordable.length === 0) {
-        log(state, `Peer Review — no affordable root install from HQ.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          {
-            id: "decline",
-            label: "Decline install",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
-          ...affordable.map((id) => ({
-            id: `peer-install:${id}`,
-            label: `Install ${state.cards[id]!.title} in a new remote root for ${corpInstallCost(state.cards[id]!, 0)}¢`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_hq_card_paying_costs" as const,
-                cardId: id,
-              },
-            },
-          })),
-        ],
-        logLine: `Peer Review — may install 1 card from HQ in a remote root.`,
-      });
-      return { ok: true };
     }
 
     case "expose": {

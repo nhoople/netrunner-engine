@@ -636,9 +636,11 @@ export function noteFirstRemoteInstallThisTurn(
 ): void {
   const server = state.servers[serverId];
   if (!server || server.kind !== "remote") return;
-  state.turn.triggerRemoteInstallServerId = serverId;
   if (state.turn.firstRemoteInstallThisTurnUsed) return;
   if (state.turn.firstRemoteInstallMetPending) return;
+  // The server of the first install, which A Teia's "another remote
+  // server" excludes; a later install this turn does not replace it.
+  state.turn.triggerRemoteInstallServerId = serverId;
   state.turn.firstRemoteInstallThisTurnUsed = true;
   const idCard = state.cards[state.corp.identityId];
   if (

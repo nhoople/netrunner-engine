@@ -126,14 +126,18 @@ export const drivers: Record<string, Driver> = {
     const [fab, server] = b.remote("vaporframe-fabricator", true);
     const [pad, restore, wall] = b.hq("pad-campaign", "restore", "ice-wall");
     let s = take(b.s, "use_paid_ability", fab);
-    s = through(s, atAction, [`hq-install:${pad}:${server}`]);
+    s = through(s, atAction, [`choose-card:${pad}`, `install-dest:${server}`]);
     r.snap("first-use", s);
     s = take(s, "play_operation", restore);
     s = through(s, atAction, [fab, "new"]);
     r.snap("restore", s);
     const again = offered(s, "use_paid_ability", fab)[0];
     r.fact("legal(second-use)", Boolean(again));
-    if (again) s = through(must(s, again), atAction, [`hq-install:${wall}:hq`]);
+    if (again)
+      s = through(must(s, again), atAction, [
+        `choose-card:${wall}`,
+        "install-dest:hq",
+      ]);
     r.snap("second-use", s);
   },
 
@@ -202,7 +206,7 @@ export const drivers: Record<string, Driver> = {
     const [fab, server] = b.remote("vaporframe-fabricator", true);
     const [roto, divert] = b.hq("rototurret", "divert-power");
     let s = take(b.s, "use_paid_ability", fab);
-    s = through(s, atAction, [`hq-install:${roto}:${server}`]);
+    s = through(s, atAction, [`choose-card:${roto}`, `install-dest:${server}`]);
     s = take(s, "play_operation", divert);
     s = through(s, atAction, [
       `derez-any:${fab}`,
