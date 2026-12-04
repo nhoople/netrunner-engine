@@ -338,7 +338,7 @@ describe("Conduit", () => {
   // Filed under area 14: Conduit's counter is placed when the run is
   // declared successful (its data uses the successful-run trigger), so it
   // is already there during the breach; it should wait for the run to end.
-  it.skip("Conduit: the virus counter is placed when the run ends, after the breach of R&D (ruling 1; filed, area 14, CR 6.9.6d: the counter is placed at success, before the breach)", () => {
+  it.skip("Conduit: the virus counter is placed when the run ends, after the breach of R&D (ruling 1; filed, cut B, CR 6.9.6d: the counter is placed at success, before the breach; the trigger moves to the run's end in the card data)", () => {
     const { state, accesses, countersDuringBreach } = conduitWalk(
       useConduit(conduitBoard(0)),
     );
@@ -349,7 +349,7 @@ describe("Conduit", () => {
 
   // Filed under area 14: the extra accesses are fixed when the ability is
   // used, so Conduit trashed before the breach still gives 2 more.
-  it.skip("Conduit: trashed before R&D is breached, it has no counters, so there are no additional accesses (ruling 2; filed, area 14, CR 6.7.4b: the count is taken when the run starts, not when the breach begins)", () => {
+  it.skip("Conduit: trashed before R&D is breached, it has no counters, so there are no additional accesses (ruling 2; filed, cut B, CR 6.7.4b: the count is taken when the run starts, not when the breach begins; it follows ruling 1's card data change)", () => {
     const s = useConduit(conduitBoard(2));
     trashCard(s, "cd-1", { by: "runner" });
     const { accesses } = conduitWalk(s);

@@ -51,7 +51,7 @@ describe("known failures by area", () => {
       where: "eternal seed 87: NO_LEGAL_ACTION@503",
       area,
     });
-    expect(untagged([full("area 14")])).toEqual([]);
+    expect(untagged([full("area 15")])).toEqual([]);
     expect(untagged([full(null)])).toEqual([
       "playouts (full games): eternal seed 87: NO_LEGAL_ACTION@503 — names no area",
     ]);

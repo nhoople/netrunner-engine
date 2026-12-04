@@ -410,8 +410,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.1.4c",
-    "note": "Unleash lets the Corp resolve a subroutine of the ice it rezzed; the barrier subroutine gains 1 credit and its end-the-run does nothing. After Lycian Multi-Munition's subtype choice the engine never offers the subroutine.",
-    "area": "area 14"
+    "note": "Unleash lets the Corp resolve a subroutine of the ice it rezzed; the barrier subroutine gains 1 credit and its end-the-run does nothing. After Lycian Multi-Munition's subtype choice the engine never offers the subroutine. Moved from area 14: the subroutine is lost after Lycian Multi-Munition's rez-time subtype choice, which is rez code.",
+    "area": "area 7"
   },
   {
     "batch": "cr-examples-ch6",
@@ -457,8 +457,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.7.4a",
-    "note": "When the run has moved to a server Because I Can could not have run, its 'If successful' effect does not apply and the breach is normal. The engine skips the breach of Archives altogether.",
-    "area": "area 14"
+    "note": "When the run has moved to a server Because I Can could not have run, its 'If successful' effect does not apply and the breach is normal. The engine skips the breach of Archives altogether. Moved from area 14: the fix is in the success step's run-event replacements and needs an engine release; area 14 closed without one.",
+    "area": "cut B"
   },
   {
     "batch": "cr-examples-ch6",
@@ -472,8 +472,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.7.4c",
-    "note": "The choice between breaching and Account Siphon's effect is made when the breach would begin, after Ash's trace. The engine asks for it when the run is declared successful, before the trace.",
-    "area": "area 14"
+    "note": "The choice between breaching and Account Siphon's effect is made when the breach would begin, after Ash's trace. The engine asks for it when the run is declared successful, before the trace. Moved from area 14: run-event breach replacements still open at the success step (findings row on 6.7.4c); needs an engine release.",
+    "area": "cut B"
   },
   {
     "batch": "cr-examples-ch6",
@@ -502,8 +502,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.8.2c",
-    "note": "A reaction window open when the run is ended is completed normally, so Formicary can still be rezzed and moved. The engine models Formicary as a paid ability and never offers it once the run has ended.",
-    "area": "area 14"
+    "note": "A reaction window open when the run is ended is completed normally, so Formicary can still be rezzed and moved. The engine models Formicary as a paid ability and never offers it once the run has ended. Moved from area 14: Formicary's paid ability becomes a conditional ability in the card data (cut B).",
+    "area": "cut B"
   },
   {
     "batch": "cr-examples-ch7",
@@ -599,8 +599,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.9.5b",
-    "note": "After Otoroshi's access the Runner still breaches HQ and may access Flagship. Under Flagship the engine skips the breach. Otoroshi's own access never happens either: the engine only makes PAD Campaign a candidate (the root of zahya-sadeghi-versatile-smuggler#2), which an earlier reading of the engine's log had counted as an access.",
-    "area": "area 14"
+    "note": "After Otoroshi's access the Runner still breaches HQ and may access Flagship. Under Flagship the engine skips the breach. Otoroshi's own access never happens either: the engine only makes PAD Campaign a candidate (the root of zahya-sadeghi-versatile-smuggler#2), which an earlier reading of the engine's log had counted as an access. Moved from area 14: Otoroshi's preset access and the breach under Flagship are access code.",
+    "area": "area 8"
   },
   {
     "batch": "cr-examples-ch7",
@@ -624,8 +624,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.9.5b",
-    "note": "With Flagship hosted on Cupellation its restriction ends and 2 cards from HQ become candidates. Under Flagship the engine skips the breach. Otoroshi's own access never happens either: the engine only makes the card a candidate (the root of zahya-sadeghi-versatile-smuggler#2), which an earlier reading of the engine's log had counted as an access.",
-    "area": "area 14"
+    "note": "With Flagship hosted on Cupellation its restriction ends and 2 cards from HQ become candidates. Under Flagship the engine skips the breach. Otoroshi's own access never happens either: the engine only makes the card a candidate (the root of zahya-sadeghi-versatile-smuggler#2), which an earlier reading of the engine's log had counted as an access. Moved from area 14: Otoroshi's preset access and the breach under Flagship are access code.",
+    "area": "area 8"
   },
   {
     "batch": "cr-examples-ch7",
@@ -1059,8 +1059,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "9.12.3e",
-    "area": "area 14",
-    "note": "A 'must' cannot force a player to pay an additional cost they wish to decline. With Service Outage active the engine offers a Runner with Always Be Running only runs for the first click"
+    "area": "area 11",
+    "note": "A 'must' cannot force a player to pay an additional cost they wish to decline. With Service Outage active the engine offers a Runner with Always Be Running only runs for the first click Moved from area 14: which actions a 'must' leaves legal is the action legality of area 11."
   },
   {
     "batch": "rulings-sample-1",
@@ -1194,8 +1194,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.7.4b",
-    "area": "area 14",
-    "note": "Pinhole Threading replaces the breach with an access that is not a breach. The engine records the run as breached (beginBreachAccess sets run.breached for a preset access), so Kasi String's 'if you breached the server' is met. Same root as pinhole-threading#1 (Aumakua). Recorded by PF-S3f: before its Kasi String fix the counter was never placed at all"
+    "area": "area 8",
+    "note": "Pinhole Threading replaces the breach with an access that is not a breach. The engine records the run as breached (beginBreachAccess sets run.breached for a preset access), so Kasi String's 'if you breached the server' is met. Same root as pinhole-threading#1 (Aumakua). Recorded by PF-S3f: before its Kasi String fix the counter was never placed at all Moved from area 14: beginBreachAccess still marks a preset access as a breach for Kasi String; engine #1142 fixed Aumakua's half."
   },
   {
     "batch": "rulings-sample-1",
@@ -1355,8 +1355,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.1.4b",
-    "area": "area 14",
-    "note": "The CR treats an encounter with no run in progress as its own thing (6.1.4b, 6.5.9a). The engine builds a run for the encounter Quest Completed and Ganked! cause, so a run is in progress during it"
+    "area": "area 8",
+    "note": "The CR treats an encounter with no run in progress as its own thing (6.1.4b, 6.5.9a). The engine builds a run for the encounter Quest Completed and Ganked! cause, so a run is in progress during it Moved from area 14: the access procedure builds a run for an encounter an access forces outside a run (Quest Completed, Ganked!)."
   },
   {
     "batch": "jnet-runs",
@@ -1665,8 +1665,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.8.5",
-    "note": "'Whenever a successful run on R&D ends' is met at step 6.9.6d, after the breach. The card model triggers it when the run is declared successful, so the counter goes on before the breach and Cyberdex Virus Suite's purge removes it: 0 at the end of the run where the ruling has 1.",
-    "area": "area 14"
+    "note": "'Whenever a successful run on R&D ends' is met at step 6.9.6d, after the breach. The card model triggers it when the run is declared successful, so the counter goes on before the breach and Cyberdex Virus Suite's purge removes it: 0 at the end of the run where the ruling has 1. Moved from area 14: Conduit's trigger moves to the run's end in the card data (cut B).",
+    "area": "cut B"
   },
   {
     "batch": "rulings-sample-2",
@@ -1830,8 +1830,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.7.4a",
-    "note": "Light the Fire!'s 'when that run is successful' is not tied to the server the run began on, and the ruling says the upgrades in the root of the new attacked server are trashed. The engine ties it to the remote server, so after Susanoo-no-Mikoto moves the run to Archives nothing is trashed and SanSan City Grid is accessed in the root.",
-    "area": "area 14"
+    "note": "Light the Fire!'s 'when that run is successful' is not tied to the server the run began on, and the ruling says the upgrades in the root of the new attacked server are trashed. The engine ties it to the remote server, so after Susanoo-no-Mikoto moves the run to Archives nothing is trashed and SanSan City Grid is accessed in the root. Moved from area 14: needs a card field for 'when that run is successful' (cut B).",
+    "area": "cut B"
   },
   {
     "batch": "rulings-sample-3",
@@ -1845,8 +1845,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.1.4",
-    "note": "An encounter ended by 'End the run' has still ended, here with Mestnichestvo advanced, so Builder of Nations' condition is met. The engine marks that ability only in the pass-ice step (src/timing/graph/movementSteps.ts), so an encounter ended by a subroutine never triggers it and no meat damage is done. Knowledge Seeker, Anansi and Chief Slee's encounter-end hooks sit in the same block.",
-    "area": "area 14"
+    "note": "An encounter ended by 'End the run' has still ended, here with Mestnichestvo advanced, so Builder of Nations' condition is met. The engine marks that ability only in the pass-ice step (src/timing/graph/movementSteps.ts), so an encounter ended by a subroutine never triggers it and no meat damage is done. Knowledge Seeker, Anansi and Chief Slee's encounter-end hooks sit in the same block. Moved from area 14: encounter-end abilities are still marked only in the pass-ice step; needs an engine release.",
+    "area": "cut B"
   },
   {
     "batch": "rulings-sample-3",
@@ -2338,8 +2338,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.1.4b",
-    "note": "With no run in progress, 'End the run' ends only the forced encounter, and a breach already under way goes on. The engine treats it as ending a run and stops Virtuoso's breach of HQ, so the upgrade in the root is never accessed. Already a skipped test in tests/rulings/rulings-hardware.test.ts.",
-    "area": "area 14"
+    "note": "With no run in progress, 'End the run' ends only the forced encounter, and a breach already under way goes on. The engine treats it as ending a run and stops Virtuoso's breach of HQ, so the upgrade in the root is never accessed. Already a skipped test in tests/rulings/rulings-hardware.test.ts. Moved from area 14: 'End the run' ends a breach after the run, which the access procedure builds as a run (CR 6.1.4b).",
+    "area": "area 8"
   },
   {
     "batch": "rulings-sample-5",

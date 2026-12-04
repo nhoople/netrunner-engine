@@ -15,7 +15,6 @@
  * next paired cut's cleanup (the plan's decision of 2026-12-02).
  */
 export const OPEN_AREAS = [
-  { tag: "area 14", name: "Run flow" },
   { tag: "area 5", name: "Corp install" },
   { tag: "area 6", name: "Runner install" },
   { tag: "area 7", name: "Rez and derez" },
