@@ -867,6 +867,15 @@
     },
     {
       "format": "eternal",
+      "deckSeed": 85,
+      "step": 166,
+      "code": "REFUSED",
+      "recorded": "2026-12-04",
+      "detail": "use_paid_ability at corp.takeAction: Need a rezzed piece of ice.",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
       "deckSeed": 89,
       "step": 164,
       "code": "REFUSED",

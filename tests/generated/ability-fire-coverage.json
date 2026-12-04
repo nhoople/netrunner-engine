@@ -543,7 +543,7 @@
     "code-siphon#1": 1,
     "cold-read#1": 2,
     "cold-site-server#2": 1,
-    "compile#1": 5,
+    "compile#1": 6,
     "compile#2": 3,
     "complete-image#3": 2,
     "compromised-employee#2": 3,
@@ -1002,7 +1002,7 @@
     "mystic-maemi#2": 2,
     "n-pot#0": 1,
     "nanisivik-grid#0": 8,
-    "nasir-meidan-cyber-explorer#0": 2,
+    "nasir-meidan-cyber-explorer#0": 3,
     "nasx#1": 2,
     "nathaniel-gnat-hall-one-of-a-kind#1": 1,
     "nbn-reality-plus#0": 9,
@@ -6921,7 +6921,7 @@
         "ability": "compile#1",
         "class": "conditional",
         "area": "area 6",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       },
       {
@@ -15375,7 +15375,7 @@
         "ability": "nasir-meidan-cyber-explorer#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       }
     ],
