@@ -47,6 +47,7 @@ import { suppressAbilities } from "../../../src/state/continuous/lingeringEffect
 import { currentMark } from "../../../src/state/keywordsAndCredits/keywords.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import { runState } from "../run/run-state.js";
+import { newRemote } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -2623,12 +2624,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.cards["teia-1"] = teia;
     s.corp.identityId = "teia-1";
     s.corp.credits = 0;
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-1");
     noteFirstRemoteInstallThisTurn(s, "remote-1");
     expect(s.turn.firstRemoteInstallMetPending).toBe(true);
     expect(s.turn.firstRemoteInstallThisTurnUsed).toBe(true);

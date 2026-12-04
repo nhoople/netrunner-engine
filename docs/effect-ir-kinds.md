@@ -745,7 +745,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `install_ice_from_hq_outermost_remote_ignore_costs_place_advancements` | `advancements?: number` | 1 | card |
 | `install_ice_hq_or_archives_any_position_ignore_costs` | — | 1 | card |
 | `install_ice_inward` | `cardId: string` | 0 | engine |
-| `install_ice_inward_free` | `cardId?: string` | 1 | card, engine |
+| `install_ice_inward_free` | `cardId?: string`, `trashFirst?: boolean`, `cardIds?: string[]` | 1 | card, engine |
 | `install_ice_resolve` | `iceId: string`, `from: "hq" \| "archives"`, `serverId: string`, `position: number` | 0 | engine |
 | `install_instead` | — | 0 | engine |
 | `install_jinja_drawn_ice` | `cardId: string`, `serverId: string`, `discount?: number` | 0 | engine |

@@ -25,8 +25,8 @@ import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { currentMark } from "../../src/state/keywordsAndCredits/keywords.js";
 import { fireScoreOrStealSideEffects } from "../../src/actions/score.js";
-import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { expectStateDelta, snapshot } from "../effects/kind-coverage.js";
+import { installCorpOnHost } from "../helpers/setup.js";
 import {
   atCorpAction,
   atRunnerAction,
@@ -1266,8 +1266,7 @@ describe("Tāo Salonga: Telepresence Magician", () => {
     s.servers.hq.ice = [];
     s.servers.rd.ice = [];
     installRoot(s, "awakening-center", "ac-1");
-    put(s, "ansel-1-0", "ansel-1", "hosted:ac-1");
-    hostCard(s, "ansel-1", "ac-1", { faceup: false });
+    installCorpOnHost(s, "ansel-1-0", "ac-1", { id: "ansel-1" });
     installIce(s, "bran-1-0", "bran-1", "hq");
     installIce(s, "ice-wall", "iw-1", "rd");
     installIce(s, "ravana-1-0", "rav-1", "archives", false);

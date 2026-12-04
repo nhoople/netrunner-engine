@@ -8,7 +8,8 @@
  *
  * - `putCard` creates a card and places it with `moveCard`
  *   (`src/state/zones.ts`), the one writer of a card's zone and its list
- *   (CR 4.1.1c, 4.1.2b).
+ *   (CR 4.1.1c, 4.1.2b). `newRemote` creates an empty remote server for it
+ *   with the engine's own `createRemoteServer` (CR 4.6.8b).
  * - `hostCard` hosts a new card with the engine's own `hostCard`
  *   (`src/state/hostingAndTrash/host.ts`, CR 1.13).
  * - `playToRunnerAction` and `startRunAt` play the game forward with legal
@@ -33,7 +34,10 @@ import type { RunState } from "../../src/state/types/run.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { moveCard, zoneIdForHand } from "../../src/state/zones.js";
-import { installCorp } from "../../src/actions/installCorp.js";
+import {
+  createRemoteServer,
+  installCorpCard,
+} from "../../src/state/install/installCorp.js";
 import {
   HQ_RANDOM_CANDIDATE,
   eligibleForRandomAccess,
@@ -63,7 +67,7 @@ function freshId(s: GameState, defId: string): string {
  * the face and rez state `instantiateCard` gives it: a Corp card facedown and
  * unrezzed, a Runner card faceup. A hosted zone is refused: use `hostCard`.
  * Throws when the zone does not exist (a remote server the engine has not
- * created) or the id is taken.
+ * created: make one with `newRemote`) or the id is taken.
  */
 export function putCard(
   s: GameState,
@@ -83,10 +87,26 @@ export function putCard(
   if (!moveCard(s, id, zone, { index: options.index })) {
     delete s.cards[id];
     throw new Error(
-      `putCard: zone ${zone} does not exist; a remote server exists only once the engine creates it (install a card there)`,
+      `putCard: zone ${zone} does not exist; a remote server exists only once the engine creates it (newRemote, or install a card there)`,
     );
   }
   return card;
+}
+
+/**
+ * Create an empty remote server with the engine's own `createRemoteServer`
+ * (CR 4.6.8b) and return its id, for `putCard` to put cards in. Like any
+ * remote, it ceases to exist at the next checkpoint while it holds no card
+ * (CR 8.5.8), so put a card in it before playing on. A test that names the
+ * server passes the id it expects; this throws when the engine numbers the
+ * new remote differently.
+ */
+export function newRemote(s: GameState, expected?: ServerId): ServerId {
+  const id = createRemoteServer(s).id;
+  if (expected !== undefined && id !== expected) {
+    throw new Error(`newRemote: the engine created ${id}, not ${expected}`);
+  }
+  return id;
 }
 
 export interface HostCardOptions {
@@ -96,9 +116,9 @@ export interface HostCardOptions {
    * The card is installed onto its host (CR 1.13.7a, 8.5.16b): it is put in
    * `runner:installed` first and keeps that zone. Without this it is hosted
    * without being installed (CR 1.13.2a) and moves to `hosted:<hostId>`.
-   * Only a Runner card can be installed onto a host here; the engine's Corp
-   * install onto a host sets the card's zone itself (`installCorp.ts`), so a
-   * Corp card goes there through the engine's install.
+   * Only a Runner card can be installed onto a host here; a Corp card is
+   * installed onto its host through the engine's Corp install
+   * (`installCorpOnHost`).
    */
   installed?: boolean;
   /** The zone the card is in before it is hosted. Defaults to its owner's hand. */
@@ -151,13 +171,12 @@ export function hostCard(
 
 /**
  * Create a Corp card in HQ and install it onto the Corp card `hostId` with
- * the engine's own Corp install (`installCorp`, CR 8.5.16b), the way an
- * ability installs it: no click, and no install cost. The engine installs a
- * Corp card onto a host only as bioroid ice onto Awakening Center, so this
- * throws for any other host, with the engine's reason (Full Immersion
- * RecStudio has no Corp install onto it: CR audit area 5); the new card
- * then stays in HQ. It is facedown and unrezzed on its host, as the engine
- * leaves it.
+ * the engine's own Corp install (`installCorpCard`, CR 8.5.1a, 8.5.16b),
+ * the way an ability installs it: no click, and no install cost. The host
+ * must let the card be installed onto it (bioroid ice onto Awakening
+ * Center, an asset or agenda onto Full Immersion RecStudio, each rezzed),
+ * or this throws with the engine's reason and the new card stays in HQ. It
+ * is facedown and unrezzed on its host, as the engine leaves it.
  */
 export function installCorpOnHost(
   s: GameState,
@@ -173,11 +192,11 @@ export function installCorpOnHost(
     );
   }
   const card = putCard(s, defId, "corp:hq", { id: options.id });
-  const result = installCorp(
+  const result = installCorpCard(
     s,
     card.id,
-    { kind: "host_upgrade", hostId },
-    { byAbility: true, ignoreInstallCost: true },
+    { kind: "host_card", hostId },
+    { byAbility: true, costMode: "ignore" },
   );
   if (!result.ok || card.hostId !== hostId) {
     throw new Error(

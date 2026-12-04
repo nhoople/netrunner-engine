@@ -1,3 +1,4 @@
+import { withCorpCardsInstalledOnThem } from "../hostingAndTrash/host.js";
 import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Central / remote breach access candidate building (CR 7.3–7.4). */
@@ -502,6 +503,16 @@ export function beginBreachAccess(state: GameState): void {
   pruneDepartedCandidates(state);
 }
 
+/**
+ * The cards in a server's root (CR 7.4.1a): those installed there, and the
+ * Corp cards installed onto them, which share their host's location
+ * (CR 1.13.12, 8.5.1a), such as an asset on Full Immersion RecStudio or
+ * Director Haas on Worlds Plaza on Full Immersion RecStudio.
+ */
+function rootCandidates(state: GameState, root: readonly string[]): string[] {
+  return withCorpCardsInstalledOnThem(state, root);
+}
+
 function buildBreachCandidates(state: GameState): void {
   const run = state.run;
   if (!run) return;
@@ -616,7 +627,7 @@ function buildBreachCandidates(state: GameState): void {
   }
 
   if (server.kind === "remote") {
-    run.accessCandidates = [...server.root];
+    run.accessCandidates = rootCandidates(state, server.root);
     run.randomAccessLimit = run.accessCandidates.length;
     applyRunAccessRestrictions(state);
     log(
@@ -627,7 +638,9 @@ function buildBreachCandidates(state: GameState): void {
   }
 
   // Centrals
-  const upgrades = run.cannotAccessRoot ? [] : [...server.root];
+  const upgrades = run.cannotAccessRoot
+    ? []
+    : rootCandidates(state, server.root);
   if (run.cannotAccessRoot && server.root.length > 0) {
     log(
       state,

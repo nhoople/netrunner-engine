@@ -38,6 +38,7 @@ import {
   loadChartNodes,
   type ChartNode,
 } from "./timing-chart.js";
+import { newRemote } from "../helpers/setup.js";
 
 interface Arm {
   from: string;
@@ -784,12 +785,7 @@ describe("pinned timing charts 11.2 through 11.6", () => {
     // accessed one after another.
     const remoteId = "remote-1" as RunState["attackedServerId"];
     let state = park("run.initiatePaw", (current) => {
-      current.servers[remoteId] = {
-        id: remoteId,
-        kind: "remote",
-        ice: [],
-        root: [],
-      };
+      newRemote(current, remoteId);
       current.run = blankRun(remoteId);
       for (const id of ["corp-asset-1", "corp-fill-1"]) {
         current.corp.deck = current.corp.deck.filter((cardId) => cardId !== id);

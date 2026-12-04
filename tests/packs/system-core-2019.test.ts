@@ -46,6 +46,7 @@ import type { GameState } from "../../src/state/types/game.js";
 import { noteRunnerClickSpend } from "../../src/state/turnAndActions/clickHooks.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
 import { runState } from "../state/run/run-state.js";
+import { newRemote } from "../helpers/setup.js";
 
 describe("system-core-2019", () => {
   describe("sc19-v159-kickoff", () => {
@@ -1611,12 +1612,7 @@ describe("system-core-2019", () => {
         );
         s.cards["corp-id"] = id;
         s.corp.identityId = "corp-id";
-        s.servers["remote-1"] = {
-          id: "remote-1",
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, "remote-1");
         expect(isRunTargetAllowed(s, "remote-1")).toBe(false);
         expect(isRunTargetAllowed(s, "hq")).toBe(true);
         s.turn.remotesUnlockedByCentralRunThisTurn = true;
@@ -1646,12 +1642,7 @@ describe("system-core-2019", () => {
         expect(validateEffectTree(def.onSuccessfulRun!)).toBeNull();
 
         const s = structuredClone(createInitialState());
-        s.servers["remote-1"] = {
-          id: "remote-1",
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, "remote-1");
         const bj = instantiateCard("bank-job", "bj", "runner:installed");
         bj.hostedCredits = 8;
         s.cards["bj"] = bj;

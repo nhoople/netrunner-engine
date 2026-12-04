@@ -34,7 +34,11 @@ import { runnerHeapLocked } from "../cardFlags/cardDeclarations.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { commitCheckpointSnapshot } from "../triggers/checkpointSnapshot.js";
 import { fireOnAgendaAddedToRunnerScore } from "../hostingAndTrash/trashHooks.js";
-import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
+import {
+  hostCard,
+  installOnHost,
+  unhostCard,
+} from "../hostingAndTrash/host.js";
 import { visibleToRunnerBeforeMove } from "../hostingAndTrash/trash.js";
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import { endEffectsOnPreviousObject } from "../turnAndActions/turn.js";
@@ -91,8 +95,9 @@ export function swapLocationOf(
     return {
       zone: card.zone,
       index: -1,
-      // Ice installed onto an installed host (Awakening Center, CR 8.5.1a).
-      installed: card.type === "ice" && isInstalled(state, card.hostId),
+      // A Corp card installed onto an installed host (Awakening Center's
+      // ice, CR 8.5.1a).
+      installed: isInstalled(state, cardId),
       hostId: card.hostId,
     };
   }
@@ -265,13 +270,7 @@ export function canSwapCards(
   if (!at || !bt) return false;
   if (at.installed !== bt.installed) {
     const outside = at.installed ? bt : at;
-    const inside = at.installed ? at : bt;
     if (!uninstallDestinationFor(outside.zone)) return false;
-    // `uninstallCard` does not yet uninstall ice installed on a host
-    // (Awakening Center; it counts only servers and the rig). No card swaps
-    // such ice out of play; refuse it rather than half-move it (area 2
-    // finding).
-    if (inside.zone.startsWith("hosted:")) return false;
   }
   if (at.zone === bt.zone && at.hostId === bt.hostId) return true;
   return (
@@ -405,8 +404,22 @@ function exchangePlaces(
 
 /** Give `cardId` the host link of the location it moved to (CR 8.8.3). */
 function relink(state: GameState, cardId: string, to: SwapLocation): void {
-  if (to.hostId) hostCard(state, cardId, to.hostId, { installed: true });
+  if (to.hostId) linkToHost(state, cardId, to);
   else if (state.cards[cardId]?.hostId) unhostCard(state, cardId);
+}
+
+/**
+ * Host `cardId` where `to` is: a Corp card taking an installed place on a
+ * host is installed onto it (CR 8.5.1a, 8.8.4b); any other card keeps its
+ * install zone and gets the link (CR 1.13.2).
+ */
+function linkToHost(state: GameState, cardId: string, to: SwapLocation): void {
+  if (!to.hostId) return;
+  if (to.installed && state.cards[cardId]?.side === "corp") {
+    installOnHost(state, cardId, to.hostId);
+  } else {
+    hostCard(state, cardId, to.hostId, { installed: true });
+  }
 }
 
 /**
@@ -449,7 +462,7 @@ function swapIntoPlay(
     scoreSide: innAt.zone === "runner:score" ? "runner" : "corp",
   });
   moveCard(state, inn, outAt.zone, indexOption(outAt));
-  if (outAt.hostId) hostCard(state, inn, outAt.hostId, { installed: true });
+  if (outAt.hostId) linkToHost(state, inn, outAt);
   // A card swapped into the play area enters it unrezzed; an installed Corp
   // card is facedown until rezzed (CR 8.8.4a).
   innCard.rezzed = false;

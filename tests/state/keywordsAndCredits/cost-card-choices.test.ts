@@ -20,6 +20,7 @@ import {
 import type { Action, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { newRemote } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -64,7 +65,7 @@ function installed(s: GameState, defId: string, id: string) {
 
 function inRoot(s: GameState, defId: string, id: string, serverId: ServerId) {
   if (!s.servers[serverId]) {
-    s.servers[serverId] = { id: serverId, kind: "remote", ice: [], root: [] };
+    newRemote(s, serverId);
   }
   const card = put(s, defId, id, `server:${serverId}:root`);
   card.rezzed = true;

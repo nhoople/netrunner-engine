@@ -69,15 +69,61 @@ export function hostCard(
 }
 
 /**
+ * Install the Corp card `cardId` onto `hostId` (CR 8.5.1a, 8.5.16b). The
+ * Corp has no rig to keep it in, so it moves to its host's zone,
+ * `hosted:<hostId>`, as a card hosted without being installed does
+ * (CR 1.13.12), and is marked `installedOnHost`, since hosted and installed
+ * are distinct states (CR 1.13.2). Only the Corp install procedure
+ * (`install/installCorp.ts`) calls it. A Runner card installed onto a host
+ * stays in the rig: `hostCard(…, { installed: true })`.
+ */
+export function installOnHost(
+  state: GameState,
+  cardId: string,
+  hostId: string,
+  options: { faceup?: boolean } = {},
+): void {
+  const card = state.cards[cardId];
+  if (!card || !state.cards[hostId]) return;
+  const zone = `hosted:${hostId}` as const;
+  if (card.zone !== zone && !moveCard(state, cardId, zone)) return;
+  hostCard(state, cardId, hostId, { installed: true, faceup: options.faceup });
+  card.installedOnHost = true;
+}
+
+/**
+ * `ids`, each followed by the Corp cards installed onto it, and onto those
+ * (CR 8.5.1a). Such a card shares its host's location (CR 1.13.12): an
+ * asset on Full Immersion RecStudio is in the root its host is in.
+ */
+export function withCorpCardsInstalledOnThem(
+  state: GameState,
+  ids: readonly string[],
+): string[] {
+  const out: string[] = [];
+  const add = (id: string, depth: number): void => {
+    out.push(id);
+    if (depth >= 8) return;
+    for (const hosted of state.cards[id]?.hostedCardIds ?? []) {
+      const card = state.cards[hosted];
+      if (card?.side === "corp" && card.installedOnHost) add(hosted, depth + 1);
+    }
+  };
+  for (const id of ids) add(id, 0);
+  return out;
+}
+
+/**
  * End `cardId`'s host relationship at both ends (CR 1.13.12, 1.13.2c). Does
  * not move the card: the caller moves it. A card that is not hosted is left
- * as it is.
+ * as it is. A Corp card installed onto its host stops being installed there.
  */
 export function unhostCard(state: GameState, cardId: string): void {
   const card = state.cards[cardId];
   if (!card) return;
   let host = card.hostId;
   card.hostId = undefined;
+  card.installedOnHost = undefined;
   // Every list that names the card is cleaned, including one whose card lost
   // its `hostId` before this module owned the link (CR 1.13.4).
   for (const other of Object.values(state.cards)) {

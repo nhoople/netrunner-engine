@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 214,
-    "filed": 55,
+    "tested": 215,
+    "filed": 54,
     "unreachable": 6,
     "uncited": 0
   },
@@ -27,8 +27,8 @@
     {
       "type": "ice",
       "rulings": 34,
-      "tested": 26,
-      "filed": 8,
+      "tested": 27,
+      "filed": 7,
       "uncited": 0
     },
     {
@@ -173,7 +173,7 @@
       "rulings-program.test.ts › Botulus: trashed with its host ice, but kept with its counters when the host is only derezzed (ruling 2)"
     ],
     "bran-1-0#1": [
-      "rulings-ice.test.ts › Brân 1.0: the Corp may trash Brân while installing; the encounter ends and the Runner's next position is the new ice (ruling 1; filed, area 5, CR 8.5.7: no trash is offered during the install)"
+      "rulings-ice.test.ts › Brân 1.0: the Corp may trash Brân while installing; the encounter ends and the Runner's next position is the new ice (ruling 1; CR 8.5.6b, 8.5.10)"
     ],
     "bran-1-0#2": [
       "rulings-ice.test.ts › Brân 1.0: ice it installs ignoring costs is unrezzed, and rezzing it when approached costs its rez cost (ruling 2)"
@@ -904,7 +904,6 @@
     "backstitching#4",
     "blood-in-the-water#1",
     "blood-in-the-water#2",
-    "bran-1-0#1",
     "carnivore#1",
     "carnivore#4",
     "carpe-diem#3",

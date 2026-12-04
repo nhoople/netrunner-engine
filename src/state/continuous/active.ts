@@ -35,6 +35,26 @@ export function facedownInstalledRunnerCard(
 }
 
 /**
+ * Whether the Corp card `cardId` is installed onto a host that is itself
+ * installed (CR 8.5.1a). The same test as `isInstalled`
+ * (`uninstallAndPosition/uninstall.ts`), kept here so this module imports
+ * nothing.
+ */
+function corpInstalledOnHost(state: GameState, cardId: string): boolean {
+  let card = state.cards[cardId];
+  for (let depth = 0; card && depth < 8; depth++) {
+    if (!card.installedOnHost || !card.hostId) return false;
+    if (card.zone !== `hosted:${card.hostId}`) return false;
+    const host = state.cards[card.hostId];
+    if (!host) return false;
+    if (SERVER_ZONE.test(host.zone ?? "")) return true;
+    if (state.runner.installed.includes(host.id)) return true;
+    card = host;
+  }
+  return false;
+}
+
+/**
  * Whether `cardId` is an installed card whose activity depends on its face:
  * an asset, upgrade or ice in a server (active while rezzed), or an
  * installed Runner card (active while faceup) (CR 1.8.3a, 8.1.4a). Returns
@@ -50,6 +70,11 @@ export function installedCardActive(
     SERVER_ZONE.test(card.zone ?? "") &&
     (card.type === "asset" || card.type === "upgrade" || card.type === "ice")
   ) {
+    return Boolean(card.rezzed);
+  }
+  // A Corp card installed onto a host is installed, and active while rezzed
+  // whatever its host's state (CR 8.5.1a, 1.13.2, 1.8.3a).
+  if (card.side === "corp" && corpInstalledOnHost(state, cardId)) {
     return Boolean(card.rezzed);
   }
   if (

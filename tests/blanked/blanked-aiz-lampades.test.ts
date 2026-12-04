@@ -11,7 +11,7 @@ import {
   crDataPresent,
   instantiateCard,
 } from "../../src/index.js";
-import { amazonIndustrialZoneDiscount } from "../../src/actions/installCorp.js";
+import { amazonIndustrialZoneDiscount } from "../../src/state/install/installCorp.js";
 import { hacktivistMeetingRequiresHqTrash } from "../../src/actions/rez.js";
 import { clotForbidsScoreAgendaInstalledThisTurn } from "../../src/actions/score.js";
 import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";

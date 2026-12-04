@@ -46,14 +46,6 @@
       "rezzed": 1,
       "zone": 1
     },
-    "src/actions/installCorp.ts": {
-      "deck": 2,
-      "discardPile": 1,
-      "hand": 2,
-      "rezzed": 3,
-      "root": 1,
-      "zone": 4
-    },
     "src/actions/installRunner.ts": {
       "hand": 1,
       "installed": 1,
@@ -92,13 +84,6 @@
     },
     "src/effects/counters/counterPrimitives.ts": {
       "rezzed": 1
-    },
-    "src/effects/counters/placeKinds.ts": {
-      "deck": 2,
-      "discardPile": 1,
-      "hand": 2,
-      "root": 1,
-      "zone": 2
     },
     "src/effects/damageAndPrevention/damageAndPreventionKinds.ts": {
       "deck": 2,
@@ -140,15 +125,12 @@
     "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts": {
       "deck": 1
     },
-    "src/effects/install/corpAbilityInstall.ts": {
-      "rezzed": 1
-    },
     "src/effects/install/corpIceInstallKinds.ts": {
-      "discardPile": 2,
-      "hand": 9,
-      "ice": 9,
-      "rezzed": 10,
-      "zone": 10
+      "discardPile": 1,
+      "hand": 8,
+      "ice": 8,
+      "rezzed": 9,
+      "zone": 9
     },
     "src/effects/install/corpInstall.ts": {
       "discardPile": 2,
@@ -170,21 +152,21 @@
     "src/effects/install/corpInstallFromHqKinds.ts": {
       "deck": 4,
       "discardPile": 2,
-      "hand": 7,
+      "hand": 6,
       "ice": 4,
       "installed": 2,
       "rezzed": 8,
       "root": 7,
-      "zone": 17
+      "zone": 16
     },
     "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts": {
       "discardPile": 2,
-      "hand": 10,
-      "ice": 5,
+      "hand": 9,
+      "ice": 4,
       "rezzed": 13,
       "root": 8,
       "scoreArea": 1,
-      "zone": 16
+      "zone": 14
     },
     "src/effects/install/installChoices.ts": {
       "deck": 1,
@@ -219,9 +201,7 @@
       "rezzed": 8
     },
     "src/effects/rez/rezKinds.ts": {
-      "hand": 1,
-      "rezzed": 21,
-      "zone": 1
+      "rezzed": 21
     },
     "src/effects/run/runKinds.ts": {
       "deck": 2,
@@ -237,8 +217,8 @@
       "discardPile": 6,
       "hand": 5,
       "rezzed": 4,
-      "scoreArea": 3,
-      "zone": 12
+      "scoreArea": 2,
+      "zone": 11
     },
     "src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts": {
       "deck": 3,
@@ -317,10 +297,6 @@
       "hand": 1,
       "removedFromGame": 2,
       "zone": 3
-    },
-    "src/effects/uninstallAndPosition/moveKinds.ts": {
-      "root": 4,
-      "zone": 2
     },
     "src/effects/uninstallAndPosition/returnKinds.ts": {
       "discardPile": 2,

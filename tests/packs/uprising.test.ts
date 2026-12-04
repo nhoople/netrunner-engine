@@ -33,6 +33,7 @@ import { agendaPointsFor } from "../../src/state/turnAndActions/scoring.js";
 import { fireCorpIdentityFlippedSuccessfulHqOrRdRun } from "../../src/state/setupAndEnd/identityFlipHooks.js";
 import { additionalRunInitiateCredits } from "../../src/state/run/runInitiateTax.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { newRemote } from "../helpers/setup.js";
 
 describe("uprising", () => {
   describe("ur-v135-kickoff", () => {
@@ -1539,12 +1540,7 @@ describe("uprising", () => {
         ).toBe(true);
 
         s.cards["es-1"]!.identityFlipped = true;
-        s.servers["remote-1"] = {
-          id: "remote-1",
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, "remote-1");
         expect(additionalRunInitiateCredits(s, "remote-1")).toBe(6);
         s.runner.credits = 5;
         expect(

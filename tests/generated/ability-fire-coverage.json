@@ -399,7 +399,7 @@
     "asmund-pudlat#1": 2,
     "asmund-pudlat#2": 2,
     "assimilator#0": 3,
-    "astrolabe#3": 1,
+    "astrolabe#3": 2,
     "astroscript-pilot-program#0": 1,
     "attini#1": 4,
     "attini#2": 4,
@@ -472,7 +472,7 @@
     "brahman#1": 2,
     "brain-cage#2": 1,
     "brain-rewiring#0": 1,
-    "bran-1-0#0": 10,
+    "bran-1-0#0": 11,
     "bran-1-0#1": 1,
     "bran-1-0#2": 1,
     "bravado#1": 1,
@@ -602,7 +602,7 @@
     "devil-charm#1": 1,
     "digital-rights-management#1": 1,
     "direct-access#2": 2,
-    "director-haas#2": 2,
+    "director-haas#2": 4,
     "dirty-laundry#1": 3,
     "disposable-hq#1": 2,
     "distract-the-masses#1": 1,
@@ -890,8 +890,8 @@
     "liberated-chela#0": 1,
     "license-acquisition#0": 1,
     "lie-low#1": 1,
-    "light-the-fire#0": 14,
-    "light-the-fire#1": 14,
+    "light-the-fire#0": 15,
+    "light-the-fire#1": 15,
     "lilypad#2": 2,
     "liquidation#1": 1,
     "little-engine#0": 4,
@@ -1457,7 +1457,7 @@
     "woman-in-the-red-dress#1": 1,
     "working-prototype#1": 1,
     "world-tree#1": 3,
-    "worlds-plaza#3": 1,
+    "worlds-plaza#3": 3,
     "wormhole#2": 2,
     "wotan#3": 2,
     "your-digital-life#0": 1,
@@ -4599,7 +4599,7 @@
         "ability": "astrolabe#3",
         "class": "conditional",
         "area": "area 13",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -5634,7 +5634,7 @@
         "class": "subroutine",
         "name": "bran-install",
         "area": "area 5",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 3
       },
       {
@@ -8027,7 +8027,7 @@
         "ability": "director-haas#2",
         "class": "conditional",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 0
       }
     ],
@@ -13408,7 +13408,7 @@
         "class": "paid",
         "name": "ltf-run",
         "area": "area 15",
-        "tests": 14,
+        "tests": 15,
         "sweeps": 2
       },
       {
@@ -13416,7 +13416,7 @@
         "class": "conditional",
         "name": "When that run is successful, trash all cards in the root of the attacked server.",
         "area": "area 1",
-        "tests": 14,
+        "tests": 15,
         "sweeps": 0
       }
     ],
@@ -22899,7 +22899,7 @@
         "class": "paid",
         "name": "worlds-plaza-install",
         "area": "area 5",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 5
       }
     ],

@@ -12,6 +12,7 @@ import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { cardsInZone } from "../../src/state/zones.js";
 import { installCorp } from "../../src/actions/installCorp.js";
+import { isInstalled } from "../../src/state/uninstallAndPosition/uninstall.js";
 import {
   hostCard,
   installCorpOnHost,
@@ -312,12 +313,23 @@ describe("installCorpOnHost installs a Corp card onto a Corp host with the engin
     expect(zonesHolding(s, ice.id)).toEqual([]);
   });
 
-  it("installCorpOnHost refuses a host the engine installs no Corp card onto, and says so: an asset onto Full Immersion RecStudio (filed under area 5), ice that is not a bioroid onto Awakening Center, and a Runner card", () => {
+  it("an asset installed onto a rezzed Full Immersion RecStudio is hosted on it facedown and counts as installed (CR 8.5.1a, 8.5.16b)", () => {
+    const s = board();
+    rezzedRemote(s, "full-immersion-recstudio", "studio");
+    const pad = installCorpOnHost(s, "pad-campaign", "studio", { id: "pad" });
+
+    expect(pad.zone).toBe("hosted:studio");
+    expect([pad.faceup, pad.rezzed]).toEqual([false, false]);
+    expect(s.cards.studio!.hostedCardIds).toEqual(["pad"]);
+    expect(isInstalled(s, "pad")).toBe(true);
+  });
+
+  it("installCorpOnHost refuses a host that does not let the card be installed onto it, and says so: ice onto Full Immersion RecStudio, ice that is not a bioroid onto Awakening Center, and a Runner card", () => {
     const s = board();
     rezzedRemote(s, "full-immersion-recstudio", "studio");
     rezzedRemote(s, "awakening-center", "ac");
-    expect(() => installCorpOnHost(s, "pad-campaign", "studio")).toThrow(
-      /no Corp install of PAD Campaign onto Full Immersion RecStudio/,
+    expect(() => installCorpOnHost(s, "ice-wall", "studio")).toThrow(
+      /no Corp install of Ice Wall onto Full Immersion RecStudio/,
     );
     expect(() => installCorpOnHost(s, "ice-wall", "ac")).toThrow(
       /no Corp install of Ice Wall onto Awakening Center/,

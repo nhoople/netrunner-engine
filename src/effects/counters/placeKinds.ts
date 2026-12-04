@@ -2,6 +2,12 @@
  * Primitive kinds whose procedure is place.
  * The effect switch in eval.ts dispatches here.
  */
+import {
+  isInstalled,
+  uninstallCard,
+} from "../../state/uninstallAndPosition/uninstall.js";
+import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
+import { moveCard } from "../../state/zones.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -374,22 +380,20 @@ export function applyPlaceKinds(
         log(state, `Place agenda — not an agenda.`);
         return { ok: true };
       }
-      // remove from wherever
-      state.corp.hand = state.corp.hand.filter((x) => x !== id);
-      state.corp.deck = state.corp.deck.filter((x) => x !== id);
-      state.corp.discardPile = state.corp.discardPile.filter((x) => x !== id);
-      for (const server of Object.values(state.servers)) {
-        server.root = server.root.filter((x) => x !== id);
+      // An installed agenda is uninstalled there (CR 8.5.1b); one in another
+      // zone moves (CR 4.1.2).
+      const toHq = action.destination === "hq";
+      if (isInstalled(state, id)) {
+        uninstallCard(state, id, toHq ? "hand" : "deck-bottom");
+      } else {
+        removeCardFromCurrentZone(state, id);
+        moveCard(state, id, toHq ? "corp:hq" : "corp:rd");
       }
-      if (action.destination === "hq") {
-        state.corp.hand.push(id);
-        card.zone = "corp:hq";
+      if (toHq) {
         card.faceup = false;
         revealCards(state, [card.id], sourceId);
         log(state, `Reveal ${card.title} — add to HQ.`);
       } else {
-        state.corp.deck.push(id);
-        card.zone = "corp:rd";
         card.faceup = false;
         revealCards(state, [card.id], sourceId);
         log(state, `Reveal ${card.title} — bottom of R&D.`);

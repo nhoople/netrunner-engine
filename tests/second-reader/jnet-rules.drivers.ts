@@ -71,10 +71,6 @@ function install(s: GameState, cardId: string, hostId?: string): GameState {
   return go(raw(s, action), idle, [], spy);
 }
 
-/** Why a position with a Corp card on a Corp host is not played. */
-const NO_CORP_HOST = (card: string, host: string) =>
-  `the engine offers the Corp no install of ${card} on ${host} (filed under area 5), and installCorpOnHost installs a Corp card only where the engine does`;
-
 /** The Corp spends every click but the last gaining credits. */
 function corpGainsCredits(s: GameState): GameState {
   while (s.corp.clicks > 1) s = go(raw(s, { type: "basic_gain_credit" }), idle);
@@ -302,36 +298,14 @@ export const drivers: Record<string, Driver> = {
       return go(raw(w, action), idle, [], spy);
     };
     const onStudio = corpInstall(b.s, plaza!, studio);
-    if (!onStudio) {
-      for (const observe of [
-        "accessed",
-        "zone(Director Haas)",
-        "runner.score",
-        "runner.credits",
-        "corp.clicks",
-      ]) {
-        r.cannotObserve(
-          observe,
-          NO_CORP_HOST("Worlds Plaza", "Full Immersion RecStudio"),
-        );
-      }
-      return;
-    }
+    if (!onStudio)
+      throw new Error("no install of Worlds Plaza onto the studio");
     let s = rez(go(raw(b.s, onStudio), idle, [], spy), plaza!);
-    const onPlaza = corpInstall(s, haas!, plaza!);
-    if (!onPlaza) {
-      for (const observe of [
-        "accessed",
-        "zone(Director Haas)",
-        "runner.score",
-        "runner.credits",
-        "corp.clicks",
-      ]) {
-        r.cannotObserve(observe, NO_CORP_HOST("Director Haas", "Worlds Plaza"));
-      }
-      return;
-    }
-    s = rez(go(raw(s, onPlaza), idle, [], spy), haas!);
+    // Worlds Plaza takes a card only through its own ability (CR 1.13.6b),
+    // which installs and rezzes it.
+    const onPlaza = ability(s, plaza!);
+    if (!onPlaza) throw new Error(`no Worlds Plaza ability: ${what(s)}`);
+    s = go(raw(s, onPlaza), idle, ["director-haas"], spy);
     s = runnerTurnBegins(corpGainsCredits(s), [], spy);
     s.runner.credits = 10;
     const order = [haas!, plaza!, studio];

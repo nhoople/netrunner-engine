@@ -1,3 +1,4 @@
+import { createRemoteServer } from "../../state/install/installCorp.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 /**
  * Corp basic install from HQ or Archives, paying costs or ignoring them.
@@ -37,10 +38,7 @@ export function resolveInstallServerId(
     const sid = serverId as ServerId;
     return state.servers[sid] ? sid : null;
   }
-  const remoteNum = state.nextRemoteNumber++;
-  const sid = `remote-${remoteNum}` as ServerId;
-  state.servers[sid] = { id: sid, kind: "remote", ice: [], root: [] };
-  return sid;
+  return createRemoteServer(state).id;
 }
 
 export function applyCorpInstallPrimitive(
@@ -65,9 +63,7 @@ export function applyCorpInstallPrimitive(
       }
       payInstallCost(state, "corp", cost);
       state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
-      const remoteNum = state.nextRemoteNumber++;
-      const sid = `remote-${remoteNum}` as ServerId;
-      state.servers[sid] = { id: sid, kind: "remote", ice: [], root: [] };
+      const sid = createRemoteServer(state).id;
       if (card.type === "ice") {
         state.servers[sid].ice.push(cardId);
         card.zone = `server:${sid}:ice`;

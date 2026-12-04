@@ -3,6 +3,8 @@
  * it, and agenda installs. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
+import { createRemoteServer } from "../../state/install/installCorp.js";
+import { moveCard } from "../../state/zones.js";
 import { iceInstallCapRefuses } from "../../state/cardFlags/staticFlags.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import {
@@ -51,12 +53,6 @@ function serverIdForInstalledCorpCard(
   return null;
 }
 
-function nextRemoteId(state: EffectCtx["state"]): ServerId {
-  let n = 1;
-  while (state.servers[`remote-${n}` as ServerId]) n += 1;
-  return `remote-${n}` as ServerId;
-}
-
 export function applyCorpInstallThenRezOrAdvanceKinds(
   ctx: EffectCtx,
   action: Primitive,
@@ -86,10 +82,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
         }
         state.corp.credits -= cost;
         state.corp.hand = state.corp.hand.filter((id) => id !== pick);
-        const remoteNum = state.nextRemoteNumber++;
-        const sid =
-          `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
-        state.servers[sid] = { id: sid, kind: "remote", ice: [], root: [] };
+        const sid = createRemoteServer(state).id;
         state.turn.remotesCreatedThisTurn += 1;
         if (card.type === "ice") {
           state.servers[sid].ice.push(pick);
@@ -431,18 +424,12 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
         return { ok: true };
       }
       payInstallCost(state, "corp", pay);
-      state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
-      const remoteNum = state.nextRemoteNumber++;
-      const sid =
-        `remote-${remoteNum}` as import("../../state/types/servers.js").ServerId;
-      state.servers[sid] = { id: sid, kind: "remote", ice: [], root: [] };
-      if (card.type === "ice") {
-        state.servers[sid].ice.push(cardId);
-        card.zone = `server:${sid}:ice`;
-      } else {
-        state.servers[sid].root.push(cardId);
-        card.zone = `server:${sid}:root`;
-      }
+      const sid = createRemoteServer(state).id;
+      moveCard(
+        state,
+        cardId,
+        card.type === "ice" ? `server:${sid}:ice` : `server:${sid}:root`,
+      );
       if (doRez) {
         card.rezzed = true;
         card.faceup = true;
@@ -746,14 +733,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
     case "install_priority_construction_resolve": {
       let serverId = action.serverId as ServerId | "__new_remote__";
       if (serverId === "__new_remote__") {
-        const remoteNum = state.nextRemoteNumber++;
-        serverId = `remote-${remoteNum}` as ServerId;
-        state.servers[serverId] = {
-          id: serverId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        serverId = createRemoteServer(state).id;
       }
       const server = state.servers[serverId];
       const iceId = action.iceId;
@@ -780,14 +760,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
     case "install_rez_resolve": {
       let serverId = action.serverId as ServerId | "__new_remote__";
       if (serverId === "__new_remote__") {
-        const remoteNum = state.nextRemoteNumber++;
-        serverId = `remote-${remoteNum}` as ServerId;
-        state.servers[serverId] = {
-          id: serverId,
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        serverId = createRemoteServer(state).id;
       }
       const server = state.servers[serverId];
       const cardId = action.cardId;
@@ -895,15 +868,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
           state.pendingDrawSetAside.cardIds.filter((id) => id !== agendaId);
       }
       const agenda = state.cards[agendaId]!;
-      let n = 1;
-      while (state.servers[`remote-${n}` as ServerId]) n += 1;
-      const serverId = `remote-${n}` as ServerId;
-      state.servers[serverId] = {
-        id: serverId,
-        kind: "remote",
-        ice: [],
-        root: [],
-      };
+      const serverId = createRemoteServer(state).id;
       state.corp.hand = state.corp.hand.filter((id) => id !== agendaId);
       agenda.zone = `server:${serverId}:root`;
       agenda.faceup = false;
@@ -922,17 +887,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
       if (!state.corp.hand.includes(id)) return { ok: true };
       const card = state.cards[id]!;
       if (iceInstallCapRefuses(state, card)) return { ok: true };
-      const serverId = nextRemoteId(state);
-      state.servers[serverId] = {
-        id: serverId,
-        kind: "remote",
-        root: [],
-        ice: [],
-      };
-      state.nextRemoteNumber = Math.max(
-        state.nextRemoteNumber,
-        Number(serverId.replace("remote-", "")) + 1,
-      );
+      const serverId = createRemoteServer(state).id;
       state.corp.hand = state.corp.hand.filter((x) => x !== id);
       if (card.type === "ice") {
         state.servers[serverId]!.ice.push(id);
@@ -1005,8 +960,8 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
       if (idx < 0) return { ok: true };
       state.corp.hand.splice(idx, 1);
       const card = state.cards[cardId]!;
-      const sid = `remote-${state.nextRemoteNumber++}` as ServerId;
-      state.servers[sid] = { id: sid, kind: "remote", ice: [], root: [cardId] };
+      const sid = createRemoteServer(state).id;
+      state.servers[sid]!.root.push(cardId);
       card.zone = `server:${sid}:root`;
       card.faceup = false;
       card.rezzed = false;
@@ -1102,15 +1057,7 @@ export function applyCorpInstallThenRezOrAdvanceKindsWhenSourceExists(
       const agenda = state.cards[agendaId];
       if (!agenda || agenda.type !== "agenda") return { ok: true };
       // Install into a new remote faceup and host Casting Call as condition.
-      let remoteIdx = 1;
-      while (state.servers[`remote-${remoteIdx}` as ServerId]) remoteIdx += 1;
-      const serverId = `remote-${remoteIdx}` as ServerId;
-      state.servers[serverId] = {
-        id: serverId,
-        kind: "remote",
-        ice: [],
-        root: [],
-      };
+      const serverId = createRemoteServer(state).id;
       state.corp.hand = state.corp.hand.filter((id) => id !== agendaId);
       agenda.zone = `server:${serverId}:root`;
       agenda.faceup = true;

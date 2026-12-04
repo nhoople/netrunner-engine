@@ -38,8 +38,9 @@ export function applyAddKinds(
         source.subtypes = [...merged];
       }
       removeCardFromCurrentZone(state, sourceId);
-      state.runner.scoreArea.push(sourceId);
-      source.zone = "runner:score";
+      // Leaving its host ends the host relationship (CR 1.13.12).
+      unhostCard(state, sourceId);
+      moveCard(state, sourceId, "runner:score");
       source.faceup = true;
       source.rezzed = true;
       source.convertedInto = "agenda";

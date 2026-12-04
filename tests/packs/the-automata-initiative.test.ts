@@ -45,7 +45,7 @@ import {
 import { noteCorpActionType } from "../../src/state/turnAndActions/corpActionHooks.js";
 import type { ApplyResult } from "../../src/state/types/actions.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
-import { putCard } from "../helpers/setup.js";
+import { putCard, newRemote } from "../helpers/setup.js";
 
 describe("the-automata-initiative", () => {
   describe("tai-b1001-umbrella-pichacao-cybersand-urban", () => {
@@ -154,12 +154,7 @@ describe("the-automata-initiative", () => {
         sand.rezzed = true;
         s.cards["sand-1"] = sand;
         if (!s.servers["remote-1"]) {
-          s.servers["remote-1"] = {
-            id: "remote-1",
-            kind: "remote",
-            ice: [],
-            root: [],
-          };
+          newRemote(s, "remote-1");
           s.nextRemoteNumber = Math.max(s.nextRemoteNumber, 2);
         }
         s.servers["remote-1"].root.push("sand-1");
@@ -574,12 +569,7 @@ describe("the-automata-initiative", () => {
         Object.assign(fc, { ...frontIr, rezzed: true, faceup: true });
         s.servers.archives.root.push(fc.id);
         s.cards[fc.id] = fc;
-        s.servers["remote-1"] = {
-          id: "remote-1",
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, "remote-1");
         expect(isRunTargetAllowed(s, "remote-1")).toBe(false);
         expect(isRunTargetAllowed(s, "hq")).toBe(true);
       });
@@ -1235,12 +1225,7 @@ describe("the-automata-initiative", () => {
 
       it("host_server_unprotected_by_ice cond and Federal arrange", () => {
         let s = createInitialState();
-        s.servers["remote-1"] = {
-          id: "remote-1",
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, "remote-1");
         const asset = instantiateCard(
           "hedge-fund",
           "fed-1",
@@ -1287,12 +1272,7 @@ describe("the-automata-initiative", () => {
 
       it("wageWorkersTrackActions gains click on third action of a type", () => {
         const s = createInitialState();
-        s.servers["remote-1"] = {
-          id: "remote-1",
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, "remote-1");
         const wage = instantiateCard(
           "hedge-fund",
           "wage-1",
@@ -2340,18 +2320,8 @@ describe("the-automata-initiative", () => {
         id.maxRemoteServers = 2;
         s.corp.identityId = "corp-id";
         s.cards["corp-id"] = id;
-        s.servers["remote-1"] = {
-          id: "remote-1",
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
-        s.servers["remote-2"] = {
-          id: "remote-2",
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(s, "remote-1");
+        newRemote(s, "remote-2");
         s.nextRemoteNumber = 3;
         const ice = instantiateCard("ice-wall", "ice-new", "corp:hq");
         s.cards["ice-new"] = ice;

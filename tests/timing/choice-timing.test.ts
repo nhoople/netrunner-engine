@@ -33,6 +33,7 @@ import type {
   PaidAbilityWindow,
 } from "../../src/state/types/abilities.js";
 import type { ServerId } from "../../src/state/types/servers.js";
+import { newRemote } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -1296,12 +1297,7 @@ describe("later turn steps", () => {
         (id) => id !== scoring.cardId,
       );
       if (!scoring.state.servers["remote-1"]) {
-        scoring.state.servers["remote-1"] = {
-          id: "remote-1",
-          kind: "remote",
-          ice: [],
-          root: [],
-        };
+        newRemote(scoring.state, "remote-1");
       }
       scoring.state.servers["remote-1"].root.push(scoring.cardId);
       agenda.zone = "server:remote-1:root";

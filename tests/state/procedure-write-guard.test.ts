@@ -103,6 +103,11 @@ const ALLOWLIST: Array<{
     why: "the trash helper (area 1)",
   },
   {
+    path: "src/state/install/installCorp.ts",
+    properties: ALL_BUT_LOCATION,
+    why: "the Corp install procedure (area 5): a card installs unrezzed (CR 8.5.2), and install and rez (CR 8.5.15)",
+  },
+  {
     path: "src/state/swap/swap.ts",
     properties: ALL_BUT_LOCATION,
     why: "the swap helper (area 3): a swapped card enters unrezzed (CR 8.8.4a)",
@@ -110,7 +115,7 @@ const ALLOWLIST: Array<{
   {
     path: "src/state/uninstallAndPosition/runPosition.ts",
     properties: ["position", "attackedServerId"],
-    why: "setRunnerPosition / noteIceUninstalled / addOutermostIce (CR 6.2.4, 6.2.6)",
+    why: "setRunnerPosition / noteIceUninstalled / addOutermostIce / addIceAt (CR 6.2.4, 6.2.6)",
   },
 ];
 

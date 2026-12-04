@@ -8,14 +8,12 @@
  * cannot be used installs nothing (CR 8.5.14).
  */
 import {
-  installCorp,
+  installCorpCard,
   likeCardsAtDestination,
-} from "../../actions/installCorp.js";
+} from "../../state/install/installCorp.js";
 import { occurCheckpoint } from "../../legality/checkpoints.js";
-import { fireOnRez } from "../../state/triggers/cardLifecycleHooks.js";
 import { cloneState, log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { revealCards } from "../../state/visibility/reveal.js";
 import { serverName } from "../../state/visibility/seatVisibility.js";
 import type { GameState } from "../../state/types/game.js";
 import type { InstallDestination } from "../../state/types/actions.js";
@@ -87,13 +85,13 @@ function corpAbilityInstallDestinations(
   }> = [];
   const works = (serverId: string, trashFirstIds: string[]): boolean => {
     const trial = cloneState(state);
-    return installCorp(
+    return installCorpCard(
       trial,
       action.cardId,
       destinationFor(trial, action.cardId, serverId),
       {
         byAbility: true,
-        ignoreInstallCost: action.ignoreInstallCost,
+        costMode: action.ignoreInstallCost ? "ignore" : "pay",
         trashFirstIds,
       },
     ).ok;
@@ -109,7 +107,6 @@ function corpAbilityInstallDestinations(
   return out;
 }
 
-/** Rez an installed card, ignoring all costs (CR 8.5.15). */
 /** Whether an ability could install this Corp card anywhere right now. */
 export function corpCanInstallByAbility(
   state: GameState,
@@ -121,104 +118,6 @@ export function corpCanInstallByAbility(
       cardId,
     }).length > 0
   );
-}
-
-export function rezInstalledIgnoringCosts(
-  state: GameState,
-  cardId: string,
-): void {
-  const card = state.cards[cardId];
-  if (!card || !card.zone.startsWith("server:") || card.type === "agenda")
-    return;
-  card.rezzed = true;
-  card.faceup = true;
-  if ((card.hostedCreditsOnInstall ?? 0) > 0) {
-    card.hostedCredits = card.hostedCreditsOnInstall;
-  }
-  if ((card.recurringCreditsMax ?? 0) > 0) {
-    card.recurringCredits = card.recurringCreditsMax;
-  }
-  if ((card.badPublicityCountersOnRez ?? 0) > 0) {
-    card.badPublicityCounters = card.badPublicityCountersOnRez;
-  }
-  log(
-    state,
-    `Rez ${card.title}, ignoring costs (CR ${CR.installAndRez.number}).`,
-  );
-  fireOnRez(state, cardId);
-}
-
-/**
- * The rez half of "install and rez". An agenda cannot be rezzed, and the
- * Corp need not pay an additional cost to rez (CR 1.16.4c); in both cases
- * the installed card is revealed instead (CR 8.5.13d).
- */
-function rezAfterInstall(
-  state: GameState,
-  sourceId: string,
-  cardId: string,
-): void {
-  const card = state.cards[cardId];
-  if (!card || !card.zone.startsWith("server:")) return;
-  if (card.type === "agenda") {
-    revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
-    return;
-  }
-  const hasAdditionalCost =
-    Boolean(card.rezAdditionalCostForfeitAgenda) ||
-    Boolean(card.rezAdditionalCostDerezSubtype) ||
-    Boolean(card.rezAdditionalCost);
-  if (!hasAdditionalCost) {
-    rezInstalledIgnoringCosts(state, cardId);
-    return;
-  }
-  const agendas = card.rezAdditionalCostForfeitAgenda
-    ? state.corp.scoreArea.filter((id) => !state.cards[id]?.cannotForfeit)
-    : [];
-  const reveal: Effect = {
-    op: "do",
-    action: { kind: "reveal_installed_to_verify", cardId, forRez: true },
-  };
-  if (agendas.length === 0 || state.pendingChoice) {
-    // The additional cost is not paid, so the card is not rezzed.
-    revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
-    return;
-  }
-  openPendingChoose(state, {
-    sourceId,
-    chooser: "corp",
-    options: [
-      ...agendas.map((agendaId) => ({
-        id: `install-rez-forfeit:${agendaId}`,
-        label: `Forfeit ${state.cards[agendaId]!.title} to rez ${card.title}`,
-        effect: {
-          op: "seq" as const,
-          effects: [
-            {
-              op: "do" as const,
-              action: {
-                kind: "forfeit_scored_agenda" as const,
-                cardId: agendaId,
-              },
-            },
-            {
-              op: "do" as const,
-              action: {
-                kind: "rez_installed_card_ignoring_costs" as const,
-                cardId,
-              },
-            },
-          ],
-        },
-      })),
-      {
-        id: "install-rez-decline",
-        label: `Do not pay the additional cost to rez ${card.title}`,
-        effect: reveal,
-      },
-    ],
-    logLine: `${card.title} has an additional cost to rez; the Corp may decline it (CR ${CR.mustNotForceAdditionalCost.number}).`,
-  });
 }
 
 /**
@@ -314,14 +213,16 @@ export function applyInstallCorpCard(
     state.timing.structure === "breach" &&
     state.run?.attackedServerId === action.serverId &&
     card.type !== "ice";
-  const result = installCorp(
+  const result = installCorpCard(
     state,
     action.cardId,
     destinationFor(state, action.cardId, action.serverId),
     {
       byAbility: true,
-      ignoreInstallCost: action.ignoreInstallCost,
+      costMode: action.ignoreInstallCost ? "ignore" : "pay",
       trashFirstIds: action.cardIds ?? [],
+      rezAfter: Boolean(action.rez),
+      sourceCardId: sourceId,
     },
   );
   if (!result.ok) {
@@ -329,7 +230,6 @@ export function applyInstallCorpCard(
     return { ok: true };
   }
   state.turn.lastInstalledFromEffectId = action.cardId;
-  if (action.rez) rezAfterInstall(state, sourceId, action.cardId);
   if (attackedRoot) {
     log(
       state,

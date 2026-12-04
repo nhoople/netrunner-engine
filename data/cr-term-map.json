@@ -2140,8 +2140,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "createRemote",
-        "nextRemoteId"
+        "createRemoteServer"
       ],
       "aliasesBanned": [],
       "notes": "",

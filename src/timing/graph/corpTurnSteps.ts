@@ -1,4 +1,5 @@
 /** The Corp's turn (CR 11.2): draw phase, action phase, discard phase; part of STEPS in timing/graph.ts. */
+import { isCardActive } from "../../state/continuous/active.js";
 import { trashFlameOutHostedPrograms } from "../../state/cardFlags/staticFlags.js";
 import { beginCorpTurnFlags } from "../../state/turnAndActions/turn.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
@@ -42,9 +43,11 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
       onResolve: (s) => {
         beginCorpTurnFlags(s);
         let allotted = 3;
+        // Only an active card gives clicks (CR 1.8.3a): an installed rezzed
+        // card or a scored agenda, not Director Haas the Runner added to
+        // their score area (CR 1.8.4a).
         for (const card of Object.values(s.cards)) {
-          if (!card.rezzed) continue;
-          if (card.side !== "corp") continue;
+          if (card.side !== "corp" || !isCardActive(s, card.id)) continue;
           if (abilitiesSuppressed(s, card.id)) continue;
           allotted += card.allottedClicksBonus ?? 0;
         }

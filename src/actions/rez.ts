@@ -60,6 +60,7 @@ import {
   fireDagAfterCorpRez,
 } from "../effects/rez/rezKinds.js";
 import { fireSiAfterCorpRezOrPlay } from "../effects/keywordsAndCredits/keywordAndCreditKinds.js";
+import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -683,15 +684,15 @@ export function rezAsset(state: GameState, cardId: string): ApplyResult {
       [CR.rezProcedure],
     );
   }
-  const inRoot = Object.values(state.servers).some((srv) =>
-    srv.root.includes(cardId),
-  );
-  if (!inRoot) {
+  // A card installed onto a root card is in that root (CR 8.5.1a, 1.13.12).
+  const inRootOf = (srv: { root: readonly string[] }) =>
+    withCorpCardsInstalledOnThem(state, srv.root).includes(cardId);
+  if (!Object.values(state.servers).some(inRootOf)) {
     return fail("Card is not installed in a server root.", [CR.rezProcedure]);
   }
   if (paw === "approach_server_paw") {
     const sid = state.run?.attackedServerId;
-    if (!sid || !state.servers[sid].root.includes(cardId)) {
+    if (!sid || !inRootOf(state.servers[sid])) {
       return fail("Only upgrades on the attacked server may be rezzed here.", [
         CR.rezProcedure,
       ]);

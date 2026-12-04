@@ -31,6 +31,23 @@ interface MoveCardEvent {
   to: ZoneId;
 }
 
+/**
+ * A Corp card was installed (`installCorpCard`, CR 8.5.16). Where it came
+ * from, and any new remote's creation, show in the `move_card` before it.
+ */
+interface InstallCardEvent {
+  kind: "install_card";
+  card: string;
+  /** The server it is in the root of or protects, or null on a host. */
+  server: ServerId | null;
+  /** The card it is installed onto (CR 8.5.1a), or null. */
+  host: string | null;
+  /** The install created this remote server (CR 8.5.16e). */
+  newServer: boolean;
+  /** The install cost paid (CR 8.5.11), 0 when ignored. */
+  cost: number;
+}
+
 /** A card was hosted on another (`hostCard`, CR 1.13.1). */
 interface HostCardEvent {
   kind: "host_card";
@@ -214,6 +231,7 @@ export type RunOutcome = "successful" | "unsuccessful" | "neither";
 
 export type GameEvent =
   | MoveCardEvent
+  | InstallCardEvent
   | HostCardEvent
   | UnhostCardEvent
   | TrashCardEvent

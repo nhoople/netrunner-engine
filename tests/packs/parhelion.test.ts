@@ -1,7 +1,7 @@
 /**
  * parhelion play tests.
  */
-import { putCard } from "../helpers/setup.js";
+import { putCard, newRemote } from "../helpers/setup.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import { canSeeCard } from "../../src/state/visibility/seatVisibility.js";
@@ -65,7 +65,7 @@ describe("parhelion", () => {
       advancementCounters: number,
     ) {
       const remote = "remote-1" as ServerId;
-      s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+      newRemote(s, remote);
       const agenda = instantiateCard(
         defId,
         instanceId,
@@ -1312,7 +1312,7 @@ describe("parhelion", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const card = instantiateCard(
           "mr-hendrik",
           "hendrik-1",
@@ -1356,7 +1356,7 @@ describe("parhelion", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const card = instantiateCard(
           "mr-hendrik",
           "hendrik-2",
@@ -1417,7 +1417,7 @@ describe("parhelion", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const card = instantiateCard(
           "nightmare-archive",
           "na-1",
@@ -1445,7 +1445,7 @@ describe("parhelion", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const card = instantiateCard(
           "nightmare-archive",
           "na-2",
@@ -2187,12 +2187,7 @@ describe("parhelion", () => {
         keeling.unsupported = [];
         s.cards["keel-1"] = keeling;
         if (!s.servers["remote-1"]) {
-          s.servers["remote-1"] = {
-            id: "remote-1",
-            kind: "remote",
-            ice: [],
-            root: [],
-          };
+          newRemote(s, "remote-1");
           s.nextRemoteNumber = Math.max(s.nextRemoteNumber, 2);
         }
         s.servers["remote-1"].root = ["keel-1"];
@@ -3701,7 +3696,7 @@ describe("parhelion", () => {
         s.runner.installed = ["nan-2"];
         // Score a synthetic agenda via host path: place agenda and score
         const remote = "remote-1" as ServerId;
-        s.servers[remote] = { id: remote, kind: "remote", ice: [], root: [] };
+        newRemote(s, remote);
         const ag = instantiateCard(
           "offworld-office",
           "ag-1",

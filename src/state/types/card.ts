@@ -797,6 +797,15 @@ export interface CardInstance
   caissaAdvanceOnSuccessfulRun?: boolean;
   /** Ice instance this card is hosted on (trojans). */
   hostId?: string;
+  /**
+   * A Corp card installed onto its host (CR 8.5.1a, 8.5.16b): Awakening
+   * Center's bioroid ice, Full Immersion RecStudio's assets and agendas.
+   * The Corp has no rig, so such a card is in `hosted:<hostId>`, like a card
+   * hosted without being installed (CR 1.13.2a); this mark tells the two
+   * apart (CR 1.13.2). Only `hostingAndTrash/host.ts` writes it
+   * (`installOnHost`, cleared by `unhostCard`); `isInstalled` reads it.
+   */
+  installedOnHost?: boolean;
   /** While hosted on ice, modify host ice strength (Monkeywrench). */
   hostStrengthModifier?: number;
   /**

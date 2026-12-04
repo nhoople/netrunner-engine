@@ -99,7 +99,17 @@ export type InstallPrimitive =
       trashFirst?: boolean;
       cardIds?: string[];
     }
-  | { kind: "install_ice_inward_free"; cardId?: string }
+  /**
+   * Brân 1.0: install 1 ice from HQ or Archives directly inward from this
+   * ice, ignoring all costs. `trashFirst` asks which ice protecting the
+   * server to trash first (CR 8.5.6b); `cardIds` are the ones chosen.
+   */
+  | {
+      kind: "install_ice_inward_free";
+      cardId?: string;
+      trashFirst?: boolean;
+      cardIds?: string[];
+    }
   /**
    * Howler: install and rez a bioroid ice from HQ or Archives, inward of
    * source, ignoring all costs; trash Howler and derez it at run end.

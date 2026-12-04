@@ -29,6 +29,7 @@ import type { GameState } from "../../src/state/types/game.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { newRemote } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -259,12 +260,7 @@ describe("CR examples, chapter 1", () => {
     s.cards["iw-1"] = ice;
     s.corp.discardPile = ["vf-1"];
     s.corp.hand = ["iw-1"];
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-1");
     s.corp.clicks = 1;
     s.activeSide = "corp";
     s.timingKey = "corp.takeAction";
@@ -781,12 +777,7 @@ describe("CR examples, chapter 1", () => {
     agenda.faceup = true;
     s.cards["nbt-1"] = agenda;
     s.runner.scoreArea = ["nbt-1"];
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [],
-    };
+    newRemote(s, "remote-1");
     const installed = evalEffect(
       { state: s, sourceId: "ip" },
       fx.do({
