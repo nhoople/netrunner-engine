@@ -378,7 +378,11 @@ describe("CR examples, chapter 8", () => {
       (st) => st.pendingChoice != null || st.timingKey === "run.encounterPaw",
     );
     if (s.pendingChoice) {
-      s = must(s, { type: "choose_option", optionId: "bran:in-1" });
+      s = must(s, { type: "choose_option", optionId: "choose-card:in-1" });
+      s = must(s, {
+        type: "choose_option",
+        optionId: `install-dest:${serverId}`,
+      });
     }
     s = must(s, { type: "break_bioroid_subroutine", subIndex: 2 });
     s = passUntil(
@@ -387,7 +391,11 @@ describe("CR examples, chapter 8", () => {
         st.pendingChoice != null || st.servers[serverId]!.ice.includes("in-1"),
     );
     if (s.pendingChoice) {
-      s = must(s, { type: "choose_option", optionId: "bran:in-1" });
+      s = must(s, { type: "choose_option", optionId: "choose-card:in-1" });
+      s = must(s, {
+        type: "choose_option",
+        optionId: `install-dest:${serverId}`,
+      });
     }
     s = passUntil(s, (st) => st.servers[serverId]!.ice.includes("in-1"));
     expect(s.cards["in-1"]?.faceup).toBe(false);
@@ -569,7 +577,7 @@ describe("CR examples, chapter 8", () => {
     expect(
       s.log.some((line) =>
         line.includes(
-          "Install ice inward — source not protecting attacked server.",
+          "Install ice inward — the source ice protects no server.",
         ),
       ),
     ).toBe(true);

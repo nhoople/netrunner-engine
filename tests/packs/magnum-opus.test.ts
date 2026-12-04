@@ -243,14 +243,9 @@ describe("magnum-opus", () => {
         );
         expect(r.ok).toBe(true);
         expect(s.pendingChoice).not.toBeNull();
-        s = must(s, {
-          type: "choose_option",
-          optionId: "mo-ice:hq:iw-t",
-        });
-        expect(s.pendingChoice).not.toBeNull();
-        s = must(s, { type: "choose_option", optionId: "mo-server:hq" });
-        expect(s.pendingChoice).not.toBeNull();
-        s = must(s, { type: "choose_option", optionId: "mo-pos:0" });
+        // The only ice is picked; the Corp declares the server (CR 8.5.16b).
+        // HQ has no ice, so there is one position.
+        s = must(s, { type: "choose_option", optionId: "install-dest:hq" });
         expect(s.servers.hq.ice).toContain("iw-t");
         expect(s.corp.hand).not.toContain("iw-t");
       });

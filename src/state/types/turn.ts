@@ -767,7 +767,7 @@ export interface TurnBookkeeping {
   /** Down the White Nile — Kabonesa Wu programs to RFG at turn end. */
   dtwnKabonesaTrackedInstallIds?: string[];
   /** Down the White Nile — Jua: Runner cannot install remainder of turn. */
-  dtwnRunnerCannotInstall?: boolean;
+  runnerCannotInstallThisTurn?: boolean;
   /** Down the White Nile — RNG Key first HQ/R&D success fired this turn. */
   dtwnFirstSuccessfulHqOrRdFired?: boolean;
   /** Council of the Crest — Marathon forbidden servers this turn. */

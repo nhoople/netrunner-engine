@@ -377,8 +377,8 @@ describe("Howler", () => {
     toHand(s, "corp", "eli-1-0", "eli-1");
     successfulRun(s, "hq" as ServerId);
     evalAs(s, "how-1", fx.do({ kind: "may_install_rez_bioroid_inward" }));
-    expect(optionIds(s)).toEqual(["howler:eli-1", "decline"]);
-    choose(s, "decline");
+    expect(optionIds(s)).toEqual(["choose-card:eli-1", "choose-cards-done"]);
+    choose(s, "choose-cards-done");
     expect(s.corp.hand).toContain("eli-1");
   });
 });

@@ -992,7 +992,7 @@ describe("CR examples, chapter 1", () => {
   });
 
   it("finds the ice Howler installed while that ice is still installed (CR 1.15.4.ex1)", () => {
-    const s = createInitialState();
+    let s = createInitialState();
     const howler = instantiateCard("howler", "howler-1", "server:remote-1:ice");
     howler.rezzed = true;
     howler.faceup = true;
@@ -1026,13 +1026,13 @@ describe("CR examples, chapter 1", () => {
       { state: s, sourceId: "howler-1" },
       fx.do({ kind: "may_install_rez_bioroid_inward" }),
     );
-    // "You may install": the Corp chooses the ice, or declines (CR 9.6.9).
-    const install = s.pendingChoice?.options.find(
-      (o) => o.id === "howler:eli-1",
-    );
-    expect(s.pendingChoice?.options.map((o) => o.id)).toContain("decline");
-    s.pendingChoice = null;
-    evalEffect({ state: s, sourceId: "howler-1" }, install!.effect);
+    // "You may install": the Corp chooses the ice, or none (CR 9.6.9).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "choose-card:eli-1",
+      "choose-cards-done",
+    ]);
+    s = must(s, { type: "choose_option", optionId: "choose-card:eli-1" });
+    s = must(s, { type: "choose_option", optionId: "install-dest:remote-1" });
     expect(s.cards["eli-1"]?.rezzed).toBe(true);
     expect(s.servers["remote-1"]?.ice).toContain("eli-1");
     enterStep(s, "run.ends");

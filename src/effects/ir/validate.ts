@@ -1267,19 +1267,6 @@ export function validateEffectTree(
           return `${path}.action.remaining: must be a non-negative number`;
         }
       }
-      if (action.kind === "choose_remote") {
-        if (typeof action.remaining !== "number" || action.remaining < 0) {
-          return `${path}.action.remaining: must be a non-negative number`;
-        }
-      }
-      if (action.kind === "install_continue") {
-        if (typeof action.remaining !== "number" || action.remaining < 0) {
-          return `${path}.action.remaining: must be a non-negative number`;
-        }
-        if (typeof action.serverId !== "string" || !action.serverId) {
-          return `${path}.action.serverId: required string`;
-        }
-      }
       if (action.kind === "search_stack_subtype_may_install") {
         if (typeof action.subtype !== "string" || !action.subtype.trim()) {
           return `${path}.action.subtype: must be a non-empty string`;

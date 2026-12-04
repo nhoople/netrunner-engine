@@ -6,8 +6,6 @@ import { openCardName } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
-import { corpInstallCost } from "../../state/keywordsAndCredits/costs.js";
-import { creditsAvailableForInstall } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { addBreakerStrengthBoostThisTurn } from "../../state/continuous/lingeringEffects.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -671,69 +669,6 @@ export function applyChooseKinds(
           },
         })),
         logLine: `${source.title} — choose sentry, code gate, or barrier until derezzed.`,
-      });
-      return { ok: true };
-    }
-
-    case "choose_remote": {
-      const remaining = Math.max(0, action.remaining);
-      if (remaining <= 0) return { ok: true };
-      const installable = state.corp.hand.filter((id) => {
-        const t = state.cards[id]?.type;
-        if (t !== "agenda" && t !== "asset" && t !== "upgrade" && t !== "ice") {
-          return false;
-        }
-        return (
-          creditsAvailableForInstall(state, "corp") >=
-          corpInstallCost(state.cards[id]!, 0)
-        );
-      });
-      if (installable.length === 0) {
-        log(state, `${source.title} — no affordable HQ cards to install.`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "done-fast-break",
-          label: "Done (no installs)",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const server of Object.values(state.servers)) {
-        if (server.kind !== "remote") continue;
-        options.push({
-          id: `fb-remote:${server.id}`,
-          label: `Install into/protecting ${server.id}`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "install_continue",
-              remaining,
-              serverId: server.id,
-            },
-          },
-        });
-      }
-      options.push({
-        id: "fb-remote:new",
-        label: "Install into/protecting a new remote",
-        effect: {
-          op: "do",
-          action: {
-            kind: "install_continue",
-            remaining,
-            serverId: "__new_remote__",
-          },
-        },
-      });
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — choose a single remote for up to ${remaining} install(s).`,
       });
       return { ok: true };
     }

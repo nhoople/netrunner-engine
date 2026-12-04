@@ -297,7 +297,17 @@ describe("core", () => {
         expect((s.pendingChoice as GameState["pendingChoice"])?.chooser).toBe(
           "corp",
         );
-        expect(s.turn.rdLookedCards).toContain("ice-look");
+        // The looked-at cards stay on top of R&D; the first ice is offered.
+        expect(s.corp.deck.slice(0, 3)).toEqual([
+          "ice-look",
+          "op-look",
+          "ice2-look",
+        ]);
+        expect(
+          (s.pendingChoice as GameState["pendingChoice"])?.options.map(
+            (o) => o.id,
+          ),
+        ).toEqual(["abt-install:ice-look", "abt-skip:ice-look"]);
       });
 
       it("Sacrificial Construct opens trash interrupt (prevent × trash smoke)", () => {

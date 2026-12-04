@@ -524,7 +524,11 @@ describe("CR examples, chapter 6", () => {
       (st) => st.pendingChoice != null || st.timingKey === "run.encounterPaw",
     );
     if (s.pendingChoice) {
-      s = must(s, { type: "choose_option", optionId: "bran:in-1" });
+      s = must(s, { type: "choose_option", optionId: "choose-card:in-1" });
+      s = must(s, {
+        type: "choose_option",
+        optionId: `install-dest:${serverId}`,
+      });
     }
     s = must(s, { type: "break_bioroid_subroutine", subIndex: 2 });
     s = passUntil(
@@ -534,7 +538,11 @@ describe("CR examples, chapter 6", () => {
         (st.servers[serverId]!.ice.includes("in-1") && approached(st, "in-1")),
     );
     if (s.pendingChoice) {
-      s = must(s, { type: "choose_option", optionId: "bran:in-1" });
+      s = must(s, { type: "choose_option", optionId: "choose-card:in-1" });
+      s = must(s, {
+        type: "choose_option",
+        optionId: `install-dest:${serverId}`,
+      });
     }
     s = passUntil(
       s,

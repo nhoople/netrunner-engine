@@ -169,7 +169,8 @@ export const drivers: Record<string, Driver> = {
     // find nothing; the case has it find the copy).
     s = through(s, atAction, [
       "abt-look",
-      `abt-ice:${top}:hq`,
+      `abt-install:${top}`,
+      "install-dest:hq",
       "search",
       "choose-card:",
     ]);
@@ -632,7 +633,7 @@ export const drivers: Record<string, Driver> = {
     const b = new Board(r, "runner", 5);
     b.ice("howler", "hq");
     const [eli] = b.hq("eli-1-0", "hedge-fund");
-    let s = through(run(b.s, "hq"), passedIce, [eli!]);
+    let s = through(run(b.s, "hq"), passedIce, [eli!, "install-dest:"]);
     r.snap("howler", s);
     s = toAction(through(s, runOver));
     r.snap("run-ends", s);

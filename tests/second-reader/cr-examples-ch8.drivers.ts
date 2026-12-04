@@ -276,7 +276,7 @@ export const drivers: Record<string, Driver> = {
     s = must(s, { type: "break_bioroid_subroutine", subIndex: 1 });
     s = must(s, { type: "break_bioroid_subroutine", subIndex: 2 });
     s = must(s, { type: "pass_window" });
-    s = through(s, passedIce, [wall!]);
+    s = through(s, passedIce, [wall!, "install-dest:"]);
     r.fact("revealed(Wall of Static)", revealed(s, "Wall of Static"));
     r.snap("bran", s);
   },

@@ -1192,12 +1192,6 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
-      if (next.activeSide === "runner" && next.turn.dtwnRunnerCannotInstall) {
-        return fail(
-          "Runner cannot install cards for the remainder of the turn (Jua).",
-          [CR.runnerBasicInstall],
-        );
-      }
       const bad = spendActionClicks(next, "basic_install");
       if (bad) return bad;
       if (next.activeSide === "runner" && action.trashGripForDiscountCardId) {

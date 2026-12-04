@@ -510,7 +510,19 @@ export function applyBreakKinds(
         op: "seq",
         effects: [
           { op: "do", action: { kind: "draw_up_to", side: "corp", amount: x } },
-          { op: "do", action: { kind: "choose_remote", remaining: x } },
+          // "Install up to X cards in the root of and/or protecting a
+          // single remote server": one at a time through the install
+          // procedure, each in the server the first one went to
+          // (CR 8.5.5, 8.5.16).
+          {
+            op: "do",
+            action: {
+              kind: "install_corp_card",
+              count: x,
+              serverKind: "remote",
+              oneServer: true,
+            },
+          },
         ],
       });
     }

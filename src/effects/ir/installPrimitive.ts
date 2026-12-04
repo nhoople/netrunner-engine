@@ -195,6 +195,34 @@ export type InstallPrimitive =
        * not, add it to HQ" (Off the Books), or back into R&D, shuffled.
        */
       ifNotInstalled?: "add_to_hq" | "shuffle_into_rd";
+      /**
+       * "Directly inward from this ice" (Brân 1.0, Bloom, Howler): the
+       * source ice's server, directly inward of it (CR 8.5.2d).
+       */
+      inwardOfSource?: boolean;
+      /**
+       * Ice at a position protecting the server, counted from the
+       * outermost (0): "in the innermost position" (Mti Mwekundu), "in the
+       * same position as the ice that was trashed" (Mutate). Set by the
+       * engine once the Corp picks a position for `anyPosition`.
+       */
+      icePosition?: number | "innermost";
+      /**
+       * "In any position protecting a server" (Timely Public Release): the
+       * Corp picks the position with the server (CR 8.5.16b).
+       */
+      anyPosition?: boolean;
+      /**
+       * Howler: "When this run ends, if you installed a piece of ice this
+       * way, trash this ice and derez the ice you installed."
+       */
+      thenTrashSourceAndDerezAtRunEnd?: boolean;
+      /**
+       * Mti Mwekundu: "The Runner moves to that ice and approaches it. If
+       * this is not the first time they have approached ice this run, they
+       * may jack out."
+       */
+      thenRunnerApproachesIt?: boolean;
       trashFirst?: boolean;
       /**
        * Set by the engine: the card the Corp picked (before `cardId` is

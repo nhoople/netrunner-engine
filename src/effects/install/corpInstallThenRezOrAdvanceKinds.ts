@@ -5,7 +5,7 @@
  */
 import { createRemoteServer } from "../../state/install/installCorp.js";
 import { moveCard } from "../../state/zones.js";
-import { iceInstallCapRefuses } from "../../state/cardFlags/staticFlags.js";
+import { serverIdForIce } from "../../cards/stubs.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import {
   type EffectCtx,
@@ -53,94 +53,31 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
   const source = state.cards[sourceId];
   switch (action.kind) {
     case "may_install_rez_bioroid_inward": {
-      if (!state.run || source.type !== "ice") {
-        log(state, `Howler — not during encounter of ice.`);
+      // Howler: "You may install and rez 1 piece of bioroid ice from HQ or
+      // Archives directly inward from this ice, ignoring all costs. When
+      // this run ends, if you installed a piece of ice this way, trash this
+      // ice and derez the ice you installed." The install and rez are the
+      // install procedure's (CR 8.5.15, 8.5.16).
+      const here = serverIdForIce(state, sourceId);
+      if (!state.run || source.type !== "ice" || !here) {
+        log(state, `Howler — the source ice protects no server.`);
         return { ok: true };
       }
-      const candidates = [...state.corp.hand, ...state.corp.discardPile].filter(
-        (id) => {
-          const c = state.cards[id];
-          return (
-            c && c.type === "ice" && (c.subtypes ?? []).includes("bioroid")
-          );
+      return evalEffect(ctx, {
+        op: "do",
+        action: {
+          kind: "install_corp_card",
+          from: ["hq", "archives"],
+          cardTypes: ["ice"],
+          subtype: "bioroid",
+          onlyServerId: here,
+          inwardOfSource: true,
+          ignoreAllCosts: true,
+          rez: true,
+          rezIgnoringAllCosts: true,
+          thenTrashSourceAndDerezAtRunEnd: true,
         },
-      );
-      if (candidates.length === 0) {
-        log(state, `Howler — no bioroid ice in HQ/Archives.`);
-        return { ok: true };
-      }
-      const serverId = state.run.attackedServerId;
-      const server = state.servers[serverId];
-      const pos = server.ice.indexOf(sourceId);
-      if (pos < 0) {
-        log(state, `Howler — source not protecting attacked server.`);
-        return { ok: true };
-      }
-      // "You may install and rez": the Corp may decline, even with one
-      // candidate (CR 9.6.9).
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          ...candidates.map((id) => ({
-            id: `howler:${id}`,
-            label: `Install and rez ${state.cards[id]!.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_rez_chosen" as const,
-                cardId: id,
-              },
-            },
-          })),
-          {
-            id: "decline",
-            label: "Decline",
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "gain_credits" as const,
-                side: "corp" as const,
-                amount: 0,
-              },
-            },
-          },
-        ],
-        logLine: `Howler — choose a bioroid ice to install and rez.`,
       });
-      return { ok: true };
-    }
-
-    case "install_rez_chosen": {
-      if (!state.run || source.type !== "ice") return { ok: true };
-      const id = action.cardId;
-      const card = state.cards[id];
-      if (!card) return { ok: true };
-      const serverId = state.run.attackedServerId;
-      const server = state.servers[serverId];
-      const pos = server.ice.indexOf(sourceId);
-      if (pos < 0) return { ok: true };
-      if (iceInstallCapRefuses(state, card)) return { ok: true };
-      const fromHq = state.corp.hand.includes(id);
-      if (fromHq) {
-        state.corp.hand = state.corp.hand.filter((cid) => cid !== id);
-      } else {
-        state.corp.discardPile = state.corp.discardPile.filter(
-          (cid) => cid !== id,
-        );
-      }
-      server.ice.splice(pos + 1, 0, id);
-      card.zone = `server:${serverId}:ice`;
-      card.rezzed = true;
-      card.faceup = true;
-      card.advancementCounters = card.advancementCounters ?? 0;
-      state.run.howlerId = sourceId;
-      state.run.howlerInstalledIceId = id;
-      log(
-        state,
-        `Install and rez ${card.title} inward of ${source.title} on ${serverId}, ignoring all costs (CR 1.16.5c).`,
-      );
-      return { ok: true };
     }
 
     case "install_and_rez_asset_or_upgrade_free": {

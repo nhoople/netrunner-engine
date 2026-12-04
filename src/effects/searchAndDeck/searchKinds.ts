@@ -2,7 +2,6 @@
  * Primitive kinds whose procedure is search.
  * The effect switch in eval.ts dispatches here.
  */
-import { createRemoteServer } from "../../state/install/installCorp.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -14,7 +13,6 @@ import {
 } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { noteInstalledThisTurn } from "../../state/install/programHardwareInstall.js";
 import {
   memoryLimit,
   usedMemory,
@@ -25,6 +23,7 @@ import { CR } from "../../timing/labels.js";
 import {
   corpCanInstallByAbility,
   DECLINE_INSTALL,
+  installFoundCorpCard,
 } from "../install/corpAbilityInstall.js";
 import {
   noteSearchConditionalAbilities,
@@ -40,11 +39,20 @@ import {
   shuffleRunnerStack,
 } from "../install/runnerInstall.js";
 
-import { fireOnInstall, fireHostRezStateTriggers, fireOnRez } from "../eval.js";
+import { fireOnInstall } from "../eval.js";
 import { random } from "../../state/rng.js";
 import { shuffleInPlace } from "../../state/rng.js";
 import { hostCard } from "../../state/hostingAndTrash/host.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
+
+/** Eminent Domain's scored install: "Install and rez that card, ignoring all costs." */
+const EMINENT_DOMAIN_INSTALL = {
+  ignoreAllCosts: true,
+  rez: true,
+  rezIgnoringAllCosts: true,
+  required: true,
+  ifNotInstalled: "shuffle_into_rd",
+} as const;
 
 export function applySearchKinds(
   ctx: EffectCtx,
@@ -1032,10 +1040,13 @@ export function applySearchKinds(
       ) {
         // "play or install it (paying all costs)": an installable card is
         // installed through the install procedure (CR 8.5.16).
-        return installFoundCard(ctx, pick, {
-          required: true,
-          ifNotInstalled: "add_to_hq",
-        });
+        return evalEffect(
+          ctx,
+          installFoundCorpCard(ctx, pick, {
+            required: true,
+            ifNotInstalled: "add_to_hq",
+          }),
+        );
       }
       return finishRdSearchToHq(ctx, found.slice(0, 1), { reveal: true });
     }
@@ -1250,12 +1261,15 @@ export function applySearchKinds(
       // Secure and Protect: "Install that ice protecting a central
       // server, paying 3¢ less."
       const offerInstall = (cardId: string): EvalResult =>
-        installFoundCard(ctx, cardId, {
-          serverKind: "central",
-          ...(discount > 0 ? { discount } : {}),
-          required: true,
-          ifNotInstalled: "shuffle_into_rd",
-        });
+        evalEffect(
+          ctx,
+          installFoundCorpCard(ctx, cardId, {
+            serverKind: "central",
+            ...(discount > 0 ? { discount } : {}),
+            required: true,
+            ifNotInstalled: "shuffle_into_rd",
+          }),
+        );
       if (iceIds.length === 1) return offerInstall(iceIds[0]!);
       openPendingChoose(state, {
         sourceId,
@@ -1285,12 +1299,15 @@ export function applySearchKinds(
         log(state, `Secure and Protect pick — invalid ice.`);
         return { ok: true };
       }
-      return installFoundCard(ctx, cardId, {
-        serverKind: "central",
-        ...(discount > 0 ? { discount } : {}),
-        required: true,
-        ifNotInstalled: "shuffle_into_rd",
-      });
+      return evalEffect(
+        ctx,
+        installFoundCorpCard(ctx, cardId, {
+          serverKind: "central",
+          ...(discount > 0 ? { discount } : {}),
+          required: true,
+          ifNotInstalled: "shuffle_into_rd",
+        }),
+      );
     }
 
     case "search_stack_type_install": {
@@ -1303,12 +1320,12 @@ export function applySearchKinds(
     }
 
     case "may_search_rd_install_rez_ignore_costs": {
-      const eligible = state.corp.deck.filter((id) => {
-        const t = state.cards[id]?.type;
-        return (
-          t === "agenda" || t === "asset" || t === "ice" || t === "upgrade"
-        );
-      });
+      // Eminent Domain: "you may search R&D for 1 card. Install and rez
+      // that card, ignoring all costs." The Corp may find only a card it
+      // can install (CR 8.7.2b).
+      const eligible = state.corp.deck.filter((id) =>
+        corpCanInstallByAbility(state, id, EMINENT_DOMAIN_INSTALL),
+      );
       if (eligible.length === 0) {
         log(state, `Search R&D install+rez — none found.`);
         return { ok: true };
@@ -1343,50 +1360,21 @@ export function applySearchKinds(
     }
 
     case "search_rd_pick_install_rez_ignore_costs": {
+      // The found card is set aside while R&D is shuffled, then installed
+      // and rezzed through the install procedure (CR 8.5.15, 8.5.16). The
+      // text has no "reveal": an agenda, which cannot be rezzed, is
+      // revealed by the install-and-rez rule (CR 8.5.13d).
       const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card) {
-        log(state, `Search R&D install — invalid card.`);
-        return { ok: true };
-      }
-      const deckIdx = state.corp.deck.indexOf(cardId);
-      if (deckIdx < 0) {
+      if (!state.cards[cardId] || !state.corp.deck.includes(cardId)) {
         log(state, `Search R&D install — not in R&D.`);
         return { ok: true };
       }
-      state.corp.deck.splice(deckIdx, 1);
-      shuffleCorpRdAfterSearch(state);
-      const sid = createRemoteServer(state).id;
-      if (card.type === "ice") {
-        state.servers[sid].ice.push(cardId);
-        card.zone = `server:${sid}:ice`;
-      } else {
-        state.servers[sid].root.push(cardId);
-        card.zone = `server:${sid}:root`;
-      }
-      const doRez = card.type !== "agenda";
-      card.rezzed = doRez;
-      card.faceup = true;
-      if (card.type === "agenda" || card.type === "asset") {
-        card.advancementCounters = card.advancementCounters ?? 0;
-      }
-      if (doRez && (card.hostedCreditsOnInstall ?? 0) > 0) {
-        card.hostedCredits = card.hostedCreditsOnInstall;
-      }
-      if (doRez && (card.recurringCreditsMax ?? 0) > 0) {
-        card.recurringCredits = card.recurringCreditsMax;
-      }
-      noteInstalledThisTurn(state, cardId);
-      log(
-        state,
-        `Install${doRez ? " and rez" : ""} ${card.title} from R&D on ${sid} ignoring costs.`,
+      return evalEffect(
+        ctx,
+        installFoundCorpCard(ctx, cardId, EMINENT_DOMAIN_INSTALL, {
+          reveal: false,
+        }),
       );
-      fireOnInstall(state, cardId);
-      if (doRez) fireOnRez(state, cardId);
-      if (doRez && card.type === "ice") {
-        fireHostRezStateTriggers(state, cardId, "rez");
-      }
-      return { ok: true };
     }
 
     case "search_install_non_daemon": {
@@ -1497,29 +1485,4 @@ function finishRdSearchToHq(
       : `${title} — shuffle R&D and add the found card to HQ (CR ${CR.shuffleDeckAfterSearch.number}).`,
   );
   return { ok: true };
-}
-
-/**
- * A card found in R&D that the ability installs: it is set aside facedown
- * while R&D is shuffled (CR 8.7.2, 4.8.4), revealed (CR 8.7.2c, 1.21.3),
- * and installed through the install procedure, the Corp choosing its
- * destination (CR 8.5.16). `fields` are the text's limits on the install.
- */
-function installFoundCard(
-  ctx: EffectCtx,
-  cardId: string,
-  fields: Omit<
-    Extract<Primitive, { kind: "install_corp_card" }>,
-    "kind" | "cardId"
-  >,
-): EvalResult {
-  const { state, sourceId } = ctx;
-  removeCardFromCurrentZone(state, cardId);
-  enterSetAside(state, [cardId], { side: "corp", faceup: false });
-  shuffleCorpRdAfterSearch(state);
-  revealCards(state, [cardId], sourceId);
-  return evalEffect(ctx, {
-    op: "do",
-    action: { kind: "install_corp_card", cardId, ...fields },
-  });
 }

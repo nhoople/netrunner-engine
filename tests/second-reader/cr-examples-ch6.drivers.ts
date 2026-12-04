@@ -377,7 +377,7 @@ export const drivers: Record<string, Driver> = {
     s = must(s, { type: "break_bioroid_subroutine", subIndex: 1 });
     s = must(s, { type: "break_bioroid_subroutine", subIndex: 2 });
     s = must(s, { type: "pass_window" });
-    s = through(s, passedIce, [wall!, "accept", "yes"]);
+    s = through(s, passedIce, [wall!, "install-dest:", "accept", "yes"]);
     r.snap("bran", s);
     s = drive(s, (x) => x.timingKey === "run.approachPaw" || !x.run);
     if (s.run && accepts(s, { type: "rez_ice", cardId: wall! })) {

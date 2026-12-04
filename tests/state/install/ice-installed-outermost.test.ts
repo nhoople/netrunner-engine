@@ -104,10 +104,8 @@ describe("ability installs put ice outermost (CR 6.2.2a)", () => {
     put(s, "remote-enforcement", "re-1", "corp:score");
     put(s, "enigma", "new", "corp:rd");
     s.corp.deck = ["new"];
-    run(s, "re-1", "install_remote_enforcement", {
-      iceId: "new",
-      serverId: "remote-1",
-    });
+    run(s, "re-1", "win_remote_enforcement", { cardId: "new" });
+    answer(s, "install-dest:remote-1");
     expect(s.servers["remote-1"]!.ice).toEqual(["new", "outer", "inner"]);
   });
 

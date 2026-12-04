@@ -729,7 +729,7 @@ export const drivers: Record<string, Driver> = {
     s = go(
       raw(s, { type: "pass_window" }),
       (x) => !x.pendingChoice && (!x.run || !atEncounter(x)),
-      ["accept", wall!, bran, "done", "confirm"],
+      ["accept", wall!, "install-dest-trash:", bran, "done", "confirm"],
     );
     debug("bran#1:", what(s));
     r.snap("install", s);
@@ -774,7 +774,7 @@ export const drivers: Record<string, Driver> = {
     s = go(
       raw(s, { type: "pass_window" }),
       (x) => !x.pendingChoice && (!x.run || !atEncounter(x)),
-      ["accept", wall!, "done", "confirm"],
+      ["accept", wall!, "install-dest:", "done", "confirm"],
     );
     r.snap("install", s);
     s = go(

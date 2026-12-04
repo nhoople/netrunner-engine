@@ -26,7 +26,10 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { serverName } from "../../state/visibility/seatVisibility.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { shuffleInPlace } from "../../state/rng.js";
-import { moveCard } from "../../state/zones.js";
+import { enterSetAside, moveCard } from "../../state/zones.js";
+import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
+import { shuffleCorpRdAfterSearch } from "../searchAndDeck/searchAndArrange.js";
+import { setRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import type { GameState } from "../../state/types/game.js";
 import type { InstallDestination } from "../../state/types/actions.js";
 import type { ServerId } from "../../state/types/servers.js";
@@ -89,6 +92,28 @@ function procedureOptions(
     costMode: costModeOf(action),
     trashFirstIds,
   };
+}
+
+/**
+ * Where ice goes when the text names a position (CR 8.5.2d "unless
+ * otherwise indicated"): directly inward of the source ice, the innermost
+ * position, or the position the Corp picked. Ice goes outermost otherwise.
+ */
+function positionOptions(
+  state: GameState,
+  action: InstallCorpCard,
+  sourceId: string,
+): Pick<CorpInstallOptions, "inwardOf" | "icePosition"> {
+  if (state.cards[action.cardId ?? ""]?.type !== "ice") return {};
+  if (action.inwardOfSource) return { inwardOf: sourceId };
+  if (action.icePosition === "innermost") {
+    const server = state.servers[action.serverId as ServerId];
+    return server ? { icePosition: server.ice.length } : {};
+  }
+  if (typeof action.icePosition === "number") {
+    return { icePosition: action.icePosition };
+  }
+  return {};
 }
 
 /** The server an installed card is in, or null. */
@@ -334,6 +359,22 @@ export function applyInstallCorpCard(
     return notInstalled();
   }
 
+  // "In any position": the position is declared with the server
+  // (CR 8.5.16b), before any card there is trashed.
+  if (
+    action.anyPosition &&
+    card.type === "ice" &&
+    action.icePosition === undefined &&
+    action.serverId !== NEW_REMOTE &&
+    (state.servers[action.serverId as ServerId]?.ice.length ?? 0) > 0
+  ) {
+    return choosePosition(ctx, {
+      ...action,
+      cardId,
+      serverId: action.serverId,
+    });
+  }
+
   if (action.trashFirst && !action.cardIds) {
     const optional = optionalLikeCards(state, cardId, action.serverId);
     if (optional.length > 0) {
@@ -366,6 +407,7 @@ export function applyInstallCorpCard(
     card.type !== "ice";
   const options: CorpInstallOptions = {
     ...procedureOptions(action, action.cardIds ?? []),
+    ...positionOptions(state, action, sourceId),
     rezAfter: action.rez
       ? action.rezIgnoringAllCosts
         ? ("ignore_all" as const)
@@ -483,6 +525,34 @@ function afterInstall(
   evalEffect: (ctx: EffectCtx, effect: Effect) => EvalResult,
 ): EvalResult {
   const { state, sourceId } = ctx;
+  if (action.thenTrashSourceAndDerezAtRunEnd && state.run) {
+    // Howler: the run-end step trashes the source and derezzes this ice.
+    state.run.howlerId = sourceId;
+    state.run.howlerInstalledIceId = cardId;
+  }
+  if (action.thenRunnerApproachesIt && state.run) {
+    // Mti Mwekundu: "The Runner moves to that ice and approaches it. If
+    // this is not the first time they have approached ice this run, they
+    // may jack out."
+    const serverId = serverOfInstalled(state, cardId) as ServerId | null;
+    const at = serverId ? state.servers[serverId]!.ice.indexOf(cardId) : -1;
+    if (at >= 0) {
+      const approachedIceBefore = (state.run.passedIceIds?.length ?? 0) > 0;
+      setRunnerPosition(state, at);
+      state.run.encounter = null;
+      log(
+        state,
+        `The Runner moves to ${state.cards[cardId]!.faceup ? state.cards[cardId]!.title : "the new ice"} and approaches it.`,
+      );
+      if (approachedIceBefore) {
+        const jack = evalEffect(ctx, {
+          op: "do",
+          action: { kind: "may_jack_out" },
+        });
+        if (!jack.ok) return jack;
+      }
+    }
+  }
   if (action.thenRezPaying) {
     // "Install and rez ... (paying all costs)": rezzed once installed
     // (CR 8.5.15). A card the Corp cannot rez, an agenda or one it cannot
@@ -571,6 +641,39 @@ function afterInstall(
       logLine: `May remove 1 tag to place 1 advancement on the installed card.`,
     });
   }
+  return { ok: true };
+}
+
+/**
+ * "In any position protecting a server": the Corp picks the position, from
+ * the outermost to the innermost (CR 8.5.2d, 8.5.16b).
+ */
+function choosePosition(
+  ctx: EffectCtx,
+  action: InstallCorpCard & { cardId: string; serverId: string },
+): EvalResult {
+  const { state, sourceId } = ctx;
+  const count = state.servers[action.serverId as ServerId]!.ice.length;
+  const options: Array<{ id: string; label: string; effect: Effect }> = [];
+  for (let at = 0; at <= count; at++) {
+    options.push({
+      id: `install-pos:${at}`,
+      label:
+        at === 0
+          ? "The outermost position"
+          : at === count
+            ? "The innermost position"
+            : `Position ${at + 1} from the outermost`,
+      effect: { op: "do", action: { ...action, icePosition: at } },
+    });
+  }
+  openPendingChoose(state, {
+    sourceId,
+    chooser: "corp",
+    options,
+    prompt: `Choose the position protecting ${serverLabel(action.serverId)}.`,
+    logLine: `The Corp chooses the position of the ice (CR ${CR.installDestination.number}).`,
+  });
   return { ok: true };
 }
 
@@ -734,4 +837,25 @@ export function corpInstallableIds(
   if (zones.includes("hq")) ids.push(...state.corp.hand);
   if (zones.includes("archives")) ids.push(...state.corp.discardPile);
   return ids.filter((id) => installable(state.cards[id]?.type) && keep(id));
+}
+
+/**
+ * A card found in R&D that the ability installs: it is set aside facedown
+ * while R&D is shuffled (CR 8.7.2, 4.8.4), revealed when the text says so
+ * (CR 8.7.2c, 1.21.3), and installed through the install procedure, the
+ * Corp choosing its destination (CR 8.5.16). `fields` are the text's
+ * limits on the install. Returns the install to resolve.
+ */
+export function installFoundCorpCard(
+  ctx: EffectCtx,
+  cardId: string,
+  fields: Omit<InstallCorpCard, "kind" | "cardId">,
+  { reveal = true }: { reveal?: boolean } = {},
+): Effect {
+  const { state, sourceId } = ctx;
+  removeCardFromCurrentZone(state, cardId);
+  enterSetAside(state, [cardId], { side: "corp", faceup: false });
+  shuffleCorpRdAfterSearch(state);
+  if (reveal) revealCards(state, [cardId], sourceId);
+  return { op: "do", action: { kind: "install_corp_card", cardId, ...fields } };
 }

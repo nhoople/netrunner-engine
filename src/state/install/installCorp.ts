@@ -140,6 +140,17 @@ export interface CorpInstallOptions {
    */
   inwardOf?: string;
   /**
+   * Ice installed at this position protecting the server, counted from the
+   * outermost (0) to the innermost (the number of ice there): "in any
+   * position" (Timely Public Release), "in the innermost position" (Mti
+   * Mwekundu), "in the same position as the ice that was trashed"
+   * (Mutate); CR 8.5.2d "unless otherwise indicated". The position is
+   * declared with the destination (CR 8.5.16b): ice trashed first does not
+   * move it, so the new ice goes directly inward of the ice that was
+   * outward of it and is still there.
+   */
+  icePosition?: number;
+  /**
    * Installed faceup (CR 8.5.2, 1.2.1): Casting Call's instruction, or an
    * agenda the Corp chooses to install faceup under BANGUN ("You may
    * install agendas faceup").
@@ -587,7 +598,11 @@ interface InstallPlan {
   /** The destination server; null for a new remote (created at 8.5.16e) or a host. */
   server: Server | null;
   hostId: string | null;
-  inwardOf: string | undefined;
+  /**
+   * For ice at a position the text names (`inwardOf`, `icePosition`): the
+   * ice outward of that position when it was declared. Null: outermost.
+   */
+  outwardIce: string[] | null;
   /** Cards trashed at 8.5.16c: those that must go and those named. */
   trashFirst: string[];
   costMode: CorpInstallCostMode;
@@ -708,6 +723,27 @@ function planInstall(
       ]),
     );
   }
+  const at = options.icePosition;
+  if (
+    at !== undefined &&
+    (!server ||
+      card.type !== "ice" ||
+      !Number.isInteger(at) ||
+      at < 0 ||
+      at > server.ice.length)
+  ) {
+    return refuse(
+      fail("There is no such position protecting that server.", [
+        CR.iceProtectsServer,
+      ]),
+    );
+  }
+  const outwardIce =
+    server && inwardOf !== undefined
+      ? server.ice.slice(0, server.ice.indexOf(inwardOf) + 1)
+      : server && at !== undefined
+        ? server.ice.slice(0, at)
+        : null;
 
   // Step 8.5.16c, checked before anything happens: an asset or agenda
   // already in the root must go (CR 8.5.6a); other cards in the root, and
@@ -794,7 +830,7 @@ function planInstall(
       runnerKnows,
       server,
       hostId,
-      inwardOf,
+      outwardIce,
       trashFirst,
       costMode,
       hostIgnoresCost,
@@ -860,7 +896,7 @@ function installSteps(
     source,
     runnerKnows,
     hostId,
-    inwardOf,
+    outwardIce,
     trashFirst,
     costMode,
     hostIgnoresCost,
@@ -872,10 +908,6 @@ function installSteps(
   // Step 8.5.16c. The destination does not cease to exist meanwhile
   // (CR 8.5.9). Each trashed card keeps its installed face (CR 8.5.7).
   if (server) state.turn.installDestinationServerId = server.id;
-  const iceOutward =
-    inwardOf !== undefined && server
-      ? server.ice.slice(0, server.ice.indexOf(inwardOf) + 1)
-      : [];
   if (trashFirst.length > 0 && server) {
     // A trash can be prevented, and a trash trigger can cost credits, so
     // the trash is first tried on a copy: an install that would fail
@@ -926,10 +958,10 @@ function installSteps(
   if (hostId) {
     installOnHost(state, cardId, hostId, { faceup: face.faceup });
   } else if (card.type === "ice") {
-    if (inwardOf !== undefined) {
-      // Directly inward of `inwardOf`: after the ice that was outward of
-      // it, and it, that are still there.
-      const at = server!.ice.filter((id) => iceOutward.includes(id)).length;
+    if (outwardIce !== null) {
+      // At the position the text names: directly inward of the ice that
+      // was outward of it and is still there.
+      const at = server!.ice.filter((id) => outwardIce.includes(id)).length;
       addIceAt(state, server!.id, cardId, at);
     } else {
       // New ice is outermost, so the Runner's ice moves one position
@@ -946,7 +978,7 @@ function installSteps(
     card.advancementCounters = card.advancementCounters ?? 0;
   }
   if (createdRemote) corpCreatedRemote(state);
-  if (server && card.type === "ice" && hostId === null && !inwardOf) {
+  if (server && card.type === "ice" && hostId === null && !outwardIce) {
     if (
       state.run?.attackedServerId === server.id &&
       typeof state.run.position === "number"
@@ -975,7 +1007,13 @@ function installSteps(
   const inwardTitle = options.inwardOf
     ? state.cards[options.inwardOf]?.title
     : undefined;
-  const inward = inwardTitle ? ` inward of ${inwardTitle}` : "";
+  const inward = inwardTitle
+    ? ` inward of ${inwardTitle}`
+    : card.type === "ice" && options.icePosition !== undefined
+      ? options.icePosition === 0
+        ? " in the outermost position"
+        : ` in position ${options.icePosition + 1} from the outermost`
+      : "";
   const known = runnerKnows
     ? ` The Runner knows this is ${card.title} (CR ${CR.visibilityAfterAccess.number}).`
     : "";

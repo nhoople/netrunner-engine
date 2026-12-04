@@ -26,6 +26,8 @@ import {
   usedMemory,
 } from "../../state/turnAndActions/turn.js";
 import type { GameState } from "../../state/types/game.js";
+import type { CardInstance } from "../../state/types/card.js";
+import { installBlockReason } from "../../state/cardFlags/staticFlags.js";
 import { noteVirusProgramInstalled } from "../../state/install/virusInstall.js";
 import {
   daemonInstallDiscount,
@@ -46,6 +48,27 @@ function countInstalledIcebreakersForCost(state: GameState): number {
   ).length;
 }
 
+/**
+ * "Cannot install" wins over an instruction to install (CR 1.2.2; Jua,
+ * Signal Jamming). The shared check is `installBlockReason`; the Runner's
+ * effect installs here read it until area 6 gives them one procedure.
+ * Logs why and returns true when the install does not happen.
+ */
+function runnerInstallForbidden(
+  state: GameState,
+  card: CardInstance,
+  log_ = true,
+): boolean {
+  const why = installBlockReason(state, card);
+  if (!why) return false;
+  if (log_) {
+    log(
+      state,
+      `${card.title} is not installed: ${why} (CR ${CR.cannotPrecedence.number}).`,
+    );
+  }
+  return true;
+}
 export function gripInstallCostAfterDiscount(
   state: GameState,
   card: GameState["cards"][string],
@@ -126,6 +149,7 @@ export function installGripCardDiscounted(
       cites: [CR.runnerBasicInstall],
     };
   }
+  if (runnerInstallForbidden(state, card)) return { ok: true };
   if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
     log(
       state,
@@ -222,6 +246,7 @@ export function canInstallHeapCard(
 ): boolean {
   const card = state.cards[cardId];
   if (!card || !state.runner.discardPile.includes(cardId)) return false;
+  if (runnerInstallForbidden(state, card, false)) return false;
   if (!["program", "hardware", "resource"].includes(card.type)) return false;
   if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
     return false;
@@ -257,6 +282,7 @@ export function installHeapCardDiscounted(
       cites: [CR.runnerBasicInstall],
     };
   }
+  if (runnerInstallForbidden(state, card)) return { ok: true };
   if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
     log(
       state,
@@ -383,6 +409,7 @@ function patchworkInstallDiscount(state: GameState): number {
 function canInstallStackProgram(state: GameState, cardId: string): boolean {
   const card = state.cards[cardId];
   if (!card || card.type !== "program") return false;
+  if (runnerInstallForbidden(state, card, false)) return false;
   if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
     return false;
   }
@@ -523,6 +550,7 @@ function canInstallStackCard(
 ): boolean {
   const card = state.cards[cardId];
   if (!card) return false;
+  if (runnerInstallForbidden(state, card, false)) return false;
   if (!["program", "hardware", "resource"].includes(card.type)) return false;
   if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
     return false;
@@ -680,6 +708,7 @@ export function installSetAsideCardPayingNoShuffle(
       cites: [CR.runnerBasicInstall],
     };
   }
+  if (runnerInstallForbidden(state, card)) return { ok: true };
   const isProg = card.type === "program";
   const isVirt =
     card.type === "resource" && (card.subtypes ?? []).includes("virtual");
@@ -763,6 +792,7 @@ export function canInstallSetAsideIgnoringCosts(
 ): boolean {
   const card = state.cards[cardId];
   if (!card) return false;
+  if (runnerInstallForbidden(state, card, false)) return false;
   if (!["program", "hardware", "resource"].includes(card.type)) return false;
   if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
     return false;
@@ -845,6 +875,7 @@ export function canInstallSetAsideProgram(
 ): boolean {
   const card = state.cards[cardId];
   if (!card || card.type !== "program") return false;
+  if (runnerInstallForbidden(state, card, false)) return false;
   if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
     return false;
   }

@@ -57,7 +57,10 @@ import {
 } from "../state/keywordsAndCredits/tags.js";
 import { hasActiveLockdown } from "../state/continuous/lockdowns.js";
 import { corpMayScore } from "../cards/stubs.js";
-import { corpIceInstallBlockReason } from "../state/cardFlags/staticFlags.js";
+import {
+  corpIceInstallBlockReason,
+  installBlockReason,
+} from "../state/cardFlags/staticFlags.js";
 import { mayAdvanceInstalledCard } from "../state/counters/advanceable.js";
 import { isForbidden } from "./checkpoints.js";
 import type { TimingStepDef } from "../timing/graph.js";
@@ -383,13 +386,18 @@ export function addClickActionCandidates(
   addClickActions(state, actions, step);
   // A Corp install is offered only where installCorp would put the card
   // (CR 8.5.12, 9.3.3b; Research Station, region and "cannot install" limits).
+  // A Runner install is not offered while the Runner cannot install
+  // (CR 1.2.2; Jua, Signal Jamming).
   for (let i = actions.length - 1; i >= start; i--) {
     const a = actions[i]!;
     if (a.type !== "basic_install") continue;
     const card = state.cards[a.cardId];
-    if (card?.side !== "corp") continue;
-    if (corpInstallDestinationRefusal(state, card, a.destination))
-      actions.splice(i, 1);
+    if (!card) continue;
+    const refused =
+      card.side === "corp"
+        ? corpInstallDestinationRefusal(state, card, a.destination)
+        : installBlockReason(state, card);
+    if (refused) actions.splice(i, 1);
   }
 }
 
