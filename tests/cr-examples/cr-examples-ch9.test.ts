@@ -1436,11 +1436,15 @@ describe("CR examples, chapter 9", () => {
     autoWalk(s);
     const trashed = must(s, { type: "choose_option", optionId: "trash-net" });
     // The Corp finds Nico Campaign; an asset with no other remote goes to
-    // a new one. It is rezzed ignoring credit costs.
-    const rezzed = must(trashed, {
-      type: "choose_option",
-      optionId: "choose-card:nico-1",
-    });
+    // a new one, still asked while it is hidden (CR 10.2.2a). It is
+    // rezzed ignoring credit costs.
+    const rezzed = must(
+      must(trashed, {
+        type: "choose_option",
+        optionId: "choose-card:nico-1",
+      }),
+      { type: "choose_option", optionId: "install-dest:__new_remote__" },
+    );
     expect(rezzed.cards["nico-1"]?.rezzed).toBe(true);
     expect(rezzed.cards["nico-1"]?.hostedCredits).toBe(9);
     expect(rezzed.corp.credits).toBe(5);
@@ -1466,9 +1470,14 @@ describe("CR examples, chapter 9", () => {
       fx.do({ kind: "look_top_n_rd_may_install_and_rez_ignore_costs", n: 5 }),
     );
     expect(looked.ok).toBe(true);
-    const installed = must(s, {
+    const picked = must(s, {
       type: "choose_option",
       optionId: "rd-look-install-rez:thg-1",
+    });
+    // Its one place is asked while it is hidden (CR 10.2.2a).
+    const installed = must(picked, {
+      type: "choose_option",
+      optionId: "install-dest:__new_remote__",
     });
     // The grid was not rezzed when it was installed, so its own install
     // gives nothing: no choice to gain credits, and the Corp's credits do
@@ -3752,12 +3761,15 @@ describe("CR examples, chapter 9", () => {
       fx.do({ kind: "install_up_to_from_hq_paying_costs", max: 3 }),
     );
     expect(opened.ok).toBe(true);
-    // A new remote is the one place for PAD Campaign, so picking it
-    // installs it.
-    const first = must(s, {
-      type: "choose_option",
-      optionId: "choose-card:pad-1",
-    });
+    // A new remote is the one place for PAD Campaign, still asked while it
+    // is hidden (CR 10.2.2a).
+    const first = must(
+      must(s, {
+        type: "choose_option",
+        optionId: "choose-card:pad-1",
+      }),
+      { type: "choose_option", optionId: "install-dest:__new_remote__" },
+    );
     const text = first.log.join("\n");
     const installedAt = text.indexOf("Corp installs a card from HQ");
     const between = text.indexOf("Between instructions", installedAt);

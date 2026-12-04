@@ -404,9 +404,11 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     toHand(s, "corp", "mushin-no-shin", "mu");
     s = must(s, { type: "play_operation", cardId: "mu" });
     // One card in HQ qualifies, and that is still asked (CR 10.2.2a).
+    s = choose(s, "choose-card:atlas");
+    // Its one destination is asked too while it is hidden (CR 10.2.2a).
     const played = applyAction(s, {
       type: "choose_option",
-      optionId: "choose-card:atlas",
+      optionId: `install-dest:${NEW}`,
     });
     if (!played.ok) throw new Error(played.error);
     s = played.state;
@@ -427,18 +429,18 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     s = resolve(s, "hq", fx({ kind: "haas_pet_project_setup", remaining: 3 }));
     s = choose(s, "choose-card:iw");
     // "Create a new remote server": the first card makes it, with no other
-    // place to choose.
+    // place to choose. That one place is still asked while the card is
+    // hidden (CR 10.2.2a).
+    expect(optionIds(s)).toEqual([`install-dest:${NEW}`]);
+    s = choose(s, `install-dest:${NEW}`);
     const remote = serverOf(s, "iw");
     expect(s.servers[remote]!.root).toEqual([]);
     s = choose(s, "choose-card:en");
     // Every later card goes in that server (CR 8.5.2a).
     expect(optionIds(s)).not.toContain(`install-dest:${NEW}`);
-    if (optionIds(s).includes(`install-dest:${remote}`)) {
-      s = choose(s, `install-dest:${remote}`);
-    }
-    if (optionIds(s).includes("choose-card:pad")) {
-      s = choose(s, "choose-card:pad");
-    }
+    s = choose(s, `install-dest:${remote}`);
+    s = choose(s, "choose-card:pad");
+    s = choose(s, `install-dest:${remote}`);
     expect(s.servers[remote]!.ice).toEqual(["en", "iw"]);
     expect(s.servers[remote]!.root).toEqual(["pad"]);
     expect(s.corp.credits).toBe(0);
@@ -481,8 +483,10 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
         advancements: 3,
       }),
     );
-    // One card in HQ qualifies, and that is still asked (CR 10.2.2a).
+    // One card in HQ qualifies, and that is still asked (CR 10.2.2a), and
+    // so is its one destination.
     s = choose(s, "choose-card:iw");
+    s = choose(s, `install-dest:${NEW}`);
     const remote = serverOf(s, "iw");
     expect(s.servers[remote]!.ice).toEqual(["iw"]);
     expect(s.cards.iw!.advancementCounters).toBe(3);
@@ -496,6 +500,7 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     s = must(s, { type: "play_operation", cardId: "cc" });
     // One card in HQ qualifies, and that is still asked (CR 10.2.2a).
     s = choose(s, "choose-card:atlas");
+    s = choose(s, `install-dest:${NEW}`);
     const remote = serverOf(s, "atlas");
     expect(s.servers[remote]!.root).toEqual(["atlas"]);
     expect(s.cards.atlas!.faceup).toBe(true);
@@ -591,6 +596,9 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     toHand(s, "corp", "project-atlas", "atlas");
     const reveals = s.revealSeq ?? 0;
     s = resolve(s, "hq", fx({ kind: "install_agenda", cardId: "atlas" }));
+    // Revealed as it is installed (CR 1.21.3): its one destination is
+    // asked first, while it is still hidden (CR 10.2.2a).
+    s = choose(s, `install-dest:${NEW}`);
     const remote = serverOf(s, "atlas");
     expect(s.servers[remote]!.root).toEqual(["atlas"]);
     expect(s.cards.atlas!.faceup).toBe(false);

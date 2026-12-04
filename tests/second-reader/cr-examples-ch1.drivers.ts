@@ -946,7 +946,13 @@ export const drivers: Record<string, Driver> = {
     const b = new Board(r, "corp", 5);
     const [mushin, oaktown] = b.hq("mushin-no-shin", "oaktown-renovation");
     let s = take(b.s, "play_operation", mushin);
-    s = toAction(through(s, atAction, [`choose-card:${oaktown}`]));
+    // Its one place, a new remote, is asked while it is hidden (CR 10.2.2a).
+    s = toAction(
+      through(s, atAction, [
+        `choose-card:${oaktown}`,
+        "install-dest:__new_remote__",
+      ]),
+    );
     r.snap("mushin", s);
     s = toAction(
       through(

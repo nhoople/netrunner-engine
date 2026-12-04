@@ -118,7 +118,10 @@ function anselTrashes(
   let s = go(run(b.s, "hq"), encounterOrOver, [], spy);
   if (!atEncounter(s))
     throw new Error(`no encounter with Ansel 1.0: ${what(s)}`);
-  s = go(raw(s, { type: "pass_window" }), idle, [], choices);
+  // Ansel's second subroutine may install from HQ or Archives. HQ holds a
+  // card, so the Corp is asked even though none qualifies, and installs
+  // nothing (CR 1.15.2e, 10.2.2a).
+  s = go(raw(s, { type: "pass_window" }), idle, ["choose-cards-done"], choices);
   r.fact("chooser(trash)", chooser ?? "nobody: no choice was opened");
   r.snap("trash", s);
 }

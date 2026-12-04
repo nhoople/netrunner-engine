@@ -452,7 +452,10 @@ export function applyInstallCorpCard(
 
   if (action.trashFirst && !action.cardIds) {
     const optional = optionalLikeCards(state, cardId, action.serverId);
-    if (optional.length > 0) {
+    const hidden = cardHiddenFromRunner(state, cardId);
+    // For a hidden card the pick opens even with nothing to trash, with
+    // only "None" (see `chooseDestination`).
+    if (optional.length > 0 || hidden) {
       // Where the install works only once cards are trashed, the Corp
       // cannot stop short of enough of them (CR 8.5.6, 1.16.1).
       const min = fewestToTrash(
@@ -465,12 +468,17 @@ export function applyInstallCorpCard(
         chooseCards({
           chooser: "corp",
           candidates: optional,
-          count: optional.length,
+          count: Math.max(1, optional.length),
           upTo: true,
           min,
           purpose: "resume",
           label: "trash before installing",
           resume: { ...action },
+          // Whether the Corp may stop short follows the card's type (an
+          // asset must replace the asset there, an upgrade need not), so
+          // the Runner's view does not show it while the card is hidden
+          // (CR 10.2.2a).
+          ...(hidden ? { optionCountHidden: true } : {}),
         }),
       );
     }
@@ -813,13 +821,9 @@ function pickCardToInstall(
   const { state } = ctx;
   const candidates = pickCandidates(state, action);
   if (!action.cardIds) {
-    if (candidates.length === 0) {
-      log(
-        state,
-        `Install — no card can be installed (CR ${CR.installing.number}).`,
-      );
-      return { ok: true };
-    }
+    // Asked even when no card qualifies while HQ or Archives holds a hidden
+    // card; the pick then ends at once only when the zones are open
+    // (`chooseCorpCardToInstall`, CR 1.15.2e, 10.2.2a).
     return evalEffect(
       ctx,
       chooseCorpCardToInstall({
@@ -857,6 +861,12 @@ function pickCardToInstall(
   });
 }
 
+/** Whether an existing server holds any installed card, ice or in its root. */
+function serverHoldsCards(state: GameState, d: Destination): boolean {
+  const server = state.servers[d.serverId as ServerId];
+  return Boolean(server && server.ice.length + server.root.length > 0);
+}
+
 /** The Corp declares the destination (CR 8.5.16b). */
 function chooseDestination(
   ctx: EffectCtx,
@@ -866,7 +876,11 @@ function chooseDestination(
   const { state, sourceId } = ctx;
   const card = state.cards[action.cardId]!;
   const destinations = corpAbilityInstallDestinations(state, action);
-  if (destinations.length === 0) {
+  // Which servers can take a card, and how many, shows its type. While the
+  // Runner cannot see the card, the Corp is asked even when one destination
+  // or none is left, and the Runner sees one hidden option (CR 10.2.2a).
+  const hidden = cardHiddenFromRunner(state, action.cardId);
+  if (destinations.length === 0 && !hidden) {
     log(
       state,
       `Install — no destination can be used, so nothing is installed (CR ${CR.installInvalidDestination.number}).`,
@@ -884,6 +898,11 @@ function chooseDestination(
       : [Boolean(action.faceup)];
   const options: Array<{ id: string; label: string; effect: Effect }> = [];
   for (const d of destinations) {
+    // Which cards there may be trashed first follows the card's type (an
+    // old asset is trashed anyway for an asset, CR 8.5.6a). For a hidden
+    // card the Corp may ask to trash first wherever the server holds a
+    // card, so whether the pick opens does not show the type (CR 10.2.2a).
+    const trashFirst = d.trashFirst || (hidden && serverHoldsCards(state, d));
     const where =
       d.serverId === NEW_REMOTE
         ? "A new remote server"
@@ -906,10 +925,13 @@ function chooseDestination(
           effect: { op: "do", action: at },
         });
       }
-      if (d.trashFirst) {
+      if (trashFirst) {
         options.push({
           id: `install-dest-trash:${key}`,
-          label: `${where}${face}, trashing cards there first${extra}`,
+          // Offered only to hide the type: nothing there may be trashed.
+          label: d.trashFirst
+            ? `${where}${face}, trashing cards there first${extra}`
+            : `${where}${face}, asked first what to trash (nothing can be)${extra}`,
           effect: { op: "do", action: { ...at, trashFirst: true } },
         });
       }
@@ -918,23 +940,27 @@ function chooseDestination(
   // An effect does not force the Corp to pay an additional cost
   // (CR 1.16.4c): declining it installs nothing. A destination without one
   // leaves nothing to decline.
-  if (destinations.every((d) => d.additional > 0)) {
+  if (destinations.length === 0) {
+    options.push({
+      id: "install-none",
+      label: "Install nothing (no destination can be used)",
+      effect: { op: "do", action: { ...action, serverId: DECLINE } },
+    });
+  } else if (destinations.every((d) => d.additional > 0)) {
     options.push({
       id: "install-decline-additional-cost",
       label: "Do not install (decline the additional cost)",
       effect: { op: "do", action: { ...action, serverId: DECLINE } },
     });
   }
-  if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
+  if (options.length === 1 && !hidden) {
+    return evalEffect(ctx, options[0]!.effect);
+  }
   openPendingChoose(state, {
     sourceId,
     chooser: "corp",
     options,
-    // Which servers can take a card shows its type, so how many there are
-    // is hidden while the card is (CR 10.2.2a).
-    ...(cardHiddenFromRunner(state, action.cardId)
-      ? { optionCountHidden: true }
-      : {}),
+    ...(hidden ? { optionCountHidden: true } : {}),
     prompt: "Choose where to install the card.",
     logLine: `The Corp chooses where to install (CR ${CR.installDestination.number}).`,
   });
@@ -943,7 +969,10 @@ function chooseDestination(
 
 /**
  * The Corp picks 1 card to install from `candidates`, then its
- * destination. `required` is an instruction without "may".
+ * destination. `required` is an instruction without "may". While `from`
+ * holds a card the Runner cannot see, the pick is asked even with no
+ * candidate, with only "None" (CR 1.15.2e, 10.2.2a); otherwise an empty
+ * pick ends at once and the resumed install installs nothing.
  */
 export function chooseCorpCardToInstall(args: {
   candidates: string[];

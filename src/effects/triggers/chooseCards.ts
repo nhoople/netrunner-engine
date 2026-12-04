@@ -244,11 +244,22 @@ export function applyChooseCards(
   // A search of a hidden deck asks for `count` cards whatever matches, so
   // the other player cannot tell how many matches exist (CR 8.7.2e, 10.2.2b).
   const search = Boolean(action.search);
-  const total = search
-    ? action.count
-    : Math.min(action.count, action.candidates.length);
+  // How many cards pass the filter is hidden too while the zones they are
+  // drawn from hold a hidden card (`countHiddenIn`): whether one of those
+  // qualifies is itself hidden, even when the open cards qualify. Or the
+  // count follows a hidden card (`optionCountHidden`). Such a pick is asked
+  // like a search: for `count` cards, and even when none qualifies, with
+  // only "None" to pick (CR 1.15.2e, 10.2.2a).
+  const countHidden =
+    !action.open &&
+    (Boolean(action.optionCountHidden) ||
+      zonesHoldHidden(state, action.countHiddenIn ?? []));
+  const total =
+    search || countHidden
+      ? action.count
+      : Math.min(action.count, action.candidates.length);
   const need = total - action.picked.length;
-  if (need <= 0 || (left.length === 0 && !search)) {
+  if (need <= 0 || (left.length === 0 && !search && !countHidden)) {
     return finish(ctx, action, evalEffect);
   }
 
@@ -258,11 +269,6 @@ export function applyChooseCards(
   // pick from R&D or the stack is always asked: skipping it would tell the
   // other player what the deck holds (CR 10.2.2a, 10.2.2b; The Future is
   // Now with one title left in R&D).
-  // How many cards pass the filter is hidden too while the zones they are
-  // drawn from hold a hidden card (`countHiddenIn`): whether one of those
-  // qualifies is itself hidden, even when the open cards qualify.
-  const countHidden =
-    !action.open && zonesHoldHidden(state, action.countHiddenIn ?? []);
   if (!action.upTo && !search && !countHidden) {
     const fromDeck = left.some((id) => inDeck(state, id));
     const forced =
@@ -293,7 +299,10 @@ export function applyChooseCards(
         action: { ...structuredClone(action), picked: [...action.picked, id] },
       },
     }));
-  if ((action.upTo || search) && action.picked.length >= (action.min ?? 0)) {
+  // A required pick with nothing left to pick is done as far as it can be
+  // (CR 1.15.2e); with its count hidden, the chooser says so.
+  const mayStop = action.upTo || search || left.length === 0;
+  if (mayStop && action.picked.length >= (action.min ?? 0)) {
     options.push({
       id: "choose-cards-done",
       label: action.picked.length === 0 ? "None" : "Done",
@@ -331,10 +340,15 @@ export function applyChooseCards(
       : {}),
     ...(looking.length > 0 ? { look: true } : {}),
     ...(action.open ? { shownToOpponent: true } : {}),
-    prompt: `Choose a card to ${verb(action.purpose, action.label)} (${action.picked.length + 1} of ${upTo ? "up to " : ""}${total}).`,
+    // With the count following a hidden card, the prompt does not say it.
+    prompt: action.optionCountHidden
+      ? `Choose a card to ${verb(action.purpose, action.label)} (pick ${action.picked.length + 1}).`
+      : `Choose a card to ${verb(action.purpose, action.label)} (${action.picked.length + 1} of ${upTo ? "up to " : ""}${total}).`,
     logLine:
       action.picked.length === 0
-        ? `${who} chooses ${upTo ? "up to " : ""}${total} card(s) to ${verb(action.purpose, action.label)} (CR ${CR.announceTargets.number}).`
+        ? action.optionCountHidden
+          ? `${who} chooses cards to ${verb(action.purpose, action.label)} (CR ${CR.announceTargets.number}).`
+          : `${who} chooses ${upTo ? "up to " : ""}${total} card(s) to ${verb(action.purpose, action.label)} (CR ${CR.announceTargets.number}).`
         : undefined,
   });
   if (!state.pendingChoice) return finish(ctx, action, evalEffect);
@@ -357,6 +371,8 @@ export function chooseCards(args: {
   search?: boolean;
   /** Zones whose hidden cards hide how many pass the filter; see the IR field. */
   countHiddenIn?: Array<"hq" | "archives">;
+  /** How many cards are on offer follows a hidden card; see the IR field. */
+  optionCountHidden?: boolean;
   /** Each pick a different title, or every pick the first pick's title. */
   titles?: "distinct" | "same";
   then?: Effect;
@@ -379,6 +395,7 @@ export function chooseCards(args: {
       ...(args.countHiddenIn?.length
         ? { countHiddenIn: [...args.countHiddenIn] }
         : {}),
+      ...(args.optionCountHidden ? { optionCountHidden: true } : {}),
       ...(args.titles ? { titles: args.titles } : {}),
       ...(args.then ? { then: structuredClone(args.then) } : {}),
     },

@@ -119,10 +119,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
         (id) => !(action.excludeAgenda && state.cards[id]?.type === "agenda"),
       );
       if (!action.cardIds) {
-        if (candidates.length === 0) {
-          log(state, `Install from HQ or Archives — no card can be installed.`);
-          return { ok: true };
-        }
         return evalEffect(
           ctx,
           chooseCorpCardToInstall({
@@ -161,13 +157,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
         (id) => !state.cards[id]?.faceup,
       );
       if (!action.cardIds) {
-        if (candidates.length === 0) {
-          log(
-            state,
-            `Install facedown from Archives — no facedown card can be installed.`,
-          );
-          return { ok: true };
-        }
         return evalEffect(
           ctx,
           chooseCorpCardToInstall({
@@ -220,10 +209,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
       // ignoring all costs." The Corp picks the card and its destination.
       const candidates = corpInstallableIds(state, ["archives"]);
       if (!action.cardIds) {
-        if (candidates.length === 0) {
-          log(state, `Install+rez from Archives — none available.`);
-          return { ok: true };
-        }
         return evalEffect(
           ctx,
           chooseCorpCardToInstall({
@@ -301,18 +286,17 @@ export function applyCorpInstallFromArchivesAndRdKinds(
         );
         return { ok: true };
       }
-      // The looked-at cards still on top of R&D: not installed yet.
+      // The looked-at cards still on top of R&D: not installed yet. The
+      // Corp is asked once about each of them in order, ice or not, so the
+      // Runner sees as many choices whatever the cards are; each choice
+      // shows them one hidden option (CR 10.2.2a). Only an ice it can
+      // install is offered to install (CR 8.5.15a, 8.5.16).
       const left = (action.lookedIds ?? []).filter((id) =>
         state.corp.deck.includes(id),
       );
-      const asked = action.declinedIds ?? [];
-      const iceId = left.find(
-        (id) =>
-          state.cards[id]?.type === "ice" &&
-          !asked.includes(id) &&
-          corpCanInstallByAbility(state, id, ABT_INSTALL),
-      );
-      if (!iceId) {
+      const asked = action.askedIds ?? [];
+      const nextId = left.find((id) => !asked.includes(id));
+      if (!nextId) {
         for (const id of left) trashCard(state, id, { by: "corp" });
         if (left.length > 0) {
           log(state, `${title} — trash the rest of the cards looked at.`);
@@ -322,35 +306,50 @@ export function applyCorpInstallFromArchivesAndRdKinds(
       const next = fx.do({
         kind: "accelerated_beta_test_continue",
         lookedIds: action.lookedIds,
-        declinedIds: [...asked, iceId],
+        askedIds: [...asked, nextId],
         rdShuffles: action.rdShuffles ?? 0,
       });
+      const name = state.cards[nextId]!.title;
+      const installable =
+        state.cards[nextId]?.type === "ice" &&
+        corpCanInstallByAbility(state, nextId, ABT_INSTALL);
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: [
-          {
-            id: `abt-install:${iceId}`,
-            label: `Install and rez ${state.cards[iceId]!.title}`,
-            effect: {
-              op: "seq",
-              effects: [
-                fx.do({
-                  kind: "install_corp_card",
-                  cardId: iceId,
-                  ...ABT_INSTALL,
-                }),
-                next,
-              ],
-            },
-          },
-          {
-            id: `abt-skip:${iceId}`,
-            label: `Do not install ${state.cards[iceId]!.title}`,
-            effect: next,
-          },
-        ],
-        logLine: `${title} — may install and rez ${state.cards[iceId]!.title}.`,
+        hiddenFromOpponent: true,
+        optionCountHidden: true,
+        prompt: `${title}: install and rez the looked-at card if it is ice.`,
+        options: installable
+          ? [
+              {
+                id: `abt-install:${nextId}`,
+                label: `Install and rez ${name}`,
+                effect: {
+                  op: "seq",
+                  effects: [
+                    fx.do({
+                      kind: "install_corp_card",
+                      cardId: nextId,
+                      ...ABT_INSTALL,
+                    }),
+                    next,
+                  ],
+                },
+              },
+              {
+                id: `abt-skip:${nextId}`,
+                label: `Do not install ${name}`,
+                effect: next,
+              },
+            ]
+          : [
+              {
+                id: `abt-skip:${nextId}`,
+                label: `Continue (${name} cannot be installed)`,
+                effect: next,
+              },
+            ],
+        logLine: `${title} — the Corp may install and rez a looked-at card if it is ice.`,
       });
       return { ok: true };
     }

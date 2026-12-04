@@ -47,13 +47,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.12 | Objects | area 2 |  | 43 | 45 | 18 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 83 | 57 | 15 |
 | 1.14 | Ownership and Control | area 11 |  | 101 | 62 | 23 |
-| 1.15 | Targets | area 11 |  | 63 | 50 | 23 |
+| 1.15 | Targets | area 11 |  | 69 | 52 | 24 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 193 | 144 | 43 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 47 | 17 | 11 |
 | 1.18 | Advancing Cards | area 12 |  | 28 | 26 | 14 |
 | 1.19 | Trashing | area 1 |  | 165 | 2 | 2 |
 | 1.20 | Memory | area 6 |  | 1 | 5 | 4 |
-| 1.21 | Card Visibility | area 4 |  | 162 | 156 | 44 |
+| 1.21 | Card Visibility | area 4 |  | 162 | 157 | 44 |
 | 2.1 | Name | reference |  | 0 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 2 | 0 | 0 |
@@ -116,11 +116,11 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 12 | 13 | 8 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 26 | 17 | 7 |
 | 8.4 | Drawing Cards | area 13 |  | 50 | 26 | 9 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 304 | 237 | 45 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 306 | 240 | 46 |
 | 8.6 | Playing Events and Operations | area 11 |  | 90 | 37 | 8 |
 | 8.7 | Searching for Cards | area 13 |  | 128 | 84 | 24 |
 | 8.8 | Swapping Cards | area 3 |  | 96 | 87 | 10 |
-| 9.1 | General | fidelity |  | 105 | 62 | 25 |
+| 9.1 | General | fidelity |  | 108 | 62 | 25 |
 | 9.2 | Timing and Priority | fidelity |  | 143 | 120 | 43 |
 | 9.3 | Interpreting Card Text | fidelity |  | 80 | 54 | 21 |
 | 9.4 | Static Abilities | standardization |  | 8 | 14 | 4 |
@@ -130,10 +130,10 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.8 | Subroutines | area 11 |  | 45 | 23 | 7 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 164 | 75 | 23 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 60 | 16 |
-| 9.11 | Identifying Instructions | fidelity |  | 36 | 39 | 13 |
+| 9.11 | Identifying Instructions | fidelity |  | 38 | 39 | 13 |
 | 9.12 | Other Rules and Terminology | standardization |  | 178 | 185 | 72 |
 | 10.1 | General | reference |  | 18 | 16 | 9 |
-| 10.2 | Information | area 4 |  | 122 | 177 | 37 |
+| 10.2 | Information | area 4 |  | 132 | 214 | 40 |
 | 10.3 | Checkpoints | fidelity |  | 248 | 170 | 32 |
 | 10.4 | Damage | area 9 |  | 33 | 17 | 10 |
 | 10.5 | Tags | area 15 |  | 20 | 2 | 2 |

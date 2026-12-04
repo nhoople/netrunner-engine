@@ -73,10 +73,6 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
       const named =
         action.cardIds ?? (action.cardId ? [action.cardId] : undefined);
       if (!named) {
-        if (candidates.length === 0) {
-          log(state, `Install+rez asset/upgrade — none in HQ/Archives.`);
-          return { ok: true };
-        }
         return evalEffect(
           ctx,
           chooseCorpCardToInstall({
@@ -229,25 +225,50 @@ export function applyCorpInstallThenRezOrAdvanceKindsWhenSourceExists(
       const assets = state.corp.hand.filter(
         (id) => state.cards[id]?.type === "asset",
       );
-      if (assets.length === 0) {
+      // Whether HQ holds an asset, and how many, is hidden (CR 10.2.2a):
+      // while HQ holds any card the Corp is asked, with only "Install
+      // nothing" when no asset is there (CR 1.15.2e), and the Runner sees
+      // one hidden option. An empty HQ is open (CR 10.2.3a).
+      if (state.corp.hand.length === 0) {
         log(state, `Worlds Plaza — no asset in HQ.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: assets.map((cardId) => ({
-          id: `wp:${cardId}`,
-          label: `Install and rez ${state.cards[cardId]!.title} (−${discount}¢)`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "resolve_worlds_plaza" as const,
-              cardId,
-              discount,
+        hiddenFromOpponent: true,
+        optionCountHidden: true,
+        prompt: "Choose an asset in HQ to install on Worlds Plaza.",
+        options: [
+          ...assets.map((cardId) => ({
+            id: `wp:${cardId}`,
+            label: `Install and rez ${state.cards[cardId]!.title} (−${discount}¢)`,
+            effect: {
+              op: "do" as const,
+              action: {
+                kind: "resolve_worlds_plaza" as const,
+                cardId,
+                discount,
+              },
             },
-          },
-        })),
+          })),
+          ...(assets.length === 0
+            ? [
+                {
+                  id: "wp-none",
+                  label: "Install nothing (no asset in HQ)",
+                  effect: {
+                    op: "do" as const,
+                    action: {
+                      kind: "gain_credits" as const,
+                      side: "corp" as const,
+                      amount: 0,
+                    },
+                  },
+                },
+              ]
+            : []),
+        ],
       });
       return { ok: true };
     }

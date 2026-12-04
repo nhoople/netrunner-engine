@@ -67,6 +67,13 @@ export type ChoosePrimitive =
        */
       countHiddenIn?: Array<"hq" | "archives">;
       /**
+       * How many cards are on offer, or whether the chooser may stop,
+       * follows a card the other player may not see (which cards must be
+       * trashed before a hidden card is installed). The pick is asked with
+       * its option count hidden (CR 10.2.2a).
+       */
+      optionCountHidden?: boolean;
+      /**
        * Titles of the picks: `distinct`, each a different title ("up to X
        * different sysops (by title)", Recruiting Trip); `same`, every pick
        * the first pick's title ("copies of a card", Localized Product Line).

@@ -4675,14 +4675,17 @@ describe("midnight-sun", () => {
         );
         expect(r.ok).toBe(true);
         // "Up to 2": the Corp picks each card (CR 1.15.2); a new remote is
-        // the one place for each, so a pick installs it.
+        // the one place for each, still asked while the card is hidden
+        // (CR 10.2.2a).
         for (const id of ["ag-1", "as-1"]) {
-          const picked = applyAction(s, {
-            type: "choose_option",
-            optionId: `choose-card:${id}`,
-          });
-          if (!picked.ok) throw new Error(picked.error);
-          s = picked.state;
+          for (const optionId of [
+            `choose-card:${id}`,
+            "install-dest:__new_remote__",
+          ]) {
+            const picked = applyAction(s, { type: "choose_option", optionId });
+            if (!picked.ok) throw new Error(picked.error);
+            s = picked.state;
+          }
         }
         expect(s.pendingChoice).toBeNull();
         expect(s.corp.hand).toEqual(["ice-1"]);
@@ -6719,12 +6722,14 @@ describe("midnight-sun", () => {
           fx.installAndRezFromArchivesFree(),
         );
         expect(r.ok).toBe(true);
-        // A facedown Archives card is still asked for (CR 10.2.2a).
-        {
+        // A facedown Archives card is still asked for (CR 10.2.2a), and
+        // so is its one place.
+        for (const id of [
+          "choose-card:arch-1",
+          "install-dest:__new_remote__",
+        ]) {
           const choice = s.pendingChoice!;
-          const option = choice.options.find(
-            (o) => o.id === "choose-card:arch-1",
-          )!;
+          const option = choice.options.find((o) => o.id === id)!;
           s.pendingChoice = null;
           const picked = evalEffect(
             { state: s, sourceId: choice.sourceId },

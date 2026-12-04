@@ -233,9 +233,17 @@ describe("cards that say where the ice goes (CR 8.5.2d)", () => {
     let t = choose(s, "choose-card:wall-1");
     t = choose(t, "install-dest:remote-1");
     // The second card can only go to remote-1 (or not be installed).
-    // remote-1 is the only place left for it, so the engine puts it there
-    // without asking, and the asset already there is trashed (CR 8.5.6a).
+    // remote-1 is the only place left for it. That is still asked while
+    // the card is hidden (CR 10.2.2a), and the asset already there is
+    // trashed (CR 8.5.6a).
     t = choose(t, "choose-card:pad-2");
+    // Asking to trash first is offered too, as for any hidden card going
+    // to a server that holds a card.
+    expect(t.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "install-dest:remote-1",
+      "install-dest-trash:remote-1",
+    ]);
+    t = choose(t, "install-dest:remote-1");
     expect(t.pendingChoice ?? null).toBeNull();
     expect(t.servers["remote-1"]?.ice).toEqual(["wall-1"]);
     expect(t.servers["remote-1"]?.root).toEqual(["pad-2"]);
