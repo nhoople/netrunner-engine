@@ -99,7 +99,6 @@ function board(): GameState {
     ice: [],
     root: ["src-c"],
   };
-  s.corp.installed.push("src-c");
   put(s, "kati-jones", "src-r", "runner:installed").faceup = true;
   s.runner.installed.push("src-r");
   return s;

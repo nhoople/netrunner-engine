@@ -1043,7 +1043,6 @@ export type OtherPrimitive =
   | { kind: "win_jackpot_take_credits" }
   | { kind: "take_jackpot_credits_resolve"; amount: number }
   | { kind: "win_remote_enforcement"; cardId?: string }
-  | { kind: "win_remote_enforcement_pick_ice"; iceId: string }
   | { kind: "win_viral_weaponization" }
   | { kind: "win_standard_procedure" }
   | { kind: "win_standard_procedure_named"; cardType: string }

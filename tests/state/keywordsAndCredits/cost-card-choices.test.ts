@@ -71,7 +71,6 @@ function inRoot(s: GameState, defId: string, id: string, serverId: ServerId) {
   card.rezzed = true;
   card.faceup = true;
   s.servers[serverId].root.push(id);
-  s.corp.installed.push(id);
   return card;
 }
 
@@ -93,7 +92,6 @@ function encounter(): GameState {
   wall.rezzed = true;
   wall.faceup = true;
   s.servers.hq.ice = ["wall-1"];
-  s.corp.installed.push("wall-1");
   s.run = {
     attackedServerId: "hq",
     phase: "encounter_ice",

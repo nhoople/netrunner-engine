@@ -371,15 +371,6 @@
       "area": "area 13"
     },
     {
-      "format": "standard",
-      "deckSeed": 194,
-      "step": 357,
-      "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to install+rez Sandstone (3¢).",
-      "area": "area 5"
-    },
-    {
       "format": "eternal",
       "deckSeed": 5,
       "step": 410,

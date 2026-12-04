@@ -2463,6 +2463,7 @@ describe("parhelion", () => {
         );
         grid.rezzed = true;
         s.cards["nan-1"] = grid;
+        s.servers.hq.root.push("nan-1");
 
         const r = evalEffect(
           { state: s, sourceId: "nan-1" },

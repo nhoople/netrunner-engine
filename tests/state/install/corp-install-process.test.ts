@@ -83,7 +83,6 @@ function ice(
   card.rezzed = rezzed;
   card.faceup = rezzed;
   s.servers[serverId].ice.push(id);
-  s.corp.installed.push(id);
   return card;
 }
 
@@ -102,7 +101,6 @@ function rooted(
   card.rezzed = rezzed;
   card.faceup = rezzed;
   s.servers[serverId].root.push(id);
-  s.corp.installed.push(id);
   return card;
 }
 
@@ -131,7 +129,12 @@ function corpTurn(): GameState {
   return s;
 }
 
-const logged = (s: GameState): string => s.log.join("\n");
+/** The step's state and the events it returns (TL-events). */
+function step(s: GameState, optionId: string) {
+  const result = applyAction(s, { type: "choose_option", optionId });
+  if (!result.ok) throw new Error(`${s.timingKey}: ${result.error}`);
+  return result;
+}
 const choose = (s: GameState, optionId: string): GameState =>
   must(s, { type: "choose_option", optionId });
 const pick = (s: GameState, cardId: string): GameState =>
@@ -192,16 +195,23 @@ describe("an ability installs a Corp card: the Corp says where (CR 8.5.16b)", ()
     expect(optionIds(t)).toEqual(["choose-card:outer", "choose-card:inner"]);
     t = pick(t, "outer");
     expect(optionIds(t)).toEqual(["choose-card:inner", "choose-cards-done"]);
-    t = choose(t, "choose-cards-done");
+    const done = step(t, "choose-cards-done");
+    t = done.state;
+    // The trash comes before the install (CR 8.5.16c, 8.5.16e).
+    const kinds = done.events.map(
+      (e) => `${e.kind}:${"card" in e ? e.card : ""}`,
+    );
+    expect(kinds.indexOf("trash_card:outer")).toBeGreaterThanOrEqual(0);
+    expect(kinds.indexOf("trash_card:outer")).toBeLessThan(
+      kinds.indexOf("install_card:new-ice"),
+    );
     // One ice is left, so the new ice costs 1¢.
     expect(t.servers.hq.ice).toEqual(["new-ice", "inner"]);
     expect(t.corp.credits).toBe(0);
-    // The unrezzed ice is facedown in Archives and its name is not logged.
+    // The unrezzed ice is facedown in Archives, so not revealed (CR 8.5.6b).
     expect(t.cards["outer"].zone).toBe("corp:archives");
     expect(t.cards["outer"].faceup).toBe(false);
-    expect(logged(t)).toContain(
-      "trashes a facedown card from hq before installing",
-    );
+    expect(t.reveals ?? []).toEqual([]);
   });
 
   it("an instruction without 'may' has no way to decline (Interns)", () => {
@@ -237,11 +247,16 @@ describe("an ability installs a Corp card: the Corp says where (CR 8.5.16b)", ()
       "install-dest:remote-1",
       "install-dest-trash:remote-1",
     ]);
-    const t = choose(dest, "install-dest:remote-1");
+    const { state: t, events } = step(dest, "install-dest:remote-1");
     expect(t.servers["remote-1"]?.root).toEqual(["upgrade", "new-asset"]);
     expect(t.cards["old-asset"].zone).toBe("corp:archives");
     expect(t.cards["old-asset"].faceup).toBe(true);
-    expect(logged(t)).toContain("8.5.6a");
+    // The old asset is trashed before the new one is installed (CR 8.5.6a).
+    const kinds = events.map((e) => `${e.kind}:${"card" in e ? e.card : ""}`);
+    expect(kinds.indexOf("trash_card:old-asset")).toBeGreaterThanOrEqual(0);
+    expect(kinds.indexOf("trash_card:old-asset")).toBeLessThan(
+      kinds.indexOf("install_card:new-asset"),
+    );
   });
 
   it("does not put an asset or agenda in a central root (CR 4.6.6e)", () => {
@@ -301,7 +316,6 @@ describe("an ability install during a run (CR 6.2.6)", () => {
     const t = choose(pick(s, "new-ice"), "install-dest:hq");
     expect(t.servers.hq.ice).toEqual(["new-ice", "outer", "drafter", "inner"]);
     expect(t.servers.hq.ice[t.run!.position!]).toBe("drafter");
-    expect(logged(t)).toContain("6.2.6a");
   });
 
   it("other ice can be trashed first; the Runner's position follows their ice", () => {
@@ -394,7 +408,10 @@ describe("install and rez (CR 8.5.15, 8.5.13d)", () => {
     expect(t.pendingChoice ?? null).toBeNull();
     expect(t.cards["archer"].rezzed).toBe(false);
     expect(t.cards["archer"].faceup).toBe(false);
-    expect(logged(t)).toContain("reveal Archer (CR 8.5.13d, 1.21.3)");
+    // It cannot be rezzed, so it is revealed (CR 8.5.13d, 1.21.3).
+    expect(t.reveals?.at(-1)?.cards).toEqual([
+      { defId: "archer", title: "Archer" },
+    ]);
   });
 
   it("Ob Superheavy Logistics: the Corp may fail to find (CR 8.7.2e)", () => {
@@ -410,7 +427,7 @@ describe("install and rez (CR 8.5.15, 8.5.13d)", () => {
     const t = choose(s, "choose-cards-done");
     expect(t.corp.deck).toHaveLength(size);
     expect(t.cards["wall"].zone).toBe("corp:rd");
-    expect(logged(t)).toContain("8.7.2e");
+    expect(t.pendingChoice ?? null).toBeNull();
   });
 });
 

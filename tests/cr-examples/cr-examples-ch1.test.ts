@@ -970,6 +970,8 @@ describe("CR examples, chapter 1", () => {
     const a = instantiateCard("corroder", "prog-a", "runner:installed");
     const b = instantiateCard("femme-fatale", "prog-b", "runner:installed");
     s.cards["sec-1"] = ambush;
+    newRemote(s, "remote-1");
+    s.servers["remote-1"].root.push("sec-1");
     s.cards["prog-a"] = a;
     s.cards["prog-b"] = b;
     s.runner.installed = ["prog-a", "prog-b"];

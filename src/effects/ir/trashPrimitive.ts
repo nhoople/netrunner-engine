@@ -258,7 +258,6 @@ export type TrashPrimitive =
       cardId: string;
       amount: number;
     }
-  | { kind: "trash_looked"; cardId: string }
   | { kind: "trash_rd"; amount: number }
   | { kind: "trash_runner_install_lte"; maxInstallCost: number }
   | { kind: "trash_looked_program"; cardId: string }

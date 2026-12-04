@@ -246,7 +246,6 @@ export type InstallPrimitive =
    * source, ignoring all costs; trash Howler and derez it at run end.
    */
   | { kind: "may_install_rez_bioroid_inward" }
-  | { kind: "install_rez_chosen"; cardId: string }
   | {
       kind: "may_install_from_heap";
       types: Array<"program" | "hardware" | "resource">;
@@ -318,14 +317,6 @@ export type InstallPrimitive =
       kind: "install_up_to_from_heap_facedown_continue";
       remaining: number;
       justInstalledId?: string;
-    }
-  /** Internal: continue Fast Break installs into a chosen remote. */
-  | {
-      kind: "install_continue";
-      remaining: number;
-      serverId: string;
-      justInstalledId?: string;
-      asIce?: boolean;
     }
   /**
    * Saraswati: install 1 HQ card on a remote root, place `amount`
@@ -482,11 +473,6 @@ export type InstallPrimitive =
     }
   /** Shipment from MirrorMorph: install up to max from HQ paying costs. */
   | { kind: "install_up_to_from_hq_paying_costs"; max: number }
-  | {
-      kind: "install_ice";
-      cardId: string;
-      serverId: string;
-    }
   | { kind: "install_program_from_grip" }
   | { kind: "install_supplier_turn_begin" }
   | { kind: "install_supplier_hosted"; cardId: string }
@@ -532,7 +518,6 @@ export type InstallPrimitive =
   | { kind: "install_remote"; cardId: string }
   | { kind: "install_customized_secretary_hosted_program" }
   | { kind: "may_install_ice_from_hq_inward_of_source_ignore_costs" }
-  | { kind: "install_ice_inward"; cardId: string }
   | { kind: "install_2_from_hq_ignore_costs" }
   | { kind: "install_rosetta_from_stack"; cardId: string; discount: number }
   | {
@@ -562,39 +547,15 @@ export type InstallPrimitive =
       cardId: string;
       zone: "stack" | "heap";
     }
-  | {
-      kind: "install_remote_enforcement";
-      iceId: string;
-      serverId: string;
-    }
   | { kind: "install_reclaim_from_heap" }
   | { kind: "install_reclaim_resolve"; cardId: string }
   | { kind: "install_mti_ice_innermost_from_hq" }
-  | { kind: "install_mti_resolve"; iceId: string; serverId: string }
   | {
       kind: "may_install_crowdfunding_from_heap_ignore_costs";
       minSuccessfulRuns: number;
     }
   | { kind: "install_crowdfunding_resolve" }
   | { kind: "install_ice_hq_or_archives_any_position_ignore_costs" }
-  | {
-      kind: "install_ice_choose_server";
-      iceId: string;
-      from: "hq" | "archives";
-    }
-  | {
-      kind: "install_ice_choose_position";
-      iceId: string;
-      from: "hq" | "archives";
-      serverId: string;
-    }
-  | {
-      kind: "install_ice_resolve";
-      iceId: string;
-      from: "hq" | "archives";
-      serverId: string;
-      position: number;
-    }
   | { kind: "install_instead" }
   | { kind: "install_mushin_from_hq_root" }
   /**

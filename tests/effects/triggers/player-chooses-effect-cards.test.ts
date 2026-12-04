@@ -105,7 +105,6 @@ function ice(
   card.rezzed = rezzed;
   card.faceup = rezzed;
   s.servers[serverId].ice.push(id);
-  s.corp.installed.push(id);
   return card;
 }
 

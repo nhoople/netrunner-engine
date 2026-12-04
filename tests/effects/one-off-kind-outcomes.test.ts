@@ -62,6 +62,13 @@ function put(
   const ice = /^server:(.+):ice$/.exec(zone);
   const server = ice ? s.servers[ice[1]! as ServerId] : undefined;
   if (server && !server.ice.includes(id)) server.ice.push(id);
+  // A card given a server's root is in that root (CR 4.1.2b, 8.5.16b).
+  const root = /^server:(.+):root$/.exec(zone);
+  if (root) {
+    const id_ = root[1]! as ServerId;
+    if (!s.servers[id_]) newRemote(s, id_);
+    if (!s.servers[id_].root.includes(id)) s.servers[id_].root.push(id);
+  }
   return card;
 }
 

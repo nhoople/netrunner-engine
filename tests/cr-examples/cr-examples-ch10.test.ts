@@ -1041,6 +1041,7 @@ describe("CR examples, chapter 10", () => {
     adrian.rezzed = true;
     s.cards["fen-1"] = fencer;
     s.cards["adrian-1"] = adrian;
+    s.servers.hq.root.push("adrian-1");
     s.runner.installed = ["fen-1"];
     s.runner.credits = 0;
     s.corp.credits = 5;
