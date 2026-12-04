@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 116,
     "neverFired": 2187,
-    "neverFiredNoTest": 1146,
+    "neverFiredNoTest": 1145,
     "neverRun": 144,
     "byArea": {
       "area 1": {
@@ -68,7 +68,7 @@
       },
       "area 13": {
         "neverFired": 152,
-        "noTest": 59,
+        "noTest": 58,
         "neverRun": 12
       },
       "area 14": {
@@ -653,6 +653,7 @@
     "emergency-shutdown#1": 5,
     "emergent-creativity#1": 1,
     "eminent-domain#0": 2,
+    "eminent-domain#1": 1,
     "emp-device#0": 2,
     "en-passant#1": 2,
     "encore#2": 1,
@@ -1174,7 +1175,7 @@
     "regolith-mining-license#1": 5,
     "regolith-mining-license#2": 9,
     "rejig#1": 3,
-    "remote-enforcement#0": 1,
+    "remote-enforcement#0": 2,
     "replanting#1": 1,
     "research-grant#0": 1,
     "reshape#0": 2,
@@ -1404,7 +1405,7 @@
     "trypano#2": 1,
     "tsakhia-bankhar-gantulga#1": 2,
     "tsurugi#0": 1,
-    "tucana#2": 6,
+    "tucana#2": 8,
     "turing#2": 2,
     "turntable#3": 1,
     "tyrs-hand#1": 1,
@@ -8747,7 +8748,7 @@
         "ability": "eminent-domain#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       }
     ],
@@ -17931,7 +17932,7 @@
         "ability": "remote-enforcement#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       }
     ],
@@ -21692,7 +21693,7 @@
         "ability": "tucana#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 0
       }
     ],

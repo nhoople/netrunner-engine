@@ -6719,9 +6719,23 @@ describe("midnight-sun", () => {
           fx.installAndRezFromArchivesFree(),
         );
         expect(r.ok).toBe(true);
-        expect(s.corp.discardPile).not.toContain("arch-1");
-        expect(s.cards["arch-1"].rezzed).toBe(true);
-        expect(s.cards["arch-1"].zone).toMatch(/^server:remote-\d+:root$/);
+        // A facedown Archives card is still asked for (CR 10.2.2a).
+        {
+          const choice = s.pendingChoice!;
+          const option = choice.options.find(
+            (o) => o.id === "choose-card:arch-1",
+          )!;
+          s.pendingChoice = null;
+          const picked = evalEffect(
+            { state: s, sourceId: choice.sourceId },
+            option.effect,
+          );
+          if (!picked.ok) throw new Error(picked.error);
+        }
+        const t = s;
+        expect(t.corp.discardPile).not.toContain("arch-1");
+        expect(t.cards["arch-1"].rezzed).toBe(true);
+        expect(t.cards["arch-1"].zone).toMatch(/^server:remote-\d+:root$/);
       });
 
       it("installs ice from Archives protecting a new remote", () => {
@@ -6735,6 +6749,13 @@ describe("midnight-sun", () => {
           fx.installAndRezFromArchivesFree(),
         );
         expect(r.ok).toBe(true);
+        // A facedown Archives card is still asked for (CR 10.2.2a).
+        const picked = applyAction(s, {
+          type: "choose_option",
+          optionId: "choose-card:arch-ice",
+        });
+        if (!picked.ok) throw new Error(picked.error);
+        s = picked.state;
         // Ice can protect any server: the Corp says which (CR 8.5.16b).
         expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
           "install-dest:__new_remote__",

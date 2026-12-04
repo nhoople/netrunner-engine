@@ -402,7 +402,12 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     let s = corpPlays(5);
     toHand(s, "corp", "project-atlas", "atlas");
     toHand(s, "corp", "mushin-no-shin", "mu");
-    const played = applyAction(s, { type: "play_operation", cardId: "mu" });
+    s = must(s, { type: "play_operation", cardId: "mu" });
+    // One card in HQ qualifies, and that is still asked (CR 10.2.2a).
+    const played = applyAction(s, {
+      type: "choose_option",
+      optionId: "choose-card:atlas",
+    });
     if (!played.ok) throw new Error(played.error);
     s = played.state;
     const remote = serverOf(s, "atlas");
@@ -476,6 +481,8 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
         advancements: 3,
       }),
     );
+    // One card in HQ qualifies, and that is still asked (CR 10.2.2a).
+    s = choose(s, "choose-card:iw");
     const remote = serverOf(s, "iw");
     expect(s.servers[remote]!.ice).toEqual(["iw"]);
     expect(s.cards.iw!.advancementCounters).toBe(3);
@@ -487,6 +494,8 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     toHand(s, "corp", "project-atlas", "atlas");
     toHand(s, "corp", "casting-call", "cc");
     s = must(s, { type: "play_operation", cardId: "cc" });
+    // One card in HQ qualifies, and that is still asked (CR 10.2.2a).
+    s = choose(s, "choose-card:atlas");
     const remote = serverOf(s, "atlas");
     expect(s.servers[remote]!.root).toEqual(["atlas"]);
     expect(s.cards.atlas!.faceup).toBe(true);

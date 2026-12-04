@@ -312,26 +312,38 @@ export function applyCorpInstallFromHqKinds(
           state.cards[id]?.type === "ice" &&
           corpCanInstallByAbility(state, id, install),
       );
-      if (ice.length === 0) {
-        log(state, `Remote Enforcement — no ice in R&D can be installed.`);
-        shuffleInPlace(state, state.corp.deck);
-        return { ok: true };
-      }
       if (action.cardId !== undefined) {
-        if (!ice.includes(action.cardId)) return { ok: true };
+        if (!ice.includes(action.cardId)) {
+          // "You may search": the Corp found nothing (CR 8.7.2e).
+          log(state, `Remote Enforcement — the Corp finds nothing.`);
+          shuffleInPlace(state, state.corp.deck);
+          return { ok: true };
+        }
         return evalEffect(
           ctx,
           installFoundCorpCard(ctx, action.cardId, install, { reveal: false }),
         );
       }
+      // A search: asked even when no ice matches, and the Corp may find
+      // nothing; what is on offer and how much is hidden from the Runner
+      // (CR 8.7.2e, 10.2.2b).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: ice.map((id) => ({
-          id: `re:${id}`,
-          label: `Install and rez ${state.cards[id]!.title} protecting a remote`,
-          effect: fx.do({ kind: "win_remote_enforcement", cardId: id }),
-        })),
+        options: [
+          ...ice.map((id) => ({
+            id: `re:${id}`,
+            label: `Install and rez ${state.cards[id]!.title} protecting a remote`,
+            effect: fx.do({ kind: "win_remote_enforcement", cardId: id }),
+          })),
+          {
+            id: "re-none",
+            label: "Find nothing",
+            effect: fx.do({ kind: "win_remote_enforcement", cardId: "" }),
+          },
+        ],
+        hiddenFromOpponent: true,
+        optionCountHidden: true,
       });
       return { ok: true };
     }

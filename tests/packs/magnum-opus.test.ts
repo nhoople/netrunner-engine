@@ -243,8 +243,10 @@ describe("magnum-opus", () => {
         );
         expect(r.ok).toBe(true);
         expect(s.pendingChoice).not.toBeNull();
-        // The only ice is picked; the Corp declares the server (CR 8.5.16b).
-        // HQ has no ice, so there is one position.
+        // The only ice is still asked for (CR 10.2.2a); then the Corp
+        // declares the server (CR 8.5.16b). HQ has no ice, so there is one
+        // position.
+        s = must(s, { type: "choose_option", optionId: "choose-card:iw-t" });
         s = must(s, { type: "choose_option", optionId: "install-dest:hq" });
         expect(s.servers.hq.ice).toContain("iw-t");
         expect(s.corp.hand).not.toContain("iw-t");

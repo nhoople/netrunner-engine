@@ -52,7 +52,7 @@ function verb(purpose: Purpose, label?: string): string {
 }
 
 /** Does the other player see the face of this card where it is now? */
-function openToOpponent(state: GameState, cardId: string): boolean {
+export function openToOpponent(state: GameState, cardId: string): boolean {
   const card = state.cards[cardId];
   if (!card) return false;
   if (card.zone === "corp:archives" || card.zone === "runner:heap") {
@@ -243,7 +243,12 @@ export function applyChooseCards(
   // pick from R&D or the stack is always asked: skipping it would tell the
   // other player what the deck holds (CR 10.2.2a, 10.2.2b; The Future is
   // Now with one title left in R&D).
-  if (!action.upTo && !search) {
+  // How many hidden cards pass the filter is hidden too (`countHidden`).
+  const countHidden =
+    Boolean(action.countHidden) &&
+    !action.open &&
+    action.candidates.some((id) => !openToOpponent(state, id));
+  if (!action.upTo && !search && !countHidden) {
     const fromDeck = left.some((id) => inDeck(state, id));
     const forced =
       left.length <= need ||
@@ -305,7 +310,9 @@ export function applyChooseCards(
     // The other player may not learn which hidden cards are on offer.
     hiddenFromOpponent:
       !action.open && (search || left.some((id) => !openToOpponent(state, id))),
-    ...(search && !action.open ? { optionCountHidden: true } : {}),
+    ...((search && !action.open) || countHidden
+      ? { optionCountHidden: true }
+      : {}),
     ...(looking.length > 0 ? { look: true } : {}),
     ...(action.open ? { shownToOpponent: true } : {}),
     prompt: `Choose a card to ${verb(action.purpose, action.label)} (${action.picked.length + 1} of ${upTo ? "up to " : ""}${total}).`,
@@ -332,6 +339,8 @@ export function chooseCards(args: {
   open?: boolean;
   /** A search of a hidden deck with criteria (CR 8.7.2e); see the IR field. */
   search?: boolean;
+  /** How many hidden candidates pass the filter is hidden; see the IR field. */
+  countHidden?: boolean;
   /** Each pick a different title, or every pick the first pick's title. */
   titles?: "distinct" | "same";
   then?: Effect;
@@ -351,6 +360,7 @@ export function chooseCards(args: {
       ...(args.label ? { label: args.label } : {}),
       ...(args.open ? { open: true } : {}),
       ...(args.search ? { search: true } : {}),
+      ...(args.countHidden ? { countHidden: true } : {}),
       ...(args.titles ? { titles: args.titles } : {}),
       ...(args.then ? { then: structuredClone(args.then) } : {}),
     },

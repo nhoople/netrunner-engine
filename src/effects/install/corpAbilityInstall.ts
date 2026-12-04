@@ -34,7 +34,7 @@ import type { GameState } from "../../state/types/game.js";
 import type { InstallDestination } from "../../state/types/actions.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { CR } from "../../timing/labels.js";
-import { chooseCards } from "../triggers/chooseCards.js";
+import { chooseCards, openToOpponent } from "../triggers/chooseCards.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -171,6 +171,16 @@ function positionOptions(
     return { icePosition: action.icePosition };
   }
   return {};
+}
+
+/**
+ * Whether the Runner cannot see the card's face: not faceup, rezzed or
+ * being revealed (CR 10.2.2a).
+ */
+function cardHiddenFromRunner(state: GameState, cardId: string): boolean {
+  const card = state.cards[cardId];
+  if (!card || card.revealing) return false;
+  return !openToOpponent(state, cardId);
 }
 
 /** The server an installed card is in, or null. */
@@ -919,6 +929,11 @@ function chooseDestination(
     sourceId,
     chooser: "corp",
     options,
+    // Which servers can take a card shows its type, so how many there are
+    // is hidden while the card is (CR 10.2.2a).
+    ...(cardHiddenFromRunner(state, action.cardId)
+      ? { optionCountHidden: true }
+      : {}),
     prompt: "Choose where to install the card.",
     logLine: `The Corp chooses where to install (CR ${CR.installDestination.number}).`,
   });
@@ -942,6 +957,9 @@ export function chooseCorpCardToInstall(args: {
     purpose: "resume",
     label: "install",
     resume: args.resume,
+    // How many HQ or facedown Archives cards can be installed is hidden
+    // (CR 10.2.2a).
+    countHidden: true,
   });
 }
 

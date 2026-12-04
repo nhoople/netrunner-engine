@@ -1756,9 +1756,12 @@ describe("CR examples, chapter 1", () => {
     s.activeSide = "corp";
     s.timingKey = "corp.takeAction";
     // Printed Mushin installs in a NEW remote server, not the occupied one.
-    // Oaktown is the only card it can install and a new remote the only
-    // destination, so the required install needs no choice.
-    const played = must(s, { type: "play_operation", cardId: "mu-1" });
+    // Oaktown is the only card it can install, still asked for (CR
+    // 10.2.2a); a new remote is then the only destination.
+    const played = must(must(s, { type: "play_operation", cardId: "mu-1" }), {
+      type: "choose_option",
+      optionId: "choose-card:oak-1",
+    });
     expect(played.cards["oak-1"]?.zone).toBe("server:remote-2:root");
     expect(played.cards["oak-1"]?.advancementCounters).toBe(3);
     expect(played.corp.credits).toBe(5);
