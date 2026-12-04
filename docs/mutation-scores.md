@@ -37,6 +37,7 @@ A score is killed ÷ (killed + survived + no coverage). "Covered" leaves out the
 | 4. Visibility (before FX-card-id) | 2026-12-01 | v1.148.9 + #1107 | 734 | 525 | 181 | 28 | 71.53% | 74.36% |
 | 4. Visibility (FX-card-id) | 2026-12-01 | FX-card-id PR | 779 | 634 | 129 | 16 | 81.39% | 83.09% |
 | 14. Run flow (start) | 2026-12-03 | area 14 PR 1 branch | 1830 | 763 | 744 | 323 | 41.69% | 50.63% |
+| 14. Run flow (close) | 2026-12-03 | area 14 PR 6 branch | 1849 | 1065 | 602 | 182 | 57.60% | 63.89% |
 
 ## 14. Run flow (start, 2026-12-03)
 
@@ -53,7 +54,26 @@ Files mutated: `src/state/run/run.ts` (the run procedure: `initiateRun`, the pha
 - **`initiateRun`'s run taxes** (212, of which 127 have no coverage): Hired Help's forfeit, additional costs, and the forbidden-server refusals. The run-procedure tests start runs without a tax.
 - **Log text and the rows' `name` and `note` strings** (about 60): nothing reads them.
 
-The close score follows in the area's last PR.
+The close score is in the next section.
+
+## 14. Run flow (close, 2026-12-03)
+
+The same two files, after PRs #1139–#1143, with the close's tests: `tests/state/run/run-hook-rows.test.ts` (a test per hook row with a card that uses it, and where the row has a condition, a test that it notes nothing when the condition is not met) and `tests/state/run/run-initiate-tax.test.ts` (the additional costs to run, Hired Help, the servers run this turn, Replicating Perfection, Sundew). The run took 152 minutes.
+
+| File | Score | Covered | Killed | Survived | No coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `run.ts` | 59.81% | 67.02% | 250 | 123 | 45 |
+| `runHooks.ts` | 56.95% | 62.98% | 815 | 479 | 137 |
+
+Five tests were added after this run, for the gaps it showed: Lean and Mean's and Pushing the Envelope's icebreaker strength and Direct Access's blank identities as the run begins, World Tree's first time each turn, and an unrezzed Adrian Seis. Each was checked by breaking its branch by hand; they are not in the score.
+
+### What survives
+
+- **Hook functions no card reaches** (65): `fireOnPassUnrezzedIce` and `fireOnPassRezzedIceProtectingThisServer` have no caller in `src/` (only `tests/blanked/`), and no card in the pinned catalog has `onPassUnrezzedIce`, `onPassRezzedIceProtectingThisServer` or `onFirstUnsuccessfulRunThisTurn`, so `firstUnsuccessfulRunSourceIds` always finds nothing. `onRunDeclaredOnThisServerIfTagged` in `initiateRun` is the same.
+- **Guards a run always passes** (about 250, mostly `ConditionalExpression` and `OptionalChaining`): `if (!run) return` in a function only called during a run, `?.` and `?? []` on a server or card that always exists, and `> 0` checks before paying an amount where paying 0 changes nothing.
+- **Default fields of a new run** (about 70 `BooleanLiteral`, `ArrayDeclaration` and `?? false`): a `false` or `[]` that every reader treats like a missing field.
+- **The hook rows' marks** (about 150 in `pushMark`, `pushServerSuccessMark`, `noteHostEncounter` and the pass rows): the ability keys and labels a mark carries. The row tests check the card the row queues, not every field of its mark.
+- **Log text and the rows' `name` and `note` strings** (47): nothing reads them.
 
 ## 1. Hosting and trash (2026-11-19)
 

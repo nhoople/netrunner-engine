@@ -489,15 +489,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 85,
-      "step": 263,
-      "code": "MULTIPLE_ZONES",
-      "recorded": "2026-12-03",
-      "detail": "corp:preemptive-action:39 (Preemptive Action) is in corp:play-area, removed-from-game",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 87,
       "step": 499,
       "code": "NEGATIVE_CREDITS",
@@ -648,15 +639,6 @@
       "recorded": "2026-12-03",
       "detail": "choose_option at corp.takeAction: Insufficient credits to install+rez Tocsin (6¢).",
       "area": "area 5"
-    },
-    {
-      "format": "standard_meta",
-      "deckSeed": 114,
-      "step": 262,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-03",
-      "detail": "runner:tailgate:38 (Tailgate) is in runner:stack and in no zone list",
-      "area": "area 13"
     },
     {
       "format": "standard_meta",
