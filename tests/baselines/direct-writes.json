@@ -127,16 +127,9 @@
     },
     "src/effects/install/corpIceInstallKinds.ts": {
       "discardPile": 1,
-      "hand": 6,
-      "ice": 6,
-      "rezzed": 7,
-      "zone": 7
-    },
-    "src/effects/install/corpInstall.ts": {
-      "discardPile": 2,
-      "ice": 2,
-      "rezzed": 2,
-      "root": 2,
+      "hand": 3,
+      "ice": 4,
+      "rezzed": 4,
       "zone": 4
     },
     "src/effects/install/corpInstallFromArchivesAndRdKinds.ts": {
@@ -148,23 +141,21 @@
       "zone": 6
     },
     "src/effects/install/corpInstallFromHqKinds.ts": {
-      "deck": 4,
-      "discardPile": 2,
-      "hand": 4,
-      "ice": 2,
+      "deck": 3,
+      "discardPile": 1,
+      "hand": 2,
+      "ice": 1,
       "installed": 2,
-      "rezzed": 6,
-      "root": 5,
-      "zone": 12
+      "rezzed": 3,
+      "root": 2,
+      "zone": 6
     },
     "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts": {
-      "discardPile": 2,
-      "hand": 7,
-      "ice": 2,
-      "rezzed": 10,
-      "root": 6,
-      "scoreArea": 1,
-      "zone": 10
+      "discardPile": 1,
+      "hand": 1,
+      "ice": 1,
+      "rezzed": 3,
+      "zone": 1
     },
     "src/effects/install/installChoices.ts": {
       "deck": 1,

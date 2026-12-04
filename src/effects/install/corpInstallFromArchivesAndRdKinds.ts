@@ -33,7 +33,6 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { noteInstalledThisTurn } from "../../state/install/programHardwareInstall.js";
 import { noteFirstInstallInServerRootThisTurn } from "../../state/hostingAndTrash/trashHooks.js";
 import { CR } from "../../timing/labels.js";
-import { corpCardInstallable } from "./corpInstall.js";
 import { random } from "../../state/rng.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import {
@@ -76,6 +75,21 @@ export function applyCorpInstallFromArchivesAndRdKinds(
         returnRdLookedToDeckTop(state);
         return { ok: true };
       }
+      if (action.rez === false) {
+        // Architect: "You may install 1 of those cards, ignoring the install
+        // cost." The looked-at cards go back on top of R&D in their order,
+        // and the card is installed from R&D through the install procedure
+        // (CR 8.5.16): any destination, not rezzed (CR 8.5.2, 1.16.5a).
+        returnRdLookedToDeckTop(state);
+        return evalEffect(ctx, {
+          op: "do",
+          action: {
+            kind: "install_corp_card",
+            cardId,
+            ignoreInstallCost: true,
+          },
+        });
+      }
       state.turn.rdLookedCards = state.turn.rdLookedCards.filter(
         (x) => x !== cardId,
       );
@@ -88,10 +102,8 @@ export function applyCorpInstallFromArchivesAndRdKinds(
         state.servers[sid].root.push(cardId);
         card.zone = `server:${sid}:root`;
       }
-      // Architect installs only ("ignoring the install cost"); Architect
-      // Deployment Test installs and rezzes (CR 8.5.2, 8.5.2a).
-      const rezAfter = action.rez !== false;
-      const doRez = rezAfter && card.type !== "agenda";
+      // Architect Deployment Test installs and rezzes (CR 8.5.15).
+      const doRez = card.type !== "agenda";
       // Installed facedown (CR 8.5.2). An agenda cannot be rezzed, so it is
       // revealed instead and stays facedown (CR 8.5.13d, 1.21.3).
       card.rezzed = false;
@@ -102,11 +114,9 @@ export function applyCorpInstallFromArchivesAndRdKinds(
       noteInstalledThisTurn(state, cardId);
       log(
         state,
-        rezAfter
-          ? `Install ${card.title} from looked R&D on ${sid} ignoring costs.`
-          : `Install a card from looked R&D on ${sid} ignoring the install cost.`,
+        `Install ${card.title} from looked R&D on ${sid} ignoring costs.`,
       );
-      if (rezAfter && !doRez) {
+      if (!doRez) {
         revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
       }
       fireOnInstall(state, cardId);
@@ -547,161 +557,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
       });
     }
 
-    case "install_from_archives": {
-      const allowed = new Set(action.types);
-      const installable = state.corp.discardPile.filter((id) =>
-        allowed.has(
-          state.cards[id]?.type as "agenda" | "asset" | "ice" | "upgrade",
-        ),
-      );
-      if (installable.length === 0) {
-        return {
-          ok: false,
-          error: "Must install from Archives — no eligible card.",
-          cites: [CR.corpBasicInstall],
-        };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      for (const cardId of installable) {
-        const card = state.cards[cardId]!;
-        const cost = corpInstallCost(card, 0);
-        if (card.type === "ice") {
-          for (const server of Object.values(state.servers)) {
-            const iceCost = corpInstallCost(card, server.ice.length);
-            if (state.corp.credits < iceCost) continue;
-            options.push({
-              id: `arch-pay:${cardId}:${server.id}`,
-              label: `Install ${card.title} protecting ${server.id} (${iceCost}¢)`,
-              effect: {
-                op: "do",
-                action: {
-                  kind: "install_archives_card_paying",
-                  cardId,
-                  serverId: server.id,
-                },
-              },
-            });
-          }
-        } else {
-          for (const server of Object.values(state.servers)) {
-            if (server.kind !== "remote") continue;
-            options.push({
-              id: `arch-pay:${cardId}:${server.id}`,
-              label: `Install ${card.title} on ${server.id} (${cost}¢)`,
-              effect: {
-                op: "do",
-                action: {
-                  kind: "install_archives_card_paying",
-                  cardId,
-                  serverId: server.id,
-                },
-              },
-            });
-          }
-          options.push({
-            id: `arch-pay:${cardId}:new`,
-            label: `Install ${card.title} on new remote (${cost}¢)`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_archives_card_paying",
-                cardId,
-                serverId: "__new_remote__",
-              },
-            },
-          });
-        }
-      }
-      if (options.length === 0) {
-        return {
-          ok: false,
-          error: "Cannot afford to install any eligible Archives card.",
-          cites: [CR.corpBasicInstall],
-        };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `Install 1 agenda, asset, or ice from Archives (paying).`,
-      });
-      return { ok: true };
-    }
-
-    case "may_install_from_archives_ignore_costs": {
-      const installable = state.corp.discardPile.filter((id) =>
-        corpCardInstallable(state.cards[id]?.type ?? ""),
-      );
-      if (installable.length === 0) {
-        log(state, `Install from Archives — no installable card.`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-arch-install",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      for (const cardId of installable) {
-        const card = state.cards[cardId]!;
-        if (card.type === "ice") {
-          for (const server of Object.values(state.servers)) {
-            options.push({
-              id: `arch:${cardId}:${server.id}`,
-              label: `Install ${card.title} protecting ${server.id}`,
-              effect: {
-                op: "do",
-                action: {
-                  kind: "install_archives_card_ignore_costs",
-                  cardId,
-                  serverId: server.id,
-                },
-              },
-            });
-          }
-        } else {
-          for (const server of Object.values(state.servers)) {
-            if (server.kind !== "remote") continue;
-            options.push({
-              id: `arch:${cardId}:${server.id}`,
-              label: `Install ${card.title} on ${server.id}`,
-              effect: {
-                op: "do",
-                action: {
-                  kind: "install_archives_card_ignore_costs",
-                  cardId,
-                  serverId: server.id,
-                },
-              },
-            });
-          }
-          options.push({
-            id: `arch:${cardId}:new`,
-            label: `Install ${card.title} on new remote`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_archives_card_ignore_costs",
-                cardId,
-                serverId: "__new_remote__",
-              },
-            },
-          });
-        }
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `May install from Archives ignoring all costs.`,
-      });
-      return { ok: true };
-    }
-
     case "accelerated_beta_test": {
       const n = action.n ?? 3;
       // "You may look at the top 3 cards of R&D": the Corp may decline, and
@@ -833,73 +688,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
       return { ok: true };
     }
 
-    case "install_and_rez_from_archives_paying_costs_rfg_other_copies": {
-      const installable = state.corp.discardPile.filter((id) => {
-        const t = state.cards[id]?.type;
-        return (
-          t === "asset" || t === "upgrade" || t === "ice" || t === "agenda"
-        );
-      });
-      if (installable.length === 0) {
-        log(state, `Restore — no installable card in Archives.`);
-        return { ok: true };
-      }
-      const opts: { id: string; label: string; effect: Effect }[] = [];
-      for (const cardId of installable) {
-        const card = state.cards[cardId]!;
-        const rezCost = card.type === "agenda" ? 0 : (card.rezCost ?? 0);
-        if (card.type === "ice") {
-          for (const server of Object.values(state.servers)) {
-            const total = corpInstallCost(card, server.ice.length) + rezCost;
-            if (state.corp.credits < total) continue;
-            opts.push({
-              id: `restore:${cardId}:${server.id}`,
-              label: `Install+rez ${card.title} on ${server.id} (${total}¢)`,
-              effect: fx.do({
-                kind: "install_rez_resolve",
-                cardId,
-                serverId: server.id,
-              }),
-            });
-          }
-        } else {
-          const total = rezCost;
-          if (state.corp.credits < total) continue;
-          for (const server of Object.values(state.servers)) {
-            if (server.kind !== "remote") continue;
-            opts.push({
-              id: `restore:${cardId}:${server.id}`,
-              label: `Install+rez ${card.title} on ${server.id} (${total}¢)`,
-              effect: fx.do({
-                kind: "install_rez_resolve",
-                cardId,
-                serverId: server.id,
-              }),
-            });
-          }
-          opts.push({
-            id: `restore:${cardId}:new`,
-            label: `Install+rez ${card.title} on new remote (${total}¢)`,
-            effect: fx.do({
-              kind: "install_rez_resolve",
-              cardId,
-              serverId: "__new_remote__",
-            }),
-          });
-        }
-      }
-      if (opts.length === 0) {
-        log(state, `Restore — cannot afford any Archives install+rez.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: opts.slice(0, 24),
-      });
-      return { ok: true };
-    }
-
     case "install_and_rez_x_advertisements_from_hq_or_archives": {
       const x = state.turn.lastPlayCostX ?? 0;
       const ads = [...state.corp.hand, ...state.corp.discardPile].filter(
@@ -955,106 +743,6 @@ export function applyCorpInstallFromArchivesAndRdKinds(
       return { ok: true };
     }
 
-    case "install_up_to_n_from_archives_paying": {
-      const max = Math.max(0, action.max ?? 2);
-      return applyCorpInstallFromArchivesAndRdKinds(ctx, {
-        kind: "install_up_to_n_from_archives_paying_continue",
-        remaining: max,
-      });
-    }
-
-    case "install_up_to_n_from_archives_paying_continue": {
-      const remaining = action.remaining ?? 0;
-      if (remaining <= 0) return { ok: true };
-      const installable = state.corp.discardPile.filter((id) => {
-        const t = state.cards[id]?.type;
-        return (
-          t === "agenda" || t === "asset" || t === "ice" || t === "upgrade"
-        );
-      });
-      const options: { id: string; label: string; effect: Effect }[] = [
-        {
-          id: "done",
-          label: "Done installing",
-          effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
-        },
-      ];
-      for (const cardId of installable) {
-        const card = state.cards[cardId]!;
-        const cost = corpInstallCost(card, 0);
-        if (card.type === "ice") {
-          for (const server of Object.values(state.servers)) {
-            const iceCost = corpInstallCost(card, server.ice.length);
-            if (state.corp.credits < iceCost) continue;
-            options.push({
-              id: `arch:${cardId}:${server.id}`,
-              label: `Install ${card.title} protecting ${server.id} (${iceCost}¢)`,
-              effect: {
-                op: "seq",
-                effects: [
-                  fx.do({
-                    kind: "install_archives_card_paying",
-                    cardId,
-                    serverId: server.id,
-                  }),
-                  fx.do({
-                    kind: "install_up_to_n_from_archives_paying_continue",
-                    remaining: remaining - 1,
-                  }),
-                ],
-              },
-            });
-          }
-        } else {
-          for (const server of Object.values(state.servers)) {
-            if (server.kind !== "remote") continue;
-            options.push({
-              id: `arch:${cardId}:${server.id}`,
-              label: `Install ${card.title} on ${server.id} (${cost}¢)`,
-              effect: {
-                op: "seq",
-                effects: [
-                  fx.do({
-                    kind: "install_archives_card_paying",
-                    cardId,
-                    serverId: server.id,
-                  }),
-                  fx.do({
-                    kind: "install_up_to_n_from_archives_paying_continue",
-                    remaining: remaining - 1,
-                  }),
-                ],
-              },
-            });
-          }
-          options.push({
-            id: `arch:${cardId}:new`,
-            label: `Install ${card.title} on new remote (${cost}¢)`,
-            effect: {
-              op: "seq",
-              effects: [
-                fx.do({
-                  kind: "install_archives_card_paying",
-                  cardId,
-                  serverId: "__new_remote__",
-                }),
-                fx.do({
-                  kind: "install_up_to_n_from_archives_paying_continue",
-                  remaining: remaining - 1,
-                }),
-              ],
-            },
-          });
-        }
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `Friends in High Places — install up to ${remaining} from Archives (paying).`,
-      });
-      return { ok: true };
-    }
     case "mutate_record_trashed_ice": {
       const iceId = (action as { iceId: string }).iceId;
       const serverId = Object.entries(state.servers).find(([, s]) =>
@@ -1138,98 +826,6 @@ export function applyCorpInstallFromArchivesAndRdKindsWhenSourceExists(
   const source = state.cards[sourceId];
   if (!source) return null;
   switch (action.kind) {
-    case "may_install_from_hq_or_archives_ignore_costs": {
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-ts",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-      ];
-      const addInstallable = (zone: "hq" | "archives", ids: string[]) => {
-        for (const cardId of ids) {
-          const card = state.cards[cardId];
-          if (!card) continue;
-          if (
-            card.type !== "agenda" &&
-            card.type !== "asset" &&
-            card.type !== "upgrade" &&
-            card.type !== "ice"
-          ) {
-            continue;
-          }
-          if (card.type === "ice") {
-            for (const server of Object.values(state.servers)) {
-              options.push({
-                id: `ts-${zone}:${cardId}:${server.id}`,
-                label: `Install ${card.title} from ${zone.toUpperCase()} protecting ${server.id}`,
-                effect: {
-                  op: "do",
-                  action: {
-                    kind:
-                      zone === "hq"
-                        ? ("install_hq_card_ignore_costs" as const)
-                        : ("install_archives_card_ignore_costs" as const),
-                    cardId,
-                    serverId: server.id,
-                  },
-                },
-              });
-            }
-          } else {
-            for (const server of Object.values(state.servers)) {
-              if (server.kind !== "remote") continue;
-              options.push({
-                id: `ts-${zone}:${cardId}:${server.id}`,
-                label: `Install ${card.title} from ${zone.toUpperCase()} on ${server.id}`,
-                effect: {
-                  op: "do",
-                  action: {
-                    kind:
-                      zone === "hq"
-                        ? ("install_hq_card_ignore_costs" as const)
-                        : ("install_archives_card_ignore_costs" as const),
-                    cardId,
-                    serverId: server.id,
-                  },
-                },
-              });
-            }
-            options.push({
-              id: `ts-${zone}:${cardId}:new`,
-              label: `Install ${card.title} from ${zone.toUpperCase()} on new remote`,
-              effect: {
-                op: "do",
-                action: {
-                  kind:
-                    zone === "hq"
-                      ? ("install_hq_card_ignore_costs" as const)
-                      : ("install_archives_card_ignore_costs" as const),
-                  cardId,
-                  serverId: "__new_remote__",
-                },
-              },
-            });
-          }
-        }
-      };
-      addInstallable("hq", [...state.corp.hand]);
-      addInstallable("archives", [...state.corp.discardPile]);
-      if (options.length === 1) {
-        log(state, `Team Sponsorship — no installable card in HQ/Archives.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `Team Sponsorship — may install from HQ or Archives ignoring install cost.`,
-      });
-      return { ok: true };
-    }
     default:
       return null;
   }

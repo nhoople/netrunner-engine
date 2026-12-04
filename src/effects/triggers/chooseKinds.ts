@@ -423,66 +423,6 @@ export function applyChooseKinds(
       return { ok: true };
     }
 
-    case "choose_next_design_server": {
-      const remaining = Math.max(0, action.remaining);
-      const usedServerIds = action.usedServerIds ?? [];
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || !state.corp.hand.includes(cardId)) {
-        return evalEffect(ctx, {
-          op: "do",
-          action: {
-            kind: "may_install_next_design_ice",
-            remaining,
-            usedServerIds,
-            thenDrawToHq: action.thenDrawToHq,
-          },
-        });
-      }
-      const availableServerIds = Object.keys(state.servers).filter(
-        (sid) => !usedServerIds.includes(sid),
-      );
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        ...availableServerIds.map((sid) => ({
-          id: `next-design-server:${sid}`,
-          label: `Protect ${sid}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "install_next_design_on_server" as const,
-              cardId,
-              serverId: sid,
-              remaining,
-              usedServerIds,
-              thenDrawToHq: action.thenDrawToHq,
-            },
-          },
-        })),
-        {
-          id: "next-design-server:new",
-          label: "Protect a new remote",
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "install_next_design_on_server" as const,
-              cardId,
-              serverId: "__new_remote__",
-              remaining,
-              usedServerIds,
-              thenDrawToHq: action.thenDrawToHq,
-            },
-          },
-        },
-      ];
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — choose a server to protect with ${card.title}.`,
-      });
-      return { ok: true };
-    }
-
     case "choose_grant_encounter_ice_subtype": {
       if (!state.run?.encounter) {
         log(state, `${source.title} — grant subtype: no encounter.`);

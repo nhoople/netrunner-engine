@@ -53,7 +53,6 @@ import { applyTracePrimitive } from "./turnAndActions/tracePrimitives.js";
 import { applyClickPrimitive } from "./turnAndActions/clickPrimitives.js";
 import { applyPsiPrimitive } from "./turnAndActions/psiPrimitives.js";
 import { applyBadPublicityPrimitive } from "./keywordsAndCredits/badPublicityPrimitives.js";
-import { applyCorpInstallPrimitive } from "./install/corpInstall.js";
 import { applyCounterPrimitive } from "./counters/counterPrimitives.js";
 import { applyEncounterPrimitive } from "./run/encounterPrimitives.js";
 import { iceStrength } from "./continuous/iceStrength.js";
@@ -778,8 +777,6 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   if (psi) return psi;
   const badPublicity = applyBadPublicityPrimitive(ctx, action);
   if (badPublicity) return badPublicity;
-  const corpInstall = applyCorpInstallPrimitive(ctx, action);
-  if (corpInstall) return corpInstall;
   const counters = applyCounterPrimitive(ctx, action);
   if (counters) return counters;
   const encounter = applyEncounterPrimitive(ctx, action);

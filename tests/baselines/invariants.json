@@ -810,9 +810,6 @@
       "NO_ZONE": "area 11",
       "RUNNER_CARD_REZZED": "area 16"
     },
-    "one-off kind outcomes (batch A: immediate effects) > Casting Call: installs an agenda from HQ faceup": {
-      "RUNNER_CARD_REZZED": "area 16"
-    },
     "one-off kind outcomes (batch A: immediate effects) > Chatterjee University: installs a grip program at a discount equal to its power counters": {
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
@@ -1164,10 +1161,6 @@
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
-    "one-off kind outcomes (batch A: immediate effects) > Mushin No Shin: installs an asset/agenda/upgrade from HQ and advances it 3 times": {
-      "NO_ZONE": "area 11",
-      "RUNNER_CARD_REZZED": "area 16"
-    },
     "one-off kind outcomes (batch A: immediate effects) > Mutate: additional cost trashes a chosen rezzed piece of ice": {
       "NO_ZONE": "area 11",
       "RUNNER_CARD_REZZED": "area 16"
@@ -1304,10 +1297,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Replanting: installs 2 cards from HQ ignoring all costs": {
-      "NO_ZONE": "area 11",
-      "RUNNER_CARD_REZZED": "area 16"
-    },
-    "one-off kind outcomes (batch A: immediate effects) > Restore: installs and rezzes from Archives, RFGing other copies": {
       "NO_ZONE": "area 11",
       "RUNNER_CARD_REZZED": "area 16"
     },

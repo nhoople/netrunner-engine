@@ -198,6 +198,39 @@
         "cardDefFlags": 603
       },
       "reason": "Area 5, slice 5b: installs from HQ go through install_corp_card. Seven engine-built leaves no card names became dead and were removed (install_hq_card_paying_costs, install_hq_ice_protecting_server_paying_costs, install_hq_on_remote_ignore_costs, install_up_to_from_hq_paying_costs_continue, install_archives_remote_root_with_advancements, install_new_construction_resolve, install_rd_ice_protecting_central_discount; knownPrimitiveKinds -7)."
+    },
+    {
+      "date": "2026-12-04",
+      "engine": "v1.148.16",
+      "cards": "v1.148.5",
+      "counts": {
+        "knownPrimitiveKinds": 1480,
+        "oneCardKinds": 750,
+        "cardDefFlags": 603
+      },
+      "reason": "shrink"
+    },
+    {
+      "date": "2026-12-04",
+      "engine": "v1.148.16",
+      "cards": "v1.148.5",
+      "counts": {
+        "knownPrimitiveKinds": 1480,
+        "oneCardKinds": 750,
+        "cardDefFlags": 603
+      },
+      "reason": "shrink"
+    },
+    {
+      "date": "2026-12-04",
+      "engine": "v1.148.16",
+      "cards": "v1.148.5",
+      "counts": {
+        "knownPrimitiveKinds": 1480,
+        "oneCardKinds": 750,
+        "cardDefFlags": 603
+      },
+      "reason": "shrink"
     }
   ]
 }

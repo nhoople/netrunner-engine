@@ -104,6 +104,8 @@ export type InstallPrimitive =
       from?: Array<"hq" | "archives">;
       /** The card types it may pick. Default any installable Corp card. */
       cardTypes?: Array<"agenda" | "asset" | "ice" | "upgrade">;
+      /** A subtype the card must have: "a barrier" (Building Blocks). */
+      subtype?: string;
       /** The text has no "may": a card is installed if one can be. */
       required?: boolean;
       /** "Install up to N cards (one at a time)": the picks left. */
@@ -138,6 +140,48 @@ export type InstallPrimitive =
       cannotScoreThisTurn?: boolean;
       /** "You cannot score or rez that card this turn" (Mitosis). */
       cannotScoreOrRezThisTurn?: boolean;
+      /**
+       * "You cannot score or rez that card until your next turn begins"
+       * (Saraswati Mnemonics, Mushin No Shin).
+       */
+      cannotScoreOrRezUntilNextTurn?: boolean;
+      /**
+       * Every card of "up to N" goes in one server: "in the root of and/or
+       * protecting that server" (Director Haas' Pet Project). The first
+       * card picks it; each later one goes there.
+       */
+      oneServer?: boolean;
+      /**
+       * Each card of "up to N" in a different server: "no more than a
+       * single piece of ice per server" (NEXT Design).
+       */
+      differentServers?: boolean;
+      /**
+       * Set by the engine: the cards earlier picks of this instruction
+       * installed, for `oneServer` and `differentServers`.
+       */
+      earlierCardIds?: string[];
+      /**
+       * "If the Runner is still tagged, place N advancement counters on
+       * that agenda" (IP Enforcement).
+       */
+      advancementsIfRunnerTagged?: number;
+      /**
+       * Then host the source operation on the installed card as a
+       * condition counter (Casting Call; CR 3.5.1a, 1.13.6d).
+       */
+      thenHostSourceAsCondition?: boolean;
+      /**
+       * Then rez it, paying its rez cost: "install and rez ... (paying all
+       * costs)" (Restore; CR 8.5.15). Only a destination that leaves the
+       * rez cost is offered.
+       */
+      thenRezPaying?: boolean;
+      /**
+       * Then remove every other copy of the card in Archives from the game
+       * (Restore).
+       */
+      thenRemoveOtherCopiesInArchives?: boolean;
       /** "Reveal and install" (Synapse Global; CR 1.21.3). */
       reveal?: boolean;
       /** Greasing the Palm: then may remove 1 tag to place 1 advancement on it. */
@@ -219,17 +263,6 @@ export type InstallPrimitive =
    * the source ice, ignoring install cost.
    */
   | { kind: "may_install_ice_from_hq_protecting_this_server_ignore_costs" }
-  | {
-      kind: "install_hq_ice_protecting_server_ignore_costs";
-      cardId: string;
-      serverId: string;
-    }
-  /** Leaf for Building Blocks after choosing ice + server. */
-  | {
-      kind: "install_and_rez_hq_ice_protecting_server_ignore_costs";
-      cardId: string;
-      serverId: string;
-    }
   | { kind: "may_install_and_rez_from_hq"; totalDiscount: number }
   | {
       kind: "install_and_rez_hq_card_with_discount";
@@ -245,13 +278,6 @@ export type InstallPrimitive =
    */
   | {
       kind: "may_install_from_hq_ignore_costs_then_place_advancements";
-      amount: number;
-    }
-  /** Leaf: install HQ card ignoring costs, then place advancements on it. */
-  | {
-      kind: "install_hq_card_ignore_costs_then_place_advancements";
-      cardId: string;
-      serverId: string;
       amount: number;
     }
   /**
@@ -281,13 +307,6 @@ export type InstallPrimitive =
       kind: "install_from_hq_on_remote_root_place_advancement_cannot_score_or_rez_until_next_corp_turn";
       amount: number;
     }
-  /** Leaf: perform Saraswati install+advance+lock. */
-  | {
-      kind: "install_hq_remote_root_place_adv_lock_until_next_corp_turn";
-      cardId: string;
-      serverId: string;
-      amount: number;
-    }
   | {
       kind: "may_install_ice_from_hq_discount_then_move_source";
       discount: number;
@@ -297,8 +316,14 @@ export type InstallPrimitive =
       kind: "may_install_from_hq_on_other_remote_ignore_costs";
       cannotScoreInstalledCardThisTurn?: boolean;
     }
-  /** Project Ingatan: may install from Archives ignoring costs. */
-  | { kind: "may_install_from_archives_ignore_costs" }
+  /**
+   * "You may install 1 card from Archives, ignoring all costs" (Project
+   * Ingatan); Mycoweb's "1 piece of ice" is `cardTypes: ["ice"]`.
+   */
+  | {
+      kind: "may_install_from_archives_ignore_costs";
+      cardTypes?: Array<"agenda" | "asset" | "ice" | "upgrade">;
+    }
   /**
    * Retirement Plan: install 1 agenda/asset/ice from Archives paying
    * install cost (mandatory; no Decline).
@@ -306,12 +331,6 @@ export type InstallPrimitive =
   | {
       kind: "install_from_archives";
       types: Array<"agenda" | "asset" | "ice" | "upgrade">;
-    }
-  /** Leaf: pay install cost and install a specific Archives card. */
-  | {
-      kind: "install_archives_card_paying";
-      cardId: string;
-      serverId: string;
     }
   /** Synapse Global: may install from HQ ignoring costs. */
   | { kind: "may_install_from_hq_ignore_costs" }
@@ -321,18 +340,6 @@ export type InstallPrimitive =
    * Ice protecting that server remains legal.
    */
   | { kind: "may_install_from_hq_ignore_costs_exclude_source_server" }
-  /** Leaf: install Archives card on server ignoring costs (unrezzed). */
-  | {
-      kind: "install_archives_card_ignore_costs";
-      cardId: string;
-      serverId: string;
-    }
-  /** Leaf: install HQ card on server ignoring costs (unrezzed). */
-  | {
-      kind: "install_hq_card_ignore_costs";
-      cardId: string;
-      serverId: string;
-    }
   /** Arissana: install program from grip paying full install cost. */
   | {
       kind: "install_program_from_grip_paying_cost";
@@ -413,14 +420,6 @@ export type InstallPrimitive =
       remaining: number;
       discount: number;
     }
-  | {
-      kind: "install_haas_pet_project_continue";
-      remaining: number;
-      serverId: import("../../state/types/servers.js").ServerId | "";
-      justInstalledId?: string;
-      justInstalledFrom?: "hq" | "archives";
-      asIce?: boolean;
-    }
   /**
    * Scavenge: install 1 program from grip or heap, paying the install cost
    * of the program most recently trashed via `trash_own_program` less
@@ -473,7 +472,6 @@ export type InstallPrimitive =
       discount?: number;
     }
   | { kind: "install_agenda_faceup" }
-  | { kind: "install_casting_call"; cardId: string }
   | { kind: "install_from_grip_ignore_cost" }
   | { kind: "install_davinci_resolve"; cardId: string }
   | { kind: "may_install_from_hq_or_archives_ignore_costs" }
@@ -503,48 +501,20 @@ export type InstallPrimitive =
       discount?: number;
     }
   | { kind: "install_up_to_n_from_archives_paying"; max?: number }
-  | {
-      kind: "install_up_to_n_from_archives_paying_continue";
-      remaining: number;
-    }
   | { kind: "install_remote"; cardId: string }
-  | {
-      kind: "install_remote_resolve";
-      cardId: string;
-      serverId: string;
-    }
   | { kind: "install_customized_secretary_hosted_program" }
   | { kind: "may_install_ice_from_hq_inward_of_source_ignore_costs" }
   | { kind: "install_ice_inward"; cardId: string }
   | { kind: "install_2_from_hq_ignore_costs" }
-  | { kind: "install_from_hq_continue"; remaining: number }
-  | { kind: "install_root_ignore_costs"; cardId: string }
   | { kind: "install_rosetta_from_stack"; cardId: string; discount: number }
   | {
       kind: "install_ice_from_hq_outermost_remote_ignore_costs_place_advancements";
       advancements?: number;
     }
-  | {
-      kind: "install_priority_construction_resolve";
-      iceId: string;
-      serverId: string;
-      advancements?: number;
-    }
   | { kind: "install_and_rez_from_archives_paying_costs_rfg_other_copies" }
-  | {
-      kind: "install_rez_resolve";
-      cardId: string;
-      serverId: string;
-    }
   | { kind: "may_install_diana_program_from_grip_ignoring_costs" }
   | { kind: "install_diana_program_resolve"; cardId: string }
   | { kind: "install_asa_non_agenda_same_server" }
-  | {
-      kind: "install_asa_resolve";
-      cardId: string;
-      serverId: string;
-      asIce: boolean;
-    }
   | { kind: "install_kabonesa_resolve"; cardId: string }
   | {
       kind: "install_emergent_resolve";
@@ -599,24 +569,11 @@ export type InstallPrimitive =
     }
   | { kind: "install_instead" }
   | { kind: "install_mushin_from_hq_root" }
-  | { kind: "install_mushin_hq_card_server_pick"; cardId: string }
-  | { kind: "install_mushin_new_remote"; cardId: string }
   /**
    * Retrieval Run: if successful, instead of breaching Archives, the Runner
    * may install 1 program from the heap, ignoring all costs.
    */
   | { kind: "may_install_heap_program_instead_of_breach" }
-  | {
-      kind: "install_runner_score_agenda_on_remote";
-      cardId: string;
-      placeAdvancementIfRunnerTagged?: boolean;
-    }
-  | {
-      kind: "install_runner_score_agenda_on_server";
-      cardId: string;
-      serverId: string;
-      placeAdvancementIfRunnerTagged?: boolean;
-    }
   | {
       /** Test Run. Engine-built steps fill `from`, then `cardIds`. */
       kind: "install_program_from_stack_or_heap_free";
@@ -629,14 +586,6 @@ export type InstallPrimitive =
    */
   | {
       kind: "may_install_next_design_ice";
-      remaining: number;
-      usedServerIds: string[];
-      thenDrawToHq: number;
-    }
-  | {
-      kind: "install_next_design_on_server";
-      cardId: string;
-      serverId: string;
       remaining: number;
       usedServerIds: string[];
       thenDrawToHq: number;

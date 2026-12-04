@@ -729,9 +729,12 @@ describe("Part fixes on Flashpoint cards filed under their areas", () => {
     let effect = option(`psychokinesis-install:${pad.id}`);
     s.pendingChoice = null;
     evalAs(s, op.id, effect);
-    effect = s.pendingChoice!.options[0]!.effect;
-    s.pendingChoice = null;
-    evalAs(s, op.id, effect);
+    // With no remote yet, a new remote is the only place (CR 8.5.16b).
+    if (s.pendingChoice) {
+      effect = option("install-dest:__new_remote__");
+      s.pendingChoice = null;
+      evalAs(s, op.id, effect);
+    }
     const t = s;
     expect(t.cards[pad.id]!.zone).toMatch(/^server:remote-\d+:root$/);
     expect(t.cards[pad.id]!.faceup).toBe(false);
@@ -1357,10 +1360,12 @@ describe("Part fixes on Red Sand cards filed under their areas", () => {
       s,
       op.id,
       fx.do({
-        kind: "install_rez_resolve",
+        kind: "install_corp_card",
         cardId: "ht",
+        from: ["archives"],
         serverId: r,
-      } as never),
+        thenRezPaying: true,
+      }),
     );
     expect(s.revealSeq ?? 0).toBe(reveals + 1);
     expect(s.cards.ht!.zone).toBe(`server:${r}:root`);

@@ -6260,7 +6260,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/install/installCorp.ts#installSteps",
+          "site": "src/state/install/installCorp.ts#planInstall",
           "kinds": []
         },
         {
@@ -6670,7 +6670,11 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts#applyCorpInstallThenRezOrAdvanceKinds",
+          "site": "src/effects/install/corpAbilityInstall.ts#afterInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/install/corpInstallFromHqKinds.ts#applyCorpInstallFromHqKinds",
           "kinds": []
         },
         {
@@ -7512,7 +7516,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/install/installCorp.ts#installSteps",
+          "site": "src/state/install/installCorp.ts#planInstall",
           "kinds": []
         },
         {
@@ -9448,7 +9452,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts#applyCorpInstallThenRezOrAdvanceKindsWhenSourceExists",
+          "site": "src/effects/install/corpAbilityInstall.ts#hostSourceAsCondition",
           "kinds": []
         },
         {
@@ -12054,10 +12058,6 @@
       ],
       "setVia": [],
       "readers": [
-        {
-          "site": "src/effects/install/corpInstall.ts#applyCorpInstallPrimitive",
-          "kinds": []
-        },
         {
           "site": "src/state/install/installCorp.ts#installSteps",
           "kinds": []
@@ -17074,6 +17074,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/install/corpAbilityInstall.ts#afterInstall",
+          "kinds": []
+        },
+        {
           "site": "src/effects/install/corpInstallFromArchivesAndRdKinds.ts#applyCorpInstallFromArchivesAndRdKinds",
           "kinds": []
         },
@@ -18514,6 +18518,10 @@
         },
         {
           "site": "src/state/install/installCorp.ts#installSteps",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#planInstall",
           "kinds": []
         },
         {
@@ -20116,6 +20124,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/install/corpAbilityInstall.ts#pickCandidates",
+          "kinds": []
+        },
+        {
           "site": "src/effects/install/corpInstallFromArchivesAndRdKinds.ts#applyCorpInstallFromArchivesAndRdKinds",
           "kinds": []
         },
@@ -21245,11 +21257,11 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpIceInstallKinds.ts#applyCorpIceInstallKinds",
+          "site": "src/effects/install/corpAbilityInstall.ts#hostSourceAsCondition",
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpInstall.ts#applyCorpInstallPrimitive",
+          "site": "src/effects/install/corpIceInstallKinds.ts#applyCorpIceInstallKinds",
           "kinds": []
         },
         {
@@ -21261,15 +21273,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpInstallFromArchivesAndRdKinds.ts#applyCorpInstallFromArchivesAndRdKindsWhenSourceExists.addInstallable",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/corpInstallFromHqKinds.ts#applyCorpInstallFromHqKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/corpInstallFromHqKinds.ts#applyCorpInstallFromHqKinds.buildOption",
           "kinds": []
         },
         {
@@ -22333,11 +22337,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/install/installCorp.ts#installSteps.trashLikeCards",
+          "site": "src/state/install/installCorp.ts#offerAmazonIndustrialZoneRez",
           "kinds": []
         },
         {
-          "site": "src/state/install/installCorp.ts#offerAmazonIndustrialZoneRez",
+          "site": "src/state/install/installCorp.ts#planInstall",
           "kinds": []
         },
         {
@@ -22346,6 +22350,10 @@
         },
         {
           "site": "src/state/install/installCorp.ts#rezInstalledIgnoringCosts",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#trashLikeCards",
           "kinds": []
         },
         {
@@ -23869,6 +23877,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/install/corpAbilityInstall.ts#afterInstall",
+          "kinds": []
+        },
+        {
           "site": "src/effects/install/corpAbilityInstall.ts#applyInstallCorpCard",
           "kinds": []
         },
@@ -23901,15 +23913,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpInstall.ts#applyCorpInstallPrimitive",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/corpInstallFromArchivesAndRdKinds.ts#applyCorpInstallFromArchivesAndRdKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/corpInstallFromArchivesAndRdKinds.ts#applyCorpInstallFromArchivesAndRdKindsWhenSourceExists.addInstallable",
           "kinds": []
         },
         {
@@ -23918,10 +23922,6 @@
         },
         {
           "site": "src/effects/install/corpInstallFromHqKinds.ts#applyCorpInstallFromHqKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/corpInstallFromHqKinds.ts#applyCorpInstallFromHqKinds.buildOption",
           "kinds": []
         },
         {
@@ -24400,15 +24400,19 @@
           "kinds": []
         },
         {
-          "site": "src/state/install/installCorp.ts#installSteps.refusalAfterTrash",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installCorp.ts#installsFaceup",
           "kinds": []
         },
         {
           "site": "src/state/install/installCorp.ts#likeCardsAtDestination",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#planInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installCorp.ts#planInstall.refusalAfterTrash",
           "kinds": []
         },
         {

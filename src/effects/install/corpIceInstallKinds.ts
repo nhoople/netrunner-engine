@@ -7,33 +7,24 @@ import {
   installCorpCard,
 } from "../../state/install/installCorp.js";
 import { iceInstallCapRefuses } from "../../state/cardFlags/staticFlags.js";
-import { revealCards } from "../../state/visibility/reveal.js";
 import {
   type EffectCtx,
   type EvalResult,
   evalEffect,
   applyPrimitive,
-  fireOnInstall,
-  fireHostRezStateTriggers,
   fireOnRez,
 } from "../eval.js";
-import { fireIceRezDuringRunHooks } from "../rez/rezDuringRunHooks.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { serverIdForIce } from "../../cards/stubs.js";
-import { corpInstallCost } from "../../state/keywordsAndCredits/costs.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { fireOnFirstIceRezEachTurn } from "../../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { noteInstalledThisTurn } from "../../state/install/programHardwareInstall.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
-import {
-  setRunnerPosition,
-  addOutermostIce,
-} from "../../state/uninstallAndPosition/runPosition.js";
-import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
+import { setRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import type { ServerId } from "../../state/types/servers.js";
 
 export function applyCorpIceInstallKinds(
@@ -83,18 +74,6 @@ export function applyCorpIceInstallKinds(
         }),
       );
     }
-
-    case "install_hq_ice_protecting_server_ignore_costs":
-      return evalEffect(
-        ctx,
-        fx.do({
-          kind: "install_corp_card",
-          cardId: action.cardId,
-          serverId: action.serverId,
-          // Replanting: "ignoring all costs" (CR 1.16.5c).
-          ignoreAllCosts: true,
-        }),
-      );
 
     case "install_gachapon_after_choice": {
       const aside = [...(state.runner.setAside ?? [])];
@@ -277,139 +256,6 @@ export function applyCorpIceInstallKinds(
       return { ok: true };
     }
 
-    case "may_install_next_design_ice": {
-      const remaining = Math.max(0, action.remaining);
-      const usedServerIds = action.usedServerIds ?? [];
-      const proceedToDraw = (): EvalResult =>
-        evalEffect(ctx, {
-          op: "do",
-          action: { kind: "draw_until_hq_has", amount: action.thenDrawToHq },
-        });
-      if (remaining <= 0) return proceedToDraw();
-      const iceCards = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "ice",
-      );
-      if (iceCards.length === 0) return proceedToDraw();
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "next-design-done",
-          label: "Done installing ice",
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "draw_until_hq_has" as const,
-              amount: action.thenDrawToHq,
-            },
-          },
-        },
-        ...iceCards.map((id) => ({
-          id: `next-design-ice:${id}`,
-          label: `Install ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "choose_next_design_server" as const,
-              cardId: id,
-              remaining,
-              usedServerIds,
-              thenDrawToHq: action.thenDrawToHq,
-            },
-          },
-        })),
-      ];
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — may install up to ${remaining} more ice (≤1 per server, ignoring costs).`,
-      });
-      return { ok: true };
-    }
-
-    case "install_next_design_on_server": {
-      const remaining = Math.max(0, action.remaining);
-      const usedServerIds = [...(action.usedServerIds ?? [])];
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      let serverId = action.serverId;
-      if (serverId === "__new_remote__") {
-        serverId = createRemoteServer(state).id;
-        log(state, `Create ${serverId} for NEXT Design ice install.`);
-      }
-      if (card && state.corp.hand.includes(cardId)) {
-        const dest =
-          state.servers[
-            serverId as import("../../state/types/servers.js").ServerId
-          ];
-        if (dest) {
-          state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
-          dest.ice.unshift(cardId);
-          card.zone = `server:${serverId}:ice`;
-          card.rezzed = false;
-          card.faceup = false;
-          card.advancementCounters = card.advancementCounters ?? 0;
-          noteInstalledThisTurn(state, cardId);
-          state.turn.corpInstalledFromHqThisTurn = true;
-          usedServerIds.push(serverId);
-          log(
-            state,
-            `Install ${card.title} from HQ protecting ${serverId}, ignoring all costs (${remaining - 1} remaining).`,
-          );
-          fireOnInstall(state, cardId);
-        }
-      }
-      return evalEffect(ctx, {
-        op: "do",
-        action: {
-          kind: "may_install_next_design_ice",
-          remaining: remaining - 1,
-          usedServerIds,
-          thenDrawToHq: action.thenDrawToHq,
-        },
-      });
-    }
-
-    case "install_and_rez_hq_ice_protecting_server_ignore_costs": {
-      const card = state.cards[action.cardId];
-      if (!card || !state.corp.hand.includes(action.cardId)) {
-        log(state, `Install+rez HQ ice — card not in HQ.`);
-        return { ok: true };
-      }
-      let serverId =
-        action.serverId as import("../../state/types/servers.js").ServerId;
-      if (action.serverId === "new-remote") {
-        serverId = createRemoteServer(state).id;
-      }
-      const server = state.servers[serverId];
-      if (!server) {
-        log(state, `Install+rez HQ ice — server missing.`);
-        return { ok: true };
-      }
-      state.corp.hand = state.corp.hand.filter((id) => id !== action.cardId);
-      server.ice.unshift(action.cardId);
-      card.zone = `server:${serverId}:ice`;
-      card.rezzed = true;
-      card.faceup = true;
-      card.advancementCounters = card.advancementCounters ?? 0;
-      revealCards(state, [card.id], sourceId);
-      log(
-        state,
-        `Reveal ${card.title}; install and rez outermost on ${serverId} (ignore costs).`,
-      );
-      if (!state.turn.rezzedThisTurnIds) state.turn.rezzedThisTurnIds = [];
-      if (!state.turn.rezzedThisTurnIds.includes(action.cardId)) {
-        state.turn.rezzedThisTurnIds.push(action.cardId);
-      }
-      state.turn.lastInstalledFromEffectId = action.cardId;
-      noteInstalledThisTurn(state, action.cardId);
-      state.turn.corpInstalledFromHqThisTurn = true;
-      fireOnInstall(state, action.cardId);
-      fireOnRez(state, action.cardId);
-      fireHostRezStateTriggers(state, action.cardId, "rez");
-      fireIceRezDuringRunHooks(state, action.cardId);
-      return { ok: true };
-    }
-
     case "install_mti_ice_innermost_from_hq": {
       if (!state.run) {
         log(state, `Mti Mwekundu — no active run.`);
@@ -469,89 +315,32 @@ export function applyCorpIceInstallKinds(
     }
 
     case "install_jinja_drawn_ice": {
+      // Jinja City Grid: "Whenever you draw a piece of ice, you may reveal it
+      // and install it protecting this server, paying 4 less." The drawn
+      // ice may still be set aside by the draw (CR 8.4.5); the install is
+      // the Corp install procedure (CR 8.5.16, 8.5.11a).
       const iceId = action.cardId;
-      const serverId = action.serverId as ServerId;
-      const server = state.servers[serverId];
-      const ice = state.cards[iceId];
-      const setAside =
-        state.pendingDrawSetAside?.cardIds.includes(iceId) ?? false;
-      if (!server || !ice || (!state.corp.hand.includes(iceId) && !setAside)) {
-        return { ok: true };
-      }
-      const discount = action.discount ?? 4;
-      const cost = Math.max(
-        0,
-        corpInstallCost(ice, server.ice.length) - discount,
+      const result = evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          cardId: iceId,
+          cardTypes: ["ice"],
+          onlyServerId: action.serverId,
+          discount: Math.max(0, action.discount ?? 4),
+          reveal: true,
+          // The Corp already chose to (the trigger's "may").
+          required: true,
+        }),
       );
-      if (state.corp.credits < cost) {
-        log(state, `Jinja City Grid — cannot afford to install ${ice.title}.`);
-        return { ok: true };
-      }
-      state.corp.credits -= cost;
-      if (state.corp.hand.includes(iceId)) {
-        state.corp.hand = state.corp.hand.filter((x) => x !== iceId);
-      } else if (state.pendingDrawSetAside) {
+      if (
+        state.pendingDrawSetAside &&
+        state.cards[iceId]?.zone.startsWith("server:")
+      ) {
         state.pendingDrawSetAside.cardIds =
           state.pendingDrawSetAside.cardIds.filter((id) => id !== iceId);
-        // It leaves the set-aside zone for the server (CR 4.1.1c).
-        removeCardFromCurrentZone(state, iceId);
       }
-      // Outermost, as the text names no other position (CR 6.2.2a).
-      addOutermostIce(state, serverId, iceId);
-      ice.zone = `server:${serverId}:ice`;
-      ice.rezzed = false;
-      ice.faceup = false;
-      log(
-        state,
-        `Jinja City Grid — install ${ice.title} protecting ${serverId} for ${cost}¢.`,
-      );
-      return { ok: true };
-    }
-
-    case "install_ice_from_hq_outermost_remote_ignore_costs_place_advancements": {
-      const advancements = action.advancements ?? 3;
-      const iceInHq = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "ice",
-      );
-      if (iceInHq.length === 0) {
-        log(state, `Priority Construction — no ice in HQ.`);
-        return { ok: true };
-      }
-      const remotes = Object.values(state.servers).filter(
-        (s) => s.kind === "remote",
-      );
-      const opts: { id: string; label: string; effect: Effect }[] = [];
-      for (const iceId of iceInHq) {
-        for (const server of remotes) {
-          opts.push({
-            id: `pc:${iceId}:${server.id}`,
-            label: `Install ${state.cards[iceId]!.title} outermost on ${server.id}`,
-            effect: fx.do({
-              kind: "install_priority_construction_resolve",
-              iceId,
-              serverId: server.id,
-              advancements,
-            }),
-          });
-        }
-        opts.push({
-          id: `pc:${iceId}:new`,
-          label: `Install ${state.cards[iceId]!.title} outermost on new remote`,
-          effect: fx.do({
-            kind: "install_priority_construction_resolve",
-            iceId,
-            serverId: "__new_remote__",
-            advancements,
-          }),
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        // Do not truncate: every ice × remote (plus new-remote) pair is legal.
-        options: opts,
-      });
-      return { ok: true };
+      return result;
     }
 
     case "win_remote_enforcement_pick_ice": {

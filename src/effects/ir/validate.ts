@@ -938,23 +938,9 @@ export function validateEffectTree(
           if (tErr) return tErr;
         }
       }
-      if (
-        action.kind === "install_archives_card_ignore_costs" ||
-        action.kind === "install_archives_card_paying" ||
-        action.kind === "install_hq_card_ignore_costs" ||
-        action.kind === "search_rd_reveal_pick_install_or_hq"
-      ) {
+      if (action.kind === "search_rd_reveal_pick_install_or_hq") {
         if (typeof action.cardId !== "string") {
           return `${path}.action.cardId: required string`;
-        }
-      }
-      if (
-        action.kind === "install_archives_card_ignore_costs" ||
-        action.kind === "install_archives_card_paying" ||
-        action.kind === "install_hq_card_ignore_costs"
-      ) {
-        if (typeof action.serverId !== "string") {
-          return `${path}.action.serverId: required string`;
         }
       }
       if (action.kind === "install_from_archives") {

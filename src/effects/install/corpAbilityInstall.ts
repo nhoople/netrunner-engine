@@ -1,6 +1,6 @@
 /**
- * An ability has the Corp install a card from HQ, Archives, R&D or a
- * set-aside zone: the `install_corp_card` kind.
+ * An ability has the Corp install a card from HQ, Archives, R&D, a
+ * set-aside zone or the Runner's score area: the `install_corp_card` kind.
  *
  * The Corp picks the card when the text lets it (CR 1.15.2), declares the
  * destination (CR 8.5.16b) among those the text allows, and may trash cards
@@ -11,13 +11,17 @@
  */
 import {
   additionalInstallCost,
+  corpInstallRefusal,
   corpMayInstallAgendasFaceup,
   installCorpCard,
   likeCardsAtDestination,
   type CorpInstallCostMode,
+  type CorpInstallOptions,
 } from "../../state/install/installCorp.js";
 import { occurCheckpoint } from "../../legality/checkpoints.js";
-import { cloneState, log } from "../../state/setupAndEnd/createGame.js";
+import { log } from "../../state/setupAndEnd/createGame.js";
+import { hostCard } from "../../state/hostingAndTrash/host.js";
+import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { serverName } from "../../state/visibility/seatVisibility.js";
 import { revealCards } from "../../state/visibility/reveal.js";
@@ -70,6 +74,28 @@ function costModeOf(action: InstallCorpCard): CorpInstallCostMode {
   return "pay";
 }
 
+/**
+ * The install procedure's options for this instruction: an ability's
+ * install, its cost mode and the cards trashed first. "Install and rez
+ * ... (paying all costs)" holds no credits back for the rez: the Corp may
+ * install a card it then cannot rez, and reveals it (CR 8.5.13d).
+ */
+function procedureOptions(
+  action: InstallCorpCard,
+  trashFirstIds: readonly string[],
+): CorpInstallOptions {
+  return {
+    byAbility: true,
+    costMode: costModeOf(action),
+    trashFirstIds,
+  };
+}
+
+/** The server an installed card is in, or null. */
+function serverOfInstalled(state: GameState, cardId: string): string | null {
+  return /^server:([^:]+):/.exec(state.cards[cardId]?.zone ?? "")?.[1] ?? null;
+}
+
 /** A server's printed name for a choice label: HQ, R&D, Archives, Remote N. */
 export function serverLabel(serverId: string): string {
   return serverName(serverId);
@@ -91,7 +117,6 @@ function textAllows(
   if (!card) return false;
   const isIce = card.type === "ice";
   if (action.inRoot && isIce) return false;
-  if (action.newRemote && serverId !== NEW_REMOTE) return false;
   if (action.onlyServerId && serverId !== action.onlyServerId) return false;
   if (action.excludeServerId && serverId === action.excludeServerId) {
     return false;
@@ -109,6 +134,19 @@ function textAllows(
         ? "remote"
         : state.servers[serverId as ServerId]?.kind;
     if (kind !== action.serverKind) return false;
+  }
+  const earlierServers = (action.earlierCardIds ?? [])
+    .map((id) => serverOfInstalled(state, id))
+    .filter((id): id is string => id !== null);
+  // "In the root of and/or protecting that server": the first card's.
+  if (action.oneServer && earlierServers.length > 0) {
+    if (serverId !== earlierServers[0]) return false;
+  } else if (action.newRemote && serverId !== NEW_REMOTE) {
+    return false;
+  }
+  // "No more than a single piece of ice per server."
+  if (action.differentServers && earlierServers.includes(serverId)) {
+    return false;
   }
   return true;
 }
@@ -138,34 +176,35 @@ interface Destination {
 }
 
 /**
- * Destinations this install can use, found by trying the install on a
- * copy of the game.
+ * Destinations this install can use (CR 8.5.16b), checked by the install
+ * procedure without changing the game (`corpInstallRefusal`). A copy of the
+ * game is made only for a destination that works only once cards there
+ * are trashed. With `firstOnly`, stops at the first one found.
  */
 function corpAbilityInstallDestinations(
   state: GameState,
   action: InstallCorpCard & { cardId: string },
+  firstOnly = false,
 ): Destination[] {
   const card = state.cards[action.cardId];
   if (!card || !installable(card.type)) return [];
   const out: Destination[] = [];
-  const works = (serverId: string, trashFirstIds: string[]): boolean => {
-    const trial = cloneState(state);
-    return installCorpCard(
-      trial,
+  const works = (serverId: string, trashFirstIds: string[]): boolean =>
+    corpInstallRefusal(
+      state,
       action.cardId,
-      destinationFor(trial, action.cardId, serverId),
-      {
-        byAbility: true,
-        costMode: costModeOf(action),
-        trashFirstIds,
-      },
-    ).ok;
-  };
+      destinationFor(state, action.cardId, serverId),
+      procedureOptions(action, trashFirstIds),
+    ) === null;
   for (const serverId of [NEW_REMOTE, ...Object.keys(state.servers)]) {
     if (!textAllows(state, action, action.cardId, serverId)) continue;
     const optional = optionalLikeCards(state, action.cardId, serverId);
     const plain = works(serverId, []);
-    const withTrash = optional.length > 0 && works(serverId, optional);
+    // Where the install works as it is, trashing cards first only lowers
+    // the cost, so it is offered without a trial; the install itself
+    // refuses, changing nothing, if a trash there is prevented (CR 1.16.1).
+    const withTrash =
+      optional.length > 0 && (plain || works(serverId, optional));
     if (!plain && !withTrash) continue;
     out.push({
       serverId,
@@ -176,6 +215,7 @@ function corpAbilityInstallDestinations(
           ? 0
           : additionalInstallCost(state, serverId as ServerId),
     });
+    if (firstOnly) break;
   }
   return out;
 }
@@ -187,21 +227,50 @@ export function corpCanInstallByAbility(
   fields: Partial<InstallCorpCard> = {},
 ): boolean {
   return (
-    corpAbilityInstallDestinations(state, {
-      ...fields,
-      kind: "install_corp_card",
-      cardId,
-    }).length > 0
+    corpAbilityInstallDestinations(
+      state,
+      { ...fields, kind: "install_corp_card", cardId },
+      true,
+    ).length > 0
   );
 }
 
-/** Where the card can be picked from: HQ, Archives, R&D or set aside. */
+/**
+ * The fewest of `optional` the Corp must trash first for the install at
+ * `serverId` to work: 0 when it works as it is (CR 8.5.6, 8.5.11).
+ */
+function fewestToTrash(
+  state: GameState,
+  action: InstallCorpCard & { cardId: string; serverId: string },
+  optional: readonly string[],
+): number {
+  const destination = destinationFor(state, action.cardId, action.serverId);
+  for (let k = 0; k < optional.length; k++) {
+    const refused = corpInstallRefusal(
+      state,
+      action.cardId,
+      destination,
+      procedureOptions(action, optional.slice(0, k)),
+    );
+    if (refused === null) return k;
+  }
+  return optional.length;
+}
+
+/**
+ * Where the card can be: HQ, Archives, R&D, set aside, or the Runner's
+ * score area.
+ */
 function reachable(state: GameState, cardId: string): boolean {
   return (
     state.corp.hand.includes(cardId) ||
     state.corp.discardPile.includes(cardId) ||
     state.corp.deck.includes(cardId) ||
-    (state.corp.corpSetAside ?? []).includes(cardId)
+    (state.corp.corpSetAside ?? []).includes(cardId) ||
+    // A card the Corp drew, set aside until the draw completes (CR 8.4.5).
+    (state.corp.setAside ?? []).includes(cardId) ||
+    // IP Enforcement: an agenda in the Runner's score area.
+    state.runner.scoreArea.includes(cardId)
   );
 }
 
@@ -216,6 +285,8 @@ function pickCandidates(state: GameState, action: InstallCorpCard): string[] {
         types.includes(
           state.cards[id]!.type as "agenda" | "asset" | "ice" | "upgrade",
         )) &&
+      (!action.subtype ||
+        (state.cards[id]!.subtypes ?? []).includes(action.subtype)) &&
       corpCanInstallByAbility(state, id, action),
   );
 }
@@ -266,6 +337,13 @@ export function applyInstallCorpCard(
   if (action.trashFirst && !action.cardIds) {
     const optional = optionalLikeCards(state, cardId, action.serverId);
     if (optional.length > 0) {
+      // Where the install works only once cards are trashed, the Corp
+      // cannot stop short of enough of them (CR 8.5.6, 1.16.1).
+      const min = fewestToTrash(
+        state,
+        { ...action, cardId, serverId: action.serverId },
+        optional,
+      );
       return evalEffect(
         ctx,
         chooseCards({
@@ -273,6 +351,7 @@ export function applyInstallCorpCard(
           candidates: optional,
           count: optional.length,
           upTo: true,
+          min,
           purpose: "resume",
           label: "trash before installing",
           resume: { ...action },
@@ -285,13 +364,8 @@ export function applyInstallCorpCard(
     state.timing.structure === "breach" &&
     state.run?.attackedServerId === action.serverId &&
     card.type !== "ice";
-  // "Reveal and install": shown to both players as it is installed
-  // (CR 1.21.3).
-  const trial = action.reveal ? cloneState(state) : null;
-  const options = {
-    byAbility: true,
-    costMode: costModeOf(action),
-    trashFirstIds: action.cardIds ?? [],
+  const options: CorpInstallOptions = {
+    ...procedureOptions(action, action.cardIds ?? []),
     rezAfter: action.rez
       ? action.rezIgnoringAllCosts
         ? ("ignore_all" as const)
@@ -302,10 +376,12 @@ export function applyInstallCorpCard(
     advancements: action.advancements,
   };
   const destination = destinationFor(state, cardId, action.serverId);
+  // "Reveal and install": shown to both players as it is installed
+  // (CR 1.21.3).
   if (
-    trial &&
-    installCorpCard(trial, cardId, destination, options).ok &&
-    !card.faceup
+    action.reveal &&
+    !card.faceup &&
+    corpInstallRefusal(state, cardId, destination, options) === null
   ) {
     revealCards(state, [cardId], sourceId);
   }
@@ -323,6 +399,12 @@ export function applyInstallCorpCard(
     state.turn.cannotScoreCardIds ??= [];
     if (!state.turn.cannotScoreCardIds.includes(cardId)) {
       state.turn.cannotScoreCardIds.push(cardId);
+    }
+  }
+  if (action.cannotScoreOrRezUntilNextTurn) {
+    state.cannotScoreOrRezUntilNextCorpTurnCardIds ??= [];
+    if (!state.cannotScoreOrRezUntilNextCorpTurnCardIds.includes(cardId)) {
+      state.cannotScoreOrRezUntilNextCorpTurnCardIds.push(cardId);
     }
   }
   if (attackedRoot) {
@@ -367,6 +449,32 @@ function putAwayIfNotInstalled(
   log(state, `The card is not installed; it is shuffled into R&D.`);
 }
 
+/**
+ * Casting Call: "host this operation on that agenda as a condition counter
+ * with 'Whenever the Runner accesses host agenda, they take 2 tags.'"
+ * (CR 3.5.1a, 1.13.6d).
+ */
+function hostSourceAsCondition(
+  state: GameState,
+  sourceId: string,
+  hostId: string,
+): void {
+  const source = state.cards[sourceId];
+  const host = state.cards[hostId];
+  if (!source || !host) return;
+  // The operation converts itself into a condition counter on the card
+  // (CR 1.13.6d, 3.5.1a). A counter is not one of the cards in that root,
+  // so it is hosted, not installed onto it: it is never accessed, rezzed
+  // or exposed as a card there.
+  hostCard(state, sourceId, hostId, { faceup: true });
+  source.castingCallCondition = true;
+  host.onAccessGiveTags = (host.onAccessGiveTags ?? 0) + 2;
+  log(
+    state,
+    `${source.title} is hosted on ${host.title} as a condition counter.`,
+  );
+}
+
 /** The rest of the instruction once the card is installed. */
 function afterInstall(
   ctx: EffectCtx,
@@ -375,6 +483,48 @@ function afterInstall(
   evalEffect: (ctx: EffectCtx, effect: Effect) => EvalResult,
 ): EvalResult {
   const { state, sourceId } = ctx;
+  if (action.thenRezPaying) {
+    // "Install and rez ... (paying all costs)": rezzed once installed
+    // (CR 8.5.15). A card the Corp cannot rez, an agenda or one it cannot
+    // pay for, stays unrezzed and is revealed (CR 8.5.13d).
+    const card = state.cards[cardId];
+    const canPay = state.corp.credits >= (card?.rezCost ?? 0);
+    if (card?.type === "agenda" || !canPay) {
+      revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
+    } else {
+      const rezzed = evalEffect(ctx, {
+        op: "do",
+        action: { kind: "rez_installed_paying", cardId },
+      });
+      if (!rezzed.ok) return rezzed;
+    }
+  }
+  if (action.thenRemoveOtherCopiesInArchives) {
+    // Restore: then "Remove all other copies of that card in Archives
+    // from the game."
+    const defId = state.cards[cardId]?.defId;
+    for (const id of [...state.corp.discardPile]) {
+      if (id === cardId || state.cards[id]?.defId !== defId) continue;
+      removeCardFromGame(state, id);
+      log(state, `${state.cards[id]?.title ?? id} is removed from the game.`);
+    }
+  }
+  if (action.thenHostSourceAsCondition) {
+    hostSourceAsCondition(state, sourceId, cardId);
+  }
+  if ((action.advancementsIfRunnerTagged ?? 0) > 0 && state.runner.tags > 0) {
+    // IP Enforcement: "If the Runner is still tagged, place 1 advancement
+    // counter on that agenda."
+    const placed = evalEffect(ctx, {
+      op: "do",
+      action: {
+        kind: "place_advancements_on",
+        cardId,
+        amount: action.advancementsIfRunnerTagged!,
+      },
+    });
+    if (!placed.ok) return placed;
+  }
   if (action.thenMoveSourceToServerRoot) {
     // Mercia B4LL4RD: "move this upgrade to the root of the server that
     // piece of ice is protecting."
@@ -461,10 +611,18 @@ function pickCardToInstall(
   };
   const left = (count ?? 1) - 1;
   if (left <= 0) return evalEffect(ctx, install);
-  // "Up to N cards (one at a time)": the next pick follows this install.
+  // "Up to N cards (one at a time)": the next pick follows this install,
+  // and knows which cards the earlier picks were.
+  const next: InstallCorpCard = {
+    ...rest,
+    count: left,
+    ...(rest.oneServer || rest.differentServers
+      ? { earlierCardIds: [...(rest.earlierCardIds ?? []), picked] }
+      : {}),
+  };
   return evalEffect(ctx, {
     op: "seq",
-    effects: [install, { op: "do", action: { ...rest, count: left } }],
+    effects: [install, { op: "do", action: next }],
   });
 }
 

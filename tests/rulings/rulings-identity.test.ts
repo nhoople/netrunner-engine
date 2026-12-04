@@ -1147,7 +1147,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
 
   // Filed with ruling 16: the effect finds Calibration Testing "not in a
   // server root" and resolves before Ob installs (CR 9.11.1a, 10.3.2).
-  it.skip("Ob Superheavy Logistics: trashing Calibration Testing, the Corp may install a card in its root and place the counter on it (ruling 17; filed, area 11, CR 9.11.1a: the effect resolves before Ob's search)", () => {
+  it("Ob Superheavy Logistics: trashing Calibration Testing, the Corp may install a card in its root and place the counter on it, since 'this server' is the one it was in (ruling 17)", () => {
     let s = corpTurn(fresh(), 5);
     setIdentity(s, "corp", "ob-superheavy-logistics-extract-export-excel");
     installRoot(s, "calibration-testing", "ct-1");

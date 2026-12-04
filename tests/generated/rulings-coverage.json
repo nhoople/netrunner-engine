@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 216,
-    "filed": 53,
+    "tested": 217,
+    "filed": 52,
     "unreachable": 6,
     "uncited": 0
   },
@@ -13,8 +13,8 @@
     {
       "type": "identity",
       "rulings": 55,
-      "tested": 42,
-      "filed": 12,
+      "tested": 43,
+      "filed": 11,
       "uncited": 0
     },
     {
@@ -560,7 +560,7 @@
       "rulings-identity.test.ts › Ob Superheavy Logistics: trashing Reconstruction Contract, the Corp may move its counters onto the card Ob just installed (ruling 16; filed, area 11, CR 9.11.1a: the effect resolves before Ob's search)"
     ],
     "ob-superheavy-logistics-extract-export-excel#17": [
-      "rulings-identity.test.ts › Ob Superheavy Logistics: trashing Calibration Testing, the Corp may install a card in its root and place the counter on it (ruling 17; filed, area 11, CR 9.11.1a: the effect resolves before Ob's search)"
+      "rulings-identity.test.ts › Ob Superheavy Logistics: trashing Calibration Testing, the Corp may install a card in its root and place the counter on it, since 'this server' is the one it was in (ruling 17)"
     ],
     "ob-superheavy-logistics-extract-export-excel#18": [
       "rulings-identity.test.ts › Ob Superheavy Logistics: trashing Reconstruction Contract alone in the attacked server ends that server, so Ob cannot install into its root (ruling 18)"
@@ -928,7 +928,6 @@
     "ob-superheavy-logistics-extract-export-excel#4",
     "ob-superheavy-logistics-extract-export-excel#15",
     "ob-superheavy-logistics-extract-export-excel#16",
-    "ob-superheavy-logistics-extract-export-excel#17",
     "paricia#1",
     "pharos#1",
     "pinhole-threading#4",
