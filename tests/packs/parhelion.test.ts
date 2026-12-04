@@ -1864,7 +1864,13 @@ describe("parhelion", () => {
           optionId: "choose-card:arch-1",
         });
         if (!picked.ok) throw new Error(picked.error);
-        s = picked.state;
+        // Its one place is asked too while it is hidden (CR 10.2.2a).
+        const placed = applyAction(picked.state, {
+          type: "choose_option",
+          optionId: "install-dest:__new_remote__",
+        });
+        if (!placed.ok) throw new Error(placed.error);
+        s = placed.state;
         expect(s.corp.discardPile).not.toContain("arch-1");
         const remotesAfter = Object.keys(s.servers).filter((k) =>
           k.startsWith("remote-"),

@@ -364,8 +364,10 @@ describe("Mitosis installs up to 2 chosen cards, each in a new remote (CR 1.15.2
     toHand(s, "corp", "ice-wall", "iw");
     s = play(s, "mitosis", "mi");
     for (const id of picks) {
-      // Only new remotes are offered, so each pick installs at once.
+      // Only new remotes are offered; that one place is still asked while
+      // the card is hidden (CR 10.2.2a).
       s = choose(s, `choose-card:${id}`);
+      s = choose(s, `install-dest:${NEW}`);
     }
     if (s.pendingChoice) s = choose(s, "choose-cards-done");
     return s;
@@ -404,9 +406,16 @@ describe("the text's limits on the install", () => {
       }),
     );
     // "Limit 2 remote servers" leaves no new remote, the first remote is
-    // excluded and HQ is no remote: the other remote is the one place, so
-    // the ice is installed there without a second question.
+    // excluded and HQ is no remote: the other remote is the one place. It
+    // is still asked while the ice is hidden (CR 10.2.2a).
     s = choose(s, "choose-card:iw");
+    // Asking to trash first is offered too, as for any hidden card going
+    // to a server that holds a card.
+    expect(optionIds(s)).toEqual([
+      `install-dest:${other}`,
+      `install-dest-trash:${other}`,
+    ]);
+    s = choose(s, `install-dest:${other}`);
     expect(s.pendingChoice).toBeNull();
     expect(s.servers[other]!.ice).toEqual(["iw"]);
     expect(s.servers[first]!.ice).toEqual([]);
@@ -438,6 +447,7 @@ describe("the text's limits on the install", () => {
     s = play(s, "greasing-the-palm", "gtp");
     // A new remote is the only place for the asset.
     s = choose(s, "choose-card:pad");
+    s = choose(s, `install-dest:${NEW}`);
     s = choose(s, "tag-advance");
     expect(s.runner.tags).toBe(0);
     expect(s.cards.pad!.advancementCounters).toBe(1);
@@ -455,6 +465,7 @@ describe("the text's limits on the install", () => {
     expect(optionIds(s)).toContain("choose-cards-done");
     const before = Object.keys(s.servers).length;
     s = choose(s, "choose-card:adonis");
+    s = choose(s, `install-dest:${NEW}`);
     expect(Object.keys(s.servers).length).toBe(before + 1);
     expect(serverOf(s, "adonis")).not.toBe(serverOf(s, "pad-0"));
   });
@@ -467,6 +478,7 @@ describe("the text's limits on the install", () => {
     toHand(s, "corp", "ibrahim-salem", "ib");
     s = resolve(s, "nc", fx({ kind: "install_from_hq_new_remote" }));
     s = choose(s, "choose-card:ib");
+    s = choose(s, `install-dest:${NEW}`);
     expect(s.pendingChoice).toBeNull();
     expect(s.cards.ib!.rezzed).toBe(true);
     expect(s.corp.scoreArea).toEqual(["ht"]);
@@ -555,6 +567,7 @@ describe("the text's limits on the install", () => {
     );
     // A new remote is the only place for the asset.
     s = choose(s, "choose-card:adonis");
+    s = choose(s, `install-dest:${NEW}`);
     expect(s.cards.adonis!.faceup).toBe(false);
     expect(serverOf(s, "adonis")).toMatch(/^remote-/);
     expect(

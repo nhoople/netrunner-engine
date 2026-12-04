@@ -215,6 +215,8 @@ describe("Architect Deployment Test (visibility)", () => {
     ]);
     run(s, "adt-1", fx.lookTopNRdMayInstallAndRezIgnoreCosts(5));
     pick(s, "rd-look-install-rez:rd-ht");
+    // Its one place is asked while it is hidden (CR 10.2.2a).
+    pick(s, "install-dest:__new_remote__");
     const ht = s.cards["rd-ht"]!;
     expect(ht.zone).toMatch(/^server:remote-\d+:root$/);
     expect(ht.faceup).toBe(false);
@@ -297,6 +299,8 @@ describe("Epiphany Analytica: Nations Undivided (visibility)", () => {
       s.corp.identityId,
       fx.do({ kind: "install_rd_looked_card_paying_costs", cardId: "rd-pad" }),
     );
+    // Its one place is asked while it is hidden (CR 10.2.2a).
+    pick(s, "install-dest:__new_remote__");
     const pad = s.cards["rd-pad"]!;
     expect(pad.zone).toMatch(/^server:remote-\d+:root$/);
     expect(pad.faceup).toBe(false);

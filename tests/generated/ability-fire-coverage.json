@@ -67,7 +67,7 @@
         "neverRun": 21
       },
       "area 13": {
-        "neverFired": 152,
+        "neverFired": 153,
         "noTest": 58,
         "neverRun": 12
       },
@@ -77,7 +77,7 @@
         "neverRun": 3
       },
       "area 15": {
-        "neverFired": 439,
+        "neverFired": 438,
         "noTest": 249,
         "neverRun": 40
       },
@@ -99,6 +99,7 @@
         "barry-baz-wong-tri-maf-veteran#1",
         "bling#4",
         "conduit#0",
+        "conduit#1",
         "detente#2",
         "detente#3",
         "dewi-subrotoputri-pedagogical-dhalang#2",
@@ -204,11 +205,10 @@
         "fermenter#1",
         "fermenter#2",
         "hedge-fund#0",
-        "palisade#1",
         "predictive-planogram#0",
         "spin-doctor#1",
         "spin-doctor#2",
-        "sprint#0",
+        "urtica-cipher#0",
         "whitespace#0",
         "whitespace#1",
         "wildcat-strike#0"
@@ -315,7 +315,7 @@
   "sweeps": {
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates play, rez, subroutines, and paid abilities without throwing": 1067,
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
-    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
+    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 21,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
@@ -745,7 +745,7 @@
     "globalsec-security-clearance#1": 1,
     "glut-cipher#1": 3,
     "gordian-blade#1": 6,
-    "government-subsidy#0": 1,
+    "government-subsidy#0": 2,
     "graft#0": 1,
     "grappling-hook#0": 3,
     "greasing-the-palm#0": 2,
@@ -1071,7 +1071,7 @@
     "pad-factory#1": 1,
     "paige-piper#1": 1,
     "paintbrush#0": 2,
-    "palisade#1": 2,
+    "palisade#1": 1,
     "pan-weave#2": 5,
     "panchatantra#0": 3,
     "panic-button#1": 2,
@@ -1422,7 +1422,7 @@
     "unsmiling-tsarevna#0": 1,
     "unsmiling-tsarevna#3": 1,
     "upayoga#1": 1,
-    "urtica-cipher#0": 9,
+    "urtica-cipher#0": 10,
     "utopia-shard#3": 2,
     "valley-grid#0": 1,
     "vaporframe-fabricator#0": 4,
@@ -1676,7 +1676,7 @@
     "bloo-moose#1": 1,
     "bloodletter#0": 3,
     "bloom#0": 3,
-    "bloom#1": 2,
+    "bloom#1": 3,
     "bloop#1": 4,
     "bloop#2": 2,
     "bloop#3": 2,
@@ -1701,8 +1701,8 @@
     "brain-rewiring#0": 1,
     "braintrust#0": 1,
     "bran-1-0#0": 3,
-    "bran-1-0#1": 2,
-    "bran-1-0#2": 2,
+    "bran-1-0#1": 3,
+    "bran-1-0#2": 3,
     "bravado#1": 1,
     "breached-dome#1": 1,
     "breaking-news#0": 1,
@@ -1821,7 +1821,7 @@
     "complete-image#3": 2,
     "concerto#0": 2,
     "conduit#0": 2,
-    "conduit#1": 2,
+    "conduit#1": 3,
     "congratulations#1": 3,
     "constellation-protocol#0": 1,
     "consulting-visit#2": 2,
@@ -2759,7 +2759,7 @@
     "paladin-poemu#2": 1,
     "paladin-poemu#5": 1,
     "palana-agroplex#0": 1,
-    "palisade#1": 5,
+    "palisade#1": 4,
     "panic-button#1": 5,
     "paper-trail#0": 1,
     "paper-tripping#1": 2,
@@ -3001,7 +3001,7 @@
     "scapegoat#0": 2,
     "scapenet#1": 2,
     "scatter-field#1": 3,
-    "scatter-field#2": 2,
+    "scatter-field#2": 3,
     "scavenge#0": 2,
     "scorched-earth#1": 2,
     "scrounge#1": 2,
@@ -3111,7 +3111,7 @@
     "sports-hopper#1": 5,
     "spot-the-prey#0": 2,
     "spree#2": 5,
-    "sprint#0": 3,
+    "sprint#0": 2,
     "spy-camera#1": 5,
     "spy-camera#2": 5,
     "ssl-endorsement#0": 1,
@@ -3327,7 +3327,7 @@
     "urban-renewal#3": 1,
     "uroboros#0": 3,
     "uroboros#1": 2,
-    "urtica-cipher#0": 2,
+    "urtica-cipher#0": 3,
     "utae#1": 2,
     "utae#2": 2,
     "utae#3": 5,
@@ -5443,7 +5443,7 @@
         "name": "bloom-inward",
         "area": "area 5",
         "tests": 3,
-        "sweeps": 2
+        "sweeps": 3
       }
     ],
     "bloop": [
@@ -5658,7 +5658,7 @@
         "name": "bran-etr1",
         "area": "area 14",
         "tests": 0,
-        "sweeps": 2
+        "sweeps": 3
       },
       {
         "ability": "bran-1-0#2",
@@ -5666,7 +5666,7 @@
         "name": "bran-etr2",
         "area": "area 14",
         "tests": 0,
-        "sweeps": 2
+        "sweeps": 3
       }
     ],
     "bravado": [
@@ -6972,16 +6972,6 @@
         "name": "Reveal the top card of your stack and place credits equal to its printed play or install cost on this event. Add the revealed card to your grip. Run any server. You can spend hosted credits during that run.",
         "area": "area 4",
         "tests": 2,
-        "sweeps": 2
-      }
-    ],
-    "conduit": [
-      {
-        "ability": "conduit#1",
-        "class": "paid",
-        "name": "run-rd",
-        "area": "area 15",
-        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -10674,7 +10664,7 @@
         "ability": "government-subsidy#0",
         "class": "play",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -18741,7 +18731,7 @@
         "name": "scatter-field-etr",
         "area": "area 14",
         "tests": 0,
-        "sweeps": 2
+        "sweeps": 3
       }
     ],
     "scavenge": [
@@ -19801,6 +19791,15 @@
         "area": "area 1",
         "tests": 1,
         "sweeps": 5
+      }
+    ],
+    "sprint": [
+      {
+        "ability": "sprint#0",
+        "class": "play",
+        "area": "area 13",
+        "tests": 3,
+        "sweeps": 2
       }
     ],
     "spy-camera": [

@@ -793,12 +793,31 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   };
 }
 
+/**
+ * The checkpoint a paused seq skipped: its instruction has now finished,
+ * and the next one is not yet imminent (CR 9.1.2, 9.11.4b.ex1).
+ */
+function betweenInstructions(
+  state: GameState,
+  cont: { checkpointFirst?: boolean; sourceId: string },
+): void {
+  if (!cont.checkpointFirst) return;
+  occurCheckpoint(
+    state,
+    "instruction",
+    "Between instructions",
+    [CR.resolveAbility],
+    cont.sourceId,
+  );
+}
+
 /** Resume a seq that paused on pendingDamage / pendingTags / pendingChoice. */
 export function resumePendingEffectContinuation(state: GameState): void {
   const cont = state.pendingEffectContinuation;
   if (!cont) return;
   if (effectResolutionBlocked(state)) return;
   state.pendingEffectContinuation = cont.followedBy ?? null;
+  betweenInstructions(state, cont);
   const r = evalEffect(
     {
       state,
@@ -833,6 +852,7 @@ export function resumeContinuationsOfPausedWindows(state: GameState): void {
     if (!cont?.windowId || !paused.has(cont.windowId)) return;
     if (effectResolutionBlocked(state)) return;
     state.pendingEffectContinuation = cont.followedBy ?? null;
+    betweenInstructions(state, cont);
     const r = evalEffect(
       { state, sourceId: cont.sourceId },
       { op: "seq", effects: cont.effects },
@@ -881,6 +901,7 @@ export function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
               sourceId: ctx.sourceId,
               effects: rest,
               windowId: currentReactionWindow(ctx.state)?.id,
+              ...(effect.oneInstruction ? {} : { checkpointFirst: true }),
             });
           }
           return { ok: true };

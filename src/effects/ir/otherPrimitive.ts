@@ -627,13 +627,13 @@ export type OtherPrimitive =
       look?: boolean;
     }
   /**
-   * Accelerated Beta Test: the looked-at cards, and the ice the Corp was
-   * already asked about.
+   * Accelerated Beta Test: the looked-at cards, and those the Corp was
+   * already asked about (each of them, ice or not, CR 10.2.2a).
    */
   | {
       kind: "accelerated_beta_test_continue";
       lookedIds?: string[];
-      declinedIds?: string[];
+      askedIds?: string[];
       /** R&D's shuffle count when the Corp looked (`GameState.rdShuffles`). */
       rdShuffles?: number;
     }

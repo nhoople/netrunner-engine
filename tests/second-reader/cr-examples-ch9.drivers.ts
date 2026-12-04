@@ -1145,14 +1145,15 @@ export const drivers: Record<string, Driver> = {
     let s = raw(b.s, { type: "play_operation", cardId: shipment! });
     let picks = 0;
     let stopOffered = false;
-    // Each install is a pick and then a destination; PAD Campaign has only
-    // a new remote, so its pick installs it.
+    // Each install is a pick and then a destination. PAD Campaign has only
+    // a new remote, which is still asked while it is hidden (CR 10.2.2a).
     const installs = [
       `choose-card:${wall}`,
       "install-dest:hq",
       `choose-card:${vanilla}`,
       "install-dest:hq",
       `choose-card:${pad}`,
+      "install-dest:__new_remote__",
     ];
     s = go(s, idle, installs, (x) => {
       if (!hasOption(x, "choose-card:")) return undefined;
@@ -1751,8 +1752,12 @@ function castingCallTags(r: Report, inGrip: "no-one-home" | "decoy"): void {
   const [second] = b.grip(inGrip);
   const [call, agenda] = b.hq("casting-call", "hostile-takeover");
   // Casting Call goes in through the engine so that it is hosted as the
-  // condition counter the card describes.
-  let s = go(take(b.s, "play_operation", call), idle, [agenda!]);
+  // condition counter the card describes. Its one place, a new remote, is
+  // asked while the agenda is hidden (CR 10.2.2a).
+  let s = go(take(b.s, "play_operation", call), idle, [
+    agenda!,
+    "install-dest:__new_remote__",
+  ]);
   s = runnerTurnBegins(s);
   s.runner.credits = 5;
   const server = /^server:(.+):root$/.exec(s.cards[agenda!]!.zone)?.[1];

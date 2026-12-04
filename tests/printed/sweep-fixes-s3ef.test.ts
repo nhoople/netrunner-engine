@@ -1120,6 +1120,8 @@ describe("Architect", () => {
       "turn.rdLookedCards": { to: ["pad-1", "iw-1"] },
     });
     choose(s, "rd-look-install-rez:pad-1");
+    // Its one place is asked while it is hidden (CR 10.2.2a).
+    choose(s, "install-dest:__new_remote__");
     expect(s.cards["pad-1"]!.zone).toMatch(/^server:remote-.*:root$/);
     expect(s.cards["pad-1"]!.rezzed).toBe(false);
   });

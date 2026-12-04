@@ -115,6 +115,12 @@ export interface PendingEffectContinuation {
    * (CR 9.2.8d, 9.11.3, 10.3.2).
    */
   windowId?: string;
+  /**
+   * The instruction before `effects` paused on a choice and has now
+   * finished: a checkpoint comes before the next one, as when nothing pauses
+   * (CR 9.1.2, 9.11.4b.ex1).
+   */
+  checkpointFirst?: boolean;
 }
 
 export interface PendingDamage {

@@ -239,6 +239,9 @@ describe("Accelerated Beta Test", () => {
     ]);
     evalAs(s, "abt-1", fx.do({ kind: "accelerated_beta_test", n: 3 }));
     choose(s, "abt-look");
+    // The Corp is asked about each looked-at card, ice or not, so the
+    // Runner cannot count the ice (CR 10.2.2a).
+    for (const id of ["rd-1", "rd-2", "rd-3"]) choose(s, `abt-skip:${id}`);
     expect(s.corp.discardPile).toEqual(
       expect.arrayContaining(["rd-1", "rd-2", "rd-3"]),
     );

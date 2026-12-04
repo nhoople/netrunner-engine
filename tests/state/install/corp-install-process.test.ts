@@ -275,8 +275,13 @@ describe("an ability installs a Corp card: the Corp says where (CR 8.5.16b)", ()
     const s = corpTurn();
     hq(s, [["hostile-takeover", "agenda"]]);
     run(s, s.corp.identityId, "install_from_hq_or_archives");
-    const t = pick(s, "agenda");
-    // Only a new remote can take it, so there is nothing to ask.
+    let t = pick(s, "agenda");
+    // Only a new remote can take it. That is still asked while the agenda
+    // is hidden (CR 10.2.2a), with no central root offered.
+    expect(t.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "install-dest:__new_remote__",
+    ]);
+    t = choose(t, "install-dest:__new_remote__");
     expect(t.cards["agenda"].zone).toMatch(/^server:remote-\d+:root$/);
     expect(t.servers.hq.root).toEqual([]);
   });
@@ -451,6 +456,7 @@ describe("the reveal record (CR 1.21.3)", () => {
     run(s, "to-1", "install_and_rez_from_archives_free");
     // A facedown Archives card is still asked for (CR 10.2.2a).
     answer(s, "choose-card:agenda");
+    answer(s, "install-dest:__new_remote__");
     expect(s.cards["agenda"].zone).toMatch(/^server:remote-\d+:root$/);
     expect(s.cards["agenda"].faceup).toBe(false);
     for (const side of ["corp", "runner"] as const) {

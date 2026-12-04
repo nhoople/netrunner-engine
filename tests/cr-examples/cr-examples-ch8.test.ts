@@ -520,11 +520,10 @@ describe("CR examples, chapter 8", () => {
     // many HQ cards qualify is hidden (CR 10.2.2a).
     const ids = s.pendingChoice?.options.map((option) => option.id) ?? [];
     expect(ids).toEqual(["choose-card:cheap-1"]);
-    {
+    // Its one place, a new remote, is asked too while it is hidden.
+    for (const id of ["choose-card:cheap-1", "install-dest:__new_remote__"]) {
       const choice = s.pendingChoice!;
-      const option = choice.options.find(
-        (o) => o.id === "choose-card:cheap-1",
-      )!;
+      const option = choice.options.find((o) => o.id === id)!;
       s.pendingChoice = null;
       const picked = evalEffect(
         { state: s, sourceId: choice.sourceId },
@@ -1013,6 +1012,12 @@ describe("CR examples, chapter 8", () => {
     // Bola, now in HQ, or PAD Campaign (CR 8.8.4b). The gain waits for it.
     expect(s.corp.credits).toBe(5);
     s = must(s, { type: "choose_option", optionId: "choose-card:pad-1" });
+    // A new remote is its one place, still asked while it is hidden
+    // (CR 10.2.2a).
+    s = must(s, {
+      type: "choose_option",
+      optionId: "install-dest:__new_remote__",
+    });
 
     expect(s.servers["remote-1"]?.ice).toEqual(["pal-1"]);
     expect(s.cards["pal-1"]?.zone).toBe("server:remote-1:ice");
