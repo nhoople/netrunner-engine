@@ -49,12 +49,15 @@ export type SearchPrimitive =
   /** Search R&D for the first operation or agenda, add to HQ, shuffle R&D (Pivot). */
   | { kind: "search_rd_operation_or_agenda_to_hq"; cardIds?: string[] }
   /**
-   * Search R&D for ice, shuffle, install outermost on source server, rez
-   * paying `totalDiscount` less combined install+rez (Tucana).
+   * Tucana: "search R&D for 1 piece of ice. Install and rez that ice,
+   * paying a total of `totalDiscount` less" (CR 1.16.2f), anywhere the
+   * Corp declares (CR 8.5.16b). `cardIds` is what it found: the ice, or
+   * nothing (CR 8.7.2e).
    */
   | {
       kind: "search_rd_install_rez_ice_on_source_server";
       totalDiscount: number;
+      cardIds?: string[];
     }
   /**
    * Search R&D for a card whose printed rez cost equals

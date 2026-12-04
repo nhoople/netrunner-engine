@@ -290,10 +290,10 @@
     },
     "tests/effects/triggers/player-chooses-effect-cards.test.ts": {
       "run": 2,
-      "zoneList": 16
+      "zoneList": 15
     },
     "tests/effects/visibility/looks-and-reveals.test.ts": {
-      "zoneList": 13
+      "zoneList": 12
     },
     "tests/jnet-scenarios/jnet-boards.ts": {
       "zoneList": 14
@@ -333,7 +333,7 @@
     },
     "tests/legality/uniqueness-and-archives-facing.test.ts": {
       "run": 1,
-      "zoneList": 11
+      "zoneList": 10
     },
     "tests/packs/core.test.ts": {
       "run": 3,
@@ -612,11 +612,11 @@
     "tests/state/hostingAndTrash/who-trashes.test.ts": {
       "run": 1,
       "runField": 1,
-      "zoneList": 18
+      "zoneList": 16
     },
     "tests/state/install/corp-install-process.test.ts": {
       "run": 2,
-      "zoneList": 20
+      "zoneList": 18
     },
     "tests/state/install/ice-installed-outermost.test.ts": {
       "run": 1,
@@ -631,7 +631,7 @@
     },
     "tests/state/keywordsAndCredits/cost-card-choices.test.ts": {
       "run": 1,
-      "zoneList": 14
+      "zoneList": 12
     },
     "tests/state/keywordsAndCredits/forfeit-self-cost.test.ts": {
       "zoneList": 4
@@ -702,7 +702,7 @@
     "tests/state/run/run-movement-phase.test.ts": {
       "run": 3,
       "zone": 1,
-      "zoneList": 11
+      "zoneList": 9
     },
     "tests/state/run/run-windows.test.ts": {
       "zoneList": 3
@@ -738,7 +738,7 @@
       "zoneList": 124
     },
     "tests/state/triggers/reaction-window-order.test.ts": {
-      "zoneList": 2
+      "zoneList": 1
     },
     "tests/state/triggers/stored-triggers.test.ts": {
       "run": 1,

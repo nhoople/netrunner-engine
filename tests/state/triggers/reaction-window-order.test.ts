@@ -41,7 +41,6 @@ function corpTurnBeginWatcher(s: GameState, id: string, gain: number): void {
   card.onRunnerTurnBegin = fx.gainCredits("corp", gain);
   s.cards[id] = card;
   s.servers[serverId] = { id: serverId, kind: "remote", ice: [], root: [id] };
-  s.corp.installed.push(id);
 }
 
 function beginRunnerTurn(s: GameState): GameState {

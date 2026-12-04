@@ -626,7 +626,17 @@ export type OtherPrimitive =
       /** Engine-built: the Corp chose to look (the look is optional, CR 9.6.9c). */
       look?: boolean;
     }
-  | { kind: "accelerated_beta_test_continue" }
+  /**
+   * Accelerated Beta Test: the looked-at cards, and the ice the Corp was
+   * already asked about.
+   */
+  | {
+      kind: "accelerated_beta_test_continue";
+      lookedIds?: string[];
+      declinedIds?: string[];
+      /** R&D's shuffle count when the Corp looked (`GameState.rdShuffles`). */
+      rdShuffles?: number;
+    }
   | { kind: "cap_run_access_remaining"; max: number }
   | { kind: "break_subroutine_on_self"; amount: number }
   /**
@@ -1034,8 +1044,7 @@ export type OtherPrimitive =
   | { kind: "win_jackpot_place_credit" }
   | { kind: "win_jackpot_take_credits" }
   | { kind: "take_jackpot_credits_resolve"; amount: number }
-  | { kind: "win_remote_enforcement" }
-  | { kind: "win_remote_enforcement_pick_ice"; iceId: string }
+  | { kind: "win_remote_enforcement"; cardId?: string }
   | { kind: "win_viral_weaponization" }
   | { kind: "win_standard_procedure" }
   | { kind: "win_standard_procedure_named"; cardType: string }

@@ -193,8 +193,8 @@ describe("CR examples, chapter 8", () => {
       fx.do({ kind: "look_top_n_rd_trash_one_hq_one_arrange_rest", n: 5 }),
     );
     if (!looked.ok) throw new Error(looked.error);
-    expect(s.log.join("\n")).not.toContain("Alpha");
     const runner = engineIdView(s, "runner");
+    expect(JSON.stringify(runner)).not.toContain("Alpha");
     const corp = engineIdView(s, "corp");
     const runnerLabels =
       runner.pendingChoice?.options.map((option) => option.label).join("\n") ??
@@ -215,11 +215,10 @@ describe("CR examples, chapter 8", () => {
     expect(added.corp.discardPile).toContain("look-0");
     expect(added.corp.hand).toContain("look-1");
     expect(added.cards["look-1"]?.faceup).toBe(false);
-    const text = added.log.join("\n");
-    expect(text).toContain("trash a looked card");
-    expect(text).toContain("add a looked card to HQ");
-    expect(text).not.toContain("Beta");
-    expect(text).not.toMatch(/position|from the top/);
+    // Nothing the Runner can see names the cards or reveals them.
+    const runnerSees = JSON.stringify(engineIdView(added, "runner"));
+    for (const title of titles) expect(runnerSees).not.toContain(title);
+    expect(added.reveals ?? []).toEqual([]);
   });
 
   it("lets Raman Rai swap a set-aside draw before Daily Business Show bottoms one (CR 8.4.3b.ex1)", () => {
@@ -343,7 +342,6 @@ describe("CR examples, chapter 8", () => {
     expect(asset.state.cards["pad-1"]?.zone).toBe("corp:archives");
     expect(asset.state.cards["pad-1"]?.faceup).toBe(false);
     expect(asset.state.reveals ?? []).toEqual([]);
-    expect(asset.state.log.join("\n")).not.toMatch(/reveal/i);
 
     s = must(s, {
       type: "basic_install",
@@ -353,9 +351,7 @@ describe("CR examples, chapter 8", () => {
     expect(s.servers[serverId]!.root).toEqual(["pad-1", "nan-1"]);
     expect(s.cards["pad-1"]?.faceup).toBe(false);
     expect(s.cards["nan-1"]?.faceup).toBe(false);
-    expect(
-      s.log.some((line) => /reveal (Pad Campaign|Nanisivik Grid)/i.test(line)),
-    ).toBe(false);
+    expect(s.reveals ?? []).toEqual([]);
   });
 
   it("does not reveal ice Brân installs from HQ (CR 8.5.13a.ex2)", () => {
@@ -378,7 +374,11 @@ describe("CR examples, chapter 8", () => {
       (st) => st.pendingChoice != null || st.timingKey === "run.encounterPaw",
     );
     if (s.pendingChoice) {
-      s = must(s, { type: "choose_option", optionId: "bran:in-1" });
+      s = must(s, { type: "choose_option", optionId: "choose-card:in-1" });
+      s = must(s, {
+        type: "choose_option",
+        optionId: `install-dest:${serverId}`,
+      });
     }
     s = must(s, { type: "break_bioroid_subroutine", subIndex: 2 });
     s = passUntil(
@@ -387,19 +387,19 @@ describe("CR examples, chapter 8", () => {
         st.pendingChoice != null || st.servers[serverId]!.ice.includes("in-1"),
     );
     if (s.pendingChoice) {
-      s = must(s, { type: "choose_option", optionId: "bran:in-1" });
+      s = must(s, { type: "choose_option", optionId: "choose-card:in-1" });
+      s = must(s, {
+        type: "choose_option",
+        optionId: `install-dest:${serverId}`,
+      });
     }
     s = passUntil(s, (st) => st.servers[serverId]!.ice.includes("in-1"));
     expect(s.cards["in-1"]?.faceup).toBe(false);
     expect(s.cards["in-1"]?.zone).toBe(`server:${serverId}:ice`);
-    expect(s.log.some((line) => /reveal Ice Wall/i.test(line))).toBe(false);
-    expect(
-      s.log.some((line) =>
-        line.includes(
-          "Corp installs a card from HQ on remote-1 inward of Brân 1.0",
-        ),
-      ),
-    ).toBe(true);
+    expect(s.reveals ?? []).toEqual([]);
+    // Directly inward from Brân (CR 8.5.2d).
+    const ice = s.servers[serverId]!.ice;
+    expect(ice.indexOf("in-1")).toBe(ice.indexOf("bran-1") + 1);
   });
 
   it("does not reveal a second region installed into a root that already has one (CR 8.5.13b.ex1)", () => {
@@ -426,9 +426,7 @@ describe("CR examples, chapter 8", () => {
     expect(s.servers[serverId]!.root).toEqual(["nan-new"]);
     expect(s.cards["nan-new"]?.faceup).toBe(false);
     expect(s.corp.discardPile).toContain("nan-old");
-    expect(s.log.some((line) => /reveal Nanisivik Grid/i.test(line))).toBe(
-      false,
-    );
+    expect(s.reveals ?? []).toEqual([]);
   });
 
   it("reveals Archer when Ob declines the rez cost (CR 8.5.13c.ex1)", () => {
@@ -468,9 +466,6 @@ describe("CR examples, chapter 8", () => {
     expect(revealed.reveals?.at(-1)?.cards).toEqual([
       { defId: "archer", title: "Archer" },
     ]);
-    expect(revealed.log.join("\n")).toContain(
-      "reveal Archer (CR 8.5.13d, 1.21.3)",
-    );
     expect(revealed.corp.credits).toBe(0);
   });
 
@@ -499,9 +494,6 @@ describe("CR examples, chapter 8", () => {
     expect(s.reveals?.at(-1)?.cards).toEqual([
       { defId: "hostile-takeover", title: "Hostile Takeover" },
     ]);
-    expect(s.log.join("\n")).toContain(
-      "reveal Hostile Takeover (CR 8.5.13d, 1.21.3)",
-    );
   });
 
   it("offers Ad Blitz only the advertisements the Corp can rez (CR 8.5.13d.ex2)", () => {
@@ -523,16 +515,16 @@ describe("CR examples, chapter 8", () => {
       fx.do({ kind: "install_and_rez_x_advertisements_from_hq_or_archives" }),
     );
     if (!offered.ok) throw new Error(offered.error);
+    // The only advertisement it can rez is the one it must install, so
+    // the Corp is not asked; it cannot stop short of installing it.
     const ids = s.pendingChoice?.options.map((option) => option.id) ?? [];
-    expect(ids).toContain("adblitz:cheap-1");
-    expect(ids).not.toContain("adblitz:steep-1");
+    expect(ids).not.toContain("choose-card:steep-1");
     expect(
-      ids.some((id) => id.includes("decline") || id === "adblitz-stop"),
+      ids.some((id) => id.includes("decline") || id === "choose-cards-done"),
     ).toBe(false);
-    const rezzed = must(s, {
-      type: "choose_option",
-      optionId: "adblitz:cheap-1",
-    });
+    const rezzed = ids.includes("choose-card:cheap-1")
+      ? must(s, { type: "choose_option", optionId: "choose-card:cheap-1" })
+      : s;
     expect(rezzed.cards["cheap-1"]?.rezzed).toBe(true);
     expect(rezzed.corp.hand).toContain("steep-1");
   });
@@ -566,13 +558,7 @@ describe("CR examples, chapter 8", () => {
     expect(s.cards["bran-arch"]?.zone).toBe("corp:archives");
     expect(s.corp.hand).toEqual(["hq-ice"]);
     expect(s.servers.hq.ice).not.toContain("hq-ice");
-    expect(
-      s.log.some((line) =>
-        line.includes(
-          "Install ice inward — source not protecting attacked server.",
-        ),
-      ),
-    ).toBe(true);
+    expect(s.pendingChoice ?? null).toBeNull();
   });
 
   it("plays Hedge Fund through Subcontract before IPO, and IPO is paid with those credits (CR 8.6.3.ex1)", () => {
@@ -727,11 +713,6 @@ describe("CR examples, chapter 8", () => {
     expect(s.runner.deck).toContain("sg-1");
     expect(s.runner.installed).not.toContain("sg-1");
     expect(s.runner.scoreArea).not.toContain("ag-1");
-    expect(
-      s.log.some((line) =>
-        line.includes("Artist Colony — no program/resource/hardware in stack."),
-      ),
-    ).toBe(true);
   });
 
   it("lets Self-modifying Code install Imp by trashing a grip card for Patchwork (CR 8.7.2b.ex2)", () => {
@@ -792,6 +773,7 @@ describe("CR examples, chapter 8", () => {
       ice: [],
       root: ["tucana-1"],
     };
+    for (const id of s.corp.deck) delete s.cards[id];
     s.corp.deck = ["pharos-1"];
     s.corp.credits = 0;
     const found = evalEffect(
@@ -802,11 +784,25 @@ describe("CR examples, chapter 8", () => {
       }),
     );
     if (!found.ok) throw new Error(found.error);
-    expect(s.servers["remote-1"]?.ice).toContain("pharos-1");
-    expect(s.cards["pharos-1"]?.rezzed).toBe(false);
-    expect(s.cards["pharos-1"]?.faceup).toBe(true);
-    expect(s.corp.credits).toBe(0);
-    expect(s.log.join("\n")).toContain("Reveal Pharos (CR 8.5.13d)");
+    // The Corp may find Pharos though it cannot pay to rez it (CR 8.7.2b),
+    // and installs it where it declares (CR 8.5.16b).
+    let t = must(s, {
+      type: "choose_option",
+      optionId: "choose-card:pharos-1",
+    });
+    t = must(t, { type: "choose_option", optionId: "install-dest:remote-1" });
+    if (t.pendingChoice) {
+      t = must(t, { type: "choose_option", optionId: "split-install:0" });
+    }
+    expect(t.servers["remote-1"]?.ice).toContain("pharos-1");
+    expect(t.cards["pharos-1"]?.rezzed).toBe(false);
+    // Revealed, it stays facedown (CR 1.21.3a).
+    expect(t.cards["pharos-1"]?.faceup).toBe(false);
+    expect(t.corp.credits).toBe(0);
+    // It cannot be rezzed, so it is revealed (CR 8.5.13d, 1.21.3).
+    expect(t.reveals?.at(-1)?.cards).toEqual([
+      { defId: "pharos", title: "Pharos" },
+    ]);
   });
 
   it("shuffles R&D before Tech Startup installs and before Near-Earth Hub draws (CR 8.7.3.ex1)", () => {

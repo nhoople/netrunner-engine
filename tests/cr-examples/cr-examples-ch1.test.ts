@@ -29,7 +29,7 @@ import type { GameState } from "../../src/state/types/game.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
-import { newRemote } from "../helpers/setup.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -331,8 +331,8 @@ describe("CR examples, chapter 1", () => {
     expect(looked.ok).toBe(true);
     // "You may look" (CR 9.6.9c).
     s = must(s, { type: "choose_option", optionId: "abt-look" });
-    s = must(s, { type: "choose_option", optionId: "abt-ice:abt-ice:hq" });
-    expect(s.turn.rdLookedCards).toEqual([]);
+    s = must(s, { type: "choose_option", optionId: "abt-install:abt-ice" });
+    s = must(s, { type: "choose_option", optionId: "install-dest:hq" });
     // The Foundry's "you may search" (CR 9.6.9c).
     s = must(s, { type: "choose_option", optionId: "search" });
     // The Corp finds the copy (it may also find nothing; CR 8.7.2e).
@@ -960,16 +960,14 @@ describe("CR examples, chapter 1", () => {
 
   it("trashes both programs Aggressive Secretary chose (CR 1.15.2e.ex1)", () => {
     let s = createInitialState();
-    const ambush = instantiateCard(
-      "aggressive-secretary",
-      "sec-1",
-      "server:remote-1:root",
-    );
+    newRemote(s, "remote-1");
+    const ambush = putCard(s, "aggressive-secretary", "server:remote-1:root", {
+      id: "sec-1",
+    });
     ambush.advancementCounters = 3;
     ambush.rezzed = true;
     const a = instantiateCard("corroder", "prog-a", "runner:installed");
     const b = instantiateCard("femme-fatale", "prog-b", "runner:installed");
-    s.cards["sec-1"] = ambush;
     s.cards["prog-a"] = a;
     s.cards["prog-b"] = b;
     s.runner.installed = ["prog-a", "prog-b"];
@@ -992,7 +990,7 @@ describe("CR examples, chapter 1", () => {
   });
 
   it("finds the ice Howler installed while that ice is still installed (CR 1.15.4.ex1)", () => {
-    const s = createInitialState();
+    let s = createInitialState();
     const howler = instantiateCard("howler", "howler-1", "server:remote-1:ice");
     howler.rezzed = true;
     howler.faceup = true;
@@ -1026,13 +1024,13 @@ describe("CR examples, chapter 1", () => {
       { state: s, sourceId: "howler-1" },
       fx.do({ kind: "may_install_rez_bioroid_inward" }),
     );
-    // "You may install": the Corp chooses the ice, or declines (CR 9.6.9).
-    const install = s.pendingChoice?.options.find(
-      (o) => o.id === "howler:eli-1",
-    );
-    expect(s.pendingChoice?.options.map((o) => o.id)).toContain("decline");
-    s.pendingChoice = null;
-    evalEffect({ state: s, sourceId: "howler-1" }, install!.effect);
+    // "You may install": the Corp chooses the ice, or none (CR 9.6.9).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "choose-card:eli-1",
+      "choose-cards-done",
+    ]);
+    s = must(s, { type: "choose_option", optionId: "choose-card:eli-1" });
+    s = must(s, { type: "choose_option", optionId: "install-dest:remote-1" });
     expect(s.cards["eli-1"]?.rezzed).toBe(true);
     expect(s.servers["remote-1"]?.ice).toContain("eli-1");
     enterStep(s, "run.ends");
@@ -1444,6 +1442,10 @@ describe("CR examples, chapter 1", () => {
       }),
     );
     expect(offered.ok).toBe(true);
+    // The Corp finds Logjam and declares the server (CR 8.5.16b), then
+    // divides the 3 at the start of step 8.5.16d (CR 1.16.2f).
+    s = must(s, { type: "choose_option", optionId: "choose-card:jam-1" });
+    s = must(s, { type: "choose_option", optionId: "install-dest:remote-1" });
     expect(s.pendingChoice?.options.map((option) => option.id)).toContain(
       "split-install:1",
     );

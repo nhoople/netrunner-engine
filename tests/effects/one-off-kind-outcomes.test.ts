@@ -41,7 +41,7 @@ import type { ZoneId } from "../../src/state/types/shared.js";
 import { identityZone, installRoot } from "../rulings/rulings-helpers.js";
 import { eventsOf } from "../helpers/events.js";
 import { runState } from "../state/run/run-state.js";
-import { newRemote } from "../helpers/setup.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -56,6 +56,12 @@ function put(
   id: string,
   zone: ZoneId,
 ): GameState["cards"][string] {
+  // A card given a server's root is put in that root (CR 4.1.2b, 8.5.16b).
+  const root = /^server:(.+):root$/.exec(zone);
+  if (root) {
+    if (!s.servers[root[1]! as ServerId]) newRemote(s, root[1]! as ServerId);
+    return putCard(s, defId, zone, { id });
+  }
   const card = instantiateCard(defId, id, zone);
   s.cards[id] = card;
   // Ice given a server zone protects that server (CR 6.2.1, 4.6.9a).
@@ -3183,7 +3189,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "jua", "jua-1", "server:hq:ice");
     runKind(s, "jua-1", "forbid_install_remainder_of_turn");
-    expect(s.turn.dtwnRunnerCannotInstall).toBe(true);
+    expect(s.turn.runnerCannotInstallThisTurn).toBe(true);
   });
 
   it("Red Planet Couriers: moves all advancements onto 1 advanceable card", () => {
@@ -3862,12 +3868,24 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.hand = [];
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
     runKind(s, "bran-1", "install_ice_inward_free");
-    const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
-    expect(ids).toContain("bran:iw-a");
-    expect(ids).toContain("decline");
-    const after = applyAction(s, {
+    // "You may": the Corp picks the ice or none (CR 1.15.2).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "choose-card:iw-a",
+      "choose-cards-done",
+    ]);
+    let after = applyAction(s, {
       type: "choose_option",
-      optionId: "bran:iw-a",
+      optionId: "choose-card:iw-a",
+    });
+    if (!after.ok) throw new Error(after.error);
+    // Its server, as it is or trashing ice there first (CR 8.5.6b).
+    expect(after.state.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "install-dest:hq",
+      "install-dest-trash:hq",
+    ]);
+    after = applyAction(after.state, {
+      type: "choose_option",
+      optionId: "install-dest:hq",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.servers["hq"].ice).toEqual(["bran-1", "iw-a"]);
@@ -5778,9 +5796,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       position: null,
     } as unknown as GameState["run"];
     runKind(s, "mti-1", "install_mti_ice_innermost_from_hq");
+    // The only ice in HQ is picked; the Corp declares the server, as it is
+    // or trashing ice there first (CR 8.5.6b).
     const after = applyAction(s, {
       type: "choose_option",
-      optionId: "mti:iw-1",
+      optionId: "install-dest:hq",
     });
     if (!after.ok) throw new Error(after.error);
     // Innermost = last index.
@@ -6020,9 +6040,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       "bloom-1",
       "may_install_ice_from_hq_inward_of_source_ignore_costs",
     );
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
-      expect.arrayContaining(["decline", "inward:iw-1"]),
-    );
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "choose-card:iw-1",
+      "choose-cards-done",
+    ]);
   });
 
   it("Madani: may install one hosted program", () => {
@@ -8999,14 +9020,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.scoreArea = ["re-1"];
     runKind(s, "re-1", "win_remote_enforcement");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["re:iw-1"]);
-    let after = applyAction(s, { type: "choose_option", optionId: "re:iw-1" });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.pendingChoice?.options.map((o) => o.id)).toEqual(
-      expect.arrayContaining(["re-install:iw-1:new"]),
-    );
-    after = applyAction(after.state, {
+    // No remote exists yet, so a new remote is the only destination.
+    const after = applyAction(s, {
       type: "choose_option",
-      optionId: "re-install:iw-1:new",
+      optionId: "re:iw-1",
     });
     if (!after.ok) throw new Error(after.error);
     const remoteId = Object.keys(after.state.servers).find(

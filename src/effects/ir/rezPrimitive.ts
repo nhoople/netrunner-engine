@@ -16,7 +16,22 @@ export type RezPrimitive =
   | { kind: "rez_may_resolve_sub" }
   /** Leaf: rez specific ice ignore costs, then may resolve one of its subs. */
   | { kind: "rez_ice_then_may_resolve_sub"; cardId: string }
-  | { kind: "rez_installed_paying"; cardId: string }
+  /**
+   * The rez of "install and rez", paying the rez cost `less` less
+   * (CR 8.5.15, 1.16.2f): the install procedure's, once an additional
+   * rez cost is paid.
+   */
+  | {
+      kind: "rez_installed_paying";
+      cardId: string;
+      less?: number;
+      /**
+       * Reanimation Protocol: "If you rezzed a piece of non-liability ice
+       * this way, take 1 bad publicity": 1 bad publicity once the card is
+       * rezzed, unless it has this subtype.
+       */
+      badPublicityIfNotSubtype?: string;
+    }
   /**
    * The Corp installs this card from HQ or Archives by an ability. Without
    * `serverId` the Corp is asked for the destination (CR 8.5.16b). With

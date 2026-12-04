@@ -48,14 +48,6 @@ export type InstallPrimitive =
     }
   /** Leaf: install one card from `turn.rdLookedCards` paying installCost. */
   | { kind: "install_rd_looked_card_paying_costs"; cardId: string }
-  /** Leaf: install one searched ice id on source server and rez (Tucana). */
-  | {
-      kind: "install_rez_rd_ice_on_source_server";
-      cardId: string;
-      totalDiscount: number;
-      /** Portion of totalDiscount applied to the install cost (CR 1.16.2f). */
-      installDiscount?: number;
-    }
   /**
    * Install up to `max` cards from HQ into new remotes, place `advancements`
    * on each, and forbid scoring/rezzing those cards this turn (Mitosis).
@@ -122,6 +114,33 @@ export type InstallPrimitive =
       rez?: boolean;
       /** That rez ignores all costs, additional costs too (CR 1.16.5c). */
       rezIgnoringAllCosts?: boolean;
+      /**
+       * That rez pays the rez cost: "(paying all costs)" (Restore, Ad
+       * Blitz), "paying a total of N less" (Reanimation Protocol). A card
+       * the Corp then cannot pay to rez is installed and revealed
+       * (CR 8.5.13d, 8.7.2b.ex3).
+       */
+      rezPaying?: boolean;
+      /**
+       * "If able" (Ad Blitz): only a card the Corp can then pay to rez is
+       * offered (CR 8.5.13d.ex2).
+       */
+      rezIfAble?: boolean;
+      /**
+       * "Paying a total of N less": the Corp divides N between the install
+       * cost and the rez cost (CR 1.16.2f).
+       */
+      totalLess?: number;
+      /**
+       * Set by the engine: the part of `totalLess` the Corp declared off
+       * the install cost, at the start of step 8.5.16d (CR 1.16.2f).
+       */
+      installDiscount?: number;
+      /**
+       * "If you rezzed a piece of non-liability ice this way, take 1 bad
+       * publicity" (Reanimation Protocol).
+       */
+      badPublicityIfRezzedNotSubtype?: string;
       /** A server that may not be the destination. */
       excludeServerId?: string;
       /** A server whose root may not be the destination (Vaporframe Fabricator). */
@@ -172,12 +191,6 @@ export type InstallPrimitive =
        */
       thenHostSourceAsCondition?: boolean;
       /**
-       * Then rez it, paying its rez cost: "install and rez ... (paying all
-       * costs)" (Restore; CR 8.5.15). Only a destination that leaves the
-       * rez cost is offered.
-       */
-      thenRezPaying?: boolean;
-      /**
        * Then remove every other copy of the card in Archives from the game
        * (Restore).
        */
@@ -195,6 +208,34 @@ export type InstallPrimitive =
        * not, add it to HQ" (Off the Books), or back into R&D, shuffled.
        */
       ifNotInstalled?: "add_to_hq" | "shuffle_into_rd";
+      /**
+       * "Directly inward from this ice" (Brân 1.0, Bloom, Howler): the
+       * source ice's server, directly inward of it (CR 8.5.2d).
+       */
+      inwardOfSource?: boolean;
+      /**
+       * Ice at a position protecting the server, counted from the
+       * outermost (0): "in the innermost position" (Mti Mwekundu), "in the
+       * same position as the ice that was trashed" (Mutate). Set by the
+       * engine once the Corp picks a position for `anyPosition`.
+       */
+      icePosition?: number | "innermost";
+      /**
+       * "In any position protecting a server" (Timely Public Release): the
+       * Corp picks the position with the server (CR 8.5.16b).
+       */
+      anyPosition?: boolean;
+      /**
+       * Howler: "When this run ends, if you installed a piece of ice this
+       * way, trash this ice and derez the ice you installed."
+       */
+      thenTrashSourceAndDerezAtRunEnd?: boolean;
+      /**
+       * Mti Mwekundu: "The Runner moves to that ice and approaches it. If
+       * this is not the first time they have approached ice this run, they
+       * may jack out."
+       */
+      thenRunnerApproachesIt?: boolean;
       trashFirst?: boolean;
       /**
        * Set by the engine: the card the Corp picked (before `cardId` is
@@ -218,7 +259,6 @@ export type InstallPrimitive =
    * source, ignoring all costs; trash Howler and derez it at run end.
    */
   | { kind: "may_install_rez_bioroid_inward" }
-  | { kind: "install_rez_chosen"; cardId: string }
   | {
       kind: "may_install_from_heap";
       types: Array<"program" | "hardware" | "resource">;
@@ -264,13 +304,6 @@ export type InstallPrimitive =
    */
   | { kind: "may_install_ice_from_hq_protecting_this_server_ignore_costs" }
   | { kind: "may_install_and_rez_from_hq"; totalDiscount: number }
-  | {
-      kind: "install_and_rez_hq_card_with_discount";
-      cardId: string;
-      totalDiscount: number;
-      /** Portion of totalDiscount applied to the install cost (CR 1.16.2f). */
-      installDiscount?: number;
-    }
   | { kind: "install_hosted_card_ignore_costs"; cardId: string }
   /**
    * Arella Salvatore: may install from HQ ignoring costs, then place
@@ -290,14 +323,6 @@ export type InstallPrimitive =
       kind: "install_up_to_from_heap_facedown_continue";
       remaining: number;
       justInstalledId?: string;
-    }
-  /** Internal: continue Fast Break installs into a chosen remote. */
-  | {
-      kind: "install_continue";
-      remaining: number;
-      serverId: string;
-      justInstalledId?: string;
-      asIce?: boolean;
     }
   /**
    * Saraswati: install 1 HQ card on a remote root, place `amount`
@@ -368,16 +393,6 @@ export type InstallPrimitive =
       kind: "install_and_rez_ice_from_archives";
       totalDiscount: number;
       badPublicityIfNotSubtype?: string;
-    }
-  /** Leaf: install+rez chosen Archives ice with discount. */
-  | {
-      kind: "install_and_rez_archives_ice";
-      cardId: string;
-      totalDiscount: number;
-      badPublicityIfNotSubtype?: string;
-      serverId: string;
-      /** Portion of totalDiscount applied to the install cost (CR 1.16.2f). */
-      installDiscount?: number;
     }
   | {
       kind: "install_and_rez_asset_or_upgrade_free";
@@ -454,11 +469,6 @@ export type InstallPrimitive =
     }
   /** Shipment from MirrorMorph: install up to max from HQ paying costs. */
   | { kind: "install_up_to_from_hq_paying_costs"; max: number }
-  | {
-      kind: "install_ice";
-      cardId: string;
-      serverId: string;
-    }
   | { kind: "install_program_from_grip" }
   | { kind: "install_supplier_turn_begin" }
   | { kind: "install_supplier_hosted"; cardId: string }
@@ -480,7 +490,6 @@ export type InstallPrimitive =
       discount?: number;
     }
   | { kind: "install_and_rez_x_advertisements_from_hq_or_archives" }
-  | { kind: "install_rez_advertisement"; cardId: string; remaining: number }
   | { kind: "install_from_grip_facedown" }
   | { kind: "install_facedown"; cardId: string }
   | { kind: "install_top_n_of_stack_facedown"; amount: number }
@@ -504,7 +513,6 @@ export type InstallPrimitive =
   | { kind: "install_remote"; cardId: string }
   | { kind: "install_customized_secretary_hosted_program" }
   | { kind: "may_install_ice_from_hq_inward_of_source_ignore_costs" }
-  | { kind: "install_ice_inward"; cardId: string }
   | { kind: "install_2_from_hq_ignore_costs" }
   | { kind: "install_rosetta_from_stack"; cardId: string; discount: number }
   | {
@@ -534,39 +542,15 @@ export type InstallPrimitive =
       cardId: string;
       zone: "stack" | "heap";
     }
-  | {
-      kind: "install_remote_enforcement";
-      iceId: string;
-      serverId: string;
-    }
   | { kind: "install_reclaim_from_heap" }
   | { kind: "install_reclaim_resolve"; cardId: string }
   | { kind: "install_mti_ice_innermost_from_hq" }
-  | { kind: "install_mti_resolve"; iceId: string; serverId: string }
   | {
       kind: "may_install_crowdfunding_from_heap_ignore_costs";
       minSuccessfulRuns: number;
     }
   | { kind: "install_crowdfunding_resolve" }
   | { kind: "install_ice_hq_or_archives_any_position_ignore_costs" }
-  | {
-      kind: "install_ice_choose_server";
-      iceId: string;
-      from: "hq" | "archives";
-    }
-  | {
-      kind: "install_ice_choose_position";
-      iceId: string;
-      from: "hq" | "archives";
-      serverId: string;
-    }
-  | {
-      kind: "install_ice_resolve";
-      iceId: string;
-      from: "hq" | "archives";
-      serverId: string;
-      position: number;
-    }
   | { kind: "install_instead" }
   | { kind: "install_mushin_from_hq_root" }
   /**

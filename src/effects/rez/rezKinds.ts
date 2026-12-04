@@ -25,10 +25,11 @@ import { moveIce } from "../../state/uninstallAndPosition/rearrange.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import {
   installCorpCard,
-  rezInstalledIgnoringCosts,
+  rezInstalledForInstallAndRez,
 } from "../../state/install/installCorp.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { revealCards } from "../../state/visibility/reveal.js";
 import type { ServerId } from "../../state/types/servers.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { GameState } from "../../state/types/game.js";
@@ -367,21 +368,29 @@ export function applyRezKinds(
     }
 
     case "rez_installed_paying": {
-      const card = state.cards[action.cardId];
-      if (!card) return { ok: true };
-      const cost = card.rezCost ?? 0;
-      if (state.corp.credits < cost) {
-        return {
-          ok: false,
-          error: `Cannot pay ${cost}¢ to rez ${card.title}.`,
-          cites: [CR.revealForAbilityLimitations],
-        };
+      // A card the Corp cannot pay to rez is not rezzed, and is revealed
+      // (CR 1.16.4b, 8.5.13d).
+      const rezzed = rezInstalledForInstallAndRez(state, action.cardId, {
+        pay: true,
+        less: action.less ?? 0,
+      });
+      if (!rezzed.ok) {
+        revealCards(
+          state,
+          [action.cardId],
+          sourceId,
+          CR.revealForInstallAndRez,
+        );
+        return { ok: true };
       }
-      state.corp.credits -= cost;
-      card.rezzed = true;
-      card.faceup = true;
-      log(state, `${source.title} — pay ${cost}¢ and rez ${card.title}.`);
-      fireOnRez(state, card.id);
+      const notSubtype = action.badPublicityIfNotSubtype;
+      const card = state.cards[action.cardId];
+      if (notSubtype && card?.rezzed && !card.subtypes?.includes(notSubtype)) {
+        return evalEffect(ctx, {
+          op: "do",
+          action: { kind: "give_bad_publicity", amount: 1 },
+        });
+      }
       return { ok: true };
     }
 
@@ -943,7 +952,7 @@ export function applyRezKinds(
     }
 
     case "rez_installed_card_ignoring_costs": {
-      rezInstalledIgnoringCosts(state, action.cardId);
+      rezInstalledForInstallAndRez(state, action.cardId);
       return { ok: true };
     }
 

@@ -45,8 +45,11 @@ export function randomInt(state: GameState, bound: number): number {
   return Math.floor(random(state) * bound);
 }
 
-/** Shuffle `arr` in place (Fisher–Yates). */
+/** Shuffle `arr` in place (Fisher–Yates). R&D's shuffles are counted. */
 export function shuffleInPlace<T>(state: GameState, arr: T[]): void {
+  if ((arr as unknown) === state.corp.deck) {
+    state.rdShuffles = (state.rdShuffles ?? 0) + 1;
+  }
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(random(state) * (i + 1));
     const tmp = arr[i]!;

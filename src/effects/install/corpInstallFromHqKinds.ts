@@ -3,40 +3,28 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import { getCardDef } from "../../cards/load.js";
-import { createRemoteServer } from "../../state/install/installCorp.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import {
   type EffectCtx,
   type EvalResult,
   evalEffect,
   applyPrimitive,
-  fireOnInstall,
 } from "../eval.js";
 import { museZoneCards } from "./installChoices.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import {
-  corpInstallCost,
-  payInstallCost,
-} from "../../state/keywordsAndCredits/costs.js";
-import {
-  creditsAvailableForInstall,
-  subtractRunnerCreditPool,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
+import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { noteInstalledThisTurn } from "../../state/install/programHardwareInstall.js";
 import { shuffleRunnerStack } from "./runnerInstall.js";
 import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
 import {
   applyInstallCorpCard,
   corpCanInstallByAbility,
+  installFoundCorpCard,
 } from "./corpAbilityInstall.js";
 import { returnRdLookedToDeckTop } from "../searchAndDeck/searchAndArrange.js";
-import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
-import { addOutermostIce } from "../../state/uninstallAndPosition/runPosition.js";
 import { shuffleInPlace } from "../../state/rng.js";
-import { applyCorpInstallFromArchivesAndRdKinds } from "./corpInstallFromArchivesAndRdKinds.js";
 import { applyRunnerHandAndDeckTrashKinds } from "../hostingAndTrash/runnerHandAndDeckTrashKinds.js";
 
 export function applyCorpInstallFromHqKinds(
@@ -190,130 +178,6 @@ export function applyCorpInstallFromHqKinds(
       return { ok: true };
     }
 
-    case "install_continue": {
-      let remaining = Math.max(0, action.remaining);
-      let serverId = action.serverId;
-      if (serverId === "__new_remote__" && !action.justInstalledId) {
-        const sid = createRemoteServer(state).id;
-        serverId = sid;
-        log(state, `Create ${sid} for Fast Break installs.`);
-      }
-      if (action.justInstalledId) {
-        const id = action.justInstalledId;
-        const card = state.cards[id];
-        if (card && state.corp.hand.includes(id)) {
-          const dest =
-            state.servers[
-              serverId as import("../../state/types/servers.js").ServerId
-            ];
-          if (dest) {
-            const asIce = Boolean(action.asIce) || card.type === "ice";
-            const cost = corpInstallCost(card, asIce ? dest.ice.length : 0);
-            if (creditsAvailableForInstall(state, "corp") >= cost) {
-              payInstallCost(
-                state,
-                "corp",
-                cost,
-                undefined,
-                serverId as import("../../state/types/servers.js").ServerId,
-              );
-              state.corp.hand = state.corp.hand.filter((cid) => cid !== id);
-              if (asIce) {
-                dest.ice.unshift(id);
-                card.zone = `server:${serverId}:ice`;
-              } else {
-                dest.root.push(id);
-                card.zone = `server:${serverId}:root`;
-              }
-              card.rezzed = false;
-              card.faceup = false;
-              if (card.type === "agenda" || card.type === "asset") {
-                card.advancementCounters = card.advancementCounters ?? 0;
-              }
-              noteInstalledThisTurn(state, id);
-              state.turn.corpInstalledFromHqThisTurn = true;
-              remaining = Math.max(0, remaining - 1);
-              log(
-                state,
-                `Install ${card.title} from HQ on ${serverId} for ${cost}¢ (${remaining} remaining).`,
-              );
-              fireOnInstall(state, id);
-            }
-          }
-        }
-      }
-      if (remaining <= 0) return { ok: true };
-      const dest =
-        state.servers[
-          serverId as import("../../state/types/servers.js").ServerId
-        ];
-      if (!dest || dest.kind !== "remote") {
-        log(state, `Fast Break install — invalid remote ${serverId}.`);
-        return { ok: true };
-      }
-      const rootCards = state.corp.hand.filter((id) => {
-        const t = state.cards[id]?.type;
-        if (t !== "agenda" && t !== "asset" && t !== "upgrade") return false;
-        return (
-          creditsAvailableForInstall(state, "corp") >=
-          corpInstallCost(state.cards[id]!, 0)
-        );
-      });
-      const iceCost = corpInstallCost({ type: "ice" }, dest.ice.length);
-      const iceCards = state.corp.hand.filter((id) => {
-        if (state.cards[id]?.type !== "ice") return false;
-        return creditsAvailableForInstall(state, "corp") >= iceCost;
-      });
-      if (rootCards.length === 0 && iceCards.length === 0) {
-        log(state, `Fast Break — no more affordable HQ cards.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          {
-            id: "done-fb-install",
-            label: "Done",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
-          ...rootCards.map((id) => ({
-            id: `fb-root:${id}`,
-            label: `Install ${state.cards[id]!.title} in root for ${corpInstallCost(state.cards[id]!, 0)}¢`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_continue" as const,
-                remaining,
-                serverId,
-                justInstalledId: id,
-                asIce: false,
-              },
-            },
-          })),
-          ...iceCards.map((id) => ({
-            id: `fb-ice:${id}`,
-            label: `Install ${state.cards[id]!.title} protecting for ${iceCost}¢`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_continue" as const,
-                remaining,
-                serverId,
-                justInstalledId: id,
-                asIce: true,
-              },
-            },
-          })),
-        ],
-        logLine: `Fast Break — install up to ${remaining} more into/protecting ${serverId}.`,
-      });
-      return { ok: true };
-    }
-
     case "install_picked": {
       const card = state.cards[action.cardId];
       if (!card || !museZoneCards(state, action.from).includes(action.cardId)) {
@@ -409,32 +273,6 @@ export function applyCorpInstallFromHqKinds(
       return { ok: true };
     }
 
-    case "install_rez_advertisement": {
-      const card = state.cards[action.cardId];
-      if (!card) return { ok: true };
-      const cost = corpInstallCost(card, 0) + (card.rezCost ?? 0);
-      if (state.corp.credits >= cost) {
-        state.corp.credits -= cost;
-        removeCardFromCurrentZone(state, action.cardId);
-        // A new remote server, numbered like every other (CR 8.5.16e).
-        const remoteKey = createRemoteServer(state).id;
-        state.servers[remoteKey]!.root.push(action.cardId);
-        card.zone = `server:${remoteKey}:root`;
-        card.rezzed = true;
-        card.faceup = true;
-        log(state, `Ad Blitz — install and rez ${card.title}.`);
-      } else {
-        log(state, `Cannot afford install+rez ${card.title}.`);
-      }
-      if (action.remaining > 0) {
-        state.turn.lastPlayCostX = action.remaining;
-        return applyCorpInstallFromArchivesAndRdKinds(ctx, {
-          kind: "install_and_rez_x_advertisements_from_hq_or_archives",
-        });
-      }
-      return { ok: true };
-    }
-
     case "install_remote": {
       // Psychokinesis: "you may install 1 of those cards in a remote
       // server." The looked-at cards go back on top of R&D in their order,
@@ -458,13 +296,33 @@ export function applyCorpInstallFromHqKinds(
     }
 
     case "win_remote_enforcement": {
+      // Remote Enforcement: "you may search R&D for a piece of ice,
+      // install it protecting a remote server (paying its install cost),
+      // and rez it, ignoring its rez cost, then shuffle R&D." The Corp
+      // finds only ice it can install there (CR 8.7.2b); the install and
+      // rez are the install procedure's (CR 8.5.15, 8.5.16).
+      const install = {
+        serverKind: "remote",
+        rez: true,
+        required: true,
+        ifNotInstalled: "shuffle_into_rd",
+      } as const;
       const ice = state.corp.deck.filter(
-        (id) => state.cards[id]?.type === "ice",
+        (id) =>
+          state.cards[id]?.type === "ice" &&
+          corpCanInstallByAbility(state, id, install),
       );
       if (ice.length === 0) {
-        log(state, `Remote Enforcement — no ice in R&D.`);
+        log(state, `Remote Enforcement — no ice in R&D can be installed.`);
         shuffleInPlace(state, state.corp.deck);
         return { ok: true };
+      }
+      if (action.cardId !== undefined) {
+        if (!ice.includes(action.cardId)) return { ok: true };
+        return evalEffect(
+          ctx,
+          installFoundCorpCard(ctx, action.cardId, install, { reveal: false }),
+        );
       }
       openPendingChoose(state, {
         sourceId,
@@ -472,44 +330,9 @@ export function applyCorpInstallFromHqKinds(
         options: ice.map((id) => ({
           id: `re:${id}`,
           label: `Install and rez ${state.cards[id]!.title} protecting a remote`,
-          effect: fx.do({ kind: "win_remote_enforcement_pick_ice", iceId: id }),
+          effect: fx.do({ kind: "win_remote_enforcement", cardId: id }),
         })),
       });
-      return { ok: true };
-    }
-
-    case "install_remote_enforcement": {
-      const ice = state.cards[action.iceId];
-      if (!ice) return { ok: true };
-      let serverId =
-        action.serverId as import("../../state/types/servers.js").ServerId;
-      if (action.serverId === "new-remote") {
-        serverId = createRemoteServer(state).id;
-      }
-      const server = state.servers[serverId];
-      if (!server) {
-        shuffleInPlace(state, state.corp.deck);
-        return { ok: true };
-      }
-      const cost = corpInstallCost(ice, server.ice.length);
-      if (state.corp.credits < cost) {
-        log(state, `Remote Enforcement — cannot pay install cost ${cost}.`);
-        shuffleInPlace(state, state.corp.deck);
-        return { ok: true };
-      }
-      state.corp.credits -= cost;
-      const idx = state.corp.deck.indexOf(action.iceId);
-      if (idx >= 0) state.corp.deck.splice(idx, 1);
-      ice.zone = `server:${serverId}:ice`;
-      ice.rezzed = true;
-      ice.faceup = true;
-      // Outermost, as the text names no other position (CR 6.2.2a).
-      addOutermostIce(state, serverId, action.iceId);
-      shuffleInPlace(state, state.corp.deck);
-      log(
-        state,
-        `Remote Enforcement — install and rez ${ice.title} on ${serverId} (paid ${cost}¢ install, ignored rez).`,
-      );
       return { ok: true };
     }
 

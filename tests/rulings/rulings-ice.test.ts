@@ -476,12 +476,15 @@ describe("Brân 1.0", () => {
     for (const subIndex of breaks) {
       s = must(s, { type: "break_bioroid_subroutine", subIndex });
     }
-    return drive(s, (x) => optionIds(x).includes("bran:iw-new"));
+    s = drive(s, (x) => optionIds(x).includes("choose-card:iw-new"));
+    // The Corp picks the ice, then declares HQ: as it is, or trashing ice
+    // protecting it first (CR 8.5.6b, 8.5.16b).
+    return pick(s, "choose-card:iw-new");
   }
 
   it("Brân 1.0: the Corp may trash Brân while installing; the encounter ends and the Runner's next position is the new ice (ruling 1; CR 8.5.6b, 8.5.10)", () => {
     let s = bran([]);
-    s = pick(s, "bran-trash:iw-new");
+    s = pick(s, "install-dest-trash:hq");
     expect(optionIds(s).some((id) => id.includes("bran-1"))).toBe(true);
     s = pick(s, "bran-1");
     expect(s.corp.discardPile).toContain("bran-1");
@@ -494,7 +497,7 @@ describe("Brân 1.0", () => {
   it("Brân 1.0: ice it installs ignoring costs is unrezzed, and rezzing it when approached costs its rez cost (ruling 2)", () => {
     // The Runner breaks both "End the run." subroutines by losing clicks.
     let s = bran([1, 2]);
-    s = pick(s, "bran:iw-new");
+    s = pick(s, "install-dest:hq");
     expect(s.servers.hq.ice).toEqual(["bran-1", "iw-new"]);
     expect(s.cards["iw-new"]!.rezzed).toBe(false);
     expect(s.corp.credits).toBe(1);

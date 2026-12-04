@@ -65,7 +65,6 @@ function inRoot(
   card.faceup = rezzed;
   s.cards[id] = card;
   s.servers[serverId].root.push(id);
-  s.corp.installed.push(id);
 }
 
 function ice(
@@ -79,7 +78,6 @@ function ice(
   card.faceup = true;
   s.cards[id] = card;
   s.servers[serverId].ice.push(id);
-  s.corp.installed.push(id);
 }
 
 function scoredNisei(s: GameState): void {

@@ -2456,13 +2456,10 @@ describe("parhelion", () => {
         ];
         s.cards["arch-ice"] = ice;
         s.corp.discardPile = ["arch-ice"];
-        const grid = instantiateCard(
-          "nanisivik-grid",
-          "nan-1",
-          "server:hq:root",
-        );
+        const grid = putCard(s, "nanisivik-grid", "server:hq:root", {
+          id: "nan-1",
+        });
         grid.rezzed = true;
-        s.cards["nan-1"] = grid;
 
         const r = evalEffect(
           { state: s, sourceId: "nan-1" },

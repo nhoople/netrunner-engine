@@ -26,7 +26,10 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { serverName } from "../../state/visibility/seatVisibility.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { shuffleInPlace } from "../../state/rng.js";
-import { moveCard } from "../../state/zones.js";
+import { enterSetAside, moveCard } from "../../state/zones.js";
+import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
+import { shuffleCorpRdAfterSearch } from "../searchAndDeck/searchAndArrange.js";
+import { setRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import type { GameState } from "../../state/types/game.js";
 import type { InstallDestination } from "../../state/types/actions.js";
 import type { ServerId } from "../../state/types/servers.js";
@@ -66,19 +69,50 @@ function destinationFor(
     : { kind: "remote_root", serverId: serverId as ServerId };
 }
 
-/** How the text meets the install cost (CR 8.5.11, 1.16.5). */
+/**
+ * How the text meets the install cost (CR 8.5.11, 1.16.5), with the part
+ * of a "total N less" the Corp declared off it (CR 1.16.2f).
+ */
 function costModeOf(action: InstallCorpCard): CorpInstallCostMode {
   if (action.ignoreAllCosts) return "ignore_all";
   if (action.ignoreInstallCost) return "ignore";
-  if ((action.discount ?? 0) > 0) return { discount: action.discount! };
+  const discount = (action.discount ?? 0) + (action.installDiscount ?? 0);
+  if (discount > 0) return { discount };
   return "pay";
 }
 
 /**
+ * The rez of "install and rez" (CR 8.5.15): ignoring the rez cost, all
+ * costs, or paying it, less the rest of a "total N less" (CR 1.16.2f).
+ */
+function rezOptions(
+  action: InstallCorpCard,
+): Pick<
+  CorpInstallOptions,
+  "rezAfter" | "rezLess" | "rezIfAble" | "rezBadPublicityIfNotSubtype"
+> {
+  if (!action.rez) return {};
+  if (action.rezPaying) {
+    return {
+      rezAfter: "pay",
+      ...(action.rezIfAble ? { rezIfAble: true } : {}),
+      ...(action.badPublicityIfRezzedNotSubtype
+        ? { rezBadPublicityIfNotSubtype: action.badPublicityIfRezzedNotSubtype }
+        : {}),
+      rezLess: Math.max(
+        0,
+        (action.totalLess ?? 0) - (action.installDiscount ?? 0),
+      ),
+    };
+  }
+  return { rezAfter: action.rezIgnoringAllCosts ? "ignore_all" : true };
+}
+
+/**
  * The install procedure's options for this instruction: an ability's
- * install, its cost mode and the cards trashed first. "Install and rez
- * ... (paying all costs)" holds no credits back for the rez: the Corp may
- * install a card it then cannot rez, and reveals it (CR 8.5.13d).
+ * install, its cost mode, the cards trashed first and the rez after it.
+ * A card the Corp then cannot rez is installed and revealed (CR 8.5.13d),
+ * unless the text says "if able" (CR 8.5.13d.ex2).
  */
 function procedureOptions(
   action: InstallCorpCard,
@@ -88,7 +122,55 @@ function procedureOptions(
     byAbility: true,
     costMode: costModeOf(action),
     trashFirstIds,
+    ...rezOptions(action),
   };
+}
+
+/** Whether "a total of N less" is still to be divided (CR 1.16.2f). */
+function splitUndeclared(action: InstallCorpCard): boolean {
+  return (
+    Boolean(action.rez && action.rezPaying) &&
+    (action.totalLess ?? 0) > 0 &&
+    action.installDiscount === undefined
+  );
+}
+
+/**
+ * The ways the Corp may divide "a total of N less" between the install
+ * cost and the rez cost (CR 1.16.2f): the instruction once per division,
+ * or as it is when there is nothing to divide.
+ */
+function splits(action: InstallCorpCard): InstallCorpCard[] {
+  if (!splitUndeclared(action)) return [action];
+  return Array.from(
+    { length: action.totalLess! + 1 },
+    (_, installDiscount) => ({
+      ...action,
+      installDiscount,
+    }),
+  );
+}
+
+/**
+ * Where ice goes when the text names a position (CR 8.5.2d "unless
+ * otherwise indicated"): directly inward of the source ice, the innermost
+ * position, or the position the Corp picked. Ice goes outermost otherwise.
+ */
+function positionOptions(
+  state: GameState,
+  action: InstallCorpCard,
+  sourceId: string,
+): Pick<CorpInstallOptions, "inwardOf" | "icePosition"> {
+  if (state.cards[action.cardId ?? ""]?.type !== "ice") return {};
+  if (action.inwardOfSource) return { inwardOf: sourceId };
+  if (action.icePosition === "innermost") {
+    const server = state.servers[action.serverId as ServerId];
+    return server ? { icePosition: server.ice.length } : {};
+  }
+  if (typeof action.icePosition === "number") {
+    return { icePosition: action.icePosition };
+  }
+  return {};
 }
 
 /** The server an installed card is in, or null. */
@@ -189,13 +271,18 @@ function corpAbilityInstallDestinations(
   const card = state.cards[action.cardId];
   if (!card || !installable(card.type)) return [];
   const out: Destination[] = [];
+  // With a "total N less" still to divide, a destination works when some
+  // division of it does (CR 1.16.2f).
   const works = (serverId: string, trashFirstIds: string[]): boolean =>
-    corpInstallRefusal(
-      state,
-      action.cardId,
-      destinationFor(state, action.cardId, serverId),
-      procedureOptions(action, trashFirstIds),
-    ) === null;
+    splits(action).some(
+      (split) =>
+        corpInstallRefusal(
+          state,
+          action.cardId,
+          destinationFor(state, action.cardId, serverId),
+          procedureOptions(split, trashFirstIds),
+        ) === null,
+    );
   for (const serverId of [NEW_REMOTE, ...Object.keys(state.servers)]) {
     if (!textAllows(state, action, action.cardId, serverId)) continue;
     const optional = optionalLikeCards(state, action.cardId, serverId);
@@ -246,13 +333,16 @@ function fewestToTrash(
 ): number {
   const destination = destinationFor(state, action.cardId, action.serverId);
   for (let k = 0; k < optional.length; k++) {
-    const refused = corpInstallRefusal(
-      state,
-      action.cardId,
-      destination,
-      procedureOptions(action, optional.slice(0, k)),
+    const works = splits(action).some(
+      (split) =>
+        corpInstallRefusal(
+          state,
+          action.cardId,
+          destination,
+          procedureOptions(split, optional.slice(0, k)),
+        ) === null,
     );
-    if (refused === null) return k;
+    if (works) return k;
   }
   return optional.length;
 }
@@ -334,6 +424,22 @@ export function applyInstallCorpCard(
     return notInstalled();
   }
 
+  // "In any position": the position is declared with the server
+  // (CR 8.5.16b), before any card there is trashed.
+  if (
+    action.anyPosition &&
+    card.type === "ice" &&
+    action.icePosition === undefined &&
+    action.serverId !== NEW_REMOTE &&
+    (state.servers[action.serverId as ServerId]?.ice.length ?? 0) > 0
+  ) {
+    return choosePosition(ctx, {
+      ...action,
+      cardId,
+      serverId: action.serverId,
+    });
+  }
+
   if (action.trashFirst && !action.cardIds) {
     const optional = optionalLikeCards(state, cardId, action.serverId);
     if (optional.length > 0) {
@@ -360,17 +466,24 @@ export function applyInstallCorpCard(
     }
   }
 
+  // "Paying a total of N less": the Corp divides it at the start of step
+  // 8.5.16d, once the destination and the cards trashed first are known
+  // (CR 1.16.2f).
+  if (splitUndeclared(action)) {
+    return chooseSplit(
+      ctx,
+      { ...action, cardId, serverId: action.serverId },
+      evalEffect,
+    );
+  }
+
   const attackedRoot =
     state.timing.structure === "breach" &&
     state.run?.attackedServerId === action.serverId &&
     card.type !== "ice";
   const options: CorpInstallOptions = {
     ...procedureOptions(action, action.cardIds ?? []),
-    rezAfter: action.rez
-      ? action.rezIgnoringAllCosts
-        ? ("ignore_all" as const)
-        : true
-      : false,
+    ...positionOptions(state, action, sourceId),
     sourceCardId: sourceId,
     faceup: Boolean(action.faceup),
     advancements: action.advancements,
@@ -483,21 +596,48 @@ function afterInstall(
   evalEffect: (ctx: EffectCtx, effect: Effect) => EvalResult,
 ): EvalResult {
   const { state, sourceId } = ctx;
-  if (action.thenRezPaying) {
-    // "Install and rez ... (paying all costs)": rezzed once installed
-    // (CR 8.5.15). A card the Corp cannot rez, an agenda or one it cannot
-    // pay for, stays unrezzed and is revealed (CR 8.5.13d).
-    const card = state.cards[cardId];
-    const canPay = state.corp.credits >= (card?.rezCost ?? 0);
-    if (card?.type === "agenda" || !canPay) {
-      revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
-    } else {
-      const rezzed = evalEffect(ctx, {
-        op: "do",
-        action: { kind: "rez_installed_paying", cardId },
-      });
-      if (!rezzed.ok) return rezzed;
+  if (action.thenTrashSourceAndDerezAtRunEnd && state.run) {
+    // Howler: the run-end step trashes the source and derezzes this ice.
+    state.run.howlerId = sourceId;
+    state.run.howlerInstalledIceId = cardId;
+  }
+  if (action.thenRunnerApproachesIt && state.run) {
+    // Mti Mwekundu: "The Runner moves to that ice and approaches it. If
+    // this is not the first time they have approached ice this run, they
+    // may jack out."
+    const serverId = serverOfInstalled(state, cardId) as ServerId | null;
+    const at = serverId ? state.servers[serverId]!.ice.indexOf(cardId) : -1;
+    if (at >= 0) {
+      const approachedIceBefore = (state.run.passedIceIds?.length ?? 0) > 0;
+      setRunnerPosition(state, at);
+      state.run.encounter = null;
+      log(
+        state,
+        `The Runner moves to ${state.cards[cardId]!.faceup ? state.cards[cardId]!.title : "the new ice"} and approaches it.`,
+      );
+      if (approachedIceBefore) {
+        const jack = evalEffect(ctx, {
+          op: "do",
+          action: { kind: "may_jack_out" },
+        });
+        if (!jack.ok) return jack;
+      }
     }
+  }
+  const notLiability = action.badPublicityIfRezzedNotSubtype;
+  const installed = state.cards[cardId];
+  if (
+    notLiability &&
+    installed?.rezzed &&
+    !(installed.subtypes ?? []).includes(notLiability)
+  ) {
+    // Reanimation Protocol: "If you rezzed a piece of non-liability ice
+    // this way, take 1 bad publicity."
+    const bp = evalEffect(ctx, {
+      op: "do",
+      action: { kind: "give_bad_publicity", amount: 1 },
+    });
+    if (!bp.ok) return bp;
   }
   if (action.thenRemoveOtherCopiesInArchives) {
     // Restore: then "Remove all other copies of that card in Archives
@@ -571,6 +711,86 @@ function afterInstall(
       logLine: `May remove 1 tag to place 1 advancement on the installed card.`,
     });
   }
+  return { ok: true };
+}
+
+/**
+ * "In any position protecting a server": the Corp picks the position, from
+ * the outermost to the innermost (CR 8.5.2d, 8.5.16b).
+ */
+function choosePosition(
+  ctx: EffectCtx,
+  action: InstallCorpCard & { cardId: string; serverId: string },
+): EvalResult {
+  const { state, sourceId } = ctx;
+  const count = state.servers[action.serverId as ServerId]!.ice.length;
+  const options: Array<{ id: string; label: string; effect: Effect }> = [];
+  for (let at = 0; at <= count; at++) {
+    options.push({
+      id: `install-pos:${at}`,
+      label:
+        at === 0
+          ? "The outermost position"
+          : at === count
+            ? "The innermost position"
+            : `Position ${at + 1} from the outermost`,
+      effect: { op: "do", action: { ...action, icePosition: at } },
+    });
+  }
+  openPendingChoose(state, {
+    sourceId,
+    chooser: "corp",
+    options,
+    prompt: `Choose the position protecting ${serverLabel(action.serverId)}.`,
+    logLine: `The Corp chooses the position of the ice (CR ${CR.installDestination.number}).`,
+  });
+  return { ok: true };
+}
+
+/**
+ * The Corp divides "a total of N less" between the install cost and the
+ * rez cost (CR 1.16.2f). Only divisions that leave an install it can pay
+ * for are offered (CR 8.5.11); one is used without asking.
+ */
+function chooseSplit(
+  ctx: EffectCtx,
+  action: InstallCorpCard & { cardId: string; serverId: string },
+  evalEffect: (ctx: EffectCtx, effect: Effect) => EvalResult,
+): EvalResult {
+  const { state, sourceId } = ctx;
+  const total = action.totalLess!;
+  const destination = destinationFor(state, action.cardId, action.serverId);
+  const options = splits(action)
+    .filter(
+      (split) =>
+        corpInstallRefusal(
+          state,
+          action.cardId,
+          destination,
+          procedureOptions(split, action.cardIds ?? []),
+        ) === null,
+    )
+    .map((split) => {
+      const off = split.installDiscount!;
+      return {
+        id: `split-install:${off}`,
+        label: `${off}¢ off the install cost, ${total - off}¢ off the rez cost`,
+        effect: { op: "do" as const, action: split },
+      };
+    });
+  if (options.length === 0) {
+    log(state, `Install — the Corp cannot pay to install the card.`);
+    putAwayIfNotInstalled(state, action, action.cardId);
+    return { ok: true };
+  }
+  if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
+  openPendingChoose(state, {
+    sourceId,
+    chooser: "corp",
+    options,
+    prompt: `Divide ${total}¢ between the install cost and the rez cost.`,
+    logLine: `The Corp divides ${total}¢ between the install cost and the rez cost (CR ${CR.totalInstallRez.number}).`,
+  });
   return { ok: true };
 }
 
@@ -734,4 +954,25 @@ export function corpInstallableIds(
   if (zones.includes("hq")) ids.push(...state.corp.hand);
   if (zones.includes("archives")) ids.push(...state.corp.discardPile);
   return ids.filter((id) => installable(state.cards[id]?.type) && keep(id));
+}
+
+/**
+ * A card found in R&D that the ability installs: it is set aside facedown
+ * while R&D is shuffled (CR 8.7.2, 4.8.4), revealed when the text says so
+ * (CR 8.7.2c, 1.21.3), and installed through the install procedure, the
+ * Corp choosing its destination (CR 8.5.16). `fields` are the text's
+ * limits on the install. Returns the install to resolve.
+ */
+export function installFoundCorpCard(
+  ctx: EffectCtx,
+  cardId: string,
+  fields: Omit<InstallCorpCard, "kind" | "cardId">,
+  { reveal = true }: { reveal?: boolean } = {},
+): Effect {
+  const { state, sourceId } = ctx;
+  removeCardFromCurrentZone(state, cardId);
+  enterSetAside(state, [cardId], { side: "corp", faceup: false });
+  shuffleCorpRdAfterSearch(state);
+  if (reveal) revealCards(state, [cardId], sourceId);
+  return { op: "do", action: { kind: "install_corp_card", cardId, ...fields } };
 }

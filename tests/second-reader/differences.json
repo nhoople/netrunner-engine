@@ -76,31 +76,6 @@
   },
   {
     "batch": "cr-examples-ch1",
-    "case": "1.16.2f.ex1",
-    "observations": [
-      {
-        "key": "::zone(Logjam)",
-        "expected": "ice:HQ",
-        "engine": "ice:remote"
-      },
-      {
-        "key": "::counters(Logjam,advancement)",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "::strength(Logjam)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.5.2a",
-    "note": "The Corp chooses where the ice found by Tucana is installed; the engine always uses the server Tucana is in. The ice is also marked rezzed without its when-rezzed ability, so Logjam gets no counter (CR 8.5.15, 8.1.2e)",
-    "area": "area 5"
-  },
-  {
-    "batch": "cr-examples-ch1",
     "case": "1.16.4d.ex1",
     "observations": [
       {
@@ -1451,36 +1426,6 @@
     "rule": "9.1.8e",
     "note": "Blood in the Water's requirement is the Runner's grip size, 3 after Hokusai Grid's damage. RNG Key's match in src/actions/accessActions.ts compares the named number with the printed advancementRequirement, so it never matches and nothing is gained.",
     "area": "area 12"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "bran-1-0#1",
-    "observations": [
-      {
-        "key": "install::zone(Brân 1.0)",
-        "expected": "archives",
-        "engine": "ice:HQ"
-      },
-      {
-        "key": "install::run.active",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "approaches::rezzed(Ice Wall)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "approaches::corp.credits",
-        "expected": 4,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.5.6b",
-    "note": "When installing ice the Corp may first trash any ice already protecting that server, and the ruling says Brân 1.0 itself may be trashed, ending the encounter. install_ice_inward_free (src/effects/install/corpIceInstallKinds.ts) offers only the install or a decline, with no trash step, so Brân 1.0 stays and its subroutines end the run.",
-    "area": "area 5"
   },
   {
     "batch": "rulings-sample-2",

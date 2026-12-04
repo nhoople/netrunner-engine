@@ -3,30 +3,12 @@
  * it, and agenda installs. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
-import { createRemoteServer } from "../../state/install/installCorp.js";
-import { moveCard } from "../../state/zones.js";
-import { iceInstallCapRefuses } from "../../state/cardFlags/staticFlags.js";
-import { revealCards } from "../../state/visibility/reveal.js";
-import {
-  type EffectCtx,
-  type EvalResult,
-  evalEffect,
-  fireOnInstall,
-  fireHostRezStateTriggers,
-  fireOnRez,
-} from "../eval.js";
-import { offerInstallRezSplit } from "./installChoices.js";
+import { serverIdForIce } from "../../cards/stubs.js";
+import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import {
-  corpInstallCost,
-  installAndRezPaid,
-  payInstallCost,
-} from "../../state/keywordsAndCredits/costs.js";
-import { creditsAvailableForInstall } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { noteInstalledThisTurn } from "../../state/install/programHardwareInstall.js";
 import {
   chooseCorpCardToInstall,
   corpInstallableIds,
@@ -53,94 +35,31 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
   const source = state.cards[sourceId];
   switch (action.kind) {
     case "may_install_rez_bioroid_inward": {
-      if (!state.run || source.type !== "ice") {
-        log(state, `Howler — not during encounter of ice.`);
+      // Howler: "You may install and rez 1 piece of bioroid ice from HQ or
+      // Archives directly inward from this ice, ignoring all costs. When
+      // this run ends, if you installed a piece of ice this way, trash this
+      // ice and derez the ice you installed." The install and rez are the
+      // install procedure's (CR 8.5.15, 8.5.16).
+      const here = serverIdForIce(state, sourceId);
+      if (!state.run || source.type !== "ice" || !here) {
+        log(state, `Howler — the source ice protects no server.`);
         return { ok: true };
       }
-      const candidates = [...state.corp.hand, ...state.corp.discardPile].filter(
-        (id) => {
-          const c = state.cards[id];
-          return (
-            c && c.type === "ice" && (c.subtypes ?? []).includes("bioroid")
-          );
+      return evalEffect(ctx, {
+        op: "do",
+        action: {
+          kind: "install_corp_card",
+          from: ["hq", "archives"],
+          cardTypes: ["ice"],
+          subtype: "bioroid",
+          onlyServerId: here,
+          inwardOfSource: true,
+          ignoreAllCosts: true,
+          rez: true,
+          rezIgnoringAllCosts: true,
+          thenTrashSourceAndDerezAtRunEnd: true,
         },
-      );
-      if (candidates.length === 0) {
-        log(state, `Howler — no bioroid ice in HQ/Archives.`);
-        return { ok: true };
-      }
-      const serverId = state.run.attackedServerId;
-      const server = state.servers[serverId];
-      const pos = server.ice.indexOf(sourceId);
-      if (pos < 0) {
-        log(state, `Howler — source not protecting attacked server.`);
-        return { ok: true };
-      }
-      // "You may install and rez": the Corp may decline, even with one
-      // candidate (CR 9.6.9).
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          ...candidates.map((id) => ({
-            id: `howler:${id}`,
-            label: `Install and rez ${state.cards[id]!.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_rez_chosen" as const,
-                cardId: id,
-              },
-            },
-          })),
-          {
-            id: "decline",
-            label: "Decline",
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "gain_credits" as const,
-                side: "corp" as const,
-                amount: 0,
-              },
-            },
-          },
-        ],
-        logLine: `Howler — choose a bioroid ice to install and rez.`,
       });
-      return { ok: true };
-    }
-
-    case "install_rez_chosen": {
-      if (!state.run || source.type !== "ice") return { ok: true };
-      const id = action.cardId;
-      const card = state.cards[id];
-      if (!card) return { ok: true };
-      const serverId = state.run.attackedServerId;
-      const server = state.servers[serverId];
-      const pos = server.ice.indexOf(sourceId);
-      if (pos < 0) return { ok: true };
-      if (iceInstallCapRefuses(state, card)) return { ok: true };
-      const fromHq = state.corp.hand.includes(id);
-      if (fromHq) {
-        state.corp.hand = state.corp.hand.filter((cid) => cid !== id);
-      } else {
-        state.corp.discardPile = state.corp.discardPile.filter(
-          (cid) => cid !== id,
-        );
-      }
-      server.ice.splice(pos + 1, 0, id);
-      card.zone = `server:${serverId}:ice`;
-      card.rezzed = true;
-      card.faceup = true;
-      card.advancementCounters = card.advancementCounters ?? 0;
-      state.run.howlerId = sourceId;
-      state.run.howlerInstalledIceId = id;
-      log(
-        state,
-        `Install and rez ${card.title} inward of ${source.title} on ${serverId}, ignoring all costs (CR 1.16.5c).`,
-      );
-      return { ok: true };
     }
 
     case "install_and_rez_asset_or_upgrade_free": {
@@ -183,144 +102,21 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
     }
 
     case "may_install_and_rez_from_hq": {
-      const discount = Math.max(0, action.totalDiscount ?? 0);
-      const eligible = state.corp.hand.filter((id) => {
-        const t = state.cards[id]?.type;
-        return (
-          t === "agenda" || t === "asset" || t === "ice" || t === "upgrade"
-        );
-      });
-      if (eligible.length === 0) {
-        log(state, `Install and rez from HQ — no eligible cards.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          {
-            id: "decline-eminent-hq",
-            label: "Decline",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
-          ...eligible.map((id) => {
-            const c = state.cards[id]!;
-            const install = corpInstallCost(c, 0);
-            const rez = c.type === "agenda" ? 0 : (c.rezCost ?? 0);
-            const installOff = Math.min(discount, install);
-            const total = installAndRezPaid(
-              install,
-              rez,
-              installOff,
-              discount - installOff,
-            );
-            return {
-              id: `eminent-hq:${id}`,
-              label: `Install${c.type === "agenda" ? "" : " and rez"} ${c.title} (≤${total}¢ after ${discount}¢ discount)`,
-              effect: {
-                op: "do" as const,
-                action: {
-                  kind: "install_and_rez_hq_card_with_discount" as const,
-                  cardId: id,
-                  totalDiscount: discount,
-                },
-              },
-            };
-          }),
-        ],
-        logLine: `May install and rez 1 card from HQ paying ${discount}¢ less total.`,
-      });
-      return { ok: true };
-    }
-
-    case "install_and_rez_hq_card_with_discount": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || !state.corp.hand.includes(cardId)) {
-        log(state, `Install+rez from HQ — card not in HQ.`);
-        return { ok: true };
-      }
-      const discount = Math.max(0, action.totalDiscount ?? 0);
-      const installCost = corpInstallCost(card, 0);
-      const rezCost = card.type === "agenda" ? 0 : (card.rezCost ?? 0);
-      const split = offerInstallRezSplit(
-        state,
-        sourceId,
-        discount,
-        installCost,
-        rezCost,
-        action.installDiscount,
-        (installDiscount) => ({
-          op: "do",
-          action: {
-            kind: "install_and_rez_hq_card_with_discount",
-            cardId,
-            totalDiscount: discount,
-            installDiscount,
-          },
+      // Eminent Domain: "Install and rez 1 card from HQ, paying a total of
+      // 5 less." The Corp picks the card and its destination, then divides
+      // the 5 (CR 1.16.2f, 8.5.15). An agenda is installed and revealed
+      // (CR 8.5.13d).
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "install_corp_card",
+          from: ["hq"],
+          required: true,
+          rez: true,
+          rezPaying: true,
+          totalLess: Math.max(0, action.totalDiscount ?? 0),
         }),
       );
-      if (split.offered) return { ok: true };
-      const isAgenda = card.type === "agenda";
-      const canRez = !isAgenda;
-      const fullTotal = split.pay;
-      const installOnly = Math.max(
-        0,
-        installCost - (action.installDiscount ?? 0),
-      );
-      const credits = creditsAvailableForInstall(state, "corp");
-      const doRez = canRez && credits >= fullTotal;
-      const pay = doRez ? fullTotal : installOnly;
-      if (credits < pay) {
-        log(
-          state,
-          `Install from HQ — cannot afford ${pay}¢ for ${card.title}.`,
-        );
-        return { ok: true };
-      }
-      payInstallCost(state, "corp", pay);
-      const sid = createRemoteServer(state).id;
-      moveCard(
-        state,
-        cardId,
-        card.type === "ice" ? `server:${sid}:ice` : `server:${sid}:root`,
-      );
-      if (doRez) {
-        card.rezzed = true;
-        card.faceup = true;
-      } else {
-        // Shown to both players, and still facedown (CR 1.21.3a).
-        card.rezzed = false;
-        card.faceup = false;
-        revealCards(state, [cardId], sourceId);
-      }
-      if (card.type === "agenda" || card.type === "asset") {
-        card.advancementCounters = card.advancementCounters ?? 0;
-      }
-      if (doRez && (card.hostedCreditsOnInstall ?? 0) > 0) {
-        card.hostedCredits = card.hostedCreditsOnInstall;
-      }
-      if (doRez && (card.recurringCreditsMax ?? 0) > 0) {
-        card.recurringCredits = card.recurringCreditsMax;
-      }
-      state.turn.lastInstalledFromEffectId = cardId;
-      noteInstalledThisTurn(state, cardId);
-      state.turn.corpInstalledFromHqThisTurn = true;
-      log(
-        state,
-        doRez
-          ? `Install and rez ${card.title} on ${sid} for ${pay}¢ (${discount}¢ discount).`
-          : `Install ${card.title} unrezzed (revealed) on ${sid} for ${pay}¢ (${discount}¢ discount; cannot rez).`,
-      );
-      fireOnInstall(state, cardId);
-      if (doRez) fireOnRez(state, cardId);
-      if (doRez && card.type === "ice") {
-        fireHostRezStateTriggers(state, cardId, "rez");
-      }
-      return { ok: true };
     }
 
     case "install_asa_non_agenda_same_server": {

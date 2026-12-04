@@ -327,17 +327,6 @@ export function applyCorpHandAndDeckTrashKinds(
       return { ok: true };
     }
 
-    case "trash_looked": {
-      const id = action.cardId;
-      if (!state.turn.rdLookedCards.includes(id)) return { ok: true };
-      state.turn.rdLookedCards = state.turn.rdLookedCards.filter(
-        (x) => x !== id,
-      );
-      trashCard(state, id, { by: source.side });
-      log(state, `ABT — trash ${state.cards[id]!.title}.`);
-      return { ok: true };
-    }
-
     case "trash_co_looked_rd_card": {
       const top = state.corp.deck.slice(0, 3);
       if (!top.includes(action.cardId)) {

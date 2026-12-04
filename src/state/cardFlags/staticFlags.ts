@@ -230,6 +230,16 @@ export function installBlockReason(
   card: CardInstance,
   serverId?: ServerId,
 ): string | null {
+  // "Cannot install" wins over any instruction to install (CR 1.2.2), so
+  // every install path reads it here. Signal Jamming: "Cards cannot be
+  // installed until the end of the run", either side's.
+  if (state.run?.forbidInstallsUntilRunEnd) {
+    return "Cards cannot be installed until the end of the run (Signal Jamming).";
+  }
+  // Jua: "they cannot install cards for the remainder of the turn".
+  if (card.side === "runner" && state.turn.runnerCannotInstallThisTurn) {
+    return "The Runner cannot install cards for the remainder of the turn (Jua).";
+  }
   // Apex-class: identity continuous restriction (CR 9.12.1d when blanked).
   const runnerId = state.cards[state.runner.identityId];
   if (

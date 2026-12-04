@@ -55,7 +55,6 @@ function board(activeSide: "corp" | "runner"): GameState {
     const card = put(s, defId, id, zone);
     card.rezzed = true;
     card.faceup = true;
-    s.corp.installed.push(id);
     return card;
   };
   rezzed("hostile-infrastructure", "hostile-1", "server:remote-1:root");
@@ -147,7 +146,6 @@ describe("the controller of the ability trashes the card (CR 1.14.5)", () => {
       ice.rezzed = true;
       ice.faceup = true;
       s.servers.rd.ice = ["kess-1"];
-      s.corp.installed.push("kess-1");
       doKind(s, "src-r", "trash_corp_card", { cardId: "kess-1" });
       expect(s.cards["kess-1"]?.zone, turn).toBe("server:rd:ice");
       doKind(s, "src-c", "trash_corp_card", { cardId: "kess-1" });

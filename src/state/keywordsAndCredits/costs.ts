@@ -1228,16 +1228,3 @@ export function wirelessNetPavilionExtra(state: GameState): number {
   }
   return extra;
 }
-
-/** Credits to install and rez after a declared split of a total discount (CR 1.16.2f). */
-export function installAndRezPaid(
-  installCost: number,
-  rezCost: number,
-  installDiscount: number,
-  rezDiscount: number,
-): number {
-  return (
-    Math.max(0, installCost - installDiscount) +
-    Math.max(0, rezCost - rezDiscount)
-  );
-}

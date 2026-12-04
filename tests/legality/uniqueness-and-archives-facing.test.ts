@@ -43,7 +43,6 @@ function remoteWith(
   card.faceup = rezzed;
   s.cards[id] = card;
   s.servers[serverId] = { id: serverId, kind: "remote", ice: [], root: [id] };
-  s.corp.installed.push(id);
   return card;
 }
 

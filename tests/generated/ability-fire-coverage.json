@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 116,
     "neverFired": 2187,
-    "neverFiredNoTest": 1150,
+    "neverFiredNoTest": 1146,
     "neverRun": 144,
     "byArea": {
       "area 1": {
         "neverFired": 283,
-        "noTest": 143,
+        "noTest": 142,
         "neverRun": 14
       },
       "area 2": {
@@ -33,7 +33,7 @@
       },
       "area 5": {
         "neverFired": 55,
-        "noTest": 20,
+        "noTest": 17,
         "neverRun": 6
       },
       "area 6": {
@@ -63,7 +63,7 @@
       },
       "area 12": {
         "neverFired": 190,
-        "noTest": 114,
+        "noTest": 113,
         "neverRun": 21
       },
       "area 13": {
@@ -73,12 +73,12 @@
       },
       "area 14": {
         "neverFired": 195,
-        "noTest": 135,
+        "noTest": 137,
         "neverRun": 3
       },
       "area 15": {
         "neverFired": 439,
-        "noTest": 250,
+        "noTest": 249,
         "neverRun": 40
       },
       "fidelity": {
@@ -340,7 +340,7 @@
     "accelerated-beta-test#0": 3,
     "accelerated-diagnostics#0": 1,
     "account-siphon#1": 13,
-    "ad-blitz#2": 3,
+    "ad-blitz#2": 4,
     "adept#2": 1,
     "adjusted-chronotype#1": 1,
     "adonis-campaign#0": 2,
@@ -457,7 +457,7 @@
     "bladderwort#0": 6,
     "blockade-runner#0": 1,
     "bloodletter#0": 1,
-    "bloom#1": 1,
+    "bloom#1": 3,
     "blue-level-clearance#1": 2,
     "blue-sun-powering-the-future#0": 1,
     "bookmark#0": 2,
@@ -478,8 +478,6 @@
     "brain-cage#2": 1,
     "brain-rewiring#0": 1,
     "bran-1-0#0": 11,
-    "bran-1-0#1": 1,
-    "bran-1-0#2": 1,
     "bravado#1": 1,
     "breached-dome#1": 2,
     "bring-them-home#2": 2,
@@ -654,6 +652,7 @@
     "embezzle#1": 1,
     "emergency-shutdown#1": 5,
     "emergent-creativity#1": 1,
+    "eminent-domain#0": 2,
     "emp-device#0": 2,
     "en-passant#1": 2,
     "encore#2": 1,
@@ -750,6 +749,7 @@
     "grappling-hook#0": 3,
     "greasing-the-palm#0": 2,
     "greenmail#1": 1,
+    "grubber#0": 1,
     "guard#1": 2,
     "guinea-pig#0": 2,
     "gyri-labyrinth#0": 2,
@@ -808,7 +808,7 @@
     "hyperbaric#1": 2,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 40,
+    "ice-wall#2": 41,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 3,
@@ -848,7 +848,7 @@
     "john-masanori#1": 1,
     "john-masanori#2": 2,
     "joshua-b#1": 2,
-    "jua#0": 1,
+    "jua#0": 2,
     "jua#1": 4,
     "juli-moreira-lee#3": 1,
     "jumon#0": 1,
@@ -885,6 +885,7 @@
     "lancelot#1": 2,
     "lat-ethical-freelancer#1": 1,
     "lateral-growth#0": 2,
+    "launch-campaign#0": 1,
     "lawyer-up#1": 1,
     "leave-no-trace#1": 1,
     "leech#0": 2,
@@ -909,6 +910,7 @@
     "localized-product-line#0": 2,
     "lockdown#0": 3,
     "logic-bomb#0": 1,
+    "logjam#2": 3,
     "loki#1": 7,
     "loki#2": 3,
     "london-library#2": 1,
@@ -1155,6 +1157,7 @@
     "read-write-share#3": 2,
     "reality-threedee#1": 1,
     "realloc#1": 3,
+    "reanimation-protocol#0": 4,
     "reaper-function#0": 2,
     "rebirth#2": 1,
     "reclaim#0": 1,
@@ -1262,7 +1265,7 @@
     "shoot-the-moon#1": 1,
     "side-hustle#0": 1,
     "side-hustle#1": 1,
-    "signal-jamming#0": 1,
+    "signal-jamming#0": 3,
     "simulation-reset#0": 1,
     "simulchip#0": 3,
     "singularity#2": 12,
@@ -1369,6 +1372,7 @@
     "thunder-art-gallery#1": 3,
     "tiered-subscription#0": 1,
     "time-bomb#3": 2,
+    "timely-public-release#1": 1,
     "tinkering#0": 8,
     "titan-transnational-investing-in-your-future#0": 1,
     "tithe#0": 13,
@@ -1400,7 +1404,7 @@
     "trypano#2": 1,
     "tsakhia-bankhar-gantulga#1": 2,
     "tsurugi#0": 1,
-    "tucana#2": 4,
+    "tucana#2": 6,
     "turing#2": 2,
     "turntable#3": 1,
     "tyrs-hand#1": 1,
@@ -3610,7 +3614,7 @@
         "ability": "ad-blitz#2",
         "class": "play",
         "area": "area 5",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -5437,7 +5441,7 @@
         "class": "subroutine",
         "name": "bloom-inward",
         "area": "area 5",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -5652,7 +5656,7 @@
         "class": "subroutine",
         "name": "bran-etr1",
         "area": "area 14",
-        "tests": 1,
+        "tests": 0,
         "sweeps": 2
       },
       {
@@ -5660,7 +5664,7 @@
         "class": "subroutine",
         "name": "bran-etr2",
         "area": "area 14",
-        "tests": 1,
+        "tests": 0,
         "sweeps": 2
       }
     ],
@@ -8736,7 +8740,7 @@
         "class": "paid",
         "name": "eminent-expend",
         "area": "area 5",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 5
       },
       {
@@ -10797,7 +10801,7 @@
         "ability": "grubber#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       },
       {
@@ -11894,7 +11898,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 40,
+        "tests": 41,
         "sweeps": 3
       }
     ],
@@ -12585,7 +12589,7 @@
         "ability": "jua#0",
         "class": "conditional",
         "area": "area 5",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       },
       {
@@ -13197,7 +13201,7 @@
         "ability": "launch-campaign#0",
         "class": "conditional",
         "area": "area 1",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       },
       {
@@ -13645,7 +13649,7 @@
         "ability": "logjam#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 2
       },
       {
@@ -17725,7 +17729,7 @@
         "ability": "reanimation-protocol#0",
         "class": "play",
         "area": "area 5",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -19363,7 +19367,7 @@
         "class": "paid",
         "name": "signal-jamming-forbid",
         "area": "area 14",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -21133,7 +21137,7 @@
         "class": "paid",
         "name": "timely-install-ice",
         "area": "area 5",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -21688,7 +21692,7 @@
         "ability": "tucana#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 0
       }
     ],

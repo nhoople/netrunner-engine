@@ -137,8 +137,6 @@ export type ChoosePrimitive =
    * derezzed (tracked via lycianGainedSubtypes).
    */
   | { kind: "choose_one_subtype_until_derez" }
-  /** Internal: Corp chooses the single remote for Fast Break installs. */
-  | { kind: "choose_remote"; remaining: number }
   /**
    * Choose exactly N distinct options (Bahia Bands). Uses
    * `pendingExclusiveChoices` like exclusive_choices_per_passed_ice.

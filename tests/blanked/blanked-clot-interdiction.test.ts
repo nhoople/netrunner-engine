@@ -16,11 +16,11 @@ import {
   corpGainsCreditsOnCreateServerTotal,
   corpLosesCreditsOnCreateServerTotal,
 } from "../../src/state/install/installCorp.js";
+import { interdictionBlocksNonIceRez } from "../../src/actions/rez.js";
 import {
   hernandoIceRezSurcharge,
-  interdictionBlocksNonIceRez,
   watchdogFirstIceRezReduction,
-} from "../../src/actions/rez.js";
+} from "../../src/state/rez/rez.js";
 import { clotForbidsScoreAgendaInstalledThisTurn } from "../../src/actions/score.js";
 import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
 import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";

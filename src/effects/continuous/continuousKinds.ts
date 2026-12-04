@@ -831,7 +831,7 @@ export function applyContinuousKinds(
     }
 
     case "forbid_install_remainder_of_turn": {
-      state.turn.dtwnRunnerCannotInstall = true;
+      state.turn.runnerCannotInstallThisTurn = true;
       log(
         state,
         `Jua — Runner cannot install cards for the remainder of the turn.`,
