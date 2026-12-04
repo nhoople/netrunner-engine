@@ -248,24 +248,24 @@ export const AREA_RULES: readonly {
   },
   {
     shape: /^CRASH checkInvariants at run\./,
-    area: "area 14",
-    why: "the invariant checker crashes reading the run's server",
+    area: "cut B",
+    why: "the invariant checker crashes reading the run's server; area 14 is done, so its leftovers ride with cut B",
   },
   {
     shape: /^ENCOUNTER_ICE_MISMATCH /,
-    area: "area 14",
-    why: "the encountered ice is not at the run's position",
+    area: "cut B",
+    why: "the encountered ice is not at the run's position: the forced-encounter sites that set it (area 14 findings row 118) ride with cut B",
   },
   {
     shape: /^NO_LEGAL_ACTION at run\./,
-    area: "area 14",
-    why: "no legal action inside a run",
+    area: "area 11",
+    why: "no legal action inside a run: the legal-move list for a run's windows and breaking is area 11's (area 14 is done)",
   },
   {
     shape:
       /^REFUSED use_paid_ability at run\.encounterPaw: Ability not usable in encounter_paw\./,
-    area: "area 14",
-    why: "a paid ability offered in the encounter window",
+    area: "area 11",
+    why: "a paid ability offered in the encounter window: the legal-move list is area 11's (area 14 is done)",
   },
   {
     shape: /^NO_LEGAL_ACTION at (?:corp|runner)\.takeAction$/,

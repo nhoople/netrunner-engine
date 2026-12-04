@@ -377,7 +377,7 @@ describe("Light the Fire!", () => {
   // as an "If successful" ability tied to the remote (CR 6.7.4a), so once
   // Susanoo-no-Mikoto moves the run to Archives nothing is trashed and the
   // Runner accesses the upgrade instead.
-  it.skip("Light the Fire!: when Susanoo-no-Mikoto moves the run to Archives, it trashes the upgrades in Archives' root and the Runner breaches Archives normally (ruling 4; filed, area 14, CR 6.7.4a: its trash is tied to the remote and does not happen)", () => {
+  it.skip("Light the Fire!: when Susanoo-no-Mikoto moves the run to Archives, it trashes the upgrades in Archives' root and the Runner breaches Archives normally (ruling 4; filed, cut B, CR 6.7.4a: its trash is tied to the remote and does not happen; it needs a card field for 'when that run is successful')", () => {
     let s = ltfBoard("pad-campaign");
     installIce(s, "susanoo-no-mikoto", "su-1", LTF_SERVER);
     s.servers.archives.ice = [];

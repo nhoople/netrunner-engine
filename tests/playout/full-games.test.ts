@@ -434,22 +434,24 @@ describe("the full-game known list", () => {
       ...readSeeds().entries,
       ...readWeeklySeeds().entries,
     ]);
+    // The four run shapes were filed to area 14. Area 14 is done, so they
+    // moved: the run's position to cut B, the legal-move list to area 11.
     const filed: [string, string, string][] = [
       [
         "CRASH",
         "checkInvariants at run.approachPaw: Cannot read properties of undefined (reading 'ice')",
-        "area 14",
+        "cut B",
       ],
       [
         "ENCOUNTER_ICE_MISMATCH",
         "encountering corp:doomscroll:8 but the ice at position 2 of archives is corp:ping:26",
-        "area 14",
+        "cut B",
       ],
-      ["NO_LEGAL_ACTION", "at run.resolveSub", "area 14"],
+      ["NO_LEGAL_ACTION", "at run.resolveSub", "area 11"],
       [
         "REFUSED",
         "use_paid_ability at run.encounterPaw: Ability not usable in encounter_paw.",
-        "area 14",
+        "area 11",
       ],
       [
         "REFUSED",

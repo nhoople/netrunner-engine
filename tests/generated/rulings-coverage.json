@@ -230,10 +230,10 @@
       "rulings-program.test.ts › Clot: the Corp may score as soon as the last advancement is placed, so Clot must already be installed to stop it (ruling 1)"
     ],
     "conduit#1": [
-      "rulings-program.test.ts › Conduit: the virus counter is placed when the run ends, after the breach of R&D (ruling 1; filed, area 14, CR 6.9.6d: the counter is placed at success, before the breach)"
+      "rulings-program.test.ts › Conduit: the virus counter is placed when the run ends, after the breach of R&D (ruling 1; filed, cut B, CR 6.9.6d: the counter is placed at success, before the breach; the trigger moves to the run's end in the card data)"
     ],
     "conduit#2": [
-      "rulings-program.test.ts › Conduit: trashed before R&D is breached, it has no counters, so there are no additional accesses (ruling 2; filed, area 14, CR 6.7.4b: the count is taken when the run starts, not when the breach begins)"
+      "rulings-program.test.ts › Conduit: trashed before R&D is breached, it has no counters, so there are no additional accesses (ruling 2; filed, cut B, CR 6.7.4b: the count is taken when the run starts, not when the breach begins; it follows ruling 1's card data change)"
     ],
     "conduit#3": [
       "rulings-program.test.ts › Conduit: the access count is set when the breach begins, so a purge by Cyberdex Virus Suite mid-breach leaves the third access (ruling 3)"
@@ -417,7 +417,7 @@
       "rulings-resource.test.ts › Light the Fire!: cards hosted on Full Immersion RecStudio are in the root and are trashed with it (ruling 3)"
     ],
     "light-the-fire#4": [
-      "rulings-resource.test.ts › Light the Fire!: when Susanoo-no-Mikoto moves the run to Archives, it trashes the upgrades in Archives' root and the Runner breaches Archives normally (ruling 4; filed, area 14, CR 6.7.4a: its trash is tied to the remote and does not happen)"
+      "rulings-resource.test.ts › Light the Fire!: when Susanoo-no-Mikoto moves the run to Archives, it trashes the upgrades in Archives' root and the Runner breaches Archives normally (ruling 4; filed, cut B, CR 6.7.4a: its trash is tied to the remote and does not happen; it needs a card field for 'when that run is successful')"
     ],
     "light-the-fire#5": [
       "rulings-resource.test.ts › Light the Fire!: during its run NGO Front in the attacked root has lost its abilities, so the Corp cannot use it (ruling 5)"
@@ -855,7 +855,7 @@
       "rulings-hardware.test.ts › Virtuoso: with Security Testing on R&D, the mark, the Runner gains 2 instead of breaching R&D and still breaches HQ after the run (ruling 8)"
     ],
     "virtuoso#9": [
-      "rulings-hardware.test.ts › Virtuoso: during its HQ breach after the run, Ganked!'s \"End the run\" ends only the forced encounter, and accessing goes on (ruling 9; filed, area 14, CR 6.1.4b: it ends the post-run breach)"
+      "rulings-hardware.test.ts › Virtuoso: during its HQ breach after the run, Ganked!'s \"End the run\" ends only the forced encounter, and accessing goes on (ruling 9; filed, area 8, CR 6.1.4b: it ends the post-run breach, which the access procedure builds as a run)"
     ],
     "virtuoso#10": [
       "rulings-hardware.test.ts › Virtuoso: with The Twinning and R&D as the mark, The Twinning may add 2 accesses to each breach, R&D's and HQ's (ruling 10)"
