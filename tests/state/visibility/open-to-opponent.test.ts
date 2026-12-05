@@ -57,4 +57,10 @@ describe("a card both players see is open to the other player (CR 10.2.3a, 10.2.
     putCard(s, "pad-campaign", "corp:hq", { id: "in-hq" });
     expect(openToOpponent(s, "in-hq")).toBe(false);
   });
+
+  it("a card in HQ being revealed is open to the other player (CR 1.21.3)", () => {
+    const s = board();
+    putCard(s, "pad-campaign", "corp:hq", { id: "shown" }).revealing = true;
+    expect(openToOpponent(s, "shown")).toBe(true);
+  });
 });
