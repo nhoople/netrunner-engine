@@ -253,13 +253,29 @@ describe("an ability installs a Corp card: the Corp says where (CR 8.5.16b)", ()
     rooted(s, "ash-2x3zb9cy", "upgrade", "remote-1", false);
     run(s, s.corp.identityId, "install_from_hq_or_archives");
     const dest = pick(s, "new-asset");
-    // The upgrade may be trashed too, so both forms are on offer.
+    // The new asset is hidden, so remote-1 is offered only as "choose what
+    // to trash there first" (CR 10.2.2a).
     expect(optionIds(dest)).toEqual([
       "install-dest:__new_remote__",
-      "install-dest:remote-1",
       "install-dest-trash:remote-1",
     ]);
-    const { state: t, events } = step(dest, "install-dest:remote-1");
+    const trashPick = choose(dest, "install-dest-trash:remote-1");
+    // The old asset must be trashed (CR 8.5.6a): Done waits until it is
+    // picked. The upgrade may stay.
+    expect(optionIds(trashPick)).toEqual([
+      "choose-card:old-asset",
+      "choose-card:upgrade",
+    ]);
+    // Picking the upgrade first does not let the Corp stop either.
+    expect(optionIds(choose(trashPick, "choose-card:upgrade"))).toEqual([
+      "choose-card:old-asset",
+    ]);
+    const picked = choose(trashPick, "choose-card:old-asset");
+    expect(optionIds(picked)).toEqual([
+      "choose-card:upgrade",
+      "choose-cards-done",
+    ]);
+    const { state: t, events } = step(picked, "choose-cards-done");
     expect(t.servers["remote-1"]?.root).toEqual(["upgrade", "new-asset"]);
     expect(t.cards["old-asset"].zone).toBe("corp:archives");
     expect(t.cards["old-asset"].faceup).toBe(true);

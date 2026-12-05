@@ -302,7 +302,16 @@ export function applyChooseCards(
   // A required pick with nothing left to pick is done as far as it can be
   // (CR 1.15.2e); with its count hidden, the chooser says so.
   const mayStop = action.upTo || search || left.length === 0;
-  if (mayStop && action.picked.length >= (action.min ?? 0)) {
+  // Cards the rules trash anyway, which the chooser picks itself: no
+  // stopping before they are picked.
+  const mustLeft = (action.mustPick ?? []).filter(
+    (id) => state.cards[id] && !action.picked.includes(id),
+  );
+  if (
+    mayStop &&
+    mustLeft.length === 0 &&
+    action.picked.length >= (action.min ?? 0)
+  ) {
     options.push({
       id: "choose-cards-done",
       label: action.picked.length === 0 ? "None" : "Done",
@@ -373,6 +382,8 @@ export function chooseCards(args: {
   countHiddenIn?: Array<"hq" | "archives">;
   /** How many cards are on offer follows a hidden card; see the IR field. */
   optionCountHidden?: boolean;
+  /** Candidates the chooser must pick before stopping; see the IR field. */
+  mustPick?: string[];
   /** Each pick a different title, or every pick the first pick's title. */
   titles?: "distinct" | "same";
   then?: Effect;
@@ -396,6 +407,7 @@ export function chooseCards(args: {
         ? { countHiddenIn: [...args.countHiddenIn] }
         : {}),
       ...(args.optionCountHidden ? { optionCountHidden: true } : {}),
+      ...(args.mustPick?.length ? { mustPick: [...args.mustPick] } : {}),
       ...(args.titles ? { titles: args.titles } : {}),
       ...(args.then ? { then: structuredClone(args.then) } : {}),
     },
