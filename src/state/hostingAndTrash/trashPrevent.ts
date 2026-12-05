@@ -100,6 +100,11 @@ export function maybeOpenTrashPrevent(
   if (state.pendingTrashPrevent) return false;
   const card = state.cards[cardId];
   if (!card) return false;
+  // A facedown installed Runner card has no type and no abilities
+  // (CR 8.1.4a): nothing prevents its trash, and its own interrupt is not
+  // active. Opening the window by its printed type would tell the Corp
+  // what it is (CR 10.2.2a, 10.2.2b).
+  if (card.faceup === false) return false;
   if (
     card.type !== "program" &&
     card.type !== "hardware" &&
