@@ -6,6 +6,7 @@
  * Not a test file: vitest only runs `*.test.ts`.
  */
 import type { GameState } from "../../src/index.js";
+import type { Action } from "../../src/state/types/actions.js";
 import { must, pick, toCorpTurn } from "../rulings/rulings-helpers.js";
 import { Board, hasOption, offered, take } from "./harness.js";
 import type { Report } from "./harness.js";
@@ -108,7 +109,12 @@ export const drivers: Record<string, Driver> = {
     const [corroder] = b.grip("corroder");
     // The engine's install is played as it is offered: any chance it gives
     // to trash a program first is taken, with Harbinger.
-    let s = take(b.s, "basic_install", corroder);
+    const asks = (a: Action) =>
+      a.type === "basic_install" && Boolean(a.trashFirst);
+    const offers = offered(b.s, "basic_install", corroder);
+    let s = take(b.s, "basic_install", corroder, (a) =>
+      offers.some(asks) ? asks(a) : true,
+    );
     s = toAction(through(s, atAction, [harbinger, "trash", "done"]));
     r.snap("install", s);
   },

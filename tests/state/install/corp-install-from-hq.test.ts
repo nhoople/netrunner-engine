@@ -218,7 +218,8 @@ describe("installs from HQ offer every destination the CR allows (CR 8.5.2a, 8.5
     ]);
     lookAtTopOfRd(s, 2);
     s = choose(s, "rd-look-install:rd-iw");
-    expect(s.cards["rd-iw"]!.zone).toBe("corp:rd");
+    // It waits in the play area while the Corp picks a server (CR 8.5.16a).
+    expect(s.cards["rd-iw"]!.zone).toBe("corp:play-area");
     expect(s.corp.hand).not.toContain("rd-iw");
     s = choose(s, `install-dest:${remote}`);
     expect(s.servers[remote]!.ice).toEqual(["rd-iw"]);

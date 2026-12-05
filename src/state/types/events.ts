@@ -32,8 +32,9 @@ interface MoveCardEvent {
 }
 
 /**
- * A Corp card was installed (`installCorpCard`, CR 8.5.16). Where it came
- * from, and any new remote's creation, show in the `move_card` before it.
+ * A card was installed (`installCorpCard`, `installRunnerCard`, CR 8.5.16).
+ * Where it came from, and any new remote's creation, show in the
+ * `move_card` events before it. A Runner card has no server.
  */
 interface InstallCardEvent {
   kind: "install_card";

@@ -281,6 +281,11 @@ describe("Epiphany Analytica: Nations Undivided (visibility)", () => {
       s.corp.identityId,
       fx.do({ kind: "install_rd_looked_card_paying_costs", cardId: "rd-en" }),
     );
+    // The Corp is still asked where, so the Runner cannot tell there is
+    // nowhere; the card waits in the play area facedown (CR 8.5.16a,
+    // 10.2.2a), then goes back to the top of R&D (CR 8.5.14).
+    expect(s.cards["rd-en"]!.zone).toBe("corp:play-area");
+    pick(s, "install-none");
     const en = s.cards["rd-en"]!;
     expect(s.corp.hand).toEqual(hand);
     expect(s.corp.deck[0]).toBe("rd-en");

@@ -1,0 +1,1168 @@
+/**
+ * The Runner install procedure (CR 8.5.16), the one place a Runner card
+ * becomes installed, as `installCorpCard` (`installCorp.ts`) is for the
+ * Corp. The basic action (`actions/installRunner.ts`) calls
+ * `installRunnerCard`; the steps follow CR 8.5.16:
+ *
+ * - a. The card goes to the play area, faceup (CR 8.5.4, 8.5.16a;
+ *   `playArea.ts`). It is not yet installed or active.
+ * - b. The destination: the rig, or a host (CR 8.5.16b). A card that can
+ *   only be installed onto a piece of ice ("Install only on a (rezzed)
+ *   piece of ice") needs one (CR 1.13.6c); a card goes onto another Runner
+ *   card only when the host's text lists what it can host (CR 1.13.6a), and
+ *   never onto a host that hosts by its own ability (CR 1.13.6b).
+ * - c. "Cannot install" (`installBlockReason`, CR 1.2.2) and the card's
+ *   "install only if" text are checked first. Then the programs the Runner
+ *   trashes first: any number, and enough that the new program fits in
+ *   their memory limit (CR 8.5.6c, 3.9.3b). A program installed onto a host
+ *   whose text says hosted programs use no memory does not need room.
+ * - d. The install cost (CR 8.5.11a), lowered or ignored as an ability says
+ *   (CR 8.5.11), X chosen now (CR 8.5.11b), paid with the credits that can
+ *   pay for installs, then the cost-paid checkpoint (CR 8.5.11c), which
+ *   `payInstallCost` runs even for a cost of 0. Programs trashed at step c
+ *   no longer pay (Cezve ruling 2).
+ * - e. The card moves to the rig with `moveCard` as a new object, faceup
+ *   and never rezzed (CR 8.5.4, 8.5.16e), onto its host if it has one,
+ *   with its recurring credits (CR 1.10.5b). An `install_card` event is
+ *   recorded.
+ * - f. "When installed" abilities and the other install hooks.
+ *
+ * Nothing is trashed or paid for an install that cannot happen (CR 1.16.1,
+ * 8.5.14): every check runs before the card moves, the ones after step c on
+ * a copy with the programs trashed. Effect installs from the grip, the
+ * heap and the stack are routed here by slices 6b and 6c.
+ */
+import { cloneState, log } from "../setupAndEnd/createGame.js";
+import { abilitiesSuppressed } from "../continuous/abilities.js";
+import { recordEvent } from "../events.js";
+import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
+import { addBreakerStrengthBoostThisTurn } from "../continuous/lingeringEffects.js";
+import { creditsAvailableForInstall } from "../keywordsAndCredits/runnerCredits.js";
+import { payInstallCost } from "../keywordsAndCredits/costs.js";
+import { fireOnInstall } from "../triggers/cardLifecycleHooks.js";
+import { noteVirusProgramInstalled } from "./virusInstall.js";
+import { installBlockReason } from "../cardFlags/staticFlags.js";
+import {
+  daemonInstallDiscount,
+  hostLimitReason,
+  onProgramOrHardwareInstalled,
+} from "../cardFlags/cardDeclarations.js";
+import {
+  noteInstalledThisTurn,
+  noteProgramOrHardwareInstalled,
+} from "./programHardwareInstall.js";
+import {
+  azJobConnectionOrHardwareInstallDiscount,
+  noteJobConnectionOrHardwareInstalled,
+} from "./firstInstallDiscount.js";
+import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
+import { recomputeRunnerLink } from "../hostingAndTrash/trashHooks.js";
+import {
+  cardBecameNewObject,
+  effectiveMemoryCost,
+  memoryLimit,
+  memoryNeededToInstall,
+  usedMemory,
+} from "../turnAndActions/turn.js";
+import type { ApplyResult, InstallDestination } from "../types/actions.js";
+import type { CardInstance } from "../types/card.js";
+import type { GameState } from "../types/game.js";
+import type { RuleCite } from "../types/restrictions.js";
+import type { ZoneId } from "../types/shared.js";
+import { CR } from "../../timing/labels.js";
+import { fireOnInstallWithoutSpendingCredits } from "../triggers/miscConditionalHooks.js";
+import { resolveRunnerInstallCostDelta } from "../continuous/continuousCosts.js";
+import { openPendingChoose } from "../triggers/pendingChoice.js";
+import { trashCard } from "../hostingAndTrash/trash.js";
+import { hostCard } from "../hostingAndTrash/host.js";
+import { isInstalled } from "../uninstallAndPosition/uninstall.js";
+import { moveCard } from "../zones.js";
+import {
+  installSourceZone,
+  isBeingInstalled,
+  landedFromPlayArea,
+  placeInPlayArea,
+  returnFromPlayArea,
+} from "./playArea.js";
+
+/** Where the card is installed from. */
+type RunnerInstallSource = "grip" | "heap" | "stack";
+
+const SOURCE_ZONES: Readonly<Record<RunnerInstallSource, ZoneId>> = {
+  grip: "runner:grip",
+  heap: "runner:heap",
+  stack: "runner:stack",
+};
+
+const SOURCE_NAMES: Readonly<Record<RunnerInstallSource, string>> = {
+  grip: "the grip",
+  heap: "the heap",
+  stack: "the stack",
+};
+
+/**
+ * How the install cost is met (CR 8.5.11): paid; ignored ("ignoring the
+ * install cost", or "ignoring all costs", CR 1.16.5c: a Runner install has
+ * no additional cost to leave); or lowered by a number of credits.
+ */
+type RunnerInstallCostMode =
+  "pay" | "ignore" | "ignore_all" | { discount: number };
+
+/** How an install differs from the basic action. */
+export interface RunnerInstallOptions {
+  /**
+   * The zone the card is installed from. Omitted: the grip, or a card a
+   * host lets the Runner install as if it were in the grip (Bling).
+   */
+  source?: RunnerInstallSource;
+  /** Paid by default. */
+  costMode?: RunnerInstallCostMode;
+  /**
+   * Installed programs the Runner trashes first (CR 8.5.6c): any number,
+   * and at least enough that the new program fits (CR 3.9.3b).
+   */
+  trashFirstIds?: readonly string[];
+  /** X in the install cost, once chosen (CR 8.5.11b). */
+  installCostX?: number;
+}
+
+function fail(error: string, cites: RuleCite[]): ApplyResult {
+  return { ok: false, error, cites };
+}
+
+/** Program, hardware and resource are the Runner cards that are installed (CR 8.5.1). */
+function installableType(card: CardInstance): boolean {
+  return (
+    card.type === "program" ||
+    card.type === "hardware" ||
+    card.type === "resource"
+  );
+}
+
+/**
+ * The card whose text lets the Runner install its hosted cards as if they
+ * were in the grip (Bling), or null.
+ */
+export function hostedPlayableAsGrip(
+  state: GameState,
+  cardId: string,
+): string | null {
+  const card = state.cards[cardId];
+  if (!card?.hostId) return null;
+  if (abilitiesSuppressed(state, card.hostId)) return null;
+  const host = state.cards[card.hostId];
+  if (!host?.hostedCardsPlayableAsGrip) return null;
+  if (!(host.hostedCardIds ?? []).includes(cardId)) return null;
+  return card.hostId;
+}
+
+/** The zone the card comes from, or null when it is not where it may come from. */
+function sourceOf(
+  state: GameState,
+  card: CardInstance,
+  options: RunnerInstallOptions,
+): RunnerInstallSource | null {
+  const zone = installSourceZone(state, card.id);
+  const source = options.source ?? "grip";
+  if (zone === SOURCE_ZONES[source]) return source;
+  if (source !== "grip" || !zone?.startsWith("hosted:")) return null;
+  // Bling: "install hosted cards as if they were in your grip" (CR 1.2.1).
+  const hostId = zone.slice("hosted:".length);
+  const host = state.cards[hostId];
+  if (!host?.hostedCardsPlayableAsGrip || abilitiesSuppressed(state, hostId)) {
+    return null;
+  }
+  const hosted = isBeingInstalled(state, card.id)
+    ? state.cardBeingInstalled?.hostId === hostId
+    : hostedPlayableAsGrip(state, card.id) === hostId;
+  return hosted ? "grip" : null;
+}
+
+/** "Install only on a piece of ice" (CR 1.13.6c). */
+function installsOnlyOnIce(card: CardInstance): boolean {
+  return Boolean(card.installOnIce);
+}
+
+/**
+ * "Install only on a rezzed piece of ice" (CR 1.13.6c). Until the cards
+ * carry `installOnIce: "rezzed"` (paired cut B), a card that installs only
+ * on ice and gives its host every ice subtype is read as Egret's limit, as
+ * the engine read it before.
+ */
+function installsOnlyOnRezzedIce(card: CardInstance): boolean {
+  if (card.installOnIce === "rezzed") return true;
+  return Boolean(
+    card.installOnIce &&
+    (card.continuousSubtypeGrants ?? []).some(
+      (grant) => grant.kind === "host_grant_bcs",
+    ),
+  );
+}
+
+/** The host of a host destination, or null for the rig. */
+function hostIdOf(destination: InstallDestination): string | null {
+  if (destination.kind === "host_ice") return destination.iceId;
+  if (destination.kind === "host_card") return destination.hostId;
+  return null;
+}
+
+/** `hostId` and the cards it is hosted on, inward to the rig. */
+function hostChain(state: GameState, hostId: string | null): string[] {
+  const chain: string[] = [];
+  let id = hostId;
+  for (let depth = 0; id && depth < 8; depth++) {
+    chain.push(id);
+    id = state.cards[id]?.hostId ?? null;
+  }
+  return chain;
+}
+
+function hostSlotsLeft(host: CardInstance): boolean {
+  const max = host.maxHostedCards ?? 1;
+  return (host.hostedCardIds ?? []).length < max;
+}
+
+/**
+ * Why `host`, an installed Runner card, cannot take `card` as an install
+ * destination, or null when it can (CR 1.13.6a). Its text says which cards
+ * and how many it can host; a host whose text is blank hosts nothing.
+ */
+function runnerHostRefusal(
+  state: GameState,
+  host: CardInstance,
+  card: CardInstance,
+): string | null {
+  if (host.id === card.id) return `${card.title} cannot host itself.`;
+  if (abilitiesSuppressed(state, host.id)) {
+    return `${host.title} has no ability that lets it host cards.`;
+  }
+  const limited = hostLimitReason(state, host, card);
+  if (limited) return limited;
+  const subtypes = card.subtypes ?? [];
+  if (host.hostNonAiIcebreaker) {
+    // Dinosaurus, Baba Yaga: "can host a non-AI icebreaker".
+    if (card.type !== "program" || !card.breaker) {
+      return `${host.title} can only host icebreakers.`;
+    }
+    if (subtypes.includes("ai") || card.breaker.breaksSubtype === "*") {
+      return `${host.title} cannot host an AI icebreaker.`;
+    }
+    if (!hostSlotsLeft(host)) return `${host.title} cannot host another card.`;
+    return null;
+  }
+  if (host.hostsAnyProgramMemoryCostLte !== undefined) {
+    // Flame-out, Scheherazade, Omni-drive: "can host N program(s)".
+    if (card.type !== "program") return `${host.title} can only host programs.`;
+    if ((card.memoryCost ?? 0) > host.hostsAnyProgramMemoryCostLte) {
+      return `${host.title} can only host programs with memory cost ${host.hostsAnyProgramMemoryCostLte} or less.`;
+    }
+    if (!hostSlotsLeft(host)) return `${host.title} cannot host another card.`;
+    return null;
+  }
+  if (host.daemonHost) {
+    // Djinn, Leprechaun, Dhegdheer, Progenitor, Netchip: "can host up to
+    // N programs" or "N MU of programs". A daemon may host a daemon: no
+    // text forbids it (CR 1.2.1, 1.13.5).
+    if (card.type !== "program") return `${host.title} can only host programs.`;
+    if (
+      host.daemonHostExcludeIcebreaker &&
+      (card.breaker || subtypes.includes("icebreaker"))
+    ) {
+      return `${host.title} cannot host icebreakers.`;
+    }
+    if (
+      typeof host.maxHostedCards === "number" &&
+      (host.hostedCardIds ?? []).length >= host.maxHostedCards
+    ) {
+      return `${host.title} cannot host another card.`;
+    }
+    if (typeof host.daemonHostMaxMu === "number") {
+      const used = (host.hostedCardIds ?? []).reduce(
+        (sum, id) => sum + effectiveMemoryCost(state, id),
+        0,
+      );
+      if (used + effectiveMemoryCost(state, card.id) > host.daemonHostMaxMu) {
+        return `${host.title} cannot host that much memory.`;
+      }
+    }
+    return null;
+  }
+  if (host.hostsUniqueCompanionOrConnectionResources) {
+    // Hackerspace.
+    if (
+      card.type !== "resource" ||
+      !card.unique ||
+      (!subtypes.includes("companion") && !subtypes.includes("connection"))
+    ) {
+      return `${host.title} can only host unique companion or connection resources.`;
+    }
+    return null;
+  }
+  if (host.hostsConnectionResources) {
+    // Off-Campus Apartment.
+    if (card.type !== "resource" || !subtypes.includes("connection")) {
+      return `${host.title} can only host connections.`;
+    }
+    return null;
+  }
+  return `${host.title} cannot host ${card.title}.`;
+}
+
+/**
+ * Whether a program installed at `destination` uses memory: not onto a
+ * host whose text says its hosted programs' memory costs do not count
+ * against the memory limit (the same hosts `programMemoryCosts` skips).
+ */
+function usesMemoryAt(
+  state: GameState,
+  card: CardInstance,
+  destination: InstallDestination,
+): boolean {
+  if (card.type !== "program") return false;
+  if (destination.kind !== "host_card") return true;
+  if (abilitiesSuppressed(state, destination.hostId)) return true;
+  const host = state.cards[destination.hostId];
+  return !(
+    host?.daemonHost ||
+    host?.hostedIcebreakerMemoryDoesNotCount ||
+    host?.hostedProgramMemoryDoesNotCount
+  );
+}
+
+/** The new program fits in the memory limit (CR 3.9.3b). */
+function fitsInMemory(
+  state: GameState,
+  card: CardInstance,
+  destination: InstallDestination,
+): boolean {
+  if (!usesMemoryAt(state, card, destination)) return true;
+  return (
+    usedMemory(state) + memoryNeededToInstall(state, card.id) <=
+    memoryLimit(state)
+  );
+}
+
+/**
+ * The install cost of `card` before any ability lowers or ignores it: its
+ * printed cost, with continuous cost changes and first-install discounts
+ * (CR 8.5.11a, 1.16.2).
+ */
+export function runnerInstallCost(
+  state: GameState,
+  card: CardInstance,
+  destination?: InstallDestination,
+): number {
+  let cost = Math.max(
+    0,
+    card.installCost + resolveRunnerInstallCostDelta(state, card.id),
+  );
+  const azDisc = azJobConnectionOrHardwareInstallDiscount(state, card);
+  if (azDisc > 0) cost = Math.max(0, cost - azDisc);
+  if (state.turn.patchworkPendingDiscountThisAction > 0) {
+    cost = Math.max(0, cost - state.turn.patchworkPendingDiscountThisAction);
+  }
+  if (
+    destination?.kind === "host_card" &&
+    card.type === "resource" &&
+    card.unique
+  ) {
+    // Hackerspace: a unique companion or connection hosted on it costs less.
+    const host = state.cards[destination.hostId];
+    const disc =
+      host?.hostsUniqueCompanionOrConnectionResources?.creditDiscount;
+    if (
+      typeof disc === "number" &&
+      disc > 0 &&
+      ((card.subtypes ?? []).includes("companion") ||
+        (card.subtypes ?? []).includes("connection"))
+    ) {
+      cost = Math.max(0, cost - disc);
+    }
+  }
+  if (installableType(card)) {
+    // Docklands Crackdown: "the first card the Runner installs each turn",
+    // a resource included (Housekeeping's record, CR 1.2.1).
+    if (!state.turn.runnerInstalledCardThisTurn) {
+      let bump = 0;
+      for (const server of Object.values(state.servers)) {
+        for (const id of server.root) {
+          if (abilitiesSuppressed(state, id)) continue;
+          const root = state.cards[id];
+          if (!root?.rezzed) continue;
+          const per =
+            root.runnerFirstInstallCostIncreasePerPowerCounterOnThis ?? 0;
+          if (per > 0) bump += per * (root.powerCounters ?? 0);
+        }
+      }
+      if (bump > 0) cost += bump;
+    }
+  }
+  return cost;
+}
+
+/** The install cost paid at step 8.5.16d (CR 8.5.11, 8.5.11b). */
+function costToPay(
+  state: GameState,
+  card: CardInstance,
+  destination: InstallDestination,
+  options: RunnerInstallOptions,
+): number {
+  const mode = options.costMode ?? "pay";
+  if (mode === "ignore" || mode === "ignore_all") return 0;
+  let cost = card.installCostX
+    ? (options.installCostX ?? 0)
+    : runnerInstallCost(state, card, destination);
+  if (destination.kind === "host_card") {
+    // Dhegdheer: a program installed on it costs 1 less.
+    cost = Math.max(
+      0,
+      cost - daemonInstallDiscount(state.cards[destination.hostId]),
+    );
+  }
+  if (typeof mode === "object") cost = Math.max(0, cost - mode.discount);
+  return cost;
+}
+
+/** What `planInstall` found: the install can go ahead. */
+interface InstallPlan {
+  card: CardInstance;
+  hostId: string | null;
+  trashFirst: string[];
+}
+
+/**
+ * The installed programs the Runner may trash before installing `cardId`
+ * at `destination` (CR 8.5.6c): every installed program but the host it
+ * goes onto and the cards that host is on.
+ */
+export function runnerInstallTrashCandidates(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+): string[] {
+  const chain = new Set(hostChain(state, hostIdOf(destination)));
+  return state.runner.installed.filter(
+    (id) =>
+      id !== cardId && !chain.has(id) && state.cards[id]?.type === "program",
+  );
+}
+
+/**
+ * The program `cardId` needs room: installed at `destination` it would go
+ * over the memory limit unless programs are trashed first (CR 3.9.3b).
+ */
+export function runnerInstallNeedsRoom(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+): boolean {
+  const card = state.cards[cardId];
+  return Boolean(card && !fitsInMemory(state, card, destination));
+}
+
+/** How many choices of programs `runnerInstallTrashSet` tries. */
+const TRASH_SET_TRIES = 128;
+
+/** Each way to pick `size` of `ids`, in order. */
+function* combinations(
+  ids: readonly string[],
+  size: number,
+  start = 0,
+): Generator<string[]> {
+  if (size === 0) {
+    yield [];
+    return;
+  }
+  for (let i = start; i <= ids.length - size; i++) {
+    for (const tail of combinations(ids, size - 1, i + 1)) {
+      yield [ids[i]!, ...tail];
+    }
+  }
+}
+
+/**
+ * The programs the Runner can trash first, beyond `picked`, so that the
+ * install of `cardId` at `destination` then goes ahead (CR 8.5.6c,
+ * 8.5.16c–d), or null when no choice can. Smallest sets are tried first.
+ * Trashing more is not always better: a cost may count installed programs
+ * that are not trashed (Principia), and trashed programs' credits are gone
+ * before the cost is paid. Past `TRASH_SET_TRIES` sets, only every
+ * program is tried. Changes nothing.
+ */
+export function runnerInstallTrashSet(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+  picked: readonly string[] = [],
+  options: RunnerInstallOptions = {},
+): string[] | null {
+  const rest = runnerInstallTrashCandidates(state, cardId, destination).filter(
+    (id) => !picked.includes(id),
+  );
+  const works = (extra: readonly string[]) =>
+    !runnerInstallRefusal(state, cardId, destination, {
+      ...options,
+      trashFirstIds: [...picked, ...extra],
+    });
+  let tries = 0;
+  for (let size = 0; size <= rest.length; size++) {
+    for (const extra of combinations(rest, size)) {
+      if (++tries > TRASH_SET_TRIES) {
+        return works(rest) ? [...picked, ...rest] : null;
+      }
+      if (works(extra)) return [...picked, ...extra];
+    }
+  }
+  return null;
+}
+
+/**
+ * Steps 8.5.16b–c checked before anything happens (CR 8.5.14): the
+ * card, where it comes from, "cannot install", the destination and its
+ * host's limits, and the programs named to trash first. Changes nothing.
+ */
+function planInstall(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+  options: RunnerInstallOptions,
+): { ok: false; refusal: ApplyResult } | { ok: true; plan: InstallPlan } {
+  const refuse = (error: string, cites: RuleCite[]) => ({
+    ok: false as const,
+    refusal: fail(error, cites),
+  });
+  const card = state.cards[cardId];
+  if (!card || card.side !== "runner") {
+    return refuse("Card not a Runner card.", [CR.runnerBasicInstall]);
+  }
+  if (!installableType(card)) {
+    return refuse("Only programs, hardware and resources are installed.", [
+      CR.installing,
+    ]);
+  }
+  if (!sourceOf(state, card, options)) {
+    return refuse(`Card not in ${SOURCE_NAMES[options.source ?? "grip"]}.`, [
+      CR.runnerBasicInstall,
+    ]);
+  }
+  // "Cannot install" wins over any instruction to install (CR 1.2.2).
+  const blocked = installBlockReason(state, card);
+  if (blocked) return refuse(blocked, [CR.cannotPrecedence]);
+  // "Install only if ..." (CR 1.2.1).
+  if (
+    card.installRequiresSuccessfulCentralRunThisTurn &&
+    !(
+      state.turn.successfulHqRunThisTurn ||
+      state.turn.successfulRdRunThisTurn ||
+      state.turn.successfulArchivesRunThisTurn
+    )
+  ) {
+    return refuse(
+      `${card.title} can only be installed after a successful run on a central server this turn.`,
+      [CR.cardTextWins],
+    );
+  }
+  if (
+    card.installRequiresSuccessfulHqRunThisTurn &&
+    !state.turn.successfulHqRunThisTurn
+  ) {
+    return refuse(
+      `${card.title} can only be installed after a successful run on HQ this turn.`,
+      [CR.cardTextWins],
+    );
+  }
+
+  // Step 8.5.16b: the destination.
+  let hostId: string | null = null;
+  switch (destination.kind) {
+    case "installed":
+      if (installsOnlyOnIce(card)) {
+        return refuse(
+          `${card.title} can only be installed on a piece of ice.`,
+          [CR.hostOnlyOnAnother],
+        );
+      }
+      break;
+    case "host_ice": {
+      const ice = state.cards[destination.iceId];
+      if (!installsOnlyOnIce(card)) {
+        // Only a card whose text allows it is installed onto ice; a
+        // trojan such as Ika hosts itself there by its own ability
+        // (CR 1.13.6, Ika ruling 1).
+        return refuse(`${card.title} is not installed onto ice.`, [
+          CR.hostViaInstall,
+        ]);
+      }
+      if (!ice || ice.type !== "ice" || !isInstalled(state, ice.id)) {
+        return refuse("The host must be an installed piece of ice.", [
+          CR.hostOnlyOnAnother,
+        ]);
+      }
+      if (installsOnlyOnRezzedIce(card) && !ice.rezzed) {
+        return refuse(
+          `${card.title} can only be installed on a rezzed piece of ice.`,
+          [CR.hostOnlyOnAnother],
+        );
+      }
+      hostId = ice.id;
+      break;
+    }
+    case "host_card": {
+      const host = state.cards[destination.hostId];
+      if (installsOnlyOnIce(card)) {
+        return refuse(
+          `${card.title} can only be installed on a piece of ice.`,
+          [CR.hostOnlyOnAnother],
+        );
+      }
+      if (
+        !host ||
+        host.side !== "runner" ||
+        !state.runner.installed.includes(host.id)
+      ) {
+        return refuse("The host must be an installed Runner card.", [
+          CR.hostViaInstall,
+        ]);
+      }
+      const refused = runnerHostRefusal(state, host, card);
+      if (refused) return refuse(refused, [CR.hostViaInstall]);
+      hostId = host.id;
+      break;
+    }
+    default:
+      return refuse(
+        "Runner installs go to the rig or onto a host that allows it.",
+        [CR.installDestination],
+      );
+  }
+
+  // Step 8.5.16c: the programs trashed first (CR 8.5.6c).
+  const trashFirst = [...new Set(options.trashFirstIds ?? [])];
+  if (trashFirst.length > 0) {
+    const allowed = new Set(
+      runnerInstallTrashCandidates(state, cardId, destination),
+    );
+    if (card.type !== "program" || trashFirst.some((id) => !allowed.has(id))) {
+      return refuse(
+        "Only installed programs are trashed before installing a program.",
+        [CR.installTrashProgramsForMemory],
+      );
+    }
+  }
+  return { ok: true, plan: { card, hostId, trashFirst } };
+}
+
+/** The Runner trashes the programs named at step 8.5.16c (CR 8.5.6c). */
+function trashFirstPrograms(state: GameState, ids: readonly string[]): void {
+  for (const id of ids) {
+    if (!state.runner.installed.includes(id)) continue;
+    const title = state.cards[id]?.title ?? id;
+    trashCard(state, id, { by: "runner", cause: "rule" });
+    log(
+      state,
+      `Trash ${title} before installing (CR ${CR.installTrashProgramsForMemory.number}).`,
+    );
+  }
+}
+
+/**
+ * The checks that read the game after step 8.5.16c: memory (CR 3.9.3b) and
+ * the cost (CR 8.5.11), with the credits that can pay for this install.
+ */
+function refusalAfterTrash(
+  state: GameState,
+  card: CardInstance,
+  destination: InstallDestination,
+  options: RunnerInstallOptions,
+): ApplyResult | null {
+  const now = state.cards[card.id] ?? card;
+  if (!fitsInMemory(state, now, destination)) {
+    return fail(
+      `Not enough memory to install ${now.title}: trash programs first.`,
+      [CR.programInstallMemory, CR.installTrashProgramsForMemory],
+    );
+  }
+  const cost = costToPay(state, now, destination, options);
+  if (creditsAvailableForInstall(state, "runner", now) < cost) {
+    return fail("Insufficient credits for install cost.", [CR.installCost]);
+  }
+  return null;
+}
+
+/**
+ * Why `cardId` cannot be installed at `destination` with `options`, or
+ * null when it can. Changes nothing: the legal-action list offers an
+ * install only where this returns null. An install cost of X is checked
+ * at X = 0 (CR 8.5.11b).
+ */
+export function runnerInstallRefusal(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+  options: RunnerInstallOptions = {},
+): ApplyResult | null {
+  const planned = planInstall(state, cardId, destination, options);
+  if (!planned.ok) return planned.refusal;
+  const { plan } = planned;
+  if (plan.trashFirst.length === 0) {
+    return refusalAfterTrash(state, plan.card, destination, options);
+  }
+  const trial = cloneState(state);
+  trashFirstPrograms(trial, plan.trashFirst);
+  return refusalAfterTrash(trial, plan.card, destination, options);
+}
+
+/**
+ * Install the Runner card `cardId` at `destination` (CR 8.5.16). Returns
+ * the refusal, changing nothing, when the card cannot be installed there
+ * (CR 1.16.1, 8.5.14). A card already waiting in the play area for this
+ * install (a choice paused it) goes back where it came from.
+ */
+export function installRunnerCard(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+  options: RunnerInstallOptions = {},
+): ApplyResult {
+  const result = installSteps(state, cardId, destination, options);
+  if (!result.ok) returnFromPlayArea(state, cardId);
+  return result;
+}
+
+function installSteps(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+  options: RunnerInstallOptions,
+): ApplyResult {
+  const planned = planInstall(state, cardId, destination, options);
+  if (!planned.ok) return planned.refusal;
+  const { card, hostId, trashFirst } = planned.plan;
+
+  // A trash can be prevented, or set off an ability, so the rest is first
+  // checked on a copy with the programs trashed: nothing is trashed for an
+  // install that cannot happen (CR 1.16.1).
+  if (trashFirst.length > 0) {
+    const trial = cloneState(state);
+    trashFirstPrograms(trial, trashFirst);
+    const refusedLater = refusalAfterTrash(trial, card, destination, options);
+    if (refusedLater) return refusedLater;
+  } else {
+    const refused = refusalAfterTrash(state, card, destination, options);
+    if (refused) return refused;
+  }
+
+  // Step 8.5.16a: into the play area, faceup (CR 8.5.4).
+  if (!placeInPlayArea(state, cardId, true)) {
+    return fail(`${card.title} cannot leave where it is.`, [
+      CR.installPlayArea,
+    ]);
+  }
+  // Step 8.5.16c.
+  trashFirstPrograms(state, trashFirst);
+  const refusedNow = refusalAfterTrash(state, card, destination, options);
+  if (refusedNow) return refusedNow;
+
+  // Step 8.5.16d. X is chosen as the cost is paid (CR 8.5.11b).
+  if (
+    card.installCostX &&
+    options.installCostX === undefined &&
+    (options.costMode ?? "pay") === "pay"
+  ) {
+    return chooseInstallCostX(state, card, destination);
+  }
+  return finishInstall(state, card, hostId, destination, options);
+}
+
+/**
+ * Pause step 8.5.16d for X (CR 8.5.11b): each X the Runner can pay. The
+ * choice resumes the install with `installCostX`
+ * (`actions/chooseOption.ts`); the card waits in the play area.
+ */
+function chooseInstallCostX(
+  state: GameState,
+  card: CardInstance,
+  destination: InstallDestination,
+): ApplyResult {
+  const maxX = creditsAvailableForInstall(state, "runner", card);
+  state.turn.installCostXDestination = destination;
+  state.deferAfterBasicAction = true;
+  openPendingChoose(state, {
+    sourceId: card.id,
+    chooser: "runner",
+    options: Array.from({ length: maxX + 1 }, (_, x) => ({
+      id: `install-x:${x}`,
+      label: `X = ${x}`,
+      effect: {
+        op: "do" as const,
+        action: {
+          kind: "gain_credits" as const,
+          side: "runner" as const,
+          amount: 0,
+        },
+      },
+    })),
+    logLine: `${card.title} — choose X for its install cost (CR ${CR.installCostX.number}).`,
+  });
+  return { ok: true, state };
+}
+
+/** Steps 8.5.16d (paying) to 8.5.16f. */
+function finishInstall(
+  state: GameState,
+  card: CardInstance,
+  hostId: string | null,
+  destination: InstallDestination,
+  options: RunnerInstallOptions,
+): ApplyResult {
+  const cardId = card.id;
+  const cost = costToPay(state, card, destination, options);
+  if (card.installCostX) card.installCostXPaid = options.installCostX ?? 0;
+  payInstallCost(state, "runner", cost, card);
+
+  // Step 8.5.16e: the card moves from the play area to the rig, a new
+  // object, faceup and never rezzed (CR 8.5.4, 1.12.1).
+  moveCard(state, cardId, "runner:installed");
+  landedFromPlayArea(state, cardId);
+  card.faceup = true;
+  card.rezzed = false;
+  if (hostId) hostCard(state, cardId, hostId, { installed: true });
+  cardBecameNewObject(state, cardId);
+  if (card.type === "program" || card.type === "hardware") {
+    onProgramOrHardwareInstalled(state, cardId);
+  }
+  // Recurring credits are placed as it is installed (CR 1.10.5b).
+  if ((card.recurringCreditsMax ?? 0) > 0) {
+    card.recurringCredits = card.recurringCreditsMax;
+  }
+  if ((card.hostedCreditsOnInstall ?? 0) > 0) {
+    card.hostedCredits = card.hostedCreditsOnInstall;
+  }
+  if ((card.powerCountersOnInstall ?? 0) > 0) {
+    card.powerCounters = card.powerCountersOnInstall;
+  }
+  if (
+    (card.handSizeBonus ?? 0) !== 0 ||
+    (card.handSizePerPowerCounter ?? 0) !== 0 ||
+    (hostId &&
+      state.cards[hostId]?.handSizeBonusIfHostingCompanionAndConnection)
+  ) {
+    recomputeRunnerMaxHandSize(state);
+  }
+  // A second console is trashed at the next checkpoint, by no player
+  // (CR 3.8.5b, 10.3.1d: `checkUniqueness`).
+  noteInstalledThisTurn(state, cardId);
+  if (card.type === "program") state.turn.programsInstalledThisTurn += 1;
+  if (card.type === "resource") {
+    state.turn.runnerInstalledResourceThisTurn = true;
+  }
+  noteJobConnectionOrHardwareInstalled(state, card);
+
+  const host = hostId ? state.cards[hostId] : undefined;
+  const ignored =
+    options.costMode === "ignore" || options.costMode === "ignore_all";
+  const paid =
+    cost > 0 ? ` for ${cost}¢` : ignored ? ", ignoring the install cost" : "";
+  log(
+    state,
+    host
+      ? `Runner installs ${card.title} hosted on ${host.title}${paid} (CR ${CR.installing.number}).`
+      : `Runner installs ${card.title}${paid} (CR ${CR.installing.number}).`,
+  );
+  const perLink = card.installCostReductionPerLink ?? 0;
+  if (perLink > 0 && state.runner.link > 0) {
+    log(
+      state,
+      `${card.title} costs ${perLink * state.runner.link}¢ less to install (CR ${CR.sourceInstallCost.number}).`,
+    );
+  }
+  recordEvent(state, {
+    kind: "install_card",
+    card: cardId,
+    server: null,
+    host: hostId,
+    newServer: false,
+    cost,
+  });
+
+  // Step 8.5.16f.
+  afterInstalled(state, card, host, cost);
+  return { ok: true, state };
+}
+
+/** Step 8.5.16f: "when installed" abilities and the install hooks. */
+function afterInstalled(
+  state: GameState,
+  card: CardInstance,
+  host: CardInstance | undefined,
+  cost: number,
+): void {
+  const cardId = card.id;
+  if (host && host.hostsConnectionResources) {
+    // Off-Campus Apartment: "Whenever you install a connection on
+    // Off-Campus Apartment, draw 1 card." A conditional ability: it
+    // becomes pending and draws through the draw procedure (CR 9.6.2,
+    // 8.4.2).
+    const drawN = host.drawOnHostConnectionInstall ?? 0;
+    if (drawN > 0 && !abilitiesSuppressed(state, host.id)) {
+      noteInlineConditional(state, {
+        cardId: host.id,
+        abilityKey: `draw-on-host-connection-install:${cardId}`,
+        controller: "runner",
+        mandatory: true,
+        effect: {
+          op: "do",
+          action: { kind: "draw", side: "runner", amount: drawN },
+        },
+        logLine: `${host.title} becomes pending — connection installed on it (draw ${drawN}).`,
+      });
+    }
+  }
+  if (
+    card.installSpendCreditsForPowerCounters &&
+    !abilitiesSuppressed(state, cardId)
+  ) {
+    // Atman: "When you install this program, you may spend any number of
+    // credits…": a conditional ability, pending at the next checkpoint
+    // (CR 9.6.2), whose controller chooses how many, 0 included (CR 9.6.9c).
+    // Cyberfeeder-class recurring credits can pay it (CR 1.10.3c).
+    noteInlineConditional(state, {
+      cardId,
+      abilityKey: "install-spend-credits-for-power-counters",
+      controller: "runner",
+      mandatory: true,
+      effect: {
+        op: "do",
+        action: {
+          kind: "spend_credits_place_power_counters",
+          includeProgramRecurring: true,
+        },
+      },
+      logLine: `${card.title} becomes pending — installed (may spend credits for power counters).`,
+    });
+  }
+  if (card.type === "program" && host) {
+    const bonus = host.gainCreditsWhenRunnerHostsProgramOnSelf ?? 0;
+    if (bonus > 0) {
+      state.runner.credits += bonus;
+      log(state, `${host.title} — gain ${bonus}¢ for hosting ${card.title}.`);
+    }
+  }
+  fireOnInstall(state, cardId);
+  fireCookbookOnVirusInstall(state, cardId);
+  noteVirusProgramInstalled(state, cardId);
+  noteProgramOrHardwareInstalled(state, cardId);
+  recomputeRunnerLink(state);
+  if (card.type === "program" && (card.subtypes ?? []).includes("icebreaker")) {
+    // Cybertrooper Talut: each non-AI icebreaker; LLDS Processor: each
+    // icebreaker (CR 1.2.1).
+    const nonAi = !(card.subtypes ?? []).includes("ai");
+    for (const rid of state.runner.installed) {
+      if (rid === cardId) continue;
+      if (abilitiesSuppressed(state, rid)) continue;
+      const other = state.cards[rid];
+      const spec = other?.icebreakerInstallStrengthBonusThisTurn;
+      if (!spec || (spec.nonAiOnly && !nonAi)) continue;
+      if (!spec.amount) continue;
+      addBreakerStrengthBoostThisTurn(state, {
+        createdBy: rid,
+        breakerId: cardId,
+        amount: spec.amount,
+      });
+      log(
+        state,
+        `${other.title} — ${card.title} +${spec.amount} strength this turn.`,
+      );
+    }
+  }
+  openChoicesOnInstall(state, card);
+  if (cost === 0) {
+    for (const rid of state.runner.installed) {
+      if (!state.cards[rid]?.onInstallWithoutSpendingCredits) continue;
+      fireOnInstallWithoutSpendingCredits(state, rid);
+    }
+  }
+}
+
+/**
+ * Cookbook: "Whenever you install a virus program, you may place 1 virus
+ * counter on it." A conditional ability: it becomes pending at the next
+ * checkpoint, so the Runner orders it against other install triggers
+ * (Tranquilizer, CR 9.2.8d), may decline it (CR 9.6.9), and a blank
+ * Cookbook does nothing (CR 9.6.2).
+ */
+function fireCookbookOnVirusInstall(
+  state: GameState,
+  installedId: string,
+): void {
+  const installed = state.cards[installedId];
+  if (installed.type !== "program") return;
+  if (!(installed.subtypes ?? []).includes("virus")) return;
+  for (const id of state.runner.installed) {
+    if (id === installedId) continue;
+    if (state.cards[id].defId !== "cookbook") continue;
+    if (abilitiesSuppressed(state, id)) continue;
+    noteInlineConditional(state, {
+      cardId: id,
+      abilityKey: `cookbook-virus-install:${installedId}`,
+      controller: "runner",
+      mandatory: true,
+      effect: {
+        op: "choose",
+        chooser: "runner",
+        options: [
+          {
+            id: "place",
+            label: `Place 1 virus counter on ${installed.title}`,
+            effect: {
+              op: "do",
+              action: {
+                kind: "place_virus_on_program",
+                cardId: installedId,
+                amount: 1,
+              },
+            },
+          },
+          {
+            id: "decline",
+            label: "Decline",
+            effect: {
+              op: "do",
+              action: { kind: "gain_credits", side: "runner", amount: 0 },
+            },
+          },
+        ],
+      },
+      logLine: `${state.cards[id].title} becomes pending — ${installed.title} (a virus program) was installed.`,
+    });
+  }
+}
+
+const NO_EFFECT = {
+  op: "do" as const,
+  action: { kind: "gain_credits" as const, side: "runner" as const, amount: 0 },
+};
+
+/**
+ * The choices a card's text makes as it is installed: a server (Diwan), a
+ * breaker subtype (Chameleon), a piece of ice (Femme Fatale, Boomerang).
+ */
+function openChoicesOnInstall(state: GameState, card: CardInstance): void {
+  const cardId = card.id;
+  if (
+    card.chooseServerOnInstall &&
+    !card.chosenServerId &&
+    !state.pendingChoice
+  ) {
+    const servers = Object.values(state.servers).sort((a, b) =>
+      a.id.localeCompare(b.id),
+    );
+    openPendingChoose(state, {
+      sourceId: cardId,
+      chooser: "runner",
+      options: servers.map((server) => ({
+        id: `diwan:${server.id}`,
+        label: `Choose ${server.id}`,
+        effect: NO_EFFECT,
+      })),
+      logLine: `${card.title} — choose a server.`,
+    });
+  }
+  if (
+    card.chooseBreakerSubtypeOnInstall &&
+    card.breaker &&
+    !state.pendingChoice
+  ) {
+    const subtypes = ["barrier", "code gate", "sentry"] as const;
+    openPendingChoose(state, {
+      sourceId: cardId,
+      chooser: "runner",
+      options: subtypes.map((subtype) => ({
+        id: `subtype:${subtype === "code gate" ? "code-gate" : subtype}`,
+        label: `Choose ${subtype}`,
+        effect: NO_EFFECT,
+      })),
+      logLine: `${card.title} — choose barrier, code gate, or sentry.`,
+    });
+  }
+  if (
+    (card.chooseIceOnInstallForBypass || card.chooseIceOnInstall) &&
+    !card.chosenIceId &&
+    !state.pendingChoice
+  ) {
+    const ice = installedIceChoices(state);
+    if (ice.length === 0) {
+      log(state, `${card.title} — no installed ice to choose.`);
+    } else {
+      openPendingChoose(state, {
+        sourceId: cardId,
+        chooser: "runner",
+        options: ice.map((choice) => ({
+          id: `chosen-ice:${choice.id}`,
+          label: choice.label,
+          effect: NO_EFFECT,
+        })),
+        logLine: `${card.title} — choose an installed piece of ice.`,
+      });
+    }
+  }
+}
+
+function installedIceChoices(
+  state: GameState,
+): { id: string; label: string }[] {
+  const choices: { id: string; label: string }[] = [];
+  const servers = Object.values(state.servers).sort((a, b) =>
+    a.id.localeCompare(b.id),
+  );
+  for (const server of servers) {
+    server.ice.forEach((id, index) => {
+      const ice = state.cards[id];
+      const place =
+        server.ice.length === 1
+          ? "the ice"
+          : index === 0
+            ? "the outermost ice"
+            : index === server.ice.length - 1
+              ? "the innermost ice"
+              : `ice ${index + 1}`;
+      const name = ice?.rezzed || ice?.faceup ? ice.title : "unrezzed ice";
+      choices.push({ id, label: `${name}, ${place} on ${server.id}` });
+    });
+  }
+  return choices;
+}
+
+/**
+ * Every destination `card` might be installed at, before its limits are
+ * checked: the rig, each installed piece of ice for a card that installs
+ * only on ice, and each installed Runner card whose text lists what it can
+ * host (CR 1.13.6a). The legal-action list keeps those
+ * `runnerInstallRefusal` accepts.
+ */
+export function runnerInstallDestinations(
+  state: GameState,
+  card: CardInstance,
+): InstallDestination[] {
+  if (installsOnlyOnIce(card)) {
+    const ice: InstallDestination[] = [];
+    for (const server of Object.values(state.servers)) {
+      for (const iceId of server.ice) ice.push({ kind: "host_ice", iceId });
+    }
+    return ice;
+  }
+  const out: InstallDestination[] = [{ kind: "installed" }];
+  for (const id of state.runner.installed) {
+    const host = state.cards[id];
+    if (
+      host?.hostNonAiIcebreaker ||
+      host?.hostsAnyProgramMemoryCostLte !== undefined ||
+      host?.daemonHost ||
+      host?.hostsUniqueCompanionOrConnectionResources ||
+      host?.hostsConnectionResources
+    ) {
+      out.push({ kind: "host_card", hostId: id });
+    }
+  }
+  return out;
+}

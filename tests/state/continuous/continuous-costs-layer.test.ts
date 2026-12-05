@@ -13,7 +13,7 @@ import {
   resolveIceRezCostReduction,
   resolveRunnerInstallCostDelta,
 } from "../../../src/index.js";
-import { runnerInstallCost } from "../../../src/actions/installRunner.js";
+import { runnerInstallCost } from "../../../src/state/install/installRunner.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");

@@ -45,6 +45,7 @@ const RECORDERS = new Set([
   "src/state/run/run.ts",
   "src/state/swap/swap.ts",
   "src/state/install/installCorp.ts",
+  "src/state/install/installRunner.ts",
 ]);
 
 /** The module that keeps the events (src/state/events.ts) handles its own lists. */

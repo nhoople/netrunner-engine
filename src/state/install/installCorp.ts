@@ -4,6 +4,11 @@
  * that installs a Corp card call `installCorpCard`; the steps follow
  * CR 8.5.16:
  *
+ * - a. The card goes to the play area with the face it will have once
+ *   installed (`playArea.ts`), checked first so nothing moves for an
+ *   install that cannot happen. A choice that pauses the install leaves it
+ *   there, and each seat sees it there: facedown, only that a card is
+ *   being installed (CR 10.2.2a).
  * - b. The destination: an existing server (an agenda or asset in a remote
  *   root, an upgrade in any root, ice protecting a server; CR 8.5.2a–d), a
  *   new remote server (CR 8.5.2a), or a host that lets the card be installed
@@ -24,7 +29,8 @@
  *   "install and place advancement counters", the rez (CR 8.5.15, 8.5.13d)
  *   or the counters.
  *
- * Runner installs are area 6's (`actions/installRunner.ts`).
+ * Runner installs have their own procedure, `installRunnerCard`
+ * (`installRunner.ts`).
  */
 import { cloneState, log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -72,10 +78,15 @@ import {
 } from "../uninstallAndPosition/runPosition.js";
 import { isInstalled } from "../uninstallAndPosition/uninstall.js";
 import { canPayToRez, rezCard } from "../rez/rez.js";
-import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import { revealCards } from "../visibility/reveal.js";
 import { runnerSeesAccessedCard } from "../visibility/seatVisibility.js";
 import { moveCard } from "../zones.js";
+import {
+  installSourceZone,
+  landedFromPlayArea,
+  placeInPlayArea,
+  returnFromPlayArea,
+} from "./playArea.js";
 import { fireTdatd419OnFirstCorpInstall } from "../../effects/visibility/visibilityKinds.js";
 
 /** Where the card is installed from. */
@@ -487,8 +498,13 @@ export function corpHostRefusal(
   return null;
 }
 
-/** The zone `cardId` is installed from, or null when it is not in one it may be. */
+/**
+ * The zone `card` is installed from, or null when it is not in one it may
+ * be. A card already waiting in the play area for this install (a choice
+ * paused it, CR 8.5.16a) counts from where it came.
+ */
 function sourceOf(
+  state: GameState,
   card: CardInstance,
   options: CorpInstallOptions,
 ): CorpInstallSource | null {
@@ -497,7 +513,8 @@ function sourceOf(
     : options.byAbility
       ? ["hq", "archives", "rd", "set-aside", "runner-score"]
       : ["hq"];
-  return allowed.find((s) => card.zone === SOURCE_ZONES[s]) ?? null;
+  const zone = installSourceZone(state, card.id);
+  return allowed.find((s) => zone === SOURCE_ZONES[s]) ?? null;
 }
 
 /**
@@ -608,7 +625,8 @@ export function corpInstallEntersFaceup(
  * Install the Corp card `cardId` at `destination` (CR 8.5.16). Returns the
  * refusal, changing nothing, when the card cannot be installed there:
  * nothing is trashed or paid for an install that cannot happen (CR 1.16.1,
- * 8.5.14).
+ * 8.5.14). A card already waiting in the play area for this install goes
+ * back where it came from.
  */
 export function installCorpCard(
   state: GameState,
@@ -618,7 +636,10 @@ export function installCorpCard(
 ): ApplyResult {
   state.turn.corpInstallInProgress = true;
   try {
-    return installSteps(state, cardId, destination, options);
+    const result = installSteps(state, cardId, destination, options);
+    // An install that does not happen puts the card back (CR 1.16.1, 8.5.14).
+    if (!result.ok) returnFromPlayArea(state, cardId);
+    return result;
   } finally {
     state.turn.corpInstallInProgress = false;
     state.turn.installDestinationServerId = undefined;
@@ -693,10 +714,13 @@ function planInstall(
   if (!card || card.side !== "corp") {
     return refuse(fail("Card not in Corp hand.", [CR.corpBasicInstall]));
   }
-  const source = sourceOf(card, options);
-  // A card the Runner accessed in HQ during this breach, still there: they
-  // know which card is installed (CR 7.3.1a).
-  const runnerKnows = source === "hq" && runnerSeesAccessedCard(state, cardId);
+  const source = sourceOf(state, card, options);
+  // A card the Runner accessed in HQ during this breach, still there (or
+  // taken from there to the play area to be installed): they know which
+  // card is installed (CR 7.3.1a).
+  const runnerKnows =
+    source === "hq" &&
+    runnerSeesAccessedCard(state, cardId, installSourceZone(state, cardId));
   if (!source) {
     return refuse(
       fail(
@@ -978,17 +1002,33 @@ function installSteps(
   } = planned.plan;
   let server = planned.plan.server;
 
-  // Step 8.5.16c. The destination does not cease to exist meanwhile
-  // (CR 8.5.9). Each trashed card keeps its installed face (CR 8.5.7).
-  if (server) state.turn.installDestinationServerId = server.id;
+  // A trash can be prevented, and a trash trigger can cost credits, so
+  // the trash is first tried on a copy: an install that would fail after
+  // it trashes nothing (CR 1.16.1).
   if (trashFirst.length > 0 && server) {
-    // A trash can be prevented, and a trash trigger can cost credits, so
-    // the trash is first tried on a copy: an install that would fail
-    // after it trashes nothing (CR 1.16.1).
     const trial = cloneState(state);
     trashLikeCards(trial, trashFirst, server.id);
     const refusedLater = refusalAfterTrash(trial);
     if (refusedLater) return refusedLater;
+  }
+
+  // Step 8.5.16a: the card leaves its zone for the play area, with the
+  // face it will have once installed (CR 8.5.16a). An agenda leaving the
+  // score area does so before the cost, so what it hosted is trashed at
+  // the cost-paid checkpoint (CR 1.13.13, its IP Enforcement example;
+  // 10.3.1f).
+  if (
+    !placeInPlayArea(state, cardId, installsFaceup(state, card, options).faceup)
+  ) {
+    return fail(`${card.title} cannot leave where it is.`, [
+      CR.installPlayArea,
+    ]);
+  }
+
+  // Step 8.5.16c. The destination does not cease to exist meanwhile
+  // (CR 8.5.9). Each trashed card keeps its installed face (CR 8.5.7).
+  if (server) state.turn.installDestinationServerId = server.id;
+  if (trashFirst.length > 0 && server) {
     trashLikeCards(state, trashFirst, server.id);
   }
   const refusedNow = refusalAfterTrash(state);
@@ -1000,20 +1040,10 @@ function installSteps(
     state.turn.ignoredFirstIceInstallCostThisTurn = true;
     log(state, `First ice this turn is installed ignoring its install cost.`);
   }
-  if (source === "runner-score") {
-    // Step 8.5.16a: the agenda leaves the score area for the play area
-    // before the cost, so what it hosted is trashed at the cost-paid
-    // checkpoint (CR 1.13.13, its IP Enforcement example; 10.3.1f).
-    removeCardFromCurrentZone(state, cardId);
-    moveCard(state, cardId, "corp:play-area");
-    // With the facing it will have once installed (CR 8.5.16a).
-    card.faceup = installsFaceup(state, card, options).faceup;
-  }
   payInstallCost(state, "corp", cost, card, server?.id);
 
-  // Step 8.5.16a's move out of its zone; it is not yet installed.
-  removeCardFromCurrentZone(state, cardId);
-  // Step 8.5.16e: create the new remote, then move the card there.
+  // Step 8.5.16e: create the new remote, then move the card there from
+  // the play area.
   let createdRemote = false;
   if (destination.kind === "new_remote") {
     server = createRemoteServer(state);
@@ -1047,6 +1077,7 @@ function installSteps(
     card.faceup = face.faceup;
     if (face.inactive) card.faceupInstalledInactive = true;
   }
+  landedFromPlayArea(state, cardId);
   if (card.type !== "upgrade") {
     card.advancementCounters = card.advancementCounters ?? 0;
   }

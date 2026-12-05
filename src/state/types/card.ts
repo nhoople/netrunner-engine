@@ -791,8 +791,12 @@ export interface CardInstance
   runEvent?: StartsRunSpec;
   /** With runEvent: playing without a server skips the run (Reprise may-run). */
   runEventOptional?: boolean;
-  /** Trojan: must install hosted on a piece of ice. */
-  installOnIce?: boolean;
+  /**
+   * "Install only on a piece of ice" (CR 1.13.6c). `"rezzed"`: "Install
+   * only on a rezzed piece of ice" (Egret, Parasite); the pinned cards do
+   * not carry that value yet (paired cut B).
+   */
+  installOnIce?: boolean | "rezzed";
   /** Pawn-class Caïssa advance after successful run while hosted. */
   caissaAdvanceOnSuccessfulRun?: boolean;
   /** Ice instance this card is hosted on (trojans). */

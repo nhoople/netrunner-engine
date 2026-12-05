@@ -120,7 +120,9 @@ describe("1. where a hidden card goes is asked even with one destination or none
     // upgrade in a new remote or a central server's root.
     expect(corpOptionIds(asset)).toEqual(["install-dest:__new_remote__"]);
     expect(corpOptionIds(upgrade).length).toBeGreaterThan(1);
-    expect(asset.cards["c-1"]?.zone).toBe("corp:hq");
+    // The card waits in the play area facedown while the Corp chooses
+    // (CR 8.5.16a).
+    expect(asset.cards["c-1"]?.zone).toBe("corp:play-area");
     expect(othersSee(asset)).toEqual(othersSee(upgrade));
     expect(othersSee(asset).runner?.options).toHaveLength(1);
   });
@@ -616,7 +618,7 @@ describe("5. the basic install action asks what to trash first like an install b
     });
     if (!r.ok) throw new Error(r.error);
     expect(corpOptionIds(r.state)).toEqual(["cost-card:pad-1"]);
-    expect(r.state.corp.hand).toContain("c-1");
+    expect(r.state.cards["c-1"]?.zone).toBe("corp:play-area");
   });
 });
 

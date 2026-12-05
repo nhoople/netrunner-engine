@@ -73,7 +73,8 @@ export type TrashCause =
 export interface TrashOptions {
   /**
    * The player who carries out the trash (CR 1.14.5). `null` or omitted: no
-   * player is recorded, so no "the Runner trashes" condition is met.
+   * player is recorded, so no "the Runner trashes" condition is met. A
+   * checkpoint trash names one only when its rule does (CR 3.9.3c).
    */
   by?: TrashBy | null;
   cause?: TrashCause;
@@ -126,6 +127,7 @@ export function trashCard(
       card,
       options.cite ?? CR.checkpointHostedOnUninstalled,
       options.why ?? "",
+      options.by ?? null,
     );
     return;
   }
@@ -400,7 +402,8 @@ function trashCorpCard(
 /**
  * A checkpoint trashes a card (CR 10.3.1d, 10.3.1e, 10.3.1f, 10.3.1g). No
  * player trashes it, so abilities about a player trashing a card are not
- * met, and it cannot be prevented (CR 1.13.13). The card's own "when this
+ * met, unless the rule names one: the Runner trashes programs over the
+ * memory limit (CR 3.9.3c, 1.14.5a). It cannot be prevented (CR 1.13.13). The card's own "when this
  * card is trashed" ability is noted here and marked pending at 10.3.1a of
  * the next checkpoint (CR 10.3.1a, 9.6.13c).
  */
@@ -409,9 +412,10 @@ function trashByCheckpoint(
   card: CardInstance,
   cite: RuleCite,
   why: string,
+  by: TrashBy | null,
 ): void {
   const id = card.id;
-  recordTrash(state, id, null, "checkpoint");
+  recordTrash(state, id, by, "checkpoint");
   // CR 4.4.6b: a Corp card the Runner could see goes to Archives faceup.
   // A Runner card is faceup in the heap (CR 4.4.7b, 8.1.4c).
   const faceup =

@@ -58,11 +58,14 @@ function accessedFrom(
  * accessed facedown in Archives (CR 7.3.2a), or still in HQ or R&D. Ending
  * the run ends the breach and the access (CR 6.1.4a). Accessing does not
  * turn a card faceup, so the Corp sees it as its own card and the spectator
- * does not see it (CR 4.6.3, 10.2.2a).
+ * does not see it (CR 4.6.3, 10.2.2a). `zone`, when given, is where the
+ * card is taken to be: an install reads the zone a card waiting in the play
+ * area came from (CR 8.5.16a).
  */
 export function runnerSeesAccessedCard(
   state: GameState,
   cardId: string,
+  zone?: ZoneId,
 ): boolean {
   const run = state.run;
   if (!run) return false;
@@ -83,7 +86,7 @@ export function runnerSeesAccessedCard(
   // Not accessed this breach: no zone noted.
   const from = accessedFrom(run, cardId);
   if (!card || from === undefined) return false;
-  return objectZoneOf(state, from) === objectZoneOf(state, card.zone);
+  return objectZoneOf(state, from) === objectZoneOf(state, zone ?? card.zone);
 }
 
 /**
@@ -160,7 +163,17 @@ function cardVerdict(
   // The player looking at a card sees it, whoever owns it, and does not
   // show it to anyone else (CR 1.21.2, 8.7.1a). A spectator never looks.
   if (card.lookedBy === viewer) return "open";
-  if (viewer === "runner" && runnerSeesAccessedCard(state, card.id)) {
+  // A card accessed in HQ and waiting in the play area to be installed is
+  // still known to the Runner while it waits (CR 7.3.1a, 7.3.1a.ex1,
+  // 8.5.16a). Once installed facedown the view hides it again.
+  const waitingFrom =
+    state.cardBeingInstalled?.cardId === card.id
+      ? state.cardBeingInstalled.from
+      : undefined;
+  if (
+    viewer === "runner" &&
+    runnerSeesAccessedCard(state, card.id, waitingFrom)
+  ) {
     return "open";
   }
   // A card in a deck is neither faceup nor facedown: neither player sees

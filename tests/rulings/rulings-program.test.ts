@@ -188,7 +188,8 @@ describe("Cezve", () => {
     expect(s.cards["cz-1"]!.recurringCredits ?? 0).toBe(0);
   });
 
-  // Filed under area 6: with memory full, MKUltra's install from the heap
+  // Filed under area 6 (slice 6b, installs from the heap; the basic
+  // install trashes first, test runner-install-procedure): with memory full, MKUltra's install from the heap
   // logs "insufficient MU" and does nothing; the Runner is never offered
   // to trash Cezve to make room (CR 8.5.6c), even with credits in the pool.
   it.skip("Cezve: a card is trashed to make room before its install cost is paid, so Cezve's credits cannot pay for MKUltra installed over it (ruling 2; filed, area 6, CR 8.5.6c: MKUltra's heap install over full memory offers no trash)", () => {
@@ -464,12 +465,9 @@ describe("Hyperbaric", () => {
 // ---------------------------------------------------------------------------
 
 describe("Ika", () => {
-  // Filed under area 6 (fix-now candidate): the engine installs every
-  // trojan only onto ice ("Trojan must be installed hosted on ice"), but
-  // Ika, Bishop, Pawn, Knight and Rook print no such limit; they install
-  // in the rig and host themselves on ice by a paid ability (CR 1.13.6c).
-  // So Ika cannot be installed on Flame-out.
-  it.skip("Ika: paid with Flame-out's credits and then moved onto ice, it is no longer hosted on Flame-out, so it is not trashed when the turn ends (ruling 1; filed, area 6, CR 1.13.6c: a trojan with no install limit can only be installed on ice)", () => {
+  // Ika prints no install limit: it installs in the rig or on a host that
+  // takes it, and hosts itself on ice by a paid ability (CR 1.13.6c).
+  it("Ika: paid with Flame-out's credits and then moved onto ice, it is no longer hosted on Flame-out, so it is not trashed when the turn ends (ruling 1; CR 1.13.6c)", () => {
     let s = runnerTurn(fresh(), 5);
     s.servers.hq.ice = [];
     installIce(s, "enigma", "en-1", "hq");

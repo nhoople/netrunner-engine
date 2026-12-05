@@ -58,24 +58,6 @@ export function installHiddenFromRunner(
 }
 
 /**
- * A card installed faceup from HQ or R&D is placed faceup at step 8.5.16a,
- * before its destination is declared and cards are trashed, so it is open
- * while the Corp makes those choices (CR 8.5.16a, 10.2.3b). The engine
- * keeps it in its zone until step 8.5.16e and shows it as revealed: it
- * stays open while the action's choices are open (`endLooksAndReveals`).
- * Call once the install has a destination to take (CR 8.5.14).
- */
-export function showFaceupInstall(
-  state: GameState,
-  cardId: string,
-  faceup = false,
-): void {
-  const card = state.cards[cardId];
-  if (!card || !hiddenFromRunnerNow(state, cardId)) return;
-  if (corpInstallEntersFaceup(state, cardId, faceup)) card.revealing = true;
-}
-
-/**
  * Whether the trash step of installing `cardId` at `serverId` may not show
  * which cards there must go. Which ones must go follows the type of the
  * card being installed and of the cards in the root (CR 8.5.6a), so the

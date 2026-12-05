@@ -50,6 +50,13 @@ export interface PendingCost {
    * see, so they see one hidden option (CR 10.2.2a).
    */
   optionCountHidden?: boolean;
+  /**
+   * With `anyNumber`, for a Runner installing a program: a program is
+   * offered only while some choice that includes it lets the install go
+   * ahead, and the Runner may stop only once the programs picked do
+   * (CR 3.9.3b, 8.5.6c, 8.5.16c–d).
+   */
+  runnerInstall?: boolean;
 }
 
 /** Interactive psi game (Adrian Seis; v0 sequential bids). */

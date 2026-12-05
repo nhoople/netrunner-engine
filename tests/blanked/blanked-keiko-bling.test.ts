@@ -11,7 +11,7 @@ import {
   crDataPresent,
   instantiateCard,
 } from "../../src/index.js";
-import { hostedPlayableAsGrip } from "../../src/actions/installRunner.js";
+import { hostedPlayableAsGrip } from "../../src/state/install/installRunner.js";
 import { maybeFireCompanionInstallOrSpendCredits } from "../../src/state/triggers/companionHooks.js";
 import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
 import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";

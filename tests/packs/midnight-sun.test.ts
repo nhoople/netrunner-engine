@@ -7325,7 +7325,8 @@ describe("midnight-sun", () => {
         expect(s.runner.installed).toContain("con-2");
         expect(s.runner.installed).not.toContain("con-1");
         expect(s.runner.discardPile).toContain("con-1");
-        expect(s.log.some((l) => /console limit/i.test(l))).toBe(true);
+        // Trashed at the checkpoint, by no player (CR 3.8.5b, 10.3.1d).
+        expect(s.log.some((l) => /for uniqueness/i.test(l))).toBe(true);
       });
     });
 

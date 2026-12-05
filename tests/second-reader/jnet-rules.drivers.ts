@@ -187,10 +187,13 @@ export const drivers: Record<string, Driver> = {
     const b = new Board(r, "runner", 5);
     const blade = b.rig("gordian-blade");
     const [corroder] = b.grip("corroder");
-    // An install that names Gordian Blade as trashed, if the engine has one;
-    // otherwise the install, and any choice it opens is answered with it.
+    // An install that names Gordian Blade as trashed, or asks what to trash
+    // first, if the engine has one; otherwise the install, and any choice
+    // it opens is answered with it.
     const all = installs(b.s, corroder!);
-    const withTrash = all.find((a) => JSON.stringify(a).includes(blade));
+    const withTrash = all.find(
+      (a) => JSON.stringify(a).includes(blade) || a.trashFirst,
+    );
     if (!withTrash && !all[0])
       throw new Error(`Corroder cannot be installed: ${what(b.s)}`);
     r.snap("replace", go(raw(b.s, withTrash ?? all[0]!), idle, [blade], spy));

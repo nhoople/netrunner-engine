@@ -767,8 +767,14 @@ export function applyRestrictionPlan(
   state: GameState,
   plan: RestrictionPlan,
 ): void {
+  // The Runner trashes programs over the memory limit (CR 3.9.3c), so
+  // "when the Runner trashes" conditions see it (CR 1.14.5a).
   for (const id of plan.programs) {
-    trashRestrictionCard(state, id);
+    trashCard(state, id, {
+      cause: "checkpoint",
+      cite: CR.checkpointCardRestrictions,
+      by: "runner",
+    });
   }
   if (plan.keep === null) return;
   const keep = new Set(plan.keep);

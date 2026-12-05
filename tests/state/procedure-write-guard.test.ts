@@ -108,6 +108,11 @@ const ALLOWLIST: Array<{
     why: "the Corp install procedure (area 5): a card installs unrezzed (CR 8.5.2), and install and rez (CR 8.5.15)",
   },
   {
+    path: "src/state/install/installRunner.ts",
+    properties: ALL_BUT_LOCATION,
+    why: "the Runner install procedure (area 6): a Runner card installs faceup and is never rezzed (CR 8.5.4)",
+  },
+  {
     path: "src/state/rez/rez.ts",
     properties: ALL_BUT_LOCATION,
     why: "the rez step (area 7, its first part built in slice 5d): the cost is paid, then the card turns faceup and counts as rezzed (CR 8.1.2e)",

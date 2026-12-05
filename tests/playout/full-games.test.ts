@@ -91,9 +91,9 @@ function runScript(script: string, ...args: string[]) {
 
 describe("playouts played to the end", () => {
   it("a full-game playout stops at the game's end and records how it was won", () => {
-    // Learn to play starter seed 6 runs past the 200-step budget and ends
-    // with the Runner flatlined at step 225.
-    const full = playout("learn_to_play_starter", 6, FULL_GAME_STEPS);
+    // Learn to play starter seed 12 runs past the 200-step budget and ends
+    // with the Runner flatlined at step 212.
+    const full = playout("learn_to_play_starter", 12, FULL_GAME_STEPS);
     const moved =
       "this seed's game changed with the engine: pick a Learn to play seed that ends after step 200 (npm run playouts:full -- --formats learn_to_play_starter --seeds 10)";
     expect(full.steps, moved).toBeGreaterThan(PLAYOUT_STEPS);

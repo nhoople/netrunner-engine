@@ -15,9 +15,9 @@ import {
   settleDeferredPlayedEvent,
   settleDeferredTerminalOperation,
 } from "./play.js";
+import { installRunnerCard } from "../state/install/installRunner.js";
 import {
   installRunner,
-  resolveMuProgramTrash,
   chooseServerOnInstalledCard,
   chooseBreakerSubtype,
   chooseInstalledIce,
@@ -149,14 +149,21 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       return playEvent(state, cardId, serverId);
     }
     if (optionId.startsWith("install-x:")) {
+      // X is chosen as the install cost is paid (CR 8.5.11b); the card
+      // waits in the play area until then.
       const x = Number(optionId.slice("install-x:".length));
-      state.turn.installCostX = x;
-      state.turn.installCostXCardId = pending.sourceId;
       const destination = state.turn.installCostXDestination ?? {
         kind: "installed",
       };
       state.turn.installCostXDestination = undefined;
-      const installed = installRunner(state, pending.sourceId, destination);
+      const installed = installRunnerCard(
+        state,
+        pending.sourceId,
+        destination,
+        {
+          installCostX: x,
+        },
+      );
       if (!installed.ok) return installed;
       if (installed.state.pendingChoice) return installed;
       if (installed.state.deferAfterBasicAction) {
@@ -207,24 +214,6 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       }
     }
     return ok(state);
-  }
-  if (optionId.startsWith("mu-trash:")) {
-    const cardId = optionId.slice("mu-trash:".length);
-    if (!cardId || !pending.options.some((option) => option.id === optionId)) {
-      return fail("Choose an installed program to trash.", [
-        CR.installTrashProgramsForMemory,
-        CR.trashing,
-      ]);
-    }
-    state.pendingChoice = null;
-    const trashed = resolveMuProgramTrash(state, cardId);
-    if (!trashed.ok) return trashed;
-    if (trashed.state.pendingChoice) return trashed;
-    if (trashed.state.deferAfterBasicAction) {
-      trashed.state.deferAfterBasicAction = false;
-      afterBasicAction(trashed.state);
-    }
-    return trashed;
   }
   if (isJackOutCostOption(optionId)) {
     state.pendingChoice = null;

@@ -10,7 +10,13 @@
  * cannot be used installs nothing (CR 8.5.14).
  */
 import {
+  isBeingInstalled,
+  placeInPlayArea,
+  returnFromPlayArea,
+} from "../../state/install/playArea.js";
+import {
   additionalInstallCost,
+  corpInstallEntersFaceup,
   corpInstallRefusal,
   corpMayInstallAgendasFaceup,
   installCorpCard,
@@ -39,7 +45,6 @@ import {
   hiddenFromRunnerNow,
   installHiddenFromRunner,
   installTrashPick,
-  showFaceupInstall,
   trashStepHidden,
 } from "./corpInstallTrashFirst.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -358,7 +363,9 @@ function reachable(state: GameState, cardId: string): boolean {
     // A card the Corp drew, set aside until the draw completes (CR 8.4.5).
     (state.corp.setAside ?? []).includes(cardId) ||
     // IP Enforcement: an agenda in the Runner's score area.
-    state.runner.scoreArea.includes(cardId)
+    state.runner.scoreArea.includes(cardId) ||
+    // Waiting in the play area while this install pauses (CR 8.5.16a).
+    isBeingInstalled(state, cardId)
   );
 }
 
@@ -384,6 +391,27 @@ function pickCandidates(state: GameState, action: InstallCorpCard): string[] {
  * a server it is asked for the destination; with one, and with any cards
  * to trash first chosen, the card is installed.
  */
+/**
+ * The install pauses for a choice: the card waits in the play area with
+ * the face it will have once installed (CR 8.5.16a), so a facedown card
+ * shows the Runner only that a card is being installed (CR 10.2.2a) and a
+ * faceup one is open (CR 10.2.3b). `faceup` is the face the Corp declared
+ * (BANGUN). An install with no destination never reaches step 8.5.16a
+ * (CR 8.5.14), so its card waits facedown, asked like any hidden card.
+ */
+function waitInPlayArea(
+  state: GameState,
+  cardId: string,
+  faceup: boolean,
+  hasDestination = true,
+): void {
+  placeInPlayArea(
+    state,
+    cardId,
+    hasDestination && corpInstallEntersFaceup(state, cardId, faceup),
+  );
+}
+
 export function applyInstallCorpCard(
   ctx: EffectCtx,
   action: InstallCorpCard,
@@ -396,6 +424,8 @@ export function applyInstallCorpCard(
   const cardId = action.cardId;
   const card = state.cards[cardId];
   const notInstalled = (): EvalResult => {
+    // The card goes back where it came from (CR 1.16.1, 8.5.14).
+    returnFromPlayArea(state, cardId);
     putAwayIfNotInstalled(state, action, cardId);
     return { ok: true };
   };
@@ -456,7 +486,7 @@ export function applyInstallCorpCard(
       hidden,
     );
     if (candidates.length > 0 || hidden) {
-      showFaceupInstall(state, cardId, Boolean(action.faceup));
+      waitInPlayArea(state, cardId, Boolean(action.faceup));
       // Where the install works only once cards are trashed, the Corp
       // cannot stop short of enough of them (CR 8.5.6, 1.16.1).
       const min =
@@ -761,6 +791,7 @@ function choosePosition(
       effect: { op: "do", action: { ...action, icePosition: at } },
     });
   }
+  waitInPlayArea(state, action.cardId, Boolean(action.faceup));
   openPendingChoose(state, {
     sourceId,
     chooser: "corp",
@@ -804,10 +835,12 @@ function chooseSplit(
     });
   if (options.length === 0) {
     log(state, `Install — the Corp cannot pay to install the card.`);
+    returnFromPlayArea(state, action.cardId);
     putAwayIfNotInstalled(state, action, action.cardId);
     return { ok: true };
   }
   if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
+  waitInPlayArea(state, action.cardId, Boolean(action.faceup));
   openPendingChoose(state, {
     sourceId,
     chooser: "corp",
@@ -892,15 +925,9 @@ function chooseDestination(
       state,
       `Install — no destination can be used, so nothing is installed (CR ${CR.installInvalidDestination.number}).`,
     );
+    returnFromPlayArea(state, action.cardId);
     putAwayIfNotInstalled(state, action, action.cardId);
     return { ok: true };
-  }
-  // A card that installs faceup is open from step 8.5.16a, before its
-  // destination is declared (CR 8.5.16a, 10.2.3b). Under BANGUN the face
-  // is declared with the destination. With no destination it never gets
-  // there (CR 8.5.14).
-  if (destinations.length > 0) {
-    showFaceupInstall(state, action.cardId, Boolean(action.faceup));
   }
   // BANGUN: the Corp may install an agenda faceup (CR 1.2.1).
   const faces: boolean[] =
@@ -978,6 +1005,17 @@ function chooseDestination(
   if (options.length === 1 && !hidden) {
     return evalEffect(ctx, options[0]!.effect);
   }
+  // A card that installs faceup is open from step 8.5.16a, before its
+  // destination is declared (CR 8.5.16a, 10.2.3b). Under BANGUN the face
+  // is declared with the destination, so the agenda waits facedown. With
+  // no destination it never gets there (CR 8.5.14), and waits facedown
+  // like any hidden card.
+  waitInPlayArea(
+    state,
+    action.cardId,
+    Boolean(action.faceup),
+    destinations.length > 0,
+  );
   openPendingChoose(state, {
     sourceId,
     chooser: "corp",
