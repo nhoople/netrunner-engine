@@ -31,7 +31,7 @@ import {
 import { emptyTurnBookkeeping } from "../../src/state/turnAndActions/turn.js";
 import { dealDamage } from "../../src/state/damageAndPrevention/damage.js";
 import {
-  azJobConnectionOrHardwareInstallDiscount,
+  firstJobConnectionOrHardwareDiscount,
   noteJobConnectionOrHardwareInstalled,
 } from "../../src/state/install/firstInstallDiscount.js";
 import { beginBreachAccess } from "../../src/state/access/access.js";
@@ -1044,12 +1044,12 @@ describe("downfall", () => {
         s.runner.identityId = "az-id";
         const hw = instantiateCard("dzmz-optimizer", "hw-1", "runner:grip");
         s.cards["hw-1"] = hw;
-        expect(azJobConnectionOrHardwareInstallDiscount(s, hw)).toBe(1);
+        expect(firstJobConnectionOrHardwareDiscount(s, hw)).toBe(1);
         noteJobConnectionOrHardwareInstalled(s, hw);
         expect(s.turn.jobConnectionOrHardwareInstallDiscountUsedThisTurn).toBe(
           true,
         );
-        expect(azJobConnectionOrHardwareInstallDiscount(s, hw)).toBe(0);
+        expect(firstJobConnectionOrHardwareDiscount(s, hw)).toBe(0);
       });
 
       it("Saisentan chooses type and amplifies net on trash of type", () => {

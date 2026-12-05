@@ -501,31 +501,6 @@
   },
   {
     "batch": "cr-examples-ch8",
-    "case": "8.2.2.ex1",
-    "observations": [
-      {
-        "key": "::zone(Harbinger)",
-        "expected": "rig",
-        "engine": "heap"
-      },
-      {
-        "key": "::faceup(Harbinger)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "::runner.heap",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.5.6c",
-    "note": "The Runner may now trash Harbinger as they install Corroder (CR 8.5.6c), and Wasteland pays. Harbinger's interrupt opens a trash window at step 8.5.16c, but the install does not wait for it: Corroder is installed and paid first, and the window is answered after, where the driver accepts the trash, so Harbinger goes to the heap instead of turning facedown. The install procedure has no way to pause for a trash window and resume.",
-    "area": "area 6"
-  },
-  {
-    "batch": "cr-examples-ch8",
     "case": "8.4.3b.ex1",
     "observations": [
       {
@@ -866,66 +841,6 @@
     "rule": "9.12.3e",
     "area": "area 11",
     "note": "A 'must' cannot force a player to pay an additional cost they wish to decline. With Service Outage active the engine offers a Runner with Always Be Running only runs for the first click Moved from area 14: which actions a 'must' leaves legal is the action legality of area 11."
-  },
-  {
-    "batch": "rulings-sample-1",
-    "case": "cezve#1",
-    "observations": [
-      {
-        "key": "::legal(install)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::installed(Cyberfeeder)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::counters(Cezve,credit)",
-        "expected": 0,
-        "engine": 2
-      },
-      {
-        "key": "::runner.credits",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.1c",
-    "area": "area 11",
-    "note": "The run is in progress when 'run begins' abilities resolve, so Cezve's credits can pay for Masterwork (v37)'s install. With 1 credit in the pool and 2 on Cezve the engine does not offer the install of a 3-credit Cyberfeeder at all; with 3 credits in the pool it does"
-  },
-  {
-    "batch": "rulings-sample-1",
-    "case": "cezve#2",
-    "observations": [
-      {
-        "key": "::legal(install-trashing-datasucker)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::installed(MKUltra)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::zone(Datasucker)",
-        "expected": "heap",
-        "engine": "rig"
-      },
-      {
-        "key": "::counters(Cezve,credit)",
-        "expected": 0,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.5.6c",
-    "area": "area 6",
-    "note": "With all 4 MU used and 0 credits in the pool, the engine's 'Install MKUltra from heap' does nothing: it never asks which program to trash and never counts Cezve's credits, so the legal install (trash another program, pay 2 from Cezve) cannot be made. The illegal one (trashing Cezve and paying with its credits) is not made either"
   },
   {
     "batch": "rulings-sample-1",

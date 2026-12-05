@@ -1205,6 +1205,15 @@ export function playEvent(
     log(state, `Play cost of ${cost}¢ paid (CR ${CR.playCostStep.number}).`);
   });
   state.turn.patchworkPendingDiscountThisAction = 0;
+  if (card.briberyPlayCostX) {
+    // Bribery: the X chosen for its play cost is the Corp's additional
+    // rez cost during its run (CR 8.1.2d, 1.2.1). X is chosen as the play
+    // cost is paid and kept while the event resolves (CR 8.6.2a); a later
+    // play of a copy chooses its own X.
+    state.turn.briberyXPaid = state.turn.briberyX ?? 0;
+    state.turn.briberyX = undefined;
+    state.turn.briberyCardId = undefined;
+  }
   notePlayedCardBecomesActive(state, cardId);
   onRunnerEventPlayed(state, cardId);
   noteQuietPlayedEventConditions(state, cardId);

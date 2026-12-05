@@ -62,6 +62,13 @@ function put(
     if (!s.servers[root[1]! as ServerId]) newRemote(s, root[1]! as ServerId);
     return putCard(s, defId, zone, { id });
   }
+  // A card given the Runner's rig is put in the rig (CR 4.1.2b).
+  if (zone === "runner:installed" && !s.cards[id]) {
+    const card = putCard(s, defId, zone, { id });
+    // The setup's move is not one of the effect's events.
+    eventsOf(s);
+    return card;
+  }
   const card = instantiateCard(defId, id, zone);
   s.cards[id] = card;
   // Ice given a server zone protects that server (CR 6.2.1, 4.6.9a).
@@ -2415,9 +2422,16 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     runKind(s, "dav-1", "install_from_grip_ignore_cost");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids.length).toBe(1);
-    const after = applyAction(s, {
+    const picked = applyAction(s, {
       type: "choose_option",
       optionId: ids[0]!,
+    });
+    if (!picked.ok) throw new Error(picked.error);
+    // DaVinci is an installed program: the Runner may first trash it
+    // (CR 8.5.6c), and trashes none.
+    const after = applyAction(picked.state, {
+      type: "choose_option",
+      optionId: "choose-cards-done",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.installed).toContain("g1");
@@ -2534,7 +2548,6 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     s.cards["runner-program-1"]!.rezzed = false;
     put(s, "expert-schedule-analyzer", "esa-1", "runner:installed");
-    s.runner.installed.push("esa-1");
     put(s, "hedge-fund", "hq-1", "corp:hq");
     s.corp.hand = ["hq-1"];
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
@@ -5760,9 +5773,16 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.runner.credits = 10;
     runKind(s, "cs-1", "install_customized_secretary_hosted_program");
     expect(s.pendingChoice?.chooser).toBe("runner");
-    const after = applyAction(s, {
+    const picked = applyAction(s, {
       type: "choose_option",
       optionId: "install:prog-1",
+    });
+    if (!picked.ok) throw new Error(picked.error);
+    // Customized Secretary is an installed program: the Runner may first
+    // trash it (CR 8.5.6c), and trashes none.
+    const after = applyAction(picked.state, {
+      type: "choose_option",
+      optionId: "choose-cards-done",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.installed).toContain("prog-1");

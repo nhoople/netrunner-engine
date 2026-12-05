@@ -34,6 +34,8 @@ import { enterSetAside } from "../../state/zones.js";
 import { isBeingInstalled } from "../../state/install/playArea.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import type { GameState } from "../../state/types/game.js";
+import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
+import { createPendingAbilityInstance } from "../../state/triggers/pendingAbilities.js";
 
 /** Compile's run-end ability: the program it installed goes to the bottom of the stack. */
 export function addCompileInstalledToBottom(state: GameState): void {
@@ -460,8 +462,10 @@ export function applyRunnerInstallFromOtherZonesKinds(
 
     case "install_hosted_card_ignore_costs": {
       // Personal Workshop: "When there are no power counters left on a
-      // hosted card, install it, ignoring all costs." If it cannot be
-      // installed it stays hosted (CR 1.2.3, 8.5.14).
+      // hosted card, install it, ignoring all costs." Marked pending by
+      // `markWorkshopInstalls`. If it cannot be installed it stays hosted
+      // (CR 1.2.3, 8.5.14), and the ability waits for the next timing
+      // step before it can be marked again (CR 9.6.7d).
       const card = state.cards[action.cardId];
       if (
         (card?.type !== "program" && card?.type !== "hardware") ||
@@ -470,13 +474,17 @@ export function applyRunnerInstallFromOtherZonesKinds(
         log(state, `${source.title} — that card is not hosted here.`);
         return { ok: true };
       }
-      return evalEffect(
+      const installed = evalEffect(
         ctx,
         installRunnerCardEffect(action.cardId, {
           ...fromHost(sourceId),
           ignoreCosts: "all",
         }),
       );
+      if (state.cards[action.cardId]?.zone === `hosted:${sourceId}`) {
+        noteStaticConditionNoEffect(state, sourceId);
+      }
+      return installed;
     }
 
     case "install_up_to_from_heap_facedown": {
@@ -932,4 +940,82 @@ function paulesCafeDiscount(state: GameState): number {
     const c = state.cards[id];
     return Boolean(c?.unique) && (c?.subtypes ?? []).includes("connection");
   }).length;
+}
+
+const WORKSHOP_INSTALL_KEY = "static:workshop-install";
+
+/**
+ * The static-condition ability's source resolved with no effect: it cannot
+ * be marked pending again until a timing structure step is completed
+ * (CR 9.6.7d).
+ */
+function noteStaticConditionNoEffect(state: GameState, sourceId: string): void {
+  const recorded = state.turn.staticConditionNoEffect;
+  if (!recorded || recorded.timingKey !== state.timingKey) {
+    state.turn.staticConditionNoEffect = {
+      timingKey: state.timingKey,
+      sourceIds: [sourceId],
+    };
+  } else if (!recorded.sourceIds.includes(sourceId)) {
+    recorded.sourceIds.push(sourceId);
+  }
+  log(
+    state,
+    `${state.cards[sourceId]?.title ?? sourceId}'s ability installed nothing; it waits for the next step (CR ${CR.staticConditionNoEffect.number}).`,
+  );
+}
+
+/**
+ * Personal Workshop: "When there are no power counters left on a hosted
+ * card, install it, ignoring all costs" is a conditional ability with a
+ * static condition (CR 9.6.7). During each checkpoint, a Workshop hosting a
+ * program or piece of hardware with no power counters at the beginning of
+ * the checkpoint marks it pending (CR 9.6.7a, 9.6.7b), unless an instance
+ * from that Workshop is already pending, imminent or resolving (CR 9.6.7c)
+ * or it last resolved with no effect in this timing step (CR 9.6.7d). The
+ * Runner resolves it in the checkpoint's reaction window (CR 10.3.2).
+ */
+export function markWorkshopInstalls(state: GameState): void {
+  const quiet = state.turn.staticConditionNoEffect;
+  for (const id of state.runner.installed) {
+    const workshop = state.cards[id];
+    if (!workshop?.personalWorkshop || abilitiesSuppressed(state, id)) continue;
+    if (quiet?.timingKey === state.timingKey && quiet.sourceIds.includes(id)) {
+      continue;
+    }
+    const ready = (workshop.hostedCardIds ?? []).find((hid) => {
+      const card = state.cards[hid];
+      return (
+        (card?.type === "program" || card?.type === "hardware") &&
+        (card.powerCounters ?? 0) === 0
+      );
+    });
+    if (!ready) continue;
+    const open = state.pendingAbilities.some(
+      (p) =>
+        p.sourceId === id &&
+        p.abilityKey === WORKSHOP_INSTALL_KEY &&
+        (p.status === "pending" ||
+          p.status === "imminent" ||
+          p.status === "resolving"),
+    );
+    if (open) continue;
+    createPendingAbilityInstance(state, {
+      abilityKey: WORKSHOP_INSTALL_KEY,
+      sourceId: id,
+      controller: "runner",
+      mandatory: true,
+      payload: {
+        kind: "inline_conditional",
+        effect: {
+          op: "do",
+          action: { kind: "install_hosted_card_ignore_costs", cardId: ready },
+        },
+      },
+    });
+    log(
+      state,
+      `${workshop.title} becomes pending — ${state.cards[ready]!.title} has no power counters (CR ${CR.staticConditionPending.number}).`,
+    );
+  }
 }

@@ -71,6 +71,32 @@ interface CardBeingInstalled {
   setAsideGroupId?: string;
 }
 
+/**
+ * A Runner install paused at step 8.5.16c: a program it trashes opened an
+ * interrupt window (Harbinger, a trash prevention), which resolves before
+ * the install goes on (CR 8.5.16c, 9.2.9).
+ */
+export interface PausedRunnerInstall {
+  cardId: string;
+  destination: import("./actions.js").InstallDestination;
+  hostId: string | null;
+  /** The install's options, without the programs to trash. */
+  options: import("../install/installRunner.js").RunnerInstallOptions;
+  /** The programs still to trash once the window closes. */
+  trashLeft: string[];
+  /** Patchwork's discount for this install (CR 8.5.11). */
+  patchworkDiscount: number;
+  /** The basic action: it finishes once the install does (CR 5.2.2a). */
+  basicAction?: boolean;
+  /** An ability's install: what follows it, and what it does if refused. */
+  then?: import("../../effects/ir/effect.js").Effect;
+  otherwise?: import("../../effects/ir/effect.js").Effect;
+  /** The ability that installs it, for `then` and `otherwise`. */
+  sourceId?: string;
+  /** Test Run: the installed card returns to the stack at turn end. */
+  returnToStackAtTurnEnd?: boolean;
+}
+
 export interface GameState {
   turnNumber: number;
   activeSide: Side;
@@ -190,6 +216,12 @@ export interface GameState {
    * and where it came from. Written only by `state/install/playArea.ts`.
    */
   cardBeingInstalled?: CardBeingInstalled | null;
+  /**
+   * A Runner install waiting at step 8.5.16c for the interrupt window of a
+   * program it trashes (CR 8.5.16c, 9.2.9). Written only by
+   * `state/install/installRunner.ts`; resumed by `actions/installRunner.ts`.
+   */
+  pausedRunnerInstall?: PausedRunnerInstall | null;
   /** Pending sabotage N — Corp chooses HQ cards (CR §10.12). */
   pendingSabotage: PendingSabotage | null;
   /** Pending effect-IR choice (chooser must resolve). */

@@ -968,7 +968,8 @@ export function addFreeScoreCandidates(
  * first leaves room; the action then asks which (CR 3.9.3b, 8.5.6c). A
  * program that fits gets a second offer that asks which programs to trash
  * first, since the Runner may trash any number (CR 8.5.6c). Patchwork's
- * discount gets one offer per grip card it could trash.
+ * discount gets one offer per grip card it could trash, and with it the
+ * same two offers.
  */
 function addRunnerInstallOffers(state: GameState, actions: Action[]): void {
   const fromGrip = [
@@ -1018,6 +1019,15 @@ function addRunnerInstallOffers(state: GameState, actions: Action[]): void {
       for (const gid of state.runner.hand) {
         if (gid === id) continue;
         actions.push({ ...base, trashGripForDiscountCardId: gid });
+        // With Patchwork too, a program that fits may first have programs
+        // trashed (CR 8.5.6c).
+        if (!needsRoom && candidates.length > 0) {
+          actions.push({
+            ...base,
+            trashFirst: true,
+            trashGripForDiscountCardId: gid,
+          });
+        }
       }
     }
   }

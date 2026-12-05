@@ -325,6 +325,8 @@ export const CR = {
     id: "rule_uninstall_ice_during_run",
   },
   abilitiesDuringRun: { number: "6.3.4", id: "rule_abilities_during_a_run" },
+  /** "If successful" is a conditional ability of the run (CR 6.7.4). */
+  ifSuccessful: { number: "6.7.4", id: "rule_if_successful" },
   ifSuccessfulTiedToServer: {
     number: "6.7.4a",
     id: "rule_if_successful_tied_to_server",
@@ -1044,6 +1046,16 @@ export const CR = {
   runnerInstallFaceup: {
     number: "8.5.4",
     id: "rule_runner_cards_default_install",
+  },
+  /** Trash like cards, step c of installing (CR 8.5.16c). */
+  installTrashStep: {
+    number: "8.5.16c",
+    id: "rule_steps_installing_trash_like_cards",
+  },
+  /** No pass with a relevant mandatory interrupt pending (CR 9.2.9f). */
+  interruptMandatoryBeforePass: {
+    number: "9.2.9f",
+    id: "rule_interrupt_window_must_resolve_mandatory_abilities",
   },
   /** X in an install cost is chosen when it is paid (CR 8.5.11b). */
   installCostX: { number: "8.5.11b", id: "rule_install_cost_x" },

@@ -411,7 +411,11 @@ export const drivers: Record<string, Driver> = {
           (z) => Boolean(z.pendingChoice) && hasOption(z, victim),
           ["install", ultra!],
         );
+        // The Runner may trash more (CR 8.5.6c): this one only, then done.
         y = go(y, (z) => !z.pendingChoice || !hasOption(z, victim), [victim]);
+        if (y.pendingChoice && hasOption(y, "choose-cards-done")) {
+          y = go(y, (z) => !z.pendingChoice, ["choose-cards-done"]);
+        }
         return y;
       } catch (error) {
         debug("mkultra:", (error as Error).message.slice(0, 200));

@@ -362,11 +362,31 @@ describe("a facedown install by an ability (CR 8.1.4)", () => {
       expect(card.faceup).toBe(false);
       expect(card.rezzed).toBe(false);
     }
-    // An event installs facedown too: a facedown card has no type (CR 8.1.4).
+    // An event installs facedown too: a facedown card has no type
+    // (CR 8.1.4a), and the card's text says to install the card (CR 1.2.1
+    // over 8.5.1, 3.7.1; decided 2026-12-05, no ruling at the cards pin).
     expect(s.runner.installed).toEqual(
       expect.arrayContaining(["st-1", "st-2", "st-3"]),
     );
     expect(s.runner.credits).toBe(0);
+  });
+});
+
+describe("Apex installs an event facedown (CR 8.1.4a, 1.2.1)", () => {
+  it("Apex's turn-begin install offers an event in the grip and installs it facedown: a facedown card has no type, and the card's text says to install it (CR 8.1.4a, 8.5.13a, 1.2.1 over 8.5.1, 3.7.1; decided 2026-12-05)", () => {
+    let s = runnerTurn(fresh(), 0);
+    setIdentity(s, "runner", "apex-invasive-predator");
+    toHand(s, "runner", "sure-gamble", "sg-1");
+    const r = evalEffect(
+      { state: s, sourceId: s.runner.identityId },
+      { op: "do", action: { kind: "install_from_grip_facedown" } },
+    );
+    expect(r.ok).toBe(true);
+    expect(optionIds(s)).toContain("apex-fd:sg-1");
+    s = chooseCard(s, "apex-fd:sg-1");
+    expect(s.cards["sg-1"]!.zone).toBe("runner:installed");
+    expect(s.cards["sg-1"]!.faceup).toBe(false);
+    expect(s.runner.installed).toContain("sg-1");
   });
 });
 
@@ -411,6 +431,19 @@ describe("install instead of breaching (CR 9.9.11a)", () => {
       "cards.es-1.zone": { to: "runner:installed" },
     });
     expect(s.runner.credits).toBe(0);
+  });
+
+  it("Eden Shard in a grip the Corp can see (revealed while the Runner is tagged): its question is open to the Corp (CR 10.2.3b)", () => {
+    let s = runnerTurn(fresh(), 0);
+    s.cards[s.corp.identityId]!.revealGripWhileRunnerTagged = true;
+    s.runner.tags = 1;
+    stackRd(s, [["hedge-fund", "hf-top"]]);
+    toHand(s, "runner", "eden-shard", "es-1");
+    s = must(s, { type: "basic_run", serverId: "rd" });
+    s = drive(s, (x) => Boolean(x.pendingChoice));
+    expect(optionIds(s)).toEqual(expect.arrayContaining(["breach", "install"]));
+    expect(engineIdView(s, "corp").pendingChoice).not.toBeNull();
+    expect(engineIdView(s, "spectator").pendingChoice).not.toBeNull();
   });
 
   it("Eden Shard: declining leaves it in the grip and R&D is breached (CR 9.9.11a)", () => {
@@ -524,6 +557,20 @@ describe("a Shard in the grip leaves no trace the Corp can see (CR 10.2.2a, 10.2
     });
     if (!played.ok) throw new Error(played.error);
     s = toSuccessChoice(played.state);
+    // Jailbreak's "if successful" ability and the grip's stand-in are
+    // pending together; the Runner orders them (CR 6.7.4, 9.2.8d). The
+    // stand-in is not named by the grip card it stands on (CR 10.2.2b).
+    const labels = (s.pendingChoice?.options ?? []).map((o) => o.label);
+    expect(labels).toEqual([
+      "Jailbreak",
+      "No card in the grip to install instead of breaching",
+    ]);
+    const ordered = applyAction(s, {
+      type: "choose_option",
+      optionId: s.pendingChoice!.options[0]!.id,
+    });
+    if (!ordered.ok) throw new Error(ordered.error);
+    s = ordered.state;
     expect(s.cards["drawn"]!.zone).toBe("runner:grip");
     expect(s.runner.hand).toContain("drawn");
     expect(optionIds(s)).toEqual(["breach"]);
@@ -549,6 +596,56 @@ describe("a Shard in the grip leaves no trace the Corp can see (CR 10.2.2a, 10.2
     expect(s.runner.installed).toContain("g-1");
     expect(s.runner.credits).toBe(credits);
     expect(s.cards["st"]!.namedServerId).toBeUndefined();
+  });
+
+  /** Choose the option labelled `label`, with applyAction alone. */
+  function chooseLabel(s: GameState, label: string): GameState {
+    const option = s.pendingChoice?.options.find((o) => o.label === label);
+    if (!option) throw new Error(`no option labelled ${label}`);
+    const result = applyAction(s, {
+      type: "choose_option",
+      optionId: option.id,
+    });
+    if (!result.ok) throw new Error(result.error);
+    return result.state;
+  }
+
+  it("Security Testing and Utopia Shard are pending together on a successful HQ run, and the Runner orders them: Security Testing first leaves the Shard nothing to replace (CR 9.2.8d, 9.9.11, 9.9.11a)", () => {
+    let s = runnerTurn(fresh(), 0);
+    emptyGrip(s);
+    installRunner(s, "security-testing", "st");
+    s.cards["st"]!.namedServerId = "hq";
+    toHand(s, "runner", "utopia-shard", "g-1");
+    s = toSuccessChoice(runFrom(s, "hq"));
+    expect(s.pendingChoice?.options.map((o) => o.label)).toEqual([
+      "Security Testing",
+      "Utopia Shard: install it instead of breaching",
+    ]);
+    s = chooseLabel(s, "Security Testing");
+    expect(s.runner.credits).toBe(2);
+    expect(s.cards["st"]!.namedServerId).toBeUndefined();
+    // The Shard finds the breach already replaced: no question.
+    expect(s.pendingChoice ?? null).toBeNull();
+    expect(s.cards["g-1"]!.zone).toBe("runner:grip");
+  });
+
+  it("Patron and Utopia Shard: the Shard first installs it instead of breaching, and Patron then has nothing to replace and draws nothing, its first time this turn spent (CR 9.2.8d, 9.9.11a)", () => {
+    let s = runnerTurn(fresh(), 0);
+    emptyGrip(s);
+    installRunner(s, "patron", "pa");
+    s.cards["pa"]!.namedServerId = "hq";
+    toHand(s, "runner", "utopia-shard", "g-1");
+    const stack = s.runner.deck.length;
+    s = toSuccessChoice(runFrom(s, "hq"));
+    s = chooseLabel(s, "Utopia Shard: install it instead of breaching");
+    expect(optionIds(s)).toEqual(["breach", "install"]);
+    s = chooseLabel(
+      s,
+      s.pendingChoice!.options.find((o) => o.id === "install")!.label,
+    );
+    expect(s.cards["g-1"]!.zone).toBe("runner:installed");
+    expect(s.runner.deck.length).toBe(stack);
+    expect(s.cards["pa"]!.namedServerId).toBeUndefined();
   });
 
   it("with an empty grip there can be no Shard, so the run is not paused for one (CR 10.2.3a)", () => {

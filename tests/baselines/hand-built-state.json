@@ -15,8 +15,7 @@
       "zoneList": 3
     },
     "tests/blanked/blanked-aesop-oberth-anson.test.ts": {
-      "zone": 1,
-      "zoneList": 9
+      "zoneList": 7
     },
     "tests/blanked/blanked-aiz-lampades.test.ts": {
       "zoneList": 6
@@ -227,8 +226,8 @@
     "tests/cr-examples/cr-examples-ch9.test.ts": {
       "run": 48,
       "runField": 4,
-      "zone": 9,
-      "zoneList": 199
+      "zone": 7,
+      "zoneList": 197
     },
     "tests/debug/invariants.test.ts": {
       "run": 1,
@@ -274,7 +273,7 @@
     "tests/effects/one-off-kind-outcomes.test.ts": {
       "run": 98,
       "runField": 2,
-      "zoneList": 573
+      "zoneList": 572
     },
     "tests/effects/swap/approach-swap-uninstall.test.ts": {
       "zoneList": 9
@@ -377,7 +376,7 @@
     "tests/packs/parhelion.test.ts": {
       "run": 13,
       "runField": 2,
-      "zoneList": 110
+      "zoneList": 109
     },
     "tests/packs/rebellion-without-rehearsal.test.ts": {
       "run": 1,

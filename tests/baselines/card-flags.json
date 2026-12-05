@@ -16,7 +16,7 @@
       "string": 13
     },
     "entries": 867,
-    "withKindBuildingReader": 52,
+    "withKindBuildingReader": 53,
     "unread": 14,
     "unset": 18
   },
@@ -143,7 +143,11 @@
       "draw_per_power_then_trash"
     ],
     "patronChooseServerDrawInsteadOfBreach": [
-      "choose_patron_server"
+      "choose_patron_server",
+      "resolve_breach_replacement"
+    ],
+    "personalWorkshop": [
+      "install_hosted_card_ignore_costs"
     ],
     "placeVirusCounterWhenInstalledCorpCardTrashed": [
       "add_virus_counter"
@@ -162,7 +166,8 @@
       "search_rd_non_agenda"
     ],
     "securityTesting": [
-      "gain_credits"
+      "gain_credits",
+      "resolve_breach_replacement"
     ],
     "sifrMayZeroEncounterIceStrengthOncePerTurn": [
       "gain_credits",
@@ -4337,7 +4342,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/install/firstInstallDiscount.ts#azJobConnectionOrHardwareInstallDiscount",
+          "site": "src/state/install/firstInstallDiscount.ts#firstJobConnectionOrHardwareDiscount",
           "kinds": []
         }
       ],
@@ -6917,10 +6922,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/corpInstallFromHqKinds.ts#applyCorpInstallFromHqKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
           "kinds": []
         },
@@ -7095,7 +7096,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/install/installRunner.ts#installSteps",
+          "site": "src/state/install/installRunner.ts#fromTrashStep",
           "kinds": []
         }
       ],
@@ -13736,6 +13737,10 @@
           "kinds": []
         },
         {
+          "site": "src/timing/breachReplacementOrder.ts#applyPatron",
+          "kinds": []
+        },
+        {
           "site": "src/timing/graph/runnerTurnSteps.ts#RUNNER_TURN_STEP_DEFS.onResolve",
           "kinds": [
             "choose_patron_server"
@@ -13743,11 +13748,14 @@
         },
         {
           "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve",
-          "kinds": []
+          "kinds": [
+            "resolve_breach_replacement"
+          ]
         }
       ],
       "kinds": [
-        "choose_patron_server"
+        "choose_patron_server",
+        "resolve_breach_replacement"
       ]
     },
     "persistent": {
@@ -13832,11 +13840,15 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
-          "kinds": []
+          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#markWorkshopInstalls",
+          "kinds": [
+            "install_hosted_card_ignore_costs"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "install_hosted_card_ignore_costs"
+      ]
     },
     "placeAdvancementOnAnotherOnAdvance": {
       "cardDef": "other",
@@ -17710,11 +17722,14 @@
         },
         {
           "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve",
-          "kinds": []
+          "kinds": [
+            "resolve_breach_replacement"
+          ]
         }
       ],
       "kinds": [
-        "gain_credits"
+        "gain_credits",
+        "resolve_breach_replacement"
       ]
     },
     "serverRootAssetTrashCostBonus": {
@@ -20857,6 +20872,14 @@
           "kinds": []
         },
         {
+          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#markWorkshopInstalls",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#noteStaticConditionNoEffect",
+          "kinds": []
+        },
+        {
           "site": "src/effects/install/runnerStackSearchInstall.ts#applyInstallFoundStackCard",
           "kinds": []
         },
@@ -21893,6 +21916,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installRunner.ts#fromTrashStep",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/installRunner.ts#installSteps",
           "kinds": []
         },
@@ -22241,11 +22268,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/triggers/storedTriggers.ts#resolveOnCorpDrawCardPendings",
+          "site": "src/state/triggers/storedTriggers.ts#pendingLabel",
           "kinds": []
         },
         {
-          "site": "src/state/triggers/storedTriggers.ts#resolvePendingInWindowOrder",
+          "site": "src/state/triggers/storedTriggers.ts#resolveOnCorpDrawCardPendings",
           "kinds": []
         },
         {
@@ -22406,6 +22433,10 @@
         },
         {
           "site": "src/state/visibility/seatVisibility.ts#openCardName",
+          "kinds": []
+        },
+        {
+          "site": "src/timing/breachReplacementOrder.ts#applyPatron",
           "kinds": []
         },
         {
@@ -23518,6 +23549,10 @@
         },
         {
           "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#markWorkshopInstalls",
           "kinds": []
         },
         {

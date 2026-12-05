@@ -1,6 +1,7 @@
 /**
- * Az McCaffrey: first job/connection resource or hardware install each turn
- * costs N¢ less.
+ * "The first job or connection resource or piece of hardware you install
+ * each turn costs N less to install" (Az McCaffrey and any card that
+ * declares `firstJobConnectionOrHardwareInstallDiscount`; CR 8.5.11).
  */
 
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -18,10 +19,12 @@ function isJobConnectionOrHardware(card: CardInstance): boolean {
 }
 
 /**
- * Discount amount from identity / installed cards if this is the first
- * matching install this turn; else 0.
+ * How much less `card` costs to install as the first job or connection
+ * resource or piece of hardware installed this turn: the largest such
+ * discount among the Runner's identity and installed cards, or 0 when
+ * `card` is not one or one was already installed this turn.
  */
-export function azJobConnectionOrHardwareInstallDiscount(
+export function firstJobConnectionOrHardwareDiscount(
   state: GameState,
   card: CardInstance,
 ): number {

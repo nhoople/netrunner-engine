@@ -657,12 +657,16 @@ export const drivers: Record<string, Driver> = {
       i < 6 && s.cards[corroder!]!.zone !== "runner:installed";
       i++
     ) {
+      // The optional trash before installing a program (CR 8.5.6c) names
+      // LLDS as a program to trash, not a prevention: the Runner trashes none.
+      const trashFirst = hasOption(s, "choose-cards-done");
       prevent ||=
         Boolean(s.pendingTrashPrevent) ||
         offered(s, "trigger_pending_trash_interrupt").length > 0 ||
         offered(s, "use_paid_ability", llds).length > 0 ||
-        hasOption(s, llds);
-      if (s.pendingChoice) s = pick(s, corroder!);
+        (!trashFirst && hasOption(s, llds));
+      if (s.pendingChoice)
+        s = pick(s, trashFirst ? "choose-cards-done" : corroder!);
       else s = drive(s, (x) => Boolean(x.pendingChoice) || atAction(x));
     }
     r.fact("legal(prevent)", prevent);

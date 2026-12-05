@@ -1226,7 +1226,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `resolve_back_channels` | `cardId: string` | 0 | engine |
 | `resolve_biased_reporting` | `cardType: "resource" \| "hardware" \| "program"` | 0 | engine |
 | `resolve_bioroid_subroutine` | — | 1 | card |
-| `resolve_breach_replacement` | `mode: "security_testing" \| "account_siphon" \| "showing_off_first" \| "security_testing_first"` | 0 | engine |
+| `resolve_breach_replacement` | `mode: "security_testing" \| "account_siphon" \| "showing_off_first" \| "patron" \| "security_testing_first"` | 0 | engine |
 | `resolve_burner` | `reveal: number`, `move: number` | 1 | card |
 | `resolve_contaminate` | `cardId: string` | 0 | engine |
 | `resolve_deep_dive` | `setAside?: number`, `initialAccess?: number` | 1 | card |

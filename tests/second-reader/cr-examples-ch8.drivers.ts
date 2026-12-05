@@ -115,7 +115,10 @@ export const drivers: Record<string, Driver> = {
     let s = take(b.s, "basic_install", corroder, (a) =>
       offers.some(asks) ? asks(a) : true,
     );
-    s = toAction(through(s, atAction, [harbinger, "trash", "done"]));
+    // The install waits at step 8.5.16c for Harbinger's interrupt window
+    // (CR 9.2.9): play on until it has closed.
+    const settled = (x: GameState) => atAction(x) && !x.pendingTrashPrevent;
+    s = drive(through(s, settled, [harbinger, "trash", "done"]), settled);
     r.snap("install", s);
   },
 

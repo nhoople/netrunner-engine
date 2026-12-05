@@ -28,13 +28,14 @@ import { fx } from "../../effects/ir/fx.js";
 import { startTrace } from "../turnAndActions/trace.js";
 import { memoryLimit, usedMemory } from "../turnAndActions/turn.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
+import { runnerInstallRefusal } from "../install/installRunner.js";
+import { hiddenGripCard } from "../access/gripInsteadOfBreach.js";
 import {
   HQ_RANDOM_CANDIDATE,
   eligibleForRandomAccess,
 } from "../access/candidateZones.js";
 import { pickRandomSubset } from "../rng.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
-import { unhostCard } from "../hostingAndTrash/host.js";
 import { uninstallCard } from "../uninstallAndPosition/uninstall.js";
 
 const noop = (side: Side) => fx.do({ kind: "gain_credits", side, amount: 0 });
@@ -44,12 +45,18 @@ function offer(
   sourceId: string,
   chooser: Side,
   options: Array<{ id: string; label: string }>,
+  shown: {
+    hiddenFromOpponent?: boolean;
+    optionCountHidden?: boolean;
+    prompt?: string;
+  } = {},
 ): boolean {
   if (state.pendingChoice || state.trace || state.psi || state.done)
     return false;
   openPendingChoose(state, {
     sourceId,
     chooser,
+    ...shown,
     options: options.map((option) => ({
       ...option,
       effect: noop(chooser),
@@ -489,32 +496,8 @@ export function onRunnerTurnBegan(state: GameState): void {
       { id: "decl:decline", label: "Decline" },
     ]);
   }
-  for (const id of [...state.runner.installed]) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const host = state.cards[id];
-    if (!host?.personalWorkshop) continue;
-    for (const hid of [...(host.hostedCardIds ?? [])]) {
-      const guest = state.cards[hid];
-      if (!guest) continue;
-      if ((guest.powerCounters ?? 0) > 0) {
-        guest.powerCounters = (guest.powerCounters ?? 0) - 1;
-        log(
-          state,
-          `${host.title} — remove 1 power from ${guest.title} → ${guest.powerCounters}.`,
-        );
-      }
-      if ((guest.powerCounters ?? 0) <= 0) {
-        unhostCard(state, guest.id);
-        state.runner.installed.push(hid);
-        guest.zone = "runner:installed";
-        guest.faceup = true;
-        log(
-          state,
-          `${guest.title} is installed from ${host.title}, ignoring costs.`,
-        );
-      }
-    }
-  }
+  // Personal Workshop's turn-begin removal is its own conditional ability
+  // (card IR), and its install a static condition (`markWorkshopInstalls`).
 }
 
 export function onCorpCardInstalledInRemote(state: GameState): void {
@@ -817,28 +800,50 @@ export function onProgramOrHardwareInstalled(
     installed.powerHosted = unused > 0;
     log(state, `${installed.title} — place ${unused} power (unused memory).`);
   }
-  // Bazaar: "Whenever you install a piece of hardware from your grip"
-  // (CR 1.2.1): not from the heap or the stack.
-  if (
-    installed.type === "hardware" &&
-    from === "runner:grip" &&
-    state.runner.hand.some((id) => state.cards[id]?.defId === installed.defId)
-  ) {
-    for (const id of state.runner.installed) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const bazaar = state.cards[id];
-      if (!bazaar?.onInstallHardwareFromGripMayInstallAnotherCopy) continue;
-      const copy = state.runner.hand.find(
-        (hid) => state.cards[hid]?.defId === installed.defId,
+  // Bazaar: "Whenever you install a piece of hardware from your grip, you
+  // may install another copy of that hardware from your grip (paying all
+  // costs)" (CR 1.2.1): not from the heap or the stack, and only a copy the
+  // procedure can install (CR 1.16.4b, 8.5.14).
+  if (installed.type === "hardware" && from === "runner:grip") {
+    const bazaar = state.runner.installed.find(
+      (id) =>
+        !abilitiesSuppressed(state, id) &&
+        state.cards[id]?.onInstallHardwareFromGripMayInstallAnotherCopy,
+    );
+    const copy = state.runner.hand.find(
+      (hid) =>
+        state.cards[hid]?.defId === installed.defId &&
+        !runnerInstallRefusal(state, hid, { kind: "installed" }),
+    );
+    // Asked whenever the grip holds a card the Corp or a spectator cannot
+    // see, copy or not, so the question does not tell them the grip holds
+    // one (CR 10.2.2a, 10.2.2b). A grip they can see is asked only when a
+    // copy can be installed.
+    const hidden = hiddenGripCard(state) !== undefined;
+    if (bazaar && (copy || hidden)) {
+      offer(
+        state,
+        bazaar,
+        "runner",
+        [
+          ...(copy
+            ? [
+                {
+                  id: `decl:bazaar:${copy}`,
+                  label: `Install another ${installed.title}`,
+                },
+              ]
+            : []),
+          { id: "decl:decline", label: "Decline" },
+        ],
+        hidden
+          ? {
+              hiddenFromOpponent: true,
+              optionCountHidden: true,
+              prompt: `${state.cards[bazaar]!.title}: you may install another copy of ${installed.title} from your grip.`,
+            }
+          : {},
       );
-      if (!copy) continue;
-      offer(state, id, "runner", [
-        {
-          id: `decl:bazaar:${copy}`,
-          label: `Install another ${installed.title}`,
-        },
-        { id: "decl:decline", label: "Decline" },
-      ]);
       return;
     }
   }

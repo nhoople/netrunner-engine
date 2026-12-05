@@ -280,8 +280,8 @@ export const AREA_RULES: readonly {
   {
     shape:
       /^REFUSED \w+ at runner\.takeAction: Insufficient credits for install cost\./,
-    area: "area 6",
-    why: "a Runner install offered without its cost",
+    area: "area 11",
+    why: "a Runner install offered without its cost: the legal-move list is area 11's (area 6 is done)",
   },
   {
     shape: /^REFUSED \w+ at run\.\w+: Ice is already rezzed\./,

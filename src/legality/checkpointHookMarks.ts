@@ -261,6 +261,7 @@ export function markInlineConditional(
       controller: m.controller,
       mandatory: m.mandatory,
       independentOfSource: m.independentOfSource,
+      ...(m.sourceHiddenFromOpponent ? { sourceHiddenFromOpponent: true } : {}),
       payload: {
         kind: "inline_conditional",
         effect: m.effect,

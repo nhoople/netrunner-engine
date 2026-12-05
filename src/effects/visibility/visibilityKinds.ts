@@ -3,6 +3,7 @@
  * cards faceup or facedown. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
+import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { catalogCardNames } from "./cardNames.js";
@@ -815,8 +816,12 @@ export function applyVisibilityKinds(
         return { ok: true };
       }
       lookAtCards(state, looked, sourceId);
+      // Only a program the install procedure allows is offered (CR 8.5.16,
+      // 1.16.4b).
       const programs = looked.filter(
-        (id) => state.cards[id]?.type === "program",
+        (id) =>
+          state.cards[id]?.type === "program" &&
+          runnerEffectCanInstall(state, id, { from: "stack", discount }),
       );
       const options: { id: string; label: string; effect: Effect }[] =
         programs.map((id) => ({
@@ -841,6 +846,9 @@ export function applyVisibilityKinds(
         sourceId,
         chooser: "runner",
         options,
+        // Only the Runner looked: how many programs were among the cards is
+        // hidden from the Corp until they are trashed (CR 10.2.2a).
+        optionCountHidden: true,
         logLine: `Frantic Coding — look at top ${looked.length}; ${programs.length} program(s).`,
       });
       return { ok: true };

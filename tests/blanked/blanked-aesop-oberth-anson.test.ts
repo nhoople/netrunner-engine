@@ -16,10 +16,11 @@ import {
   onCardAdvanced,
   onCorpCardInstalledInRemote,
   onIceRezzed,
-  onRunnerTurnBegan,
 } from "../../src/state/cardFlags/cardDeclarations.js";
 import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
 import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
+import { autoWalk } from "../../src/timing/machine.js";
+import { hostCard, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -30,26 +31,21 @@ beforeAll(() => {
 
 describe("blanked Aesop / Oberth / Anson (CR 9.12.1d)", () => {
   it("drops Personal Workshop power tick while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const pw = instantiateCard("personal-workshop", "pw-1", "runner:installed");
-    const guest = instantiateCard("ice-carver", "ic-1", "runner:installed");
-    guest.hostId = "pw-1";
-    guest.powerCounters = 2;
-    guest.zone = "hosted:pw-1";
-    pw.hostedCardIds = ["ic-1"];
-    s.cards["pw-1"] = pw;
-    s.cards["ic-1"] = guest;
-    s.runner.installed = ["pw-1"];
-
-    onRunnerTurnBegan(s);
-    expect(guest.powerCounters).toBe(1);
-
-    guest.powerCounters = 2;
-    suppressAbilities(s, pw.id);
-    expect(abilitiesSuppressed(s, "pw-1")).toBe(true);
-    onRunnerTurnBegan(s);
-    expect(guest.powerCounters).toBe(2);
+    const ticked = (blank: boolean): number => {
+      const s = createInitialState();
+      putCard(s, "personal-workshop", "runner:installed", { id: "pw-1" });
+      const guest = hostCard(s, "ice-carver", "pw-1", { id: "ic-1" });
+      guest.powerCounters = 2;
+      if (blank) suppressAbilities(s, "pw-1");
+      expect(abilitiesSuppressed(s, "pw-1")).toBe(blank);
+      // "When your turn begins" is a conditional ability (CR 9.3.7c).
+      s.activeSide = "runner";
+      s.timingKey = "runner.turnBegins";
+      autoWalk(s);
+      return s.cards["ic-1"]!.powerCounters ?? 0;
+    };
+    expect(ticked(false)).toBe(1);
+    expect(ticked(true)).toBe(2);
   });
 
   it("drops Oberth extra advancement while blanked", () => {

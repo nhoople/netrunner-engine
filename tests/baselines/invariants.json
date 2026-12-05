@@ -576,8 +576,7 @@
     },
     "CR examples, chapter 9 > resolves In the Groove on every install until the turn ends (CR 9.6.13b.ex1)": {
       "NO_ZONE": "area 16",
-      "RUNNER_CARD_REZZED": "area 16",
-      "ZONE_MISMATCH": "area 6"
+      "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 9 > resolves Market Research through 24/7 News Cycle only while the Runner is tagged (CR 9.6.14d.ex1)": {
       "RUNNER_CARD_REZZED": "area 16"
@@ -696,7 +695,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Always Be Running: breaks a subroutine on the encountered ice": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Amani Senai: successful Trace[X] adds an installed Runner card to the grip": {
@@ -708,7 +706,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Angel Arena: placing X counters costs X credits": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Apex: installs a grip card facedown": {
@@ -749,7 +746,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Bloo Moose: removing a heap card from the game gains 2 credits": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Bloodletter: may trash the top 2 cards of the stack instead of a program": {
@@ -775,7 +771,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Bug Out Bag: places X power counters, paying X credits": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Bug: may_pay_reveal_top pays 2¢ to reveal the Corp card just drawn": {
@@ -952,7 +947,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Grappling Hook: breaks all but one chosen subroutine": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Hades Fragment: adds an Archives card to the bottom of R&D": {
@@ -979,7 +973,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Hemorrhage: the Corp chooses which HQ card to trash": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Herald: may pay up to 2 credits to place that many advancements": {
@@ -1095,7 +1088,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Mammon: spending X places X power counters": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Marcus Batty: offers a subroutine on rezzed ice protecting this server": {
@@ -1108,7 +1100,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Maxwell James: derezzes a rezzed piece of ice protecting a remote": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Meteor Mining: may gain 7; with a doubly tagged Runner, may do 7 meat instead": {
@@ -1123,7 +1114,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Misdirection: spend X credits to remove X tags": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Moon Pool: RFGs self, trashes HQ, reveals facedown Archives into R&D, advances": {
@@ -1145,11 +1135,9 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Muertos Gang Member: the Corp chooses a rezzed card to derez": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Muertos Gang Member: when it leaves play, the Corp may rez a card ignoring cost": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Mumbad City Hall: offers an alliance from R&D to reveal and play/install": {
@@ -1210,11 +1198,9 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Panchatantra: the encountered ice gains a chosen subtype for the run": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Paperclip: spends X for +X strength then breaks up to X if it can interface": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Perfect Recall: reveals an HQ card and forbids steal/trash of that title this run": {
@@ -1258,7 +1244,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Puffer: may place a power counter on itself": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Push Your Luck: wrong even/odd guess pays twice the secret spend; Corp spends nothing": {
@@ -1269,7 +1254,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > RNG Key: names a number for the next card accessed this run": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Reclamation Order: adds only copies of the named card to HQ": {
@@ -1322,7 +1306,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Rubicon Switch: derezzes ice rezzed this turn for its printed rez cost": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > SSO Industries: advances ice by points on installed faceup agendas, not scored ones": {
@@ -1422,7 +1405,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Street Peddler: installs a hosted card at a 1-credit discount": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Success: advances a card equal to the forfeited agenda's advancement requirement": {
@@ -1436,7 +1418,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Tallie Perrault: the bad publicity and tag are optional": {
-      "NO_ZONE": "area 6",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > Targeted Marketing: can name a card that is not in the game yet": {
@@ -2614,9 +2595,7 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "parhelion > parhelion-harmonic-shipment-katorga > PH lose_credits_per_rezzed_subtype + add_from_heap_to_grip IR > adds sole heap card to grip; multi opens choice": {
-      "NO_ZONE": "area 16",
-      "RUNNER_CARD_REZZED": "area 16",
-      "ZONE_MISMATCH": "area 6"
+      "RUNNER_CARD_REZZED": "area 16"
     },
     "parhelion > parhelion-hendrik-nightmare > PH Mr. Hendrik > Corp may pay 2¢ for interactive core damage; Runner prevents by losing clicks": {
       "RUNNER_CARD_REZZED": "area 16"
@@ -3008,11 +2987,6 @@
     "CR optional — Plascrete meat prevent interrupt > meat damage opens interrupt PAW and Plascrete can prevent (not net)": {
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
-    }
-  },
-  "tests/state/damageAndPrevention/snare-tag-interrupt.test.ts": {
-    "CR C4 — Snare tag interrupt before damage (9.1.2a) > accepting tags then continues into net damage": {
-      "RUNNER_CARD_REZZED": "area 6"
     }
   },
   "tests/state/hostingAndTrash/who-trashes.test.ts": {

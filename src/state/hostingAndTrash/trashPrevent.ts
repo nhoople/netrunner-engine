@@ -209,6 +209,20 @@ export function triggerPendingTrashInterrupt(
   return { ok: true };
 }
 
+/**
+ * A mandatory trash interrupt (Harbinger: "turn it facedown instead") is
+ * pending and still relevant, so the Runner cannot pass the window by
+ * accepting the trash (CR 9.2.9f).
+ */
+export function mandatoryTrashInterruptPending(state: GameState): boolean {
+  const pending = state.pendingTrashPrevent;
+  return Boolean(
+    pending &&
+    pending.trashExpected !== false &&
+    (pending.pendingInterruptIds?.length ?? 0) > 0,
+  );
+}
+
 export function acceptPendingInstalledTrash(
   state: GameState,
   trashFn: (

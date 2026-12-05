@@ -318,7 +318,12 @@ function hiddenInstances(
   const out = new Set<string>();
   for (const instance of state.pendingAbilities) {
     if (instance.controller === viewer) continue;
-    if (hidden.face.has(instance.sourceId)) out.add(instance.id);
+    if (
+      hidden.face.has(instance.sourceId) ||
+      instance.sourceHiddenFromOpponent
+    ) {
+      out.add(instance.id);
+    }
   }
   return out;
 }

@@ -13,7 +13,6 @@ import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { onSuccessfulRunEnded } from "../../state/cardFlags/cardDeclarations.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { fireCorpIdentityFlippedSuccessfulHqOrRdRun } from "../../state/setupAndEnd/identityFlipHooks.js";
-import { evalEffect } from "../../effects/eval.js";
 import { runnerAbilityCarrierIds } from "../../state/setupAndEnd/additionalIdentities.js";
 import {
   stealthHostedCreditsAvailable,
@@ -30,6 +29,7 @@ import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   SHARD_SERVERS,
+  faceHiddenFromOpponent,
   gripInsteadOfBreachCards,
   hiddenGripCard,
 } from "../../state/access/gripInsteadOfBreach.js";
@@ -293,53 +293,6 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             checkpointAfterInstruction(s, "run.success");
           }
         }
-        // Security Testing: first successful run on named server → 2¢ instead of breach.
-        // Patron: first successful run on named server → draw N instead of breach.
-        if (s.run!.successful) {
-          for (const id of s.runner.installed) {
-            const card = s.cards[id];
-            if (
-              card.securityTesting &&
-              card.namedServerId === s.run!.attackedServerId
-            ) {
-              if (hasCompetingBreachReplacement(s)) {
-                s.run!.deferBreachReplacement = true;
-                break;
-              }
-              s.runner.credits += 2;
-              s.run!.skipBreach = true;
-              card.namedServerId = undefined;
-              log(
-                s,
-                `${card.title} — gain 2¢ instead of breaching ${s.run!.attackedServerId}.`,
-              );
-              break;
-            }
-            const drawN = card.patronChooseServerDrawInsteadOfBreach;
-            if (
-              typeof drawN === "number" &&
-              card.namedServerId === s.run!.attackedServerId
-            ) {
-              s.run!.skipBreach = true;
-              card.namedServerId = undefined;
-              log(
-                s,
-                `${card.title} — draw ${drawN} instead of breaching ${s.run!.attackedServerId}.`,
-              );
-              // The draw procedure, so draw limits and triggers apply
-              // (CR 8.4.2).
-              const drew = evalEffect(
-                { state: s, sourceId: id },
-                {
-                  op: "do",
-                  action: { kind: "draw", side: "runner", amount: drawN },
-                },
-              );
-              if (!drew.ok) log(s, `${card.title} — ${drew.error}`);
-              break;
-            }
-          }
-        }
         // Eden, Hades and Utopia Shard: "Whenever you make a successful run
         // on R&D (Archives, HQ), instead of breaching it, you may install
         // this resource from your grip, ignoring all costs." A conditional
@@ -423,6 +376,59 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             });
             checkpointAfterInstruction(s, "run.success");
             break;
+          }
+        }
+        // Security Testing ("gain 2¢") and Patron ("draw 2 cards"): the
+        // first successful run each turn on the chosen server, instead of
+        // breaching it. Pending in the run's success window, so the Runner
+        // orders them with a Shard or the run's own "if successful" effect;
+        // one that comes after the breach is replaced has nothing to
+        // replace (CR 9.9.11, 9.9.11a, 9.2.8d). Against Account Siphon or
+        // Showing Off the Runner chooses at the breach (CR 6.7.4c). Noted
+        // after Steve Cambridge's checkpoint, with the run's own "if
+        // successful", so they share a window.
+        if (s.run!.successful) {
+          const server = s.run!.attackedServerId;
+          for (const id of s.runner.installed) {
+            const card = s.cards[id];
+            if (card?.namedServerId !== server) continue;
+            if (card.securityTesting) {
+              if (hasCompetingBreachReplacement(s)) {
+                s.run!.deferBreachReplacement = true;
+                continue;
+              }
+              noteInlineConditional(s, {
+                cardId: id,
+                abilityKey: "security-testing-instead-of-breach",
+                controller: "runner",
+                mandatory: true,
+                effect: {
+                  op: "do",
+                  action: {
+                    kind: "resolve_breach_replacement",
+                    mode: "security_testing",
+                  },
+                },
+                logLine: `${card.title} becomes pending — first successful run on ${server} this turn (gain 2¢ instead of breaching).`,
+              });
+            } else if (
+              typeof card.patronChooseServerDrawInsteadOfBreach === "number"
+            ) {
+              noteInlineConditional(s, {
+                cardId: id,
+                abilityKey: "patron-instead-of-breach",
+                controller: "runner",
+                mandatory: true,
+                effect: {
+                  op: "do",
+                  action: {
+                    kind: "resolve_breach_replacement",
+                    mode: "patron",
+                  },
+                },
+                logLine: `${card.title} becomes pending — first successful run on ${server} this turn (draw instead of breaching).`,
+              });
+            }
           }
         }
         // onSuccessfulRun — note for 10.3.1a when actually successful.
@@ -591,10 +597,19 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             fxRun &&
             !(s.run!.deferBreachReplacement && accountSiphonReplacesBreach(s))
           ) {
-            const r = evalEffect({ state: s, sourceId: src }, fxRun);
-            if (!r.ok) {
-              log(s, `Run-source onSuccessfulRun failed: ${r.error}`);
-            }
+            // "If successful" is a conditional ability (CR 6.7.4): pending
+            // with the Runner's other successful-run abilities, which the
+            // Runner orders (CR 9.2.8d). It works from wherever its source
+            // went (a played event is in the heap, CR 6.7.4b).
+            noteInlineConditional(s, {
+              cardId: src,
+              abilityKey: "if-successful",
+              controller: "runner",
+              mandatory: true,
+              effect: fxRun,
+              logLine: `${s.cards[src]?.title ?? "The run"}'s "if successful" ability becomes pending (CR ${CR.ifSuccessful.number}).`,
+              independentOfSource: true,
+            });
           }
 
           if (standIn) {
@@ -615,6 +630,12 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               // (CR 10.2.2a).
               logLine: `A card in the grip becomes pending — successful run (may install it instead of breaching).`,
               independentOfSource: true,
+              // Hidden from the Corp and spectators even if the card leaves
+              // the grip before it resolves, so a stand-in is never named
+              // (CR 10.2.2a, 10.2.2b). A Shard they can see (a revealed
+              // grip) stays open (CR 10.2.3b).
+              sourceHiddenFromOpponent:
+                standIn || faceHiddenFromOpponent(s, id),
             });
           }
 

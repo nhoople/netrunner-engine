@@ -32,6 +32,9 @@ const WALK: Action["type"][] = [
   "finish_access",
   "finish_breach",
   "accept_installed_trash",
+  // Offered without the accept only for a mandatory interrupt that must
+  // resolve first (Harbinger, CR 9.2.9f).
+  "trigger_pending_trash_interrupt",
   "pass_window",
   "discard_to_hand_size",
 ];

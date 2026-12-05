@@ -825,6 +825,7 @@ export type TriggerPredicateMatch =
         effect: import("../../effects/ir/effect.js").Effect;
         logLine: string;
         independentOfSource?: boolean;
+        sourceHiddenFromOpponent?: boolean;
       }>;
     }
   | {

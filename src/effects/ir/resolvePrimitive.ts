@@ -131,6 +131,8 @@ export type ResolvePrimitive =
    * `account_siphon` applies Account Siphon and skips Security Testing.
    * `showing_off_first` keeps the breach expected, then Security Testing replaces it.
    * `security_testing_first` applies Security Testing, then Showing Off does not.
+   * `patron` applies Patron, the card `sourceId`, unless the breach was
+   * already replaced (CR 9.9.11a).
    */
   | {
       kind: "resolve_breach_replacement";
@@ -138,6 +140,7 @@ export type ResolvePrimitive =
         | "security_testing"
         | "account_siphon"
         | "showing_off_first"
+        | "patron"
         | "security_testing_first";
     }
   | { kind: "resolve_vamp"; spendAmount: number }

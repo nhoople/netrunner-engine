@@ -6,6 +6,7 @@ import { putCard, newRemote } from "../helpers/setup.js";
 import { answerBreachOnly } from "../../src/demo/passIdle.js";
 import { openAsChoice, identityZone } from "../rulings/rulings-helpers.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
+import { moveCard } from "../../src/state/zones.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -1666,9 +1667,18 @@ describe("CR examples, chapter 9", () => {
     );
     expect(placed).toBeLessThan(resolved);
     expect(s.log[resolved]).toContain(CR.staticConditionNoEffect.number);
+    // Once per timing structure step (CR 9.6.7d): in the turn-begin step,
+    // at the checkpoint after the counter is placed (CR 10.3.5), and once in
+    // the next step.
+    const once = s.log.flatMap((line, i) =>
+      line.includes("ability resolves once") ? [i] : [],
+    );
+    expect(once).toHaveLength(2);
     expect(
-      s.log.filter((line) => line.includes("ability resolves once")),
-    ).toHaveLength(1);
+      s.log
+        .slice(once[0], once[1])
+        .some((line) => line.includes("Priority window open")),
+    ).toBe(true);
     expect(s.cards["arch-1"]?.zone).toBe("server:hq:ice");
     expect(s.cards["arch-1"]?.rezzed).toBe(true);
     expect(s.servers.hq.ice).toContain("arch-1");
@@ -1746,7 +1756,7 @@ describe("CR examples, chapter 9", () => {
     s.cards["groove-1"] = groove;
     s.cards["opt-1"] = first;
     s.cards["opt-2"] = second;
-    s.runner.hand = ["groove-1"];
+    s.runner.hand = ["groove-1", "opt-1", "opt-2"];
     s.runner.deck = ["stack-1", "stack-2"];
     s.runner.clicks = 4;
     s.runner.credits = 1;
@@ -1754,13 +1764,12 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "runner.takeAction";
     const played = must(s, { type: "play_event", cardId: "groove-1" });
     expect(played.turn.remainderOfTurnOnInstallPrintedCostGte).toHaveLength(1);
-    first.zone = "runner:installed";
-    played.runner.installed.push("opt-1");
+    // Each copy is moved on the state the test goes on with (CR 4.1.1c).
+    moveCard(played, "opt-1", "runner:installed");
     noteProgramOrHardwareInstalled(played, "opt-1");
     const drew = must(played, { type: "choose_option", optionId: "draw" });
     expect(drew.runner.hand).toContain("stack-1");
-    second.zone = "runner:installed";
-    drew.runner.installed.push("opt-2");
+    moveCard(drew, "opt-2", "runner:installed");
     noteProgramOrHardwareInstalled(drew, "opt-2");
     const gained = must(drew, { type: "choose_option", optionId: "gain" });
     expect(gained.runner.credits).toBe(2);

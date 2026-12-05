@@ -1,4 +1,7 @@
-import { trashInterruptRelevant } from "../state/hostingAndTrash/trashPrevent.js";
+import {
+  mandatoryTrashInterruptPending,
+  trashInterruptRelevant,
+} from "../state/hostingAndTrash/trashPrevent.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import { runnerTrashCostForCard } from "../cards/stubs.js";
@@ -200,7 +203,10 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
 
   if (state.pendingTrashPrevent) {
     const pending = state.pendingTrashPrevent;
-    actions.push({ type: "accept_installed_trash" });
+    // No pass while a mandatory interrupt is still relevant (CR 9.2.9f).
+    if (!mandatoryTrashInterruptPending(state)) {
+      actions.push({ type: "accept_installed_trash" });
+    }
     if (pending.trashExpected !== false) {
       for (const id of pending.pendingInterruptIds ?? []) {
         actions.push({ type: "trigger_pending_trash_interrupt", cardId: id });

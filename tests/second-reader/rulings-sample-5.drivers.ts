@@ -899,7 +899,12 @@ export const drivers: Record<string, Driver> = {
         b.grip("jailbreak");
         stackOf(b, 5);
       },
-      { start: (s) => playRun(s, r.ids.get("Jailbreak")!, "rd") },
+      {
+        start: (s) => playRun(s, r.ids.get("Jailbreak")!, "rd"),
+        // Jailbreak's "if successful" ability first, of the two pending
+        // (CR 9.2.8d); then the breach.
+        answers: ["Jailbreak", "breach"],
+      },
     );
   },
 

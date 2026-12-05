@@ -210,9 +210,15 @@ describe("stored conditional triggers", () => {
       cardId: "sf-1",
       abilityId: "savoir-faire-install",
     });
-    const first = must(offered, {
+    const picked = must(offered, {
       type: "choose_option",
       optionId: "savoir-faire:ff-1",
+    });
+    // Savoir-faire is an installed program: the Runner may first trash it
+    // (CR 8.5.6c), and trashes none.
+    const first = must(picked, {
+      type: "choose_option",
+      optionId: "choose-cards-done",
     });
     expect(first.runner.installed).toContain("ff-1");
     const second = applyAction(first, {

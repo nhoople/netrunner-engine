@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is host.
  * The effect switch in eval.ts dispatches here.
  */
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -558,6 +559,9 @@ export function applyHostKinds(
             },
           },
         })),
+        // How many programs and hardware the grip holds is hidden from the
+        // Corp unless the grip is revealed (CR 10.2.2a, 10.2.3b).
+        optionCountHidden: !gripRevealed(state),
         logLine: `${source.title} — host a program or hardware from grip with power = install cost.`,
       });
       return { ok: true };
@@ -581,12 +585,9 @@ export function applyHostKinds(
         state,
         `${source.title} hosts ${card.title} with ${card.powerCounters} power (install cost).`,
       );
-      if ((card.powerCounters ?? 0) <= 0) {
-        return applyPrimitive(ctx, {
-          kind: "install_hosted_card_ignore_costs",
-          cardId: action.cardId,
-        });
-      }
+      // A card with no install cost has no power counters: Personal
+      // Workshop's static condition installs it at the next checkpoint
+      // (CR 9.6.7a).
       return { ok: true };
     }
 
