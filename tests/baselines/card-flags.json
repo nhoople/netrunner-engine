@@ -11608,7 +11608,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve",
+          "site": "src/state/access/gripInsteadOfBreach.ts#gripInsteadOfBreachCards",
           "kinds": []
         }
       ],
@@ -11627,7 +11627,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve",
+          "site": "src/state/access/gripInsteadOfBreach.ts#gripInsteadOfBreachCards",
           "kinds": []
         }
       ],
@@ -11646,7 +11646,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve",
+          "site": "src/state/access/gripInsteadOfBreach.ts#gripInsteadOfBreachCards",
           "kinds": []
         }
       ],

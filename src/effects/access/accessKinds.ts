@@ -36,6 +36,10 @@ import { armNestedBreachIfPending } from "../../state/access/access.js";
 import { shuffleInPlace, random } from "../../state/rng.js";
 import { fireOnAgendaAccessedOrScored } from "../../state/triggers/miscConditionalHooks.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
+import {
+  faceHiddenFromOpponent,
+  gripInsteadOfBreachCards,
+} from "../../state/access/gripInsteadOfBreach.js";
 import { installRunnerCardEffect } from "../install/runnerInstallFromGripKinds.js";
 import { applyRunnerInstalledTrashKinds } from "../hostingAndTrash/runnerInstalledTrashKinds.js";
 
@@ -1301,16 +1305,20 @@ export function applyAccessKinds(
       // may install this resource from your grip, ignoring all costs." The
       // Runner may breach instead (CR 9.6.9); a breach another replacement
       // already took leaves nothing to replace (CR 9.9.11a).
-      if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
+      // The card is in the grip: the log line does not name it (CR 10.2.2a).
+      if (breachAlreadyReplaced(state, sourceId, "A card in the grip"))
+        return { ok: true };
       if (!state.run) return { ok: true };
       const spec = { from: "grip" as const, ignoreCosts: "all" as const };
       // Until it is installed the card is in the grip, so no log line
       // names it (CR 10.2.2a); the choice is hidden from the Corp too
-      // (choiceHiddenFrom).
-      if (!runnerEffectCanInstall(state, sourceId, spec)) {
-        log(state, `A card in the grip cannot be installed; breach as usual.`);
-        return { ok: true };
-      }
+      // (choiceHiddenFrom). The Runner is asked even when no Shard can be
+      // installed (another grip card stands in for it), so the Corp cannot
+      // tell from the pause whether the grip holds one (CR 10.2.2b).
+      const canInstall =
+        gripInsteadOfBreachCards(state, state.run.attackedServerId).includes(
+          sourceId,
+        ) && runnerEffectCanInstall(state, sourceId, spec);
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -1320,19 +1328,26 @@ export function applyAccessKinds(
             label: `Breach ${serverLabel(state.run.attackedServerId)}`,
             effect: fx.gainCredits("runner", 0),
           },
-          {
-            id: "install",
-            label: `Install ${source?.title ?? "it"} from grip, ignoring all costs, instead of breaching`,
-            effect: {
-              op: "seq",
-              effects: [
-                fx.do({ kind: "set_skip_breach" }),
-                installRunnerCardEffect(sourceId, spec),
-              ],
-            },
-          },
+          ...(canInstall
+            ? [
+                {
+                  id: "install",
+                  label: `Install ${source?.title ?? "it"} from grip, ignoring all costs, instead of breaching`,
+                  effect: {
+                    op: "seq" as const,
+                    effects: [
+                      fx.do({ kind: "set_skip_breach" }),
+                      installRunnerCardEffect(sourceId, spec),
+                    ],
+                  },
+                },
+              ]
+            : []),
         ],
         logLine: `The Runner may install a card from the grip instead of breaching.`,
+        // One option or two: how many is hidden too while the card is
+        // (CR 10.2.2a); a revealed Shard's choice is open (CR 10.2.3a).
+        optionCountHidden: faceHiddenFromOpponent(state, sourceId),
       });
       return { ok: true };
     }

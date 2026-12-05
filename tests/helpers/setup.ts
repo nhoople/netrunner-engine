@@ -43,6 +43,7 @@ import {
   eligibleForRandomAccess,
 } from "../../src/state/access/candidateZones.js";
 import { setRng } from "../../src/state/rng.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 
 export interface PutCardOptions {
   /** The new card's id. Defaults to `<defId>-<n>`, the first one not taken. */
@@ -238,6 +239,7 @@ export function playToRunnerAction(s: GameState): GameState {
         `playToRunnerAction: a choice opened at ${s.timingKey} (${s.pendingChoice.options.map((o) => o.id).join(", ")})`,
       );
     }
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     if (s.activeSide === "runner" && find(legal, "basic_run")) return s;
     const next =
@@ -269,6 +271,7 @@ export function playRunToEnd(
     if (s.pendingChoice) {
       throw new Error(`playRunToEnd: a choice opened at ${s.timingKey}`);
     }
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
       find(legal, "access_card") ??
@@ -354,6 +357,7 @@ export function startRunAt(
     (options.step === undefined || state.timingKey === options.step);
   const seen: string[] = [];
   for (let step = 0; step < 200; step++) {
+    s = answerBreachOnly(s);
     if (!s.run) {
       throw new Error(
         `startRunAt: the run ended before ${phase}/${position} (stops: ${seen.join(" → ")})`,

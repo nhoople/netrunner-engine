@@ -42,6 +42,7 @@ import {
   expectStateDelta,
   snapshot,
 } from "../effects/kind-coverage.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -77,6 +78,7 @@ function paidOn(s: GameState, cardId: string) {
 function passUntilRunEnds(s: GameState): GameState {
   for (let i = 0; i < 60 && s.run; i++) {
     if (s.pendingChoice) throw new Error(`choice: ${optionIds(s).join(", ")}`);
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
       legal.find((a) => a.type === "continue_run") ??
@@ -100,6 +102,7 @@ function driveRun(
       s = choose(s, answer(s) ?? optionIds(s)[0]!);
       continue;
     }
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
       legal.find((a) => a.type === "continue_run") ??
@@ -119,6 +122,7 @@ function driveRunEnd(s: GameState): GameState {
       s = choose(s, optionIds(s)[0]!);
       continue;
     }
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
       legal.find((a) => a.type === "jack_out") ??
@@ -135,6 +139,7 @@ function driveRunEnd(s: GameState): GameState {
 /** Play the opening passively until a choice opens. */
 function playToChoice(s: GameState): GameState {
   for (let i = 0; i < 200 && !s.pendingChoice; i++) {
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
       legal.find((a) => a.type === "keep_starting_hand") ??
@@ -186,7 +191,7 @@ function optionIds(s: GameState): string[] {
 function act(s: GameState, action: Action): GameState {
   const r = applyAction(s, action);
   if (!r.ok) throw new Error(`${action.type}: ${r.error}`);
-  return r.state;
+  return answerBreachOnly(r.state);
 }
 
 function choose(s: GameState, optionId: string): GameState {
@@ -369,6 +374,7 @@ describe("Engolo and Laamb (CR 9.1.6b, 9.3.6g, 9.10.1)", () => {
     expect(optionIds(t)).toContain(skip);
     t = choose(t, skip);
     for (let i = 0; i < 40 && t.run && !t.pendingChoice; i++) {
+      t = answerBreachOnly(t);
       const legal = legalActions(t);
       t = act(
         t,
@@ -718,6 +724,7 @@ describe("Kasi String (CR 9.6.5c)", () => {
         t = choose(t, optionIds(t)[0]!);
         continue;
       }
+      t = answerBreachOnly(t);
       const legal = legalActions(t);
       t = act(
         t,
@@ -1008,6 +1015,7 @@ describe("GPI Net Tap (CR 1.2.1)", () => {
           );
         continue;
       }
+      t = answerBreachOnly(t);
       const legal = legalActions(t);
       const next =
         legal.find((a) => a.type === "accept_expose") ??
@@ -1085,6 +1093,7 @@ describe("Offers that share a step (CR 9.6.4b)", () => {
     t = act(t, paidOn(t, ch.id)[0]!);
     t = choose(t, "run:hq");
     for (let i = 0; i < 20 && !t.pendingChoice; i++) {
+      t = answerBreachOnly(t);
       const legal = legalActions(t);
       t = act(
         t,

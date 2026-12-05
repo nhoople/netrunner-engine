@@ -34,6 +34,7 @@ import {
   playout,
   type Format,
 } from "../playout/harness.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -67,6 +68,7 @@ function accessingPad(): GameState {
   s = must(s, { type: "basic_run", serverId: "hq" });
   for (let i = 0; i < 60; i++) {
     if (s.run?.accessingCardId === "pad") return s;
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
       legal.find(
