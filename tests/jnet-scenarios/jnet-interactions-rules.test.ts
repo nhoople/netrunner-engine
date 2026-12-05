@@ -121,6 +121,9 @@ describe("uniqueness on a host (CR 10.3.1d)", () => {
     s = runnerInstall(s, "Scheherazade");
     const sch = card(s, "Scheherazade").id;
     s = runnerInstall(s, "Hivemind", sch);
+    // Scheherazade's credit and Hivemind's counter are both pending: the
+    // Runner orders them (CR 9.2.8d).
+    s = choose(s, "Scheherazade");
     const first = card(s, "Hivemind", 1).id;
     expect(hostedOn(s, sch)).toEqual([first]);
     s = runnerInstall(s, "Hivemind");

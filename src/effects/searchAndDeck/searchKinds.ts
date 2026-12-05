@@ -13,11 +13,11 @@ import {
 } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
+import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import {
-  memoryLimit,
-  usedMemory,
-  effectiveMemoryCost,
-} from "../../state/turnAndActions/turn.js";
+  installLabel,
+  installRunnerCardEffect,
+} from "../install/runnerInstallFromGripKinds.js";
 import { enterSetAside } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import {
@@ -201,15 +201,10 @@ export function applySearchKinds(
         state,
         `Search stack — reveal ${state.cards[id]!.title} and add it to the grip.`,
       );
+      // Hostage: "You may install that connection (paying its install
+      // cost)": offered when the install procedure can install it.
       const card = state.cards[id]!;
-      const cost = gripInstallCostAfterDiscount(state, card, 0);
-      const canInstall =
-        ["program", "hardware", "resource"].includes(card.type) &&
-        !(card.installOnIce || (card.subtypes ?? []).includes("trojan")) &&
-        (card.type !== "program" ||
-          usedMemory(state) + effectiveMemoryCost(state, id) <=
-            memoryLimit(state)) &&
-        creditsAvailableForInstall(state, "runner") >= cost;
+      const spec = { from: "grip" as const };
       const options: Array<{ id: string; label: string; effect: Effect }> = [
         {
           id: "decline-install",
@@ -220,18 +215,11 @@ export function applySearchKinds(
           },
         },
       ];
-      if (canInstall) {
+      if (runnerEffectCanInstall(state, id, spec)) {
         options.unshift({
           id: `install:${id}`,
-          label: `Install ${card.title} for ${cost}¢`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "install_grip_card",
-              cardId: id,
-              discount: 0,
-            },
-          },
+          label: installLabel(state, id, spec),
+          effect: installRunnerCardEffect(id, spec),
         });
       }
       openPendingChoose(state, {

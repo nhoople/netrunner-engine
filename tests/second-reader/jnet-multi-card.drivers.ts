@@ -104,7 +104,7 @@ function masterwork(r: Report, order: string[]): void {
   s = go(
     run(s, "rd"),
     atIce,
-    [boomerang!, ...order, `chosen-ice:${tree}`, "class-act-bottom"],
+    [boomerang!, ...order, `chosen-ice:${tree}`, "class-act-bottom", "decline"],
     spy,
   );
   r.fact("runner.stack", s.runner.deck.length, "install");

@@ -253,14 +253,11 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     chooseBreakerSubtype(state, pending.sourceId, subtype);
     return ok(state);
   }
-  if (optionId.startsWith("chosen-ice:")) {
-    const iceId = optionId.slice("chosen-ice:".length);
-    if (!iceId || !pending.options.some((option) => option.id === optionId)) {
-      return fail("Choose an installed piece of ice.", [CR.runnerBasicInstall]);
-    }
-    state.pendingChoice = null;
-    chooseInstalledIce(state, pending.sourceId, iceId);
-    return ok(state);
+  if (
+    optionId.startsWith("chosen-ice:") &&
+    !pending.options.some((option) => option.id === optionId)
+  ) {
+    return fail("Choose an installed piece of ice.", [CR.runnerBasicInstall]);
   }
   if (optionId.startsWith("restrict:")) {
     if (!pending.options.some((option) => option.id === optionId)) {
@@ -682,6 +679,11 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     // The whole when-scored ability, its requirements checked as it
     // resolves (CR 9.6.14d; state/turnAndActions/whenScored.ts).
     fireOnScore(state, agendaId);
+  } else if (optionId.startsWith("chosen-ice:")) {
+    // "When you install this, choose a piece of ice" (Boomerang). The
+    // install may be one instruction of an ability or of a run step that
+    // paused on this choice: the rest resumes below, as after any option.
+    chooseInstalledIce(state, sourceId, optionId.slice("chosen-ice:".length));
   } else {
     const r = evalEffect(
       {

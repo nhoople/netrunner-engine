@@ -1011,15 +1011,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 188,
-      "step": 25,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "choose_option at runner.actionPaw: Hayley install — insufficient credits.",
-      "area": "area 6"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 189,
       "step": 28,
       "code": "REFUSED",

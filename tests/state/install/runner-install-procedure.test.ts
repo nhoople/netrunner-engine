@@ -310,6 +310,9 @@ describe("the card as it lands (CR 8.5.16e)", () => {
       host: null,
       newServer: false,
       cost: 2,
+      // The zone it came from, for "from your grip" and "from your heap"
+      // conditions (Bazaar, Exile, Autoscripter).
+      from: "runner:grip",
     });
   });
 

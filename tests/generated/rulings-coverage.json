@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 218,
-    "filed": 51,
+    "tested": 219,
+    "filed": 50,
     "unreachable": 6,
     "uncited": 0
   },
@@ -41,8 +41,8 @@
     {
       "type": "program",
       "rulings": 29,
-      "tested": 22,
-      "filed": 7,
+      "tested": 23,
+      "filed": 6,
       "uncited": 0
     },
     {
@@ -206,7 +206,7 @@
       "rulings-program.test.ts › Cezve: the run is in progress when Masterwork's run-begin install resolves, so Cezve's credits pay for it (ruling 1; filed, area 15, CR 6.9.1c: Cezve's credits are not counted for the run-begin install)"
     ],
     "cezve#2": [
-      "rulings-program.test.ts › Cezve: a card is trashed to make room before its install cost is paid, so Cezve's credits cannot pay for MKUltra installed over it (ruling 2; filed, area 6, CR 8.5.6c: MKUltra's heap install over full memory offers no trash)"
+      "rulings-program.test.ts › Cezve: a card is trashed to make room before its install cost is paid, so Cezve's credits cannot pay for MKUltra installed over it (ruling 2; CR 8.5.6c, 8.5.16c)"
     ],
     "chastushka#1": [
       "rulings-event.test.ts › Chastushka: the Corp chooses its HQ cards without looking at R&D, then all are trashed at once, R&D's facedown (ruling 1)"
@@ -908,7 +908,6 @@
     "carnivore#4",
     "carpe-diem#3",
     "cezve#1",
-    "cezve#2",
     "conduit#1",
     "conduit#2",
     "cookbook#1",

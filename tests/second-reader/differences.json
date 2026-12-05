@@ -2165,56 +2165,6 @@
   },
   {
     "batch": "jnet-multi-card",
-    "case": "masterwork-overinstall-boomerang-complex-case#a",
-    "observations": [
-      {
-        "key": "use::legal(use)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "use::zone(Boomerang)",
-        "expected": "heap",
-        "engine": "rig"
-      },
-      {
-        "key": "use::runner.heap",
-        "expected": 2,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "note": "Boomerang says to choose a piece of ice when it is installed. Masterwork's install goes through installGripCardDiscounted (src/effects/install/runnerInstall.ts), which never opens the choice a normal install opens, so the new Boomerang has no chosen ice and cannot be used on Tree Line. With no choice pending the Runner is offered no order between the two abilities, so both orders play the same way. Already filed.",
-    "area": "area 6"
-  },
-  {
-    "batch": "jnet-multi-card",
-    "case": "masterwork-overinstall-boomerang-complex-case#b",
-    "observations": [
-      {
-        "key": "use::legal(use)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "use::zone(Boomerang)",
-        "expected": "heap",
-        "engine": "rig"
-      },
-      {
-        "key": "use::runner.heap",
-        "expected": 2,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "note": "Same root as masterwork-overinstall-boomerang-complex-case#a. Boomerang says to choose a piece of ice when it is installed. Masterwork's install goes through installGripCardDiscounted (src/effects/install/runnerInstall.ts), which never opens the choice a normal install opens, so the new Boomerang has no chosen ice and cannot be used on Tree Line. With no choice pending the Runner is offered no order between the two abilities, so both orders play the same way. Already filed.",
-    "area": "area 6"
-  },
-  {
-    "batch": "jnet-multi-card",
     "case": "maxx-annicam-buffer-drive-one-card-in-stack",
     "observations": [
       {

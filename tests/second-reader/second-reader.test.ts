@@ -122,6 +122,10 @@ const WRITTEN_TITLES: Record<string, string> = {
     "Ruling psych-mike#1: Psych Mike pays for each R&D access, the same Hedge Fund through Shiro and then the run's breach",
   "zahya-sadeghi-versatile-smuggler#1":
     "Ruling zahya-sadeghi-versatile-smuggler#1: Zahya Sadeghi counts each access of the run, Shiro's breach of R&D included",
+  "masterwork-overinstall-boomerang-complex-case#a":
+    "Scenario masterwork-overinstall-boomerang-complex-case#a: Boomerang's ability resolves first, choosing Tree Line, then Masterwork's draw with The Class Act, and the new Boomerang breaks Tree Line's subroutine",
+  "masterwork-overinstall-boomerang-complex-case#b":
+    "Scenario masterwork-overinstall-boomerang-complex-case#b: Masterwork's draw with The Class Act resolves first, then Boomerang's ability, choosing Tree Line, and the new Boomerang breaks Tree Line's subroutine",
   "tao-salonga-telepresence-magician#1":
     "Ruling tao-salonga-telepresence-magician#1: Tāo Salonga swaps Shiro to HQ during its breach of R&D, so the run goes on to HQ and breaches it",
 };

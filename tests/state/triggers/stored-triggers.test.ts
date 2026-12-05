@@ -195,7 +195,9 @@ describe("stored conditional triggers", () => {
   it("uses Savoir-faire's paid ability only once each turn", () => {
     const s = createInitialState();
     const savoir = instantiateCard("savoir-faire", "sf-1", "runner:installed");
-    const prog = instantiateCard("bug", "ff-1", "runner:grip");
+    // Not Bug: Bug can only be installed after a successful run on HQ, so
+    // Savoir-faire cannot install it here (CR 1.2.1).
+    const prog = instantiateCard("corroder", "ff-1", "runner:grip");
     s.cards["sf-1"] = savoir;
     s.cards["ff-1"] = prog;
     s.runner.installed = ["sf-1"];

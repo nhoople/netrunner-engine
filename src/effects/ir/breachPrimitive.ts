@@ -41,7 +41,11 @@ export type BreachPrimitive =
   | { kind: "breach_reduce_access_remainder_of_run"; amount?: number }
   /** Kampala Ascendent (ka) */
   | { kind: "may_breach_instead_diversion_funds_ka" }
-  | { kind: "may_breach_instead_eden_shard" }
+  /**
+   * Eden, Hades and Utopia Shard: instead of breaching, the Runner may
+   * install this card from the grip, ignoring all costs.
+   */
+  | { kind: "may_install_instead_of_breach" }
   | {
       kind: "breach_server_during_encounter";
       server: "hq" | "rd" | "archives";

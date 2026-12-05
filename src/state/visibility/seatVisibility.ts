@@ -435,6 +435,15 @@ export function choiceHiddenFrom(
   ) {
     return true;
   }
+  // An ability that works from the grip or HQ (Eden Shard): seeing its
+  // owner asked would tell the viewer the card is there (CR 10.2.2a).
+  if (
+    hidden.face.has(choice.sourceId) &&
+    (state.runner.hand.includes(choice.sourceId) ||
+      state.corp.hand.includes(choice.sourceId))
+  ) {
+    return true;
+  }
   const instances = hiddenInstances(state, viewer, hidden);
   return choice.options.some((option) => names(option.effect, instances));
 }

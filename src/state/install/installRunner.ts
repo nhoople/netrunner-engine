@@ -29,8 +29,14 @@
  *
  * Nothing is trashed or paid for an install that cannot happen (CR 1.16.1,
  * 8.5.14): every check runs before the card moves, the ones after step c on
- * a copy with the programs trashed. Effect installs from the grip, the
- * heap and the stack are routed here by slices 6b and 6c.
+ * a copy with the programs trashed. Effect installs from the grip and the
+ * heap come here through `effects/install/runnerEffectInstall.ts` (slice
+ * 6b); the stack and search installs are routed by slice 6c.
+ *
+ * A card installed facedown (Apex, Reboot, Hunting Grounds) has no
+ * characteristics: no install cost, no memory cost, no "install only"
+ * text, and no abilities, so nothing happens as it is installed
+ * (CR 8.1.4a). It goes in the rig.
  */
 import { cloneState, log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -41,7 +47,10 @@ import { creditsAvailableForInstall } from "../keywordsAndCredits/runnerCredits.
 import { payInstallCost } from "../keywordsAndCredits/costs.js";
 import { fireOnInstall } from "../triggers/cardLifecycleHooks.js";
 import { noteVirusProgramInstalled } from "./virusInstall.js";
-import { installBlockReason } from "../cardFlags/staticFlags.js";
+import {
+  installBlockReason,
+  installBlockedForEveryCard,
+} from "../cardFlags/staticFlags.js";
 import {
   daemonInstallDiscount,
   hostLimitReason,
@@ -70,7 +79,10 @@ import type { GameState } from "../types/game.js";
 import type { RuleCite } from "../types/restrictions.js";
 import type { ZoneId } from "../types/shared.js";
 import { CR } from "../../timing/labels.js";
-import { fireOnInstallWithoutSpendingCredits } from "../triggers/miscConditionalHooks.js";
+import {
+  fireOnInstallProgramFromHeap,
+  fireOnInstallWithoutSpendingCredits,
+} from "../triggers/miscConditionalHooks.js";
 import { resolveRunnerInstallCostDelta } from "../continuous/continuousCosts.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
@@ -86,7 +98,7 @@ import {
 } from "./playArea.js";
 
 /** Where the card is installed from. */
-type RunnerInstallSource = "grip" | "heap" | "stack";
+export type RunnerInstallSource = "grip" | "heap" | "stack";
 
 const SOURCE_ZONES: Readonly<Record<RunnerInstallSource, ZoneId>> = {
   grip: "runner:grip",
@@ -124,6 +136,16 @@ export interface RunnerInstallOptions {
   trashFirstIds?: readonly string[];
   /** X in the install cost, once chosen (CR 8.5.11b). */
   installCostX?: number;
+  /** Installed facedown (CR 8.1.4): no cost, no memory, no abilities. */
+  facedown?: boolean;
+  /**
+   * The ability's own text names the host (CR 1.2.1): Muse installs a
+   * trojan "on a piece of ice" and any other program on itself; London
+   * Library installs a program on itself. The host need not list what it
+   * can host (CR 1.13.6a), and a program that does not install only on ice
+   * may go on ice.
+   */
+  hostNamedByAbility?: boolean;
 }
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -408,6 +430,7 @@ function costToPay(
   options: RunnerInstallOptions,
 ): number {
   const mode = options.costMode ?? "pay";
+  if (options.facedown) return 0;
   if (mode === "ignore" || mode === "ignore_all") return 0;
   let cost = card.installCostX
     ? (options.installCostX ?? 0)
@@ -421,6 +444,20 @@ function costToPay(
   }
   if (typeof mode === "object") cost = Math.max(0, cost - mode.discount);
   return cost;
+}
+
+/**
+ * The install cost the Runner would pay for `cardId` at `destination` with
+ * `options` (CR 8.5.11), for a choice's label. Changes nothing.
+ */
+export function runnerInstallCostToPay(
+  state: GameState,
+  cardId: string,
+  destination: InstallDestination,
+  options: RunnerInstallOptions = {},
+): number {
+  const card = state.cards[cardId];
+  return card ? costToPay(state, card, destination, options) : 0;
 }
 
 /** What `planInstall` found: the install can go ahead. */
@@ -441,9 +478,13 @@ export function runnerInstallTrashCandidates(
   destination: InstallDestination,
 ): string[] {
   const chain = new Set(hostChain(state, hostIdOf(destination)));
+  // A facedown card has no card type, so it is not a program (CR 8.1.4a).
   return state.runner.installed.filter(
     (id) =>
-      id !== cardId && !chain.has(id) && state.cards[id]?.type === "program",
+      id !== cardId &&
+      !chain.has(id) &&
+      state.cards[id]?.type === "program" &&
+      state.cards[id]?.faceup !== false,
   );
 }
 
@@ -535,7 +576,9 @@ function planInstall(
   if (!card || card.side !== "runner") {
     return refuse("Card not a Runner card.", [CR.runnerBasicInstall]);
   }
-  if (!installableType(card)) {
+  // A facedown card has no card type (CR 8.1.4a): any Runner card can be
+  // installed facedown when an ability says so (Apex).
+  if (!options.facedown && !installableType(card)) {
     return refuse("Only programs, hardware and resources are installed.", [
       CR.installing,
     ]);
@@ -545,9 +588,29 @@ function planInstall(
       CR.runnerBasicInstall,
     ]);
   }
-  // "Cannot install" wins over any instruction to install (CR 1.2.2).
-  const blocked = installBlockReason(state, card);
+  // "Cannot install" wins over any instruction to install (CR 1.2.2). A
+  // card installed facedown has no characteristics (CR 8.1.4a): only a
+  // restriction on every card applies to it, so no refusal tells the Corp
+  // what the hidden card is (CR 10.2.2a).
+  const blocked = options.facedown
+    ? installBlockedForEveryCard(state, card.side)
+    : installBlockReason(state, card);
   if (blocked) return refuse(blocked, [CR.cannotPrecedence]);
+  if (options.facedown) {
+    // No text applies to a facedown card (CR 8.1.4a); it goes in the rig.
+    if (destination.kind !== "installed") {
+      return refuse("A card installed facedown goes in the rig.", [
+        CR.installDestination,
+      ]);
+    }
+    if ((options.trashFirstIds ?? []).length > 0) {
+      return refuse(
+        "Only installed programs are trashed before installing a program.",
+        [CR.installTrashProgramsForMemory],
+      );
+    }
+    return { ok: true, plan: { card, hostId: null, trashFirst: [] } };
+  }
   // "Install only if ..." (CR 1.2.1).
   if (
     card.installRequiresSuccessfulCentralRunThisTurn &&
@@ -585,7 +648,7 @@ function planInstall(
       break;
     case "host_ice": {
       const ice = state.cards[destination.iceId];
-      if (!installsOnlyOnIce(card)) {
+      if (!installsOnlyOnIce(card) && !options.hostNamedByAbility) {
         // Only a card whose text allows it is installed onto ice; a
         // trojan such as Ika hosts itself there by its own ability
         // (CR 1.13.6, Ika ruling 1).
@@ -624,7 +687,11 @@ function planInstall(
           CR.hostViaInstall,
         ]);
       }
-      const refused = runnerHostRefusal(state, host, card);
+      const refused = options.hostNamedByAbility
+        ? host.id === card.id
+          ? `${card.title} cannot host itself.`
+          : null
+        : runnerHostRefusal(state, host, card);
       if (refused) return refuse(refused, [CR.hostViaInstall]);
       hostId = host.id;
       break;
@@ -676,6 +743,7 @@ function refusalAfterTrash(
   options: RunnerInstallOptions,
 ): ApplyResult | null {
   const now = state.cards[card.id] ?? card;
+  if (options.facedown) return null;
   if (!fitsInMemory(state, now, destination)) {
     return fail(
       `Not enough memory to install ${now.title}: trash programs first.`,
@@ -752,8 +820,9 @@ function installSteps(
     if (refused) return refused;
   }
 
-  // Step 8.5.16a: into the play area, faceup (CR 8.5.4).
-  if (!placeInPlayArea(state, cardId, true)) {
+  // Step 8.5.16a: into the play area, faceup (CR 8.5.4), or facedown
+  // when an ability installs it facedown (CR 8.1.4).
+  if (!placeInPlayArea(state, cardId, !options.facedown)) {
     return fail(`${card.title} cannot leave where it is.`, [
       CR.installPlayArea,
     ]);
@@ -766,6 +835,7 @@ function installSteps(
   // Step 8.5.16d. X is chosen as the cost is paid (CR 8.5.11b).
   if (
     card.installCostX &&
+    !options.facedown &&
     options.installCostX === undefined &&
     (options.costMode ?? "pay") === "pay"
   ) {
@@ -817,6 +887,7 @@ function finishInstall(
 ): ApplyResult {
   const cardId = card.id;
   const cost = costToPay(state, card, destination, options);
+  if (options.facedown) return finishFacedown(state, card, options);
   if (card.installCostX) card.installCostXPaid = options.installCostX ?? 0;
   payInstallCost(state, "runner", cost, card);
 
@@ -829,7 +900,7 @@ function finishInstall(
   if (hostId) hostCard(state, cardId, hostId, { installed: true });
   cardBecameNewObject(state, cardId);
   if (card.type === "program" || card.type === "hardware") {
-    onProgramOrHardwareInstalled(state, cardId);
+    onProgramOrHardwareInstalled(state, cardId, sourceZoneOf(options));
   }
   // Recurring credits are placed as it is installed (CR 1.10.5b).
   if ((card.recurringCreditsMax ?? 0) > 0) {
@@ -883,10 +954,48 @@ function finishInstall(
     host: hostId,
     newServer: false,
     cost,
+    from: sourceZoneOf(options),
   });
 
   // Step 8.5.16f.
-  afterInstalled(state, card, host, cost);
+  afterInstalled(state, card, host, cost, options);
+  return { ok: true, state };
+}
+
+/** The zone named by the install's source. */
+function sourceZoneOf(options: RunnerInstallOptions): ZoneId {
+  return SOURCE_ZONES[options.source ?? "grip"];
+}
+
+/**
+ * Steps 8.5.16d–e for a card installed facedown: it has no install cost
+ * and no abilities, so nothing happens as it is installed (CR 8.1.4a,
+ * 8.1.4e). The cost step still closes with its checkpoint (CR 8.5.11c).
+ * Which card it is stays hidden from the Corp (CR 10.2.2a).
+ */
+function finishFacedown(
+  state: GameState,
+  card: CardInstance,
+  options: RunnerInstallOptions,
+): ApplyResult {
+  const cardId = card.id;
+  payInstallCost(state, "runner", 0);
+  moveCard(state, cardId, "runner:installed");
+  landedFromPlayArea(state, cardId);
+  card.faceup = false;
+  card.rezzed = false;
+  cardBecameNewObject(state, cardId);
+  noteInstalledThisTurn(state, cardId);
+  log(state, `Runner installs a card facedown (CR ${CR.installing.number}).`);
+  recordEvent(state, {
+    kind: "install_card",
+    card: cardId,
+    server: null,
+    host: null,
+    newServer: false,
+    cost: 0,
+    from: sourceZoneOf(options),
+  });
   return { ok: true, state };
 }
 
@@ -896,6 +1005,7 @@ function afterInstalled(
   card: CardInstance,
   host: CardInstance | undefined,
   cost: number,
+  options: RunnerInstallOptions,
 ): void {
   const cardId = card.id;
   if (host && host.hostsConnectionResources) {
@@ -942,10 +1052,29 @@ function afterInstalled(
     });
   }
   if (card.type === "program" && host) {
+    // Scheherazade: "Whenever you install a program on Scheherazade, gain
+    // 1[credit]." A conditional ability: it becomes pending at the next
+    // checkpoint and gains through the credit procedure (CR 9.6.2).
     const bonus = host.gainCreditsWhenRunnerHostsProgramOnSelf ?? 0;
-    if (bonus > 0) {
-      state.runner.credits += bonus;
-      log(state, `${host.title} — gain ${bonus}¢ for hosting ${card.title}.`);
+    if (bonus > 0 && !abilitiesSuppressed(state, host.id)) {
+      noteInlineConditional(state, {
+        cardId: host.id,
+        abilityKey: `gain-credits-on-hosted-program-install:${cardId}`,
+        controller: "runner",
+        mandatory: true,
+        effect: {
+          op: "do",
+          action: { kind: "gain_credits", side: "runner", amount: bonus },
+        },
+        logLine: `${host.title} becomes pending — ${card.title} installed on it (gain ${bonus}¢).`,
+      });
+    }
+  }
+  if (card.type === "program" && options.source === "heap") {
+    // Exile: "Whenever you install a program from your heap, draw 1 card."
+    const identity = state.cards[state.runner.identityId];
+    if (identity?.onInstallProgramFromHeap) {
+      fireOnInstallProgramFromHeap(state, identity.id);
     }
   }
   fireOnInstall(state, cardId);

@@ -1,0 +1,434 @@
+/**
+ * Runner installs made by card abilities from the grip and the heap
+ * (slice 6b of the CR audit's area 6). Every one goes through the Runner
+ * install procedure, `installRunnerCard` (CR 8.5.16), through the
+ * `install_runner_card` kind (src/effects/install/runnerEffectInstall.ts):
+ * the card waits in the play area (CR 8.5.16a), the Runner declares where it
+ * goes (CR 8.5.16b), trashes programs to make room (CR 8.5.16c, 8.5.6c),
+ * then pays (CR 8.5.16d). An offer to install asks the same procedure, so a
+ * card is offered exactly when its install would go ahead (CR 8.5.14,
+ * 1.16.4b).
+ *
+ * Option ids: `choose-card:<id>` picks a program to trash first,
+ * `choose-cards-done` stops picking, `install-onto:<rig|iceId|hostId>`
+ * declares the destination.
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+import {
+  assertCardsPinnedTag,
+  assertPinnedTag,
+  cardsDataPresent,
+  crDataPresent,
+  evalEffect,
+} from "../../../src/index.js";
+import type { GameState } from "../../../src/index.js";
+import { engineIdView } from "../../helpers/seatView.js";
+import { putCard } from "../../helpers/setup.js";
+import { onProgramOrHardwareInstalled } from "../../../src/state/cardFlags/cardDeclarations.js";
+import {
+  coversKind,
+  expectStateDelta,
+  snapshot,
+} from "../../effects/kind-coverage.js";
+import {
+  drive,
+  fresh,
+  installIce,
+  installRunner,
+  must,
+  optionIds,
+  pick,
+  runnerTurn,
+  setIdentity,
+  stackRd,
+  toHand,
+  walkThrough,
+} from "../../rulings/rulings-helpers.js";
+
+beforeAll(() => {
+  if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
+  if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
+  assertPinnedTag("v26.03");
+  assertCardsPinnedTag("v1.148.5");
+});
+
+/** A card in the heap. */
+function toHeap(s: GameState, defId: string, id: string): void {
+  putCard(s, defId, "runner:heap", { id });
+}
+
+/** A card on top of the stack. */
+function toStack(s: GameState, defId: string, id: string): void {
+  putCard(s, defId, "runner:stack", { id, index: 0 });
+}
+
+/**
+ * Choose the card to install when the ability asks which: with one card it
+ * can install, it is not asked.
+ */
+function chooseCard(s: GameState, optionId: string): GameState {
+  return optionIds(s).includes(optionId) ? pick(s, optionId) : s;
+}
+
+/** The Runner's paid ability window, where Clone Chip is used. */
+function paidWindow(s: GameState): GameState {
+  s.timingKey = "runner.actionPaw";
+  return s;
+}
+
+/** Trash `ids` first, from the open pick (CR 8.5.16c). */
+function trashFirst(s: GameState, ids: string[]): GameState {
+  for (const id of ids) s = pick(s, `choose-card:${id}`);
+  if (optionIds(s).includes("choose-cards-done"))
+    s = pick(s, "choose-cards-done");
+  return s;
+}
+
+/** The Runner's turn, memory for one program, Corroder using it. */
+function memoryFull(credits: number): GameState {
+  const s = runnerTurn(fresh(), credits);
+  s.runner.memoryLimit = 1;
+  installRunner(s, "corroder", "cor-1");
+  return s;
+}
+
+describe("an install from the grip by an ability (CR 8.5.16)", () => {
+  it("Rigging Up: a program that needs room waits in the play area while the Runner trashes an installed program, then is installed paying 3 less (CR 8.5.16a, 8.5.16c, 8.5.6c, 8.5.11)", () => {
+    let s = memoryFull(5);
+    toHand(s, "runner", "gordian-blade", "gb-1");
+    toHand(s, "runner", "rigging-up", "ru-1");
+    s = must(s, { type: "play_event", cardId: "ru-1" });
+    const credits = s.runner.credits;
+    coversKind("install_runner_card");
+    s = chooseCard(s, "install-gb-1");
+    // Step c: the program waits in the play area, and the Runner is asked
+    // which programs to trash before anything is paid.
+    expect(s.cards["gb-1"]!.zone).toBe("runner:play-area");
+    expect(optionIds(s)).toContain("choose-card:cor-1");
+    expect(s.runner.credits).toBe(credits);
+    const before = snapshot(s);
+    s = trashFirst(s, ["cor-1"]);
+    expectStateDelta(before, s, {
+      "cards.gb-1.zone": { to: "runner:installed" },
+      "cards.cor-1.zone": { to: "runner:heap" },
+      // Gordian Blade costs 4, 3 less.
+      "runner.credits": -1,
+    });
+  });
+
+  it("Rigging Up: a pick that frees too little memory is asked again (CR 3.9.3b)", () => {
+    let s = runnerTurn(fresh(), 5);
+    s.runner.memoryLimit = 3;
+    installRunner(s, "corroder", "cor-1");
+    installRunner(s, "gordian-blade", "big-1").memoryCost = 2;
+    toHand(s, "runner", "gordian-blade", "gb-1");
+    s.cards["gb-1"]!.memoryCost = 2;
+    toHand(s, "runner", "rigging-up", "ru-1");
+    s = chooseCard(
+      must(s, { type: "play_event", cardId: "ru-1" }),
+      "install-gb-1",
+    );
+    // Corroder alone frees 1 of the 2 needed.
+    s = trashFirst(s, ["cor-1"]);
+    expect(s.cards["gb-1"]!.zone).toBe("runner:play-area");
+    expect(optionIds(s)).toContain("choose-card:big-1");
+    s = trashFirst(s, ["big-1"]);
+    expect(s.cards["gb-1"]!.zone).toBe("runner:installed");
+  });
+
+  it("Rigging Up: a facedown card is not a program, so it uses no memory and is not offered to trash (CR 8.1.4a)", () => {
+    // Memory for one program, Corroder in it, and a facedown card.
+    let s = memoryFull(5);
+    installRunner(s, "corroder", "fd-1").faceup = false;
+    toHand(s, "runner", "gordian-blade", "gb-1");
+    toHand(s, "runner", "rigging-up", "ru-1");
+    s = chooseCard(
+      must(s, { type: "play_event", cardId: "ru-1" }),
+      "install-gb-1",
+    );
+    expect(optionIds(s)).toContain("choose-card:cor-1");
+    expect(optionIds(s)).not.toContain("choose-card:fd-1");
+    s = trashFirst(s, ["cor-1"]);
+    expect(s.cards["gb-1"]!.zone).toBe("runner:installed");
+    expect(s.cards["fd-1"]!.zone).toBe("runner:installed");
+  });
+
+  it("Rigging Up does not offer a program that can never fit, even after trashing every installed program (CR 8.5.14, 8.5.6c)", () => {
+    let s = runnerTurn(fresh(), 5);
+    s.runner.memoryLimit = 0;
+    toHand(s, "runner", "gordian-blade", "gb-1");
+    toHand(s, "runner", "rigging-up", "ru-1");
+    s = must(s, { type: "play_event", cardId: "ru-1" });
+    expect(optionIds(s)).not.toContain("install-gb-1");
+    expect(s.runner.hand).toContain("gb-1");
+  });
+
+  it("The Artist installs a trojan from the grip on a piece of ice the Runner declares, never in the rig (CR 1.13.6c, 8.5.16b)", () => {
+    let s = runnerTurn(fresh(), 5);
+    installIce(s, "ice-wall", "iw-hq", "hq");
+    installIce(s, "ice-wall", "iw-rd", "rd");
+    installRunner(s, "the-artist", "ta-1");
+    toHand(s, "runner", "botulus", "bo-1");
+    // A click ability is an action (CR 5.2.1).
+    s = must(s, {
+      type: "use_paid_ability",
+      cardId: "ta-1",
+      abilityId: "the-artist-install",
+    });
+    s = chooseCard(s, "install-bo-1");
+    const destinations = optionIds(s);
+    expect(destinations).toEqual(
+      expect.arrayContaining(["install-onto:iw-hq", "install-onto:iw-rd"]),
+    );
+    expect(destinations).not.toContain("install-onto:rig");
+    expect(s.cards["bo-1"]!.zone).toBe("runner:play-area");
+    const before = snapshot(s);
+    s = pick(s, "install-onto:iw-rd");
+    expectStateDelta(before, s, {
+      "cards.bo-1.hostId": { to: "iw-rd" },
+      // Botulus costs 2, 1 less.
+      "runner.credits": -1,
+    });
+  });
+});
+
+describe("the destination an ability's install declares (CR 8.5.16b)", () => {
+  it("Mass Install: the Runner chooses the rig or Dhegdheer for the next program, each named with what it costs there (CR 8.5.16b, 8.5.5)", () => {
+    let s = runnerTurn(fresh(), 5);
+    installRunner(s, "dhegdheer", "dh-1");
+    toHand(s, "runner", "corroder", "co-1");
+    // Mass Install is resolving in the play area (CR 8.6.7a).
+    putCard(s, "mass-install", "runner:play-area", { id: "mi-1" });
+    const started = evalEffect(
+      { state: s, sourceId: "mi-1" },
+      {
+        op: "do",
+        action: {
+          kind: "install_up_to_n_programs_from_grip_discount",
+          remaining: 1,
+          discount: 0,
+        },
+      },
+    );
+    if (!started.ok) throw new Error(started.error);
+    s = pick(s, "monolith:co-1");
+    const labels = Object.fromEntries(
+      (s.pendingChoice?.options ?? []).map((o) => [o.id, o.label]),
+    );
+    // Corroder costs 2; Dhegdheer lowers it by 1.
+    expect(labels["install-onto:rig"]).toBe("In the rig (2¢)");
+    expect(labels["install-onto:dh-1"]).toBe("On Dhegdheer (1¢)");
+    s = pick(s, "install-onto:dh-1");
+    expect(s.cards["co-1"]!.hostId).toBe("dh-1");
+    expect(s.runner.credits).toBe(4);
+  });
+});
+
+describe("credits that pay for an install (CR 1.16.4b, 8.5.16d)", () => {
+  /** Topan with Cyberfeeder's recurring credit, no credits in the pool. */
+  function topan(defId: string, id: string): GameState {
+    const s = runnerTurn(fresh(), 0);
+    setIdentity(s, "runner", "topan-ormas-leader");
+    installRunner(s, "cyberfeeder", "cf-1").recurringCredits = 1;
+    toHand(s, "runner", defId, id);
+    toHand(s, "runner", "sure-gamble", "sg-1");
+    return must(s, {
+      type: "use_paid_ability",
+      cardId: s.runner.identityId,
+      abilityId: "topan-install",
+    });
+  }
+
+  it("Topan installs a virus program that Cyberfeeder's credit pays for: Medium costs 3, 2 less (CR 1.16.4b)", () => {
+    const s = drive(
+      chooseCard(topan("medium", "md-1"), "install-md-1"),
+      (x) => !x.pendingChoice,
+    );
+    expect(s.runner.installed).toContain("md-1");
+    expect(s.cards["cf-1"]!.recurringCredits ?? 0).toBe(0);
+  });
+
+  it("Topan with Bug Out Bag: X may go as high as the credits plus the 2 less (CR 8.5.11b)", () => {
+    const s = chooseCard(topan("bug-out-bag", "bob-1"), "install-bob-1");
+    expect(optionIds(s)).toContain("install-cost-x:2");
+    expect(optionIds(s)).not.toContain("install-cost-x:3");
+  });
+
+  // "When you install that card, suffer 1 meat damage" refers to the
+  // install: with nothing installed there is no damage. The pool dropping
+  // while the Runner picks the program to trash stands in for a trashed
+  // program's credits leaving with it (Cezve, ruling 2).
+  it("Topan: when the install does not happen after the trash pick, the Runner suffers no meat damage (CR 8.5.14, 1.2.1)", () => {
+    const board = (poolAfterPick: number): GameState => {
+      let s = runnerTurn(fresh(), 1);
+      s.runner.memoryLimit = 1;
+      installRunner(s, "corroder", "cor-1");
+      setIdentity(s, "runner", "topan-ormas-leader");
+      toHand(s, "runner", "medium", "md-1");
+      toHand(s, "runner", "sure-gamble", "sg-1");
+      s = chooseCard(
+        must(s, {
+          type: "use_paid_ability",
+          cardId: s.runner.identityId,
+          abilityId: "topan-install",
+        }),
+        "install-md-1",
+      );
+      expect(optionIds(s)).toContain("choose-card:cor-1");
+      s.runner.credits = poolAfterPick;
+      return drive(trashFirst(s, ["cor-1"]), (x) => !x.pendingChoice);
+    };
+    // Control: Medium costs 3, 2 less; the 1 credit pays, and the damage
+    // trashes Sure Gamble.
+    const control = board(1);
+    expect(control.runner.installed).toContain("md-1");
+    expect(control.runner.discardPile).toContain("sg-1");
+    const s = board(0);
+    expect(s.runner.installed).not.toContain("md-1");
+    expect(s.runner.hand).toContain("md-1");
+    expect(s.runner.hand).toContain("sg-1");
+  });
+
+  it("Topan does not offer a program Cyberfeeder's credit cannot pay for: Gordian Blade is not a virus (CR 1.16.4b, 8.5.14)", () => {
+    const s = topan("gordian-blade", "gb-1");
+    expect(optionIds(s)).not.toContain("install-gb-1");
+    expect(s.runner.installed).not.toContain("gb-1");
+  });
+});
+
+describe("an install from the heap by an ability (CR 8.5.16)", () => {
+  it("Clone Chip installs a program from the heap that needs room, trashing an installed program first, and Exile draws for it (CR 8.5.6c, 8.5.16c, 9.6.2)", () => {
+    let s = memoryFull(5);
+    setIdentity(s, "runner", "exile-streethawk");
+    toStack(s, "sure-gamble", "sg-1");
+    toHeap(s, "gordian-blade", "gb-1");
+    installRunner(s, "clone-chip", "cc-1");
+    s = must(paidWindow(s), {
+      type: "use_paid_ability",
+      cardId: "cc-1",
+      abilityId: "clone-chip-install",
+    });
+    s = chooseCard(s, "install:gb-1");
+    expect(s.cards["gb-1"]!.zone).toBe("runner:play-area");
+    const before = snapshot(s);
+    s = trashFirst(s, ["cor-1"]);
+    s = drive(s, (x) => !x.pendingChoice && x.runner.hand.includes("sg-1"));
+    expectStateDelta(before, s, {
+      "cards.gb-1.zone": { to: "runner:installed" },
+      "cards.cor-1.zone": { to: "runner:heap" },
+      "runner.credits": -4,
+    });
+    // Exile: "Whenever you install a program from your heap, draw 1 card."
+    expect(s.runner.hand).toContain("sg-1");
+  });
+
+  it("Clone Chip offers only the heap programs the Runner can pay for (CR 1.16.4b, 8.5.14)", () => {
+    let s = runnerTurn(fresh(), 2);
+    toHeap(s, "gordian-blade", "gb-1");
+    toHeap(s, "corroder", "cor-2");
+    installRunner(s, "clone-chip", "cc-1");
+    s = must(paidWindow(s), {
+      type: "use_paid_ability",
+      cardId: "cc-1",
+      abilityId: "clone-chip-install",
+    });
+    // Gordian Blade costs 4: only Corroder is offered, and with one card
+    // to choose it is installed.
+    expect(optionIds(s)).not.toContain("install:gb-1");
+    s = chooseCard(s, "install:cor-2");
+    expect(s.runner.installed).toContain("cor-2");
+    expect(s.runner.discardPile).toContain("gb-1");
+  });
+});
+
+describe("a facedown install by an ability (CR 8.1.4)", () => {
+  it("Hunting Grounds installs the top 3 cards of the stack facedown, paying nothing, one at a time (CR 8.1.4, 8.5.5)", () => {
+    let s = runnerTurn(fresh(), 0);
+    toStack(s, "gordian-blade", "st-3");
+    toStack(s, "sure-gamble", "st-2");
+    toStack(s, "corroder", "st-1");
+    installRunner(s, "hunting-grounds", "hg-1");
+    s = must(paidWindow(s), {
+      type: "use_paid_ability",
+      cardId: "hg-1",
+      abilityId: "hunting-grounds-install",
+    });
+    for (const id of ["st-1", "st-2", "st-3"]) {
+      const card = s.cards[id]!;
+      expect(card.zone).toBe("runner:installed");
+      expect(card.faceup).toBe(false);
+      expect(card.rezzed).toBe(false);
+    }
+    // An event installs facedown too: a facedown card has no type (CR 8.1.4).
+    expect(s.runner.installed).toEqual(
+      expect.arrayContaining(["st-1", "st-2", "st-3"]),
+    );
+    expect(s.runner.credits).toBe(0);
+  });
+});
+
+describe("a facedown install meets no restriction that reads the card (CR 8.1.4a)", () => {
+  it("Hunting Grounds under Apex installs a non-virtual resource facedown: Apex's restriction reads a card that has no characteristics (CR 8.1.4a)", () => {
+    let s = runnerTurn(fresh(), 0);
+    setIdentity(s, "runner", "apex-invasive-predator");
+    toStack(s, "liberated-account", "la-1");
+    installRunner(s, "hunting-grounds", "hg-1");
+    s = must(paidWindow(s), {
+      type: "use_paid_ability",
+      cardId: "hg-1",
+      abilityId: "hunting-grounds-install",
+    });
+    expect(s.cards["la-1"]!.zone).toBe("runner:installed");
+    expect(s.cards["la-1"]!.faceup).toBe(false);
+  });
+});
+
+describe("install instead of breaching (CR 9.9.11a)", () => {
+  /** A successful run on R&D with Eden Shard in the grip. */
+  function edenRun(): GameState {
+    let s = runnerTurn(fresh(), 0);
+    stackRd(s, [["hedge-fund", "hf-top"]]);
+    toHand(s, "runner", "eden-shard", "es-1");
+    s = must(s, { type: "basic_run", serverId: "rd" });
+    return drive(s, (x) => Boolean(x.pendingChoice));
+  }
+
+  it("Eden Shard: the Runner may install it from the grip, ignoring all costs, instead of breaching R&D (CR 9.9.11a, 1.16.5c)", () => {
+    let s = edenRun();
+    expect(optionIds(s)).toEqual(expect.arrayContaining(["breach", "install"]));
+    // The Corp and a spectator are not shown the choice: it would tell them
+    // the card is in the grip (CR 10.2.2a).
+    expect(engineIdView(s, "runner").pendingChoice).not.toBeNull();
+    expect(engineIdView(s, "corp").pendingChoice).toBeNull();
+    expect(engineIdView(s, "spectator").pendingChoice).toBeNull();
+    coversKind("may_install_instead_of_breach");
+    const before = snapshot(s);
+    s = pick(s, "install");
+    expectStateDelta(before, s, {
+      "cards.es-1.zone": { to: "runner:installed" },
+    });
+    expect(s.runner.credits).toBe(0);
+  });
+
+  it("Eden Shard: declining leaves it in the grip and R&D is breached (CR 9.9.11a)", () => {
+    const declined = walkThrough(pick(edenRun(), "breach"));
+    expect(declined.state.runner.hand).toContain("es-1");
+    expect(declined.accessed).toContain("hf-top");
+    // Installed instead, R&D is not breached and nothing is accessed.
+    const installed = walkThrough(pick(edenRun(), "install"));
+    expect(installed.accessed).toEqual([]);
+  });
+});
+
+describe("abilities that care where the card came from (CR 1.2.1)", () => {
+  it("Bazaar offers another copy only for hardware installed from the grip, not from the heap", () => {
+    const s = runnerTurn(fresh(), 10);
+    installRunner(s, "bazaar", "baz-1");
+    installRunner(s, "desperado", "d-1");
+    toHand(s, "runner", "desperado", "d-2");
+    onProgramOrHardwareInstalled(s, "d-1", "runner:heap");
+    expect(s.pendingChoice).toBeNull();
+    onProgramOrHardwareInstalled(s, "d-1", "runner:grip");
+    expect(s.pendingChoice?.sourceId).toBe("baz-1");
+  });
+});

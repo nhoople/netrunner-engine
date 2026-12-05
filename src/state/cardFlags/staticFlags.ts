@@ -225,21 +225,36 @@ export function corpStartsWithBadPublicity(state: GameState): void {
   log(state, `${identity!.title} — Corp starts with ${n} bad publicity.`);
 }
 
+/**
+ * A restriction on installing any card of `side`, whatever the card is: the
+ * one check a Runner card installed facedown meets, as it is installed with
+ * no characteristics (CR 8.1.4a, 1.2.2).
+ */
+export function installBlockedForEveryCard(
+  state: GameState,
+  side: CardInstance["side"],
+): string | null {
+  // Signal Jamming: "Cards cannot be installed until the end of the run",
+  // either side's.
+  if (state.run?.forbidInstallsUntilRunEnd) {
+    return "Cards cannot be installed until the end of the run (Signal Jamming).";
+  }
+  // Jua: "they cannot install cards for the remainder of the turn".
+  if (side === "runner" && state.turn.runnerCannotInstallThisTurn) {
+    return "The Runner cannot install cards for the remainder of the turn (Jua).";
+  }
+  return null;
+}
+
 export function installBlockReason(
   state: GameState,
   card: CardInstance,
   serverId?: ServerId,
 ): string | null {
   // "Cannot install" wins over any instruction to install (CR 1.2.2), so
-  // every install path reads it here. Signal Jamming: "Cards cannot be
-  // installed until the end of the run", either side's.
-  if (state.run?.forbidInstallsUntilRunEnd) {
-    return "Cards cannot be installed until the end of the run (Signal Jamming).";
-  }
-  // Jua: "they cannot install cards for the remainder of the turn".
-  if (card.side === "runner" && state.turn.runnerCannotInstallThisTurn) {
-    return "The Runner cannot install cards for the remainder of the turn (Jua).";
-  }
+  // every install path reads it here.
+  const everyCard = installBlockedForEveryCard(state, card.side);
+  if (everyCard) return everyCard;
   // Apex-class: identity continuous restriction (CR 9.12.1d when blanked).
   const runnerId = state.cards[state.runner.identityId];
   if (

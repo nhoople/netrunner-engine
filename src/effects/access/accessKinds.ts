@@ -35,7 +35,8 @@ import { breachAlreadyReplaced } from "../../state/access/breachAlreadyReplaced.
 import { armNestedBreachIfPending } from "../../state/access/access.js";
 import { shuffleInPlace, random } from "../../state/rng.js";
 import { fireOnAgendaAccessedOrScored } from "../../state/triggers/miscConditionalHooks.js";
-import { applyRunnerInstallFromGripKinds } from "../install/runnerInstallFromGripKinds.js";
+import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
+import { installRunnerCardEffect } from "../install/runnerInstallFromGripKinds.js";
 import { applyRunnerInstalledTrashKinds } from "../hostingAndTrash/runnerInstalledTrashKinds.js";
 
 type PrimResult =
@@ -568,25 +569,25 @@ export function applyAccessKinds(
     case "breach_instead_code_siphon": {
       // "Search your stack for 1 program. Install it, paying 3[credit] less
       // for each piece of ice protecting R&D, and then take 1 tag." Only a
-      // program the Runner can pay for can be found (CR 8.7.2b); the search
+      // program that can be installed can be found (CR 8.7.2b); the search
       // may find nothing (CR 8.7.2e); the stack is shuffled once the search
-      // is complete, before the install (CR 8.7.3). The install itself is
-      // inline (area 6).
-      const discount = (state.servers.rd?.ice.length ?? 0) * 3;
+      // is complete, before the install (CR 8.7.3). The install is the
+      // Runner install procedure (CR 8.5.16).
+      const spec = {
+        from: "stack" as const,
+        discount: (state.servers.rd?.ice.length ?? 0) * 3,
+      };
       if (!action.cardIds) {
         if (state.run) state.run.skipBreach = true;
         return evalEffect(
           ctx,
           chooseCards({
             chooser: "runner",
-            candidates: state.runner.deck.filter((id) => {
-              const c = state.cards[id];
-              return (
-                c?.type === "program" &&
-                state.runner.credits >=
-                  Math.max(0, (c.installCost ?? 0) - discount)
-              );
-            }),
+            candidates: state.runner.deck.filter(
+              (id) =>
+                state.cards[id]?.type === "program" &&
+                runnerEffectCanInstall(state, id, spec),
+            ),
             count: 1,
             search: true,
             purpose: "resume",
@@ -596,7 +597,6 @@ export function applyAccessKinds(
         );
       }
       const id = action.cardIds.find((cid) => state.runner.deck.includes(cid));
-      if (id) state.runner.deck = state.runner.deck.filter((x) => x !== id);
       shuffleRunnerStack(state);
       noteSearchConditionalAbilities(state);
       if (!id) {
@@ -606,10 +606,14 @@ export function applyAccessKinds(
         log(state, `Code Siphon — no program found; shuffle the stack.`);
         return evalEffect(ctx, fx.do({ kind: "give_tags", amount: 1 }));
       }
-      return applyRunnerInstallFromGripKinds(ctx, {
-        kind: "install_program",
-        cardId: id,
-        discount,
+      // The tag goes through the tag procedure, so it can be avoided
+      // (CR 9.9.6a).
+      return evalEffect(ctx, {
+        op: "seq",
+        effects: [
+          installRunnerCardEffect(id, spec),
+          fx.do({ kind: "give_tags", amount: 1 }),
+        ],
       });
     }
     case "may_breach_instead_diversion_funds_ka": {
@@ -1291,37 +1295,48 @@ export function applyAccessKinds(
       );
       return { ok: true };
     }
-    case "may_breach_instead_eden_shard": {
+    case "may_install_instead_of_breach": {
+      // Eden Shard, Hades Shard, Utopia Shard: "Whenever you make a
+      // successful run on R&D (Archives, HQ), instead of breaching it, you
+      // may install this resource from your grip, ignoring all costs." The
+      // Runner may breach instead (CR 9.6.9); a breach another replacement
+      // already took leaves nothing to replace (CR 9.9.11a).
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
-      if (!state.run || state.run.attackedServerId !== "rd")
-        return { ok: true };
-      const inGrip = state.runner.hand.includes(sourceId);
-      if (!inGrip) {
-        log(state, `Eden Shard — not in grip; breach R&D.`);
+      if (!state.run) return { ok: true };
+      const spec = { from: "grip" as const, ignoreCosts: "all" as const };
+      // Until it is installed the card is in the grip, so no log line
+      // names it (CR 10.2.2a); the choice is hidden from the Corp too
+      // (choiceHiddenFrom).
+      if (!runnerEffectCanInstall(state, sourceId, spec)) {
+        log(state, `A card in the grip cannot be installed; breach as usual.`);
         return { ok: true };
       }
-      if (
-        !openPendingChoose(state, {
-          sourceId,
-          chooser: "runner",
-          options: [
-            {
-              id: "breach",
-              label: "Breach R&D",
-              effect: fx.gainCredits("runner", 0),
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        options: [
+          {
+            id: "breach",
+            label: `Breach ${serverLabel(state.run.attackedServerId)}`,
+            effect: fx.gainCredits("runner", 0),
+          },
+          {
+            id: "install",
+            label: `Install ${source?.title ?? "it"} from grip, ignoring all costs, instead of breaching`,
+            effect: {
+              op: "seq",
+              effects: [
+                fx.do({ kind: "set_skip_breach" }),
+                installRunnerCardEffect(sourceId, spec),
+              ],
             },
-            {
-              id: "eden",
-              label: "Install Eden Shard from grip ignoring all costs",
-              effect: fx.do({ kind: "install_instead" }),
-            },
-          ],
-        })
-      )
-        return { ok: true };
-      state.run.skipBreach = true;
+          },
+        ],
+        logLine: `The Runner may install a card from the grip instead of breaching.`,
+      });
       return { ok: true };
     }
+
     default:
       return null;
   }

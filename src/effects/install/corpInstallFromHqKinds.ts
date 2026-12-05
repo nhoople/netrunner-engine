@@ -3,7 +3,7 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import { getCardDef } from "../../cards/load.js";
-import { openCardName } from "../../state/visibility/seatVisibility.js";
+import { installRunnerCardEffect } from "./runnerInstallFromGripKinds.js";
 import {
   type EffectCtx,
   type EvalResult,
@@ -113,20 +113,21 @@ export function applyCorpInstallFromHqKinds(
       );
 
     case "install_caissa_from_zone_ignore_costs": {
+      // Pawn: "install 1 other Caïssa program from your grip or heap,
+      // ignoring all costs".
       const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || card.type !== "program") return { ok: true };
-      if (state.runner.hand.includes(cardId)) {
-        state.runner.hand = state.runner.hand.filter((id) => id !== cardId);
-      } else if (state.runner.discardPile.includes(cardId)) {
-        state.runner.discardPile = state.runner.discardPile.filter(
-          (id) => id !== cardId,
-        );
-      } else return { ok: true };
-      card.zone = "runner:installed";
-      state.runner.installed.push(cardId);
-      log(state, `Install ${card.title} ignoring all costs.`);
-      return { ok: true };
+      const from = state.runner.hand.includes(cardId)
+        ? "grip"
+        : state.runner.discardPile.includes(cardId)
+          ? "heap"
+          : null;
+      if (!from || state.cards[cardId]?.type !== "program") {
+        return { ok: true };
+      }
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(cardId, { from, ignoreCosts: "all" }),
+      );
     }
 
     case "install_corp_card": {
@@ -179,51 +180,24 @@ export function applyCorpInstallFromHqKinds(
     }
 
     case "install_picked": {
+      // Muse: "If that program is a trojan, install it on a piece of ice.
+      // Otherwise, install it on this program." The stack is shuffled once
+      // the search is complete, before the install (CR 8.7.3).
       const card = state.cards[action.cardId];
       if (!card || !museZoneCards(state, action.from).includes(action.cardId)) {
         log(state, `Muse — picked card missing.`);
         if (action.from === "stack") shuffleRunnerStack(state);
         return { ok: true };
       }
-      const isTrojan =
-        (card.subtypes ?? []).includes("trojan") || Boolean(card.installOnIce);
-      if (isTrojan) {
-        const iceIds: string[] = [];
-        for (const server of Object.values(state.servers)) {
-          iceIds.push(...server.ice);
-        }
-        if (iceIds.length === 0) {
-          log(state, `Muse — no ice to host trojan ${card.title}.`);
-          if (action.from === "stack") shuffleRunnerStack(state);
-          return { ok: true };
-        }
-        if (iceIds.length === 1) {
-          return applyPrimitive(ctx, {
-            kind: "install_on_ice",
-            cardId: action.cardId,
-            iceId: iceIds[0]!,
+      if (action.from === "stack") shuffleRunnerStack(state);
+      if ((card.subtypes ?? []).includes("trojan")) {
+        return evalEffect(
+          ctx,
+          installRunnerCardEffect(action.cardId, {
             from: action.from,
-          });
-        }
-        openPendingChoose(state, {
-          sourceId,
-          chooser: "runner",
-          options: iceIds.map((iceId) => ({
-            id: `muse-ice:${iceId}`,
-            label: `Host on ${openCardName(state, iceId, "runner")}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_on_ice" as const,
-                cardId: action.cardId,
-                iceId,
-                from: action.from,
-              },
-            },
-          })),
-          logLine: `Muse — choose ice to host ${card.title}.`,
-        });
-        return { ok: true };
+            onIce: true,
+          }),
+        );
       }
       return applyPrimitive(ctx, {
         kind: "install_on_daemon",

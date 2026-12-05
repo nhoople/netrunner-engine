@@ -323,53 +323,38 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             }
           }
         }
-        // Retrieval Run: skip breach, may install program from heap.
-        if (s.run!.successful && s.run!.attackedServerId === "archives") {
+        // Eden, Hades and Utopia Shard: "Whenever you make a successful run
+        // on R&D (Archives, HQ), instead of breaching it, you may install
+        // this resource from your grip, ignoring all costs." A conditional
+        // ability that works from the grip (CR 9.6.2), so it does not depend
+        // on the card being active; the Runner chooses as it resolves.
+        if (s.run!.successful) {
+          const server = s.run!.attackedServerId;
           for (const id of s.runner.hand) {
             const card = s.cards[id];
-            if (!card?.onGripArchivesSuccessInstallSelfIgnoringCosts) continue;
-            s.runner.hand = s.runner.hand.filter((x) => x !== id);
-            s.runner.installed.push(id);
-            card.zone = "runner:installed";
-            card.faceup = true;
-            s.run!.skipBreach = true;
-            log(
-              s,
-              `${card.title} — install from grip instead of breaching Archives.`,
-            );
-            break;
-          }
-        }
-        if (s.run!.successful && s.run!.attackedServerId === "hq") {
-          for (const id of s.runner.hand) {
-            const card = s.cards[id];
-            if (!card?.onGripHqSuccessInstallSelfIgnoringCosts) continue;
-            s.runner.hand = s.runner.hand.filter((x) => x !== id);
-            s.runner.installed.push(id);
-            card.zone = "runner:installed";
-            card.faceup = true;
-            s.run!.skipBreach = true;
-            log(
-              s,
-              `${card.title} — install from grip instead of breaching HQ.`,
-            );
-            break;
-          }
-        }
-        if (s.run!.successful && s.run!.attackedServerId === "rd") {
-          for (const id of s.runner.hand) {
-            const card = s.cards[id];
-            if (!card?.onGripRdSuccessInstallSelfIgnoringCosts) continue;
-            s.runner.hand = s.runner.hand.filter((x) => x !== id);
-            s.runner.installed.push(id);
-            card.zone = "runner:installed";
-            card.faceup = true;
-            s.run!.skipBreach = true;
-            log(
-              s,
-              `${card.title} — install from grip instead of breaching R&D.`,
-            );
-            break;
+            const installsInstead =
+              server === "rd"
+                ? card?.onGripRdSuccessInstallSelfIgnoringCosts
+                : server === "hq"
+                  ? card?.onGripHqSuccessInstallSelfIgnoringCosts
+                  : server === "archives"
+                    ? card?.onGripArchivesSuccessInstallSelfIgnoringCosts
+                    : false;
+            if (!card || !installsInstead) continue;
+            noteInlineConditional(s, {
+              cardId: id,
+              abilityKey: "install-instead-of-breach",
+              controller: "runner",
+              mandatory: true,
+              effect: {
+                op: "do",
+                action: { kind: "may_install_instead_of_breach" },
+              },
+              // The card is in the grip: the line does not name it
+              // (CR 10.2.2a).
+              logLine: `A card in the grip becomes pending — successful run (may install it instead of breaching).`,
+              independentOfSource: true,
+            });
           }
         }
         // Steve Cambridge: "The first time each turn you make a successful

@@ -287,14 +287,16 @@ describe("CR examples, chapter 8", () => {
     );
     if (!started.ok) throw new Error(started.error);
     const first = must(s, { type: "choose_option", optionId: "monolith:dh-1" });
-    const host = first.pendingChoice?.options.find(
-      (option) => option.id === "monolith:co-1:host:dh-1",
-    );
-    expect(host?.label).toContain("0¢");
+    // With no credits, the rig cannot take Corroder (it costs 1) and
+    // Dhegdheer can, at 1 less: the one destination is used without a
+    // choice (CR 8.5.16b, 8.5.14).
     const hosted = must(first, {
       type: "choose_option",
-      optionId: "monolith:co-1:host:dh-1",
+      optionId: "monolith:co-1",
     });
+    expect(hosted.pendingChoice?.options.map((o) => o.id) ?? []).not.toContain(
+      "install-onto:rig",
+    );
     expect(hosted.cards["co-1"]?.hostId).toBe("dh-1");
     expect(hosted.runner.credits).toBe(0);
     expect(hosted.runner.installed).toEqual(

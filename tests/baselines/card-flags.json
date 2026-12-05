@@ -3492,18 +3492,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/installChoices.ts#finishMuseInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installRunner.ts#runnerHostRefusal",
           "kinds": []
         },
@@ -3557,10 +3545,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
-          "kinds": []
-        },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#daemonInstallDiscount",
           "kinds": []
@@ -5261,14 +5245,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
           "kinds": []
         },
@@ -5425,14 +5401,6 @@
       "readers": [
         {
           "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
           "kinds": []
         },
         {
@@ -5953,18 +5921,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/installChoices.ts#finishMuseInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
           "kinds": []
         },
@@ -5982,10 +5938,6 @@
         },
         {
           "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
           "kinds": []
         },
         {
@@ -7025,10 +6977,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/access/accessKinds.ts#applyAccessKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#applyCorpInstalledTrashKinds",
           "kinds": []
         },
@@ -7255,6 +7203,10 @@
       ],
       "readers": [
         {
+          "site": "src/effects/install/runnerEffectInstall.ts#applyInstallRunnerCard",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/installRunner.ts#costToPay",
           "kinds": []
         },
@@ -7334,14 +7286,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/corpInstallFromHqKinds.ts#applyCorpInstallFromHqKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#canInstallHeapCard",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#canInstallSetAsideIgnoringCosts",
           "kinds": []
         },
@@ -7358,14 +7302,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
           "kinds": []
         },
@@ -7375,18 +7311,6 @@
         },
         {
           "site": "src/effects/install/runnerInstall.ts#searchStackTypeInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds",
           "kinds": []
         },
         {
@@ -8036,14 +7960,6 @@
         },
         {
           "site": "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts#applyCorpInstallThenRezOrAdvanceKindsWhenSourceExists",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
           "kinds": []
         },
         {
@@ -12079,11 +11995,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
+          "site": "src/state/install/installRunner.ts#afterInstalled",
           "kinds": []
         },
         {
@@ -15832,18 +15744,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/installChoices.ts#finishMuseInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
           "kinds": []
         },
@@ -16190,18 +16090,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/installChoices.ts#finishMuseInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
           "kinds": []
         },
@@ -16219,10 +16107,6 @@
         },
         {
           "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
           "kinds": []
         },
         {
@@ -20048,10 +19932,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#canInstallHeapCard",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#canInstallSetAsideIgnoringCosts",
           "kinds": []
         },
@@ -20069,14 +19949,6 @@
         },
         {
           "site": "src/effects/install/runnerInstall.ts#countInstalledIcebreakersForCost",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
           "kinds": []
         },
         {
@@ -20112,7 +19984,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
+          "site": "src/effects/install/runnerInstallFromGripKinds.ts#gripCardsToInstall",
           "kinds": []
         },
         {
@@ -21185,15 +21057,15 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/installChoices.ts#finishMuseInstall",
+          "site": "src/effects/install/runnerEffectInstall.ts#applyInstallRunnerCard",
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
+          "site": "src/effects/install/runnerEffectInstall.ts#destinationLabel",
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
+          "site": "src/effects/install/runnerEffectInstall.ts#notInstalled",
           "kinds": []
         },
         {
@@ -21237,7 +21109,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKindsWhenSourceExists",
+          "site": "src/effects/install/runnerInstallFromGripKinds.ts#installLabel",
           "kinds": []
         },
         {
@@ -23885,15 +23757,11 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/installChoices.ts#finishMuseInstall",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/installChoices.ts#museEligiblePrograms",
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#canInstallHeapCard",
+          "site": "src/effects/install/runnerEffectInstall.ts#applyInstallRunnerCard",
           "kinds": []
         },
         {
@@ -23914,14 +23782,6 @@
         },
         {
           "site": "src/effects/install/runnerInstall.ts#gripInstallCostAfterDiscount",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installGripCardDiscounted",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installHeapCardDiscounted",
           "kinds": []
         },
         {
@@ -23961,7 +23821,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKindsWhenSourceExists",
+          "site": "src/effects/install/runnerInstallFromGripKinds.ts#gripCardsToInstall",
           "kinds": []
         },
         {

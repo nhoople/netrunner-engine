@@ -596,11 +596,12 @@ function walkTo(
 
 describe("installing with Masterwork (CR 10.3.1d, Boomerang's printed text)", () => {
   // jnet: game.core.scenarios-test/masterwork-overinstall-boomerang-complex-case
-  // Engine bugs: the Boomerang that Masterwork installs never asks for its
-  // ice (chosenIceId stays unset), filed under area 6 (Runner install); and
-  // The Class Act's "add 1 to the bottom of your stack" leaves an Easy Mark
-  // in runner:stack but out of the stack list (NO_ZONE), filed under area 13.
-  it.skip("Masterwork installs a second Boomerang as a run begins: the first, unique copy is trashed, the new one chooses its ice, and no choice is left open (CR 10.3.1d; filed, area 6)", () => {
+  // Masterwork's install goes through the Runner install procedure, so the
+  // new Boomerang asks for its ice (area 6, slice 6b). Still filed: The
+  // Class Act's "add 1 to the bottom of your stack" leaves an Easy Mark in
+  // runner:stack but out of the stack list while it looks (NO_ZONE, in
+  // tests/baselines/invariants.json, area 13).
+  it("Masterwork installs a second Boomerang as a run begins: the first, unique copy is trashed, the new one chooses its ice, and no choice is left open (CR 10.3.1d)", () => {
     let s = board({
       corpId: "Weyland Consortium: Building a Better World",
       corpHand: ["Tree Line", "Winchester", "Surveyor"],

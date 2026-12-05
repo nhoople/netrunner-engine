@@ -13,13 +13,6 @@ export type InstallPrimitive =
       cardId: string;
       from: "stack" | "heap" | "grip";
     }
-  /** Leaf: install Muse-picked trojan hosted on ice. */
-  | {
-      kind: "install_on_ice";
-      cardId: string;
-      iceId: string;
-      from: "stack" | "heap" | "grip";
-    }
   /** Leaf: install Muse-picked non-trojan hosted on Muse. */
   | {
       kind: "install_on_daemon";
@@ -472,7 +465,6 @@ export type InstallPrimitive =
   | { kind: "install_program_from_grip" }
   | { kind: "install_supplier_turn_begin" }
   | { kind: "install_supplier_hosted"; cardId: string }
-  | { kind: "install_program"; cardId: string; discount: number }
   | { kind: "install_hayley_same_type_from_grip" }
   | { kind: "install_hayley_grip_card"; cardId: string }
   | { kind: "install_hosted"; discount?: number }
@@ -551,7 +543,6 @@ export type InstallPrimitive =
     }
   | { kind: "install_crowdfunding_resolve" }
   | { kind: "install_ice_hq_or_archives_any_position_ignore_costs" }
-  | { kind: "install_instead" }
   | { kind: "install_mushin_from_hq_root" }
   /**
    * Retrieval Run: if successful, instead of breaching Archives, the Runner
@@ -580,6 +571,46 @@ export type InstallPrimitive =
   | { kind: "install_set_aside_program"; cardId: string; discount: number }
   /** Leaf: install a specific heap card paying `discount`¢ less. */
   | { kind: "install_heap_card"; cardId: string; discount: number }
+  /**
+   * Leaf: an ability installs the Runner card `cardId` from `from` through
+   * the Runner install procedure (CR 8.5.16;
+   * `effects/install/runnerEffectInstall.ts`). The engine fills `onto`
+   * (the destination, CR 8.5.16b), `cardIds` (the programs trashed first,
+   * CR 8.5.6c) and `installCostX` (CR 8.5.11b) as the Runner chooses them.
+   */
+  | {
+      kind: "install_runner_card";
+      cardId: string;
+      from: "grip" | "heap" | "stack";
+      /** "Paying N less". */
+      discount?: number;
+      /** "Ignoring the install cost" or "ignoring all costs" (CR 1.16.5). */
+      ignoreCosts?: "install" | "all";
+      /** Installed facedown (CR 8.1.4). */
+      facedown?: boolean;
+      /** The Runner card the text says to install it onto. */
+      hostId?: string;
+      /** The text says to install it on a piece of ice (Muse). */
+      onIce?: boolean;
+      /** The declared destination: the rig, a piece of ice or a card. */
+      onto?: "rig" | { iceId: string } | { hostId: string };
+      /** The installed programs trashed first. */
+      cardIds?: string[];
+      /** X in an install cost of X, once chosen. */
+      installCostX?: number;
+      /**
+       * Test Run's lingering effect: once installed, the card returns to the
+       * top of the stack when the turn ends (CR 9.1.6). Marked after the
+       * install, as the move makes it a new object (CR 1.12.1).
+       */
+      returnToStackAtTurnEnd?: boolean;
+      /**
+       * What the text does to "that card" once it is installed (Topan's meat
+       * damage, Rigging Up's power counter). Skipped when nothing is
+       * installed: the instruction refers to an install that did not happen.
+       */
+      then?: Effect;
+    }
   /**
    * Rejig: bounce 1 installed program/hardware to grip, then install 1
    * program/hardware from grip paying X¢ less (X = printed install cost of
