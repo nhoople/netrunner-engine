@@ -242,6 +242,17 @@
         "cardDefFlags": 603
       },
       "reason": "shrink"
+    },
+    {
+      "date": "2026-12-05",
+      "engine": "v1.148.24",
+      "cards": "v1.148.5",
+      "counts": {
+        "knownPrimitiveKinds": 1464,
+        "oneCardKinds": 750,
+        "cardDefFlags": 602
+      },
+      "reason": "shrink"
     }
   ]
 }

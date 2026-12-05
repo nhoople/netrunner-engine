@@ -57,7 +57,7 @@ import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import type { ServerId } from "../state/types/servers.js";
 import { CR } from "../timing/labels.js";
-import { hostedPlayableAsGrip } from "./installRunner.js";
+import { hostedPlayableAsGrip } from "../state/install/installRunner.js";
 import { finishRunReturnToAction, startRun } from "./run.js";
 import { spendClick } from "./spendClick.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";

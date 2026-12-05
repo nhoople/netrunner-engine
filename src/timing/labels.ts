@@ -1033,6 +1033,26 @@ export const CR = {
   installAndRez: { number: "8.5.15", id: "rule_install_and_rez" },
   /** A forfeited agenda is removed from the game (CR 8.2.5). */
   forfeit: { number: "8.2.5", id: "movement_forfeit" },
+  /** Placed in the play area with its installed face (CR 8.5.16a). */
+  installPlayArea: { number: "8.5.16a", id: "rule_steps_installing_place" },
+  /** The card moves to its install location and is installed (CR 8.5.16e). */
+  installBecomesInstalled: {
+    number: "8.5.16e",
+    id: "rule_steps_installing_become_installed",
+  },
+  /** Runner cards are installed faceup and active (CR 8.5.4). */
+  runnerInstallFaceup: {
+    number: "8.5.4",
+    id: "rule_runner_cards_default_install",
+  },
+  /** X in an install cost is chosen when it is paid (CR 8.5.11b). */
+  installCostX: { number: "8.5.11b", id: "rule_install_cost_x" },
+  /** A host that lists what it can host is an install destination (CR 1.13.6a). */
+  hostViaInstall: { number: "1.13.6a", id: "rule_host_via_install" },
+  /** A host that hosts by its own ability takes cards only that way (CR 1.13.6b). */
+  hostViaAbility: { number: "1.13.6b", id: "rule_host_via_ability" },
+  /** A card that installs only onto another needs a valid host (CR 1.13.6c). */
+  hostOnlyOnAnother: { number: "1.13.6c", id: "rule_host_on_ability" },
   /** Declare the install destination (CR 8.5.16b). */
   installDestination: {
     number: "8.5.16b",

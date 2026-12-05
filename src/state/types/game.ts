@@ -1,6 +1,5 @@
 /** `GameConfig` and `GameState`: the whole game. */
 
-import type { InstallDestination } from "./actions.js";
 import type { CardInstance } from "./card.js";
 import type { CheckpointFrame, CheckpointSnapshot } from "./checkpoints.js";
 import type { LingeringEffect } from "./lingering.js";
@@ -24,7 +23,7 @@ import type { LookEvent, RevealEvent } from "./publicView.js";
 import type { Restriction } from "./restrictions.js";
 import type { RunState } from "./run.js";
 import type { Server, ServerId } from "./servers.js";
-import type { Side } from "./shared.js";
+import type { Side, ZoneId } from "./shared.js";
 import type { TurnBookkeeping, TurnPhase } from "./turn.js";
 import type {
   ExpectedEffects,
@@ -55,6 +54,19 @@ export interface GameConfig {
    * state. No CR rule governs a log.
    */
   log?: boolean;
+}
+
+/** The card in the play area being installed, and where it came from (CR 8.5.16a). */
+interface CardBeingInstalled {
+  cardId: string;
+  /** The zone it was installed from: HQ, the grip, the heap, a host... */
+  from: ZoneId;
+  /** Its place in that zone, so a card put back keeps it. */
+  index: number;
+  /** Its face there, restored when it goes back. */
+  faceup: boolean;
+  /** The card it was hosted on, such as Bling, rehosted when it goes back. */
+  hostId?: string;
 }
 
 export interface GameState {
@@ -172,14 +184,10 @@ export interface GameState {
   /** Pending Corp choice of program to trash. */
   pendingTrashProgram: PendingTrashProgram | null;
   /**
-   * Runner is installing a program that would exceed the memory limit
-   * (CR 3.9.3b / 8.5.6c). They trash installed programs until it fits,
-   * then the install continues with the same destination.
+   * The card waiting in the play area while it is installed (CR 8.5.16a),
+   * and where it came from. Written only by `state/install/playArea.ts`.
    */
-  pendingMuProgramInstall: {
-    cardId: string;
-    destination: InstallDestination;
-  } | null;
+  cardBeingInstalled?: CardBeingInstalled | null;
   /** Pending sabotage N — Corp chooses HQ cards (CR §10.12). */
   pendingSabotage: PendingSabotage | null;
   /** Pending effect-IR choice (chooser must resolve). */

@@ -1,46 +1,6 @@
 [
   {
     "batch": "cr-examples-ch1",
-    "case": "1.13.6c.ex1#a",
-    "observations": [
-      {
-        "key": "::legal(install)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.13.6c",
-    "note": "Egret installs only on a rezzed ice. The engine offers an unrezzed ice as its host",
-    "area": "area 6"
-  },
-  {
-    "batch": "cr-examples-ch1",
-    "case": "1.13.9.ex1",
-    "observations": [
-      {
-        "key": "leprechaun::runner.credits",
-        "expected": 9,
-        "engine": 8
-      },
-      {
-        "key": "atman::runner.credits",
-        "expected": 6,
-        "engine": 5
-      },
-      {
-        "key": "atman::runner.memoryUsed",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.13.9",
-    "note": "Dhegdheer can host any other program, but the engine never offers it for Leprechaun (a daemon), so the discount and the memory are wrong; the credit left after Atman is 1 short for the same reason. (Atman's spend is a choice since RF-1b, CR 9.6.9c.)",
-    "area": "area 6"
-  },
-  {
-    "batch": "cr-examples-ch1",
     "case": "1.15.2c.ex1",
     "observations": [
       {
@@ -544,19 +504,24 @@
     "case": "8.2.2.ex1",
     "observations": [
       {
-        "key": "::runner.credits",
-        "expected": 4,
-        "engine": 3
+        "key": "::zone(Harbinger)",
+        "expected": "rig",
+        "engine": "heap"
       },
       {
         "key": "::faceup(Harbinger)",
         "expected": false,
         "engine": true
+      },
+      {
+        "key": "::runner.heap",
+        "expected": 0,
+        "engine": 1
       }
     ],
     "verdict": "engine-wrong",
     "rule": "8.5.6c",
-    "note": "When installing a program the Runner may first trash any number of installed programs. The engine offers this only when the memory limit would be exceeded, so Harbinger cannot be trashed this way.",
+    "note": "The Runner may now trash Harbinger as they install Corroder (CR 8.5.6c), and Wasteland pays. Harbinger's interrupt opens a trash window at step 8.5.16c, but the install does not wait for it: Corroder is installed and paid first, and the window is answered after, where the driver accepts the trash, so Harbinger goes to the heap instead of turning facedown. The install procedure has no way to pause for a trash window and resume.",
     "area": "area 6"
   },
   {
@@ -1339,7 +1304,7 @@
       {
         "key": "::zone(Bladderwort)",
         "expected": "root:remote",
-        "engine": "rd"
+        "engine": "corp:play-area"
       },
       {
         "key": "::rezzed(Bladderwort)",
@@ -1354,7 +1319,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "9.11.1a",
-    "note": "The ruling says installing an asset in Azef Protocol's root with Ob Superheavy Logistics is legal and trashes the agenda; the score then finds no agenda and does not happen. The engine refuses the choice: the score resume in src/actions/chooseOption.ts fails with 'Only an agenda installed in a server root can be scored', so the install is rolled back.",
+    "note": "The ruling says installing an asset in Azef Protocol's root with Ob Superheavy Logistics is legal and trashes the agenda; the score then finds no agenda and does not happen. The engine refuses the choice: the score resume in src/actions/chooseOption.ts fails with 'Only an agenda installed in a server root can be scored', so the install is rolled back. The state reported is the one before that refusal, with Bladderwort waiting in the play area while the Corp chooses where to install it (CR 8.5.16a).",
     "area": "area 11"
   },
   {
@@ -2135,56 +2100,6 @@
   },
   {
     "batch": "jnet-rules",
-    "case": "installing-second-hivemind-trashes-hosted-hivemind-test",
-    "observations": [
-      {
-        "key": "hosted::hostedCards(Scheherazade)",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "hosted::runner.credits",
-        "expected": 8,
-        "engine": 10
-      },
-      {
-        "key": "rig::runner.heap",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "rig::runner.credits",
-        "expected": 5,
-        "engine": 7
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.13.6a",
-    "note": "Scheherazade can host any number of programs, so it is an install destination for one. installRunner.ts accepts that install, but the legal-action list (src/legality/candidateClicks.ts) offers a host only for daemonHost, hostNonAiIcebreaker and connection hosts, so the install is never offered. The heap and credit numbers follow from that: the first Hivemind stays in the grip, so the second trashes nothing (10.1.1).",
-    "area": "area 6"
-  },
-  {
-    "batch": "jnet-rules",
-    "case": "deactivate-program",
-    "observations": [
-      {
-        "key": "::zone(Gordian Blade)",
-        "expected": "heap",
-        "engine": "rig"
-      },
-      {
-        "key": "::runner.memoryUsed",
-        "expected": 1,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.5.6c",
-    "note": "The same root as 8.2.2.ex1: when installing a program the Runner may first trash any number of installed programs. installRunner.ts opens that choice only when the memory limit would be exceeded, so Gordian Blade cannot be trashed.",
-    "area": "area 6"
-  },
-  {
-    "batch": "jnet-rules",
     "case": "run-bad-publicity-credits",
     "observations": [
       {
@@ -2207,21 +2122,6 @@
     "rule": "10.6.2",
     "note": "The Runner can spend bad publicity credits during a run, and chooses which credits pay (1.10.3c). trash_accessed pays with spendRunnerCreditsFor (src/state/keywordsAndCredits/runnerCredits.ts), which never reads the bad publicity fund: the pool pays and the fund goes back unspent. Already a skipped test in tests/jnet/jnet-interactions-rules.test.ts.",
     "area": "area 15"
-  },
-  {
-    "batch": "jnet-rules",
-    "case": "purge-nested",
-    "observations": [
-      {
-        "key": "install::zone(Djinn)",
-        "expected": "hosted:Leprechaun",
-        "engine": "rig"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.13.5",
-    "note": "Nothing printed stops Leprechaun hosting Djinn. The engine refuses a daemon on a daemon host in the legal-action list (src/legality/candidateClicks.ts) and in installRunner.ts, so Djinn is installed in the rig. The purge itself was then played on the nested position built with the setup helper, and agrees. Already a skipped test in tests/jnet/jnet-interactions-rules.test.ts.",
-    "area": "area 6"
   },
   {
     "batch": "jnet-multi-card",

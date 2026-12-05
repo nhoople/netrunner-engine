@@ -226,8 +226,9 @@ describe("basic action legality", () => {
       "cost-card:hq-ice-b",
       "cost-card-done",
     ]);
-    // Nothing has happened yet.
-    expect(asked.state.corp.hand).toContain("corp-ice-1");
+    // Nothing is paid yet; the card waits in the play area while the Corp
+    // picks (CR 8.5.16a).
+    expect(asked.state.cards["corp-ice-1"]!.zone).toBe("corp:play-area");
     expect(asked.state.corp.clicks).toBe(3);
     const picked = applyIntent(asked.state, {
       type: "choose_option",

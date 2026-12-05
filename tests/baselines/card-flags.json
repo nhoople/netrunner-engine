@@ -1,8 +1,8 @@
 {
   "cardsPin": "v1.148.5",
   "counts": {
-    "cardDefFlags": 603,
-    "cardDefBoolean": 333,
+    "cardDefFlags": 602,
+    "cardDefBoolean": 332,
     "cardDefNumber": 270,
     "schemaProperties": 858,
     "schemaByType": {
@@ -2027,10 +2027,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/cards/copyOptionalCardFields.ts#declaredPumpAbility",
           "kinds": []
         },
@@ -2099,10 +2095,6 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
-          "kinds": []
-        },
-        {
           "site": "src/legality/candidateRun.ts#addPaidWindowCandidates",
           "kinds": []
         },
@@ -2120,6 +2112,14 @@
         },
         {
           "site": "src/state/continuous/continuousCosts.ts#countInstalledIcebreakers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#openChoicesOnInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
           "kinds": []
         },
         {
@@ -2699,7 +2699,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#openChoicesOnInstall",
           "kinds": []
         }
       ],
@@ -2718,7 +2718,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#openChoicesOnInstall",
           "kinds": []
         }
       ],
@@ -2741,7 +2741,7 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#openChoicesOnInstall",
           "kinds": []
         }
       ],
@@ -2779,7 +2779,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#openChoicesOnInstall",
           "kinds": []
         }
       ],
@@ -2883,11 +2883,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/continuous/continuousEffects.ts#collectSubtypeGrantEffects",
           "kinds": []
         },
         {
-          "site": "src/state/continuous/continuousEffects.ts#collectSubtypeGrantEffects",
+          "site": "src/state/install/installRunner.ts#installsOnlyOnRezzedIce",
           "kinds": []
         }
       ],
@@ -3492,10 +3492,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/installChoices.ts#finishMuseInstall",
           "kinds": []
         },
@@ -3508,7 +3504,15 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallDestinations",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#usesMemoryAt",
           "kinds": []
         },
         {
@@ -3535,11 +3539,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
           "kinds": []
         }
       ],
@@ -3583,11 +3583,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
           "kinds": []
         }
       ],
@@ -3813,7 +3809,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#afterInstalled",
           "kinds": []
         }
       ],
@@ -5091,7 +5087,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#afterInstalled",
           "kinds": []
         }
       ],
@@ -5261,10 +5257,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/actions/score.ts#scoreAgendaAction",
           "kinds": []
         },
@@ -5301,6 +5293,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installRunner.ts#finishInstall",
+          "kinds": []
+        },
+        {
           "site": "src/state/rez/rez.ts#finishRootRez",
           "kinds": []
         }
@@ -5320,11 +5316,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
           "kinds": []
         },
         {
-          "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
+          "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
         }
       ],
@@ -5428,10 +5424,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
           "kinds": []
         },
@@ -5465,6 +5457,10 @@
         },
         {
           "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
         }
       ],
@@ -5773,15 +5769,15 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/cards/stubs.ts#effectiveBreakerStrength",
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallDestinations",
           "kinds": []
         }
       ],
@@ -5870,11 +5866,19 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#hostedPlayableAsGrip",
+          "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/legality/candidateClicks.ts#addRunnerInstallOffers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#hostedPlayableAsGrip",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#sourceOf",
           "kinds": []
         }
       ],
@@ -5949,10 +5953,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/installChoices.ts#finishMuseInstall",
           "kinds": []
         },
@@ -5990,6 +5990,10 @@
         },
         {
           "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
         }
       ],
@@ -6137,7 +6141,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#usesMemoryAt",
           "kinds": []
         },
         {
@@ -6165,7 +6169,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#usesMemoryAt",
           "kinds": []
         },
         {
@@ -6213,7 +6217,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallDestinations",
           "kinds": []
         }
       ],
@@ -6267,13 +6275,17 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#afterInstalled",
           "kinds": [
             "draw"
           ]
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallDestinations",
           "kinds": []
         }
       ],
@@ -6294,15 +6306,15 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
           "kinds": []
         },
         {
-          "site": "src/actions/installRunner.ts#runnerInstallCost",
+          "site": "src/state/install/installRunner.ts#runnerInstallCost",
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#runnerInstallDestinations",
           "kinds": []
         }
       ],
@@ -6583,7 +6595,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#afterInstalled",
           "kinds": []
         }
       ],
@@ -6607,10 +6619,6 @@
         },
         {
           "site": "src/actions/costCards.ts#costHasChoice",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#fireCookbookOnVirusInstall",
           "kinds": []
         },
         {
@@ -6751,6 +6759,10 @@
         },
         {
           "site": "src/state/damageAndPrevention/damage.ts#resolveDamage",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#fireCookbookOnVirusInstall",
           "kinds": []
         },
         {
@@ -7009,14 +7021,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#runnerInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/cards/stubs.ts#cardExport",
           "kinds": []
         },
@@ -7110,6 +7114,10 @@
         },
         {
           "site": "src/legality/checkpoints.ts#resolveBlackguardPendingInstance",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallCost",
           "kinds": []
         },
         {
@@ -7224,11 +7232,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas",
           "kinds": []
         },
         {
-          "site": "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas",
+          "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
         }
       ],
@@ -7247,11 +7255,15 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#costToPay",
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#finishInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#installSteps",
           "kinds": []
         }
       ],
@@ -7290,7 +7302,7 @@
       "kinds": []
     },
     "installOnIce": {
-      "cardDef": "boolean",
+      "cardDef": "other",
       "schema": "boolean",
       "flag": true,
       "cardCount": 21,
@@ -7321,10 +7333,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
         {
           "site": "src/effects/install/corpInstallFromHqKinds.ts#applyCorpInstallFromHqKinds",
           "kinds": []
@@ -7382,7 +7390,11 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#installsOnlyOnIce",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#installsOnlyOnRezzedIce",
           "kinds": []
         }
       ],
@@ -7441,11 +7453,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#planInstall",
           "kinds": []
         }
       ],
@@ -7465,11 +7473,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/install/installRunner.ts#planInstall",
           "kinds": []
         }
       ],
@@ -7519,7 +7523,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#afterInstalled",
           "kinds": [
             "spend_credits_place_power_counters"
           ]
@@ -8023,10 +8027,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/effects/hostingAndTrash/hostKinds.ts#applyHostKinds",
           "kinds": []
         },
@@ -8051,15 +8051,19 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
-          "kinds": []
-        },
-        {
           "site": "src/legality/candidatePending.ts#collectPendingCandidates",
           "kinds": []
         },
         {
           "site": "src/state/install/installCorp.ts#corpHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#hostSlotsLeft",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
           "kinds": []
         }
       ],
@@ -8881,11 +8885,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/cardFlags/cardDeclarations.ts#hostLimitReason",
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#hostLimitReason",
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
           "kinds": []
         },
         {
@@ -12100,7 +12104,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/state/install/installRunner.ts#afterInstalled",
           "kinds": []
         },
         {
@@ -14064,10 +14068,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
           "kinds": []
         }
@@ -14623,10 +14623,6 @@
         },
         {
           "site": "src/legality/candidateClicks.ts#addClickActions",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions.pushInstall",
           "kinds": []
         }
       ],
@@ -15836,10 +15832,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/installChoices.ts#finishMuseInstall",
           "kinds": []
         },
@@ -15873,6 +15865,10 @@
         },
         {
           "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
         }
       ],
@@ -16194,10 +16190,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/installChoices.ts#finishMuseInstall",
           "kinds": []
         },
@@ -16239,6 +16231,10 @@
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#resolveDeclaration",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
         },
         {
@@ -17662,7 +17658,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#runnerInstallCost",
+          "site": "src/state/install/installRunner.ts#runnerInstallCost",
           "kinds": []
         }
       ],
@@ -18092,7 +18088,7 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installRunner.ts#installRunner",
+          "site": "src/actions/costCards.ts#openInstallTrashChoice",
           "kinds": []
         },
         {
@@ -18454,6 +18450,14 @@
         },
         {
           "site": "src/state/install/installCorp.ts#planInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#planInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/playArea.ts#playAreaOf",
           "kinds": []
         },
         {
@@ -19897,22 +19901,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installRunner.ts#fireCookbookOnVirusInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#runnerInstallCost",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#trashExistingConsoles",
-          "kinds": []
-        },
-        {
           "site": "src/actions/paidAbility.ts#usePaidAbility",
           "kinds": []
         },
@@ -20394,6 +20382,22 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installRunner.ts#afterInstalled",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#fireCookbookOnVirusInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallCost",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/programHardwareInstall.ts#noteInstalledThisTurn",
           "kinds": []
         },
@@ -20807,30 +20811,6 @@
         },
         {
           "site": "src/actions/installRunner.ts#chooseServerOnInstalledCard",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#fireCookbookOnVirusInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#installedIceChoices",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#openMuProgramTrashChoice",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#resolveMuProgramTrash",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#trashExistingConsoles",
           "kinds": []
         },
         {
@@ -22281,6 +22261,50 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installRunner.ts#afterInstalled",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#chooseInstallCostX",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#finishInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#fireCookbookOnVirusInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#installSteps",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#installedIceChoices",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#openChoicesOnInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#planInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#refusalAfterTrash",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#trashFirstPrograms",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/programHardwareInstall.ts#fireHardwareInstallOrTrash.consider",
           "kinds": []
         },
@@ -23617,26 +23641,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/installRunner.ts#fireCookbookOnVirusInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#openMuProgramTrashChoice",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#resolveMuProgramTrash",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#runnerInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/actions/paidAbility.ts#noteProgramUsedThisRun",
           "kinds": []
         },
@@ -24145,6 +24149,10 @@
           "kinds": []
         },
         {
+          "site": "src/legality/candidateClicks.ts#addRunnerInstallOffers",
+          "kinds": []
+        },
+        {
           "site": "src/legality/candidateClicks.ts#playRestrictionOk",
           "kinds": []
         },
@@ -24376,6 +24384,42 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installRunner.ts#afterInstalled",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#finishInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#fireCookbookOnVirusInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#installableType",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#planInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallCost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallTrashCandidates",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#usesMemoryAt",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/programHardwareInstall.ts#noteAzmariNamedTypeMatch",
           "kinds": []
         },
@@ -24584,19 +24628,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/installRunner.ts#installRunner",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/installRunner.ts#runnerInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         },
         {
@@ -24605,6 +24637,14 @@
         },
         {
           "site": "src/state/continuous/continuousEffects.ts#collectBlankingEffects",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerHostRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallCost",
           "kinds": []
         }
       ],

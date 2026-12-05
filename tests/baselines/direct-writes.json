@@ -46,11 +46,6 @@
       "rezzed": 1,
       "zone": 1
     },
-    "src/actions/installRunner.ts": {
-      "hand": 1,
-      "installed": 1,
-      "zone": 1
-    },
     "src/actions/play.ts": {
       "hand": 2,
       "removedFromGame": 2,

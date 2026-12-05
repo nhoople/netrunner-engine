@@ -628,7 +628,8 @@ export interface CardDef {
   runEvent?: import("../state/types/abilities.js").StartsRunSpec;
   /** With runEvent: play without serverId skips the run (Reprise). */
   runEventOptional?: boolean;
-  installOnIce?: boolean;
+  /** "Install only on a piece of ice"; "rezzed": on a rezzed one (CR 1.13.6c). */
+  installOnIce?: boolean | "rezzed";
   caissaAdvanceOnSuccessfulRun?: boolean;
   hostStrengthModifier?: number;
   /** Chisel: host ice strength modifier per virus counter on this trojan. */

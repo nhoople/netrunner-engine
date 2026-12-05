@@ -32,8 +32,15 @@ import {
   runnerCreditsFor,
   runnerAvailableCredits,
 } from "../state/keywordsAndCredits/runnerCredits.js";
-import { runnerInstallCost } from "../actions/installRunner.js";
-import { eventClicksToPlay } from "../actions/play.js";
+import {
+  runnerInstallDestinations,
+  runnerInstallNeedsRoom,
+  runnerInstallRefusal,
+  runnerInstallTrashCandidates,
+  runnerInstallTrashSet,
+  type RunnerInstallOptions,
+} from "../state/install/installRunner.js";
+import { eventClicksToPlay, patchworkDiscountSource } from "../actions/play.js";
 import {
   agendaPointsFor,
   canScoreAgenda,
@@ -47,12 +54,7 @@ import {
 } from "../state/run/runStart.js";
 import { trashInstalledLegalTargets } from "../effects/hostingAndTrash/trashTargetsAndHooks.js";
 import { syncLongTermInvestment } from "../state/cardFlags/cardDeclarations.js";
-import {
-  memoryLimit,
-  usedMemory,
-  effectiveMemoryCost,
-  wasAbilityUsed,
-} from "../state/turnAndActions/turn.js";
+import { wasAbilityUsed } from "../state/turnAndActions/turn.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
 import {
@@ -703,213 +705,7 @@ function addClickActions(
           step.allows?.includes("basic_install") &&
           !isForbidden(state, "basic_install")
         ) {
-          for (const id of [
-            ...state.runner.hand,
-            ...state.runner.installed.flatMap((hid) => {
-              if (abilitiesSuppressed(state, hid)) return [];
-              const host = state.cards[hid];
-              if (!host?.hostedCardsPlayableAsGrip) return [];
-              return host.hostedCardIds ?? [];
-            }),
-          ]) {
-            const card = state.cards[id];
-            if (["program", "hardware", "resource"].includes(card.type)) {
-              if (card.type === "program") {
-                const need = effectiveMemoryCost(state, id);
-                if (usedMemory(state) + need > memoryLimit(state)) {
-                  // Still allow Dinosaurus-host installs (MU exempt).
-                  const dinoHosts = state.runner.installed.filter((hid) => {
-                    const host = state.cards[hid];
-                    if (!host?.hostNonAiIcebreaker) return false;
-                    const max = host.maxHostedCards ?? 1;
-                    const have = (host.hostedCardIds ?? []).length;
-                    return have < max;
-                  });
-                  const dinoOk =
-                    card.breaker &&
-                    !(card.subtypes ?? []).includes("ai") &&
-                    card.breaker.breaksSubtype !== "*" &&
-                    dinoHosts.length > 0;
-                  // CR 8.5.6c / 3.9.3b: offer the install when trashing
-                  // installed programs could free enough MU.
-                  const canFreeMu =
-                    need <= memoryLimit(state) &&
-                    state.runner.installed.some(
-                      (hid) => state.cards[hid]?.type === "program",
-                    );
-                  if (!dinoOk && !canFreeMu) {
-                    continue;
-                  }
-                }
-              }
-              if (card.installRequiresSuccessfulCentralRunThisTurn) {
-                const okCentral =
-                  state.turn.successfulHqRunThisTurn ||
-                  state.turn.successfulRdRunThisTurn ||
-                  state.turn.successfulArchivesRunThisTurn;
-                if (!okCentral) continue;
-              }
-              if (
-                card.installRequiresSuccessfulHqRunThisTurn &&
-                !state.turn.successfulHqRunThisTurn
-              ) {
-                continue;
-              }
-              const installBudget = creditsAvailableForInstall(
-                state,
-                "runner",
-                card,
-              );
-              const baseInstallCost = card.installCostX
-                ? 0
-                : runnerInstallCost(state, card, { kind: "installed" });
-              if (
-                card.installOnIce ||
-                (card.subtypes ?? []).includes("trojan")
-              ) {
-                if (installBudget >= baseInstallCost) {
-                  for (const server of listServers(state)) {
-                    for (const iceId of server.ice) {
-                      actions.push({
-                        type: "basic_install",
-                        cardId: id,
-                        destination: { kind: "host_ice", iceId },
-                      });
-                    }
-                  }
-                }
-              } else {
-                const pushInstall = (destination: {
-                  kind: "installed" | "host_card";
-                  hostId?: string;
-                }) => {
-                  const base =
-                    destination.kind === "installed"
-                      ? ({
-                          type: "basic_install" as const,
-                          cardId: id,
-                          destination: { kind: "installed" as const },
-                        } as const)
-                      : ({
-                          type: "basic_install" as const,
-                          cardId: id,
-                          destination: {
-                            kind: "host_card" as const,
-                            hostId: destination.hostId!,
-                          },
-                        } as const);
-                  // Hosted installs keep their own cost path in apply; the
-                  // rig install is only offered when the Runner can pay it.
-                  const destinationCost =
-                    destination.kind === "installed" ? baseInstallCost : 0;
-                  if (installBudget >= destinationCost) actions.push(base);
-                  // Patchwork once-per-turn discount variants.
-                  if (
-                    !state.turn.patchworkDiscountUsedThisTurn &&
-                    state.runner.hand.length > 1
-                  ) {
-                    for (const rid of state.runner.installed) {
-                      if (abilitiesSuppressed(state, rid)) continue;
-                      const hw = state.cards[rid];
-                      const disc =
-                        hw?.playOrInstallDiscountByTrashingGripOncePerTurn;
-                      if (!disc) continue;
-                      if (installBudget < Math.max(0, destinationCost - disc)) {
-                        continue;
-                      }
-                      for (const gid of state.runner.hand) {
-                        if (gid === id) continue;
-                        actions.push({
-                          ...base,
-                          trashGripForDiscountCardId: gid,
-                        });
-                      }
-                      break;
-                    }
-                  }
-                };
-                pushInstall({ kind: "installed" });
-                // Hackerspace: unique companion/connection may install hosted.
-                if (
-                  card.type === "resource" &&
-                  card.unique &&
-                  ((card.subtypes ?? []).includes("companion") ||
-                    (card.subtypes ?? []).includes("connection"))
-                ) {
-                  for (const hid of state.runner.installed) {
-                    const host = state.cards[hid];
-                    if (!host?.hostsUniqueCompanionOrConnectionResources) {
-                      continue;
-                    }
-                    pushInstall({ kind: "host_card", hostId: hid });
-                  }
-                }
-                // Off-Campus Apartment: any connection may install hosted.
-                if (
-                  card.type === "resource" &&
-                  (card.subtypes ?? []).includes("connection")
-                ) {
-                  for (const hid of state.runner.installed) {
-                    const host = state.cards[hid];
-                    if (!host?.hostsConnectionResources) continue;
-                    pushInstall({ kind: "host_card", hostId: hid });
-                  }
-                }
-                // Dinosaurus: non-AI icebreaker may install hosted.
-                if (
-                  card.type === "program" &&
-                  card.breaker &&
-                  !(card.subtypes ?? []).includes("ai") &&
-                  card.breaker.breaksSubtype !== "*"
-                ) {
-                  for (const hid of state.runner.installed) {
-                    const host = state.cards[hid];
-                    if (!host?.hostNonAiIcebreaker) continue;
-                    const max = host.maxHostedCards ?? 1;
-                    const have = (host.hostedCardIds ?? []).length;
-                    if (have >= max) continue;
-                    pushInstall({ kind: "host_card", hostId: hid });
-                  }
-                }
-                // Djinn/Muse: non-daemon programs may install on daemonHost.
-                if (
-                  card.type === "program" &&
-                  !(card.subtypes ?? []).includes("daemon")
-                ) {
-                  for (const hid of state.runner.installed) {
-                    const host = state.cards[hid];
-                    if (!host?.daemonHost) continue;
-                    if (
-                      host.daemonHostExcludeIcebreaker &&
-                      (card.breaker ||
-                        (card.subtypes ?? []).includes("icebreaker"))
-                    ) {
-                      continue;
-                    }
-                    if (
-                      typeof host.maxHostedCards === "number" &&
-                      (host.hostedCardIds ?? []).length >= host.maxHostedCards
-                    ) {
-                      continue;
-                    }
-                    if (typeof host.daemonHostMaxMu === "number") {
-                      const used = (host.hostedCardIds ?? []).reduce(
-                        (sum, id) => sum + effectiveMemoryCost(state, id),
-                        0,
-                      );
-                      if (
-                        used + effectiveMemoryCost(state, id) >
-                        host.daemonHostMaxMu
-                      ) {
-                        continue;
-                      }
-                    }
-                    pushInstall({ kind: "host_card", hostId: hid });
-                  }
-                }
-              }
-            }
-          }
+          addRunnerInstallOffers(state, actions);
         }
         // startsRun paid abilities as click actions
         for (const rid of state.runner.installed) {
@@ -1159,6 +955,69 @@ export function addFreeScoreCandidates(
             actions.push({ type: "score_agenda", cardId: id });
           }
         }
+      }
+    }
+  }
+}
+
+/**
+ * The Runner's basic install offers (CR 5.2.7d): each grip card (and each
+ * card a host lets the Runner install as if from the grip) at each
+ * destination the Runner install procedure accepts (CR 8.5.16b–d). A
+ * program that does not fit is offered when trashing installed programs
+ * first leaves room; the action then asks which (CR 3.9.3b, 8.5.6c). A
+ * program that fits gets a second offer that asks which programs to trash
+ * first, since the Runner may trash any number (CR 8.5.6c). Patchwork's
+ * discount gets one offer per grip card it could trash.
+ */
+function addRunnerInstallOffers(state: GameState, actions: Action[]): void {
+  const fromGrip = [
+    ...state.runner.hand,
+    ...state.runner.installed.flatMap((hid) => {
+      if (abilitiesSuppressed(state, hid)) return [];
+      const host = state.cards[hid];
+      if (!host?.hostedCardsPlayableAsGrip) return [];
+      return host.hostedCardIds ?? [];
+    }),
+  ];
+  const patchwork =
+    !state.turn.patchworkDiscountUsedThisTurn && state.runner.hand.length > 1
+      ? patchworkDiscountSource(state)
+      : null;
+  for (const id of fromGrip) {
+    const card = state.cards[id];
+    if (!card || !["program", "hardware", "resource"].includes(card.type)) {
+      continue;
+    }
+    for (const destination of runnerInstallDestinations(state, card)) {
+      const candidates =
+        card.type === "program"
+          ? runnerInstallTrashCandidates(state, id, destination)
+          : [];
+      const needsRoom = runnerInstallNeedsRoom(state, id, destination);
+      if (needsRoom && candidates.length === 0) continue;
+      // A program that needs room is offered when some programs trashed
+      // first let it go ahead (CR 8.5.6c).
+      const installs = (options: RunnerInstallOptions): boolean =>
+        needsRoom
+          ? runnerInstallTrashSet(state, id, destination, [], options) !== null
+          : !runnerInstallRefusal(state, id, destination, options);
+      const base = {
+        type: "basic_install" as const,
+        cardId: id,
+        destination,
+      };
+      if (installs({})) {
+        actions.push(base);
+        if (!needsRoom && candidates.length > 0) {
+          actions.push({ ...base, trashFirst: true });
+        }
+      }
+      if (!patchwork) continue;
+      if (!installs({ costMode: { discount: patchwork.amount } })) continue;
+      for (const gid of state.runner.hand) {
+        if (gid === id) continue;
+        actions.push({ ...base, trashGripForDiscountCardId: gid });
       }
     }
   }

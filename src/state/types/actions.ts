@@ -36,12 +36,14 @@ export type Action =
       /** Patchwork: trash this grip card to discount the install. */
       trashGripForDiscountCardId?: string;
       /**
-       * Corp: ask which cards already in the destination to trash first
-       * (CR 8.5.6a, 8.5.6b). Without it only the asset or agenda that must
-       * go is trashed.
+       * Ask which cards to trash first. Corp: cards already in the
+       * destination (CR 8.5.6a, 8.5.6b); without it only the asset or
+       * agenda that must go is trashed. Runner: installed programs
+       * (CR 8.5.6c); without it the Runner is asked only when the program
+       * does not fit (CR 3.9.3b).
        */
       trashFirst?: boolean;
-      /** Corp: the cards in the destination trashed first. */
+      /** The cards trashed first, once chosen (CR 8.5.6). */
       trashFirstIds?: string[];
       /**
        * Corp: install an agenda faceup, which BANGUN allows ("You may

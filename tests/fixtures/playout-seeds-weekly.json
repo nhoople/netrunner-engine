@@ -48,15 +48,6 @@
     },
     {
       "format": "startup",
-      "deckSeed": 79,
-      "step": 21,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup",
       "deckSeed": 86,
       "step": 28,
       "code": "REFUSED",
@@ -72,15 +63,6 @@
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "startup",
-      "deckSeed": 99,
-      "step": 89,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
     },
     {
       "format": "startup",
@@ -192,42 +174,6 @@
     },
     {
       "format": "core",
-      "deckSeed": 13,
-      "step": 58,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "core",
-      "deckSeed": 15,
-      "step": 63,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "core",
-      "deckSeed": 33,
-      "step": 88,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "core",
-      "deckSeed": 38,
-      "step": 61,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "core",
       "deckSeed": 55,
       "step": 22,
       "code": "REFUSED",
@@ -243,24 +189,6 @@
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "core",
-      "deckSeed": 78,
-      "step": 19,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "core",
-      "deckSeed": 85,
-      "step": 141,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
     },
     {
       "format": "core",
@@ -309,15 +237,6 @@
     },
     {
       "format": "core",
-      "deckSeed": 130,
-      "step": 137,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "core",
       "deckSeed": 137,
       "step": 22,
       "code": "REFUSED",
@@ -355,11 +274,11 @@
     {
       "format": "core",
       "deckSeed": 167,
-      "step": 22,
+      "step": 26,
       "code": "REFUSED",
       "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
+      "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
+      "area": "area 11"
     },
     {
       "format": "core",
@@ -387,33 +306,6 @@
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "core",
-      "deckSeed": 187,
-      "step": 25,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "core",
-      "deckSeed": 195,
-      "step": 28,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "core",
-      "deckSeed": 196,
-      "step": 51,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
     },
     {
       "format": "core",
@@ -472,11 +364,11 @@
     {
       "format": "standard",
       "deckSeed": 42,
-      "step": 128,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Insufficient credits for install cost.",
-      "area": "area 6"
+      "step": 112,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-05",
+      "detail": "corp:hyoubu-precog-manifold:16 (Hyoubu Precog Manifold) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
@@ -633,15 +525,6 @@
     },
     {
       "format": "standard",
-      "deckSeed": 146,
-      "step": 70,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "standard",
       "deckSeed": 150,
       "step": 22,
       "code": "REFUSED",
@@ -729,24 +612,6 @@
       "recorded": "2026-11-28",
       "detail": "corp:net-police:21 (Net Police) is in corp:rd and in no zone list",
       "area": "area 13"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 13,
-      "step": 63,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Progenitor can only host virus programs.",
-      "area": "area 6"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 14,
-      "step": 20,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Apex: Invasive Predator cannot install non-virtual resources.",
-      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -1012,11 +877,11 @@
     {
       "format": "eternal",
       "deckSeed": 118,
-      "step": 26,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Apex: Invasive Predator cannot install non-virtual resources.",
-      "area": "area 6"
+      "step": 70,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-05",
+      "detail": "runner:hard-at-work:13 (Hard at Work) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -1026,15 +891,6 @@
       "recorded": "2026-11-28",
       "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 120,
-      "step": 142,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "choose_option at runner.actionPaw: Hayley install — insufficient credits.",
-      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -1128,30 +984,12 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 174,
-      "step": 22,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 175,
       "step": 69,
       "code": "REFUSED",
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at runner.actionPaw: That ability is only legal after a successful HQ run.",
       "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 182,
-      "step": 98,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
     },
     {
       "format": "eternal",
@@ -1560,33 +1398,6 @@
     },
     {
       "format": "startup_meta",
-      "deckSeed": 12,
-      "step": 61,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 16,
-      "step": 103,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 17,
-      "step": 57,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup_meta",
       "deckSeed": 18,
       "step": 21,
       "code": "REFUSED",
@@ -1668,39 +1479,12 @@
     },
     {
       "format": "startup_meta",
-      "deckSeed": 102,
-      "step": 74,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup_meta",
       "deckSeed": 108,
       "step": 94,
       "code": "REFUSED",
       "recorded": "2026-12-02",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 109,
-      "step": 49,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 110,
-      "step": 27,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
     },
     {
       "format": "startup_meta",
@@ -1776,48 +1560,12 @@
     },
     {
       "format": "startup_meta",
-      "deckSeed": 193,
-      "step": 198,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 194,
-      "step": 20,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 196,
-      "step": 100,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "startup_meta",
       "deckSeed": 198,
       "step": 28,
       "code": "REFUSED",
       "recorded": "2026-12-02",
       "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 200,
-      "step": 21,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
     },
     {
       "format": "sample_decks",
@@ -1920,24 +1668,6 @@
     },
     {
       "format": "sample_decks",
-      "deckSeed": 141,
-      "step": 31,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 149,
-      "step": 20,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "sample_decks",
       "deckSeed": 150,
       "step": 137,
       "code": "REFUSED",
@@ -1947,66 +1677,12 @@
     },
     {
       "format": "sample_decks",
-      "deckSeed": 157,
-      "step": 60,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 161,
-      "step": 162,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 164,
-      "step": 23,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 165,
-      "step": 113,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "sample_decks",
       "deckSeed": 166,
       "step": 55,
       "code": "REFUSED",
       "recorded": "2026-12-02",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 168,
-      "step": 29,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 173,
-      "step": 199,
-      "code": "REFUSED",
-      "recorded": "2026-12-02",
-      "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
-      "area": "area 6"
     },
     {
       "format": "sample_decks",

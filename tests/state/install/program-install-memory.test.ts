@@ -85,15 +85,18 @@ describe("program install memory", () => {
       cardId: "cor-1",
       destination: { kind: "installed" },
     });
-    expect(state.pendingMuProgramInstall?.cardId).toBe("cor-1");
-    expect(
-      state.pendingChoice?.options.some((o) => o.id === "mu-trash:eh-1"),
-    ).toBe(true);
+    // Corroder waits in the play area while the Runner picks what to trash
+    // (CR 8.5.16a, 8.5.16c); nothing is paid yet.
+    expect(state.cards["cor-1"]?.zone).toBe("runner:play-area");
+    // It must make room, so there is no "Done" until it has (CR 3.9.3b).
+    expect(state.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "cost-card:eh-1",
+    ]);
     expect(state.runner.installed).not.toContain("cor-1");
 
-    state = must(state, { type: "choose_option", optionId: "mu-trash:eh-1" });
-    expect(state.pendingMuProgramInstall).toBeNull();
-    expect(state.pendingChoice).toBeNull();
+    state = must(state, { type: "choose_option", optionId: "cost-card:eh-1" });
+    expect(state.pendingChoice ?? null).toBeNull();
+    expect(state.cardBeingInstalled ?? null).toBeNull();
     expect(state.runner.installed).toContain("cor-1");
     expect(state.runner.installed).not.toContain("eh-1");
     expect(state.runner.discardPile).toContain("eh-1");

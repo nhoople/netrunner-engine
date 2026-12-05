@@ -528,10 +528,9 @@ describe("purging virus counters (CR 10.1.2)", () => {
   });
 
   // jnet: game.core.rules-test/purge-nested
-  // Engine bug, filed under area 6 (Runner install): the engine refuses
-  // "a daemon on a daemon", which neither Leprechaun's text ("can host up to
-  // 2 programs") nor the CR forbids (CR 1.2.1, 1.13.5).
-  it.skip("Djinn can be hosted on Leprechaun, and Cyberdex Trial purges Imp hosted two levels down (CR 1.13.5, 10.1.2; filed, area 6)", () => {
+  // Neither Leprechaun's text ("can host up to 2 programs") nor the CR
+  // forbids a daemon on a daemon (CR 1.2.1, 1.13.5).
+  it("Djinn can be hosted on Leprechaun, and Cyberdex Trial purges Imp hosted two levels down (CR 1.13.5, 10.1.2)", () => {
     let s = board({
       corpHand: ["Cyberdex Trial"],
       runnerHand: ["Djinn", "Imp", "Leprechaun"],

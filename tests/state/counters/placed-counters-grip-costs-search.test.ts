@@ -317,10 +317,11 @@ describe("Tech Startup searches R&D for an asset (CR 8.7)", () => {
     expect(found.reveals?.at(-1)?.cards.map((c) => c.title)).toEqual([
       "PAD Campaign",
     ]);
-    // While the Corp picks a server, the found card is set aside, not in
-    // R&D (CR 8.7.2, 4.8.4), so the R&D count is right (CR 10.2.3a).
+    // While the Corp picks a server, the found card is in the play area
+    // being installed, not in R&D (CR 8.7.2, 8.5.16a), so the R&D count is
+    // right (CR 10.2.3a).
     expect(found.corp.deck).toEqual(["op-rd"]);
-    expect(found.cards["pad-rd"].zone).toBe("corp:set-aside");
+    expect(found.cards["pad-rd"].zone).toBe("corp:play-area");
     expect(optionIds(found)).toEqual([
       "install-dest:__new_remote__",
       "install-dest:remote-1",

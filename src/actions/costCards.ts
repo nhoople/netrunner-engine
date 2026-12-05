@@ -15,13 +15,20 @@ import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
 import type { Effect } from "../effects/ir/effect.js";
-import type { Action } from "../state/types/actions.js";
+import type { Action, InstallDestination } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
+import type { PendingCost } from "../state/types/pendingChoices.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import { CR } from "../timing/labels.js";
 import { paidAbilityCostAndPayer } from "./paidAbility.js";
 import { derezCostTargets } from "./rez.js";
 import { pickMayStop } from "../effects/triggers/chooseCards.js";
+import {
+  runnerInstallRefusal,
+  runnerInstallTrashSet,
+  type RunnerInstallOptions,
+} from "../state/install/installRunner.js";
+import { patchworkDiscountSource } from "./play.js";
 
 const NO_EFFECT = {
   op: "do" as const,
@@ -218,18 +225,79 @@ export function validateCostCards(
   return { ok: true };
 }
 
+/** The Runner install a trash-first pick is for, or null. */
+function runnerInstallOf(pending: PendingCost): {
+  cardId: string;
+  destination: InstallDestination;
+  options: RunnerInstallOptions;
+} | null {
+  const action = pending.action;
+  if (!pending.runnerInstall || action.type !== "basic_install") return null;
+  return {
+    cardId: action.cardId,
+    destination: action.destination,
+    options: {},
+  };
+}
+
+/** The install cost Patchwork takes off a held Runner install. */
+function withPatchwork(
+  state: GameState,
+  pending: PendingCost,
+  options: RunnerInstallOptions,
+): RunnerInstallOptions {
+  const action = pending.action;
+  if (action.type !== "basic_install" || !action.trashGripForDiscountCardId) {
+    return options;
+  }
+  const amount = patchworkDiscountSource(state)?.amount ?? 0;
+  return amount > 0 ? { ...options, costMode: { discount: amount } } : options;
+}
+
+/**
+ * Whether the payer may stop picking now: the cards an install trashes
+ * anyway are picked (CR 8.5.6a), and a Runner installing a program can
+ * install it with the programs picked trashed (CR 3.9.3b, 8.5.6c).
+ */
+function mayStop(state: GameState, pending: PendingCost): boolean {
+  if (!pickMayStop(state, pending.picked, pending.mustPick)) return false;
+  const install = runnerInstallOf(pending);
+  if (!install) return true;
+  return !runnerInstallRefusal(state, install.cardId, install.destination, {
+    ...withPatchwork(state, pending, install.options),
+    trashFirstIds: pending.picked,
+  });
+}
+
+/**
+ * Whether `id` may be picked: for a Runner install, some choice that
+ * includes it lets the install go ahead (CR 8.5.6c).
+ */
+function mayPick(state: GameState, pending: PendingCost, id: string): boolean {
+  const install = runnerInstallOf(pending);
+  if (!install) return true;
+  return (
+    runnerInstallTrashSet(
+      state,
+      install.cardId,
+      install.destination,
+      [...pending.picked, id],
+      withPatchwork(state, pending, install.options),
+    ) !== null
+  );
+}
+
 function offer(state: GameState): void {
   const pending = state.pendingCost!;
-  const left = pending.candidates.filter((id) => !pending.picked.includes(id));
+  const left = pending.candidates.filter(
+    (id) => !pending.picked.includes(id) && mayPick(state, pending, id),
+  );
   const options = left.map((id) => ({
     id: `cost-card:${id}`,
     label: state.cards[id]?.title ?? id,
     effect: NO_EFFECT,
   }));
-  if (
-    pending.anyNumber &&
-    pickMayStop(state, pending.picked, pending.mustPick)
-  ) {
+  if (pending.anyNumber && mayStop(state, pending)) {
     options.push({
       id: "cost-card-done",
       label: pending.picked.length === 0 ? "None" : "Done",
@@ -262,25 +330,34 @@ export function openInstallTrashChoice(
   state: GameState,
   action: Action,
   candidates: readonly string[],
-  hide: { mustPick?: readonly string[]; optionCountHidden?: boolean } = {},
+  hide: {
+    mustPick?: readonly string[];
+    optionCountHidden?: boolean;
+    runnerInstall?: boolean;
+  } = {},
 ): void {
+  const cardId = (action as { cardId: string }).cardId;
+  const payer = state.cards[cardId]?.side ?? "corp";
   state.pendingCost = {
     action: structuredClone(action),
-    payer: "corp",
+    payer,
     candidates: [...candidates],
     count: candidates.length,
     picked: [],
     what: "trash before installing",
     hidden: false,
-    sourceId: (action as { cardId: string }).cardId,
+    sourceId: cardId,
     anyNumber: true,
     into: "trashFirstIds",
     ...(hide.mustPick?.length ? { mustPick: [...hide.mustPick] } : {}),
     ...(hide.optionCountHidden ? { optionCountHidden: true } : {}),
+    ...(hide.runnerInstall ? { runnerInstall: true } : {}),
   };
   log(
     state,
-    `The Corp may trash cards in the destination before installing (CR ${CR.installTrashLikeCards.number}, ${CR.installTrashIce.number}).`,
+    payer === "runner"
+      ? `The Runner may trash installed programs before installing (CR ${CR.installTrashProgramsForMemory.number}).`
+      : `The Corp may trash cards in the destination before installing (CR ${CR.installTrashLikeCards.number}, ${CR.installTrashIce.number}).`,
   );
   offer(state);
 }
@@ -327,19 +404,30 @@ export function takeCostPick(
       cites: [CR.cost],
     };
   const stop = Boolean(pending.anyNumber) && optionId === "cost-card-done";
-  if (stop && !pickMayStop(state, pending.picked, pending.mustPick)) {
-    // The cards the install trashes anyway are picked first (CR 8.5.6a).
-    return {
-      ok: false,
-      error: `Choose the cards that must be trashed before installing first.`,
-      cites: [CR.installTrashLikeCards],
-    };
+  if (stop && !mayStop(state, pending)) {
+    // The cards the install trashes anyway are picked first (CR 8.5.6a),
+    // and enough programs to make room (CR 3.9.3b).
+    return pending.runnerInstall
+      ? {
+          ok: false,
+          error: `The program cannot be installed with only these programs trashed.`,
+          cites: [CR.programInstallMemory, CR.installTrashProgramsForMemory],
+        }
+      : {
+          ok: false,
+          error: `Choose the cards that must be trashed before installing first.`,
+          cites: [CR.installTrashLikeCards],
+        };
   }
   if (!stop) {
     const id = optionId.startsWith("cost-card:")
       ? optionId.slice("cost-card:".length)
       : "";
-    if (!pending.candidates.includes(id) || pending.picked.includes(id)) {
+    if (
+      !pending.candidates.includes(id) ||
+      pending.picked.includes(id) ||
+      !mayPick(state, pending, id)
+    ) {
       return {
         ok: false,
         error: `Choose a card to ${pending.what}.`,

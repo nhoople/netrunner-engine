@@ -116,10 +116,19 @@ import {
   asksWhatToTrashFirst,
   installHiddenFromRunner,
   installTrashPick,
-  showFaceupInstall,
   trashStepHidden,
 } from "../effects/install/corpInstallTrashFirst.js";
 import { installRunner } from "./installRunner.js";
+import {
+  runnerInstallNeedsRoom,
+  runnerInstallTrashCandidates,
+  runnerInstallTrashSet,
+} from "../state/install/installRunner.js";
+import {
+  placeInPlayArea,
+  returnFromPlayArea,
+} from "../state/install/playArea.js";
+import { corpInstallEntersFaceup } from "../state/install/installCorp.js";
 import {
   advanceRunUntilStop,
   finishRunReturnToAction,
@@ -135,7 +144,12 @@ import {
 } from "./breakSubroutine.js";
 import { spendActionClicks, spendClick } from "./spendClick.js";
 import { advanceCard, scoreAgendaAction } from "./score.js";
-import { applyPatchworkDiscount, playEvent, playOperation } from "./play.js";
+import {
+  applyPatchworkDiscount,
+  patchworkDiscountSource,
+  playEvent,
+  playOperation,
+} from "./play.js";
 import { rezAsset, rezIce } from "./rez.js";
 import {
   findPaidAbility,
@@ -500,6 +514,10 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
     if (!taken.action) return ok(picking);
     const paid = applyActionCore(picking, taken.action);
     if (paid.ok) return paid;
+    // The install does not happen: the card goes back (CR 1.16.1, 8.5.14).
+    if (taken.action.type === "basic_install") {
+      returnFromPlayArea(picking, taken.action.cardId);
+    }
     log(
       picking,
       taken.action.type === "basic_install"
@@ -545,7 +563,14 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
       );
       if (!trial.ok) return trial;
       const asking = cloneState(state);
-      showFaceupInstall(asking, cardId, Boolean(action.faceup));
+      // The card waits in the play area while the Corp picks, with the
+      // face it will have once installed (CR 8.5.16a): a facedown card
+      // shows the Runner only that a card is being installed (CR 10.2.2a).
+      placeInPlayArea(
+        asking,
+        cardId,
+        corpInstallEntersFaceup(state, cardId, Boolean(action.faceup)),
+      );
       openInstallTrashChoice(
         asking,
         { ...action, trashFirst: true },
@@ -558,6 +583,51 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
             state.cards[cardId]?.type !== "ice" &&
             trashStepHidden(state, cardId, serverId, hidden),
         },
+      );
+      return ok(asking);
+    }
+  }
+
+  // CR 8.5.6c, 3.9.3b: before installing a program the Runner may trash
+  // any number of installed programs, and must trash enough to make room
+  // for it. Asked when the Runner wants to (`trashFirst`) or must.
+  if (
+    action.type === "basic_install" &&
+    state.activeSide === "runner" &&
+    !action.trashFirstIds &&
+    state.cards[action.cardId]?.type === "program"
+  ) {
+    const { cardId, destination } = action;
+    const candidates = runnerInstallTrashCandidates(state, cardId, destination);
+    const mustMakeRoom = runnerInstallNeedsRoom(state, cardId, destination);
+    if ((action.trashFirst || mustMakeRoom) && candidates.length > 0) {
+      // Ask only when some choice of programs lets the install go ahead,
+      // and check the whole action with that choice (CR 1.16.1).
+      const pw = action.trashGripForDiscountCardId
+        ? (patchworkDiscountSource(state)?.amount ?? 0)
+        : 0;
+      const works = runnerInstallTrashSet(
+        state,
+        cardId,
+        destination,
+        [],
+        pw > 0 ? { costMode: { discount: pw } } : {},
+      );
+      const trial = applyWithCostCards(
+        state,
+        { ...action, trashFirstIds: works ?? candidates },
+        undefined,
+      );
+      if (!trial.ok) return trial;
+      const asking = cloneState(state);
+      // The card waits in the play area, faceup, while the Runner picks
+      // (CR 8.5.16a, 8.5.4).
+      placeInPlayArea(asking, cardId, true);
+      openInstallTrashChoice(
+        asking,
+        { ...action, trashFirst: true },
+        candidates,
+        { runnerInstall: true },
       );
       return ok(asking);
     }
@@ -1241,7 +1311,9 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           : action.destination.kind === "installed" ||
               action.destination.kind === "host_ice" ||
               action.destination.kind === "host_card"
-            ? installRunner(next, action.cardId, action.destination)
+            ? installRunner(next, action.cardId, action.destination, {
+                trashFirstIds: action.trashFirstIds,
+              })
             : fail(
                 "Runner installs go to the installed area or a legal host.",
                 [CR.runnerBasicInstall],
