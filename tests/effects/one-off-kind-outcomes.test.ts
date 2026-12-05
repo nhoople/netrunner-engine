@@ -2311,9 +2311,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.hand = ["ag-1"];
     runKind(s, "cc-1", "install_agenda_faceup");
     // How many HQ cards qualify is hidden, so even one is asked (CR 10.2.2a).
-    // A new remote is then the only place, still asked (CR 10.2.2a).
+    // The agenda installs faceup, so it is open from step 8.5.16a and its
+    // one destination, a new remote, is taken at once (CR 10.2.3b).
     answer(s, "choose-card:ag-1");
-    answer(s, "install-dest:__new_remote__");
     const t = s;
     expect(t.corp.hand).toEqual([]);
     expect(t.cards["ag-1"]?.faceup).toBe(true);

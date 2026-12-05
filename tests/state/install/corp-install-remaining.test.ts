@@ -364,15 +364,13 @@ describe("installs from R&D and the Runner's score area (CR 8.5.16a)", () => {
     s.runner.tags = 2;
     s.turn.ipEnforcementTagsRemoved = 1;
     s = resolve(s, "hq", fx({ kind: "install_from_runner_score" }));
-    // The engine treats the agenda as hidden here (openToOpponent), so the
-    // remote holding a card is offered as "choose what to trash there
-    // first" (CR 10.2.2a).
+    // The agenda is faceup in the Runner's score area, open to both
+    // players, so the remote holding PAD Campaign is offered plainly: PAD
+    // Campaign is trashed without asking (CR 10.2.3a, 8.5.6a).
     expect(optionIds(s)).toEqual(
-      expect.arrayContaining([
-        `install-dest:${NEW}`,
-        `install-dest-trash:${remote}`,
-      ]),
+      expect.arrayContaining([`install-dest:${NEW}`, `install-dest:${remote}`]),
     );
+    expect(optionIds(s)).not.toContain(`install-dest-trash:${remote}`);
     const before = snapshot(s);
     s = choose(s, `install-dest:${NEW}`);
     const [created] = newServers(before, s);
@@ -517,7 +515,9 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     s = must(s, { type: "play_operation", cardId: "cc" });
     // One card in HQ qualifies, and that is still asked (CR 10.2.2a).
     s = choose(s, "choose-card:atlas");
-    s = choose(s, `install-dest:${NEW}`);
+    // The agenda is installed faceup, so it is open from step 8.5.16a and
+    // its one destination is taken at once (CR 10.2.3a, 10.2.3b).
+    expect(s.pendingChoice ?? null).toBeNull();
     const remote = serverOf(s, "atlas");
     expect(s.servers[remote]!.root).toEqual(["atlas"]);
     expect(s.cards.atlas!.faceup).toBe(true);

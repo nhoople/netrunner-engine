@@ -590,6 +590,21 @@ function installsFaceup(
 }
 
 /**
+ * Whether `cardId` enters play faceup when installed with the declared face
+ * `faceup` (BANGUN): it is placed faceup at step 8.5.16a, before its
+ * destination is declared (CR 8.5.2, 8.5.16a, 1.2.1).
+ */
+export function corpInstallEntersFaceup(
+  state: GameState,
+  cardId: string,
+  faceup: boolean,
+): boolean {
+  const card = state.cards[cardId];
+  if (!card) return false;
+  return installsFaceup(state, card, { faceup }).faceup;
+}
+
+/**
  * Install the Corp card `cardId` at `destination` (CR 8.5.16). Returns the
  * refusal, changing nothing, when the card cannot be installed there:
  * nothing is trashed or paid for an install that cannot happen (CR 1.16.1,

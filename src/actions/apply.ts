@@ -112,7 +112,11 @@ import type { Side } from "../state/types/shared.js";
 import { CR } from "../timing/labels.js";
 import { resumePendingStoredConditionals } from "../state/triggers/storedTriggers.js";
 import { installCorp } from "./installCorp.js";
-import { likeCardsAtDestination } from "../state/install/installCorp.js";
+import {
+  asksWhatToTrashFirst,
+  installHiddenFromRunner,
+  installTrashPick,
+} from "../effects/install/corpInstallTrashFirst.js";
 import { installRunner } from "./installRunner.js";
 import {
   advanceRunUntilStop,
@@ -504,32 +508,52 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
   }
 
   // CR 8.5.6a, 8.5.6b: the Corp says which cards already in the destination
-  // are trashed before the install.
+  // are trashed before the install. The same step as an install by an
+  // ability (`corpInstallTrashFirst`): for a card the Runner cannot see
+  // going to a root that holds a card, the Corp is always asked, with the
+  // cards that must go on offer too, so whether the pick opens, its "Done"
+  // and the order the cards reach Archives do not show the card's type
+  // (CR 10.2.2a, 4.4.2).
   if (
     action.type === "basic_install" &&
     state.activeSide === "corp" &&
-    action.trashFirst &&
     !action.trashFirstIds &&
     (action.destination.kind === "protect" ||
       action.destination.kind === "remote_root")
   ) {
-    const like = likeCardsAtDestination(
+    const { cardId } = action;
+    const serverId = action.destination.serverId;
+    const hidden = installHiddenFromRunner(
       state,
-      action.cardId,
-      action.destination.serverId,
+      cardId,
+      Boolean(action.faceup),
     );
-    const optional = like.may.filter((id) => !like.must.includes(id));
-    if (optional.length > 0) {
+    const pick = installTrashPick(state, cardId, serverId, hidden);
+    if (
+      (action.trashFirst ||
+        asksWhatToTrashFirst(state, cardId, serverId, hidden)) &&
+      pick.candidates.length > 0
+    ) {
       // Trashing everything is the cheapest install: if that cannot be
       // done, no choice of cards can be.
       const trial = applyWithCostCards(
         state,
-        { ...action, trashFirstIds: optional },
+        { ...action, trashFirstIds: pick.candidates },
         undefined,
       );
       if (!trial.ok) return trial;
       const asking = cloneState(state);
-      openInstallTrashChoice(asking, action, optional);
+      openInstallTrashChoice(
+        asking,
+        { ...action, trashFirst: true },
+        pick.candidates,
+        {
+          mustPick: pick.must,
+          // The ice on offer protect the declared server and are open
+          // (CR 8.5.16b), so only a root's pick hides its count.
+          optionCountHidden: hidden && state.cards[cardId]?.type !== "ice",
+        },
+      );
       return ok(asking);
     }
   }

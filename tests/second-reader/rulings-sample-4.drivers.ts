@@ -427,13 +427,19 @@ export const drivers: Record<string, Driver> = {
   [ob("8")]: (r) => {
     const b = new Board(r, "corp", 5);
     b.identity("corp", OB);
-    const [, server] = b.remote("pad-campaign", true);
+    const [pad, server] = b.remote("pad-campaign", true);
     const [nico] = b.hq("nico-campaign");
     b.rd("malapert-data-vault");
     const install = legal(b.s, "basic_install", nico!, server);
     if (!install) throw new Error("no install into the PAD Campaign server");
     const watch = watchOb();
-    const s = go(raw(b.s, install), idle, ["decline"], watch.hook);
+    // The hidden asset's Corp picks PAD Campaign itself (CR 10.2.2a).
+    const s = go(
+      raw(b.s, install),
+      idle,
+      [`cost-card:${pad}`, "decline"],
+      watch.hook,
+    );
     r.fact("legal(install)", watch.asked());
     r.snap("install", s);
   },

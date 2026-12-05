@@ -331,11 +331,21 @@ describe("CR examples, chapter 8", () => {
     s.corp.hand = ["hf-1", "nan-1", "pad-2"];
     // A second asset replaces the first: the root holds 1 asset or agenda
     // (CR 4.6.6e), so the one there must be trashed (CR 8.5.6a). It was
-    // facedown and stays so in Archives, unrevealed (CR 8.5.7).
-    const asset = applyAction(s, {
+    // facedown and stays so in Archives, unrevealed (CR 8.5.7). The new
+    // asset is hidden, so the Corp picks the one there itself, as an
+    // upgrade's Corp would (CR 10.2.2a).
+    const asking = applyAction(s, {
       type: "basic_install",
       cardId: "pad-2",
       destination: { kind: "remote_root", serverId },
+    });
+    if (!asking.ok) throw new Error(asking.error);
+    expect(asking.state.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "cost-card:pad-1",
+    ]);
+    const asset = applyAction(asking.state, {
+      type: "choose_option",
+      optionId: "cost-card:pad-1",
     });
     if (!asset.ok) throw new Error(asset.error);
     expect(asset.state.servers[serverId]!.root).toEqual(["pad-2"]);
@@ -348,6 +358,9 @@ describe("CR examples, chapter 8", () => {
       cardId: "nan-1",
       destination: { kind: "remote_root", serverId },
     });
+    // The upgrade is hidden, so the Corp says what to trash first; it keeps
+    // the asset (CR 8.5.6a, 10.2.2a).
+    s = must(s, { type: "choose_option", optionId: "cost-card-done" });
     expect(s.servers[serverId]!.root).toEqual(["pad-1", "nan-1"]);
     expect(s.cards["pad-1"]?.faceup).toBe(false);
     expect(s.cards["nan-1"]?.faceup).toBe(false);
@@ -423,6 +436,9 @@ describe("CR examples, chapter 8", () => {
       cardId: "nan-new",
       destination: { kind: "remote_root", serverId },
     });
+    // The new region is hidden, so the Corp picks the old one itself, as
+    // for any upgrade (CR 8.5.6a, 10.2.2a).
+    s = must(s, { type: "choose_option", optionId: "cost-card:nan-old" });
     expect(s.servers[serverId]!.root).toEqual(["nan-new"]);
     expect(s.cards["nan-new"]?.faceup).toBe(false);
     expect(s.corp.discardPile).toContain("nan-old");

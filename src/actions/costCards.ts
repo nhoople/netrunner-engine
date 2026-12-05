@@ -21,6 +21,7 @@ import type { RuleCite } from "../state/types/restrictions.js";
 import { CR } from "../timing/labels.js";
 import { paidAbilityCostAndPayer } from "./paidAbility.js";
 import { derezCostTargets } from "./rez.js";
+import { pickMayStop } from "../effects/triggers/chooseCards.js";
 
 const NO_EFFECT = {
   op: "do" as const,
@@ -225,7 +226,10 @@ function offer(state: GameState): void {
     label: state.cards[id]?.title ?? id,
     effect: NO_EFFECT,
   }));
-  if (pending.anyNumber) {
+  if (
+    pending.anyNumber &&
+    pickMayStop(state, pending.picked, pending.mustPick)
+  ) {
     options.push({
       id: "cost-card-done",
       label: pending.picked.length === 0 ? "None" : "Done",
@@ -243,17 +247,22 @@ function offer(state: GameState): void {
       ? `Choose a card to ${pending.what}, or stop (${pending.picked.length} chosen).`
       : `Choose a card to ${pending.what} (${pending.picked.length + 1} of ${pending.count}).`,
     hiddenFromOpponent: pending.hidden,
+    ...(pending.optionCountHidden ? { optionCountHidden: true } : {}),
   });
 }
 
 /**
  * Hold a Corp install and ask which cards already in the destination are
- * trashed first (CR 8.5.6a, 8.5.6b).
+ * trashed first (CR 8.5.6a, 8.5.6b). `mustPick`: cards the install trashes
+ * anyway, which the Corp picks itself before it may stop; `optionCountHidden`:
+ * the card is hidden, so the Runner sees one hidden option (CR 10.2.2a).
+ * The candidates come from `installTrashPick`.
  */
 export function openInstallTrashChoice(
   state: GameState,
   action: Action,
   candidates: readonly string[],
+  hide: { mustPick?: readonly string[]; optionCountHidden?: boolean } = {},
 ): void {
   state.pendingCost = {
     action: structuredClone(action),
@@ -266,6 +275,8 @@ export function openInstallTrashChoice(
     sourceId: (action as { cardId: string }).cardId,
     anyNumber: true,
     into: "trashFirstIds",
+    ...(hide.mustPick?.length ? { mustPick: [...hide.mustPick] } : {}),
+    ...(hide.optionCountHidden ? { optionCountHidden: true } : {}),
   };
   log(
     state,
@@ -316,6 +327,14 @@ export function takeCostPick(
       cites: [CR.cost],
     };
   const stop = Boolean(pending.anyNumber) && optionId === "cost-card-done";
+  if (stop && !pickMayStop(state, pending.picked, pending.mustPick)) {
+    // The cards the install trashes anyway are picked first (CR 8.5.6a).
+    return {
+      ok: false,
+      error: `Choose the cards that must be trashed before installing first.`,
+      cites: [CR.installTrashLikeCards],
+    };
+  }
   if (!stop) {
     const id = optionId.startsWith("cost-card:")
       ? optionId.slice("cost-card:".length)

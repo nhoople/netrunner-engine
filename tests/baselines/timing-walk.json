@@ -54,8 +54,7 @@
     ],
     "learn_to_play_starter": [
       "11.4_3_c_i → 11.4_6_a (run ended)",
-      "11.4_4_c → 11.4_6_a (run ended)",
-      "11.4_4_g → 11.4_6_a (run ended)"
+      "11.4_4_c → 11.4_6_a (run ended)"
     ],
     "sample_decks": [
       "11.4_3_c_i → 11.4_6_a (run ended)",
@@ -65,7 +64,9 @@
       "11.4_4_c → 11.4_6_a (run ended)"
     ],
     "standard_meta": [
-      "11.4_4_c → 11.4_6_a (run ended)"
+      "11.4_3_c_i → 11.4_6_a (run ended)",
+      "11.4_4_c → 11.4_6_a (run ended)",
+      "11.4_4_g → 11.4_6_a (run ended)"
     ],
     "startup": [
       "11.4_3_c_i → 11.4_6_a (run ended)",

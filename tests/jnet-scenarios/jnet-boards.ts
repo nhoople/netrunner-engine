@@ -20,6 +20,7 @@ import type { CardInstance } from "../../src/state/types/card.js";
 import type { GameState } from "../../src/state/types/game.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { Side } from "../../src/state/types/shared.js";
+import { trashOnlyWhatMustGo } from "../helpers/installTrash.js";
 
 export function must(state: GameState, action: Action): GameState {
   const result = applyIntent(state, action);
@@ -249,7 +250,7 @@ export function corpInstall(
           : { kind: "protect", serverId: server },
     });
   }
-  return must(settle(state), {
+  const s = must(settle(state), {
     type: "basic_install",
     cardId,
     destination:
@@ -257,6 +258,7 @@ export function corpInstall(
         ? { kind: "new_remote" }
         : { kind: "remote_root", serverId: server },
   });
+  return trashOnlyWhatMustGo(s, must);
 }
 
 /** Runner install from the grip to the rig, or onto a host. */

@@ -298,9 +298,28 @@ describe("basic action legality", () => {
         kind: "remote_root" as const,
         serverId: "remote-1" as const,
       },
+      trashFirst: true,
     };
-    expect(ofType(state, "basic_install")).toContainEqual(install);
-    const done = applyIntent(state, install);
+    // The asset in HQ is hidden, so the one offer for that root asks what
+    // to trash first, with the asset there on offer, and the Corp picks it
+    // itself (CR 8.5.6a, 10.2.2a).
+    expect(
+      ofType(state, "basic_install").filter(
+        (a) =>
+          a.type === "basic_install" &&
+          a.cardId === "corp-asset-1" &&
+          a.destination.kind === "remote_root",
+      ),
+    ).toEqual([install]);
+    const asked = applyIntent(state, install);
+    if (!asked.ok) throw new Error(asked.error);
+    expect(asked.state.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "cost-card:old-asset",
+    ]);
+    const done = applyIntent(asked.state, {
+      type: "choose_option",
+      optionId: "cost-card:old-asset",
+    });
     if (!done.ok) throw new Error(done.error);
     expect(done.state.servers["remote-1"]?.root).toEqual(["corp-asset-1"]);
     expect(done.state.servers["remote-1"]?.ice).toEqual(["remote-ice"]);
