@@ -116,6 +116,8 @@ import {
   asksWhatToTrashFirst,
   installHiddenFromRunner,
   installTrashPick,
+  showFaceupInstall,
+  trashStepHidden,
 } from "../effects/install/corpInstallTrashFirst.js";
 import { installRunner } from "./installRunner.js";
 import {
@@ -543,6 +545,7 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
       );
       if (!trial.ok) return trial;
       const asking = cloneState(state);
+      showFaceupInstall(asking, cardId, Boolean(action.faceup));
       openInstallTrashChoice(
         asking,
         { ...action, trashFirst: true },
@@ -551,7 +554,9 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
           mustPick: pick.must,
           // The ice on offer protect the declared server and are open
           // (CR 8.5.16b), so only a root's pick hides its count.
-          optionCountHidden: hidden && state.cards[cardId]?.type !== "ice",
+          optionCountHidden:
+            state.cards[cardId]?.type !== "ice" &&
+            trashStepHidden(state, cardId, serverId, hidden),
         },
       );
       return ok(asking);

@@ -476,8 +476,9 @@ function addClickActions(
             }
           };
           // A root: for a card the Runner cannot see where the root holds a
-          // card, one offer, which always asks what to trash first, so the
-          // steps do not show the card's type (CR 8.5.6a, 10.2.2a). A card
+          // card, or any card where the root holds a facedown card, one
+          // offer, which always asks what to trash first, so the steps do
+          // not show a hidden card's type (CR 8.5.6a, 10.2.2a). A card
           // installed faceup is open from step 8.5.16a (CR 10.2.3b).
           const offerRoot = (serverId: ServerId, faceup = false): void => {
             const destination = { kind: "remote_root" as const, serverId };
