@@ -29,6 +29,7 @@ import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   SHARD_SERVERS,
+  faceHiddenFromOpponent,
   gripInsteadOfBreachCards,
   hiddenGripCard,
 } from "../../state/access/gripInsteadOfBreach.js";
@@ -631,8 +632,10 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               independentOfSource: true,
               // Hidden from the Corp and spectators even if the card leaves
               // the grip before it resolves, so a stand-in is never named
-              // (CR 10.2.2a, 10.2.2b).
-              sourceHiddenFromOpponent: true,
+              // (CR 10.2.2a, 10.2.2b). A Shard they can see (a revealed
+              // grip) stays open (CR 10.2.3b).
+              sourceHiddenFromOpponent:
+                standIn || faceHiddenFromOpponent(s, id),
             });
           }
 

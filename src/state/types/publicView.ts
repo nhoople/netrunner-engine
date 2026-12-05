@@ -218,6 +218,16 @@ export interface PublicView {
   pendingEndTheRun: PendingEndTheRun | null;
   pendingEffectContinuation: PendingEffectContinuation | null;
   pendingTrashProgram: PendingTrashProgram | null;
+  /**
+   * Open information for every seat (CR 10.2.3a): an interrupt window is
+   * open on an installed card (Harbinger, a prevention; CR 9.2.9), with the
+   * interrupts pending in it.
+   */
+  pendingTrashPrevent: {
+    cardId: string;
+    pendingInterruptIds: string[];
+    trashExpected: boolean;
+  } | null;
   pendingSabotage: PendingSabotage | null;
   pendingChoice: PendingChoice | null;
   pendingExclusiveChoices: PendingExclusiveChoices | null;

@@ -384,7 +384,7 @@
     "anvil#0": 5,
     "anvil#1": 1,
     "anvil#2": 1,
-    "apex-invasive-predator#2": 5,
+    "apex-invasive-predator#2": 6,
     "apocalypse#1": 13,
     "archangel#2": 6,
     "archangel#3": 3,
@@ -587,7 +587,7 @@
     "data-raven#0": 7,
     "data-raven#1": 6,
     "data-ward#0": 3,
-    "datasucker#0": 2,
+    "datasucker#0": 1,
     "datasucker#1": 3,
     "davinci#1": 2,
     "ddos#0": 1,
@@ -722,7 +722,7 @@
     "flyswatter#1": 1,
     "forged-activation-orders#0": 4,
     "frame-job#1": 1,
-    "frantic-coding#0": 1,
+    "frantic-coding#0": 3,
     "friday-chip#1": 1,
     "friends-in-high-places#1": 1,
     "front-company#3": 1,
@@ -951,7 +951,7 @@
     "maskirovka#0": 1,
     "mass-commercialization#0": 1,
     "mass-install#0": 2,
-    "masterwork-v37#2": 4,
+    "masterwork-v37#2": 5,
     "masterwork-v37#3": 4,
     "masvingo#1": 1,
     "matryoshka#2": 2,
@@ -1024,7 +1024,7 @@
     "net-shield#0": 5,
     "networking#0": 3,
     "neural-emp#1": 3,
-    "neural-katana#0": 7,
+    "neural-katana#0": 6,
     "neurospike#0": 4,
     "neurostasis#1": 1,
     "new-angeles-sol-your-news#0": 1,
@@ -1093,9 +1093,9 @@
     "pennyshaver#3": 1,
     "perfect-recall#2": 1,
     "persephone#1": 3,
-    "personal-workshop#1": 1,
-    "personal-workshop#2": 2,
-    "personal-workshop#3": 2,
+    "personal-workshop#1": 2,
+    "personal-workshop#2": 3,
+    "personal-workshop#3": 3,
     "personalized-portal#0": 1,
     "petty-cash#1": 5,
     "petty-cash#2": 3,
@@ -1234,7 +1234,7 @@
     "sang-kancil#1": 1,
     "satellite-uplink#0": 2,
     "savant#2": 2,
-    "savoir-faire#1": 1,
+    "savoir-faire#1": 4,
     "scapegoat#0": 1,
     "scavenge#0": 1,
     "sea-source#1": 2,
@@ -4257,7 +4257,7 @@
         "ability": "apex-invasive-predator#2",
         "class": "conditional",
         "area": "area 6",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -7759,7 +7759,7 @@
         "ability": "datasucker#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
+        "tests": 1,
         "sweeps": 1
       },
       {
@@ -10147,7 +10147,7 @@
         "class": "play",
         "name": "Look at the top 10 cards of your stack. If any of those cards are programs, you may install one of them, lowering the install cost by 5. Trash the rest of those cards.",
         "area": "area 4",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -14361,7 +14361,7 @@
         "ability": "masterwork-v37#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 0
       },
       {
@@ -15564,7 +15564,7 @@
         "class": "subroutine",
         "name": "neural-katana-net",
         "area": "area 9",
-        "tests": 7,
+        "tests": 6,
         "sweeps": 4
       }
     ],
@@ -16651,7 +16651,7 @@
         "class": "paid",
         "name": "personal-workshop-host",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       },
       {
@@ -16659,14 +16659,14 @@
         "class": "paid",
         "name": "personal-workshop-remove",
         "area": "area 1",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 6
       },
       {
         "ability": "personal-workshop#3",
         "class": "conditional",
         "area": "area 1",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 6
       }
     ],
@@ -18709,7 +18709,7 @@
         "class": "paid",
         "name": "savoir-faire-install",
         "area": "area 6",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 5
       }
     ],

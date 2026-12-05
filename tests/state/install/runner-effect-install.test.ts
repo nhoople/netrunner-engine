@@ -433,6 +433,19 @@ describe("install instead of breaching (CR 9.9.11a)", () => {
     expect(s.runner.credits).toBe(0);
   });
 
+  it("Eden Shard in a grip the Corp can see (revealed while the Runner is tagged): its question is open to the Corp (CR 10.2.3b)", () => {
+    let s = runnerTurn(fresh(), 0);
+    s.cards[s.corp.identityId]!.revealGripWhileRunnerTagged = true;
+    s.runner.tags = 1;
+    stackRd(s, [["hedge-fund", "hf-top"]]);
+    toHand(s, "runner", "eden-shard", "es-1");
+    s = must(s, { type: "basic_run", serverId: "rd" });
+    s = drive(s, (x) => Boolean(x.pendingChoice));
+    expect(optionIds(s)).toEqual(expect.arrayContaining(["breach", "install"]));
+    expect(engineIdView(s, "corp").pendingChoice).not.toBeNull();
+    expect(engineIdView(s, "spectator").pendingChoice).not.toBeNull();
+  });
+
   it("Eden Shard: declining leaves it in the grip and R&D is breached (CR 9.9.11a)", () => {
     const declined = walkThrough(pick(edenRun(), "breach"));
     expect(declined.state.runner.hand).toContain("es-1");

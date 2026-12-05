@@ -846,6 +846,9 @@ export function applyVisibilityKinds(
         sourceId,
         chooser: "runner",
         options,
+        // Only the Runner looked: how many programs were among the cards is
+        // hidden from the Corp until they are trashed (CR 10.2.2a).
+        optionCountHidden: true,
         logLine: `Frantic Coding — look at top ${looked.length}; ${programs.length} program(s).`,
       });
       return { ok: true };

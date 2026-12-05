@@ -433,6 +433,18 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
     pendingTrashProgram: state.pendingTrashProgram
       ? structuredClone(state.pendingTrashProgram)
       : null,
+    // Open information, shown to every seat (CR 10.2.3a): an interrupt
+    // window is open (CR 9.2.9), on which installed card, with which
+    // pending interrupts.
+    pendingTrashPrevent: state.pendingTrashPrevent
+      ? {
+          cardId: state.pendingTrashPrevent.cardId,
+          pendingInterruptIds: [
+            ...(state.pendingTrashPrevent.pendingInterruptIds ?? []),
+          ],
+          trashExpected: state.pendingTrashPrevent.trashExpected !== false,
+        }
+      : null,
     // The Corp's HQ picks are not the Runner's to see (CR 10.12.2a).
     pendingSabotage: state.pendingSabotage
       ? {

@@ -204,6 +204,14 @@ describe("Frantic Coding (6d)", () => {
       "frantic-decline",
     ]);
     expect(optionIds(franticCoding(0))).toEqual(["frantic-decline"]);
+    // Only the Runner looked: the Corp and a spectator see the same question
+    // whether or not a program can be installed (CR 10.2.2a).
+    for (const viewer of ["corp", "spectator"] as const) {
+      expect(
+        engineIdView(franticCoding(0), viewer).pendingChoice,
+        viewer,
+      ).toEqual(engineIdView(franticCoding(4), viewer).pendingChoice);
+    }
   });
 
   it("installs the program through the install procedure, then trashes the rest (CR 8.5.16)", () => {
@@ -281,5 +289,50 @@ describe("Bazaar and a host an ability names (6d)", () => {
     expect(s.pendingChoice ?? null).toBeNull();
     expect(s.cards["gb-1"]?.zone).toBe("runner:grip");
     expect(s.cards["dh-1"]?.hostedCardIds).toEqual(["co-1"]);
+  });
+});
+
+describe("what the Corp and a spectator see (6d)", () => {
+  it("the interrupt window on Harbinger's trash is open to every seat (CR 9.2.9, 10.2.3a)", () => {
+    let s = runnerTurn(fresh(), 5);
+    s.runner.memoryLimit = 1;
+    installRunner(s, "harbinger", "hb-1");
+    toHand(s, "runner", "corroder", "co-1");
+    s = must(
+      s,
+      legalActions(s).find((a) => a.type === "basic_install" && a.trashFirst)!,
+    );
+    s = pick(s, "cost-card:hb-1");
+    for (const viewer of ["corp", "runner", "spectator"] as const) {
+      expect(engineIdView(s, viewer).pendingTrashPrevent, viewer).toEqual({
+        cardId: "hb-1",
+        pendingInterruptIds: ["hb-1"],
+        trashExpected: true,
+      });
+    }
+  });
+
+  it("Personal Workshop's host question does not tell the Corp how many programs and hardware the grip holds (CR 10.2.2a, 10.2.2b)", () => {
+    const asked = (cards: string[]) => {
+      let s = runnerTurn(fresh(), 5);
+      installRunner(s, "personal-workshop", "pw-1");
+      emptyGrip(s);
+      cards.forEach((defId, i) => toHand(s, "runner", defId, `g-${i}`));
+      s = must(s, {
+        type: "use_paid_ability",
+        cardId: "pw-1",
+        abilityId: "personal-workshop-host",
+      });
+      return s;
+    };
+    const one = asked(["corroder", "sure-gamble"]);
+    const two = asked(["corroder", "gordian-blade"]);
+    expect(optionIds(one)).toEqual(["pw-host:g-0"]);
+    expect(optionIds(two)).toEqual(["pw-host:g-0", "pw-host:g-1"]);
+    for (const viewer of ["corp", "spectator"] as const) {
+      expect(engineIdView(one, viewer).pendingChoice, viewer).toEqual(
+        engineIdView(two, viewer).pendingChoice,
+      );
+    }
   });
 });
