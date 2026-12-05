@@ -1,7 +1,9 @@
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 /**
- * Runner install from grip, heap, stack, and set-aside.
- * Helpers moved out of eval.ts; the switch still calls them.
+ * Runner installs from the stack and set-aside cards, still inline: slice
+ * 6c routes them through the Runner install procedure. Installs from the
+ * grip and the heap go through `install_runner_card`
+ * (`runnerEffectInstall.ts`).
  */
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
@@ -12,10 +14,7 @@ import {
 } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { payInstallCost } from "../../state/keywordsAndCredits/costs.js";
 import { recomputeRunnerMaxHandSize } from "../../state/continuous/handSize.js";
-import {
-  azJobConnectionOrHardwareInstallDiscount,
-  noteJobConnectionOrHardwareInstalled,
-} from "../../state/install/firstInstallDiscount.js";
+import { azJobConnectionOrHardwareInstallDiscount } from "../../state/install/firstInstallDiscount.js";
 import {
   noteInstalledThisTurn,
   noteProgramOrHardwareInstalled,
@@ -29,15 +28,9 @@ import type { GameState } from "../../state/types/game.js";
 import type { CardInstance } from "../../state/types/card.js";
 import { installBlockReason } from "../../state/cardFlags/staticFlags.js";
 import { noteVirusProgramInstalled } from "../../state/install/virusInstall.js";
-import {
-  daemonInstallDiscount,
-  hostLimitReason,
-} from "../../state/cardFlags/cardDeclarations.js";
 import { CR } from "../../timing/labels.js";
 import { type EvalResult } from "../eval.js";
-import { fireOnInstallProgramFromHeap } from "../../state/triggers/miscConditionalHooks.js";
 import { shuffleInPlace } from "../../state/rng.js";
-import { hostCard } from "../../state/hostingAndTrash/host.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 
 function countInstalledIcebreakersForCost(state: GameState): number {
@@ -121,232 +114,6 @@ function trashOtherConsoles(state: GameState, keepId: string): void {
     trashCard(state, id, { by: "runner", preventable: false });
     log(state, `Trash ${card.title} (console limit; CR 3.8.5b).`);
   }
-}
-
-/**
- * Install a grip program/hardware/resource paying `discount`¢ less.
- * Places powerCountersOnInstall before returning so may-charge sees them.
- */
-export function installGripCardDiscounted(
-  state: GameState,
-  cardId: string,
-  discount: number,
-  sourceId: string,
-  hostId?: string,
-): EvalResult {
-  const card = state.cards[cardId];
-  if (!card || !state.runner.hand.includes(cardId)) {
-    return {
-      ok: false,
-      error: `install_grip_card: ${cardId} not in grip.`,
-      cites: [CR.runnerBasicInstall],
-    };
-  }
-  if (!["program", "hardware", "resource"].includes(card.type)) {
-    return {
-      ok: false,
-      error: "install_grip_card supports program/hardware/resource.",
-      cites: [CR.runnerBasicInstall],
-    };
-  }
-  if (runnerInstallForbidden(state, card)) return { ok: true };
-  if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
-    log(
-      state,
-      `Install ${card.title} discounted — host-ice installs not supported here.`,
-    );
-    return { ok: true };
-  }
-  const host = hostId ? state.cards[hostId] : undefined;
-  if (hostId) {
-    if (!host?.daemonHost || !state.runner.installed.includes(hostId)) {
-      return {
-        ok: false,
-        error: `install_grip_card: ${hostId} cannot host ${card.title}.`,
-        cites: [CR.runnerBasicInstall],
-      };
-    }
-    const reason = hostLimitReason(state, host, card);
-    if (reason) {
-      return { ok: false, error: reason, cites: [CR.runnerBasicInstall] };
-    }
-    const hosted = state.runner.installed.filter(
-      (id) => state.cards[id]?.hostId === hostId,
-    ).length;
-    if (host.maxHostedCards !== undefined && hosted >= host.maxHostedCards) {
-      return {
-        ok: false,
-        error: `${host.title} cannot host another card.`,
-        cites: [CR.runnerBasicInstall],
-      };
-    }
-  }
-  if (card.type === "program" && !host?.daemonHost) {
-    const need = memoryNeededToInstall(state, cardId);
-    if (usedMemory(state) + need > memoryLimit(state)) {
-      log(state, `Install ${card.title} discounted — insufficient MU.`);
-      return { ok: true };
-    }
-  }
-  const cost = Math.max(
-    0,
-    gripInstallCostAfterDiscount(state, card, discount) -
-      (host ? daemonInstallDiscount(host) : 0),
-  );
-  if (creditsAvailableForInstall(state, "runner") < cost) {
-    log(state, `Install ${card.title} discounted — cannot afford ${cost}¢.`);
-    return { ok: true };
-  }
-  payInstallCost(state, "runner", cost);
-  state.runner.hand = state.runner.hand.filter((x) => x !== cardId);
-  state.runner.installed.push(cardId);
-  card.zone = "runner:installed";
-  card.faceup = true;
-  if (hostId) hostCard(state, card.id, hostId, { installed: true });
-  if ((card.recurringCreditsMax ?? 0) > 0) {
-    card.recurringCredits = card.recurringCreditsMax;
-  }
-  if ((card.hostedCreditsOnInstall ?? 0) > 0) {
-    card.hostedCredits = card.hostedCreditsOnInstall;
-  }
-  if ((card.powerCountersOnInstall ?? 0) > 0) {
-    card.powerCounters = card.powerCountersOnInstall;
-  }
-  if (
-    (card.handSizeBonus ?? 0) !== 0 ||
-    (card.handSizePerPowerCounter ?? 0) !== 0
-  ) {
-    recomputeRunnerMaxHandSize(state);
-  }
-  if ((card.subtypes ?? []).includes("console")) {
-    trashOtherConsoles(state, cardId);
-  }
-  noteInstalledThisTurn(state, cardId);
-  if (card.type === "program") {
-    state.turn.programsInstalledThisTurn += 1;
-  }
-  noteJobConnectionOrHardwareInstalled(state, card);
-  const src = state.cards[sourceId]?.title ?? sourceId;
-  log(
-    state,
-    host
-      ? `Install ${card.title} on ${host.title} for ${cost}¢ (${discount}¢ discount; from ${src}; CR ${CR.runnerBasicInstall.number}).`
-      : `Install ${card.title} for ${cost}¢ (${discount}¢ discount; from ${src}; CR ${CR.runnerBasicInstall.number}).`,
-  );
-  fireOnInstall(state, cardId);
-  noteVirusProgramInstalled(state, cardId);
-  noteProgramOrHardwareInstalled(state, cardId);
-  return { ok: true };
-}
-
-export function canInstallHeapCard(
-  state: GameState,
-  cardId: string,
-  discount: number,
-): boolean {
-  const card = state.cards[cardId];
-  if (!card || !state.runner.discardPile.includes(cardId)) return false;
-  if (runnerInstallForbidden(state, card, false)) return false;
-  if (!["program", "hardware", "resource"].includes(card.type)) return false;
-  if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
-    return false;
-  }
-  if (card.type === "program") {
-    const need = memoryNeededToInstall(state, cardId);
-    if (usedMemory(state) + need > memoryLimit(state)) return false;
-  }
-  return (
-    creditsAvailableForInstall(state, "runner") >=
-    gripInstallCostAfterDiscount(state, card, discount)
-  );
-}
-
-export function installHeapCardDiscounted(
-  state: GameState,
-  cardId: string,
-  discount: number,
-  sourceId: string,
-): EvalResult {
-  const card = state.cards[cardId];
-  if (!card || !state.runner.discardPile.includes(cardId)) {
-    return {
-      ok: false,
-      error: `install_heap_card: ${cardId} not in heap.`,
-      cites: [CR.runnerBasicInstall],
-    };
-  }
-  if (!["program", "hardware", "resource"].includes(card.type)) {
-    return {
-      ok: false,
-      error: "install_heap_card supports program/hardware/resource.",
-      cites: [CR.runnerBasicInstall],
-    };
-  }
-  if (runnerInstallForbidden(state, card)) return { ok: true };
-  if (card.installOnIce || (card.subtypes ?? []).includes("trojan")) {
-    log(
-      state,
-      `Install ${card.title} from heap — host-ice installs not supported here.`,
-    );
-    return { ok: true };
-  }
-  if (card.type === "program") {
-    const need = memoryNeededToInstall(state, cardId);
-    if (usedMemory(state) + need > memoryLimit(state)) {
-      log(state, `Install ${card.title} from heap — insufficient MU.`);
-      return { ok: true };
-    }
-  }
-  const cost = gripInstallCostAfterDiscount(state, card, discount);
-  if (creditsAvailableForInstall(state, "runner") < cost) {
-    log(state, `Install ${card.title} from heap — cannot afford ${cost}¢.`);
-    return { ok: true };
-  }
-  payInstallCost(state, "runner", cost);
-  state.runner.discardPile = state.runner.discardPile.filter(
-    (x) => x !== cardId,
-  );
-  state.runner.installed.push(cardId);
-  card.zone = "runner:installed";
-  card.faceup = true;
-  if ((card.recurringCreditsMax ?? 0) > 0) {
-    card.recurringCredits = card.recurringCreditsMax;
-  }
-  if ((card.hostedCreditsOnInstall ?? 0) > 0) {
-    card.hostedCredits = card.hostedCreditsOnInstall;
-  }
-  if ((card.powerCountersOnInstall ?? 0) > 0) {
-    card.powerCounters = card.powerCountersOnInstall;
-  }
-  if (
-    (card.handSizeBonus ?? 0) !== 0 ||
-    (card.handSizePerPowerCounter ?? 0) !== 0
-  ) {
-    recomputeRunnerMaxHandSize(state);
-  }
-  if ((card.subtypes ?? []).includes("console")) {
-    trashOtherConsoles(state, cardId);
-  }
-  noteInstalledThisTurn(state, cardId);
-  if (card.type === "program") {
-    state.turn.programsInstalledThisTurn += 1;
-  }
-  const src = state.cards[sourceId]?.title ?? sourceId;
-  log(
-    state,
-    `Install ${card.title} from heap for ${cost}¢ (${discount}¢ discount; from ${src}; CR ${CR.runnerBasicInstall.number}).`,
-  );
-  fireOnInstall(state, cardId);
-  noteVirusProgramInstalled(state, cardId);
-  noteProgramOrHardwareInstalled(state, cardId);
-  // Exile: whenever the Runner installs a program from the heap, draw 1.
-  if (card.type === "program") {
-    const idCard = state.cards[state.runner.identityId];
-    if (idCard?.onInstallProgramFromHeap) {
-      fireOnInstallProgramFromHeap(state, idCard.id);
-    }
-  }
-  return { ok: true };
 }
 
 export function shuffleRunnerStack(state: GameState): void {

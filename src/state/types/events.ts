@@ -47,6 +47,12 @@ interface InstallCardEvent {
   newServer: boolean;
   /** The install cost paid (CR 8.5.11), 0 when ignored. */
   cost: number;
+  /**
+   * The zone a Runner card was installed from: the grip, the heap or the
+   * stack ("install a program from your grip", Autoscripter; "from your
+   * heap", Exile).
+   */
+  from?: ZoneId;
 }
 
 /** A card was hosted on another (`hostCard`, CR 1.13.1). */

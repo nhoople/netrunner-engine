@@ -1075,7 +1075,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "one-off kind outcomes (batch A: immediate effects) > London Library: hosts a non-virus program from the grip ignoring cost": {
-      "MULTIPLE_ZONES": "area 6",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     },
@@ -1771,6 +1770,11 @@
     "revealing cards > keeps a revealed card in the record and nowhere else once it is back in the deck (CR 1.21.6)": {
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
+    }
+  },
+  "tests/jnet-scenarios/jnet-interactions-cards.test.ts": {
+    "installing with Masterwork (CR 10.3.1d, Boomerang's printed text) > Masterwork installs a second Boomerang as a run begins: the first, unique copy is trashed, the new one chooses its ice, and no choice is left open (CR 10.3.1d)": {
+      "NO_ZONE": "area 13"
     }
   },
   "tests/legality/advance-legality.test.ts": {
@@ -2884,12 +2888,6 @@
     "the engine agrees with a blind reading of The CR's own examples, chapter 8 (Card Manipulation) (read by Claude Fable 5.2) > CR 8.3.3b.ex1: Cultivate trashes one of the top five cards of R&D, adds one to HQ and arranges the rest": {
       "NO_ZONE": "area 13"
     },
-    "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > CR 9.1.4.ex1#b: Mayfly's end-of-run trash resolves first, so Compile has no program left to put back": {
-      "RUNNER_CARD_REZZED": "area 6"
-    },
-    "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > CR 9.1.4.ex1: Compile puts Mayfly on the bottom of the stack first, so Mayfly's own end-of-run trash finds nothing": {
-      "RUNNER_CARD_REZZED": "area 6"
-    },
     "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > CR 9.11.4e.ex1: Architect installs PAD Campaign from the cards it looked at without rezzing it, and installs nothing with its second subroutine": {
       "NO_ZONE": "area 16"
     },
@@ -2905,7 +2903,10 @@
     "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": {
       "NO_ZONE": "area 13"
     },
-    "the engine agrees with a blind reading of The jinteki multi-card scenarios (scenarios_test) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": {
+    "the engine agrees with a blind reading of The jinteki multi-card scenarios (scenarios_test) (read by Claude Fable 5.2) > Scenario masterwork-overinstall-boomerang-complex-case#a: Boomerang's ability resolves first, choosing Tree Line, then Masterwork's draw with The Class Act, and the new Boomerang breaks Tree Line's subroutine": {
+      "NO_ZONE": "area 13"
+    },
+    "the engine agrees with a blind reading of The jinteki multi-card scenarios (scenarios_test) (read by Claude Fable 5.2) > Scenario masterwork-overinstall-boomerang-complex-case#b: Masterwork's draw with The Class Act resolves first, then Boomerang's ability, choosing Tree Line, and the new Boomerang breaks Tree Line's subroutine": {
       "NO_ZONE": "area 13"
     },
     "the engine agrees with a blind reading of The jinteki run scenarios (runs_test) (read by Claude Fable 5.2) > Scenario forced-encounters-forced-encounters-redirection: Bullfrog moved during a forced encounter takes the run to its new server": {
@@ -3558,7 +3559,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "paid-ability choices stay on the step that allowed them > refuses a paid ability with no window open, and keeps a choice on that step": {
-      "MULTIPLE_ZONES": "area 16",
       "NO_ZONE": "area 16",
       "RUNNER_CARD_REZZED": "area 16"
     }

@@ -2,6 +2,7 @@
  * Primitive kinds for Runner installs from the stack, the heap, hosted cards
  * and set-aside cards. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import {
   type EffectCtx,
   type EvalResult,
@@ -9,26 +10,14 @@ import {
   applyPrimitive,
   fireOnInstall,
 } from "../eval.js";
-import { finishMuseInstall } from "./installChoices.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import {
-  creditsAvailableForInstall,
-  subtractRunnerCreditPool,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
-import {
-  payInstallCost,
-  canPayCost,
-  payCost,
-} from "../../state/keywordsAndCredits/costs.js";
+import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
+import { canPayCost, payCost } from "../../state/keywordsAndCredits/costs.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
-import { fireOnInstallProgramFromHeap } from "../../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import {
-  noteInstalledThisTurn,
-  noteProgramOrHardwareInstalled,
-} from "../../state/install/programHardwareInstall.js";
+import { noteProgramOrHardwareInstalled } from "../../state/install/programHardwareInstall.js";
 import {
   memoryLimit,
   usedMemory,
@@ -38,9 +27,15 @@ import { noteVirusProgramInstalled } from "../../state/install/virusInstall.js";
 import { CR } from "../../timing/labels.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import {
-  canInstallHeapCard,
-  gripInstallCostAfterDiscount,
-  installHeapCardDiscounted,
+  runnerEffectCanInstall,
+  type RunnerEffectInstall,
+} from "./runnerEffectInstall.js";
+import {
+  gripCardsToInstall,
+  installLabel,
+  installRunnerCardEffect,
+} from "./runnerInstallFromGripKinds.js";
+import {
   installSetAsideCardPayingNoShuffle,
   installSetAsideIgnoringCosts,
   installSetAsideProgramPaying,
@@ -320,7 +315,12 @@ export function applyRunnerInstallFromOtherZonesKinds(
           chooseCards({
             chooser: "runner",
             candidates: zone.filter(
-              (cid) => state.cards[cid]?.type === "program",
+              (cid) =>
+                state.cards[cid]?.type === "program" &&
+                runnerEffectCanInstall(state, cid, {
+                  from: action.from!,
+                  ignoreCosts: "all",
+                }),
             ),
             count: 1,
             ...(fromStackSearch ? { search: true } : { open: true }),
@@ -353,87 +353,61 @@ export function applyRunnerInstallFromOtherZonesKinds(
         );
         return { ok: true };
       }
-      const fromHeap = action.from === "heap";
-      const card = state.cards[id];
-      state.runner.discardPile = state.runner.discardPile.filter(
-        (x) => x !== id,
-      );
-      state.runner.deck = state.runner.deck.filter((x) => x !== id);
-      state.runner.installed.push(id);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      card.bounceToStackAtTurnEnd = true;
-      if ((card.recurringCreditsMax ?? 0) > 0) {
-        card.recurringCredits = card.recurringCreditsMax;
-      }
+      const card = state.cards[id]!;
+      const title = source?.title ?? "Test Run";
+      // "When your turn ends, if that program has not been uninstalled, add
+      // it to the top of your stack": a lingering effect, independent of
+      // Test Run (CR 9.1.6). The turn-end step checks it is still installed.
       log(
         state,
-        `Install ${card.title} ignoring costs (will bounce to stack at turn end).`,
+        `${title} creates a lingering effect: ${card.title} returns to the stack at the end of the turn, independent of ${title}. ${title} is fully resolved (CR ${CR.playingLingeringEffects.number}).`,
       );
-      log(
-        state,
-        `${source?.title ?? "Test Run"} creates a lingering effect: ${card.title} returns to the stack at the end of the turn, independent of ${source?.title ?? "Test Run"}. ${source?.title ?? "Test Run"} is fully resolved (CR ${CR.playingLingeringEffects.number}).`,
+      // Exile treats a program found in the heap, then installed, as
+      // installed from the heap (CR 4.8.3): the procedure fires it.
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(id, {
+          from: action.from,
+          ignoreCosts: "all",
+          returnToStackAtTurnEnd: true,
+        }),
       );
-      fireOnInstall(state, id);
-      noteVirusProgramInstalled(state, id);
-      noteProgramOrHardwareInstalled(state, id);
-      // Exile treats a program set aside from the heap, then installed, as
-      // installed from the heap (CR 4.8.3).
-      if (fromHeap && card.type === "program") {
-        const idCard = state.cards[state.runner.identityId];
-        if (idCard?.onInstallProgramFromHeap) {
-          fireOnInstallProgramFromHeap(state, idCard.id);
-          if (state.pendingChoice) return { ok: true };
-        }
-      }
-      return { ok: true };
     }
 
     case "may_install_from_heap": {
       const types = new Set(action.types);
-      const discount = Math.max(0, action.discount ?? 0);
+      const spec: RunnerEffectInstall = {
+        from: "heap",
+        discount: Math.max(0, action.discount ?? 0),
+      };
       const candidates = state.runner.discardPile.filter((id) => {
         const c = state.cards[id];
         return (
           c &&
           types.has(c.type as "program" | "hardware" | "resource") &&
-          canInstallHeapCard(state, id, discount)
+          runnerEffectCanInstall(state, id, spec)
         );
       });
       if (candidates.length === 0) {
-        log(state, `${source.title} — may install from heap: none affordable.`);
+        log(
+          state,
+          `${source.title} — may install from heap: none can be installed.`,
+        );
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
         options: [
-          ...candidates.map((id) => {
-            const c = state.cards[id]!;
-            return {
-              id: `install:${id}`,
-              label: `Install ${c.title}`,
-              effect: {
-                op: "do" as const,
-                action: {
-                  kind: "install_heap_card" as const,
-                  cardId: id,
-                  discount,
-                },
-              },
-            };
-          }),
+          ...candidates.map((id) => ({
+            id: `install:${id}`,
+            label: installLabel(state, id, spec),
+            effect: installRunnerCardEffect(id, spec),
+          })),
           {
             id: "decline",
             label: "Decline",
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "gain_credits" as const,
-                side: "runner" as const,
-                amount: 0,
-              },
-            },
+            effect: fx.gainCredits("runner", 0),
           },
         ],
         logLine: `${source.title} — may install from heap (${[...types].join("/")}).`,
@@ -446,63 +420,37 @@ export function applyRunnerInstallFromOtherZonesKinds(
         0,
         state.turn.lastTrashedOwnProgramInstallCost ?? 0,
       );
-      const gripCandidates = state.runner.hand.filter((id) => {
-        const c = state.cards[id];
-        if (!c || c.type !== "program") return false;
-        if (c.installOnIce || (c.subtypes ?? []).includes("trojan")) {
-          return false;
-        }
-        const need = memoryNeededToInstall(state, id);
-        if (usedMemory(state) + need > memoryLimit(state)) return false;
-        const cost = gripInstallCostAfterDiscount(state, c, discount);
-        return creditsAvailableForInstall(state, "runner") >= cost;
-      });
-      const heapCandidates = state.runner.discardPile.filter((id) => {
-        const c = state.cards[id];
-        return (
-          c && c.type === "program" && canInstallHeapCard(state, id, discount)
-        );
-      });
-      if (gripCandidates.length === 0 && heapCandidates.length === 0) {
-        log(state, `${source.title} — no affordable program to install.`);
+      const fromGrip: RunnerEffectInstall = { from: "grip", discount };
+      const fromHeap: RunnerEffectInstall = { from: "heap", discount };
+      const options = [
+        ...gripCardsToInstall(state, fromGrip, { types: ["program"] }).map(
+          (id) => ({
+            id: `scavenge-grip:${id}`,
+            label: `${installLabel(state, id, fromGrip)} (from grip)`,
+            effect: installRunnerCardEffect(id, fromGrip),
+          }),
+        ),
+        ...state.runner.discardPile
+          .filter(
+            (id) =>
+              state.cards[id]?.type === "program" &&
+              runnerEffectCanInstall(state, id, fromHeap),
+          )
+          .map((id) => ({
+            id: `scavenge-heap:${id}`,
+            label: `${installLabel(state, id, fromHeap)} (from heap)`,
+            effect: installRunnerCardEffect(id, fromHeap),
+          })),
+      ];
+      if (options.length === 0) {
+        log(state, `${source.title} — no program can be installed.`);
         return { ok: true };
       }
-      const options = [
-        ...gripCandidates.map((id) => {
-          const c = state.cards[id]!;
-          return {
-            id: `scavenge-grip:${id}`,
-            label: `Install ${c.title} (from grip)`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_grip_card" as const,
-                cardId: id,
-                discount,
-              },
-            },
-          };
-        }),
-        ...heapCandidates.map((id) => {
-          const c = state.cards[id]!;
-          return {
-            id: `scavenge-heap:${id}`,
-            label: `Install ${c.title} (from heap)`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_heap_card" as const,
-                cardId: id,
-                discount,
-              },
-            },
-          };
-        }),
-      ];
-      if (options.length === 1) {
-        return evalEffect(ctx, options[0]!.effect);
-      }
+      // Asked even with one program, and its count hidden whichever zones
+      // hold them: whether the choice opens, or what it shows, would tell
+      // the Corp whether a grip program qualifies (CR 10.2.2a).
       openPendingChoose(state, {
+        optionCountHidden: !gripRevealed(state),
         sourceId,
         chooser: "runner",
         options,
@@ -513,47 +461,36 @@ export function applyRunnerInstallFromOtherZonesKinds(
 
     case "install_from_heap": {
       const types = new Set(action.types);
-      const discount = Math.max(0, action.discount ?? 0);
+      const spec: RunnerEffectInstall = {
+        from: "heap",
+        discount: Math.max(0, action.discount ?? 0),
+      };
       const candidates = state.runner.discardPile.filter((id) => {
         const c = state.cards[id];
         return (
           c &&
           types.has(c.type as "program" | "hardware" | "resource") &&
-          canInstallHeapCard(state, id, discount)
+          runnerEffectCanInstall(state, id, spec)
         );
       });
       if (candidates.length === 0) {
-        log(state, `${source.title} — install from heap: none affordable.`);
+        log(
+          state,
+          `${source.title} — install from heap: none can be installed.`,
+        );
         return { ok: true };
       }
       if (candidates.length === 1) {
-        return evalEffect(ctx, {
-          op: "do",
-          action: {
-            kind: "install_heap_card",
-            cardId: candidates[0]!,
-            discount,
-          },
-        });
+        return evalEffect(ctx, installRunnerCardEffect(candidates[0]!, spec));
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: candidates.map((id) => {
-          const c = state.cards[id]!;
-          return {
-            id: `install:${id}`,
-            label: `Install ${c.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_heap_card" as const,
-                cardId: id,
-                discount,
-              },
-            },
-          };
-        }),
+        options: candidates.map((id) => ({
+          id: `install:${id}`,
+          label: installLabel(state, id, spec),
+          effect: installRunnerCardEffect(id, spec),
+        })),
         logLine: `${source.title} — install from heap (${[...types].join("/")}).`,
       });
       return { ok: true };
@@ -577,14 +514,14 @@ export function applyRunnerInstallFromOtherZonesKinds(
       );
     }
 
-    case "install_heap_card": {
-      return installHeapCardDiscounted(
-        state,
-        action.cardId,
-        action.discount,
-        sourceId,
+    case "install_heap_card":
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          from: "heap",
+          discount: action.discount,
+        }),
       );
-    }
 
     case "install_stack_card": {
       return installStackCardPaying(
@@ -633,26 +570,24 @@ export function applyRunnerInstallFromOtherZonesKinds(
     }
 
     case "install_up_to_from_heap_facedown_continue": {
+      // Reboot: "install up to 5 cards from your heap facedown", one at a
+      // time (CR 8.5.5), each through the install procedure (CR 8.1.4).
       let remaining = Math.max(0, action.remaining);
+      const spec: RunnerEffectInstall = { from: "heap", facedown: true };
       if (action.justInstalledId) {
-        const id = action.justInstalledId;
-        const idx = state.runner.discardPile.indexOf(id);
-        if (idx >= 0) {
-          state.runner.discardPile.splice(idx, 1);
-          state.runner.installed.push(id);
-          const card = state.cards[id]!;
-          card.zone = "runner:installed";
-          card.faceup = false;
-          card.rezzed = false;
-          noteInstalledThisTurn(state, id);
+        const installed = evalEffect(
+          ctx,
+          installRunnerCardEffect(action.justInstalledId, spec),
+        );
+        if (!installed.ok) return installed;
+        if (state.runner.installed.includes(action.justInstalledId)) {
           remaining = Math.max(0, remaining - 1);
-          log(
-            state,
-            `Install ${card.title} from heap facedown (${remaining} remaining).`,
-          );
         }
       }
-      if (remaining <= 0 || state.runner.discardPile.length === 0) {
+      const heap = state.runner.discardPile.filter((id) =>
+        runnerEffectCanInstall(state, id, spec),
+      );
+      if (remaining <= 0 || heap.length === 0) {
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -662,14 +597,11 @@ export function applyRunnerInstallFromOtherZonesKinds(
           {
             id: "done-heap-facedown",
             label: "Done",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "runner", amount: 0 },
-            },
+            effect: fx.gainCredits("runner", 0),
           },
-          ...state.runner.discardPile.map((id) => ({
+          ...heap.map((id) => ({
             id: `heap-fd:${id}`,
-            label: `Install ${state.cards[id]!.title} facedown`,
+            label: installLabel(state, id, spec),
             effect: {
               op: "do" as const,
               action: {
@@ -685,66 +617,34 @@ export function applyRunnerInstallFromOtherZonesKinds(
       return { ok: true };
     }
 
-    case "install_on_ice": {
-      return finishMuseInstall(
-        state,
-        action.cardId,
-        action.from,
-        sourceId,
-        action.iceId,
-        true,
+    case "install_on_daemon":
+      // Muse: "Otherwise, install it on this program."
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          from: action.from,
+          hostId: sourceId,
+        }),
       );
-    }
-
-    case "install_on_daemon": {
-      return finishMuseInstall(
-        state,
-        action.cardId,
-        action.from,
-        sourceId,
-        sourceId,
-        false,
-      );
-    }
 
     case "install_wizard_chest": {
       return installSetAsideIgnoringCosts(state, action.cardId, sourceId);
     }
 
     case "install_heap_paying_click": {
-      const card = state.cards[action.cardId];
-      if (!card || !state.runner.discardPile.includes(action.cardId)) {
-        log(state, `install_heap_paying_click — card not in heap.`);
+      // Jeitinho-class: spend [click] to install it from the heap, paying
+      // its install cost.
+      const spec: RunnerEffectInstall = { from: "heap" };
+      if (!runnerEffectCanInstall(state, action.cardId, spec)) {
+        log(state, `install_heap_paying_click — the card cannot be installed.`);
         return { ok: true };
       }
       if (state.runner.clicks < action.clickCost) {
         log(state, `install_heap_paying_click — not enough clicks.`);
         return { ok: true };
       }
-      const cost = card.installCost ?? 0;
-      if (creditsAvailableForInstall(state, "runner") < cost) {
-        log(state, `install_heap_paying_click — cannot afford ${card.title}.`);
-        return { ok: true };
-      }
       state.runner.clicks -= action.clickCost;
-      payInstallCost(state, "runner", cost);
-      state.runner.discardPile = state.runner.discardPile.filter(
-        (x) => x !== action.cardId,
-      );
-      state.runner.installed.push(action.cardId);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      if ((card.powerCountersOnInstall ?? 0) > 0) {
-        card.powerCounters = card.powerCountersOnInstall;
-      }
-      noteInstalledThisTurn(state, action.cardId);
-      log(
-        state,
-        `Install ${card.title} from heap for ${action.clickCost}[click] + ${cost}¢.`,
-      );
-      fireOnInstall(state, action.cardId);
-      noteProgramOrHardwareInstalled(state, action.cardId);
-      return { ok: true };
+      return evalEffect(ctx, installRunnerCardEffect(action.cardId, spec));
     }
 
     case "wizard_chest_for_type": {
@@ -807,14 +707,20 @@ export function applyRunnerInstallFromOtherZonesKinds(
     }
 
     case "install_reclaim_from_heap": {
+      // Reclaim: "Install a program, piece of hardware, or virtual resource
+      // from your heap, paying its install cost."
+      const spec: RunnerEffectInstall = { from: "heap" };
       const candidates = state.runner.discardPile.filter((id) => {
         const c = state.cards[id];
         if (!c) return false;
-        if (c.type === "program" || c.type === "hardware") return true;
-        return c.type === "resource" && (c.subtypes ?? []).includes("virtual");
+        const type =
+          c.type === "program" ||
+          c.type === "hardware" ||
+          (c.type === "resource" && (c.subtypes ?? []).includes("virtual"));
+        return type && runnerEffectCanInstall(state, id, spec);
       });
       if (candidates.length === 0) {
-        log(state, `Reclaim — no program/hardware/virtual in heap.`);
+        log(state, `Reclaim — no card in the heap can be installed.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -822,30 +728,19 @@ export function applyRunnerInstallFromOtherZonesKinds(
         chooser: "runner",
         options: candidates.map((id) => ({
           id: `reclaim:${id}`,
-          label: `Install ${state.cards[id]!.title} from heap (pay install cost)`,
+          label: `${installLabel(state, id, spec)} from the heap`,
           effect: fx.do({ kind: "install_reclaim_resolve", cardId: id }),
         })),
       });
       return { ok: true };
     }
 
-    case "install_reclaim_resolve": {
-      const card = state.cards[action.cardId];
-      if (!card) return { ok: true };
-      const cost = card.installCost ?? 0;
-      if (state.runner.credits < cost) {
-        log(state, `Reclaim — cannot afford ${card.title} (${cost}¢).`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, cost);
-      const idx = state.runner.discardPile.indexOf(action.cardId);
-      if (idx >= 0) state.runner.discardPile.splice(idx, 1);
-      card.zone = "runner:installed";
-      unhostCard(state, card.id);
-      state.runner.installed.push(action.cardId);
-      log(state, `Reclaim — install ${card.title} for ${cost}¢.`);
-      return { ok: true };
-    }
+    case "install_reclaim_resolve":
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, { from: "heap" }),
+      );
+
     case "install_supplier_turn_begin": {
       const host = state.cards[sourceId];
       const hosted = host?.hostedCardIds ?? [];
@@ -911,15 +806,19 @@ export function applyRunnerInstallFromOtherZonesKinds(
     }
 
     case "install_top_n_of_stack_facedown": {
+      // Hunting Grounds: "Install the top 3 cards of your stack facedown",
+      // one at a time (CR 8.5.5), each through the install procedure
+      // (CR 8.1.4).
       const n = action.amount ?? 3;
       for (let i = 0; i < n; i++) {
-        const id = state.runner.deck.shift();
+        const id = state.runner.deck[0];
         if (!id) break;
-        const card = state.cards[id]!;
-        state.runner.installed.push(id);
-        card.zone = "runner:installed";
-        card.faceup = false;
-        log(state, `Install ${card.title} facedown from stack.`);
+        const installed = evalEffect(
+          ctx,
+          installRunnerCardEffect(id, { from: "stack", facedown: true }),
+        );
+        if (!installed.ok) return installed;
+        if (!state.runner.installed.includes(id)) break;
       }
       return { ok: true };
     }
@@ -952,8 +851,9 @@ export function applyRunnerInstallFromOtherZonesKinds(
 
     case "may_install_crowdfunding_from_heap_ignore_costs": {
       const minRuns = action.minSuccessfulRuns ?? 3;
-      if (!state.runner.discardPile.includes(sourceId)) {
-        log(state, `Crowdfunding — not in heap.`);
+      const spec: RunnerEffectInstall = { from: "heap", ignoreCosts: "all" };
+      if (!runnerEffectCanInstall(state, sourceId, spec)) {
+        log(state, `Crowdfunding — cannot be installed from the heap.`);
         return { ok: true };
       }
       const runs = state.turn.successfulRunCountThisTurn ?? 0;
@@ -976,11 +876,7 @@ export function applyRunnerInstallFromOtherZonesKinds(
           {
             id: "decline",
             label: "Decline",
-            effect: fx.do({
-              kind: "gain_credits",
-              side: "runner",
-              amount: 0,
-            }),
+            effect: fx.gainCredits("runner", 0),
           },
         ],
         logLine: `Crowdfunding — may install from heap ignoring costs (${runs} successful runs).`,
@@ -988,25 +884,11 @@ export function applyRunnerInstallFromOtherZonesKinds(
       return { ok: true };
     }
 
-    case "install_crowdfunding_resolve": {
-      if (!state.runner.discardPile.includes(sourceId)) {
-        log(state, `Crowdfunding — not in heap.`);
-        return { ok: true };
-      }
-      state.runner.discardPile = state.runner.discardPile.filter(
-        (id) => id !== sourceId,
+    case "install_crowdfunding_resolve":
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(sourceId, { from: "heap", ignoreCosts: "all" }),
       );
-      state.runner.installed.push(sourceId);
-      source.zone = "runner:installed";
-      source.faceup = true;
-      unhostCard(state, source.id);
-      if ((source.hostedCreditsOnInstall ?? 0) > 0) {
-        source.hostedCredits = source.hostedCreditsOnInstall;
-      }
-      log(state, `Crowdfunding — install from heap ignoring all costs.`);
-      fireOnInstall(state, sourceId);
-      return { ok: true };
-    }
 
     case "install_customized_secretary_hosted_program": {
       const hosted = (source?.hostedCardIds ?? []).filter(
@@ -1029,40 +911,24 @@ export function applyRunnerInstallFromOtherZonesKinds(
     }
 
     case "install_rosetta_from_stack": {
-      const cardId = action.cardId;
-      const discount = action.discount ?? 0;
-      const card = state.cards[cardId];
-      if (!card || !state.runner.deck.includes(cardId)) {
-        log(state, `Rosetta 2.0 — install target not in stack.`);
+      // Rosetta 2.0: "Search your stack for a non-virus program, shuffle
+      // your stack, then install that program, lowering the install cost
+      // by the cost of the program removed from the game" (CR 8.7.3).
+      shuffleRunnerStack(state);
+      if (!state.cards[action.cardId]) {
+        // The Runner found nothing (CR 8.7.2e).
+        log(state, `Rosetta 2.0 — the Runner finds nothing.`);
         return { ok: true };
       }
-      state.runner.deck = state.runner.deck.filter((id) => id !== cardId);
-      for (let i = state.runner.deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random(state) * (i + 1));
-        const tmp = state.runner.deck[i]!;
-        state.runner.deck[i] = state.runner.deck[j]!;
-        state.runner.deck[j] = tmp;
-      }
-      const cost = Math.max(0, (card.installCost ?? 0) - discount);
-      if (state.runner.credits < cost) {
-        state.runner.hand.push(cardId);
-        card.zone = "runner:grip";
-        log(
-          state,
-          `Rosetta 2.0 — cannot pay ${cost}¢; ${card.title} added to grip.`,
-        );
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, cost);
-      state.runner.installed.push(cardId);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      log(
-        state,
-        `Rosetta 2.0 — install ${card.title} for ${cost}¢ (−${discount}).`,
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          from: "stack",
+          discount: action.discount ?? 0,
+        }),
       );
-      return { ok: true };
     }
+
     default:
       return null;
   }

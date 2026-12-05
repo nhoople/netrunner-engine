@@ -4993,7 +4993,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.runner.credits = 5;
     s.turn.lastTrashedOwnProgramInstallCost = 2;
     runKind(s, "sc-1", "install_scavenge_program");
-    // A single legal candidate installs directly (no choice needed).
+    // A grip program is chosen even when it is the only one: the Corp may
+    // not learn how many qualify (CR 10.2.2a).
+    answer(s, "scavenge-grip:prog-1");
     expect(s.runner.installed).toContain("prog-1");
     expect(s.runner.hand).not.toContain("prog-1");
   });
@@ -7346,8 +7348,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.cards["old-1"]?.zone).toBe("removed-from-game");
+    // The Runner may find nothing (CR 8.7.2e).
     expect(after.state.pendingChoice?.options.map((o) => o.id)).toEqual([
       "install:prog-1",
+      "rosetta-none",
     ]);
     after = applyAction(after.state, {
       type: "choose_option",

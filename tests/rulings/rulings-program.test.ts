@@ -188,11 +188,10 @@ describe("Cezve", () => {
     expect(s.cards["cz-1"]!.recurringCredits ?? 0).toBe(0);
   });
 
-  // Filed under area 6 (slice 6b, installs from the heap; the basic
-  // install trashes first, test runner-install-procedure): with memory full, MKUltra's install from the heap
-  // logs "insufficient MU" and does nothing; the Runner is never offered
-  // to trash Cezve to make room (CR 8.5.6c), even with credits in the pool.
-  it.skip("Cezve: a card is trashed to make room before its install cost is paid, so Cezve's credits cannot pay for MKUltra installed over it (ruling 2; filed, area 6, CR 8.5.6c: MKUltra's heap install over full memory offers no trash)", () => {
+  // MKUltra's install from the heap goes through the Runner install
+  // procedure: with memory full the Runner trashes Cezve first, before the
+  // install cost is paid (CR 8.5.16c, 8.5.6c).
+  it("Cezve: a card is trashed to make room before its install cost is paid, so Cezve's credits cannot pay for MKUltra installed over it (ruling 2; CR 8.5.6c, 8.5.16c)", () => {
     /** MKUltra in the heap, memory full with Cezve, encountering a sentry. */
     const board = (pool: number): GameState => {
       let s = runnerTurn(fresh(), pool);

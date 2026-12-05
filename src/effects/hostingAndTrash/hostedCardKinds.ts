@@ -26,6 +26,11 @@ import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { random } from "../../state/rng.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
+import {
+  runnerEffectCanInstall,
+  type RunnerEffectInstall,
+} from "../install/runnerEffectInstall.js";
+import { installRunnerCardEffect } from "../install/runnerInstallFromGripKinds.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -89,6 +94,11 @@ function connectionResources(state: EffectCtx["state"]): string[] {
       (c.subtypes ?? []).some((s) => s.toLowerCase() === "connection")
     );
   });
+}
+
+/** London Library's install: from the grip onto it, ignoring the install cost. */
+function londonLibraryInstall(hostId: string): RunnerEffectInstall {
+  return { from: "grip", hostId, ignoreCosts: "install" };
 }
 
 export function applyHostedCardKinds(
@@ -318,10 +328,20 @@ export function applyHostedCardKinds(
             (c.subtypes ?? []).some((s) => s.toLowerCase().includes("caïssa")))
         );
       };
+      // Pawn: "install 1 other Caïssa program from your grip or heap,
+      // ignoring all costs".
       const caissaIds = [
         ...state.runner.hand,
         ...state.runner.discardPile,
-      ].filter((id) => isCaissa(id) && id !== sourceId);
+      ].filter(
+        (id) =>
+          isCaissa(id) &&
+          id !== sourceId &&
+          runnerEffectCanInstall(state, id, {
+            from: state.runner.hand.includes(id) ? "grip" : "heap",
+            ignoreCosts: "all",
+          }),
+      );
       if (caissaIds.length === 0) return { ok: true };
       openPendingChoose(state, {
         sourceId,
@@ -747,12 +767,21 @@ export function applyHostedCardKinds(
     }
 
     case "host_non_virus_program_ignore_cost": {
+      // London Library: "Install a non-virus program from your grip on
+      // London Library, ignoring the install cost."
       const grip = state.runner.hand.filter((id) => {
         const c = state.cards[id];
-        return c?.type === "program" && !(c.subtypes ?? []).includes("virus");
+        return (
+          c?.type === "program" &&
+          !(c.subtypes ?? []).includes("virus") &&
+          runnerEffectCanInstall(state, id, londonLibraryInstall(sourceId))
+        );
       });
       if (grip.length === 0) {
-        log(state, `London Library — no non-virus program in grip.`);
+        log(
+          state,
+          `London Library — no non-virus program in grip can be installed.`,
+        );
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -761,7 +790,7 @@ export function applyHostedCardKinds(
         options: [
           ...grip.map((id) => ({
             id: `ll-host:${id}`,
-            label: `Host ${state.cards[id]!.title}`,
+            label: `Install ${state.cards[id]!.title} on London Library`,
             effect: {
               op: "do" as const,
               action: {
@@ -787,26 +816,11 @@ export function applyHostedCardKinds(
       return { ok: true };
     }
 
-    case "host_program": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || !state.runner.hand.includes(cardId)) {
-        return {
-          ok: false,
-          error: "London Library — program not in grip.",
-          cites: [],
-        };
-      }
-      state.runner.hand = state.runner.hand.filter((id) => id !== cardId);
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.zone = `hosted:${sourceId}`;
-      card.faceup = true;
-      // Still counts as installed for MU — add to rig while hosted.
-      if (!state.runner.installed.includes(cardId))
-        state.runner.installed.push(cardId);
-      log(state, `London Library — host ${card.title} (ignore install cost).`);
-      return { ok: true };
-    }
+    case "host_program":
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, londonLibraryInstall(sourceId)),
+      );
 
     case "add_hosted_program_to_grip": {
       const hosted = (source.hostedCardIds ?? []).filter(

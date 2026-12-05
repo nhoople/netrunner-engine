@@ -11,7 +11,7 @@ import { log } from "../setupAndEnd/createGame.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import type { ServerId } from "../types/servers.js";
-import type { Side } from "../types/shared.js";
+import type { Side, ZoneId } from "../types/shared.js";
 import { runnerWinsOnEmptyRnd } from "../setupAndEnd/emptyRnd.js";
 import { CR } from "../../timing/labels.js";
 import { openCardName } from "../visibility/seatVisibility.js";
@@ -807,6 +807,7 @@ export function onPassedAllIce(state: GameState): void {
 export function onProgramOrHardwareInstalled(
   state: GameState,
   cardId: string,
+  from: ZoneId,
 ): void {
   const installed = state.cards[cardId];
   if (!installed) return;
@@ -816,8 +817,11 @@ export function onProgramOrHardwareInstalled(
     installed.powerHosted = unused > 0;
     log(state, `${installed.title} — place ${unused} power (unused memory).`);
   }
+  // Bazaar: "Whenever you install a piece of hardware from your grip"
+  // (CR 1.2.1): not from the heap or the stack.
   if (
     installed.type === "hardware" &&
+    from === "runner:grip" &&
     state.runner.hand.some((id) => state.cards[id]?.defId === installed.defId)
   ) {
     for (const id of state.runner.installed) {

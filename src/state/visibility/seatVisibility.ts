@@ -409,6 +409,51 @@ function names(value: unknown, secret: ReadonlySet<string>): boolean {
 }
 
 /**
+ * An effect tree that installs one of `secret`: `install_runner_card` or an
+ * `install_…` kind that wraps it.
+ */
+function installsOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
+  if (Array.isArray(value)) return value.some((v) => installsOneOf(v, secret));
+  if (!value || typeof value !== "object") return false;
+  const record = value as Record<string, unknown>;
+  if (
+    typeof record.kind === "string" &&
+    record.kind.startsWith("install_") &&
+    typeof record.cardId === "string" &&
+    secret.has(record.cardId)
+  ) {
+    return true;
+  }
+  return Object.values(record).some((v) => installsOneOf(v, secret));
+}
+
+/**
+ * True when the other player's open choice offers to install cards in the
+ * grip or the stack the viewer may not see (Rigging Up, Topan): how
+ * many options there are would tell how many of those cards can be
+ * installed (CR 10.2.2a). The viewer is shown that a choice is open, not
+ * its options.
+ */
+export function choiceCountHiddenFrom(
+  state: GameState,
+  viewer: Viewer,
+  hidden: HiddenCards = hiddenCards(state, viewer),
+): boolean {
+  const choice = state.pendingChoice;
+  if (!choice || choice.chooser === viewer || choice.shownToOpponent) {
+    return false;
+  }
+  if (choice.optionCountHidden) return true;
+  // The cards the viewer may not see in the Runner's grip and stack.
+  const secret = new Set(
+    [...state.runner.hand, ...state.runner.deck].filter((id) =>
+      hidden.face.has(id),
+    ),
+  );
+  return choice.options.some((option) => installsOneOf(option.effect, secret));
+}
+
+/**
  * True when the open choice is the other player's and may not be shown to
  * the viewer at all: its source is facedown in Archives (a facedown
  * Subliminal Messaging's offer, decided 2026-11-21), or it orders pending
@@ -432,6 +477,15 @@ export function choiceHiddenFrom(
   if (
     hidden.face.has(choice.sourceId) &&
     state.corp.discardPile.includes(choice.sourceId)
+  ) {
+    return true;
+  }
+  // An ability that works from the grip or HQ (Eden Shard): seeing its
+  // owner asked would tell the viewer the card is there (CR 10.2.2a).
+  if (
+    hidden.face.has(choice.sourceId) &&
+    (state.runner.hand.includes(choice.sourceId) ||
+      state.corp.hand.includes(choice.sourceId))
   ) {
     return true;
   }

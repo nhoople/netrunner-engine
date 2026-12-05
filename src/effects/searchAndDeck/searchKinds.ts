@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is search.
  * The effect switch in eval.ts dispatches here.
  */
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -13,11 +14,11 @@ import {
 } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
+import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import {
-  memoryLimit,
-  usedMemory,
-  effectiveMemoryCost,
-} from "../../state/turnAndActions/turn.js";
+  installLabel,
+  installRunnerCardEffect,
+} from "../install/runnerInstallFromGripKinds.js";
 import { enterSetAside } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import {
@@ -201,15 +202,10 @@ export function applySearchKinds(
         state,
         `Search stack — reveal ${state.cards[id]!.title} and add it to the grip.`,
       );
+      // Hostage: "You may install that connection (paying its install
+      // cost)": offered when the install procedure can install it.
       const card = state.cards[id]!;
-      const cost = gripInstallCostAfterDiscount(state, card, 0);
-      const canInstall =
-        ["program", "hardware", "resource"].includes(card.type) &&
-        !(card.installOnIce || (card.subtypes ?? []).includes("trojan")) &&
-        (card.type !== "program" ||
-          usedMemory(state) + effectiveMemoryCost(state, id) <=
-            memoryLimit(state)) &&
-        creditsAvailableForInstall(state, "runner") >= cost;
+      const spec = { from: "grip" as const };
       const options: Array<{ id: string; label: string; effect: Effect }> = [
         {
           id: "decline-install",
@@ -220,18 +216,11 @@ export function applySearchKinds(
           },
         },
       ];
-      if (canInstall) {
+      if (runnerEffectCanInstall(state, id, spec)) {
         options.unshift({
           id: `install:${id}`,
-          label: `Install ${card.title} for ${cost}¢`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "install_grip_card",
-              cardId: id,
-              discount: 0,
-            },
-          },
+          label: installLabel(state, id, spec),
+          effect: installRunnerCardEffect(id, spec),
         });
       }
       openPendingChoose(state, {
@@ -1387,8 +1376,12 @@ export function applySearchKinds(
     case "search_install_non_daemon": {
       const zones: Array<"stack" | "heap" | "grip"> = ["stack", "heap", "grip"];
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
+      // The stack and the grip are always offered, as the Corp may not learn
+      // which of them holds a program; the heap is open, so it is offered
+      // only when it holds one (CR 10.2.2a, 10.2.3a).
       for (const zone of zones) {
-        if (museEligiblePrograms(state, zone).length === 0) continue;
+        if (zone === "heap" && museEligiblePrograms(state, zone).length === 0)
+          continue;
         options.push({
           id: `zone:${zone}`,
           label: `Search ${zone}`,
@@ -1396,17 +1389,6 @@ export function applySearchKinds(
             op: "do",
             action: { kind: "search_zone", zone },
           },
-        });
-      }
-      if (options.length === 0) {
-        log(state, `${source.title} — no non-daemon programs to search.`);
-        return { ok: true };
-      }
-      if (options.length === 1) {
-        return applyPrimitive(ctx, {
-          kind: "search_zone",
-          zone: options[0]!.id.slice("zone:".length) as
-            "stack" | "heap" | "grip",
         });
       }
       openPendingChoose(state, {
@@ -1420,34 +1402,58 @@ export function applySearchKinds(
 
     case "search_zone": {
       const cands = museEligiblePrograms(state, action.zone);
-      if (cands.length === 0) {
-        log(state, `Muse — no non-daemon programs in ${action.zone}.`);
-        if (action.zone === "stack") shuffleRunnerStack(state);
-        return { ok: true };
-      }
-      if (cands.length === 1) {
+      // The heap is open: its one program is installed at once. In the stack
+      // or the grip the Runner is always asked and may find nothing, so the
+      // Corp cannot tell none, one or several (CR 8.7.2e, 10.2.2a).
+      if (action.zone === "heap" && cands.length <= 1) {
+        if (cands.length === 0) {
+          log(state, `Muse — no non-daemon programs in the heap.`);
+          return { ok: true };
+        }
         return applyPrimitive(ctx, {
           kind: "install_picked",
           cardId: cands[0]!,
           from: action.zone,
         });
       }
+      const pickEffect = (cardId: string) => ({
+        op: "do" as const,
+        action: {
+          kind: "install_picked" as const,
+          cardId,
+          from: action.zone,
+        },
+      });
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: cands.map((id) => ({
-          id: `muse-pick:${id}`,
-          label: `Install ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "install_picked" as const,
-              cardId: id,
-              from: action.zone,
-            },
-          },
-        })),
-        logLine: `Muse — choose non-daemon program from ${action.zone} (${cands.length}).`,
+        options: [
+          ...cands.map((id) => ({
+            id: `muse-pick:${id}`,
+            label: `Install ${state.cards[id]!.title}`,
+            effect: pickEffect(id),
+          })),
+          ...(action.zone === "heap"
+            ? []
+            : [
+                {
+                  id: "muse-none",
+                  label: "Find nothing",
+                  effect: pickEffect(""),
+                },
+              ]),
+        ],
+        // Outside the heap, how many programs qualify is hidden
+        // (CR 8.7.2e, 10.2.2a).
+        ...(action.zone === "heap"
+          ? {
+              logLine: `Muse — choose non-daemon program from the heap (${cands.length}).`,
+            }
+          : {
+              logLine: `Muse — choose a non-daemon program from the ${action.zone}.`,
+              optionCountHidden:
+                action.zone === "stack" || !gripRevealed(state),
+            }),
       });
       return { ok: true };
     }

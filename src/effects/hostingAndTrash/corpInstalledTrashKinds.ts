@@ -23,10 +23,11 @@ import { unhostAllFrom, unhostCard } from "../../state/hostingAndTrash/host.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { markRemainingSubroutinesNotBrokenByRunner } from "../../state/turnAndActions/break.js";
 import { iceStrength } from "../continuous/iceStrength.js";
+import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import {
-  canInstallHeapCard,
-  gripInstallCostAfterDiscount,
-} from "../install/runnerInstall.js";
+  installLabel,
+  installRunnerCardEffect,
+} from "../install/runnerInstallFromGripKinds.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { revealCards, lookAtCards } from "../../state/visibility/reveal.js";
 import { installedRunnerIds } from "../visibility/visibilityKinds.js";
@@ -1211,33 +1212,25 @@ export function applyCorpInstalledTrashKinds(
         state,
         `${source.title} — trash top ${milled.length} of stack to heap.`,
       );
+      // The Price: "You may install 1 of those cards, paying 3 less": they
+      // are in the heap now.
+      const spec = { from: "heap" as const, discount };
       const candidates = milled.filter((id) =>
-        canInstallHeapCard(state, id, discount),
+        runnerEffectCanInstall(state, id, spec),
       );
       if (candidates.length === 0) {
         log(
           state,
-          `${source.title} — no affordable install among milled cards.`,
+          `${source.title} — none of the trashed cards can be installed.`,
         );
         return { ok: true };
       }
       const options: Array<{ id: string; label: string; effect: Effect }> =
-        candidates.map((id) => {
-          const c = state.cards[id]!;
-          const cost = gripInstallCostAfterDiscount(state, c, discount);
-          return {
-            id: `install:${id}`,
-            label: `Install ${c.title} for ${cost}¢`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_heap_card" as const,
-                cardId: id,
-                discount,
-              },
-            },
-          };
-        });
+        candidates.map((id) => ({
+          id: `install:${id}`,
+          label: installLabel(state, id, spec),
+          effect: installRunnerCardEffect(id, spec),
+        }));
       options.push({
         id: "decline",
         label: "Decline",

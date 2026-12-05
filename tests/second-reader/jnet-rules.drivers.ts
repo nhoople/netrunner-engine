@@ -57,7 +57,12 @@ const onto = (a: Action, hostId: string) =>
  * The Runner installs a card from the grip: on `hostId`, or with no host
  * when none is given. Throws when the engine does not offer that install.
  */
-function install(s: GameState, cardId: string, hostId?: string): GameState {
+function install(
+  s: GameState,
+  cardId: string,
+  hostId?: string,
+  answers: string[] = [],
+): GameState {
   const all = installs(s, cardId);
   debug("installs:", JSON.stringify(all.map((a) => a.destination)));
   const action = hostId
@@ -68,7 +73,7 @@ function install(s: GameState, cardId: string, hostId?: string): GameState {
       `no install of ${cardId} ${hostId ? `on ${hostId}` : "in the rig"}: ${what(s)}`,
     );
   }
-  return go(raw(s, action), idle, [], spy);
+  return go(raw(s, action), idle, answers, spy);
 }
 
 /** The Corp spends every click but the last gaining credits. */
@@ -177,7 +182,9 @@ export const drivers: Record<string, Driver> = {
     // Where the engine offers no install on Scheherazade the first copy
     // stays in the grip, and the snapshot shows that.
     const hosted = installs(b.s, first!).some((a) => onto(a, host));
-    let s = hosted ? install(b.s, first!, host) : b.s;
+    // Scheherazade's credit and Hivemind's counter become pending together:
+    // the Runner orders them (CR 9.2.8d).
+    let s = hosted ? install(b.s, first!, host, ["Scheherazade"]) : b.s;
     r.snap("hosted", s);
     s = install(s, second);
     r.snap("rig", s);

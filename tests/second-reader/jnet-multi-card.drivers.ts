@@ -97,14 +97,16 @@ function masterwork(r: Report, order: string[]): void {
     tree,
     "class-act-bottom",
   ]);
-  if (!usable(go(run(clicked, "rd"), atIce, ["decline"], spy))) {
+  // Masterwork still asks, with nothing it can install: the Corp may not
+  // tell that from a decline (CR 10.2.2a).
+  if (!usable(go(run(clicked, "rd"), atIce, ["decline", "decline"], spy))) {
     throw new Error("a Boomerang installed on Tree Line cannot be used on it");
   }
   // Masterwork's install is a choice the engine opens as the run begins.
   s = go(
     run(s, "rd"),
     atIce,
-    [boomerang!, ...order, `chosen-ice:${tree}`, "class-act-bottom"],
+    [boomerang!, ...order, `chosen-ice:${tree}`, "class-act-bottom", "decline"],
     spy,
   );
   r.fact("runner.stack", s.runner.deck.length, "install");

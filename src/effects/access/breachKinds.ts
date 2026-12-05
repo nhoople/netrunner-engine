@@ -12,16 +12,11 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
 import { applyPrimitive, evalEffect } from "../eval.js";
+import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import {
-  canInstallHeapCard,
-  gripInstallCostAfterDiscount,
-} from "../install/runnerInstall.js";
-
-/** A discount that brings a heap card's install cost to 0: "ignoring all costs". */
-function heapCostIgnored(state: EffectCtx["state"], cardId: string): number {
-  const card = state.cards[cardId];
-  return card ? gripInstallCostAfterDiscount(state, card, 0) : 0;
-}
+  installLabel,
+  installRunnerCardEffect,
+} from "../install/runnerInstallFromGripKinds.js";
 
 export function applyBreachKinds(
   ctx: EffectCtx,
@@ -42,10 +37,11 @@ export function applyBreachKinds(
         );
         return { ok: true };
       }
+      const spec = { from: "heap" as const, ignoreCosts: "all" as const };
       const programs = state.runner.discardPile.filter(
         (id) =>
           state.cards[id]?.type === "program" &&
-          canInstallHeapCard(state, id, heapCostIgnored(state, id)),
+          runnerEffectCanInstall(state, id, spec),
       );
       const options: Array<{ id: string; label: string; effect: Effect }> = [
         {
@@ -58,7 +54,7 @@ export function applyBreachKinds(
         },
         ...programs.map((id) => ({
           id: `install:${id}`,
-          label: `Install ${state.cards[id]!.title} ignoring all costs`,
+          label: installLabel(state, id, spec),
           effect: {
             op: "seq" as const,
             effects: [
@@ -66,14 +62,7 @@ export function applyBreachKinds(
                 op: "do" as const,
                 action: { kind: "set_skip_breach" as const },
               },
-              {
-                op: "do" as const,
-                action: {
-                  kind: "install_heap_card" as const,
-                  cardId: id,
-                  discount: heapCostIgnored(state, id),
-                },
-              },
+              installRunnerCardEffect(id, spec),
             ],
           },
         })),

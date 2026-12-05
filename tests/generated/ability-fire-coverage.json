@@ -6,9 +6,9 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 114,
-    "neverFired": 2189,
-    "neverFiredNoTest": 1147,
+    "firedInPlayouts": 115,
+    "neverFired": 2188,
+    "neverFiredNoTest": 1143,
     "neverRun": 144,
     "byArea": {
       "area 1": {
@@ -38,7 +38,7 @@
       },
       "area 6": {
         "neverFired": 32,
-        "noTest": 9,
+        "noTest": 7,
         "neverRun": 3
       },
       "area 7": {
@@ -52,7 +52,7 @@
         "neverRun": 2
       },
       "area 9": {
-        "neverFired": 161,
+        "neverFired": 162,
         "noTest": 98,
         "neverRun": 13
       },
@@ -62,14 +62,14 @@
         "neverRun": 21
       },
       "area 12": {
-        "neverFired": 193,
-        "noTest": 114,
+        "neverFired": 192,
+        "noTest": 113,
         "neverRun": 22
       },
       "area 13": {
         "neverFired": 153,
-        "noTest": 60,
-        "neverRun": 13
+        "noTest": 59,
+        "neverRun": 12
       },
       "area 14": {
         "neverFired": 192,
@@ -77,9 +77,9 @@
         "neverRun": 4
       },
       "area 15": {
-        "neverFired": 440,
+        "neverFired": 439,
         "noTest": 250,
-        "neverRun": 39
+        "neverRun": 40
       },
       "fidelity": {
         "neverFired": 2,
@@ -226,18 +226,17 @@
         "anvil#1",
         "anvil#2",
         "barry-baz-wong-tri-maf-veteran#1",
-        "daily-quest#1",
         "daily-quest#2",
         "earth-station-sea-headquarters#3",
         "earth-station-sea-headquarters#5",
         "federal-fundraising#0",
         "flip-switch#1",
         "ganked#1",
-        "ghosttongue#2",
-        "ip-enforcement#0",
         "regolith-mining-license#1",
+        "regolith-mining-license#2",
         "synapse-global-faster-than-thought#0",
         "synapse-global-faster-than-thought#1",
+        "tree-line#3",
         "virtual-service-agent#0",
         "virtual-service-agent#1",
         "wake-implant-v2a-jrj#1",
@@ -280,6 +279,7 @@
         "cultivate#0",
         "flyswatter#0",
         "flyswatter#1",
+        "hype-machine#1",
         "ip-enforcement#0",
         "lie-low#1",
         "luana-campos#1",
@@ -291,6 +291,7 @@
         "paywall#1",
         "predictive-planogram#0",
         "pt-untaian-lifes-building-blocks#0",
+        "public-access-plaza#0",
         "side-hustle#0",
         "side-hustle#1",
         "tithe#0",
@@ -319,7 +320,7 @@
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
     "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 24,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
-    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 34,
+    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 36,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 322,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -447,7 +448,6 @@
     "beth-kilrain-chang#1": 1,
     "bifrost-array#0": 3,
     "big-deal#1": 3,
-    "bigger-picture#1": 1,
     "bio-modeled-network#0": 2,
     "biometric-spoofing#0": 4,
     "bioroid-work-crew#1": 1,
@@ -467,14 +467,14 @@
     "bookmark#1": 2,
     "bookmark#2": 2,
     "boom#2": 3,
-    "boomerang#2": 3,
+    "boomerang#2": 5,
     "border-control#0": 4,
     "border-control#1": 5,
     "border-control#2": 4,
     "boto#2": 1,
     "boto#3": 1,
-    "botulus#1": 8,
-    "botulus#2": 8,
+    "botulus#1": 9,
+    "botulus#2": 9,
     "botulus#3": 3,
     "brahman#1": 2,
     "brain-cage#2": 1,
@@ -526,7 +526,7 @@
     "charlatan#0": 3,
     "charlotte-cacador#2": 1,
     "chastushka#1": 15,
-    "chatterjee-university#2": 1,
+    "chatterjee-university#2": 2,
     "checkpoint#1": 2,
     "chekist-scion#1": 5,
     "chisel#2": 3,
@@ -539,7 +539,7 @@
     "city-surveillance#0": 3,
     "city-works-project#2": 1,
     "clan-vengeance#1": 1,
-    "clone-chip#0": 4,
+    "clone-chip#0": 6,
     "clone-retirement#1": 1,
     "clone-suffrage-movement#0": 1,
     "clyde-van-rite#1": 1,
@@ -579,7 +579,6 @@
     "cyberdex-virus-suite#2": 5,
     "daeg-first-net-cat#1": 1,
     "daily-casts#2": 1,
-    "daily-quest#1": 3,
     "daily-quest#2": 4,
     "daruma#0": 2,
     "data-dealer#0": 4,
@@ -591,7 +590,7 @@
     "data-ward#0": 3,
     "datasucker#0": 2,
     "datasucker#1": 3,
-    "davinci#1": 1,
+    "davinci#1": 2,
     "ddos#0": 1,
     "dean-lister#1": 1,
     "decoy#0": 16,
@@ -679,7 +678,7 @@
     "executive-boot-camp#0": 1,
     "executive-wiretaps#1": 3,
     "exer#0": 2,
-    "exile-streethawk#1": 2,
+    "exile-streethawk#1": 3,
     "expert-schedule-analyzer#0": 1,
     "expert-schedule-analyzer#1": 2,
     "exploit#1": 1,
@@ -740,7 +739,7 @@
     "gemini#0": 3,
     "gene-splicer#1": 1,
     "georgia-emelyov#1": 4,
-    "ghosttongue#2": 3,
+    "ghosttongue#2": 1,
     "giordano-memorial-field#1": 2,
     "glenn-station#1": 2,
     "glenn-station#2": 1,
@@ -803,10 +802,11 @@
     "hunter#0": 1,
     "hunter-seeker#2": 1,
     "hunting-grounds#0": 1,
-    "hunting-grounds#1": 3,
+    "hunting-grounds#1": 5,
     "hush#2": 4,
     "hyoubu-institute-absolute-clarity#0": 4,
     "hyoubu-precog-manifold#2": 1,
+    "hype-machine#1": 1,
     "hyperbaric#1": 2,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
@@ -833,7 +833,7 @@
     "into-the-depths#1": 13,
     "ip-block#0": 1,
     "ip-block#1": 1,
-    "ip-enforcement#0": 4,
+    "ip-enforcement#0": 1,
     "ipo#1": 1,
     "isabel-mcguire#1": 1,
     "it-department#1": 1,
@@ -951,8 +951,8 @@
     "maskirovka#0": 1,
     "mass-commercialization#0": 1,
     "mass-install#0": 2,
-    "masterwork-v37#2": 2,
-    "masterwork-v37#3": 2,
+    "masterwork-v37#2": 4,
+    "masterwork-v37#3": 4,
     "masvingo#1": 1,
     "matryoshka#2": 2,
     "matryoshka#3": 2,
@@ -1004,6 +1004,7 @@
     "muertos-gang-member#1": 2,
     "mumbad-city-hall#0": 2,
     "mumbad-construction-co#1": 1,
+    "muse#0": 1,
     "museum-of-history#2": 1,
     "mushin-no-shin#1": 4,
     "mutate#0": 1,
@@ -1028,6 +1029,9 @@
     "neurostasis#1": 1,
     "new-angeles-sol-your-news#0": 1,
     "new-construction#1": 4,
+    "next-big-thing#0": 1,
+    "next-big-thing#1": 1,
+    "next-big-thing#2": 1,
     "next-gold#0": 1,
     "next-sapphire#0": 1,
     "next-sapphire#1": 1,
@@ -1137,6 +1141,7 @@
     "psychographics#1": 5,
     "psychokinesis#1": 3,
     "pt-untaian-lifes-building-blocks#0": 2,
+    "public-access-plaza#0": 1,
     "public-support#2": 1,
     "public-trail#0": 15,
     "puffer#2": 3,
@@ -1170,7 +1175,7 @@
     "reeducation#0": 1,
     "regenesis#0": 7,
     "regolith-mining-license#1": 4,
-    "regolith-mining-license#2": 8,
+    "regolith-mining-license#2": 10,
     "rejig#1": 3,
     "remote-enforcement#0": 2,
     "replanting#1": 1,
@@ -1190,7 +1195,7 @@
     "rex-campaign#3": 1,
     "rezeki#0": 1,
     "rigged-results#0": 1,
-    "rigging-up#0": 9,
+    "rigging-up#0": 16,
     "ritual#0": 3,
     "rng-key#1": 3,
     "rolodex#0": 1,
@@ -1320,8 +1325,8 @@
     "sweeps-week#0": 1,
     "symmetrical-visage#1": 1,
     "syn-attack#1": 1,
-    "synapse-global-faster-than-thought#0": 7,
-    "synapse-global-faster-than-thought#1": 6,
+    "synapse-global-faster-than-thought#0": 6,
+    "synapse-global-faster-than-thought#1": 5,
     "sync-bre#1": 1,
     "sync-rerouting#2": 4,
     "synthetic-blood#1": 1,
@@ -1343,10 +1348,11 @@
     "test-ground#1": 1,
     "test-run#0": 9,
     "the-all-seeing-i#1": 1,
+    "the-artist#2": 1,
     "the-back#1": 2,
     "the-back#2": 1,
-    "the-class-act#1": 1,
-    "the-class-act#2": 4,
+    "the-class-act#1": 3,
+    "the-class-act#2": 6,
     "the-foundry-refining-the-process#0": 9,
     "the-future-is-now#0": 2,
     "the-future-perfect#0": 3,
@@ -1377,6 +1383,7 @@
     "tocsin#0": 1,
     "tollbooth#0": 16,
     "tollbooth#1": 8,
+    "topan-ormas-leader#1": 4,
     "tori-hanzo#1": 4,
     "toshiyuki-sakai#2": 3,
     "touch-ups#1": 2,
@@ -1388,6 +1395,7 @@
     "transparency-initiative#1": 1,
     "transport-monopoly#1": 1,
     "tree-line#2": 2,
+    "tree-line#3": 3,
     "tri-maf-contact#2": 1,
     "trick-of-light#0": 1,
     "trickster-taka#1": 3,
@@ -2300,7 +2308,7 @@
     "hydra#2": 2,
     "hyoubu-institute-absolute-clarity#1": 5,
     "hyoubu-precog-manifold#2": 2,
-    "hype-machine#1": 5,
+    "hype-machine#1": 6,
     "hyperbaric#1": 5,
     "hyperdriver#0": 1,
     "hypoxia#1": 2,
@@ -2859,7 +2867,7 @@
     "psychographics#1": 2,
     "psychokinesis#1": 2,
     "pt-untaian-lifes-building-blocks#0": 1,
-    "public-access-plaza#0": 1,
+    "public-access-plaza#0": 2,
     "public-health-portal#0": 1,
     "public-support#2": 1,
     "public-trail#0": 3,
@@ -5192,7 +5200,7 @@
         "ability": "bigger-picture#1",
         "class": "play",
         "area": "area 15",
-        "tests": 1,
+        "tests": 0,
         "sweeps": 2
       }
     ],
@@ -5536,7 +5544,7 @@
         "class": "paid",
         "name": "boomerang-break",
         "area": "area 11",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -5606,14 +5614,14 @@
         "ability": "botulus#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 1
       },
       {
         "ability": "botulus#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 1
       },
       {
@@ -6464,7 +6472,7 @@
         "class": "paid",
         "name": "chatterjee-install",
         "area": "area 6",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       }
     ],
@@ -6724,7 +6732,7 @@
         "class": "paid",
         "name": "clone-chip-install",
         "area": "area 6",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 5
       }
     ],
@@ -7555,6 +7563,15 @@
         "sweeps": 1
       }
     ],
+    "daily-quest": [
+      {
+        "ability": "daily-quest#1",
+        "class": "conditional",
+        "area": "area 15",
+        "tests": 0,
+        "sweeps": 0
+      }
+    ],
     "daruma": [
       {
         "ability": "daruma#0",
@@ -7771,7 +7788,7 @@
         "class": "paid",
         "name": "davinci-install",
         "area": "area 6",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       }
     ],
@@ -9362,7 +9379,7 @@
         "ability": "exile-streethawk#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -10505,6 +10522,15 @@
         "area": "area 15",
         "tests": 0,
         "sweeps": 1
+      }
+    ],
+    "ghosttongue": [
+      {
+        "ability": "ghosttongue#2",
+        "class": "conditional",
+        "area": "area 9",
+        "tests": 1,
+        "sweeps": 0
       }
     ],
     "gila-hands-arcology": [
@@ -11729,7 +11755,7 @@
         "class": "paid",
         "name": "hunting-grounds-install",
         "area": "area 6",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 5
       }
     ],
@@ -11809,16 +11835,6 @@
         "area": "area 11",
         "tests": 0,
         "sweeps": 0
-      }
-    ],
-    "hype-machine": [
-      {
-        "ability": "hype-machine#1",
-        "class": "paid",
-        "name": "hype-machine-advance",
-        "area": "area 12",
-        "tests": 0,
-        "sweeps": 5
       }
     ],
     "hyperbaric": [
@@ -14342,14 +14358,14 @@
         "ability": "masterwork-v37#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 0
       },
       {
         "ability": "masterwork-v37#3",
         "class": "conditional",
         "area": "area 6",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 1
       }
     ],
@@ -15132,7 +15148,7 @@
         "ability": "muse#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 0
       }
     ],
@@ -17402,15 +17418,6 @@
         "sweeps": 2
       }
     ],
-    "public-access-plaza": [
-      {
-        "ability": "public-access-plaza#0",
-        "class": "conditional",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 1
-      }
-    ],
     "public-health-portal": [
       {
         "ability": "public-health-portal#0",
@@ -18194,7 +18201,7 @@
         "ability": "rigging-up#0",
         "class": "play",
         "area": "area 6",
-        "tests": 9,
+        "tests": 16,
         "sweeps": 2
       }
     ],
@@ -20684,7 +20691,7 @@
         "class": "paid",
         "name": "the-artist-install",
         "area": "area 6",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -20752,7 +20759,7 @@
         "ability": "the-class-act#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 0
       },
       {
@@ -20760,7 +20767,7 @@
         "class": "conditional",
         "name": "[interrupt] → The first time each turn you would draw any number of cards, look at the top X cards of your stack. Add 1 of those cards to the bottom of your stack. X is equal to the number of cards you would draw plus 1.",
         "area": "area 4",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -21300,7 +21307,7 @@
         "class": "paid",
         "name": "topan-install",
         "area": "area 6",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 5
       }
     ],
@@ -21469,14 +21476,6 @@
         "area": "area 12",
         "tests": 2,
         "sweeps": 5
-      },
-      {
-        "ability": "tree-line#3",
-        "class": "subroutine",
-        "name": "tl-gain-etr",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 3
       }
     ],
     "tremolo": [

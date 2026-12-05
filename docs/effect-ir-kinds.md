@@ -10,13 +10,13 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 | Measure | Count |
 | --- | ---: |
-| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1464 |
+| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1462 |
 | Kinds used by card JSON | 891 |
 | Kinds used by exactly one card | 739 |
-| Kinds built by the engine | 673 |
+| Kinds built by the engine | 672 |
 | Kinds built by both cards and the engine | 114 |
-| Engine-only kinds (no card uses them; the engine builds them) | 559 |
-| Kinds neither a card nor the engine builds | 14 |
+| Engine-only kinds (no card uses them; the engine builds them) | 558 |
+| Kinds neither a card nor the engine builds | 13 |
 | Verb groups | 75 |
 | Kinds with no standard verb | 203 |
 
@@ -30,7 +30,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## Verbs
 
-[access](#verb-access) (7) · [add](#verb-add) (54) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (25) · [break](#verb-break) (19) · [bypass](#verb-bypass) (4) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (43) · [core](#verb-core) (3) · [derez](#verb-derez) (25) · [discard](#verb-discard) (1) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (10) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (113) · [jack](#verb-jack) (2) · [look](#verb-look) (27) · [lose](#verb-lose) (9) · [mark](#verb-mark) (3) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (5) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (36) · [play](#verb-play) (21) · [prevent](#verb-prevent) (21) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (49) · [rez](#verb-rez) (34) · [rfg](#verb-rfg) (13) · [run](#verb-run) (2) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (53) · [set](#verb-set) (11) · [shuffle](#verb-shuffle) (46) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (24) · [tag](#verb-tag) (1) · [take](#verb-take) (11) · [top](#verb-top) (2) · [trace](#verb-trace) (18) · [trash](#verb-trash) (161) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (203)
+[access](#verb-access) (7) · [add](#verb-add) (54) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (24) · [break](#verb-break) (19) · [bypass](#verb-bypass) (4) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (43) · [core](#verb-core) (3) · [derez](#verb-derez) (25) · [discard](#verb-discard) (1) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (10) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (112) · [jack](#verb-jack) (2) · [look](#verb-look) (27) · [lose](#verb-lose) (9) · [mark](#verb-mark) (3) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (5) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (36) · [play](#verb-play) (21) · [prevent](#verb-prevent) (21) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (49) · [rez](#verb-rez) (34) · [rfg](#verb-rfg) (13) · [run](#verb-run) (2) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (53) · [set](#verb-set) (11) · [shuffle](#verb-shuffle) (46) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (24) · [tag](#verb-tag) (1) · [take](#verb-take) (11) · [top](#verb-top) (2) · [trace](#verb-trace) (18) · [trash](#verb-trash) (161) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (203)
 
 <a id="verb-access"></a>
 
@@ -190,7 +190,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## `breach`
 
-25 kinds: 18 used by cards, 6 built by the engine.
+24 kinds: 18 used by cards, 6 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -213,7 +213,6 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `may_breach_instead_analog_dreamers` | — | 0 | engine |
 | `may_breach_instead_code_siphon` | — | 1 | card |
 | `may_breach_instead_diversion_funds_ka` | — | 1 | card |
-| `may_breach_instead_eden_shard` | — | 0 | none |
 | `may_breach_instead_expert_schedule_analyzer` | — | 1 | card |
 | `may_breach_instead_exploratory_romp` | `amount: number` | 1 | card |
 | `may_breach_instead_indexing` | — | 1 | card |
@@ -668,7 +667,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## `install`
 
-113 kinds: 69 used by cards, 51 built by the engine.
+112 kinds: 69 used by cards, 50 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -722,15 +721,12 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `install_ice_from_hq_outermost_remote_ignore_costs_place_advancements` | `advancements?: number` | 1 | card |
 | `install_ice_hq_or_archives_any_position_ignore_costs` | — | 1 | card |
 | `install_ice_inward_free` | `cardId?: string`, `trashFirst?: boolean`, `cardIds?: string[]` | 1 | card |
-| `install_instead` | — | 0 | engine |
 | `install_jinja_drawn_ice` | `cardId: string`, `serverId: string`, `discount?: number` | 0 | engine |
 | `install_kabonesa_resolve` | `cardId: string` | 0 | engine |
 | `install_mti_ice_innermost_from_hq` | — | 1 | card |
 | `install_mushin_from_hq_root` | — | 1 | card |
 | `install_on_daemon` | `cardId: string`, `from: "stack" \| "heap" \| "grip"` | 0 | engine |
-| `install_on_ice` | `cardId: string`, `iceId: string`, `from: "stack" \| "heap" \| "grip"` | 0 | engine |
 | `install_picked` | `cardId: string`, `from: "stack" \| "heap" \| "grip"` | 0 | engine |
-| `install_program` | `cardId: string`, `discount: number` | 0 | engine |
 | `install_program_from_grip` | — | 1 | card |
 | `install_program_from_grip_paying_cost` | `cardId?: string`, `trackOnRunEndTrashUnlessSubtype?: string` | 1 | card, engine |
 | `install_program_from_stack_or_heap_free` | `from?: "stack" \| "heap"`, `cardIds?: string[]` | 1 | card, engine |
@@ -743,6 +739,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `install_resource_discount` | `discount: number` | 1 | card |
 | `install_rez_rd_looked_card_ignore_costs` | `cardId: string`, `rez?: boolean` | 0 | engine |
 | `install_rosetta_from_stack` | `cardId: string`, `discount: number` | 0 | engine |
+| `install_runner_card` | `cardId: string`, `from: "grip" \| "heap" \| "stack"`, `discount?: number`, `ignoreCosts?: "install" \| "all"`, `facedown?: boolean`, `hostId?: string`, `onIce?: boolean`, `onto?: "rig" \| { iceId: string } \| { hostId: string }`, `cardIds?: string[]`, `installCostX?: number`, `returnToStackAtTurnEnd?: boolean`, `then?: Effect` | 0 | engine |
 | `install_scavenge_program` | — | 1 | card |
 | `install_set_aside` | `cardId: string`, `discount: number` | 0 | engine |
 | `install_set_aside_program` | `cardId: string`, `discount: number` | 0 | engine |
@@ -780,6 +777,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `may_install_ice_from_hq_inward_of_source_ignore_costs` | — | 1 | card |
 | `may_install_ice_from_hq_other_server_ignore_costs` | — | 2 | card |
 | `may_install_ice_from_hq_protecting_this_server_ignore_costs` | — | 1 | card |
+| `may_install_instead_of_breach` | — | 0 | engine |
 | `may_install_next_design_ice` | `remaining: number`, `usedServerIds: string[]`, `thenDrawToHq: number` | 1 | card |
 | `may_install_one_hosted_card` | `firstThisTurnDiscountPerUniqueConnection?: boolean` | 1 | card |
 | `may_install_one_hosted_program` | — | 1 | card |

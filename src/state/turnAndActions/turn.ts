@@ -717,6 +717,8 @@ export function programMemoryCosts(
   for (const id of state.runner.installed) {
     const c = state.cards[id];
     if (!c || c.type !== "program") continue;
+    // A facedown card has no characteristics, so no memory cost (CR 8.1.4a).
+    if (c.faceup === false) continue;
     // Muse-class: programs hosted on a daemonHost do not consume MU.
     if (c.hostId && !abilitiesSuppressed(state, c.hostId)) {
       const host = state.cards[c.hostId];

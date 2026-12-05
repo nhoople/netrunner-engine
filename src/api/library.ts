@@ -10,6 +10,7 @@ import { seedRng } from "../state/rng.js";
 import { gripRevealed } from "../state/cardFlags/cardDeclarations.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import {
+  choiceCountHiddenFrom,
   choiceHiddenFrom,
   faceFor,
   hiddenCards,
@@ -202,9 +203,10 @@ function publicPendingChoice(
       amount: 0,
     },
   };
-  // A search of a hidden deck: how many options there are would tell how
-  // many cards match (CR 8.7.2e, 10.2.2b).
-  if (choice.optionCountHidden && !choice.shownToOpponent) {
+  // A search of a hidden deck, or an install of a card the viewer may not
+  // see: how many options there are would tell how many cards match
+  // (CR 8.7.2e, 10.2.2a, 10.2.2b).
+  if (choiceCountHiddenFrom(state, viewer, hidden)) {
     copy.options = [{ id: "hidden:0", label: "Hidden", effect: noEffect }];
     return copy;
   }

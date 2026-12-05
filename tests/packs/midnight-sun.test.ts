@@ -5758,7 +5758,9 @@ describe("midnight-sun", () => {
         ev.title = "Rigging Up";
 
         s = must(s, { type: "play_event", cardId: "ru-1" });
-        // Sole candidate → auto install, then may-charge pending
+        // The sole candidate is still chosen, as the Corp may not learn how
+        // many qualify (CR 10.2.2a); then may-charge is pending.
+        s = must(s, { type: "choose_option", optionId: "install-hyp-1" });
         expect(s.runner.installed).toContain("hyp-1");
         expect(s.runner.hand).not.toContain("hyp-1");
         expect(s.cards["hyp-1"]!.powerCounters).toBe(1);
@@ -5793,6 +5795,7 @@ describe("midnight-sun", () => {
         s.runner.clicks = 4;
 
         s = must(s, { type: "play_event", cardId: "ru-2" });
+        s = must(s, { type: "choose_option", optionId: "install-hyp-2" });
         expect(s.cards["hyp-2"]!.powerCounters).toBe(1);
         s = must(s, { type: "choose_option", optionId: "decline" });
         expect(s.cards["hyp-2"]!.powerCounters).toBe(1);

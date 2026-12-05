@@ -1,31 +1,96 @@
 /**
  * Primitive kinds for Runner installs from the grip. The kind registry
- * (`applyCoreKinds`) dispatches here.
+ * (`applyCoreKinds`) dispatches here. Every install goes through
+ * `install_runner_card` (`runnerEffectInstall.ts`), the one Runner install
+ * procedure (CR 8.5.16), and every offer asks `runnerEffectCanInstall`, so
+ * a card is offered exactly when it can be installed.
  */
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import {
-  creditsAvailableForInstall,
-  subtractRunnerCreditPool,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
+import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import {
-  memoryLimit,
-  usedMemory,
-  memoryNeededToInstall,
-  effectiveMemoryCost,
-} from "../../state/turnAndActions/turn.js";
 import { CR } from "../../timing/labels.js";
-import {
-  canInstallHeapCard,
-  gripInstallCostAfterDiscount,
-  installGripCardDiscounted,
-} from "./runnerInstall.js";
 import { random, shuffleInPlace } from "../../state/rng.js";
-import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
+import {
+  applyInstallRunnerCard,
+  runnerEffectCanInstall,
+  runnerEffectInstallCost,
+  type RunnerEffectInstall,
+} from "./runnerEffectInstall.js";
+
+type InstallTypes = ReadonlyArray<"program" | "hardware" | "resource">;
+
+/** The `install_runner_card` instruction for `cardId` installed as `spec` says. */
+export function installRunnerCardEffect(
+  cardId: string,
+  spec: RunnerEffectInstall,
+  then?: Effect,
+): Effect {
+  return {
+    op: "do",
+    action: {
+      kind: "install_runner_card",
+      cardId,
+      from: spec.from,
+      ...(spec.discount ? { discount: spec.discount } : {}),
+      ...(spec.ignoreCosts ? { ignoreCosts: spec.ignoreCosts } : {}),
+      ...(spec.facedown ? { facedown: true } : {}),
+      ...(spec.hostId ? { hostId: spec.hostId } : {}),
+      ...(spec.onIce ? { onIce: true } : {}),
+      ...(spec.returnToStackAtTurnEnd ? { returnToStackAtTurnEnd: true } : {}),
+      ...(then ? { then } : {}),
+    },
+  };
+}
+
+/**
+ * The grip cards of `types` (all installable types when omitted) with
+ * `subtype`, that an ability can install as `spec` says.
+ */
+export function gripCardsToInstall(
+  state: EffectCtx["state"],
+  spec: RunnerEffectInstall,
+  filter: { types?: InstallTypes; subtype?: string } = {},
+): string[] {
+  const subtype = filter.subtype?.toLowerCase();
+  return state.runner.hand.filter((id) => {
+    const c = state.cards[id];
+    if (!c) return false;
+    if (filter.types && !filter.types.includes(c.type as never)) return false;
+    if (
+      subtype &&
+      !(c.subtypes ?? []).some((s) => s.toLowerCase() === subtype)
+    ) {
+      return false;
+    }
+    return runnerEffectCanInstall(state, id, spec);
+  });
+}
+
+/** "Install X for N¢", with the cost the procedure would charge. */
+export function installLabel(
+  state: EffectCtx["state"],
+  cardId: string,
+  spec: RunnerEffectInstall,
+): string {
+  const title = state.cards[cardId]?.title ?? cardId;
+  if (spec.facedown) return `Install ${title} facedown`;
+  if (spec.ignoreCosts === "all") return `Install ${title}, ignoring all costs`;
+  if (spec.ignoreCosts === "install") {
+    return `Install ${title}, ignoring its install cost`;
+  }
+  return `Install ${title} for ${runnerEffectInstallCost(state, cardId, spec)}¢`;
+}
+
+const DECLINE = {
+  id: "decline",
+  label: "Decline to install",
+  effect: fx.gainCredits("runner", 0),
+};
 
 export function applyRunnerInstallFromGripKinds(
   ctx: EffectCtx,
@@ -34,92 +99,47 @@ export function applyRunnerInstallFromGripKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
+    case "install_runner_card":
+      return applyInstallRunnerCard(ctx, action);
+
     case "may_install_from_grip": {
-      const discount = action.discount ?? 0;
-      const typeFilter =
-        action.types && action.types.length > 0 ? new Set(action.types) : null;
-      const subtypeFilter = action.subtype?.toLowerCase() ?? null;
-      const installable = state.runner.hand.filter((id) => {
-        const c = state.cards[id];
-        if (!["program", "hardware", "resource"].includes(c.type)) {
-          return false;
-        }
-        if (
-          typeFilter &&
-          !typeFilter.has(c.type as "program" | "hardware" | "resource")
-        ) {
-          return false;
-        }
-        if (
-          subtypeFilter &&
-          !(c.subtypes ?? []).some((s) => s.toLowerCase() === subtypeFilter)
-        ) {
-          return false;
-        }
-        if (c.installOnIce || (c.subtypes ?? []).includes("trojan")) {
-          return false;
-        }
-        if (c.type === "program") {
-          const need = memoryNeededToInstall(state, id);
-          if (usedMemory(state) + need > memoryLimit(state)) return false;
-        }
-        const cost = gripInstallCostAfterDiscount(state, c, discount);
-        return creditsAvailableForInstall(state, "runner") >= cost;
+      const spec: RunnerEffectInstall = {
+        from: "grip",
+        discount: action.discount ?? 0,
+      };
+      const installable = gripCardsToInstall(state, spec, {
+        ...(action.types?.length ? { types: action.types } : {}),
+        ...(action.subtype ? { subtype: action.subtype } : {}),
       });
-      if (installable.length === 0) {
-        log(state, `May install from grip — no installable affordable cards.`);
-        return { ok: true };
-      }
-      const options = [
-        {
-          id: "decline",
-          label: "Decline to install",
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "gain_credits" as const,
-              side: "runner" as const,
-              amount: 0,
-            },
-          },
-        },
-        ...installable.map((id) => {
-          const c = state.cards[id];
-          const cost = gripInstallCostAfterDiscount(state, c, discount);
-          return {
-            id,
-            label: `Install ${c.title} for ${cost}¢`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_grip_card" as const,
-                cardId: id,
-                discount,
-              },
-            },
-          };
-        }),
-      ];
+      // Asked even with no card it can install: the Corp may not tell
+      // "nothing to install" from "declined" (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options,
+        options: [
+          DECLINE,
+          ...installable.map((id) => ({
+            id,
+            label: installLabel(state, id, spec),
+            effect: installRunnerCardEffect(id, spec),
+          })),
+        ],
+        optionCountHidden: !gripRevealed(state),
         logLine: `May install a card from grip.`,
       });
       return { ok: true };
     }
 
     case "install_resource_discount": {
-      const discount = action.discount;
-      // The Runner chooses which grip resource to install (printed:
-      // "Install 1 resource from your grip, paying 3 less").
-      const matches = state.runner.hand.filter((id) => {
-        const c = state.cards[id];
-        if (!c || c.type !== "resource") return false;
-        return state.runner.credits >= Math.max(0, c.installCost - discount);
-      });
+      // "Install 1 resource from your grip, paying N less": the Runner
+      // chooses which (CR 1.15.2).
+      const spec: RunnerEffectInstall = {
+        from: "grip",
+        discount: action.discount,
+      };
+      const matches = gripCardsToInstall(state, spec, { types: ["resource"] });
       if (matches.length === 0) {
-        log(state, `Install resource discounted — none in grip.`);
+        log(state, `Install resource discounted — none can be installed.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -127,237 +147,137 @@ export function applyRunnerInstallFromGripKinds(
         chooser: "runner",
         options: matches.map((id) => ({
           id: `career-fair:${id}`,
-          label: `Install ${state.cards[id]!.title} (${discount}¢ discount)`,
-          effect: fx.do({ kind: "install_grip_card", cardId: id, discount }),
+          label: installLabel(state, id, spec),
+          effect: installRunnerCardEffect(id, spec),
         })),
       });
       return { ok: true };
     }
 
-    case "install_grip_card": {
-      return installGripCardDiscounted(
-        state,
-        action.cardId,
-        action.discount,
-        sourceId,
-        action.hostId,
-      );
-    }
+    case "install_grip_card":
+      return applyInstallRunnerCard(ctx, {
+        kind: "install_runner_card",
+        cardId: action.cardId,
+        from: "grip",
+        ...(action.discount ? { discount: action.discount } : {}),
+        ...(action.hostId ? { hostId: action.hostId } : {}),
+      });
 
     case "install_from_grip_discount": {
-      const typeSet = new Set(action.types);
-      const candidates = state.runner.hand.filter((id) => {
-        const c = state.cards[id];
-        if (!typeSet.has(c.type as "program" | "hardware" | "resource")) {
-          return false;
-        }
-        if (c.installOnIce || (c.subtypes ?? []).includes("trojan")) {
-          return false;
-        }
-        if (c.type === "program") {
-          const need = memoryNeededToInstall(state, id);
-          if (usedMemory(state) + need > memoryLimit(state)) return false;
-        }
-        const cost = gripInstallCostAfterDiscount(state, c, action.discount);
-        return state.runner.credits >= cost;
+      const spec: RunnerEffectInstall = {
+        from: "grip",
+        discount: action.discount,
+      };
+      const candidates = gripCardsToInstall(state, spec, {
+        types: action.types,
       });
       if (candidates.length === 0) {
         log(
           state,
-          `Install from grip discounted — no affordable ${action.types.join("/")}.`,
+          `Install from grip discounted — no ${action.types.join("/")} can be installed.`,
         );
         return { ok: true };
       }
+      // "That card" (Rigging Up's counter, Topan's meat damage) is the card
+      // installed: with nothing installed, the tail does not happen.
       const buildEffect = (id: string): Effect => {
-        const installFx: Effect = {
-          op: "do",
-          action: {
-            kind: "install_grip_card",
-            cardId: id,
-            discount: action.discount,
-          },
-        };
         const tail: Effect[] = [];
         if (action.mayCharge) {
-          tail.push({
-            op: "do",
-            action: { kind: "may_charge_card", cardId: id },
-          });
+          tail.push(fx.do({ kind: "may_charge_card", cardId: id }));
         }
-        if (action.thenOnInstall) {
-          tail.push(action.thenOnInstall);
-        }
-        if (tail.length === 0) return installFx;
-        return { op: "seq", effects: [installFx, ...tail] };
+        if (action.thenOnInstall) tail.push(action.thenOnInstall);
+        return installRunnerCardEffect(
+          id,
+          spec,
+          tail.length <= 1 ? tail[0] : { op: "seq", effects: tail },
+        );
       };
-      if (candidates.length === 1) {
-        return evalEffect({ state, sourceId }, buildEffect(candidates[0]!));
-      }
+      // Asked even with one card the Runner can install: installing it at
+      // once would tell the Corp no other grip card qualifies (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: candidates.map((id) => {
-          const c = state.cards[id];
-          const cost = gripInstallCostAfterDiscount(state, c, action.discount);
-          return {
-            id: `install-${id}`,
-            label: `Install ${c.title} for ${cost}¢`,
-            effect: buildEffect(id),
-          };
-        }),
-        logLine: `Install from grip — choose among ${candidates.length} cards (${action.discount}¢ discount).`,
+        options: candidates.map((id) => ({
+          id: `install-${id}`,
+          label: installLabel(state, id, spec),
+          effect: buildEffect(id),
+        })),
+        logLine: `Install from grip — choose a card (${action.discount}¢ discount).`,
       });
       return { ok: true };
     }
 
     case "may_install_program_hardware_from_last_runner_discarded": {
+      // Magdalene Keino-Chemutai: "you may install 1 program or piece of
+      // hardware from among those cards", now in the heap.
+      const spec: RunnerEffectInstall = { from: "heap" };
       const ids = state.turn.runnerDiscardedToMaxHandIds.filter((id) => {
         const c = state.cards[id];
         return (
           c &&
           (c.type === "program" || c.type === "hardware") &&
-          state.runner.discardPile.includes(id)
+          runnerEffectCanInstall(state, id, spec)
         );
       });
       if (ids.length === 0) {
-        log(state, `Install from discarded — none eligible.`);
+        log(state, `Install from discarded — none can be installed.`);
         return { ok: true };
       }
-      if (
-        !openPendingChoose(state, {
-          sourceId,
-          chooser: "runner",
-          options: [
-            {
-              id: "decline",
-              label: "Decline",
-              effect: {
-                op: "do",
-                action: { kind: "gain_credits", side: "runner", amount: 0 },
-              },
-            },
-            ...ids
-              .filter((cardId) => canInstallHeapCard(state, cardId, 0))
-              .map((cardId) => ({
-                id: cardId,
-                label: `Install ${state.cards[cardId]!.title} from heap`,
-                effect: {
-                  op: "do" as const,
-                  action: {
-                    kind: "install_heap_card" as const,
-                    cardId,
-                    discount: 0,
-                  },
-                },
-              })),
-          ],
-        })
-      )
-        return { ok: true };
-      if ((state.pendingChoice?.options.length ?? 0) <= 1) {
-        state.pendingChoice = null;
-        log(state, `Install from discarded — none affordable.`);
-        return { ok: true };
-      }
-      log(state, `May install 1 program/hardware from cards just discarded.`);
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        options: [
+          DECLINE,
+          ...ids.map((cardId) => ({
+            id: cardId,
+            label: `${installLabel(state, cardId, spec)} from the heap`,
+            effect: installRunnerCardEffect(cardId, spec),
+          })),
+        ],
+        logLine: `May install 1 program/hardware from cards just discarded.`,
+      });
       return { ok: true };
     }
 
     case "install_up_to_n_programs_from_grip_discount": {
+      // Monolith: "install up to 2 programs from your grip, lowering the
+      // install cost of each by 4", one at a time (CR 8.5.5).
       const remaining = Math.max(0, action.remaining);
-      const discount = action.discount;
       if (remaining <= 0) return { ok: true };
-      const programs = state.runner.hand.filter((id) => {
-        const c = state.cards[id];
-        return (
-          Boolean(c) &&
-          c.type === "program" &&
-          !c.installOnIce &&
-          !(c.subtypes ?? []).includes("trojan")
-        );
-      });
-      const hosts = state.runner.installed.filter((id) => {
-        const host = state.cards[id];
-        if (!host?.daemonHost) return false;
-        const hosted = state.runner.installed.filter(
-          (guest) => state.cards[guest]?.hostId === id,
-        ).length;
-        return (
-          host.maxHostedCards === undefined || hosted < host.maxHostedCards
-        );
-      });
-      const installSeq = (id: string, hostId?: string): Effect => ({
-        op: "seq",
-        effects: [
-          {
-            op: "do",
-            action: {
-              kind: "install_grip_card",
-              cardId: id,
-              discount,
-              ...(hostId ? { hostId } : {}),
-            },
-          },
-          {
-            op: "do",
-            action: {
-              kind: "install_up_to_n_programs_from_grip_discount",
-              remaining: remaining - 1,
-              discount,
-            },
-          },
-        ],
-      });
-      const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      for (const id of programs) {
-        const c = state.cards[id]!;
-        const printed = gripInstallCostAfterDiscount(state, c, discount);
-        const fitsMemory =
-          usedMemory(state) + effectiveMemoryCost(state, id) <=
-          memoryLimit(state);
-        if (
-          fitsMemory &&
-          creditsAvailableForInstall(state, "runner") >= printed
-        ) {
-          options.push({
-            id: `monolith:${id}`,
-            label: `Install ${c.title} (${discount}¢ discount)`,
-            effect: installSeq(id),
-          });
-        }
-        for (const hostId of hosts) {
-          const host = state.cards[hostId]!;
-          const hostedCost = Math.max(
-            0,
-            printed - (host.daemonHostInstallCreditDiscount ?? 0),
-          );
-          if (creditsAvailableForInstall(state, "runner") < hostedCost) {
-            continue;
-          }
-          options.push({
-            id: `monolith:${id}:host:${hostId}`,
-            label: `Install ${c.title} on ${host.title} for ${hostedCost}¢`,
-            effect: installSeq(id, hostId),
-          });
-        }
-      }
-      if (options.length === 0) {
-        log(state, `${source.title} — no more affordable programs to install.`);
-        return { ok: true };
-      }
-      options.push({
-        id: "done",
-        label: "Done installing",
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "runner", amount: 0 },
-        },
-      });
+      const spec: RunnerEffectInstall = {
+        from: "grip",
+        discount: action.discount,
+      };
+      const programs = gripCardsToInstall(state, spec, { types: ["program"] });
+      // "Up to": asked even with no program left, so the Corp cannot tell
+      // "none left" from "done" (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options,
-        logLine: `${source.title} — install up to ${remaining} program(s) from grip (${discount}¢ discount each; CR ${CR.runnerBasicInstall.number}).`,
+        optionCountHidden: !gripRevealed(state),
+        options: [
+          ...programs.map((id) => ({
+            id: `monolith:${id}`,
+            label: installLabel(state, id, spec),
+            effect: {
+              op: "seq" as const,
+              effects: [
+                installRunnerCardEffect(id, spec),
+                fx.do({
+                  kind: "install_up_to_n_programs_from_grip_discount",
+                  remaining: remaining - 1,
+                  discount: action.discount,
+                }),
+              ],
+            },
+          })),
+          {
+            id: "done",
+            label: "Done installing",
+            effect: fx.gainCredits("runner", 0),
+          },
+        ],
+        logLine: `${source.title} — install up to ${remaining} program(s) from grip (${action.discount}¢ discount each; CR ${CR.runnerBasicInstall.number}).`,
       });
       return { ok: true };
     }
@@ -415,43 +335,32 @@ export function applyRunnerInstallFromGripKinds(
     }
 
     case "install_program_from_grip_paying_cost": {
-      const programs = state.runner.hand.filter((id) => {
-        const c = state.cards[id];
-        if (c.type !== "program") return false;
-        if (c.installOnIce || (c.subtypes ?? []).includes("trojan")) {
-          return false;
-        }
-        const need = memoryNeededToInstall(state, id);
-        if (usedMemory(state) + need > memoryLimit(state)) return false;
-        const cost = gripInstallCostAfterDiscount(state, c, 0);
-        return creditsAvailableForInstall(state, "runner") >= cost;
-      });
+      const spec: RunnerEffectInstall = { from: "grip" };
+      const programs = gripCardsToInstall(state, spec, { types: ["program"] });
       if (programs.length === 0) {
-        log(state, `Install program from grip — no affordable program.`);
+        log(state, `Install program from grip — no program can be installed.`);
         return { ok: true };
       }
       const trackSubtype = action.trackOnRunEndTrashUnlessSubtype;
       const finish = (pick: string): EvalResult => {
-        const r = installGripCardDiscounted(state, pick, 0, sourceId);
-        if (!r.ok) return r;
+        // Arissana: "When that run ends, trash that program if it is not a
+        // trojan." The run-end step checks the program is still installed.
         if (state.run && trackSubtype !== undefined) {
           state.run.identityInstalledProgramId = pick;
           state.run.identityInstalledProgramTrashUnlessSubtype = trackSubtype;
         }
-        return { ok: true };
+        return evalEffect(ctx, installRunnerCardEffect(pick, spec));
       };
       if (action.cardId && programs.includes(action.cardId)) {
         return finish(action.cardId);
       }
-      if (programs.length === 1) {
-        return finish(programs[0]!);
-      }
+      // Asked even with one program, as the count is hidden (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
         options: programs.map((id) => ({
           id: `arissana-install:${id}`,
-          label: `Install ${state.cards[id].title}`,
+          label: installLabel(state, id, spec),
           effect: {
             op: "do",
             action: {
@@ -461,36 +370,10 @@ export function applyRunnerInstallFromGripKinds(
             },
           },
         })),
+        optionCountHidden: !gripRevealed(state),
         logLine: `Choose program from grip to install.`,
       });
       return { ok: true };
-    }
-    case "install_program": {
-      const cardId = (action as { cardId: string }).cardId;
-      const discount = (action as { discount: number }).discount;
-      const card = state.cards[cardId];
-      if (!card || card.type !== "program") return { ok: true };
-      const printed = card.installCost ?? 0;
-      const cost = Math.max(0, printed - discount);
-      if (state.runner.credits < cost) {
-        log(state, `Code Siphon — cannot afford ${card.title}.`);
-        return { ok: true };
-      }
-      // The search already took the card out of the stack.
-      subtractRunnerCreditPool(state, cost);
-      state.runner.installed.push(cardId);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      // The turn's record of a Runner install (Docklands Crackdown,
-      // Housekeeping); the inline install skips the install procedure.
-      state.turn.runnerInstalledCardThisTurn = true;
-      log(
-        state,
-        `Code Siphon — install ${card.title} for ${cost}¢ (−${discount}), then take 1 tag.`,
-      );
-      // The tag goes through the tag procedure, so it can be avoided
-      // (CR 9.9.6a).
-      return evalEffect(ctx, fx.do({ kind: "give_tags", amount: 1 }));
     }
 
     case "install_kabonesa_resolve": {
@@ -575,20 +458,18 @@ export function applyRunnerInstallFromGripKinds(
     }
 
     case "may_install_diana_program_from_grip_ignoring_costs": {
-      const programs = state.runner.hand.filter(
-        (id) => state.cards[id]?.type === "program",
-      );
-      if (programs.length === 0) {
-        log(state, `Diana's Hunt — no program in grip.`);
-        return { ok: true };
-      }
+      const spec: RunnerEffectInstall = { from: "grip", ignoreCosts: "all" };
+      const programs = gripCardsToInstall(state, spec, { types: ["program"] });
+      // "You may": asked even with no program, so the Corp cannot tell
+      // "none" from a decline (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: !gripRevealed(state),
         options: [
           ...programs.map((id) => ({
             id: `diana:${id}`,
-            label: `Install ${state.cards[id]!.title} ignoring costs`,
+            label: installLabel(state, id, spec),
             effect: fx.do({
               kind: "install_diana_program_resolve",
               cardId: id,
@@ -605,28 +486,27 @@ export function applyRunnerInstallFromGripKinds(
     }
 
     case "install_diana_program_resolve": {
+      // "When the run ends, trash each program installed this way": the
+      // run-end step trashes those still installed.
       const id = action.cardId;
-      const card = state.cards[id];
-      if (!card || card.type !== "program") return { ok: true };
-      const idx = state.runner.hand.indexOf(id);
-      if (idx < 0) return { ok: true };
-      state.runner.hand.splice(idx, 1);
-      state.runner.installed.push(id);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      if (!state.run) return { ok: true };
-      state.run.dianaInstalledProgramIds = [
-        ...(state.run.dianaInstalledProgramIds ?? []),
-        id,
-      ];
-      log(state, `Diana's Hunt — install ${card.title} ignoring all costs.`);
-      return { ok: true };
+      if (state.run) {
+        state.run.dianaInstalledProgramIds = [
+          ...(state.run.dianaInstalledProgramIds ?? []),
+          id,
+        ];
+      }
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(id, { from: "grip", ignoreCosts: "all" }),
+      );
     }
 
     case "install_from_grip_facedown": {
-      const grip = [...state.runner.hand];
+      // Apex: any card in the grip can be installed facedown (CR 8.1.4a).
+      const spec: RunnerEffectInstall = { from: "grip", facedown: true };
+      const grip = gripCardsToInstall(state, spec);
       if (grip.length === 0) {
-        log(state, `Apex — grip empty.`);
+        log(state, `Apex — no card in grip can be installed facedown.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -634,101 +514,75 @@ export function applyRunnerInstallFromGripKinds(
         chooser: "runner",
         options: grip.map((id) => ({
           id: `apex-fd:${id}`,
-          label: `Install ${state.cards[id]!.title} facedown`,
+          label: installLabel(state, id, spec),
           effect: fx.do({ kind: "install_facedown", cardId: id }),
         })),
       });
       return { ok: true };
     }
 
-    case "install_facedown": {
-      const card = state.cards[action.cardId];
-      if (!card) return { ok: true };
-      removeCardFromCurrentZone(state, action.cardId);
-      state.runner.installed.push(action.cardId);
-      card.zone = "runner:installed";
-      card.faceup = false;
-      log(state, `Install ${card.title} facedown.`);
-      return { ok: true };
-    }
+    case "install_facedown":
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          from: "grip",
+          facedown: true,
+        }),
+      );
 
     case "install_hayley_same_type_from_grip": {
+      // Hayley Kaplan: "you may install another card of the same type from
+      // your grip (paying its install cost)".
       const lastId = state.turn.installedThisTurn.at(-1);
       const last = lastId ? state.cards[lastId] : null;
-      if (!last?.type) {
+      if (!last?.type || last.faceup === false) {
         log(state, `Hayley — no install this turn.`);
         return { ok: true };
       }
       const typ = last.type;
-      const grip = state.runner.hand.filter(
+      const spec: RunnerEffectInstall = { from: "grip" };
+      const grip = gripCardsToInstall(state, spec).filter(
         (id) => state.cards[id]?.type === typ,
       );
-      if (grip.length === 0) {
-        log(state, `Hayley — no ${typ} in grip.`);
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> =
-        grip.map((id) => ({
-          id: `hayley:${id}`,
-          label: `Install ${state.cards[id]!.title}`,
-          effect: {
-            op: "do",
-            action: { kind: "install_hayley_grip_card", cardId: id },
-          },
-        }));
-      options.push({
-        id: "decline",
-        label: "Decline",
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "runner", amount: 0 },
-        },
-      });
+      // "You may": asked even with no card, so the Corp cannot tell "none"
+      // from a decline (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options,
+        optionCountHidden: !gripRevealed(state),
+        options: [
+          ...grip.map((id) => ({
+            id: `hayley:${id}`,
+            label: installLabel(state, id, spec),
+            effect: fx.do({ kind: "install_hayley_grip_card", cardId: id }),
+          })),
+          {
+            id: "decline",
+            label: "Decline",
+            effect: fx.gainCredits("runner", 0),
+          },
+        ],
         logLine: `Hayley — may install another ${typ} from grip.`,
       });
       return { ok: true };
     }
 
-    case "install_hayley_grip_card": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || !state.runner.hand.includes(cardId)) {
-        return {
-          ok: false,
-          error: "Hayley install — card not in grip.",
-          cites: [],
-        };
-      }
-      const cost = card.installCost ?? 0;
-      if (state.runner.credits < cost) {
-        return {
-          ok: false,
-          error: "Hayley install — insufficient credits.",
-          cites: [],
-        };
-      }
-      subtractRunnerCreditPool(state, cost);
-      state.runner.hand = state.runner.hand.filter((id) => id !== cardId);
-      state.runner.installed.push(cardId);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      state.turn.installedThisTurn.push(cardId);
-      log(state, `Hayley — install ${card.title} for ${cost}¢.`);
-      return { ok: true };
-    }
+    case "install_hayley_grip_card":
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, { from: "grip" }),
+      );
 
     case "install_chatterjee_program_discount": {
       if (!source) return { ok: true };
       const discount = source.powerCounters ?? 0;
-      const programs = state.runner.hand.filter(
-        (id) => state.cards[id]?.type === "program",
-      );
+      const spec: RunnerEffectInstall = { from: "grip", discount };
+      const programs = gripCardsToInstall(state, spec, { types: ["program"] });
       if (programs.length === 0) {
-        log(state, `Chatterjee University — no program in grip.`);
+        log(
+          state,
+          `Chatterjee University — no program in grip can be installed.`,
+        );
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -736,7 +590,7 @@ export function applyRunnerInstallFromGripKinds(
         chooser: "runner",
         options: programs.map((id) => ({
           id: `chatterjee-install:${id}`,
-          label: `Install ${state.cards[id]!.title} (−${discount}¢)`,
+          label: installLabel(state, id, spec),
           effect: fx.do({
             kind: "install_chatterjee_program_resolve",
             cardId: id,
@@ -749,29 +603,17 @@ export function applyRunnerInstallFromGripKinds(
 
     case "install_chatterjee_program_resolve": {
       if (!source) return { ok: true };
-      const card = state.cards[action.cardId];
-      if (!card || !state.runner.hand.includes(action.cardId)) {
-        return { ok: true };
-      }
-      const cost = Math.max(0, (card.installCost ?? 0) - action.discount);
-      if (state.runner.credits < cost) {
-        log(state, `Chatterjee University — cannot afford ${card.title}.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, cost);
-      state.runner.hand = state.runner.hand.filter(
-        (id) => id !== action.cardId,
-      );
-      state.runner.installed.push(action.cardId);
-      card.zone = "runner:installed";
       if ((source.powerCounters ?? 0) > 0) {
         source.powerCounters = (source.powerCounters ?? 0) - 1;
+        log(state, `Chatterjee University — remove 1 power counter.`);
       }
-      log(
-        state,
-        `Chatterjee University — install ${card.title} for ${cost}¢; remove 1 power.`,
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          from: "grip",
+          discount: action.discount,
+        }),
       );
-      return { ok: true };
     }
 
     case "install_compile_program": {
@@ -795,28 +637,30 @@ export function applyRunnerInstallFromGripKinds(
     }
 
     case "install_compile_resolve": {
-      const card = state.cards[action.cardId];
-      if (!card) return { ok: true };
-      const zone =
-        action.zone === "stack" ? state.runner.deck : state.runner.discardPile;
-      const idx = zone.indexOf(action.cardId);
-      if (idx >= 0) zone.splice(idx, 1);
-      card.zone = "runner:installed";
-      card.rezzed = true;
-      state.runner.installed.push(action.cardId);
+      // Compile: "install it, ignoring all costs". The stack is shuffled
+      // once the search is complete, before the install (CR 8.7.3).
+      if (action.zone === "stack") shuffleInPlace(state, state.runner.deck);
+      if (!state.cards[action.cardId]) {
+        // The Runner found nothing (CR 8.7.2e).
+        log(state, `Compile — the Runner finds nothing.`);
+        return { ok: true };
+      }
       if (state.run) {
         state.run.winCompileInstalledProgramId = action.cardId;
       }
-      if (action.zone === "stack") shuffleInPlace(state, state.runner.deck);
-      log(state, `Compile — install ${card.title} ignoring costs.`);
-      return { ok: true };
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          from: action.zone,
+          ignoreCosts: "all",
+        }),
+      );
     }
     case "install_program_from_grip": {
-      const programs = state.runner.hand.filter(
-        (id) => state.cards[id]?.type === "program",
-      );
+      const spec: RunnerEffectInstall = { from: "grip" };
+      const programs = gripCardsToInstall(state, spec, { types: ["program"] });
       if (programs.length === 0) {
-        log(state, `Savoir-faire — no program in grip.`);
+        log(state, `Savoir-faire — no program in grip can be installed.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -824,7 +668,7 @@ export function applyRunnerInstallFromGripKinds(
         chooser: "runner",
         options: programs.map((id) => ({
           id: `savoir-faire:${id}`,
-          label: `Install ${state.cards[id]!.title} from grip`,
+          label: installLabel(state, id, spec),
           effect: fx.do({
             kind: "install_program_from_grip_paying_cost",
             cardId: id,
@@ -832,14 +676,6 @@ export function applyRunnerInstallFromGripKinds(
         })),
         logLine: `Savoir-faire — install a program from grip (pay install cost).`,
       });
-      return { ok: true };
-    }
-    case "install_instead": {
-      if (state.run) state.run.skipBreach = true;
-      removeCardFromCurrentZone(state, sourceId);
-      state.runner.installed.push(sourceId);
-      state.cards[sourceId]!.zone = "runner:installed";
-      log(state, `Eden Shard — installed from grip instead of breaching R&D.`);
       return { ok: true };
     }
     default:
@@ -856,21 +692,19 @@ export function applyRunnerInstallFromGripKindsWhenSourceExists(
   if (!source) return null;
   switch (action.kind) {
     case "install_from_grip_ignore_cost": {
+      // DaVinci: "install a card from your grip with an install cost equal
+      // to or less than the number of power counters on DaVinci, ignoring
+      // its install cost".
       const counters = source.powerCounters ?? 0;
-      const candidates = state.runner.hand.filter((id) => {
-        const c = state.cards[id];
-        if (!c) return false;
-        if (
-          c.type !== "program" &&
-          c.type !== "hardware" &&
-          c.type !== "resource"
-        ) {
-          return false;
-        }
-        return (c.installCost ?? 0) <= counters;
-      });
+      const spec: RunnerEffectInstall = {
+        from: "grip",
+        ignoreCosts: "install",
+      };
+      const candidates = gripCardsToInstall(state, spec).filter(
+        (id) => (state.cards[id]?.installCost ?? 0) <= counters,
+      );
       if (candidates.length === 0) {
-        log(state, `DaVinci — no eligible grip card (≤ ${counters}).`);
+        log(state, `DaVinci — no grip card can be installed (≤ ${counters}).`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -878,7 +712,7 @@ export function applyRunnerInstallFromGripKindsWhenSourceExists(
         chooser: "runner",
         options: candidates.map((cardId) => ({
           id: `davinci:${cardId}`,
-          label: `Install ${state.cards[cardId]!.title} (ignore install cost)`,
+          label: installLabel(state, cardId, spec),
           effect: {
             op: "do" as const,
             action: {
@@ -892,18 +726,14 @@ export function applyRunnerInstallFromGripKindsWhenSourceExists(
       return { ok: true };
     }
 
-    case "install_davinci_resolve": {
-      const cardId = action.cardId;
-      if (!state.runner.hand.includes(cardId)) return { ok: true };
-      const card = state.cards[cardId]!;
-      state.runner.hand = state.runner.hand.filter((id) => id !== cardId);
-      state.runner.installed.push(cardId);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      card.rezzed = true;
-      log(state, `DaVinci — install ${card.title} ignoring install cost.`);
-      return { ok: true };
-    }
+    case "install_davinci_resolve":
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          from: "grip",
+          ignoreCosts: "install",
+        }),
+      );
     default:
       return null;
   }

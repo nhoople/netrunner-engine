@@ -111,12 +111,12 @@ describe("blanked Maw / Hippo / Polyhistor (CR 9.12.1d)", () => {
     s.runner.installed = ["baz-1", "d-1"];
     s.runner.hand = ["d-2"];
 
-    onProgramOrHardwareInstalled(s, "d-1");
+    onProgramOrHardwareInstalled(s, "d-1", "runner:grip");
     expect(s.pendingChoice?.sourceId).toBe("baz-1");
 
     s.pendingChoice = null;
     suppressAbilities(s, bazaar.id);
-    onProgramOrHardwareInstalled(s, "d-1");
+    onProgramOrHardwareInstalled(s, "d-1", "runner:grip");
     expect(s.pendingChoice).toBeNull();
   });
 

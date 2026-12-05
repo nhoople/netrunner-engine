@@ -800,7 +800,7 @@
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
       "detail": "runner:all-nighter:0 (All-nighter) is in runner:installed and in no zone list",
-      "area": "area 6"
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -818,7 +818,7 @@
       "code": "RUNNER_CARD_REZZED",
       "recorded": "2026-11-28",
       "detail": "runner:mad-dash:23 (Mad Dash) is a Runner card marked rezzed",
-      "area": "area 6"
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -1008,15 +1008,6 @@
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.initiatePaw: That ability is only legal after an operation resolves.",
       "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 188,
-      "step": 25,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "choose_option at runner.actionPaw: Hayley install — insufficient credits.",
-      "area": "area 6"
     },
     {
       "format": "eternal",
