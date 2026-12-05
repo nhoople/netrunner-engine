@@ -115,10 +115,17 @@ describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
     // "You may": the Corp picks the card or none.
     expect(optionIds(s)).toEqual(["choose-card:pad", "choose-cards-done"]);
     s = choose(s, "choose-card:pad");
+    // PAD Campaign is faceup in Archives, but Mumbad City Grid is facedown,
+    // so the Corp is asked what to trash first (CR 8.5.6a, 10.2.2a).
     expect(optionIds(s)).toEqual(
-      expect.arrayContaining([`install-dest:${NEW}`, `install-dest:${remote}`]),
+      expect.arrayContaining([
+        `install-dest:${NEW}`,
+        `install-dest-trash:${remote}`,
+      ]),
     );
-    s = choose(s, `install-dest:${remote}`);
+    s = choose(s, `install-dest-trash:${remote}`);
+    expect(optionIds(s)).toEqual(["choose-card:up", "choose-cards-done"]);
+    s = choose(s, "choose-cards-done");
     expect(s.servers[remote]!.root).toEqual(["up", "pad"]);
     expect(s.cards.pad!.rezzed).toBe(false);
     expect(s.cards.pad!.faceup).toBe(false);
@@ -135,7 +142,11 @@ describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
       "hq",
       fx({ kind: "install_from_archives", types: ["agenda", "asset", "ice"] }),
     );
-    s = choose(s, `install-dest:${remote}`);
+    // The old asset is facedown, so the Corp is asked, and picks it itself
+    // before it may stop (CR 8.5.6a, 10.2.2a).
+    s = choose(s, `install-dest-trash:${remote}`);
+    expect(optionIds(s)).toEqual(["choose-card:old"]);
+    s = choose(s, "choose-card:old");
     expect(s.servers[remote]!.root).toEqual(["adonis"]);
     expect(s.cards.old!.zone).toBe("corp:archives");
     expect(s.cards.adonis!.faceup).toBe(false);
@@ -365,12 +376,16 @@ describe("installs from R&D and the Runner's score area (CR 8.5.16a)", () => {
     s.turn.ipEnforcementTagsRemoved = 1;
     s = resolve(s, "hq", fx({ kind: "install_from_runner_score" }));
     // The agenda is faceup in the Runner's score area, open to both
-    // players, so the remote holding PAD Campaign is offered plainly: PAD
-    // Campaign is trashed without asking (CR 10.2.3a, 8.5.6a).
+    // players (CR 10.2.3a), but PAD Campaign is facedown: the Corp is asked
+    // what to trash there first, so the steps do not show that it is an
+    // asset (CR 8.5.6a, 10.2.2a).
     expect(optionIds(s)).toEqual(
-      expect.arrayContaining([`install-dest:${NEW}`, `install-dest:${remote}`]),
+      expect.arrayContaining([
+        `install-dest:${NEW}`,
+        `install-dest-trash:${remote}`,
+      ]),
     );
-    expect(optionIds(s)).not.toContain(`install-dest-trash:${remote}`);
+    expect(optionIds(s)).not.toContain(`install-dest:${remote}`);
     const before = snapshot(s);
     s = choose(s, `install-dest:${NEW}`);
     const [created] = newServers(before, s);

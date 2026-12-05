@@ -20,6 +20,9 @@
  *    that holds a card, it always opens, with the cards that must go on
  *    offer and its count hidden (`corpInstallTrashFirst`).
  * 6. A card installed faceup from HQ is open while it installs.
+ * 7. But a card installed faceup where a facedown card sits is asked what
+ *    to trash first, like a hidden one: which cards there must go follows
+ *    the facedown card's type too.
  *
  * Each test compares what the Runner and a spectator see of the open
  * choice (`getPublicView`), and checks the Corp still sees its real options.
@@ -618,22 +621,28 @@ describe("5. the basic install action asks what to trash first like an install b
 });
 
 describe("6. a card installed faceup from HQ is open while it installs (CR 10.2.3b, 8.5.16a)", () => {
-  /** remote-1 holds a facedown PAD Campaign and a rezzed Manta Grid. */
+  /**
+   * remote-1 holds a rezzed PAD Campaign and a rezzed Manta Grid, both open
+   * (a facedown card there is section 7).
+   */
   function board(): GameState {
     const s = corpTurn();
     newRemote(s, "remote-1");
-    put(s, "pad-campaign", "pad-1", "server:remote-1:root");
-    const mg = put(s, "manta-grid", "mg-1", "server:remote-1:root");
-    mg.rezzed = true;
-    mg.faceup = true;
+    for (const [def, id] of [
+      ["pad-campaign", "pad-1"],
+      ["manta-grid", "mg-1"],
+    ] as const) {
+      const c = put(s, def, id, "server:remote-1:root");
+      c.rezzed = true;
+      c.faceup = true;
+    }
     put(s, "hedge-fund", "src-1", "corp:play-area");
     return s;
   }
 
   /**
    * How many options the Runner and a spectator see, and whether the count
-   * is hidden. The card is still in HQ while the Corp chooses, so an option
-   * that names it keeps a hidden label; its count is what is open.
+   * is hidden.
    */
   const othersCount = (s: GameState) =>
     (["runner", "spectator"] as const).map((viewer) => {
@@ -647,13 +656,31 @@ describe("6. a card installed faceup from HQ is open while it installs (CR 10.2.
     const corp = { options: corpOptionIds(s).length, countHidden: false };
     return [corp, corp];
   };
+  /**
+   * The ids and labels of the options the Runner and a spectator see, and
+   * the Corp's. The card is placed faceup at step 8.5.16a, so an option that
+   * names it is open too, not a "hidden:N" option (CR 8.5.16a, 10.2.3b).
+   */
+  const othersOptions = (s: GameState) =>
+    (["runner", "spectator"] as const).map((viewer) =>
+      (getPublicView(s, viewer).pendingChoice?.options ?? []).map((o) => [
+        o.id,
+        o.label,
+      ]),
+    );
+  const corpOptions = (s: GameState) => {
+    const corp = (s.pendingChoice?.options ?? []).map((o) => [o.id, o.label]);
+    return [corp, corp];
+  };
 
-  it("the Runner sees the destination options for Oaktown Renovation, which installs only faceup (CR 10.2.3b)", () => {
+  it("the Runner sees the destination options for Oaktown Renovation, which installs only faceup, as the Corp does (CR 10.2.3b, 8.5.16a)", () => {
     const s = board();
     put(s, "oaktown-renovation", "c-1", "corp:hq");
     run(s, "src-1", { kind: "install_corp_card", cardId: "c-1" });
     expect(corpOptionIds(s).length).toBeGreaterThan(1);
     expect(othersCount(s)).toEqual(sameCount(s));
+    // Each option names the card, and the Runner sees each as the Corp does.
+    expect(othersOptions(s)).toEqual(corpOptions(s));
   });
 
   it("the Runner sees the trash-first options for Oaktown Renovation, and the Corp's real ones are the same (CR 10.2.3b, 8.5.6a)", () => {
@@ -760,5 +787,119 @@ describe("6. a card installed faceup from HQ is open while it installs (CR 10.2.
       ]),
     );
     expect(othersCount(s)).toEqual(sameCount(s));
+  });
+});
+
+describe("7. a faceup card installed where a facedown card sits does not show that card's type (CR 10.2.2a, 8.5.6a)", () => {
+  /**
+   * Oaktown Renovation, which installs only faceup, goes from HQ to
+   * remote-1, whose root holds facedown `rootDef` as `r-1`: by an ability
+   * (`ability`) or by the basic install action. Answers each choice in
+   * turn with `answers`; returns what the Runner and a spectator saw at
+   * each step, and the Corp's options.
+   */
+  function oaktownOver(
+    rootDef: string,
+    path: "ability" | "basic",
+    answers: string[],
+  ) {
+    let s = corpTurn();
+    newRemote(s, "remote-1");
+    put(s, rootDef, "r-1", "server:remote-1:root");
+    put(s, "oaktown-renovation", "c-1", "corp:hq");
+    if (path === "ability") {
+      put(s, "hedge-fund", "src-1", "corp:play-area");
+      run(s, "src-1", {
+        kind: "install_corp_card",
+        cardId: "c-1",
+        onlyServerId: "remote-1",
+        required: true,
+      });
+    } else {
+      const offers = legalActions(s).filter(
+        (a) =>
+          a.type === "basic_install" &&
+          a.cardId === "c-1" &&
+          a.destination.kind === "remote_root" &&
+          a.destination.serverId === "remote-1",
+      );
+      // One offer, which asks, for a facedown asset or upgrade alike.
+      expect(offers).toEqual([
+        {
+          type: "basic_install",
+          cardId: "c-1",
+          destination: { kind: "remote_root", serverId: "remote-1" },
+          trashFirst: true,
+        },
+      ]);
+      const asked = applyAction(s, offers[0]!);
+      if (!asked.ok) throw new Error(asked.error);
+      s = asked.state;
+    }
+    const seen: Array<ReturnType<typeof othersSee>> = [];
+    const corp: string[][] = [];
+    for (const answer of answers) {
+      seen.push(othersSee(s));
+      corp.push(corpOptionIds(s));
+      s = choose(s, answer);
+    }
+    expect(s.pendingChoice ?? null).toBeNull();
+    expect(s.servers["remote-1"]?.root).toEqual(["c-1"]);
+    expect(s.cards["c-1"]?.faceup).toBe(true);
+    expect(s.cards["r-1"]?.zone).toBe("corp:archives");
+    return { seen, corp };
+  }
+
+  it("by an ability: the Runner sees the same trash choice for Oaktown Renovation over a facedown asset and over a facedown upgrade (CR 10.2.2a, 8.5.6a)", () => {
+    const asset = oaktownOver("pad-campaign", "ability", ["choose-card:r-1"]);
+    const upgrade = oaktownOver("manta-grid", "ability", ["choose-card:r-1"]);
+    expect(asset.seen).toEqual(upgrade.seen);
+    expect(asset.seen[0]?.runner?.optionCountHidden).toBe(true);
+    // The Corp's real options: the asset there must go (CR 8.5.6a), so the
+    // Corp picks it and cannot stop first; the upgrade may stay.
+    expect(asset.corp[0]).toEqual(["choose-card:r-1"]);
+    expect(upgrade.corp[0]).toEqual(["choose-card:r-1", "choose-cards-done"]);
+  });
+
+  it("by the basic install action: the Runner sees the same trash choice for Oaktown Renovation over a facedown asset and over a facedown upgrade (CR 10.2.2a, 8.5.6a)", () => {
+    const asset = oaktownOver("pad-campaign", "basic", ["cost-card:r-1"]);
+    const upgrade = oaktownOver("manta-grid", "basic", ["cost-card:r-1"]);
+    expect(asset.seen).toEqual(upgrade.seen);
+    expect(asset.seen[0]?.runner?.optionCountHidden).toBe(true);
+    expect(asset.corp[0]).toEqual(["cost-card:r-1"]);
+    expect(upgrade.corp[0]).toEqual(["cost-card:r-1", "cost-card-done"]);
+  });
+
+  it("over a facedown upgrade the Corp may still keep it, by either path (CR 8.5.6a)", () => {
+    for (const [path, done] of [
+      ["ability", "choose-cards-done"],
+      ["basic", "cost-card-done"],
+    ] as const) {
+      let s = corpTurn();
+      newRemote(s, "remote-1");
+      put(s, "manta-grid", "r-1", "server:remote-1:root");
+      put(s, "oaktown-renovation", "c-1", "corp:hq");
+      if (path === "ability") {
+        put(s, "hedge-fund", "src-1", "corp:play-area");
+        run(s, "src-1", {
+          kind: "install_corp_card",
+          cardId: "c-1",
+          onlyServerId: "remote-1",
+          required: true,
+        });
+      } else {
+        const r = applyAction(s, {
+          type: "basic_install",
+          cardId: "c-1",
+          destination: { kind: "remote_root", serverId: "remote-1" },
+          trashFirst: true,
+        });
+        if (!r.ok) throw new Error(r.error);
+        s = r.state;
+      }
+      s = choose(s, done);
+      expect(s.pendingChoice ?? null).toBeNull();
+      expect(s.servers["remote-1"]?.root).toEqual(["r-1", "c-1"]);
+    }
   });
 });

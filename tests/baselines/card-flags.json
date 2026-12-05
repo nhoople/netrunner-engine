@@ -23877,6 +23877,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/install/corpInstallTrashFirst.ts#trashStepHidden",
+          "kinds": []
+        },
+        {
           "site": "src/effects/install/installChoices.ts#finishMuseInstall",
           "kinds": []
         },

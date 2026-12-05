@@ -191,11 +191,20 @@ describe("installs from HQ offer every destination the CR allows (CR 8.5.2a, 8.5
     // "In the root of a remote server": the ice is not offered.
     expect(optionIds(s)).not.toContain("choose-card:iw");
     s = choose(s, "choose-card:pad");
+    // PAD Campaign is revealed, but Mumbad City Grid is facedown, so the
+    // Corp is asked what to trash first: an asset going there must trash an
+    // asset, not an upgrade, and the steps may not show which it is
+    // (CR 8.5.6a, 10.2.2a).
     expect(optionIds(s)).toEqual(
-      expect.arrayContaining([`install-dest:${NEW}`, `install-dest:${remote}`]),
+      expect.arrayContaining([
+        `install-dest:${NEW}`,
+        `install-dest-trash:${remote}`,
+      ]),
     );
     expect(optionIds(s)).not.toContain("install-dest:hq");
-    s = choose(s, `install-dest:${remote}`);
+    s = choose(s, `install-dest-trash:${remote}`);
+    expect(optionIds(s)).toEqual(["choose-card:up", "choose-cards-done"]);
+    s = choose(s, "choose-cards-done");
     expect(s.servers[remote]!.root).toEqual(["up", "pad"]);
   });
 

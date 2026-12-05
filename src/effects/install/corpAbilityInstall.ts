@@ -39,6 +39,8 @@ import {
   hiddenFromRunnerNow,
   installHiddenFromRunner,
   installTrashPick,
+  showFaceupInstall,
+  trashStepHidden,
 } from "./corpInstallTrashFirst.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -454,6 +456,7 @@ export function applyInstallCorpCard(
       hidden,
     );
     if (candidates.length > 0 || hidden) {
+      showFaceupInstall(state, cardId, Boolean(action.faceup));
       // Where the install works only once cards are trashed, the Corp
       // cannot stop short of enough of them (CR 8.5.6, 1.16.1).
       const min =
@@ -475,11 +478,13 @@ export function applyInstallCorpCard(
           purpose: "resume",
           label: "trash before installing",
           resume: { ...action },
-          // Whether the Corp may stop short follows the card's type (an
-          // asset must replace the asset there, an upgrade need not), so
-          // the Runner's view does not show it while the card is hidden
-          // (CR 10.2.2a).
-          ...(hidden ? { optionCountHidden: true } : {}),
+          // Whether the Corp may stop short follows the types of the card
+          // and of the cards there (an asset must replace the asset there,
+          // not an upgrade), so the Runner's view does not show it while
+          // one is hidden (CR 8.5.6a, 10.2.2a).
+          ...(trashStepHidden(state, cardId, action.serverId, hidden)
+            ? { optionCountHidden: true }
+            : {}),
         }),
       );
     }
@@ -890,6 +895,13 @@ function chooseDestination(
     putAwayIfNotInstalled(state, action, action.cardId);
     return { ok: true };
   }
+  // A card that installs faceup is open from step 8.5.16a, before its
+  // destination is declared (CR 8.5.16a, 10.2.3b). Under BANGUN the face
+  // is declared with the destination. With no destination it never gets
+  // there (CR 8.5.14).
+  if (destinations.length > 0) {
+    showFaceupInstall(state, action.cardId, Boolean(action.faceup));
+  }
   // BANGUN: the Corp may install an agenda faceup (CR 1.2.1).
   const faces: boolean[] =
     card.type === "agenda" &&
@@ -902,8 +914,9 @@ function chooseDestination(
   for (const d of destinations) {
     // Which cards in a root may or must be trashed first follows the
     // card's type (an old asset is trashed anyway for an asset, CR 8.5.6a).
-    // For a hidden card going to a root that holds a card, the Corp always
-    // says what to trash first, so the steps do not show the type
+    // For a hidden card going to a root that holds a card, or any card
+    // going to a root that holds a facedown card, the Corp always says what
+    // to trash first, so the steps do not show a hidden card's type
     // (CR 10.2.2a; `asksWhatToTrashFirst`).
     const where =
       d.serverId === NEW_REMOTE
