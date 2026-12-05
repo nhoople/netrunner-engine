@@ -703,4 +703,14 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
       expect.arrayContaining(["install-cr-1", "install-gb-1"]),
     );
   });
+  it("Eureka!: the revealed top card's install-or-trash choice stays shown to the Corp and a spectator (CR 1.21.3, 10.2.3b)", () => {
+    const s = runnerTurn(fresh(), 5);
+    installRunner(s, "corroder", "anchor-1");
+    toStack(s, "gordian-blade", "gb-1");
+    resolve(s, "anchor-1", { kind: "reveal_install_or_trash", discount: 10 });
+    expect(s.pendingChoice?.optionCountHidden).toBeFalsy();
+    for (const labels of shownToOthers(s)) {
+      expect(labels?.join(" ")).toContain("Gordian Blade");
+    }
+  });
 });

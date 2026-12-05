@@ -35,6 +35,9 @@ function installsFromGripOrStack(state: GameState, value: unknown): boolean {
       typeof record.kind === "string" &&
       record.kind.startsWith("install_") &&
       typeof record.cardId === "string" &&
+      // A card being revealed is shown to both players (CR 1.21.3,
+      // 10.2.3b): Eureka!, Prognostic Q-Loop, Rabbit Hole.
+      !state.cards[record.cardId]?.revealing &&
       ((gripHidden && state.runner.hand.includes(record.cardId)) ||
         state.runner.deck.includes(record.cardId))
     ) {
