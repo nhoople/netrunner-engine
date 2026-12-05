@@ -36,6 +36,7 @@ import { CR } from "../../timing/labels.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import {
   asksWhatToTrashFirst,
+  hiddenFromRunnerNow,
   installHiddenFromRunner,
   installTrashPick,
 } from "./corpInstallTrashFirst.js";
@@ -875,12 +876,12 @@ function chooseDestination(
   // or none is left, and the Runner sees one hidden option (CR 10.2.2a).
   // A card installed faceup is open from step 8.5.16a (CR 10.2.3b); under
   // BANGUN the face is declared with the destination, so an agenda is
-  // hidden until then.
-  const hidden = installHiddenFromRunner(
-    state,
-    action.cardId,
-    Boolean(action.faceup),
-  );
+  // hidden until then. With no destination the install never reaches step
+  // 8.5.16a (CR 8.5.14), so the card is as hidden as it is now.
+  const hidden =
+    destinations.length === 0
+      ? hiddenFromRunnerNow(state, action.cardId)
+      : installHiddenFromRunner(state, action.cardId, Boolean(action.faceup));
   if (destinations.length === 0 && !hidden) {
     log(
       state,

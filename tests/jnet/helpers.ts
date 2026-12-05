@@ -16,13 +16,18 @@ import type { CardInstance } from "../../src/state/types/card.js";
 import type { GameState } from "../../src/state/types/game.js";
 import type { Server, ServerId } from "../../src/state/types/servers.js";
 import type { Side } from "../../src/state/types/shared.js";
+import { trashOnlyWhatMustGo } from "../helpers/installTrash.js";
 
 export function must(state: GameState, action: Action): GameState {
   const result = applyIntent(state, action);
   if (!result.ok) {
     throw new Error(`${action.type} refused: ${result.error}`);
   }
-  return result.state;
+  // A Corp install into a root that holds a card asks what to trash first;
+  // these ports trash only what must go, as upstream's plain install does.
+  return action.type === "basic_install"
+    ? trashOnlyWhatMustGo(result.state, must)
+    : result.state;
 }
 
 let titleToSlug: Map<string, string> | null = null;

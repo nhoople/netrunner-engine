@@ -20,6 +20,7 @@ import type { CardInstance } from "../../src/state/types/card.js";
 import type { GameState } from "../../src/state/types/game.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { Side } from "../../src/state/types/shared.js";
+import { trashOnlyWhatMustGo } from "../helpers/installTrash.js";
 
 export function must(state: GameState, action: Action): GameState {
   const result = applyIntent(state, action);
@@ -249,7 +250,7 @@ export function corpInstall(
           : { kind: "protect", serverId: server },
     });
   }
-  let s = must(settle(state), {
+  const s = must(settle(state), {
     type: "basic_install",
     cardId,
     destination:
@@ -257,19 +258,7 @@ export function corpInstall(
         ? { kind: "new_remote" }
         : { kind: "remote_root", serverId: server },
   });
-  // A hidden card going to a root that holds a card asks what to trash
-  // first (CR 8.5.6a, 10.2.2a): trash only the cards that must go.
-  while (s.pendingCost?.into === "trashFirstIds") {
-    const pending = s.pendingCost;
-    const next = (pending.mustPick ?? []).find(
-      (id) => !pending.picked.includes(id),
-    );
-    s = must(s, {
-      type: "choose_option",
-      optionId: next ? `cost-card:${next}` : "cost-card-done",
-    });
-  }
-  return s;
+  return trashOnlyWhatMustGo(s, must);
 }
 
 /** Runner install from the grip to the rig, or onto a host. */

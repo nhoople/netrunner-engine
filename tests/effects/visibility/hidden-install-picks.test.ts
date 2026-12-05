@@ -584,6 +584,23 @@ describe("5. the basic install action asks what to trash first like an install b
     );
   });
 
+  it("the Runner sees the same basic-install choice for a hidden region and a hidden upgrade that is not one, going where a facedown region sits (CR 10.2.2a, 8.5.6a)", () => {
+    const root: Array<[string, string, boolean]> = [
+      ["mumbad-city-grid", "reg-1", false],
+    ];
+    const steps = ["cost-card:reg-1"];
+    const region = basicOverRoot("breaker-bay-grid", root, steps);
+    const other = basicOverRoot("ash-2x3zb9cy", root, steps);
+    expect(region.seen).toEqual(other.seen);
+    // A region must trash the region there (CR 8.5.6a).
+    expect(region.corp[0]).toEqual(["cost-card:reg-1"]);
+    expect(other.corp[0]).toEqual(["cost-card:reg-1", "cost-card-done"]);
+    for (const { state } of [region, other]) {
+      expect(state.cards["reg-1"]?.zone).toBe("corp:archives");
+      expect(state.servers["remote-1"]?.root).toEqual(["c-1"]);
+    }
+  });
+
   it("a host that sends the basic install without trashFirst gets the same pick for a hidden asset (CR 10.2.2a)", () => {
     const s = corpTurn();
     newRemote(s, "remote-1");
@@ -704,5 +721,44 @@ describe("6. a card installed faceup from HQ is open while it installs (CR 10.2.
       "cost-card-done",
     ]);
     expect(othersCount(asked.state)).toEqual(sameCount(asked.state));
+  });
+
+  it("an Oaktown Renovation with no destination is asked like a hidden asset, since it never reaches play (CR 8.5.14, 10.2.2a)", () => {
+    const noPlace = (defId: string) => {
+      const s = corpTurn();
+      put(s, defId, "c-1", "corp:hq");
+      put(s, "hedge-fund", "src-1", "corp:play-area");
+      run(s, "src-1", {
+        kind: "install_corp_card",
+        cardId: "c-1",
+        onlyServerId: "hq",
+        required: true,
+      });
+      return s;
+    };
+    const oaktown = noPlace("oaktown-renovation");
+    const asset = noPlace("pad-campaign");
+    expect(corpOptionIds(oaktown)).toEqual(["install-none"]);
+    expect(othersSee(oaktown)).toEqual(othersSee(asset));
+    expect(othersCount(oaktown)).toEqual([
+      { options: 1, countHidden: true },
+      { options: 1, countHidden: true },
+    ]);
+  });
+
+  it("the Runner sees the destination options for IP Enforcement's agenda, faceup in their score area (CR 10.2.3a, 10.2.3b)", () => {
+    const s = board();
+    put(s, "hostile-takeover", "c-1", "runner:score").faceup = true;
+    s.runner.tags = 1;
+    s.turn.ipEnforcementTagsRemoved = 1;
+    run(s, "src-1", { kind: "install_from_runner_score" });
+    // PAD Campaign is trashed anyway, without asking (CR 8.5.6a).
+    expect(corpOptionIds(s)).toEqual(
+      expect.arrayContaining([
+        "install-dest:__new_remote__",
+        "install-dest:remote-1",
+      ]),
+    );
+    expect(othersCount(s)).toEqual(sameCount(s));
   });
 });

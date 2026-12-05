@@ -16,24 +16,38 @@ import {
 } from "../../state/install/installCorp.js";
 import type { GameState } from "../../state/types/game.js";
 import type { ServerId } from "../../state/types/servers.js";
+import { canSeeCard } from "../../state/visibility/seatVisibility.js";
 import { openToOpponent } from "../triggers/chooseCards.js";
 
 /**
- * Whether the Runner cannot see `cardId` while it installs: it is not open
- * to them now (faceup, rezzed or being revealed), and it does not enter
- * play faceup. A card installed faceup is placed faceup at step 8.5.16a,
- * before its destination is declared and cards are trashed, so those steps
- * are open (CR 8.5.16a, 10.2.3b). `faceup` is the face the Corp declared
- * for this install (BANGUN), if any.
+ * Whether the Runner cannot see `cardId` where it is now: not faceup,
+ * rezzed or being revealed. An agenda in a score area, or a faceup card set
+ * aside, is open to both players (CR 10.2.3a), so any card a spectator can
+ * see counts as open. HQ and R&D hold only hidden cards (CR 10.2.2a).
+ */
+export function hiddenFromRunnerNow(state: GameState, cardId: string): boolean {
+  const card = state.cards[cardId];
+  if (!card || card.revealing) return false;
+  if (openToOpponent(state, cardId)) return false;
+  if (card.zone === "corp:hq" || card.zone === "corp:rd") return true;
+  return !canSeeCard(state, cardId, "spectator");
+}
+
+/**
+ * Whether the Runner cannot see `cardId` while it installs: it is hidden
+ * now (`hiddenFromRunnerNow`), and it does not enter play faceup. A card
+ * installed faceup is placed faceup at step 8.5.16a, before its destination
+ * is declared and cards are trashed, so those steps are open (CR 8.5.16a,
+ * 10.2.3b). `faceup` is the face the Corp declared for this install
+ * (BANGUN), if any. An install that cannot take place never reaches step
+ * 8.5.16a (CR 8.5.14): there, use `hiddenFromRunnerNow`.
  */
 export function installHiddenFromRunner(
   state: GameState,
   cardId: string,
   faceup = false,
 ): boolean {
-  const card = state.cards[cardId];
-  if (!card || card.revealing) return false;
-  if (openToOpponent(state, cardId)) return false;
+  if (!hiddenFromRunnerNow(state, cardId)) return false;
   return !corpInstallEntersFaceup(state, cardId, faceup);
 }
 
