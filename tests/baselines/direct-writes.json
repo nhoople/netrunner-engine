@@ -125,9 +125,9 @@
       "zone": 1
     },
     "src/effects/install/runnerInstall.ts": {
-      "deck": 3,
-      "installed": 5,
-      "zone": 6
+      "deck": 2,
+      "installed": 4,
+      "zone": 5
     },
     "src/effects/install/runnerInstallFromGripKinds.ts": {
       "deck": 4,

@@ -975,8 +975,6 @@ export const fx = {
     fx.do({ kind: "breach_server_when_run_ends", server }),
   searchStackProgramInstall: (): Effect =>
     fx.do({ kind: "search_stack_program_install" }),
-  installStackProgram: (cardId: string): Effect =>
-    fx.do({ kind: "install_stack_program", cardId }),
   sparkOfInspirationResolve: (discount = 10): Effect =>
     fx.do({ kind: "resolve_spark_of_inspiration", discount }),
   installSetAsideProgram: (cardId: string, discount: number): Effect =>

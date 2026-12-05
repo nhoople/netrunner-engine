@@ -40,11 +40,11 @@ import {
   installSetAsideIgnoringCosts,
   installSetAsideProgramPaying,
   installStackCardPaying,
-  installStackProgramPaying,
   shuffleRunnerStack,
   canInstallSetAsideIgnoringCosts,
   shuffleRunnerSetAsideIntoStack,
 } from "./runnerInstall.js";
+import { applyInstallFoundStackCard } from "./runnerStackSearchInstall.js";
 import { random, shuffleInPlace } from "../../state/rng.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { unhostCard } from "../../state/hostingAndTrash/host.js";
@@ -496,15 +496,6 @@ export function applyRunnerInstallFromOtherZonesKinds(
       return { ok: true };
     }
 
-    case "install_stack_program": {
-      return installStackProgramPaying(
-        state,
-        action.cardId,
-        sourceId,
-        action.gripCardId,
-      );
-    }
-
     case "install_set_aside_program": {
       return installSetAsideProgramPaying(
         state,
@@ -910,24 +901,10 @@ export function applyRunnerInstallFromOtherZonesKinds(
       return { ok: true };
     }
 
-    case "install_rosetta_from_stack": {
-      // Rosetta 2.0: "Search your stack for a non-virus program, shuffle
-      // your stack, then install that program, lowering the install cost
-      // by the cost of the program removed from the game" (CR 8.7.3).
-      shuffleRunnerStack(state);
-      if (!state.cards[action.cardId]) {
-        // The Runner found nothing (CR 8.7.2e).
-        log(state, `Rosetta 2.0 — the Runner finds nothing.`);
-        return { ok: true };
-      }
-      return evalEffect(
-        ctx,
-        installRunnerCardEffect(action.cardId, {
-          from: "stack",
-          discount: action.discount ?? 0,
-        }),
-      );
-    }
+    case "install_found_stack_card":
+      // Rosetta 2.0, Self-modifying Code, Into the Depths: the search is
+      // complete (CR 8.7.3, 8.7.4).
+      return applyInstallFoundStackCard(ctx, action);
 
     default:
       return null;
@@ -943,31 +920,49 @@ export function applyRunnerInstallFromOtherZonesKindsWhenSourceExists(
   if (!source) return null;
   switch (action.kind) {
     case "install_hosted": {
+      // Street Peddler: "Install 1 card hosted on Street Peddler, lowering
+      // its install cost by 1." The hosted cards are facedown, so the Corp
+      // sees how many there are but not which can be installed: the Runner
+      // is always asked, and how many options there are is hidden, as is a
+      // count in the log (CR 10.2.2a).
       const discount = action.discount ?? 1;
       const hosted = (source.hostedCardIds ?? []).filter((id) => {
-        const t = state.cards[id]?.type;
-        return t === "program" || t === "hardware" || t === "resource";
+        const card = state.cards[id];
+        return (
+          (card?.type === "program" ||
+            card?.type === "hardware" ||
+            card?.type === "resource") &&
+          state.runner.credits >= Math.max(0, card.installCost - discount)
+        );
       });
-      if (hosted.length === 0) {
-        log(state, `${source.title} — no hosted installable card.`);
-        return { ok: true };
-      }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: hosted.map((cardId) => ({
-          id: `peddler:${cardId}`,
-          label: `Install ${state.cards[cardId]!.title} (−${discount}¢)`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "install_street_peddler_hosted_card" as const,
-              cardId,
-              discount,
-            },
-          },
-        })),
-        logLine: `${source.title} — choose a hosted card to install.`,
+        options:
+          hosted.length > 0
+            ? hosted.map((cardId) => ({
+                id: `peddler:${cardId}`,
+                label: `Install ${state.cards[cardId]!.title} (−${discount}¢)`,
+                effect: {
+                  op: "do" as const,
+                  action: {
+                    kind: "install_street_peddler_hosted_card" as const,
+                    cardId,
+                    discount,
+                  },
+                },
+              }))
+            : [
+                {
+                  // No hosted card can be installed (CR 8.5.14).
+                  id: "peddler:none",
+                  label: "Install nothing: no hosted card can be installed",
+                  effect: fx.gainCredits("runner", 0),
+                },
+              ],
+        optionCountHidden: true,
+        prompt: `Choose a card hosted on ${source.title} to install.`,
+        logLine: `${source.title} — the Runner chooses a hosted card to install.`,
       });
       return { ok: true };
     }

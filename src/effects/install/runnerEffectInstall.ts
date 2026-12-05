@@ -36,6 +36,11 @@ import {
   placeInPlayArea,
   returnFromPlayArea,
 } from "../../state/install/playArea.js";
+import {
+  applyPatchworkDiscount,
+  patchworkDiscountSource,
+} from "../../actions/play.js";
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { creditsAvailableForInstall } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -98,6 +103,34 @@ function runnerEffectInstallOptions(
   };
 }
 
+/**
+ * Patchwork: "When you would play or install a card, you may trash 1 card
+ * from your grip. If you do, instead ... install that card paying 2¢ less."
+ * Once per turn, with another card in the grip to trash. Its source and
+ * discount, or null when it cannot be used on this install.
+ */
+function patchworkFor(
+  state: GameState,
+  cardId: string,
+  spec: RunnerEffectInstall,
+): { id: string; amount: number } | null {
+  if (spec.facedown || spec.ignoreCosts) return null;
+  if (state.turn.patchworkDiscountUsedThisTurn) return null;
+  if (!state.runner.hand.some((id) => id !== cardId)) return null;
+  return patchworkDiscountSource(state);
+}
+
+/** `options` with Patchwork's discount added to the cost. */
+function withPatchwork(
+  options: RunnerInstallOptions,
+  amount: number,
+): RunnerInstallOptions {
+  const mode = options.costMode ?? "pay";
+  if (mode === "ignore" || mode === "ignore_all") return options;
+  const discount = (typeof mode === "object" ? mode.discount : 0) + amount;
+  return { ...options, costMode: { discount } };
+}
+
 /** The declared destination, as the IR writes it. */
 type Onto = NonNullable<InstallRunnerCard["onto"]>;
 
@@ -142,9 +175,19 @@ function runnerEffectInstallDestinations(
   spec: RunnerEffectInstall,
 ): InstallDestination[] {
   const options = runnerEffectInstallOptions(spec);
+  // An install Patchwork's discount pays for can go ahead (CR 8.7.2b.ex2).
+  const patchwork = patchworkFor(state, cardId, spec);
   return allowedDestinations(state, cardId, spec).filter(
     (destination) =>
-      runnerInstallTrashSet(state, cardId, destination, [], options) !== null,
+      runnerInstallTrashSet(state, cardId, destination, [], options) !== null ||
+      (patchwork !== null &&
+        runnerInstallTrashSet(
+          state,
+          cardId,
+          destination,
+          [],
+          withPatchwork(options, patchwork.amount),
+        ) !== null),
   );
 }
 
@@ -170,13 +213,35 @@ export function runnerEffectInstallCost(
   cardId: string,
   spec: RunnerEffectInstall,
 ): number {
-  const destination = runnerEffectInstallDestinations(state, cardId, spec)[0];
-  return runnerInstallCostToPay(
+  const destination = runnerEffectInstallDestinations(
     state,
     cardId,
-    destination ?? { kind: "installed" },
-    runnerEffectInstallOptions(spec),
-  );
+    spec,
+  )[0] ?? {
+    kind: "installed" as const,
+  };
+  const options = runnerEffectInstallOptions(spec);
+  const cost = runnerInstallCostToPay(state, cardId, destination, options);
+  // An install only Patchwork's discount pays for costs that much less.
+  const patchwork = patchworkFor(state, cardId, spec);
+  if (
+    patchwork &&
+    runnerInstallRefusal(state, cardId, destination, options) &&
+    !runnerInstallRefusal(
+      state,
+      cardId,
+      destination,
+      withPatchwork(options, patchwork.amount),
+    )
+  ) {
+    return runnerInstallCostToPay(
+      state,
+      cardId,
+      destination,
+      withPatchwork(options, patchwork.amount),
+    );
+  }
+  return cost;
 }
 
 /**
@@ -214,6 +279,46 @@ function specOf(action: InstallRunnerCard): RunnerEffectInstall {
     ...(action.onIce ? { onIce: true } : {}),
     ...(action.returnToStackAtTurnEnd ? { returnToStackAtTurnEnd: true } : {}),
   };
+}
+
+/**
+ * Patchwork is needed to pay for the install: it is refused for its cost
+ * and goes ahead with Patchwork's discount (CR 8.5.11, 8.5.16d).
+ */
+function needsPatchwork(
+  state: GameState,
+  action: InstallRunnerCard,
+  destination: InstallDestination,
+  spec: RunnerEffectInstall,
+): { id: string; amount: number } | null {
+  const patchwork = patchworkFor(state, action.cardId, spec);
+  if (!patchwork) return null;
+  const options = runnerEffectInstallOptions(
+    spec,
+    action.cardIds ?? [],
+    action.installCostX,
+  );
+  const refusal = runnerInstallRefusal(
+    state,
+    action.cardId,
+    destination,
+    options,
+  );
+  if (
+    !refusal ||
+    refusal.ok ||
+    !refusal.cites.some((c) => c.number === CR.installCost.number)
+  ) {
+    return null;
+  }
+  return runnerInstallRefusal(
+    state,
+    action.cardId,
+    destination,
+    withPatchwork(options, patchwork.amount),
+  )
+    ? null
+    : patchwork;
 }
 
 /**
@@ -344,13 +449,24 @@ export function applyInstallRunnerCard(
     !action.facedown &&
     runnerInstallNeedsRoom(state, cardId, destination)
   ) {
-    const fewest = runnerInstallTrashSet(
-      state,
-      cardId,
-      destination,
-      [],
-      runnerEffectInstallOptions(spec),
-    );
+    const patchwork = patchworkFor(state, cardId, spec);
+    const fewest =
+      runnerInstallTrashSet(
+        state,
+        cardId,
+        destination,
+        [],
+        runnerEffectInstallOptions(spec),
+      ) ??
+      (patchwork
+        ? runnerInstallTrashSet(
+            state,
+            cardId,
+            destination,
+            [],
+            withPatchwork(runnerEffectInstallOptions(spec), patchwork.amount),
+          )
+        : null);
     if (!fewest) {
       return notInstalled(state, action, "no programs can make room for it");
     }
@@ -384,7 +500,8 @@ export function applyInstallRunnerCard(
     const maxX = Math.max(
       0,
       creditsAvailableForInstall(state, "runner", card) +
-        (action.discount ?? 0),
+        (action.discount ?? 0) +
+        (patchworkFor(state, cardId, spec)?.amount ?? 0),
     );
     placeInPlayArea(state, cardId, faceup);
     openPendingChoose(state, {
@@ -403,12 +520,57 @@ export function applyInstallRunnerCard(
     return { ok: true };
   }
 
+  // Step 8.5.16d: Patchwork, when the cost cannot be paid without it. The
+  // grip cards it may trash are hidden from the Corp unless the grip is
+  // revealed (CR 10.2.2a, 10.2.3b).
+  if (action.patchworkGripCardId === undefined) {
+    const patchwork = needsPatchwork(state, action, destination, spec);
+    if (patchwork) {
+      placeInPlayArea(state, cardId, faceup);
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        // A revealed grip is open (CR 10.2.3b).
+        hiddenFromOpponent: !gripRevealed(state),
+        options: state.runner.hand
+          .filter((id) => id !== cardId)
+          .map((id) => ({
+            id: `patchwork-grip:${id}`,
+            label: `Trash ${state.cards[id]?.title ?? id} from the grip (${patchwork.amount}¢ less)`,
+            effect: {
+              op: "do" as const,
+              action: {
+                ...action,
+                onto: action.onto,
+                cardIds: action.cardIds ?? [],
+                patchworkGripCardId: id,
+              },
+            },
+          })),
+        prompt: `${state.cards[patchwork.id]?.title ?? "Patchwork"}: trash a card from your grip to install ${card.title} paying ${patchwork.amount}¢ less.`,
+        logLine: `${state.cards[patchwork.id]?.title ?? "Patchwork"} — the Runner trashes a card from the grip to pay for ${card.title}.`,
+      });
+      return { ok: true };
+    }
+  }
+  let patchworkDiscount = 0;
+  if (action.patchworkGripCardId) {
+    const used = applyPatchworkDiscount(
+      state,
+      action.patchworkGripCardId,
+      cardId,
+    );
+    if (!used.ok) return notInstalled(state, action, used.error);
+    patchworkDiscount = used.discount;
+  }
+  state.turn.patchworkPendingDiscountThisAction = patchworkDiscount;
   const result = installRunnerCard(
     state,
     cardId,
     destination,
     runnerEffectInstallOptions(spec, action.cardIds ?? [], action.installCostX),
   );
+  state.turn.patchworkPendingDiscountThisAction = 0;
   if (!result.ok) return notInstalled(state, action, result.error);
   // The lingering effect applies to the object the install put into play
   // (CR 1.12.1, 9.1.6).

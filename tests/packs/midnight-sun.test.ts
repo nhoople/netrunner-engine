@@ -3176,7 +3176,6 @@ describe("midnight-sun", () => {
       it("accepts exclusive_choices_per_passed_ice + search_stack_program_install IR", () => {
         expect(validateEffectTree(intoTheDepthsEffect())).toBeNull();
         expect(validateEffectTree(fx.searchStackProgramInstall())).toBeNull();
-        expect(validateEffectTree(fx.installStackProgram("x"))).toBeNull();
       });
 
       it("rejects empty exclusive options", () => {
@@ -3256,7 +3255,12 @@ describe("midnight-sun", () => {
         expect(s.runner.credits).toBe(before + 4);
 
         s = must(s, { type: "choose_option", optionId: "search" });
-        // Sole program auto-installs; last mode (charge) auto-resolves sole chargeable
+        // The search is always asked, even with one program (CR 8.7.2e,
+        // 10.2.2a); the last mode (charge) auto-resolves sole chargeable.
+        s = must(s, {
+          type: "choose_option",
+          optionId: "stack-install:prog-1",
+        });
         expect(s.runner.installed).toContain("prog-1");
         expect(s.runner.deck).not.toContain("prog-1");
         expect(s.cards["prog-1"]!.zone).toBe("runner:installed");
@@ -3278,14 +3282,15 @@ describe("midnight-sun", () => {
 
         s = must(s, { type: "choose_option", optionId: "search" });
         expect(s.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
-          "stack-install-prog-a",
-          "stack-install-prog-b",
+          "find-nothing",
+          "stack-install:prog-a",
+          "stack-install:prog-b",
         ]);
         expect(s.pendingExclusiveChoices?.remaining).toBe(0);
 
         s = must(s, {
           type: "choose_option",
-          optionId: "stack-install-prog-b",
+          optionId: "stack-install:prog-b",
         });
         expect(s.runner.installed).toContain("prog-b");
         expect(s.runner.installed).not.toContain("prog-a");

@@ -1193,7 +1193,7 @@ export function applySearchAndShuffleKinds(
             id: `install:${id}`,
             label: `Install ${state.cards[id]!.title} (−${discount}¢)`,
             effect: fx.do({
-              kind: "install_rosetta_from_stack",
+              kind: "install_found_stack_card",
               cardId: id,
               discount,
             }),
@@ -1202,7 +1202,7 @@ export function applySearchAndShuffleKinds(
             id: "rosetta-none",
             label: "Find nothing",
             effect: fx.do({
-              kind: "install_rosetta_from_stack",
+              kind: "install_found_stack_card",
               cardId: "",
               discount,
             }),
