@@ -14,6 +14,7 @@
  */
 import {
   corpInstallEntersFaceup,
+  isRegion,
   likeCardsAtDestination,
 } from "../../state/install/installCorp.js";
 import type { GameState } from "../../state/types/game.js";
@@ -82,7 +83,8 @@ export function showFaceupInstall(
  * `installHiddenFromRunner`), or, for a card installed in a root, while the
  * root holds a card the Runner cannot see: an open asset trashes a facedown
  * asset there anyway, but only may trash a facedown upgrade (CR 10.2.2a).
- * Ice has nothing that must go (CR 8.5.6b).
+ * Ice, and an upgrade that is not a region, have nothing that must go, so
+ * their step shows nothing hidden (CR 8.5.6a, 8.5.6b).
  */
 export function trashStepHidden(
   state: GameState,
@@ -91,7 +93,13 @@ export function trashStepHidden(
   hidden: boolean,
 ): boolean {
   if (hidden) return true;
-  if (state.cards[cardId]?.type === "ice") return false;
+  // Only an asset, an agenda or a region has cards that must go; for ice
+  // or another upgrade every card there may stay (CR 8.5.6a, 8.5.6b).
+  const card = state.cards[cardId];
+  if (!card) return false;
+  if (card.type !== "asset" && card.type !== "agenda" && !isRegion(card)) {
+    return false;
+  }
   const root = state.servers[serverId as ServerId]?.root ?? [];
   if (root.length === 0) return false;
   const { face } = hiddenCards(state, "spectator");

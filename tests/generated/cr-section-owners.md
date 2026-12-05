@@ -53,7 +53,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.18 | Advancing Cards | area 12 |  | 28 | 26 | 14 |
 | 1.19 | Trashing | area 1 |  | 165 | 2 | 2 |
 | 1.20 | Memory | area 6 |  | 1 | 5 | 4 |
-| 1.21 | Card Visibility | area 4 |  | 162 | 157 | 44 |
+| 1.21 | Card Visibility | area 4 |  | 162 | 158 | 45 |
 | 2.1 | Name | reference |  | 0 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 2 | 0 | 0 |
@@ -116,7 +116,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 12 | 13 | 8 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 26 | 17 | 7 |
 | 8.4 | Drawing Cards | area 13 |  | 50 | 26 | 9 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 332 | 276 | 47 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 335 | 277 | 47 |
 | 8.6 | Playing Events and Operations | area 11 |  | 90 | 37 | 8 |
 | 8.7 | Searching for Cards | area 13 |  | 128 | 84 | 24 |
 | 8.8 | Swapping Cards | area 3 |  | 96 | 87 | 10 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 39 | 13 |
 | 9.12 | Other Rules and Terminology | standardization |  | 178 | 185 | 72 |
 | 10.1 | General | reference |  | 18 | 16 | 9 |
-| 10.2 | Information | area 4 |  | 149 | 257 | 44 |
+| 10.2 | Information | area 4 |  | 149 | 258 | 44 |
 | 10.3 | Checkpoints | fidelity |  | 248 | 170 | 32 |
 | 10.4 | Damage | area 9 |  | 33 | 17 | 10 |
 | 10.5 | Tags | area 15 |  | 20 | 2 | 2 |

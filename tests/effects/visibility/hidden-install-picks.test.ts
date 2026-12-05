@@ -792,17 +792,11 @@ describe("6. a card installed faceup from HQ is open while it installs (CR 10.2.
 
 describe("7. a faceup card installed where a facedown card sits does not show that card's type (CR 10.2.2a, 8.5.6a)", () => {
   /**
-   * Oaktown Renovation, which installs only faceup, goes from HQ to
-   * remote-1, whose root holds facedown `rootDef` as `r-1`: by an ability
-   * (`ability`) or by the basic install action. Answers each choice in
-   * turn with `answers`; returns what the Runner and a spectator saw at
-   * each step, and the Corp's options.
+   * Oaktown Renovation, which installs only faceup, on its way from HQ to
+   * remote-1, whose root holds facedown `rootDef` as `r-1`, by an ability
+   * or by the basic install action: the state at its first choice.
    */
-  function oaktownOver(
-    rootDef: string,
-    path: "ability" | "basic",
-    answers: string[],
-  ) {
+  function atPick(rootDef: string, path: "ability" | "basic"): GameState {
     let s = corpTurn();
     newRemote(s, "remote-1");
     put(s, rootDef, "r-1", "server:remote-1:root");
@@ -836,16 +830,38 @@ describe("7. a faceup card installed where a facedown card sits does not show th
       if (!asked.ok) throw new Error(asked.error);
       s = asked.state;
     }
-    const seen: Array<ReturnType<typeof othersSee>> = [];
+    return s;
+  }
+
+  /**
+   * Oaktown Renovation, which installs only faceup, goes from HQ to
+   * remote-1, whose root holds facedown `rootDef` as `r-1`: by an ability
+   * (`ability`) or by the basic install action. Answers each choice in
+   * turn with `answers`; returns what the Runner and a spectator saw at
+   * each step, and the Corp's options.
+   */
+  function oaktownOver(
+    rootDef: string,
+    path: "ability" | "basic",
+    answers: string[],
+  ) {
+    let s = atPick(rootDef, path);
+    const seen: unknown[] = [];
     const corp: string[][] = [];
     for (const answer of answers) {
-      seen.push(othersSee(s));
+      // The whole table as the Runner and a spectator see it.
+      seen.push({
+        runner: getPublicView(s, "runner"),
+        spectator: getPublicView(s, "spectator"),
+      });
       corp.push(corpOptionIds(s));
       s = choose(s, answer);
     }
     expect(s.pendingChoice ?? null).toBeNull();
     expect(s.servers["remote-1"]?.root).toEqual(["c-1"]);
     expect(s.cards["c-1"]?.faceup).toBe(true);
+    // The reveal ends with the install (CR 1.21.6).
+    expect(s.cards["c-1"]?.revealing).toBeUndefined();
     expect(s.cards["r-1"]?.zone).toBe("corp:archives");
     return { seen, corp };
   }
@@ -854,7 +870,9 @@ describe("7. a faceup card installed where a facedown card sits does not show th
     const asset = oaktownOver("pad-campaign", "ability", ["choose-card:r-1"]);
     const upgrade = oaktownOver("manta-grid", "ability", ["choose-card:r-1"]);
     expect(asset.seen).toEqual(upgrade.seen);
-    expect(asset.seen[0]?.runner?.optionCountHidden).toBe(true);
+    expect(
+      othersSee(atPick("pad-campaign", "ability")).runner?.optionCountHidden,
+    ).toBe(true);
     // The Corp's real options: the asset there must go (CR 8.5.6a), so the
     // Corp picks it and cannot stop first; the upgrade may stay.
     expect(asset.corp[0]).toEqual(["choose-card:r-1"]);
@@ -865,7 +883,9 @@ describe("7. a faceup card installed where a facedown card sits does not show th
     const asset = oaktownOver("pad-campaign", "basic", ["cost-card:r-1"]);
     const upgrade = oaktownOver("manta-grid", "basic", ["cost-card:r-1"]);
     expect(asset.seen).toEqual(upgrade.seen);
-    expect(asset.seen[0]?.runner?.optionCountHidden).toBe(true);
+    expect(
+      othersSee(atPick("pad-campaign", "basic")).runner?.optionCountHidden,
+    ).toBe(true);
     expect(asset.corp[0]).toEqual(["cost-card:r-1"]);
     expect(upgrade.corp[0]).toEqual(["cost-card:r-1", "cost-card-done"]);
   });
@@ -901,5 +921,29 @@ describe("7. a faceup card installed where a facedown card sits does not show th
       expect(s.pendingChoice ?? null).toBeNull();
       expect(s.servers["remote-1"]?.root).toEqual(["r-1", "c-1"]);
     }
+  });
+
+  it("an open upgrade that is not a region, going where a facedown card sits, has nothing that must go, so the Runner sees its options (CR 8.5.6a, 10.2.3b)", () => {
+    let s = corpTurn();
+    newRemote(s, "remote-1");
+    put(s, "pad-campaign", "r-1", "server:remote-1:root");
+    // Revealed in HQ, so the Runner can see it.
+    put(s, "ash-2x3zb9cy", "c-1", "corp:hq").revealing = true;
+    const offers = legalActions(s).filter(
+      (a) =>
+        a.type === "basic_install" &&
+        a.cardId === "c-1" &&
+        a.destination.kind === "remote_root" &&
+        a.destination.serverId === "remote-1",
+    );
+    expect(
+      offers.map((a) => a.type === "basic_install" && a.trashFirst),
+    ).toEqual([undefined, true]);
+    const asked = applyAction(s, offers[1]!);
+    if (!asked.ok) throw new Error(asked.error);
+    s = asked.state;
+    expect(corpOptionIds(s)).toEqual(["cost-card:r-1", "cost-card-done"]);
+    expect(othersSee(s).runner?.optionCountHidden).toBeFalsy();
+    expect(othersSee(s).runner?.options.length).toBe(2);
   });
 });

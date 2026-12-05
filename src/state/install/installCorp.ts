@@ -230,7 +230,7 @@ export function likeCardsAtDestination(
 }
 
 /** A region, or a card with the same one-per-server limit (CR 3.6.5a). */
-function isRegion(card: CardInstance): boolean {
+export function isRegion(card: CardInstance): boolean {
   return (
     (card.subtypes ?? []).includes("region") || Boolean(card.limitOnePerServer)
   );
