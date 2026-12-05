@@ -22,6 +22,7 @@ import {
   accessFromHq,
   type ReachableRunPhase,
 } from "./setup.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 
 /** Every zone a card id can be listed in on the default board. */
 const ZONES: readonly ZoneId[] = [
@@ -184,7 +185,8 @@ function play(s: GameState, actions: readonly Action[]): GameState {
   for (const action of actions) {
     const result = applyAction(s, action);
     if (!result.ok) throw new Error(`${action.type}: ${result.error}`);
-    s = result.state;
+    // As startRunAt does, answer the one-option "Breach" question.
+    s = answerBreachOnly(result.state);
   }
   return s;
 }

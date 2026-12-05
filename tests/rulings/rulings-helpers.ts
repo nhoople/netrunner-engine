@@ -18,6 +18,7 @@ import { openPendingChoose } from "../../src/state/triggers/pendingChoice.js";
 import { serverIdForCard } from "../../src/effects/counters/counterKinds.js";
 import { createRemoteServer } from "../../src/state/install/installCorp.js";
 import { moveCard } from "../../src/state/zones.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 
 /** The default board with no Runner card marked rezzed (CR 8.1.4f). */
 export function fresh(): GameState {
@@ -174,6 +175,7 @@ export function drive(
 ): GameState {
   for (let i = 0; i < 200; i++) {
     if (stop(s) || s.pendingChoice || s.done) return s;
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next = DRIVE_ORDER.map((t) => legal.find((a) => a.type === t)).find(
       Boolean,
@@ -265,6 +267,7 @@ export function walkThrough(
       s = must(s, { type: "choose_option", optionId: optionIds(s)[0]! });
       continue;
     }
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next = WALK_ORDER.map((t) => legal.find((a) => a.type === t)).find(
       Boolean,

@@ -3,6 +3,7 @@
  * Each test plays that example's board.
  */
 import { putCard } from "../helpers/setup.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -803,7 +804,11 @@ describe("CR examples, chapter 10", () => {
   });
 
   it("gives Virtuoso's extra HQ access on the first successful mark run (CR 10.11.5.ex1)", () => {
-    const s = createInitialState();
+    let s = createInitialState();
+    // Runner cards are never rezzed (CR 8.1.4f).
+    for (const card of Object.values(s.cards)) {
+      if (card.side === "runner") card.rezzed = false;
+    }
     s.turnNumber = 3;
     clearMark(s);
     s.run = {
@@ -823,11 +828,11 @@ describe("CR examples, chapter 10", () => {
     s.timingKey = "run.approachServer";
     enterStep(s, "run.success");
     autoWalk(s);
+    s = answerBreachOnly(s);
     expect(s.turn.successfulMarkRunThisTurn).toBeFalsy();
     const virtuoso = instantiateCard("virtuoso", "virt-1", "runner:installed");
-    const carpe = instantiateCard("carpe-diem", "carpe-1", "runner:heap");
     s.cards["virt-1"] = virtuoso;
-    s.cards["carpe-1"] = carpe;
+    putCard(s, "carpe-diem", "runner:heap", { id: "carpe-1" });
     s.runner.installed = ["virt-1"];
     // The mark is a random central server (CR 10.11.2a): use a seed that
     // lands on HQ.
@@ -861,6 +866,7 @@ describe("CR examples, chapter 10", () => {
     s.timingKey = "run.approachServer";
     enterStep(s, "run.success");
     autoWalk(s);
+    s = answerBreachOnly(s);
     expect(s.log.join("\n")).toContain("Virtuoso — +1 bonus access");
     expect(s.turn.successfulMarkRunThisTurn).toBe(true);
   });

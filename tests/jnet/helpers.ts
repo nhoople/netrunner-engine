@@ -17,6 +17,7 @@ import type { GameState } from "../../src/state/types/game.js";
 import type { Server, ServerId } from "../../src/state/types/servers.js";
 import type { Side } from "../../src/state/types/shared.js";
 import { trashOnlyWhatMustGo } from "../helpers/installTrash.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 
 export function must(state: GameState, action: Action): GameState {
   const result = applyIntent(state, action);
@@ -444,6 +445,8 @@ export function runToAccess(state: GameState, serverId: ServerId): GameState {
 /** Pass the intervening windows of an already-started run until access. */
 export function walkToAccess(state: GameState, serverId: ServerId): GameState {
   for (let guard = 0; guard < 200; guard++) {
+    // The one-option "Breach" question a grip card stands in for (CR 10.2.2b).
+    state = answerBreachOnly(state);
     if (!state.run) return state;
     if (state.timingKey === "breach.awaitAccess") return state;
     if (state.pendingChoice) {

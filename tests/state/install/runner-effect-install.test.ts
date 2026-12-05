@@ -19,11 +19,14 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  applyAction,
   evalEffect,
+  legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import { putCard } from "../../helpers/setup.js";
+import { moveCard } from "../../../src/state/zones.js";
 import { onProgramOrHardwareInstalled } from "../../../src/state/cardFlags/cardDeclarations.js";
 import {
   coversKind,
@@ -417,6 +420,145 @@ describe("install instead of breaching (CR 9.9.11a)", () => {
     // Installed instead, R&D is not breached and nothing is accessed.
     const installed = walkThrough(pick(edenRun(), "install"));
     expect(installed.accessed).toEqual([]);
+  });
+});
+
+describe("a Shard in the grip leaves no trace the Corp can see (CR 10.2.2a, 10.2.2b)", () => {
+  /** A successful run on `serverId` with `defId` as the grip's one card, `g-1`. */
+  function runWith(
+    defId: string,
+    serverId: "rd" | "hq" | "archives",
+  ): GameState {
+    const s = runnerTurn(fresh(), 0);
+    stackRd(s, [["hedge-fund", "hf-top"]]);
+    emptyGrip(s);
+    toHand(s, "runner", defId, "g-1");
+    return toSuccessChoice(runFrom(s, serverId));
+  }
+
+  /** Start a run with applyAction alone (see toSuccessChoice). */
+  function runFrom(
+    s: GameState,
+    serverId: "rd" | "hq" | "archives",
+  ): GameState {
+    const result = applyAction(s, { type: "basic_run", serverId });
+    if (!result.ok) throw new Error(result.error);
+    return result.state;
+  }
+
+  /** Move the dealt grip to the heap, through moveCard. */
+  function emptyGrip(s: GameState): void {
+    for (const id of [...s.runner.hand]) moveCard(s, id, "runner:heap");
+  }
+
+  /**
+   * Pass on through the run until a choice opens or the breach begins, with
+   * applyAction alone: `must`, `drive` and `passIdle` answer the one-option
+   * "Breach" question these tests read.
+   */
+  function toSuccessChoice(s: GameState): GameState {
+    for (let i = 0; i < 50; i++) {
+      if (s.pendingChoice || !s.run || s.run.breaching) return s;
+      const legal = legalActions(s);
+      const next =
+        legal.find((a) => a.type === "continue_run") ??
+        legal.find((a) => a.type === "pass_window");
+      if (!next) return s;
+      const result = applyAction(s, next);
+      if (!result.ok) throw new Error(result.error);
+      s = result.state;
+    }
+    return s;
+  }
+
+  for (const [shard, serverId] of [
+    ["eden-shard", "rd"],
+    ["utopia-shard", "hq"],
+    ["hades-shard", "archives"],
+  ] as const) {
+    it(`${shard}: the Corp and a spectator see the same successful run on ${serverId} whether the grip holds the Shard or another card; with none the Runner can only breach`, () => {
+      const withShard = runWith(shard, serverId);
+      const without = runWith("sure-gamble", serverId);
+      expect(optionIds(withShard)).toEqual(["breach", "install"]);
+      expect(optionIds(without)).toEqual(["breach"]);
+      expect(without.timingKey).toBe(withShard.timingKey);
+      for (const viewer of ["corp", "spectator"] as const) {
+        expect(engineIdView(without, viewer), viewer).toEqual(
+          engineIdView(withShard, viewer),
+        );
+      }
+      const breached = walkThrough(pick(without, "breach"));
+      expect(breached.state.runner.hand).toContain("g-1");
+    });
+  }
+
+  it("two Eden Shards in a hand-built grip stop the run once, as one card does: the second would find the breach already replaced (CR 9.9.11a, 10.2.2b)", () => {
+    const one = runWith("sure-gamble", "rd");
+    const s = runnerTurn(fresh(), 0);
+    stackRd(s, [["hedge-fund", "hf-top"]]);
+    emptyGrip(s);
+    toHand(s, "runner", "eden-shard", "g-1");
+    toHand(s, "runner", "eden-shard", "g-2");
+    const two = toSuccessChoice(runFrom(s, "rd"));
+    expect(two.pendingAbilities).toHaveLength(0);
+    for (const viewer of ["corp", "spectator"] as const) {
+      const shown = engineIdView(two, viewer);
+      expect(shown.pendingChoice, viewer).toEqual(
+        engineIdView(one, viewer).pendingChoice,
+      );
+      expect(shown.timingKey, viewer).toBe(one.timingKey);
+    }
+  });
+
+  it("Jailbreak's draw reaches the grip before the Runner is asked, and an Eden Shard it draws was not in the grip when the run was declared successful (CR 8.4.5c, 9.6.2)", () => {
+    let s = runnerTurn(fresh(), 5);
+    stackRd(s, [["hedge-fund", "hf-top"]]);
+    emptyGrip(s);
+    toHand(s, "runner", "sure-gamble", "g-1");
+    toHand(s, "runner", "jailbreak", "jb");
+    toStack(s, "eden-shard", "drawn");
+    const played = applyAction(s, {
+      type: "play_event",
+      cardId: "jb",
+      serverId: "rd",
+    });
+    if (!played.ok) throw new Error(played.error);
+    s = toSuccessChoice(played.state);
+    expect(s.cards["drawn"]!.zone).toBe("runner:grip");
+    expect(s.runner.hand).toContain("drawn");
+    expect(optionIds(s)).toEqual(["breach"]);
+  });
+
+  it("Utopia Shard installed instead of breaching HQ leaves Security Testing nothing to replace, so its first time this turn is spent (CR 9.9.11a, 9.3.2b)", () => {
+    let s = runnerTurn(fresh(), 5);
+    emptyGrip(s);
+    installRunner(s, "security-testing", "st");
+    s.cards["st"]!.namedServerId = "hq";
+    toHand(s, "runner", "utopia-shard", "g-1");
+    toHand(s, "runner", "account-siphon", "siphon");
+    const played = applyAction(s, {
+      type: "play_event",
+      cardId: "siphon",
+      serverId: "hq",
+    });
+    if (!played.ok) throw new Error(played.error);
+    s = toSuccessChoice(played.state);
+    expect(optionIds(s)).toEqual(["breach", "install"]);
+    const credits = s.runner.credits;
+    s = walkThrough(pick(s, "install")).state;
+    expect(s.runner.installed).toContain("g-1");
+    expect(s.runner.credits).toBe(credits);
+    expect(s.cards["st"]!.namedServerId).toBeUndefined();
+  });
+
+  it("with an empty grip there can be no Shard, so the run is not paused for one (CR 10.2.3a)", () => {
+    let s = runnerTurn(fresh(), 0);
+    stackRd(s, [["hedge-fund", "hf-top"]]);
+    emptyGrip(s);
+    s = toSuccessChoice(runFrom(s, "rd"));
+    expect(s.pendingChoice?.options.map((o) => o.id) ?? []).not.toContain(
+      "breach",
+    );
   });
 });
 

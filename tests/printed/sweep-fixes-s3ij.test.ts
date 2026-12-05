@@ -50,6 +50,7 @@ import {
 import { playToRunnerAction, putCard, startRunAt } from "../helpers/setup.js";
 import { setIdentity } from "../rulings/rulings-helpers.js";
 import { engineIdView } from "../helpers/seatView.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -432,6 +433,7 @@ describe("Preemptive Action (CR 1.15.2e)", () => {
 /** Take passive run steps (continue, pass) until `stop` holds or a choice opens. */
 function walk(s: GameState, stop: (s: GameState) => boolean): GameState {
   for (let i = 0; i < 100; i++) {
+    s = answerBreachOnly(s);
     if (stop(s) || s.pendingChoice) return s;
     const legal = legalActions(s);
     const next =
@@ -552,6 +554,7 @@ describe("Obelus (CR 8.4.2, 9.3.2b)", () => {
     const grip = s.runner.hand.length;
     s = act(s, { type: "basic_run", serverId: "rd" });
     for (let i = 0; i < 100 && s.run; i++) {
+      s = answerBreachOnly(s);
       const legal = legalActions(s);
       const next =
         legal.find((a) => a.type === "access_card") ??
@@ -575,6 +578,7 @@ describe("Obelus (CR 8.4.2, 9.3.2b)", () => {
     for (const id of [...s.corp.deck]) trashCard(s, id, { by: "corp" });
     s = act(s, { type: "basic_run", serverId: "rd" });
     for (let i = 0; i < 100 && s.run; i++) {
+      s = answerBreachOnly(s);
       const legal = legalActions(s);
       const next =
         legal.find((a) => a.type === "finish_breach") ??
@@ -592,6 +596,7 @@ describe("Obelus (CR 8.4.2, 9.3.2b)", () => {
 function toAccess(s: GameState, server: ServerId, cardId: string): GameState {
   s = act(s, { type: "basic_run", serverId: server });
   for (let i = 0; i < 100; i++) {
+    s = answerBreachOnly(s);
     if (s.run?.accessingCardId === cardId) return s;
     if (s.pendingChoice) {
       throw new Error(`toAccess: a choice opened (${optionIds(s).join(", ")})`);
@@ -1012,6 +1017,7 @@ describe("Alice Merchant: Clan Agitator (CR 9.6.5c)", () => {
     let s = runnerAction(s0);
     s = act(s, { type: "basic_run", serverId: "hq" });
     for (let i = 0; i < 50 && s.run; i++) {
+      s = answerBreachOnly(s);
       const legal = legalActions(s);
       const next =
         legal.find((a) => a.type === "finish_access") ??
@@ -1222,6 +1228,7 @@ describe("Loki (CR 9.10.1)", () => {
     expect(s.cards.loki!.subtypes).toContain("code gate");
     expect(s.cards.loki!.subroutines!.length).toBeGreaterThan(printedSubs);
     for (let i = 0; i < 50 && s.run; i++) {
+      s = answerBreachOnly(s);
       const legal = legalActions(s);
       const next =
         legal.find((a) => a.type === "accept_end_the_run") ??

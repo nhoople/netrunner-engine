@@ -22,6 +22,7 @@ import { moveCard } from "../../src/state/zones.js";
 import { dealDecks, type Deck } from "../playout/harness.js";
 import { engineIdView } from "../helpers/seatView.js";
 import { setApplyHook } from "../../src/debug/applyHook.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 
 export type Driver = (r: Report) => void;
 
@@ -46,6 +47,7 @@ export function drive(
 ): GameState {
   for (let i = 0; i < 200; i++) {
     if (stop(s) || s.pendingChoice || s.done) return s;
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next = WALK.map((t) => legal.find((a) => a.type === t)).find(Boolean);
     if (!next) {
@@ -149,6 +151,7 @@ export function revealed(s: GameState, title: string): boolean {
 /** Resolve an open trace with neither player spending. */
 export function settleTrace(s: GameState): GameState {
   for (let i = 0; i < 6 && s.trace; i++) {
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
       legal.find((a) => a.type === "resolve_trace") ??
@@ -259,6 +262,7 @@ export function accessing(
       s = done;
       continue;
     }
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const steal = legal.find((a) => a.type === "steal_agenda");
     const finish = legal.find((a) => a.type === "finish_access");
@@ -379,6 +383,7 @@ export function go(
       });
       continue;
     }
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
       legal.find((a) => a.type === "boost_trace" && a.credits === 0) ??

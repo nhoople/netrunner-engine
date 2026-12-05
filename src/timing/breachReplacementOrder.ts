@@ -59,7 +59,7 @@ function applySecurityTesting(state: GameState): void {
   );
 }
 
-function skipSecurityTesting(state: GameState): void {
+export function skipSecurityTesting(state: GameState): void {
   const id = securityTestingId(state);
   if (!id) return;
   const card = state.cards[id]!;

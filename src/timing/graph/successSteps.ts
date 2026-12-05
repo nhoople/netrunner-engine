@@ -1,6 +1,7 @@
 /** The run's success phase (CR 11.4 step 5, CR 6.9.5); part of STEPS in timing/graph.ts. */
 import {
   openBreachReplacementChoice,
+  skipSecurityTesting,
   hasCompetingBreachReplacement,
   accountSiphonReplacesBreach,
 } from "../breachReplacementOrder.js";
@@ -27,6 +28,11 @@ import { noteValSuccessfulRunTrigger } from "../../effects/triggers/firstTimeEac
 import { run } from "./stepHelpers.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import {
+  SHARD_SERVERS,
+  gripInsteadOfBreachCards,
+  hiddenGripCard,
+} from "../../state/access/gripInsteadOfBreach.js";
 import { declareRunSuccessful, setRunPhase } from "../../state/run/run.js";
 
 export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
@@ -42,6 +48,11 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
       // Remote cease at the post-success checkpoint ends the run (CR 4.6.8e /
       // 10.3.1h) before breach.
       if (s.run?.endedTheRun) return "run.closePriorityWindows";
+      // A choice open at this step (the hidden "Breach" question, Top Hat)
+      // kept the competing breach replacements' choice waiting (CR 9.9.11a):
+      // come back here to open it before the breach.
+      if (s.run?.deferBreachReplacement && !s.pendingChoice)
+        return "run.success";
       if (s.run?.skipBreach) return "run.closePriorityWindows";
       return "run.breachLink";
     },
@@ -57,7 +68,13 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
           // The breach replacement the Runner chooses between (Security
           // Testing and Account Siphon) waits for any choice open then.
           if (s.run.deferBreachReplacement && !s.pendingChoice) {
-            openBreachReplacementChoice(s);
+            // A Shard installed or Top Hat already replaced the breach, so
+            // Security Testing has nothing to replace and its first time is
+            // spent (CR 9.9.11a, 9.3.2b); Account Siphon's was not applied.
+            if (s.run.skipBreach) skipSecurityTesting(s);
+            else openBreachReplacementChoice(s);
+            // Nothing left to choose between: do not come back again.
+            s.run.deferBreachReplacement = false;
           }
           return;
         }
@@ -326,36 +343,31 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
         // Eden, Hades and Utopia Shard: "Whenever you make a successful run
         // on R&D (Archives, HQ), instead of breaching it, you may install
         // this resource from your grip, ignoring all costs." A conditional
-        // ability that works from the grip (CR 9.6.2), so it does not depend
-        // on the card being active; the Runner chooses as it resolves.
+        // ability that works from the grip (CR 9.1.8b), so it does not depend
+        // on the card being active; the Runner chooses as it resolves. Only
+        // a card in the grip when the run is declared successful meets the
+        // trigger, so a card the run's own "if successful" draws (Jailbreak)
+        // does not; they are noted after that draw, whose checkpoint would
+        // otherwise stop for them with the drawn card still set aside
+        // (CR 8.4.5b, 9.2.8a).
+        // The Shard for this server is limit 1 per deck; a second copy
+        // could only find the breach already replaced (CR 9.9.11a), so one
+        // is noted, as one stand-in is.
+        const noted: string[] = [];
+        let standIn = false;
         if (s.run!.successful) {
           const server = s.run!.attackedServerId;
-          for (const id of s.runner.hand) {
-            const card = s.cards[id];
-            const installsInstead =
-              server === "rd"
-                ? card?.onGripRdSuccessInstallSelfIgnoringCosts
-                : server === "hq"
-                  ? card?.onGripHqSuccessInstallSelfIgnoringCosts
-                  : server === "archives"
-                    ? card?.onGripArchivesSuccessInstallSelfIgnoringCosts
-                    : false;
-            if (!card || !installsInstead) continue;
-            noteInlineConditional(s, {
-              cardId: id,
-              abilityKey: "install-instead-of-breach",
-              controller: "runner",
-              mandatory: true,
-              effect: {
-                op: "do",
-                action: { kind: "may_install_instead_of_breach" },
-              },
-              // The card is in the grip: the line does not name it
-              // (CR 10.2.2a).
-              logLine: `A card in the grip becomes pending — successful run (may install it instead of breaching).`,
-              independentOfSource: true,
-            });
-          }
+          noted.push(...gripInsteadOfBreachCards(s, server).slice(0, 1));
+          // The Runner is asked here whenever a grip card the Corp or a
+          // spectator cannot see could be a Shard, so whether the run stops
+          // here does not tell them what the grip holds (CR 10.2.2a,
+          // 10.2.2b). With no Shard it can install, the Runner's only
+          // option is to breach as usual. The stand-in is picked when it is
+          // noted, from the cards still hidden in the grip then.
+          standIn =
+            noted.length === 0 &&
+            Boolean(server && SHARD_SERVERS.has(server)) &&
+            hiddenGripCard(s) !== undefined;
         }
         // Steve Cambridge: "The first time each turn you make a successful
         // run on HQ" is spent by that run, whatever the heap holds
@@ -583,6 +595,27 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             if (!r.ok) {
               log(s, `Run-source onSuccessfulRun failed: ${r.error}`);
             }
+          }
+
+          if (standIn) {
+            const id = hiddenGripCard(s);
+            if (id) noted.push(id);
+          }
+          for (const id of noted) {
+            noteInlineConditional(s, {
+              cardId: id,
+              abilityKey: "install-instead-of-breach",
+              controller: "runner",
+              mandatory: true,
+              effect: {
+                op: "do",
+                action: { kind: "may_install_instead_of_breach" },
+              },
+              // The card is in the grip: the line does not name it
+              // (CR 10.2.2a).
+              logLine: `A card in the grip becomes pending — successful run (may install it instead of breaching).`,
+              independentOfSource: true,
+            });
           }
 
           // Chrome City: Analog Dreamers — may instead of breaching R&D.

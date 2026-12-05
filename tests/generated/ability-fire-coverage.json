@@ -6,13 +6,13 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 112,
-    "neverFired": 2191,
-    "neverFiredNoTest": 1137,
-    "neverRun": 143,
+    "firedInPlayouts": 114,
+    "neverFired": 2189,
+    "neverFiredNoTest": 1135,
+    "neverRun": 142,
     "byArea": {
       "area 1": {
-        "neverFired": 286,
+        "neverFired": 285,
         "noTest": 136,
         "neverRun": 14
       },
@@ -77,9 +77,9 @@
         "neverRun": 4
       },
       "area 15": {
-        "neverFired": 439,
-        "noTest": 250,
-        "neverRun": 40
+        "neverFired": 438,
+        "noTest": 248,
+        "neverRun": 39
       },
       "fidelity": {
         "neverFired": 2,
@@ -107,6 +107,7 @@
         "idiosyncresis#1",
         "jailbreak#1",
         "luminal-transubstantiation#0",
+        "maglectric-rapid-748-mod#1",
         "mercia-b4ll4rd#1",
         "open-market#4",
         "ping#0",
@@ -178,6 +179,7 @@
         "karuna#0",
         "pennyshaver#1",
         "pennyshaver#3",
+        "red-team#2",
         "regolith-mining-license#1",
         "regolith-mining-license#2",
         "seamless-launch#0",
@@ -225,6 +227,7 @@
         "anvil#0",
         "anvil#1",
         "anvil#2",
+        "baker#0",
         "barry-baz-wong-tri-maf-veteran#1",
         "daily-quest#2",
         "earth-station-sea-headquarters#3",
@@ -276,6 +279,7 @@
         "barry-baz-wong-tri-maf-veteran#1",
         "beta-build#0",
         "beta-build#2",
+        "conduit#1",
         "cultivate#0",
         "flyswatter#0",
         "flyswatter#1",
@@ -314,7 +318,7 @@
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
     "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 24,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
-    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
+    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 322,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -424,6 +428,7 @@
     "bacterial-programming#1": 3,
     "bad-times#1": 4,
     "bahia-bands#1": 2,
+    "baker#0": 1,
     "baklan-bochkin#1": 1,
     "ballista#0": 5,
     "bamboo-dome#1": 1,
@@ -548,7 +553,7 @@
     "compromised-employee#2": 3,
     "concerto#0": 2,
     "conduit#0": 3,
-    "conduit#1": 3,
+    "conduit#1": 4,
     "constellation-protocol#0": 1,
     "consulting-visit#2": 1,
     "contaminate#0": 1,
@@ -839,7 +844,7 @@
     "jackpot#1": 3,
     "jaguarundi#0": 4,
     "jaguarundi#1": 3,
-    "jailbreak#1": 11,
+    "jailbreak#1": 12,
     "jak-sinclair#2": 1,
     "jarogniew-mercs#1": 2,
     "jinteki-biotech-life-imagined#3": 1,
@@ -924,7 +929,7 @@
     "madani#1": 2,
     "madani#2": 2,
     "magdalene-keino-chemutai-cryptarchitect#1": 1,
-    "maglectric-rapid-748-mod#1": 1,
+    "maglectric-rapid-748-mod#1": 3,
     "magnet#2": 2,
     "magnum-opus#0": 1,
     "making-an-entrance#1": 1,
@@ -1311,6 +1316,7 @@
     "stowaway#1": 1,
     "street-peddler#0": 2,
     "street-peddler#1": 5,
+    "strike-fund#1": 1,
     "sub-boost#0": 4,
     "subcontract#1": 3,
     "success#2": 3,
@@ -2524,7 +2530,7 @@
     "mad-dash#1": 1,
     "madani#1": 5,
     "madani#2": 5,
-    "maglectric-rapid-748-mod#1": 1,
+    "maglectric-rapid-748-mod#1": 2,
     "magnet#0": 3,
     "magnet#2": 2,
     "magnum-opus#0": 5,
@@ -4848,16 +4854,6 @@
         "area": "area 14",
         "tests": 0,
         "sweeps": 3
-      }
-    ],
-    "baker": [
-      {
-        "ability": "baker#0",
-        "class": "paid",
-        "name": "baker-run",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 2
       }
     ],
     "baklan-bochkin": [
@@ -14024,16 +14020,6 @@
         "sweeps": 0
       }
     ],
-    "maglectric-rapid-748-mod": [
-      {
-        "ability": "maglectric-rapid-748-mod#1",
-        "class": "conditional",
-        "name": "Whenever you make a successful run on HQ, you may trash this hardware to derez 1 installed Corp card.",
-        "area": "area 1",
-        "tests": 1,
-        "sweeps": 1
-      }
-    ],
     "magnet": [
       {
         "ability": "magnet#0",
@@ -20119,7 +20105,7 @@
         "ability": "strike-fund#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 0
       }
     ],

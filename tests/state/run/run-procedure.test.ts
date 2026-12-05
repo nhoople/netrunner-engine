@@ -30,6 +30,7 @@ import {
   putCard,
   startRunAt,
 } from "../../helpers/setup.js";
+import { answerBreachOnly } from "../../../src/demo/passIdle.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -66,6 +67,7 @@ function playRunOut(
   choose?: (legal: Action[]) => Action | undefined,
 ): GameState {
   for (let i = 0; i < 80 && s.run; i++) {
+    s = answerBreachOnly(s, (r) => events.push(...r.events));
     const legal = legalActions(s);
     const next =
       choose?.(legal) ??
@@ -203,6 +205,8 @@ describe("forced encounters (CR 6.5.9a)", () => {
         (a) => a.type === "access_card" && a.cardId === "gk",
       );
     for (let i = 0; i < 40 && !canAccessGanked(s); i++) {
+      s = answerBreachOnly(s, (r) => events.push(...r.events));
+      if (canAccessGanked(s)) break;
       const legal = legalActions(s);
       s = step(
         s,
@@ -224,6 +228,7 @@ describe("forced encounters (CR 6.5.9a)", () => {
       events.slice(before).some((e) => e.kind === "encounter_ice") &&
       !s.run?.encounter;
     for (let i = 0; i < 40 && s.run && !encounterOver(); i++) {
+      s = answerBreachOnly(s, (r) => events.push(...r.events));
       const legal = legalActions(s);
       const decline = s.pendingChoice?.options.find((o) =>
         /decline|no|continue/i.test(o.id),

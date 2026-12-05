@@ -3,6 +3,7 @@
  * Each test plays that example's board.
  */
 import { putCard, newRemote } from "../helpers/setup.js";
+import { answerBreachOnly } from "../../src/demo/passIdle.js";
 import { openAsChoice, identityZone } from "../rulings/rulings-helpers.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -3362,7 +3363,7 @@ describe("CR examples, chapter 9", () => {
   });
 
   it("applies only one breach replacement for Security Testing and Account Siphon (CR 9.9.11a.ex1)", () => {
-    const s = createInitialState();
+    let s = createInitialState();
     const testing = instantiateCard(
       "security-testing",
       "st-1",
@@ -3398,6 +3399,7 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "run.approachServerPaw";
     enterStep(s, "run.success");
     autoWalk(s);
+    s = answerBreachOnly(s);
     const prompted = at(
       s.log,
       "Choose which replacement applies to the breach",
@@ -3413,7 +3415,7 @@ describe("CR examples, chapter 9", () => {
     expect(chosen.pendingChoice).toBeNull();
     expect(chosen.cards["st-1"]!.namedServerId).toBeUndefined();
 
-    const again = createInitialState();
+    let again = createInitialState();
     const testing2 = instantiateCard(
       "security-testing",
       "st-2",
@@ -3449,6 +3451,7 @@ describe("CR examples, chapter 9", () => {
     again.timingKey = "run.approachServerPaw";
     enterStep(again, "run.success");
     autoWalk(again);
+    again = answerBreachOnly(again);
     const siphoned = must(again, {
       type: "choose_option",
       optionId: "replacement:account-siphon",
@@ -3468,7 +3471,7 @@ describe("CR examples, chapter 9", () => {
   });
 
   it("lets Showing Off keep the breach expected so Security Testing still replaces it (CR 9.9.11a.ex2)", () => {
-    const s = createInitialState();
+    let s = createInitialState();
     const testing = instantiateCard(
       "security-testing",
       "st-1",
@@ -3502,6 +3505,7 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "run.approachServerPaw";
     enterStep(s, "run.success");
     autoWalk(s);
+    s = answerBreachOnly(s);
     const first = must(s, {
       type: "choose_option",
       optionId: "replacement:showing-off-first",
@@ -3511,7 +3515,7 @@ describe("CR examples, chapter 9", () => {
     expect(first.runner.credits).toBe(7);
     expect(first.run).toBeNull();
 
-    const other = createInitialState();
+    let other = createInitialState();
     const testing2 = instantiateCard(
       "security-testing",
       "st-2",
@@ -3538,6 +3542,7 @@ describe("CR examples, chapter 9", () => {
     other.timingKey = "run.approachServerPaw";
     enterStep(other, "run.success");
     autoWalk(other);
+    other = answerBreachOnly(other);
     const testingFirst = must(other, {
       type: "choose_option",
       optionId: "replacement:security-testing-first",

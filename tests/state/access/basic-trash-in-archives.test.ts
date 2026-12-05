@@ -20,6 +20,7 @@ import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
+import { answerBreachOnly } from "../../../src/demo/passIdle.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -77,6 +78,7 @@ function accessing(
   let s = must(start, { type: "basic_run", serverId: server });
   for (let i = 0; i < 60; i++) {
     if (s.run?.accessingCardId === cardId) return s;
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
       legal.find((a) => a.type === "access_card" && a.cardId === cardId) ??
@@ -108,6 +110,7 @@ describe("the basic trash ability and Archives (CR 7.1.5b)", () => {
     let s = must(s0, { type: "basic_run", serverId: "archives" });
     let offered = false;
     for (let i = 0; i < 60 && s.run; i++) {
+      s = answerBreachOnly(s);
       const legal = legalActions(s);
       if (legal.some((a) => a.type === "trash_accessed")) offered = true;
       const next =
@@ -204,6 +207,7 @@ describe("the basic trash ability and Archives (CR 7.1.5b)", () => {
     const ran = must(s0, { type: "basic_run", serverId: "archives" });
     let s = ran;
     for (let i = 0; i < 60 && s.run; i++) {
+      s = answerBreachOnly(s);
       const legal = legalActions(s);
       expect(legal).not.toContainEqual(trashPad);
       const next =

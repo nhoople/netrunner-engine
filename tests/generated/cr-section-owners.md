@@ -112,28 +112,28 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 7.3 | Breaching Servers | area 8 |  | 87 | 51 | 22 |
 | 7.4 | Determining Candidates | area 8 |  | 56 | 34 | 10 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 0 | 0 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 126 | 74 | 48 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 126 | 75 | 49 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 12 | 13 | 8 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 26 | 17 | 7 |
-| 8.4 | Drawing Cards | area 13 |  | 50 | 26 | 9 |
+| 8.4 | Drawing Cards | area 13 |  | 51 | 27 | 10 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 457 | 358 | 50 |
 | 8.6 | Playing Events and Operations | area 11 |  | 90 | 38 | 9 |
 | 8.7 | Searching for Cards | area 13 |  | 163 | 114 | 28 |
 | 8.8 | Swapping Cards | area 3 |  | 96 | 87 | 10 |
-| 9.1 | General | fidelity |  | 113 | 63 | 26 |
-| 9.2 | Timing and Priority | fidelity |  | 143 | 121 | 43 |
-| 9.3 | Interpreting Card Text | fidelity |  | 80 | 54 | 21 |
+| 9.1 | General | fidelity |  | 115 | 63 | 26 |
+| 9.2 | Timing and Priority | fidelity |  | 145 | 121 | 43 |
+| 9.3 | Interpreting Card Text | fidelity |  | 81 | 55 | 22 |
 | 9.4 | Static Abilities | standardization |  | 8 | 14 | 4 |
 | 9.5 | Paid Abilities | area 11 |  | 131 | 24 | 10 |
-| 9.6 | Conditional Abilities | fidelity |  | 231 | 159 | 37 |
+| 9.6 | Conditional Abilities | fidelity |  | 230 | 160 | 37 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 1 | 1 |
 | 9.8 | Subroutines | area 11 |  | 45 | 23 | 7 |
-| 9.9 | Interrupts and Replacement Effects | fidelity |  | 165 | 78 | 24 |
+| 9.9 | Interrupts and Replacement Effects | fidelity |  | 168 | 80 | 24 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 60 | 16 |
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 39 | 13 |
 | 9.12 | Other Rules and Terminology | standardization |  | 178 | 185 | 72 |
 | 10.1 | General | reference |  | 18 | 16 | 9 |
-| 10.2 | Information | area 4 |  | 186 | 295 | 47 |
+| 10.2 | Information | area 4 |  | 194 | 299 | 47 |
 | 10.3 | Checkpoints | fidelity |  | 250 | 173 | 34 |
 | 10.4 | Damage | area 9 |  | 33 | 17 | 10 |
 | 10.5 | Tags | area 15 |  | 20 | 2 | 2 |

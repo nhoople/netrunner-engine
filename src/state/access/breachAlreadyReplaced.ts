@@ -11,9 +11,11 @@ import { CR } from "../../timing/labels.js";
 export function breachAlreadyReplaced(
   state: GameState,
   sourceId: string,
+  /** How the log names the source, when its title may not be shown. */
+  named?: string,
 ): boolean {
   if (!state.run?.skipBreach || state.run.skipBreachFromRunStart) return false;
-  const title = state.cards[sourceId]?.title ?? sourceId;
+  const title = named ?? state.cards[sourceId]?.title ?? sourceId;
   log(
     state,
     `${title} — the breach was already replaced, so there is nothing left to replace (CR ${CR.replacementMustReplace.number}).`,

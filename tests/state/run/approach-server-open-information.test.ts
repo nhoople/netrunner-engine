@@ -24,6 +24,7 @@ import type { GameState } from "../../../src/state/types/game.js";
 import type { Side } from "../../../src/state/types/shared.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import { putCard } from "../../helpers/setup.js";
+import { answerBreachOnly } from "../../../src/demo/passIdle.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -76,6 +77,7 @@ function runOnHqPassingEverywhere(start: GameState): {
     steps.push(s.timingKey);
     views.corp.push(seatView(s, "corp"));
     views.runner.push(seatView(s, "runner"));
+    s = answerBreachOnly(s);
     const legal = legalActions(s);
     if (
       legal.some(
@@ -151,6 +153,7 @@ describe("the approach-server step is decided from open information (CR 10.2.2b,
     // Movement Phase trashes the older before the Success Phase begins.
     let s = must(runnerTurn("ice-wall"), { type: "basic_run", serverId: "hq" });
     for (let i = 0; i < 40 && s.timingKey !== "run.approachServerPaw"; i++) {
+      s = answerBreachOnly(s);
       const legal = legalActions(s);
       const next =
         legal.find((a) => a.type === "continue_run") ??
