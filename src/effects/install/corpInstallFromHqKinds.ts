@@ -17,6 +17,7 @@ import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerC
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { shuffleRunnerStack } from "./runnerInstall.js";
+import { noteSearchConditionalAbilities } from "../searchAndDeck/searchAndArrange.js";
 import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
 import {
   applyInstallCorpCard,
@@ -183,13 +184,17 @@ export function applyCorpInstallFromHqKinds(
       // Muse: "If that program is a trojan, install it on a piece of ice.
       // Otherwise, install it on this program." The stack is shuffled once
       // the search is complete, before the install (CR 8.7.3).
+      // A search-triggered ability (Personality Profiles) resolves once the
+      // stack is shuffled (CR 8.7.5).
+      if (action.from === "stack") {
+        shuffleRunnerStack(state);
+        noteSearchConditionalAbilities(state);
+      }
       const card = state.cards[action.cardId];
       if (!card || !museZoneCards(state, action.from).includes(action.cardId)) {
         log(state, `Muse — the Runner finds nothing.`);
-        if (action.from === "stack") shuffleRunnerStack(state);
         return { ok: true };
       }
-      if (action.from === "stack") shuffleRunnerStack(state);
       if ((card.subtypes ?? []).includes("trojan")) {
         return evalEffect(
           ctx,

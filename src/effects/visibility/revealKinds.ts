@@ -18,6 +18,11 @@ import { evalEffect, applyPrimitive } from "../eval.js";
 import { random } from "../../state/rng.js";
 import { shuffleInPlace } from "../../state/rng.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
+import {
+  installLabel,
+  installRunnerCardEffect,
+} from "../install/runnerInstallFromGripKinds.js";
 
 export function applyRevealKinds(
   ctx: EffectCtx,
@@ -37,14 +42,18 @@ export function applyRevealKinds(
       card.faceup = true;
       revealCards(state, [card.id], sourceId);
       log(state, `Eureka! — reveal ${card.title}.`);
-      const canInstall =
-        card.type === "program" ||
-        card.type === "hardware" ||
-        card.type === "resource";
-      if (!canInstall) {
-        trashCard(state, top);
-        log(state, `Eureka! — trash ${card.title} (cannot install).`);
-        return { ok: true };
+      // "You may install that card, lowering the install cost by 10, if
+      // able; otherwise, trash it." Able means the install procedure would
+      // go ahead (CR 1.2.3, 8.5.14); a card that cannot be installed, or
+      // that the Runner does not install, is trashed.
+      const trashIt: Effect = {
+        op: "do",
+        action: { kind: "trash_top_of_stack" },
+      };
+      const spec = { from: "stack" as const, discount };
+      if (!runnerEffectCanInstall(state, top, spec)) {
+        log(state, `Eureka! — ${card.title} cannot be installed; trash it.`);
+        return evalEffect(ctx, trashIt);
       }
       openPendingChoose(state, {
         sourceId,
@@ -52,23 +61,13 @@ export function applyRevealKinds(
         options: [
           {
             id: "eureka-install",
-            label: `Install ${card.title} (−${discount}¢)`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "install_stack_card",
-                cardId: top,
-                discount,
-              },
-            },
+            label: installLabel(state, top, spec),
+            effect: installRunnerCardEffect(top, spec, undefined, trashIt),
           },
           {
             id: "eureka-trash",
             label: `Trash ${card.title}`,
-            effect: {
-              op: "do",
-              action: { kind: "trash_top_of_stack" },
-            },
+            effect: trashIt,
           },
         ],
       });

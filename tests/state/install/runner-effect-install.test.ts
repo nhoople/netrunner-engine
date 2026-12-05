@@ -480,7 +480,7 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
     );
     expect(r.ok).toBe(true);
     expect(optionIds(s)).toEqual(
-      expect.arrayContaining(["install:gb-1", "install:cr-1"]),
+      expect.arrayContaining(["stack-install:gb-1", "stack-install:cr-1"]),
     );
     expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
 
@@ -545,7 +545,7 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
     }
   });
 
-  it("Muse: the stack and the grip are always offered, and a search with one program, or none, asks and may find nothing (CR 8.7.2e, 10.2.2a)", () => {
+  it("Muse: the stack and the grip are always offered, and a grip search with one program asks, with the count hidden (CR 8.7.2e, 10.2.2a)", () => {
     const s = runnerTurn(fresh(), 5);
     installRunner(s, "muse", "mu-1");
     resolve(s, "mu-1", { kind: "search_install_non_daemon" });
@@ -561,10 +561,12 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
     installRunner(t, "muse", "mu-2");
     toHand(t, "runner", "corroder", "cr-1");
     resolve(t, "mu-2", { kind: "search_zone", zone: "grip" });
-    expect(optionIds(t)).toEqual(["muse-pick:cr-1", "muse-none"]);
+    // The grip is not a deck: with a program Muse can install, the Runner
+    // must find it (CR 8.7.2e); the count stays hidden (CR 10.2.2a).
+    expect(optionIds(t)).toEqual(["muse-pick:cr-1"]);
     expect(shownToOthers(t)).toEqual([["Hidden"], ["Hidden"]]);
-    const found = pick(t, "muse-none");
-    expect(found.runner.hand).toContain("cr-1");
+    const found = pick(t, "muse-pick:cr-1");
+    expect(found.cards["cr-1"]?.hostId).toBe("mu-2");
     expect(found.pendingChoice).toBeNull();
   });
 

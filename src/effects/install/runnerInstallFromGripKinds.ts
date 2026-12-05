@@ -10,11 +10,11 @@ import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
+import { noteSearchConditionalAbilities } from "../searchAndDeck/searchAndArrange.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
-import { random, shuffleInPlace } from "../../state/rng.js";
+import { shuffleInPlace } from "../../state/rng.js";
 import {
   applyInstallRunnerCard,
   runnerEffectCanInstall,
@@ -29,6 +29,7 @@ export function installRunnerCardEffect(
   cardId: string,
   spec: RunnerEffectInstall,
   then?: Effect,
+  otherwise?: Effect,
 ): Effect {
   return {
     op: "do",
@@ -36,6 +37,7 @@ export function installRunnerCardEffect(
       kind: "install_runner_card",
       cardId,
       from: spec.from,
+      ...(spec.hostedOn ? { hostedOn: spec.hostedOn } : {}),
       ...(spec.discount ? { discount: spec.discount } : {}),
       ...(spec.ignoreCosts ? { ignoreCosts: spec.ignoreCosts } : {}),
       ...(spec.facedown ? { facedown: true } : {}),
@@ -43,6 +45,7 @@ export function installRunnerCardEffect(
       ...(spec.onIce ? { onIce: true } : {}),
       ...(spec.returnToStackAtTurnEnd ? { returnToStackAtTurnEnd: true } : {}),
       ...(then ? { then } : {}),
+      ...(otherwise ? { otherwise } : {}),
     },
   };
 }
@@ -153,15 +156,6 @@ export function applyRunnerInstallFromGripKinds(
       });
       return { ok: true };
     }
-
-    case "install_grip_card":
-      return applyInstallRunnerCard(ctx, {
-        kind: "install_runner_card",
-        cardId: action.cardId,
-        from: "grip",
-        ...(action.discount ? { discount: action.discount } : {}),
-        ...(action.hostId ? { hostId: action.hostId } : {}),
-      });
 
     case "install_from_grip_discount": {
       const spec: RunnerEffectInstall = {
@@ -376,40 +370,6 @@ export function applyRunnerInstallFromGripKinds(
       return { ok: true };
     }
 
-    case "install_kabonesa_resolve": {
-      const id = action.cardId;
-      if (!state.runner.deck.includes(id)) return { ok: true };
-      state.runner.deck = state.runner.deck.filter((x) => x !== id);
-      for (let i = state.runner.deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random(state) * (i + 1));
-        const tmp = state.runner.deck[i]!;
-        state.runner.deck[i] = state.runner.deck[j]!;
-        state.runner.deck[j] = tmp;
-      }
-      const card = state.cards[id]!;
-      const printed = card.installCost ?? 0;
-      const cost = Math.max(0, printed - 1);
-      if (state.runner.credits < cost) {
-        // Put back and shuffle — cannot afford.
-        state.runner.deck.push(id);
-        log(state, `Kabonesa Wu — cannot afford ${card.title}.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, cost);
-      state.runner.installed.push(id);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      if (!state.turn.dtwnKabonesaTrackedInstallIds) {
-        state.turn.dtwnKabonesaTrackedInstallIds = [];
-      }
-      state.turn.dtwnKabonesaTrackedInstallIds.push(id);
-      log(
-        state,
-        `Kabonesa Wu — install ${card.title} for ${cost}¢ (track RFG at turn end).`,
-      );
-      return { ok: true };
-    }
-
     case "dtwn_emergent_creativity": {
       openPendingChoose(state, {
         sourceId,
@@ -426,34 +386,6 @@ export function applyRunnerInstallFromGripKinds(
         ],
         logLine: `Emergent Creativity — trash from grip then search stack.`,
       });
-      return { ok: true };
-    }
-
-    case "install_emergent_resolve": {
-      const id = action.cardId;
-      if (!state.runner.deck.includes(id)) return { ok: true };
-      state.runner.deck = state.runner.deck.filter((x) => x !== id);
-      for (let i = state.runner.deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random(state) * (i + 1));
-        const tmp = state.runner.deck[i]!;
-        state.runner.deck[i] = state.runner.deck[j]!;
-        state.runner.deck[j] = tmp;
-      }
-      const card = state.cards[id]!;
-      const cost = Math.max(0, (card.installCost ?? 0) - action.discount);
-      if (state.runner.credits < cost) {
-        state.runner.deck.push(id);
-        log(state, `Emergent Creativity — cannot afford ${card.title}.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, cost);
-      state.runner.installed.push(id);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      log(
-        state,
-        `Emergent Creativity — install ${card.title} for ${cost}¢ (−${action.discount}).`,
-      );
       return { ok: true };
     }
 
@@ -639,7 +571,11 @@ export function applyRunnerInstallFromGripKinds(
     case "install_compile_resolve": {
       // Compile: "install it, ignoring all costs". The stack is shuffled
       // once the search is complete, before the install (CR 8.7.3).
-      if (action.zone === "stack") shuffleInPlace(state, state.runner.deck);
+      if (action.zone === "stack") {
+        shuffleInPlace(state, state.runner.deck);
+        // Search-triggered abilities resolve now (CR 8.7.5).
+        noteSearchConditionalAbilities(state);
+      }
       if (!state.cards[action.cardId]) {
         // The Runner found nothing (CR 8.7.2e).
         log(state, `Compile — the Runner finds nothing.`);

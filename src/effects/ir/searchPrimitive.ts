@@ -82,6 +82,12 @@ export type SearchPrimitive =
       mayInstallIfSuccessfulRunThisTurn?: boolean;
     }
   /**
+   * Leaf: the Runner card `cardId`, set aside by a search or a reveal, is
+   * added to the grip (Mutual Favor's "If you do not, add it to your
+   * grip").
+   */
+  | { kind: "add_set_aside_card_to_grip"; cardId: string }
+  /**
    * `cardIds` is the Corp's pick, set by the engine; not authored.
    * `reveal`: the text has the found card revealed (Malapert Data Vault).
    */
@@ -129,8 +135,11 @@ export type SearchPrimitive =
     }
   | { kind: "search_rd_take_card_to_hq"; cardId: string }
   | { kind: "search_stack_non_virus_program_install_ignore_costs_track" }
-  /** Rabbit Hole: search stack for another copy of source title; may install paying. */
-  | { kind: "search_stack_same_title_may_install_paying" }
+  /**
+   * Rabbit Hole: search stack for another copy of source title; may install
+   * paying. `searching` is set by the engine once the Runner chose to search.
+   */
+  | { kind: "search_stack_same_title_may_install_paying"; searching?: boolean }
   /** Djinn: search stack for subtype(+optional type), reveal, add to grip, shuffle. */
   | {
       kind: "search_stack_subtype_add_to_grip";

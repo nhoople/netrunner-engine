@@ -3348,7 +3348,9 @@ describe("parhelion", () => {
         s = must(s, { type: "choose_option", optionId: "trash:hw-1" });
         expect(s.runner.installed).not.toContain("hw-1");
         expect(s.runner.discardPile).toContain("hw-1");
-        // Sole stack hardware auto-installs at 5 − 3 = 2¢.
+        // The search is asked even with one hardware (CR 8.7.2e, 10.2.2a);
+        // it installs at 5 − 3 = 2¢.
+        s = must(s, { type: "choose_option", optionId: "stack-install:hw-2" });
         expect(s.runner.installed).toContain("hw-2");
         expect(s.runner.credits).toBe(creditsBefore - 2);
         expect(s.runner.deck).not.toContain("hw-2");

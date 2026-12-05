@@ -8,22 +8,12 @@ import {
   type EvalResult,
   evalEffect,
   applyPrimitive,
-  fireOnInstall,
 } from "../eval.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
-import { canPayCost, payCost } from "../../state/keywordsAndCredits/costs.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { noteProgramOrHardwareInstalled } from "../../state/install/programHardwareInstall.js";
-import {
-  memoryLimit,
-  usedMemory,
-  memoryNeededToInstall,
-} from "../../state/turnAndActions/turn.js";
-import { noteVirusProgramInstalled } from "../../state/install/virusInstall.js";
 import { CR } from "../../timing/labels.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import {
@@ -36,20 +26,12 @@ import {
   installRunnerCardEffect,
 } from "./runnerInstallFromGripKinds.js";
 import {
-  installSetAsideCardPayingNoShuffle,
-  installSetAsideIgnoringCosts,
-  installSetAsideProgramPaying,
-  installStackCardPaying,
   shuffleRunnerStack,
-  canInstallSetAsideIgnoringCosts,
   shuffleRunnerSetAsideIntoStack,
 } from "./runnerInstall.js";
 import { applyInstallFoundStackCard } from "./runnerStackSearchInstall.js";
-import { random, shuffleInPlace } from "../../state/rng.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
-import { unhostCard } from "../../state/hostingAndTrash/host.js";
-import { recomputeRunnerLink } from "../../state/hostingAndTrash/trashHooks.js";
 import { enterSetAside } from "../../state/zones.js";
+import { isBeingInstalled } from "../../state/install/playArea.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import type { GameState } from "../../state/types/game.js";
 
@@ -71,213 +53,159 @@ export function applyRunnerInstallFromOtherZonesKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
-    case "install_set_aside": {
-      return installSetAsideCardPayingNoShuffle(
-        state,
-        action.cardId,
-        Math.max(0, action.discount),
+    case "install_set_aside":
+      // Gachapon: "You may install a program or virtual resource from among
+      // them, paying 2 less" (CR 8.5.16, set aside per CR 4.8.3).
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          from: "set-aside",
+          discount: Math.max(0, action.discount),
+        }),
       );
-    }
 
-    case "install_stack_program_ignore_costs_track": {
-      const id = action.cardId;
-      if (!state.runner.deck.includes(id)) {
-        log(state, `Install from stack — not in stack.`);
+    case "mark_installed_program": {
+      // The program an ability found and installed: the new object the
+      // install put into play (CR 1.12.1, 9.1.6).
+      if (!state.runner.installed.includes(action.cardId)) return { ok: true };
+      if (action.until === "turn_end_remove_from_game") {
+        // Kabonesa Wu: "If that program is still installed when your turn
+        // ends, remove it from the game."
+        (state.turn.dtwnKabonesaTrackedInstallIds ??= []).push(action.cardId);
         return { ok: true };
       }
-      state.runner.deck = state.runner.deck.filter((x) => x !== id);
-      // shuffle rest
-      for (let i = state.runner.deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random(state) * (i + 1));
-        const tmp = state.runner.deck[i]!;
-        state.runner.deck[i] = state.runner.deck[j]!;
-        state.runner.deck[j] = tmp;
-      }
-      const card = state.cards[id]!;
-      // console limit / install into installed ignoring costs
-      if ((card.subtypes ?? []).includes("console")) {
-        for (const rid of [...state.runner.installed]) {
-          const other = state.cards[rid];
-          if ((other?.subtypes ?? []).includes("console")) {
-            // Cannot be prevented (CR 3.8.5b).
-            trashCard(state, rid, { by: "runner", preventable: false });
-          }
-        }
-      }
-      state.runner.installed.push(id);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      if ((card.powerCountersOnInstall ?? 0) > 0) {
-        card.powerCounters = card.powerCountersOnInstall;
-      }
-      fireOnInstall(state, id);
-      noteProgramOrHardwareInstalled(state, id);
+      // Beta Build: "When that run ends, if that program has not been
+      // uninstalled, add it to the top of your stack."
       if (state.run) {
-        state.run.betaBuildTrackedInstallId = id;
+        state.run.betaBuildTrackedInstallId = action.cardId;
       } else {
-        // track on source until run starts
+        // The run starts after the install; it takes the id from Beta Build.
         (
           source as { betaBuildPendingTrackId?: string }
-        ).betaBuildPendingTrackId = id;
+        ).betaBuildPendingTrackId = action.cardId;
       }
-      log(state, `Install ${card.title} from stack ignoring all costs.`);
       return { ok: true };
     }
 
     case "may_install_one_hosted_program": {
+      // Madani: "Install 1 hosted program (paying its install cost)". The
+      // hosted programs are faceup; one that cannot be installed is not
+      // offered (CR 8.5.14).
       const hosted = (source.hostedCardIds ?? []).filter(
-        (id) => state.cards[id]?.type === "program",
+        (id) =>
+          state.cards[id]?.type === "program" &&
+          runnerEffectCanInstall(state, id, fromHost(sourceId)),
       );
       if (hosted.length === 0) {
-        log(state, `${source.title} — no hosted programs to install.`);
+        log(state, `${source.title} — no hosted program can be installed.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: [
-          ...hosted.map((cardId) => ({
-            id: cardId,
-            label: `Install ${state.cards[cardId]!.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_hosted_program" as const,
-                cardId,
-              },
-            },
-          })),
-          {
-            id: "decline",
-            label: "Decline",
-            effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
-          },
-        ],
-        logLine: `${source.title} — may install 1 hosted program.`,
+        options: hosted.map((cardId) => ({
+          id: cardId,
+          label: installLabel(state, cardId, fromHost(sourceId)),
+          effect: fx.do({ kind: "install_hosted_program", cardId }),
+        })),
+        logLine: `${source.title} — install 1 hosted program.`,
       });
       return { ok: true };
     }
 
     case "install_hosted_program": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
+      const card = state.cards[action.cardId];
       if (
-        !card ||
-        card.type !== "program" ||
-        !(source.hostedCardIds ?? []).includes(cardId)
+        card?.type !== "program" ||
+        !(source.hostedCardIds ?? []).includes(action.cardId)
       ) {
-        log(state, `install_hosted_program — invalid hosted program.`);
+        log(state, `${source.title} — that program is not hosted here.`);
         return { ok: true };
       }
-      const need = memoryNeededToInstall(state, cardId);
-      if (usedMemory(state) + need > memoryLimit(state)) {
-        log(state, `install_hosted_program — insufficient MU.`);
-        return { ok: true };
-      }
-      const cost = Math.max(0, card.installCost ?? 0);
-      if (state.runner.credits < cost) {
-        log(state, `install_hosted_program — insufficient credits (${cost}¢).`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, cost);
-      unhostCard(state, card.id);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      state.runner.installed.push(cardId);
-      noteVirusProgramInstalled(state, cardId);
-      noteProgramOrHardwareInstalled(state, cardId);
-      log(state, `Install hosted ${card.title} for ${cost}¢.`);
-      fireOnInstall(state, cardId);
-      return { ok: true };
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, fromHost(sourceId)),
+      );
     }
 
     case "may_install_one_hosted_card": {
-      const hosted = (source.hostedCardIds ?? []).filter((id) => {
-        const t = state.cards[id]?.type;
-        return t === "program" || t === "hardware";
-      });
-      if (hosted.length === 0) {
-        log(state, `${source.title} — no hosted program/hardware to install.`);
-        return { ok: true };
-      }
+      // Paule's Café: "1[credit]: Install 1 hosted card. The first card you
+      // install this way during each of your turns costs 1[credit] less to
+      // install for each unique connection resource you have installed."
       const discountFlag = Boolean(
         action.firstThisTurnDiscountPerUniqueConnection,
       );
+      const spec = (): RunnerEffectInstall => ({
+        ...fromHost(sourceId),
+        discount: discountFlag ? paulesCafeDiscount(state) : 0,
+      });
+      const hosted = (source.hostedCardIds ?? []).filter((id) => {
+        const t = state.cards[id]?.type;
+        return (
+          (t === "program" || t === "hardware") &&
+          runnerEffectCanInstall(state, id, spec())
+        );
+      });
+      if (hosted.length === 0) {
+        log(state, `${source.title} — no hosted card can be installed.`);
+        return { ok: true };
+      }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: [
-          ...hosted.map((cardId) => ({
-            id: cardId,
-            label: `Install ${state.cards[cardId]!.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "install_hosted_card" as const,
-                cardId,
-                ...(discountFlag
-                  ? { firstThisTurnDiscountPerUniqueConnection: true }
-                  : {}),
-              },
+        options: hosted.map((cardId) => ({
+          id: cardId,
+          label: installLabel(state, cardId, spec()),
+          effect: {
+            op: "do" as const,
+            action: {
+              kind: "install_hosted_card" as const,
+              cardId,
+              ...(discountFlag
+                ? { firstThisTurnDiscountPerUniqueConnection: true }
+                : {}),
             },
-          })),
-          {
-            id: "decline",
-            label: "Decline",
-            effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
           },
-        ],
-        logLine: `${source.title} — may install 1 hosted card.`,
+        })),
+        logLine: `${source.title} — install 1 hosted card.`,
       });
       return { ok: true };
     }
 
     case "install_hosted_card": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
+      const card = state.cards[action.cardId];
       if (
-        !card ||
-        (card.type !== "program" && card.type !== "hardware") ||
-        !(source.hostedCardIds ?? []).includes(cardId)
+        (card?.type !== "program" && card?.type !== "hardware") ||
+        !(source.hostedCardIds ?? []).includes(action.cardId)
       ) {
-        log(state, `install_hosted_card — invalid hosted card.`);
+        log(state, `${source.title} — that card is not hosted here.`);
         return { ok: true };
       }
-      if (card.type === "program") {
-        const need = memoryNeededToInstall(state, cardId);
-        if (usedMemory(state) + need > memoryLimit(state)) {
-          log(state, `install_hosted_card — insufficient MU.`);
-          return { ok: true };
-        }
-      }
-      let cost = Math.max(0, card.installCost ?? 0);
+      const discount = action.firstThisTurnDiscountPerUniqueConnection
+        ? paulesCafeDiscount(state)
+        : 0;
+      const usesDiscount =
+        Boolean(action.firstThisTurnDiscountPerUniqueConnection) &&
+        state.activeSide === "runner" &&
+        !state.turn.paulesCafeInstallUsedThisTurn;
+      const installed = evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          ...fromHost(sourceId),
+          ...(discount ? { discount } : {}),
+        }),
+      );
+      // The first card installed this way this turn used the discount. The
+      // install may still wait in the play area for the Runner to trash
+      // programs for memory (CR 8.5.6c); it counts once it got that far.
       if (
-        action.firstThisTurnDiscountPerUniqueConnection &&
-        !state.turn.paulesCafeInstallUsedThisTurn
+        usesDiscount &&
+        (state.runner.installed.includes(action.cardId) ||
+          isBeingInstalled(state, action.cardId))
       ) {
-        const uniqueConnections = state.runner.installed.filter((id) => {
-          const c = state.cards[id];
-          return (
-            Boolean(c?.unique) && (c?.subtypes ?? []).includes("connection")
-          );
-        }).length;
-        cost = Math.max(0, cost - uniqueConnections);
         state.turn.paulesCafeInstallUsedThisTurn = true;
       }
-      if (state.runner.credits < cost) {
-        log(state, `install_hosted_card — insufficient credits (${cost}¢).`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, cost);
-      unhostCard(state, card.id);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      state.runner.installed.push(cardId);
-      noteVirusProgramInstalled(state, cardId);
-      noteProgramOrHardwareInstalled(state, cardId);
-      log(state, `Install hosted ${card.title} for ${cost}¢.`);
-      fireOnInstall(state, cardId);
-      return { ok: true };
+      return installed;
     }
 
     case "install_program_from_stack_or_heap_free": {
@@ -497,11 +425,18 @@ export function applyRunnerInstallFromOtherZonesKinds(
     }
 
     case "install_set_aside_program": {
-      return installSetAsideProgramPaying(
-        state,
-        action.cardId,
-        action.discount,
-        sourceId,
+      // Spark of Inspiration: "You may install that program, paying 10
+      // less. Shuffle the remaining cards into your stack." The rest are
+      // shuffled in whether or not the install goes ahead.
+      const shuffle = fx.shuffleRunnerSetAsideIntoStack();
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(
+          action.cardId,
+          { from: "set-aside", discount: Math.max(0, action.discount) },
+          shuffle,
+          shuffle,
+        ),
       );
     }
 
@@ -514,43 +449,34 @@ export function applyRunnerInstallFromOtherZonesKinds(
         }),
       );
 
-    case "install_stack_card": {
-      return installStackCardPaying(
-        state,
-        action.cardId,
-        action.discount,
-        sourceId,
+    case "install_stack_card":
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          from: "stack",
+          discount: Math.max(0, action.discount),
+        }),
       );
-    }
 
     case "install_hosted_card_ignore_costs": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
+      // Personal Workshop: "When there are no power counters left on a
+      // hosted card, install it, ignoring all costs." If it cannot be
+      // installed it stays hosted (CR 1.2.3, 8.5.14).
+      const card = state.cards[action.cardId];
       if (
-        !card ||
-        (card.type !== "program" && card.type !== "hardware") ||
-        !(source.hostedCardIds ?? []).includes(cardId)
+        (card?.type !== "program" && card?.type !== "hardware") ||
+        !(source.hostedCardIds ?? []).includes(action.cardId)
       ) {
-        log(state, `install_hosted_card_ignore_costs — invalid hosted card.`);
+        log(state, `${source.title} — that card is not hosted here.`);
         return { ok: true };
       }
-      if (card.type === "program") {
-        const need = memoryNeededToInstall(state, cardId);
-        if (usedMemory(state) + need > memoryLimit(state)) {
-          log(state, `install_hosted_card_ignore_costs — insufficient MU.`);
-          return { ok: true };
-        }
-      }
-      unhostCard(state, card.id);
-      card.powerCounters = undefined;
-      card.zone = "runner:installed";
-      card.faceup = true;
-      state.runner.installed.push(cardId);
-      noteVirusProgramInstalled(state, cardId);
-      noteProgramOrHardwareInstalled(state, cardId);
-      log(state, `Install hosted ${card.title} ignoring all costs.`);
-      fireOnInstall(state, cardId);
-      return { ok: true };
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          ...fromHost(sourceId),
+          ignoreCosts: "all",
+        }),
+      );
     }
 
     case "install_up_to_from_heap_facedown": {
@@ -619,7 +545,18 @@ export function applyRunnerInstallFromOtherZonesKinds(
       );
 
     case "install_wizard_chest": {
-      return installSetAsideIgnoringCosts(state, action.cardId, sourceId);
+      // "Install it, ignoring all costs", then the rest of the set-aside
+      // cards are shuffled into the stack.
+      const shuffle = fx.shuffleRunnerSetAsideIntoStack();
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(
+          action.cardId,
+          { from: "set-aside", ignoreCosts: "all" },
+          shuffle,
+          shuffle,
+        ),
+      );
     }
 
     case "install_heap_paying_click": {
@@ -665,12 +602,12 @@ export function applyRunnerInstallFromOtherZonesKinds(
         return { ok: true };
       }
       const installable = matches.filter((id) =>
-        canInstallSetAsideIgnoringCosts(state, id),
+        runnerEffectCanInstall(state, id, WIZARD_CHEST),
       );
       const options: Array<{ id: string; label: string; effect: Effect }> = [
         ...installable.map((id) => ({
           id: `wizard-install:${id}`,
-          label: `Install ${state.cards[id]!.title} ignoring all costs`,
+          label: installLabel(state, id, WIZARD_CHEST),
           effect: {
             op: "do" as const,
             action: {
@@ -733,8 +670,12 @@ export function applyRunnerInstallFromOtherZonesKinds(
       );
 
     case "install_supplier_turn_begin": {
-      const host = state.cards[sourceId];
-      const hosted = host?.hostedCardIds ?? [];
+      // The Supplier: "When your turn begins, you may install a hosted card,
+      // lowering the install cost by 2."
+      const spec: RunnerEffectInstall = { ...fromHost(sourceId), discount: 2 };
+      const hosted = (source.hostedCardIds ?? []).filter((id) =>
+        runnerEffectCanInstall(state, id, spec),
+      );
       if (hosted.length === 0) return { ok: true };
       openPendingChoose(state, {
         sourceId,
@@ -747,7 +688,7 @@ export function applyRunnerInstallFromOtherZonesKinds(
           },
           ...hosted.map((id) => ({
             id: `install:${id}`,
-            label: `Install ${state.cards[id]!.title} (-2¢)`,
+            label: installLabel(state, id, spec),
             effect: fx.do({ kind: "install_supplier_hosted", cardId: id }),
           })),
         ],
@@ -755,45 +696,17 @@ export function applyRunnerInstallFromOtherZonesKinds(
       return { ok: true };
     }
     case "install_supplier_hosted": {
-      const cardId = (action as { cardId: string }).cardId;
-      const card = state.cards[cardId];
-      const host = state.cards[sourceId];
-      if (!card || !host?.hostedCardIds?.includes(cardId)) return { ok: true };
-      const cost = Math.max(0, (card.installCost ?? 0) - 2);
-      if (!canPayCost(state, "runner", { credits: cost })) {
-        return { ok: false, error: "Cannot pay install cost.", cites: [] };
-      }
-      payCost(state, "runner", { credits: cost }, "supplier-install", card);
-      unhostCard(state, card.id);
-      state.runner.installed.push(cardId);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      recomputeRunnerLink(state);
-      log(state, `The Supplier — install ${card.title} for ${cost}¢.`);
-      return { ok: true };
-    }
-
-    case "install_crypt_resolve": {
-      const cardId = (action as { cardId: string }).cardId;
-      const card = state.cards[cardId];
-      if (!card) return { ok: true };
-      const cost = card.installCost ?? 0;
-      if (state.runner.credits < cost) {
-        log(
-          state,
-          `Crypt — cannot pay ${cost}¢ to install ${card.title}; shuffle.`,
-        );
-        shuffleInPlace(state, state.runner.deck);
+      if (!(source.hostedCardIds ?? []).includes(action.cardId)) {
+        log(state, `${source.title} — that card is not hosted here.`);
         return { ok: true };
       }
-      subtractRunnerCreditPool(state, cost);
-      state.runner.deck = state.runner.deck.filter((id) => id !== cardId);
-      state.runner.installed.push(cardId);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      shuffleInPlace(state, state.runner.deck);
-      log(state, `Crypt — install ${card.title} for ${cost}¢; shuffle stack.`);
-      return { ok: true };
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(action.cardId, {
+          ...fromHost(sourceId),
+          discount: 2,
+        }),
+      );
     }
 
     case "install_top_n_of_stack_facedown": {
@@ -811,27 +724,6 @@ export function applyRunnerInstallFromOtherZonesKinds(
         if (!installed.ok) return installed;
         if (!state.runner.installed.includes(id)) break;
       }
-      return { ok: true };
-    }
-
-    case "install_from_stack": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || !state.runner.deck.includes(cardId)) {
-        log(state, `Artist Colony — card not in stack.`);
-        return { ok: true };
-      }
-      state.runner.deck = state.runner.deck.filter((id) => id !== cardId);
-      // Shuffle remaining stack.
-      for (let i = state.runner.deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random(state) * (i + 1));
-        const tmp = state.runner.deck[i]!;
-        state.runner.deck[i] = state.runner.deck[j]!;
-        state.runner.deck[j] = tmp;
-      }
-      state.runner.installed.push(cardId);
-      card.zone = "runner:installed";
-      log(state, `Artist Colony — install ${card.title} from stack.`);
       return { ok: true };
     }
 
@@ -882,11 +774,18 @@ export function applyRunnerInstallFromOtherZonesKinds(
       );
 
     case "install_customized_secretary_hosted_program": {
+      // Customized Secretary: "[click]: Install a hosted program, paying all
+      // install costs."
       const hosted = (source?.hostedCardIds ?? []).filter(
-        (id) => state.cards[id]?.type === "program",
+        (id) =>
+          state.cards[id]?.type === "program" &&
+          runnerEffectCanInstall(state, id, fromHost(sourceId)),
       );
       if (hosted.length === 0) {
-        log(state, `Customized Secretary — no hosted program.`);
+        log(
+          state,
+          `Customized Secretary — no hosted program can be installed.`,
+        );
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -894,7 +793,7 @@ export function applyRunnerInstallFromOtherZonesKinds(
         chooser: "runner",
         options: hosted.map((cardId) => ({
           id: `install:${cardId}`,
-          label: `Install ${state.cards[cardId]!.title}`,
+          label: installLabel(state, cardId, fromHost(sourceId)),
           effect: fx.do({ kind: "install_hosted_program", cardId }),
         })),
       });
@@ -921,20 +820,19 @@ export function applyRunnerInstallFromOtherZonesKindsWhenSourceExists(
   switch (action.kind) {
     case "install_hosted": {
       // Street Peddler: "Install 1 card hosted on Street Peddler, lowering
-      // its install cost by 1." The hosted cards are facedown, so the Corp
-      // sees how many there are but not which can be installed: the Runner
-      // is always asked, and how many options there are is hidden, as is a
-      // count in the log (CR 10.2.2a).
+      // its install cost by 1." Its [trash] cost set the hosted cards aside,
+      // still hosted for this ability (CR 9.5.5). They are facedown, so the
+      // Corp sees how many there are but not which can be installed: the
+      // Runner is always asked, and how many options there are is hidden, as
+      // is a count in the log (CR 10.2.2a).
       const discount = action.discount ?? 1;
-      const hosted = (source.hostedCardIds ?? []).filter((id) => {
-        const card = state.cards[id];
-        return (
-          (card?.type === "program" ||
-            card?.type === "hardware" ||
-            card?.type === "resource") &&
-          state.runner.credits >= Math.max(0, card.installCost - discount)
-        );
-      });
+      const hosted = (source.hostedCardIds ?? []).filter((id) =>
+        runnerEffectCanInstall(
+          state,
+          id,
+          peddlerSpec(state, id, sourceId, discount),
+        ),
+      );
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -942,7 +840,11 @@ export function applyRunnerInstallFromOtherZonesKindsWhenSourceExists(
           hosted.length > 0
             ? hosted.map((cardId) => ({
                 id: `peddler:${cardId}`,
-                label: `Install ${state.cards[cardId]!.title} (−${discount}¢)`,
+                label: installLabel(
+                  state,
+                  cardId,
+                  peddlerSpec(state, cardId, sourceId, discount),
+                ),
                 effect: {
                   op: "do" as const,
                   action: {
@@ -957,7 +859,11 @@ export function applyRunnerInstallFromOtherZonesKindsWhenSourceExists(
                   // No hosted card can be installed (CR 8.5.14).
                   id: "peddler:none",
                   label: "Install nothing: no hosted card can be installed",
-                  effect: fx.gainCredits("runner", 0),
+                  effect: fx.do({
+                    kind: "install_street_peddler_hosted_card",
+                    cardId: "",
+                    discount,
+                  }),
                 },
               ],
         optionCountHidden: true,
@@ -969,36 +875,61 @@ export function applyRunnerInstallFromOtherZonesKindsWhenSourceExists(
 
     case "install_street_peddler_hosted_card": {
       const cardId = action.cardId;
-      const discount = action.discount ?? 1;
-      const card = state.cards[cardId];
-      if (
-        !card ||
-        !(source.hostedCardIds ?? []).includes(cardId) ||
-        (card.type !== "program" &&
-          card.type !== "hardware" &&
-          card.type !== "resource")
-      ) {
-        log(state, `Street Peddler — invalid hosted card.`);
+      if (!cardId || !(source.hostedCardIds ?? []).includes(cardId)) {
+        log(state, `${source.title} — the Runner installs nothing.`);
         return { ok: true };
       }
-      const cost = Math.max(0, (card.installCost ?? 0) - discount);
-      if (state.runner.credits < cost) {
-        log(state, `Street Peddler — insufficient credits (${cost}¢).`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, cost);
-      state.runner.setAside = (state.runner.setAside ?? []).filter(
-        (id) => id !== cardId,
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(
+          cardId,
+          peddlerSpec(state, cardId, sourceId, action.discount ?? 1),
+        ),
       );
-      unhostCard(state, card.id);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      state.runner.installed.push(cardId);
-      log(state, `Street Peddler — install ${card.title} for ${cost}¢.`);
-      fireOnInstall(state, cardId);
-      return { ok: true };
     }
     default:
       return null;
   }
+}
+
+/** "Ignoring all costs" from the set-aside cards (Wizard's Chest class). */
+const WIZARD_CHEST: RunnerEffectInstall = {
+  from: "set-aside",
+  ignoreCosts: "all",
+};
+
+/** A card hosted on `hostId`, installed from there (CR 8.5.16a). */
+function fromHost(hostId: string): RunnerEffectInstall {
+  return { from: "hosted", hostedOn: hostId };
+}
+
+/**
+ * Street Peddler's card: set aside by the [trash] cost (CR 9.5.5), or still
+ * on Street Peddler when the ability resolves without it.
+ */
+function peddlerSpec(
+  state: GameState,
+  cardId: string,
+  hostId: string,
+  discount: number,
+): RunnerEffectInstall {
+  const setAside = state.cards[cardId]?.zone === "runner:set-aside";
+  return {
+    ...(setAside ? { from: "set-aside" as const } : fromHost(hostId)),
+    discount: Math.max(0, discount),
+  };
+}
+
+/**
+ * Paule's Café: 1 less per unique connection resource installed, for the
+ * first card installed this way during each of the Runner's turns.
+ */
+function paulesCafeDiscount(state: GameState): number {
+  // "during each of your turns" (CR 1.2.1): not on the Corp's turn.
+  if (state.activeSide !== "runner") return 0;
+  if (state.turn.paulesCafeInstallUsedThisTurn) return 0;
+  return state.runner.installed.filter((id) => {
+    const c = state.cards[id];
+    return Boolean(c?.unique) && (c?.subtypes ?? []).includes("connection");
+  }).length;
 }

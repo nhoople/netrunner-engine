@@ -64,6 +64,8 @@ export type InstallRunnerCard = Extract<
 export interface RunnerEffectInstall {
   /** The zone the card is installed from. */
   from: RunnerInstallSource;
+  /** The host of a card installed from `hosted`. */
+  hostedOn?: string;
   /** "Paying N less" (CR 8.5.11); negative for "paying N more". */
   discount?: number;
   /** "Ignoring the install cost", or "ignoring all costs" (CR 1.16.5). */
@@ -88,6 +90,7 @@ function runnerEffectInstallOptions(
   const discount = spec.discount ?? 0;
   return {
     source: spec.from,
+    ...(spec.hostedOn ? { hostedOn: spec.hostedOn } : {}),
     costMode:
       spec.ignoreCosts === "all"
         ? "ignore_all"
@@ -272,6 +275,7 @@ function destinationLabel(
 function specOf(action: InstallRunnerCard): RunnerEffectInstall {
   return {
     from: action.from,
+    ...(action.hostedOn ? { hostedOn: action.hostedOn } : {}),
     ...(action.discount ? { discount: action.discount } : {}),
     ...(action.ignoreCosts ? { ignoreCosts: action.ignoreCosts } : {}),
     ...(action.facedown ? { facedown: true } : {}),
@@ -327,12 +331,18 @@ function needsPatchwork(
  * not named, nor is the reason, which would describe it (CR 10.2.2a, 8.7.2c).
  */
 function notInstalled(
-  state: GameState,
+  ctx: EffectCtx,
   action: InstallRunnerCard,
   why: string,
 ): EvalResult {
+  const { state } = ctx;
   returnFromPlayArea(state, action.cardId);
-  const hidden = action.facedown || action.from === "stack";
+  // Back where it was: a card the Corp could not see there stays unnamed.
+  const hidden =
+    action.facedown ||
+    action.from === "stack" ||
+    ((action.from === "set-aside" || action.from === "hosted") &&
+      !state.cards[action.cardId]?.faceup);
   const title = state.cards[action.cardId]?.title ?? "The card";
   log(
     state,
@@ -340,7 +350,9 @@ function notInstalled(
       ? `A card is not installed (CR ${CR.installInvalidDestination.number}).`
       : `${title} is not installed: ${why} (CR ${CR.installInvalidDestination.number}).`,
   );
-  return { ok: true };
+  // "If you do not, add it to your grip" (Mutual Favor); "if able;
+  // otherwise, trash it" (Eureka!, CR 1.2.3).
+  return action.otherwise ? evalEffect(ctx, action.otherwise) : { ok: true };
 }
 
 /** The programs picked to trash leave the install over the memory limit. */
@@ -390,7 +402,7 @@ export function applyInstallRunnerCard(
           )
         : null;
       return notInstalled(
-        state,
+        ctx,
         action,
         refusal && !refusal.ok ? refusal.error : "no destination can be used",
       );
@@ -468,7 +480,7 @@ export function applyInstallRunnerCard(
           )
         : null);
     if (!fewest) {
-      return notInstalled(state, action, "no programs can make room for it");
+      return notInstalled(ctx, action, "no programs can make room for it");
     }
     const candidates = runnerInstallTrashCandidates(state, cardId, destination);
     placeInPlayArea(state, cardId, faceup);
@@ -560,7 +572,7 @@ export function applyInstallRunnerCard(
       action.patchworkGripCardId,
       cardId,
     );
-    if (!used.ok) return notInstalled(state, action, used.error);
+    if (!used.ok) return notInstalled(ctx, action, used.error);
     patchworkDiscount = used.discount;
   }
   state.turn.patchworkPendingDiscountThisAction = patchworkDiscount;
@@ -571,7 +583,7 @@ export function applyInstallRunnerCard(
     runnerEffectInstallOptions(spec, action.cardIds ?? [], action.installCostX),
   );
   state.turn.patchworkPendingDiscountThisAction = 0;
-  if (!result.ok) return notInstalled(state, action, result.error);
+  if (!result.ok) return notInstalled(ctx, action, result.error);
   // The lingering effect applies to the object the install put into play
   // (CR 1.12.1, 9.1.6).
   if (action.returnToStackAtTurnEnd) card.bounceToStackAtTurnEnd = true;

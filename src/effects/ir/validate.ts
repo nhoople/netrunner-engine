@@ -367,14 +367,6 @@ export function validateEffectTree(
           return `${path}.action.mayCharge: must be boolean when present`;
         }
       }
-      if (action.kind === "install_grip_card") {
-        if (typeof action.cardId !== "string") {
-          return `${path}.action.cardId: required string`;
-        }
-        if (typeof action.discount !== "number" || action.discount < 0) {
-          return `${path}.action.discount: must be a non-negative number`;
-        }
-      }
       if (action.kind === "may_charge_card") {
         if (typeof action.cardId !== "string") {
           return `${path}.action.cardId: required string`;

@@ -734,7 +734,9 @@ describe("CR examples, chapter 8", () => {
       cardId: "ac-1",
       abilityId: "artist-colony-search",
     });
-    expect(s.pendingChoice).toBeNull();
+    // Sure Gamble is not offered; the Runner may only find nothing.
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["find-nothing"]);
+    s = must(s, { type: "choose_option", optionId: "find-nothing" });
     expect(s.runner.deck).toContain("sg-1");
     expect(s.runner.installed).not.toContain("sg-1");
     expect(s.runner.scoreArea).not.toContain("ag-1");
