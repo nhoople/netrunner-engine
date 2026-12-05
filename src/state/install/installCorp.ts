@@ -809,7 +809,10 @@ function planInstall(
       ),
     );
   }
-  const trashFirst = [...new Set([...like.must, ...named])];
+  // In the order the Corp named them, then any it did not name that must
+  // go. Archives is not ordered (CR 4.4.2), so putting the cards that must
+  // go first would show which kind of card is installed (CR 10.2.2a).
+  const trashFirst = [...new Set([...named, ...like.must])];
 
   // Step 8.5.16d's cost, known before the trash: ice trashed first is not
   // counted (CR 8.5.6b).

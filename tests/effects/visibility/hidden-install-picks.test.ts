@@ -361,6 +361,30 @@ describe("3. trashing before installing a hidden card does not show its type (CR
     }
   });
 
+  it("the cards trashed first go to Archives in the order the Corp picked them, so Archives looks the same for a hidden asset and a hidden upgrade (CR 10.2.2a, 4.4.2)", () => {
+    const root: Array<[string, string, boolean]> = [
+      ["pad-campaign", "pad-1", false],
+      ["manta-grid", "mg-1", true],
+    ];
+    // The Corp picks Manta Grid first, then PAD Campaign, which the asset
+    // must trash anyway.
+    const steps = [
+      "install-dest-trash:remote-1",
+      "choose-card:mg-1",
+      "choose-card:pad-1",
+    ];
+    const asset = overRoot("launch-campaign", root, steps);
+    const upgrade = overRoot("ash-2x3zb9cy", root, steps);
+    // What anyone sees of Archives: open cards by id, facedown ones as such.
+    const archives = (s: GameState) =>
+      s.corp.discardPile.map((id) => (s.cards[id]?.faceup ? id : "facedown"));
+    expect(archives(asset.state)).toEqual(archives(upgrade.state));
+    expect(archives(asset.state).slice(-2)).toEqual(["mg-1", "facedown"]);
+    expect(getPublicView(asset.state, "runner").opponent).toEqual(
+      getPublicView(upgrade.state, "runner").opponent,
+    );
+  });
+
   it("the Runner sees the same choices for a hidden region and a hidden upgrade that is not one, going where a facedown region sits (CR 10.2.2a, 8.5.6a)", () => {
     const root: Array<[string, string, boolean]> = [
       ["mumbad-city-grid", "reg-1", false],

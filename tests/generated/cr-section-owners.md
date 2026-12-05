@@ -85,7 +85,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.1 | General | reference |  | 47 | 56 | 17 |
 | 4.2 | Deck | area 13 |  | 1 | 1 | 1 |
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 0 | 0 |
-| 4.4 | Discard Pile | area 1 |  | 52 | 38 | 15 |
+| 4.4 | Discard Pile | area 1 |  | 53 | 39 | 16 |
 | 4.5 | Score Area | area 11 |  | 0 | 1 | 1 |
 | 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 70 | 57 | 28 |
 | 4.7 | Bank | reference |  | 0 | 0 | 0 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 39 | 13 |
 | 9.12 | Other Rules and Terminology | standardization |  | 178 | 185 | 72 |
 | 10.1 | General | reference |  | 18 | 16 | 9 |
-| 10.2 | Information | area 4 |  | 134 | 225 | 42 |
+| 10.2 | Information | area 4 |  | 135 | 226 | 42 |
 | 10.3 | Checkpoints | fidelity |  | 248 | 170 | 32 |
 | 10.4 | Damage | area 9 |  | 33 | 17 | 10 |
 | 10.5 | Tags | area 15 |  | 20 | 2 | 2 |
