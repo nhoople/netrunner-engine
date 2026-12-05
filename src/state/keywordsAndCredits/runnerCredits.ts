@@ -619,10 +619,10 @@ function runnerCardsForHostedSpend(
   for (const id of state.runner.discardPile) ids.add(id);
   const out: CardInstance[] = [];
   for (const id of ids) {
-    if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card) continue;
     if (!(card.hostedCreditsSpendFor ?? []).includes(purpose)) continue;
+    if (abilitiesSuppressed(state, id)) continue;
     if (
       purpose === "install" &&
       card.hostedCreditsSpendForInstallSubtypes?.length
@@ -673,8 +673,8 @@ function hostedInstallSpendCards(
     if (
       card.side === "corp" &&
       card.rezzed &&
-      !abilitiesSuppressed(state, card.id) &&
-      (card.hostedCreditsSpendFor ?? []).includes("install")
+      (card.hostedCreditsSpendFor ?? []).includes("install") &&
+      !abilitiesSuppressed(state, card.id)
     ) {
       out.push(card);
     }

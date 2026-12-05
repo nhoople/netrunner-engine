@@ -946,6 +946,177 @@ function added(now: string[], before: string[]): string[] {
 }
 
 // ---------------------------------------------------------------------------
+// Fields inside a declared object
+
+/**
+ * Fields a card sets inside a declared object, such as `breaker.pumpCredits`,
+ * that no site in src/ (outside src/debug/) reads. The inventory above lists
+ * only top-level fields, so a value one level down could sit unread: sweep
+ * S3d recorded Torch and Garrote as matching while nothing read their
+ * `breaker.pumpCredits` and `pumpStrength`, so neither could pump (FX-pump,
+ * engine #976). A read is found the same way as above: a property access,
+ * element access or destructuring that resolves to the member.
+ */
+function unreadDeclaredObjectFields(): { set: string[]; unread: string[] } {
+  const program = createProgram();
+  const checker = program.getTypeChecker();
+  const sf = (path: string): ts.SourceFile => {
+    const found = program.getSourceFile(join(ROOT, path));
+    if (!found) throw new Error(`${path} missing from program`);
+    return found;
+  };
+  const cardDef = findInterface(sf("src/cards/cardDef.ts"), "CardDef");
+  const instanceParts = (
+    [
+      ["src/state/types/card.ts", "CardInstance"],
+      ["src/state/types/cardHooks.ts", "CardTriggerHooks"],
+      ["src/state/types/cardCosts.ts", "CardCostsAndRequirements"],
+    ] as const
+  ).map(([path, name]) => findInterface(sf(path), name));
+  const topMembers = [
+    ...cardDef.members,
+    ...instanceParts.flatMap((i) => [...i.members]),
+  ];
+
+  // Each member of a card field's object type, owned by the field (or the
+  // fields, when two share one type).
+  const owners = new Map<ts.Declaration, string>();
+  // Each field's object shape: its sorted member names and their types.
+  const shapes = new Map<string, string>();
+  for (const m of topMembers) {
+    const field = memberName(m);
+    if (!field || !ts.isPropertySignature(m)) continue;
+    const type = checker.getNonNullableType(checker.getTypeAtLocation(m));
+    if (checker.isArrayType(type)) continue;
+    const props = checker.getPropertiesOfType(type);
+    if (props.length > 0 && !shapes.has(field)) {
+      shapes.set(
+        field,
+        props
+          .map(
+            (p) =>
+              `${p.name}:${checker.typeToString(checker.getTypeOfSymbol(p))}`,
+          )
+          .sort()
+          .join(","),
+      );
+    }
+    for (const p of checker.getPropertiesOfType(type)) {
+      for (const d of p.declarations ?? []) {
+        if (d.getSourceFile().isDeclarationFile) continue;
+        const had = owners.get(d);
+        owners.set(d, had ? `${had}|${field}` : field);
+      }
+    }
+  }
+  const cardKeys = new Set<string>();
+  for (const m of topMembers) {
+    const n = memberName(m);
+    if (n) cardKeys.add(n);
+  }
+  // The loader's copy from CardDef to CardInstance is the mapping, not a read.
+  const skip = new Set<ts.Node>([
+    findFunction(
+      sf("src/cards/instantiateCard.ts"),
+      "instantiateCardWithEmptyFields",
+    ),
+    findFunction(sf("src/cards/instantiateCard.ts"), "instantiateCard"),
+    findFunction(
+      sf("src/cards/copyOptionalCardFields.ts"),
+      "copyOptionalCardFields",
+    ),
+    findFunction(sf("src/cards/load.ts"), "applyCardDef"),
+  ]);
+  const read = new Set<string>();
+  // Members read by name: TypeScript merges two object types of the same
+  // shape, so a read through `hq ? card.a : card.b` resolves to `a`'s
+  // member only. A field counts as read when a member of its name, in any
+  // card field's object type of the same shape, is read.
+  const readByShape = new Set<string>();
+  const shapeOf = (owner: string): string =>
+    shapes.get(owner) ?? `field:${owner}`;
+  for (const r of collectReads(
+    program,
+    owners,
+    cardKeys,
+    fxBuilderKinds(sf("src/effects/ir/fx.ts")),
+    skip,
+  )) {
+    for (const owner of r.owner.split("|")) {
+      read.add(`${owner}.${r.field}`);
+      readByShape.add(`${shapeOf(owner)}.${r.field}`);
+    }
+  }
+
+  // What the cards set: a declaration's object value, or an object field.
+  const set = new Set<string>();
+  const isObject = (v: unknown): v is Record<string, unknown> =>
+    typeof v === "object" && v !== null && !Array.isArray(v);
+  for (const raw of rawCards().values()) {
+    const abilities = Array.isArray(raw.abilities) ? raw.abilities : [];
+    for (const a of abilities as Array<Record<string, unknown>>) {
+      const decl = a?.declaration as
+        { field?: unknown; value?: unknown } | undefined;
+      if (typeof decl?.field !== "string" || !isObject(decl.value)) continue;
+      for (const key of Object.keys(decl.value))
+        set.add(`${decl.field}.${key}`);
+    }
+    for (const [field, value] of Object.entries(raw)) {
+      if (!cardKeys.has(field) || !isObject(value)) continue;
+      for (const key of Object.keys(value)) set.add(`${field}.${key}`);
+    }
+  }
+  return {
+    set: sorted(set),
+    unread: sorted(
+      [...set].filter((f) => {
+        const dot = f.indexOf(".");
+        const owner = f.slice(0, dot);
+        return (
+          !read.has(f) &&
+          !readByShape.has(`${shapeOf(owner)}.${f.slice(dot + 1)}`)
+        );
+      }),
+    ),
+  };
+}
+
+/**
+ * Declared-object fields no site reads today (TL-leftovers-2), with the
+ * cards that set them. The card does not do what the value says (CR 1.2.1):
+ * Overseer Matrix's offer is a fixed "Pay 1¢", and the engine's influence
+ * count compares a number with the `{ threshold }` object the cards set.
+ * Area 10 (card flags and declarations) reads or removes each. The list
+ * only shrinks: delete an entry once a site reads it.
+ */
+const UNREAD_DECLARED_OBJECT_FIELDS: string[] = [
+  // archives-interface
+  "archivesAccessMayRfgInstead.oncePerArchivesBreach",
+  // endless-hunger
+  "breaker.breakCostTrashInstalled",
+  // overseer-matrix
+  "mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot.credits",
+  // overseer-matrix
+  "mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot.tags",
+  // engolo, laamb
+  "onEncounterMayPayCreditsGrantIceSubtype.oncePerTurn",
+  // heliamphora
+  "onWouldAccessArchivesHostInstead.oncePerArchivesBreach",
+  // prey
+  "runEvent.onPassIceMayTrashEqualStrengthToTrashIce",
+  // kasi-string
+  "scoreWhenPowerGte.agendaPoints",
+  // pad-factory
+  "zeroInfluenceIfCardCopiesGte.cardId",
+  // pad-factory
+  "zeroInfluenceIfCardCopiesGte.threshold",
+  // consulting-visit, executive-search-firm, heritage-committee, ibrahim-salem and 4 more
+  "zeroInfluenceIfNonAllianceFactionCardsGte.faction",
+  // consulting-visit, executive-search-firm, heritage-committee, ibrahim-salem and 4 more
+  "zeroInfluenceIfNonAllianceFactionCardsGte.threshold",
+];
+
+// ---------------------------------------------------------------------------
 
 describe("card flag inventory (CR audit tool 1.10)", () => {
   let inv: Inventory;
@@ -976,6 +1147,17 @@ describe("card flag inventory (CR audit tool 1.10)", () => {
 
   it("is deterministic", () => {
     expect(serialize(buildInventory())).toBe(serialize(inv));
+  }, 300_000);
+
+  it("every field a card sets inside a declared object is read in src/, as Torch's breaker.pumpCredits was not (sweep S3d, FX-pump; CR 1.2.1)", () => {
+    const { set, unread } = unreadDeclaredObjectFields();
+    // The check sees the fields FX-pump made the engine read.
+    expect(set).toContain("breaker.pumpCredits");
+    expect(set).toContain("breaker.pumpStrength");
+    expect(
+      unread,
+      "a card sets this field inside a declared object and no site in src/ reads it, so the card does not do what it prints. Read it where the ability resolves, or remove it from the card data",
+    ).toEqual(UNREAD_DECLARED_OBJECT_FIELDS);
   }, 300_000);
 
   const expectNoGrowth = (): void => {

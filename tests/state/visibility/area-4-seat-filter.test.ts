@@ -193,6 +193,36 @@ describe("the run in each seat's view (CR 7.1.2, 4.1.5)", () => {
   });
 });
 
+describe("an HQ card the Runner accessed, waiting to be installed (CR 7.3.1a, 8.5.16a)", () => {
+  it("Poétrï installs an HQ card the Runner accessed this breach: while it waits in the play area it is open to the Runner, not to the spectator (CR 7.3.1a, 8.5.16a, 10.2.2a, 10.2.3a)", () => {
+    let s = accessFromHq(hqBreach(), "hq-a");
+    const accessed = s.run!.accessingCardId!;
+    s = must(s, { type: "finish_access" });
+    expect(s.corp.hand).toContain(accessed);
+    setIdentity(s, "corp", "poetri-luxury-brands-all-the-rage");
+    // Poétrï's "Whenever an agenda is stolen, you may install 1 non-agenda
+    // card from HQ", resolved during the breach.
+    const r = evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      { op: "do", action: { kind: "may_install_from_hq_paying_costs" } },
+    );
+    expect(r.ok).toBe(true);
+    s = must(s, { type: "choose_option", optionId: `choose-card:${accessed}` });
+    // The card waits in the play area while the Corp declares where it goes.
+    expect(s.cards[accessed]!.zone).toBe("corp:play-area");
+    expect(s.cardBeingInstalled?.cardId).toBe(accessed);
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(canSeeCard(s, accessed, "runner")).toBe(true);
+    expect(canSeeCard(s, accessed, "spectator")).toBe(false);
+    const title = s.cards[accessed]!.title;
+    const runnerSees = engineIdView(s, "runner").opponent.playArea;
+    const spectatorSees = engineIdView(s, "spectator").self.playArea;
+    expect(runnerSees.find((c) => c.id === accessed)?.title).toBe(title);
+    expect(spectatorSees.map((c) => c.title)).not.toContain(title);
+    expect(seen(s, "spectator")).not.toContain(title);
+  });
+});
+
 describe("ids a viewer may not hold (CR 4.1.5, 10.2.2a)", () => {
   it("a hidden card's id is taken out of values, longer strings and object keys", () => {
     const secret = new Set(["c_secret", "corp-hedge"]);

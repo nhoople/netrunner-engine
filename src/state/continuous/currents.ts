@@ -141,7 +141,7 @@ export function firstBasicRunCostRefusal(state: GameState): string | null {
 }
 
 /** Active currents on both sides (a current is in either play area). */
-function allActiveCurrentIds(state: GameState): string[] {
+export function allActiveCurrentIds(state: GameState): string[] {
   return [...activeCorpCurrentIds(state), ...activeRunnerCurrentIds(state)];
 }
 
@@ -151,8 +151,11 @@ function allActiveCurrentIds(state: GameState): string[] {
  * ability ignores it completely (CR 9.1.9, 9.1.9a). The blanking stops when
  * the current is trashed (CR 3.5.1b).
  */
-export function currentsBlankingRunnerIdentity(state: GameState): string[] {
-  return allActiveCurrentIds(state).filter(
+export function currentsBlankingRunnerIdentity(
+  state: GameState,
+  currents: readonly string[] = allActiveCurrentIds(state),
+): string[] {
+  return currents.filter(
     (id) => state.cards[id]?.blankRunnerIdentityPrintedAbilities,
   );
 }
@@ -162,8 +165,11 @@ export function currentsBlankingRunnerIdentity(state: GameState): string[] {
  * Returns the active currents with that ability (CR 9.1.9, 9.1.9a). The
  * blanking stops when the current is trashed (CR 3.7.1b).
  */
-export function currentsBlankingCorpIdentity(state: GameState): string[] {
-  return allActiveCurrentIds(state).filter(
+export function currentsBlankingCorpIdentity(
+  state: GameState,
+  currents: readonly string[] = allActiveCurrentIds(state),
+): string[] {
+  return currents.filter(
     (id) => state.cards[id]?.blankCorpIdentityPrintedAbilities,
   );
 }

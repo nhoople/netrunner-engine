@@ -7,7 +7,10 @@
  * possible. CR 5.5.4c: cards discarded to hand size are chosen by the
  * discarding player and discarded simultaneously.
  */
-import { openCardName } from "../../state/visibility/seatVisibility.js";
+import {
+  canSeeCard,
+  openCardName,
+} from "../../state/visibility/seatVisibility.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { shuffleInPlace } from "../../state/rng.js";
@@ -60,7 +63,11 @@ export function openToOpponent(state: GameState, cardId: string): boolean {
   }
   if (card.zone.startsWith("server:")) return Boolean(card.rezzed);
   if (card.zone === "runner:installed") return card.faceup !== false;
-  return false;
+  // Anywhere else (hosted, set aside, a score area, the play area, a hand
+  // or deck), the other player sees what a spectator sees: a faceup,
+  // revealed or removed-from-game card is open to both players
+  // (CR 10.2.3a, 10.2.3b).
+  return canSeeCard(state, cardId, "spectator");
 }
 
 /**

@@ -657,6 +657,56 @@ describe("Stack and search installs go through the install procedure (6c)", () =
     }
   });
 
+  it("a spectator sees the same search whether the stack or grip holds a card to install or not: World Tree, Crypt, Artist Colony, Emergent Creativity, Kabonesa Wu and Muse (CR 8.7.2e, 10.2.2a, 10.2.3a)", () => {
+    const cases: Array<[string, string, Parameters<typeof useKind>[2]]> = [
+      [
+        "world-tree",
+        "runner:heap",
+        { kind: "search_stack_type_install", cardType: "program", discount: 3 },
+      ],
+      ["crypt", "runner:heap", { kind: "search_crypt_install" }],
+      ["artist-colony", "runner:heap", { kind: "search_stack_install" }],
+      [
+        "emergent-creativity",
+        "runner:heap",
+        { kind: "search_emergent_install", discount: 0 },
+      ],
+      ["kabonesa", "", { kind: "search_kabonesa_install" }],
+      ["muse", "runner:installed", { kind: "search_zone", zone: "grip" }],
+    ];
+    for (const [defId, zone, action] of cases) {
+      const seen: unknown[] = [];
+      for (const withCard of [false, true]) {
+        const s = emptyStackTurn(5);
+        let source = s.runner.identityId;
+        if (zone === "runner:installed") {
+          installRunner(s, defId, "src-1");
+          source = "src-1";
+        } else if (zone) {
+          putCard(s, defId, zone as "runner:heap", { id: "src-1" });
+          source = "src-1";
+        }
+        if (defId === "muse") {
+          putCard(s, withCard ? "corroder" : "sure-gamble", "runner:grip", {
+            id: "g-1",
+          });
+        } else if (withCard) {
+          toStack(s, "corroder", "cr-1");
+        }
+        useKind(s, source, action);
+        expect(s.pendingChoice?.chooser, defId).toBe("runner");
+        const spectator = engineIdView(s, "spectator");
+        expect(JSON.stringify(spectator), defId).not.toContain("Corroder");
+        seen.push(spectator.pendingChoice);
+        // The spectator sees the options the Corp sees (CR 10.2.3a).
+        const labels = (viewer: "corp" | "spectator") =>
+          engineIdView(s, viewer).pendingChoice?.options.map((o) => o.label);
+        expect(labels("spectator"), defId).toEqual(labels("corp"));
+      }
+      expect(seen[1], defId).toEqual(seen[0]);
+    }
+  });
+
   it('Muse: a grip search offers the programs it can install and no "Find nothing"; with none it offers only "Find nothing", and the Corp sees the same (CR 8.7.2e, 10.2.2a)', () => {
     const seen: unknown[] = [];
     for (const grip of [true, false]) {

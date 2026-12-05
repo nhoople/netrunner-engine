@@ -85,11 +85,22 @@ function choose(s: GameState, optionId: string): GameState {
   return r.state;
 }
 
-/** What the Runner and a spectator see of the open choice. */
-const othersSee = (s: GameState) => ({
-  runner: getPublicView(s, "runner").pendingChoice,
-  spectator: getPublicView(s, "spectator").pendingChoice,
-});
+/**
+ * What the Runner and a spectator see of the open choice, and of the Corp's
+ * play area, where the card waits while the Corp chooses (CR 8.5.16a). A
+ * spectator's view is built from the Corp's side, so its play area is
+ * `self`.
+ */
+const othersSee = (s: GameState) => {
+  const runner = getPublicView(s, "runner");
+  const spectator = getPublicView(s, "spectator");
+  return {
+    runner: runner.pendingChoice,
+    spectator: spectator.pendingChoice,
+    runnerSeesPlayArea: runner.opponent.playArea,
+    spectatorSeesPlayArea: spectator.self.playArea,
+  };
+};
 
 const corpOptionIds = (s: GameState) =>
   (s.pendingChoice?.options ?? []).map((o) => o.id);

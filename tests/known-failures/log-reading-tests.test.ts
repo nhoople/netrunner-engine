@@ -20,6 +20,7 @@ const LOG_OWN_TESTS = new Set([
   "tests/api/log-switch.test.ts",
   "tests/fixtures/log-access-sample.ts",
   "tests/playout/log-off-and-lean-cards.test.ts",
+  "tests/state/visibility/new-remote-log-line.test.ts",
 ]);
 
 /** The list's size when TL-events wrote it (2026-12-02). It may only fall. */

@@ -10,6 +10,7 @@ import {
 } from "./lingeringEffects.js";
 import type { GameState } from "../types/game.js";
 import {
+  allActiveCurrentIds,
   currentsBlankingCorpIdentity,
   currentsBlankingRunnerIdentity,
 } from "./currents.js";
@@ -119,14 +120,15 @@ export function collectBlankingEffects(state: GameState): BlankingEffect[] {
 
   // Cerebral Static / Employee Strike: an active current makes an identity
   // lose its printed abilities (CR 9.1.9a) until the current is trashed.
-  for (const id of currentsBlankingRunnerIdentity(state)) {
+  const currents = allActiveCurrentIds(state);
+  for (const id of currentsBlankingRunnerIdentity(state, currents)) {
     effects.push({
       id: `current-blank-runner-id:${id}`,
       sourceId: id,
       targetIds: [state.runner.identityId],
     });
   }
-  for (const id of currentsBlankingCorpIdentity(state)) {
+  for (const id of currentsBlankingCorpIdentity(state, currents)) {
     effects.push({
       id: `current-blank-corp-id:${id}`,
       sourceId: id,
