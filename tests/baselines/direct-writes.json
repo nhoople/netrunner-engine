@@ -119,11 +119,6 @@
     "src/effects/install/corpInstallFromArchivesAndRdKinds.ts": {
       "deck": 3
     },
-    "src/effects/install/corpInstallFromHqKinds.ts": {
-      "deck": 2,
-      "installed": 1,
-      "zone": 1
-    },
     "src/effects/install/runnerInstallFromOtherZonesKinds.ts": {
       "deck": 1
     },
@@ -258,11 +253,11 @@
       "deck": 4,
       "discardPile": 2,
       "hand": 2,
-      "installed": 2,
+      "installed": 1,
       "removedFromGame": 1,
       "rezzed": 1,
       "scoreArea": 1,
-      "zone": 6
+      "zone": 5
     },
     "src/state/damageAndPrevention/damage.ts": {
       "deck": 1

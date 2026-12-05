@@ -37,6 +37,13 @@ export interface PendingAbilityInstance {
    * later become inactive (CR 1.8.3a).
    */
   sourceActiveInPlay?: boolean;
+  /**
+   * The other player and spectators may not learn of this instance, even
+   * once its source leaves a hidden zone: the Shard question, whose source
+   * may be a hidden grip card standing in for a Shard (CR 10.2.2a,
+   * 10.2.2b).
+   */
+  sourceHiddenFromOpponent?: boolean;
   /** Resolver payload until the ability is fully on Effect IR hooks. */
   payload?: PendingAbilityPayload;
 }

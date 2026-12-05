@@ -3261,6 +3261,9 @@ describe("midnight-sun", () => {
           type: "choose_option",
           optionId: "stack-install:prog-1",
         });
+        // The Runner may first trash Hyperbaric, an installed program
+        // (CR 8.5.6c); they trash none.
+        s = must(s, { type: "choose_option", optionId: "choose-cards-done" });
         expect(s.runner.installed).toContain("prog-1");
         expect(s.runner.deck).not.toContain("prog-1");
         expect(s.cards["prog-1"]!.zone).toBe("runner:installed");

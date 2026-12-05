@@ -6,7 +6,12 @@
  * makes as it is installed are recorded here.
  */
 import { log } from "../state/setupAndEnd/createGame.js";
-import { installRunnerCard } from "../state/install/installRunner.js";
+import {
+  installRunnerCard,
+  resumeRunnerInstall,
+} from "../state/install/installRunner.js";
+import { evalEffect } from "../effects/eval.js";
+import { afterBasicAction } from "../timing/machine.js";
 import type {
   ApplyResult,
   InstallDestination,
@@ -27,6 +32,38 @@ export function installRunner(
   return installRunnerCard(state, cardId, destination, {
     trashFirstIds: options.trashFirstIds,
   });
+}
+
+/**
+ * Go on with a Runner install paused at step 8.5.16c once the interrupt
+ * window of a program it trashed has closed (CR 8.5.16c, 9.2.9), then
+ * what follows it: the rest of the ability that installs it, or the end
+ * of the basic action (CR 5.2.2a). Does nothing while the window is open
+ * or no install waits. Called before any other paused instruction goes
+ * on, since the install came first.
+ */
+export function resumePausedRunnerInstall(state: GameState): void {
+  const paused = state.pausedRunnerInstall;
+  if (!paused || state.pendingTrashPrevent) return;
+  const result = resumeRunnerInstall(state);
+  if (!result || state.pausedRunnerInstall) return;
+  const ctx = { state, sourceId: paused.sourceId ?? paused.cardId };
+  if (!result.ok) {
+    log(state, `The install could not be completed: ${result.error}`);
+    if (paused.otherwise) evalEffect(ctx, paused.otherwise);
+  } else {
+    // The lingering effect applies to the object installed (CR 1.12.1).
+    const card = state.cards[paused.cardId];
+    if (paused.returnToStackAtTurnEnd && card) {
+      card.bounceToStackAtTurnEnd = true;
+    }
+    if (paused.then) evalEffect(ctx, paused.then);
+  }
+  if (!paused.basicAction) return;
+  // X for the install cost is still to choose: that choice ends the action.
+  if (state.pendingChoice && state.deferAfterBasicAction) return;
+  state.deferAfterBasicAction = false;
+  afterBasicAction(state);
 }
 
 /** The server named when a choose-on-install card such as Diwan is installed. */

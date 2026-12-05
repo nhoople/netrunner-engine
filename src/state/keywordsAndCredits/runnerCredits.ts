@@ -711,6 +711,9 @@ export function creditsAvailableForInstall(
   for (const card of hostedInstallSpendCards(state, side, forCard)) {
     total += card.hostedCredits ?? 0;
   }
+  // Cezve-class: recurring credits spendable on anything during a run on a
+  // central server pay for installs then too (CR 1.10.5a, Cezve ruling 1).
+  if (side === "runner") total += recurringCreditsForCentralRun(state);
   // Cyberfeeder-class: recurring ¢ usable to install virus programs.
   if (
     side === "runner" &&
@@ -838,6 +841,8 @@ export function spendCreditsForInstall(
     }
   }
   if (side === "runner") {
+    // Cezve-class recurring credits, during a run on a central (CR 1.10.5a).
+    left = takeFromCentralRunRecurring(state, left);
     // The pool is spent like any other cost, so Order of Sol sees it empty (CR 1.10).
     subtractRunnerCreditPool(state, left);
   } else {

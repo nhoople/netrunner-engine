@@ -71,6 +71,7 @@ import {
 import { acceptPendingExpose } from "../state/visibility/expose.js";
 import {
   acceptPendingInstalledTrash,
+  mandatoryTrashInterruptPending,
   triggerPendingTrashInterrupt,
 } from "../state/hostingAndTrash/trashPrevent.js";
 import { acceptPendingEndTheRun } from "../state/run/endTheRun.js";
@@ -118,7 +119,7 @@ import {
   installTrashPick,
   trashStepHidden,
 } from "../effects/install/corpInstallTrashFirst.js";
-import { installRunner } from "./installRunner.js";
+import { installRunner, resumePausedRunnerInstall } from "./installRunner.js";
 import {
   runnerInstallNeedsRoom,
   runnerInstallTrashCandidates,
@@ -779,10 +780,16 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   if (next.pendingTrashPrevent) {
     // Dummy Box-class: paid interrupt may open a grip-trash choice; allow it
     // while the installed-trash interrupt is still open (CR 1.2.1).
+    // An install paused at step 8.5.16c goes on first, then any other
+    // paused instruction (CR 8.5.16c, 9.2.9).
+    const afterWindow = (s: GameState) => {
+      resumePausedRunnerInstall(s);
+      resumePendingEffectContinuation(s);
+    };
     if (action.type === "choose_option" && next.pendingChoice) {
       const chosen = chooseOption(next, action.optionId);
       if (!chosen.ok) return chosen;
-      if (!next.pendingTrashPrevent) resumePendingEffectContinuation(next);
+      if (!next.pendingTrashPrevent) afterWindow(next);
       return chosen;
     }
     if (action.type === "use_paid_ability") {
@@ -794,20 +801,27 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       );
       if (!paid.ok) return paid;
       if (next.pendingTrashPrevent) return ok(next);
-      resumePendingEffectContinuation(next);
+      afterWindow(next);
       return ok(next);
     }
     if (action.type === "trigger_pending_trash_interrupt") {
       const triggered = triggerPendingTrashInterrupt(next, action.cardId);
       if (!triggered.ok) return fail(triggered.error, triggered.cites);
-      resumePendingEffectContinuation(next);
+      afterWindow(next);
       return ok(next);
     }
     if (action.type === "accept_installed_trash") {
+      // A mandatory interrupt still relevant must resolve before the
+      // player passes (CR 9.2.9f), as Harbinger's does.
+      if (mandatoryTrashInterruptPending(next)) {
+        return fail("A mandatory interrupt on this trash must resolve first.", [
+          CR.interruptMandatoryBeforePass,
+        ]);
+      }
       acceptPendingInstalledTrash(next, (s, id, by) =>
         trashCard(s, id, { by }),
       );
-      resumePendingEffectContinuation(next);
+      afterWindow(next);
       return ok(next);
     }
     return fail("Pending installed trash — prevent or accept.", [CR.trashing]);
@@ -1322,6 +1336,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (!result.ok) return result;
       if (next.activeSide === "corp") {
         noteCorpActionType(result.state, "basic_install");
+      }
+      // A trash at step 8.5.16c opened an interrupt window: the action
+      // ends once the install goes on and finishes (CR 8.5.16c, 5.2.2a).
+      if (result.state.pausedRunnerInstall) {
+        result.state.pausedRunnerInstall.basicAction = true;
+        return result;
       }
       // Install-cost X / MU trash open a choice before the card is installed;
       // finish the basic action after that choice resolves.

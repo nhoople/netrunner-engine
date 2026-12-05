@@ -976,9 +976,12 @@ describe("CR examples, chapter 6", () => {
     const ash = instantiateCard("ash-2x3zb9cy", "ash-1", "server:hq:root");
     ash.rezzed = true;
     ash.faceup = true;
-    const siphon = instantiateCard("account-siphon", "sip-1", "runner:heap");
+    // The default board marks a grip program rezzed (CR 8.1.4f).
+    for (const card of Object.values(s.cards)) {
+      if (card.side === "runner") card.rezzed = false;
+    }
+    putCard(s, "account-siphon", "runner:heap", { id: "sip-1" });
     s.cards["ash-1"] = ash;
-    s.cards["sip-1"] = siphon;
     s.servers.hq.root = ["ash-1"];
     s.servers.hq.ice = [];
     s.runner.link = 0;
@@ -1002,10 +1005,23 @@ describe("CR examples, chapter 6", () => {
     };
     enterStep(s, "run.success");
     autoWalk(s);
+    // Account Siphon's "if successful" ability is pending with the Runner's
+    // other successful-run abilities, here a Shard's stand-in from the
+    // grip, and the Runner orders them (CR 6.7.4, 9.2.8d): Siphon first.
+    const order = s.pendingChoice?.options.find(
+      (option) => option.label === "Account Siphon",
+    );
+    expect(order).toBeDefined();
+    const ordered = applyAction(s, {
+      type: "choose_option",
+      optionId: order!.id,
+    });
+    if (!ordered.ok) throw new Error(ordered.error);
+    const after = ordered.state;
     // Ash's trace has finished when Account Siphon's choice opens.
-    expect(s.trace ?? null).toBeNull();
+    expect(after.trace ?? null).toBeNull();
     expect(
-      s.pendingChoice?.options.some((option) =>
+      after.pendingChoice?.options.some((option) =>
         option.id.startsWith("siphon:"),
       ),
     ).toBe(true);

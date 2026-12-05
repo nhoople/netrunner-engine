@@ -25,7 +25,6 @@ import {
   installRunnerCard,
   runnerInstallCostToPay,
   runnerInstallDestinations,
-  runnerInstallNeedsRoom,
   runnerInstallRefusal,
   runnerInstallTrashCandidates,
   runnerInstallTrashSet,
@@ -286,10 +285,11 @@ function specOf(action: InstallRunnerCard): RunnerEffectInstall {
 }
 
 /**
- * Patchwork is needed to pay for the install: it is refused for its cost
- * and goes ahead with Patchwork's discount (CR 8.5.11, 8.5.16d).
+ * Patchwork can be used on the install: the install goes ahead with its
+ * discount (CR 8.5.11, 8.5.16d). Patchwork's "you may" is the Runner's
+ * whether or not they could pay without it (CR 9.6.9).
  */
-function needsPatchwork(
+function patchworkUse(
   state: GameState,
   action: InstallRunnerCard,
   destination: InstallDestination,
@@ -302,27 +302,17 @@ function needsPatchwork(
     action.cardIds ?? [],
     action.installCostX,
   );
-  const refusal = runnerInstallRefusal(
-    state,
-    action.cardId,
-    destination,
-    options,
-  );
   if (
-    !refusal ||
-    refusal.ok ||
-    !refusal.cites.some((c) => c.number === CR.installCost.number)
+    runnerInstallRefusal(
+      state,
+      action.cardId,
+      destination,
+      withPatchwork(options, patchwork.amount),
+    )
   ) {
     return null;
   }
-  return runnerInstallRefusal(
-    state,
-    action.cardId,
-    destination,
-    withPatchwork(options, patchwork.amount),
-  )
-    ? null
-    : patchwork;
+  return patchwork;
 }
 
 /**
@@ -440,9 +430,11 @@ export function applyInstallRunnerCard(
   }
   const destination = toDestination(action.onto);
 
-  // Step 8.5.16c: the programs trashed first (CR 8.5.6c, 3.9.3b). A pick
-  // that leaves the program over the memory limit is asked again: the
-  // Runner must trash enough (CR 3.9.3b).
+  // Step 8.5.16c: the programs trashed first (CR 8.5.6c, 3.9.3b): "may
+  // first trash any number", so the Runner is asked whenever a program is
+  // installed and another is installed, with "none" allowed when it fits.
+  // A pick that leaves the program over the memory limit is asked again:
+  // the Runner must trash enough (CR 3.9.3b).
   if (
     action.cardIds !== undefined &&
     card.type === "program" &&
@@ -459,7 +451,7 @@ export function applyInstallRunnerCard(
     action.cardIds === undefined &&
     card.type === "program" &&
     !action.facedown &&
-    runnerInstallNeedsRoom(state, cardId, destination)
+    runnerInstallTrashCandidates(state, cardId, destination).length > 0
   ) {
     const patchwork = patchworkFor(state, cardId, spec);
     const fewest =
@@ -532,33 +524,45 @@ export function applyInstallRunnerCard(
     return { ok: true };
   }
 
-  // Step 8.5.16d: Patchwork, when the cost cannot be paid without it. The
-  // grip cards it may trash are hidden from the Corp unless the grip is
-  // revealed (CR 10.2.2a, 10.2.3b).
+  // Step 8.5.16d: Patchwork, whenever it can be used: "you may trash 1
+  // card from your grip", needed or not, and the Runner may decline it. The grip cards it may trash are
+  // hidden from the Corp unless the grip is revealed (CR 10.2.2a, 10.2.3b).
+  // "" records that the Runner does not use it.
   if (action.patchworkGripCardId === undefined) {
-    const patchwork = needsPatchwork(state, action, destination, spec);
+    const patchwork = patchworkUse(state, action, destination, spec);
     if (patchwork) {
       placeInPlayArea(state, cardId, faceup);
+      const resume = {
+        ...action,
+        onto: action.onto,
+        cardIds: action.cardIds ?? [],
+      };
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
         // A revealed grip is open (CR 10.2.3b).
         hiddenFromOpponent: !gripRevealed(state),
-        options: state.runner.hand
-          .filter((id) => id !== cardId)
-          .map((id) => ({
-            id: `patchwork-grip:${id}`,
-            label: `Trash ${state.cards[id]?.title ?? id} from the grip (${patchwork.amount}¢ less)`,
+        // Declined when it is needed, the install is refused (CR 1.16.4b).
+        options: [
+          {
+            id: "patchwork-decline",
+            label: `Do not use ${state.cards[patchwork.id]?.title ?? "Patchwork"}`,
             effect: {
               op: "do" as const,
-              action: {
-                ...action,
-                onto: action.onto,
-                cardIds: action.cardIds ?? [],
-                patchworkGripCardId: id,
-              },
+              action: { ...resume, patchworkGripCardId: "" },
             },
-          })),
+          },
+          ...state.runner.hand
+            .filter((id) => id !== cardId)
+            .map((id) => ({
+              id: `patchwork-grip:${id}`,
+              label: `Trash ${state.cards[id]?.title ?? id} from the grip (${patchwork.amount}¢ less)`,
+              effect: {
+                op: "do" as const,
+                action: { ...resume, patchworkGripCardId: id },
+              },
+            })),
+        ],
         prompt: `${state.cards[patchwork.id]?.title ?? "Patchwork"}: trash a card from your grip to install ${card.title} paying ${patchwork.amount}¢ less.`,
         logLine: `${state.cards[patchwork.id]?.title ?? "Patchwork"} — the Runner trashes a card from the grip to pay for ${card.title}.`,
       });
@@ -584,6 +588,21 @@ export function applyInstallRunnerCard(
   );
   state.turn.patchworkPendingDiscountThisAction = 0;
   if (!result.ok) return notInstalled(ctx, action, result.error);
+  // Paused at step 8.5.16c for a trash's interrupt window: what follows
+  // the install waits with it (CR 8.5.16c, 9.2.9).
+  const paused = state.pausedRunnerInstall;
+  if (paused?.cardId === cardId) {
+    state.pausedRunnerInstall = {
+      ...paused,
+      sourceId,
+      ...(action.then ? { then: action.then } : {}),
+      ...(action.otherwise ? { otherwise: action.otherwise } : {}),
+      ...(action.returnToStackAtTurnEnd
+        ? { returnToStackAtTurnEnd: true }
+        : {}),
+    };
+    return { ok: true };
+  }
   // The lingering effect applies to the object the install put into play
   // (CR 1.12.1, 9.1.6).
   if (action.returnToStackAtTurnEnd) card.bounceToStackAtTurnEnd = true;

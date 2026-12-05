@@ -581,12 +581,9 @@ export function applyHostKinds(
         state,
         `${source.title} hosts ${card.title} with ${card.powerCounters} power (install cost).`,
       );
-      if ((card.powerCounters ?? 0) <= 0) {
-        return applyPrimitive(ctx, {
-          kind: "install_hosted_card_ignore_costs",
-          cardId: action.cardId,
-        });
-      }
+      // A card with no install cost has no power counters: Personal
+      // Workshop's static condition installs it at the next checkpoint
+      // (CR 9.6.7a).
       return { ok: true };
     }
 

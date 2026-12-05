@@ -165,12 +165,13 @@ describe("Runner installs from the stack (6c)", () => {
     expect(s.pendingChoice?.options[0]?.label).toBe("Install Corroder for 0¢");
     s = pick(s, "stack-install:cr-1");
     expect(optionIds(s)).toEqual([
+      "patchwork-decline",
       "patchwork-grip:sg-1",
       "patchwork-grip:em-1",
     ]);
     expect(shownToOthers(s)).toEqual([
-      ["Hidden", "Hidden"],
-      ["Hidden", "Hidden"],
+      ["Hidden", "Hidden", "Hidden"],
+      ["Hidden", "Hidden", "Hidden"],
     ]);
     s = pick(s, "patchwork-grip:em-1");
     expect(s.runner.installed).toContain("cr-1");
@@ -255,29 +256,43 @@ describe("Runner installs of hosted cards (6c)", () => {
     expect(s.runner.credits).toBe(0);
   });
 
-  it("Personal Workshop: the hosted card with no power counters left is installed ignoring all costs (CR 8.5.16, 1.12.1)", () => {
-    const s = emptyStackTurn(0);
+  it("Personal Workshop: the hosted card with no power counters left is installed ignoring all costs at the next checkpoint (CR 9.6.7, 8.5.16, 1.12.1)", () => {
+    let s = emptyStackTurn(1);
     installRunner(s, "personal-workshop", "pw-1");
     const hosted = hostNew(s, "femme-fatale", "pw-1", { id: "ff-1" });
     hosted.powerCounters = 1;
-    useKind(s, "pw-1", {
-      kind: "remove_power_from_hosted_card_install_at_zero_ignore_costs",
+    s = must(s, {
+      type: "use_paid_ability",
+      cardId: "pw-1",
+      abilityId: "personal-workshop-remove",
     });
+    s = drive(s, atRunnerAction);
     expect(s.runner.installed).toContain("ff-1");
+    expect(s.runner.credits).toBe(0);
     expect(s.cards["ff-1"]?.powerCounters ?? 0).toBe(0);
     expect(s.cards["pw-1"]?.hostedCardIds ?? []).not.toContain("ff-1");
   });
 
-  it("Personal Workshop: a hosted program the Runner has no MU for stays hosted (CR 1.2.3, 8.5.14)", () => {
-    const s = emptyStackTurn(0);
+  it("Personal Workshop: a hosted program the Runner has no MU for stays hosted, and the condition does not fire again while nothing changes (CR 9.6.7d, 8.5.14)", () => {
+    let s = emptyStackTurn(1);
     noMemory(s);
     installRunner(s, "personal-workshop", "pw-1");
     const hosted = hostNew(s, "gordian-blade", "pw-1", { id: "gb-1" });
     hosted.powerCounters = 1;
-    useKind(s, "pw-1", {
-      kind: "remove_power_from_hosted_card_install_at_zero_ignore_costs",
+    s = must(s, {
+      type: "use_paid_ability",
+      cardId: "pw-1",
+      abilityId: "personal-workshop-remove",
     });
+    s = drive(s, atRunnerAction);
     expect(s.cards["gb-1"]?.zone).toBe("hosted:pw-1");
+    // Reaching the action window at all shows the condition did not fire
+    // over and over; nothing of Personal Workshop's is left pending.
+    expect(
+      s.pendingAbilities.filter(
+        (p) => p.sourceId === "pw-1" && p.status === "pending",
+      ),
+    ).toHaveLength(0);
   });
 
   it("Personal Workshop hosts a card from the grip without installing it, faceup, with power counters equal to its install cost (CR 1.13.2a)", () => {
@@ -371,6 +386,15 @@ describe("Runner installs of hosted cards (6c)", () => {
         host,
       ).toBe(false);
       s = pick(s, "c-1");
+      // Customized Secretary is itself an installed program: the Runner
+      // may first trash it (CR 8.5.6c), and trashes none.
+      if (host === "customized-secretary") {
+        expect(optionIds(s), host).toEqual([
+          "choose-card:host-1",
+          "choose-cards-done",
+        ]);
+        s = pick(s, "choose-cards-done");
+      }
       expect(s.runner.installed, host).toContain("c-1");
       expect(s.runner.credits, host).toBe(0);
     }

@@ -61,7 +61,7 @@ import {
   noteProgramOrHardwareInstalled,
 } from "./programHardwareInstall.js";
 import {
-  azJobConnectionOrHardwareInstallDiscount,
+  firstJobConnectionOrHardwareDiscount,
   noteJobConnectionOrHardwareInstalled,
 } from "./firstInstallDiscount.js";
 import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
@@ -75,7 +75,7 @@ import {
 } from "../turnAndActions/turn.js";
 import type { ApplyResult, InstallDestination } from "../types/actions.js";
 import type { CardInstance } from "../types/card.js";
-import type { GameState } from "../types/game.js";
+import type { GameState, PausedRunnerInstall } from "../types/game.js";
 import type { RuleCite } from "../types/restrictions.js";
 import type { ZoneId } from "../types/shared.js";
 import { CR } from "../../timing/labels.js";
@@ -265,15 +265,19 @@ function hostSlotsLeft(host: CardInstance): boolean {
 /**
  * Why `host`, an installed Runner card, cannot take `card` as an install
  * destination, or null when it can (CR 1.13.6a). Its text says which cards
- * and how many it can host; a host whose text is blank hosts nothing.
+ * and how many it can host; a host whose text is blank hosts nothing. When
+ * an ability names the host (Muse: "install it on this program"), the host
+ * needs no hosting text of its own (CR 1.2.1), but the limits it prints
+ * still apply (CR 1.13.6a).
  */
 function runnerHostRefusal(
   state: GameState,
   host: CardInstance,
   card: CardInstance,
+  namedByAbility = false,
 ): string | null {
   if (host.id === card.id) return `${card.title} cannot host itself.`;
-  if (abilitiesSuppressed(state, host.id)) {
+  if (!namedByAbility && abilitiesSuppressed(state, host.id)) {
     return `${host.title} has no ability that lets it host cards.`;
   }
   const limited = hostLimitReason(state, host, card);
@@ -345,7 +349,7 @@ function runnerHostRefusal(
     }
     return null;
   }
-  return `${host.title} cannot host ${card.title}.`;
+  return namedByAbility ? null : `${host.title} cannot host ${card.title}.`;
 }
 
 /**
@@ -396,8 +400,8 @@ export function runnerInstallCost(
     0,
     card.installCost + resolveRunnerInstallCostDelta(state, card.id),
   );
-  const azDisc = azJobConnectionOrHardwareInstallDiscount(state, card);
-  if (azDisc > 0) cost = Math.max(0, cost - azDisc);
+  const firstDisc = firstJobConnectionOrHardwareDiscount(state, card);
+  if (firstDisc > 0) cost = Math.max(0, cost - firstDisc);
   if (state.turn.patchworkPendingDiscountThisAction > 0) {
     cost = Math.max(0, cost - state.turn.patchworkPendingDiscountThisAction);
   }
@@ -705,11 +709,12 @@ function planInstall(
           CR.hostViaInstall,
         ]);
       }
-      const refused = options.hostNamedByAbility
-        ? host.id === card.id
-          ? `${card.title} cannot host itself.`
-          : null
-        : runnerHostRefusal(state, host, card);
+      const refused = runnerHostRefusal(
+        state,
+        host,
+        card,
+        options.hostNamedByAbility,
+      );
       if (refused) return refuse(refused, [CR.hostViaInstall]);
       hostId = host.id;
       break;
@@ -737,17 +742,42 @@ function planInstall(
   return { ok: true, plan: { card, hostId, trashFirst } };
 }
 
-/** The Runner trashes the programs named at step 8.5.16c (CR 8.5.6c). */
-function trashFirstPrograms(state: GameState, ids: readonly string[]): void {
-  for (const id of ids) {
+/**
+ * The Runner trashes the programs named at step 8.5.16c (CR 8.5.6c). A
+ * trash that opens an interrupt window (Harbinger, a prevention) stops
+ * here: the programs not yet trashed are returned, and the install waits
+ * for the window (CR 9.2.9). Null once every one is trashed.
+ */
+function trashFirstPrograms(
+  state: GameState,
+  ids: readonly string[],
+): string[] | null {
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i]!;
     if (!state.runner.installed.includes(id)) continue;
     const title = state.cards[id]?.title ?? id;
-    trashCard(state, id, { by: "runner", cause: "rule" });
+    const windowWasOpen = Boolean(state.pendingTrashPrevent);
     log(
       state,
       `Trash ${title} before installing (CR ${CR.installTrashProgramsForMemory.number}).`,
     );
+    trashCard(state, id, { by: "runner", cause: "rule" });
+    if (!windowWasOpen && state.pendingTrashPrevent) return ids.slice(i + 1);
   }
+  return null;
+}
+
+/**
+ * The trashes at step 8.5.16c on a copy, as if each went ahead, for the
+ * checks that read the game after them (CR 1.16.1): an interrupt that
+ * stops one is answered later, in the real install.
+ */
+function trashedOnCopy(state: GameState, ids: readonly string[]): GameState {
+  const trial = cloneState(state);
+  trial.suppressTrashPrevent = true;
+  trashFirstPrograms(trial, ids);
+  trial.suppressTrashPrevent = false;
+  return trial;
 }
 
 /**
@@ -793,8 +823,7 @@ export function runnerInstallRefusal(
   if (plan.trashFirst.length === 0) {
     return refusalAfterTrash(state, plan.card, destination, options);
   }
-  const trial = cloneState(state);
-  trashFirstPrograms(trial, plan.trashFirst);
+  const trial = trashedOnCopy(state, plan.trashFirst);
   return refusalAfterTrash(trial, plan.card, destination, options);
 }
 
@@ -829,8 +858,7 @@ function installSteps(
   // checked on a copy with the programs trashed: nothing is trashed for an
   // install that cannot happen (CR 1.16.1).
   if (trashFirst.length > 0) {
-    const trial = cloneState(state);
-    trashFirstPrograms(trial, trashFirst);
+    const trial = trashedOnCopy(state, trashFirst);
     const refusedLater = refusalAfterTrash(trial, card, destination, options);
     if (refusedLater) return refusedLater;
   } else {
@@ -845,8 +873,41 @@ function installSteps(
       CR.installPlayArea,
     ]);
   }
-  // Step 8.5.16c.
-  trashFirstPrograms(state, trashFirst);
+  return fromTrashStep(state, card, hostId, destination, options, trashFirst);
+}
+
+/**
+ * Step 8.5.16c onward. A trash whose interrupt window opens pauses the
+ * install, with the card waiting in the play area, until the window
+ * closes (CR 8.5.16c, 9.2.9): `resumeRunnerInstall` goes on from here.
+ */
+function fromTrashStep(
+  state: GameState,
+  card: CardInstance,
+  hostId: string | null,
+  destination: InstallDestination,
+  options: RunnerInstallOptions,
+  trashFirst: readonly string[],
+): ApplyResult {
+  const left = trashFirstPrograms(state, trashFirst);
+  if (left) {
+    const rest: RunnerInstallOptions = { ...options };
+    delete rest.trashFirstIds;
+    state.pausedRunnerInstall = {
+      cardId: card.id,
+      destination,
+      hostId,
+      options: rest,
+      trashLeft: left,
+      patchworkDiscount: state.turn.patchworkPendingDiscountThisAction,
+    };
+    log(
+      state,
+      `Installing ${card.title} waits for the trash's interrupts (CR ${CR.installTrashStep.number}).`,
+    );
+    return { ok: true, state };
+  }
+  // A prevented trash can leave the program without room (CR 3.9.3b).
   const refusedNow = refusalAfterTrash(state, card, destination, options);
   if (refusedNow) return refusedNow;
 
@@ -860,6 +921,53 @@ function installSteps(
     return chooseInstallCostX(state, card, destination);
   }
   return finishInstall(state, card, hostId, destination, options);
+}
+
+/**
+ * Go on with the install paused at step 8.5.16c, once the interrupt window
+ * of the program it trashed has closed (CR 8.5.16c, 9.2.9): the rest of
+ * the programs are trashed, then the cost is paid and the card installed.
+ * Null when no install is paused or the window is still open. A refused
+ * install puts the card back (CR 8.5.14); the programs already trashed
+ * stay trashed.
+ */
+export function resumeRunnerInstall(state: GameState): ApplyResult | null {
+  const paused = state.pausedRunnerInstall;
+  if (!paused || state.pendingTrashPrevent) return null;
+  state.pausedRunnerInstall = null;
+  const card = state.cards[paused.cardId];
+  if (!card || !isBeingInstalled(state, card.id)) {
+    return fail("The card being installed is gone.", [CR.installTrashStep]);
+  }
+  state.turn.patchworkPendingDiscountThisAction = paused.patchworkDiscount;
+  try {
+    const result = fromTrashStep(
+      state,
+      card,
+      paused.hostId,
+      paused.destination,
+      paused.options,
+      paused.trashLeft,
+    );
+    if (!result.ok) returnFromPlayArea(state, card.id);
+    // Paused again: what follows the install waits with it.
+    const again = state.pausedRunnerInstall as PausedRunnerInstall | null;
+    if (result.ok && again) {
+      state.pausedRunnerInstall = {
+        ...again,
+        ...(paused.basicAction ? { basicAction: true } : {}),
+        ...(paused.then ? { then: paused.then } : {}),
+        ...(paused.otherwise ? { otherwise: paused.otherwise } : {}),
+        ...(paused.sourceId ? { sourceId: paused.sourceId } : {}),
+        ...(paused.returnToStackAtTurnEnd
+          ? { returnToStackAtTurnEnd: true }
+          : {}),
+      };
+    }
+    return result;
+  } finally {
+    state.turn.patchworkPendingDiscountThisAction = 0;
+  }
 }
 
 /**

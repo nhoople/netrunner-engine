@@ -19,6 +19,7 @@ import type { ServerId } from "../types/servers.js";
 import type { Side } from "../types/shared.js";
 import { CR } from "../../timing/labels.js";
 import { openPendingChoose } from "./pendingChoice.js";
+import { gripInsteadOfBreachCards } from "../access/gripInsteadOfBreach.js";
 import {
   cancelPendingIfSourceInactive,
   closeReactionWindow,
@@ -179,6 +180,23 @@ function sameAbility(
  * is chosen (CR 9.2.8d). Returns true when play pauses for that choice or
  * for something a resolving ability opened; the rest stay pending.
  */
+/**
+ * How the order prompt names a pending instance (CR 9.2.8d). A Shard's
+ * stand-in in the grip is not named by the grip card it stands on: it is
+ * not that card's ability (CR 10.2.2b).
+ */
+function pendingLabel(state: GameState, p: PendingAbilityInstance): string {
+  const title = state.cards[p.sourceId]?.title ?? p.sourceId;
+  if (!p.sourceHiddenFromOpponent) return title;
+  const shard = gripInsteadOfBreachCards(
+    state,
+    state.run?.attackedServerId,
+  ).includes(p.sourceId);
+  return shard
+    ? `${title}: install it instead of breaching`
+    : "No card in the grip to install instead of breaching";
+}
+
 export function resolvePendingInWindowOrder(
   state: GameState,
   pendingIds: readonly string[],
@@ -217,7 +235,7 @@ export function resolvePendingInWindowOrder(
         prompt: `Choose which pending ability to trigger next (CR ${CR.reactionWindowOrder.number}).`,
         options: mine.map((p) => ({
           id: `trigger:${p.id}`,
-          label: state.cards[p.sourceId]?.title ?? p.sourceId,
+          label: pendingLabel(state, p),
           effect: {
             op: "do" as const,
             action: {
@@ -302,6 +320,15 @@ export function resolveStoredOrInlineConditionalInstance(
     }
   }
   completePendingAbility(state, pendingId, "done");
+  if (interruptOpen(state)) return true;
+  // The ability is an instruction: a checkpoint follows it before the next
+  // is chosen (CR 10.3.5), so a server it emptied ceases to exist before
+  // the Runner breaches it (CR 10.3.1h). One that waits on a choice gets
+  // none here: the choice finishes it later. A card's play ability is
+  // step 8.6.7f of the play procedure, which runs its own checkpoints.
+  if (!state.pendingChoice && inst.abilityKey !== "on-play") {
+    checkpointAfterInstruction(state, `pendingAbility.${inst.abilityKey}`);
+  }
   return interruptOpen(state);
 }
 

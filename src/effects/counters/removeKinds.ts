@@ -382,12 +382,8 @@ export function applyRemoveKinds(
       }
       card.powerCounters = (card.powerCounters ?? 0) - 1;
       log(state, `Remove 1 power from ${card.title} → ${card.powerCounters}.`);
-      if ((card.powerCounters ?? 0) <= 0) {
-        return applyPrimitive(ctx, {
-          kind: "install_hosted_card_ignore_costs",
-          cardId: action.cardId,
-        });
-      }
+      // At 0, Personal Workshop's static condition installs it at the next
+      // checkpoint (CR 9.6.7a).
       return { ok: true };
     }
     default:

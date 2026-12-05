@@ -1,4 +1,5 @@
 import {
+  mandatoryTrashInterruptPending,
   trashInterruptRelevantToActor,
   trashInterruptRelevantToCard,
 } from "../state/hostingAndTrash/trashPrevent.js";
@@ -639,6 +640,13 @@ function gateAction(
           ok: false,
           reason: "No pending installed trash.",
           cites: [CR.trashing],
+        };
+      }
+      if (mandatoryTrashInterruptPending(state)) {
+        return {
+          ok: false,
+          reason: "A mandatory interrupt on this trash must resolve first.",
+          cites: [CR.interruptMandatoryBeforePass],
         };
       }
       return { ok: true };

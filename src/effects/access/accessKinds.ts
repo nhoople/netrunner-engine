@@ -1309,6 +1309,14 @@ export function applyAccessKinds(
       if (breachAlreadyReplaced(state, sourceId, "A card in the grip"))
         return { ok: true };
       if (!state.run) return { ok: true };
+      // The ability works from the grip (CR 9.1.8b): a card that left it,
+      // or a stand-in that did, asks nothing, and the question it would
+      // have opened is not shown with a card now open to the Corp
+      // (CR 10.2.2a).
+      if (!state.runner.hand.includes(sourceId)) {
+        log(state, `The Runner breaches as usual.`);
+        return { ok: true };
+      }
       const spec = { from: "grip" as const, ignoreCosts: "all" as const };
       // Until it is installed the card is in the grip, so no log line
       // names it (CR 10.2.2a); the choice is hidden from the Corp too

@@ -8,12 +8,14 @@ import type { Effect } from "../effects/ir/effect.js";
 import type { GameState } from "../state/types/game.js";
 import { CR } from "./labels.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
+import { breachAlreadyReplaced } from "../state/access/breachAlreadyReplaced.js";
 
 export type BreachReplacementMode =
   | "security_testing"
   | "account_siphon"
   | "showing_off_first"
-  | "security_testing_first";
+  | "security_testing_first"
+  | "patron";
 
 function securityTestingId(state: GameState): string | null {
   const serverId = state.run?.attackedServerId;
@@ -49,6 +51,12 @@ function applySecurityTesting(state: GameState): void {
   const run = state.run;
   if (!id || !run) return;
   const card = state.cards[id]!;
+  // "The first time each turn": used whether or not a breach is left to
+  // replace (CR 9.9.11a).
+  if (breachAlreadyReplaced(state, id)) {
+    card.namedServerId = undefined;
+    return;
+  }
   state.runner.credits += 2;
   run.skipBreach = true;
   run.accessFromBottomOfRd = false;
@@ -57,6 +65,28 @@ function applySecurityTesting(state: GameState): void {
     state,
     `${card.title} — gain 2¢ instead of breaching ${run.attackedServerId}.`,
   );
+}
+
+/**
+ * Patron: "the first time each turn you make a successful run on the chosen
+ * server, instead of breaching it, draw 2 cards." Replaces the breach and
+ * returns how many cards to draw, or null when the breach was already
+ * replaced and there is nothing left to replace (CR 9.9.11a).
+ */
+export function applyPatron(state: GameState, sourceId: string): number | null {
+  const run = state.run;
+  const card = state.cards[sourceId];
+  const drawN = card?.patronChooseServerDrawInsteadOfBreach;
+  if (!run || !card || typeof drawN !== "number") return null;
+  if (card.namedServerId !== run.attackedServerId) return null;
+  card.namedServerId = undefined;
+  if (breachAlreadyReplaced(state, sourceId)) return null;
+  run.skipBreach = true;
+  log(
+    state,
+    `${card.title} — draw ${drawN} instead of breaching ${run.attackedServerId}.`,
+  );
+  return drawN;
 }
 
 export function skipSecurityTesting(state: GameState): void {

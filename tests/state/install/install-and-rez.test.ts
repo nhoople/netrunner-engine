@@ -197,9 +197,6 @@ describe("Bribery's additional cost is for the rez action only", () => {
     card(s, "ice-wall", "wall-1", "server:hq:ice");
     card(s, "bribery", "br-1", "runner:grip");
     s.runner.credits = 10;
-    // The pinned engine never records the X paid (`briberyXPaid`), so
-    // Bribery's run gets 0 (filed, area 6). Set it as paying X would.
-    s.turn.briberyXPaid = 3;
     s = must(s, { type: "play_event", cardId: "br-1", serverId: "hq" });
     s = choose(s, "bribery-x:3");
     expect(s.run?.firstApproachedIceAdditionalRezCost).toBe(3);

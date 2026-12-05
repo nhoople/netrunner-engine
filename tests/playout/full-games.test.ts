@@ -459,7 +459,7 @@ describe("the full-game known list", () => {
       [
         "REFUSED",
         "choose_option at runner.takeAction: Insufficient credits for install cost.",
-        "area 6",
+        "area 11",
       ],
       [
         "REFUSED",

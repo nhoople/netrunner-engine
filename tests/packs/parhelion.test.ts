@@ -1,6 +1,7 @@
 /**
  * parhelion play tests.
  */
+import { moveCard } from "../../src/state/zones.js";
 import { putCard, newRemote } from "../helpers/setup.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { describe, expect, it, beforeAll } from "vitest";
@@ -1059,7 +1060,8 @@ describe("parhelion", () => {
         expect(s.runner.hand).toContain("heap-a");
         expect(s.runner.discardPile).not.toContain("heap-a");
 
-        s.runner.hand = [];
+        // heap-a goes back to the heap, and heap-b is there too (CR 4.1.1c).
+        moveCard(s, "heap-a", "runner:heap");
         s.runner.discardPile = ["heap-a", "heap-b"];
         const r2 = evalEffect(
           { state: s, sourceId: "runner-id" },

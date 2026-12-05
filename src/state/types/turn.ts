@@ -413,6 +413,8 @@ export interface TurnBookkeeping {
     logLine: string;
     /** Delayed / persistent abilities that outlive the source (CR 9.6.13c). */
     independentOfSource?: boolean;
+    /** Unknown to the other player wherever its source goes (CR 10.2.2a). */
+    sourceHiddenFromOpponent?: boolean;
   }>;
   /**
    * Off-graph stored Effect-key conditionals met since previous checkpoint;

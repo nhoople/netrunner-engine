@@ -11,7 +11,10 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { stealAgenda } from "../../state/turnAndActions/scoring.js";
 import { enterSetAside } from "../../state/zones.js";
-import { resolveBreachReplacement } from "../../timing/breachReplacementOrder.js";
+import {
+  applyPatron,
+  resolveBreachReplacement,
+} from "../../timing/breachReplacementOrder.js";
 import { CR } from "../../timing/labels.js";
 import { resolveStoredOrInlineConditionalInstance } from "../../state/triggers/storedTriggers.js";
 import {
@@ -405,6 +408,18 @@ export function applyResolveKinds(
     }
 
     case "resolve_breach_replacement": {
+      if (action.mode === "patron") {
+        const drawN = applyPatron(state, sourceId);
+        if (drawN === null) return { ok: true };
+        // The draw procedure, so draw limits and triggers apply (CR 8.4.2).
+        return evalEffect(
+          { state, sourceId },
+          {
+            op: "do",
+            action: { kind: "draw", side: "runner", amount: drawN },
+          },
+        );
+      }
       resolveBreachReplacement(state, action.mode);
       if (
         action.mode === "account_siphon" &&

@@ -143,7 +143,7 @@ describe("CR C4 — Snare tag interrupt before damage (9.1.2a)", () => {
       zone: "runner:installed",
       installCost: 0,
       faceup: true,
-      rezzed: true,
+      rezzed: false,
       paidAbilities: [
         {
           id: "avoid-tag",

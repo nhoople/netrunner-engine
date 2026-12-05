@@ -13,12 +13,11 @@ import {
 import { museZoneCards } from "./installChoices.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
+import type { Effect } from "../ir/effect.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { shuffleRunnerStack } from "./runnerInstall.js";
 import { noteSearchConditionalAbilities } from "../searchAndDeck/searchAndArrange.js";
-import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
 import {
   applyInstallCorpCard,
   corpCanInstallByAbility,
@@ -26,7 +25,6 @@ import {
 } from "./corpAbilityInstall.js";
 import { returnRdLookedToDeckTop } from "../searchAndDeck/searchAndArrange.js";
 import { shuffleInPlace } from "../../state/rng.js";
-import { applyRunnerHandAndDeckTrashKinds } from "../hostingAndTrash/runnerHandAndDeckTrashKinds.js";
 
 export function applyCorpInstallFromHqKinds(
   ctx: EffectCtx,
@@ -212,44 +210,29 @@ export function applyCorpInstallFromHqKinds(
     }
 
     case "install_resolve": {
+      // Frantic Coding: "you may install one of them, lowering the install
+      // cost by 5. Trash the rest of those cards." The program is
+      // installed from the stack through the Runner install procedure
+      // (CR 8.5.16, 8.5.11); the rest are trashed after. A program that
+      // cannot be installed is one of the rest.
       const cardId = action.cardId;
       const lookedIds = action.lookedIds ?? [];
       const discount = action.discount ?? 5;
-      const card = state.cards[cardId];
-      if (!card || !state.runner.deck.includes(cardId)) {
+      const trash = (ids: string[]): Effect =>
+        fx.do({ kind: "trash_frantic_coding_looked", lookedIds: ids });
+      if (!state.runner.deck.includes(cardId)) {
         log(state, `Frantic Coding — program not in looked cards.`);
-        return applyRunnerHandAndDeckTrashKinds(ctx, {
-          kind: "trash_frantic_coding_looked",
-          lookedIds,
-        });
+        return evalEffect(ctx, trash(lookedIds));
       }
-      const cost = Math.max(0, (card.installCost ?? 0) - discount);
-      if (state.runner.credits < cost) {
-        log(state, `Frantic Coding — cannot afford ${card.title}.`);
-        return applyRunnerHandAndDeckTrashKinds(ctx, {
-          kind: "trash_frantic_coding_looked",
-          lookedIds,
-        });
-      }
-      subtractRunnerCreditPool(state, cost);
-      state.runner.deck = state.runner.deck.filter((id) => id !== cardId);
-      state.runner.installed.push(cardId);
-      card.zone = "runner:installed";
-      card.faceup = true;
-      log(state, `Frantic Coding — install ${card.title} for ${cost}¢.`);
-      const rest = lookedIds.filter((id) => id !== cardId);
-      for (const id of rest) {
-        if (!state.runner.deck.includes(id)) continue;
-        state.runner.deck = state.runner.deck.filter((x) => x !== id);
-        trashCard(state, id, { by: controllerOf(state, sourceId) });
-      }
-      if (rest.length > 0) {
-        log(
-          state,
-          `Frantic Coding — trash ${rest.length} other looked card(s).`,
-        );
-      }
-      return { ok: true };
+      return evalEffect(
+        ctx,
+        installRunnerCardEffect(
+          cardId,
+          { from: "stack", discount },
+          trash(lookedIds.filter((id) => id !== cardId)),
+          trash(lookedIds),
+        ),
+      );
     }
 
     case "install_remote": {

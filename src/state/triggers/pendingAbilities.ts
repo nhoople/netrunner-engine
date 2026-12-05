@@ -27,6 +27,8 @@ export function createPendingAbilityInstance(
     payload?: PendingAbilityPayload;
     /** Persistent / already-independent abilities (CR 9.12.5b / 9.6.12). */
     independentOfSource?: boolean;
+    /** Unknown to the other player wherever its source goes (CR 10.2.2a). */
+    sourceHiddenFromOpponent?: boolean;
   },
 ): PendingAbilityInstance {
   const instance: PendingAbilityInstance = {
@@ -42,6 +44,9 @@ export function createPendingAbilityInstance(
       ? { sourceActiveInPlay: true }
       : {}),
     ...(args.payload ? { payload: args.payload } : {}),
+    ...(args.sourceHiddenFromOpponent
+      ? { sourceHiddenFromOpponent: true }
+      : {}),
   };
   state.pendingAbilities.push(instance);
   return instance;
