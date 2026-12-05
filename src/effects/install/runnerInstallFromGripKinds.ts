@@ -5,6 +5,7 @@
  * procedure (CR 8.5.16), and every offer asks `runnerEffectCanInstall`, so
  * a card is offered exactly when it can be installed.
  */
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
@@ -123,7 +124,7 @@ export function applyRunnerInstallFromGripKinds(
             effect: installRunnerCardEffect(id, spec),
           })),
         ],
-        optionCountHidden: true,
+        optionCountHidden: !gripRevealed(state),
         logLine: `May install a card from grip.`,
       });
       return { ok: true };
@@ -248,13 +249,12 @@ export function applyRunnerInstallFromGripKinds(
         discount: action.discount,
       };
       const programs = gripCardsToInstall(state, spec, { types: ["program"] });
-      if (programs.length === 0) {
-        log(state, `${source.title} — no more programs can be installed.`);
-        return { ok: true };
-      }
+      // "Up to": asked even with no program left, so the Corp cannot tell
+      // "none left" from "done" (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: !gripRevealed(state),
         options: [
           ...programs.map((id) => ({
             id: `monolith:${id}`,
@@ -370,7 +370,7 @@ export function applyRunnerInstallFromGripKinds(
             },
           },
         })),
-        optionCountHidden: true,
+        optionCountHidden: !gripRevealed(state),
         logLine: `Choose program from grip to install.`,
       });
       return { ok: true };
@@ -460,13 +460,12 @@ export function applyRunnerInstallFromGripKinds(
     case "may_install_diana_program_from_grip_ignoring_costs": {
       const spec: RunnerEffectInstall = { from: "grip", ignoreCosts: "all" };
       const programs = gripCardsToInstall(state, spec, { types: ["program"] });
-      if (programs.length === 0) {
-        log(state, `Diana's Hunt — no program in grip can be installed.`);
-        return { ok: true };
-      }
+      // "You may": asked even with no program, so the Corp cannot tell
+      // "none" from a decline (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: !gripRevealed(state),
         options: [
           ...programs.map((id) => ({
             id: `diana:${id}`,
@@ -545,13 +544,12 @@ export function applyRunnerInstallFromGripKinds(
       const grip = gripCardsToInstall(state, spec).filter(
         (id) => state.cards[id]?.type === typ,
       );
-      if (grip.length === 0) {
-        log(state, `Hayley — no ${typ} in grip can be installed.`);
-        return { ok: true };
-      }
+      // "You may": asked even with no card, so the Corp cannot tell "none"
+      // from a decline (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: !gripRevealed(state),
         options: [
           ...grip.map((id) => ({
             id: `hayley:${id}`,

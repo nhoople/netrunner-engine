@@ -6,6 +6,7 @@ import type { Effect } from "../../effects/ir/effect.js";
 import type { GameState } from "../types/game.js";
 import type { Side } from "../types/shared.js";
 import { log } from "../setupAndEnd/createGame.js";
+import { gripRevealed } from "../cardFlags/cardDeclarations.js";
 
 export type PendingChoiceOption = {
   id: string;
@@ -18,25 +19,30 @@ export type PendingChoiceOption = {
  * Returns true when the window was opened.
  */
 /**
- * An effect tree that installs a card still in the grip or the stack
- * (`install_runner_card`). Once the card waits in the play area it is open,
- * and the choice of its destination is not hidden.
+ * An effect tree that installs a card still in the stack, or in the grip
+ * while the grip is not revealed (CR 10.2.3b): `install_runner_card` or an
+ * `install_…` kind that wraps it (Savoir-faire, DaVinci, Hayley). Once the
+ * card waits in the play area it is open, and the choice of its
+ * destination is not hidden.
  */
 function installsFromGripOrStack(state: GameState, value: unknown): boolean {
-  if (Array.isArray(value)) {
-    return value.some((v) => installsFromGripOrStack(state, v));
-  }
-  if (!value || typeof value !== "object") return false;
-  const record = value as Record<string, unknown>;
-  if (
-    record.kind === "install_runner_card" &&
-    typeof record.cardId === "string" &&
-    (state.runner.hand.includes(record.cardId) ||
-      state.runner.deck.includes(record.cardId))
-  ) {
-    return true;
-  }
-  return Object.values(record).some((v) => installsFromGripOrStack(state, v));
+  const gripHidden = !gripRevealed(state);
+  const walk = (node: unknown): boolean => {
+    if (Array.isArray(node)) return node.some(walk);
+    if (!node || typeof node !== "object") return false;
+    const record = node as Record<string, unknown>;
+    if (
+      typeof record.kind === "string" &&
+      record.kind.startsWith("install_") &&
+      typeof record.cardId === "string" &&
+      ((gripHidden && state.runner.hand.includes(record.cardId)) ||
+        state.runner.deck.includes(record.cardId))
+    ) {
+      return true;
+    }
+    return Object.values(record).some(walk);
+  };
+  return walk(value);
 }
 
 export function openPendingChoose(

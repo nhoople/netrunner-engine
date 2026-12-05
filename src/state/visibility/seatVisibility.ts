@@ -408,13 +408,17 @@ function names(value: unknown, secret: ReadonlySet<string>): boolean {
   return [...named].some((item) => secret.has(item));
 }
 
-/** An effect tree that installs one of `secret` (`install_runner_card`). */
+/**
+ * An effect tree that installs one of `secret`: `install_runner_card` or an
+ * `install_…` kind that wraps it.
+ */
 function installsOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
   if (Array.isArray(value)) return value.some((v) => installsOneOf(v, secret));
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
   if (
-    record.kind === "install_runner_card" &&
+    typeof record.kind === "string" &&
+    record.kind.startsWith("install_") &&
     typeof record.cardId === "string" &&
     secret.has(record.cardId)
   ) {
@@ -424,8 +428,8 @@ function installsOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
 }
 
 /**
- * True when the other player's open choice offers to install cards the
- * viewer may not see, such as programs in the grip (Rigging Up, Topan): how
+ * True when the other player's open choice offers to install cards in the
+ * grip or the stack the viewer may not see (Rigging Up, Topan): how
  * many options there are would tell how many of those cards can be
  * installed (CR 10.2.2a). The viewer is shown that a choice is open, not
  * its options.
@@ -440,9 +444,13 @@ export function choiceCountHiddenFrom(
     return false;
   }
   if (choice.optionCountHidden) return true;
-  return choice.options.some((option) =>
-    installsOneOf(option.effect, hidden.face),
+  // The cards the viewer may not see in the Runner's grip and stack.
+  const secret = new Set(
+    [...state.runner.hand, ...state.runner.deck].filter((id) =>
+      hidden.face.has(id),
+    ),
   );
+  return choice.options.some((option) => installsOneOf(option.effect, secret));
 }
 
 /**

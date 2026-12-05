@@ -2,6 +2,7 @@
  * Primitive kinds for Runner installs from the stack, the heap, hosted cards
  * and set-aside cards. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import {
   type EffectCtx,
   type EvalResult,
@@ -449,7 +450,7 @@ export function applyRunnerInstallFromOtherZonesKinds(
       // hold them: whether the choice opens, or what it shows, would tell
       // the Corp whether a grip program qualifies (CR 10.2.2a).
       openPendingChoose(state, {
-        optionCountHidden: true,
+        optionCountHidden: !gripRevealed(state),
         sourceId,
         chooser: "runner",
         options,

@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is search.
  * The effect switch in eval.ts dispatches here.
  */
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -1394,7 +1395,6 @@ export function applySearchKinds(
         sourceId,
         chooser: "runner",
         options,
-        optionCountHidden: true,
         logLine: `${source.title} — choose zone to search.`,
       });
       return { ok: true };
@@ -1451,7 +1451,8 @@ export function applySearchKinds(
             }
           : {
               logLine: `Muse — choose a non-daemon program from the ${action.zone}.`,
-              optionCountHidden: true,
+              optionCountHidden:
+                action.zone === "stack" || !gripRevealed(state),
             }),
       });
       return { ok: true };

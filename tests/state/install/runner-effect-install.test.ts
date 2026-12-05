@@ -550,7 +550,12 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
     installRunner(s, "muse", "mu-1");
     resolve(s, "mu-1", { kind: "search_install_non_daemon" });
     expect(optionIds(s)).toEqual(["zone:stack", "zone:grip"]);
-    expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+    // Which zones are offered now depends only on the heap, which is open,
+    // so the zone step is shown (CR 10.2.3a).
+    expect(shownToOthers(s)).toEqual([
+      ["Search stack", "Search grip"],
+      ["Search stack", "Search grip"],
+    ]);
 
     const t = runnerTurn(fresh(), 5);
     installRunner(t, "muse", "mu-2");
@@ -591,5 +596,111 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
     });
     expect(optionIds(s)).toEqual(["decline"]);
     expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+  });
+  /** Two programs in the grip, Corroder and Gordian Blade. */
+  function twoInGrip(): GameState {
+    const s = runnerTurn(fresh(), 10);
+    toHand(s, "runner", "corroder", "cr-1");
+    toHand(s, "runner", "gordian-blade", "gb-1");
+    return s;
+  }
+
+  it("Savoir-faire, DaVinci, Chatterjee University, Diana's Hunt, Hayley Kaplan and Monolith: the Corp does not see how many grip cards qualify (CR 10.2.2a)", () => {
+    const cases: Array<[string, (s: GameState) => void]> = [
+      [
+        "Savoir-faire",
+        (s) =>
+          resolve(s, s.runner.identityId, {
+            kind: "install_program_from_grip",
+          }),
+      ],
+      [
+        "DaVinci",
+        (s) => {
+          installRunner(s, "davinci", "dv-1").powerCounters = 5;
+          resolve(s, "dv-1", { kind: "install_from_grip_ignore_cost" });
+        },
+      ],
+      [
+        "Chatterjee University",
+        (s) => {
+          installRunner(s, "chatterjee-university", "cu-1").powerCounters = 2;
+          resolve(s, "cu-1", { kind: "install_chatterjee_program_discount" });
+        },
+      ],
+      [
+        "Diana's Hunt",
+        (s) =>
+          resolve(s, s.runner.identityId, {
+            kind: "may_install_diana_program_from_grip_ignoring_costs",
+          }),
+      ],
+      [
+        "Hayley Kaplan",
+        (s) => {
+          installRunner(s, "mimic", "mi-1");
+          s.turn.installedThisTurn.push("mi-1");
+          resolve(s, s.runner.identityId, {
+            kind: "install_hayley_same_type_from_grip",
+          });
+        },
+      ],
+      [
+        "Monolith",
+        (s) =>
+          resolve(s, s.runner.identityId, {
+            kind: "install_up_to_n_programs_from_grip_discount",
+            remaining: 2,
+            discount: 4,
+          }),
+      ],
+    ];
+    for (const [title, use] of cases) {
+      const s = twoInGrip();
+      use(s);
+      expect(optionIds(s).join(" "), title).toContain("cr-1");
+      expect(shownToOthers(s), title).toEqual([["Hidden"], ["Hidden"]]);
+      expect(s.pendingChoice?.optionCountHidden, title).toBe(true);
+    }
+  });
+
+  it("Diana's Hunt, Hayley Kaplan and Monolith ask even with nothing in the grip to install, so the Corp cannot tell that from a decline (CR 10.2.2a)", () => {
+    const diana = runnerTurn(fresh(), 5);
+    resolve(diana, diana.runner.identityId, {
+      kind: "may_install_diana_program_from_grip_ignoring_costs",
+    });
+    expect(shownToOthers(diana)).toEqual([["Hidden"], ["Hidden"]]);
+
+    const hayley = runnerTurn(fresh(), 5);
+    installRunner(hayley, "mimic", "mi-1");
+    hayley.turn.installedThisTurn.push("mi-1");
+    resolve(hayley, hayley.runner.identityId, {
+      kind: "install_hayley_same_type_from_grip",
+    });
+    expect(shownToOthers(hayley)).toEqual([["Hidden"], ["Hidden"]]);
+
+    const monolith = runnerTurn(fresh(), 5);
+    resolve(monolith, monolith.runner.identityId, {
+      kind: "install_up_to_n_programs_from_grip_discount",
+      remaining: 2,
+      discount: 4,
+    });
+    expect(optionIds(monolith)).toEqual(["done"]);
+    expect(shownToOthers(monolith)).toEqual([["Hidden"], ["Hidden"]]);
+  });
+
+  it("Rigging Up with the grip revealed by Harishchandra Ent.: the choice is open information and is shown (CR 10.2.3b)", () => {
+    let s = twoInGrip();
+    setIdentity(s, "corp", "harishchandra-ent-where-youre-the-star");
+    s.runner.tags = 1;
+    toHand(s, "runner", "rigging-up", "ru-1");
+    s = must(s, { type: "play_event", cardId: "ru-1" });
+    expect(s.pendingChoice?.optionCountHidden).toBeFalsy();
+    const shown = engineIdView(s, "corp").pendingChoice?.options.map(
+      (o) => o.id,
+    );
+    expect(shown).toEqual(
+      expect.arrayContaining(["install-cr-1", "install-gb-1"]),
+    );
   });
 });
