@@ -453,24 +453,34 @@ export function applyInstallCorpCard(
   if (action.trashFirst && !action.cardIds) {
     const optional = optionalLikeCards(state, cardId, action.serverId);
     const hidden = cardHiddenFromRunner(state, cardId);
-    // For a hidden card the pick opens even with nothing to trash, with
-    // only "None" (see `chooseDestination`).
-    if (optional.length > 0 || hidden) {
+    // For a hidden card the cards that must go are offered too, and the
+    // Corp picks them itself: an asset trashing the asset there then takes
+    // the same steps as an upgrade whose Corp chooses to trash it
+    // (CR 8.5.6a, 10.2.2a). The pick opens even with nothing to trash,
+    // with only "None" (see `chooseDestination`).
+    const must = hidden
+      ? likeCardsAtDestination(state, cardId, action.serverId as ServerId).must
+      : [];
+    const candidates = [...must, ...optional];
+    if (candidates.length > 0 || hidden) {
       // Where the install works only once cards are trashed, the Corp
       // cannot stop short of enough of them (CR 8.5.6, 1.16.1).
-      const min = fewestToTrash(
-        state,
-        { ...action, cardId, serverId: action.serverId },
-        optional,
-      );
+      const min =
+        must.length +
+        fewestToTrash(
+          state,
+          { ...action, cardId, serverId: action.serverId },
+          optional,
+        );
       return evalEffect(
         ctx,
         chooseCards({
           chooser: "corp",
-          candidates: optional,
-          count: Math.max(1, optional.length),
+          candidates,
+          count: Math.max(1, candidates.length),
           upTo: true,
           min,
+          ...(must.length > 0 ? { mustPick: must } : {}),
           purpose: "resume",
           label: "trash before installing",
           resume: { ...action },
@@ -861,10 +871,9 @@ function pickCardToInstall(
   });
 }
 
-/** Whether an existing server holds any installed card, ice or in its root. */
-function serverHoldsCards(state: GameState, d: Destination): boolean {
-  const server = state.servers[d.serverId as ServerId];
-  return Boolean(server && server.ice.length + server.root.length > 0);
+/** Whether an existing server's root holds a card. */
+function rootHoldsCards(state: GameState, d: Destination): boolean {
+  return (state.servers[d.serverId as ServerId]?.root.length ?? 0) > 0;
 }
 
 /** The Corp declares the destination (CR 8.5.16b). */
@@ -898,11 +907,14 @@ function chooseDestination(
       : [Boolean(action.faceup)];
   const options: Array<{ id: string; label: string; effect: Effect }> = [];
   for (const d of destinations) {
-    // Which cards there may be trashed first follows the card's type (an
-    // old asset is trashed anyway for an asset, CR 8.5.6a). For a hidden
-    // card the Corp may ask to trash first wherever the server holds a
-    // card, so whether the pick opens does not show the type (CR 10.2.2a).
-    const trashFirst = d.trashFirst || (hidden && serverHoldsCards(state, d));
+    // Which cards in a root may or must be trashed first follows the
+    // card's type (an old asset is trashed anyway for an asset, CR 8.5.6a).
+    // For a hidden card going to a root that holds a card, the Corp always
+    // says what to trash first, so the steps do not show the type
+    // (CR 10.2.2a). Ice has nothing that must go (CR 8.5.6b), and whether a
+    // card is ice shows once it is installed.
+    const askTrash = hidden && card.type !== "ice" && rootHoldsCards(state, d);
+    const trashFirst = d.trashFirst || askTrash;
     const where =
       d.serverId === NEW_REMOTE
         ? "A new remote server"
@@ -918,7 +930,7 @@ function chooseDestination(
         ...(faceup ? { faceup: true } : {}),
       };
       const key = `${d.serverId}${faces.length > 1 && faceup ? ":faceup" : ""}`;
-      if (!d.needsTrash) {
+      if (!d.needsTrash && !askTrash) {
         options.push({
           id: `install-dest:${key}`,
           label: `${where}${face}${extra}`,
@@ -928,10 +940,9 @@ function chooseDestination(
       if (trashFirst) {
         options.push({
           id: `install-dest-trash:${key}`,
-          // Offered only to hide the type: nothing there may be trashed.
-          label: d.trashFirst
-            ? `${where}${face}, trashing cards there first${extra}`
-            : `${where}${face}, asked first what to trash (nothing can be)${extra}`,
+          label: askTrash
+            ? `${where}${face}, choosing what to trash there first${extra}`
+            : `${where}${face}, trashing cards there first${extra}`,
           effect: { op: "do", action: { ...at, trashFirst: true } },
         });
       }

@@ -746,13 +746,13 @@ describe("Advanced Assembly Lines", () => {
     expect(engineIdView(s, "runner").pendingChoice?.options).toHaveLength(1);
     choose(s, "choose-card:pc-1");
     // Then where: a new remote, or Advanced Assembly Lines's own root,
-    // which trashes it (CR 8.5.6a). Asking to trash first there is offered
-    // too, as for any hidden card going to a server that holds a card
-    // (CR 10.2.2a).
+    // which trashes it (CR 8.5.6a). For a hidden asset or agenda that root
+    // is offered only as "choose what to trash there first", with Advanced
+    // Assembly Lines a card it must pick, so the Runner sees the same
+    // steps as for a hidden upgrade (CR 10.2.2a).
     const remote = serverOf(s, "aal-1");
     expect(optionIds(s)).toEqual([
       "install-dest:__new_remote__",
-      `install-dest:${remote}`,
       `install-dest-trash:${remote}`,
     ]);
     // The Runner does not learn which card it is (CR 10.2.2a).

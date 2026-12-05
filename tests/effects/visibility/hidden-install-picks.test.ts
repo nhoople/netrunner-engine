@@ -285,43 +285,98 @@ describe("3. trashing before installing a hidden card does not show its type (CR
     expect(othersSee(ice).runner?.options).toHaveLength(1);
   });
 
-  it("the Runner sees the same choices for a hidden asset and a hidden upgrade going where a facedown asset sits (CR 10.2.2a, 8.5.6a)", () => {
-    /** The Corp installs `defId` in remote-1, asking to trash first. */
-    function overAsset(defId: string) {
-      const s = corpTurn();
-      newRemote(s, "remote-1");
-      put(s, "pad-campaign", "pad-1", "server:remote-1:root");
-      put(s, defId, "c-1", "corp:hq");
-      put(s, "hedge-fund", "src-1", "corp:play-area");
-      run(s, "src-1", {
-        kind: "install_corp_card",
-        cardId: "c-1",
-        onlyServerId: "remote-1",
-        required: true,
-      });
-      const destination = othersSee(s);
-      const ids = corpOptionIds(s);
-      const after = choose(s, "install-dest-trash:remote-1");
-      return { destination, ids, after };
+  /**
+   * The Corp installs hidden `defId` in remote-1, whose root holds
+   * `root`, and answers each choice in turn with `answers`. Returns what
+   * the Runner and a spectator saw at each step, and the Corp's options.
+   */
+  function overRoot(
+    defId: string,
+    root: Array<[string, string, boolean]>,
+    answers: string[],
+  ) {
+    let s = corpTurn();
+    newRemote(s, "remote-1");
+    for (const [rootDef, id, rezzed] of root) {
+      const c = put(s, rootDef, id, "server:remote-1:root");
+      c.rezzed = rezzed;
+      c.faceup = rezzed;
     }
-    const asset = overAsset("launch-campaign");
-    const upgrade = overAsset("manta-grid");
-    // The asset trashes PAD Campaign anyway (CR 8.5.6a); asking to trash
-    // first is still offered, so the Runner cannot tell the two apart.
-    expect(asset.ids).toEqual(upgrade.ids);
-    expect(asset.destination).toEqual(upgrade.destination);
-    // The Corp's real options: nothing to pick for the asset, PAD Campaign
-    // or nothing for the upgrade.
-    expect(corpOptionIds(asset.after)).toEqual(["choose-cards-done"]);
-    expect(corpOptionIds(upgrade.after)).toEqual([
+    put(s, defId, "c-1", "corp:hq");
+    put(s, "hedge-fund", "src-1", "corp:play-area");
+    run(s, "src-1", {
+      kind: "install_corp_card",
+      cardId: "c-1",
+      onlyServerId: "remote-1",
+      required: true,
+    });
+    const seen: Array<ReturnType<typeof othersSee>> = [];
+    const corp: string[][] = [];
+    for (const answer of answers) {
+      seen.push(othersSee(s));
+      corp.push(corpOptionIds(s));
+      s = choose(s, answer);
+    }
+    expect(s.pendingChoice ?? null).toBeNull();
+    return { seen, corp, state: s };
+  }
+
+  it("the Runner sees the same choices for a hidden asset and a hidden upgrade going where a facedown asset sits (CR 10.2.2a, 8.5.6a)", () => {
+    const root: Array<[string, string, boolean]> = [
+      ["pad-campaign", "pad-1", false],
+    ];
+    // Picking the one card there ends the pick for either type.
+    const steps = ["install-dest-trash:remote-1", "choose-card:pad-1"];
+    const asset = overRoot("launch-campaign", root, steps);
+    const upgrade = overRoot("manta-grid", root, steps);
+    expect(asset.seen).toEqual(upgrade.seen);
+    // The Corp's real options: the asset must trash PAD Campaign, so it is
+    // asked to pick it and cannot stop first (CR 8.5.6a); the upgrade may.
+    expect(asset.corp[0]).toEqual(["install-dest-trash:remote-1"]);
+    expect(asset.corp[1]).toEqual(["choose-card:pad-1"]);
+    expect(upgrade.corp[1]).toEqual(["choose-card:pad-1", "choose-cards-done"]);
+    for (const { state } of [asset, upgrade]) {
+      expect(state.servers["remote-1"]?.root).toEqual(["c-1"]);
+      expect(state.cards["pad-1"]?.zone).toBe("corp:archives");
+    }
+  });
+
+  it("trashing the asset but not the upgrade in a root: the Runner sees the same steps for a hidden asset and a hidden upgrade (CR 10.2.2a, 8.5.6a)", () => {
+    const root: Array<[string, string, boolean]> = [
+      ["pad-campaign", "pad-1", true],
+      ["manta-grid", "mg-1", true],
+    ];
+    const steps = [
+      "install-dest-trash:remote-1",
       "choose-card:pad-1",
       "choose-cards-done",
-    ]);
-    expect(othersSee(asset.after)).toEqual(othersSee(upgrade.after));
-    // Picking nothing installs the asset, and PAD Campaign is trashed.
-    const done = choose(asset.after, "choose-cards-done");
-    expect(done.servers["remote-1"]?.root).toEqual(["c-1"]);
-    expect(done.cards["pad-1"]?.zone).toBe("corp:archives");
+    ];
+    const asset = overRoot("launch-campaign", root, steps);
+    const upgrade = overRoot("ash-2x3zb9cy", root, steps);
+    expect(asset.seen).toEqual(upgrade.seen);
+    // Both trash PAD Campaign and keep Manta Grid.
+    for (const { state } of [asset, upgrade]) {
+      expect(state.cards["pad-1"]?.zone).toBe("corp:archives");
+      expect(state.servers["remote-1"]?.root).toEqual(["mg-1", "c-1"]);
+    }
+  });
+
+  it("the Runner sees the same choices for a hidden region and a hidden upgrade that is not one, going where a facedown region sits (CR 10.2.2a, 8.5.6a)", () => {
+    const root: Array<[string, string, boolean]> = [
+      ["mumbad-city-grid", "reg-1", false],
+    ];
+    const steps = ["install-dest-trash:remote-1", "choose-card:reg-1"];
+    const region = overRoot("breaker-bay-grid", root, steps);
+    const other = overRoot("ash-2x3zb9cy", root, steps);
+    expect(region.seen).toEqual(other.seen);
+    // A region must trash the region there, so it cannot stop first; the
+    // other upgrade may (CR 8.5.6a).
+    expect(region.corp[1]).toEqual(["choose-card:reg-1"]);
+    expect(other.corp[1]).toEqual(["choose-card:reg-1", "choose-cards-done"]);
+    for (const { state } of [region, other]) {
+      expect(state.cards["reg-1"]?.zone).toBe("corp:archives");
+      expect(state.servers["remote-1"]?.root).toEqual(["c-1"]);
+    }
   });
 });
 

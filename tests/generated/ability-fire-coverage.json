@@ -6,8 +6,8 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 116,
-    "neverFired": 2187,
+    "firedInPlayouts": 117,
+    "neverFired": 2186,
     "neverFiredNoTest": 1145,
     "neverRun": 144,
     "byArea": {
@@ -67,7 +67,7 @@
         "neverRun": 21
       },
       "area 13": {
-        "neverFired": 153,
+        "neverFired": 152,
         "noTest": 58,
         "neverRun": 12
       },
@@ -205,10 +205,11 @@
         "fermenter#1",
         "fermenter#2",
         "hedge-fund#0",
+        "palisade#1",
         "predictive-planogram#0",
         "spin-doctor#1",
         "spin-doctor#2",
-        "urtica-cipher#0",
+        "sprint#0",
         "whitespace#0",
         "whitespace#1",
         "wildcat-strike#0"
@@ -315,7 +316,7 @@
   "sweeps": {
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates play, rez, subroutines, and paid abilities without throwing": 1067,
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
-    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 21,
+    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
@@ -1071,7 +1072,7 @@
     "pad-factory#1": 1,
     "paige-piper#1": 1,
     "paintbrush#0": 2,
-    "palisade#1": 1,
+    "palisade#1": 2,
     "pan-weave#2": 5,
     "panchatantra#0": 3,
     "panic-button#1": 2,
@@ -1235,7 +1236,7 @@
     "sealed-vault#0": 2,
     "sealed-vault#1": 1,
     "sealed-vault#2": 1,
-    "seamless-launch#0": 14,
+    "seamless-launch#0": 15,
     "searchlight#1": 1,
     "searchlight#2": 1,
     "sebastiao-souza-pessoa-activist-organizer#1": 1,
@@ -1422,7 +1423,7 @@
     "unsmiling-tsarevna#0": 1,
     "unsmiling-tsarevna#3": 1,
     "upayoga#1": 1,
-    "urtica-cipher#0": 10,
+    "urtica-cipher#0": 9,
     "utopia-shard#3": 2,
     "valley-grid#0": 1,
     "vaporframe-fabricator#0": 4,
@@ -2759,7 +2760,7 @@
     "paladin-poemu#2": 1,
     "paladin-poemu#5": 1,
     "palana-agroplex#0": 1,
-    "palisade#1": 4,
+    "palisade#1": 5,
     "panic-button#1": 5,
     "paper-trail#0": 1,
     "paper-tripping#1": 2,
@@ -3111,7 +3112,7 @@
     "sports-hopper#1": 5,
     "spot-the-prey#0": 2,
     "spree#2": 5,
-    "sprint#0": 2,
+    "sprint#0": 3,
     "spy-camera#1": 5,
     "spy-camera#2": 5,
     "ssl-endorsement#0": 1,
@@ -3327,7 +3328,7 @@
     "urban-renewal#3": 1,
     "uroboros#0": 3,
     "uroboros#1": 2,
-    "urtica-cipher#0": 3,
+    "urtica-cipher#0": 2,
     "utae#1": 2,
     "utae#2": 2,
     "utae#3": 5,
@@ -19791,15 +19792,6 @@
         "area": "area 1",
         "tests": 1,
         "sweeps": 5
-      }
-    ],
-    "sprint": [
-      {
-        "ability": "sprint#0",
-        "class": "play",
-        "area": "area 13",
-        "tests": 3,
-        "sweeps": 2
       }
     ],
     "spy-camera": [

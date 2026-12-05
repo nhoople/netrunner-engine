@@ -121,7 +121,10 @@ describe("Azef Protocol", () => {
     if (s.pendingChoice) s = pick(s, "pad-1");
     // PAD Campaign (printed rez 2) finds Malapert Data Vault (1).
     s = pick(s, "found-1");
-    s = pick(s, azef);
+    // The upgrade is hidden, so Azef's root is offered as "choose what to
+    // trash there first"; the Corp trashes nothing (CR 8.5.6, 10.2.2a).
+    s = pick(s, `install-dest-trash:${azef}`);
+    s = pick(s, "choose-cards-done");
     expect(s.cards["found-1"]!.zone).toBe(`server:${azef}:root`);
     s = drive(s, () => false);
     expect(s.corp.scoreArea).toContain("azef-1");

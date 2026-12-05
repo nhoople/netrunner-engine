@@ -537,6 +537,7 @@ export const drivers: Record<string, Driver> = {
       "search",
       vault!,
       remote,
+      "choose-cards-done",
       "accept",
       fund!,
       "accept",
@@ -565,7 +566,7 @@ export const drivers: Record<string, Driver> = {
       s = go(
         raw(w, legal(w, "score_agenda", azef)!),
         idle,
-        [pad, "search", wort!, remote, "accept", "confirm"],
+        [pad, "search", wort!, remote, azef, "accept", "confirm"],
         (x) => {
           s = x;
           return undefined;

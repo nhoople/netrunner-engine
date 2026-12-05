@@ -74,6 +74,13 @@ export type ChoosePrimitive =
        */
       optionCountHidden?: boolean;
       /**
+       * Candidates the chooser must pick before it may stop: cards the
+       * rules trash anyway, offered so that the steps of the pick do not
+       * show a hidden card's type (an asset trashing the asset already in
+       * a root, CR 8.5.6a, 10.2.2a).
+       */
+      mustPick?: string[];
+      /**
        * Titles of the picks: `distinct`, each a different title ("up to X
        * different sysops (by title)", Recruiting Trip); `same`, every pick
        * the first pick's title ("copies of a card", Localized Product Line).

@@ -305,7 +305,12 @@ describe("like cards and ice already there may be trashed first (CR 8.5.6, 8.5.1
     toHand(s, "corp", "adonis-campaign", "adonis");
     s = resolve(s, "vf", fx({ kind: "may_install_from_hq_ignore_costs" }));
     s = choose(s, "choose-card:adonis");
-    s = choose(s, `install-dest:${remote}`);
+    // The new asset is hidden, so the root is offered only as "choose what
+    // to trash there first", and the old asset is a card it must pick
+    // (CR 8.5.6a, 10.2.2a).
+    s = choose(s, `install-dest-trash:${remote}`);
+    expect(optionIds(s)).toEqual(["choose-card:old"]);
+    s = choose(s, "choose-card:old");
     expect(s.servers[remote]!.root).toEqual(["adonis"]);
     expect(s.cards.old!.zone).toBe("corp:archives");
     // Installed facedown, not faceup (CR 8.5.2, 1.21.3).
@@ -409,12 +414,7 @@ describe("the text's limits on the install", () => {
     // excluded and HQ is no remote: the other remote is the one place. It
     // is still asked while the ice is hidden (CR 10.2.2a).
     s = choose(s, "choose-card:iw");
-    // Asking to trash first is offered too, as for any hidden card going
-    // to a server that holds a card.
-    expect(optionIds(s)).toEqual([
-      `install-dest:${other}`,
-      `install-dest-trash:${other}`,
-    ]);
+    expect(optionIds(s)).toEqual([`install-dest:${other}`]);
     s = choose(s, `install-dest:${other}`);
     expect(s.pendingChoice).toBeNull();
     expect(s.servers[other]!.ice).toEqual(["iw"]);

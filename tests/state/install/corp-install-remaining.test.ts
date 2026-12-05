@@ -339,11 +339,19 @@ describe("installs from R&D and the Runner's score area (CR 8.5.16a)", () => {
     const pickPad = optionIds(s).find((id) => id.endsWith(":rd-pad"));
     expect(pickPad).toBeDefined();
     s = choose(s, pickPad!);
+    // The card is hidden, so a root that holds a card is offered only as
+    // "choose what to trash there first" (CR 10.2.2a).
     expect(optionIds(s)).toEqual(
-      expect.arrayContaining([`install-dest:${NEW}`, `install-dest:${remote}`]),
+      expect.arrayContaining([
+        `install-dest:${NEW}`,
+        `install-dest-trash:${remote}`,
+      ]),
     );
     expect(optionIds(s)).not.toContain("install-dest:hq");
-    s = choose(s, `install-dest:${remote}`);
+    s = choose(s, `install-dest-trash:${remote}`);
+    // The upgrade may stay (CR 8.5.6a): the Corp trashes nothing.
+    expect(optionIds(s)).toEqual(["choose-card:up", "choose-cards-done"]);
+    s = choose(s, "choose-cards-done");
     expect(s.servers[remote]!.root).toEqual(["up", "rd-pad"]);
     expect(s.cards["rd-pad"]!.faceup).toBe(false);
   });
@@ -356,8 +364,14 @@ describe("installs from R&D and the Runner's score area (CR 8.5.16a)", () => {
     s.runner.tags = 2;
     s.turn.ipEnforcementTagsRemoved = 1;
     s = resolve(s, "hq", fx({ kind: "install_from_runner_score" }));
+    // The engine treats the agenda as hidden here (openToOpponent), so the
+    // remote holding a card is offered as "choose what to trash there
+    // first" (CR 10.2.2a).
     expect(optionIds(s)).toEqual(
-      expect.arrayContaining([`install-dest:${NEW}`, `install-dest:${remote}`]),
+      expect.arrayContaining([
+        `install-dest:${NEW}`,
+        `install-dest-trash:${remote}`,
+      ]),
     );
     const before = snapshot(s);
     s = choose(s, `install-dest:${NEW}`);
@@ -466,7 +480,10 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
       s = choose(s, "choose-card:pad");
     }
     expect(optionIds(s)).not.toContain("install-dest:hq");
-    s = choose(s, `install-dest:${remote}`);
+    // The card is hidden: the root is offered as "choose what to trash
+    // there first", and the upgrade may stay (CR 8.5.6a, 10.2.2a).
+    s = choose(s, `install-dest-trash:${remote}`);
+    s = choose(s, "choose-cards-done");
     expect(s.servers[remote]!.root).toEqual(["up", "pad"]);
     expect(s.cards.pad!.advancementCounters).toBe(1);
     expect(s.cannotScoreOrRezUntilNextCorpTurnCardIds).toContain("pad");

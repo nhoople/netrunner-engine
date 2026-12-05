@@ -478,9 +478,16 @@ describe("CR examples, chapter 10", () => {
       type: "choose_option",
       optionId: "choose-card:pad-1",
     });
+    // PAD Campaign is hidden, so the root holding Ganked! is offered as
+    // "choose what to trash there first"; the Corp trashes nothing
+    // (CR 8.5.6, 10.2.2a).
     installed = must(installed, {
       type: "choose_option",
-      optionId: "install-dest:remote-1",
+      optionId: "install-dest-trash:remote-1",
+    });
+    installed = must(installed, {
+      type: "choose_option",
+      optionId: "choose-cards-done",
     });
     expect(installed.servers["remote-1"]?.root).toContain("pad-1");
     expect(

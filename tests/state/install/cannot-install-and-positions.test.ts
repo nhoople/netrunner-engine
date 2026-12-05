@@ -237,13 +237,17 @@ describe("cards that say where the ice goes (CR 8.5.2d)", () => {
     // the card is hidden (CR 10.2.2a), and the asset already there is
     // trashed (CR 8.5.6a).
     t = choose(t, "choose-card:pad-2");
-    // Asking to trash first is offered too, as for any hidden card going
-    // to a server that holds a card.
+    // For a hidden asset, the root is offered only as "choose what to
+    // trash there first", and the asset there is a card it must pick
+    // (CR 8.5.6a, 10.2.2a).
     expect(t.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "install-dest:remote-1",
       "install-dest-trash:remote-1",
     ]);
-    t = choose(t, "install-dest:remote-1");
+    t = choose(t, "install-dest-trash:remote-1");
+    expect(t.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "choose-card:pad-1",
+    ]);
+    t = choose(t, "choose-card:pad-1");
     expect(t.pendingChoice ?? null).toBeNull();
     expect(t.servers["remote-1"]?.ice).toEqual(["wall-1"]);
     expect(t.servers["remote-1"]?.root).toEqual(["pad-2"]);

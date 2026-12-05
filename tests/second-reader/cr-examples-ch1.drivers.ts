@@ -126,7 +126,11 @@ export const drivers: Record<string, Driver> = {
     const [fab, server] = b.remote("vaporframe-fabricator", true);
     const [pad, restore, wall] = b.hq("pad-campaign", "restore", "ice-wall");
     let s = take(b.s, "use_paid_ability", fab);
-    s = through(s, atAction, [`choose-card:${pad}`, `install-dest:${server}`]);
+    s = through(s, atAction, [
+      `choose-card:${pad}`,
+      `install-dest-trash:${server}`,
+      `choose-card:${fab}`,
+    ]);
     r.snap("first-use", s);
     s = take(s, "play_operation", restore);
     s = through(s, atAction, [fab, "new"]);
