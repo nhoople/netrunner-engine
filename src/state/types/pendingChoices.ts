@@ -40,6 +40,16 @@ export interface PendingCost {
   anyNumber?: boolean;
   /** The action field the picks go in. Defaults to costCardIds. */
   into?: "costCardIds" | "trashFirstIds";
+  /**
+   * With `anyNumber`: candidates the payer must pick before stopping, the
+   * cards an install trashes anyway (CR 8.5.6a).
+   */
+  mustPick?: string[];
+  /**
+   * How many candidates there are follows a card the other player cannot
+   * see, so they see one hidden option (CR 10.2.2a).
+   */
+  optionCountHidden?: boolean;
 }
 
 /** Interactive psi game (Adrian Seis; v0 sequential bids). */

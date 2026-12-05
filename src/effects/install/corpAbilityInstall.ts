@@ -14,7 +14,6 @@ import {
   corpInstallRefusal,
   corpMayInstallAgendasFaceup,
   installCorpCard,
-  likeCardsAtDestination,
   type CorpInstallCostMode,
   type CorpInstallOptions,
 } from "../../state/install/installCorp.js";
@@ -34,7 +33,12 @@ import type { GameState } from "../../state/types/game.js";
 import type { InstallDestination } from "../../state/types/actions.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { CR } from "../../timing/labels.js";
-import { chooseCards, openToOpponent } from "../triggers/chooseCards.js";
+import { chooseCards } from "../triggers/chooseCards.js";
+import {
+  asksWhatToTrashFirst,
+  installHiddenFromRunner,
+  installTrashPick,
+} from "./corpInstallTrashFirst.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -173,16 +177,6 @@ function positionOptions(
   return {};
 }
 
-/**
- * Whether the Runner cannot see the card's face: not faceup, rezzed or
- * being revealed (CR 10.2.2a).
- */
-function cardHiddenFromRunner(state: GameState, cardId: string): boolean {
-  const card = state.cards[cardId];
-  if (!card || card.revealing) return false;
-  return !openToOpponent(state, cardId);
-}
-
 /** The server an installed card is in, or null. */
 function serverOfInstalled(state: GameState, cardId: string): string | null {
   return /^server:([^:]+):/.exec(state.cards[cardId]?.zone ?? "")?.[1] ?? null;
@@ -243,20 +237,6 @@ function textAllows(
   return true;
 }
 
-/** Cards in the destination the Corp may trash first but need not. */
-function optionalLikeCards(
-  state: GameState,
-  cardId: string,
-  serverId: string,
-): string[] {
-  if (serverId === NEW_REMOTE) return [];
-  const like = likeCardsAtDestination(state, cardId, serverId as ServerId);
-  // Any of the ice can go (CR 8.5.6b). The Runner's position is an element
-  // of the path (CR 6.2.6), and trashing the ice they are approaching or
-  // encountering ends that approach or encounter (CR 8.5.10).
-  return like.may.filter((id) => !like.must.includes(id));
-}
-
 interface Destination {
   serverId: string;
   /** It holds cards the Corp may trash first. */
@@ -295,7 +275,12 @@ function corpAbilityInstallDestinations(
     );
   for (const serverId of [NEW_REMOTE, ...Object.keys(state.servers)]) {
     if (!textAllows(state, action, action.cardId, serverId)) continue;
-    const optional = optionalLikeCards(state, action.cardId, serverId);
+    const { optional } = installTrashPick(
+      state,
+      action.cardId,
+      serverId,
+      false,
+    );
     const plain = works(serverId, []);
     // Where the install works as it is, trashing cards first only lowers
     // the cost, so it is offered without a trial; the install itself
@@ -451,17 +436,22 @@ export function applyInstallCorpCard(
   }
 
   if (action.trashFirst && !action.cardIds) {
-    const optional = optionalLikeCards(state, cardId, action.serverId);
-    const hidden = cardHiddenFromRunner(state, cardId);
+    const hidden = installHiddenFromRunner(
+      state,
+      cardId,
+      Boolean(action.faceup),
+    );
     // For a hidden card the cards that must go are offered too, and the
     // Corp picks them itself: an asset trashing the asset there then takes
     // the same steps as an upgrade whose Corp chooses to trash it
     // (CR 8.5.6a, 10.2.2a). The pick opens even with nothing to trash,
     // with only "None" (see `chooseDestination`).
-    const must = hidden
-      ? likeCardsAtDestination(state, cardId, action.serverId as ServerId).must
-      : [];
-    const candidates = [...must, ...optional];
+    const { candidates, must, optional } = installTrashPick(
+      state,
+      cardId,
+      action.serverId,
+      hidden,
+    );
     if (candidates.length > 0 || hidden) {
       // Where the install works only once cards are trashed, the Corp
       // cannot stop short of enough of them (CR 8.5.6, 1.16.1).
@@ -871,11 +861,6 @@ function pickCardToInstall(
   });
 }
 
-/** Whether an existing server's root holds a card. */
-function rootHoldsCards(state: GameState, d: Destination): boolean {
-  return (state.servers[d.serverId as ServerId]?.root.length ?? 0) > 0;
-}
-
 /** The Corp declares the destination (CR 8.5.16b). */
 function chooseDestination(
   ctx: EffectCtx,
@@ -888,7 +873,14 @@ function chooseDestination(
   // Which servers can take a card, and how many, shows its type. While the
   // Runner cannot see the card, the Corp is asked even when one destination
   // or none is left, and the Runner sees one hidden option (CR 10.2.2a).
-  const hidden = cardHiddenFromRunner(state, action.cardId);
+  // A card installed faceup is open from step 8.5.16a (CR 10.2.3b); under
+  // BANGUN the face is declared with the destination, so an agenda is
+  // hidden until then.
+  const hidden = installHiddenFromRunner(
+    state,
+    action.cardId,
+    Boolean(action.faceup),
+  );
   if (destinations.length === 0 && !hidden) {
     log(
       state,
@@ -911,10 +903,7 @@ function chooseDestination(
     // card's type (an old asset is trashed anyway for an asset, CR 8.5.6a).
     // For a hidden card going to a root that holds a card, the Corp always
     // says what to trash first, so the steps do not show the type
-    // (CR 10.2.2a). Ice has nothing that must go (CR 8.5.6b), and whether a
-    // card is ice shows once it is installed.
-    const askTrash = hidden && card.type !== "ice" && rootHoldsCards(state, d);
-    const trashFirst = d.trashFirst || askTrash;
+    // (CR 10.2.2a; `asksWhatToTrashFirst`).
     const where =
       d.serverId === NEW_REMOTE
         ? "A new remote server"
@@ -923,6 +912,14 @@ function chooseDestination(
           : `The root of ${serverLabel(d.serverId)}`;
     const extra = d.additional > 0 ? ` (additional cost ${d.additional}¢)` : "";
     for (const faceup of faces) {
+      // An agenda installed faceup is open from step 8.5.16a (CR 10.2.3b).
+      const askTrash = asksWhatToTrashFirst(
+        state,
+        action.cardId,
+        d.serverId,
+        installHiddenFromRunner(state, action.cardId, faceup),
+      );
+      const trashFirst = d.trashFirst || askTrash;
       const face = faces.length > 1 ? (faceup ? ", faceup" : ", facedown") : "";
       const at = {
         ...action,

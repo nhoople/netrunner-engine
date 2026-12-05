@@ -261,8 +261,12 @@ export const drivers: Record<string, Driver> = {
     const [quest] = b.hq("daily-quest");
     const ways = installInRoot(b.s, quest!, remote);
     let s: GameState = b.s;
+    // The hidden asset's Corp picks the asset there itself (CR 10.2.2a).
+    const pad = b.report.ids.get("PAD Campaign")!;
     if (ways[0])
-      s = toAction(through(must(s, ways[0]), atAction, ["done", "none"]));
+      s = toAction(
+        through(must(s, ways[0]), atAction, [`cost-card:${pad}`, "done"]),
+      );
     r.fact("revealed(Daily Quest)", revealed(s, "Daily Quest"));
     r.fact("revealed(PAD Campaign)", revealed(s, "PAD Campaign"));
     r.snap("install", s);

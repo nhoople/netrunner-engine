@@ -18,15 +18,6 @@
       "recorded": "2026-11-13",
       "detail": "basic_install at runner.takeAction: Egret must be installed on rezzed ice.",
       "area": "area 6"
-    },
-    {
-      "format": "standard",
-      "deckSeed": 2,
-      "step": 79,
-      "code": "NO_ZONE",
-      "recorded": "2026-11-21",
-      "detail": "corp:working-prototype:42 (Working Prototype) is in corp:rd and in no zone list",
-      "area": "area 13"
     }
   ]
 }

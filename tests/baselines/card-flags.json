@@ -23593,6 +23593,10 @@
           "kinds": []
         },
         {
+          "site": "src/actions/apply.ts#applyActionOnCopy",
+          "kinds": []
+        },
+        {
           "site": "src/actions/apply.ts#applyResolved",
           "kinds": []
         },
@@ -23866,6 +23870,10 @@
         },
         {
           "site": "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts#applyCorpInstallThenRezOrAdvanceKindsWhenSourceExists",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/install/corpInstallTrashFirst.ts#asksWhatToTrashFirst",
           "kinds": []
         },
         {

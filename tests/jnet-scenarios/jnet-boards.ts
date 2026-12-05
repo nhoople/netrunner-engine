@@ -249,7 +249,7 @@ export function corpInstall(
           : { kind: "protect", serverId: server },
     });
   }
-  return must(settle(state), {
+  let s = must(settle(state), {
     type: "basic_install",
     cardId,
     destination:
@@ -257,6 +257,19 @@ export function corpInstall(
         ? { kind: "new_remote" }
         : { kind: "remote_root", serverId: server },
   });
+  // A hidden card going to a root that holds a card asks what to trash
+  // first (CR 8.5.6a, 10.2.2a): trash only the cards that must go.
+  while (s.pendingCost?.into === "trashFirstIds") {
+    const pending = s.pendingCost;
+    const next = (pending.mustPick ?? []).find(
+      (id) => !pending.picked.includes(id),
+    );
+    s = must(s, {
+      type: "choose_option",
+      optionId: next ? `cost-card:${next}` : "cost-card-done",
+    });
+  }
+  return s;
 }
 
 /** Runner install from the grip to the rig, or onto a host. */

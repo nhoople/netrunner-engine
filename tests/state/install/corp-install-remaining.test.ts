@@ -517,7 +517,9 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     s = must(s, { type: "play_operation", cardId: "cc" });
     // One card in HQ qualifies, and that is still asked (CR 10.2.2a).
     s = choose(s, "choose-card:atlas");
-    s = choose(s, `install-dest:${NEW}`);
+    // The agenda is installed faceup, so it is open from step 8.5.16a and
+    // its one destination is taken at once (CR 10.2.3a, 10.2.3b).
+    expect(s.pendingChoice ?? null).toBeNull();
     const remote = serverOf(s, "atlas");
     expect(s.servers[remote]!.root).toEqual(["atlas"]);
     expect(s.cards.atlas!.faceup).toBe(true);

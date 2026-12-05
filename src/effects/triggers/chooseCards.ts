@@ -302,15 +302,9 @@ export function applyChooseCards(
   // A required pick with nothing left to pick is done as far as it can be
   // (CR 1.15.2e); with its count hidden, the chooser says so.
   const mayStop = action.upTo || search || left.length === 0;
-  // Cards the rules trash anyway, which the chooser picks itself: no
-  // stopping before they are picked.
-  const mustLeft = (action.mustPick ?? []).filter(
-    (id) => state.cards[id] && !action.picked.includes(id),
-  );
   if (
     mayStop &&
-    mustLeft.length === 0 &&
-    action.picked.length >= (action.min ?? 0)
+    pickMayStop(state, action.picked, action.mustPick, action.min)
   ) {
     options.push({
       id: "choose-cards-done",
@@ -362,6 +356,24 @@ export function applyChooseCards(
   });
   if (!state.pendingChoice) return finish(ctx, action, evalEffect);
   return { ok: true };
+}
+
+/**
+ * Whether a pick that may stop short may stop now: every card the rules
+ * trash anyway (`mustPick`), which the chooser picks itself, is picked, and
+ * so are at least `min` cards (CR 8.5.6a, 1.16.1). Shared by `choose_cards`
+ * and the basic install's trash-first pick.
+ */
+export function pickMayStop(
+  state: GameState,
+  picked: readonly string[],
+  mustPick: readonly string[] | undefined,
+  min = 0,
+): boolean {
+  const mustLeft = (mustPick ?? []).filter(
+    (id) => state.cards[id] && !picked.includes(id),
+  );
+  return mustLeft.length === 0 && picked.length >= min;
 }
 
 /** Build the first step of a pick. */

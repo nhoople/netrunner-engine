@@ -2,8 +2,12 @@ import {
   corpHostRefusal,
   corpInstallDestinationRefusal,
   corpMayInstallAgendasFaceup,
-  likeCardsAtDestination,
 } from "../state/install/installCorp.js";
+import {
+  asksWhatToTrashFirst,
+  installHiddenFromRunner,
+  installTrashPick,
+} from "../effects/install/corpInstallTrashFirst.js";
 import type { Action } from "../state/types/actions.js";
 import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 import type { GameState } from "../state/types/game.js";
@@ -448,23 +452,54 @@ function addClickActions(
           const firstOffer = actions.length;
           // A second offer with trashFirst asks which other cards in the
           // destination to trash before installing (CR 8.5.6a, 8.5.6b).
-          const offerTrashFirst = (destination: {
-            kind: "remote_root" | "protect";
-            serverId: ServerId;
-          }): void => {
-            const like = likeCardsAtDestination(
+          const offerTrashFirst = (
+            destination: {
+              kind: "remote_root" | "protect";
+              serverId: ServerId;
+            },
+            face: { faceup?: true } = {},
+          ): void => {
+            const { optional } = installTrashPick(
               state,
               id,
               destination.serverId,
+              false,
             );
-            if (like.may.some((other) => !like.must.includes(other))) {
+            if (optional.length > 0) {
               actions.push({
                 type: "basic_install",
                 cardId: id,
                 destination,
                 trashFirst: true,
+                ...face,
               });
             }
+          };
+          // A root: for a card the Runner cannot see where the root holds a
+          // card, one offer, which always asks what to trash first, so the
+          // steps do not show the card's type (CR 8.5.6a, 10.2.2a). A card
+          // installed faceup is open from step 8.5.16a (CR 10.2.3b).
+          const offerRoot = (serverId: ServerId, faceup = false): void => {
+            const destination = { kind: "remote_root" as const, serverId };
+            const face = faceup ? { faceup: true as const } : {};
+            const hidden = installHiddenFromRunner(state, id, faceup);
+            if (asksWhatToTrashFirst(state, id, serverId, hidden)) {
+              actions.push({
+                type: "basic_install",
+                cardId: id,
+                destination,
+                trashFirst: true,
+                ...face,
+              });
+              return;
+            }
+            actions.push({
+              type: "basic_install",
+              cardId: id,
+              destination,
+              ...face,
+            });
+            offerTrashFirst(destination, face);
           };
           if (card.type === "asset" || card.type === "agenda") {
             actions.push({
@@ -476,12 +511,7 @@ function addClickActions(
             // already there is trashed first (CR 8.5.6a).
             for (const s of listServers(state)) {
               if (s.kind !== "remote") continue;
-              const destination = {
-                kind: "remote_root" as const,
-                serverId: s.id,
-              };
-              actions.push({ type: "basic_install", cardId: id, destination });
-              offerTrashFirst(destination);
+              offerRoot(s.id);
             }
             // Onto a host whose ability allows it (CR 8.5.1a): Full
             // Immersion RecStudio.
@@ -503,14 +533,7 @@ function addClickActions(
               cardId: id,
               destination: { kind: "new_remote" },
             });
-            for (const s of listServers(state)) {
-              const destination = {
-                kind: "remote_root" as const,
-                serverId: s.id,
-              };
-              actions.push({ type: "basic_install", cardId: id, destination });
-              offerTrashFirst(destination);
-            }
+            for (const s of listServers(state)) offerRoot(s.id);
           }
           if (card.type === "ice" && !corpIceInstallBlockReason(state, card)) {
             actions.push({
@@ -544,16 +567,22 @@ function addClickActions(
             }
           }
           // BANGUN: each install of an agenda may also be made faceup
-          // (CR 1.2.1); the plain offer stays facedown (CR 8.5.2).
+          // (CR 1.2.1); the plain offer stays facedown (CR 8.5.2). Faceup,
+          // the agenda is open from step 8.5.16a (CR 10.2.3b), so a root
+          // gets the offers of a card the Runner can see.
           if (
             card.type === "agenda" &&
             !card.installFaceup &&
             corpMayInstallAgendasFaceup(state)
           ) {
             for (const offer of actions.slice(firstOffer)) {
-              if (offer.type === "basic_install") {
+              if (offer.type !== "basic_install") continue;
+              if (offer.destination.kind !== "remote_root") {
                 actions.push({ ...offer, faceup: true });
               }
+            }
+            for (const s of listServers(state)) {
+              if (s.kind === "remote") offerRoot(s.id, true);
             }
           }
         }

@@ -151,7 +151,7 @@ describe("B2: a turn-begin choice does not stall the turn (CR 9.6.6, 11.2_1_d, 1
   it.each([
     ["startup", 3, 44],
     ["startup", 4, 5],
-    ["startup", 11, 182],
+    ["core", 1, 161],
     ["core", 1, 84],
     ["standard", 1, 191],
     ["standard", 14, 71],
@@ -170,11 +170,11 @@ describe("B2: a turn-begin choice does not stall the turn (CR 9.6.6, 11.2_1_d, 1
 });
 
 describe("B1: steal is offered only when its additional costs can be paid (CR 1.16.1, 1.16.10b, 7.2.3)", () => {
-  // Standard, seed 179: the Runner accesses SDS Drone Deployment ("as an
+  // Standard, seed 82: the Runner accesses SDS Drone Deployment ("as an
   // additional cost to steal this agenda, the Runner must trash an installed
   // program") with no program installed.
   it("SDS Drone Deployment with no installed program: only finishing the access is legal", () => {
-    const s = replayTo("standard", 179, 66);
+    const s = replayTo("standard", 82, 94);
     expect(s.timingKey).toBe("access.stealAgenda");
     const agendaId = s.run!.accessingCardId!;
     expect(s.cards[agendaId]?.title).toBe("SDS Drone Deployment");
