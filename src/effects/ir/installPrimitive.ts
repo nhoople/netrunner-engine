@@ -506,7 +506,22 @@ export type InstallPrimitive =
   | { kind: "install_customized_secretary_hosted_program" }
   | { kind: "may_install_ice_from_hq_inward_of_source_ignore_costs" }
   | { kind: "install_2_from_hq_ignore_costs" }
-  | { kind: "install_rosetta_from_stack"; cardId: string; discount: number }
+  /**
+   * Leaf: a search of the stack is complete. The stack is shuffled
+   * (CR 8.7.3), then the found card, if any (`cardId` empty: the Runner
+   * found nothing, CR 8.7.2e), is installed through `install_runner_card`
+   * (`effects/install/runnerStackSearchInstall.ts`).
+   */
+  | {
+      kind: "install_found_stack_card";
+      cardId: string;
+      /** "Paying N less". */
+      discount?: number;
+      /** "Ignoring the install cost" or "ignoring all costs" (CR 1.16.5). */
+      ignoreCosts?: "install" | "all";
+      /** What the text does to the card once it is installed. */
+      then?: Effect;
+    }
   | {
       kind: "install_ice_from_hq_outermost_remote_ignore_costs_place_advancements";
       advancements?: number;
@@ -565,8 +580,6 @@ export type InstallPrimitive =
       usedServerIds: string[];
       thenDrawToHq: number;
     }
-  /** Leaf: install a specific program from stack paying full install cost. */
-  | { kind: "install_stack_program"; cardId: string; gripCardId?: string }
   /** Leaf: install a set-aside program paying `discount`¢ less; shuffle remainder. */
   | { kind: "install_set_aside_program"; cardId: string; discount: number }
   /** Leaf: install a specific heap card paying `discount`¢ less. */
@@ -598,6 +611,8 @@ export type InstallPrimitive =
       cardIds?: string[];
       /** X in an install cost of X, once chosen. */
       installCostX?: number;
+      /** The grip card trashed for Patchwork's discount, once chosen. */
+      patchworkGripCardId?: string;
       /**
        * Test Run's lingering effect: once installed, the card returns to the
        * top of the stack when the turn ends (CR 9.1.6). Marked after the

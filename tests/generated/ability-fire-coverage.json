@@ -830,7 +830,7 @@
     "insight#1": 1,
     "intake#2": 1,
     "interns#1": 3,
-    "into-the-depths#1": 13,
+    "into-the-depths#1": 14,
     "ip-block#0": 1,
     "ip-block#1": 1,
     "ip-enforcement#0": 1,
@@ -1246,7 +1246,7 @@
     "seidr-laboratories-destiny-defined#0": 1,
     "self-destruct#1": 2,
     "self-growth-program#1": 1,
-    "self-modifying-code#0": 5,
+    "self-modifying-code#0": 10,
     "sensei#0": 1,
     "sensie-actors-union#0": 1,
     "sensor-net-activation#1": 1,
@@ -1310,7 +1310,7 @@
     "storgotic-resonator#1": 1,
     "stowaway#1": 1,
     "street-peddler#0": 2,
-    "street-peddler#1": 3,
+    "street-peddler#1": 4,
     "sub-boost#0": 4,
     "subcontract#1": 3,
     "success#2": 3,
@@ -12224,7 +12224,7 @@
         "ability": "into-the-depths#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 0
       }
     ],
@@ -18940,7 +18940,7 @@
         "class": "paid",
         "name": "smc-search",
         "area": "area 13",
-        "tests": 5,
+        "tests": 10,
         "sweeps": 5
       }
     ],
@@ -20076,7 +20076,7 @@
         "class": "paid",
         "name": "street-peddler-install",
         "area": "area 5",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 5
       }
     ],

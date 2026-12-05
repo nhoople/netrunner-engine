@@ -655,11 +655,6 @@ export function validateEffectTree(
           return `${path}.action.max: must be a positive number`;
         }
       }
-      if (action.kind === "install_stack_program") {
-        if (typeof action.cardId !== "string") {
-          return `${path}.action.cardId: required string`;
-        }
-      }
       if (action.kind === "resolve_spark_of_inspiration") {
         if (
           action.discount !== undefined &&

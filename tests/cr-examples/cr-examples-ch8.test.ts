@@ -30,7 +30,7 @@ import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
 import { eventsOf } from "../helpers/events.js";
 import { engineIdView } from "../helpers/seatView.js";
-import { newRemote } from "../helpers/setup.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -742,11 +742,18 @@ describe("CR examples, chapter 8", () => {
 
   it("lets Self-modifying Code install Imp by trashing a grip card for Patchwork (CR 8.7.2b.ex2)", () => {
     const s = runnerTurn(createInitialState(), 0, 0);
-    const smc = instantiateCard("self-modifying-code", "smc-1", "runner:heap");
+    // Only the cards this example names are in the Runner's zones.
+    for (const id of [
+      ...s.runner.installed,
+      ...s.runner.deck,
+      ...s.runner.hand,
+    ]) {
+      delete s.cards[id];
+    }
+    putCard(s, "self-modifying-code", "runner:heap", { id: "smc-1" });
     const patch = instantiateCard("patchwork", "pw-1", "runner:installed");
     const imp = instantiateCard("imp", "imp-1", "runner:stack");
     const grip = instantiateCard("sure-gamble", "grip-1", "runner:grip");
-    s.cards["smc-1"] = smc;
     s.cards["pw-1"] = patch;
     s.cards["imp-1"] = imp;
     s.cards["grip-1"] = grip;
@@ -758,10 +765,23 @@ describe("CR examples, chapter 8", () => {
       fx.do({ kind: "search_stack_program_install" }),
     );
     if (!found.ok) throw new Error(found.error);
-    expect(s.runner.installed).toContain("imp-1");
-    expect(s.runner.discardPile).toContain("grip-1");
-    expect(s.runner.credits).toBe(0);
-    expect(s.turn.patchworkDiscountUsedThisTurn).toBe(true);
+    // Imp can be found: Patchwork pays for it (CR 8.7.2b).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "stack-install:imp-1",
+      "find-nothing",
+    ]);
+    let after = must(s, {
+      type: "choose_option",
+      optionId: "stack-install:imp-1",
+    });
+    after = must(after, {
+      type: "choose_option",
+      optionId: "patchwork-grip:grip-1",
+    });
+    expect(after.runner.installed).toContain("imp-1");
+    expect(after.runner.discardPile).toContain("grip-1");
+    expect(after.runner.credits).toBe(0);
+    expect(after.turn.patchworkDiscountUsedThisTurn).toBe(true);
 
     const empty = runnerTurn(createInitialState(), 0, 0);
     const patch2 = instantiateCard("patchwork", "pw-2", "runner:installed");
@@ -776,6 +796,10 @@ describe("CR examples, chapter 8", () => {
       fx.do({ kind: "search_stack_program_install" }),
     );
     if (!missed.ok) throw new Error(missed.error);
+    // With no grip card to trash, Imp cannot be found (CR 8.7.2b).
+    expect(empty.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "find-nothing",
+    ]);
     expect(empty.runner.installed).not.toContain("imp-2");
     expect(empty.runner.deck).toContain("imp-2");
   });

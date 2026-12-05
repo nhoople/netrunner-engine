@@ -15,6 +15,7 @@ import {
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
+import { searchStackToInstall } from "../install/runnerStackSearchInstall.js";
 import {
   installLabel,
   installRunnerCardEffect,
@@ -35,7 +36,6 @@ import { museEligiblePrograms } from "../install/installChoices.js";
 import { evalEffect, applyPrimitive } from "../eval.js";
 import {
   gripInstallCostAfterDiscount,
-  searchStackProgramInstall,
   searchStackTypeInstall,
   shuffleRunnerStack,
 } from "../install/runnerInstall.js";
@@ -1218,9 +1218,13 @@ export function applySearchKinds(
       return { ok: true };
     }
 
-    case "search_stack_program_install": {
-      return searchStackProgramInstall(state, sourceId);
-    }
+    case "search_stack_program_install":
+      // Self-modifying Code, Into the Depths: "Search your stack for 1
+      // program. Install it." (CR 8.7, 8.5.16).
+      return searchStackToInstall(ctx, {
+        what: "a program",
+        matches: (card) => card.type === "program",
+      });
 
     case "search_rd_ice_install_central_discount": {
       const discount = Math.max(0, action.discount ?? 0);

@@ -4364,10 +4364,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#stackProgramInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas",
           "kinds": []
         }
@@ -5261,10 +5257,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
           "kinds": []
         },
@@ -5417,10 +5409,6 @@
         },
         {
           "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
           "kinds": []
         },
         {
@@ -5934,10 +5922,6 @@
         },
         {
           "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
           "kinds": []
         },
         {
@@ -7001,10 +6985,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#stackProgramInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
           "kinds": []
         },
@@ -7103,10 +7083,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#stackProgramInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas",
           "kinds": []
         }
@@ -7130,10 +7106,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#stackProgramInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas",
           "kinds": []
         }
@@ -7154,10 +7126,6 @@
       "readers": [
         {
           "site": "src/effects/install/runnerInstall.ts#gripInstallCostAfterDiscount",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#stackProgramInstallCost",
           "kinds": []
         },
         {
@@ -7298,15 +7266,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#canInstallStackProgram",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#searchStackProgramInstall",
           "kinds": []
         },
         {
@@ -14530,10 +14490,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#patchworkInstallDiscount",
-          "kinds": []
-        },
-        {
           "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         }
@@ -15760,10 +15716,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
           "kinds": []
         },
@@ -16103,10 +16055,6 @@
         },
         {
           "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
           "kinds": []
         },
         {
@@ -19944,10 +19892,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#canInstallStackProgram",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#countInstalledIcebreakersForCost",
           "kinds": []
         },
@@ -19965,14 +19909,6 @@
         },
         {
           "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#searchStackProgramInstall",
           "kinds": []
         },
         {
@@ -21085,15 +21021,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#runnerInstallForbidden",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#searchStackProgramInstall",
           "kinds": []
         },
         {
@@ -21122,6 +21050,14 @@
         },
         {
           "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKindsWhenSourceExists",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/install/runnerStackSearchInstall.ts#applyInstallFoundStackCard",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/install/runnerStackSearchInstall.ts#searchStackToInstall",
           "kinds": []
         },
         {
@@ -23777,10 +23713,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#canInstallStackProgram",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#gripInstallCostAfterDiscount",
           "kinds": []
         },
@@ -23801,19 +23733,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installStackProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#searchStackProgramInstall",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstall.ts#searchStackTypeInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#stackProgramInstallCost",
           "kinds": []
         },
         {
@@ -23902,6 +23822,10 @@
         },
         {
           "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.matches",
           "kinds": []
         },
         {
