@@ -27,6 +27,7 @@ import {
   placeInPlayArea,
   returnFromPlayArea,
 } from "../../../src/state/install/playArea.js";
+import { enterSetAside } from "../../../src/state/zones.js";
 import { applyRestrictionPlan } from "../../../src/legality/checkpointRules.js";
 import { eventsOf } from "../../helpers/events.js";
 import { playToRunnerAction, startRunAt } from "../../helpers/setup.js";
@@ -436,5 +437,25 @@ describe("the play area while a card is installed (CR 8.5.16a)", () => {
     expect(s.runner.hand).toEqual(["sg-1", "cor-1", "dc-1"]);
     expect(s.cards["cor-1"]!.zone).toBe("runner:grip");
     expect(s.cardBeingInstalled ?? null).toBeNull();
+  });
+
+  it("a facedown set-aside card that is not installed goes back into its set-aside group, which both seats still see (Street Peddler, CR 4.8.7, 8.5.14)", () => {
+    const s = runnerPlays(0);
+    toHand(s, "runner", "corroder", "cor-1");
+    toHand(s, "runner", "daily-casts", "dc-1");
+    const group = enterSetAside(s, ["cor-1", "dc-1"], {
+      side: "runner",
+      faceup: false,
+    });
+    expect(placeInPlayArea(s, "cor-1", true)).toBe(true);
+    returnFromPlayArea(s, "cor-1");
+    expect(s.cards["cor-1"]!.zone).toBe("runner:set-aside");
+    expect(s.cards["cor-1"]!.faceup).toBe(false);
+    for (const viewer of ["corp", "runner", "spectator"] as const) {
+      const aside = engineIdView(s, viewer).setAside ?? [];
+      expect(
+        aside.filter((c) => c.side === "runner").map((c) => c.groupId),
+      ).toEqual([group, group]);
+    }
   });
 });

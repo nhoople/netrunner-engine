@@ -519,9 +519,11 @@ export function applyHostedCardKinds(
       const cardId = (action as { cardId: string }).cardId;
       const host = state.cards[sourceId];
       const card = state.cards[cardId];
-      if (!host || !card) return { ok: true };
-      state.runner.hand = state.runner.hand.filter((x) => x !== cardId);
-      hostCard(state, card.id, sourceId, { installed: true });
+      if (!host || !card || card.zone !== "runner:grip") return { ok: true };
+      // "Host a resource or piece of hardware from your grip on The
+      // Supplier": hosted, not installed (CR 1.13.2), so it leaves the grip
+      // for The Supplier's zone and waits there faceup.
+      hostCard(state, card.id, sourceId, { faceup: true });
       log(state, `The Supplier — host ${card.title}.`);
       return { ok: true };
     }

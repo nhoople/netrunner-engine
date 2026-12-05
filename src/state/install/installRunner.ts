@@ -97,19 +97,30 @@ import {
   returnFromPlayArea,
 } from "./playArea.js";
 
-/** Where the card is installed from. */
-export type RunnerInstallSource = "grip" | "heap" | "stack";
+/**
+ * Where the card is installed from: the grip, the heap, the stack, a card
+ * an ability set aside (Gachapon, Spark of Inspiration, Street Peddler's
+ * hosted cards under CR 9.5.5), or a card hosted on the ability's source
+ * (The Supplier, Personal Workshop; `hostedOn` names the host).
+ */
+export type RunnerInstallSource =
+  "grip" | "heap" | "stack" | "set-aside" | "hosted";
 
-const SOURCE_ZONES: Readonly<Record<RunnerInstallSource, ZoneId>> = {
+const SOURCE_ZONES: Readonly<
+  Record<Exclude<RunnerInstallSource, "hosted">, ZoneId>
+> = {
   grip: "runner:grip",
   heap: "runner:heap",
   stack: "runner:stack",
+  "set-aside": "runner:set-aside",
 };
 
 const SOURCE_NAMES: Readonly<Record<RunnerInstallSource, string>> = {
   grip: "the grip",
   heap: "the heap",
   stack: "the stack",
+  "set-aside": "the set-aside cards",
+  hosted: "the host the ability names",
 };
 
 /**
@@ -127,6 +138,8 @@ export interface RunnerInstallOptions {
    * host lets the Runner install as if it were in the grip (Bling).
    */
   source?: RunnerInstallSource;
+  /** The host of a card installed from `source: "hosted"`. */
+  hostedOn?: string;
   /** Paid by default. */
   costMode?: RunnerInstallCostMode;
   /**
@@ -186,6 +199,11 @@ function sourceOf(
 ): RunnerInstallSource | null {
   const zone = installSourceZone(state, card.id);
   const source = options.source ?? "grip";
+  if (source === "hosted") {
+    return options.hostedOn && zone === `hosted:${options.hostedOn}`
+      ? source
+      : null;
+  }
   if (zone === SOURCE_ZONES[source]) return source;
   if (source !== "grip" || !zone?.startsWith("hosted:")) return null;
   // Bling: "install hosted cards as if they were in your grip" (CR 1.2.1).
@@ -964,7 +982,9 @@ function finishInstall(
 
 /** The zone named by the install's source. */
 function sourceZoneOf(options: RunnerInstallOptions): ZoneId {
-  return SOURCE_ZONES[options.source ?? "grip"];
+  const source = options.source ?? "grip";
+  if (source === "hosted") return `hosted:${options.hostedOn ?? ""}`;
+  return SOURCE_ZONES[source];
 }
 
 /**

@@ -573,12 +573,9 @@ export function applyHostKinds(
         log(state, `Personal Workshop host — not a program or hardware.`);
         return { ok: true };
       }
-      state.runner.hand = state.runner.hand.filter(
-        (id) => id !== action.cardId,
-      );
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.faceup = true;
-      card.zone = `hosted:${sourceId}`;
+      // Hosted, not installed (CR 1.13.2a): it leaves the grip for Personal
+      // Workshop's zone, faceup.
+      hostCard(state, card.id, sourceId, { faceup: true });
       card.powerCounters = Math.max(0, card.installCost ?? 0);
       log(
         state,

@@ -96,13 +96,13 @@
     },
     "src/effects/hostingAndTrash/hostKinds.ts": {
       "deck": 3,
-      "hand": 6,
+      "hand": 5,
       "rezzed": 4,
-      "zone": 9
+      "zone": 8
     },
     "src/effects/hostingAndTrash/hostedCardKinds.ts": {
       "deck": 2,
-      "hand": 5,
+      "hand": 4,
       "rezzed": 4,
       "zone": 10
     },
@@ -124,20 +124,8 @@
       "installed": 1,
       "zone": 1
     },
-    "src/effects/install/runnerInstall.ts": {
-      "deck": 2,
-      "installed": 4,
-      "zone": 5
-    },
-    "src/effects/install/runnerInstallFromGripKinds.ts": {
-      "deck": 4,
-      "installed": 2,
-      "zone": 2
-    },
     "src/effects/install/runnerInstallFromOtherZonesKinds.ts": {
-      "deck": 4,
-      "installed": 8,
-      "zone": 8
+      "deck": 1
     },
     "src/effects/rez/derezKinds.ts": {
       "rezzed": 8
@@ -195,10 +183,9 @@
       "zone": 17
     },
     "src/effects/searchAndDeck/searchKinds.ts": {
-      "deck": 13,
-      "hand": 12,
-      "installed": 1,
-      "zone": 14
+      "deck": 12,
+      "hand": 9,
+      "zone": 11
     },
     "src/effects/searchAndDeck/shuffleKinds.ts": {
       "deck": 12,

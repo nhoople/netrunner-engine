@@ -6,14 +6,14 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 115,
-    "neverFired": 2188,
-    "neverFiredNoTest": 1143,
-    "neverRun": 144,
+    "firedInPlayouts": 112,
+    "neverFired": 2191,
+    "neverFiredNoTest": 1137,
+    "neverRun": 143,
     "byArea": {
       "area 1": {
         "neverFired": 286,
-        "noTest": 139,
+        "noTest": 136,
         "neverRun": 14
       },
       "area 2": {
@@ -28,16 +28,16 @@
       },
       "area 4": {
         "neverFired": 73,
-        "noTest": 30,
+        "noTest": 29,
         "neverRun": 4
       },
       "area 5": {
-        "neverFired": 53,
-        "noTest": 17,
+        "neverFired": 54,
+        "noTest": 16,
         "neverRun": 6
       },
       "area 6": {
-        "neverFired": 32,
+        "neverFired": 33,
         "noTest": 7,
         "neverRun": 3
       },
@@ -67,9 +67,9 @@
         "neverRun": 22
       },
       "area 13": {
-        "neverFired": 153,
-        "noTest": 59,
-        "neverRun": 12
+        "neverFired": 154,
+        "noTest": 58,
+        "neverRun": 11
       },
       "area 14": {
         "neverFired": 192,
@@ -280,22 +280,16 @@
         "flyswatter#0",
         "flyswatter#1",
         "hype-machine#1",
-        "ip-enforcement#0",
         "lie-low#1",
         "luana-campos#1",
-        "madani#2",
         "next-big-thing#0",
         "next-big-thing#1",
-        "next-big-thing#2",
         "paywall#0",
         "paywall#1",
-        "predictive-planogram#0",
         "pt-untaian-lifes-building-blocks#0",
         "public-access-plaza#0",
         "side-hustle#0",
         "side-hustle#1",
-        "tithe#0",
-        "tithe#1",
         "vrcation#0"
       ]
     },
@@ -320,7 +314,7 @@
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
     "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 24,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
-    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 36,
+    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 322,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -401,7 +395,7 @@
     "arruaceiras-crew#0": 3,
     "arruaceiras-crew#1": 1,
     "artificial-cryptocrash#0": 2,
-    "artist-colony#0": 3,
+    "artist-colony#0": 4,
     "asa-group-security-through-vigilance#0": 1,
     "ash-2x3zb9cy#1": 5,
     "ashen-epilogue#0": 3,
@@ -443,8 +437,8 @@
     "begemot#2": 1,
     "behold#2": 1,
     "best-defense#0": 1,
-    "beta-build#0": 2,
-    "beta-build#2": 3,
+    "beta-build#0": 4,
+    "beta-build#2": 4,
     "beth-kilrain-chang#1": 1,
     "bifrost-array#0": 3,
     "big-deal#1": 3,
@@ -566,13 +560,13 @@
     "counter-surveillance#0": 1,
     "creative-commission#0": 4,
     "crowdfunding#3": 3,
-    "crypt#1": 1,
+    "crypt#1": 2,
     "cultivate#0": 3,
     "curupira#1": 1,
     "curupira#3": 1,
     "curupira#4": 2,
     "customized-secretary#0": 1,
-    "customized-secretary#1": 1,
+    "customized-secretary#1": 2,
     "cyber-threat#1": 2,
     "cyberdex-trial#0": 5,
     "cyberdex-virus-suite#1": 6,
@@ -673,6 +667,7 @@
     "esa-afontov-eco-insurrectionist#1": 15,
     "escher#1": 1,
     "estelle-moon#2": 1,
+    "eureka#1": 2,
     "eve-campaign#1": 1,
     "exchange-of-information#1": 3,
     "executive-boot-camp#0": 1,
@@ -728,7 +723,7 @@
     "front-company#3": 1,
     "funhouse#0": 10,
     "funhouse#1": 1,
-    "gachapon#0": 1,
+    "gachapon#0": 2,
     "game-day#1": 2,
     "gamenet-where-dreams-are-real#0": 3,
     "gang-sign#0": 2,
@@ -1008,7 +1003,7 @@
     "museum-of-history#2": 1,
     "mushin-no-shin#1": 4,
     "mutate#0": 1,
-    "mutual-favor#0": 1,
+    "mutual-favor#0": 4,
     "mystic-maemi#1": 2,
     "mystic-maemi#2": 2,
     "n-pot#0": 1,
@@ -1083,6 +1078,7 @@
     "parasite#2": 1,
     "patch#0": 1,
     "paules-cafe#1": 1,
+    "paules-cafe#2": 2,
     "pawn#2": 1,
     "paywall#0": 3,
     "paywall#1": 3,
@@ -1092,6 +1088,9 @@
     "pennyshaver#3": 1,
     "perfect-recall#2": 1,
     "persephone#1": 3,
+    "personal-workshop#1": 1,
+    "personal-workshop#2": 2,
+    "personal-workshop#3": 2,
     "personalized-portal#0": 1,
     "petty-cash#1": 5,
     "petty-cash#2": 3,
@@ -1115,7 +1114,7 @@
     "prana-condenser#1": 4,
     "prana-condenser#2": 1,
     "pravdivost-consulting-political-solutions#0": 6,
-    "predictive-planogram#0": 7,
+    "predictive-planogram#0": 6,
     "preemptive-action#2": 1,
     "priority-construction#1": 2,
     "priority-requisition#0": 1,
@@ -1151,6 +1150,7 @@
     "quarantine-system#0": 2,
     "quest-completed#1": 7,
     "quetzal-free-spirit#1": 1,
+    "rabbit-hole#1": 2,
     "raindrops-cut-stone#1": 3,
     "ramujan-reliant-550-bmi#1": 1,
     "rashida-jaheem#1": 2,
@@ -1283,7 +1283,7 @@
     "social-engineering#1": 1,
     "solidarity-badge#1": 3,
     "space-camp#1": 1,
-    "spark-of-inspiration#0": 2,
+    "spark-of-inspiration#0": 4,
     "special-order#0": 8,
     "special-report#0": 1,
     "spin-doctor#1": 6,
@@ -1310,7 +1310,7 @@
     "storgotic-resonator#1": 1,
     "stowaway#1": 1,
     "street-peddler#0": 2,
-    "street-peddler#1": 4,
+    "street-peddler#1": 5,
     "sub-boost#0": 4,
     "subcontract#1": 3,
     "success#2": 3,
@@ -1362,7 +1362,7 @@
     "the-price#0": 1,
     "the-price-of-freedom#0": 1,
     "the-supplier#2": 3,
-    "the-supplier#3": 4,
+    "the-supplier#3": 5,
     "the-turning-wheel#2": 1,
     "the-twins#1": 4,
     "thimblerig#0": 5,
@@ -2352,7 +2352,7 @@
     "ip-block#0": 1,
     "ip-block#1": 3,
     "ip-block#2": 2,
-    "ip-enforcement#0": 3,
+    "ip-enforcement#0": 2,
     "ipo#1": 2,
     "iq#2": 3,
     "isaac-liberdade#2": 1,
@@ -2523,7 +2523,7 @@
     "macrophage#3": 2,
     "mad-dash#1": 1,
     "madani#1": 5,
-    "madani#2": 6,
+    "madani#2": 5,
     "maglectric-rapid-748-mod#1": 1,
     "magnet#0": 3,
     "magnet#2": 2,
@@ -2686,7 +2686,7 @@
     "news-team#1": 1,
     "next-big-thing#0": 2,
     "next-big-thing#1": 2,
-    "next-big-thing#2": 3,
+    "next-big-thing#2": 2,
     "next-bronze#1": 3,
     "next-diamond#1": 4,
     "next-diamond#2": 4,
@@ -2827,7 +2827,7 @@
     "prana-condenser#1": 3,
     "prana-condenser#2": 5,
     "precognition#0": 2,
-    "predictive-planogram#0": 5,
+    "predictive-planogram#0": 4,
     "preemptive-action#2": 2,
     "pressure-spike#1": 5,
     "pressure-spike#2": 2,
@@ -3234,8 +3234,8 @@
     "timely-public-release#0": 1,
     "timely-public-release#1": 2,
     "tinkering#0": 2,
-    "tithe#0": 6,
-    "tithe#1": 5,
+    "tithe#0": 5,
+    "tithe#1": 4,
     "tithonium#2": 3,
     "tithonium#3": 3,
     "tithonium#4": 2,
@@ -4496,7 +4496,7 @@
         "class": "paid",
         "name": "artist-colony-search",
         "area": "area 13",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -7338,7 +7338,7 @@
         "class": "paid",
         "name": "crypt-search",
         "area": "area 13",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -7434,7 +7434,7 @@
         "class": "paid",
         "name": "customized-secretary-install",
         "area": "area 6",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       }
     ],
@@ -9218,7 +9218,7 @@
         "class": "play",
         "name": "Reveal the top card of your stack. You may install that card, lowering the install cost by 10[credit], if able; otherwise, trash it.",
         "area": "area 4",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -12273,6 +12273,15 @@
         "sweeps": 2
       }
     ],
+    "ip-enforcement": [
+      {
+        "ability": "ip-enforcement#0",
+        "class": "play",
+        "area": "area 5",
+        "tests": 1,
+        "sweeps": 2
+      }
+    ],
     "ipo": [
       {
         "ability": "ipo#1",
@@ -13987,6 +13996,14 @@
         "area": "area 1",
         "tests": 2,
         "sweeps": 5
+      },
+      {
+        "ability": "madani#2",
+        "class": "paid",
+        "name": "madani-install",
+        "area": "area 6",
+        "tests": 2,
+        "sweeps": 5
       }
     ],
     "magdalene-keino-chemutai-cryptarchitect": [
@@ -15629,6 +15646,16 @@
         "sweeps": 1
       }
     ],
+    "next-big-thing": [
+      {
+        "ability": "next-big-thing#2",
+        "class": "paid",
+        "name": "next-big-thing-draw",
+        "area": "area 13",
+        "tests": 1,
+        "sweeps": 2
+      }
+    ],
     "next-bronze": [
       {
         "ability": "next-bronze#1",
@@ -16489,7 +16516,7 @@
         "class": "paid",
         "name": "paules-cafe-install",
         "area": "area 5",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 5
       }
     ],
@@ -16638,7 +16665,7 @@
         "class": "paid",
         "name": "personal-workshop-host",
         "area": "area 1",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       },
       {
@@ -16646,14 +16673,14 @@
         "class": "paid",
         "name": "personal-workshop-remove",
         "area": "area 1",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 6
       },
       {
         "ability": "personal-workshop#3",
         "class": "conditional",
         "area": "area 1",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 6
       }
     ],
@@ -17596,7 +17623,7 @@
         "ability": "rabbit-hole#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -19660,7 +19687,7 @@
         "ability": "spark-of-inspiration#0",
         "class": "play",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -20076,7 +20103,7 @@
         "class": "paid",
         "name": "street-peddler-install",
         "area": "area 5",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 5
       }
     ],
@@ -20941,7 +20968,7 @@
         "ability": "the-supplier#3",
         "class": "conditional",
         "area": "area 5",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 1
       }
     ],

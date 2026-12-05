@@ -26,6 +26,8 @@ import { bmCounter, setBmCounter } from "./deckOrderKinds.js";
 import { getCardDef } from "../../cards/load.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import { applyTurnAndActionKinds } from "../turnAndActions/turnAndActionKinds.js";
+import { searchStackToInstall } from "../install/runnerStackSearchInstall.js";
+import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -116,67 +118,32 @@ export function applySearchAndShuffleKinds(
       return { ok: true };
     }
 
-    case "search_kabonesa_install": {
-      const matches = state.runner.deck.filter((id) => {
-        const c = state.cards[id];
-        return c?.type === "program" && !(c.subtypes ?? []).includes("virus");
-      });
-      if (matches.length === 0) {
-        for (let i = state.runner.deck.length - 1; i > 0; i--) {
-          const j = Math.floor(random(state) * (i + 1));
-          const tmp = state.runner.deck[i]!;
-          state.runner.deck[i] = state.runner.deck[j]!;
-          state.runner.deck[j] = tmp;
-        }
-        log(state, `${source?.title ?? "Kabonesa Wu"} — no non-virus program.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: matches.map((id) => ({
-          id: `kabonesa:${id}`,
-          label: `Install ${state.cards[id]!.title} (−1¢)`,
-          effect: fx.do({
-            kind: "install_kabonesa_resolve",
-            cardId: id,
+    case "search_kabonesa_install":
+      // Kabonesa Wu: "Search your stack for a non-virus program and install
+      // it, lowering its install cost by 1, then shuffle your stack. If that
+      // program is still installed when your turn ends, remove it from the
+      // game."
+      return searchStackToInstall(ctx, {
+        what: "a non-virus program",
+        matches: (card) =>
+          card.type === "program" && !(card.subtypes ?? []).includes("virus"),
+        discount: 1,
+        thenFor: (cardId) =>
+          fx.do({
+            kind: "mark_installed_program",
+            cardId,
+            until: "turn_end_remove_from_game",
           }),
-        })),
-        logLine: `${source?.title ?? "Kabonesa Wu"} — search stack.`,
       });
-      return { ok: true };
-    }
 
-    case "search_emergent_install": {
-      const matches = state.runner.deck.filter((id) => {
-        const t = state.cards[id]?.type;
-        return t === "program" || t === "hardware";
+    case "search_emergent_install":
+      // Emergent Creativity: "Search your stack for 1 program or piece of
+      // hardware. Install it, paying X less."
+      return searchStackToInstall(ctx, {
+        what: "a program or piece of hardware",
+        matches: (card) => card.type === "program" || card.type === "hardware",
+        discount: Math.max(0, action.discount),
       });
-      if (matches.length === 0) {
-        for (let i = state.runner.deck.length - 1; i > 0; i--) {
-          const j = Math.floor(random(state) * (i + 1));
-          const tmp = state.runner.deck[i]!;
-          state.runner.deck[i] = state.runner.deck[j]!;
-          state.runner.deck[j] = tmp;
-        }
-        log(state, `Emergent Creativity — no program/hardware in stack.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: matches.map((id) => ({
-          id: `emergent:${id}`,
-          label: `Install ${state.cards[id]!.title} (−${action.discount}¢)`,
-          effect: fx.do({
-            kind: "install_emergent_resolve",
-            cardId: id,
-            discount: action.discount,
-          }),
-        })),
-      });
-      return { ok: true };
-    }
 
     case "shuffle_distract_archives": {
       const arch = [...state.corp.discardPile];
@@ -318,30 +285,14 @@ export function applySearchAndShuffleKinds(
       );
       return { ok: true };
     }
-    case "search_crypt_install": {
-      const candidates = state.runner.deck.filter((id) => {
-        const c = state.cards[id];
-        return c?.type === "program" && (c.subtypes ?? []).includes("virus");
+    case "search_crypt_install":
+      // Crypt: "Search your stack for a virus program and install it (paying
+      // its install cost), then shuffle your stack."
+      return searchStackToInstall(ctx, {
+        what: "a virus program",
+        matches: (card) =>
+          card.type === "program" && (card.subtypes ?? []).includes("virus"),
       });
-      if (candidates.length === 0) {
-        shuffleInPlace(state, state.runner.deck);
-        log(state, `Crypt — no virus program in stack; shuffle.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: candidates.map((id) => ({
-          id: `crypt-install:${id}`,
-          label: `Install ${state.cards[id]!.title}`,
-          effect: fx.do({
-            kind: "install_crypt_resolve",
-            cardId: id,
-          }),
-        })),
-      });
-      return { ok: true };
-    }
 
     case "shuffle_white_hat_one": {
       const cardId = (action as { cardId: string }).cardId;
@@ -539,30 +490,16 @@ export function applySearchAndShuffleKinds(
       return { ok: true };
     }
 
-    case "search_stack_install": {
-      const types = new Set(["program", "resource", "hardware"]);
-      const cands = state.runner.deck.filter((id) =>
-        types.has(state.cards[id]?.type ?? ""),
-      );
-      if (cands.length === 0) {
-        log(state, `Artist Colony — no program/resource/hardware in stack.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: cands.map((id) => ({
-          id: `artist-install:${id}`,
-          label: `Install ${state.cards[id]!.title}`,
-          effect: fx.do({
-            kind: "install_from_stack",
-            cardId: id,
-          }),
-        })),
-        logLine: `Artist Colony — search stack to install.`,
+    case "search_stack_install":
+      // Artist Colony: "Search your stack for 1 program, resource, or piece
+      // of hardware. Install that card."
+      return searchStackToInstall(ctx, {
+        what: "a program, resource or piece of hardware",
+        matches: (card) =>
+          card.type === "program" ||
+          card.type === "resource" ||
+          card.type === "hardware",
       });
-      return { ok: true };
-    }
 
     case "shuffle_one_archives_into_rd": {
       const arch = [...state.corp.discardPile];
@@ -701,8 +638,14 @@ export function applySearchAndShuffleKinds(
     case "search_compile": {
       const zoneIds =
         action.zone === "stack" ? state.runner.deck : state.runner.discardPile;
+      // Only a program that can be installed may be found (CR 8.7.2b).
       const programs = zoneIds.filter(
-        (id) => state.cards[id]?.type === "program",
+        (id) =>
+          state.cards[id]?.type === "program" &&
+          runnerEffectCanInstall(state, id, {
+            from: action.zone,
+            ignoreCosts: "all",
+          }),
       );
       // The heap is open: with nothing there, nothing is asked. A search of
       // the stack is always asked, may find nothing, and hides how many
@@ -1179,41 +1122,16 @@ export function applySearchAndShuffleKinds(
         0;
       removeCardFromGame(state, rfgId);
       log(state, `Rosetta 2.0 — remove ${rfg.title} from the game.`);
-      const matches = state.runner.deck.filter((id) => {
-        const c = state.cards[id];
-        if (!c || c.type !== "program") return false;
-        return !(c.subtypes ?? []).some((s) => s.toLowerCase() === "virus");
+      // "Search your stack for a non-virus program and install it, lowering
+      // its install cost by the install cost of the removed program."
+      return searchStackToInstall(ctx, {
+        what: "a non-virus program",
+        matches: (card) =>
+          card.type === "program" && !(card.subtypes ?? []).includes("virus"),
+        discount,
       });
-      // Always asked, and the Runner may find nothing (CR 8.7.2e).
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: [
-          ...matches.map((id) => ({
-            id: `install:${id}`,
-            label: `Install ${state.cards[id]!.title} (−${discount}¢)`,
-            effect: fx.do({
-              kind: "install_found_stack_card",
-              cardId: id,
-              discount,
-            }),
-          })),
-          {
-            id: "rosetta-none",
-            label: "Find nothing",
-            effect: fx.do({
-              kind: "install_found_stack_card",
-              cardId: "",
-              discount,
-            }),
-          },
-        ],
-        // How many non-virus programs the stack holds is hidden
-        // (CR 8.7.2e, 10.2.2a).
-        optionCountHidden: true,
-      });
-      return { ok: true };
     }
+
     default:
       return null;
   }

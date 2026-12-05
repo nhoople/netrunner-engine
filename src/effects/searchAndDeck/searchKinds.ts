@@ -8,19 +8,20 @@ import { chooseCards } from "../triggers/chooseCards.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
-import {
-  creditsAvailableForInstall,
-  subtractRunnerCreditPool,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
+import { fx } from "../ir/fx.js";
+import type { GameState } from "../../state/types/game.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
+import {
+  runnerEffectCanInstall,
+  type RunnerEffectInstall,
+} from "../install/runnerEffectInstall.js";
 import { searchStackToInstall } from "../install/runnerStackSearchInstall.js";
 import {
   installLabel,
   installRunnerCardEffect,
 } from "../install/runnerInstallFromGripKinds.js";
-import { enterSetAside } from "../../state/zones.js";
+import { enterSetAside, moveCard } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import {
   corpCanInstallByAbility,
@@ -34,13 +35,8 @@ import {
 } from "./searchAndArrange.js";
 import { museEligiblePrograms } from "../install/installChoices.js";
 import { evalEffect, applyPrimitive } from "../eval.js";
-import {
-  gripInstallCostAfterDiscount,
-  searchStackTypeInstall,
-  shuffleRunnerStack,
-} from "../install/runnerInstall.js";
+import { shuffleRunnerStack } from "../install/runnerInstall.js";
 
-import { fireOnInstall } from "../eval.js";
 import { random } from "../../state/rng.js";
 import { shuffleInPlace } from "../../state/rng.js";
 import { hostCard } from "../../state/hostingAndTrash/host.js";
@@ -556,29 +552,17 @@ export function applySearchKinds(
         state,
         `Runner looks at all ${cardIds.length} card(s) in the stack for an icebreaker (CR ${CR.search.number}).`,
       );
-      const finishSearch = (): void => {
-        if (state.turn.hiddenZoneSearch)
-          state.turn.hiddenZoneSearch.open = false;
-        log(
-          state,
-          `Search complete; Runner may no longer look at the stack (CR ${CR.searchHiddenSecretZone.number}).`,
-        );
-        shuffleInPlace(state, state.runner.deck);
-        log(state, `Stack shuffled (CR ${CR.shuffleDeckAfterSearch.number}).`);
-        noteSearchConditionalAbilities(state);
-      };
       const matches = state.runner.deck.filter((id) => {
         const c = state.cards[id];
         return Boolean(c.breaker) || (c.subtypes ?? []).includes("icebreaker");
       });
-      if (matches.length === 0) {
-        log(state, `Search stack for icebreaker — none found.`);
-        finishSearch();
-        return { ok: true };
-      }
+      // Always asked, may find nothing, and how many icebreakers the stack
+      // holds is hidden from the Corp (CR 8.7.2e, 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: true,
+        look: true,
         options: [
           ...matches.map((id) => ({
             id: `search-find:${id}`,
@@ -606,7 +590,7 @@ export function applySearchKinds(
             },
           },
         ],
-        logLine: `Runner may fail to find (CR ${CR.failToFind.number}).`,
+        logLine: `The Runner searches the stack for an icebreaker and may find nothing (CR ${CR.failToFind.number}).`,
       });
       return { ok: true };
     }
@@ -639,30 +623,51 @@ export function applySearchKinds(
       enterSetAside(state, [id], { side: "runner", faceup: false });
       log(state, `A card found and set aside facedown (CR ${CR.find.number}).`);
       finishSearch();
-      state.runner.setAside = (state.runner.setAside ?? []).filter(
-        (x) => x !== id,
-      );
-      card.setAsideGroupId = undefined;
       card.faceup = true;
       revealCards(state, [card.id], sourceId);
       log(state, `${card.title} revealed (CR ${CR.revealForSearch.number}).`);
-      state.runner.hand.push(id);
-      card.zone = "runner:grip";
-      log(state, `Search stack — add ${card.title} to grip.`);
+      // "If you made a successful run this turn, you may install that
+      // program. If you do not, add it to your grip." (Mutual Favor): the
+      // install goes through the procedure from where the card waits
+      // (CR 8.5.16); Special Order only adds it to the grip.
+      const toGrip: Effect = {
+        op: "do",
+        action: { kind: "add_set_aside_card_to_grip", cardId: id },
+      };
+      const spec = { from: "set-aside" as const };
       if (
         action.mayInstallIfSuccessfulRunThisTurn &&
-        state.turn.successfulRunThisTurn
+        state.turn.successfulRunThisTurn &&
+        runnerEffectCanInstall(state, id, spec)
       ) {
-        const cost = card.installCost;
-        if (state.runner.credits >= cost) {
-          subtractRunnerCreditPool(state, cost);
-          state.runner.hand = state.runner.hand.filter((x) => x !== id);
-          state.runner.installed.push(id);
-          card.zone = "runner:installed";
-          log(state, `Install ${card.title} from Mutual Favor (${cost}¢).`);
-          fireOnInstall(state, id);
-        }
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "runner",
+          options: [
+            {
+              id: `install:${id}`,
+              label: installLabel(state, id, spec),
+              effect: installRunnerCardEffect(id, spec, undefined, toGrip),
+            },
+            {
+              id: `add-to-grip:${id}`,
+              label: `Add ${card.title} to your grip`,
+              effect: toGrip,
+            },
+          ],
+          logLine: `${source.title} — the Runner may install ${card.title}.`,
+        });
+        return { ok: true };
       }
+      return evalEffect(ctx, toGrip);
+    }
+
+    case "add_set_aside_card_to_grip": {
+      const card = state.cards[action.cardId];
+      if (!card || card.zone !== "runner:set-aside") return { ok: true };
+      moveCard(state, card.id, "runner:grip");
+      card.setAsideGroupId = undefined;
+      log(state, `Search stack — add ${card.title} to grip.`);
       return { ok: true };
     }
 
@@ -827,40 +832,24 @@ export function applySearchKinds(
       return { ok: true };
     }
 
-    case "search_stack_non_virus_program_install_ignore_costs_track": {
-      const matches = state.runner.deck.filter((id) => {
-        const c = state.cards[id];
-        return c?.type === "program" && !(c.subtypes ?? []).includes("virus");
-      });
-      if (matches.length === 0) {
-        // shuffle
-        for (let i = state.runner.deck.length - 1; i > 0; i--) {
-          const j = Math.floor(random(state) * (i + 1));
-          const tmp = state.runner.deck[i]!;
-          state.runner.deck[i] = state.runner.deck[j]!;
-          state.runner.deck[j] = tmp;
-        }
-        log(state, `${source.title} — no non-virus program in stack.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: matches.map((id) => ({
-          id: `install:${id}`,
-          label: `Install ${state.cards[id]!.title} ignoring costs`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "install_stack_program_ignore_costs_track" as const,
-              cardId: id,
-            },
+    case "search_stack_non_virus_program_install_ignore_costs_track":
+      // Beta Build: "Search your stack for 1 non-virus program. Install it,
+      // ignoring all costs." Run any server; when that run ends, the
+      // program returns to the top of the stack if it is still installed.
+      return searchStackToInstall(ctx, {
+        what: "a non-virus program",
+        matches: (card) =>
+          card.type === "program" && !(card.subtypes ?? []).includes("virus"),
+        ignoreCosts: "all",
+        thenFor: (cardId) => ({
+          op: "do",
+          action: {
+            kind: "mark_installed_program",
+            cardId,
+            until: "run_end_return_to_stack",
           },
-        })),
-        logLine: `${source.title} — search stack for a non-virus program.`,
+        }),
       });
-      return { ok: true };
-    }
 
     case "search_rd_take_card_to_hq": {
       const id = action.cardId;
@@ -1074,64 +1063,39 @@ export function applySearchKinds(
       return { ok: true };
     }
 
-    case "search_stack_same_title_may_install_paying": {
-      const title = source.title;
-      const matches = state.runner.deck.filter(
-        (id) => state.cards[id]?.title === title,
-      );
-      if (matches.length === 0) {
-        shuffleRunnerStack(state);
-        log(state, `Search stack for ${title} — none found.`);
+    case "search_stack_same_title_may_install_paying":
+      // Rabbit Hole: "you may search your stack for another copy of Rabbit
+      // Hole and install it by paying its install cost. Shuffle your stack."
+      // Whether the Runner uses the optional search is open (CR 9.6.9c,
+      // 10.2.3a); only what the search could find is hidden.
+      if (!action.searching) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "runner",
+          options: [
+            {
+              id: "search",
+              label: `Search your stack for another copy of ${source.title}`,
+              effect: fx.do({ ...action, searching: true }),
+            },
+            {
+              id: "do-not-search",
+              label: "Do not search",
+              effect: fx.do({
+                kind: "install_found_stack_card",
+                cardId: "",
+                declined: true,
+              }),
+            },
+          ],
+          logLine: `${source.title} — the Runner may search the stack.`,
+        });
         return { ok: true };
       }
-      const id = matches[0]!;
-      state.runner.deck = state.runner.deck.filter((x) => x !== id);
-      state.runner.hand.push(id);
-      state.cards[id]!.zone = "runner:grip";
-      state.cards[id]!.faceup = true;
-      shuffleRunnerStack(state);
-      revealCards(state, [id], sourceId);
-      log(
-        state,
-        `Search stack — reveal ${state.cards[id]!.title} and add to grip.`,
-      );
-      const card = state.cards[id]!;
-      const cost = gripInstallCostAfterDiscount(state, card, 0);
-      const canInstall =
-        ["program", "hardware", "resource"].includes(card.type) &&
-        creditsAvailableForInstall(state, "runner", card) >= cost;
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-install",
-          label: "Decline install",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "runner", amount: 0 },
-          },
-        },
-      ];
-      if (canInstall) {
-        options.unshift({
-          id: `install:${id}`,
-          label: `Install ${card.title} for ${cost}¢`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "install_grip_card",
-              cardId: id,
-              discount: 0,
-            },
-          },
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options,
-        logLine: `${source.title} — may install ${card.title} from grip.`,
+      return searchStackToInstall(ctx, {
+        what: `another copy of ${source.title}`,
+        matches: (card) => card.title === source.title && card.id !== sourceId,
       });
-      return { ok: true };
-    }
 
     case "search_stack_subtype_add_to_grip": {
       const want = action.subtype.toLowerCase();
@@ -1294,14 +1258,14 @@ export function applySearchKinds(
       );
     }
 
-    case "search_stack_type_install": {
-      return searchStackTypeInstall(
-        state,
-        sourceId,
-        action.cardType,
-        action.discount,
-      );
-    }
+    case "search_stack_type_install":
+      // World Tree: "search your stack for 1 card of the same type. Install
+      // the card you found, paying 3 less."
+      return searchStackToInstall(ctx, {
+        what: `a ${action.cardType}`,
+        matches: (card) => card.type === action.cardType,
+        discount: Math.max(0, action.discount),
+      });
 
     case "may_search_rd_install_rez_ignore_costs": {
       // Eminent Domain: "you may search R&D for 1 card. Install and rez
@@ -1384,7 +1348,10 @@ export function applySearchKinds(
       // which of them holds a program; the heap is open, so it is offered
       // only when it holds one (CR 10.2.2a, 10.2.3a).
       for (const zone of zones) {
-        if (zone === "heap" && museEligiblePrograms(state, zone).length === 0)
+        if (
+          zone === "heap" &&
+          museInstallable(state, zone, sourceId).length === 0
+        )
           continue;
         options.push({
           id: `zone:${zone}`,
@@ -1405,7 +1372,9 @@ export function applySearchKinds(
     }
 
     case "search_zone": {
-      const cands = museEligiblePrograms(state, action.zone);
+      // Only a program that can be installed as Muse says may be found
+      // (CR 8.7.2b).
+      const cands = museInstallable(state, action.zone, sourceId);
       // The heap is open: its one program is installed at once. In the stack
       // or the grip the Runner is always asked and may find nothing, so the
       // Corp cannot tell none, one or several (CR 8.7.2e, 10.2.2a).
@@ -1434,18 +1403,26 @@ export function applySearchKinds(
         options: [
           ...cands.map((id) => ({
             id: `muse-pick:${id}`,
-            label: `Install ${state.cards[id]!.title}`,
+            label: installLabel(
+              state,
+              id,
+              museSpec(state, id, action.zone, sourceId),
+            ),
             effect: pickEffect(id),
           })),
-          ...(action.zone === "heap"
-            ? []
-            : [
+          // A deck search may find nothing (CR 8.7.2e). The grip is not a
+          // deck: "Find nothing" is offered there only when no program can
+          // be installed, and the count stays hidden (CR 10.2.2a).
+          ...(action.zone === "stack" ||
+          (action.zone === "grip" && cands.length === 0)
+            ? [
                 {
                   id: "muse-none",
                   label: "Find nothing",
                   effect: pickEffect(""),
                 },
-              ]),
+              ]
+            : []),
         ],
         // Outside the heap, how many programs qualify is hidden
         // (CR 8.7.2e, 10.2.2a).
@@ -1502,4 +1479,27 @@ function finishRdSearchToHq(
       : `${title} — shuffle R&D and add the found card to HQ (CR ${CR.shuffleDeckAfterSearch.number}).`,
   );
   return { ok: true };
+}
+
+/** Muse: a trojan is installed on a piece of ice, any other program on Muse. */
+function museSpec(
+  state: GameState,
+  cardId: string,
+  zone: "stack" | "heap" | "grip",
+  museId: string,
+): RunnerEffectInstall {
+  return (state.cards[cardId]?.subtypes ?? []).includes("trojan")
+    ? { from: zone, onIce: true }
+    : { from: zone, hostId: museId };
+}
+
+/** The non-daemon programs in `zone` Muse can install (CR 8.7.2b). */
+function museInstallable(
+  state: GameState,
+  zone: "stack" | "heap" | "grip",
+  museId: string,
+): string[] {
+  return museEligiblePrograms(state, zone).filter((id) =>
+    runnerEffectCanInstall(state, id, museSpec(state, id, zone, museId)),
+  );
 }

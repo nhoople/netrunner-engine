@@ -376,7 +376,16 @@ export type InstallPrimitive =
   | { kind: "install_set_aside"; cardId: string; discount: number }
   /** Internal: after Gachapon install/decline — choose shuffle then RFG rest. */
   | { kind: "install_gachapon_after_choice" }
-  | { kind: "install_stack_program_ignore_costs_track"; cardId: string }
+  /**
+   * The program a search found and installed: Beta Build returns it to the
+   * top of the stack when the run ends, Kabonesa Wu removes it from the
+   * game when the turn ends.
+   */
+  | {
+      kind: "mark_installed_program";
+      cardId: string;
+      until: "run_end_return_to_stack" | "turn_end_remove_from_game";
+    }
   /**
    * Reanimation Protocol: install and rez 1 ice from Archives paying
    * `totalDiscount` less combined; if rezzed ice lacks subtype
@@ -434,13 +443,6 @@ export type InstallPrimitive =
    * (`state.turn.lastTrashedOwnProgramInstallCost`).
    */
   | { kind: "install_scavenge_program" }
-  /** Leaf: install a specific grip card paying `discount`¢ less. */
-  | {
-      kind: "install_grip_card";
-      cardId: string;
-      discount: number;
-      hostId?: string;
-    }
   | {
       kind: "may_install_program_hardware_from_last_runner_discarded";
     }
@@ -485,7 +487,6 @@ export type InstallPrimitive =
   | { kind: "install_from_grip_facedown" }
   | { kind: "install_facedown"; cardId: string }
   | { kind: "install_top_n_of_stack_facedown"; amount: number }
-  | { kind: "install_from_stack"; cardId: string }
   | { kind: "install_chatterjee_program_discount" }
   | {
       kind: "install_chatterjee_program_resolve";
@@ -521,6 +522,8 @@ export type InstallPrimitive =
       ignoreCosts?: "install" | "all";
       /** What the text does to the card once it is installed. */
       then?: Effect;
+      /** The Runner declined a "you may search" (CR 9.6.9c): only the printed shuffle (CR 1.2.1). */
+      declined?: boolean;
     }
   | {
       kind: "install_ice_from_hq_outermost_remote_ignore_costs_place_advancements";
@@ -530,19 +533,12 @@ export type InstallPrimitive =
   | { kind: "may_install_diana_program_from_grip_ignoring_costs" }
   | { kind: "install_diana_program_resolve"; cardId: string }
   | { kind: "install_asa_non_agenda_same_server" }
-  | { kind: "install_kabonesa_resolve"; cardId: string }
-  | {
-      kind: "install_emergent_resolve";
-      cardId: string;
-      discount: number;
-    }
   | {
       kind: "install_jinja_drawn_ice";
       cardId: string;
       serverId: string;
       discount?: number;
     }
-  | { kind: "install_crypt_resolve"; cardId: string }
   | { kind: "install_compile_program" }
   | {
       kind: "install_compile_resolve";
@@ -594,7 +590,9 @@ export type InstallPrimitive =
   | {
       kind: "install_runner_card";
       cardId: string;
-      from: "grip" | "heap" | "stack";
+      from: "grip" | "heap" | "stack" | "set-aside" | "hosted";
+      /** The host of a card installed from `hosted`. */
+      hostedOn?: string;
       /** "Paying N less". */
       discount?: number;
       /** "Ignoring the install cost" or "ignoring all costs" (CR 1.16.5). */
@@ -625,6 +623,12 @@ export type InstallPrimitive =
        * installed: the instruction refers to an install that did not happen.
        */
       then?: Effect;
+      /**
+       * What the text does when the card is not installed: "If you do not,
+       * add it to your grip" (Mutual Favor), "otherwise, trash it"
+       * (Eureka!). Runs once the card is back where it was (CR 8.5.14).
+       */
+      otherwise?: Effect;
     }
   /**
    * Rejig: bounce 1 installed program/hardware to grip, then install 1

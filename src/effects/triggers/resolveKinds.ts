@@ -10,11 +10,6 @@ import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerC
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { stealAgenda } from "../../state/turnAndActions/scoring.js";
-import {
-  memoryLimit,
-  usedMemory,
-  memoryNeededToInstall,
-} from "../../state/turnAndActions/turn.js";
 import { enterSetAside } from "../../state/zones.js";
 import { resolveBreachReplacement } from "../../timing/breachReplacementOrder.js";
 import { CR } from "../../timing/labels.js";
@@ -30,11 +25,11 @@ import { evalEffect, applyPrimitive } from "../eval.js";
 import { fx } from "../ir/fx.js";
 import { chooseCards } from "./chooseCards.js";
 import {
-  canInstallSetAsideProgram,
   shuffleRunnerSetAsideIntoStack,
   shuffleRunnerStack,
-  stackCardInstallCost,
 } from "../install/runnerInstall.js";
+import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
+import { installLabel } from "../install/runnerInstallFromGripKinds.js";
 
 import { fireHostRezStateTriggers } from "../eval.js";
 import { pickRandomSubset, shuffleInPlace } from "../../state/rng.js";
@@ -64,20 +59,15 @@ export function applyResolveKinds(
         state,
         `${source.title} — set aside top ${aside.length} card(s) of stack faceup.`,
       );
+      // A program or virtual resource the Runner can install, paying 2 less
+      // (CR 8.5.16; set aside per CR 4.8.3).
+      const spec = { from: "set-aside" as const, discount };
       const installable = aside.filter((id) => {
         const c = state.cards[id]!;
-        if (c.type === "program") {
-          const need = memoryNeededToInstall(state, id);
-          if (usedMemory(state) + need > memoryLimit(state)) return false;
-          return (
-            state.runner.credits >= Math.max(0, (c.installCost ?? 0) - discount)
-          );
-        }
-        return (
-          c.type === "resource" &&
-          (c.subtypes ?? []).includes("virtual") &&
-          state.runner.credits >= Math.max(0, (c.installCost ?? 0) - discount)
-        );
+        const fits =
+          c.type === "program" ||
+          (c.type === "resource" && (c.subtypes ?? []).includes("virtual"));
+        return fits && runnerEffectCanInstall(state, id, spec);
       });
       openPendingChoose(state, {
         sourceId,
@@ -92,11 +82,9 @@ export function applyResolveKinds(
             },
           },
           ...installable.map((id) => {
-            const c = state.cards[id]!;
-            const cost = Math.max(0, (c.installCost ?? 0) - discount);
             return {
               id: `gacha-install:${id}`,
-              label: `Install ${c.title} for ${cost}¢`,
+              label: installLabel(state, id, spec),
               effect: {
                 op: "seq" as const,
                 effects: [
@@ -602,7 +590,8 @@ export function applyResolveKinds(
         return { ok: true };
       }
       const prog = state.cards[programId]!;
-      if (!canInstallSetAsideProgram(state, programId, discount)) {
+      const spec = { from: "set-aside" as const, discount };
+      if (!runnerEffectCanInstall(state, programId, spec)) {
         log(
           state,
           `${source.title} — cannot install ${prog.title}; shuffle set-aside.`,
@@ -610,14 +599,13 @@ export function applyResolveKinds(
         shuffleRunnerSetAsideIntoStack(state);
         return { ok: true };
       }
-      const cost = stackCardInstallCost(state, prog, discount);
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
         options: [
           {
             id: "install",
-            label: `Install ${prog.title} for ${cost}¢`,
+            label: installLabel(state, programId, spec),
             effect: {
               op: "do" as const,
               action: {

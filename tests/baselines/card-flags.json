@@ -2079,10 +2079,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#countInstalledIcebreakersForCost",
-          "kinds": []
-        },
-        {
           "site": "src/effects/run/runKinds.ts#applyRunKinds",
           "kinds": []
         },
@@ -4360,10 +4356,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/runnerInstall.ts#gripInstallCostAfterDiscount",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas",
           "kinds": []
         }
@@ -5241,22 +5233,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
           "kinds": []
         },
@@ -5393,22 +5369,6 @@
       "readers": [
         {
           "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
           "kinds": []
         },
         {
@@ -5908,22 +5868,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
         {
           "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
           "kinds": []
@@ -6977,14 +6921,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#gripInstallCostAfterDiscount",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
           "kinds": []
         },
@@ -6994,14 +6930,6 @@
         },
         {
           "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKindsWhenSourceExists",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKindsWhenSourceExists",
           "kinds": []
         },
         {
@@ -7018,10 +6946,6 @@
         },
         {
           "site": "src/effects/searchAndDeck/searchAndShuffleKinds.ts#applySearchAndShuffleKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds",
           "kinds": []
         },
         {
@@ -7079,10 +7003,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/runnerInstall.ts#gripInstallCostAfterDiscount",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas",
           "kinds": []
         }
@@ -7102,10 +7022,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/runnerInstall.ts#gripInstallCostAfterDiscount",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas",
           "kinds": []
         }
@@ -7124,10 +7040,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/effects/install/runnerInstall.ts#gripInstallCostAfterDiscount",
-          "kinds": []
-        },
         {
           "site": "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas",
           "kinds": []
@@ -7253,26 +7165,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/effects/install/runnerInstall.ts#canInstallSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#canInstallSetAsideProgram",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#canInstallStackCard",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#searchStackTypeInstall",
-          "kinds": []
-        },
         {
           "site": "src/state/install/installRunner.ts#installsOnlyOnIce",
           "kinds": []
@@ -15700,26 +15592,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
         }
@@ -16041,22 +15913,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#onSuccessfulRunEnded",
           "kinds": []
@@ -19880,51 +19736,15 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#canInstallSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#canInstallSetAsideProgram",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#canInstallStackCard",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#countInstalledIcebreakersForCost",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#searchStackTypeInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#trashOtherConsoles",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstallFromGripKinds.ts#gripCardsToInstall",
           "kinds": []
         },
         {
           "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#paulesCafeDiscount",
           "kinds": []
         },
         {
@@ -19976,7 +19796,19 @@
           "kinds": []
         },
         {
+          "site": "src/effects/searchAndDeck/searchAndShuffleKinds.ts#applySearchAndShuffleKinds.matches",
+          "kinds": []
+        },
+        {
           "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.matches",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/searchAndDeck/searchKinds.ts#museSpec",
           "kinds": []
         },
         {
@@ -21005,34 +20837,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#runnerInstallForbidden",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#searchStackTypeInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#trashOtherConsoles",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
           "kinds": []
         },
@@ -21242,6 +21046,10 @@
         },
         {
           "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.matches",
           "kinds": []
         },
         {
@@ -23701,42 +23509,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstall.ts#canInstallSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#canInstallSetAsideProgram",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#canInstallStackCard",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#gripInstallCostAfterDiscount",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideCardPayingNoShuffle",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideIgnoringCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installSetAsideProgramPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#installStackCardPaying",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstall.ts#searchStackTypeInstall",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerInstallFromGripKinds.ts#applyRunnerInstallFromGripKinds",
           "kinds": []
         },
@@ -23746,10 +23518,6 @@
         },
         {
           "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKindsWhenSourceExists",
           "kinds": []
         },
         {
@@ -23818,6 +23586,10 @@
         },
         {
           "site": "src/effects/searchAndDeck/searchAndShuffleKinds.ts#applySearchAndShuffleKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/searchAndDeck/searchAndShuffleKinds.ts#applySearchAndShuffleKinds.matches",
           "kinds": []
         },
         {
@@ -24412,7 +24184,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#applyRunnerInstallFromOtherZonesKinds",
+          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#paulesCafeDiscount",
           "kinds": []
         },
         {

@@ -67,6 +67,8 @@ interface CardBeingInstalled {
   faceup: boolean;
   /** The card it was hosted on, such as Bling, rehosted when it goes back. */
   hostId?: string;
+  /** Its set-aside group, restored when it goes back (CR 4.8.7). */
+  setAsideGroupId?: string;
 }
 
 export interface GameState {

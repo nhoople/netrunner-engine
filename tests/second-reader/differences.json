@@ -549,26 +549,6 @@
     "area": "area 11"
   },
   {
-    "batch": "cr-examples-ch8",
-    "case": "8.7.2b.ex1",
-    "observations": [
-      {
-        "key": "::legal(find-femme)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "find-corroder::runner.credits",
-        "expected": 0,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.7.2b",
-    "note": "A card found to be installed must be one the player can install, and its install cost is paid. Artist Colony offers Femme Fatale to a Runner with 2 credits and installs Corroder without charging its cost.",
-    "area": "area 13"
-  },
-  {
     "batch": "cr-examples-ch10",
     "case": "10.3.1j.ex1#a",
     "observations": [

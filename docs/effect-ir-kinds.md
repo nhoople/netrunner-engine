@@ -10,12 +10,12 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 | Measure | Count |
 | --- | ---: |
-| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1461 |
+| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1457 |
 | Kinds used by card JSON | 891 |
 | Kinds used by exactly one card | 739 |
-| Kinds built by the engine | 671 |
+| Kinds built by the engine | 667 |
 | Kinds built by both cards and the engine | 114 |
-| Engine-only kinds (no card uses them; the engine builds them) | 557 |
+| Engine-only kinds (no card uses them; the engine builds them) | 553 |
 | Kinds neither a card nor the engine builds | 13 |
 | Verb groups | 75 |
 | Kinds with no standard verb | 203 |
@@ -30,7 +30,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## Verbs
 
-[access](#verb-access) (7) · [add](#verb-add) (54) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (24) · [break](#verb-break) (19) · [bypass](#verb-bypass) (4) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (43) · [core](#verb-core) (3) · [derez](#verb-derez) (25) · [discard](#verb-discard) (1) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (10) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (111) · [jack](#verb-jack) (2) · [look](#verb-look) (27) · [lose](#verb-lose) (9) · [mark](#verb-mark) (3) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (5) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (36) · [play](#verb-play) (21) · [prevent](#verb-prevent) (21) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (49) · [rez](#verb-rez) (34) · [rfg](#verb-rfg) (13) · [run](#verb-run) (2) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (53) · [set](#verb-set) (11) · [shuffle](#verb-shuffle) (46) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (24) · [tag](#verb-tag) (1) · [take](#verb-take) (11) · [top](#verb-top) (2) · [trace](#verb-trace) (18) · [trash](#verb-trash) (161) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (203)
+[access](#verb-access) (7) · [add](#verb-add) (55) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (24) · [break](#verb-break) (19) · [bypass](#verb-bypass) (4) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (43) · [core](#verb-core) (3) · [derez](#verb-derez) (25) · [discard](#verb-discard) (1) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (10) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (105) · [jack](#verb-jack) (2) · [look](#verb-look) (27) · [lose](#verb-lose) (9) · [mark](#verb-mark) (4) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (5) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (36) · [play](#verb-play) (21) · [prevent](#verb-prevent) (21) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (49) · [rez](#verb-rez) (34) · [rfg](#verb-rfg) (13) · [run](#verb-run) (2) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (53) · [set](#verb-set) (11) · [shuffle](#verb-shuffle) (46) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (24) · [tag](#verb-tag) (1) · [take](#verb-take) (11) · [top](#verb-top) (2) · [trace](#verb-trace) (18) · [trash](#verb-trash) (161) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (203)
 
 <a id="verb-access"></a>
 
@@ -52,7 +52,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## `add`
 
-54 kinds: 37 used by cards, 22 built by the engine.
+55 kinds: 37 used by cards, 23 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -98,6 +98,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `add_power_counter_equal_to_last_access_trash_cost` | — | 1 | card |
 | `add_random_grip_to_stack_bottom` | `count: number` | 1 | card |
 | `add_random_grip_to_stack_top` | `count: number` | 1 | card |
+| `add_set_aside_card_to_grip` | `cardId: string` | 0 | engine |
 | `add_to_corp_score_as_agenda` | `agendaPoints: number`, `cannotForfeit?: boolean` | 2 | card, engine |
 | `add_to_runner_score_as_agenda` | `agendaPoints?: number`, `addSubtypes?: string[]` | 12 | card, engine |
 | `add_virus_counter` | `amount: number` | 34 | card, engine |
@@ -667,7 +668,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## `install`
 
-111 kinds: 69 used by cards, 49 built by the engine.
+105 kinds: 69 used by cards, 43 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -689,13 +690,11 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `install_compile_resolve` | `cardId: string`, `zone: "stack" \| "heap"` | 0 | engine |
 | `install_corp_card` | `cardId?: string`, `from?: Array<"hq" \| "archives">`, `cardTypes?: Array<"agenda" \| "asset" \| "ice" \| "upgrade">`, `subtype?: string`, `required?: boolean`, `count?: number`, `serverId?: string`, `ignoreInstallCost?: boolean`, `ignoreAllCosts?: boolean`, `discount?: number`, `rez?: boolean`, `rezIgnoringAllCosts?: boolean`, `rezPaying?: boolean`, `rezIfAble?: boolean`, `totalLess?: number`, `installDiscount?: number`, `badPublicityIfRezzedNotSubtype?: string`, `excludeServerId?: string`, `excludeRootOfServerId?: string`, `onlyServerId?: string`, `serverKind?: "remote" \| "central"`, `inRoot?: boolean`, `newRemote?: boolean`, `advancements?: number`, `cannotScoreThisTurn?: boolean`, `cannotScoreOrRezThisTurn?: boolean`, `cannotScoreOrRezUntilNextTurn?: boolean`, `oneServer?: boolean`, `differentServers?: boolean`, `earlierCardIds?: string[]`, `advancementsIfRunnerTagged?: number`, `thenHostSourceAsCondition?: boolean`, `thenRemoveOtherCopiesInArchives?: boolean`, `reveal?: boolean`, `thenMayRemoveTagToAdvance?: boolean`, `thenMoveSourceToServerRoot?: boolean`, `faceup?: boolean`, `ifNotInstalled?: "add_to_hq" \| "shuffle_into_rd"`, `inwardOfSource?: boolean`, `icePosition?: number \| "innermost"`, `anyPosition?: boolean`, `thenTrashSourceAndDerezAtRunEnd?: boolean`, `thenRunnerApproachesIt?: boolean`, `trashFirst?: boolean`, `cardIds?: string[]` | 0 | engine |
 | `install_crowdfunding_resolve` | — | 0 | engine |
-| `install_crypt_resolve` | `cardId: string` | 0 | engine |
 | `install_customized_secretary_hosted_program` | — | 1 | card |
 | `install_davinci_resolve` | `cardId: string` | 0 | engine |
 | `install_diana_program_resolve` | `cardId: string` | 0 | engine |
-| `install_emergent_resolve` | `cardId: string`, `discount: number` | 0 | engine |
 | `install_facedown` | `cardId: string` | 0 | engine |
-| `install_found_stack_card` | `cardId: string`, `discount?: number`, `ignoreCosts?: "install" \| "all"`, `then?: Effect` | 0 | engine |
+| `install_found_stack_card` | `cardId: string`, `discount?: number`, `ignoreCosts?: "install" \| "all"`, `then?: Effect`, `declined?: boolean` | 0 | engine |
 | `install_from_archives` | `types: Array<"agenda" \| "asset" \| "ice" \| "upgrade">` | 2 | card |
 | `install_from_grip_discount` | `types: Array<"program" \| "hardware" \| "resource">`, `discount: number`, `mayCharge?: boolean`, `thenOnInstall?: Effect` | 6 | card, engine |
 | `install_from_grip_facedown` | — | 1 | card |
@@ -706,9 +705,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `install_from_hq_or_archives` | `excludeAgenda?: boolean`, `excludeSourceServer?: boolean`, `ignoreInstallCost?: boolean`, `required?: boolean`, `cardIds?: string[]` | 7 | card |
 | `install_from_hq_paying_costs` | `excludeAgenda?: boolean` | 2 | card |
 | `install_from_runner_score` | — | 1 | card |
-| `install_from_stack` | `cardId: string` | 0 | engine |
 | `install_gachapon_after_choice` | — | 0 | engine |
-| `install_grip_card` | `cardId: string`, `discount: number`, `hostId?: string` | 0 | engine |
 | `install_hayley_grip_card` | `cardId: string` | 0 | engine |
 | `install_hayley_same_type_from_grip` | — | 1 | card |
 | `install_heap_card` | `cardId: string`, `discount: number` | 0 | engine |
@@ -723,7 +720,6 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `install_ice_hq_or_archives_any_position_ignore_costs` | — | 1 | card |
 | `install_ice_inward_free` | `cardId?: string`, `trashFirst?: boolean`, `cardIds?: string[]` | 1 | card |
 | `install_jinja_drawn_ice` | `cardId: string`, `serverId: string`, `discount?: number` | 0 | engine |
-| `install_kabonesa_resolve` | `cardId: string` | 0 | engine |
 | `install_mti_ice_innermost_from_hq` | — | 1 | card |
 | `install_mushin_from_hq_root` | — | 1 | card |
 | `install_on_daemon` | `cardId: string`, `from: "stack" \| "heap" \| "grip"` | 0 | engine |
@@ -739,12 +735,11 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `install_resolve` | `cardId: string`, `lookedIds: string[]`, `discount?: number` | 0 | engine |
 | `install_resource_discount` | `discount: number` | 1 | card |
 | `install_rez_rd_looked_card_ignore_costs` | `cardId: string`, `rez?: boolean` | 0 | engine |
-| `install_runner_card` | `cardId: string`, `from: "grip" \| "heap" \| "stack"`, `discount?: number`, `ignoreCosts?: "install" \| "all"`, `facedown?: boolean`, `hostId?: string`, `onIce?: boolean`, `onto?: "rig" \| { iceId: string } \| { hostId: string }`, `cardIds?: string[]`, `installCostX?: number`, `patchworkGripCardId?: string`, `returnToStackAtTurnEnd?: boolean`, `then?: Effect` | 0 | engine |
+| `install_runner_card` | `cardId: string`, `from: "grip" \| "heap" \| "stack" \| "set-aside" \| "hosted"`, `hostedOn?: string`, `discount?: number`, `ignoreCosts?: "install" \| "all"`, `facedown?: boolean`, `hostId?: string`, `onIce?: boolean`, `onto?: "rig" \| { iceId: string } \| { hostId: string }`, `cardIds?: string[]`, `installCostX?: number`, `patchworkGripCardId?: string`, `returnToStackAtTurnEnd?: boolean`, `then?: Effect`, `otherwise?: Effect` | 0 | engine |
 | `install_scavenge_program` | — | 1 | card |
 | `install_set_aside` | `cardId: string`, `discount: number` | 0 | engine |
 | `install_set_aside_program` | `cardId: string`, `discount: number` | 0 | engine |
 | `install_stack_card` | `cardId: string`, `discount: number` | 0 | engine |
-| `install_stack_program_ignore_costs_track` | `cardId: string` | 0 | engine |
 | `install_street_peddler_hosted_card` | `cardId: string`, `discount?: number` | 0 | engine |
 | `install_supplier_hosted` | `cardId: string` | 0 | engine |
 | `install_supplier_turn_begin` | — | 1 | card |
@@ -852,11 +847,12 @@ Card counts are from cards `v1.148.5` (2016 cards).
 
 ## `mark`
 
-3 kinds: 1 used by cards, 2 built by the engine.
+4 kinds: 1 used by cards, 3 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
 | `mark_ability_used_this_run` | `abilityId: string` | 0 | engine |
+| `mark_installed_program` | `cardId: string`, `until: "run_end_return_to_stack" \| "turn_end_remove_from_game"` | 0 | engine |
 | `mark_yale_spend_any_agenda_counter_gain_2` | — | 1 | card |
 | `mark_yale_spend_counter_on` | `cardId: string` | 0 | engine |
 
@@ -1518,7 +1514,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `search_stack_install` | — | 1 | card |
 | `search_stack_non_virus_program_install_ignore_costs_track` | — | 1 | card |
 | `search_stack_program_install` | — | 2 | card |
-| `search_stack_same_title_may_install_paying` | — | 1 | card |
+| `search_stack_same_title_may_install_paying` | `searching?: boolean` | 1 | card |
 | `search_stack_subtype_add_to_grip` | `subtype: string`, `type?: string` | 1 | card |
 | `search_stack_subtype_add_to_grip_pick` | `cardId: string` | 0 | engine |
 | `search_stack_subtype_may_install` | `subtype: string`, `cardIds?: string[]` | 1 | card, engine |

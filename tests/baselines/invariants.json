@@ -2894,12 +2894,6 @@
     "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > CR 9.6.5b.ex2: Tranquility Home Grid installed and rezzed by Architect Deployment Test gives nothing for its own install": {
       "NO_ZONE": "area 16"
     },
-    "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > CR 9.6.5d.ex1#b: Underworld Contact resolves first with 1 link and gives nothing": {
-      "NO_ZONE": "area 13"
-    },
-    "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > CR 9.6.5d.ex1: The Supplier installs Dyson Mem Chip first, so Underworld Contact sees 2 link when it resolves": {
-      "NO_ZONE": "area 13"
-    },
     "the engine agrees with a blind reading of The CR's own examples, chapter 9 (Abilities) (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": {
       "NO_ZONE": "area 13"
     },

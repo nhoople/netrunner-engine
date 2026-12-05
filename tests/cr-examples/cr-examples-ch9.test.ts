@@ -1022,7 +1022,7 @@ describe("CR examples, chapter 9", () => {
 
     s = must(s, { type: "choose_option", optionId: "peddler:m1" });
 
-    const installed = at(s.log, "Street Peddler — install Marjanah");
+    const installed = at(s.log, "Runner installs Marjanah");
     const trashed = s.log.filter(
       (line) =>
         line.includes("Marjanah trashed") &&
@@ -1579,7 +1579,7 @@ describe("CR examples, chapter 9", () => {
 
     s = must(s, { type: "choose_option", optionId: "install:dyson-1" });
 
-    const installed = at(s.log, "The Supplier — install Dyson Mem Chip");
+    const installed = at(s.log, "Runner installs Dyson Mem Chip");
     const gained = at(s.log, "runner gains 1¢");
     expect(installed).toBeLessThan(gained);
     expect(s.runner.link).toBe(2);

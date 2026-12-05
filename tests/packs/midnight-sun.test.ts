@@ -5710,7 +5710,6 @@ describe("midnight-sun", () => {
     describe("MS Rigging Up discounted install + may charge IR (always)", () => {
       it("accepts install_from_grip_discount Effect IR", () => {
         expect(validateEffectTree(riggingUpEffect())).toBeNull();
-        expect(validateEffectTree(fx.installGripCard("x", 3))).toBeNull();
         expect(validateEffectTree(fx.mayChargeCard("x"))).toBeNull();
       });
 

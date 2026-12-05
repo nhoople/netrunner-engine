@@ -2388,7 +2388,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.runner.credits = 5;
     runKind(s, "ac-1", "search_stack_install");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
-    expect(ids).toEqual(["artist-install:stk-1"]);
+    // Asked with "Find nothing" (CR 8.7.2e); Sure Gamble cannot be found.
+    expect(ids).toEqual(["stack-install:stk-1", "find-nothing"]);
   });
 
   it("Reclaim: installs a program, hardware, or virtual resource from the heap", () => {
@@ -7270,11 +7271,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.runner.credits = 5;
     runKind(s, "crypt-1", "search_crypt_install");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "crypt-install:ds-1",
+      "stack-install:ds-1",
+      "find-nothing",
     ]);
     const after = applyAction(s, {
       type: "choose_option",
-      optionId: "crypt-install:ds-1",
+      optionId: "stack-install:ds-1",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.installed).toContain("ds-1");
@@ -7298,11 +7300,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.runner.credits = 5;
     runKind(s, "kw-1", "search_kabonesa_install");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "kabonesa:prog-1",
+      "stack-install:prog-1",
+      "find-nothing",
     ]);
     const after = applyAction(s, {
       type: "choose_option",
-      optionId: "kabonesa:prog-1",
+      optionId: "stack-install:prog-1",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.installed).toContain("prog-1");
@@ -7350,12 +7353,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(after.state.cards["old-1"]?.zone).toBe("removed-from-game");
     // The Runner may find nothing (CR 8.7.2e).
     expect(after.state.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "install:prog-1",
-      "rosetta-none",
+      "stack-install:prog-1",
+      "find-nothing",
     ]);
     after = applyAction(after.state, {
       type: "choose_option",
-      optionId: "install:prog-1",
+      optionId: "stack-install:prog-1",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.installed).toContain("prog-1");

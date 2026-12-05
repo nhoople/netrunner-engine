@@ -863,8 +863,6 @@ export const fx = {
       discount,
       ...(mayCharge ? { mayCharge: true } : {}),
     }),
-  installGripCard: (cardId: string, discount: number): Effect =>
-    fx.do({ kind: "install_grip_card", cardId, discount }),
   mayChargeCard: (cardId: string): Effect =>
     fx.do({ kind: "may_charge_card", cardId }),
   giveBadPublicity: (amount: number): Effect =>

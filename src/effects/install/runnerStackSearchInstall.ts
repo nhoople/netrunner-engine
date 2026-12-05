@@ -52,6 +52,8 @@ export interface StackSearchInstall {
   ignoreCosts?: "install" | "all";
   /** What the text does to the card once it is installed. */
   then?: Effect;
+  /** What the text does to the found card once it is installed, by id. */
+  thenFor?: (cardId: string) => Effect;
 }
 
 function specOf(search: {
@@ -84,16 +86,20 @@ export function searchStackToInstall(
       runnerEffectCanInstall(state, id, spec)
     );
   });
-  const follow = (cardId: string): Effect => ({
-    op: "do",
-    action: {
-      kind: "install_found_stack_card",
-      cardId,
-      ...(search.discount ? { discount: search.discount } : {}),
-      ...(search.ignoreCosts ? { ignoreCosts: search.ignoreCosts } : {}),
-      ...(search.then ? { then: search.then } : {}),
-    },
-  });
+  const follow = (cardId: string): Effect => {
+    const then =
+      cardId && search.thenFor ? search.thenFor(cardId) : search.then;
+    return {
+      op: "do",
+      action: {
+        kind: "install_found_stack_card",
+        cardId,
+        ...(search.discount ? { discount: search.discount } : {}),
+        ...(search.ignoreCosts ? { ignoreCosts: search.ignoreCosts } : {}),
+        ...(then ? { then } : {}),
+      },
+    };
+  };
   const title = state.cards[sourceId]?.title ?? "An ability";
   openPendingChoose(state, {
     sourceId,
@@ -124,11 +130,15 @@ export function applyInstallFoundStackCard(
   action: InstallFoundStackCard,
 ): EvalResult {
   const { state, sourceId } = ctx;
+  const title = state.cards[sourceId]?.title ?? "The search";
   shuffleRunnerStack(state);
+  if (action.declined) {
+    log(state, `${title} — the Runner does not search; the stack is shuffled.`);
+    return { ok: true };
+  }
   // A search-triggered ability (Personality Profiles) resolves once the
   // stack is shuffled, before the found card is acted on (CR 8.7.5).
   noteSearchConditionalAbilities(state);
-  const title = state.cards[sourceId]?.title ?? "The search";
   if (!action.cardId || !state.runner.deck.includes(action.cardId)) {
     log(
       state,

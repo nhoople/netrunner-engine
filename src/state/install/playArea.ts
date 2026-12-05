@@ -70,15 +70,19 @@ export function placeInPlayArea(
     const index = cardsInZone(state, from).indexOf(cardId);
     const wasFaceup = Boolean(card.faceup);
     const hostId = card.hostId;
+    const setAsideGroupId = card.setAsideGroupId;
     if (!removeCardFromCurrentZone(state, cardId)) return false;
     if (hostId) unhostCard(state, cardId);
     if (!moveCard(state, cardId, playAreaOf(card))) return false;
+    // A card leaving a set-aside group is no longer grouped (CR 4.8.7).
+    card.setAsideGroupId = undefined;
     state.cardBeingInstalled = {
       cardId,
       from,
       index,
       faceup: wasFaceup,
       ...(hostId ? { hostId } : {}),
+      ...(setAsideGroupId ? { setAsideGroupId } : {}),
     };
   }
   card.faceup = faceup;
@@ -112,4 +116,6 @@ export function returnFromPlayArea(state: GameState, cardId: string): void {
     return;
   }
   card.faceup = held.faceup;
+  // Back in its set-aside group, as before (CR 4.8.7).
+  if (held.setAsideGroupId) card.setAsideGroupId = held.setAsideGroupId;
 }
