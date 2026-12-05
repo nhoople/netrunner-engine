@@ -110,10 +110,8 @@ export function applyRunnerInstallFromGripKinds(
         ...(action.types?.length ? { types: action.types } : {}),
         ...(action.subtype ? { subtype: action.subtype } : {}),
       });
-      if (installable.length === 0) {
-        log(state, `May install from grip — no card can be installed.`);
-        return { ok: true };
-      }
+      // Asked even with no card it can install: the Corp may not tell
+      // "nothing to install" from "declined" (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -125,6 +123,7 @@ export function applyRunnerInstallFromGripKinds(
             effect: installRunnerCardEffect(id, spec),
           })),
         ],
+        optionCountHidden: true,
         logLine: `May install a card from grip.`,
       });
       return { ok: true };
@@ -192,9 +191,8 @@ export function applyRunnerInstallFromGripKinds(
           tail.length <= 1 ? tail[0] : { op: "seq", effects: tail },
         );
       };
-      if (candidates.length === 1) {
-        return evalEffect({ state, sourceId }, buildEffect(candidates[0]!));
-      }
+      // Asked even with one card the Runner can install: installing it at
+      // once would tell the Corp no other grip card qualifies (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -203,7 +201,7 @@ export function applyRunnerInstallFromGripKinds(
           label: installLabel(state, id, spec),
           effect: buildEffect(id),
         })),
-        logLine: `Install from grip — choose among ${candidates.length} cards (${action.discount}¢ discount).`,
+        logLine: `Install from grip — choose a card (${action.discount}¢ discount).`,
       });
       return { ok: true };
     }
@@ -356,9 +354,7 @@ export function applyRunnerInstallFromGripKinds(
       if (action.cardId && programs.includes(action.cardId)) {
         return finish(action.cardId);
       }
-      if (programs.length === 1) {
-        return finish(programs[0]!);
-      }
+      // Asked even with one program, as the count is hidden (CR 10.2.2a).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -374,6 +370,7 @@ export function applyRunnerInstallFromGripKinds(
             },
           },
         })),
+        optionCountHidden: true,
         logLine: `Choose program from grip to install.`,
       });
       return { ok: true };
@@ -644,8 +641,12 @@ export function applyRunnerInstallFromGripKinds(
     case "install_compile_resolve": {
       // Compile: "install it, ignoring all costs". The stack is shuffled
       // once the search is complete, before the install (CR 8.7.3).
-      if (!state.cards[action.cardId]) return { ok: true };
       if (action.zone === "stack") shuffleInPlace(state, state.runner.deck);
+      if (!state.cards[action.cardId]) {
+        // The Runner found nothing (CR 8.7.2e).
+        log(state, `Compile — the Runner finds nothing.`);
+        return { ok: true };
+      }
       if (state.run) {
         state.run.winCompileInstalledProgramId = action.cardId;
       }

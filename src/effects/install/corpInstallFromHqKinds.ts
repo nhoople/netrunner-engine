@@ -185,7 +185,7 @@ export function applyCorpInstallFromHqKinds(
       // the search is complete, before the install (CR 8.7.3).
       const card = state.cards[action.cardId];
       if (!card || !museZoneCards(state, action.from).includes(action.cardId)) {
-        log(state, `Muse — picked card missing.`);
+        log(state, `Muse — the Runner finds nothing.`);
         if (action.from === "stack") shuffleRunnerStack(state);
         return { ok: true };
       }

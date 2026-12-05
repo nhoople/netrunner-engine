@@ -63,8 +63,8 @@ function toStack(s: GameState, defId: string, id: string): void {
 }
 
 /**
- * Choose the card to install when the ability asks which: with one card it
- * can install, it is not asked.
+ * Choose the card to install when the ability asks which. A grip install
+ * asks even with one card; a heap install with one card does not.
  */
 function chooseCard(s: GameState, optionId: string): GameState {
   return optionIds(s).includes(optionId) ? pick(s, optionId) : s;
@@ -430,5 +430,166 @@ describe("abilities that care where the card came from (CR 1.2.1)", () => {
     expect(s.pendingChoice).toBeNull();
     onProgramOrHardwareInstalled(s, "d-1", "runner:grip");
     expect(s.pendingChoice?.sourceId).toBe("baz-1");
+  });
+});
+
+describe("what the other seat sees of an install among hidden cards (CR 10.2.2a, 8.7.2e)", () => {
+  /** The options the Corp and a spectator are shown of the open choice. */
+  function shownToOthers(s: GameState): Array<string[] | undefined> {
+    return (["corp", "spectator"] as const).map((viewer) =>
+      engineIdView(s, viewer).pendingChoice?.options.map((o) => o.label),
+    );
+  }
+
+  it("Rigging Up: the Corp and a spectator see that the Runner chooses, not how many grip cards can be installed (CR 10.2.2a)", () => {
+    let s = runnerTurn(fresh(), 5);
+    toHand(s, "runner", "gordian-blade", "gb-1");
+    toHand(s, "runner", "corroder", "cr-1");
+    toHand(s, "runner", "rigging-up", "ru-1");
+    s = must(s, { type: "play_event", cardId: "ru-1" });
+    expect(optionIds(s)).toEqual(
+      expect.arrayContaining(["install-gb-1", "install-cr-1"]),
+    );
+    expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+    // The flag a host reads to word its log is set, so the log does not
+    // tell which option was picked either.
+    expect(s.pendingChoice?.optionCountHidden).toBe(true);
+  });
+
+  it("Rigging Up: with one grip card it can install, the Runner is still asked, so the Corp cannot tell one from several (CR 10.2.2a)", () => {
+    let s = runnerTurn(fresh(), 5);
+    toHand(s, "runner", "corroder", "cr-1");
+    toHand(s, "runner", "rigging-up", "ru-1");
+    s = must(s, { type: "play_event", cardId: "ru-1" });
+    expect(s.runner.installed).not.toContain("cr-1");
+    expect(optionIds(s)).toContain("install-cr-1");
+    expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+    s = pick(s, "install-cr-1");
+    expect(s.runner.installed).toContain("cr-1");
+  });
+
+  it("Rosetta 2.0 and Compile: a search of the stack does not show the Corp how many programs it found (CR 8.7.2e, 10.2.2a)", () => {
+    const s = runnerTurn(fresh(), 5);
+    installRunner(s, "rosetta-2-0", "ro-1");
+    installRunner(s, "wyrm", "wy-1");
+    toStack(s, "gordian-blade", "gb-1");
+    toStack(s, "corroder", "cr-1");
+    const r = evalEffect(
+      { state: s, sourceId: "ro-1" },
+      { op: "do", action: { kind: "search_rosetta_rfg_then", cardId: "wy-1" } },
+    );
+    expect(r.ok).toBe(true);
+    expect(optionIds(s)).toEqual(
+      expect.arrayContaining(["install:gb-1", "install:cr-1"]),
+    );
+    expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+
+    const t = runnerTurn(fresh(), 5);
+    toStack(t, "gordian-blade", "gb-2");
+    toStack(t, "corroder", "cr-2");
+    evalEffect(
+      { state: t, sourceId: t.runner.identityId },
+      { op: "do", action: { kind: "search_compile", zone: "stack" } },
+    );
+    expect(optionIds(t)).toEqual(
+      expect.arrayContaining(["compile:gb-2", "compile:cr-2"]),
+    );
+    expect(shownToOthers(t)).toEqual([["Hidden"], ["Hidden"]]);
+  });
+
+  it("Muse: a search of the stack does not show the Corp how many programs qualify (CR 8.7.2e, 10.2.2a)", () => {
+    const s = runnerTurn(fresh(), 5);
+    installRunner(s, "muse", "mu-1");
+    toStack(s, "gordian-blade", "gb-1");
+    toStack(s, "corroder", "cr-1");
+    evalEffect(
+      { state: s, sourceId: "mu-1" },
+      { op: "do", action: { kind: "search_zone", zone: "stack" } },
+    );
+    expect(optionIds(s)).toEqual(
+      expect.arrayContaining(["muse-pick:gb-1", "muse-pick:cr-1"]),
+    );
+    expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+  });
+  /** Resolve `kind` from `sourceId`, as the ability's effect does. */
+  function resolve(s: GameState, sourceId: string, action: object): void {
+    const r = evalEffect({ state: s, sourceId }, {
+      op: "do",
+      action,
+    } as Parameters<typeof evalEffect>[1]);
+    expect(r.ok).toBe(true);
+  }
+
+  it("Arissana Rocha Nahu: the Corp does not see how many grip programs can be installed, and the Runner is asked even with one (CR 10.2.2a)", () => {
+    for (const ids of [["cr-1"], ["cr-1", "gb-1"]]) {
+      const s = runnerTurn(fresh(), 5);
+      toHand(s, "runner", "corroder", "cr-1");
+      if (ids.includes("gb-1")) toHand(s, "runner", "gordian-blade", "gb-1");
+      resolve(s, s.runner.identityId, {
+        kind: "install_program_from_grip_paying_cost",
+      });
+      expect(optionIds(s)).toHaveLength(ids.length);
+      expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+    }
+  });
+
+  it("Scavenge: whether a grip program qualifies is hidden, with heap programs or without (CR 10.2.2a)", () => {
+    for (const grip of [false, true]) {
+      const s = runnerTurn(fresh(), 5);
+      s.turn.lastTrashedOwnProgramInstallCost = 2;
+      toHeap(s, "corroder", "cr-1");
+      if (grip) toHand(s, "runner", "gordian-blade", "gb-1");
+      resolve(s, s.runner.identityId, { kind: "install_scavenge_program" });
+      expect(optionIds(s)).toContain("scavenge-heap:cr-1");
+      expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+    }
+  });
+
+  it("Muse: the stack and the grip are always offered, and a search with one program, or none, asks and may find nothing (CR 8.7.2e, 10.2.2a)", () => {
+    const s = runnerTurn(fresh(), 5);
+    installRunner(s, "muse", "mu-1");
+    resolve(s, "mu-1", { kind: "search_install_non_daemon" });
+    expect(optionIds(s)).toEqual(["zone:stack", "zone:grip"]);
+    expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+
+    const t = runnerTurn(fresh(), 5);
+    installRunner(t, "muse", "mu-2");
+    toHand(t, "runner", "corroder", "cr-1");
+    resolve(t, "mu-2", { kind: "search_zone", zone: "grip" });
+    expect(optionIds(t)).toEqual(["muse-pick:cr-1", "muse-none"]);
+    expect(shownToOthers(t)).toEqual([["Hidden"], ["Hidden"]]);
+    const found = pick(t, "muse-none");
+    expect(found.runner.hand).toContain("cr-1");
+    expect(found.pendingChoice).toBeNull();
+  });
+
+  it("Compile: the Runner may find nothing in the stack, and Muse's search of a grip with no program still asks (CR 8.7.2e, 10.2.2a)", () => {
+    const s = runnerTurn(fresh(), 5);
+    toStack(s, "corroder", "cr-1");
+    resolve(s, s.runner.identityId, { kind: "search_compile", zone: "stack" });
+    expect(optionIds(s)).toEqual(
+      expect.arrayContaining(["compile:cr-1", "compile-none"]),
+    );
+    const deck = s.runner.deck.length;
+    const after = pick(s, "compile-none");
+    expect(after.runner.deck).toHaveLength(deck);
+    expect(after.runner.installed).not.toContain("cr-1");
+    expect(after.pendingChoice).toBeNull();
+
+    const t = runnerTurn(fresh(), 5);
+    installRunner(t, "muse", "mu-1");
+    resolve(t, "mu-1", { kind: "search_zone", zone: "grip" });
+    expect(optionIds(t)).toEqual(["muse-none"]);
+    expect(shownToOthers(t)).toEqual([["Hidden"], ["Hidden"]]);
+  });
+
+  it("Bahia Bands' optional install from the grip asks even with nothing to install, so the Corp cannot tell that from a decline (CR 10.2.2a)", () => {
+    const s = runnerTurn(fresh(), 5);
+    resolve(s, s.runner.identityId, {
+      kind: "may_install_from_grip",
+      types: ["program"],
+    });
+    expect(optionIds(s)).toEqual(["decline"]);
+    expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
   });
 });

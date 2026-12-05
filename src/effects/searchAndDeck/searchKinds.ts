@@ -1375,8 +1375,12 @@ export function applySearchKinds(
     case "search_install_non_daemon": {
       const zones: Array<"stack" | "heap" | "grip"> = ["stack", "heap", "grip"];
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
+      // The stack and the grip are always offered, as the Corp may not learn
+      // which of them holds a program; the heap is open, so it is offered
+      // only when it holds one (CR 10.2.2a, 10.2.3a).
       for (const zone of zones) {
-        if (museEligiblePrograms(state, zone).length === 0) continue;
+        if (zone === "heap" && museEligiblePrograms(state, zone).length === 0)
+          continue;
         options.push({
           id: `zone:${zone}`,
           label: `Search ${zone}`,
@@ -1386,21 +1390,11 @@ export function applySearchKinds(
           },
         });
       }
-      if (options.length === 0) {
-        log(state, `${source.title} — no non-daemon programs to search.`);
-        return { ok: true };
-      }
-      if (options.length === 1) {
-        return applyPrimitive(ctx, {
-          kind: "search_zone",
-          zone: options[0]!.id.slice("zone:".length) as
-            "stack" | "heap" | "grip",
-        });
-      }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
         options,
+        optionCountHidden: true,
         logLine: `${source.title} — choose zone to search.`,
       });
       return { ok: true };
@@ -1408,34 +1402,57 @@ export function applySearchKinds(
 
     case "search_zone": {
       const cands = museEligiblePrograms(state, action.zone);
-      if (cands.length === 0) {
-        log(state, `Muse — no non-daemon programs in ${action.zone}.`);
-        if (action.zone === "stack") shuffleRunnerStack(state);
-        return { ok: true };
-      }
-      if (cands.length === 1) {
+      // The heap is open: its one program is installed at once. In the stack
+      // or the grip the Runner is always asked and may find nothing, so the
+      // Corp cannot tell none, one or several (CR 8.7.2e, 10.2.2a).
+      if (action.zone === "heap" && cands.length <= 1) {
+        if (cands.length === 0) {
+          log(state, `Muse — no non-daemon programs in the heap.`);
+          return { ok: true };
+        }
         return applyPrimitive(ctx, {
           kind: "install_picked",
           cardId: cands[0]!,
           from: action.zone,
         });
       }
+      const pickEffect = (cardId: string) => ({
+        op: "do" as const,
+        action: {
+          kind: "install_picked" as const,
+          cardId,
+          from: action.zone,
+        },
+      });
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: cands.map((id) => ({
-          id: `muse-pick:${id}`,
-          label: `Install ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "install_picked" as const,
-              cardId: id,
-              from: action.zone,
-            },
-          },
-        })),
-        logLine: `Muse — choose non-daemon program from ${action.zone} (${cands.length}).`,
+        options: [
+          ...cands.map((id) => ({
+            id: `muse-pick:${id}`,
+            label: `Install ${state.cards[id]!.title}`,
+            effect: pickEffect(id),
+          })),
+          ...(action.zone === "heap"
+            ? []
+            : [
+                {
+                  id: "muse-none",
+                  label: "Find nothing",
+                  effect: pickEffect(""),
+                },
+              ]),
+        ],
+        // Outside the heap, how many programs qualify is hidden
+        // (CR 8.7.2e, 10.2.2a).
+        ...(action.zone === "heap"
+          ? {
+              logLine: `Muse — choose non-daemon program from the heap (${cands.length}).`,
+            }
+          : {
+              logLine: `Muse — choose a non-daemon program from the ${action.zone}.`,
+              optionCountHidden: true,
+            }),
       });
       return { ok: true };
     }

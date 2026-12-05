@@ -704,23 +704,41 @@ export function applySearchAndShuffleKinds(
       const programs = zoneIds.filter(
         (id) => state.cards[id]?.type === "program",
       );
-      if (programs.length === 0) {
-        log(state, `Compile — no program in ${action.zone}.`);
-        if (action.zone === "stack") shuffleInPlace(state, state.runner.deck);
+      // The heap is open: with nothing there, nothing is asked. A search of
+      // the stack is always asked, may find nothing, and hides how many
+      // programs it holds (CR 8.7.2e, 10.2.2a, 10.2.3a).
+      if (programs.length === 0 && action.zone === "heap") {
+        log(state, `Compile — no program in the heap.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: programs.map((id) => ({
-          id: `compile:${id}`,
-          label: `Install ${state.cards[id]!.title} ignoring costs`,
-          effect: fx.do({
-            kind: "install_compile_resolve",
-            cardId: id,
-            zone: action.zone,
-          }),
-        })),
+        options: [
+          ...programs.map((id) => ({
+            id: `compile:${id}`,
+            label: `Install ${state.cards[id]!.title} ignoring costs`,
+            effect: fx.do({
+              kind: "install_compile_resolve",
+              cardId: id,
+              zone: action.zone,
+            }),
+          })),
+          ...(action.zone === "stack"
+            ? [
+                {
+                  id: "compile-none",
+                  label: "Find nothing",
+                  effect: fx.do({
+                    kind: "install_compile_resolve",
+                    cardId: "",
+                    zone: action.zone,
+                  }),
+                },
+              ]
+            : []),
+        ],
+        ...(action.zone === "stack" ? { optionCountHidden: true } : {}),
       });
       return { ok: true };
     }
@@ -1166,32 +1184,33 @@ export function applySearchAndShuffleKinds(
         if (!c || c.type !== "program") return false;
         return !(c.subtypes ?? []).some((s) => s.toLowerCase() === "virus");
       });
-      // Shuffle after search regardless.
-      const shuffle = () => {
-        for (let i = state.runner.deck.length - 1; i > 0; i--) {
-          const j = Math.floor(random(state) * (i + 1));
-          const tmp = state.runner.deck[i]!;
-          state.runner.deck[i] = state.runner.deck[j]!;
-          state.runner.deck[j] = tmp;
-        }
-      };
-      if (matches.length === 0) {
-        shuffle();
-        log(state, `Rosetta 2.0 — no non-virus program in stack.`);
-        return { ok: true };
-      }
+      // Always asked, and the Runner may find nothing (CR 8.7.2e).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: matches.map((id) => ({
-          id: `install:${id}`,
-          label: `Install ${state.cards[id]!.title} (−${discount}¢)`,
-          effect: fx.do({
-            kind: "install_rosetta_from_stack",
-            cardId: id,
-            discount,
-          }),
-        })),
+        options: [
+          ...matches.map((id) => ({
+            id: `install:${id}`,
+            label: `Install ${state.cards[id]!.title} (−${discount}¢)`,
+            effect: fx.do({
+              kind: "install_rosetta_from_stack",
+              cardId: id,
+              discount,
+            }),
+          })),
+          {
+            id: "rosetta-none",
+            label: "Find nothing",
+            effect: fx.do({
+              kind: "install_rosetta_from_stack",
+              cardId: "",
+              discount,
+            }),
+          },
+        ],
+        // How many non-virus programs the stack holds is hidden
+        // (CR 8.7.2e, 10.2.2a).
+        optionCountHidden: true,
       });
       return { ok: true };
     }

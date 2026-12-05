@@ -445,10 +445,11 @@ export function applyRunnerInstallFromOtherZonesKinds(
         log(state, `${source.title} — no program can be installed.`);
         return { ok: true };
       }
-      if (options.length === 1) {
-        return evalEffect(ctx, options[0]!.effect);
-      }
+      // Asked even with one program, and its count hidden whichever zones
+      // hold them: whether the choice opens, or what it shows, would tell
+      // the Corp whether a grip program qualifies (CR 10.2.2a).
       openPendingChoose(state, {
+        optionCountHidden: true,
         sourceId,
         chooser: "runner",
         options,
@@ -912,8 +913,12 @@ export function applyRunnerInstallFromOtherZonesKinds(
       // Rosetta 2.0: "Search your stack for a non-virus program, shuffle
       // your stack, then install that program, lowering the install cost
       // by the cost of the program removed from the game" (CR 8.7.3).
-      if (!state.cards[action.cardId]) return { ok: true };
       shuffleRunnerStack(state);
+      if (!state.cards[action.cardId]) {
+        // The Runner found nothing (CR 8.7.2e).
+        log(state, `Rosetta 2.0 — the Runner finds nothing.`);
+        return { ok: true };
+      }
       return evalEffect(
         ctx,
         installRunnerCardEffect(action.cardId, {

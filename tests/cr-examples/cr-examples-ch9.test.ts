@@ -2723,6 +2723,9 @@ describe("CR examples, chapter 9", () => {
       abilityId: "decoy-prevent-tag",
     });
     s = must(s, { type: "choose_option", optionId: "install" });
+    // The grip card is chosen even when it is the only one: the Corp may not
+    // learn how many qualify (CR 10.2.2a).
+    s = must(s, { type: "choose_option", optionId: "install-home-1" });
     expect(s.runner.installed).toContain("home-1");
     expect(s.pendingTags?.remaining).toBe(1);
     expect(
@@ -2785,6 +2788,9 @@ describe("CR examples, chapter 9", () => {
     ]);
 
     s = must(s, { type: "choose_option", optionId: "install" });
+    // The grip card is chosen even when it is the only one: the Corp may not
+    // learn how many qualify (CR 10.2.2a).
+    s = must(s, { type: "choose_option", optionId: "install-decoy-2" });
     expect(s.runner.installed).toContain("decoy-2");
     expect(s.pendingTags?.remaining).toBe(1);
     expect(

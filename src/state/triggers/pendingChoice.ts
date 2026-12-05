@@ -17,6 +17,28 @@ export type PendingChoiceOption = {
  * Open a Runner/Corp choose window. No-ops if a choice is already pending.
  * Returns true when the window was opened.
  */
+/**
+ * An effect tree that installs a card still in the grip or the stack
+ * (`install_runner_card`). Once the card waits in the play area it is open,
+ * and the choice of its destination is not hidden.
+ */
+function installsFromGripOrStack(state: GameState, value: unknown): boolean {
+  if (Array.isArray(value)) {
+    return value.some((v) => installsFromGripOrStack(state, v));
+  }
+  if (!value || typeof value !== "object") return false;
+  const record = value as Record<string, unknown>;
+  if (
+    record.kind === "install_runner_card" &&
+    typeof record.cardId === "string" &&
+    (state.runner.hand.includes(record.cardId) ||
+      state.runner.deck.includes(record.cardId))
+  ) {
+    return true;
+  }
+  return Object.values(record).some((v) => installsFromGripOrStack(state, v));
+}
+
 export function openPendingChoose(
   state: GameState,
   args: {
@@ -40,6 +62,11 @@ export function openPendingChoose(
 ): boolean {
   if (state.pendingChoice) return false;
   if (args.options.length === 0) return false;
+  // A choice among cards in the grip or the stack to install: how many
+  // there are is hidden from the other player (CR 10.2.2a, 8.7.2e).
+  const optionCountHidden =
+    args.optionCountHidden ||
+    args.options.some((o) => installsFromGripOrStack(state, o.effect));
   state.pendingChoice = {
     sourceId: args.sourceId,
     chooser: args.chooser,
@@ -51,7 +78,7 @@ export function openPendingChoose(
     ...(args.loopCount ? { loopCount: true } : {}),
     ...(args.prompt ? { prompt: args.prompt } : {}),
     ...(args.hiddenFromOpponent ? { hiddenFromOpponent: true } : {}),
-    ...(args.optionCountHidden ? { optionCountHidden: true } : {}),
+    ...(optionCountHidden ? { optionCountHidden: true } : {}),
     ...(args.shownToOpponent ? { shownToOpponent: true } : {}),
     ...(args.look ? { look: true } : {}),
   };
