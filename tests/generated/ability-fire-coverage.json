@@ -399,7 +399,7 @@
     "arruaceiras-crew#0": 3,
     "arruaceiras-crew#1": 1,
     "artificial-cryptocrash#0": 2,
-    "artist-colony#0": 4,
+    "artist-colony#0": 5,
     "asa-group-security-through-vigilance#0": 1,
     "ash-2x3zb9cy#1": 5,
     "ashen-epilogue#0": 3,
@@ -565,7 +565,7 @@
     "counter-surveillance#0": 1,
     "creative-commission#0": 4,
     "crowdfunding#3": 3,
-    "crypt#1": 2,
+    "crypt#1": 3,
     "cultivate#0": 3,
     "curupira#1": 1,
     "curupira#3": 1,
@@ -4502,7 +4502,7 @@
         "class": "paid",
         "name": "artist-colony-search",
         "area": "area 13",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -7334,7 +7334,7 @@
         "class": "paid",
         "name": "crypt-search",
         "area": "area 13",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],

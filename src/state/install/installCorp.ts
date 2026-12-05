@@ -556,9 +556,12 @@ function installCostAt(
   // Network Exchange: only an installed, active copy raises the cost
   // (CR 1.8.3a, 1.8.4a), not one in the stack, grip or heap.
   if (card.type === "ice" && iceBefore > 0) {
+    // The card flag first: whether a card's abilities are suppressed
+    // resolves every blanking effect, too slow to ask of every card.
     for (const id of state.runner.installed) {
-      if (abilitiesSuppressed(state, id)) continue;
-      cost += state.cards[id]?.iceNotInnermostInstallCostIncrease ?? 0;
+      const increase = state.cards[id]?.iceNotInnermostInstallCostIncrease;
+      if (!increase || abilitiesSuppressed(state, id)) continue;
+      cost += increase;
     }
   }
   const firstIceFree =
@@ -567,9 +570,9 @@ function installCostAt(
     Object.values(state.cards).some(
       (other) =>
         other &&
-        !abilitiesSuppressed(state, other.id) &&
         other.ignoreInstallCostFirstIceEachTurn &&
-        other.zone === "corp:score",
+        other.zone === "corp:score" &&
+        !abilitiesSuppressed(state, other.id),
     );
   if (firstIceFree) cost = 0;
   return { cost, additional, firstIceFree };
@@ -1053,7 +1056,10 @@ function installSteps(
       state,
       card.type === "ice"
         ? `Created ${server.id} by installing ice (CR ${CR.creatingRemotes.number} / ${CR.remoteExistence.number}).`
-        : `Created ${server.id} for ${card.type} (CR ${CR.agendaAssetRemote.number}).`,
+        : // Not the card's type: an agenda, asset or upgrade installed
+          // facedown is hidden from the Runner, and so from any reader of
+          // this line (CR 10.2.2a).
+          `Created ${server.id} for a card in its root (CR ${CR.agendaAssetRemote.number}).`,
     );
   }
   const face = installsFaceup(state, card, options);
