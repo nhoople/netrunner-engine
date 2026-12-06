@@ -102,6 +102,7 @@ export type PublicRunState = Omit<
   | "neutralizeAllThreatsCardId"
   | "firstOperationFreeCardId"
   | "trashFirstNonAgendaCardId"
+  | "trashFirstNonAgendaAccessUsed"
   | "byAnyMeansCardId"
 > & {
   accessCandidates: (string | null)[];
