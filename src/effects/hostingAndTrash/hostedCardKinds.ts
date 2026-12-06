@@ -2,6 +2,8 @@
  * Primitive kinds for hosting cards on other cards, and taking hosted cards
  * back. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { markActiveWithoutRez } from "../../state/rez/active.js";
+import { rezCard } from "../../state/rez/rez.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import {
@@ -114,14 +116,17 @@ export function applyHostedCardKinds(
         log(state, `Oversight AI — invalid ice.`);
         return { ok: true };
       }
-      ice.rezzed = true;
-      ice.faceup = true;
-      // Move source onto ice as hosted condition.
+      // "Rez a piece of ice, ignoring all costs" (CR 1.16.5c), by the rez
+      // procedure; then Oversight AI is hosted on it as a condition.
+      const rezzed = rezCard(state, action.iceId, { costMode: "ignore_all" });
+      if (!rezzed.ok) {
+        log(state, `Oversight AI — ${rezzed.error}`);
+        return { ok: true };
+      }
       removeCardFromCurrentZone(state, sourceId);
       hostCard(state, source.id, action.iceId, { installed: true });
       source.zone = `hosted:${action.iceId}`;
-      source.faceup = true;
-      source.rezzed = true;
+      markActiveWithoutRez(source);
       source.convertedInto = "counter";
       log(
         state,

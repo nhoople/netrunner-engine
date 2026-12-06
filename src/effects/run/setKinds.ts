@@ -18,21 +18,6 @@ export function applySetKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
-    case "set_rez_ice_forfeit_discount": {
-      if (action.forfeit) {
-        state.turn.rezIceForfeitDiscountCardId = action.cardId;
-      } else {
-        state.turn.rezIceForfeitDiscountCardId = null;
-      }
-      log(
-        state,
-        action.forfeit
-          ? `Rez ${state.cards[action.cardId]?.title ?? action.cardId} — will forfeit an agenda for discount.`
-          : `Rez ${state.cards[action.cardId]?.title ?? action.cardId} — pay full cost.`,
-      );
-      return { ok: true };
-    }
-
     case "set_aside_access_shuffle": {
       const cost = action.installCost;
       const matching = state.runner.installed.filter(

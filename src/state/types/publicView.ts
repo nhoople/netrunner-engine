@@ -251,8 +251,6 @@ export interface PublicView {
     preventFirstSubroutine?: boolean;
   } | null;
   pendingScoreAgendaId: string | null;
-  /** Ice awaiting rez after rezAdditionalCost (Valentão). */
-  pendingRezCardId: string | null;
   markServerId: ServerId | null;
   /**
    * Pending conditional ability instances (CR 9.6.2), less the other

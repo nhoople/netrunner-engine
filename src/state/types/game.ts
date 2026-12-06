@@ -324,8 +324,6 @@ export interface GameState {
   pendingStealAgendaId: string | null;
   /** Card awaiting trash_accessed after trashAdditionalCost (Daniela). */
   pendingTrashAccessedCardId: string | null;
-  /** Ice awaiting rez after rezAdditionalCost (Valentão). */
-  pendingRezCardId: string | null;
   /**
    * Pending allotted-click delta applied on the Runner's next gain-clicks step
    * (Hypoxia −1). Cleared when applied.

@@ -1,6 +1,7 @@
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Expose interrupt helpers (CR 1.21.4). */
 
+import { canRez, rezOptionLabel } from "../rez/rez.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { withCorpCardsInstalledOnThem } from "../hostingAndTrash/host.js";
 import { revealCards } from "./reveal.js";
@@ -99,7 +100,8 @@ export function beginExpose(
         c &&
         !c.rezzed &&
         c.mayRezWhenCardWouldBeExposed &&
-        c.type === "asset"
+        c.type === "asset" &&
+        canRez(state, id)
       ) {
         mayRez.push(id);
       }
@@ -124,7 +126,7 @@ export function beginExpose(
       options: [
         ...mayRez.map((id) => ({
           id: `zaibatsu-rez:${id}`,
-          label: `Rez ${state.cards[id]!.title}`,
+          label: rezOptionLabel(state, id),
           effect: {
             op: "do" as const,
             action: {

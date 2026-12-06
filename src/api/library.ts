@@ -471,7 +471,6 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
       ? structuredClone(state.pendingStartRun)
       : null,
     pendingScoreAgendaId: state.pendingScoreAgendaId,
-    pendingRezCardId: state.pendingRezCardId,
     markServerId: currentMark(state),
     pendingAbilities: pending.pendingAbilities,
     reactionStack: pending.reactionStack,

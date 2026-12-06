@@ -28,6 +28,7 @@ import {
 import { approachServerAbility } from "../../state/keywordsAndCredits/costs.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { fx } from "../../effects/ir/fx.js";
 import { approachServer, passIce, setRunPhase } from "../../state/run/run.js";
 
 export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
@@ -301,19 +302,32 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               (ice.subtypes ?? []).includes("bioroid") &&
               ice.rezzed
             ) {
-              // HB Architects: first pass of rezzed bioroid each turn.
+              // Haas-Bioroid: Architects of Tomorrow: "The first time each
+              // turn the Runner passes a rezzed piece of bioroid ice, you
+              // may rez 1 bioroid card, paying 4 less." The rez happens as
+              // the ability resolves, through the rez procedure (CR 8.1.2b).
+              // The first pass counts even while the ability is blanked
+              // (CR 9.1.9a: a blanked ability is ignored, the pass is not).
               const idCard = s.cards[s.corp.identityId];
+              const first = !s.turn.bioroidPassedThisTurn;
+              s.turn.bioroidPassedThisTurn = true;
               if (
+                first &&
                 idCard?.rezBioroidDiscountOnFirstPass &&
-                !s.turn.bioroidPassedThisTurn
+                !abilitiesSuppressed(s, idCard.id)
               ) {
-                s.turn.bioroidPassedThisTurn = true;
-                s.turn.pendingBioroidRezDiscount =
-                  idCard.rezBioroidDiscountOnFirstPass;
-                log(
-                  s,
-                  `${idCard.title} — may rez a bioroid paying ${idCard.rezBioroidDiscountOnFirstPass}¢ less.`,
-                );
+                noteInlineConditional(s, {
+                  cardId: idCard.id,
+                  abilityKey: "may-rez-bioroid-paying-less-on-first-pass",
+                  controller: "corp",
+                  mandatory: true,
+                  effect: fx.do({
+                    kind: "may_rez_card_with_discount",
+                    discount: idCard.rezBioroidDiscountOnFirstPass,
+                    subtype: "bioroid",
+                  }),
+                  logLine: `${idCard.title} becomes pending — first bioroid ice passed this turn (may rez a bioroid card).`,
+                });
               }
             }
             // The encounter ends (CR 6.9.3e): note its hooks for 10.3.1a.

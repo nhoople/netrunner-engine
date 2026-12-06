@@ -85,7 +85,6 @@ import {
   fireOnFullyBreak,
   fireOnMovedToServerRoot,
   noteCheckpointAndResolvePlay,
-  fireOnRez,
 } from "../state/triggers/cardLifecycleHooks.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { subroutinesBrokenByRunnerCount } from "../state/turnAndActions/break.js";
@@ -99,7 +98,6 @@ export {
   fireOnFullyBreak,
   fireOnMovedToServerRoot,
   noteCheckpointAndResolvePlay,
-  fireOnRez,
 };
 
 /**

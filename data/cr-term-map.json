@@ -1120,7 +1120,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "forfeitAgenda",
+        "forfeitSpecificAgenda",
         "Primitive.forfeit_scored_agenda",
         "CostSpec.forfeitAgenda"
       ],

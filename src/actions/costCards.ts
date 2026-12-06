@@ -21,7 +21,7 @@ import type { PendingCost } from "../state/types/pendingChoices.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import { CR } from "../timing/labels.js";
 import { paidAbilityCostAndPayer } from "./paidAbility.js";
-import { derezCostTargets } from "./rez.js";
+import { derezCostTargets } from "../state/rez/rez.js";
 import { pickMayStop } from "../effects/triggers/chooseCards.js";
 import {
   runnerInstallRefusal,
@@ -127,12 +127,7 @@ export function costCardNeedForAction(
     case "rez_asset": {
       const card = state.cards[action.cardId];
       if (!card || card.rezzed) return null;
-      const forfeits =
-        Boolean(card.rezAdditionalCostForfeitAgenda) ||
-        (action.type === "rez_ice" &&
-          state.turn.rezIceForfeitDiscountCardId === action.cardId &&
-          (card.rezCostCreditDiscountOnForfeitAgenda ?? 0) > 0);
-      if (forfeits) {
+      if (card.rezAdditionalCostForfeitAgenda) {
         return {
           payer: "corp",
           candidates: state.corp.scoreArea.filter(

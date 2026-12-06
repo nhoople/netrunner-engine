@@ -3066,18 +3066,6 @@
     },
     "install and rez (CR 8.5.15, 8.5.13d) > Ob Superheavy Logistics: the Corp may fail to find (CR 8.7.2e)": {
       "RUNNER_CARD_REZZED": "area 16"
-    },
-    "install and rez (CR 8.5.15, 8.5.13d) > the Corp may decline it; Archer is revealed and stays facedown (CR 1.16.4c, 1.21.3a)": {
-      "NO_ZONE": "area 11",
-      "RUNNER_CARD_REZZED": "area 16"
-    },
-    "install and rez (CR 8.5.15, 8.5.13d) > the Corp may pay Archer's additional cost; the agenda leaves the game (CR 8.2.5)": {
-      "NO_ZONE": "area 11",
-      "RUNNER_CARD_REZZED": "area 16"
-    },
-    "install and rez (CR 8.5.15, 8.5.13d) > with no agenda to forfeit the card is revealed without asking": {
-      "NO_ZONE": "area 11",
-      "RUNNER_CARD_REZZED": "area 16"
     }
   },
   "tests/state/install/program-install-memory.test.ts": {

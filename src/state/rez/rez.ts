@@ -1,15 +1,16 @@
 /**
- * The rez step shared by the rez actions (`rezIce`, `rezAsset`) and the
- * abilities that rez a card (CR 8.1.2): the rez cost with its modifiers
- * (CR 8.1.2d, 1.16.2), and what happens once the cost is paid and the
- * card turns faceup (CR 8.1.2e).
- *
- * `rezCard` is the rez an ability makes: "install and rez" (CR 8.5.15),
- * paying the rez cost, paying some of it less (CR 1.16.2f) or ignoring it
- * (CR 1.16.5). The rez actions keep their own window and additional-cost
- * checks (the approached ice, Valentão, Bloop), and use the same "cannot
- * rez" check (`rezRefusal`), quote, payment (`payRezCost`) and after-rez
- * steps (`finishRez`).
+ * The rez procedure (CR 8.1.2), the one way a card is rezzed: `rezCard`.
+ * The rez actions (`rezIce`, `rezAsset`) check their window and call it
+ * with `by: "action"`; every ability that rezs a card calls it too:
+ * "install and rez" (CR 8.5.15), paying the rez cost, paying some of it
+ * less (CR 1.16.2a; a "total" split, CR 1.16.2f), ignoring the rez cost (CR 1.16.5a) or ignoring all
+ * costs (CR 1.16.5c). It checks what forbids the rez (`rezRefusal`),
+ * quotes the rez cost with its modifiers (CR 8.1.2d, 1.16.2a), charges the
+ * additional costs (CR 1.16.4c), takes alternate payments (CR 1.16.2e) and
+ * credits that pay only rez costs (CR 1.10.4b), all inside one cost
+ * checkpoint, then turns the card faceup and runs the steps that wait for a
+ * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
+ * choices that offer one.
  */
 import { log } from "../setupAndEnd/createGame.js";
 import { moveCard } from "../zones.js";
@@ -54,31 +55,20 @@ import {
 import { fireSiAfterCorpRezOrPlay } from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
 import type { ChoiceOption, Effect } from "../../effects/ir/effect.js";
 import { fx } from "../../effects/ir/fx.js";
+import { evalEffect } from "../../effects/eval.js";
 import { deferContinuationBefore } from "../../effects/continuation.js";
 import { currentReactionWindow } from "../triggers/pendingAbilities.js";
 import { recordEvent } from "../events.js";
 import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import { forfeitSpecificAgenda } from "../../actions/rez.js";
+import { random } from "../rng.js";
+import { trashCard } from "../hostingAndTrash/trash.js";
 import type { ServerId } from "../types/servers.js";
 import type { ApplyResult } from "../types/actions.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import { CR } from "../../timing/labels.js";
-
-/**
- * Haas-Bioroid: Architects of Tomorrow's "rez 1 bioroid card, paying 4
- * less": the pending discount applies only to a bioroid card (CR 1.2.1).
- */
-export function bioroidRezDiscount(
-  state: GameState,
-  card: CardInstance,
-): number {
-  const pending = state.turn.pendingBioroidRezDiscount ?? 0;
-  if (pending <= 0) return 0;
-  return (card.subtypes ?? []).some((t) => t.toLowerCase() === "bioroid")
-    ? pending
-    : 0;
-}
+import { allActiveCurrentIds } from "../continuous/currents.js";
 
 /** Hernando Cortez-class: ice rez +subroutine-count when Corp credits ≥ threshold. */
 export function hernandoIceRezSurcharge(
@@ -140,12 +130,13 @@ export interface RezQuote {
 }
 
 /**
- * The rez cost of `cardId` with every modifier the rez action applies
- * (CR 8.1.2d, 1.16.2), lowered by `less` more ("paying N less",
- * CR 1.16.2f). Bribery's additional cost applies only to the rez action
- * on the first approached ice (`byAction`), not to an ability's rez.
- * How the cost is paid (a forfeit, credits that pay only rez costs) does
- * not change its value (CR 1.16.2e). Changes nothing.
+ * The rez cost of `cardId` with every modifier that applies (CR 8.1.2d,
+ * 1.16.2a), lowered by `less` more ("paying N less", CR 1.16.2a). Bribery's
+ * additional cost applies only to the rez action on the first approached
+ * ice (`byAction`), not to an ability's rez. How the cost is paid (a
+ * forfeit, credits that pay only rez costs) does not change its value
+ * (CR 1.16.2e), and additional costs are not part of it (CR 1.16.2b;
+ * `rezAdditionalCosts`). Changes nothing.
  */
 export function quoteRezCost(
   state: GameState,
@@ -167,9 +158,6 @@ export function quoteRezCost(
     (card.rezCostIncreasePerCorpCardInHq ?? 0) * state.corp.hand.length;
   const increase =
     (state.run?.iceRezCostIncrease ?? 0) +
-    (state.run?.iceRezAdditionalCostEqualsPrintedRezCost
-      ? (card.rezCost ?? 0)
-      : 0) +
     (byAction && !state.run?.briberyFirstIceRezConsumed
       ? (state.run?.firstApproachedIceAdditionalRezCost ?? 0)
       : 0) +
@@ -178,7 +166,6 @@ export function quoteRezCost(
     firstIceRezIncrease(state) +
     hernandoIceRezSurcharge(state, cardId) +
     iqIncrease -
-    bioroidRezDiscount(state, card) -
     watchdogFirstIceRezReduction(state);
   const discount =
     rezCostDiscountPerRezzedSubtype(state, cardId) +
@@ -195,14 +182,18 @@ export function quoteRezCost(
   return { cost, increase, discount };
 }
 
-/** Interdiction-class: current forbids non-ice rez on the Runner's turn. */
+/**
+ * Interdiction-class: an active current forbids non-ice rez on the
+ * Runner's turn. Only a current in a play area is active (CR 1.8.3a); a
+ * copy in a deck, hand or heap is inactive (CR 1.8.4a).
+ */
 export function interdictionBlocksNonIceRez(state: GameState): boolean {
-  return Object.values(state.cards).some(
-    (c) =>
-      c?.lingerAsCurrent &&
-      c.cannotRezNonIceDuringRunnerTurn &&
-      !abilitiesSuppressed(state, c.id),
-  );
+  return allActiveCurrentIds(state).some((id) => {
+    const c = state.cards[id];
+    return (
+      c?.cannotRezNonIceDuringRunnerTurn && !abilitiesSuppressed(state, id)
+    );
+  });
 }
 
 function iceServerId(state: GameState, iceId: string): ServerId | null {
@@ -222,10 +213,7 @@ function iceServerId(state: GameState, iceId: string): ServerId | null {
  * and `rezCard` both ask it. Returns null when nothing forbids the rez.
  * Changes nothing.
  */
-export function rezRefusal(
-  state: GameState,
-  cardId: string,
-): ApplyResult | null {
+function rezRefusal(state: GameState, cardId: string): ApplyResult | null {
   const card = state.cards[cardId];
   if (!card) return null;
   const refuse = (error: string): ApplyResult => ({
@@ -276,6 +264,203 @@ export function rezRefusal(
   return null;
 }
 
+/** Hacktivist Meeting: "As an additional cost to rez non-ice cards, the Corp must randomly trash a card from HQ." */
+export function hacktivistMeetingRequiresHqTrash(state: GameState): boolean {
+  return allActiveCurrentIds(state).some((id) => {
+    const c = state.cards[id];
+    return (
+      c?.rezNonIceAdditionalCostRandomTrashHq && !abilitiesSuppressed(state, id)
+    );
+  });
+}
+
+/** Rezzed ice another card's additional cost to rez may derez (Bloop). */
+export function derezCostTargets(state: GameState, cardId: string): string[] {
+  const subtype = state.cards[cardId]?.rezAdditionalCostDerezSubtype;
+  if (!subtype) return [];
+  const targets: string[] = [];
+  for (const server of Object.values(state.servers)) {
+    for (const id of server.ice) {
+      if (id === cardId) continue;
+      const c = state.cards[id];
+      if (c?.rezzed && (c.subtypes ?? []).includes(subtype)) targets.push(id);
+    }
+  }
+  return targets;
+}
+
+/**
+ * The additional costs to rez a card (CR 1.16.4c), apart from its rez cost
+ * and not aggregated with it (CR 1.16.2b). Ignoring all costs removes them
+ * (CR 1.16.5c); ignoring the rez cost leaves them (CR 1.16.5a).
+ */
+interface RezAdditionalCosts {
+  /** Forfeit an agenda (Archer, Enforcer 1.0, Corporate Town, Ibrahim Salem, Oberth Protocol). */
+  forfeitAgenda: boolean;
+  /** Derez another rezzed piece of ice with this subtype (Bloop). */
+  derezSubtype: string | null;
+  /** Trash a card from HQ at random, to rez a non-ice card (Hacktivist Meeting). */
+  trashFromHqAtRandom: boolean;
+  /** Running Interference: X credits, where X is the rez cost of that ice. */
+  credits: number;
+  /**
+   * The card's own additional cost as an effect (`rezAdditionalCost`):
+   * Valentão and Piranhas ("take 1 bad publicity or remove 1 tag"), Plutus
+   * ("forfeit 1 agenda or reveal and trash 3 cards from HQ").
+   */
+  effect: Effect | null;
+}
+
+/**
+ * The additional costs to rez `cardId`, whose rez cost is `rezCost`
+ * (Running Interference's X). Changes nothing.
+ */
+function rezAdditionalCosts(
+  state: GameState,
+  cardId: string,
+  rezCost: number,
+): RezAdditionalCosts {
+  const card = state.cards[cardId]!;
+  return {
+    forfeitAgenda: Boolean(card.rezAdditionalCostForfeitAgenda),
+    derezSubtype: card.rezAdditionalCostDerezSubtype ?? null,
+    trashFromHqAtRandom:
+      card.type !== "ice" && hacktivistMeetingRequiresHqTrash(state),
+    credits:
+      card.type === "ice" && state.run?.iceRezAdditionalCostEqualsPrintedRezCost
+        ? rezCost
+        : 0,
+    effect: card.rezAdditionalCost ?? null,
+  };
+}
+
+function hasAdditionalCost(costs: RezAdditionalCosts): boolean {
+  return (
+    costs.forfeitAgenda ||
+    costs.derezSubtype !== null ||
+    costs.trashFromHqAtRandom ||
+    costs.credits > 0 ||
+    costs.effect !== null
+  );
+}
+
+/**
+ * Whether the Corp can pay a card's own additional cost to rez (CR
+ * 1.16.4b): Plutus needs an agenda it may forfeit or 3 cards in HQ;
+ * Valentão's "take 1 bad publicity" can always be paid.
+ */
+function effectCostPayable(
+  state: GameState,
+  effect: Effect,
+  costs: RezAdditionalCosts,
+): boolean {
+  if (effect.op === "do" && effect.action.kind === "pay_rez_additional_cost") {
+    // Paid together with Hacktivist Meeting's random trash (CR 1.16.10b):
+    // trashing 3 from HQ must leave 1 more to trash.
+    const hq = 3 + (costs.trashFromHqAtRandom ? 1 : 0);
+    return forfeitableAgendas(state).length > 0 || state.corp.hand.length >= hq;
+  }
+  return true;
+}
+
+/**
+ * A card's own additional cost to rez as it can be paid now: "remove 1
+ * tag" is not a way to pay while the Runner has no tag (CR 1.16.1), and a
+ * choice with one way left is that way.
+ */
+function payableEffectCost(state: GameState, effect: Effect): Effect {
+  if (effect.op !== "choose") return effect;
+  const options = effect.options.filter(
+    (o) => o.id !== "remove-tag" || state.runner.tags > 0,
+  );
+  if (options.length === 1) return options[0]!.effect;
+  return { ...effect, options };
+}
+
+/**
+ * The Corp's picks for the additional costs it pays to rez a card: which
+ * agenda it forfeits and which ice it derezzes (CR 1.16.1).
+ */
+interface RezAdditionalPicks {
+  forfeit?: string;
+  derez?: string;
+}
+
+/**
+ * Every way the Corp could pick the additional costs it must pay, other
+ * than credits; empty when it cannot pay them (CR 1.16.4b). Changes
+ * nothing.
+ */
+function additionalCostPicks(
+  state: GameState,
+  cardId: string,
+  costs: RezAdditionalCosts,
+): RezAdditionalPicks[] {
+  if (costs.effect && !effectCostPayable(state, costs.effect, costs)) {
+    return [];
+  }
+  if (costs.trashFromHqAtRandom && state.corp.hand.length === 0) return [];
+  let picks: RezAdditionalPicks[] = [{}];
+  if (costs.forfeitAgenda) {
+    picks = forfeitableAgendas(state).map((forfeit) => ({ forfeit }));
+  }
+  if (costs.derezSubtype !== null) {
+    const targets = derezCostTargets(state, cardId);
+    picks = picks.flatMap((p) => targets.map((derez) => ({ ...p, derez })));
+  }
+  return picks;
+}
+
+/** Whether `picks` names a way to pay `costs` that is one of `ways`. */
+function picksPay(
+  ways: readonly RezAdditionalPicks[],
+  picks: RezAdditionalPicks,
+): boolean {
+  return ways.some(
+    (w) => w.forfeit === picks.forfeit && w.derez === picks.derez,
+  );
+}
+
+/**
+ * Pay the additional costs other than credits, inside the rez's cost
+ * checkpoint (CR 8.1.2e, 1.16.4c).
+ */
+function payAdditionalCosts(
+  state: GameState,
+  costs: RezAdditionalCosts,
+  picks: RezAdditionalPicks,
+): void {
+  state.corp.credits -= costs.credits;
+  if (costs.credits > 0) {
+    log(
+      state,
+      `Pay ${costs.credits}¢ as an additional cost to rez (CR ${CR.additionalCost.number}).`,
+    );
+  }
+  if (picks.forfeit) forfeitSpecificAgenda(state, picks.forfeit);
+  if (picks.derez) {
+    const t = state.cards[picks.derez]!;
+    t.rezzed = false;
+    t.faceup = false;
+    log(
+      state,
+      `Additional rez cost: derez ${t.title} (${costs.derezSubtype}).`,
+    );
+  }
+  if (costs.trashFromHqAtRandom && state.corp.hand.length > 0) {
+    const pick =
+      state.corp.hand[Math.floor(random(state) * state.corp.hand.length)]!;
+    const trashed = state.cards[pick];
+    // An additional cost to rez, paid by the Corp; facedown from HQ
+    // (CR 1.16.1a, 4.4.6b).
+    trashCard(state, pick, { by: "corp", cause: "cost" });
+    log(
+      state,
+      `Hacktivist Meeting — randomly trash ${trashed?.title ?? pick} from HQ.`,
+    );
+  }
+}
+
 /**
  * The cards whose credits pay this rez cost and nothing else (CR 1.10.4b),
  * the narrowest first, so credits that could pay other rezzes are kept: the
@@ -310,7 +495,7 @@ function rezOnlyCreditCards(state: GameState, cardId: string): CardInstance[] {
  * its printed rez cost, which reads as "all of it" until a cards release
  * gives that its own value.
  */
-export function rezForfeitPays(
+function rezForfeitPays(
   state: GameState,
   cardId: string,
 ): number | "all" | null {
@@ -321,7 +506,7 @@ export function rezForfeitPays(
 }
 
 /** The Corp's agendas it may forfeit to pay a cost (CR 1.16.3). */
-export function forfeitableAgendas(state: GameState): string[] {
+function forfeitableAgendas(state: GameState): string[] {
   return state.corp.scoreArea.filter((id) => !state.cards[id]?.cannotForfeit);
 }
 
@@ -413,29 +598,112 @@ export function payRezCost(
   return left;
 }
 
+/** How a rez treats its costs (CR 1.16.5). */
+type RezCostMode =
+  /** Pay the rez cost and the additional costs. */
+  | "pay"
+  /** Ignore the rez cost; the additional costs still apply (CR 1.16.5a). */
+  | "ignore"
+  /** Ignore all costs, additional costs included (CR 1.16.5c). */
+  | "ignore_all";
+
+/** The options of `canRez` and `rezCard`. */
+interface RezCheckOptions {
+  /** Pay the costs, ignore the rez cost, or ignore all costs. Default "pay". */
+  costMode?: RezCostMode;
+  /** Pay this much less (CR 1.16.2a). */
+  less?: number;
+  /** The rez action, or an ability's rez (CR 8.1.2b). Default "ability". */
+  by?: "action" | "ability";
+  /**
+   * The card's own additional cost effect is already paid and the rez
+   * resumes after it: it is not asked for or checked again (CR 1.16.10b).
+   */
+  effectCostPaid?: boolean;
+}
+
 /**
- * Whether the Corp could pay to rez `cardId`, paying `less` less, once
- * `spentFirst` of its credits are spent on something else first (the
- * install cost of "install and rez"; CR 8.1.2d, 1.16.1), in any way it may
- * pay (CR 1.16.2e). Changes nothing.
+ * The rez cost and additional costs of rezzing `cardId` this way, and the
+ * ways the Corp could pay them with `pool` credits. Changes nothing.
  */
-export function canPayToRez(
+function rezPrice(
   state: GameState,
   cardId: string,
-  { less = 0, spentFirst = 0 }: { less?: number; spentFirst?: number } = {},
+  {
+    costMode = "pay",
+    less = 0,
+    by = "ability",
+    effectCostPaid = false,
+  }: RezCheckOptions,
+  pool: number = state.corp.credits,
+) {
+  const quote = quoteRezCost(state, cardId, {
+    less,
+    byAction: by === "action",
+  });
+  const additional = rezAdditionalCosts(state, cardId, quote.cost);
+  if (effectCostPaid) additional.effect = null;
+  const picks = additionalCostPicks(state, cardId, additional);
+  const rezCredits = costMode === "pay" ? quote.cost : 0;
+  const ways =
+    picks.length === 0
+      ? []
+      : affordableRezPayments(
+          state,
+          cardId,
+          rezCredits,
+          pool - additional.credits,
+        );
+  return { quote, additional, picks, rezCredits, ways };
+}
+
+function rezzable(card: CardInstance | undefined): card is CardInstance {
+  return (
+    card !== undefined &&
+    (card.type === "ice" || card.type === "asset" || card.type === "upgrade")
+  );
+}
+
+/**
+ * Whether the Corp could rez `cardId` now this way: an unrezzed ice, asset
+ * or upgrade that nothing forbids it to rez (CR 1.2.2, 8.1.2), whose costs
+ * it can pay once `spentFirst` of its credits are spent on something else
+ * first (the install cost of "install and rez"; CR 1.16.1, 1.16.4b). The
+ * choices that offer a rez list only these. Changes nothing.
+ */
+export function canRez(
+  state: GameState,
+  cardId: string,
+  options: RezCheckOptions & { spentFirst?: number } = {},
 ): boolean {
   const card = state.cards[cardId];
-  if (
-    !card ||
-    (card.type !== "ice" && card.type !== "asset" && card.type !== "upgrade")
-  ) {
-    return false;
-  }
-  const { cost } = quoteRezCost(state, cardId, { less });
+  if (!rezzable(card) || card.rezzed) return false;
+  if (rezRefusal(state, cardId)) return false;
+  if (options.costMode === "ignore_all") return true;
   return (
-    affordableRezPayments(state, cardId, cost, state.corp.credits - spentFirst)
-      .length > 0
+    rezPrice(
+      state,
+      cardId,
+      options,
+      state.corp.credits - (options.spentFirst ?? 0),
+    ).ways.length > 0
   );
+}
+
+/** "Rez Enigma for 3¢": an option's label, with the credits the rez would cost. */
+export function rezOptionLabel(
+  state: GameState,
+  cardId: string,
+  options: RezCheckOptions = {},
+): string {
+  const title = state.cards[cardId]?.title ?? cardId;
+  if (options.costMode === "ignore_all")
+    return `Rez ${title}, ignoring all costs`;
+  const { rezCredits, additional } = rezPrice(state, cardId, options);
+  const credits = rezCredits + additional.credits;
+  return options.costMode === "ignore"
+    ? `Rez ${title}, ignoring its rez cost${credits > 0 ? ` (${credits}¢)` : ""}`
+    : `Rez ${title} for ${credits}¢`;
 }
 
 /** How the rez was paid for, for its log line. */
@@ -455,28 +723,52 @@ export interface RezPaid {
 }
 
 /** The options of `rezCard`. */
-export interface RezOptions {
-  /** Pay the rez cost, or ignore it (CR 1.16.5). */
-  costMode: "pay" | "ignore";
-  /** Pay this much less (CR 1.16.2f). */
-  less?: number;
+export interface RezOptions extends RezCheckOptions {
+  costMode: RezCostMode;
   /**
-   * How to pay, once the Corp has chosen. Left out, the Corp is asked when
-   * the card has an alternate payment it could use (CR 1.16.2e).
+   * How to pay the rez cost, once the Corp has chosen. Left out, the Corp
+   * is asked when the card has an alternate payment it could use
+   * (CR 1.16.2e).
    */
   payment?: RezPayment;
+  /**
+   * The Corp's picks for the additional costs, once it has agreed to pay
+   * them. Left out, the rez action takes the picks it was taken with
+   * (CR 1.16.1); an ability's rez with an `onDecline` asks the Corp, who
+   * may decline (CR 1.16.4c); any other ability's rez comes from a Corp
+   * choice that already named the card, which was its agreement, so it
+   * pays the only way there is or picks how, with no decline. A decline
+   * there would leave the card facedown and tell the Runner it has an
+   * additional cost (CR 10.2.2a).
+   */
+  additional?: RezAdditionalPicks;
+  /**
+   * "If able" (Blackguard, Ad Blitz): the Corp may not decline an
+   * additional cost it can pay (CR 8.5.13d).
+   */
+  ifAble?: boolean;
+  /**
+   * What happens when the Corp declines an additional cost and the card
+   * is not rezzed (CR 1.16.4c): "install and rez" reveals it (CR 8.5.13d).
+   * Only a rez with one may be declined at its additional cost.
+   */
+  onDecline?: Effect;
+  /** The ability that rezzes the card, for the choices this opens. */
+  sourceId?: string;
 }
 
 /**
- * Rez `cardId` for an ability (CR 8.1.2b): pay its rez cost, or pay it
- * `less` less, or ignore it; a checkpoint; then the card turns faceup and
- * counts as rezzed (CR 8.1.2e). A card that cannot be rezzed is not, even
- * when the cost is ignored (CR 1.2.2). The rez cost may be paid with an
- * agenda the card lets the Corp forfeit (Biawak, Tithonium; CR 1.16.2e),
- * which the Corp chooses in a choice this opens, and with credits that pay
- * only rez costs (CR 1.10.4b). Additional costs are the caller's
- * (CR 1.16.4c). Returns the refusal, changing nothing, when the card
- * cannot be rezzed or the Corp cannot pay (CR 1.16.4b).
+ * Rez `cardId` (CR 8.1.2): the rez action (`by: "action"`, after its
+ * window checks) or an ability's rez. A card that cannot be rezzed is not,
+ * even when its costs are ignored (CR 1.2.2, 1.16.5c). Its rez cost, with
+ * its modifiers (CR 1.16.2a), and its additional costs (CR 1.16.4c) are
+ * paid in one cost checkpoint, then it turns faceup and counts as rezzed
+ * (CR 8.1.2e). The Corp may pay with an agenda the card lets it forfeit
+ * (Biawak, Tithonium; CR 1.16.2e) and with credits that pay only rez
+ * costs (CR 1.10.4b). A choice this opens (how to pay, whether to pay an
+ * additional cost) finishes the rez through `rez_card_resolve`. Returns
+ * the refusal, changing nothing, when the card cannot be rezzed or the
+ * Corp cannot pay (CR 1.16.4b).
  */
 export function rezCard(
   state: GameState,
@@ -484,10 +776,7 @@ export function rezCard(
   options: RezOptions,
 ): ApplyResult {
   const card = state.cards[cardId];
-  if (
-    !card ||
-    (card.type !== "ice" && card.type !== "asset" && card.type !== "upgrade")
-  ) {
+  if (!rezzable(card)) {
     return {
       ok: false,
       error: "Only ice, assets and upgrades are rezzed.",
@@ -503,20 +792,61 @@ export function rezCard(
   }
   const refused = rezRefusal(state, cardId);
   if (refused) return refused;
+  const by = options.by ?? "ability";
   const openedBy = card.type === "ice" ? "rez_ice" : "rez_asset";
-  if (options.costMode === "ignore") {
+  if (options.costMode === "ignore_all") {
     withCostCheckpoint(state, openedBy, () => {});
-    finishRez(state, cardId, { by: "ability", ignored: true });
+    finishRez(state, cardId, { by, ignored: true });
     return { ok: true, state };
   }
   const less = options.less ?? 0;
-  const quote = quoteRezCost(state, cardId, { less });
-  const ways = affordableRezPayments(state, cardId, quote.cost);
+  const { quote, additional, picks, rezCredits, ways } = rezPrice(
+    state,
+    cardId,
+    options,
+  );
+  const insufficient: ApplyResult = {
+    ok: false,
+    error: `Insufficient credits to rez ${card.title}.`,
+    cites: [CR.inherentRezCost, CR.rezProcedure],
+  };
+  if (ways.length === 0) return insufficient;
+  // The additional costs: the rez action's picks come with it (CR 1.16.1);
+  // an ability's rez with an `onDecline` asks the Corp, who need not pay
+  // (CR 1.16.4c); any other ability's rez was agreed to in the choice that
+  // named the card, and pays the only way there is.
+  let chosen = options.additional;
+  if (!chosen && hasAdditionalCost(additional)) {
+    if (by === "action") {
+      chosen = actionPicks(state, picks);
+    } else if (!options.onDecline && picks.length === 1) {
+      chosen = picks[0];
+    } else if (
+      openAdditionalCostChoice(state, cardId, options, additional, picks)
+    ) {
+      return { ok: true, state };
+    } else if (options.ifAble) {
+      // Another choice is open, so the Corp cannot be asked: "if able", it
+      // pays the first way it can (CR 8.5.13d).
+      chosen = picks[0];
+    } else {
+      // The Corp is not forced to pay an additional cost (CR 1.16.4c).
+      return {
+        ok: false,
+        error: `The Corp does not pay the additional cost to rez ${card.title}.`,
+        cites: [CR.effectAdditionalCostNotForced],
+      };
+    }
+  }
+  const pickedPaid = chosen ?? {};
+  if (!picksPay(picks, pickedPaid)) return insufficient;
   let payment =
     options.payment ??
     (ways.length === 1 && ways[0] === "credits" ? "credits" : undefined);
-  if (payment === undefined && ways.length > 0) {
-    if (openRezPaymentChoice(state, cardId, quote.cost, less, ways)) {
+  if (payment === undefined) {
+    if (
+      openRezPaymentChoice(state, cardId, rezCredits, options, pickedPaid, ways)
+    ) {
       return { ok: true, state };
     }
     // Another choice is open, so the Corp cannot be asked: credits only.
@@ -524,22 +854,38 @@ export function rezCard(
     if (ways.includes("credits")) payment = "credits";
   }
   if (payment === undefined || !ways.some((w) => samePayment(w, payment))) {
-    return {
-      ok: false,
-      error: `Insufficient credits to rez ${card.title}.`,
-      cites: [CR.inherentRezCost, CR.rezProcedure],
-    };
+    return insufficient;
+  }
+  // The card's own additional cost as an effect may open the Corp's choice
+  // of how to pay it (Valentão: bad publicity or a tag); the rez finishes
+  // once it is paid, with nothing left to choose (CR 1.16.10b, 8.1.2e).
+  if (additional.effect && !options.effectCostPaid) {
+    const cost = payableEffectCost(state, additional.effect);
+    const r = evalEffect(
+      { state, sourceId: cardId },
+      fx.seq(
+        cost,
+        resolveRez(
+          cardId,
+          { ...options, effectCostPaid: true },
+          pickedPaid,
+          payment,
+        ),
+      ),
+    );
+    return r.ok
+      ? { ok: true, state }
+      : { ok: false, error: r.error, cites: r.cites };
   }
   let paid = 0;
   withCostCheckpoint(state, openedBy, () => {
-    paid = payRezCost(state, cardId, quote.cost, payment);
+    paid = payRezCost(state, cardId, rezCredits, payment) + additional.credits;
+    payAdditionalCosts(state, additional, pickedPaid);
   });
-  if (card.type === "ice" && bioroidRezDiscount(state, card) > 0) {
-    state.turn.pendingBioroidRezDiscount = 0;
-  }
   finishRez(state, cardId, {
-    by: "ability",
+    by,
     paid,
+    ...(options.costMode === "ignore" ? { ignored: true } : {}),
     increase: quote.increase,
     discount: quote.discount + less,
     ...(payment === "credits" ? {} : { forfeited: payment.forfeit }),
@@ -548,10 +894,99 @@ export function rezCard(
 }
 
 /**
- * When `rezCard` waits on the Corp's choice of how to pay for `cardId`
- * (CR 1.16.2e), the caller's own step after the rez ("if you rezzed ...")
- * goes after it: every option rezzes the card, so `then` is added to each.
- * Returns false, changing nothing, when no such choice is open.
+ * The rez action's picks for its additional costs: those it was taken with
+ * (`costCardIds`), else the first it could pay (CR 1.16.1).
+ */
+function actionPicks(
+  state: GameState,
+  picks: readonly RezAdditionalPicks[],
+): RezAdditionalPicks {
+  const named = state.costCardIds ?? [];
+  return (
+    picks.find(
+      (p) =>
+        (!p.forfeit || named.includes(p.forfeit)) &&
+        (!p.derez || named.includes(p.derez)),
+    ) ?? picks[0]!
+  );
+}
+
+/** The `rez_card_resolve` that finishes this rez with the Corp's choices. */
+function resolveRez(
+  cardId: string,
+  options: RezOptions,
+  additional: RezAdditionalPicks,
+  payment?: RezPayment,
+): Effect {
+  return fx.do({
+    kind: "rez_card_resolve",
+    cardId,
+    less: options.less ?? 0,
+    ...(options.costMode === "pay" ? {} : { costMode: options.costMode }),
+    ...(options.by === "action" ? { byAction: true } : {}),
+    additionalForfeitId: additional.forfeit,
+    additionalDerezId: additional.derez,
+    additionalPaid: true,
+    ...(payment === undefined
+      ? {}
+      : payment === "credits"
+        ? { credits: true }
+        : { forfeitId: payment.forfeit }),
+    ...(options.ifAble ? { ifAble: true } : {}),
+    ...(options.effectCostPaid ? { effectCostPaid: true } : {}),
+  });
+}
+
+/**
+ * The Corp chooses whether to pay a rez's additional costs and, when it
+ * has a choice, which agenda to forfeit or which ice to derez for them
+ * (CR 1.16.4c, 1.16.1). With an `onDecline`, declining leaves the card
+ * unrezzed and does it (CR 8.5.13d); "if able", or with no `onDecline`,
+ * the Corp may not decline.
+ */
+function openAdditionalCostChoice(
+  state: GameState,
+  cardId: string,
+  options: RezOptions,
+  costs: RezAdditionalCosts,
+  picks: readonly RezAdditionalPicks[],
+): boolean {
+  const what: string[] = [];
+  if (costs.credits > 0) what.push(`pay ${costs.credits}¢`);
+  if (costs.trashFromHqAtRandom) what.push("trash 1 card from HQ at random");
+  const label = (p: RezAdditionalPicks) => {
+    const parts = [...what];
+    if (p.forfeit) parts.push(`forfeit ${state.cards[p.forfeit]!.title}`);
+    if (p.derez) parts.push(`derez ${state.cards[p.derez]!.title}`);
+    if (costs.effect) parts.push("the card's own additional cost");
+    return `Pay the additional cost to rez: ${parts.join(", ")}`;
+  };
+  const choiceOptions: ChoiceOption[] = picks.map((p, i) => ({
+    id: `rez-additional:${[p.forfeit, p.derez].filter(Boolean).join(":") || i}`,
+    label: label(p),
+    effect: resolveRez(cardId, options, p, options.payment),
+  }));
+  if (options.onDecline && !options.ifAble) {
+    choiceOptions.push({
+      id: "rez-decline",
+      label: "Do not pay the additional cost; the card is not rezzed",
+      effect: options.onDecline,
+    });
+  }
+  return openPendingChoose(state, {
+    sourceId: options.sourceId ?? cardId,
+    chooser: "corp",
+    options: choiceOptions,
+    // The card may still be facedown: it is named once it is rezzed.
+    logLine: `The Corp chooses whether to pay an additional cost to rez (CR ${CR.effectAdditionalCostNotForced.number}, ${CR.mustNotForceAdditionalCost.number}).`,
+  });
+}
+
+/**
+ * After `rezCard` opened a choice for `cardId` (how to pay, or whether to
+ * pay an additional cost), the caller's own step after the rez ("if you
+ * rezzed ...") goes after each option that rezzes the card. Returns false,
+ * changing nothing, when no such choice is open.
  */
 export function afterRezPaymentChoice(
   state: GameState,
@@ -559,13 +994,17 @@ export function afterRezPaymentChoice(
   then: Effect,
 ): boolean {
   const choice = state.pendingChoice;
-  if (!choice || choice.sourceId !== cardId) return false;
-  const paysRez = (o: { effect: Effect }) =>
+  if (!choice) return false;
+  const rezzes = (o: { effect: Effect }) =>
     o.effect.op === "do" &&
     o.effect.action.kind === "rez_card_resolve" &&
     o.effect.action.cardId === cardId;
-  if (!choice.options.every(paysRez)) return false;
-  for (const option of choice.options) {
+  const rezOptions = choice.options.filter(rezzes);
+  if (rezOptions.length === 0) return false;
+  if (!choice.options.every((o) => rezzes(o) || o.id === "rez-decline")) {
+    return false;
+  }
+  for (const option of rezOptions) {
     option.effect = { op: "seq", effects: [option.effect, then] };
   }
   return true;
@@ -585,16 +1024,17 @@ function openRezPaymentChoice(
   state: GameState,
   cardId: string,
   cost: number,
-  less: number,
+  options: RezOptions,
+  additional: RezAdditionalPicks,
   ways: readonly RezPayment[],
 ): boolean {
-  const options: ChoiceOption[] = ways.map((way) => {
+  const choiceOptions: ChoiceOption[] = ways.map((way) => {
     const fromPool = rezCreditsFromPool(state, cardId, cost, way);
     if (way === "credits") {
       return {
         id: "rez-pay-credits",
         label: `Pay ${fromPool}¢`,
-        effect: fx.do({ kind: "rez_card_resolve", cardId, less }),
+        effect: resolveRez(cardId, options, additional, "credits"),
       };
     }
     const agenda = state.cards[way.forfeit]!;
@@ -604,18 +1044,13 @@ function openRezPaymentChoice(
         fromPool > 0
           ? `Forfeit ${agenda.title} and pay ${fromPool}¢`
           : `Forfeit ${agenda.title}`,
-      effect: fx.do({
-        kind: "rez_card_resolve",
-        cardId,
-        less,
-        forfeitId: way.forfeit,
-      }),
+      effect: resolveRez(cardId, options, additional, way),
     };
   });
   return openPendingChoose(state, {
     sourceId: cardId,
     chooser: "corp",
-    options,
+    options: choiceOptions,
     // The card is still facedown: it is named once it is rezzed.
     logLine: `The Corp chooses how to pay a rez cost (CR ${CR.alternatePayment.number}).`,
   });
@@ -680,11 +1115,7 @@ function loadRecurringCredits(state: GameState, card: CardInstance): void {
  * the steps after it wait for that choice (`rez_card_continue`) and run
  * once it resolves (`continueRez`).
  */
-export function finishRez(
-  state: GameState,
-  cardId: string,
-  how: RezPaid,
-): void {
+function finishRez(state: GameState, cardId: string, how: RezPaid): void {
   runRezSteps(state, cardId, how, 0);
 }
 

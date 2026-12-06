@@ -2,18 +2,13 @@
  * Primitive kinds whose procedure is rez.
  * The effect switch in eval.ts dispatches here.
  */
-import { moveForfeitedAgendaOutOfGame } from "../../state/turnAndActions/scoring.js";
 import { moveRunnerToIce } from "../../state/uninstallAndPosition/runPosition.js";
 import {
   type EffectCtx,
   type EvalResult,
   applyPrimitive,
-  fireHostRezStateTriggers,
-  fireOnRez,
-  fireOnAnyIceRez,
   evalEffect,
 } from "../eval.js";
-import { fireIceRezDuringRunHooks } from "./rezDuringRunHooks.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
@@ -23,18 +18,16 @@ import { syncEtrPerPowerCounterSubs } from "../../state/counters/powerCounters.j
 import { CR } from "../../timing/labels.js";
 import { moveIce } from "../../state/uninstallAndPosition/rearrange.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
-import {
-  installCorpCard,
-  rezInstalledForInstallAndRez,
-} from "../../state/install/installCorp.js";
+import { installCorpCard } from "../../state/install/installCorp.js";
 import {
   afterRezPaymentChoice,
+  canRez,
   continueRez,
   rezCard,
+  rezOptionLabel,
 } from "../../state/rez/rez.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
-import { revealCards } from "../../state/visibility/reveal.js";
 import type { ServerId } from "../../state/types/servers.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { GameState } from "../../state/types/game.js";
@@ -50,12 +43,11 @@ type PrimResult =
 
 function applyShootTheMoonPick(ctx: EffectCtx): PrimResult {
   const { state, sourceId } = ctx;
-  const unrezzed: string[] = [];
-  for (const server of Object.values(state.servers)) {
-    for (const id of server.ice) {
-      if (!state.cards[id]?.rezzed) unrezzed.push(id);
-    }
-  }
+  const unrezzed = rezzableInstalled(
+    state,
+    { costMode: "ignore_all" },
+    { iceOnly: true },
+  );
   if (unrezzed.length === 0) {
     state.turn.shootTheMoonRemaining = undefined;
     return { ok: true };
@@ -187,6 +179,52 @@ function icePrintedRezCost(state: EffectCtx["state"], iceId: string): number {
   return def?.rezCost ?? c.rezCost ?? 0;
 }
 
+/** "Rez `cardId`" as an effect: the rez procedure, through `rezCard`. */
+function rezEffect(
+  cardId: string,
+  options: { less?: number; costMode?: "ignore" | "ignore_all" } = {},
+): Effect {
+  return fx.do({
+    kind: "rez_card_resolve",
+    cardId,
+    less: options.less ?? 0,
+    ...(options.costMode ? { costMode: options.costMode } : {}),
+  });
+}
+
+/** Installed unrezzed cards the Corp could rez this way, ice first. */
+function rezzableInstalled(
+  state: GameState,
+  options: Parameters<typeof canRez>[2],
+  {
+    iceOnly = false,
+    filter = () => true,
+  }: { iceOnly?: boolean; filter?: (id: string) => boolean } = {},
+): string[] {
+  const out: string[] = [];
+  for (const server of Object.values(state.servers)) {
+    for (const id of iceOnly ? server.ice : [...server.ice, ...server.root]) {
+      if (filter(id) && canRez(state, id, options)) out.push(id);
+    }
+  }
+  return out;
+}
+
+/**
+ * Whether an installed Corp card (only ice, with `iceOnly`) is unrezzed:
+ * all the Runner knows of the targets of an offer to rez one. Such an
+ * offer opens whenever this is true, with its options hidden
+ * (`optionCountHidden`), so neither its opening nor its options tell
+ * which facedown cards the Corp could rez or afford (CR 10.2.2a).
+ */
+function anyUnrezzedInstalled(state: GameState, iceOnly = false): boolean {
+  return Object.values(state.servers).some((server) =>
+    (iceOnly ? server.ice : [...server.ice, ...server.root]).some(
+      (id) => state.cards[id] && !state.cards[id]!.rezzed,
+    ),
+  );
+}
+
 export function applyRezKinds(
   ctx: EffectCtx,
   action: Primitive,
@@ -195,15 +233,32 @@ export function applyRezKinds(
   const source = state.cards[sourceId];
   switch (action.kind) {
     case "rez_card_resolve": {
-      // The Corp chose how to pay the rez cost (CR 1.16.2e).
+      // The rez, with the Corp's choices of how to pay (CR 1.16.2e) and
+      // of the additional costs (CR 1.16.4c) once it has made them.
       const r = rezCard(state, action.cardId, {
-        costMode: "pay",
+        costMode: action.costMode ?? "pay",
         less: action.less,
-        payment: action.forfeitId ? { forfeit: action.forfeitId } : "credits",
+        sourceId,
+        ...(action.byAction ? { by: "action" as const } : {}),
+        ...(action.forfeitId
+          ? { payment: { forfeit: action.forfeitId } }
+          : action.credits
+            ? { payment: "credits" as const }
+            : {}),
+        ...(action.additionalPaid
+          ? {
+              additional: {
+                forfeit: action.additionalForfeitId,
+                derez: action.additionalDerezId,
+              },
+            }
+          : {}),
+        ...(action.ifAble ? { ifAble: true } : {}),
+        ...(action.effectCostPaid ? { effectCostPaid: true } : {}),
       });
-      return r.ok
-        ? { ok: true }
-        : { ok: false, error: r.error, cites: r.cites };
+      // A card the Corp can no longer rez is not rezzed (CR 1.16.4b).
+      if (!r.ok) log(state, `${r.error} It is not rezzed.`);
+      return { ok: true };
     }
 
     case "rez_card_continue": {
@@ -214,15 +269,14 @@ export function applyRezKinds(
     }
 
     case "rez_and_host": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) {
-          const c = state.cards[id];
-          if (c && !c.rezzed) targets.push(id);
-        }
-      }
+      // Oversight AI: "Rez a piece of ice, ignoring all costs" (CR 1.16.5c).
+      const targets = rezzableInstalled(
+        state,
+        { costMode: "ignore_all" },
+        { iceOnly: true },
+      );
       if (targets.length === 0) {
-        log(state, `${source.title} — no unrezzed ice to rez.`);
+        log(state, `${source.title} — no ice it can rez.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -245,22 +299,18 @@ export function applyRezKinds(
     }
 
     case "rez_bioroid_and_host": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) {
-          const c = state.cards[id];
-          if (
-            c &&
-            !c.rezzed &&
-            c.type === "ice" &&
-            (c.subtypes ?? []).includes("bioroid")
-          ) {
-            targets.push(id);
-          }
-        }
-      }
+      // Bioroid Efficiency Research: "Rez a piece of bioroid ice, ignoring
+      // all costs" (CR 1.16.5c).
+      const targets = rezzableInstalled(
+        state,
+        { costMode: "ignore_all" },
+        {
+          iceOnly: true,
+          filter: (id) => (state.cards[id]?.subtypes ?? []).includes("bioroid"),
+        },
+      );
       if (targets.length === 0) {
-        log(state, `${source.title} — no unrezzed bioroid ice to rez.`);
+        log(state, `${source.title} — no bioroid ice it can rez.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -283,50 +333,35 @@ export function applyRezKinds(
     }
 
     case "rez_ice_by_id": {
-      const ice = state.cards[action.iceId];
+      // False Echo ("rez that ice or add it to HQ") and Forged Activation
+      // Orders ("may rez that ice; if they do not, they trash it"): the
+      // rez procedure, else the other branch (CR 1.16.4b, 1.16.4c).
+      const iceId = action.iceId;
+      const ice = state.cards[iceId];
       if (!ice || ice.type !== "ice" || ice.rezzed) return { ok: true };
-      const cost = ice.rezCost ?? 0;
-      const agendaId = ice.rezAdditionalCostForfeitAgenda
-        ? state.corp.scoreArea.find((id) => !state.cards[id]?.cannotForfeit)
-        : undefined;
-      if (
-        state.corp.credits < cost ||
-        (ice.rezAdditionalCostForfeitAgenda && !agendaId)
-      ) {
-        log(
-          state,
-          `${ice.title} cannot be rezzed without its additional cost (CR ${CR.mustNotForceAdditionalCost.number}).`,
-        );
-        return applyPrimitive(ctx, {
-          kind: "move_unrezzed_ice_to_hq",
-          iceId: action.iceId,
-        });
-      }
-      state.corp.credits -= cost;
-      if (agendaId) {
-        const agenda = state.cards[agendaId]!;
-        moveForfeitedAgendaOutOfGame(state, agendaId);
-        log(
-          state,
-          `Forfeit ${agenda.title} and pay ${cost}¢ to rez ${ice.title} (CR ${CR.mustNotForceAdditionalCost.number}).`,
-        );
-      }
-      ice.rezzed = true;
-      ice.faceup = true;
-      if (!agendaId) log(state, `Corp rezzes ${ice.title}.`);
-      return { ok: true };
+      const otherwise: Effect =
+        action.otherwise === "trash"
+          ? fx.do({ kind: "trash_installed_corp_card", cardId: iceId })
+          : fx.do({ kind: "move_unrezzed_ice_to_hq", iceId });
+      const rezzed = rezCard(state, iceId, {
+        costMode: "pay",
+        sourceId,
+        onDecline: otherwise,
+      });
+      if (rezzed.ok) return { ok: true };
+      log(state, `${rezzed.error} It is not rezzed.`);
+      return evalEffect(ctx, otherwise);
     }
 
     case "rez_may_resolve_sub": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) {
-          const c = state.cards[id];
-          if (c?.type === "ice" && !c.rezzed) targets.push(id);
-        }
-      }
+      // Unleash: "Rez 1 installed piece of ice, ignoring all costs."
+      const targets = rezzableInstalled(
+        state,
+        { costMode: "ignore_all" },
+        { iceOnly: true },
+      );
       if (targets.length === 0) {
-        log(state, `Unleash — no unrezzed installed ice.`);
+        log(state, `Unleash — no installed ice it can rez.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -349,11 +384,8 @@ export function applyRezKinds(
     }
 
     case "rez_ice_then_may_resolve_sub": {
-      const rez = applyPrimitive(ctx, {
-        kind: "rez_ice_ignore_costs",
-        cardId: action.cardId,
-      });
-      if (!rez.ok) return rez;
+      const rez = rezCard(state, action.cardId, { costMode: "ignore_all" });
+      if (!rez.ok) log(state, `${rez.error} It is not rezzed.`);
       const ice = state.cards[action.cardId];
       const subs = ice?.subroutines ?? [];
       if (!ice?.rezzed || subs.length === 0) {
@@ -391,38 +423,11 @@ export function applyRezKinds(
       return { ok: true };
     }
 
-    case "rez_installed_paying": {
-      // A card the Corp cannot pay to rez is not rezzed, and is revealed
-      // (CR 1.16.4b, 8.5.13d).
-      const rezzed = rezInstalledForInstallAndRez(state, action.cardId, {
-        pay: true,
-        less: action.less ?? 0,
-      });
-      if (!rezzed.ok) {
-        revealCards(
-          state,
-          [action.cardId],
-          sourceId,
-          CR.revealForInstallAndRez,
-        );
-        return { ok: true };
-      }
-      const notSubtype = action.badPublicityIfNotSubtype;
-      const card = state.cards[action.cardId];
-      if (notSubtype && card && !card.subtypes?.includes(notSubtype)) {
-        const takeBadPublicity: Effect = {
-          op: "do",
-          action: { kind: "give_bad_publicity", amount: 1 },
-        };
-        // After the Corp's choice of how to pay, when it is still open
-        // (CR 1.16.2e).
-        if (card.rezzed) return evalEffect(ctx, takeBadPublicity);
-        afterRezPaymentChoice(state, action.cardId, takeBadPublicity);
-      }
-      return { ok: true };
-    }
-
     case "rez_hosted": {
+      // Awakening Center: "you may rez 1 hosted piece of ice, paying 7
+      // less. If you do, the Runner encounters that ice." The rez is the
+      // rez procedure (CR 8.1.2b); `afterRez` is the "if you do" once a
+      // choice the rez opened has resolved.
       const ice = state.cards[action.cardId];
       if (
         !ice ||
@@ -433,30 +438,38 @@ export function applyRezKinds(
         log(state, `${source.title} — invalid hosted ice.`);
         return { ok: true };
       }
-      if (ice.rezzed) {
-        log(state, `${ice.title} already rezzed.`);
-        return { ok: true };
-      }
       if (!state.run) {
         log(state, `${source.title} — no run.`);
         return { ok: true };
       }
-      const discount = 7;
-      const pay = Math.max(0, (ice.rezCost ?? 0) - discount);
-      if (state.corp.credits < pay) {
-        log(state, `${source.title} — cannot afford to rez ${ice.title}.`);
-        return { ok: true };
+      if (!action.afterRez) {
+        if (ice.rezzed) {
+          log(state, `${ice.title} already rezzed.`);
+          return { ok: true };
+        }
+        const rezzed = rezCard(state, action.cardId, {
+          costMode: "pay",
+          less: 7,
+          sourceId,
+        });
+        if (!rezzed.ok) {
+          log(state, `${source.title} — ${rezzed.error}`);
+          return { ok: true };
+        }
+        if (!ice.rezzed) {
+          afterRezPaymentChoice(
+            state,
+            action.cardId,
+            fx.do({
+              kind: "rez_hosted",
+              cardId: action.cardId,
+              afterRez: true,
+            }),
+          );
+          return { ok: true };
+        }
       }
-      state.corp.credits -= pay;
-      ice.rezzed = true;
-      ice.faceup = true;
-      log(
-        state,
-        `Rez ${ice.title} for ${pay}¢ (${source.title}, −${discount}¢).`,
-      );
-      fireOnRez(state, action.cardId);
-      fireHostRezStateTriggers(state, action.cardId, "rez");
-      fireIceRezDuringRunHooks(state, action.cardId);
+      if (!ice.rezzed) return { ok: true };
       state.run.awakeningCenterHostedIceIds = [
         ...(state.run.awakeningCenterHostedIceIds ?? []),
         action.cardId,
@@ -475,39 +488,34 @@ export function applyRezKinds(
 
     case "rez_card_ignoring_costs": {
       // Eliza's Toybox: "Rez a card, ignoring all costs." Any installed
-      // unrezzed card that can be rezzed: ice, an asset or an upgrade
-      // (CR 8.1.1, 8.1.2c). Not "may": with a card to rez, the Corp rezzes
-      // one. The rez itself is the shared inline one (area 7).
-      const unrezzed: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.ice, ...server.root]) {
-          const c = state.cards[id];
-          if (!c || c.rezzed) continue;
-          if (c.type !== "ice" && c.type !== "asset" && c.type !== "upgrade") {
-            continue;
-          }
-          unrezzed.push(id);
-        }
-      }
-      if (unrezzed.length === 0) {
-        log(state, `${source.title} — no unrezzed card to rez.`);
+      // card it can rez: ice, an asset or an upgrade (CR 8.1.1, 8.1.2c),
+      // that nothing forbids it to rez (CR 1.2.2, 1.16.5c). Not "may":
+      // with a card to rez, the Corp rezzes one. The choice opens whenever
+      // a card is unrezzed, with "Rez nothing" only when none can be
+      // rezzed: whether it opens would tell the Runner that every facedown
+      // card is an agenda (CR 10.2.2a).
+      const unrezzed = rezzableInstalled(state, { costMode: "ignore_all" });
+      if (!anyUnrezzedInstalled(state)) {
+        log(state, `${source.title} — no unrezzed card.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: unrezzed.map((id) => ({
-          id: `rez-free:${id}`,
-          label: `Rez ${state.cards[id]!.title} ignoring all costs`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "rez_card_with_discount" as const,
-              cardId: id,
-              discount: state.cards[id]!.rezCost ?? 0,
-            },
-          },
-        })),
+        options:
+          unrezzed.length > 0
+            ? unrezzed.map((id) => ({
+                id: `rez-free:${id}`,
+                label: `Rez ${state.cards[id]!.title} ignoring all costs`,
+                effect: rezEffect(id, { costMode: "ignore_all" }),
+              }))
+            : [
+                {
+                  id: "rez-free:none",
+                  label: "Rez nothing: no card can be rezzed",
+                  effect: fx.gainCredits("corp", 0),
+                },
+              ],
         // The option count is hidden information: it would tell the Runner
         // how many facedown cards are agendas (CR 10.2.2a).
         optionCountHidden: true,
@@ -516,47 +524,33 @@ export function applyRezKinds(
       return { ok: true };
     }
     case "rez_ice_ignoring_costs": {
-      const unrezzed: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) {
-          if (!state.cards[id].rezzed) unrezzed.push(id);
-        }
-      }
+      // Priority Requisition / Send a Message: "you may rez a piece of ice
+      // ignoring all costs" (CR 1.16.5c).
+      const unrezzed = rezzableInstalled(
+        state,
+        { costMode: "ignore_all" },
+        { iceOnly: true },
+      );
       if (unrezzed.length === 0) {
-        log(state, `Rez ice ignoring costs — no unrezzed ice.`);
+        log(state, `Rez ice ignoring costs — no ice it can rez.`);
         return { ok: true };
       }
-      const options = [
-        {
-          id: "decline",
-          label: "Decline",
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "gain_credits" as const,
-              side: "corp" as const,
-              amount: 0,
-            },
-          },
-        },
-        ...unrezzed.map((id) => ({
-          id,
-          label: `Rez ${state.cards[id].title} (ignore costs)`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "gain_credits" as const,
-              side: "corp" as const,
-              amount: 0,
-            },
-          },
-        })),
-      ];
       openPendingChoose(state, {
         sourceId,
-        chooser: source.side === "runner" ? "corp" : "corp",
-        options,
-        logLine: `Send a Message — may rez ice ignoring all costs.`,
+        chooser: "corp",
+        options: [
+          {
+            id: "decline",
+            label: "Decline",
+            effect: fx.gainCredits("corp", 0),
+          },
+          ...unrezzed.map((id) => ({
+            id: `rez-ice-free:${id}`,
+            label: `Rez ${state.cards[id]!.title} (ignore costs)`,
+            effect: rezEffect(id, { costMode: "ignore_all" }),
+          })),
+        ],
+        logLine: `${source.title} — may rez ice ignoring all costs.`,
       });
       return { ok: true };
     }
@@ -582,100 +576,56 @@ export function applyRezKinds(
     }
 
     case "rez_for_expose_interrupt": {
+      // The Corp may rez this card before it is exposed, through the rez
+      // procedure (CR 8.1.2b); then the expose goes on.
+      const goOn: Effect = fx.do({ kind: "may_expose_after_rez_continue" });
       const card = state.cards[action.cardId];
-      if (!card || card.rezzed) {
-        return applyPrimitive(ctx, { kind: "may_expose_after_rez_continue" });
+      if (!card || card.rezzed) return evalEffect(ctx, goOn);
+      const rezzed = rezCard(state, action.cardId, {
+        costMode: "pay",
+        sourceId,
+        onDecline: goOn,
+      });
+      if (!rezzed.ok) {
+        log(state, `${rezzed.error} It is not rezzed.`);
+        return evalEffect(ctx, goOn);
       }
-      const cost = card.rezCost ?? 0;
-      if (state.corp.credits < cost) {
-        log(
-          state,
-          `Cannot rez ${card.title} for expose interrupt — need ${cost}¢.`,
-        );
-        return applyPrimitive(ctx, { kind: "may_expose_after_rez_continue" });
+      if (!card.rezzed && afterRezPaymentChoice(state, card.id, goOn)) {
+        return { ok: true };
       }
-      state.corp.credits -= cost;
-      card.rezzed = true;
-      card.faceup = true;
-      log(state, `Rez ${card.title} for ${cost}¢ (expose interrupt).`);
-      return applyPrimitive(ctx, { kind: "may_expose_after_rez_continue" });
+      return evalEffect(ctx, goOn);
     }
 
     case "may_rez_installed_ice_discount": {
+      // Mycoweb: "You may rez 1 installed piece of ice, paying 2 less."
       const discount = Math.max(0, action.discount);
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) {
-          const ice = state.cards[id];
-          if (ice && !ice.rezzed) targets.push(id);
-        }
-      }
-      if (targets.length === 0) {
-        log(state, `May rez ice — no unrezzed installed ice.`);
+      const targets = rezzableInstalled(
+        state,
+        { less: discount },
+        { iceOnly: true },
+      );
+      if (!anyUnrezzedInstalled(state, true)) {
+        log(state, `May rez ice — no unrezzed ice.`);
         return { ok: true };
       }
-      const options: import("../ir/effect.js").ChoiceOption[] = targets.map(
-        (id) => {
-          const ice = state.cards[id]!;
-          const base = ice.rezCost ?? 0;
-          const pay = Math.max(0, base - discount);
-          return {
-            id: `rez:${id}`,
-            label: `Rez ${ice.title} for ${pay}¢ (−${discount})`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "rez_ice_with_discount" as const,
-                cardId: id,
-                discount,
-              },
-            },
-          };
-        },
-      );
-      options.push({
-        id: "decline",
-        label: "Decline",
-        effect: {
-          op: "do" as const,
-          action: {
-            kind: "gain_credits" as const,
-            side: "corp" as const,
-            amount: 0,
-          },
-        },
-      });
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options,
+        optionCountHidden: true,
+        options: [
+          ...targets.map((id) => ({
+            id: `rez:${id}`,
+            label: `${rezOptionLabel(state, id, { less: discount })} (−${discount})`,
+            effect: rezEffect(id, { less: discount }),
+          })),
+          {
+            id: "decline",
+            label: "Decline",
+            effect: fx.gainCredits("corp", 0),
+          },
+        ],
         logLine: `${source.title} — may rez installed ice (−${discount}¢).`,
       });
-      return { ok: true };
-    }
-
-    case "rez_ice_with_discount": {
-      const ice = state.cards[action.cardId];
-      if (!ice || ice.type !== "ice" || ice.rezzed) {
-        log(state, `Rez with discount — invalid or already rezzed.`);
-        return { ok: true };
-      }
-      const pay = Math.max(0, (ice.rezCost ?? 0) - action.discount);
-      if (state.corp.credits < pay) {
-        log(state, `Rez ${ice.title} — insufficient credits (${pay}¢).`);
-        return { ok: true };
-      }
-      state.corp.credits -= pay;
-      ice.rezzed = true;
-      ice.faceup = true;
-      state.turn.iceRezzedThisTurn += 1;
-      log(
-        state,
-        `Rez ${ice.title} for ${pay}¢ (−${action.discount}¢ discount).`,
-      );
-      fireOnRez(state, action.cardId);
-      fireIceRezDuringRunHooks(state, action.cardId);
-      fireOnAnyIceRez(state, action.cardId);
       return { ok: true };
     }
 
@@ -688,27 +638,25 @@ export function applyRezKinds(
       }
       const discount = action.rezDiscount ?? 2;
       if (!source.rezzed) {
-        const pay = Math.max(0, (source.rezCost ?? 0) - discount);
-        if (state.corp.credits < pay) {
-          log(
+        // "You may rez this ice. If you do, ..." The rez procedure
+        // (CR 8.1.2b); the move waits for a choice the rez opens.
+        const rezzed = rezCard(state, sourceId, {
+          costMode: "pay",
+          less: discount,
+          sourceId,
+        });
+        if (!rezzed.ok) {
+          log(state, `Formicary response — ${rezzed.error}`);
+          return { ok: true };
+        }
+        if (!source.rezzed) {
+          afterRezPaymentChoice(
             state,
-            `Formicary response — insufficient credits to rez ${source.title} (${pay}¢).`,
+            sourceId,
+            fx.do({ kind: "rez_move_innermost", rezDiscount: discount }),
           );
           return { ok: true };
         }
-        state.corp.credits -= pay;
-        source.rezzed = true;
-        source.faceup = true;
-        state.turn.iceRezzedThisTurn += 1;
-        if (!state.turn.rezzedThisTurnIds) state.turn.rezzedThisTurnIds = [];
-        if (!state.turn.rezzedThisTurnIds.includes(sourceId)) {
-          state.turn.rezzedThisTurnIds.push(sourceId);
-        }
-        log(
-          state,
-          `Rez ${source.title} for ${pay}¢ (−${discount}¢ Formicary discount).`,
-        );
-        fireOnRez(state, sourceId);
       }
       const attacked = state.run.attackedServerId;
       let fromServer: import("../../state/types/servers.js").Server | null =
@@ -744,8 +692,8 @@ export function applyRezKinds(
 
     case "may_rez_event_derezzed_ice_ignore_costs": {
       const iceId = state.run?.eventDerezzedIceId;
-      if (!iceId || !state.cards[iceId]) {
-        log(state, `May rez event-derezzed ice — none recorded.`);
+      if (!iceId || !canRez(state, iceId, { costMode: "ignore_all" })) {
+        log(state, `May rez event-derezzed ice — none it can rez.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -763,29 +711,11 @@ export function applyRezKinds(
           {
             id: `window-rez:${iceId}`,
             label: `Rez ${state.cards[iceId]!.title} ignoring costs`,
-            effect: {
-              op: "do",
-              action: { kind: "rez_ice_ignore_costs", cardId: iceId },
-            },
+            effect: rezEffect(iceId, { costMode: "ignore_all" }),
           },
         ],
         logLine: `Window — Corp may rez the derezzed ice ignoring costs.`,
       });
-      return { ok: true };
-    }
-
-    case "rez_ice_ignore_costs": {
-      const card = state.cards[action.cardId];
-      if (!card || card.type !== "ice") {
-        log(state, `Rez ice ignore costs — not ice.`);
-        return { ok: true };
-      }
-      card.rezzed = true;
-      card.faceup = true;
-      log(state, `Rez ${card.title} ignoring all costs.`);
-      fireOnRez(state, action.cardId);
-      fireHostRezStateTriggers(state, action.cardId, "rez");
-      fireIceRezDuringRunHooks(state, action.cardId);
       return { ok: true };
     }
 
@@ -797,11 +727,11 @@ export function applyRezKinds(
       const maxIce = Math.max(0, action.maxIce);
       if (maxIce <= 0) return { ok: true };
       const server = state.servers[state.run.attackedServerId];
-      const unrezzed = (server?.ice ?? []).filter(
-        (id) => state.cards[id]?.type === "ice" && !state.cards[id]!.rezzed,
+      const unrezzed = (server?.ice ?? []).filter((id) =>
+        canRez(state, id, { costMode: "ignore_all" }),
       );
       if (unrezzed.length === 0) {
-        log(state, `Rez protecting ice — none unrezzed.`);
+        log(state, `Rez protecting ice — none it can rez.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -835,152 +765,58 @@ export function applyRezKinds(
     }
 
     case "rez_one_protecting_attacked_ignore_costs": {
-      const card = state.cards[action.cardId];
-      if (!card || card.type !== "ice") {
-        log(state, `Rez protecting ice — not ice.`);
-        return { ok: true };
-      }
-      card.rezzed = true;
-      card.faceup = true;
-      log(state, `Rez ${card.title} ignoring all costs.`);
-      fireOnRez(state, action.cardId);
-      fireHostRezStateTriggers(state, action.cardId, "rez");
-      // Brasília / Thunderbolt hooks (same as paid rez during run).
-      fireIceRezDuringRunHooks(state, action.cardId);
-      if (state.pendingChoice) return { ok: true };
+      // Lightning Laboratory: one of "up to 2 pieces of ice", ignoring all
+      // costs (CR 1.16.5c), then the offer of the next, once any choice the
+      // rez opened has resolved.
       const remaining = Math.max(0, action.remaining ?? 0);
-      if (remaining <= 0 || !state.run) return { ok: true };
-      const server = state.servers[state.run.attackedServerId];
-      const unrezzed = (server?.ice ?? []).filter(
-        (id) =>
-          id !== action.cardId &&
-          state.cards[id]?.type === "ice" &&
-          !state.cards[id]!.rezzed,
+      return evalEffect(
+        ctx,
+        fx.seq(
+          rezEffect(action.cardId, { costMode: "ignore_all" }),
+          fx.do({
+            kind: "rez_up_to_ice_protecting_attacked_ignore_costs",
+            maxIce: remaining,
+          }),
+        ),
       );
-      if (unrezzed.length === 0) return { ok: true };
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          {
-            id: "done-rez-protecting",
-            label: "Done",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
-          ...unrezzed.map((id) => ({
-            id: `rez-protecting:${id}`,
-            label: `Rez ${state.cards[id]!.title} ignoring costs`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "rez_one_protecting_attacked_ignore_costs" as const,
-                cardId: id,
-                remaining: remaining - 1,
-              },
-            },
-          })),
-        ],
-      });
-      return { ok: true };
     }
 
     case "may_rez_card_with_discount": {
+      // Executive Boot Camp ("you may rez a card, lowering the rez cost by
+      // 1"), Haas-Bioroid: Architects of Tomorrow ("you may rez 1 bioroid
+      // card, paying 4 less"): the rez procedure (CR 8.1.2b, 1.16.2a).
       const discount = Math.max(0, action.discount);
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.ice, ...server.root]) {
-          const c = state.cards[id];
-          if (!c || c.rezzed) continue;
-          if (c.type !== "ice" && c.type !== "asset" && c.type !== "upgrade") {
-            continue;
-          }
-          targets.push(id);
-        }
-      }
-      if (targets.length === 0) {
-        log(state, `May rez with discount — no unrezzed installed cards.`);
+      const subtype = action.subtype;
+      const targets = rezzableInstalled(
+        state,
+        { less: discount },
+        {
+          filter: (id) =>
+            !subtype || (state.cards[id]?.subtypes ?? []).includes(subtype),
+        },
+      );
+      if (!anyUnrezzedInstalled(state)) {
+        log(state, `May rez with discount — no unrezzed card.`);
         return { ok: true };
       }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-rez-discount",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-        ...targets.map((id) => {
-          const c = state.cards[id]!;
-          const pay = Math.max(0, (c.rezCost ?? 0) - discount);
-          return {
-            id: `rez-discount:${id}`,
-            label: `Rez ${c.title} for ${pay}¢ (−${discount})`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "rez_card_with_discount" as const,
-                cardId: id,
-                discount,
-              },
-            },
-          };
-        }),
-      ];
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options,
-        logLine: `May rez 1 card (−${discount}¢).`,
+        optionCountHidden: true,
+        options: [
+          {
+            id: "decline-rez-discount",
+            label: "Decline",
+            effect: fx.gainCredits("corp", 0),
+          },
+          ...targets.map((id) => ({
+            id: `rez-discount:${id}`,
+            label: `${rezOptionLabel(state, id, { less: discount })} (−${discount})`,
+            effect: rezEffect(id, { less: discount }),
+          })),
+        ],
+        logLine: `May rez 1 ${subtype ? `${subtype} ` : ""}card (−${discount}¢).`,
       });
-      return { ok: true };
-    }
-
-    case "rez_card_with_discount": {
-      const card = state.cards[action.cardId];
-      if (
-        !card ||
-        card.rezzed ||
-        (card.type !== "ice" &&
-          card.type !== "asset" &&
-          card.type !== "upgrade")
-      ) {
-        log(state, `Rez with discount — invalid or already rezzed.`);
-        return { ok: true };
-      }
-      const pay = Math.max(0, (card.rezCost ?? 0) - action.discount);
-      if (state.corp.credits < pay) {
-        log(state, `Rez ${card.title} — insufficient credits (${pay}¢).`);
-        return { ok: true };
-      }
-      state.corp.credits -= pay;
-      card.rezzed = true;
-      card.faceup = true;
-      if (card.type === "ice") {
-        state.turn.iceRezzedThisTurn += 1;
-      }
-      if (!state.turn.rezzedThisTurnIds) state.turn.rezzedThisTurnIds = [];
-      if (!state.turn.rezzedThisTurnIds.includes(action.cardId)) {
-        state.turn.rezzedThisTurnIds.push(action.cardId);
-      }
-      log(
-        state,
-        `Rez ${card.title} for ${pay}¢ (−${action.discount}¢ discount).`,
-      );
-      fireHostRezStateTriggers(state, action.cardId, "rez");
-      if (card.type === "ice") {
-        fireIceRezDuringRunHooks(state, action.cardId);
-        fireOnAnyIceRez(state, action.cardId);
-      }
-      fireOnRez(state, action.cardId);
-      return { ok: true };
-    }
-
-    case "rez_installed_card_ignoring_costs": {
-      rezInstalledForInstallAndRez(state, action.cardId);
       return { ok: true };
     }
 
@@ -1043,13 +879,12 @@ export function applyRezKinds(
       const iceId = action.cardId;
       const ice = iceId ? state.cards[iceId] : undefined;
       if (!ice || ice.rezzed) return { ok: true };
-      const rezCost = ice.rezCost ?? 0;
       const options: { id: string; label: string; effect: Effect }[] = [];
-      if (state.corp.credits >= rezCost) {
+      if (canRez(state, iceId)) {
         options.push({
           id: "fao-rez",
-          label: `Rez ${ice.title} for ${rezCost}¢`,
-          effect: fx.do({ kind: "rez_ice_by_id", iceId }),
+          label: rezOptionLabel(state, iceId),
+          effect: fx.do({ kind: "rez_ice_by_id", iceId, otherwise: "trash" }),
         });
       }
       options.push({
@@ -1134,26 +969,29 @@ export function applyRezKinds(
         log(state, `Shoot the Moon — Runner has no tags.`);
         return { ok: true };
       }
-      const unrezzed: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) {
-          if (!state.cards[id]?.rezzed) unrezzed.push(id);
-        }
-      }
+      const unrezzed = rezzableInstalled(
+        state,
+        { costMode: "ignore_all" },
+        { iceOnly: true },
+      );
       if (unrezzed.length === 0) {
-        log(state, `Shoot the Moon — no unrezzed ice.`);
+        log(state, `Shoot the Moon — no ice it can rez.`);
         return { ok: true };
       }
       state.turn.shootTheMoonRemaining = Math.min(tags, unrezzed.length);
       return applyShootTheMoonPick(ctx);
     }
     case "rez_pick": {
-      const cardId = (action as { cardId: string }).cardId;
-      const ice = state.cards[cardId];
-      if (ice && !ice.rezzed) {
-        ice.rezzed = true;
-        ice.faceup = true;
-        log(state, `Shoot the Moon — rez ${ice.title} ignoring all costs.`);
+      // Shoot the Moon: rez the chosen ice ignoring all costs (CR 1.16.5c),
+      // then offer the next once any choice the rez opened has resolved.
+      if (action.cardId) {
+        return evalEffect(
+          ctx,
+          fx.seq(
+            rezEffect(action.cardId, { costMode: "ignore_all" }),
+            fx.do({ kind: "rez_pick" }),
+          ),
+        );
       }
       state.turn.shootTheMoonRemaining =
         (state.turn.shootTheMoonRemaining ?? 1) - 1;
@@ -1308,80 +1146,61 @@ export function applyRezKinds(
     }
 
     case "rez_continue": {
+      // Quarantine System: "Rez up to 3 pieces of ice, lowering the cost of
+      // each by 2 for each printed agenda point", one at a time through the
+      // rez procedure (CR 8.1.2b).
+      // The offer opens while any of that ice is unrezzed, with its options
+      // hidden: which the Corp can afford is not shown (CR 10.2.2a).
       const remaining = action.remaining ?? 0;
       const discount = action.discount ?? 0;
-      const cardIds = (action.cardIds ?? []).filter((id) => {
-        const c = state.cards[id];
-        return c && !c.rezzed && c.type === "ice";
-      });
-      if (remaining <= 0 || cardIds.length === 0) return { ok: true };
+      const unrezzed = (action.cardIds ?? []).filter(
+        (id) => state.cards[id] && !state.cards[id]!.rezzed,
+      );
+      if (remaining <= 0 || unrezzed.length === 0) return { ok: true };
+      const cardIds = unrezzed.filter((id) =>
+        canRez(state, id, { less: discount }),
+      );
       const options: { id: string; label: string; effect: Effect }[] =
-        cardIds.map((id) => {
-          const ice = state.cards[id]!;
-          const cost = Math.max(0, (ice.rezCost ?? 0) - discount);
-          return {
-            id: `rez:${id}`,
-            label: `Rez ${ice.title} for ${cost}¢ (−${discount})`,
-            effect: fx.do({
-              kind: "rez_one",
-              cardId: id,
-              discount,
-              remaining: remaining - 1,
-              cardIds: cardIds.filter((x) => x !== id),
-            }),
-          };
-        });
+        cardIds.map((id) => ({
+          id: `rez:${id}`,
+          label: `${rezOptionLabel(state, id, { less: discount })} (−${discount})`,
+          effect: fx.do({
+            kind: "rez_one",
+            cardId: id,
+            discount,
+            remaining: remaining - 1,
+            cardIds: unrezzed.filter((x) => x !== id),
+          }),
+        }));
       options.push({
         id: "done",
         label: "Done",
         effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
       });
-      openPendingChoose(state, { sourceId, chooser: "corp", options });
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "corp",
+        optionCountHidden: true,
+        options,
+      });
       return { ok: true };
     }
 
     case "rez_one": {
-      const cardId = action.cardId!;
+      // One of Quarantine System's rezzes, then the offer of the next once
+      // any choice the rez opened has resolved.
       const discount = action.discount ?? 0;
-      const ice = state.cards[cardId];
-      if (!ice || ice.rezzed) {
-        return evalEffect(
-          ctx,
-          fx.do({
-            kind: "rez_continue",
-            remaining: action.remaining ?? 0,
-            discount,
-            cardIds: action.cardIds ?? [],
-          }),
-        );
-      }
-      const cost = Math.max(0, (ice.rezCost ?? 0) - discount);
-      if (state.corp.credits < cost) {
-        log(state, `Quarantine System — cannot afford ${ice.title}.`);
-        return evalEffect(
-          ctx,
-          fx.do({
-            kind: "rez_continue",
-            remaining: action.remaining ?? 0,
-            discount,
-            cardIds: action.cardIds ?? [],
-          }),
-        );
-      }
-      state.corp.credits -= cost;
-      ice.rezzed = true;
-      log(
-        state,
-        `Quarantine System — rez ${ice.title} for ${cost}¢ (discount ${discount}).`,
-      );
       return evalEffect(
         ctx,
-        fx.do({
-          kind: "rez_continue",
-          remaining: action.remaining ?? 0,
-          discount,
-          cardIds: action.cardIds ?? [],
-        }),
+        fx.seq(
+          rezEffect(action.cardId!, { less: discount }),
+          fx.do({
+            kind: "rez_continue",
+            remaining: action.remaining ?? 0,
+            discount,
+            cardIds: action.cardIds ?? [],
+          }),
+        ),
       );
     }
     case "derez_all_ice_rezzed_this_run": {
@@ -1461,40 +1280,23 @@ export function applyRezKinds(
     }
 
     case "may_rez_surat_discount": {
+      // Surat City Grid: "you may rez 1 card, paying 2 less" (CR 8.1.2b).
       const discount = action.discount ?? 2;
-      const candidates: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          if (!c || c.rezzed) continue;
-          if (c.side !== "corp") continue;
-          if (c.type === "agenda") continue;
-          const cost = Math.max(0, (c.rezCost ?? 0) - discount);
-          if (state.corp.credits < cost) continue;
-          candidates.push(id);
-        }
-      }
-      if (candidates.length === 0) {
-        log(state, `Surat City Grid — no card to rez at −${discount}¢.`);
+      const candidates = rezzableInstalled(state, { less: discount });
+      if (!anyUnrezzedInstalled(state)) {
+        log(state, `Surat City Grid — no unrezzed card.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        optionCountHidden: true,
         options: [
-          ...candidates.map((cardId) => {
-            const c = state.cards[cardId]!;
-            const cost = Math.max(0, (c.rezCost ?? 0) - discount);
-            return {
-              id: `surat:${cardId}`,
-              label: `Rez ${c.title} for ${cost}¢ (−${discount})`,
-              effect: fx.do({
-                kind: "rez_surat_discount_resolve",
-                cardId,
-                discount,
-              }),
-            };
-          }),
+          ...candidates.map((cardId) => ({
+            id: `surat:${cardId}`,
+            label: `${rezOptionLabel(state, cardId, { less: discount })} (−${discount})`,
+            effect: rezEffect(cardId, { less: discount }),
+          })),
           {
             id: "surat:decline",
             label: "Decline",
@@ -1505,41 +1307,16 @@ export function applyRezKinds(
       return { ok: true };
     }
 
-    case "rez_surat_discount_resolve": {
-      const cardId = action.cardId;
-      const discount = action.discount ?? 2;
-      const card = state.cards[cardId];
-      if (!card || card.rezzed) return { ok: true };
-      const cost = Math.max(0, (card.rezCost ?? 0) - discount);
-      if (state.corp.credits < cost) return { ok: true };
-      state.corp.credits -= cost;
-      card.rezzed = true;
-      card.faceup = true;
-      log(
-        state,
-        `Surat City Grid — rez ${card.title} for ${cost}¢ (−${discount}).`,
-      );
-      return { ok: true };
-    }
-
     case "rez_sensor_net_bioroid_ignoring_costs_derez_turn_end": {
-      const candidates: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) {
-          const c = state.cards[id];
-          if (!c || c.rezzed) continue;
-          if (!(c.subtypes ?? []).includes("bioroid")) continue;
-          candidates.push(id);
-        }
-        for (const id of server.root) {
-          const c = state.cards[id];
-          if (!c || c.rezzed) continue;
-          if (!(c.subtypes ?? []).includes("bioroid")) continue;
-          candidates.push(id);
-        }
-      }
+      const candidates = rezzableInstalled(
+        state,
+        { costMode: "ignore_all" },
+        {
+          filter: (id) => (state.cards[id]?.subtypes ?? []).includes("bioroid"),
+        },
+      );
       if (candidates.length === 0) {
-        log(state, `Sensor Net Activation — no unrezzed bioroid.`);
+        log(state, `Sensor Net Activation — no bioroid it can rez.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -1564,15 +1341,20 @@ export function applyRezKinds(
         log(state, `Sensor Net Activation — invalid bioroid.`);
         return { ok: true };
       }
-      card.rezzed = true;
-      card.faceup = true;
+      // "Rez a bioroid, ignoring all costs" (CR 1.16.5c). "When the turn
+      // ends, derez that bioroid."
+      const rezzed = rezCard(state, cardId, { costMode: "ignore_all" });
+      if (!rezzed.ok) {
+        log(state, `Sensor Net Activation — ${rezzed.error}`);
+        return { ok: true };
+      }
       if (!state.turn.sensorNetPendingDerezIds) {
         state.turn.sensorNetPendingDerezIds = [];
       }
-      state.turn.sensorNetPendingDerezIds.push(cardId!);
+      state.turn.sensorNetPendingDerezIds.push(cardId);
       log(
         state,
-        `Sensor Net Activation — rez ${card.title} ignoring costs; derez at turn end.`,
+        `Sensor Net Activation — ${card.title} is derezzed when the turn ends.`,
       );
       return { ok: true };
     }
@@ -1626,20 +1408,28 @@ export function applyRezKinds(
       return { ok: true };
     }
     case "corp_rez": {
-      const iceId = (action as { iceId: string }).iceId;
-      const card = state.cards[iceId]!;
-      const cost = card.rezCost ?? 0;
-      if (state.corp.credits < cost) {
-        log(
-          state,
-          `Cyber Threat — Corp cannot pay ${cost}¢ to rez ${card.title}.`,
-        );
-        return { ok: true };
-      }
-      state.corp.credits -= cost;
-      card.rezzed = true;
-      log(state, `Cyber Threat — Corp rezzed ${card.title} for ${cost}¢.`);
-      return { ok: true };
+      // Cyber Threat: "The Corp may rez 1 piece of ice protecting that
+      // server. If they do not, run that server. The Corp cannot rez ice
+      // during that run." The rez procedure (CR 8.1.2b).
+      const iceId = action.iceId;
+      const serverId = Object.entries(state.servers).find(([, sv]) =>
+        sv.ice.includes(iceId),
+      )?.[0] as ServerId | undefined;
+      const run: Effect = serverId
+        ? fx.do({
+            kind: "run_server",
+            serverId,
+            forbidCorpRezIceDuringRun: true,
+          })
+        : fx.gainCredits("corp", 0);
+      const rezzed = rezCard(state, iceId, {
+        costMode: "pay",
+        sourceId,
+        onDecline: run,
+      });
+      if (rezzed.ok) return { ok: true };
+      log(state, `Cyber Threat — ${rezzed.error}`);
+      return evalEffect(ctx, run);
     }
     case "social_engineering": {
       const unrezzed: string[] = [];
@@ -1690,31 +1480,29 @@ export function applyRezKindsWhenSourceExists(
       if (card.type !== "asset") return { ok: true };
       const max = source.maxHostedCards ?? 3;
       if ((source.hostedCardIds?.length ?? 0) >= max) return { ok: true };
-      const cost = Math.max(0, (card.rezCost ?? 0) - discount);
-      if (state.corp.credits < cost) {
-        log(state, `Worlds Plaza — insufficient credits to rez (${cost}¢).`);
-        return { ok: true };
-      }
-      // The install is the Corp install procedure, onto Worlds Plaza by
-      // its own ability (CR 8.5.1a, 1.13.6b); the rez follows.
+      // "Install an asset from HQ on Worlds Plaza and rez it, lowering its
+      // rez cost by 2, if able": the install is the Corp install procedure,
+      // onto Worlds Plaza by its own ability (CR 8.5.1a, 1.13.6b); then the
+      // rez procedure, when the Corp can rez it (CR 8.5.15). A card it
+      // cannot rez stays installed, unrezzed, and is revealed (CR 8.5.13d).
       const installed = installCorpCard(
         state,
         cardId,
         { kind: "host_card", hostId: sourceId },
-        { byAbility: true, source: "hq", byHostAbility: true },
+        {
+          byAbility: true,
+          source: "hq",
+          byHostAbility: true,
+          rezAfter: "pay",
+          rezLess: discount,
+          // "If able": an additional cost it can pay is paid
+          // (CR 8.5.13d.ex2).
+          rezNoDecline: true,
+        },
       );
       if (!installed.ok) {
         log(state, `Worlds Plaza — ${installed.error} Nothing is installed.`);
-        return { ok: true };
       }
-      state.corp.credits -= cost;
-      card.faceup = true;
-      card.rezzed = true;
-      syncAllTourGuideSubs(state);
-      log(
-        state,
-        `Worlds Plaza — install and rez ${card.title} for ${cost}¢ (−${discount}).`,
-      );
       return { ok: true };
     }
 
@@ -1753,28 +1541,18 @@ export function applyRezKindsWhenSourceExists(
     }
 
     case "may_corp_rez_ignoring_cost": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.ice, ...server.root]) {
-          const c = state.cards[id];
-          if (c && c.side === "corp" && !c.rezzed) targets.push(id);
-        }
-      }
-      if (targets.length === 0) {
-        log(state, `Muertos — no unrezzed Corp card to rez.`);
+      // "The Corp may rez a card, ignoring the rez cost": additional costs
+      // still apply (CR 1.16.5a).
+      const targets = rezzableInstalled(state, { costMode: "ignore" });
+      if (!anyUnrezzedInstalled(state)) {
+        log(state, `Muertos — no unrezzed Corp card.`);
         return { ok: true };
       }
       const options: Array<{ id: string; label: string; effect: Effect }> =
         targets.map((id) => ({
           id: `muertos-rez:${id}`,
-          label: `Rez ${state.cards[id]!.title} (ignore cost)`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "corp_rez_ignoring_cost" as const,
-              cardId: id,
-            },
-          },
+          label: rezOptionLabel(state, id, { costMode: "ignore" }),
+          effect: rezEffect(id, { costMode: "ignore" }),
         }));
       options.push({
         id: "decline",
@@ -1787,18 +1565,10 @@ export function applyRezKindsWhenSourceExists(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        optionCountHidden: true,
         options,
         logLine: `Muertos — Corp may rez a card, ignoring rez cost.`,
       });
-      return { ok: true };
-    }
-
-    case "corp_rez_ignoring_cost": {
-      const card = state.cards[action.cardId];
-      if (!card || card.side !== "corp") return { ok: true };
-      card.rezzed = true;
-      card.faceup = true;
-      log(state, `Corp rezzes ${card.title}, ignoring rez cost.`);
       return { ok: true };
     }
 

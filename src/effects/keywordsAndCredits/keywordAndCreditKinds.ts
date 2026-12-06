@@ -3,6 +3,7 @@
  * bad publicity, marks, charge and the other keywords. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { quoteRezCost } from "../../state/rez/rez.js";
 import {
   stealthHostedCreditsAvailable,
   takeFromStealthHostedCredits,
@@ -1583,10 +1584,11 @@ export function applyKeywordAndCreditKinds(
       emptyRunnerCreditPool(state);
       log(state, `Nasir Meidan — Runner loses all credits in pool.`);
       // "Gain credits equal to the rez cost of that ice": the ice being
-      // encountered. Its printed rez cost: the rez procedure's modified
-      // value is not exposed outside a rez yet (area 7).
+      // encountered, its rez cost with the modifiers that apply to it now
+      // (CR 1.16.2a), not the printed value.
       const iceId = state.run?.encounter?.iceId;
-      const gain = iceId ? (state.cards[iceId]?.rezCost ?? 0) : 0;
+      const gain =
+        iceId && state.cards[iceId] ? quoteRezCost(state, iceId).cost : 0;
       if (gain > 0) {
         state.runner.credits += gain;
         log(state, `Nasir Meidan — Runner gains ${gain}¢.`);

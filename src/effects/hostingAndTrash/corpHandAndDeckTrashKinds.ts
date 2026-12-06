@@ -2,6 +2,7 @@
  * Primitive kinds for trashing and discarding Corp cards from HQ and R&D. The
  * kind registry (`applyCoreKinds`) dispatches here.
  */
+import { canRez, rezOptionLabel } from "../../state/rez/rez.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
@@ -232,20 +233,13 @@ export function applyCorpHandAndDeckTrashKinds(
       trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       const ice = state.cards[iceId];
       if (!ice || ice.type !== "ice") return { ok: true };
-      const cost = ice.rezCost ?? 0;
-      const agendaId = state.corp.scoreArea.find(
-        (id) => !state.cards[id]?.cannotForfeit,
-      );
-      const canRez =
-        state.corp.credits >= cost &&
-        (!ice.rezAdditionalCostForfeitAgenda || Boolean(agendaId));
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (canRez) {
+      // The rez procedure, with its modifiers and additional costs
+      // (CR 8.1.2b, 1.16.4c): offered only when the Corp could rez it.
+      if (canRez(state, iceId)) {
         options.push({
           id: "rez",
-          label: ice.rezAdditionalCostForfeitAgenda
-            ? `Pay ${cost}¢ and forfeit an agenda to rez ${ice.title}`
-            : `Rez ${ice.title}`,
+          label: rezOptionLabel(state, iceId),
           effect: {
             op: "do",
             action: { kind: "rez_ice_by_id", iceId },

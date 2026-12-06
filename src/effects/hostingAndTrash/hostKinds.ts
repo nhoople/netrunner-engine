@@ -2,6 +2,8 @@
  * Primitive kinds whose procedure is host.
  * The effect switch in eval.ts dispatches here.
  */
+import { rezCard } from "../../state/rez/rez.js";
+import { markActiveWithoutRez } from "../../state/rez/active.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -37,13 +39,17 @@ export function applyHostKinds(
         log(state, `Bioroid Efficiency Research — invalid bioroid ice.`);
         return { ok: true };
       }
-      ice.rezzed = true;
-      ice.faceup = true;
+      // "Rez a piece of bioroid ice, ignoring all costs" (CR 1.16.5c), by
+      // the rez procedure; then the card is hosted on it.
+      const rezzed = rezCard(state, action.iceId, { costMode: "ignore_all" });
+      if (!rezzed.ok) {
+        log(state, `Bioroid Efficiency Research — ${rezzed.error}`);
+        return { ok: true };
+      }
       removeCardFromCurrentZone(state, sourceId);
       hostCard(state, source.id, action.iceId, { installed: true });
       source.zone = `hosted:${action.iceId}`;
-      source.faceup = true;
-      source.rezzed = true;
+      markActiveWithoutRez(source);
       source.convertedInto = "counter";
       log(
         state,
@@ -638,7 +644,7 @@ export function applyHostKinds(
       source.convertedInto = "counter";
       // The engine marks an active Corp card rezzed; a Runner card is never
       // rezzed (CR 8.1.4f).
-      if (source.side === "corp") source.rezzed = true;
+      if (source.side === "corp") markActiveWithoutRez(source);
       log(
         state,
         `Host ${source.title} on ${host.title} as a condition counter (CR ${CR.cardToCounter.number}).`,

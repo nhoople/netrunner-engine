@@ -231,6 +231,8 @@ export function applyCorpInstallFromArchivesAndRdKinds(
           cardId,
           ignoreInstallCost: true,
           rez: true,
+          // "Ignoring all costs": additional costs too (CR 1.16.5c).
+          rezIgnoringAllCosts: true,
         },
       });
     }

@@ -37,13 +37,11 @@
       "zone": 2
     },
     "src/actions/breakSubroutine.ts": {
-      "deck": 1,
-      "rezzed": 1
+      "deck": 1
     },
     "src/actions/chooseOption.ts": {
       "discardPile": 1,
       "removedFromGame": 1,
-      "rezzed": 1,
       "zone": 1
     },
     "src/actions/play.ts": {
@@ -52,7 +50,6 @@
       "zone": 1
     },
     "src/actions/rez.ts": {
-      "rezzed": 1,
       "scoreArea": 1
     },
     "src/cards/load.ts": {
@@ -97,13 +94,13 @@
     "src/effects/hostingAndTrash/hostKinds.ts": {
       "deck": 3,
       "hand": 5,
-      "rezzed": 4,
+      "rezzed": 1,
       "zone": 8
     },
     "src/effects/hostingAndTrash/hostedCardKinds.ts": {
       "deck": 2,
       "hand": 4,
-      "rezzed": 4,
+      "rezzed": 2,
       "zone": 10
     },
     "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts": {
@@ -126,7 +123,7 @@
       "rezzed": 8
     },
     "src/effects/rez/rezKinds.ts": {
-      "rezzed": 20
+      "rezzed": 5
     },
     "src/effects/run/runKinds.ts": {
       "deck": 2,
@@ -141,7 +138,6 @@
       "deck": 8,
       "discardPile": 6,
       "hand": 5,
-      "rezzed": 4,
       "scoreArea": 2,
       "zone": 11
     },
@@ -208,7 +204,6 @@
       "hand": 2,
       "installed": 1,
       "removedFromGame": 2,
-      "rezzed": 5,
       "scoreArea": 6,
       "zone": 7
     },
@@ -246,16 +241,12 @@
       "hand": 4,
       "zone": 3
     },
-    "src/legality/checkpoints.ts": {
-      "rezzed": 1
-    },
     "src/state/cardFlags/cardDeclarations.ts": {
       "deck": 4,
       "discardPile": 2,
       "hand": 2,
       "installed": 1,
       "removedFromGame": 1,
-      "rezzed": 1,
       "scoreArea": 1,
       "zone": 5
     },
@@ -280,7 +271,7 @@
     },
     "src/state/turnAndActions/scoring.ts": {
       "removedFromGame": 2,
-      "rezzed": 3,
+      "rezzed": 1,
       "root": 1,
       "scoreArea": 4,
       "zone": 3

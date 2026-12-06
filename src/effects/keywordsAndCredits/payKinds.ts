@@ -14,6 +14,7 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { noteCorpAbilityCausedRunnerCreditLossOrSpend } from "../../state/keywordsAndCredits/corpCausedCreditLoss.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
+import { hacktivistMeetingRequiresHqTrash } from "../../state/rez/rez.js";
 import { resolveSide, applyPrimitive } from "../eval.js";
 
 export function applyPayKinds(
@@ -214,7 +215,15 @@ export function applyPayKinds(
           });
         }
       }
-      if (hqCount >= 3) {
+      // Paid together with Hacktivist Meeting's random trash for a
+      // non-ice card (CR 1.16.10b): trashing 3 must leave 1 more in HQ.
+      const rezzing = state.cards[sourceId];
+      const hqNeeded =
+        3 +
+        (rezzing?.type !== "ice" && hacktivistMeetingRequiresHqTrash(state)
+          ? 1
+          : 0);
+      if (hqCount >= hqNeeded) {
         options.push({
           id: "trash-hq-3",
           label: "Reveal and trash 3 cards from HQ",

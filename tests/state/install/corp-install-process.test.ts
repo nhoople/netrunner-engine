@@ -32,7 +32,7 @@ import {
 import type { Action, Effect, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { engineIdView } from "../../helpers/seatView.js";
-import { newRemote } from "../../helpers/setup.js";
+import { newRemote, putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -395,7 +395,12 @@ describe("an ability install during a run (CR 6.2.6)", () => {
 describe("install and rez (CR 8.5.15, 8.5.13d)", () => {
   function trustOperation(scoredAgenda: boolean): GameState {
     const s = corpTurn();
-    put(s, "trust-operation", "to-1", "corp:play-area");
+    // The engine's default board marks Marjanah in the grip rezzed, which
+    // no Runner card can be (CR 8.1.4f; area 16): undone here.
+    for (const c of Object.values(s.cards)) {
+      if (c.side === "runner") c.rezzed = false;
+    }
+    putCard(s, "trust-operation", "corp:play-area", { id: "to-1" });
     archives(s, [["archer", "archer", true]]);
     s.corp.scoreArea = [];
     if (scoredAgenda) {
@@ -406,45 +411,19 @@ describe("install and rez (CR 8.5.15, 8.5.13d)", () => {
     return choose(s, "install-dest:hq");
   }
 
-  it("the Corp may pay Archer's additional cost; the agenda leaves the game (CR 8.2.5)", () => {
-    const s = trustOperation(true);
-    expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(optionIds(s)).toEqual([
-      "install-rez-forfeit:scored",
-      "install-rez-decline",
-    ]);
-    const t = choose(s, "install-rez-forfeit:scored");
+  it("ignoring all costs, Archer is rezzed without forfeiting an agenda (CR 1.16.5c)", () => {
+    const t = trustOperation(true);
+    expect(t.pendingChoice ?? null).toBeNull();
     expect(t.cards["archer"].rezzed).toBe(true);
-    expect(t.corp.scoreArea).toEqual([]);
-    expect(t.removedFromGame).toContain("scored");
-    expect(t.cards["scored"].zone).toBe("removed-from-game");
-    expect(t.corp.discardPile).not.toContain("scored");
-    // "Ignoring all costs": no credits are spent.
+    expect(t.corp.scoreArea).toEqual(["scored"]);
     expect(t.corp.credits).toBe(5);
   });
 
-  it("the Corp may decline it; Archer is revealed and stays facedown (CR 1.16.4c, 1.21.3a)", () => {
-    const t = choose(trustOperation(true), "install-rez-decline");
-    expect(t.cards["archer"].zone).toBe("server:hq:ice");
-    expect(t.cards["archer"].rezzed).toBe(false);
-    expect(t.cards["archer"].faceup).toBe(false);
-    expect(t.corp.scoreArea).toEqual(["scored"]);
-    expect(t.reveals?.at(-1)).toMatchObject({
-      by: "corp",
-      sourceTitle: "Trust Operation",
-      cards: [{ defId: "archer", title: "Archer" }],
-    });
-  });
-
-  it("with no agenda to forfeit the card is revealed without asking", () => {
+  it("ignoring all costs, Archer is rezzed with no agenda to forfeit (CR 1.16.5c)", () => {
     const t = trustOperation(false);
     expect(t.pendingChoice ?? null).toBeNull();
-    expect(t.cards["archer"].rezzed).toBe(false);
-    expect(t.cards["archer"].faceup).toBe(false);
-    // It cannot be rezzed, so it is revealed (CR 8.5.13d, 1.21.3).
-    expect(t.reveals?.at(-1)?.cards).toEqual([
-      { defId: "archer", title: "Archer" },
-    ]);
+    expect(t.cards["archer"].rezzed).toBe(true);
+    expect(t.cards["archer"].faceup).toBe(true);
   });
 
   it("Ob Superheavy Logistics: the Corp may fail to find (CR 8.7.2e)", () => {

@@ -998,8 +998,6 @@ export interface TurnBookkeeping {
    * previous checkpoint; marked pending at the next 10.3.1a (phase 3).
    */
   firstAgendaScoredOrStolenMetPending: boolean;
-  /** Biawak: pending rez pays forfeit discount for this ice id. */
-  rezIceForfeitDiscountCardId: string | null;
   /** Per Corp action kind counts this Corp turn (Wage Workers). */
   corpActionTypeCounts: Record<string, number>;
   /** Corp basic actions completed this turn (Petty Cash gate). */
@@ -1146,8 +1144,6 @@ export interface TurnBookkeeping {
    * Greasing the Palm's tag-for-advance follow-up).
    */
   lastInstalledFromEffectId: string | null;
-  /** HB Architects pending rez discount for next bioroid rez. */
-  pendingBioroidRezDiscount: number;
   /** Card instance ids whose once-per-turn onSuccessfulRun already fired. */
   onSuccessfulRunFiredIds: string[];
   /** Project Ares: remaining Runner installs to trash on score. */
