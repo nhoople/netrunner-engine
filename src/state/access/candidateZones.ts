@@ -101,6 +101,48 @@ export function noteCandidateAdded(state: GameState, cardId: string): void {
 }
 
 /**
+ * `cardId` is no longer a candidate of this breach: the Runner chose it
+ * (CR 7.4.3), or it was scored, stolen or turned into an agenda as it was
+ * accessed. Returns whether it was one.
+ */
+export function dropCandidate(state: GameState, cardId: string): boolean {
+  const run = state.run;
+  if (!run) return false;
+  const at = run.accessCandidates.indexOf(cardId);
+  if (at < 0) return false;
+  run.accessCandidates.splice(at, 1);
+  return true;
+}
+
+/**
+ * "You cannot access any cards in HQ during this breach" (Rip Deal): no
+ * card from the Corp's hand is a candidate (CR 7.3.5, 7.4.4). Root cards
+ * stay.
+ */
+export function dropHqHandCandidates(state: GameState): void {
+  const run = state.run;
+  if (!run) return;
+  run.accessCandidates = run.accessCandidates.filter(
+    (id) => id !== HQ_RANDOM_CANDIDATE && state.cards[id]?.zone !== "corp:hq",
+  );
+}
+
+/**
+ * The card drawn for HQ's random candidate is the card the Runner chose
+ * (CR 7.3.4a): it takes that candidate's place.
+ */
+export function replaceHqRandomCandidate(
+  state: GameState,
+  drawn: string,
+): void {
+  const run = state.run;
+  if (!run) return;
+  const at = run.accessCandidates.indexOf(HQ_RANDOM_CANDIDATE);
+  if (at >= 0) run.accessCandidates.splice(at, 1, drawn);
+  noteCandidateAdded(state, drawn);
+}
+
+/**
  * Drop each candidate that has left the breached server (CR 7.4.5), and
  * note the zone of each candidate the breach has not seen yet. Afterwards
  * the noted zones are exactly those of the current candidates, so a card

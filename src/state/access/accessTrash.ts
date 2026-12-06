@@ -434,6 +434,24 @@ function optionalMeans(state: GameState): AccessTrashMeans[] {
       out.push({ kind: "spend_virus_counter", sourceId: id });
     }
   }
+  // Freedom Khumalo: an access ability like the others (CR 7.1.5), offered
+  // at mid-access; X is the accessed card's rez or play cost.
+  const accessing = state.run?.accessingCardId
+    ? state.cards[state.run.accessingCardId]
+    : undefined;
+  const identity = state.runner.identityId;
+  for (const id of installed.includes(identity)
+    ? installed
+    : [...installed, identity]) {
+    if (!accessing) break;
+    if (state.cards[id]?.accessTrashNonAgendaWithVirusEqualPrintedCost) {
+      out.push({
+        kind: "spend_virus_counters",
+        sourceId: id,
+        amount: printedRezOrPlayCost(accessing) ?? 0,
+      });
+    }
+  }
   out.push({ kind: "free_this_run" });
   for (const id of installed) {
     if (state.cards[id]?.accessTrashPayingPrintedCostFromStealth) {
@@ -463,6 +481,12 @@ function meansAction(cardId: string, means: AccessTrashMeans): Action | null {
       return { type: "access_trash_from_grip" };
     case "spend_virus_counter":
       return { type: "access_trash_with_virus", cardId };
+    case "spend_virus_counters":
+      return {
+        type: "access_trash_with_virus",
+        cardId,
+        sourceId: means.sourceId,
+      };
     case "free_this_run":
       return { type: "access_trash_free", cardId };
     case "printed_cost_from_stealth":
@@ -505,6 +529,13 @@ export function meansForAction(
         null
       );
     case "access_trash_with_virus":
+      if (action.sourceId !== undefined) {
+        return (
+          usable("spend_virus_counters").find(
+            (m) => "sourceId" in m && m.sourceId === action.sourceId,
+          ) ?? null
+        );
+      }
       return (
         usable("spend_virus_counter").find(
           (m) => !accessTrashRefusal(state, cardId, m),
@@ -527,12 +558,13 @@ export function meansForAction(
  * The "must trash, if able" that applies to this access, or null:
  * Mumbad Virtual Tour accessed while installed allows any mid-access
  * ability that trashes it (CR 7.1.5c); Neutralize All Threats allows only
- * the basic trash ability (CR 7.1.5d).
+ * the basic trash ability (CR 7.1.5d), or passing when that trash has an
+ * additional cost the Runner may decline ("basic_or_pass", CR 1.16.10a).
  */
 export function mustTrashAccessed(
   state: GameState,
   cardId: string,
-): "any" | "basic" | null {
+): "any" | "basic" | "basic_or_pass" | null {
   const card = state.cards[cardId];
   if (!card) return null;
   if (
@@ -542,13 +574,23 @@ export function mustTrashAccessed(
   ) {
     return "any";
   }
-  if (state.run?.neutralizeAllThreatsCardId === cardId) return "basic";
+  if (state.run?.neutralizeAllThreatsCardId === cardId) {
+    // A "must" cannot force an additional cost the player wishes to decline
+    // (CR 1.16.10a, 9.12.3e): with one to trash this card (Daniela Jorge
+    // Inácio), the Runner may still pass.
+    if (card.trashAdditionalCost && !abilitiesSuppressed(state, cardId)) {
+      return "basic_or_pass";
+    }
+    return "basic";
+  }
   return null;
 }
 
-/** Is a Neutralize All Threats active for the Runner? */
-export function neutralizeAllThreatsActive(state: GameState): boolean {
-  return state.runner.installed.some(
+/** The active Neutralize All Threats the Runner has installed, if any. */
+export function neutralizeAllThreatsSource(
+  state: GameState,
+): string | undefined {
+  return state.runner.installed.find(
     (id) =>
       !abilitiesSuppressed(state, id) &&
       state.cards[id]?.mustTrashFirstAccessedCardWithTrashCostEachTurn,
@@ -598,9 +640,13 @@ export function midAccessActions(state: GameState): Action[] {
     (trashes(means) ? trashing : others).push(action);
   }
   const must = mustTrashAccessed(state, cardId);
-  if (must === "basic") {
+  if (must === "basic" || must === "basic_or_pass") {
+    // The basic trash only, while the Runner can pay it (CR 7.1.5d); a
+    // trash with an additional cost they may decline (CR 1.16.10a).
     const basic = trashing.filter((a) => a.type === "trash_accessed");
-    if (basic.length > 0) return basic;
+    if (basic.length > 0) {
+      return must === "basic" ? basic : [...basic, { type: "finish_access" }];
+    }
   } else if (must === "any" && trashing.length > 0) {
     return trashing;
   }
@@ -626,7 +672,7 @@ export function finishAccessRefusal(state: GameState): Refusal | null {
   return {
     reason: `The Runner must trash ${state.cards[cardId]?.title ?? cardId}, if able.`,
     cites: [
-      must === "basic"
+      must === "basic" || must === "basic_or_pass"
         ? CR.mustTrashByBasicIfAble
         : CR.mustTrashInstalledIfAble,
     ],
@@ -661,7 +707,7 @@ function mustTrashRefusal(
   return {
     reason: "Another way to trash this card must be used.",
     cites: [
-      must === "basic"
+      must === "basic" || must === "basic_or_pass"
         ? CR.mustTrashByBasicIfAble
         : CR.mustTrashInstalledIfAble,
     ],

@@ -33,7 +33,7 @@
     },
     "tests/blanked/blanked-clot-interdiction.test.ts": {
       "run": 1,
-      "zoneList": 9
+      "zoneList": 8
     },
     "tests/blanked/blanked-comet-gpi-engolo.test.ts": {
       "run": 3,

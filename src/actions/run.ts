@@ -157,6 +157,10 @@ export function startPendingStandaloneBreach(
   state.run = newBreachShell(sid, {
     runSourceId: pending.sourceId,
     ...(pending.cannotAccessRoot ? { cannotAccessRoot: true } : {}),
+    // Breaches asked for meanwhile follow this one (CR 7.3.8).
+    ...(pending.queuedAfter?.length
+      ? { queuedBreachesAfterCurrent: pending.queuedAfter }
+      : {}),
   });
   // The breach's first step builds its candidates (`beginBreachAccess`).
   enterStep(state, "breach.begin");

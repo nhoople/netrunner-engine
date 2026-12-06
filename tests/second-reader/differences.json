@@ -51,36 +51,6 @@
   },
   {
     "batch": "cr-examples-ch3",
-    "case": "3.4.4a.ex1",
-    "observations": [
-      {
-        "key": "encounter::strength(Archangel)",
-        "expected": 0,
-        "engine": 6
-      },
-      {
-        "key": "encounter::zone(Devil Charm)",
-        "expected": "removed",
-        "engine": "rig"
-      },
-      {
-        "key": "encounter::corp.credits",
-        "expected": 2,
-        "engine": 5
-      },
-      {
-        "key": "after::zone(Gang Sign)",
-        "expected": "grip",
-        "engine": "rig"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.3.1",
-    "note": "Gang Sign's breach of HQ happens when the agenda is scored, with no run needed. The engine puts it off until a run begins, so Archangel is never accessed or encountered.",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch3",
     "case": "3.9.5c.ex1#b",
     "observations": [
       {
@@ -108,31 +78,6 @@
     "rule": "9.5.2f",
     "note": "Gordian Blade's strength ability has no Interface flag, so it can be used in the approach window. The card model flags it as interface and offers it only in an encounter.",
     "area": "area 11"
-  },
-  {
-    "batch": "cr-examples-ch3",
-    "case": "3.9.5c.ex1#c",
-    "observations": [
-      {
-        "key": "pump::strength(Gordian Blade)",
-        "expected": 6,
-        "engine": 2
-      },
-      {
-        "key": "pump::runner.credits",
-        "expected": 1,
-        "engine": 5
-      },
-      {
-        "key": "after::runner.credits",
-        "expected": 0,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.3.1",
-    "note": "Same missing breach as 3.4.4a.ex1: Gang Sign's breach is put off until a run begins, so there is no encounter outside a run for Gordian Blade's increase to last through.",
-    "area": "area 8"
   },
   {
     "batch": "cr-examples-ch3",
@@ -371,46 +316,6 @@
   },
   {
     "batch": "cr-examples-ch10",
-    "case": "10.3.1j.ex1#a",
-    "observations": [
-      {
-        "key": "::chooser(declare)",
-        "expected": "runner",
-        "engine": "nobody"
-      },
-      {
-        "key": "declare::accessed",
-        "expected": [
-          "Ganked!",
-          "Georgia Emelyov"
-        ],
-        "engine": [
-          "Ganked!"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.3.1j",
-    "note": "The Runner declares whether a card that entered the root during the breach becomes a candidate. The engine asks nothing about the card installed in the root during Ganked!'s encounter. Since FX-breach, Georgia Emelyov ceases to be a candidate when she leaves HQ (CR 7.4.5), so without the declaration she is not accessed; before, her stale HQ candidacy made her accessed by accident.",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch10",
-    "case": "10.3.1j.ex1#b",
-    "observations": [
-      {
-        "key": "::legal(declare)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.3.1j",
-    "note": "The Runner may declare that a card that entered the root during the breach does not become a candidate. The engine asks nothing about the card installed in the root during Ganked!'s encounter. Since FX-breach the card is no longer accessed, because it ceased to be a candidate when it left HQ (CR 7.4.5).",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch10",
     "case": "10.4.1.ex1",
     "observations": [
       {
@@ -503,21 +408,6 @@
     "rule": "10.4.3",
     "area": "area 9",
     "note": "Skorpios Defense Systems lets the Corp remove 1 of the cards being trashed together. The engine offers only one of the three cards trashed by the damage (a Sure Gamble), so I've Had Worse cannot be removed. It goes to the heap, and the 3 cards its ability draws are left in the set-aside zone and never reach the grip"
-  },
-  {
-    "batch": "cr-examples-ch9",
-    "case": "9.6.13d.ex1",
-    "observations": [
-      {
-        "key": "encounter::runner.credits",
-        "expected": 3,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.3.1",
-    "area": "area 8",
-    "note": "A card ability can tell the Runner to breach a server directly. Gang Sign says 'Whenever the Corp scores an agenda, breach HQ.' The engine puts the breach off until a run begins, so the encounter outside a run that CR 9.6.13d's example needs never happens and Mayfly's 'when this run ends' rule goes untested"
   },
   {
     "batch": "cr-examples-ch9",

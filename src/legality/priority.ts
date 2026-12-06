@@ -219,9 +219,13 @@ export function recordPriorityPass(
   }
 
   const fullyClosed = closeInnermostPriorityWindow(state);
-  if (!fullyClosed) {
-    const outer = currentPriorityWindow(state);
-    if (outer) outer.consecutivePasses = 0;
+  const outer = currentPriorityWindow(state);
+  // A window nested in this step's window (CR 9.2.4) gives priority back to
+  // it. A window of another step left beneath (the action phase's, under a
+  // breach an ability made with no run in progress) does not keep this
+  // step open: the step closes, and the walk moves on (CR 9.2.2).
+  if (!fullyClosed && outer?.stepKey === state.timingKey) {
+    outer.consecutivePasses = 0;
     return "still_open";
   }
   return "step_closed";

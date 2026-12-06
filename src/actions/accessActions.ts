@@ -11,19 +11,16 @@ import type { Action, ApplyResult } from "../state/types/actions.js";
 import { actionAllowedHere, enterStep, autoWalk } from "../timing/machine.js";
 import { CR } from "../timing/labels.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { remoteRootAccessTax } from "../state/cardFlags/staticFlags.js";
-import {
-  heliamphoraHostInsteadAvailable,
-  findHeliamphora,
-  hostCorpCardFaceupOn,
-} from "./access.js";
+import { hostCorpCardFaceupOn } from "./access.js";
+import { offerPreAccessChoice } from "../state/access/preAccess.js";
 import { accessLimitEndsBreach } from "../state/access/access.js";
 import {
   HQ_RANDOM_CANDIDATE,
   drawHqCandidate,
   eligibleForRandomAccess,
   isStillCandidate,
-  noteCandidateAdded,
+  dropCandidate,
+  replaceHqRandomCandidate,
 } from "../state/access/candidateZones.js";
 import {
   accessCard,
@@ -90,8 +87,11 @@ export function applyAccessAction(
         const corpPicks = next.run.corpChoosesHqAccess === true;
         const chosen = next.run.corpChosenHqCardId;
         next.run.corpChosenHqCardId = undefined;
-        if (offered && corpPicks && chosen === undefined) {
-          const pool = eligibleForRandomAccess(next, next.corp.hand);
+        const pool = eligibleForRandomAccess(next, next.corp.hand);
+        // A pick of a card that has since left HQ is no pick: the Corp
+        // chooses again (CR 7.3.4b).
+        const chosenStill = chosen !== undefined && pool.includes(chosen);
+        if (offered && corpPicks && !chosenStill) {
           if (pool.length > 1) {
             openPendingChoose(next, {
               sourceId: next.corp.identityId,
@@ -126,22 +126,21 @@ export function applyAccessAction(
           : firstStill
             ? first
             : corpPicks
-              ? chosen !== undefined &&
-                eligibleForRandomAccess(next, next.corp.hand).includes(chosen)
+              ? chosenStill
                 ? chosen
-                : (eligibleForRandomAccess(next, next.corp.hand)[0] ?? null)
+                : // The only card the Corp could choose.
+                  (pool[0] ?? null)
               : drawHqCandidate(next);
         if (!drawn) {
           return fail("No random card from HQ to access.", [
             CR.hqRandomCandidate,
           ]);
         }
-        next.run.accessCandidates.splice(at, 1, drawn);
-        noteCandidateAdded(next, drawn);
+        replaceHqRandomCandidate(next, drawn);
         log(
           next,
           corpPicks
-            ? chosen !== undefined
+            ? chosenStill
               ? `The Runner accesses the card the Corp chose from HQ (CR ${CR.corpChoosesHqAccess.number}).`
               : `The Runner accesses the only card the Corp could choose from HQ (CR ${CR.corpChoosesHqAccess.number}).`
             : `The Runner accesses a random card from HQ (CR ${CR.hqRandomCandidate.number}).`,
@@ -161,167 +160,13 @@ export function applyAccessAction(
           CR.newObject,
         ]);
       }
-      const idx = next.run.accessCandidates.indexOf(action.cardId);
-      if (idx < 0) {
+      if (!next.run.accessCandidates.includes(action.cardId)) {
         return fail("Card is not an access candidate.", [CR.remoteCandidates]);
       }
-      const preview = next.cards[action.cardId];
-      if (
-        next.run.attackedServerId === "archives" &&
-        next.run.immolationScriptAccessReplace &&
-        preview?.type === "ice" &&
-        next.run.pendingImmolationAccessCardId !== action.cardId
-      ) {
-        const copy = Object.values(next.servers).some((server) =>
-          server.ice.some((id) => {
-            const ice = next.cards[id];
-            return Boolean(
-              ice?.rezzed &&
-              ice.title === preview.title &&
-              id !== action.cardId,
-            );
-          }),
-        );
-        if (copy) {
-          next.run.pendingImmolationAccessCardId = action.cardId;
-          openPendingChoose(next, {
-            sourceId: next.runner.identityId,
-            chooser: "runner",
-            options: [
-              {
-                id: `immolation-replace:${action.cardId}`,
-                label: `Trash a rezzed copy of ${preview.title} instead`,
-                effect: {
-                  op: "do",
-                  action: { kind: "gain_credits", side: "runner", amount: 0 },
-                },
-              },
-              {
-                id: `immolation-access:${action.cardId}`,
-                label: "Access it",
-                effect: {
-                  op: "do",
-                  action: { kind: "gain_credits", side: "runner", amount: 0 },
-                },
-              },
-            ],
-            logLine: `Immolation Script — may trash a rezzed copy of ${preview.title} instead of accessing it (CR ${CR.candidatesAlreadyAccessed.number}).`,
-          });
-          return ok(next);
-        }
-      }
-      if (
-        next.run.attackedServerId === "archives" &&
-        preview?.zone === "corp:archives" &&
-        next.run.archivesInterfaceSkippedCardId !== action.cardId &&
-        !next.turn.archivesInterfaceUsedThisBreach
-      ) {
-        const faceId = next.runner.installed.find(
-          (id) => next.cards[id]?.archivesAccessMayRfgInstead,
-        );
-        if (faceId) {
-          openPendingChoose(next, {
-            sourceId: faceId,
-            chooser: "runner",
-            options: [
-              {
-                id: `archives-rfg:${action.cardId}`,
-                label: `Remove ${preview.title} from the game`,
-                effect: {
-                  op: "do",
-                  action: { kind: "gain_credits", side: "runner", amount: 0 },
-                },
-              },
-              {
-                id: `archives-access:${action.cardId}`,
-                label: "Access it",
-                effect: {
-                  op: "do",
-                  action: { kind: "gain_credits", side: "runner", amount: 0 },
-                },
-              },
-            ],
-            logLine: `${next.cards[faceId]!.title} — may remove ${preview.title} from the game instead of accessing it.`,
-          });
-          return ok(next);
-        }
-      }
-      const tax = preview ? remoteRootAccessTax(next, preview) : 0;
-      if (tax > 0 && next.run.accessTaxPaidFor !== action.cardId) {
-        const options = [
-          ...(next.runner.credits >= tax
-            ? [
-                {
-                  id: `access-tax-pay:${action.cardId}`,
-                  label: `Pay ${tax}¢`,
-                  effect: {
-                    op: "do" as const,
-                    action: {
-                      kind: "gain_credits" as const,
-                      side: "runner" as const,
-                      amount: 0,
-                    },
-                  },
-                },
-              ]
-            : []),
-          {
-            id: `access-tax-decline:${action.cardId}`,
-            label: "Decline to pay",
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "gain_credits" as const,
-                side: "runner" as const,
-                amount: 0,
-              },
-            },
-          },
-        ];
-        openPendingChoose(next, {
-          sourceId: next.corp.identityId,
-          chooser: "runner",
-          options,
-          logLine: `${next.cards[next.corp.identityId]?.title ?? "Corp"} — pay ${tax}¢ to access ${preview?.title ?? action.cardId}, or it ceases to be a candidate (CR ${CR.candidatesAlreadyAccessed.number}).`,
-        });
-        return ok(next);
-      }
-      // Heliamphora: [interrupt] before Archives access resolves.
-      if (
-        next.run.attackedServerId === "archives" &&
-        heliamphoraHostInsteadAvailable(next) &&
-        !next.run.pendingHeliamphoraAccessCardId
-      ) {
-        const heliId = findHeliamphora(next)!;
-        const title = next.cards[action.cardId]?.title ?? action.cardId;
-        next.run.pendingHeliamphoraAccessCardId = action.cardId;
-        openPendingChoose(next, {
-          sourceId: heliId,
-          chooser: "runner",
-          options: [
-            {
-              id: `heliamphora-host:${action.cardId}`,
-              label: `Host ${title} faceup on Heliamphora instead`,
-              effect: {
-                op: "do",
-                action: { kind: "gain_credits", side: "runner", amount: 0 },
-              },
-            },
-            {
-              id: `heliamphora-access:${action.cardId}`,
-              label: "Access normally",
-              effect: {
-                op: "do",
-                action: { kind: "gain_credits", side: "runner", amount: 0 },
-              },
-            },
-          ],
-          logLine: `${next.cards[heliId]!.title} — may host ${title} instead of accessing.`,
-        });
-        return ok(next);
-      }
-      next.run.pendingHeliamphoraAccessCardId = undefined;
-      next.run.accessCandidates.splice(idx, 1);
+      // An ability may replace the access, or a cost come first (CR 7.4.3).
+      if (offerPreAccessChoice(next, action.cardId)) return ok(next);
+      delete next.run.preAccessPassed;
+      dropCandidate(next, action.cardId);
       return accessCard(next, action.cardId);
     }
 

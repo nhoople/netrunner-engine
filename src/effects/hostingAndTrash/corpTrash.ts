@@ -2,6 +2,8 @@
  * The hooks that fire when a Corp card is trashed to Archives. The trash
  * itself is `trashCard` in `src/state/hostingAndTrash/trash.ts`.
  */
+import { serverBeingBreached } from "../../state/run/run.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { addCandidateDuringBreach } from "../../state/access/access.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { isCardActive } from "../../state/continuous/active.js";
@@ -234,16 +236,18 @@ export function noteCorpCardTrashedToArchives(
   const wasInstalled = zoneBefore.startsWith("server:");
   const wasFromHq = zoneBefore === "corp:hq";
   const inArchives = origin.inArchives ?? true;
+  // "If a card enters the Corp's discard pile during a breach of Archives,
+  // that card becomes a candidate" (CR 7.4.6d), wherever it came from.
   if (
     inArchives &&
-    wasInstalled &&
     state.run?.attackedServerId === "archives" &&
+    serverBeingBreached(state) &&
     !state.run.accessCandidates.includes(cardId)
   ) {
     addCandidateDuringBreach(state, cardId);
     log(
       state,
-      `${card.title} enters Archives as a new object and is a candidate (CR ${CR.candidatesLeavingServer.number}).`,
+      `${openCardName(state, cardId, "runner")} enters Archives as a new object and is a candidate (CR ${CR.candidatesLeavingServer.number}).`,
     );
   }
   if (inArchives) noteCorpCardAddedToArchives(state);

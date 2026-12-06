@@ -19,6 +19,7 @@ import {
   runOver,
   through,
   toAction,
+  toRunnerPriority,
 } from "./driving.js";
 import type { Driver } from "./driving.js";
 
@@ -63,10 +64,11 @@ function archangelByGangSign(r: Report, rig: string) {
 
 export const drivers: Record<string, Driver> = {
   "3.4.4a.ex1": (r) => {
-    const { s: start } = archangelByGangSign(r, "devil-charm");
-    let s = through(start, encounterOrAction, ["pay", "devil", "yes"]);
+    const { s: start, other: charm } = archangelByGangSign(r, "devil-charm");
+    let s = toRunnerPriority(through(start, encounterOrAction, ["accept"]));
+    s = pump(s, charm, 1);
     r.snap("encounter", s);
-    s = toAction(through(s, atAction));
+    s = toAction(through(s, atAction, ["grip:gang-sign"]));
     r.snap("after", s);
   },
 
@@ -113,7 +115,7 @@ export const drivers: Record<string, Driver> = {
 
   "3.9.5c.ex1#c": (r) => {
     const { s: start, other: blade } = archangelByGangSign(r, "gordian-blade");
-    let s = through(start, encounterOrAction, ["pay"]);
+    let s = toRunnerPriority(through(start, encounterOrAction, ["accept"]));
     s = pump(s, blade, 4);
     r.snap("pump", s);
     s = toAction(through(breakAll(s, blade), atAction));

@@ -1,4 +1,5 @@
 /** The checkpoint's other steps, CR 10.3.1b through 10.3.1l: expired durations, agenda point wins, uniqueness, hosting and memory restrictions, remotes, positions, cards entering a breached root, discard piles. */
+import { serverBeingBreached } from "../state/run/run.js";
 import type { GameState } from "../state/types/game.js";
 import type { CardInstance } from "../state/types/card.js";
 import type { RuleCite } from "../state/types/restrictions.js";
@@ -368,7 +369,7 @@ function noteCardEnteredRootDuringBreach(
   cardId: string,
 ): void {
   const run = state.run;
-  if (!run || state.timing.structure !== "breach") return;
+  if (!run || !serverBeingBreached(state)) return;
   if (run.attackedServerId !== serverId) return;
   if (!run.cardsEnteredRootSinceCheckpoint) {
     run.cardsEnteredRootSinceCheckpoint = [];
@@ -416,7 +417,7 @@ export function checkCardsEnteringRootDuringBreach(state: GameState): void {
   const run = state.run;
   const entered = run?.cardsEnteredRootSinceCheckpoint ?? [];
   if (run) run.cardsEnteredRootSinceCheckpoint = [];
-  if (state.timing.structure !== "breach" || !run) {
+  if (!run || !serverBeingBreached(state)) {
     log(
       state,
       `Cards entering a root during a breach checked (CR ${cite}); no breach is open, so the Runner declares no new candidate.`,

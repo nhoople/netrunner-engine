@@ -387,8 +387,8 @@
     "anvil#0": 4,
     "apex-invasive-predator#2": 6,
     "apocalypse#1": 13,
-    "archangel#2": 7,
-    "archangel#3": 3,
+    "archangel#2": 10,
+    "archangel#3": 5,
     "architect#1": 5,
     "architect#2": 3,
     "architect-deployment-test#0": 3,
@@ -532,7 +532,7 @@
     "chisel#2": 3,
     "chop-bot-3000#1": 1,
     "chronos-project#0": 1,
-    "chrysalis#2": 3,
+    "chrysalis#2": 4,
     "chrysalis#3": 3,
     "chum#0": 2,
     "citadel-sanctuary#1": 2,
@@ -563,7 +563,7 @@
     "corporate-town#1": 3,
     "corporate-troubleshooter#0": 2,
     "corroder#1": 33,
-    "counter-surveillance#0": 3,
+    "counter-surveillance#0": 5,
     "creative-commission#0": 4,
     "crowdfunding#3": 3,
     "crypt#1": 3,
@@ -604,7 +604,7 @@
     "detente#2": 3,
     "detente#3": 2,
     "deuces-wild#0": 1,
-    "devil-charm#1": 1,
+    "devil-charm#1": 2,
     "digital-rights-management#1": 1,
     "direct-access#2": 2,
     "director-haas#2": 4,
@@ -628,8 +628,8 @@
     "doppelganger#2": 4,
     "dorm-computer#1": 2,
     "dr-lovegood#1": 3,
-    "drafter#0": 3,
-    "drafter#1": 8,
+    "drafter#0": 4,
+    "drafter#1": 9,
     "drago-ivanov#2": 2,
     "drive-by#1": 3,
     "drug-dealer#0": 7,
@@ -733,8 +733,8 @@
     "gachapon#0": 2,
     "game-day#1": 2,
     "gamenet-where-dreams-are-real#0": 3,
-    "gang-sign#0": 2,
-    "ganked#1": 27,
+    "gang-sign#0": 6,
+    "ganked#1": 28,
     "gatekeeper#1": 1,
     "gbahali#0": 3,
     "gebrselassie#1": 4,
@@ -747,7 +747,7 @@
     "glenn-station#2": 1,
     "globalsec-security-clearance#1": 1,
     "glut-cipher#1": 3,
-    "gordian-blade#1": 6,
+    "gordian-blade#1": 7,
     "government-subsidy#0": 1,
     "graft#0": 1,
     "grappling-hook#0": 3,
@@ -758,7 +758,7 @@
     "guinea-pig#0": 2,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 1,
-    "haas-bioroid-precision-design#1": 23,
+    "haas-bioroid-precision-design#1": 26,
     "hades-fragment#2": 1,
     "hades-shard#3": 5,
     "hafrun#0": 2,
@@ -795,7 +795,7 @@
     "hoshiko-shiro-untold-protagonist#2": 2,
     "hostage#1": 2,
     "hostile-infrastructure#1": 15,
-    "hostile-takeover#0": 14,
+    "hostile-takeover#0": 17,
     "houdini#2": 2,
     "howler#0": 3,
     "hudson-1-0#1": 1,
@@ -866,7 +866,7 @@
     "keyhole#1": 1,
     "khan-savvy-skiptracer#1": 1,
     "kimberlite-field#0": 1,
-    "kitsune#0": 2,
+    "kitsune#0": 5,
     "klevetnik#0": 2,
     "knickknack-obrian#1": 1,
     "knight#2": 1,
@@ -965,7 +965,7 @@
     "maxwell-james#3": 1,
     "maxx-maximum-punk-rock#0": 2,
     "maya#2": 3,
-    "mayfly#1": 1,
+    "mayfly#1": 2,
     "mca-informant#1": 1,
     "measured-response#2": 4,
     "media-blitz#2": 1,
@@ -4293,7 +4293,7 @@
         "ability": "archangel#2",
         "class": "conditional",
         "area": "area 15",
-        "tests": 7,
+        "tests": 10,
         "sweeps": 1
       },
       {
@@ -4301,7 +4301,7 @@
         "class": "subroutine",
         "name": "archangel-trace",
         "area": "area 11",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -6605,7 +6605,7 @@
         "ability": "chrysalis#2",
         "class": "conditional",
         "area": "area 11",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 1
       },
       {
@@ -7214,7 +7214,7 @@
         "class": "paid",
         "name": "counter-surveillance-run",
         "area": "area 12",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 5
       }
     ],
@@ -8003,7 +8003,7 @@
         "class": "paid",
         "name": "devil-charm-weaken",
         "area": "area 2",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       }
     ],
@@ -8332,7 +8332,7 @@
         "class": "subroutine",
         "name": "drafter-archives",
         "area": "area 15",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       },
       {
@@ -8340,7 +8340,7 @@
         "class": "subroutine",
         "name": "drafter-install",
         "area": "area 5",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 3
       }
     ],
@@ -10344,7 +10344,7 @@
         "ability": "gang-sign#0",
         "class": "conditional",
         "area": "area 8",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -10609,7 +10609,7 @@
         "class": "paid",
         "name": "gordian-pump",
         "area": "area 11",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 5
       }
     ],
@@ -10857,7 +10857,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 23,
+        "tests": 26,
         "sweeps": 1
       }
     ],
@@ -11561,7 +11561,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 14,
+        "tests": 17,
         "sweeps": 1
       }
     ],
@@ -12813,7 +12813,7 @@
         "class": "subroutine",
         "name": "kitsune-breach",
         "area": "area 8",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 3
       }
     ],

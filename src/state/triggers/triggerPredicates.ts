@@ -3,6 +3,7 @@
  * 9.6.6a / 10.3.1a). Full CR fidelity phase 2: predicates are data, not hook
  * names. Expand kinds as families migrate onto the scanner.
  */
+import { serverBeingBreached } from "../run/run.js";
 import { rootServerOf } from "../hostingAndTrash/host.js";
 import type { CheckpointDiff } from "./checkpointSnapshot.js";
 import type { GameState } from "../types/game.js";
@@ -1496,7 +1497,7 @@ export function breachedRootEntriesFromZoneDiff(
   diff: CheckpointDiff,
 ): { serverId: ServerId; cardIds: string[] } | null {
   const run = state.run;
-  if (!run || state.timing.structure !== "breach") return null;
+  if (!run || !serverBeingBreached(state)) return null;
   if (!state.previousCheckpointSnapshot) return null;
   // A card installed onto a root card enters that root too (CR 4.1.7c,
   // 7.4.6a).

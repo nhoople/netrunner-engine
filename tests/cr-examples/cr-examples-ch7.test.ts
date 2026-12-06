@@ -337,7 +337,7 @@ describe("CR examples, chapter 7", () => {
     s = must(s, { type: "access_card", cardId: "arch-ice" });
     s = must(s, {
       type: "choose_option",
-      optionId: "immolation-replace:arch-ice",
+      optionId: "immolation-replace:arch-ice:rezzed-ice",
     });
     expect(s.run?.accessedCardIds).not.toContain("arch-ice");
     expect(s.run?.accessCandidates).not.toContain("arch-ice");

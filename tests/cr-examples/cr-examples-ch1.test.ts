@@ -13,9 +13,9 @@ import {
   instantiateCard,
   queryLegality,
   getCardDef,
+  legalActions,
   validateEffectTree,
 } from "../../src/index.js";
-import { onAccessed } from "../../src/state/cardFlags/cardDeclarations.js";
 import { occurCheckpoint } from "../../src/legality/checkpoints.js";
 import { runnerPsiSpendable } from "../../src/state/turnAndActions/psi.js";
 import { CR } from "../../src/timing/labels.js";
@@ -1266,14 +1266,16 @@ describe("CR examples, chapter 1", () => {
       cannotJackOut: false,
       accessingCardId: "bean-1",
     };
-    onAccessed(s, "bean-1");
-    expect(s.pendingChoice?.options.map((option) => option.id)).toContain(
-      `decl:khumalo:${s.runner.identityId}:bean-1:0`,
-    );
-    const trashed = must(s, {
-      type: "choose_option",
-      optionId: `decl:khumalo:${s.runner.identityId}:bean-1:0`,
-    });
+    s.timingKey = "access.midAccess";
+    // Freedom Khumalo's ability is an access ability used at mid-access
+    // (CR 7.1.5): X is Beanstalk Royalties' play cost, 0.
+    const freedom: Action = {
+      type: "access_trash_with_virus",
+      cardId: "bean-1",
+      sourceId: s.runner.identityId,
+    };
+    expect(legalActions(s)).toContainEqual(freedom);
+    const trashed = must(s, freedom);
     expect(trashed.corp.discardPile).toContain("bean-1");
     expect(trashed.cards[trashed.runner.identityId]?.virusCounters ?? 0).toBe(
       0,

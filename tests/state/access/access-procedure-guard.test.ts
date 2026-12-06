@@ -86,9 +86,12 @@ const RULES: Rule[] = [
   },
   {
     name: "writes breach candidates",
-    // `accessCandidates = x` (`===` is a read) and the array's own writes.
+    // `accessCandidates = x` (`===` is a read), the array's own writes, and
+    // a run built with candidates (`newBreachShell(sid, { accessCandidates:
+    // ids })` or the shorthand `{ accessCandidates }`). A type (`: string[];`),
+    // a new run's empty list (`: [],`) and a destructuring read are none.
     pattern:
-      /\baccessCandidates\s*=(?!=)|\baccessCandidates\.(?:splice|push|unshift|pop|shift)\(/g,
+      /\baccessCandidates\s*=(?!=)|\baccessCandidates\.(?:splice|push|unshift|pop|shift)\(|\baccessCandidates\s*:(?!\s*\[\s*\]\s*,)(?![^,{}\n]*;)|(?<!(?:const|let|var)\s*(?:\{[^}\n]*)?)[{,]\s*accessCandidates\s*(?=[,}])/g,
     owner: ["src/state/access/", "src/timing/graph/breachSteps.ts"],
     fix: "Change the breach's candidates in src/state/access/ (beginBreachAccess, noteCandidateAdded, pruneDepartedCandidates).",
   },
@@ -114,38 +117,7 @@ const EXCEPTIONS: ReadonlyArray<{
   rule: string;
   count: number;
   why: string;
-}> = [
-  {
-    path: "src/actions/chooseOption.ts",
-    rule: "writes breach candidates",
-    count: 4,
-    why: "The breach's pre-access choices resolved by option id (Immolation Script, Archives Interface, the access tax, Heliamphora): slice 8b's second PR or 8c",
-  },
-  {
-    path: "src/actions/accessActions.ts",
-    rule: "writes breach candidates",
-    count: 2,
-    why: "HQ's random card replaced by the card drawn, and Heliamphora's pre-access choice: with the pre-access choices (8b's second PR or 8c)",
-  },
-  {
-    path: "src/effects/searchAndDeck/addKinds.ts",
-    rule: "writes breach candidates",
-    count: 1,
-    why: "A card leaving its zone drops out of the candidates (CR 7.4.5): slice 8c, through pruneDepartedCandidates",
-  },
-  {
-    path: "src/state/turnAndActions/scoring.ts",
-    rule: "writes breach candidates",
-    count: 1,
-    why: "A scored or stolen card drops out of the candidates (CR 7.4.5): slice 8c, through pruneDepartedCandidates",
-  },
-  {
-    path: "src/state/cardFlags/cardDeclarations.ts",
-    rule: "writes breach candidates",
-    count: 1,
-    why: '"You cannot access any cards in HQ during this breach" drops HQ\'s random card (CR 7.3.5, 7.4.4): slice 8c',
-  },
-];
+}> = [];
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -222,7 +194,7 @@ describe("Every access goes through the access procedure (CR 7.1, 7.1.5)", () =>
     expect(stale).toEqual([]);
   });
 
-  it("fails on a planted access trash, a planted access, a planted candidate write and a planted access outside a breach outside the procedure", () => {
+  it("fails on a planted access trash, a planted access, planted candidate writes (object literals too) and a planted access outside a breach outside the procedure", () => {
     const planted = [
       {
         rel: "src/effects/planted.ts",
@@ -235,13 +207,23 @@ describe("Every access goes through the access procedure (CR 7.1, 7.1.5)", () =>
           "stealAgenda(state, id);",
           "state.run.accessCandidates.push(id);",
           "state.pendingAccess = { sourceId, cardId };",
-          // Reads and clears are fine.
+          "state.run = newBreachShell(sid, { accessCandidates: ids });",
+          "const shell = { ...base, accessCandidates };",
+          // Reads, clears and types are fine.
           "if (state.run.accessingCardId === id) state.run.accessingCardId = null;",
           "if (state.run.accessCandidates === list) return;",
+          "const { accessCandidates } = run;",
+          "type T = { accessCandidates: string[]; };",
         ].join("\n"),
       },
     ];
     const found = problems(scanAccessPaths(planted));
     expect(found.filter((line) => line.startsWith("  →"))).toHaveLength(8);
+    // The two candidate writes in object literals are each a hit.
+    expect(found.filter((line) => line.includes("accessCandidates"))).toEqual([
+      "src/effects/planted.ts:7: state.run.accessCandidates.push(id);",
+      "src/effects/planted.ts:9: state.run = newBreachShell(sid, { accessCandidates: ids });",
+      "src/effects/planted.ts:10: const shell = { ...base, accessCandidates };",
+    ]);
   });
 });

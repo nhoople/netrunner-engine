@@ -6,6 +6,7 @@
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
+import { currentPriorityWindow } from "../../src/legality/priority.js";
 import { applyAction, cloneState, legalActions } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
@@ -715,4 +716,17 @@ export function snapshot(s: GameState): GameState {
 
 export function lastRunOutcome(s: GameState): string {
   return runRecords.get(s)?.outcome ?? "neither";
+}
+
+/**
+ * In an encounter outside a run on the Corp's turn the Corp, the active
+ * player, has priority first (CR 9.2.7a): it passes, and the Runner acts.
+ */
+export function toRunnerPriority(s: GameState): GameState {
+  for (let i = 0; i < 2; i++) {
+    if (s.timingKey !== "run.encounterPaw") return s;
+    if (currentPriorityWindow(s)?.priorityHolder !== "corp") return s;
+    s = must(s, { type: "pass_window" });
+  }
+  return s;
 }

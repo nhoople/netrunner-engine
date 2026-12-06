@@ -18,6 +18,7 @@ import type { Side } from "../types/shared.js";
 import { CR } from "../../timing/labels.js";
 import { noteIceUninstalled } from "../uninstallAndPosition/runPosition.js";
 import { leaveZoneLists } from "../zones.js";
+import { dropCandidate } from "../access/candidateZones.js";
 import {
   onAgendaScored,
   runnerHeapLocked,
@@ -370,9 +371,7 @@ export function stealAgenda(state: GameState, cardId: string): void {
   card.zone = "runner:score";
   markFaceupWithoutRez(card);
   if (state.run) {
-    state.run.accessCandidates = state.run.accessCandidates.filter(
-      (id) => id !== cardId,
-    );
+    dropCandidate(state, cardId);
     state.run.accessingCardId = null;
     state.run.agendasStolenThisRun = (state.run.agendasStolenThisRun ?? 0) + 1;
   }

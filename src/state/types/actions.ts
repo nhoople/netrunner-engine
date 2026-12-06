@@ -121,9 +121,15 @@ export type Action =
       type: "access_trash_from_grip";
     }
   | {
-      /** Imp: spend 1 virus counter to trash the accessed card. */
+      /**
+       * Spend virus counters to trash the accessed card: Imp's 1 hosted
+       * counter, or Freedom Khumalo's "any X virus counters" (X the card's
+       * rez or play cost), which names its card in `sourceId`.
+       */
       type: "access_trash_with_virus";
       cardId: string;
+      /** Freedom Khumalo: the card whose ability spends the counters. */
+      sourceId?: string;
     }
   | {
       type: "access_trash_free";

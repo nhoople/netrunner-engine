@@ -5,12 +5,17 @@ import type { StartsRunSpec } from "./abilities.js";
 import type { ServerId } from "./servers.js";
 import type { CardType, ZoneId } from "./shared.js";
 
+/** A choice the breach offers before a candidate is accessed (`state/access/preAccess.ts`). */
+export type PreAccessKind =
+  "immolation_script" | "archives_interface" | "access_tax" | "heliamphora";
+
 /**
  * The six phases of a run (CR 6.9). Approaching the server (CR 6.9.4g) is a
  * step of the Movement Phase, and the breach (CR 6.9.5b) a step of the
  * Success Phase, not phases of their own (`RunState.breaching`). Only
  * `setRunPhase` in `src/state/run/run.ts` writes it.
  */
+
 export type RunPhase =
   | "initiation"
   | "approach_ice"
@@ -380,6 +385,18 @@ export interface RunState {
    */
   bonusAccessIfSuccessful?: number;
   /**
+   * The run's `bonusAccess`, set aside while a breach other than the run's
+   * own takes place (Kitsune's breach of HQ during a run on R&D). It is for
+   * the breach of the attacked server (CR 6.9.5b, 7.3.5b), and comes back
+   * when the run goes on.
+   */
+  bonusAccessBeforeOtherBreach?: number;
+  /**
+   * The access procedure under way is not a breach: Counter Surveillance's
+   * accesses "instead of breaching" (CR 7.1.10). Set as each begins.
+   */
+  accessesInsteadOfBreach?: boolean;
+  /**
    * The access an ability granted outside a breach that is in progress
    * (Otoroshi, Pinhole Threading, Quest Completed; CR 7.1, 6.7.4b).
    */
@@ -498,10 +515,6 @@ export interface RunState {
   onBreachRdPending?: boolean;
   /** Akiko-class: onBreachRd already fired this breach. */
   onBreachRdResolved?: boolean;
-  /** Heliamphora: hosted-instead ability used this Archives breach. */
-  heliamphoraHostInsteadUsedThisBreach?: boolean;
-  /** Heliamphora: card id awaiting host-instead vs access choice. */
-  pendingHeliamphoraAccessCardId?: string;
   /** Pretty Mary: already offered may-bonus this breach. */
   prettyMaryBreachResolved?: boolean;
   /** The Twinning's bonus access was offered this breach. */
@@ -797,12 +810,12 @@ export interface RunState {
   breachInsteadDecidingNow?: boolean;
   /** Immolation Script: once this run may trash rezzed copy instead of accessing Archives ice. */
   immolationScriptAccessReplace?: boolean;
-  /** Pending Archives access card awaiting Immolation Script choice. */
-  pendingImmolationAccessCardId?: string;
-  /** This access already declined Archives Interface, so the access proceeds. */
-  archivesInterfaceSkippedCardId?: string;
-  /** Gagarin tax already paid for this access. */
-  accessTaxPaidFor?: string;
+  /** The pre-access choice open now, for the card the Runner chose (`state/access/preAccess.ts`). */
+  preAccessChoice?: { kind: PreAccessKind; cardId: string; sourceId: string };
+  /** The pre-access choices already made for this access of `cardId`: each is offered once per access. */
+  preAccessPassed?: { cardId: string; kinds: PreAccessKind[] };
+  /** "Use this ability only once each time you breach Archives": Archives Interface, Heliamphora. */
+  preAccessUsedThisBreach?: PreAccessKind[];
   accessFromBottomOfRd?: boolean;
   trashFirstFullyBrokenSubtype?: string;
   trashFirstFullyBrokenSubtypeUsed?: boolean;

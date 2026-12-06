@@ -139,6 +139,7 @@ import {
   finishRunReturnToAction,
   jackOut,
   startAccessForAction,
+  startPendingStandaloneBreach,
   startRun,
 } from "./run.js";
 import {
@@ -483,6 +484,13 @@ export function applyAction(state: GameState, action: Action): StepResult {
   // the walk stopped for it (CR 7.1.1). Each access that completes with
   // nothing to decide may ask for the next, and each card is accessed at
   // most once per ask, so the loop ends.
+  // A breach an ability made with no run in progress (Gang Sign when the
+  // Corp scores, Raymond Flint when the Corp takes bad publicity) happens
+  // once nothing waits for a player, whichever action set it off (CR 7.3.1).
+  if (!result.state.done && !result.state.run) {
+    const breach = startPendingStandaloneBreach(result.state);
+    if (breach && !breach.ok) return { ...breach, events: [] };
+  }
   while (!result.state.done && startAccessForAction(result.state)) {
     // Begin the next access, if one is waiting.
   }

@@ -516,8 +516,15 @@ function buildBreachCandidates(state: GameState): void {
     beginBreach(state);
     run.breached = true;
   }
+  // Whether this procedure is a breach, for its "finish breaching"
+  // abilities: `breached` stays set from an earlier breach of the run.
+  run.accessesInsteadOfBreach = fixedTotal !== undefined;
   run.accessingCardId = null;
   run.randomAccessLimitZoneOnly = false;
+  // "Once each time you breach" starts again (Archives Interface).
+  delete run.preAccessUsedThisBreach;
+  delete run.preAccessPassed;
+  delete run.preAccessChoice;
   // Each breach notes its own candidates' zones (CR 7.4.5).
   run.accessCandidateZones = [];
   delete run.accessTotalLeft;
@@ -1019,6 +1026,16 @@ export function breachServerNow(
       : {}),
   };
   if (!run) {
+    const waiting = state.pendingStandaloneBreach;
+    if (waiting) {
+      // A breach is already asked for: this one takes place when that one
+      // ends (CR 7.3.8).
+      waiting.queuedAfter = [
+        ...(waiting.queuedAfter ?? []),
+        { server, ...(cannotAccessRoot ? { cannotAccessRoot: true } : {}) },
+      ];
+      return;
+    }
     state.pendingStandaloneBreach = {
       sourceId,
       serverId: server,
@@ -1026,7 +1043,13 @@ export function breachServerNow(
     };
     return;
   }
-  if (breachInProgress(state) || run.isPostRunBreach) {
+  // A breach in progress, or one already asked for that has not begun: this
+  // one takes place when that one ends (CR 7.3.8).
+  if (
+    breachInProgress(state) ||
+    run.isPostRunBreach ||
+    run.pendingNestedBreach
+  ) {
     run.queuedBreachesAfterCurrent = [
       ...(run.queuedBreachesAfterCurrent ?? []),
       { server, cannotAccessRoot, ...kitsune },
@@ -1079,6 +1102,7 @@ export function armNestedBreachIfPending(state: GameState): boolean {
     run.resumeTimingKeyAfterBreach = state.timingKey;
   }
   run.attackedServerIdBeforeNestedBreach = run.attackedServerId;
+  setAsideRunBonusAccess(run, pending.server);
   setBreachedServer(state, pending.server);
   run.cannotAccessRoot = pending.cannotAccessRoot ?? false;
   run.accessCandidates = [];
@@ -1111,6 +1135,32 @@ export function armNestedBreachIfPending(state: GameState): boolean {
 }
 
 /**
+ * A breach other than the run's own begins. The run's access bonus is for
+ * its breach of the attacked server once the run is successful (CR 6.9.5b;
+ * The Maker's Eye: "if successful, ... when you breach R&D"), so another
+ * breach starts from none, and one of the same server after success from
+ * the run's. The bonuses that breach adds as it
+ * begins are its own (CR 7.3.5b). `restoreRunBonusAccess` puts the run's
+ * back when the run goes on.
+ */
+function setAsideRunBonusAccess(run: RunState, server: ServerId): void {
+  run.bonusAccessBeforeOtherBreach ??= run.bonusAccess ?? 0;
+  // "If successful, access 2 additional cards when you breach HQ"
+  // (Legwork): a breach of HQ before the run is successful is not that one.
+  run.bonusAccess =
+    server === run.attackedServerId && run.successful === true
+      ? run.bonusAccessBeforeOtherBreach
+      : 0;
+}
+
+/** The run goes on after another breach: its own access bonus is back. */
+export function restoreRunBonusAccess(run: RunState): void {
+  if (run.bonusAccessBeforeOtherBreach === undefined) return;
+  run.bonusAccess = run.bonusAccessBeforeOtherBreach;
+  run.bonusAccessBeforeOtherBreach = undefined;
+}
+
+/**
  * Forget the accesses of the breach that just ended, so the next breach in
  * the run starts with none (CR 7.3.1, 7.4.1). Whether the Runner breached
  * during the run (Info Bounty, Kasi String) is kept.
@@ -1136,6 +1186,10 @@ export function beginQueuedBreach(s: GameState): boolean {
   if (!queued || queued.length === 0) return false;
   const next = queued.shift()!;
   const run = s.run!;
+  // The breach before it is over, and with it that breach's bonuses: this
+  // one counts its own (CR 7.3.5b, 7.3.8).
+  setAsideRunBonusAccess(run, next.server);
+  run.bonusAccess = 0;
   setBreachedServer(s, next.server);
   clearBreachAccesses(run);
   run.breachStoleOrTrashed = false;
@@ -1158,7 +1212,6 @@ export function beginQueuedBreach(s: GameState): boolean {
   run.prettyMaryBreachResolved = false;
   run.mercuryBreachOffered = false;
   run.twinningBreachResolved = false;
-  run.heliamphoraHostInsteadUsedThisBreach = false;
   log(
     s,
     `Queued breach of ${next.server} begins${

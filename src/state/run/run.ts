@@ -262,6 +262,17 @@ export function beginBreach(state: GameState): void {
   recordEvent(state, { kind: "breach_server", server: run.attackedServerId });
 }
 
+/**
+ * A server is being breached (CR 7.3.1): from the breach's first step to its
+ * last, an encounter an access forces included (Ganked!). The timing
+ * structure is "breach" only while the breach's own steps run.
+ */
+export function serverBeingBreached(state: GameState): boolean {
+  const run = state.run;
+  if (!run) return false;
+  return state.timing.structure === "breach" || run.breaching === true;
+}
+
 /** The breach under way is complete (CR 7.3.1, appendix 11.5_7). */
 export function completeBreach(state: GameState): void {
   if (state.run) state.run.breaching = false;

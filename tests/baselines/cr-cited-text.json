@@ -444,6 +444,7 @@
     "7.3": "Breaching Servers",
     "7.3.1": "Breaching a server is the process of the Runner accessing a particular set of cards associated with that server. Most accesses occur during a breach. Step 6.9.5b of a run calls for the Runner to breach the attacked server, but card abilities can also directly instruct the Runner to breach a server.",
     "7.3.1a": "After the Runner accesses a card during a breach, that object remains visible to the Runner for the remainder of the breach.",
+    "7.3.2": "When the Runner breaches Archives, all the facedown cards in the Corp's discard pile are turned faceup before the Runner accesses any cards.",
     "7.3.2a": "If a card is added to Archives facedown after this step, that card remains facedown for the remainder of the breach, even after it is accessed. The Runner can only look at a facedown card in Archives once they have accessed it.",
     "7.3.4": "During a breach, the Runner is presented with the current candidates. They choose 1 of those cards and access it. This process repeats until there are no longer any candidates.",
     "7.3.4a": "When presented with candidates during a breach of HQ, the Runner chooses either a specific candidate that is not in the Corp's hand or to access a random candidate from among the ones in the Corp's hand. A card randomly chosen this way is treated as though the Runner had chosen it.",
