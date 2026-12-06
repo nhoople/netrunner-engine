@@ -317,15 +317,19 @@ function playerView(
 /**
  * The run as a view carries it: the access notes keep only the card and the
  * zone, since how often a card moved is not for a seat to count (CR 10.2.2a).
- * The engine's own notes that outlast an access (the objects accessed this
- * run, for Hudson 1.0; the card Neutralize All Threats revealed) are left
- * out: they would link a card a seat saw to the new object it became
- * (CR 1.12.1).
+ * The engine's own notes on the cards accessed (the objects accessed this
+ * run, for Hudson 1.0; the card Neutralize All Threats revealed; the card
+ * Edward Kim, Credit Crash or By Any Means will trash) are left out: they
+ * would tell a seat what kind of card is accessed in R&D (CR 7.1.2), or
+ * link a card a seat saw to the new object it became (CR 1.12.1).
  */
 function publicRun(run: NonNullable<GameState["run"]>): PublicRunState {
   const {
     accessedObjectsThisRun: _objects,
     neutralizeAllThreatsCardId: _nat,
+    firstOperationFreeCardId: _kim,
+    trashFirstNonAgendaCardId: _crash,
+    byAnyMeansCardId: _bam,
     ...rest
   } = run;
   const copy = structuredClone(rest);

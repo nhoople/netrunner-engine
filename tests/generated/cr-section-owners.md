@@ -44,7 +44,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.9 | Counters and Tokens | area 12 |  | 8 | 5 | 1 |
 | 1.10 | Credits | area 15 |  | 37 | 31 | 14 |
 | 1.11 | Clicks | area 11 |  | 31 | 7 | 4 |
-| 1.12 | Objects | area 2 |  | 58 | 53 | 22 |
+| 1.12 | Objects | area 2 |  | 58 | 54 | 22 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 109 | 66 | 19 |
 | 1.14 | Ownership and Control | area 11 |  | 102 | 65 | 25 |
 | 1.15 | Targets | area 11 |  | 70 | 52 | 24 |
@@ -107,7 +107,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 57 | 36 | 17 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 33 | 17 |
 | 6.9 | Steps of a Run | area 14 |  | 143 | 288 | 65 |
-| 7.1 | Accessing Cards | area 8 |  | 149 | 84 | 23 |
+| 7.1 | Accessing Cards | area 8 |  | 151 | 85 | 23 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 16 | 9 |
 | 7.3 | Breaching Servers | area 8 |  | 140 | 85 | 27 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 56 | 13 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 39 | 13 |
 | 9.12 | Other Rules and Terminology | standardization |  | 178 | 188 | 74 |
 | 10.1 | General | reference |  | 20 | 17 | 10 |
-| 10.2 | Information | area 4 |  | 236 | 341 | 58 |
+| 10.2 | Information | area 4 |  | 236 | 342 | 58 |
 | 10.3 | Checkpoints | fidelity |  | 254 | 178 | 35 |
 | 10.4 | Damage | area 9 |  | 33 | 17 | 10 |
 | 10.5 | Tags | area 15 |  | 20 | 2 | 2 |

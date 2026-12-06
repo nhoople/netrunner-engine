@@ -187,8 +187,14 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         if (s.run) {
           s.run.accessingCardId = null;
-          // Neutralize All Threats' "must trash" was for this access.
+          // Neutralize All Threats' "must trash" was for this access, and so
+          // were the trashes Edward Kim, Credit Crash and By Any Means wait
+          // to make at mid-access: an access that ended first makes none
+          // (CR 7.1.7).
           s.run.neutralizeAllThreatsCardId = undefined;
+          s.run.firstOperationFreeCardId = undefined;
+          s.run.trashFirstNonAgendaCardId = undefined;
+          s.run.byAnyMeansCardId = undefined;
         }
         log(s, `Access complete (CR 7.2.4 / appendix 11.6_4).`);
       },
