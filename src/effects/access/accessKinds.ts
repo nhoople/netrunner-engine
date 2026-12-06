@@ -34,7 +34,10 @@ import { serverLabel } from "../install/corpAbilityInstall.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { GameState } from "../../state/types/game.js";
 import { breachAlreadyReplaced } from "../../state/access/breachAlreadyReplaced.js";
-import { armNestedBreachIfPending } from "../../state/access/access.js";
+import {
+  armNestedBreachIfPending,
+  breachServerNow,
+} from "../../state/access/access.js";
 import { shuffleInPlace, random } from "../../state/rng.js";
 import { fireOnAgendaAccessedOrScored } from "../../state/triggers/miscConditionalHooks.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
@@ -246,6 +249,25 @@ export function applyAccessKinds(
         // does what it can (CR 1.2.2, 7.1.5b).
         log(state, `${done.error} (CR ${done.cites[0]?.number ?? ""}).`);
       }
+      return { ok: true };
+    }
+
+    case "corp_choose_hq_access": {
+      const run = state.run;
+      if (!run) return { ok: true };
+      if (action.cardId === undefined) {
+        // "You choose which cards the Runner accesses from HQ for the
+        // remainder of this run" (CR 7.3.4b).
+        run.corpChoosesHqAccess = true;
+        log(
+          state,
+          `${source?.title ?? sourceId} — the Corp chooses which cards the Runner accesses from HQ this run (CR ${CR.corpChoosesHqAccess.number}).`,
+        );
+        return { ok: true };
+      }
+      // The Corp's pick for the access the Runner chose from HQ, treated as
+      // the Runner's choice; the breach takes it from here (`accessActions`).
+      run.corpChosenHqCardId = action.cardId;
       return { ok: true };
     }
 
@@ -525,37 +547,6 @@ export function applyAccessKinds(
       return { ok: true };
     }
 
-    case "begin_replace_breach_hq_hand_only": {
-      if (!state.run) {
-        log(
-          state,
-          `${source.title} — breach HQ (hand only) deferred until a run begins.`,
-        );
-        state.turn.pendingRaymondFlintHandOnlyHqBreach = true;
-        return { ok: true };
-      }
-      if (state.run.breaching || state.run.breached) {
-        state.run.queuedBreachesAfterCurrent = [
-          ...(state.run.queuedBreachesAfterCurrent ?? []),
-          { server: "hq", cannotAccessRoot: true },
-        ];
-        log(
-          state,
-          `${source.title} — HQ breach waits until the current breach ends (CR ${CR.consecutiveBreaches.number}).`,
-        );
-        return { ok: true };
-      }
-      setBreachedServer(state, "hq");
-      reopenBreachUnlessAccessForbidden(state);
-      state.run.accessCandidates = [...state.corp.hand];
-      state.run.randomAccessLimit =
-        state.run.accessCandidates.length > 0 ? 1 : 0;
-      state.run.accessCandidatesPreset = true;
-      state.run.forbiddenAccessCardIds = [...(state.servers.hq?.root ?? [])];
-      log(state, `${source.title} — breach HQ (hand only; root inaccessible).`);
-      return { ok: true };
-    }
-
     case "cap_run_access_remaining": {
       if (!state.run) return { ok: true };
       const max = action.max;
@@ -788,14 +779,11 @@ export function applyAccessKinds(
       return { ok: true };
     }
     case "breach_archives": {
-      if (!state.run) {
-        log(state, `Hades Shard — breach Archives outside a run (stub).`);
-        return { ok: true };
-      }
-      setBreachedServer(state, "archives");
-      state.run.cannotAccessRoot = true;
-      state.run.accessCandidatesPreset = false;
-      log(state, `Hades Shard — breach Archives (no root access).`);
+      // Hades Shard: "Breach Archives. You cannot access cards in the root
+      // of Archives during this breach." A breach of its own: during a run
+      // the attacked server does not change (CR 7.3.1).
+      breachServerNow(state, sourceId, "archives", { cannotAccessRoot: true });
+      log(state, `${source.title} — breach Archives (no root access).`);
       return { ok: true };
     }
     case "may_breach_instead_keyhole": {
@@ -1186,29 +1174,21 @@ export function applyAccessKinds(
     }
 
     case "access_n": {
+      // Counter Surveillance: "instead of breaching ... access that many
+      // cards in and/or in the root of the attacked server". The run goes
+      // on to access with that fixed total, by the breach's procedure but
+      // not breaching (CR 7.1.10).
       const amount = action.amount ?? 0;
       if (amount <= 0 || !state.run) {
         log(state, `Counter Surveillance — access 0.`);
         return { ok: true };
       }
-      state.run.bonusAccess = Math.max(0, amount - 1);
+      state.run.accessTotal = amount;
       reopenBreachUnlessAccessForbidden(state);
       log(
         state,
-        `Counter Surveillance — access ${amount} in/at attacked server.`,
+        `Counter Surveillance — access ${amount} in or in the root of ${state.run.attackedServerId}.`,
       );
-      // Re-arm breach via clearing skipBreach; host will breach normally with bonus.
-      // For exact X access, set bonus so HQ/RD base+bonus ≈ amount.
-      if (state.run.attackedServerId === "archives") {
-        state.run.bonusAccess = amount;
-      } else {
-        // HQ/RD base access is 1; bonusAccess adds (amount - 1).
-        state.run.bonusAccess = Math.max(0, amount - 1);
-      }
-      state.pendingStandaloneBreach = {
-        sourceId,
-        serverId: state.run.attackedServerId,
-      };
       return { ok: true };
     }
     case "breach_instead_singularity_trash_root": {

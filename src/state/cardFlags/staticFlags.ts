@@ -2,6 +2,7 @@
  * Static declarations the loader copies onto a card. Each function runs at
  * the moment that declaration names.
  */
+import { rootServerOf } from "../hostingAndTrash/host.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -365,8 +366,8 @@ export function remoteRootAccessTax(
   state: GameState,
   card: CardInstance,
 ): number {
-  if (!card.zone.includes(":root")) return 0;
-  const serverId = card.zone.split(":")[1];
+  // A card installed onto a root card is in that root (CR 4.1.7c, 4.6.6k).
+  const serverId = rootServerOf(state, card.id);
   if (
     !serverId ||
     serverId === "hq" ||

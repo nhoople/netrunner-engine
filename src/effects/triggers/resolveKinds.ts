@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is resolve.
  * The effect switch in eval.ts dispatches here.
  */
+import type { GameState } from "../../state/types/game.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -10,6 +11,7 @@ import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerC
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { stealAgenda } from "../../state/turnAndActions/scoring.js";
+import { noteRunnerClickSpend } from "../../state/turnAndActions/clickHooks.js";
 import { enterSetAside } from "../../state/zones.js";
 import {
   applyPatron,
@@ -316,7 +318,6 @@ export function applyResolveKinds(
 
     case "resolve_deep_dive": {
       const setAsideN = Math.max(0, action.setAside ?? 8);
-      const initial = Math.max(1, action.initialAccess ?? 1);
       const aside: string[] = [];
       for (let i = 0; i < setAsideN && state.corp.deck.length > 0; i++) {
         aside.push(state.corp.deck.shift()!);
@@ -331,49 +332,63 @@ export function applyResolveKinds(
         state,
         `${source.title} — set aside top ${aside.length} of R&D faceup.`,
       );
-      // Access 1, then may spend clicks for more (auto: spend available clicks).
-      let accesses = Math.min(initial, aside.length);
-      const extraClicks = Math.max(0, state.runner.clicks);
-      const more = Math.min(extraClicks, Math.max(0, aside.length - accesses));
-      if (more > 0) {
-        state.runner.clicks -= more;
-        accesses += more;
-        log(
-          state,
-          `${source.title} — spend ${more} [click] for ${more} additional access(es).`,
-        );
-      }
-      const accessed = aside.slice(0, accesses);
-      const remainder = aside.slice(accesses);
-      for (const id of accessed) {
-        const card = state.cards[id]!;
-        log(state, `${source.title} — access ${card.title} from set-aside.`);
-        if (card.type === "agenda") {
-          stealAgenda(state, id);
+      // "Access 1 of those cards": the Runner chooses which (CR 1.2.1).
+      offerDeepDivePick(state, sourceId, false);
+      return { ok: true };
+    }
+
+    case "access_set_aside_pick": {
+      if (action.cardId === undefined) {
+        // "You may spend [click] to access another 1 of those cards": one
+        // chance, one click, whatever clicks remain (Deep Dive ruling 1).
+        if (state.runner.clicks < 1) {
+          shuffleDeepDiveBack(state, source.title);
+          return { ok: true };
         }
+        state.runner.clicks -= 1;
+        noteRunnerClickSpend(state);
+        log(state, `${source.title} — spend [click] to access another card.`);
+        // "Another 1 of those cards": not the one already accessed.
+        offerDeepDivePick(state, sourceId, true, action.accessedCardId);
+        return { ok: true };
       }
-      // Shuffle remainder + any still in corpSetAside back into R&D.
-      const back = [
-        ...remainder,
-        ...(state.corp.corpSetAside ?? []).filter(
-          (id) => !accessed.includes(id) && !remainder.includes(id),
-        ),
-      ];
-      // Also remove stolen agendas from set-aside tracking.
-      const toShuffle = back.filter(
+      const card = state.cards[action.cardId];
+      if (card?.zone === "corp:set-aside") {
+        log(state, `${source.title} — access ${card.title} from set-aside.`);
+        if (card.type === "agenda") stealAgenda(state, card.id);
+      }
+      const left = (state.corp.corpSetAside ?? []).filter(
         (id) => state.cards[id]?.zone === "corp:set-aside",
       );
-      for (const id of toShuffle) {
-        state.corp.deck.push(id);
-        state.cards[id].zone = "corp:rd";
-        state.cards[id].faceup = false;
+      if (!action.second && state.runner.clicks >= 1 && left.length > 0) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "runner",
+          options: [
+            {
+              id: "deep-dive-spend-click",
+              label: "Spend [click] to access another card",
+              effect: fx.do({
+                kind: "access_set_aside_pick",
+                second: true,
+                accessedCardId: action.cardId,
+              }),
+            },
+            {
+              id: "deep-dive-done",
+              label: "Do not access another card",
+              effect: fx.do({ kind: "shuffle_set_aside_into_rd" }),
+            },
+          ],
+        });
+        return { ok: true };
       }
-      shuffleInPlace(state, state.corp.deck);
-      state.corp.corpSetAside = [];
-      log(
-        state,
-        `${source.title} — shuffle ${toShuffle.length} set-aside card(s) into R&D.`,
-      );
+      shuffleDeepDiveBack(state, source.title);
+      return { ok: true };
+    }
+
+    case "shuffle_set_aside_into_rd": {
+      shuffleDeepDiveBack(state, source.title);
       return { ok: true };
     }
 
@@ -762,4 +777,44 @@ export function applyResolveKinds(
     default:
       return null;
   }
+}
+
+/** Deep Dive: the Runner picks a set-aside card to access. */
+function offerDeepDivePick(
+  state: GameState,
+  sourceId: string,
+  second: boolean,
+  accessedCardId?: string,
+): void {
+  const aside = (state.corp.corpSetAside ?? []).filter(
+    (id) => state.cards[id]?.zone === "corp:set-aside" && id !== accessedCardId,
+  );
+  if (aside.length === 0) {
+    shuffleDeepDiveBack(state, state.cards[sourceId]?.title ?? "Deep Dive");
+    return;
+  }
+  openPendingChoose(state, {
+    sourceId,
+    chooser: "runner",
+    options: aside.map((id) => ({
+      id: `deep-dive-access:${id}`,
+      label: `Access ${state.cards[id]!.title}`,
+      effect: fx.do({ kind: "access_set_aside_pick", cardId: id, second }),
+    })),
+  });
+}
+
+/** Deep Dive: "the Corp shuffles the set-aside cards into R&D". */
+function shuffleDeepDiveBack(state: GameState, title: string): void {
+  const back = (state.corp.corpSetAside ?? []).filter(
+    (id) => state.cards[id]?.zone === "corp:set-aside",
+  );
+  for (const id of back) {
+    state.corp.deck.push(id);
+    state.cards[id]!.zone = "corp:rd";
+    state.cards[id]!.faceup = false;
+  }
+  shuffleInPlace(state, state.corp.deck);
+  state.corp.corpSetAside = [];
+  log(state, `${title} — shuffle ${back.length} set-aside card(s) into R&D.`);
 }

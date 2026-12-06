@@ -1291,8 +1291,6 @@ export interface TurnBookkeeping {
   forbidBreakIceSubtypesUntilCorpTurnEnd?: string[];
   /** Leverage: Runner prevents all damage until next turn begins. */
   leveragePreventRunnerDamage?: boolean;
-  /** Raymond Flint: apply HQ hand-only breach when next run starts. */
-  pendingRaymondFlintHandOnlyHqBreach?: boolean;
   /** Aniccam: first event-trash ability already marked this turn. */
   firstEventTrashedUsedThisTurn: boolean;
   /**

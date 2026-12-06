@@ -617,6 +617,8 @@ describe("follow-ups from cr-checker on RF-1", () => {
       accessingCardId: null,
       skipBreach: true,
       skipBreachFromRunStart: true,
+      // The breach would begin now (CR 6.7.4c).
+      breachInsteadDecidingNow: true,
     };
     const r = evalEffect(
       { state: s, sourceId: "as-1" },

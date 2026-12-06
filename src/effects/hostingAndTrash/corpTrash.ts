@@ -2,6 +2,7 @@
  * The hooks that fire when a Corp card is trashed to Archives. The trash
  * itself is `trashCard` in `src/state/hostingAndTrash/trash.ts`.
  */
+import { addCandidateDuringBreach } from "../../state/access/access.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { isCardActive } from "../../state/continuous/active.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -239,7 +240,7 @@ export function noteCorpCardTrashedToArchives(
     state.run?.attackedServerId === "archives" &&
     !state.run.accessCandidates.includes(cardId)
   ) {
-    state.run.accessCandidates.push(cardId);
+    addCandidateDuringBreach(state, cardId);
     log(
       state,
       `${card.title} enters Archives as a new object and is a candidate (CR ${CR.candidatesLeavingServer.number}).`,

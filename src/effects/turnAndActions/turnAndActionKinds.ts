@@ -36,6 +36,7 @@ import { markAbilityUsed } from "../../state/turnAndActions/turn.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { random } from "../../state/rng.js";
 import type { GameState } from "../../state/types/game.js";
+import { noteRunnerClickSpend } from "../../state/turnAndActions/clickHooks.js";
 
 /** Jeeves: first time spend ≥N clicks on same paid ability each turn → gain click. */
 export function fireSiAfterPaidAbilityClicks(
@@ -661,6 +662,10 @@ export function applyTurnAndActionKinds(
         state,
         `${title} — spend 1 [click] (additional cost, CR ${CR.spendClicks.number}).`,
       );
+      // A click spent on a cost is spent like any other: Seidr Laboratories'
+      // "the first time each turn the Runner spends [click] during a run"
+      // and Heinlein Grid see it (CR 7.4.7a.ex2).
+      if (action.side === "runner") noteRunnerClickSpend(state);
       return { ok: true };
     }
     case "lose_tempus_clicks": {

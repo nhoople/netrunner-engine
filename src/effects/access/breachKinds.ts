@@ -4,6 +4,7 @@ import type { ServerId } from "../../state/types/servers.js";
  * The effect switch in eval.ts dispatches here.
  */
 import { breachAlreadyReplaced } from "../../state/access/breachAlreadyReplaced.js";
+import { breachServerNow } from "../../state/access/access.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -159,6 +160,16 @@ export function applyBreachKinds(
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
       if (!state.run || state.run.attackedServerId !== "hq") {
         log(state, `Account Siphon — not a successful HQ run.`);
+        return { ok: true };
+      }
+      // The Runner decides whether to breach at the time the breach would
+      // begin, after the success window's other abilities (CR 6.7.4c).
+      if (!state.run.breachInsteadDecidingNow) {
+        state.run.breachInsteadDecisionFrom = sourceId;
+        log(
+          state,
+          `Account Siphon — the Runner decides when the breach would begin (CR ${CR.ifSuccessfulOptionalInstead.number}).`,
+        );
         return { ok: true };
       }
       const maxLose = Math.min(5, state.corp.credits);
@@ -384,9 +395,14 @@ export function applyBreachKinds(
     }
 
     case "breach_hq_no_root": {
-      return applyPrimitive(ctx, {
-        kind: "begin_replace_breach_hq_hand_only",
-      });
+      // Raymond Flint: "breach HQ. You cannot access cards in the root of
+      // HQ during this breach." A normal breach of HQ: the Runner chooses
+      // the random card from HQ as often as its limit allows (CR 7.3.4a,
+      // 7.3.5b), and during a run the attacked server does not change
+      // (CR 7.3.1).
+      breachServerNow(state, sourceId, "hq", { cannotAccessRoot: true });
+      log(state, `${source.title} — breach HQ (no root access).`);
+      return { ok: true };
     }
     default:
       return null;

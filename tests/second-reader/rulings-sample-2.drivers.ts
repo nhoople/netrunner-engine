@@ -1131,12 +1131,18 @@ export const drivers: Record<string, Driver> = {
     for (const server of CENTRALS) s = go(run(s, server), idle);
     r.snap("runs", s);
     const before = s.runner.clicks;
+    // The Runner picks a set-aside card, spends a click for another and
+    // picks again; any further offer would be the case's third card.
     s = go(raw(s, { type: "play_event", cardId: dive! }), idle, [
       "accept",
       "decline",
+      "deep-dive-access",
+      "deep-dive-spend-click",
+      "deep-dive-access",
+      "deep-dive-spend-click",
     ]);
-    // The engine asks nothing and spends the clicks itself: one to play the
-    // event, the rest for more accesses. Two or more is the case's third card.
+    // One click to play the event, one for the second access. Two or more
+    // extra is the case's third card.
     const extra = before - 1 - s.runner.clicks;
     debug("dive:", before, s.runner.clicks, extra);
     r.fact("legal(third)", extra >= 2, "third");

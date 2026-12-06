@@ -1971,6 +1971,15 @@ describe("midnight-sun", () => {
           fx.deepDiveResolve(8, 1),
         );
         expect(r.ok).toBe(true);
+        // The Runner picks the set-aside card to access (CR 1.2.1).
+        expect(s.pendingChoice?.options.map((o) => o.id)).toContain(
+          "deep-dive-access:ag-1",
+        );
+        s.pendingChoice = null;
+        evalEffect(
+          { state: s, sourceId: "dd-1" },
+          fx.do({ kind: "access_set_aside_pick", cardId: "ag-1" }),
+        );
         expect(s.runner.scoreArea).toContain("ag-1");
         expect(agendaPointsFor(s, "runner")).toBeGreaterThanOrEqual(1);
         expect(s.corp.deck.sort()).toEqual(["f-1", "f-2"].sort());

@@ -1,4 +1,4 @@
-import { withCorpCardsInstalledOnThem } from "../hostingAndTrash/host.js";
+import { cardsInRoot } from "../hostingAndTrash/host.js";
 import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Central / remote breach access candidate building (CR 7.3–7.4). */
@@ -22,6 +22,7 @@ import { setBreachedServer } from "../uninstallAndPosition/runPosition.js";
 import {
   HQ_RANDOM_CANDIDATE,
   eligibleForRandomAccess,
+  noteCandidateAdded,
   pruneDepartedCandidates,
 } from "./candidateZones.js";
 import { beginBreach } from "../run/run.js";
@@ -267,17 +268,14 @@ function staticBreachAccessBonuses(
       if (n > 0) out.manuel += n;
     }
   }
-  const server = state.servers[serverId];
-  const sources = [...state.runner.installed, ...(server?.root ?? [])];
+  // Root upgrades, a card installed onto a root card included (CR 4.1.7c).
+  const inRoot = cardsInRoot(state, serverId);
+  const sources = [...state.runner.installed, ...inRoot];
   for (const rid of sources) {
     if (abilitiesSuppressed(state, rid)) continue;
     const card = state.cards[rid];
     // Corp root upgrades must be rezzed (or persistent) to contribute.
-    if (
-      (server?.root ?? []).includes(rid) &&
-      !card?.rezzed &&
-      !card?.persistent
-    ) {
+    if (inRoot.includes(rid) && !card?.rezzed && !card?.persistent) {
       continue;
     }
     const n =
@@ -503,27 +501,25 @@ export function beginBreachAccess(state: GameState): void {
   pruneDepartedCandidates(state);
 }
 
-/**
- * The cards in a server's root (CR 7.4.1a): those installed there, and the
- * Corp cards installed onto them, which share their host's location
- * (CR 1.13.12, 8.5.1a), such as an asset on Full Immersion RecStudio or
- * Director Haas on Worlds Plaza on Full Immersion RecStudio.
- */
-function rootCandidates(state: GameState, root: readonly string[]): string[] {
-  return withCorpCardsInstalledOnThem(state, root);
-}
-
 function buildBreachCandidates(state: GameState): void {
   const run = state.run;
   if (!run) return;
   const serverId = run.attackedServerId;
   const server = state.servers[serverId];
-  beginBreach(state);
-  run.breached = true;
+  // Counter Surveillance's accesses are "instead of breaching": they follow
+  // the breach's procedure, but the server is not breached (CR 7.1.10).
+  // Read once: a fixed total belongs to this procedure only.
+  const fixedTotal = run.accessTotal;
+  delete run.accessTotal;
+  if (fixedTotal === undefined) {
+    beginBreach(state);
+    run.breached = true;
+  }
   run.accessingCardId = null;
   run.randomAccessLimitZoneOnly = false;
   // Each breach notes its own candidates' zones (CR 7.4.5).
   run.accessCandidateZones = [];
+  delete run.accessTotalLeft;
 
   if (run.accessCandidatesPreset) {
     run.accessCandidatesPreset = false;
@@ -531,6 +527,11 @@ function buildBreachCandidates(state: GameState): void {
       state,
       `Breach begins with ${run.accessCandidates.length} preset candidate(s) (access up to ${run.randomAccessLimit ?? "all"}).`,
     );
+    return;
+  }
+
+  if (fixedTotal !== undefined) {
+    buildFixedTotalCandidates(state, fixedTotal);
     return;
   }
 
@@ -627,9 +628,10 @@ function buildBreachCandidates(state: GameState): void {
   }
 
   if (server.kind === "remote") {
-    run.accessCandidates = rootCandidates(state, server.root);
+    run.accessCandidates = cardsInRoot(state, serverId);
     run.randomAccessLimit = run.accessCandidates.length;
     applyRunAccessRestrictions(state);
+    run.randomAccessLimit = fewerThanCandidates(state, run.randomAccessLimit);
     log(
       state,
       `Breach begins on ${serverId} with ${run.accessCandidates.length} candidate(s) (CR ${CR.breach.number}, ${CR.remoteCandidates.number}).`,
@@ -638,13 +640,12 @@ function buildBreachCandidates(state: GameState): void {
   }
 
   // Centrals
-  const upgrades = run.cannotAccessRoot
-    ? []
-    : rootCandidates(state, server.root);
-  if (run.cannotAccessRoot && server.root.length > 0) {
+  const upgrades = run.cannotAccessRoot ? [] : cardsInRoot(state, serverId);
+  const inRoot = cardsInRoot(state, serverId);
+  if (run.cannotAccessRoot && inRoot.length > 0) {
     log(
       state,
-      `Breach ${serverId} — cannot access ${server.root.length} root card(s).`,
+      `Breach ${serverId} — cannot access ${inRoot.length} root card(s).`,
     );
   }
   if (serverId === "archives") {
@@ -670,7 +671,7 @@ function buildBreachCandidates(state: GameState): void {
     // No limit: the random access limit is for HQ and R&D only (CR 7.3.5),
     // so every card in Archives is accessed, including a card that enters
     // the discard pile during the breach (CR 7.4.1d, 7.4.6d).
-    run.randomAccessLimit = null;
+    run.randomAccessLimit = fewerThanCandidates(state, null);
     log(
       state,
       `Breach Archives: ${run.accessCandidates.length} candidate(s) (CR ${CR.archivesAccess.number}, ${CR.breachArchivesFaceup.number}).`,
@@ -743,7 +744,7 @@ function buildBreachCandidates(state: GameState): void {
         }
       }
     }
-    run.randomAccessLimit = limit;
+    run.randomAccessLimit = lessRunReduction(state, limit);
     refreshHqHandCandidate(state);
     log(
       state,
@@ -773,7 +774,7 @@ function buildBreachCandidates(state: GameState): void {
       );
     }
     remaining += run.bonusAccess ?? 0;
-    run.randomAccessLimit = remaining;
+    run.randomAccessLimit = lessRunReduction(state, remaining);
     refreshRdDeckCandidate(state);
     log(
       state,
@@ -783,9 +784,103 @@ function buildBreachCandidates(state: GameState): void {
     return;
   }
 
-  run.accessCandidates = [...server.root];
+  run.accessCandidates = cardsInRoot(state, serverId);
   run.randomAccessLimit = run.accessCandidates.length;
   applyRunAccessRestrictions(state);
+}
+
+/**
+ * Counter Surveillance: the Runner accesses `total` cards in and/or in the
+ * root of the attacked server, by the breach's procedure except that HQ
+ * and R&D have no random access limit and the procedure ends once `total`
+ * cards have been chosen, root cards included (CR 7.1.10). No "access
+ * additional cards" ability changes it. Cards in HQ and R&D are still
+ * chosen at random and from the top (CR 7.3.4a, 7.4.7a).
+ */
+function buildFixedTotalCandidates(state: GameState, total: number): void {
+  const run = state.run!;
+  const serverId = run.attackedServerId;
+  const root = run.cannotAccessRoot ? [] : cardsInRoot(state, serverId);
+  run.accessTotalLeft = total;
+  run.randomAccessLimit = total;
+  if (serverId === "hq") {
+    run.accessCandidates = [...root];
+    run.randomAccessLimitZoneOnly = true;
+    refreshHqHandCandidate(state);
+  } else if (serverId === "rd") {
+    run.accessCandidates = [...root];
+    run.randomAccessLimitZoneOnly = true;
+    refreshRdDeckCandidate(state);
+  } else if (serverId === "archives") {
+    run.accessCandidates = [...state.corp.discardPile, ...root];
+    for (const id of state.corp.discardPile) state.cards[id]!.faceup = true;
+  } else {
+    run.accessCandidates = root;
+  }
+  applyRunAccessRestrictions(state);
+  log(
+    state,
+    `Access ${total} card(s) in or in the root of ${serverId}, not a breach (CR ${CR.accessWithoutBreach.number}).`,
+  );
+}
+
+/**
+ * SYNC BRE on a remote server or Archives, which have no random access
+ * limit: the breach accesses that many fewer cards than it has candidates
+ * as it begins, not below 0 (CR 7.3.5b by analogy). A card that becomes a
+ * candidate later adds one access, as it does on any such breach (CR 7.4.6).
+ * `limit` is the breach's limit so far: the candidate count, or null for
+ * every card.
+ */
+function fewerThanCandidates(
+  state: GameState,
+  limit: number | null,
+): number | null {
+  const run = state.run!;
+  const fewer = run.breachAccessReduction ?? 0;
+  if (fewer <= 0) return limit;
+  const count = Math.min(limit ?? Infinity, run.accessCandidates.length);
+  const reduced = Math.max(0, count - fewer);
+  log(
+    state,
+    `SYNC BRE — access ${fewer} fewer card(s): ${reduced} of ${run.accessCandidates.length} candidate(s) (CR ${CR.randomAccessLimit.number}).`,
+  );
+  return reduced;
+}
+
+/**
+ * A card that enters the breached server during the breach becomes a
+ * candidate (CR 7.4.6): a card trashed into Archives during its breach
+ * (7.4.6d). Where the breach counts its accesses against its candidates
+ * (a remote, or Archives under SYNC BRE), it adds one access.
+ */
+export function addCandidateDuringBreach(
+  state: GameState,
+  cardId: string,
+): void {
+  const run = state.run;
+  if (!run || run.accessCandidates.includes(cardId)) return;
+  noteCandidateAdded(state, cardId);
+  if (run.randomAccessLimit !== null && !run.randomAccessLimitZoneOnly) {
+    run.randomAccessLimit += 1;
+  }
+}
+
+/**
+ * SYNC BRE: "access 1 fewer card" on each breach for the rest of the run.
+ * During a breach of HQ or R&D that lowers the random access limit, set
+ * with every other change at the beginning of the breach (CR 7.3.5,
+ * 7.3.5b by analogy); it does not go below 0.
+ */
+function lessRunReduction(state: GameState, limit: number): number {
+  const fewer = state.run?.breachAccessReduction ?? 0;
+  if (fewer <= 0) return limit;
+  const reduced = Math.max(0, limit - fewer);
+  log(
+    state,
+    `SYNC BRE — access ${fewer} fewer card(s): random access limit ${limit} → ${reduced} (CR ${CR.randomAccessLimit.number}).`,
+  );
+  return reduced;
 }
 
 /**
@@ -803,6 +898,9 @@ export function spendAccessLimitOnChoice(
   if (!run || run.randomAccessLimit === null) return;
   const zone =
     run.attackedServerId === "hq" ? state.corp.hand : state.corp.deck;
+  if (run.accessTotalLeft !== undefined) {
+    run.accessTotalLeft = Math.max(0, run.accessTotalLeft - 1);
+  }
   if (run.randomAccessLimitZoneOnly && !zone.includes(cardId)) {
     return;
   }
@@ -819,7 +917,12 @@ export function spendAccessLimitOnChoice(
  */
 export function accessLimitEndsBreach(state: GameState): boolean {
   const run = state.run;
-  if (!run || run.randomAccessLimit === null) return false;
+  if (!run) return false;
+  // A fixed total counts every card chosen (Counter Surveillance).
+  if (run.accessTotalLeft !== undefined && run.accessTotalLeft <= 0) {
+    return true;
+  }
+  if (run.randomAccessLimit === null) return false;
   return run.randomAccessLimit <= 0 && !run.randomAccessLimitZoneOnly;
 }
 
@@ -874,15 +977,69 @@ export function isCentral(serverId: ServerId): boolean {
   return serverId === "hq" || serverId === "rd" || serverId === "archives";
 }
 
+/** A server is being breached now (CR 7.3.1): the breach's timing steps. */
+function breachInProgress(state: GameState): boolean {
+  return (
+    state.run !== null &&
+    (state.timingKey.startsWith("breach.") ||
+      state.timingKey.startsWith("access."))
+  );
+}
+
 /**
- * Shiro-class: arm a mid-encounter nested breach (CR 7.3). Caller must
- * `enterStep(state, "breach.begin")` then autoWalk; breach.complete resumes
- * the suspended ice encounter. Returns true when armed.
+ * An ability tells the Runner to breach `server` now (CR 7.3.1): Hades
+ * Shard, Raymond Flint, Shiro, Kitsune. During a run it is a breach of its
+ * own: the attacked server does not change, and the run goes on afterwards
+ * (from the encounter, or the step it was at). While a breach is in
+ * progress it waits until that breach ends (CR 7.3.8). With no run it
+ * starts a breach on its own. During a run the breach is left pending; the
+ * caller enters `breach.begin` when `armNestedBreachIfPending` arms it.
+ */
+export function breachServerNow(
+  state: GameState,
+  sourceId: string,
+  server: ServerId,
+  opts: { cannotAccessRoot?: boolean } = {},
+): void {
+  const run = state.run;
+  const cannotAccessRoot = opts.cannotAccessRoot ?? false;
+  if (!run) {
+    state.pendingStandaloneBreach = {
+      sourceId,
+      serverId: server,
+      ...(cannotAccessRoot ? { cannotAccessRoot: true } : {}),
+    };
+    return;
+  }
+  if (breachInProgress(state) || run.isPostRunBreach) {
+    run.queuedBreachesAfterCurrent = [
+      ...(run.queuedBreachesAfterCurrent ?? []),
+      { server, cannotAccessRoot },
+    ];
+    log(
+      state,
+      `${state.cards[sourceId]?.title ?? sourceId} — the breach of ${server} waits until the current breach ends (CR ${CR.consecutiveBreaches.number}).`,
+    );
+    return;
+  }
+  run.pendingNestedBreach = {
+    server,
+    cannotAccessRoot,
+    ...(run.encounter ? { resumeIceId: run.encounter.iceId } : {}),
+  };
+}
+
+/**
+ * Arm the breach `breachServerNow` left pending (CR 7.3.1), once nothing
+ * waits for a player. Caller must `enterStep(state, "breach.begin")` then
+ * autoWalk; breach.complete resumes the suspended ice encounter or the step
+ * the run was at. Returns true when armed.
  */
 export function armNestedBreachIfPending(state: GameState): boolean {
   const run = state.run;
   const pending = run?.pendingNestedBreach;
   if (!run || !pending) return false;
+  if (breachInProgress(state)) return false;
   if (
     state.pendingChoice ||
     state.pendingDamage ||
@@ -895,12 +1052,17 @@ export function armNestedBreachIfPending(state: GameState): boolean {
     return false;
   }
   run.pendingNestedBreach = undefined;
-  if (run.encounter) {
-    run.suspendedEncounter = structuredClone(run.encounter);
+  if (pending.resumeIceId) {
+    if (run.encounter) {
+      run.suspendedEncounter = structuredClone(run.encounter);
+    }
+    run.resumeEncounterIceId = pending.resumeIceId;
+    run.nestedBreachFromEncounter = true;
+  } else {
+    // The run goes on from where it was when the breach completes.
+    run.resumeTimingKeyAfterBreach = state.timingKey;
   }
-  run.resumeEncounterIceId = pending.resumeIceId;
   run.attackedServerIdBeforeNestedBreach = run.attackedServerId;
-  run.nestedBreachFromEncounter = true;
   setBreachedServer(state, pending.server);
   run.cannotAccessRoot = pending.cannotAccessRoot ?? false;
   run.accessCandidates = [];
@@ -916,8 +1078,8 @@ export function armNestedBreachIfPending(state: GameState): boolean {
   }
   run.breachStoleOrTrashed = false;
   run.breached = false;
-  // A new breach inside the encounter (CR 7.3.1); the run stays in the
-  // Encounter Ice Phase, and the breach begins at breach.begin.
+  // A new breach inside the run (CR 7.3.1); the run stays in its phase, and
+  // the breach begins at breach.begin.
   run.breaching = false;
   run.encounter = null;
   log(

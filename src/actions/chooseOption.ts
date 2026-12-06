@@ -36,6 +36,7 @@ import {
   advanceRunUntilStop,
   finishRunReturnToAction,
   startPendingRun,
+  startPendingStandaloneBreach,
   resolveJackOutCostChoice,
   startRun,
 } from "./run.js";
@@ -63,6 +64,7 @@ import {
 } from "../state/access/access.js";
 import { hostCorpCardFaceupOn } from "./access.js";
 import { completeStealAgenda } from "../state/access/accessCard.js";
+import { HQ_RANDOM_CANDIDATE } from "../state/access/candidateZones.js";
 import { fireOnScore } from "../state/triggers/cardLifecycleHooks.js";
 import {
   evalEffect,
@@ -276,6 +278,24 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
     state.pendingChoice = null;
     declareRootEntry(state, decision, cardId);
+    // The declaration can come in the middle of an access (Toshiyuki
+    // Sakai's swap installs the new card while he is accessed): once
+    // answered, what it paused resumes, and the access of a card that moved
+    // ends (CR 10.3.1j, 7.1.7).
+    if (state.pendingChoice) return ok(state);
+    resumePendingEffectContinuation(state);
+    if (
+      state.pendingChoice ||
+      state.pendingDamage ||
+      state.pendingTags ||
+      state.pendingTrashProgram ||
+      state.pendingSabotage ||
+      state.trace ||
+      state.psi
+    ) {
+      return ok(state);
+    }
+    if (state.run) return continueRunAfterPausedStep(state);
     return ok(state);
   }
   const option = pending.options.find((o) => o.id === optionId);
@@ -798,6 +818,15 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     return ok(state);
   }
 
+  // Dedicated Neural Net: the Corp chose the card for the Runner's access
+  // from HQ; the access goes on as though the Runner chose it (CR 7.3.4b).
+  if (state.run?.corpChosenHqCardId && !state.run.accessingCardId) {
+    return applyActionCore(state, {
+      type: "access_card",
+      cardId: HQ_RANDOM_CANDIDATE,
+    });
+  }
+
   // Ganked!-class: mid-access forced encounter — divert to approachIce.
   if (
     state.run?.reencounterIceId &&
@@ -1056,29 +1085,8 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     return ok(state);
   }
 
-  if (state.pendingStandaloneBreach) {
-    const pending = state.pendingStandaloneBreach;
-    state.pendingStandaloneBreach = null;
-    const sid = pending.serverId;
-    if (state.servers[sid]) {
-      log(
-        state,
-        `Standalone breach of ${sid} begins (CR ${CR.breach.number}).`,
-      );
-      state.run = newBreachShell(sid, {
-        runSourceId: pending.sourceId,
-        ...(pending.cannotAccessRoot ? { cannotAccessRoot: true } : {}),
-      });
-      enterStep(state, "breach.begin");
-      beginBreachAccess(state);
-      if (state.pendingChoice) return ok(state);
-      autoWalk(state);
-      const cont = advanceRunUntilStop(state);
-      if (!cont.ok) return cont;
-      finishRunReturnToAction(cont.state);
-      return cont;
-    }
-  }
+  const standalone = startPendingStandaloneBreach(state);
+  if (standalone) return standalone;
 
   if (state.pendingStandaloneCardAccess) {
     const pending = state.pendingStandaloneCardAccess;

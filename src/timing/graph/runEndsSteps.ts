@@ -371,7 +371,9 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             if (!card?.drawPerAccessOnFirstSuccessfulHqOrRdRunEndEachTurn)
               continue;
             if (abilitiesSuppressed(s, rid)) continue;
-            const n = runState.accessedCardIds.length;
+            // "Each time you accessed a card during that run": every access,
+            // a breach an ability made during the run included (CR 7.3.6).
+            const n = runState.accessCount ?? 0;
             if (n > 0) {
               const drew = drawCards(s, "runner", n);
               log(s, `Obelus — draw ${drew} (${n} access(es) on ${sid}).`);
@@ -381,7 +383,9 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         // Amelia Earhart: HQ/R&D run end, if accessed ≥ min, place power.
         if (sid === "hq" || sid === "rd") {
-          const accessed = runState.accessedCardIds.length;
+          // "If you accessed 3 or more cards during that run": every access
+          // this run, a breach an ability made during it included (CR 7.3.6).
+          const accessed = runState.accessCount ?? 0;
           for (const rid of s.runner.installed) {
             const card = s.cards[rid];
             const spec = card?.powerOnHqRdRunEndIfAccessedGte;

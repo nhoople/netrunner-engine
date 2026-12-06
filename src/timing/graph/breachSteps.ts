@@ -228,6 +228,21 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         );
         return "breach.begin";
       }
+      // Hades Shard, Raymond Flint: a breach during the run outside an
+      // encounter; the run goes on from the step it was at (CR 7.3.1).
+      const resumeKey = s.run?.resumeTimingKeyAfterBreach;
+      if (s.run && resumeKey) {
+        const run = s.run;
+        run.resumeTimingKeyAfterBreach = undefined;
+        clearBreachAccesses(run);
+        run.cannotAccessRoot = false;
+        if (run.attackedServerIdBeforeNestedBreach) {
+          setBreachedServer(s, run.attackedServerIdBeforeNestedBreach);
+          run.attackedServerIdBeforeNestedBreach = undefined;
+        }
+        log(s, `The run goes on after the breach (CR ${CR.breach.number}).`);
+        return resumeKey;
+      }
       // Shiro-class: resume suspended ice encounter after nested breach.
       if (s.run?.nestedBreachFromEncounter && s.run.resumeEncounterIceId) {
         const run = s.run;

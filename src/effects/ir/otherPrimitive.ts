@@ -446,6 +446,12 @@ export type OtherPrimitive =
    */
   | { kind: "trash_accessed_card" }
   /**
+   * Dedicated Neural Net: with no card, the Corp chooses which cards the
+   * Runner accesses from HQ for the rest of the run; with a card, the Corp's
+   * choice for one access (CR 7.3.4b).
+   */
+  | { kind: "corp_choose_hq_access"; cardId?: string }
+  /**
    * Fast Break: X = agendas in Runner score area; gain X¢, draw up to X,
    * then install up to X cards from HQ into root and/or protecting one chosen
    * remote (paying install costs).
@@ -659,7 +665,6 @@ export type OtherPrimitive =
   | { kind: "score_unorthodox_predictions_on" }
   | { kind: "power_shutdown" }
   | { kind: "draw_top_rd_to_hand" }
-  | { kind: "begin_replace_breach_hq_hand_only" }
   | { kind: "unorthodox_predictions_lock_subtype"; subtype: string }
   | { kind: "lawyer_up" }
   | { kind: "leverage" }

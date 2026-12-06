@@ -1017,7 +1017,19 @@ describe("CR examples, chapter 6", () => {
       optionId: order!.id,
     });
     if (!ordered.ok) throw new Error(ordered.error);
-    const after = ordered.state;
+    // Ordered first, Siphon's ability leaves the decision for the time the
+    // breach would begin; the Shard's stand-in resolves next.
+    expect(ordered.state.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "breach",
+    ]);
+    const breach = applyAction(ordered.state, {
+      type: "choose_option",
+      optionId: "breach",
+    });
+    if (!breach.ok) throw new Error(breach.error);
+    const after = breach.state;
+    // Ash's trace succeeded: only Ash can be accessed this run.
+    expect(after.run?.accessOnlyCardIds).toEqual(["ash-1"]);
     // Ash's trace has finished when Account Siphon's choice opens.
     expect(after.trace ?? null).toBeNull();
     expect(

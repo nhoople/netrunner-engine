@@ -1210,6 +1210,22 @@ export const CR = {
   hqAccess: { number: "7.4.1b", id: "rule_candidates_in_hq" },
   /** The Runner accesses a random candidate from the Corp's hand (CR 7.3.4a). */
   hqRandomCandidate: { number: "7.3.4a", id: "rule_candidates_breaching_hq" },
+  /** The random access limit, set at the beginning of the breach (CR 7.3.5). */
+  randomAccessLimit: { number: "7.3.5", id: "rule_random_access_limit" },
+  /** Counter Surveillance's accesses follow the breach's procedure but are no breach (CR 7.1.10). */
+  accessWithoutBreach: {
+    number: "7.1.10",
+    id: "rule_access_cards_without_breach",
+  },
+  /** An optional "instead of breaching" is decided as the breach would begin (CR 6.7.4c). */
+  ifSuccessfulOptionalInstead: {
+    number: "6.7.4c",
+    id: "rule_if_successful_ability_optional",
+  },
+  corpChoosesHqAccess: {
+    number: "7.3.4b",
+    id: "rule_corp_choosing_candidates_breaching_hq",
+  },
   rdAccess: { number: "7.4.1c", id: "rule_candidates_in_rnd" },
   archivesAccess: { number: "7.4.1d", id: "rule_candidates_in_archives" },
   prohibitionRemoved: { number: "7.4.2a", id: "rule_prohibition_removed" },

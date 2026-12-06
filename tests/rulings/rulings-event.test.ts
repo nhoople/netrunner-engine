@@ -318,12 +318,7 @@ describe("Tread Lightly", () => {
 // ---------------------------------------------------------------------------
 
 describe("Deep Dive", () => {
-  // Filed under area 8: Deep Dive spends every remaining click for that many
-  // more accesses, with no choice ("spend 3 [click] for 3 additional
-  // access(es)"). The printed text gives one chance to spend 1 click for 1
-  // more access (CR 1.2.1). Its set-aside cards also stay in "corp:set-aside"
-  // outside any zone list (NO_ZONE, CR 4.1.2b).
-  it.skip("Deep Dive: the Runner gets one chance to spend a click for 1 more access, whatever clicks remain (ruling 1; filed, area 8, CR 1.2.1: every remaining click is spent for more accesses)", () => {
+  it("Deep Dive: the Runner gets one chance to spend a click for 1 more access, whatever clicks remain (ruling 1; CR 1.2.1)", () => {
     let s = runnerTurn(fresh());
     clearCorpHand(s);
     for (const server of ["hq", "rd", "archives"] as const) {
@@ -341,7 +336,8 @@ describe("Deep Dive", () => {
     s = must(s, { type: "play_event", cardId: "dd-ev" });
     let accesses = 0;
     let clickOffers = 0;
-    for (let i = 0; i < 30 && !atRunnerAction(s); i++) {
+    // The Runner's picks are open choices at their action step.
+    for (let i = 0; i < 30 && (s.pendingChoice || !atRunnerAction(s)); i++) {
       if (s.pendingChoice) {
         const ids = optionIds(s);
         const click = ids.find((id) => /click|spend|another/i.test(id));

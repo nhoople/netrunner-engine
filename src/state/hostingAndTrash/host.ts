@@ -19,6 +19,7 @@
  */
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import type { GameState } from "../types/game.js";
+import type { ServerId } from "../types/servers.js";
 import { recordEvent } from "../events.js";
 import { moveCard } from "../zones.js";
 
@@ -111,6 +112,40 @@ export function withCorpCardsInstalledOnThem(
   };
   for (const id of ids) add(id, 0);
   return out;
+}
+
+/**
+ * The cards in `serverId`'s root (CR 7.4.1a): those installed there, and
+ * the Corp cards installed onto them, whose location is their host
+ * (CR 4.1.7c, 4.6.6k). Every area 8 check of "the root" reads this: the
+ * breach's candidates, "cannot access cards in the root", the remote-root
+ * access tax, root upgrades' access bonuses, and a card entering the root
+ * during a breach.
+ */
+export function cardsInRoot(state: GameState, serverId: ServerId): string[] {
+  const server = state.servers[serverId];
+  return server ? withCorpCardsInstalledOnThem(state, server.root) : [];
+}
+
+/**
+ * The server whose root `cardId` is in (`cardsInRoot`), or null: a card
+ * installed there, or a Corp card installed onto one, at any depth
+ * (CR 4.1.7c, 4.6.6k).
+ */
+export function rootServerOf(
+  state: GameState,
+  cardId: string,
+): ServerId | null {
+  let card = state.cards[cardId];
+  for (let depth = 0; card && depth < 8; depth++) {
+    const root = /^server:(.+):root$/.exec(card.zone);
+    if (root) return root[1]! as ServerId;
+    if (card.side !== "corp" || !card.installedOnHost || !card.hostId) {
+      return null;
+    }
+    card = state.cards[card.hostId];
+  }
+  return null;
 }
 
 /**
