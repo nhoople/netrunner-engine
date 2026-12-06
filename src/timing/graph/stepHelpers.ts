@@ -1,5 +1,6 @@
 /** The step builders and the procedures the timing steps call, shared by the step files in timing/graph/. It imports only a type from timing/graph.ts, so the step files never need graph.ts while they load. */
-import { canRez, rezOptionLabel } from "../../state/rez/rez.js";
+import { markNotRezzed } from "../../state/rez/active.js";
+import { canRez, derezCard, rezOptionLabel } from "../../state/rez/rez.js";
 import type { GameState } from "../../state/types/game.js";
 import type { TurnPhase } from "../../state/types/turn.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -22,7 +23,7 @@ import {
   pruneSettledPendingAbilities,
   createPendingAbilityInstance,
 } from "../../state/triggers/pendingAbilities.js";
-import { evalEffect, fireHostRezStateTriggers } from "../../effects/eval.js";
+import { evalEffect } from "../../effects/eval.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { noteRunHooks } from "../../state/run/runHooks.js";
 import { onPassedAllIce } from "../../state/cardFlags/cardDeclarations.js";
@@ -176,7 +177,7 @@ export function clearEncounterOutsidePlayMark(
   if (!ice) return;
   const hidden = ice.zone === "corp:hq" || ice.zone === "corp:rd";
   if (ice.rezzed && (hidden || ice.zone === "corp:archives")) {
-    ice.rezzed = false;
+    markNotRezzed(ice);
   }
   if (
     ice.faceup &&
@@ -357,10 +358,10 @@ export function sweepDerezAtAnyTurnEnd(s: GameState): void {
         card.subtypes = (card.subtypes ?? []).filter((x) => !gained.has(x));
         card.lycianGainedSubtypes = undefined;
       }
-      card.rezzed = false;
-      card.faceup = false;
-      fireHostRezStateTriggers(s, id, "derez");
-      log(s, `Derez ${card.title} (derez at turn end).`);
+      derezCard(s, id, {
+        by: "corp",
+        logLine: `Derez ${card.title} (derez at turn end).`,
+      });
     }
   }
 }

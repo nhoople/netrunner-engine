@@ -34,7 +34,7 @@ import {
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import { installLabel } from "../install/runnerInstallFromGripKinds.js";
 
-import { fireHostRezStateTriggers } from "../eval.js";
+import { derezCard } from "../../state/rez/rez.js";
 import { pickRandomSubset, shuffleInPlace } from "../../state/rng.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
@@ -385,12 +385,10 @@ export function applyResolveKinds(
         const gain = ice.rezCost ?? ice.installCost ?? 0;
         const gained = grantAbilityCredits(ctx, "corp", gain);
         if (!gained.ok) return gained;
-        if (ice.rezzed) {
-          ice.rezzed = false;
-          ice.faceup = false;
-          fireHostRezStateTriggers(state, iceId, "derez");
+        const line = `realloc() — gain ${gain}¢ from ${ice.title}, then derez.`;
+        if (!derezCard(state, iceId, { by: "corp", logLine: line })) {
+          log(state, line);
         }
-        log(state, `realloc() — gain ${gain}¢ from ${ice.title}, then derez.`);
       }
       if (rest.length === 0) return { ok: true };
       const next = {

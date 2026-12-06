@@ -2,8 +2,6 @@ import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
 import { aliasedEffect } from "./kindAliases.js";
 import { addRestriction, occurCheckpoint } from "../legality/checkpoints.js";
 
-import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-
 import { log } from "../state/setupAndEnd/createGame.js";
 import { lookAtChoiceCards } from "../state/visibility/reveal.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
@@ -103,23 +101,6 @@ export {
 /**
  * Dadiana Chacon: whenever Runner has 0 credits, trash self and take N meat.
  */
-
-export function maybeFireKerosMcintyreOnDerez(state: GameState): void {
-  if (state.turn.kerosMcintyreDerezGainUsedThisTurn) return;
-  for (const rid of [...state.runner.installed]) {
-    if (abilitiesSuppressed(state, rid)) continue;
-    const card = state.cards[rid];
-    const n = card?.gainCreditsOnFirstDerezIceEachTurn;
-    if (typeof n !== "number" || n <= 0) continue;
-    state.turn.kerosMcintyreDerezGainUsedThisTurn = true;
-    state.runner.credits += n;
-    log(
-      state,
-      `${card!.title} — gain ${n}¢ (first ice derez this turn) → ${state.runner.credits}¢.`,
-    );
-    break;
-  }
-}
 
 function maybeFireDadianaChaconZeroCredits(state: GameState): void {
   if (state.runner.credits !== 0) return;

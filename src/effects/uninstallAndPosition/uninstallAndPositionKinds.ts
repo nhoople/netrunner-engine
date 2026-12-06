@@ -2,6 +2,8 @@
  * Primitive kinds for uninstalling cards to a hand or deck, and moving the
  * Runner during a run. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { markNotRezzed } from "../../state/rez/active.js";
+import { derezCard } from "../../state/rez/rez.js";
 import { CR } from "../../timing/labels.js";
 import {
   setAttackedServer,
@@ -323,8 +325,7 @@ export function applyUninstallAndPositionKinds(
     case "may_move_miraju_archives_jack_out_derez": {
       const ice = state.cards[sourceId];
       if (ice?.rezzed) {
-        ice.rezzed = false;
-        log(state, `Mirāju — derez.`);
+        derezCard(state, sourceId, { by: "corp", logLine: `Mirāju — derez.` });
       }
       if (!state.run) return { ok: true };
       moveRunnerToOutermost(state, "archives");
@@ -866,7 +867,7 @@ export function applyUninstallAndPositionKinds(
       }
       removeCardFromCurrentZone(state, cardId);
       card.zone = "corp:hq";
-      card.rezzed = false;
+      markNotRezzed(card);
       card.faceup = false;
       unhostCard(state, card.id);
       card.advancementCounters = 0;

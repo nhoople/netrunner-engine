@@ -49,8 +49,12 @@ export type DerezPrimitive =
       justDerezzedId?: string;
     }
   | { kind: "derez_ice"; pick: "first" | "choose" }
-  /** Derez a specific rezzed installed card (ice / asset / upgrade). */
-  | { kind: "derez_card"; cardId: string }
+  /**
+   * Derez a specific rezzed installed card (ice / asset / upgrade). `by` is
+   * the player who derezzes when it is not the source's controller
+   * (Muertos Gang Member: "the Corp must derez a card").
+   */
+  | { kind: "derez_card"; cardId: string; by?: "corp" | "runner" }
   /** Derez the effect source if it is currently rezzed (Warm Reception). */
   | { kind: "derez_source" }
   /**

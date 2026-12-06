@@ -1,6 +1,6 @@
 /** Agenda scoring / stealing and game-end checks. */
 
-import { markActiveWithoutRez } from "../rez/active.js";
+import { markActiveWithoutRez, markNotRezzed } from "../rez/active.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { isCardActive } from "../continuous/active.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -410,7 +410,7 @@ export function moveForfeitedAgendaOutOfGame(
   state.runner.scoreArea = state.runner.scoreArea.filter((id) => id !== cardId);
   card.zone = "removed-from-game";
   card.faceup = true;
-  card.rezzed = false;
+  markNotRezzed(card);
   if (!state.removedFromGame) state.removedFromGame = [];
   if (!state.removedFromGame.includes(cardId))
     state.removedFromGame.push(cardId);

@@ -802,6 +802,13 @@ export function validateEffectTree(
         if (typeof action.cardId !== "string") {
           return `${path}.action.cardId: required string`;
         }
+        if (
+          action.by !== undefined &&
+          action.by !== "corp" &&
+          action.by !== "runner"
+        ) {
+          return `${path}.action.by: must be "corp" or "runner"`;
+        }
       }
       if (action.kind === "lose_credits") {
         if (action.then !== undefined) {

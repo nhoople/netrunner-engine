@@ -9,11 +9,16 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { addIceStrengthBoostThisRun } from "../../state/continuous/lingeringEffects.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
-import { maybeFireKerosMcintyreOnDerez, applyPrimitive } from "../eval.js";
+import { applyPrimitive } from "../eval.js";
 import { fx } from "../ir/fx.js";
 
-import { fireHostRezStateTriggers } from "../eval.js";
-import { syncMauiRecurringCredits } from "../keywordsAndCredits/keywordAndCreditKinds.js";
+import { derezCard } from "../../state/rez/rez.js";
+import type { Side } from "../../state/types/shared.js";
+
+/** The player whose effect derezzes: the controller of its source (CR 8.1.3a). */
+function derezzer(state: EffectCtx["state"], sourceId: string): Side {
+  return state.cards[sourceId]?.side ?? "corp";
+}
 
 export function applyDerezKinds(
   ctx: EffectCtx,
@@ -33,11 +38,7 @@ export function applyDerezKinds(
         log(state, `Derez encounter ice — already unrezzed.`);
         return { ok: true };
       }
-      ice.rezzed = false;
-      ice.faceup = false;
-      if (state.run) state.run.iceDerezzedThisRun = true;
-      log(state, `Derez ${ice.title} (encounter).`);
-      fireHostRezStateTriggers(state, iceId, "derez");
+      derezCard(state, iceId, { by: derezzer(state, sourceId) });
       return { ok: true };
     }
 
@@ -65,11 +66,7 @@ export function applyDerezKinds(
         });
         return { ok: true };
       }
-      const target = iceIds[0]!;
-      state.cards[target].rezzed = false;
-      state.cards[target].faceup = false;
-      log(state, `Derez ${state.cards[target].title}.`);
-      fireHostRezStateTriggers(state, target, "derez");
+      derezCard(state, iceIds[0]!, { by: derezzer(state, sourceId) });
       return { ok: true };
     }
 
@@ -82,18 +79,9 @@ export function applyDerezKinds(
         );
         return { ok: true };
       }
-      card.rezzed = false;
-      card.faceup = false;
-      log(
-        state,
-        `Derez ${card.title} (CR ${CR.derez.number}, ${CR.derezByAbility.number}).`,
-      );
-      if (card.type === "ice") {
-        if (state.run) state.run.iceDerezzedThisRun = true;
-        fireHostRezStateTriggers(state, action.cardId, "derez");
-        maybeFireKerosMcintyreOnDerez(state);
-        syncMauiRecurringCredits(state);
-      }
+      derezCard(state, action.cardId, {
+        by: action.by ?? derezzer(state, sourceId),
+      });
       return { ok: true };
     }
 
@@ -105,16 +93,7 @@ export function applyDerezKinds(
         );
         return { ok: true };
       }
-      source.rezzed = false;
-      source.faceup = false;
-      log(
-        state,
-        `Derez ${source.title} (CR ${CR.derez.number}, ${CR.derezByAbility.number}).`,
-      );
-      if (source.type === "ice") {
-        if (state.run) state.run.iceDerezzedThisRun = true;
-        fireHostRezStateTriggers(state, sourceId, "derez");
-      }
+      derezCard(state, sourceId, { by: source.side });
       return { ok: true };
     }
 
@@ -248,11 +227,14 @@ export function applyDerezKinds(
           ...rezzed.map((id) => ({
             id: `kompromat-derez:${id}`,
             label: `Derez ${state.cards[id]!.title}`,
+            // The Corp derezzes, to avoid the bad publicity: the card names
+            // the player, so Keros Mcintyre does not see it.
             effect: {
               op: "do" as const,
               action: {
-                kind: "derez_ice_protecting_attacked" as const,
+                kind: "derez_card" as const,
                 cardId: id,
+                by: "corp" as const,
               },
             },
           })),
@@ -269,16 +251,10 @@ export function applyDerezKinds(
         log(state, `Derez protecting ice — not ice.`);
         return { ok: true };
       }
-      if (card.rezzed) {
-        card.rezzed = false;
-        card.faceup = false;
-        if (state.run) state.run.iceDerezzedThisRun = true;
-        fireHostRezStateTriggers(state, action.cardId, "derez");
-      }
+      derezCard(state, action.cardId, { by: derezzer(state, sourceId) });
       if (state.run) {
         state.run.eventDerezzedIceId = action.cardId;
       }
-      log(state, `Derez ${card.title} (Window of Opportunity).`);
       return { ok: true };
     }
 
@@ -332,13 +308,7 @@ export function applyDerezKinds(
         log(state, `Derez protecting ice — not ice.`);
         return { ok: true };
       }
-      if (card.rezzed) {
-        card.rezzed = false;
-        card.faceup = false;
-        if (state.run) state.run.iceDerezzedThisRun = true;
-        fireHostRezStateTriggers(state, action.cardId, "derez");
-      }
-      log(state, `Derez ${card.title}.`);
+      derezCard(state, action.cardId, { by: derezzer(state, sourceId) });
       const remaining = Math.max(0, action.remaining ?? 0);
       if (remaining <= 0) return { ok: true };
       const serverId =
@@ -387,10 +357,7 @@ export function applyDerezKinds(
         log(state, `Brasília — other ice not rezzed.`);
         return { ok: true };
       }
-      other.rezzed = false;
-      other.faceup = false;
-      if (state.run) state.run.iceDerezzedThisRun = true;
-      fireHostRezStateTriggers(state, action.otherIceId, "derez");
+      derezCard(state, action.otherIceId, { by: "corp" });
       // "+3 strength for the remainder of that run" (CR 9.10.1). Its once
       // per turn is used only now, when the ability resolves; a declined
       // offer does not use it (CR 9.3.6g).
@@ -422,13 +389,12 @@ export function applyDerezKinds(
       let derezzed = Math.max(0, action.derezzed);
       if (action.justDerezzedId) {
         const just = state.cards[action.justDerezzedId];
-        if (just?.rezzed) {
-          just.rezzed = false;
-          just.faceup = false;
-          if (just.type === "ice") {
-            if (state.run) state.run.iceDerezzedThisRun = true;
-            fireHostRezStateTriggers(state, action.justDerezzedId, "derez");
-          }
+        if (
+          just &&
+          derezCard(state, action.justDerezzedId, {
+            by: derezzer(state, sourceId),
+          })
+        ) {
           derezzed += 1;
           log(state, `Derez ${just.title} (${derezzed} total).`);
         }

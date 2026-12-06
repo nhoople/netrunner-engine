@@ -2,8 +2,8 @@
  * Primitive kinds for hosting cards on other cards, and taking hosted cards
  * back. The kind registry (`applyCoreKinds`) dispatches here.
  */
-import { markActiveWithoutRez } from "../../state/rez/active.js";
-import { rezCard } from "../../state/rez/rez.js";
+import { markActiveWithoutRez, markNotRezzed } from "../../state/rez/active.js";
+import { derezCard, rezCard } from "../../state/rez/rez.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import {
@@ -17,7 +17,6 @@ import { type Primitive } from "../ir/primitive.js";
 import {
   evalEffect,
   applyPrimitive,
-  fireHostRezStateTriggers,
   type EffectCtx,
   type EvalResult,
 } from "../eval.js";
@@ -488,14 +487,10 @@ export function applyHostedCardKinds(
         );
         return { ok: true };
       }
-      host.rezzed = false;
-      host.faceup = false;
-      log(
-        state,
-        `${source.title} — trashed and derez ${host.title} (CR ${CR.derez.number}).`,
-      );
-      if (state.run) state.run.iceDerezzedThisRun = true;
-      fireHostRezStateTriggers(state, hostId, "derez");
+      derezCard(state, hostId, {
+        by: source.side,
+        logLine: `${source.title} — trashed and derez ${host.title} (CR ${CR.derez.number}).`,
+      });
       return { ok: true };
     }
     case "supplier_host_from_grip": {
@@ -645,7 +640,7 @@ export function applyHostedCardKinds(
       state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
       card.zone = `hosted:${sourceId}`;
       hostCard(state, card.id, sourceId, { installed: true });
-      card.rezzed = false;
+      markNotRezzed(card);
       log(state, `Glenn Station — host ${card.title} facedown.`);
       return { ok: true };
     }

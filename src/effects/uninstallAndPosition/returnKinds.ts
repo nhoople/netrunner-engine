@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is return.
  * The effect switch in eval.ts dispatches here.
  */
+import { markNotRezzed } from "../../state/rez/active.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -241,7 +242,7 @@ export function applyReturnKinds(
         state.corp.hand.push(sourceId);
         source.zone = "corp:hq";
         source.faceup = false;
-        source.rezzed = false;
+        markNotRezzed(source);
       }
       log(state, `Add ${source.title} to HQ.`);
       return { ok: true };
@@ -398,7 +399,7 @@ export function applyReturnKinds(
       );
       card.zone = "corp:hq";
       card.faceup = false;
-      card.rezzed = false;
+      markNotRezzed(card);
       card.advancementCounters = 0;
       state.corp.hand.push(cardId);
       log(

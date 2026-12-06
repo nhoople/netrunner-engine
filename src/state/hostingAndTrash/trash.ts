@@ -30,6 +30,7 @@
  * A discard is not a trash (CR 1.19.3): `discardCard` moves a card to the
  * discard pile with no trash triggers and no prevention.
  */
+import { markNotRezzed } from "../rez/active.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { recordEvent } from "../events.js";
 import { CR } from "../../timing/labels.js";
@@ -194,7 +195,7 @@ function placeInDiscardPile(
 ): void {
   moveCard(state, card.id, zoneIdForDiscardPile(card.side));
   card.faceup = faceup;
-  card.rezzed = false;
+  markNotRezzed(card);
 }
 
 /**
@@ -351,7 +352,7 @@ function trashCorpCard(
     cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
     moveCard(state, cardId, "corp:rd");
     card.faceup = false;
-    card.rezzed = false;
+    markNotRezzed(card);
     card.hostedCredits = undefined;
     shuffleInPlace(state, state.corp.deck);
     log(state, `${card.title} — shuffle into R&D instead of trash.`);

@@ -21,7 +21,7 @@ import type { IcePlacement } from "../uninstallAndPosition/rearrange.js";
 import type { UninstallDestination } from "../uninstallAndPosition/uninstall.js";
 import type { RunPhase } from "./run.js";
 import type { ServerId } from "./servers.js";
-import type { ZoneId } from "./shared.js";
+import type { Side, ZoneId } from "./shared.js";
 
 /** A card moved from one zone to another, or within one (`moveCard`, CR 4.1.2). */
 interface MoveCardEvent {
@@ -250,8 +250,19 @@ interface RezCardEvent {
   forfeited?: string;
 }
 
+/**
+ * A rezzed Corp card was derezzed (`state/rez/rez.ts` `derezCard`, CR
+ * 8.1.3): turned facedown by a card effect (CR 8.1.3a) of the player `by`.
+ */
+interface DerezCardEvent {
+  kind: "derez_card";
+  card: string;
+  by: Side;
+}
+
 export type GameEvent =
   | RezCardEvent
+  | DerezCardEvent
   | MoveCardEvent
   | InstallCardEvent
   | HostCardEvent
