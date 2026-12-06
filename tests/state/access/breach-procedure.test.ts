@@ -27,12 +27,15 @@ import { shuffleInPlace } from "../../../src/state/rng.js";
 import { evalEffect } from "../../../src/effects/eval.js";
 import { fx } from "../../../src/effects/ir/fx.js";
 import {
+  accessFromHq,
   installCorpOnHost,
   newRemote,
   playToRunnerAction,
   putCard,
 } from "../../helpers/setup.js";
 import { installOnHost } from "../../../src/state/hostingAndTrash/host.js";
+import { clearBreachAccesses } from "../../../src/state/access/access.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -1351,5 +1354,46 @@ describe('Hudson 1.0: "the Runner cannot access more than 1 card during this run
     // Hedge Fund only: the copy that entered Archives is a candidate the
     // Runner may not access once 1 card was accessed.
     expect(accessed).toEqual([hedge.id]);
+  });
+});
+
+describe("what a seat sees of the run's access notes (CR 1.12.1, 10.2.2a)", () => {
+  it("a card accessed in HQ, then installed facedown later in the run, is not linked to that access in the Runner's or a spectator's view", () => {
+    let s = runnerTurn();
+    putCard(s, "neutralize-all-threats", "runner:installed");
+    // A second HQ access, and a second card, keep the breach going.
+    putCard(s, "docklands-pass", "runner:installed");
+    const pad = putCard(s, "pad-campaign", "corp:hq");
+    putCard(s, "hedge-fund", "corp:hq");
+    // The Runner cannot pay PAD Campaign's trash cost, so it stays in HQ.
+    s.runner.credits = 0;
+    s = must(s, { type: "basic_run", serverId: "hq" });
+    s = walk(s, (x) =>
+      legalActions(x).some(
+        (a) => a.type === "access_card" && a.cardId === HQ_RANDOM_CANDIDATE,
+      ),
+    );
+    s = accessFromHq(s, pad.id);
+    // Neutralize All Threats revealed it; the Runner could not trash it.
+    expect(s.cards[pad.id]!.zone).toBe("corp:hq");
+    expect(s.run?.accessedCardIds).toContain(pad.id);
+    // That breach is over and the run goes on (as after Kitsune's breach).
+    clearBreachAccesses(s.run!);
+    // The Corp installs PAD Campaign facedown (as Architect or Bran 1.0
+    // would): it is a new object the Runner has not seen (CR 1.12.1).
+    const installed = evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      fx.do({
+        kind: "install_corp_card",
+        cardId: pad.id,
+        serverId: "__new_remote__",
+      }),
+    );
+    expect(installed.ok).toBe(true);
+    expect(s.cards[pad.id]!.faceup).toBe(false);
+    expect(s.run).not.toBeNull();
+    for (const viewer of ["runner", "spectator"] as const) {
+      expect(JSON.stringify(engineIdView(s, viewer).run)).not.toContain(pad.id);
+    }
   });
 });

@@ -185,7 +185,11 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
             }
           }
         }
-        if (s.run) s.run.accessingCardId = null;
+        if (s.run) {
+          s.run.accessingCardId = null;
+          // Neutralize All Threats' "must trash" was for this access.
+          s.run.neutralizeAllThreatsCardId = undefined;
+        }
         log(s, `Access complete (CR 7.2.4 / appendix 11.6_4).`);
       },
     },

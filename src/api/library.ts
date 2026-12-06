@@ -317,9 +317,18 @@ function playerView(
 /**
  * The run as a view carries it: the access notes keep only the card and the
  * zone, since how often a card moved is not for a seat to count (CR 10.2.2a).
+ * The engine's own notes that outlast an access (the objects accessed this
+ * run, for Hudson 1.0; the card Neutralize All Threats revealed) are left
+ * out: they would link a card a seat saw to the new object it became
+ * (CR 1.12.1).
  */
 function publicRun(run: NonNullable<GameState["run"]>): PublicRunState {
-  const copy = structuredClone(run);
+  const {
+    accessedObjectsThisRun: _objects,
+    neutralizeAllThreatsCardId: _nat,
+    ...rest
+  } = run;
+  const copy = structuredClone(rest);
   if (copy.accessedCardZones) {
     copy.accessedCardZones = copy.accessedCardZones.map(({ cardId, zone }) => ({
       cardId,
