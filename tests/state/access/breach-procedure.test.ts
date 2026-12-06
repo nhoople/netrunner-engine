@@ -1558,6 +1558,43 @@ describe("Aeneas Informant tells no seat that a hidden card has a trash cost (CR
     expect(view(passOn("pad-campaign"))).toEqual(view(passOn("hedge-fund")));
   });
 
+  /**
+   * The Runner, with two Aeneas Informants, accesses a facedown card in a
+   * remote and leaves it (an agenda's steal cost declined). One Aeneas
+   * opens its choice; the other waits, pending, in every seat's view.
+   */
+  function leaveInRemote(defId: string): GameState {
+    let s = runnerTurn();
+    putCard(s, "aeneas-informant", "runner:installed", { id: "aeneas-1" });
+    putCard(s, "aeneas-informant", "runner:installed", { id: "aeneas-2" });
+    const server = newRemote(s);
+    const card = putCard(s, defId, `server:${server}:root`, { id: "left-1" });
+    s.runner.credits = 0;
+    s = must(s, { type: "basic_run", serverId: server });
+    s = walk(s, (x) => x.run?.accessingCardId === card.id);
+    expect(s.timingKey).toBe("access.midAccess");
+    // The view just after the pass, while Aeneas Informant is pending.
+    const passed = applyAction(s, { type: "finish_access" });
+    if (!passed.ok) throw new Error(passed.error);
+    return passed.state;
+  }
+
+  it("a spectator's view of a facedown card left in a remote is the same for PAD Campaign and for Obokata Protocol, an agenda (CR 4.6.3)", () => {
+    const view = (s: GameState) => {
+      const v = getPublicView(s, "spectator");
+      return {
+        timingKey: v.timingKey,
+        pendingAbilities: v.pendingAbilities,
+        pendingChoice: v.pendingChoice,
+        run: v.run,
+      };
+    };
+    const asset = leaveInRemote("pad-campaign");
+    const agenda = leaveInRemote("obokata-protocol");
+    expect(asset.pendingAbilities.length).toBeGreaterThan(0);
+    expect(view(asset)).toEqual(view(agenda));
+  });
+
   it("the Runner may still reveal PAD Campaign and gain 1, and has only Decline for Hedge Fund, which has no trash cost", () => {
     const ids = (s: GameState) =>
       s.pendingChoice?.options.map((o) => o.id) ?? [];

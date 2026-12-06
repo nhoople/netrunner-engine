@@ -1,4 +1,5 @@
 import { cardsInRoot } from "../hostingAndTrash/host.js";
+import { getCardDef } from "../../cards/load.js";
 import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Central / remote breach access candidate building (CR 7.3–7.4). */
@@ -484,6 +485,21 @@ function offerOnBreachRd(state: GameState, serverId: ServerId): boolean {
     break;
   }
   return false;
+}
+
+/**
+ * Whether a card has a trash cost (CR 2.6.1, 7.1.5a). It is printed, and
+ * the card carries a copy; no card gives or removes one, so the answer is
+ * the same whenever it is read. Aeneas Informant's "a card with a trash
+ * cost" reads it.
+ */
+export function hasTrashCost(state: GameState, cardId: string): boolean {
+  const card = state.cards[cardId];
+  if (!card) return false;
+  return (
+    typeof card.trashCost === "number" ||
+    (card.defId != null && getCardDef(card.defId)?.trashCost != null)
+  );
 }
 
 /**

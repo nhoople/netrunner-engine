@@ -123,17 +123,7 @@ export type RevealPrimitive =
   | { kind: "reveal_host_programs" }
   | { kind: "reveal_levy_advanced_research_lab" }
   | { kind: "reveal_top_3" }
-  | {
-      kind: "may_reveal_aeneas_gain_one";
-      cardId: string;
-      /**
-       * False when the card has no trash cost, so Aeneas Informant's
-       * condition is not met: the Runner is asked anyway, with nothing to
-       * reveal, since the card is one the Corp or a spectator may not see
-       * (CR 10.2.2b).
-       */
-      mayReveal?: boolean;
-    }
+  | { kind: "may_reveal_aeneas_gain_one"; cardId: string }
   | { kind: "reveal_aeneas_gain_resolve"; cardId: string }
   | { kind: "reveal_top_rd_to_hq_then_hq_to_rd_top" }
   | { kind: "reveal_white_hat" }

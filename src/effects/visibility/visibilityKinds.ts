@@ -4,6 +4,7 @@
  * here.
  */
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
+import { hasTrashCost } from "../../state/access/access.js";
 import {
   accessHiddenFromASeat,
   openCardName,
@@ -1650,20 +1651,26 @@ export function applyVisibilityKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options:
-          action.mayReveal === false
-            ? [decline]
-            : [
-                {
-                  id: "accept",
-                  label: `Reveal ${card.title} and gain 1¢`,
-                  effect: fx.do({
-                    kind: "reveal_aeneas_gain_resolve",
-                    cardId,
-                  }),
-                },
-                decline,
-              ],
+        // A card with no trash cost does not meet Aeneas Informant's
+        // condition: the Runner is asked anyway, with nothing to reveal,
+        // since the card is one the Corp or a spectator may not see
+        // (CR 10.2.2b). Read here, not carried in the pending payload,
+        // which a seat's view may hold. The condition is judged when it
+        // occurs (CR 9.6.5c); a trash cost is printed, so the answer here
+        // is the same.
+        options: !hasTrashCost(state, cardId)
+          ? [decline]
+          : [
+              {
+                id: "accept",
+                label: `Reveal ${card.title} and gain 1¢`,
+                effect: fx.do({
+                  kind: "reveal_aeneas_gain_resolve",
+                  cardId,
+                }),
+              },
+              decline,
+            ],
         // How many options there are would tell whether a card the Corp
         // or a spectator may not see has a trash cost (CR 10.2.2b).
         ...(accessHiddenFromASeat(state, cardId)
