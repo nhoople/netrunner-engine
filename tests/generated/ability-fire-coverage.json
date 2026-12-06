@@ -368,7 +368,7 @@
     "amani-senai#1": 2,
     "amanuensis#3": 2,
     "an-offer-you-cant-refuse#0": 1,
-    "analog-dreamers#0": 1,
+    "analog-dreamers#0": 2,
     "anansi#1": 1,
     "anemone#0": 2,
     "anemone#1": 8,
@@ -4067,7 +4067,7 @@
         "class": "paid",
         "name": "analog-dreamers-run",
         "area": "area 14",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       }
     ],
