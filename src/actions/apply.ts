@@ -32,7 +32,11 @@ import {
 import { basicDrawBonus } from "../state/cardFlags/staticFlags.js";
 import { onTagsRemoved } from "../state/cardFlags/cardDeclarations.js";
 import { withCostCheckpoint } from "../legality/checkpoints.js";
-import { nestPriorityAfterAbility } from "../legality/priority.js";
+import {
+  breakInterruptPriorityHolder,
+  nestPriorityAfterAbility,
+  paidAbilityActor,
+} from "../legality/priority.js";
 import { playRestrictionOk } from "../legality/candidateClicks.js";
 import {
   legalActions as queryLegalActions,
@@ -141,6 +145,8 @@ import {
   breakBioroidSubroutines,
   breakSubroutine,
   finalizePendingSubroutineBreak,
+  noteActInBreakInterrupt,
+  passInBreakInterrupt,
   resolveTyrsHandRezDuringBreakInterrupt,
 } from "./breakSubroutine.js";
 import { spendActionClicks, spendClick } from "./spendClick.js";
@@ -894,8 +900,30 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   }
 
   if (next.pendingSubroutineBreak) {
+    // Only the player holding priority in the interrupt window may act
+    // (CR 9.2.9c, 9.2.9d).
+    const holder = breakInterruptPriorityHolder(
+      next.pendingSubroutineBreak,
+      next,
+    );
+    const actor =
+      action.type === "use_paid_ability"
+        ? paidAbilityActor(next, action.cardId, action.abilityId)
+        : action.type === "rez_asset"
+          ? "corp"
+          : holder;
+    if (actor !== holder) {
+      return fail("The other player has priority in this interrupt window.", [
+        CR.interruptWindowPriority,
+      ]);
+    }
     if (action.type === "rez_asset") {
-      return resolveTyrsHandRezDuringBreakInterrupt(next, action.cardId);
+      const rezzed = resolveTyrsHandRezDuringBreakInterrupt(
+        next,
+        action.cardId,
+      );
+      if (rezzed.ok) noteActInBreakInterrupt(next);
+      return rezzed;
     }
     if (action.type === "use_paid_ability") {
       const paid = usePaidAbility(
@@ -908,10 +936,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (next.pendingSubroutineBreak?.prevented) {
         return finalizePendingSubroutineBreak(next, true);
       }
+      noteActInBreakInterrupt(next);
       return ok(next);
     }
     if (action.type === "pass_window") {
-      return finalizePendingSubroutineBreak(next, false);
+      return passInBreakInterrupt(next);
     }
     return fail(
       "Pending subroutine-break interrupt — rez, use a paid ability, or pass.",

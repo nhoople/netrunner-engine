@@ -2,7 +2,7 @@
  * Comprehensive Rules examples from chapter 9.
  * Each test plays that example's board.
  */
-import { putCard, newRemote } from "../helpers/setup.js";
+import { declineExposeRezOffer, putCard, newRemote } from "../helpers/setup.js";
 import { answerBreachOnly } from "../../src/demo/passIdle.js";
 import { openAsChoice, identityZone } from "../rulings/rulings-helpers.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
@@ -1360,6 +1360,7 @@ describe("CR examples, chapter 9", () => {
 
     s = must(s, { type: "play_event", cardId: "su-1" });
     s = must(s, { type: "choose_option", optionId: "expose-up:pad-1" });
+    s = declineExposeRezOffer(s);
 
     const firstExpose = at(s.log, "Expose PAD Campaign");
     // Revealed while the ability resolves, not turned faceup (CR 1.21.4, 1.21.3a).
@@ -1375,7 +1376,9 @@ describe("CR examples, chapter 9", () => {
       "expose-up:iw-1",
     );
 
-    s = must(s, { type: "choose_option", optionId: "expose-up:iw-1" });
+    s = declineExposeRezOffer(
+      must(s, { type: "choose_option", optionId: "expose-up:iw-1" }),
+    );
 
     const secondExpose = at(s.log, "Expose Ice Wall");
     const pending = at(s.log, "Blackguard — 2 instances become pending");

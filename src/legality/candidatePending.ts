@@ -26,6 +26,7 @@ import { runnerCannotTrashWhileRezzed } from "../state/cardFlags/cardDeclaration
 import { conditionalInterruptRequiresActiveAtOpen } from "../state/keywordsAndCredits/tags.js";
 import { stealAdditionalCreditsFromActiveLockdowns } from "../state/continuous/lockdowns.js";
 import { applyTakes } from "./trial.js";
+import { breakInterruptPriorityHolder } from "./priority.js";
 import {
   basicTrashRefusal,
   printedRezOrPlayCost,
@@ -262,6 +263,13 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
 
   if (state.pendingSubroutineBreak) {
     actions.push({ type: "pass_window" });
+    // Only the player holding priority acts (CR 9.2.9c); the Runner has
+    // no ability for this window.
+    const holder = breakInterruptPriorityHolder(
+      state.pendingSubroutineBreak,
+      state,
+    );
+    if (holder !== "corp") return actions;
     const ice = state.cards[state.pendingSubroutineBreak.iceId];
     const server = ice
       ? Object.values(state.servers).find((s) => s.ice.includes(ice.id))

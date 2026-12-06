@@ -300,7 +300,11 @@ export function applyRezKinds(
 
     case "rez_bioroid_and_host": {
       // Bioroid Efficiency Research: "Rez a piece of bioroid ice, ignoring
-      // all costs" (CR 1.16.5c).
+      // all costs" (CR 1.16.5c). The choice opens whenever a piece of ice
+      // is unrezzed, with "Rez nothing" only when no bioroid can be
+      // rezzed, and its options hidden: whether it opens, or how many
+      // options it has, would tell the Runner how many facedown ice are
+      // bioroid (CR 10.2.2a).
       const targets = rezzableInstalled(
         state,
         { costMode: "ignore_all" },
@@ -309,25 +313,35 @@ export function applyRezKinds(
           filter: (id) => (state.cards[id]?.subtypes ?? []).includes("bioroid"),
         },
       );
-      if (targets.length === 0) {
-        log(state, `${source.title} — no bioroid ice it can rez.`);
+      if (!anyUnrezzedInstalled(state, true)) {
+        log(state, `${source.title} — no unrezzed ice.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: targets.map((id) => ({
-          id: `ber:${id}`,
-          label: `Rez ${state.cards[id]!.title} (ignore costs); host Bioroid Efficiency Research`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "host_on_ice" as const,
-              iceId: id,
-            },
-          },
-        })),
-        logLine: `${source.title} — choose bioroid ice to rez ignoring costs.`,
+        optionCountHidden: true,
+        options:
+          targets.length > 0
+            ? targets.map((id) => ({
+                id: `ber:${id}`,
+                label: `Rez ${state.cards[id]!.title} (ignore costs); host Bioroid Efficiency Research`,
+                effect: {
+                  op: "do" as const,
+                  action: {
+                    kind: "host_on_ice" as const,
+                    iceId: id,
+                  },
+                },
+              }))
+            : [
+                {
+                  id: "ber:none",
+                  label: "Rez nothing: no bioroid ice can be rezzed",
+                  effect: fx.gainCredits("corp", 0),
+                },
+              ],
+        logLine: `${source.title} — rez a piece of bioroid ice, ignoring all costs.`,
       });
       return { ok: true };
     }
@@ -335,7 +349,10 @@ export function applyRezKinds(
     case "rez_ice_by_id": {
       // False Echo ("rez that ice or add it to HQ") and Forged Activation
       // Orders ("may rez that ice; if they do not, they trash it"): the
-      // rez procedure, else the other branch (CR 1.16.4b, 1.16.4c).
+      // rez procedure, else the other branch (CR 1.16.4b). The Corp's pick
+      // of the rez, whose label names any additional cost, was its
+      // agreement to pay it (CR 1.16.4c): a second choice with a decline
+      // would tell the Runner the ice has an additional cost (CR 10.2.2a).
       const iceId = action.iceId;
       const ice = state.cards[iceId];
       if (!ice || ice.type !== "ice" || ice.rezzed) return { ok: true };
@@ -343,11 +360,7 @@ export function applyRezKinds(
         action.otherwise === "trash"
           ? fx.do({ kind: "trash_installed_corp_card", cardId: iceId })
           : fx.do({ kind: "move_unrezzed_ice_to_hq", iceId });
-      const rezzed = rezCard(state, iceId, {
-        costMode: "pay",
-        sourceId,
-        onDecline: otherwise,
-      });
+      const rezzed = rezCard(state, iceId, { costMode: "pay", sourceId });
       if (rezzed.ok) return { ok: true };
       log(state, `${rezzed.error} It is not rezzed.`);
       return evalEffect(ctx, otherwise);
@@ -577,14 +590,14 @@ export function applyRezKinds(
 
     case "rez_for_expose_interrupt": {
       // The Corp may rez this card before it is exposed, through the rez
-      // procedure (CR 8.1.2b); then the expose goes on.
+      // procedure (CR 8.1.2b); then the expose goes on. Its pick was its
+      // agreement to any additional cost (CR 1.16.4c).
       const goOn: Effect = fx.do({ kind: "may_expose_after_rez_continue" });
       const card = state.cards[action.cardId];
       if (!card || card.rezzed) return evalEffect(ctx, goOn);
       const rezzed = rezCard(state, action.cardId, {
         costMode: "pay",
         sourceId,
-        onDecline: goOn,
       });
       if (!rezzed.ok) {
         log(state, `${rezzed.error} It is not rezzed.`);
@@ -892,7 +905,14 @@ export function applyRezKinds(
         label: `Trash ${ice.title}`,
         effect: fx.do({ kind: "trash_installed_corp_card", cardId: iceId }),
       });
-      openPendingChoose(state, { sourceId, chooser: "corp", options });
+      // Whether the rez is offered would tell the Runner what the
+      // facedown ice costs (CR 10.2.2a).
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "corp",
+        options,
+        optionCountHidden: true,
+      });
       return { ok: true };
     }
 
@@ -1315,21 +1335,35 @@ export function applyRezKinds(
           filter: (id) => (state.cards[id]?.subtypes ?? []).includes("bioroid"),
         },
       );
-      if (candidates.length === 0) {
-        log(state, `Sensor Net Activation — no bioroid it can rez.`);
+      // The choice opens whenever an installed card is unrezzed, with
+      // "Rez nothing" only when no bioroid can be rezzed, and its options
+      // hidden: whether it opens, or how many options it has, would tell
+      // the Runner how many facedown cards are bioroids (CR 10.2.2a).
+      if (!anyUnrezzedInstalled(state)) {
+        log(state, `Sensor Net Activation — no unrezzed card.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: candidates.map((id) => ({
-          id: `sensor-net:${id}`,
-          label: `Rez ${state.cards[id]!.title} ignoring all costs`,
-          effect: fx.do({
-            kind: "rez_sensor_net_bioroid_resolve",
-            cardId: id,
-          }),
-        })),
+        optionCountHidden: true,
+        options:
+          candidates.length > 0
+            ? candidates.map((id) => ({
+                id: `sensor-net:${id}`,
+                label: `Rez ${state.cards[id]!.title} ignoring all costs`,
+                effect: fx.do({
+                  kind: "rez_sensor_net_bioroid_resolve",
+                  cardId: id,
+                }),
+              }))
+            : [
+                {
+                  id: "sensor-net:none",
+                  label: "Rez nothing: no bioroid can be rezzed",
+                  effect: fx.gainCredits("corp", 0),
+                },
+              ],
       });
       return { ok: true };
     }
@@ -1410,7 +1444,8 @@ export function applyRezKinds(
     case "corp_rez": {
       // Cyber Threat: "The Corp may rez 1 piece of ice protecting that
       // server. If they do not, run that server. The Corp cannot rez ice
-      // during that run." The rez procedure (CR 8.1.2b).
+      // during that run." The rez procedure (CR 8.1.2b); the Corp's pick
+      // was its agreement to any additional cost (CR 1.16.4c).
       const iceId = action.iceId;
       const serverId = Object.entries(state.servers).find(([, sv]) =>
         sv.ice.includes(iceId),
@@ -1422,11 +1457,7 @@ export function applyRezKinds(
             forbidCorpRezIceDuringRun: true,
           })
         : fx.gainCredits("corp", 0);
-      const rezzed = rezCard(state, iceId, {
-        costMode: "pay",
-        sourceId,
-        onDecline: run,
-      });
+      const rezzed = rezCard(state, iceId, { costMode: "pay", sourceId });
       if (rezzed.ok) return { ok: true };
       log(state, `Cyber Threat — ${rezzed.error}`);
       return evalEffect(ctx, run);

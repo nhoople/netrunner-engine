@@ -14,6 +14,7 @@ import { withCostCheckpoint } from "../legality/checkpoints.js";
 import {
   ensurePriorityWindow,
   nestPriorityAfterAbility,
+  breakInterruptPriorityHolder,
 } from "../legality/priority.js";
 import { evalEffect, maybeFireFluxFirstBreakCharge } from "../effects/eval.js";
 import { fireAfterBreakSubroutineHooks } from "../effects/turnAndActions/breakAndPlayHooks.js";
@@ -324,10 +325,12 @@ function maybeOpenTyrsHandInterrupt(
     { breakSubroutine: { iceId: ice.id, subIndex } },
     effectId,
   );
+  // Both players get priority, the active player first (CR 9.2.9c).
   state.pendingSubroutineBreak = {
     iceId: ice.id,
     subIndex,
     expectedEffects,
+    priorityHolder: state.activeSide,
   };
   log(
     state,
@@ -384,6 +387,41 @@ export function resolveTyrsHandRezDuringBreakInterrupt(
     );
   }
   return rezzed;
+}
+
+/**
+ * A pass in the break interrupt window. The other player receives
+ * priority; once a player who received priority from their opponent
+ * passes without acting, the window closes and the subroutine is broken
+ * (CR 9.2.9c).
+ */
+export function passInBreakInterrupt(state: GameState): ApplyResult {
+  const pending = state.pendingSubroutineBreak;
+  if (!pending) {
+    return fail("No pending subroutine-break interrupt.", [
+      CR.encounterBreakPaw,
+    ]);
+  }
+  if (pending.passedTo) return finalizePendingSubroutineBreak(state, false);
+  const holder = breakInterruptPriorityHolder(pending, state);
+  pending.priorityHolder = holder === "corp" ? "runner" : "corp";
+  pending.passedTo = true;
+  log(
+    state,
+    `Pass priority in the interrupt window → ${pending.priorityHolder} (CR ${CR.interruptWindowPriority.number}).`,
+  );
+  return ok(state);
+}
+
+/**
+ * The player holding priority in the break interrupt window acted, so
+ * they keep it, and a pass by either player no longer closes the window
+ * until the other has had priority again (CR 9.2.9c).
+ */
+export function noteActInBreakInterrupt(state: GameState): void {
+  if (state.pendingSubroutineBreak) {
+    state.pendingSubroutineBreak.passedTo = false;
+  }
 }
 
 /**

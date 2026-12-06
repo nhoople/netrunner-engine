@@ -609,17 +609,16 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       "rez",
       "hq",
     ]);
-    const asked = must(payable, { type: "choose_option", optionId: "rez" });
-    // The rez procedure asks for Archer's additional cost; the Corp is not
-    // forced to pay it (CR 1.16.4c).
-    expect(asked.pendingChoice?.options.map((option) => option.id)).toEqual([
-      "rez-additional:agenda-1",
-      "rez-decline",
-    ]);
-    const rezzed = must(asked, {
-      type: "choose_option",
-      optionId: "rez-additional:agenda-1",
-    });
+    // The rez option names Archer's additional cost, so picking it is the
+    // Corp's agreement to pay it (CR 1.16.4c). A second question with a
+    // decline would tell the Runner the ice has an additional cost
+    // (CR 10.2.2a).
+    expect(
+      payable.pendingChoice?.options.find((option) => option.id === "rez")
+        ?.label,
+    ).toContain("forfeit an agenda");
+    const rezzed = must(payable, { type: "choose_option", optionId: "rez" });
+    expect(rezzed.pendingChoice ?? null).toBeNull();
     expect(rezzed.cards["arch-1"]?.rezzed).toBe(true);
     expect(rezzed.corp.credits).toBe(0);
     expect(rezzed.corp.scoreArea).not.toContain("agenda-1");

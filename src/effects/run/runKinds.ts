@@ -888,9 +888,15 @@ export function applyRunKinds(
       // Printed: "The Corp may rez 1 piece of ice protecting that server.
       // If they do not, run that server. The Corp cannot rez ice during
       // that run." Rezzing costs the printed rez cost as usual.
-      // Only ice the Corp could rez (CR 1.2.2, 1.16.4b).
+      // The rez is offered only for ice the Corp could rez (CR 1.2.2,
+      // 1.16.4b). The choice opens whenever a piece of ice protecting the
+      // server is unrezzed, with its options hidden, so neither its opening
+      // nor its options tell the Runner what that ice costs (CR 10.2.2a).
       const ice = state.servers[serverId].ice.filter((id) => canRez(state, id));
-      if (ice.length === 0) {
+      const anyUnrezzed = state.servers[serverId].ice.some(
+        (id) => !state.cards[id]?.rezzed,
+      );
+      if (!anyUnrezzed) {
         return runServer(ctx, {
           kind: "run_server",
           serverId,
@@ -900,6 +906,7 @@ export function applyRunKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        optionCountHidden: true,
         options: [
           ...ice.map((id) => ({
             id: `rez:${id}`,

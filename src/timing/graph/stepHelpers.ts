@@ -423,14 +423,17 @@ export function meetPassAllIceConditions(s: GameState): void {
       return h && h.type === "ice" && !h.rezzed;
     });
     if (hostedUnrezzed.length === 0) continue;
-    // Only ice the Corp could rez, paying 7 less (CR 1.2.2, 1.16.4b).
+    // Only ice the Corp could rez, paying 7 less (CR 1.2.2, 1.16.4b). The
+    // offer opens whenever a hosted ice is unrezzed, with its options
+    // hidden, so it never tells the Runner what a facedown hosted ice
+    // costs (CR 10.2.2a).
     const affordable = hostedUnrezzed.filter((hid) =>
       canRez(s, hid, { less: 7 }),
     );
-    if (affordable.length === 0) continue;
     openPendingChoose(s, {
       sourceId: id,
       chooser: "corp",
+      optionCountHidden: true,
       options: [
         ...affordable.map((hid) => {
           return {

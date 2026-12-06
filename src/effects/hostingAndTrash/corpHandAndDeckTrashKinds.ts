@@ -235,7 +235,9 @@ export function applyCorpHandAndDeckTrashKinds(
       if (!ice || ice.type !== "ice") return { ok: true };
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
       // The rez procedure, with its modifiers and additional costs
-      // (CR 8.1.2b, 1.16.4c): offered only when the Corp could rez it.
+      // (CR 8.1.2b, 1.16.4c): offered only when the Corp could rez it, so
+      // the options are hidden from the Runner: whether the rez is one
+      // would tell them what the facedown ice costs (CR 10.2.2a).
       if (canRez(state, iceId)) {
         options.push({
           id: "rez",
@@ -258,7 +260,8 @@ export function applyCorpHandAndDeckTrashKinds(
         sourceId,
         chooser: "corp",
         options,
-        logLine: `False Echo — Corp must rez ${ice.title} by paying its costs, or add it to HQ (CR ${CR.mustNotForceAdditionalCost.number}).`,
+        optionCountHidden: true,
+        logLine: `False Echo — Corp must rez the passed ice by paying its costs, or add it to HQ (CR ${CR.mustNotForceAdditionalCost.number}).`,
       });
       return { ok: true };
     }

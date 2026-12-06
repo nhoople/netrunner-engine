@@ -110,6 +110,16 @@ export interface PendingSubroutineBreak {
   iceId: string;
   subIndex: number;
   prevented?: boolean;
+  /**
+   * Who holds priority in this interrupt window: the active player first
+   * (CR 9.2.9c). Left out, the active player.
+   */
+  priorityHolder?: Side;
+  /**
+   * The holder received priority from the other player's pass and has not
+   * acted since: their pass closes the window (CR 9.2.9c).
+   */
+  passedTo?: boolean;
   /** Live expected effects for this imminent break (CR 9.9.2). */
   expectedEffects?: ExpectedEffects;
 }

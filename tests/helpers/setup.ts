@@ -419,3 +419,23 @@ export function accessFromHq(s: GameState, cardId: string): GameState {
     setRng(null);
   }
 }
+
+/**
+ * The Corp declines the offer to rez a Zaibatsu Loyalty-class asset before
+ * a card is exposed. It opens whenever a card in a root is facedown, so
+ * its opening tells the Runner nothing (CR 10.2.2a). Changes `s` in place
+ * and returns it; changes nothing when no such offer is open.
+ */
+export function declineExposeRezOffer(s: GameState): GameState {
+  if (s.pendingExpose?.phase !== "may_rez") return s;
+  const result = applyAction(s, {
+    type: "choose_option",
+    optionId: "decline-rez",
+  });
+  if (!result.ok) throw new Error(result.error);
+  for (const key of Object.keys(s)) {
+    if (!(key in result.state))
+      delete (s as unknown as Record<string, unknown>)[key];
+  }
+  return Object.assign(s, result.state);
+}

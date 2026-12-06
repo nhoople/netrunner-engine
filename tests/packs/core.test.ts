@@ -26,6 +26,7 @@ import {
 } from "../../src/state/hostingAndTrash/trashPrevent.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import type { GameState } from "../../src/state/types/game.js";
+import { declineExposeRezOffer } from "../helpers/setup.js";
 
 describe("core", () => {
   describe("core-final-7-clears", () => {
@@ -46,6 +47,11 @@ describe("core", () => {
         );
 
         const s = structuredClone(createInitialState());
+        // The default board marks Marjanah in the grip rezzed, which no
+        // Runner card can be (CR 8.1.4f; area 16): undone here.
+        for (const c of Object.values(s.cards)) {
+          if (c.side === "runner") c.rezzed = false;
+        }
         s.servers["remote-1"] = {
           id: "remote-1",
           kind: "remote",
@@ -68,6 +74,7 @@ describe("core", () => {
           },
         );
         expect(r.ok).toBe(true);
+        declineExposeRezOffer(s);
         // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
         expect(s.reveals?.at(-1)).toMatchObject({
           sourceTitle: "Expose",
@@ -147,6 +154,11 @@ describe("core", () => {
 
       it("expose accept path faces the card up", () => {
         const s = structuredClone(createInitialState());
+        // The default board marks Marjanah in the grip rezzed, which no
+        // Runner card can be (CR 8.1.4f; area 16): undone here.
+        for (const c of Object.values(s.cards)) {
+          if (c.side === "runner") c.rezzed = false;
+        }
         s.servers["remote-1"] = {
           id: "remote-1",
           kind: "remote",
@@ -162,6 +174,7 @@ describe("core", () => {
         hidden.faceup = false;
         s.cards["hidden"] = hidden;
         beginExpose(s, "hidden");
+        declineExposeRezOffer(s);
         if (s.pendingExpose?.phase === "interrupt") {
           acceptPendingExpose(s);
         }
@@ -344,6 +357,11 @@ describe("core", () => {
     describe("FFG Core Set set-complete gate", () => {
       it("interaction smoke — interrupt chain: Zaibatsu prevent × expose", () => {
         const s = structuredClone(createInitialState());
+        // The default board marks Marjanah in the grip rezzed, which no
+        // Runner card can be (CR 8.1.4f; area 16): undone here.
+        for (const c of Object.values(s.cards)) {
+          if (c.side === "runner") c.rezzed = false;
+        }
         s.servers["remote-1"] = {
           id: "remote-1",
           kind: "remote",
@@ -369,6 +387,7 @@ describe("core", () => {
         s.corp.credits = 5;
         const status = beginExpose(s, "hidden");
         expect(status).toBe("pending");
+        declineExposeRezOffer(s);
         expect(s.pendingExpose?.phase).toBe("interrupt");
         preventPendingExpose(s, 1);
         expect(s.cards["hidden"]!.faceup).toBe(false);

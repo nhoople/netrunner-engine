@@ -413,6 +413,8 @@ describe("creation-and-control", () => {
           accessingCardId: null,
         };
         s.timingKey = "run.encounterPaw";
+        // A run happens on the Runner's turn (CR 6.1.1).
+        s.activeSide = "runner";
         return s;
       }
 
@@ -444,12 +446,19 @@ describe("creation-and-control", () => {
           expectedEffects: {
             breakSubroutine: { iceId: "wall-1", subIndex: 0 },
           },
+          priorityHolder: "runner",
         });
         expect(attempt.state.run?.encounter?.broken[0]).toBe(false);
         expect(attempt.state.runner.clicks).toBe(2); // cost already paid
 
-        // Corp rezzes Tyr's Hand during the interrupt window.
-        const rezzed = applyAction(attempt.state, {
+        // The Runner passes; the Corp rezzes Tyr's Hand during the
+        // interrupt window (CR 9.2.9c).
+        const runnerPassed = applyAction(attempt.state, {
+          type: "pass_window",
+        });
+        expect(runnerPassed.ok).toBe(true);
+        if (!runnerPassed.ok) return;
+        const rezzed = applyAction(runnerPassed.state, {
           type: "rez_asset",
           cardId: "tyr-1",
         });
@@ -462,10 +471,17 @@ describe("creation-and-control", () => {
           expectedEffects: {
             breakSubroutine: { iceId: "wall-1", subIndex: 0 },
           },
+          priorityHolder: "corp",
+          passedTo: false,
         });
 
-        // Passing the window without trashing lets the break go through.
-        const passed = applyAction(rezzed.state, { type: "pass_window" });
+        // The Corp passes, then the Runner, who received priority from
+        // the Corp, passes: the window closes and the break goes through.
+        const corpPassed = applyAction(rezzed.state, { type: "pass_window" });
+        expect(corpPassed.ok).toBe(true);
+        if (!corpPassed.ok) return;
+        expect(corpPassed.state.pendingSubroutineBreak).toBeTruthy();
+        const passed = applyAction(corpPassed.state, { type: "pass_window" });
         expect(passed.ok).toBe(true);
         if (!passed.ok) return;
         expect(passed.state.pendingSubroutineBreak).toBeNull();
@@ -506,8 +522,21 @@ describe("creation-and-control", () => {
         expect(attempt.ok).toBe(true);
         if (!attempt.ok) return;
         expect(attempt.state.pendingSubroutineBreak).not.toBeNull();
+        // The Corp may not act until the Runner, the active player, passes
+        // priority to it (CR 9.2.9c).
+        expect(
+          applyAction(attempt.state, {
+            type: "use_paid_ability",
+            cardId: "tyr-1",
+            abilityId: "prevent-break",
+          }).ok,
+        ).toBe(false);
+        const runnerPassed = applyAction(attempt.state, {
+          type: "pass_window",
+        });
+        if (!runnerPassed.ok) throw new Error(runnerPassed.error);
 
-        const prevented = applyAction(attempt.state, {
+        const prevented = applyAction(runnerPassed.state, {
           type: "use_paid_ability",
           cardId: "tyr-1",
           abilityId: "prevent-break",

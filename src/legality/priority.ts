@@ -182,6 +182,14 @@ export function closePriorityWindow(state: GameState, stepKey: string): void {
   }
 }
 
+/** Who holds priority in the open break interrupt window (CR 9.2.9c). */
+export function breakInterruptPriorityHolder(
+  pending: NonNullable<GameState["pendingSubroutineBreak"]>,
+  state: GameState,
+): Side {
+  return pending.priorityHolder ?? state.activeSide;
+}
+
 /**
  * Record a pass. The other player receives priority (CR 9.2.7a), even when
  * their only option is to pass (CR 9.2.7f). Whether they could do anything

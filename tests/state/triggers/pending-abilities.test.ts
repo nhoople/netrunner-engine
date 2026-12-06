@@ -47,7 +47,7 @@ import { suppressAbilities } from "../../../src/state/continuous/lingeringEffect
 import { currentMark } from "../../../src/state/keywordsAndCredits/keywords.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import { runState } from "../run/run-state.js";
-import { newRemote } from "../../helpers/setup.js";
+import { declineExposeRezOffer, newRemote } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -3518,6 +3518,11 @@ describe("interrupt expected effects (CR 9.9.2)", () => {
     const { beginExpose, preventPendingExpose } =
       await import("../../../src/state/visibility/expose.js");
     const s = createInitialState();
+    // The default board marks Marjanah in the grip rezzed, which no Runner
+    // card can be (CR 8.1.4f; area 16): undone here.
+    for (const c of Object.values(s.cards)) {
+      if (c.side === "runner") c.rezzed = false;
+    }
     s.servers["remote-1"] = {
       id: "remote-1",
       kind: "remote",
@@ -3542,6 +3547,7 @@ describe("interrupt expected effects (CR 9.9.2)", () => {
     s.cards["hidden"] = hidden;
     s.corp.credits = 5;
     expect(beginExpose(s, "hidden")).toBe("pending");
+    declineExposeRezOffer(s);
     expect(s.pendingExpose?.phase).toBe("interrupt");
     expect(s.pendingExpose?.expectedEffects?.exposeCardIds).toEqual(["hidden"]);
     preventPendingExpose(s, 1);

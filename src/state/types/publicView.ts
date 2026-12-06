@@ -228,6 +228,17 @@ export interface PublicView {
     pendingInterruptIds: string[];
     trashExpected: boolean;
   } | null;
+  /**
+   * Open information for every seat (CR 10.2.3a): an interrupt window is
+   * open before a subroutine on bioroid ice is broken (CR 9.2.9), and who
+   * holds priority in it (CR 9.2.9c). Whether a card in the root can stop
+   * the break is not here.
+   */
+  pendingSubroutineBreak: {
+    iceId: string;
+    subIndex: number;
+    priorityHolder: Side;
+  } | null;
   pendingSabotage: PendingSabotage | null;
   pendingChoice: PendingChoice | null;
   pendingExclusiveChoices: PendingExclusiveChoices | null;

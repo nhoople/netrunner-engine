@@ -690,7 +690,11 @@ export function canRez(
   );
 }
 
-/** "Rez Enigma for 3¢": an option's label, with the credits the rez would cost. */
+/**
+ * "Rez Archer for 4¢ and forfeit an agenda": an option's label, with the
+ * credits the rez would cost and each additional cost that is not credits.
+ * Picking the option agrees to pay them (CR 1.16.4c).
+ */
 export function rezOptionLabel(
   state: GameState,
   cardId: string,
@@ -701,9 +705,24 @@ export function rezOptionLabel(
     return `Rez ${title}, ignoring all costs`;
   const { rezCredits, additional } = rezPrice(state, cardId, options);
   const credits = rezCredits + additional.credits;
+  const more = additionalCostWords(additional)
+    .map((w) => ` and ${w}`)
+    .join("");
   return options.costMode === "ignore"
-    ? `Rez ${title}, ignoring its rez cost${credits > 0 ? ` (${credits}¢)` : ""}`
-    : `Rez ${title} for ${credits}¢`;
+    ? `Rez ${title}, ignoring its rez cost${credits > 0 ? ` (${credits}¢)` : ""}${more}`
+    : `Rez ${title} for ${credits}¢${more}`;
+}
+
+/** The additional costs to rez that are not credits, in words (CR 1.16.4c). */
+function additionalCostWords(costs: RezAdditionalCosts): string[] {
+  const words: string[] = [];
+  if (costs.forfeitAgenda) words.push("forfeit an agenda");
+  if (costs.derezSubtype !== null) {
+    words.push(`derez a rezzed ${costs.derezSubtype} ice`);
+  }
+  if (costs.trashFromHqAtRandom) words.push("trash 1 card from HQ at random");
+  if (costs.effect !== null) words.push("pay its own additional cost");
+  return words;
 }
 
 /** How the rez was paid for, for its log line. */
