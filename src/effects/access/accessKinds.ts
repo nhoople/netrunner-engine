@@ -1125,7 +1125,8 @@ export function applyAccessKinds(
       for (const id of candidates) {
         options.push({
           id: `ad-shuffle:${id}`,
-          label: `Shuffle ${state.cards[id]!.title} into R&D`,
+          // A facedown card is named by where it is (CR 4.6.3, 10.2.2a).
+          label: `Shuffle ${openCardName(state, id, "runner")} into R&D`,
           effect: {
             op: "do" as const,
             action: {
