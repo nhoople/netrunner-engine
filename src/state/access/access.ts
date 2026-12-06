@@ -516,8 +516,15 @@ function buildBreachCandidates(state: GameState): void {
     beginBreach(state);
     run.breached = true;
   }
+  // Whether this procedure is a breach, for its "finish breaching"
+  // abilities: `breached` stays set from an earlier breach of the run.
+  run.accessesInsteadOfBreach = fixedTotal !== undefined;
   run.accessingCardId = null;
   run.randomAccessLimitZoneOnly = false;
+  // "Once each time you breach" starts again (Archives Interface).
+  delete run.preAccessUsedThisBreach;
+  delete run.preAccessPassed;
+  delete run.preAccessChoice;
   // Each breach notes its own candidates' zones (CR 7.4.5).
   run.accessCandidateZones = [];
   delete run.accessTotalLeft;
@@ -1128,22 +1135,22 @@ export function armNestedBreachIfPending(state: GameState): boolean {
 }
 
 /**
- * Forget the accesses of the breach that just ended, so the next breach in
- * the run starts with none (CR 7.3.1, 7.4.1). Whether the Runner breached
- * during the run (Info Bounty, Kasi String) is kept.
- */
-/**
  * A breach other than the run's own begins. The run's access bonus is for
- * its breach of the attacked server (CR 6.9.5b; The Maker's Eye: "when you
- * breach R&D"), so a breach of another server starts from none, and one of
- * the same server from the run's. The bonuses that breach adds as it
+ * its breach of the attacked server once the run is successful (CR 6.9.5b;
+ * The Maker's Eye: "if successful, ... when you breach R&D"), so another
+ * breach starts from none, and one of the same server after success from
+ * the run's. The bonuses that breach adds as it
  * begins are its own (CR 7.3.5b). `restoreRunBonusAccess` puts the run's
  * back when the run goes on.
  */
 function setAsideRunBonusAccess(run: RunState, server: ServerId): void {
   run.bonusAccessBeforeOtherBreach ??= run.bonusAccess ?? 0;
+  // "If successful, access 2 additional cards when you breach HQ"
+  // (Legwork): a breach of HQ before the run is successful is not that one.
   run.bonusAccess =
-    server === run.attackedServerId ? run.bonusAccessBeforeOtherBreach : 0;
+    server === run.attackedServerId && run.successful === true
+      ? run.bonusAccessBeforeOtherBreach
+      : 0;
 }
 
 /** The run goes on after another breach: its own access bonus is back. */
@@ -1153,6 +1160,11 @@ export function restoreRunBonusAccess(run: RunState): void {
   run.bonusAccessBeforeOtherBreach = undefined;
 }
 
+/**
+ * Forget the accesses of the breach that just ended, so the next breach in
+ * the run starts with none (CR 7.3.1, 7.4.1). Whether the Runner breached
+ * during the run (Info Bounty, Kasi String) is kept.
+ */
 export function clearBreachAccesses(run: RunState): void {
   run.firstHqAccessCardId = undefined;
   run.accessCandidates = [];
@@ -1200,7 +1212,6 @@ export function beginQueuedBreach(s: GameState): boolean {
   run.prettyMaryBreachResolved = false;
   run.mercuryBreachOffered = false;
   run.twinningBreachResolved = false;
-  run.heliamphoraHostInsteadUsedThisBreach = false;
   log(
     s,
     `Queued breach of ${next.server} begins${

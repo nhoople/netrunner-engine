@@ -117,38 +117,7 @@ const EXCEPTIONS: ReadonlyArray<{
   rule: string;
   count: number;
   why: string;
-}> = [
-  {
-    path: "src/actions/chooseOption.ts",
-    rule: "writes breach candidates",
-    count: 4,
-    why: "The breach's pre-access choices resolved by option id (Immolation Script, Archives Interface, the access tax, Heliamphora): slice 8b's second PR or 8c",
-  },
-  {
-    path: "src/actions/accessActions.ts",
-    rule: "writes breach candidates",
-    count: 2,
-    why: "HQ's random card replaced by the card drawn, and Heliamphora's pre-access choice: with the pre-access choices (8b's second PR or 8c)",
-  },
-  {
-    path: "src/effects/searchAndDeck/addKinds.ts",
-    rule: "writes breach candidates",
-    count: 1,
-    why: "A card leaving its zone drops out of the candidates (CR 7.4.5): slice 8c, through pruneDepartedCandidates",
-  },
-  {
-    path: "src/state/turnAndActions/scoring.ts",
-    rule: "writes breach candidates",
-    count: 1,
-    why: "A scored or stolen card drops out of the candidates (CR 7.4.5): slice 8c, through pruneDepartedCandidates",
-  },
-  {
-    path: "src/state/cardFlags/cardDeclarations.ts",
-    rule: "writes breach candidates",
-    count: 1,
-    why: '"You cannot access any cards in HQ during this breach" drops HQ\'s random card (CR 7.3.5, 7.4.4): slice 8c',
-  },
-];
+}> = [];
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

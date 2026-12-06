@@ -308,7 +308,8 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         // replaces the breach (Pinhole Threading) walks no breach steps
         // (`accessCardOutsideBreach`, CR 6.7.4b); Counter Surveillance's
         // accesses walk them without breaching (CR 7.1.10).
-        const breached = s.run?.breached === true;
+        const breached =
+          s.run?.breached === true && !s.run.accessesInsteadOfBreach;
         if (breached) breachCreditGain(s);
         // Aumakua: finish breach with no steal/trash → place virus.
         if (s.run && breached && !s.run.breachStoleOrTrashed) {

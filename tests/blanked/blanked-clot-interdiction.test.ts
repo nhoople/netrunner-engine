@@ -11,7 +11,8 @@ import {
   crDataPresent,
   instantiateCard,
 } from "../../src/index.js";
-import { heliamphoraHostInsteadAvailable } from "../../src/actions/access.js";
+import { offerPreAccessChoice } from "../../src/state/access/preAccess.js";
+import { putCard } from "../helpers/setup.js";
 import {
   corpGainsCreditsOnCreateServerTotal,
   corpLosesCreditsOnCreateServerTotal,
@@ -120,21 +121,19 @@ describe("blanked Clot / Interdiction / create-server (CR 9.12.1d)", () => {
   });
 
   it("drops Heliamphora host-instead while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    s.run = runState("archives", "breach", {
-      successful: true,
-      breached: true,
-      heliamphoraHostInsteadUsedThisBreach: false,
-    });
-    const hel = instantiateCard("heliamphora", "hel-1", "runner:installed");
-    s.cards["hel-1"] = hel;
-    s.runner.installed = ["hel-1"];
-
-    expect(heliamphoraHostInsteadAvailable(s)).toBe(true);
-    suppressAbilities(s, hel.id);
-    expect(heliamphoraHostInsteadAvailable(s)).toBe(false);
-    expect(abilitiesSuppressed(s, "hel-1")).toBe(true);
+    const offered = (blank: boolean): boolean => {
+      const s = structuredClone(createInitialState());
+      s.run = runState("archives", "breach", {
+        successful: true,
+        breached: true,
+      });
+      const hel = putCard(s, "heliamphora", "runner:installed");
+      const card = putCard(s, "hedge-fund", "corp:archives");
+      if (blank) suppressAbilities(s, hel.id);
+      return offerPreAccessChoice(s, card.id);
+    };
+    expect(offered(false)).toBe(true);
+    expect(offered(true)).toBe(false);
   });
 
   it("drops Neutralize All Threats force-trash while blanked", () => {

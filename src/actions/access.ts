@@ -25,27 +25,6 @@ function ok(state: GameState): ApplyResult {
   return { ok: true, state };
 }
 
-/** Heliamphora: may host Archives card instead of accessing (once per breach). */
-export function heliamphoraHostInsteadAvailable(state: GameState): boolean {
-  if (!state.run || state.run.attackedServerId !== "archives") return false;
-  if (state.run.heliamphoraHostInsteadUsedThisBreach) return false;
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    if (!card?.onWouldAccessArchivesHostInstead) continue;
-    return true;
-  }
-  return false;
-}
-
-export function findHeliamphora(state: GameState): string | null {
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    if (state.cards[id]?.onWouldAccessArchivesHostInstead) return id;
-  }
-  return null;
-}
-
 /**
  * The Future Perfect: "the Runner cannot steal this agenda during this
  * access" after differing bids. Lakshmi Smartfabrics: "The Runner cannot

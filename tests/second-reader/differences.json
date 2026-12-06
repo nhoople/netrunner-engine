@@ -316,46 +316,6 @@
   },
   {
     "batch": "cr-examples-ch10",
-    "case": "10.3.1j.ex1#a",
-    "observations": [
-      {
-        "key": "::chooser(declare)",
-        "expected": "runner",
-        "engine": "nobody"
-      },
-      {
-        "key": "declare::accessed",
-        "expected": [
-          "Ganked!",
-          "Georgia Emelyov"
-        ],
-        "engine": [
-          "Ganked!"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.3.1j",
-    "note": "The Runner declares whether a card that entered the root during the breach becomes a candidate. The engine asks nothing about the card installed in the root during Ganked!'s encounter. Since FX-breach, Georgia Emelyov ceases to be a candidate when she leaves HQ (CR 7.4.5), so without the declaration she is not accessed; before, her stale HQ candidacy made her accessed by accident.",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch10",
-    "case": "10.3.1j.ex1#b",
-    "observations": [
-      {
-        "key": "::legal(declare)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.3.1j",
-    "note": "The Runner may declare that a card that entered the root during the breach does not become a candidate. The engine asks nothing about the card installed in the root during Ganked!'s encounter. Since FX-breach the card is no longer accessed, because it ceased to be a candidate when it left HQ (CR 7.4.5).",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch10",
     "case": "10.4.1.ex1",
     "observations": [
       {

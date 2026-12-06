@@ -10,6 +10,7 @@ import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { dropCandidate } from "../../state/access/candidateZones.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import {
   removeCardFromCurrentZone,
@@ -45,9 +46,7 @@ export function applyAddKinds(
       markFaceupWithoutRez(source);
       source.convertedInto = "agenda";
       if (state.run) {
-        state.run.accessCandidates = state.run.accessCandidates.filter(
-          (id) => id !== sourceId,
-        );
+        dropCandidate(state, sourceId);
         state.run.accessingCardId = null;
       }
       log(

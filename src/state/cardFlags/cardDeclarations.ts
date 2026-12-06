@@ -32,7 +32,7 @@ import { openPendingChoose } from "../triggers/pendingChoice.js";
 import { runnerInstallRefusal } from "../install/installRunner.js";
 import { hiddenGripCard } from "../access/gripInsteadOfBreach.js";
 import {
-  HQ_RANDOM_CANDIDATE,
+  dropHqHandCandidates,
   eligibleForRandomAccess,
 } from "../access/candidateZones.js";
 import { pickRandomSubset } from "../rng.js";
@@ -1217,25 +1217,6 @@ export function resolveDeclaration(
     }
     return "ok";
   }
-  if (optionId.startsWith("decl:archives:")) {
-    const cardId = optionId.split(":")[3];
-    const card = cardId ? state.cards[cardId] : undefined;
-    state.turn.archivesInterfaceUsedThisBreach = true;
-    if (card) {
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== card.id,
-      );
-      if (!state.removedFromGame.includes(card.id))
-        state.removedFromGame.push(card.id);
-      card.zone = "removed-from-game";
-      card.faceup = true;
-      log(
-        state,
-        `${card.title} is removed from the game instead of being accessed.`,
-      );
-    }
-    return "ok";
-  }
   if (optionId.startsWith("decl:rip:")) {
     const [, , sourceId, countText] = optionId.split(":");
     const n = Number(countText ?? 0);
@@ -1243,10 +1224,7 @@ export function resolveDeclaration(
     if (run) {
       // "You cannot access any cards in HQ during this breach": no choice
       // from the Corp's hand is left (CR 7.3.5, 7.4.4); root cards stay.
-      run.accessCandidates = run.accessCandidates.filter(
-        (id) =>
-          id !== HQ_RANDOM_CANDIDATE && state.cards[id]?.zone !== "corp:hq",
-      );
+      dropHqHandCandidates(state);
       run.randomAccessLimit = 0;
     }
     // "Add that many cards from your heap to your grip": the Runner chooses

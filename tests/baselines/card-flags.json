@@ -375,7 +375,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onAccessed",
+          "site": "src/state/access/accessTrash.ts#optionalMeans",
           "kinds": []
         }
       ],
@@ -1365,7 +1365,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/preAccess.ts#offerPreAccessChoice",
           "kinds": []
         }
       ],
@@ -8923,7 +8923,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/access/accessTrash.ts#neutralizeAllThreatsActive",
+          "site": "src/state/access/accessTrash.ts#neutralizeAllThreatsSource",
           "kinds": []
         }
       ],
@@ -13306,11 +13306,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#findHeliamphora",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#heliamphoraHostInsteadAvailable",
+          "site": "src/state/access/preAccess.ts#offerPreAccessChoice",
           "kinds": []
         }
       ],
@@ -14213,10 +14209,6 @@
           "mirrors": [
             "src/state/access/accessTrash.ts#{card}"
           ]
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onAccessed",
-          "kinds": []
         }
       ],
       "kinds": [
@@ -16631,10 +16623,6 @@
           "mirrors": [
             "src/state/access/accessTrash.ts#{card}"
           ]
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onAccessed",
-          "kinds": []
         },
         {
           "site": "src/state/hostingAndTrash/trash.ts#trashCorpCard",
@@ -20623,10 +20611,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/hostingAndTrash/corpTrash.ts#noteCorpCardTrashedToArchives",
-          "kinds": []
-        },
-        {
           "site": "src/effects/hostingAndTrash/hostKinds.ts#applyHostKinds",
           "kinds": []
         },
@@ -21480,6 +21464,18 @@
         },
         {
           "site": "src/state/access/breachAlreadyReplaced.ts#breachAlreadyReplaced",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/preAccess.ts#offerPreAccessChoice",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/preAccess.ts#resolvePreAccessChoice",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/preAccess.ts#rezzedCopies",
           "kinds": []
         },
         {
@@ -22522,6 +22518,10 @@
       ],
       "setVia": [],
       "readers": [
+        {
+          "site": "src/state/access/accessTrash.ts#mustTrashAccessed",
+          "kinds": []
+        },
         {
           "site": "src/state/access/accessTrash.ts#trashAccessedCard",
           "kinds": []
@@ -23747,15 +23747,15 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/preAccess.ts#offerPreAccessChoice",
+          "kinds": []
+        },
+        {
           "site": "src/state/cardFlags/cardDeclarations.ts#consideredAdvancement",
           "kinds": []
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#hostLimitReason",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onAccessed",
           "kinds": []
         },
         {

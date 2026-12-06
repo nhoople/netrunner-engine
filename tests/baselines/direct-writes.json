@@ -38,11 +38,6 @@
     "src/actions/breakSubroutine.ts": {
       "deck": 1
     },
-    "src/actions/chooseOption.ts": {
-      "discardPile": 1,
-      "removedFromGame": 1,
-      "zone": 1
-    },
     "src/actions/play.ts": {
       "hand": 2,
       "removedFromGame": 2,
@@ -222,12 +217,11 @@
     },
     "src/state/cardFlags/cardDeclarations.ts": {
       "deck": 4,
-      "discardPile": 2,
+      "discardPile": 1,
       "hand": 2,
       "installed": 1,
-      "removedFromGame": 1,
       "scoreArea": 1,
-      "zone": 5
+      "zone": 4
     },
     "src/state/damageAndPrevention/damage.ts": {
       "deck": 1

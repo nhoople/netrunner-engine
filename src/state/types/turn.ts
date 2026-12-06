@@ -697,7 +697,6 @@ export interface TurnBookkeeping {
   clicksWhenEventPlayBegan?: number;
   adamDirectivesInstalled?: boolean;
   aylaSetAsideDone?: boolean;
-  archivesInterfaceUsedThisBreach?: boolean;
   /** Engolo, Laamb: cards whose once-per-turn subtype grant was used (CR 9.3.6g). */
   engoloUsedCardIds?: string[];
   mtiApproachFiredThisTurn?: boolean;

@@ -53,17 +53,12 @@ import {
 } from "../state/keywordsAndCredits/costs.js";
 import { forfeitSpecificAgenda } from "./rez.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
+import { resolveSkorpiosTrash } from "../state/hostingAndTrash/trash.js";
 import {
-  trashCard,
-  resolveSkorpiosTrash,
-} from "../state/hostingAndTrash/trash.js";
-import { remoteRootAccessTax } from "../state/cardFlags/staticFlags.js";
-import {
-  spendAccessLimitOnChoice,
   armNestedBreachIfPending,
   beginBreachAccess,
 } from "../state/access/access.js";
-import { hostCorpCardFaceupOn } from "./access.js";
+import { resolvePreAccessChoice } from "../state/access/preAccess.js";
 import { completeStealAgenda } from "../state/access/accessCard.js";
 import { HQ_RANDOM_CANDIDATE } from "../state/access/candidateZones.js";
 import { fireOnScore } from "../state/triggers/cardLifecycleHooks.js";
@@ -463,136 +458,28 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     return ok(state);
   }
 
-  if (optionId.startsWith("immolation-replace:")) {
-    const cardId = optionId.slice("immolation-replace:".length);
-    if (!state.run) return fail("No breach in progress.", [CR.breach]);
-    const chosen = state.cards[cardId];
-    const copyId = Object.values(state.servers)
-      .flatMap((server) => server.ice)
-      .find((id) => {
-        const ice = state.cards[id];
-        return Boolean(
-          ice?.rezzed && chosen && ice.title === chosen.title && id !== cardId,
-        );
+  // The breach's choices before a candidate is accessed (CR 7.4.3).
+  const preAccess = resolvePreAccessChoice(state, optionId);
+  if (preAccess) {
+    if (preAccess.then === "refused") {
+      state.pendingChoice = pending;
+      return fail(preAccess.error, [CR.candidatesAlreadyAccessed]);
+    }
+    if (preAccess.then === "access") {
+      return applyActionCore(state, {
+        type: "access_card",
+        cardId: preAccess.cardId,
       });
-    if (copyId) trashCard(state, copyId, { by: "runner" });
-    const at = state.run.accessCandidates.indexOf(cardId);
-    if (at >= 0) state.run.accessCandidates.splice(at, 1);
-    state.run.immolationScriptAccessReplace = false;
-    state.run.pendingImmolationAccessCardId = undefined;
-    state.pendingChoice = null;
-    log(
-      state,
-      `${chosen?.title ?? cardId} ceases to be a candidate and was not accessed (CR ${CR.candidatesAlreadyAccessed.number}).`,
-    );
-    return ok(state);
-  }
-  if (optionId.startsWith("immolation-access:")) {
-    const cardId = optionId.slice("immolation-access:".length);
-    if (!state.run) return fail("No breach in progress.", [CR.breach]);
-    state.run.immolationScriptAccessReplace = false;
-    state.pendingChoice = null;
-    return applyActionCore(state, { type: "access_card", cardId });
-  }
-  if (optionId.startsWith("archives-rfg:")) {
-    const cardId = optionId.slice("archives-rfg:".length);
-    if (!state.run) return fail("No breach in progress.", [CR.breach]);
-    const card = state.cards[cardId];
-    state.turn.archivesInterfaceUsedThisBreach = true;
-    const at = state.run.accessCandidates.indexOf(cardId);
-    if (at >= 0) state.run.accessCandidates.splice(at, 1);
-    if (card) {
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== cardId,
-      );
-      if (!state.removedFromGame.includes(cardId))
-        state.removedFromGame.push(cardId);
-      card.zone = "removed-from-game";
-      card.faceup = true;
-      log(
-        state,
-        `${card.title} is removed from the game instead of being accessed.`,
-      );
     }
-    state.pendingChoice = null;
-    return ok(state);
-  }
-  if (optionId.startsWith("archives-access:")) {
-    const cardId = optionId.slice("archives-access:".length);
-    if (!state.run) return fail("No breach in progress.", [CR.breach]);
-    state.run.archivesInterfaceSkippedCardId = cardId;
-    state.pendingChoice = null;
-    return applyActionCore(state, { type: "access_card", cardId });
-  }
-  if (optionId.startsWith("access-tax-pay:")) {
-    const cardId = optionId.slice("access-tax-pay:".length);
-    if (!state.run) return fail("No breach in progress.", [CR.breach]);
-    const card = state.cards[cardId];
-    const tax = card ? remoteRootAccessTax(state, card) : 0;
-    if (state.runner.credits < tax) {
-      return fail("Cannot pay the additional cost to access.", [
-        CR.candidatesAlreadyAccessed,
-      ]);
+    if (preAccess.then === "walk_breach") {
+      enterStep(state, "breach.access");
+      autoWalk(state);
+      const cont = advanceRunUntilStop(state);
+      if (!cont.ok) return cont;
+      finishRunReturnToAction(cont.state);
+      return cont;
     }
-    state.runner.credits -= tax;
-    state.run.accessTaxPaidFor = cardId;
-    state.pendingChoice = null;
-    log(state, `Paid ${tax}¢ to access ${card?.title ?? cardId}.`);
-    return applyActionCore(state, { type: "access_card", cardId });
-  }
-  if (optionId.startsWith("access-tax-decline:")) {
-    const cardId = optionId.slice("access-tax-decline:".length);
-    if (!state.run) return fail("No breach in progress.", [CR.breach]);
-    const at = state.run.accessCandidates.indexOf(cardId);
-    if (at >= 0) state.run.accessCandidates.splice(at, 1);
-    state.pendingChoice = null;
-    log(
-      state,
-      `${state.cards[cardId]?.title ?? cardId} ceases to be a candidate and was not accessed (CR ${CR.candidatesAlreadyAccessed.number}).`,
-    );
     return ok(state);
-  }
-
-  // Heliamphora: host Archives card instead of accessing, or proceed to access.
-  if (optionId.startsWith("heliamphora-host:")) {
-    const cardId = optionId.slice("heliamphora-host:".length);
-    if (!state.run) return fail("No run for Heliamphora.", [CR.breach]);
-    const heliId = sourceId;
-    if (
-      !state.run.accessCandidates.includes(cardId) &&
-      !state.corp.discardPile.includes(cardId)
-    ) {
-      // Still allow if only in discard (candidate list may lag).
-    }
-    const idx = state.run.accessCandidates.indexOf(cardId);
-    if (idx >= 0) state.run.accessCandidates.splice(idx, 1);
-    spendAccessLimitOnChoice(state, cardId);
-    hostCorpCardFaceupOn(state, heliId, cardId);
-    state.run.heliamphoraHostInsteadUsedThisBreach = true;
-    state.run.pendingHeliamphoraAccessCardId = undefined;
-    log(
-      state,
-      `Chose "${option.label}" on ${state.cards[heliId]?.title ?? heliId}.`,
-    );
-    enterStep(state, "breach.access");
-    autoWalk(state);
-    const cont = advanceRunUntilStop(state);
-    if (!cont.ok) return cont;
-    finishRunReturnToAction(cont.state);
-    return cont;
-  }
-  if (optionId.startsWith("heliamphora-access:")) {
-    const cardId = optionId.slice("heliamphora-access:".length);
-    if (!state.run) return fail("No run for Heliamphora.", [CR.breach]);
-    state.run.pendingHeliamphoraAccessCardId = cardId; // sentinel: skip re-offer
-    // Mark so access_card won't re-offer: clear availability by setting used? No —
-    // decline does not consume the once-per-breach. Use pending flag: access_card
-    // skips offer when pendingHeliamphoraAccessCardId is already set to this card.
-    log(
-      state,
-      `Chose "${option.label}" on ${state.cards[sourceId]?.title ?? sourceId}.`,
-    );
-    return applyActionCore(state, { type: "access_card", cardId });
   }
 
   const exclusive = state.pendingExclusiveChoices;

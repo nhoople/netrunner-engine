@@ -558,12 +558,13 @@ export function meansForAction(
  * The "must trash, if able" that applies to this access, or null:
  * Mumbad Virtual Tour accessed while installed allows any mid-access
  * ability that trashes it (CR 7.1.5c); Neutralize All Threats allows only
- * the basic trash ability (CR 7.1.5d).
+ * the basic trash ability (CR 7.1.5d), or passing when that trash has an
+ * additional cost the Runner may decline ("basic_or_pass", CR 1.16.10a).
  */
 export function mustTrashAccessed(
   state: GameState,
   cardId: string,
-): "any" | "basic" | null {
+): "any" | "basic" | "basic_or_pass" | null {
   const card = state.cards[cardId];
   if (!card) return null;
   if (
@@ -578,7 +579,7 @@ export function mustTrashAccessed(
     // (CR 1.16.10a, 9.12.3e): with one to trash this card (Daniela Jorge
     // Inácio), the Runner may still pass.
     if (card.trashAdditionalCost && !abilitiesSuppressed(state, cardId)) {
-      return null;
+      return "basic_or_pass";
     }
     return "basic";
   }
@@ -639,9 +640,13 @@ export function midAccessActions(state: GameState): Action[] {
     (trashes(means) ? trashing : others).push(action);
   }
   const must = mustTrashAccessed(state, cardId);
-  if (must === "basic") {
+  if (must === "basic" || must === "basic_or_pass") {
+    // The basic trash only, while the Runner can pay it (CR 7.1.5d); a
+    // trash with an additional cost they may decline (CR 1.16.10a).
     const basic = trashing.filter((a) => a.type === "trash_accessed");
-    if (basic.length > 0) return basic;
+    if (basic.length > 0) {
+      return must === "basic" ? basic : [...basic, { type: "finish_access" }];
+    }
   } else if (must === "any" && trashing.length > 0) {
     return trashing;
   }
@@ -667,7 +672,7 @@ export function finishAccessRefusal(state: GameState): Refusal | null {
   return {
     reason: `The Runner must trash ${state.cards[cardId]?.title ?? cardId}, if able.`,
     cites: [
-      must === "basic"
+      must === "basic" || must === "basic_or_pass"
         ? CR.mustTrashByBasicIfAble
         : CR.mustTrashInstalledIfAble,
     ],
@@ -702,7 +707,7 @@ function mustTrashRefusal(
   return {
     reason: "Another way to trash this card must be used.",
     cites: [
-      must === "basic"
+      must === "basic" || must === "basic_or_pass"
         ? CR.mustTrashByBasicIfAble
         : CR.mustTrashInstalledIfAble,
     ],

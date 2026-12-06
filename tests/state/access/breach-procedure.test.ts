@@ -345,6 +345,63 @@ describe("an ability's breach during a run leaves the attacked server alone (CR 
 });
 
 describe("a run's access bonus is for its own breach (CR 6.9.5b, 7.3.5b)", () => {
+  it("Legwork's 2 additional cards are for the breach of HQ once the run is successful, not for Kitsune's breach of HQ during the encounter (CR 1.2.1, 6.9.5b)", () => {
+    let s = runnerTurn();
+    const kitsune = putCard(s, "kitsune", "server:hq:ice");
+    kitsune.rezzed = true;
+    kitsune.faceup = true;
+    const hq = [
+      putCard(s, "hedge-fund", "corp:hq").id,
+      putCard(s, "hedge-fund", "corp:hq").id,
+      putCard(s, "hedge-fund", "corp:hq").id,
+      putCard(s, "hedge-fund", "corp:hq").id,
+    ];
+    const legwork = putCard(s, "legwork", "runner:grip");
+    s = must(s, { type: "play_event", cardId: legwork.id, serverId: "hq" });
+    s = walk(s, (x) => x.pendingChoice?.sourceId === kitsune.id);
+    const chose = applyAction(s, {
+      type: "choose_option",
+      optionId: `kitsune:${hq[0]}`,
+    });
+    if (!chose.ok) throw new Error(chose.error);
+    // The accesses before the run is successful are Kitsune's breach's;
+    // those after, the run's own breach of HQ.
+    const before: string[] = [];
+    const after: string[] = [];
+    let successful = false;
+    const note = (events: readonly { kind: string }[]) => {
+      for (const e of events) {
+        if (e.kind === "declare_run_successful") successful = true;
+        if (e.kind === "access_card") {
+          (successful ? after : before).push(
+            (e as unknown as { card: string }).card,
+          );
+        }
+      }
+    };
+    note(chose.events);
+    let x = chose.state;
+    for (let i = 0; i < 120 && !atRunnerAction(x); i++) {
+      const legal = legalActions(x);
+      const action: Action | undefined = x.pendingChoice
+        ? { type: "choose_option", optionId: x.pendingChoice.options[0]!.id }
+        : (legal.find((a) => a.type === "access_card") ??
+          legal.find((a) => a.type === "finish_access") ??
+          legal.find((a) => a.type === "finish_breach") ??
+          legal.find((a) => a.type === "continue_run") ??
+          legal.find((a) => a.type === "pass_window"));
+      if (!action) throw new Error(`Stuck at ${x.timingKey}`);
+      const r = applyAction(x, action);
+      if (!r.ok) throw new Error(`${action.type}: ${r.error}`);
+      note(r.events);
+      x = r.state;
+    }
+    // Kitsune's breach: the chosen card only (CR 7.3.4a). The run's breach
+    // of HQ once successful: 1 card and Legwork's 2.
+    expect(before).toEqual([hq[0]]);
+    expect(after).toHaveLength(3);
+  });
+
   it("The Maker's Eye's 2 additional cards when the Runner breaches R&D do not apply to Kitsune's breach of HQ during that run", () => {
     let s = runnerTurn();
     const kitsune = putCard(s, "kitsune", "server:rd:ice");
@@ -471,6 +528,18 @@ describe("Neutralize All Threats (CR 7.1.5d, 1.16.10a, 9.12.3e)", () => {
     expect(legal).toContainEqual({ type: "finish_access" });
     const passed = must(s, { type: "finish_access" });
     expect(passed.cards[id]!.zone).not.toBe("corp:archives");
+  });
+
+  it("on Daniela Jorge Inácio the Runner still may not trash her another way, such as with Imp (CR 7.1.5d)", () => {
+    const { s: start, id } = natAccess("daniela-jorge-inacio", true);
+    const s = structuredClone(start);
+    const imp = putCard(s, "imp", "runner:installed");
+    imp.virusCounters = 2;
+    const types = legalActions(s).map((a) => a.type);
+    expect(types).toContain("trash_accessed");
+    expect(types).toContain("finish_access");
+    expect(types).not.toContain("access_trash_with_virus");
+    expect(s.run?.accessingCardId).toBe(id);
   });
 });
 
@@ -921,6 +990,37 @@ describe("Counter Surveillance accesses a fixed total, root cards included, with
     expect(accessed).toHaveLength(2);
   });
 
+  it("after Kitsune's breach of HQ earlier in the run, its accesses are still no breach: Aumakua gets a counter for Kitsune's breach only", () => {
+    let s = runnerTurn();
+    const kitsune = putCard(s, "kitsune", "server:archives:ice");
+    kitsune.rezzed = true;
+    kitsune.faceup = true;
+    const hq = [
+      putCard(s, "hedge-fund", "corp:hq").id,
+      putCard(s, "hedge-fund", "corp:hq").id,
+    ];
+    putCard(s, "hedge-fund", "corp:archives");
+    const aumakua = putCard(s, "aumakua", "runner:installed");
+    s.runner.tags = 2;
+    const cs = putCard(s, "counter-surveillance", "runner:installed");
+    s = must(
+      s,
+      legalActions(s).find(
+        (a) => a.type === "use_paid_ability" && a.cardId === cs.id,
+      )!,
+    );
+    s = must(s, { type: "choose_option", optionId: "run:archives" });
+    s = walk(s, (x) => x.pendingChoice?.sourceId === kitsune.id);
+    s = must(s, { type: "choose_option", optionId: `kitsune:${hq[0]}` });
+    s = walk(s, (x) =>
+      Boolean(x.pendingChoice?.options.some((o) => o.id === "access:1")),
+    );
+    expect(s.cards[aumakua.id]!.virusCounters ?? 0).toBe(1);
+    s = must(s, { type: "choose_option", optionId: "access:1" });
+    s = playOn(s, []);
+    expect(s.cards[aumakua.id]!.virusCounters ?? 0).toBe(1);
+  });
+
   it("on Archives the facedown cards turn faceup, as when breaching it, but no breach happens: Aumakua gets no counter", () => {
     let s = runnerTurn();
     const facedown = putCard(s, "hedge-fund", "corp:archives");
@@ -1121,3 +1221,100 @@ void evalEffect;
 void fx;
 void accessedTitles;
 void (null as unknown as ServerId);
+
+describe("the breach's choices before a card is accessed (CR 7.4.3)", () => {
+  const accessOffered = (s: GameState) =>
+    legalActions(s).some((a) => a.type === "access_card");
+
+  /** A rezzed piece of ice protecting `server`. */
+  function rezzedIce(s: GameState, defId: string, server: ServerId) {
+    const ice = putCard(s, defId, `server:${server}:ice`);
+    ice.rezzed = true;
+    ice.faceup = true;
+    return ice;
+  }
+
+  it("Immolation Script: with 2 rezzed copies of the ice, the Runner chooses which copy to trash", () => {
+    let s = runnerTurn();
+    const script = putCard(s, "immolation-script", "runner:grip");
+    const inArchives = putCard(s, "ice-wall", "corp:archives");
+    const onHq = rezzedIce(s, "ice-wall", "hq");
+    const onRd = rezzedIce(s, "ice-wall", "rd");
+    s = must(s, {
+      type: "play_event",
+      cardId: script.id,
+      serverId: "archives",
+    });
+    s = walk(s, accessOffered);
+    s = must(s, { type: "access_card", cardId: inArchives.id });
+    const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
+    expect(ids).toContain(`immolation-replace:${inArchives.id}:${onHq.id}`);
+    expect(ids).toContain(`immolation-replace:${inArchives.id}:${onRd.id}`);
+    s = must(s, {
+      type: "choose_option",
+      optionId: `immolation-replace:${inArchives.id}:${onRd.id}`,
+    });
+    expect(s.cards[onRd.id]!.zone).toBe("corp:archives");
+    expect(s.cards[onHq.id]!.zone).toBe("server:hq:ice");
+    // Instead of accessing it: the card in Archives is not accessed.
+    expect(s.run?.accessedCardIds ?? []).not.toContain(inArchives.id);
+  });
+
+  it("Archives Interface can be used once in each breach of Archives, so again in a second run the same turn", () => {
+    let s = runnerTurn();
+    putCard(s, "archives-interface", "runner:installed");
+    const first = putCard(s, "hedge-fund", "corp:archives");
+    const removeFirst = (x: GameState, cardId: string): GameState => {
+      x = walk(x, accessOffered);
+      x = must(x, { type: "access_card", cardId });
+      expect(x.pendingChoice?.options.map((o) => o.id)).toContain(
+        `archives-rfg:${cardId}`,
+      );
+      return must(x, {
+        type: "choose_option",
+        optionId: `archives-rfg:${cardId}`,
+      });
+    };
+    s = must(s, { type: "basic_run", serverId: "archives" });
+    s = removeFirst(s, first.id);
+    expect(s.cards[first.id]!.zone).toBe("removed-from-game");
+    s = playOn(s, []);
+    const second = putCard(s, "hedge-fund", "corp:archives");
+    s = must(s, { type: "basic_run", serverId: "archives" });
+    s = removeFirst(s, second.id);
+    expect(s.cards[second.id]!.zone).toBe("removed-from-game");
+  });
+
+  it("Archives Interface's choice does not name a card added to Archives facedown during the breach, before the Runner accesses it (CR 7.3.2a, 10.2.2a)", () => {
+    let s = runnerTurn();
+    putCard(s, "archives-interface", "runner:installed");
+    const first = putCard(s, "hedge-fund", "corp:archives");
+    first.faceup = false;
+    const inHq = putCard(s, "pad-campaign", "corp:hq");
+    s = must(s, { type: "basic_run", serverId: "archives" });
+    s = walk(s, accessOffered);
+    expect(s.cards[first.id]!.faceup).toBe(true);
+    // During the breach the Corp trashes a card from HQ: it enters Archives
+    // facedown and becomes a candidate (CR 7.3.2a, 7.4.6d).
+    trashCard(s, inHq.id, { by: "corp" });
+    expect(s.cards[inHq.id]!.faceup).toBe(false);
+    const offered = legalActions(s).filter((a) => a.type === "access_card");
+    expect(offered).toContainEqual({ type: "access_card", cardId: inHq.id });
+    s = must(s, { type: "access_card", cardId: inHq.id });
+    const view = getPublicView(s, "runner");
+    const labels = (view.pendingChoice?.options ?? []).map((o) => o.label);
+    expect(labels.length).toBeGreaterThan(0);
+    expect(labels.join("\n")).not.toContain(inHq.title);
+  });
+
+  it("Heliamphora is offered for a card in Archives, not for an upgrade in the root of Archives", () => {
+    let s = runnerTurn();
+    const hel = putCard(s, "heliamphora", "runner:installed");
+    const upgrade = putCard(s, "manta-grid", "server:archives:root");
+    s = must(s, { type: "basic_run", serverId: "archives" });
+    s = walk(s, accessOffered);
+    s = must(s, { type: "access_card", cardId: upgrade.id });
+    expect(s.pendingChoice?.sourceId).not.toBe(hel.id);
+    expect(s.run?.accessingCardId).toBe(upgrade.id);
+  });
+});
