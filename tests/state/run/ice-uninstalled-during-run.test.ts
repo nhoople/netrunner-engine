@@ -106,9 +106,8 @@ describe("ice uninstalled while it is encountered (CR 8.5.10, 6.2.7c)", () => {
   it("the innermost ice leaving sends the Runner on to the server", () => {
     let s = encountering(runOnHq(), "a");
     // Reach the innermost ice by breaking nothing on a server of one ice.
-    s.servers["hq"]!.ice = ["a"];
-    s.cards["b"]!.zone = "corp:archives";
-    s.cards["c"]!.zone = "corp:archives";
+    trashCard(s, "b", { by: "corp" });
+    trashCard(s, "c", { by: "corp" });
     trashCard(s, "a", { by: "runner" });
     s = pass(s);
     expect(s.run?.passedAllIce).toBe(true);

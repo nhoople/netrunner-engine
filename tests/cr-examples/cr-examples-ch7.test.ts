@@ -13,9 +13,11 @@ import {
   enterStep,
   evalEffect,
   instantiateCard,
+  legalActions,
 } from "../../src/index.js";
 import {
   beginBreachAccess,
+  clearBreachAccesses,
   refreshHqHandCandidate,
   refreshRdDeckCandidate,
 } from "../../src/state/access/access.js";
@@ -24,6 +26,8 @@ import {
   eligibleForRandomAccess,
 } from "../../src/state/access/candidateZones.js";
 import { applyRunAccessRestrictions } from "../../src/state/access/accessFilter.js";
+import { engineIdView } from "../helpers/seatView.js";
+import { putCard } from "../helpers/setup.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
 import type { ServerId } from "../../src/state/types/servers.js";
@@ -38,10 +42,21 @@ beforeAll(() => {
 });
 
 function must(state: GameState, action: Action): GameState {
+  return step(state, action).state;
+}
+
+/** Apply `action`; the new state and the cards that step accessed (CR 7.2.1). */
+function step(
+  state: GameState,
+  action: Action,
+): { state: GameState; accessed: string[] } {
   const result = applyAction(state, action);
   if (!result.ok)
     throw new Error(`${result.error} ${JSON.stringify(result.cites)}`);
-  return result.state;
+  const accessed = result.events.flatMap((e) =>
+    e.kind === "access_card" ? [e.card] : [],
+  );
+  return { state: result.state, accessed };
 }
 
 function breach(
@@ -98,7 +113,6 @@ describe("CR examples, chapter 7", () => {
       },
     );
     expect(known.ok).toBe(true);
-    expect(s.log.join("\n")).toContain("The Runner knows this is Palisade");
     const hidden = evalEffect(
       { state: s, sourceId: s.corp.identityId },
       {
@@ -111,9 +125,22 @@ describe("CR examples, chapter 7", () => {
       },
     );
     expect(hidden.ok).toBe(true);
-    expect(s.log.at(-1)).toContain("Corp installs a card from HQ");
-    expect(s.log.join("\n")).not.toContain("Offworld Office");
-    expect(s.log.join("\n")).toContain("7.3.1a");
+    // Both are installed facedown. The Runner's view names the card they
+    // accessed, Palisade, and not the one they did not (CR 7.3.1a).
+    expect(s.cards["palisade-1"]!.zone).toMatch(/^server:hq:/);
+    expect(s.cards["unknown-1"]!.zone).toMatch(/^server:remote/);
+    const view = engineIdView(s, "runner");
+    const installed = view.servers.flatMap((server) => [
+      ...server.ice,
+      ...server.root,
+    ]);
+    expect(installed.find((c) => c.id === "palisade-1")?.title).toBe(
+      "Palisade",
+    );
+    expect(
+      installed.find((c) => c.id === "unknown-1")?.title ?? null,
+    ).toBeNull();
+    expect(JSON.stringify(view)).not.toContain("Offworld Office");
   });
 
   it("does not count an Archives Interface replacement toward Zahya's accesses (CR 7.3.6.ex1)", () => {
@@ -135,17 +162,22 @@ describe("CR examples, chapter 7", () => {
     expect(face.archivesAccessMayRfgInstead).toBeTruthy();
     breach(s, "archives");
     beginBreachAccess(s);
-    s = must(s, { type: "access_card", cardId: "arch-1" });
-    expect(
-      s.pendingChoice?.options.map((option) => option.id) ?? s.log.slice(-8),
-    ).toEqual(["archives-rfg:arch-1", "archives-access:arch-1"]);
-    s = must(s, { type: "choose_option", optionId: "archives-rfg:arch-1" });
+    const accessed: string[] = [];
+    const go = (action: Action) => {
+      const done = step(s, action);
+      accessed.push(...done.accessed);
+      s = done.state;
+    };
+    go({ type: "access_card", cardId: "arch-1" });
+    expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
+      "archives-rfg:arch-1",
+      "archives-access:arch-1",
+    ]);
+    go({ type: "choose_option", optionId: "archives-rfg:arch-1" });
     expect(s.run?.accessedCardIds).not.toContain("arch-1");
     expect(s.removedFromGame).toContain("arch-1");
-    s = must(s, { type: "access_card", cardId: "arch-2" });
-    const text = s.log.join("\n");
-    expect(text).toContain(`Accessed ${second.title}`);
-    expect(text).not.toContain(`Accessed ${first.title}`);
+    go({ type: "access_card", cardId: "arch-2" });
+    expect(accessed).toEqual(["arch-2"]);
   });
 
   it("lets Immolation Script replace the first Archives ice, then blocks a later replacement after a real access (CR 7.3.6.ex2)", () => {
@@ -169,7 +201,43 @@ describe("CR examples, chapter 7", () => {
       { state: s, sourceId: "rezzed-ice" },
       { op: "do", action: { kind: "cap_run_access_remaining", max: 1 } },
     );
-    expect(s.run?.randomAccessLimit).toBe(0);
+    // Having accessed a card, the Runner may access no more this run, so
+    // Archives' ice is no longer offered and no access is left to replace
+    // (CR 1.2.2, 7.3.6).
+    expect(legalActions(s).filter((a) => a.type === "access_card")).toEqual([]);
+  });
+
+  it("Hudson 1.0 prohibits only other cards: a second breach in the run may access the card already accessed, and no other (CR 7.4.2b)", () => {
+    let s = createInitialState();
+    // No Runner card is rezzed (CR 8.1.4f).
+    for (const card of Object.values(s.cards)) {
+      if (card.side === "runner") card.rezzed = false;
+    }
+    const op = putCard(s, "hedge-fund", "corp:archives").id;
+    const other = putCard(s, "hedge-fund", "corp:archives").id;
+    breach(s, "archives");
+    beginBreachAccess(s);
+    s = must(s, { type: "access_card", cardId: op });
+    evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      { op: "do", action: { kind: "cap_run_access_remaining", max: 1 } },
+    );
+    const offered = (x: GameState) =>
+      legalActions(x).flatMap((a) =>
+        a.type === "access_card" ? [a.cardId] : [],
+      );
+    // The other card ceases to be a candidate (CR 7.4.2).
+    expect(offered(s)).toEqual([]);
+    // A second breach of Archives during the same run.
+    clearBreachAccesses(s.run!);
+    beginBreachAccess(s);
+    enterStep(s, "breach.awaitAccess");
+    expect(offered(s)).toEqual([op]);
+    expect(applyAction(s, { type: "access_card", cardId: other }).ok).toBe(
+      false,
+    );
+    s = must(s, { type: "access_card", cardId: op });
+    expect(s.cards[other]!.zone).toBe("corp:archives");
   });
 
   it("finishes the current breach before Raymond Flint's HQ breach begins (CR 7.3.8.ex1)", () => {
@@ -198,7 +266,6 @@ describe("CR examples, chapter 7", () => {
     expect(s.run?.queuedBreachesAfterCurrent).toEqual([
       { server: "hq", cannotAccessRoot: true },
     ]);
-    expect(s.log.join("\n")).toContain("7.3.8");
   });
 
   it("leaves Ash as the only access candidate after the trace (CR 7.4.2.ex1)", () => {
@@ -342,7 +409,6 @@ describe("CR examples, chapter 7", () => {
     expect(s.run?.accessedCardIds).not.toContain("arch-ice");
     expect(s.run?.accessCandidates).not.toContain("arch-ice");
     expect(s.corp.discardPile).toContain("rezzed-ice");
-    expect(s.log.join("\n")).toContain("7.4.3");
   });
 
   it("drops a remote card from the candidates when the Runner declines Gagarin's cost (CR 7.4.3.ex2)", () => {
@@ -372,7 +438,7 @@ describe("CR examples, chapter 7", () => {
     });
     expect(s.run?.accessedCardIds).not.toContain("pad-1");
     expect(s.run?.accessCandidates).not.toContain("pad-1");
-    expect(s.log.join("\n")).toContain("7.4.3");
+    expect(s.runner.credits).toBe(0);
   });
 
   it("accesses an upgrade again after it is trashed into Archives during that breach (CR 7.4.5.ex1)", () => {
@@ -392,17 +458,16 @@ describe("CR examples, chapter 7", () => {
     s.servers.archives.root = ["up-1"];
     breach(s, "archives");
     beginBreachAccess(s);
-    s = must(s, { type: "access_card", cardId: "up-1" });
+    const first = step(s, { type: "access_card", cardId: "up-1" });
+    s = first.state;
     trashCard(s, "up-1");
+    expect(s.cards["up-1"]!.zone).toBe("corp:archives");
     expect(s.run?.accessCandidates).toContain("up-1");
     enterStep(s, "breach.awaitAccess");
-    expect(s.log.join("\n")).toContain("7.4.5");
-    s = must(s, { type: "access_card", cardId: "up-1" });
     // Now in Archives, it offers no trash (CR 7.1.5b), so the second access
-    // completes by itself and the breach may end; count both from the log.
-    expect(
-      s.log.filter((l) => l.startsWith("Accessed Ash 2X3ZB9CY")),
-    ).toHaveLength(2);
+    // completes by itself and the breach may end; count both accesses.
+    const second = step(s, { type: "access_card", cardId: "up-1" });
+    expect([...first.accessed, ...second.accessed]).toEqual(["up-1", "up-1"]);
   });
 
   it("accesses Celebrity Gift again when Bacterial Programming leaves a new copy on top (CR 7.4.7a.ex1)", () => {

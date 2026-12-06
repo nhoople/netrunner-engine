@@ -47,9 +47,6 @@ describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
     // Two hand accesses, offered as one random choice from HQ at a time.
     expect(s.run!.randomAccessLimit).toBe(2);
     expect(s.run!.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE]);
-    expect(
-      s.log.some((l) => l.includes("Test HQ Pass") && l.includes("+1")),
-    ).toBe(true);
     expect(s.turn.hqBreachesThisTurn).toBe(1);
 
     // Second HQ breach same turn — no bonus.
@@ -67,13 +64,9 @@ describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
       cannotJackOut: false,
       accessingCardId: null,
     };
-    const logLen = s.log.length;
     beginBreachAccess(s);
     expect(s.run!.randomAccessLimit).toBe(1);
     expect(s.run!.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE]);
-    expect(s.log.slice(logLen).some((l) => l.includes("Test HQ Pass"))).toBe(
-      false,
-    );
   });
 
   it("docklands-pass grants +1 from its declaration, not its id", () => {
@@ -105,7 +98,6 @@ describe("CR C2 — Docklands Pass field-driven HQ bonus", () => {
     };
     beginBreachAccess(s);
     expect(s.run!.randomAccessLimit).toBe(2);
-    expect(s.log.some((l) => l.includes("Docklands Pass"))).toBe(true);
 
     pass.bonusAccessOnFirstHqBreachThisTurn = undefined;
     s.turn.hqBreachesThisTurn = 0;

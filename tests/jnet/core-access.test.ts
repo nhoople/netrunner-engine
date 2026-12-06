@@ -7,6 +7,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
@@ -79,8 +80,14 @@ describe("jnet ports — core access", () => {
     state = takeCredits(state, "corp");
     state = runToAccess(state, "rd");
     const top = state.corp.deck[0]!;
-    state = accessCard(state, top);
-    expect(state.log.some((l) => l.includes("Accessed Hedge Fund"))).toBe(true);
+    const accessed = applyAction(state, { type: "access_card", cardId: top });
+    if (!accessed.ok) throw new Error(accessed.error);
+    expect(accessed.events).toContainEqual({
+      kind: "access_card",
+      card: top,
+      from: "corp:rd",
+    });
+    state = accessed.state;
     state = finishAccess(state);
     expect(state.run).toBeNull();
     expect(state.pendingChoice).toBeNull();

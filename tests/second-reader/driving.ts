@@ -673,10 +673,24 @@ interface RunRecord {
 
 const runRecords = new WeakMap<GameState, RunRecord>();
 
+/**
+ * The cards accessed so far, in order, from the `access_card` events the
+ * steps that led to each state returned (CR 7.2.1). Kept beside the state as
+ * the run record is.
+ */
+const accessRecords = new WeakMap<GameState, readonly string[]>();
+
 {
   const previous = setApplyHook(null);
   setApplyHook((state, action, events, before) => {
     previous?.(state, action, events, before);
+    const accessed = events.flatMap((e) =>
+      e.kind === "access_card" ? [e.card] : [],
+    );
+    accessRecords.set(state, [
+      ...(accessRecords.get(before) ?? []),
+      ...accessed,
+    ]);
     let record = runRecords.get(before) ?? {
       outcome: "neither",
       declared: new Set<string>(),
@@ -706,12 +720,33 @@ const runRecords = new WeakMap<GameState, RunRecord>();
   });
 }
 
-/** A copy of `s` that keeps its record of the last run. */
+/** A copy of `s` that keeps its record of the last run and its accesses. */
 export function snapshot(s: GameState): GameState {
   const copy = cloneState(s);
   const record = runRecords.get(s);
   if (record) runRecords.set(copy, record);
+  const accessed = accessRecords.get(s);
+  if (accessed) accessRecords.set(copy, accessed);
   return copy;
+}
+
+/** A mark of how many cards had been accessed by `s`, for `accessedAfter`. */
+export function accessMark(s: GameState): number {
+  return accessRecords.get(s)?.length ?? 0;
+}
+
+/**
+ * The titles of the cards accessed after `mark` up to `s`, in order, by the
+ * `access_card` events (CR 7.2.1). A chosen card whose access was replaced or
+ * refused is not one of them. Throws when `s` was copied outside
+ * `applyAction` (use `snapshot`), which would lose the record.
+ */
+export function accessedAfter(s: GameState, mark: number): string[] {
+  const accessed = accessRecords.get(s);
+  if (!accessed) {
+    throw new Error("accessedAfter: this state has no record of its accesses");
+  }
+  return accessed.slice(mark).map((id) => s.cards[id]?.title ?? id);
 }
 
 export function lastRunOutcome(s: GameState): string {

@@ -146,9 +146,8 @@ function useCarnivore(s: GameState): GameState {
 }
 
 describe("Carnivore", () => {
-  // Filed with René "Loup" Arcemont ruling 1 (area 8, sweep S1a): the
-  // trash from Carnivore never triggers Loup.
-  it("Carnivore: its ability resolves in full, grip cards and accessed card trashed, before René \"Loup\" Arcemont's draw (ruling 1; filed, area 8, CR 9.3.2b: Carnivore's trash never triggers Loup)", () => {
+  // With René "Loup" Arcemont ruling 1: Carnivore's trash triggers Loup.
+  it('Carnivore: its ability resolves in full, grip cards and accessed card trashed, before René "Loup" Arcemont\'s draw (ruling 1; CR 9.3.2b)', () => {
     let s = runnerTurn(fresh(), 0);
     setIdentity(s, "runner", "rene-loup-arcemont-party-animal");
     for (const id of s.runner.deck) delete s.cards[id];
@@ -186,8 +185,8 @@ describe("Carnivore", () => {
     expect(s.runner.scoreArea).not.toContain("hq-1");
   });
 
-  // Filed with Ansel 1.0 ruling 3 (area 8, CR 1.2.2).
-  it("Carnivore: after Ansel 1.0's last subroutine resolves, it cannot trash accessed cards either (ruling 4; filed, area 8, CR 1.2.2: Carnivore's trash is still offered)", () => {
+  // With Ansel 1.0 ruling 3 (CR 1.2.2).
+  it("Carnivore: after Ansel 1.0's last subroutine resolves, it cannot trash accessed cards either (ruling 4; CR 1.2.2)", () => {
     let s = runnerTurn(fresh(), 10);
     s.servers.hq.ice = [];
     installIce(s, "ansel-1-0", "ansel-1", "hq");

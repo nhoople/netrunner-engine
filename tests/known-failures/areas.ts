@@ -15,7 +15,6 @@
  * next paired cut's cleanup (the plan's decision of 2026-12-02).
  */
 export const OPEN_AREAS = [
-  { tag: "area 8", name: "Access" },
   { tag: "area 9", name: "Damage and prevention" },
   { tag: "area 16", name: "Game setup and end" },
   { tag: "cut B", name: "Paired cut B, and the cleanup of areas 1–4" },

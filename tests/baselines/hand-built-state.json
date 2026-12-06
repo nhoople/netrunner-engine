@@ -11,8 +11,8 @@
       "zoneList": 5
     },
     "tests/api/short-game.test.ts": {
-      "zone": 2,
-      "zoneList": 3
+      "zone": 1,
+      "zoneList": 2
     },
     "tests/blanked/blanked-aesop-oberth-anson.test.ts": {
       "zoneList": 7
@@ -681,8 +681,8 @@
     },
     "tests/state/run/ice-uninstalled-during-run.test.ts": {
       "run": 1,
-      "zone": 3,
-      "zoneList": 6
+      "zone": 1,
+      "zoneList": 5
     },
     "tests/state/run/interrupt-window-run-goes-on.test.ts": {
       "zone": 1,

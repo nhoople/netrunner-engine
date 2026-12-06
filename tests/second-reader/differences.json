@@ -256,41 +256,6 @@
     "area": "cut B"
   },
   {
-    "batch": "cr-examples-ch7",
-    "case": "7.3.6.ex2#a",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund"
-        ],
-        "engine": [
-          "Hedge Fund",
-          "Wall of Static"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.4.2b",
-    "note": "After a card has been accessed under Hudson 1.0's effect no other card can be accessed. The engine models the effect as a random access limit and lets the Runner access the newly trashed Wall of Static too.",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch7",
-    "case": "7.3.6.ex2#b",
-    "observations": [
-      {
-        "key": "::legal(after)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.4.2b",
-    "note": "Having accessed a card under Hudson 1.0's effect, the Runner has no candidates left. The engine still offers the Wall of Static in Archives.",
-    "area": "area 8"
-  },
-  {
     "batch": "cr-examples-ch8",
     "case": "8.4.3b.ex1",
     "observations": [
@@ -962,8 +927,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "7.3.5b",
-    "note": "An 'access additional cards' ability applies when the breach begins, and the ruling says a Conduit trashed before the breach gives none. bonusAccessFromVirus (src/state/run/runStart.ts) reads Conduit's virus counters when the run starts, so the Runner still accesses 3 cards.",
-    "area": "area 8"
+    "note": "An 'access additional cards' ability applies when the breach begins, and the ruling says a Conduit trashed before the breach gives none. bonusAccessFromVirus (src/state/run/runStart.ts) reads Conduit's virus counters when the run starts, so the Runner still accesses 3 cards. Moved from area 8 to cut B: reading the counters when the breach begins (CR 7.3.5b) is an engine change, but Conduit's card data places its counter on \"successful_run\", not when the successful run ends (ruling 1), so with that change the counter placed on success would count for this breach. Both need Conduit's trigger fixed in its card data first.",
+    "area": "cut B"
   },
   {
     "batch": "rulings-sample-2",

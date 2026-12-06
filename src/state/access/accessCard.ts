@@ -38,6 +38,7 @@ import { fireOnAccessFaceupInstalledAgenda } from "../triggers/miscConditionalHo
 import { onAccessed } from "../cardFlags/cardDeclarations.js";
 import { noteAccessedCardAbilities } from "./accessAbilityHooks.js";
 import { spendAccessLimitOnChoice } from "./access.js";
+import { runAccessCapForbids } from "./candidateZones.js";
 import { applyRunAccessRestrictions } from "./accessFilter.js";
 import { revealCards } from "../visibility/reveal.js";
 import { dealDamage } from "../damageAndPrevention/damage.js";
@@ -143,7 +144,9 @@ export function accessRefusal(
     // for the remainder of that run" holds for any access (CR 7.4.2, 1.2.2).
     (run.accessOnlyCardIds !== undefined &&
       run.accessOnlyCardIds.length > 0 &&
-      !run.accessOnlyCardIds.includes(cardId))
+      !run.accessOnlyCardIds.includes(cardId)) ||
+    // Hudson 1.0: no card other than those already accessed (CR 7.4.2b).
+    runAccessCapForbids(state, cardId)
   ) {
     return {
       reason: `The Runner cannot access ${card.title}.`,
@@ -167,6 +170,15 @@ export function accessCard(state: GameState, cardId: string): ApplyResult {
   const card = state.cards[cardId]!;
   const from: ZoneId = card.zone;
   run.accessedCardIds.push(cardId);
+  // Hudson 1.0 counts different cards accessed this run (CR 7.4.2b).
+  const objectNumber = card.objectNumber ?? 0;
+  if (
+    !run.accessedObjectsThisRun?.some(
+      (o) => o.cardId === cardId && o.objectNumber === objectNumber,
+    )
+  ) {
+    (run.accessedObjectsThisRun ??= []).push({ cardId, objectNumber });
+  }
   // Each access counts, the same card twice included (Zahya Sadeghi,
   // Psych Mike: Shiro, then the run's breach).
   run.accessCount = (run.accessCount ?? 0) + 1;

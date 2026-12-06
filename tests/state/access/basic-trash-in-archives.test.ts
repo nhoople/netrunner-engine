@@ -206,6 +206,7 @@ describe("the basic trash ability and Archives (CR 7.1.5b)", () => {
 
     const ran = must(s0, { type: "basic_run", serverId: "archives" });
     let s = ran;
+    const trashed: string[] = [];
     for (let i = 0; i < 60 && s.run; i++) {
       s = answerBreachOnly(s);
       const legal = legalActions(s);
@@ -217,13 +218,16 @@ describe("the basic trash ability and Archives (CR 7.1.5b)", () => {
         legal.find((a) => a.type === "finish_breach") ??
         legal.find((a) => a.type === "pass_window");
       if (!next) break;
-      s = must(s, next);
+      const r = applyAction(s, next);
+      if (!r.ok) throw new Error(r.error);
+      for (const e of r.events)
+        if (e.kind === "trash_card") trashed.push(e.card);
+      s = r.state;
     }
     expect(s.run).toBeNull();
     expect(s.runner.credits).toBe(10);
-    expect(s.log.some((l) => /trashes accessed PAD Campaign/.test(l))).toBe(
-      false,
-    );
+    expect(trashed).not.toContain("pad");
+    expect(s.cards["pad"]?.zone).toBe("corp:archives");
 
     // That access was Neutralize All Threats' first of the turn (its trigger
     // is the access; only the trash is "if able"), so a card with a trash

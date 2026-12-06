@@ -94,13 +94,12 @@ function breachWith(
 /** Pass priority until the forced encounter is over and access resumes. */
 function finishEncounter(state: GameState): GameState {
   let s = state;
-  const resumed = () =>
-    s.log.some((line) => line.includes("Resume access after forced encounter"));
+  const resumed = () => s.timingKey === "access.midAccess" && !s.run?.encounter;
+  expect(resumed()).toBe(false);
   for (let i = 0; i < 12 && !resumed(); i++) {
     s = must(s, { type: "pass_window" });
   }
   expect(resumed()).toBe(true);
-  expect(s.timingKey).toBe("access.midAccess");
   return s;
 }
 

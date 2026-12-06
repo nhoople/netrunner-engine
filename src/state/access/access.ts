@@ -676,6 +676,9 @@ function buildBreachCandidates(state: GameState): void {
         fireOnArchivesFacedownTurnedFaceupGte(state, rid);
       }
     }
+    // A card the Runner is prohibited from accessing is no candidate
+    // (CR 7.4.2): Eater, Holmegaard, Hudson 1.0.
+    applyRunAccessRestrictions(state);
     // No limit: the random access limit is for HQ and R&D only (CR 7.3.5),
     // so every card in Archives is accessed, including a card that enters
     // the discard pile during the breach (CR 7.4.1d, 7.4.6d).

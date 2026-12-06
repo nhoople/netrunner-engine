@@ -24,8 +24,9 @@ import {
   hasOption,
 } from "../../second-reader/harness.js";
 import {
-  accessedSince,
+  accessedAfter,
   accessing,
+  accessMark,
   atAction,
   drive,
   psi,
@@ -55,16 +56,15 @@ function rdWithUpgrade(interfaces = 0) {
 describe("R&D's random access limit counts only cards from the deck (CR 7.3.5)", () => {
   it("an upgrade in R&D's root does not raise how many cards the Runner may take from the deck (CR 7.3.5)", () => {
     const { b, grid, hedge } = rdWithUpgrade();
-    const from = b.s.log.length;
-    let s = drive(run(b.s, "rd"), (x) => accessChoices(x).length > 0);
+    const s = drive(run(b.s, "rd"), (x) => accessChoices(x).length > 0);
     expect(accessChoices(s).sort()).toEqual([grid, hedge].sort());
     // Take the deck card first: the limit of 1 is reached, and only the
     // upgrade is left. The Runner must access it (CR 7.3.4).
+    const from = accessMark(s);
     const done = accessing(s, {
       choose: (_x, ids) => ids.find((id) => id === hedge),
     });
-    s = done.s;
-    expect(accessedSince(s, from)).toEqual(["Hedge Fund", "Hokusai Grid"]);
+    expect(accessedAfter(done.s, from)).toEqual(["Hedge Fund", "Hokusai Grid"]);
   });
 
   it("after the deck card, the Runner is offered only the root upgrade and cannot end the breach without it (CR 7.3.4, 7.3.5)", () => {
@@ -78,13 +78,13 @@ describe("R&D's random access limit counts only cards from the deck (CR 7.3.5)",
 
   it("accessing the root upgrade first leaves the whole random access limit for the deck (CR 7.3.5)", () => {
     const { b, grid } = rdWithUpgrade(1);
-    const from = b.s.log.length;
     const s = drive(run(b.s, "rd"), (x) => accessChoices(x).length > 0);
+    const from = accessMark(s);
     const done = accessing(s, {
       choose: (_x, ids) => ids.find((id) => id === grid) ?? ids[0],
     });
     // R&D Interface: a limit of 2, both spent on the deck; Ice Wall is not reached.
-    expect(accessedSince(done.s, from)).toEqual([
+    expect(accessedAfter(done.s, from)).toEqual([
       "Hokusai Grid",
       "Hedge Fund",
       "PAD Campaign",
@@ -97,8 +97,8 @@ describe("a card that enters Archives during a breach of Archives is a candidate
     const b = new Board(new Report(), "runner", 5);
     b.archives("hedge-fund");
     const grid = b.root("hokusai-grid", "archives");
-    const from = b.s.log.length;
     let s = drive(run(b.s, "archives"), (x) => accessChoices(x).length > 0);
+    const from = accessMark(s);
     const done = accessing(s, {
       choose: (_x, ids) => ids.find((id) => id === grid) ?? ids[0],
       onAccess: (x, cardId) => {
@@ -110,7 +110,7 @@ describe("a card that enters Archives during a breach of Archives is a candidate
     s = done.s;
     expect(s.cards[grid]!.zone).toBe("corp:archives");
     // The same physical card, accessed as two objects (CR 7.4.6d).
-    expect(accessedSince(s, from).sort()).toEqual([
+    expect(accessedAfter(done.s, from).sort()).toEqual([
       "Hedge Fund",
       "Hokusai Grid",
       "Hokusai Grid",
@@ -195,12 +195,13 @@ describe("a breach when the run ends still happens after a run-end choice (CR 6.
       "1",
       "done",
     ]);
-    const from = s.log.length;
     s = drive(s, (x) => Boolean(x.pendingChoice) || !x.run);
     s = pick(s, old!);
-    s = toAction(accessing(s).s);
+    const from = accessMark(s);
+    const done = accessing(s);
+    s = toAction(done.s);
     expect(s.run).toBeNull();
-    expect(accessedSince(s, from)).toContain("Hedge Fund");
+    expect(accessedAfter(done.s, from)).toContain("Hedge Fund");
   });
 });
 
@@ -208,31 +209,33 @@ describe("a successful run's abilities resolve once (CR 6.9.5a, 9.6.4b)", () => 
   function seis(bidCorp: number, bidRunner: number) {
     const b = new Board(new Report(), "runner", 5);
     const [seisId, remote] = b.remote("adrian-seis", true);
-    const from = b.s.log.length;
     let s = drive(run(b.s, remote), (x) => Boolean(x.psi) || !x.run);
     expect(s.psi?.sourceId).toBe(seisId);
     s = psi(s, bidCorp, bidRunner);
     expect(s.psi).toBeNull();
-    s = toAction(accessing(s).s);
-    const games = s.log
-      .slice(from)
-      .filter((line) => line.startsWith("Psi game initiated")).length;
-    return { s, from, games };
+    // A second Psi Game would stop the breach here with one open.
+    const from = accessMark(s);
+    const done = accessing(s, {
+      until: (x) => Boolean(x.psi) || (!x.run && atAction(x)),
+    });
+    const games = done.s.psi ? 2 : 1;
+    s = toAction(done.s);
+    return { s, accessed: accessedAfter(done.s, from), games };
   }
 
   it("Adrian Seis's Psi Game resolves once per successful run, and the run ends (CR 9.6.4b)", () => {
-    const { s, from, games } = seis(0, 1);
+    const { s, accessed, games } = seis(0, 1);
     expect(games).toBe(1);
     expect(s.run).toBeNull();
     // The bids differ: only Adrian Seis may be accessed.
-    expect(accessedSince(s, from)).toEqual(["Adrian Seis"]);
+    expect(accessed).toEqual(["Adrian Seis"]);
   });
 
   it("when Adrian Seis's bids match, the run ends with nothing accessed (CR 9.6.4b)", () => {
-    const { s, from, games } = seis(0, 0);
+    const { s, accessed, games } = seis(0, 0);
     expect(games).toBe(1);
     expect(s.run).toBeNull();
-    expect(accessedSince(s, from)).toEqual([]);
+    expect(accessed).toEqual([]);
   });
 
   it("a rezzed Hokusai Grid does 1 net damage for a successful run on its server, not 2 (CR 9.6.4b)", () => {

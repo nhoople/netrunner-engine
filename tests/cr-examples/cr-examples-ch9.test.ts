@@ -3774,6 +3774,7 @@ describe("CR examples, chapter 9", () => {
       "corp:archives",
     );
     s.cards["ship-1"] = ship;
+    moveCard(s, "ship-1", "corp:archives");
     for (const id of ["pad-1", "pad-2", "pad-3"]) {
       s.cards[id] = instantiateCard("pad-campaign", id, "corp:hq");
     }

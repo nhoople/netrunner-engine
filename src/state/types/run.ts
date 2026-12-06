@@ -633,6 +633,16 @@ export interface RunState {
   /** Eater broke a subroutine: no card can be accessed this run. */
   cannotAccessCardsThisRun?: boolean;
   /**
+   * Hudson 1.0: "The Runner cannot access more than 1 card during this
+   * run." The fewest any such ability allows (CR 1.2.2).
+   */
+  accessCapThisRun?: number;
+  /**
+   * The objects the Runner has accessed during this run, each once (CR 7.4.2b
+   * counts cards, not accesses).
+   */
+  accessedObjectsThisRun?: Array<{ cardId: string; objectNumber: number }>;
+  /**
    * Checkpoint: meat damage to do when this run becomes successful, a
    * delayed ability created by the subroutine (CR 9.6.13c).
    */

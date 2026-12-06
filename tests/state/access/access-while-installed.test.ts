@@ -66,24 +66,15 @@ describe("access abilities that need the card installed (CR 1.2.1, 7.2.1)", () =
     const grip = [...s.runner.hand];
     const urtica = putCard(s, "urtica-cipher", "corp:hq").id;
     const breached = startRunAt(s, "hq", "breach", null);
-    const from = breached.log.length;
     const after = accessFromHq(breached, urtica);
     expect(after.runner.hand).toEqual(grip);
     expect(after.runner.discardPile).toEqual(breached.runner.discardPile);
-    expect(after.log.slice(from).some((l) => /net damage/.test(l))).toBe(false);
-    expect(
-      after.log
-        .slice(from)
-        .some(
-          (l) => l === "Urtica Cipher onAccess skipped — requires installed.",
-        ),
-    ).toBe(true);
     expectBreachGoesOn(after);
   });
 
   it.each(CARDS)(
     "%s accessed from HQ asks nothing and changes nothing, and the breach goes on (CR 1.2.1, 7.2.1)",
-    (title, defId) => {
+    (_title, defId) => {
       const s = playToRunnerAction(board());
       const card = putCard(s, defId, "corp:hq").id;
       const breached = startRunAt(s, "hq", "breach", null);
@@ -94,7 +85,6 @@ describe("access abilities that need the card installed (CR 1.2.1, 7.2.1)", () =
         clicks: breached.runner.clicks,
         credits: breached.corp.credits,
       };
-      const from = breached.log.length;
       const after = accessFromHq(breached, card);
       expect(after.pendingChoice ?? null).toBeNull();
       expect({
@@ -104,9 +94,6 @@ describe("access abilities that need the card installed (CR 1.2.1, 7.2.1)", () =
         clicks: after.runner.clicks,
         credits: after.corp.credits,
       }).toEqual(before);
-      expect(after.log.slice(from)).toContain(
-        `${title} onAccess skipped — requires installed.`,
-      );
       expectBreachGoesOn(after);
     },
   );
@@ -124,8 +111,8 @@ describe("access abilities that need the card installed (CR 1.2.1, 7.2.1)", () =
     const result = applyAction(breached, access!);
     if (!result.ok) throw new Error(result.error);
     expect(result.state.runner.hand).toEqual(grip);
-    expect(result.state.log).toContain(
-      "Urtica Cipher onAccess skipped — requires installed.",
+    expect(result.state.runner.discardPile).toEqual(
+      breached.runner.discardPile,
     );
     expectBreachGoesOn(result.state);
   });
