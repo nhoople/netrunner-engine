@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 117,
     "neverFired": 2186,
-    "neverFiredNoTest": 1137,
+    "neverFiredNoTest": 1135,
     "neverRun": 140,
     "byArea": {
       "area 1": {
         "neverFired": 284,
-        "noTest": 136,
+        "noTest": 135,
         "neverRun": 14
       },
       "area 2": {
@@ -43,7 +43,7 @@
       },
       "area 7": {
         "neverFired": 39,
-        "noTest": 12,
+        "noTest": 11,
         "neverRun": 1
       },
       "area 8": {
@@ -344,7 +344,7 @@
     "accelerated-beta-test#0": 3,
     "accelerated-diagnostics#0": 1,
     "account-siphon#1": 13,
-    "ad-blitz#2": 4,
+    "ad-blitz#2": 6,
     "adept#2": 1,
     "adjusted-chronotype#1": 1,
     "adonis-campaign#0": 2,
@@ -511,7 +511,7 @@
     "captain-padma-isbister-intrepid-explorer#1": 3,
     "capybara#1": 2,
     "career-fair#0": 1,
-    "careful-planning#1": 2,
+    "careful-planning#1": 5,
     "carpe-diem#0": 10,
     "casting-call#0": 4,
     "cbi-raid#1": 1,
@@ -648,14 +648,14 @@
     "eli-1-0#0": 2,
     "eli-1-0#1": 2,
     "elivagar-bifurcation#0": 5,
-    "elizas-toybox#1": 2,
+    "elizas-toybox#1": 5,
     "embedded-reporting#0": 3,
     "embezzle#1": 1,
     "emergency-shutdown#1": 5,
     "emergent-creativity#1": 1,
     "eminent-domain#0": 2,
     "eminent-domain#1": 1,
-    "emp-device#0": 2,
+    "emp-device#0": 3,
     "en-passant#1": 2,
     "encore#2": 1,
     "encrypted-portals#1": 1,
@@ -674,9 +674,10 @@
     "escher#1": 1,
     "estelle-moon#2": 1,
     "eureka#1": 2,
+    "eve-campaign#0": 2,
     "eve-campaign#1": 1,
     "exchange-of-information#1": 3,
-    "executive-boot-camp#0": 1,
+    "executive-boot-camp#0": 10,
     "executive-wiretaps#1": 3,
     "exer#0": 2,
     "exile-streethawk#1": 3,
@@ -998,7 +999,7 @@
     "mr-hendrik#0": 3,
     "mti-mwekundu-life-improved#1": 2,
     "muertos-gang-member#0": 1,
-    "muertos-gang-member#1": 2,
+    "muertos-gang-member#1": 3,
     "mumbad-city-hall#0": 2,
     "mumbad-construction-co#1": 1,
     "muse#0": 1,
@@ -1006,6 +1007,7 @@
     "mushin-no-shin#1": 4,
     "mutate#0": 1,
     "mutual-favor#0": 4,
+    "mycoweb#1": 1,
     "mystic-maemi#1": 2,
     "mystic-maemi#2": 2,
     "n-pot#0": 1,
@@ -1403,7 +1405,7 @@
     "trojan-horse#1": 1,
     "troll#0": 3,
     "trope#1": 1,
-    "trust-operation#1": 7,
+    "trust-operation#1": 6,
     "trypano#2": 1,
     "tsakhia-bankhar-gantulga#1": 2,
     "tsurugi#0": 1,
@@ -1467,7 +1469,7 @@
     "window#0": 1,
     "woman-in-the-red-dress#1": 1,
     "world-tree#1": 3,
-    "worlds-plaza#3": 3,
+    "worlds-plaza#3": 6,
     "wormhole#2": 2,
     "wotan#3": 2,
     "your-digital-life#0": 1,
@@ -3601,7 +3603,7 @@
         "ability": "ad-blitz#2",
         "class": "play",
         "area": "area 5",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -6176,7 +6178,7 @@
         "ability": "careful-planning#1",
         "class": "play",
         "area": "area 7",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -8656,7 +8658,7 @@
         "class": "paid",
         "name": "eliza-rez",
         "area": "area 7",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 5
       }
     ],
@@ -8744,7 +8746,7 @@
         "class": "paid",
         "name": "emp-device-limit-rez",
         "area": "area 7",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 5
       }
     ],
@@ -9203,7 +9205,7 @@
         "ability": "eve-campaign#0",
         "class": "conditional",
         "area": "area 1",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 2
       },
       {
@@ -9274,7 +9276,7 @@
         "ability": "executive-boot-camp#0",
         "class": "conditional",
         "area": "area 7",
-        "tests": 1,
+        "tests": 10,
         "sweeps": 1
       },
       {
@@ -15044,7 +15046,7 @@
         "ability": "muertos-gang-member#1",
         "class": "conditional",
         "area": "area 7",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 3
       },
       {
@@ -15179,7 +15181,7 @@
         "class": "subroutine",
         "name": "mycoweb-rez-discount",
         "area": "area 7",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       },
       {
@@ -21623,7 +21625,7 @@
         "class": "play",
         "name": "Trash 1 installed resource. Install and rez 1 card from Archives, ignoring all costs.",
         "area": "area 1",
-        "tests": 7,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -22877,7 +22879,7 @@
         "class": "paid",
         "name": "worlds-plaza-install",
         "area": "area 5",
-        "tests": 3,
+        "tests": 6,
         "sweeps": 5
       }
     ],
