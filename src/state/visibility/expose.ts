@@ -91,23 +91,30 @@ export function beginExpose(
     log(state, `Expose — invalid target ${cardId}.`);
     return "done";
   }
-  // May rez Zaibatsu-class assets first.
-  const mayRez: string[] = [];
-  for (const server of Object.values(state.servers)) {
-    for (const id of server.root) {
-      const c = state.cards[id];
-      if (
-        c &&
-        !c.rezzed &&
-        c.mayRezWhenCardWouldBeExposed &&
-        c.type === "asset" &&
-        canRez(state, id)
-      ) {
-        mayRez.push(id);
-      }
-    }
-  }
-  if (mayRez.length > 0 && !state.pendingExpose) {
+  // May rez Zaibatsu-class assets first. The offer opens whenever a card
+  // in a root, or hosted there, is facedown: whether it opens, and its
+  // options, never tell the Runner that a facedown card is Zaibatsu
+  // Loyalty or that the Corp could afford it (CR 10.2.2a).
+  const rootCards = Object.values(state.servers).flatMap((server) =>
+    withCorpCardsInstalledOnThem(state, server.root),
+  );
+  const mayRez = rootCards.filter((id) => {
+    const c = state.cards[id];
+    return (
+      c &&
+      !c.rezzed &&
+      c.mayRezWhenCardWouldBeExposed &&
+      c.type === "asset" &&
+      canRez(state, id)
+    );
+  });
+  // A card the Runner can see (faceup, though unrezzed) is open
+  // information: it opens the offer only when it is one the Corp can rez.
+  const anyFacedownRoot = rootCards.some((id) => {
+    const c = state.cards[id];
+    return c && c.side === "corp" && !c.rezzed && !c.faceup;
+  });
+  if ((anyFacedownRoot || mayRez.length > 0) && !state.pendingExpose) {
     const effectId = allocateEffectIdentity(state, `expose:${cardId}`);
     const expectedEffects = applyActiveReplacementsAtInterruptOpen(
       state,
@@ -120,9 +127,12 @@ export function beginExpose(
       offeredRezIds: mayRez,
       expectedEffects,
     };
-    openPendingChoose(state, {
-      sourceId: mayRez[0]!,
+    const opened = openPendingChoose(state, {
+      sourceId: cardId,
       chooser: "corp",
+      // How many options there are would tell how many facedown cards
+      // are Zaibatsu Loyalty the Corp could rez (CR 10.2.2a).
+      optionCountHidden: true,
       options: [
         ...mayRez.map((id) => ({
           id: `zaibatsu-rez:${id}`,
@@ -144,8 +154,14 @@ export function beginExpose(
           },
         },
       ],
-      logLine: `Card would be exposed — Corp may rez Zaibatsu-class asset (CR ${CR.expose?.number ?? "1.21.4"}).`,
+      logLine: `A card would be exposed — the Corp may act first (CR ${CR.expose?.number ?? "1.21.4"}).`,
     });
+    // Another choice is open, so the Corp cannot be asked: the expose goes
+    // on, the same way whatever the facedown cards are (CR 10.2.2a).
+    if (!opened) {
+      state.pendingExpose = null;
+      return openExposeInterruptOrComplete(state, cardId);
+    }
     return "pending";
   }
   return openExposeInterruptOrComplete(state, cardId);

@@ -21,6 +21,7 @@ import { collectCandidateActions } from "./candidates.js";
 import { pendingStepOpen } from "./candidatePending.js";
 import { rezzesAsNonIce } from "../actions/rez.js";
 import {
+  breakInterruptPriorityHolder,
   currentPriorityWindow,
   paidAbilityActor,
   priorityHolderForStep,
@@ -89,6 +90,9 @@ function windowInfo(state: GameState): WindowInfo {
 }
 
 function priorityFor(state: GameState): Side | "system" {
+  // An interrupt window has its own priority (CR 9.2.9c).
+  const breakWindow = state.pendingSubroutineBreak;
+  if (breakWindow) return breakInterruptPriorityHolder(breakWindow, state);
   const open = currentPriorityWindow(state);
   if (open && open.stepKey === state.timingKey) return open.priorityHolder;
   return priorityHolderForStep(state.timingKey, state.activeSide);

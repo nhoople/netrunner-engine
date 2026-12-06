@@ -228,6 +228,8 @@ describe("An ability's rez pays the rez cost with its modifiers (CR 1.16.2a)", (
     let t = runTo(s, "hq", "encounter_ice", 0, 0);
     t = step(t, { type: "break_bioroid_subroutine", subIndex: 0 });
     expect(t.pendingSubroutineBreak).toBeTruthy();
+    // The Runner, the active player, passes priority to the Corp (CR 9.2.9c).
+    t = step(t, { type: "pass_window" });
     // Tyr's Hand's rez cost is 1; Breaker Bay Grid lowers it to 0.
     t = step(t, { type: "rez_asset", cardId: "tyr-1" });
     expect(t.cards["tyr-1"]!.rezzed).toBe(true);
@@ -243,6 +245,7 @@ describe("An ability's rez pays the rez cost with its modifiers (CR 1.16.2a)", (
     const hq = t.corp.hand.length;
     expect(hq).toBeGreaterThan(0);
     t = step(t, { type: "break_bioroid_subroutine", subIndex: 0 });
+    t = step(t, { type: "pass_window" });
     t = step(t, { type: "rez_asset", cardId: "tyr-1" });
     expect(t.cards["tyr-1"]!.rezzed).toBe(true);
     expect(t.corp.hand.length).toBe(hq - 1);

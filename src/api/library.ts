@@ -25,6 +25,7 @@ import {
 } from "../state/visibility/seatVisibility.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds } from "../state/zones.js";
+import { breakInterruptPriorityHolder } from "../legality/priority.js";
 import type { Action, Intent, StepResult } from "../state/types/actions.js";
 import type { GameConfig, GameState } from "../state/types/game.js";
 import type {
@@ -443,6 +444,19 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
             ...(state.pendingTrashPrevent.pendingInterruptIds ?? []),
           ],
           trashExpected: state.pendingTrashPrevent.trashExpected !== false,
+        }
+      : null,
+    // Open information, shown to every seat (CR 10.2.3a): a break
+    // interrupt window is open (CR 9.2.9), on which subroutine, and who
+    // holds priority in it (CR 9.2.9c).
+    pendingSubroutineBreak: state.pendingSubroutineBreak
+      ? {
+          iceId: state.pendingSubroutineBreak.iceId,
+          subIndex: state.pendingSubroutineBreak.subIndex,
+          priorityHolder: breakInterruptPriorityHolder(
+            state.pendingSubroutineBreak,
+            state,
+          ),
         }
       : null,
     // The Corp's HQ picks are not the Runner's to see (CR 10.12.2a).

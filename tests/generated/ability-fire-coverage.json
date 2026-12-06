@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 117,
     "neverFired": 2186,
-    "neverFiredNoTest": 1135,
+    "neverFiredNoTest": 1134,
     "neverRun": 140,
     "byArea": {
       "area 1": {
@@ -43,7 +43,7 @@
       },
       "area 7": {
         "neverFired": 39,
-        "noTest": 11,
+        "noTest": 10,
         "neverRun": 1
       },
       "area 8": {
@@ -450,6 +450,7 @@
     "bigger-picture#1": 1,
     "bio-modeled-network#0": 2,
     "biometric-spoofing#0": 4,
+    "bioroid-efficiency-research#0": 1,
     "bioroid-work-crew#1": 1,
     "bishop#2": 1,
     "black-hat#0": 2,
@@ -694,7 +695,7 @@
     "fairchild-2-0#3": 1,
     "fall-guy#0": 3,
     "fall-guy#1": 2,
-    "false-echo#0": 4,
+    "false-echo#0": 5,
     "false-flag#1": 1,
     "false-lead#0": 2,
     "falsified-credentials#0": 1,
@@ -1249,7 +1250,7 @@
     "self-modifying-code#0": 10,
     "sensei#0": 1,
     "sensie-actors-union#0": 1,
-    "sensor-net-activation#1": 1,
+    "sensor-net-activation#1": 2,
     "sentinel-defense-program#0": 1,
     "severnius-stim-implant#0": 1,
     "shackleton-grid#0": 1,
@@ -1412,7 +1413,7 @@
     "tucana#2": 8,
     "turing#2": 2,
     "turntable#3": 1,
-    "tyrs-hand#1": 1,
+    "tyrs-hand#1": 2,
     "tyson-observatory#1": 1,
     "ubiquitous-vig#1": 3,
     "umbrella#2": 1,
@@ -5243,7 +5244,7 @@
         "ability": "bioroid-efficiency-research#0",
         "class": "play",
         "area": "area 7",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       },
       {
@@ -9651,7 +9652,7 @@
         "class": "conditional",
         "name": "Whenever you pass a piece of unrezzed ice, you may trash False Echo. If you do, the Corp must rez that ice or add it to HQ.",
         "area": "area 1",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 0
       }
     ],
@@ -18995,7 +18996,7 @@
         "class": "paid",
         "name": "sensor-net-rez",
         "area": "area 7",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -21786,7 +21787,7 @@
         "class": "paid",
         "name": "tyrs-hand-prevent",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       }
     ],

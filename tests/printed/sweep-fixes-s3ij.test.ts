@@ -47,7 +47,12 @@ import {
   expectStateDelta,
   snapshot,
 } from "../effects/kind-coverage.js";
-import { playToRunnerAction, putCard, startRunAt } from "../helpers/setup.js";
+import {
+  declineExposeRezOffer,
+  playToRunnerAction,
+  putCard,
+  startRunAt,
+} from "../helpers/setup.js";
 import { setIdentity } from "../rulings/rulings-helpers.js";
 import { engineIdView } from "../helpers/seatView.js";
 import { answerBreachOnly } from "../../src/demo/passIdle.js";
@@ -317,7 +322,7 @@ describe("Deuces Wild and Spot the Prey (CR 1.2.4)", () => {
     evalAs(s, deuces.id, fx.do({ kind: "expose_then_run" }));
     expect(optionIds(s)).toEqual(["expose:wall"]);
     s.activeSide = "runner";
-    const t = choose(s, "expose:wall");
+    const t = declineExposeRezOffer(choose(s, "expose:wall"));
     // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
     expect(t.reveals?.at(-1)).toMatchObject({
       sourceTitle: "Expose",
@@ -339,7 +344,7 @@ describe("Deuces Wild and Spot the Prey (CR 1.2.4)", () => {
     const label = s.pendingChoice!.options[0]!.label;
     expect(label).not.toContain("PAD Campaign");
     s.activeSide = "runner";
-    const next = choose(s, `expose:${hidden.id}`);
+    const next = declineExposeRezOffer(choose(s, `expose:${hidden.id}`));
     // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
     expect(next.reveals?.at(-1)).toMatchObject({
       sourceTitle: "Expose",

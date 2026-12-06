@@ -17,8 +17,10 @@ import {
   createInitialState,
   crDataPresent,
   getPublicView,
+  queryLegality,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { engineIdView } from "../../helpers/seatView.js";
 import {
   playToRunnerAction,
   putCard,
@@ -76,17 +78,102 @@ describe("a bioroid break looks the same whatever facedown card is in the root (
     expect(empty.run?.encounter?.broken[0]).toBe(true);
   });
 
-  it("the Corp passes with a card that is not Tyr's Hand, and the subroutine is broken", () => {
+  it("at each pass, the priority holder and the Runner's legal actions are the same whatever the facedown card is (CR 9.2.9c, 10.2.2a)", () => {
+    const runnerActs = (s: GameState) =>
+      queryLegality(s)
+        .legal.filter((e) => e.actor !== "corp")
+        .map((e) => e.action);
+    let tyr = breakIchi("tyrs-hand");
+    let other = breakIchi("breaker-bay-grid");
+    for (let pass = 0; pass < 2; pass += 1) {
+      expect(queryLegality(other).priority).toBe(queryLegality(tyr).priority);
+      expect(runnerActs(other)).toEqual(runnerActs(tyr));
+      for (const viewer of ["runner", "spectator"] as const) {
+        expect(getPublicView(other, viewer)).toEqual(
+          getPublicView(tyr, viewer),
+        );
+      }
+      if (pass === 0) {
+        tyr = step(tyr, { type: "pass_window" });
+        other = step(other, { type: "pass_window" });
+      }
+    }
+  });
+
+  it("every seat sees that the window is open, on which subroutine, and who holds priority (CR 10.2.3a, 9.2.9c)", () => {
+    const t = breakIchi("tyrs-hand");
+    for (const viewer of ["runner", "corp", "spectator"] as const) {
+      expect(engineIdView(t, viewer).pendingSubroutineBreak).toEqual({
+        iceId: "ichi",
+        subIndex: 0,
+        priorityHolder: "runner",
+      });
+    }
+  });
+
+  it("after the Runner passes, the Corp holds priority, and the views still match (CR 9.2.9c, 10.2.2a)", () => {
+    const tyr = step(breakIchi("tyrs-hand"), { type: "pass_window" });
+    const other = step(breakIchi("breaker-bay-grid"), { type: "pass_window" });
+    expect(tyr.pendingSubroutineBreak?.priorityHolder).toBe("corp");
+    for (const viewer of ["runner", "spectator"] as const) {
+      expect(getPublicView(other, viewer)).toEqual(getPublicView(tyr, viewer));
+    }
+  });
+});
+
+describe("Tyr's Hand's break window gives both players priority (CR 9.2.9c)", () => {
+  it("the Runner, the active player, gets priority first, and the Corp cannot rez until the Runner passes", () => {
+    const t = breakIchi("tyrs-hand");
+    expect(t.pendingSubroutineBreak?.priorityHolder).toBe("runner");
+    expect(queryLegality(t).priority).toBe("runner");
+    expect(applyAction(t, { type: "rez_asset", cardId: "root-card" }).ok).toBe(
+      false,
+    );
+  });
+
+  it("the Runner's pass gives the Corp priority instead of closing the window, so the Corp can still rez Tyr's Hand (CR 9.2.9c, 8.1.2b)", () => {
+    let t = breakIchi("tyrs-hand");
+    t = step(t, { type: "pass_window" });
+    expect(t.pendingSubroutineBreak).toBeTruthy();
+    expect(t.run?.encounter?.broken[0]).toBe(false);
+    expect(queryLegality(t).priority).toBe("corp");
+    t = step(t, { type: "rez_asset", cardId: "root-card" });
+    expect(t.cards["root-card"]!.rezzed).toBe(true);
+    expect(t.pendingSubroutineBreak).toBeTruthy();
+  });
+
+  it("the Corp passes after receiving priority from the Runner: the window closes and the subroutine is broken", () => {
     let t = breakIchi("breaker-bay-grid");
+    t = step(t, { type: "pass_window" });
     t = step(t, { type: "pass_window" });
     expect(t.pendingSubroutineBreak ?? null).toBeNull();
     expect(t.run?.encounter?.broken[0]).toBe(true);
   });
 
-  it("the Corp may still rez a facedown Tyr's Hand in the window (CR 8.1.2b)", () => {
+  it("after the Corp rezzes Tyr's Hand it keeps priority; its pass gives the Runner priority, and the Runner's pass closes the window", () => {
     let t = breakIchi("tyrs-hand");
+    t = step(t, { type: "pass_window" });
     t = step(t, { type: "rez_asset", cardId: "root-card" });
-    expect(t.cards["root-card"]!.rezzed).toBe(true);
-    expect(t.pendingSubroutineBreak).toBeTruthy();
+    expect(t.pendingSubroutineBreak?.priorityHolder).toBe("corp");
+    t = step(t, { type: "pass_window" });
+    expect(t.pendingSubroutineBreak?.priorityHolder).toBe("runner");
+    expect(t.run?.encounter?.broken[0]).toBe(false);
+    t = step(t, { type: "pass_window" });
+    expect(t.pendingSubroutineBreak ?? null).toBeNull();
+    expect(t.run?.encounter?.broken[0]).toBe(true);
+  });
+
+  it("the Corp rezzes Tyr's Hand and trashes it: the subroutine is not broken", () => {
+    let t = breakIchi("tyrs-hand");
+    t = step(t, { type: "pass_window" });
+    t = step(t, { type: "rez_asset", cardId: "root-card" });
+    const trash = queryLegality(t).legal.find(
+      (e) =>
+        e.action.type === "use_paid_ability" && e.action.cardId === "root-card",
+    );
+    expect(trash).toBeDefined();
+    t = step(t, trash!.action);
+    expect(t.pendingSubroutineBreak ?? null).toBeNull();
+    expect(t.run?.encounter?.broken[0]).toBe(false);
   });
 });

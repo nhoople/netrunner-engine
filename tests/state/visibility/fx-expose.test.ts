@@ -35,6 +35,7 @@ import {
   toHand,
 } from "../../rulings/rulings-helpers.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { declineExposeRezOffer } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -174,7 +175,7 @@ describe("the Runner's choice names facedown Corp cards by where they are", () =
   it("the Runner learns an exposed card's title only once it is exposed (CR 1.21.4)", () => {
     let s = playInfiltrationToExpose();
     expect(JSON.stringify(engineIdView(s, "runner"))).not.toContain("Ice Wall");
-    s = pick(s, "iw-1");
+    s = declineExposeRezOffer(pick(s, "iw-1"));
     expect(JSON.stringify(engineIdView(s, "runner"))).toContain("Ice Wall");
   });
 });

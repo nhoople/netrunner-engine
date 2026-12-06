@@ -41,7 +41,7 @@ import type { ZoneId } from "../../src/state/types/shared.js";
 import { identityZone, installRoot } from "../rulings/rulings-helpers.js";
 import { eventsOf } from "../helpers/events.js";
 import { runState } from "../state/run/run-state.js";
-import { newRemote, putCard } from "../helpers/setup.js";
+import { declineExposeRezOffer, newRemote, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -3204,6 +3204,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "driveby:as-1",
     });
     if (!after.ok) throw new Error(after.error);
+    declineExposeRezOffer(after.state);
     expect(after.state.corp.discardPile).toContain("as-1");
   });
 
@@ -4939,6 +4940,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "expose:pad-1",
     });
     if (!after.ok) throw new Error(after.error);
+    declineExposeRezOffer(after.state);
     // Exposed: revealed to both players, not turned faceup (CR 1.21.4, 1.21.3a).
     expect(after.state.reveals?.at(-1)).toMatchObject({
       sourceTitle: "Expose",
@@ -8071,6 +8073,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "falsified-expose:as-1",
     });
     if (!after.ok) throw new Error(after.error);
+    declineExposeRezOffer(after.state);
     expect(after.state.runner.credits).toBe(7);
   });
 
