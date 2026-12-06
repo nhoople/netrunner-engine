@@ -3,7 +3,7 @@
  * The effect switch in eval.ts dispatches here.
  */
 import { rezCard } from "../../state/rez/rez.js";
-import { markActiveWithoutRez } from "../../state/rez/active.js";
+import { markActiveWithoutRez, markNotRezzed } from "../../state/rez/active.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -380,7 +380,7 @@ export function applyHostKinds(
       const card = state.cards[cardId]!;
       hostCard(state, card.id, sourceId, { installed: true });
       card.faceup = true;
-      card.rezzed = false;
+      markNotRezzed(card);
       card.zone = `hosted:${sourceId}`;
       log(state, `${source.title} hosts ${card.title} from HQ faceup.`);
       return { ok: true };

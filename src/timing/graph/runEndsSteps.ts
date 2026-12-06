@@ -1,4 +1,5 @@
 /** The run ends phase (CR 11.4 step 6, CR 6.9.6, 6.8); part of STEPS in timing/graph.ts. */
+import { derezCard } from "../../state/rez/rez.js";
 import { noteKasiStringOnRunEnd } from "../../state/cardFlags/cardDeclarations.js";
 import {
   run,
@@ -525,12 +526,10 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
               server.ice.includes(installedId),
             );
             if (installedIce && stillInstalled) {
-              installedIce.rezzed = false;
-              installedIce.faceup = false;
-              log(
-                s,
-                `${installedIce.title} derezzed at run end (Howler; CR 10.2).`,
-              );
+              derezCard(s, installedId, {
+                by: "corp",
+                logLine: `${installedIce.title} derezzed at run end (Howler; CR ${CR.derez.number}).`,
+              });
             }
           }
           if (howler) {

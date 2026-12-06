@@ -52,7 +52,10 @@ import {
   syncAllTourGuideSubs,
   fireDagAfterCorpRez,
 } from "../../effects/rez/rezKinds.js";
-import { fireSiAfterCorpRezOrPlay } from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
+import {
+  fireSiAfterCorpRezOrPlay,
+  syncMauiRecurringCredits,
+} from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
 import type { ChoiceOption, Effect } from "../../effects/ir/effect.js";
 import { fx } from "../../effects/ir/fx.js";
 import { evalEffect } from "../../effects/eval.js";
@@ -64,6 +67,7 @@ import { forfeitSpecificAgenda } from "../../actions/rez.js";
 import { random } from "../rng.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import type { ServerId } from "../types/servers.js";
+import type { Side } from "../types/shared.js";
 import type { ApplyResult } from "../types/actions.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
@@ -439,13 +443,13 @@ function payAdditionalCosts(
   }
   if (picks.forfeit) forfeitSpecificAgenda(state, picks.forfeit);
   if (picks.derez) {
-    const t = state.cards[picks.derez]!;
-    t.rezzed = false;
-    t.faceup = false;
+    // Bloop: "As an additional cost to rez, derez another rezzed ice" —
+    // a derez by the Corp's own card (CR 8.1.3a, 1.16.4c).
     log(
       state,
-      `Additional rez cost: derez ${t.title} (${costs.derezSubtype}).`,
+      `Additional rez cost: derez ${state.cards[picks.derez]!.title} (${costs.derezSubtype}).`,
     );
+    derezCard(state, picks.derez, { by: "corp" });
   }
   if (costs.trashFromHqAtRandom && state.corp.hand.length > 0) {
     const pick =
@@ -723,6 +727,56 @@ function additionalCostWords(costs: RezAdditionalCosts): string[] {
   if (costs.trashFromHqAtRandom) words.push("trash 1 card from HQ at random");
   if (costs.effect !== null) words.push("pay its own additional cost");
   return words;
+}
+
+/**
+ * Derez `cardId` (CR 8.1.3): a rezzed installed Corp card turns facedown.
+ * Only a card effect derezzes (CR 8.1.3a), with no cost (CR 8.1.3b), at
+ * once and with no steps (CR 8.1.3c); `by` is the player whose effect it
+ * is. Every derez goes through here, so each gets the same steps after:
+ * ice derezzed during a run counts for "this run" (Saker), cards hosted on
+ * it see their host derezzed, Keros Mcintyre's "the first time you derez a
+ * piece of ice each turn" sees the Runner's, and Maui's count is kept. The
+ * encounter with ice derezzed while encountered ends at its step
+ * (CR 6.2.7c). Returns false, changing nothing, when the card is not a
+ * rezzed Corp card.
+ */
+export function derezCard(
+  state: GameState,
+  cardId: string,
+  { by, logLine }: { by: Side; logLine?: string },
+): boolean {
+  const card = state.cards[cardId];
+  if (!rezzable(card) || !card.rezzed) return false;
+  card.rezzed = false;
+  card.faceup = false;
+  log(state, logLine ?? `Derez ${card.title} (CR ${CR.derez.number}).`);
+  recordEvent(state, { kind: "derez_card", card: cardId, by });
+  if (card.type === "ice") {
+    if (state.run) state.run.iceDerezzedThisRun = true;
+    fireHostRezStateTriggers(state, cardId, "derez");
+    if (by === "runner") kerosFirstIceDerezEachTurn(state);
+    syncMauiRecurringCredits(state);
+  }
+  return true;
+}
+
+/** Keros Mcintyre: "The first time you derez a piece of ice each turn, gain 2." */
+function kerosFirstIceDerezEachTurn(state: GameState): void {
+  if (state.turn.kerosMcintyreDerezGainUsedThisTurn) return;
+  for (const rid of [...state.runner.installed]) {
+    if (abilitiesSuppressed(state, rid)) continue;
+    const card = state.cards[rid];
+    const n = card?.gainCreditsOnFirstDerezIceEachTurn;
+    if (typeof n !== "number" || n <= 0) continue;
+    state.turn.kerosMcintyreDerezGainUsedThisTurn = true;
+    state.runner.credits += n;
+    log(
+      state,
+      `${card!.title} — gain ${n}¢ (first ice derez this turn) → ${state.runner.credits}¢.`,
+    );
+    break;
+  }
 }
 
 /** How the rez was paid for, for its log line. */

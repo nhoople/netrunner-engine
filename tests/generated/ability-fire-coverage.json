@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 117,
     "neverFired": 2186,
-    "neverFiredNoTest": 1134,
+    "neverFiredNoTest": 1133,
     "neverRun": 140,
     "byArea": {
       "area 1": {
@@ -43,7 +43,7 @@
       },
       "area 7": {
         "neverFired": 39,
-        "noTest": 10,
+        "noTest": 9,
         "neverRun": 1
       },
       "area 8": {
@@ -873,6 +873,7 @@
     "knobkierie#3": 1,
     "knowledge-seeker#3": 1,
     "komainu#0": 2,
+    "kompromat#1": 1,
     "kongamato#0": 2,
     "konjin#1": 5,
     "kuwinda-k4h1u3#1": 1,
@@ -889,7 +890,7 @@
     "lateral-growth#0": 2,
     "launch-campaign#0": 1,
     "lawyer-up#1": 1,
-    "leave-no-trace#1": 1,
+    "leave-no-trace#1": 3,
     "leech#0": 1,
     "leech#1": 2,
     "lethe#0": 1,
@@ -999,7 +1000,7 @@
     "mother-goddess#2": 1,
     "mr-hendrik#0": 3,
     "mti-mwekundu-life-improved#1": 2,
-    "muertos-gang-member#0": 1,
+    "muertos-gang-member#0": 3,
     "muertos-gang-member#1": 3,
     "mumbad-city-hall#0": 2,
     "mumbad-construction-co#1": 1,
@@ -12930,7 +12931,7 @@
         "class": "conditional",
         "name": "When that run ends, if it was successful, give the Corp 1 bad publicity unless they derez 1 piece of ice protecting the attacked server.",
         "area": "area 7",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       }
     ],
@@ -13199,7 +13200,7 @@
         "ability": "leave-no-trace#1",
         "class": "conditional",
         "area": "area 7",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 1
       }
     ],
@@ -15040,7 +15041,7 @@
         "ability": "muertos-gang-member#0",
         "class": "conditional",
         "area": "area 7",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 0
       },
       {

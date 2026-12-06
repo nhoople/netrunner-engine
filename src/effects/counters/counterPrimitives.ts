@@ -2,6 +2,7 @@
  * Power, virus, and agenda counters. Formulas that derive a count
  * from another number stay in eval.ts.
  */
+import { derezCard } from "../../state/rez/rez.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { recomputeRunnerMaxHandSize } from "../../state/continuous/handSize.js";
@@ -51,11 +52,10 @@ export function applyCounterPrimitive(
       ) {
         const host = state.cards[source.hostId];
         if (host?.type === "ice" && host.rezzed) {
-          host.rezzed = false;
-          log(
-            state,
-            `${source.title} derezzes host ${host.title} (${source.virusCounters} virus).`,
-          );
+          derezCard(state, source.hostId, {
+            by: source.side,
+            logLine: `${source.title} derezzes host ${host.title} (${source.virusCounters} virus).`,
+          });
         }
       }
       // Trypano's and Parasite's static conditions are checked at the next

@@ -4848,7 +4848,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/eval.ts#maybeFireKerosMcintyreOnDerez",
+          "site": "src/state/rez/rez.ts#kerosFirstIceDerezEachTurn",
           "kinds": []
         }
       ],
@@ -17800,6 +17800,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/hostingAndTrash/hostedCardKinds.ts#applyHostedCardKinds",
+          "kinds": []
+        },
+        {
           "site": "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts#applyRunnerHandAndDeckTrashKinds",
           "kinds": []
         },
@@ -17832,6 +17836,18 @@
         },
         {
           "site": "src/effects/rez/derezKinds.ts#applyDerezKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/rez/derezKinds.ts#derezzer",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/rez/rezKinds.ts#applyRezKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/rez/rezKinds.ts#applyRezKindsWhenSourceExists",
           "kinds": []
         },
         {
@@ -20573,10 +20589,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/eval.ts#maybeFireKerosMcintyreOnDerez",
-          "kinds": []
-        },
-        {
           "site": "src/effects/eval.ts#offerMayChargeCard",
           "kinds": []
         },
@@ -21969,7 +21981,15 @@
           "kinds": []
         },
         {
+          "site": "src/state/rez/rez.ts#derezCard",
+          "kinds": []
+        },
+        {
           "site": "src/state/rez/rez.ts#fireSparkAgencyOnAdvertisementRez",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#kerosFirstIceDerezEachTurn",
           "kinds": []
         },
         {
@@ -23985,6 +24005,10 @@
         },
         {
           "site": "src/state/rez/iceRezHooks.ts#noteOnAnyIceRez",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#derezCard",
           "kinds": []
         },
         {

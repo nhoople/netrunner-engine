@@ -38,6 +38,7 @@
  * text, and no abilities, so nothing happens as it is installed
  * (CR 8.1.4a). It goes in the rig.
  */
+import { markNotRezzed } from "../rez/active.js";
 import { cloneState, log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { recordEvent } from "../events.js";
@@ -1022,7 +1023,7 @@ function finishInstall(
   moveCard(state, cardId, "runner:installed");
   landedFromPlayArea(state, cardId);
   card.faceup = true;
-  card.rezzed = false;
+  markNotRezzed(card);
   if (hostId) hostCard(state, cardId, hostId, { installed: true });
   cardBecameNewObject(state, cardId);
   if (card.type === "program" || card.type === "hardware") {
@@ -1111,7 +1112,7 @@ function finishFacedown(
   moveCard(state, cardId, "runner:installed");
   landedFromPlayArea(state, cardId);
   card.faceup = false;
-  card.rezzed = false;
+  markNotRezzed(card);
   cardBecameNewObject(state, cardId);
   noteInstalledThisTurn(state, cardId);
   log(state, `Runner installs a card facedown (CR ${CR.installing.number}).`);

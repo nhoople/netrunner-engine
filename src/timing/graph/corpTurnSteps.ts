@@ -1,4 +1,5 @@
 /** The Corp's turn (CR 11.2): draw phase, action phase, discard phase; part of STEPS in timing/graph.ts. */
+import { derezCard } from "../../state/rez/rez.js";
 import { isCardActive } from "../../state/continuous/active.js";
 import { trashFlameOutHostedPrograms } from "../../state/cardFlags/staticFlags.js";
 import { beginCorpTurnFlags } from "../../state/turnAndActions/turn.js";
@@ -457,8 +458,10 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         for (const id of sensorPendingCorp) {
           const c = s.cards[id];
           if (!c?.rezzed) continue;
-          c.rezzed = false;
-          log(s, `Sensor Net Activation — derez ${c.title} at turn end.`);
+          derezCard(s, id, {
+            by: "corp",
+            logLine: `Sensor Net Activation — derez ${c.title} at turn end.`,
+          });
         }
         sweepDerezAtAnyTurnEnd(s);
       },

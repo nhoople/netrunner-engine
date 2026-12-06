@@ -27,6 +27,7 @@
  * only through `hostingAndTrash/host.ts`, and the Runner's position only
  * through `uninstallAndPosition/runPosition.ts`.
  */
+import { markNotRezzed } from "../rez/active.js";
 import { fireOnFirstRemoteInstallThisTurn } from "../triggers/miscConditionalHooks.js";
 import { occurCheckpoint } from "../../legality/checkpoints.js";
 import { CR } from "../../timing/labels.js";
@@ -465,7 +466,7 @@ function swapIntoPlay(
   if (outAt.hostId) linkToHost(state, inn, outAt);
   // A card swapped into the play area enters it unrezzed; an installed Corp
   // card is facedown until rezzed (CR 8.8.4a).
-  innCard.rezzed = false;
+  markNotRezzed(innCard);
   innCard.faceup = innCard.side === "runner";
   if (advancements > 0) innCard.advancementCounters = advancements;
   restorePosition();

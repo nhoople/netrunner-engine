@@ -2,6 +2,7 @@
  * Primitive kinds for adding cards from Archives or the heap to a hand or
  * deck. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { markNotRezzed } from "../../state/rez/active.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   offerRdArrangeChoice,
@@ -481,7 +482,7 @@ export function applyArchivesAndHeapRetrievalKinds(
         const c = state.cards[id]!;
         c.zone = "corp:hq";
         c.faceup = false;
-        c.rezzed = false;
+        markNotRezzed(c);
         state.corp.hand.push(id);
       }
       log(

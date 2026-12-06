@@ -363,7 +363,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `derez_any_number_continue` | `creditsPerDerezzed: number`, `derezzed: number`, `justDerezzedId?: string` | 0 | engine |
 | `derez_any_number_then_may_rez_discount_per` | `creditsPerDerezzed: number` | 1 | card |
 | `derez_brasilia_other_ice_for_strength` | `otherIceId: string`, `rezzedIceId: string`, `bonus: number`, `brasiliaId: string` | 0 | engine |
-| `derez_card` | `cardId: string` | 0 | engine |
+| `derez_card` | `cardId: string`, `by?: "corp" \| "runner"` | 0 | engine |
 | `derez_encounter_ice` | — | 6 | card |
 | `derez_encountered_ice` | — | 1 | card |
 | `derez_ice` | `pick: "first" \| "choose"` | 1 | card |

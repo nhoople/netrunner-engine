@@ -1,4 +1,5 @@
 /** The Runner's turn (CR 11.3): action phase and discard phase; part of STEPS in timing/graph.ts. */
+import { derezCard } from "../../state/rez/rez.js";
 import { beginRunnerTurnFlags } from "../../state/turnAndActions/turn.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import {
@@ -493,8 +494,10 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         for (const id of sensorPending) {
           const c = s.cards[id];
           if (!c?.rezzed) continue;
-          c.rezzed = false;
-          log(s, `Sensor Net Activation — derez ${c.title} at turn end.`);
+          derezCard(s, id, {
+            by: "corp",
+            logLine: `Sensor Net Activation — derez ${c.title} at turn end.`,
+          });
         }
         sweepDerezAtAnyTurnEnd(s);
         // Mark, temporary subtypes, and this turn's strength last until the

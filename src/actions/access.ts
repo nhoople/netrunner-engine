@@ -1,6 +1,7 @@
 /**
  * Breach access, mid-access choices, and stealing an agenda.
  */
+import { markNotRezzed } from "../state/rez/active.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { evalEffect } from "../effects/eval.js";
@@ -519,7 +520,7 @@ export function hostCorpCardFaceupOn(
   hostCard(state, card.id, hostId, { installed: true });
   card.zone = `hosted:${hostId}`;
   card.faceup = true;
-  card.rezzed = false;
+  markNotRezzed(card);
   log(state, `${host.title} hosts ${card.title} faceup (not installed).`);
 }
 

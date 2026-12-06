@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is reveal.
  * The effect switch in eval.ts dispatches here.
  */
+import { markNotRezzed } from "../../state/rez/active.js";
 import type { GameState } from "../../state/types/game.js";
 import { moveCard } from "../../state/zones.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
@@ -727,7 +728,7 @@ export function applyRevealKinds(
         state.corp.deck.push(cardId);
         card.zone = "corp:rd";
         card.faceup = false;
-        card.rezzed = false;
+        markNotRezzed(card);
         const ap = card.agendaPoints ?? 0;
         state.corp.credits += ap;
         shuffleInPlace(state, state.corp.deck);

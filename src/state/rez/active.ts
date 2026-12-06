@@ -15,3 +15,16 @@ export function markActiveWithoutRez(card: CardInstance): void {
   card.faceup = true;
   card.rezzed = true;
 }
+
+/**
+ * Mark `card` not rezzed as it moves to a zone where it is not an installed
+ * rezzed card: out of play (trashed, added to HQ or R&D, uninstalled,
+ * removed from the game), hosted from HQ or Archives, or into play as a new
+ * object (installed or swapped in unrezzed, CR 8.8.4a). This is not a derez:
+ * only a card effect derezzes, and through `derezCard` (CR 8.1.3, 8.1.3a).
+ * A card that leaves play is a new object with no memory of its rez
+ * (CR 1.12.1). Its face is the caller's to set.
+ */
+export function markNotRezzed(card: CardInstance): void {
+  card.rezzed = false;
+}

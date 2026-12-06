@@ -2,6 +2,7 @@
  * Primitive kinds for trashing installed Corp cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { derezCard } from "../../state/rez/rez.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
@@ -297,12 +298,10 @@ export function applyCorpInstalledTrashKinds(
         );
         return { ok: true };
       }
-      ice.rezzed = false;
-      ice.faceup = false;
-      log(
-        state,
-        `${source.title} — RFG and derez ${ice.title} (CR ${CR.derez.number}).`,
-      );
+      derezCard(state, targetId, {
+        by: source.side,
+        logLine: `${source.title} — RFG and derez ${ice.title} (CR ${CR.derez.number}).`,
+      });
       return { ok: true };
     }
 

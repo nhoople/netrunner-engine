@@ -23,6 +23,7 @@ import {
   afterRezPaymentChoice,
   canRez,
   continueRez,
+  derezCard,
   rezCard,
   rezOptionLabel,
 } from "../../state/rez/rez.js";
@@ -1228,8 +1229,10 @@ export function applyRezKinds(
       for (const id of ids) {
         const ice = state.cards[id];
         if (!ice || ice.type !== "ice" || !ice.rezzed) continue;
-        ice.rezzed = false;
-        log(state, `Leave No Trace — derez ${ice.title}.`);
+        derezCard(state, id, {
+          by: source?.side ?? "runner",
+          logLine: `Leave No Trace — derez ${ice.title}.`,
+        });
       }
       return { ok: true };
     }
@@ -1239,9 +1242,10 @@ export function applyRezKinds(
       if (!iceId) return { ok: true };
       const ice = state.cards[iceId];
       if (!ice?.rezzed) return { ok: true };
-      ice.rezzed = false;
-      if (state.run) state.run.iceDerezzedThisRun = true;
-      log(state, `${source?.title ?? "Flashbang"} — derez ${ice.title}.`);
+      derezCard(state, iceId, {
+        by: source?.side ?? "runner",
+        logLine: `${source?.title ?? "Flashbang"} — derez ${ice.title}.`,
+      });
       return { ok: true };
     }
 
@@ -1286,16 +1290,15 @@ export function applyRezKinds(
       const cost = rezzed.rezCost ?? 0;
       if (state.runner.credits < cost) return { ok: true };
       subtractRunnerCreditPool(state, cost);
-      rezzed.rezzed = false;
+      derezCard(state, rezzedId, {
+        by: "runner",
+        logLine: `Councilman — pay ${cost}¢; derez ${rezzed.title}; cannot rez again this turn.`,
+      });
       state.turn.dagCannotRezCardIds = [
         ...(state.turn.dagCannotRezCardIds ?? []),
         rezzedId,
       ];
       trashCard(state, sourceId);
-      log(
-        state,
-        `Councilman — pay ${cost}¢; derez ${rezzed.title}; cannot rez again this turn.`,
-      );
       return { ok: true };
     }
 
@@ -1551,8 +1554,10 @@ export function applyRezKindsWhenSourceExists(
       }
       if (targets.length === 1) {
         const id = targets[0]!;
-        state.cards[id]!.rezzed = false;
-        log(state, `Muertos — Corp derezzes ${state.cards[id]!.title}.`);
+        derezCard(state, id, {
+          by: "corp",
+          logLine: `Muertos — Corp derezzes ${state.cards[id]!.title}.`,
+        });
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -1563,7 +1568,11 @@ export function applyRezKindsWhenSourceExists(
           label: `Derez ${state.cards[id]!.title}`,
           effect: {
             op: "do" as const,
-            action: { kind: "derez_card" as const, cardId: id },
+            action: {
+              kind: "derez_card" as const,
+              cardId: id,
+              by: "corp" as const,
+            },
           },
         })),
         logLine: `Muertos — Corp must choose a card to derez.`,
@@ -1646,10 +1655,7 @@ export function applyRezKindsWhenSourceExists(
     case "derez_n_from_list": {
       for (const id of action.cardIds) {
         const c = state.cards[id];
-        if (c?.rezzed) {
-          c.rezzed = false;
-          log(state, `Derez ${c.title}.`);
-        }
+        if (c?.rezzed) derezCard(state, id, { by: source?.side ?? "corp" });
       }
       const remaining = action.remaining ?? 0;
       if (remaining <= 0) return { ok: true };

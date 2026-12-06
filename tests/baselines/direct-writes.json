@@ -28,7 +28,6 @@
   ],
   "counts": {
     "src/actions/access.ts": {
-      "rezzed": 1,
       "zone": 1
     },
     "src/actions/apply.ts": {
@@ -71,9 +70,6 @@
       "rezzed": 1,
       "zone": 2
     },
-    "src/effects/counters/counterPrimitives.ts": {
-      "rezzed": 1
-    },
     "src/effects/damageAndPrevention/damageAndPreventionKinds.ts": {
       "deck": 2,
       "hand": 1,
@@ -88,19 +84,16 @@
       "deck": 2,
       "discardPile": 1,
       "removedFromGame": 2,
-      "rezzed": 1,
       "zone": 1
     },
     "src/effects/hostingAndTrash/hostKinds.ts": {
       "deck": 3,
       "hand": 5,
-      "rezzed": 1,
       "zone": 8
     },
     "src/effects/hostingAndTrash/hostedCardKinds.ts": {
       "deck": 2,
       "hand": 4,
-      "rezzed": 2,
       "zone": 10
     },
     "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts": {
@@ -118,12 +111,6 @@
     },
     "src/effects/install/runnerInstallFromOtherZonesKinds.ts": {
       "deck": 1
-    },
-    "src/effects/rez/derezKinds.ts": {
-      "rezzed": 8
-    },
-    "src/effects/rez/rezKinds.ts": {
-      "rezzed": 5
     },
     "src/effects/run/runKinds.ts": {
       "deck": 2,
@@ -145,7 +132,6 @@
       "deck": 3,
       "discardPile": 5,
       "hand": 10,
-      "rezzed": 1,
       "zone": 10
     },
     "src/effects/searchAndDeck/deckOrderKinds.ts": {
@@ -169,7 +155,6 @@
       "deck": 21,
       "discardPile": 7,
       "hand": 8,
-      "rezzed": 1,
       "root": 1,
       "zone": 17
     },
@@ -182,7 +167,6 @@
       "deck": 12,
       "discardPile": 4,
       "hand": 4,
-      "rezzed": 2,
       "zone": 12
     },
     "src/effects/triggers/chooseCards.ts": {
@@ -193,7 +177,6 @@
     "src/effects/triggers/resolveKinds.ts": {
       "deck": 6,
       "discardPile": 2,
-      "rezzed": 1,
       "zone": 3
     },
     "src/effects/turnAndActions/playKinds.ts": {
@@ -217,14 +200,12 @@
     "src/effects/uninstallAndPosition/returnKinds.ts": {
       "discardPile": 2,
       "hand": 5,
-      "rezzed": 2,
       "scoreArea": 1,
       "zone": 5
     },
     "src/effects/uninstallAndPosition/uninstallAndPositionKinds.ts": {
       "deck": 1,
       "hand": 2,
-      "rezzed": 2,
       "zone": 3
     },
     "src/effects/visibility/lookKinds.ts": {
@@ -233,7 +214,6 @@
     "src/effects/visibility/revealKinds.ts": {
       "deck": 6,
       "hand": 2,
-      "rezzed": 1,
       "zone": 4
     },
     "src/effects/visibility/visibilityKinds.ts": {
@@ -271,22 +251,9 @@
     },
     "src/state/turnAndActions/scoring.ts": {
       "removedFromGame": 2,
-      "rezzed": 1,
       "root": 1,
       "scoreArea": 4,
       "zone": 3
-    },
-    "src/timing/graph/corpTurnSteps.ts": {
-      "rezzed": 1
-    },
-    "src/timing/graph/runEndsSteps.ts": {
-      "rezzed": 1
-    },
-    "src/timing/graph/runnerTurnSteps.ts": {
-      "rezzed": 1
-    },
-    "src/timing/graph/stepHelpers.ts": {
-      "rezzed": 2
     }
   }
 }

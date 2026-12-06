@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is shuffle.
  * The effect switch in eval.ts dispatches here.
  */
+import { markNotRezzed } from "../../state/rez/active.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -529,7 +530,7 @@ export function applyShuffleKinds(
         state.runner.deck.push(cardId);
         card.zone = "runner:stack";
         card.faceup = false;
-        card.rezzed = false;
+        markNotRezzed(card);
       }
       // Shuffle the stack.
       for (let i = state.runner.deck.length - 1; i > 0; i--) {
@@ -638,7 +639,7 @@ export function applyShuffleKinds(
       state.corp.deck.push(sourceId);
       source.zone = "corp:rd";
       source.faceup = false;
-      source.rezzed = false;
+      markNotRezzed(source);
       shuffleInPlace(state, state.corp.deck);
       log(state, `${source.title} — shuffle from a score area into R&D.`);
       return { ok: true };

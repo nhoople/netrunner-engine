@@ -32,6 +32,7 @@
  * Runner installs have their own procedure, `installRunnerCard`
  * (`installRunner.ts`).
  */
+import { markNotRezzed } from "../rez/active.js";
 import { cloneState, log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { recordEvent } from "../events.js";
@@ -1104,7 +1105,7 @@ function installSteps(
     );
   }
   const face = installsFaceup(state, card, options);
-  card.rezzed = false;
+  markNotRezzed(card);
   if (hostId) {
     installOnHost(state, cardId, hostId, { faceup: face.faceup });
   } else if (card.type === "ice") {

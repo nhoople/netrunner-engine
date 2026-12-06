@@ -2,6 +2,7 @@
  * Primitive kinds for searching and shuffling decks. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { markNotRezzed } from "../../state/rez/active.js";
 import { random, shuffleInPlace } from "../../state/rng.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -1034,7 +1035,7 @@ export function applySearchAndShuffleKinds(
       state.corp.deck.push(cardId);
       card.zone = "corp:rd";
       card.faceup = false;
-      card.rezzed = false;
+      markNotRezzed(card);
       shuffleInPlace(state, state.corp.deck);
       log(state, `Analog Dreamers — shuffle ${card.title} into R&D.`);
       return { ok: true };
