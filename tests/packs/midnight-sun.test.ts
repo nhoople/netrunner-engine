@@ -64,6 +64,7 @@ import { purgeVirusCounters } from "../../src/state/hostingAndTrash/trashHooks.j
 import { beginCorpTurnFlags } from "../../src/state/turnAndActions/turn.js";
 import { noteInstalledCardCreditSpend } from "../../src/state/keywordsAndCredits/runnerCredits.js";
 import { beginBreachAccess } from "../../src/state/access/access.js";
+import { startPendingAccess } from "../../src/state/access/accessOutsideBreach.js";
 import {
   currentMark,
   placeMark,
@@ -1962,9 +1963,10 @@ describe("midnight-sun", () => {
         s.cards["ag-1"] = agenda;
         s.cards["f-1"] = filler;
         s.cards["f-2"] = filler2;
+        for (const id of s.corp.deck) delete s.cards[id];
         s.corp.deck = ["ag-1", "f-1", "f-2"];
-        const src = instantiateCard("jailbreak", "dd-1", "runner:heap");
-        s.cards["dd-1"] = src;
+        s.cards["runner-program-1"]!.rezzed = false;
+        putCard(s, "jailbreak", "runner:heap", { id: "dd-1" });
 
         const r = evalEffect(
           { state: s, sourceId: "dd-1" },
@@ -1980,6 +1982,13 @@ describe("midnight-sun", () => {
           { state: s, sourceId: "dd-1" },
           fx.do({ kind: "access_set_aside_pick", cardId: "ag-1" }),
         );
+        // The access goes through the access procedure (CR 7.1), where the
+        // Runner steals the agenda.
+        expect(startPendingAccess(s)).toBe(true);
+        expect(s.run?.accessingCardId).toBe("ag-1");
+        const stolen = applyAction(s, { type: "steal_agenda", cardId: "ag-1" });
+        if (!stolen.ok) throw new Error(stolen.error);
+        s = stolen.state;
         expect(s.runner.scoreArea).toContain("ag-1");
         expect(agendaPointsFor(s, "runner")).toBeGreaterThanOrEqual(1);
         expect(s.corp.deck.sort()).toEqual(["f-1", "f-2"].sort());
@@ -5258,7 +5267,7 @@ describe("midnight-sun", () => {
         expect(validateEffectTree(fx.accessOneRootOtherServer())).toBeNull();
       });
 
-      it("presets other-server root candidates, forbids steal/trash, clears skipBreach", () => {
+      it("offers the cards in other servers' roots and accesses the chosen one, not as a breach, with an agenda protected (CR 6.7.4b, 1.2.1)", () => {
         let s = createInitialState();
         s = structuredClone(s);
         s.timingKey = "run.success";
@@ -5304,15 +5313,37 @@ describe("midnight-sun", () => {
           fx.accessOneRootOtherServer(),
         );
         expect(r.ok).toBe(true);
-        // Only an accessed agenda is protected (PF-S2, CR 1.2.1).
-        expect(s.run!.cannotStealOrTrash).toBeUndefined();
-        expect(s.run!.cannotStealOrTrashAgendas).toBe(true);
-        expect(s.run!.skipBreach).toBe(false);
-        expect(s.run!.accessCandidatesPreset).toBe(true);
-        expect(s.run!.randomAccessLimit).toBe(1);
-        expect(s.run!.accessCandidates.sort()).toEqual(
-          ["agenda-1", "asset-1"].sort(),
+        // The Runner chooses 1 card in another server's root; the access
+        // replaces the breach and is not one (CR 6.7.4b), so no candidates
+        // are written and the breach stays skipped.
+        expect(s.pendingChoice?.options.map((o) => o.id).sort()).toEqual(
+          ["pinhole-access:agenda-1", "pinhole-access:asset-1"].sort(),
         );
+        expect(s.run!.skipBreach).toBe(true);
+        expect(s.run!.accessCandidates).toEqual([]);
+        const option = s.pendingChoice!.options.find(
+          (o) => o.id === "pinhole-access:agenda-1",
+        )!;
+        s.pendingChoice = null;
+        expect(
+          evalEffect({ state: s, sourceId: "pin-1" }, option.effect).ok,
+        ).toBe(true);
+        // Only an accessed agenda is protected (PF-S2, CR 1.2.1).
+        // The access replaces the breach, so it waits for the step where
+        // the breach would begin (CR 6.7.4b, 6.7.4c).
+        expect(s.pendingAccess).toMatchObject({
+          cardId: "agenda-1",
+          cannotStealOrTrashAgenda: true,
+          replacesBreach: true,
+        });
+        expect(s.run!.cannotStealOrTrash).toBeUndefined();
+        expect(startPendingAccess(s)).toBe(false);
+        s.timingKey = "run.breachLink";
+        expect(startPendingAccess(s)).toBe(true);
+        // Nothing to decide: the access completes, the agenda stays put.
+        expect(s.turn.accessedACardThisTurn).toBe(true);
+        expect(s.runner.scoreArea).not.toContain("agenda-1");
+        expect(s.cards["agenda-1"]!.zone).toBe("server:remote-1:root");
       });
 
       it("blocks steal when cannotStealOrTrash is set during access", () => {

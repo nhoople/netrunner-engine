@@ -920,8 +920,8 @@ describe("forced encounters outside a run (CR 6.1.4b, 6.5.9a)", () => {
     s = playEvent(s, "Quest Completed");
     // The option does not name the facedown card (CR 1.21.1).
     s = choose(s, "Access the facedown card");
-    s = passUntil(s, (x) => x.timingKey === "breach.awaitAccess", "the access");
-    s = must(s, { type: "access_card", cardId: card(s, "Ganked!").id });
+    // The access is not a breach: it begins at once (CR 7.1, 6.7.4b).
+    expect(s.run?.breached).toBeFalsy();
     s = choose(s, "Trash Ganked!");
     s = passUntil(s, encountering(le), "forced encounter with Little Engine");
     return { s, le };

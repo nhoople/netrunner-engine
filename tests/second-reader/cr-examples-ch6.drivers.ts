@@ -202,7 +202,10 @@ export const drivers: Record<string, Driver> = {
       loot,
     ]);
     const done = accessing(s, { answers: ["trash", loot, "yes"] });
+    // "Does not pay 2 credits for the first subroutine": its instruction
+    // ("End the run") resolves.
     s = through(done.s, (x) => atEncounter(x) || atAction(x), [
+      "unless-instruction",
       "end",
       "decline",
       "no",

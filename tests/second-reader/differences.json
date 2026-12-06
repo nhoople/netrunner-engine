@@ -235,26 +235,6 @@
   },
   {
     "batch": "cr-examples-ch6",
-    "case": "6.1.4b.ex1",
-    "observations": [
-      {
-        "key": "::corp.hq",
-        "expected": 1,
-        "engine": 2
-      },
-      {
-        "key": "::corp.archives",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.1.8a",
-    "note": "An ability that triggers when its card is accessed is active even while the card is inactive. With no run in progress the engine treats Ganked! in HQ as inactive and drops its ability, so no encounter happens.",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch6",
     "case": "6.5.9a.ex1",
     "observations": [
       {
@@ -363,51 +343,6 @@
     "verdict": "engine-wrong",
     "rule": "7.4.2b",
     "note": "Having accessed a card under Hudson 1.0's effect, the Runner has no candidates left. The engine still offers the Wall of Static in Archives.",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch7",
-    "case": "7.4.2b.ex1#a",
-    "observations": [
-      {
-        "key": "breach::accessed",
-        "expected": [
-          "PAD Campaign",
-          "Flagship"
-        ],
-        "engine": [
-          "PAD Campaign"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "After Otoroshi's access the Runner still breaches HQ and may access Flagship. Under Flagship the engine skips the breach. Otoroshi's own access never happens either: the engine only makes PAD Campaign a candidate (the root of zahya-sadeghi-versatile-smuggler#2), which an earlier reading of the engine's log had counted as an access. Moved from area 14: Otoroshi's preset access and the breach under Flagship are access code.",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch7",
-    "case": "7.4.2b.ex1#b",
-    "observations": [
-      {
-        "key": "breach::accessedCount",
-        "expected": 4,
-        "engine": 1
-      },
-      {
-        "key": "breach::zone(Flagship)",
-        "expected": "hosted:Cupellation",
-        "engine": "root:HQ"
-      },
-      {
-        "key": "breach::runner.credits",
-        "expected": 4,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.9.5b",
-    "note": "With Flagship hosted on Cupellation its restriction ends and 2 cards from HQ become candidates. Under Flagship the engine skips the breach. Otoroshi's own access never happens either: the engine only makes the card a candidate (the root of zahya-sadeghi-versatile-smuggler#2), which an earlier reading of the engine's log had counted as an access. Moved from area 14: Otoroshi's preset access and the breach under Flagship are access code.",
     "area": "area 8"
   },
   {
@@ -815,21 +750,6 @@
   },
   {
     "batch": "rulings-sample-1",
-    "case": "pinhole-threading#2",
-    "observations": [
-      {
-        "key": "::counters(Kasi String,power)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.7.4b",
-    "area": "area 8",
-    "note": "Pinhole Threading replaces the breach with an access that is not a breach. The engine records the run as breached (beginBreachAccess sets run.breached for a preset access), so Kasi String's 'if you breached the server' is met. Same root as pinhole-threading#1 (Aumakua). Recorded by PF-S3f: before its Kasi String fix the counter was never placed at all Moved from area 14: beginBreachAccess still marks a preset access as a breach for Kasi String; engine #1142 fixed Aumakua's half."
-  },
-  {
-    "batch": "rulings-sample-1",
     "case": "seamless-launch#1",
     "observations": [
       {
@@ -956,21 +876,6 @@
   },
   {
     "batch": "jnet-runs",
-    "case": "forced-encounters-forced-encounters-outside-of-run",
-    "observations": [
-      {
-        "key": "forced::run.active",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.4b",
-    "area": "area 8",
-    "note": "The CR treats an encounter with no run in progress as its own thing (6.1.4b, 6.5.9a). The engine builds a run for the encounter Quest Completed and Ganked! cause, so a run is in progress during it Moved from area 14: the access procedure builds a run for an encounter an access forces outside a run (Quest Completed, Ganked!)."
-  },
-  {
-    "batch": "jnet-runs",
     "case": "forced-encounters-forced-encounters-redirection#d",
     "observations": [
       {
@@ -993,20 +898,6 @@
     "rule": "10.14.6d",
     "area": "area 11",
     "note": "As forced-encounters-forced-encounters-during-run#c: after equal bids on the way in, the engine starts Konjin's Psi Game again, so the breach and the forced encounters inside it are not reached"
-  },
-  {
-    "batch": "jnet-runs",
-    "case": "forced-encounters-forced-encounters-outside-of-run",
-    "observations": [
-      {
-        "key": "forced::strength(Gordian Blade)",
-        "expected": 2,
-        "engine": 3
-      }
-    ],
-    "verdict": "reader-wrong",
-    "rule": "3.9.5c",
-    "note": "The reader had Gordian Blade's '+1 strength for the remainder of this run' expire at once when used in an encounter with no run in progress (CR 9.10.4). CR 3.9.5c's example names this case: the increase lasts for that encounter. The expectation was corrected to 3 during the encounter and 2 after it, which the engine shows"
   },
   {
     "batch": "rulings-sample-2",
@@ -1724,50 +1615,6 @@
     "rule": "9.2.8d",
     "note": "The same position and driver as cookbook#1-b: the Runner orders their own simultaneous abilities, but the engine does not let Cookbook resolve first, so Tranquilizer never sees 3 counters and Ice Wall stays rezzed.",
     "area": "area 11"
-  },
-  {
-    "batch": "rulings-sample-5",
-    "case": "virtuoso#9",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "PAD Campaign",
-          "Ganked!",
-          "SanSan City Grid"
-        ],
-        "engine": [
-          "PAD Campaign",
-          "Ganked!"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.4b",
-    "note": "With no run in progress, 'End the run' ends only the forced encounter, and a breach already under way goes on. The engine treats it as ending a run and stops Virtuoso's breach of HQ, so the upgrade in the root is never accessed. Already a skipped test in tests/rulings/rulings-hardware.test.ts. Moved from area 14: 'End the run' ends a breach after the run, which the access procedure builds as a run (CR 6.1.4b).",
-    "area": "area 8"
-  },
-  {
-    "batch": "rulings-sample-5",
-    "case": "zahya-sadeghi-versatile-smuggler#2",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "PAD Campaign"
-        ],
-        "engine": []
-      },
-      {
-        "key": "::runner.credits",
-        "expected": 6,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.1.1",
-    "note": "Otoroshi's subroutine has the Runner access the card when it resolves. access_installed_card (src/effects/access/accessKinds.ts) only makes the card a candidate; when Ice Wall then ends the run PAD Campaign is never accessed, so Zahya Sadeghi has nothing to pay for. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
-    "area": "area 8"
   },
   {
     "batch": "jnet-rules",

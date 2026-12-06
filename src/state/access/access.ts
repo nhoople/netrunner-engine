@@ -11,6 +11,7 @@ import {
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import type { GameState } from "../types/game.js";
+import type { RunState } from "../types/run.js";
 import type { ServerId } from "../types/servers.js";
 import { CR } from "../../timing/labels.js";
 import { maybeRipDeal } from "../cardFlags/cardDeclarations.js";
@@ -999,10 +1000,24 @@ export function breachServerNow(
   state: GameState,
   sourceId: string,
   server: ServerId,
-  opts: { cannotAccessRoot?: boolean } = {},
+  opts: {
+    cannotAccessRoot?: boolean;
+    /** Kitsune: the first card accessed must be this one. */
+    firstAccessCardId?: string;
+    /** Kitsune: "when the breach ends, trash this ice". */
+    trashIceAtBreachEnd?: string;
+  } = {},
 ): void {
   const run = state.run;
   const cannotAccessRoot = opts.cannotAccessRoot ?? false;
+  const kitsune = {
+    ...(opts.firstAccessCardId
+      ? { firstAccessCardId: opts.firstAccessCardId }
+      : {}),
+    ...(opts.trashIceAtBreachEnd
+      ? { trashIceAtBreachEnd: opts.trashIceAtBreachEnd }
+      : {}),
+  };
   if (!run) {
     state.pendingStandaloneBreach = {
       sourceId,
@@ -1014,7 +1029,7 @@ export function breachServerNow(
   if (breachInProgress(state) || run.isPostRunBreach) {
     run.queuedBreachesAfterCurrent = [
       ...(run.queuedBreachesAfterCurrent ?? []),
-      { server, cannotAccessRoot },
+      { server, cannotAccessRoot, ...kitsune },
     ];
     log(
       state,
@@ -1025,6 +1040,7 @@ export function breachServerNow(
   run.pendingNestedBreach = {
     server,
     cannotAccessRoot,
+    ...kitsune,
     ...(run.encounter ? { resumeIceId: run.encounter.iceId } : {}),
   };
 }
@@ -1071,10 +1087,13 @@ export function armNestedBreachIfPending(state: GameState): boolean {
   run.accessedCardZones = [];
   run.accessingCardId = null;
   run.accessCandidatesPreset = false;
+  // Kitsune: a normal breach of HQ whose first access is the chosen card
+  // (CR 1.2.1, 7.3.4a).
   if (pending.firstAccessCardId) {
-    run.accessCandidates = [pending.firstAccessCardId];
-    run.randomAccessLimit = 1;
-    run.accessCandidatesPreset = true;
+    run.firstHqAccessCardId = pending.firstAccessCardId;
+  }
+  if (pending.trashIceAtBreachEnd) {
+    run.kitsuneIceToTrashAtBreachEnd = pending.trashIceAtBreachEnd;
   }
   run.breachStoleOrTrashed = false;
   run.breached = false;
@@ -1087,6 +1106,64 @@ export function armNestedBreachIfPending(state: GameState): boolean {
     `Nested breach of ${pending.server} begins${
       pending.cannotAccessRoot ? " (cannot access root)" : ""
     } (CR ${CR.breach.number}).`,
+  );
+  return true;
+}
+
+/**
+ * Forget the accesses of the breach that just ended, so the next breach in
+ * the run starts with none (CR 7.3.1, 7.4.1). Whether the Runner breached
+ * during the run (Info Bounty, Kasi String) is kept.
+ */
+export function clearBreachAccesses(run: RunState): void {
+  run.firstHqAccessCardId = undefined;
+  run.accessCandidates = [];
+  run.randomAccessLimit = null;
+  run.accessCandidatesPreset = false;
+  run.accessingCardId = null;
+  run.accessedCardIds = [];
+  run.accessedCardZones = [];
+}
+
+/**
+ * A breach that waited for the one in progress (CR 7.3.8; Divide and
+ * Conquer, Kitsune) begins now that it, or an access an ability made
+ * outside a breach, is over. Returns false when none waits; otherwise the
+ * caller enters `breach.begin`.
+ */
+export function beginQueuedBreach(s: GameState): boolean {
+  const queued = s.run?.queuedBreachesAfterCurrent;
+  if (!queued || queued.length === 0) return false;
+  const next = queued.shift()!;
+  const run = s.run!;
+  setBreachedServer(s, next.server);
+  clearBreachAccesses(run);
+  run.breachStoleOrTrashed = false;
+  run.breached = false;
+  run.cannotAccessRoot = next.cannotAccessRoot ?? false;
+  if (next.firstAccessCardId) {
+    run.firstHqAccessCardId = next.firstAccessCardId;
+  }
+  if (next.trashIceAtBreachEnd) {
+    run.kitsuneIceToTrashAtBreachEnd = next.trashIceAtBreachEnd;
+  }
+  run.wakeImplantPending = false;
+  run.wakeImplantResolved = false;
+  run.mercuryBreachPending = false;
+  run.mediumBreachPending = false;
+  run.cupellationBreachPending = false;
+  run.cupellationBreachResolved = false;
+  run.onBreachRdPending = false;
+  run.onBreachRdResolved = false;
+  run.prettyMaryBreachResolved = false;
+  run.mercuryBreachOffered = false;
+  run.twinningBreachResolved = false;
+  run.heliamphoraHostInsteadUsedThisBreach = false;
+  log(
+    s,
+    `Queued breach of ${next.server} begins${
+      next.cannotAccessRoot ? " (cannot access root)" : ""
+    }.`,
   );
   return true;
 }

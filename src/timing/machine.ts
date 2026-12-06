@@ -5,6 +5,7 @@ import { maybeFireFirstEmptyGripTriggers } from "../state/damageAndPrevention/da
 import { STEPS, cursorFrom, type TimingStepDef } from "./graph.js";
 import { noteVacuousFullBreak } from "./vacuousBreak.js";
 import { settleObjects } from "../state/zones.js";
+import { pendingAccessReady } from "../state/access/accessOutsideBreach.js";
 import { currentWindow } from "../cards/stubs.js";
 import {
   checkpointAfterAccess,
@@ -169,6 +170,9 @@ export function resolveStep(state: GameState, step: TimingStepDef): void {
 /** True while a choice, trace, psi game or other decision pauses the game. */
 function walkPaused(state: GameState): boolean {
   return Boolean(
+    // An access an ability asked for begins before the game moves on
+    // (`startPendingAccess`, CR 7.1.1).
+    pendingAccessReady(state) ||
     state.pendingChoice ||
     state.pendingTrashProgram ||
     state.pendingSabotage ||

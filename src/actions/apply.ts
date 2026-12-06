@@ -138,6 +138,7 @@ import {
   advanceRunUntilStop,
   finishRunReturnToAction,
   jackOut,
+  startAccessForAction,
   startRun,
 } from "./run.js";
 import {
@@ -477,6 +478,14 @@ export function applyAction(state: GameState, action: Action): StepResult {
   // opened by "when your turn begins" (11.2_1_d, 11.3_1_d) holds its step
   // until answered. The steps of a timing structure progress in sequence
   // (CR 9.2.2), so walk on to the next step where a player acts.
+  // An access an ability asked for (Otoroshi, Pinhole Threading, each card
+  // of Information Sifting's pile) begins once nothing waits for a player;
+  // the walk stopped for it (CR 7.1.1). Each access that completes with
+  // nothing to decide may ask for the next, and each card is accessed at
+  // most once per ask, so the loop ends.
+  while (!result.state.done && startAccessForAction(result.state)) {
+    // Begin the next access, if one is waiting.
+  }
   if (!result.state.done) autoWalk(result.state);
   // Cards that changed zones are new objects, named afresh in each seat's
   // view, and a card a viewer cannot track gets a new ref each action

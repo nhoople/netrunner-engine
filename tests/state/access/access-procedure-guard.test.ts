@@ -20,6 +20,13 @@
  *   ceases to be a candidate by the breach's rules (CR 7.4.2a, 7.4.5,
  *   7.4.6; area 8, slice 8b).
  *
+ * - An access an ability grants outside a breach (Quest Completed, Otoroshi,
+ *   Detente, Khusyuk, Deep Dive) is asked for only through
+ *   `accessCardOutsideBreach` in src/state/access/accessOutsideBreach.ts,
+ *   which alone writes `state.pendingAccess` and makes the access record
+ *   (`newAccessShell`), so no such access walks a breach (CR 7.1, 6.7.4b;
+ *   slice 8c).
+ *
  * This guard reads src/** for those writes and calls outside their module.
  * The few exceptions are listed below by file and count, each with the slice
  * that routes it; the list only shrinks.
@@ -86,6 +93,14 @@ const RULES: Rule[] = [
     fix: "Change the breach's candidates in src/state/access/ (beginBreachAccess, noteCandidateAdded, pruneDepartedCandidates).",
   },
   {
+    name: "starts an access outside a breach",
+    // `pendingAccess = x` with x not null, and the access record.
+    pattern:
+      /\bpendingAccess\s*=(?!=)(?!\s*null\b)|(?<!function )\bnewAccessShell\(/g,
+    owner: ["src/state/access/accessOutsideBreach.ts", "src/state/run/run.ts"],
+    fix: "Ask for the access with accessCardOutsideBreach (src/state/access/accessOutsideBreach.ts).",
+  },
+  {
     name: "notes an access trash",
     pattern: /(?<!function )\bnoteAccessTrash\(/g,
     owner: ACCESS_TRASH,
@@ -100,24 +115,6 @@ const EXCEPTIONS: ReadonlyArray<{
   count: number;
   why: string;
 }> = [
-  {
-    path: "src/effects/access/accessKinds.ts",
-    rule: "fires on-access abilities",
-    count: 1,
-    why: "Detente's random HQ card (access_random_hq) is an access outside a breach: slice 8c routes it through accessCard",
-  },
-  {
-    path: "src/effects/access/accessKinds.ts",
-    rule: "steals an agenda",
-    count: 1,
-    why: "Khusyuk's set-aside access (access_set_aside) is an access outside a breach: slice 8c",
-  },
-  {
-    path: "src/effects/access/accessKinds.ts",
-    rule: "writes breach candidates",
-    count: 4,
-    why: "Accesses outside a breach set their own candidates (Pinhole Threading, access_installed_card, Khusyuk's pick, access_pile): slice 8c",
-  },
   {
     path: "src/actions/chooseOption.ts",
     rule: "writes breach candidates",
@@ -147,12 +144,6 @@ const EXCEPTIONS: ReadonlyArray<{
     rule: "writes breach candidates",
     count: 1,
     why: '"You cannot access any cards in HQ during this breach" drops HQ\'s random card (CR 7.3.5, 7.4.4): slice 8c',
-  },
-  {
-    path: "src/effects/triggers/resolveKinds.ts",
-    rule: "steals an agenda",
-    count: 1,
-    why: "Deep Dive's set-aside accesses (8b fixed its count and pick): slice 8c (access outside a breach)",
   },
 ];
 
@@ -231,7 +222,7 @@ describe("Every access goes through the access procedure (CR 7.1, 7.1.5)", () =>
     expect(stale).toEqual([]);
   });
 
-  it("fails on a planted access trash, a planted access and a planted candidate write outside the procedure", () => {
+  it("fails on a planted access trash, a planted access, a planted candidate write and a planted access outside a breach outside the procedure", () => {
     const planted = [
       {
         rel: "src/effects/planted.ts",
@@ -243,6 +234,7 @@ describe("Every access goes through the access procedure (CR 7.1, 7.1.5)", () =>
           "fireOnAccess(state, id);",
           "stealAgenda(state, id);",
           "state.run.accessCandidates.push(id);",
+          "state.pendingAccess = { sourceId, cardId };",
           // Reads and clears are fine.
           "if (state.run.accessingCardId === id) state.run.accessingCardId = null;",
           "if (state.run.accessCandidates === list) return;",
@@ -250,6 +242,6 @@ describe("Every access goes through the access procedure (CR 7.1, 7.1.5)", () =>
       },
     ];
     const found = problems(scanAccessPaths(planted));
-    expect(found.filter((line) => line.startsWith("  →"))).toHaveLength(7);
+    expect(found.filter((line) => line.startsWith("  →"))).toHaveLength(8);
   });
 });

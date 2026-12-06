@@ -78,7 +78,6 @@ import {
   fireOnAnyIceRez,
 } from "../state/rez/iceRezHooks.js";
 import {
-  fireOnAccess,
   fireOnForfeit,
   fireOnFullyBreak,
   fireOnMovedToServerRoot,
@@ -91,7 +90,6 @@ export {
   fireOnBypassTriggers,
   fireHostRezStateTriggers,
   fireOnAnyIceRez,
-  fireOnAccess,
   fireOnForfeit,
   fireOnFullyBreak,
   fireOnMovedToServerRoot,

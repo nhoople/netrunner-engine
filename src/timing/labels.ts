@@ -1217,6 +1217,15 @@ export const CR = {
     number: "7.1.10",
     id: "rule_access_cards_without_breach",
   },
+  /** "If successful" effects can replace the breach with another effect entirely, such as an access that is no breach (CR 6.7.4b). */
+  ifSuccessfulReplacesBreach: {
+    number: "6.7.4b",
+    id: "rule_if_successful_lingering_effect",
+  },
+  /** Information Sifting sets cards to access by another method than a breach, one access at a time (CR 7.1.9). */
+  accessByOtherMethod: { number: "7.1.9", id: "rule_access_set_of_cards" },
+  /** Accessing is the Corp showing the Runner a card, whenever an ability says so (CR 7.1.1). */
+  accessing: { number: "7.1.1", id: "rule_accessing" },
   /** An optional "instead of breaching" is decided as the breach would begin (CR 6.7.4c). */
   ifSuccessfulOptionalInstead: {
     number: "6.7.4c",

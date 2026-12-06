@@ -169,7 +169,7 @@ export function createInitialState(
     pendingStartRunOnMark: null,
     pendingStartRun: null,
     pendingStandaloneBreach: null,
-    pendingStandaloneCardAccess: null,
+    pendingAccess: null,
     pendingRunEventStart: null,
     pendingPlayedEventTrashId: null,
     pendingTerminalOperationId: null,

@@ -39,6 +39,7 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { TimingStepDef } from "../graph.js";
 import {
+  endEncounterOutsideRun,
   mayBeDeclaredUnsuccessful,
   newBreachShell,
 } from "../../state/run/run.js";
@@ -63,11 +64,22 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           !reactionStepKeysForRunEnds.has(pw.stepKey),
       )
         ? "run.completeOtherPriorityWindows"
-        : "run.emptyBpFund",
+        : s.run?.encounterOutsideRun
+          ? endEncounterOutsideRun(s)
+          : "run.emptyBpFund",
     {
       onResolve: (s) => {
-        // The run moves to the Run Ends Phase (CR 6.9.6, 6.8.1).
-        setRunPhase(s, "run_ends");
+        // An encounter with no run in progress ends: its open windows are
+        // processed as in 6.8.2, and no Run Ends Phase begins (CR 6.1.4b).
+        if (s.run?.encounterOutsideRun) {
+          log(
+            s,
+            `The encounter ends; no run is in progress, so no run ends (CR ${CR.endEncounterOutsideRun.number}).`,
+          );
+        } else {
+          // The run moves to the Run Ends Phase (CR 6.9.6, 6.8.1).
+          setRunPhase(s, "run_ends");
+        }
         // Chum: the run ended during the boosted encounter, so the encounter
         // ended too and Chum's delayed conditional ability is met. It
         // resolves in the Run Ends Phase, while run effects such as The
@@ -123,7 +135,10 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
     "11.4_6_a",
     "Complete other open priority windows without new timing structures.",
     "pass",
-    "run.emptyBpFund",
+    (s) =>
+      s.run?.encounterOutsideRun
+        ? endEncounterOutsideRun(s)
+        : "run.emptyBpFund",
     {
       allows: ["use_paid_ability", "pass_window"],
       onResolve: (s) => {

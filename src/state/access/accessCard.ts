@@ -40,6 +40,7 @@ import { noteAccessedCardAbilities } from "./accessAbilityHooks.js";
 import { spendAccessLimitOnChoice } from "./access.js";
 import { applyRunAccessRestrictions } from "./accessFilter.js";
 import { revealCards } from "../visibility/reveal.js";
+import { dealDamage } from "../damageAndPrevention/damage.js";
 import {
   removeCardFromGame,
   isInstalled,
@@ -137,7 +138,12 @@ export function accessRefusal(
   }
   if (
     run.forbiddenAccessCardIds?.includes(cardId) ||
-    state.turn.cannotAccessCardIdsThisTurn.includes(cardId)
+    state.turn.cannotAccessCardIdsThisTurn.includes(cardId) ||
+    // Adrian Seis: "the Runner cannot access cards other than this upgrade
+    // for the remainder of that run" holds for any access (CR 7.4.2, 1.2.2).
+    (run.accessOnlyCardIds !== undefined &&
+      run.accessOnlyCardIds.length > 0 &&
+      !run.accessOnlyCardIds.includes(cardId))
   ) {
     return {
       reason: `The Runner cannot access ${card.title}.`,
@@ -205,6 +211,14 @@ export function accessCard(state: GameState, cardId: string): ApplyResult {
   ) {
     run.trashFirstNonAgendaAccessUsed = true;
     run.trashFirstNonAgendaCardId = cardId;
+  }
+  // By Any Means: "whenever you access a card that is not in Archives,
+  // trash it and suffer 1 meat damage". Met as the access begins, by the
+  // card's own place, not the attacked server's (CR 1.2.1): Pinhole
+  // Threading's card in a remote root, on a run on Archives, is not in it.
+  // The trash and damage wait for the mid-access step, once (CR 7.1.4).
+  if (state.turn.ssByAnyMeansActive && from !== "corp:archives") {
+    run.byAnyMeansCardId = cardId;
   }
   spendAccessLimitOnChoice(state, cardId);
   // Flagship: re-apply other-than-self access cap after each access.
@@ -439,8 +453,9 @@ export function completeAccessAndContinue(state: GameState): ApplyResult {
 /**
  * The mandatory trash that applies as the mid-access opportunity opens, if
  * any (wherever the card is, CR 1.2.1): Edward Kim's first operation each
- * turn and Credit Crash's first non-agenda this run, which `accessCard`
- * named as the access began, and By Any Means' card outside Archives.
+ * turn, Credit Crash's first non-agenda this run and By Any Means' card
+ * outside Archives, which `accessCard` named as the access began. Each is
+ * used once, so a mid-access step entered again does not repeat it.
  */
 function mandatoryTrash(
   state: GameState,
@@ -458,7 +473,8 @@ function mandatoryTrash(
       sourceId: run.runSourceId ?? state.runner.identityId,
     };
   }
-  if (state.turn.ssByAnyMeansActive && run.attackedServerId !== "archives") {
+  if (run.byAnyMeansCardId === cardId) {
+    run.byAnyMeansCardId = undefined;
     return { kind: "by_any_means" };
   }
   return null;
@@ -505,6 +521,12 @@ export function advanceFromMidAccess(state: GameState): ApplyResult {
           state,
           `${refusal.reason} (CR ${refusal.cites[0]?.number ?? CR.trashing.number}).`,
         );
+        // By Any Means: "trash it and suffer 1 meat damage". With the trash
+        // impossible, the damage is still suffered (CR 1.2.4).
+        if (means.kind === "by_any_means") {
+          dealDamage(state, "meat", 1, "by-any-means");
+          if (paused(state)) return ok(state);
+        }
       } else if (means.kind === "ability_at_no_cost") {
         // Credit Crash: "The Corp can spend credits equal to the rez or play
         // cost of the accessed card to prevent this trash."

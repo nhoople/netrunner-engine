@@ -16,7 +16,6 @@ import {
 } from "../../state/turnAndActions/scoring.js";
 import { returnRdLookedToDeckTop } from "../searchAndDeck/searchAndArrange.js";
 import { fx } from "../ir/fx.js";
-import { unhostCard } from "../../state/hostingAndTrash/host.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 
 export function applyReturnKinds(
@@ -249,21 +248,11 @@ export function applyReturnKinds(
     }
 
     case "return_two_hosted_may_access": {
-      const hosted = [...(source.hostedCardIds ?? [])];
-      if (hosted.length < 2) {
-        log(state, `${source.title} — need 2 hosted cards.`);
-        return { ok: true };
-      }
-      const take = hosted.slice(0, 2);
-      for (const id of take) {
-        const card = state.cards[id]!;
-        unhostCard(state, card.id);
-        card.zone = "corp:hq";
-        card.faceup = false;
-        state.corp.hand.push(id);
-        log(state, `${card.title} returned to HQ from ${source.title}.`);
-      }
+      // Detente: "[click], add 2 hosted cards to HQ: The Runner may access
+      // 1 card in HQ at random." The 2 cards are the cost, paid before this
+      // resolves (`addHostedCardsToHq`, CR 1.16.1).
       if (state.corp.hand.length === 0) {
+        log(state, `${source.title} — HQ is empty; nothing to access.`);
         return { ok: true };
       }
       openPendingChoose(state, {

@@ -323,15 +323,15 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 20,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 322,
+    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 321,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
-    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > skips an instruction with no card to act on, and continues once a card is there": 318,
+    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > skips an instruction with no card to act on, and continues once a card is there": 317,
     "tests/timing/choice-timing.test.ts > conditional abilities resolve on their turn step > follows a choice opened when the turn, run, encounter, or success step resolves": 234,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > resolves the next unbroken subroutine on its encounter step": 299,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > uses an interrupt-only ability while that interrupt is open": 31,
     "tests/timing/choice-timing.test.ts > later turn steps > resolves turn end, approach, pass, breach, run end, and access": 95,
     "tests/timing/choice-timing.test.ts > later turn steps > scores an agenda from its server and steals an accessed agenda": 109,
-    "tests/timing/choice-timing.test.ts > paid-ability choices stay on the step that allowed them > refuses a paid ability with no window open, and keeps a choice on that step": 322
+    "tests/timing/choice-timing.test.ts > paid-ability choices stay on the step that allowed them > refuses a paid ability with no window open, and keeps a choice on that step": 321
   },
   "handBuiltTests": {
     "15-minutes#2": 1,
@@ -602,7 +602,7 @@
     "demolisher#3": 2,
     "desperado#2": 2,
     "detente#2": 3,
-    "detente#3": 1,
+    "detente#3": 2,
     "deuces-wild#0": 1,
     "devil-charm#1": 1,
     "digital-rights-management#1": 1,
@@ -734,7 +734,7 @@
     "game-day#1": 2,
     "gamenet-where-dreams-are-real#0": 3,
     "gang-sign#0": 2,
-    "ganked#1": 25,
+    "ganked#1": 27,
     "gatekeeper#1": 1,
     "gbahali#0": 3,
     "gebrselassie#1": 4,
@@ -811,7 +811,7 @@
     "hyperbaric#1": 2,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 42,
+    "ice-wall#2": 44,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 3,
@@ -919,7 +919,7 @@
     "london-library#2": 1,
     "london-library#3": 1,
     "longevity-serum#0": 2,
-    "loot-box#0": 1,
+    "loot-box#0": 2,
     "loot-box#1": 1,
     "luana-campos#1": 1,
     "lycian-multi-munition#1": 1,
@@ -1065,7 +1065,7 @@
     "oracle-thinktank#1": 1,
     "orca#2": 2,
     "order-of-sol#1": 5,
-    "otoroshi#0": 2,
+    "otoroshi#0": 7,
     "otto-campaign#0": 1,
     "pad-campaign#1": 7,
     "pad-factory#1": 1,
@@ -1102,7 +1102,7 @@
     "phoneutria#0": 2,
     "ping#0": 10,
     "ping#1": 3,
-    "pinhole-threading#1": 11,
+    "pinhole-threading#1": 13,
     "pivot#1": 2,
     "plan-b#1": 3,
     "planned-assault#1": 1,
@@ -1151,7 +1151,7 @@
     "push-your-luck#0": 1,
     "qianju-pt#0": 1,
     "quarantine-system#0": 2,
-    "quest-completed#1": 7,
+    "quest-completed#1": 9,
     "quetzal-free-spirit#1": 1,
     "rabbit-hole#1": 2,
     "raindrops-cut-stone#1": 3,
@@ -1357,7 +1357,7 @@
     "the-class-act#2": 6,
     "the-foundry-refining-the-process#0": 9,
     "the-future-is-now#0": 2,
-    "the-future-perfect#0": 3,
+    "the-future-perfect#0": 5,
     "the-holo-man#2": 1,
     "the-nihilist#2": 1,
     "the-noble-path#0": 3,
@@ -1443,7 +1443,7 @@
     "virtual-service-agent#0": 2,
     "virtual-service-agent#1": 2,
     "virtuoso#2": 14,
-    "virtuoso#3": 22,
+    "virtuoso#3": 23,
     "virus-breeding-ground#1": 1,
     "vladisibirsk-city-grid#1": 5,
     "voting-machine-initiative#1": 1,
@@ -1926,7 +1926,7 @@
     "descent#2": 3,
     "desperado#2": 1,
     "detente#2": 1,
-    "detente#3": 5,
+    "detente#3": 2,
     "deuces-wild#0": 2,
     "deus-x#1": 2,
     "deus-x#2": 3,
@@ -7966,8 +7966,8 @@
         "class": "paid",
         "name": "detente-return-access",
         "area": "area 1",
-        "tests": 1,
-        "sweeps": 5
+        "tests": 2,
+        "sweeps": 2
       }
     ],
     "deuces-wild": [
@@ -11870,7 +11870,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 42,
+        "tests": 44,
         "sweeps": 3
       }
     ],
@@ -13726,7 +13726,7 @@
         "class": "subroutine",
         "name": "loot-box-pay",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -16201,7 +16201,7 @@
         "class": "subroutine",
         "name": "otoroshi-place-access",
         "area": "area 12",
-        "tests": 2,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -16763,7 +16763,7 @@
         "ability": "pinhole-threading#1",
         "class": "conditional",
         "area": "area 8",
-        "tests": 11,
+        "tests": 13,
         "sweeps": 0
       }
     ],
@@ -17539,7 +17539,7 @@
         "ability": "quest-completed#1",
         "class": "play",
         "area": "area 8",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -20791,7 +20791,7 @@
         "ability": "the-future-perfect#0",
         "class": "conditional",
         "area": "area 11",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 1
       }
     ],
@@ -22444,7 +22444,7 @@
         "ability": "virtuoso#3",
         "class": "conditional",
         "area": "area 8",
-        "tests": 22,
+        "tests": 23,
         "sweeps": 0
       }
     ],

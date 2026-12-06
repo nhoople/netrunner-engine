@@ -41,10 +41,10 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
 | `access_installed` | `cardId: string`, `onAccess: Effect` | 0 | engine |
-| `access_installed_card` | `cardId: string` | 0 | engine |
+| `access_installed_card` | `cardId: string`, `cannotStealOrTrashAgenda?: boolean` | 0 | engine |
 | `access_n` | `amount: number` | 0 | engine |
 | `access_one_root_other_server` | — | 2 | card |
-| `access_pile` | `pile: "a" \| "b"` | 0 | engine |
+| `access_pile` | `pile: "a" \| "b"`, `cardIds?: string[]` | 0 | engine |
 | `access_random_hq` | — | 0 | engine |
 | `access_set_aside` | `cardId: string` | 0 | engine |
 | `access_set_aside_pick` | `cardId?: string`, `second?: boolean`, `accessedCardId?: string` | 0 | engine |

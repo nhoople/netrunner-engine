@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 228,
-    "filed": 41,
+    "tested": 230,
+    "filed": 39,
     "unreachable": 6,
     "uncited": 0
   },
@@ -13,8 +13,8 @@
     {
       "type": "identity",
       "rulings": 55,
-      "tested": 47,
-      "filed": 7,
+      "tested": 48,
+      "filed": 6,
       "uncited": 0
     },
     {
@@ -48,8 +48,8 @@
     {
       "type": "hardware",
       "rulings": 23,
-      "tested": 21,
-      "filed": 1,
+      "tested": 22,
+      "filed": 0,
       "uncited": 0
     },
     {
@@ -856,7 +856,7 @@
       "rulings-hardware.test.ts › Virtuoso: with Security Testing on R&D, the mark, the Runner gains 2 instead of breaching R&D and still breaches HQ after the run (ruling 8)"
     ],
     "virtuoso#9": [
-      "rulings-hardware.test.ts › Virtuoso: during its HQ breach after the run, Ganked!'s \"End the run\" ends only the forced encounter, and accessing goes on (ruling 9; filed, area 8, CR 6.1.4b: it ends the post-run breach, which the access procedure builds as a run)"
+      "rulings-hardware.test.ts › Virtuoso: during its HQ breach after the run, Ganked!'s \"End the run\" ends only the forced encounter, and accessing goes on (ruling 9; CR 6.1.4b)"
     ],
     "virtuoso#10": [
       "rulings-hardware.test.ts › Virtuoso: with The Twinning and R&D as the mark, The Twinning may add 2 accesses to each breach, R&D's and HQ's (ruling 10)"
@@ -895,7 +895,7 @@
       "rulings-identity.test.ts › Zahya Sadeghi: a card the Runner accesses again after Bacterial Programming rearranges R&D counts again (ruling 1; filed, area 13, CR 4.1.2b: Bacterial Programming leaves a card outside R&D's list)"
     ],
     "zahya-sadeghi-versatile-smuggler#2": [
-      "rulings-identity.test.ts › Zahya Sadeghi: a card accessed through Otoroshi counts even when the HQ run then ends unsuccessfully (ruling 2; filed, area 8, CR 7.1.1: Otoroshi's access waits for a breach)"
+      "rulings-identity.test.ts › Zahya Sadeghi: a card accessed through Otoroshi counts even when the HQ run then ends unsuccessfully (ruling 2; CR 7.1.1)"
     ]
   },
   "filed": [
@@ -937,8 +937,6 @@
     "the-twinning#6",
     "tranquilizer#3",
     "verbal-plasticity#1",
-    "virtuoso#9",
-    "zahya-sadeghi-versatile-smuggler#1",
-    "zahya-sadeghi-versatile-smuggler#2"
+    "zahya-sadeghi-versatile-smuggler#1"
   ]
 }

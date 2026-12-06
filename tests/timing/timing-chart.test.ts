@@ -967,6 +967,15 @@ describe("pinned timing charts 11.2 through 11.6", () => {
       }),
     ).toBe("run.completeOtherPriorityWindows");
 
+    // The routes these steps take for an encounter with no run in progress
+    // (CR 6.1.4b), an access that replaces the breach (CR 6.7.4b) and an
+    // access outside a breach (CR 7.1) are played through in
+    // tests/state/access/access-outside-breach.test.ts and the Virtuoso
+    // ruling test; here, the routes of an ordinary run.
+    expect(go("run.completeOtherPriorityWindows")).toBe("run.emptyBpFund");
+    expect(go("run.breachLink")).toBe("breach.begin");
+    expect(go("access.complete")).toBe("breach.access");
+
     expect(STEPS["run.ends"].stepNumber).toBe("11.4_6_d");
     expect(go("run.ends")).toBe("runner.actionPaw");
 
@@ -1000,6 +1009,9 @@ describe("pinned timing charts 11.2 through 11.6", () => {
       "run.approachServer",
       "run.success",
       "run.closePriorityWindows",
+      "run.completeOtherPriorityWindows",
+      "access.complete",
+      "run.breachLink",
       "run.ends",
       "run.resolveSub",
       "run.encounter",

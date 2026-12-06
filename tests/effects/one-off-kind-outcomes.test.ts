@@ -41,6 +41,7 @@ import type { ZoneId } from "../../src/state/types/shared.js";
 import { identityZone, installRoot } from "../rulings/rulings-helpers.js";
 import { eventsOf } from "../helpers/events.js";
 import { runState } from "../state/run/run-state.js";
+import { startPendingAccess } from "../../src/state/access/accessOutsideBreach.js";
 import {
   declineExposeRezOffer,
   newRemote,
@@ -5639,10 +5640,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hf-b", "corp:hq");
     put(s, "pad-campaign", "pad-1", "corp:hq");
     s.corp.hand = ["hf-a", "hf-b", "pad-1"];
-    s.run = {
-      attackedServerId: "hq",
-      position: null,
-    } as unknown as GameState["run"];
+    s.run = runState("hq", "success", { successful: true });
+    s.timingKey = "run.closePriorityWindows";
     runKind(s, "is-1", "information_sifting_corp_split_hq");
     expect(s.run?.skipBreach).toBe(true);
     expect(s.pendingChoice?.chooser).toBe("corp");
@@ -5670,7 +5669,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "pile-a",
     });
     if (!after.ok) throw new Error(after.error);
-    expect(after.state.run?.accessCandidates).toEqual(["hf-a", "pad-1"]);
+    // Each card in the chosen pile is accessed in turn, not as a breach
+    // (CR 7.1.9, 6.7.4b): Hedge Fund, with nothing to decide, then PAD
+    // Campaign, which the Runner may pay to trash.
+    expect(after.state.run?.accessedCardIds).toEqual(["hf-a", "pad-1"]);
+    expect(after.state.run?.accessingCardId).toBe("pad-1");
+    expect(after.state.run?.breached).toBeFalsy();
+    expect(after.state.run?.accessCandidates).toEqual([]);
   });
 
   it("Restore: installs and rezzes from Archives, RFGing other copies", () => {
@@ -6616,15 +6621,30 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       "deep-dive-access:rd-1",
       "deep-dive-access:rd-2",
     ]);
+    s.pendingChoice = null;
     const before = snapshot(s);
     coversKind("access_set_aside_pick");
     runKind(s, "dd-1", "access_set_aside_pick", { cardId: "ht-1" });
+    // The pick asks for an access through the access procedure, not a
+    // breach (CR 7.1); the agenda is stolen there, and the rest go back.
     expectStateDelta(before, s, {
-      "runner.scoreArea": { to: ["ht-1"] },
-      "corp.corpSetAside": { to: [] },
+      "pendingAccess.cardId": { to: "ht-1" },
+      "pendingAccess.sourceId": { to: "dd-1" },
+      "pendingAccess.then.op": { to: "do" },
+      "pendingAccess.then.action.kind": { to: "access_set_aside_pick" },
+      "pendingAccess.then.action.accessedCardId": { to: "ht-1" },
     });
-    expect(s.corp.deck).toHaveLength(5 + rest.length);
-    expect(s.corp.deck).not.toContain("ht-1");
+    expect(startPendingAccess(s)).toBe(true);
+    expect(s.run?.accessingCardId).toBe("ht-1");
+    expect(s.run?.breached).toBeFalsy();
+    const stolen = applyAction(s, { type: "steal_agenda", cardId: "ht-1" });
+    if (!stolen.ok) throw new Error(stolen.error);
+    const t = stolen.state;
+    expect(t.runner.scoreArea).toEqual(["ht-1"]);
+    expect(t.corp.corpSetAside ?? []).toEqual([]);
+    expect(t.corp.deck).toHaveLength(5 + rest.length);
+    expect(t.corp.deck).not.toContain("ht-1");
+    expect(t.run).toBeNull();
   });
 
   it("Deep Dive: with a click left the Runner may spend 1 for one more pick, or shuffle the rest back", () => {

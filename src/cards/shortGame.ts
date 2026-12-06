@@ -139,7 +139,7 @@ export function createShortGameState(
     pendingStartRunOnMark: null,
     pendingStartRun: null,
     pendingStandaloneBreach: null,
-    pendingStandaloneCardAccess: null,
+    pendingAccess: null,
     pendingRunEventStart: null,
     pendingPlayedEventTrashId: null,
     pendingTerminalOperationId: null,

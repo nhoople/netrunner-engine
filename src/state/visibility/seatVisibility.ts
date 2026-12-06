@@ -53,7 +53,8 @@ function accessedFrom(
   // was accessed in HQ (`noteAccessedCardFollowed`, CR 7.3.1a).
   const notes = run.accessedCardZones ?? [];
   for (let i = notes.length - 1; i >= 0; i--) {
-    if (notes[i]!.cardId === cardId) return notes[i];
+    if (notes[i]!.cardId === cardId)
+      return notes[i]!.outsideBreach ? undefined : notes[i];
   }
   return undefined;
 }

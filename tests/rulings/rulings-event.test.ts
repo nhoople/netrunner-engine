@@ -674,16 +674,23 @@ describe("Pinhole Threading", () => {
     s: GameState,
     server: ServerId,
     targetId: string,
+    keepIce = false,
   ): GameState {
-    s.servers[server].ice = [];
+    if (!keepIce) s.servers[server].ice = [];
     toHand(s, "runner", "pinhole-threading", "ph-1");
     s = must(s, { type: "play_event", cardId: "ph-1", serverId: server });
-    s = drive(s, (x) =>
-      legalActions(x).some(
-        (a) => a.type === "access_card" && a.cardId === targetId,
-      ),
+    // "Access 1 card in the root of another server": an access, not a
+    // breach (CR 6.7.4b); with one such card it is the one accessed. With
+    // nothing to decide (no steal, no trash it can pay) it completes at once.
+    s = drive(
+      s,
+      (x) => x.run?.accessingCardId === targetId || atRunnerAction(x),
     );
-    return must(s, { type: "access_card", cardId: targetId });
+    if (optionIds(s).includes(`pinhole-access:${targetId}`)) {
+      s = pick(s, `pinhole-access:${targetId}`);
+    }
+    expect(s.turn.accessedACardThisTurn).toBe(true);
+    return s;
   }
 
   // The access replaces the breach (CR 6.7.4b), so Aumakua's "whenever you
@@ -715,11 +722,8 @@ describe("Pinhole Threading", () => {
     installIce(s, "border-control", "bc-hq", "hq");
     installRoot(s, "ganked", "gk-1", false);
     installIce(s, "border-control", "bc-r", serverOf(s, "gk-1"));
-    toHand(s, "runner", "pinhole-threading", "ph-1");
     s.cards["bc-hq"]!.rezzed = false;
-    s = must(s, { type: "play_event", cardId: "ph-1", serverId: "hq" });
-    s = drive(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
-    s = must(s, { type: "access_card", cardId: "gk-1" });
+    s = pinhole(s, "hq", "gk-1", true);
     s = pick(s, "trash-encounter");
     s = drive(s, (x) => x.run?.encounter?.iceId === "bc-r");
     expect(s.run?.attackedServerId).toBe("hq");

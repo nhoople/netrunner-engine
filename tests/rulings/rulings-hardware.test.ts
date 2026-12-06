@@ -517,11 +517,11 @@ describe("Virtuoso", () => {
     expect(accessed[0]).toMatch(/^hq-/);
   });
 
-  // Filed under area 14: after the run, Ganked!'s forced encounter with
-  // Ice Wall resolves "End the run" as if a run were in progress ("Run
-  // declared unsuccessful") and the breach stops, so the second HQ card
-  // (Docklands Pass's extra access) is never accessed (CR 6.1.4b).
-  it.skip('Virtuoso: during its HQ breach after the run, Ganked!\'s "End the run" ends only the forced encounter, and accessing goes on (ruling 9; filed, area 8, CR 6.1.4b: it ends the post-run breach, which the access procedure builds as a run)', () => {
+  // After the run no run is in progress, so Ice Wall's "End the run" in
+  // Ganked!'s forced encounter ends only that encounter; the breach goes on
+  // and the second HQ card (Docklands Pass's extra access) is accessed
+  // (CR 6.1.4b; slice 8c).
+  it('Virtuoso: during its HQ breach after the run, Ganked!\'s "End the run" ends only the forced encounter, and accessing goes on (ruling 9; CR 6.1.4b)', () => {
     let s = virtuoso("rd", 10);
     clearCorpHand(s);
     toHand(s, "corp", "ganked", "gk-1");

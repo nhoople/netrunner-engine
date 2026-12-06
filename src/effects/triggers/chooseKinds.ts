@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is choose.
  * The effect switch in eval.ts dispatches here.
  */
+import { isInstalled } from "../../state/uninstallAndPosition/uninstall.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -120,10 +121,22 @@ export function applyChooseKinds(
     }
 
     case "choose_installed_runner_may_access": {
+      // "Choose 1 of your installed cards": in a root, protecting a
+      // server, or installed on another card (CR 8.5.1a).
       const installed: string[] = [];
       for (const server of Object.values(state.servers)) {
         for (const id of [...server.root, ...server.ice]) {
           installed.push(id);
+        }
+      }
+      for (const card of Object.values(state.cards)) {
+        if (
+          card.side === "corp" &&
+          card.hostId &&
+          !installed.includes(card.id) &&
+          isInstalled(state, card.id)
+        ) {
+          installed.push(card.id);
         }
       }
       if (installed.length === 0) {

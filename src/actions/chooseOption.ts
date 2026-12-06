@@ -37,6 +37,7 @@ import {
   finishRunReturnToAction,
   startPendingRun,
   startPendingStandaloneBreach,
+  startAccessForAction,
   resolveJackOutCostChoice,
   startRun,
 } from "./run.js";
@@ -94,7 +95,6 @@ import {
   applyActionCore,
   continueRunAfterPausedStep,
 } from "./apply.js";
-import { newBreachShell } from "../state/run/run.js";
 
 /**
  * A choice option whose effect is the "gain 0" placeholder: the id-keyed
@@ -1088,32 +1088,10 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   const standalone = startPendingStandaloneBreach(state);
   if (standalone) return standalone;
 
-  if (state.pendingStandaloneCardAccess) {
-    const pending = state.pendingStandaloneCardAccess;
-    state.pendingStandaloneCardAccess = null;
-    const sid = pending.serverId;
-    const card = state.cards[pending.cardId];
-    if (state.servers[sid] && card) {
-      log(
-        state,
-        `Standalone access of ${card.title} on ${sid} begins (CR ${CR.cardAccessed.number}).`,
-      );
-      state.run = newBreachShell(sid, {
-        accessCandidates: [pending.cardId],
-        randomAccessLimit: 1,
-        accessCandidatesPreset: true,
-        runSourceId: pending.sourceId,
-      });
-      enterStep(state, "breach.begin");
-      beginBreachAccess(state);
-      if (state.pendingChoice) return ok(state);
-      autoWalk(state);
-      const cont = advanceRunUntilStop(state);
-      if (!cont.ok) return cont;
-      finishRunReturnToAction(cont.state);
-      return cont;
-    }
-  }
+  // An access the choice asked for (Quest Completed, Hangeki) goes through
+  // the access procedure and is not a breach (CR 7.1, 6.7.4b). The action
+  // finishes once it is complete.
+  if (startAccessForAction(state)) return ok(state);
 
   finishPendingDraw(state);
   if (!state.pendingChoice) resumeExposeUpTo(state);
