@@ -170,7 +170,17 @@ export interface RunState {
    * (CR 1.12.1, 7.3.1a). A list, never keyed by card id, so a seat view can
    * hide an id it may not hold (CR 10.2.2a). Reset with `accessedCardIds`.
    */
-  accessedCardZones?: { cardId: string; zone: ZoneId }[];
+  accessedCardZones?: {
+    cardId: string;
+    zone: ZoneId;
+    /** The card's object number then: a later object is not the one accessed (CR 1.12.1). */
+    objectNumber?: number;
+    /**
+     * Written when the Corp installs a card the Runner accessed in HQ, which
+     * the Runner can still follow (CR 7.3.1a); not where an access began.
+     */
+    followed?: boolean;
+  }[];
   /** Aumakua: true if Runner stole or trashed an accessed card this breach. */
   breachStoleOrTrashed?: boolean;
   /**
@@ -707,6 +717,21 @@ export interface RunState {
   /** Credit Crash: trash first non-agenda; Corp may pay to prevent. */
   trashFirstNonAgendaAccessCorpMayPayRezOrPlayCostToPrevent?: boolean;
   trashFirstNonAgendaAccessUsed?: boolean;
+  /**
+   * Neutralize All Threats applies to this access: the first card with a
+   * trash cost the Runner accesses this turn, which they must trash with
+   * the basic trash ability, if able (CR 7.1.5d). Written when the access
+   * begins (`accessCard`).
+   */
+  neutralizeAllThreatsCardId?: string;
+  /**
+   * The card a mandatory trash names as the access begins (`accessCard`):
+   * Edward Kim's "first operation you access each turn", Credit Crash's
+   * "first non-agenda card you access during this run". It is that card
+   * even if it leaves before the mid-access step (CR 7.1.3, 7.1.7).
+   */
+  firstOperationFreeCardId?: string;
+  trashFirstNonAgendaCardId?: string;
   /**
    * Watch the World Burn: RFG first non-agenda access this run.
    */

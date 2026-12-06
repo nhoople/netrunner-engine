@@ -80,6 +80,7 @@ import { isInstalled } from "../uninstallAndPosition/uninstall.js";
 import { canRez, rezCard, rezOptionLabel } from "../rez/rez.js";
 import { revealCards } from "../visibility/reveal.js";
 import { runnerSeesAccessedCard } from "../visibility/seatVisibility.js";
+import { noteAccessedCardFollowed } from "../access/accessCard.js";
 import { moveCard } from "../zones.js";
 import {
   installSourceZone,
@@ -1192,6 +1193,9 @@ function installSteps(
         ? `Corp installs a card from ${SOURCE_NAMES[source]} on ${server!.id}${inward}${paid} (CR ${CR.installing.number}).${known}`
         : `Corp installs ${card.title} on ${server!.id} (CR ${CR.corpBasicInstall.number}, ${CR.installing.number}).`,
   );
+  // The Runner knows which accessed card this is, so the installed card
+  // stays visible to them for the rest of the breach (CR 7.3.1a's example).
+  if (runnerKnows) noteAccessedCardFollowed(state, cardId);
   recordEvent(state, {
     kind: "install_card",
     card: cardId,

@@ -439,12 +439,16 @@ describe("jnet ports — core access", () => {
     expect(imp.virusCounters ?? 0).toBe(2);
     state = runToAccess(state, firstRemote(state).id as ServerId);
     state = accessCard(state, tour);
-    expect(
-      state.pendingChoice?.options.some((o) =>
-        o.label.includes("virus counter"),
-      ),
-    ).toBe(true);
-    state = clickPrompt(state, "Spend a virus counter on Imp");
+    // The Runner must trash it, if able, and chooses how: Imp or its trash
+    // cost, but not leaving it (CR 7.1.5c, 9.12.3a).
+    const legal = legalActions(state);
+    expect(legal).toContainEqual({
+      type: "access_trash_with_virus",
+      cardId: tour,
+    });
+    expect(legal).toContainEqual({ type: "trash_accessed", cardId: tour });
+    expect(legal).not.toContainEqual({ type: "finish_access" });
+    state = must(state, { type: "access_trash_with_virus", cardId: tour });
     expect(state.corp.discardPile).toContain(tour);
     expect(state.cards[imp.id]?.virusCounters ?? 0).toBe(1);
     state = finishAccess(state);

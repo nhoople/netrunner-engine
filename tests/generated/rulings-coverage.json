@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 222,
-    "filed": 47,
+    "tested": 227,
+    "filed": 42,
     "unreachable": 6,
     "uncited": 0
   },
@@ -13,8 +13,8 @@
     {
       "type": "identity",
       "rulings": 55,
-      "tested": 45,
-      "filed": 9,
+      "tested": 47,
+      "filed": 7,
       "uncited": 0
     },
     {
@@ -27,8 +27,8 @@
     {
       "type": "ice",
       "rulings": 34,
-      "tested": 27,
-      "filed": 7,
+      "tested": 28,
+      "filed": 6,
       "uncited": 0
     },
     {
@@ -48,8 +48,8 @@
     {
       "type": "hardware",
       "rulings": 23,
-      "tested": 19,
-      "filed": 3,
+      "tested": 21,
+      "filed": 1,
       "uncited": 0
     },
     {
@@ -899,14 +899,11 @@
     ]
   },
   "filed": [
-    "ansel-1-0#3",
     "ayla-bios-rahim-simulant-specialist#1",
     "azef-protocol#2",
     "backstitching#4",
     "blood-in-the-water#1",
     "blood-in-the-water#2",
-    "carnivore#1",
-    "carnivore#4",
     "carpe-diem#3",
     "cezve#1",
     "conduit#1",
@@ -921,7 +918,6 @@
     "jinteki-personal-evolution#1",
     "light-the-fire#4",
     "longevity-serum#1",
-    "nbn-reality-plus#4",
     "networking#1",
     "ob-superheavy-logistics-extract-export-excel#15",
     "ob-superheavy-logistics-extract-export-excel#16",
@@ -929,7 +925,6 @@
     "pharos#1",
     "pinhole-threading#4",
     "ravana-1-0#1",
-    "rene-loup-arcemont-party-animal#1",
     "running-hot#2",
     "scrubber#1",
     "seamless-launch#1",

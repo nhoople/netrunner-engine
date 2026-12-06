@@ -1894,15 +1894,24 @@ function tourWithImp(r: Report, useImp: boolean): void {
   let s = go(run(b.s, remote), (x) => offered(x, "access_card").length > 0);
   s = accessCard(s, tour);
   debug("tour:", what(s), JSON.stringify(legalActions(s)));
+  // The Runner chooses how to trash it from the mid-access actions (CR
+  // 7.1.5c, 9.12.3a); leaving it untrashed is not among them.
   if (useImp) {
     r.fact(
       "legal(decline)",
       offered(s, "finish_access").length > 0 || hasOption(s, "decline"),
     );
-    r.fact("legal(imp)", hasOption(s, "must-trash:imp"));
-    r.fact("legal(pay-with-scrubber)", hasOption(s, "must-trash:pay"));
+    r.fact(
+      "legal(imp)",
+      offered(s, "access_trash_with_virus", tour).length > 0,
+    );
+    r.fact(
+      "legal(pay-with-scrubber)",
+      offered(s, "trash_accessed", tour).length > 0,
+    );
   }
-  s = go(s, idle, [useImp ? "must-trash:imp" : "must-trash:pay"]);
+  s = take(s, useImp ? "access_trash_with_virus" : "trash_accessed", tour);
+  s = go(s, idle);
   if (!useImp) {
     r.fact(
       "poolPlusScrubber",

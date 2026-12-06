@@ -261,7 +261,25 @@ interface DerezCardEvent {
   by: Side;
 }
 
+/**
+ * The Runner accessed a card (`accessCard` in `state/access/accessCard.ts`,
+ * CR 7.2.1), in the zone it was accessed from.
+ */
+interface AccessCardEvent {
+  kind: "access_card";
+  card: string;
+  from: ZoneId;
+}
+
+/** The Runner stole the agenda they were accessing (`stealAccessedAgenda`, CR 7.1.6). */
+interface StealAgendaEvent {
+  kind: "steal_agenda";
+  card: string;
+}
+
 export type GameEvent =
+  | AccessCardEvent
+  | StealAgendaEvent
   | RezCardEvent
   | DerezCardEvent
   | MoveCardEvent

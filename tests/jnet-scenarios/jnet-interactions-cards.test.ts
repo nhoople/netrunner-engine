@@ -340,7 +340,9 @@ function stealIfOffered(s: GameState): GameState {
 
 describe("hidden information after a breach (CR 1.21.1, 10.12.2a)", () => {
   // jnet: game.core.scenarios-test/poetri-hidden-info-game
-  it("the ice Poétrï installs from HQ after a steal is facedown, and the Runner's view does not name it even though they accessed it this breach (CR 1.21.1)", () => {
+  // jnet hides the card; the CR's own example for 7.3.1a is this case and
+  // says the Runner knows which card it is for the rest of the breach.
+  it("the ice Poétrï installs from HQ after a steal is facedown; the Runner, who accessed it this breach, still knows it until the breach ends (CR 7.3.1a, 1.21.1)", () => {
     let s = board({
       corpId: "Poétrï Luxury Brands: All the Rage",
       corpHand: ["Hostile Takeover", "Ice Wall", "Tollbooth"],
@@ -377,8 +379,15 @@ describe("hidden information after a breach (CR 1.21.1, 10.12.2a)", () => {
     }
     expect(s.cards[iw]!.zone).toMatch(/:ice$/);
     expect(s.cards[iw]!.faceup).toBe(false);
-    const view = JSON.stringify(engineIdView(s, "runner").servers ?? {});
-    expect(view).not.toContain("Ice Wall");
+    expect(s.run?.breaching).toBe(true);
+    const during = JSON.stringify(engineIdView(s, "runner").servers ?? {});
+    expect(during).toContain("Ice Wall");
+    // The Runner's knowledge lasts only for the breach (CR 7.3.1a).
+    s = driveRun(s, noAction);
+    expect(s.run).toBeNull();
+    expect(s.cards[iw]!.faceup).toBe(false);
+    const after = JSON.stringify(engineIdView(s, "runner").servers ?? {});
+    expect(after).not.toContain("Ice Wall");
   });
 
   // jnet: game.core.scenarios-test/esa-v-thule-hidden-info-known

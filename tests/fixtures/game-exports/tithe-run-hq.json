@@ -955,7 +955,7 @@
       "hqBreachesThisTurn": 0,
       "serversRunThisTurn": [],
       "zahyaRunEndUsed": false,
-      "reneAccessTrashUsed": false,
+      "accessTrashedThisTurn": false,
       "firstCorpCardTrashUsedThisTurn": false,
       "firstCorpCardTrashMetPending": false,
       "firstCorpRootInstallUsedThisTurn": false,
@@ -1199,7 +1199,7 @@
   ],
   "failures": [],
   "final": {
-    "stateHash": "48ad2866b9f2b7ce6b298705c45155325360660580ecf958122c09f53b441791",
+    "stateHash": "b391b12e7ff68cf6b5ca6ec354ed07b7a4ec6016c802bf8322d2645bee953e3e",
     "timingKey": "runner.takeAction",
     "turnNumber": 2,
     "activeSide": "runner",

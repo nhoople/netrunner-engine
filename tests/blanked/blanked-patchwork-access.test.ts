@@ -10,11 +10,15 @@ import {
   createInitialState,
   crDataPresent,
   instantiateCard,
+  legalActions,
 } from "../../src/index.js";
+import { findCupellationHost } from "../../src/state/access/accessTrash.js";
 import {
-  carnivoreAvailable,
-  findCupellationHost,
-} from "../../src/actions/access.js";
+  accessFromHq,
+  playToRunnerAction,
+  putCard,
+  startRunAt,
+} from "../helpers/setup.js";
 import { patchworkDiscountSource } from "../../src/actions/play.js";
 import { classActWouldDrawSource } from "../../src/effects/searchAndDeck/draw.js";
 import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
@@ -67,19 +71,23 @@ describe("blanked Patchwork / access helpers (CR 9.12.1d)", () => {
   });
 
   it("drops Carnivore access-trash while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    for (const id of ["g1", "g2"] as const) {
-      s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
-    }
-    s.runner.hand = ["g1", "g2"];
-    const carn = instantiateCard("carnivore", "carn-1", "runner:installed");
-    s.cards["carn-1"] = carn;
-    s.runner.installed = ["carn-1"];
+    const start = structuredClone(createInitialState());
+    // The fixture marks its Marjanah rezzed; Runner cards never are (CR 8.1.4f).
+    start.cards["runner-program-1"]!.rezzed = false;
+    let s = playToRunnerAction(start);
+    const carn = putCard(s, "carnivore", "runner:installed");
+    const pad = putCard(s, "pad-campaign", "corp:hq");
+    putCard(s, "sure-gamble", "runner:grip");
+    putCard(s, "sure-gamble", "runner:grip");
+    s = startRunAt(s, "hq", "breach", null);
+    s = accessFromHq(s, pad.id);
+    expect(s.runner.hand.length).toBeGreaterThanOrEqual(2);
+    const carnivore = { type: "access_trash_from_grip" };
 
-    expect(carnivoreAvailable(s)).toBe(true);
+    expect(s.run?.accessingCardId).toBe(pad.id);
+    expect(legalActions(s)).toContainEqual(carnivore);
     suppressAbilities(s, carn.id);
-    expect(carnivoreAvailable(s)).toBe(false);
+    expect(legalActions(s)).not.toContainEqual(carnivore);
   });
 
   it("drops Imp virus trash while blanked", () => {

@@ -816,8 +816,8 @@ export interface TurnBookkeeping {
   zahyaRunEndUsed: boolean;
   /** Zahya's optional run-end gain, waiting on the Runner's choice. */
   pendingZahyaRunEnd?: { credits: number; serverId: string };
-  /** René once-per-turn access-trash ability used. */
-  reneAccessTrashUsed: boolean;
+  /** The Runner trashed a card they were accessing this turn: "the first time each turn" (René "Loup" Arcemont, Mâché; CR 9.3.2b). */
+  accessTrashedThisTurn: boolean;
   /** Solidarity Badge-class: first Corp-card trash this turn already fired. */
   firstCorpCardTrashUsedThisTurn: boolean;
   /**

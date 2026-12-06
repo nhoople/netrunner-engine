@@ -319,6 +319,17 @@
         "cardDefFlags": 602
       },
       "reason": "shrink"
+    },
+    {
+      "date": "2026-12-06",
+      "engine": "v1.148.31",
+      "cards": "v1.148.5",
+      "counts": {
+        "knownPrimitiveKinds": 1452,
+        "oneCardKinds": 750,
+        "cardDefFlags": 602
+      },
+      "reason": "Area 8a: trash_accessed_card, the instruction Credit Crash's trash resolves inside the Corp's prevention payment (an unless whose instruction trashes the card being accessed through the one access-trash point, CR 7.1.5, 1.19.1). The engine builds it; no card JSON uses it."
     }
   ]
 }

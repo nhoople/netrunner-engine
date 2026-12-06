@@ -1469,7 +1469,9 @@ describe("parhelion", () => {
         expect(s.runner.coreDamage).toBe(1);
         expect(s.cards["na-2"].zone).toBe("removed-from-game");
         expect(s.removedFromGame).toContain("na-2");
-        expect(s.servers[remote].root).not.toContain("na-2");
+        // The access ends as the card leaves (CR 7.1.7), the run ends, and
+        // the emptied remote ceases to exist.
+        expect(s.servers[remote]?.root ?? []).not.toContain("na-2");
       });
 
       it("must reveal when accessed from R&D", () => {

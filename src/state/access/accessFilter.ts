@@ -5,6 +5,7 @@ import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
 import { HQ_RANDOM_CANDIDATE } from "./candidateZones.js";
+import { runnerCannotAccessCards } from "./accessCard.js";
 
 export function applyRunAccessRestrictions(state: GameState): void {
   const run = state.run;
@@ -24,8 +25,9 @@ export function applyRunAccessRestrictions(state: GameState): void {
     const forbid = new Set(state.turn.cannotAccessCardIdsThisTurn);
     cands = cands.filter((id) => !forbid.has(id));
   }
-  // Eater broke a subroutine this run: no card can be accessed.
-  if (run.cannotAccessCardsThisRun) {
+  // Eater broke a subroutine, or Holmegaard's trace succeeded: no card can
+  // be accessed this run (CR 7.4.2).
+  if (runnerCannotAccessCards(state)) {
     cands = [];
     run.randomAccessLimit = 0;
   }

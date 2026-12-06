@@ -33,7 +33,7 @@ import {
   revealCards,
 } from "../../src/state/visibility/reveal.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
-import { stealOrTrashBlocked } from "../../src/actions/access.js";
+import { stealOrTrashBlocked } from "../../src/state/access/accessTrash.js";
 import { beginBreachAccess } from "../../src/state/access/access.js";
 import { fireIceRezDuringRunHooks } from "../../src/effects/rez/rezDuringRunHooks.js";
 import { placeMark } from "../../src/state/keywordsAndCredits/keywords.js";

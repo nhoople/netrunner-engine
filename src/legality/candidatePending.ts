@@ -4,9 +4,7 @@ import {
 } from "../state/hostingAndTrash/trashPrevent.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
-import { runnerTrashCostForCard } from "../cards/stubs.js";
 import { abilityCost, canPayCost } from "../state/keywordsAndCredits/costs.js";
-import { runnerCreditsFor } from "../state/keywordsAndCredits/runnerCredits.js";
 import {
   allButNDamageRelevant,
   firstNetDamageWouldAllows,
@@ -17,24 +15,20 @@ import {
   corpPsiSpendable,
   runnerPsiSpendable,
 } from "../state/turnAndActions/psi.js";
-import {
-  programBannedThisRun,
-  wasAbilityUsed,
-} from "../state/turnAndActions/turn.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import { runnerCannotTrashWhileRezzed } from "../state/cardFlags/cardDeclarations.js";
 import { conditionalInterruptRequiresActiveAtOpen } from "../state/keywordsAndCredits/tags.js";
 import { stealAdditionalCreditsFromActiveLockdowns } from "../state/continuous/lockdowns.js";
 import { applyTakes } from "./trial.js";
 import { breakInterruptPriorityHolder } from "./priority.js";
 import {
-  basicTrashRefusal,
-  printedRezOrPlayCost,
   stealAdditionalCosts,
   stealForbiddenThisAccess,
   stealNetOrMeatPrevented,
-  stealOrTrashBlocked,
 } from "../actions/access.js";
+import {
+  midAccessActions,
+  stealOrTrashBlocked,
+} from "../state/access/accessTrash.js";
 
 /**
  * Offer a paid interrupt in a pending window when apply takes it. The window
@@ -499,151 +493,13 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
       return actions;
     }
 
-    // 11.6_2 (and parked 11.6_1 with accessingCardId): mid-access abilities only.
+    // 11.6_2 (and parked 11.6_1 with accessingCardId): the mid-access
+    // abilities the one access-trash point allows (CR 7.1.4, 7.1.5).
     if (
       accessKey === "access.midAccess" ||
       accessKey === "access.cardAccessed"
     ) {
-      if (!basicTrashRefusal(state, id)) {
-        const purpose =
-          card.type === "asset" ? ("trash_asset" as const) : ("trash" as const);
-        if (
-          runnerCreditsFor(state, purpose) >= runnerTrashCostForCard(state, id)
-        ) {
-          actions.push({ type: "trash_accessed", cardId: id });
-        }
-      }
-      if (
-        card.trashCost !== undefined &&
-        !stealOrTrashBlocked(state, id) &&
-        !runnerCannotTrashWhileRezzed(state, id) &&
-        !state.turn.siSalsetteSlumsUsedThisTurn
-      ) {
-        const purpose =
-          card.type === "asset" ? ("trash_asset" as const) : ("trash" as const);
-        const cost = runnerTrashCostForCard(state, id);
-        if (runnerCreditsFor(state, purpose) >= cost) {
-          for (const rid of state.runner.installed) {
-            if (abilitiesSuppressed(state, rid)) continue;
-            const slums = state.cards[rid];
-            if (!slums?.accessPayTrashCostRemoveFromGameOncePerTurn) continue;
-            actions.push({
-              type: "access_rfg_paying_trash_cost",
-              cardId: id,
-              slumsId: rid,
-            });
-            break;
-          }
-        }
-      }
-      actions.push({ type: "finish_access" });
-      const sid = state.run.attackedServerId;
-      if (sid === "hq" || sid === "rd") {
-        const ids: string[] = [...state.runner.installed];
-        if (state.run.runSourceId) ids.push(state.run.runSourceId);
-        for (const rid of ids) {
-          if (abilitiesSuppressed(state, rid)) continue;
-          const spec = state.cards[rid]?.accessTrashFromGrip;
-          if (!spec) continue;
-          if (spec.oncePerTurn && state.turn.carnivoreAccessTrashUsed) continue;
-          if (state.runner.hand.length >= spec.gripCards) {
-            actions.push({ type: "access_trash_from_grip" });
-            break;
-          }
-        }
-      }
-      if (!stealOrTrashBlocked(state, id)) {
-        for (const rid of state.runner.installed) {
-          if (abilitiesSuppressed(state, rid)) continue;
-          const c = state.cards[rid];
-          if (
-            c.accessTrashWithVirus &&
-            (c.virusCounters ?? 0) >= 1 &&
-            !wasAbilityUsed(state, rid, "imp-access-trash") &&
-            !programBannedThisRun(state, rid)
-          ) {
-            actions.push({
-              type: "access_trash_with_virus",
-              cardId: id,
-            });
-            break;
-          }
-        }
-      }
-      if (
-        !stealOrTrashBlocked(state, id) &&
-        state.run.accessTrashFree &&
-        card.side === "corp"
-      ) {
-        actions.push({
-          type: "access_trash_free",
-          cardId: id,
-        });
-      }
-      if (!stealOrTrashBlocked(state, id)) {
-        for (const rid of state.runner.installed) {
-          if (abilitiesSuppressed(state, rid)) continue;
-          const c = state.cards[rid];
-          if (
-            !c?.accessTrashPayingPrintedCostFromStealth ||
-            (c.powerCounters ?? 0) < 1
-          ) {
-            continue;
-          }
-          const accessed = state.cards[id];
-          const printed = accessed ? printedRezOrPlayCost(accessed) : null;
-          if (
-            printed !== null &&
-            canPayCost(
-              state,
-              "runner",
-              { credits: printed, creditsFromStealthOnly: true },
-              c,
-            )
-          ) {
-            actions.push({
-              type: "access_trash_paying_printed_cost_from_stealth",
-              cardId: id,
-              lampadesId: rid,
-            });
-            break;
-          }
-        }
-      }
-      if (
-        !stealOrTrashBlocked(state, id) &&
-        card.type !== "agenda" &&
-        card.side === "corp"
-      ) {
-        for (const rid of state.runner.installed) {
-          if (abilitiesSuppressed(state, rid)) continue;
-          const c = state.cards[rid];
-          if (c?.accessTrashSelfNonAgendaThenDraw) {
-            actions.push({
-              type: "access_trash_self_non_agenda_draw",
-              cardId: id,
-              gourmandId: rid,
-            });
-            break;
-          }
-        }
-      }
-      if (card.type !== "agenda" && card.side === "corp") {
-        for (const rid of state.runner.installed) {
-          const c = state.cards[rid];
-          const spec = c?.accessHostNonAgendaFaceup;
-          if (!spec) continue;
-          const max = c.maxHostedCards ?? Infinity;
-          const have = c.hostedCardIds?.length ?? 0;
-          if (have >= max) continue;
-          if (state.runner.credits < spec.creditCost) continue;
-          actions.push({
-            type: "access_host_non_agenda_faceup",
-            cardId: id,
-          });
-          break;
-        }
-      }
+      actions.push(...midAccessActions(state));
       return actions;
     }
   }

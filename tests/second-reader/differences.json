@@ -904,26 +904,6 @@
   },
   {
     "batch": "rulings-sample-1",
-    "case": "rene-loup-arcemont-party-animal#1",
-    "observations": [
-      {
-        "key": "::runner.grip",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "::runner.credits",
-        "expected": 6,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "area": "area 8",
-    "note": "Loup's ability triggers the first time each turn the Runner trashes a card they are accessing, by any means. The engine does not trigger it when Carnivore trashes the card: no credit, no draw"
-  },
-  {
-    "batch": "rulings-sample-1",
     "case": "seamless-launch#1",
     "observations": [
       {
@@ -1119,21 +1099,6 @@
   },
   {
     "batch": "rulings-sample-2",
-    "case": "ansel-1-0#3",
-    "observations": [
-      {
-        "key": "access::legal(access)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.2",
-    "note": "Ansel 1.0's last subroutine says the Runner cannot steal or trash Corp cards for the rest of the run, and a 'cannot' wins over the ability that would allow it; the ruling names Carnivore. The engine still offers Carnivore: the access_trash_from_grip branch in src/legality/candidatePending.ts never checks stealOrTrashBlocked.",
-    "area": "area 8"
-  },
-  {
-    "batch": "rulings-sample-2",
     "case": "ayla-bios-rahim-simulant-specialist#1",
     "observations": [
       {
@@ -1271,41 +1236,6 @@
     "rule": "9.1.8e",
     "note": "Blood in the Water's requirement is the Runner's grip size, 3 after Hokusai Grid's damage. RNG Key's match in src/actions/accessActions.ts compares the named number with the printed advancementRequirement, so it never matches and nothing is gained.",
     "area": "area 12"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "carnivore#1",
-    "observations": [
-      {
-        "key": "::runner.grip",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "::runner.credits",
-        "expected": 6,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "note": "Same root as rene-loup-arcemont-party-animal#1: Loup's ability triggers the first time each turn the Runner trashes a card they are accessing, by any means. The engine does not trigger it when Carnivore trashes the card: no credit, no draw.",
-    "area": "area 8"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "carnivore#4",
-    "observations": [
-      {
-        "key": "access::legal(access)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.2",
-    "note": "Same root as ansel-1-0#3: after Ansel 1.0's third subroutine the engine still offers Carnivore, because access_trash_from_grip in src/legality/candidatePending.ts skips the stealOrTrashBlocked check.",
-    "area": "area 8"
   },
   {
     "batch": "rulings-sample-2",
@@ -1537,21 +1467,6 @@
     "rule": "8.6.7",
     "note": "The ruling says Mitosis can be played only with at least 1 card in HQ that could be installed. CR v26.03 has no such rule: 8.6.7 needs only the play cost and the card's own restrictions, and 1.15.2e reads the other way (with too few valid targets, choose as many as possible). The engine follows the CR and offers the play. The same open question as spin-doctor#2-b and divert-power#1#b. Recommended: adopt the three rulings as one rule.",
     "area": "area 11"
-  },
-  {
-    "batch": "rulings-sample-3",
-    "case": "nbn-reality-plus#4",
-    "observations": [
-      {
-        "key": "::legal(access)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.1.7",
-    "note": "If a card moves to another location while it is being accessed, the access ends at once. After NBN: Reality Plus draws the accessed Snare! into HQ, the engine still offers to trash it. The same root as the skipped test in tests/rulings/rulings-identity.test.ts.",
-    "area": "area 8"
   },
   {
     "batch": "rulings-sample-4",

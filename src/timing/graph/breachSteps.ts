@@ -8,14 +8,9 @@ import {
 } from "../../state/access/access.js";
 import { pruneDepartedCandidates } from "../../state/access/candidateZones.js";
 import { breach, endAccessVisibility } from "./stepHelpers.js";
-import {
-  onAccessed,
-  onAccessFinishedWithoutStealOrTrash,
-} from "../../state/cardFlags/cardDeclarations.js";
-import {
-  noteAccessedCardAbilities,
-  noteFinishAccessRdOncePerTurn,
-} from "../../state/access/accessAbilityHooks.js";
+import { onAccessFinishedWithoutStealOrTrash } from "../../state/cardFlags/cardDeclarations.js";
+import { noteFinishAccessRdOncePerTurn } from "../../state/access/accessAbilityHooks.js";
+import { resolveCardAccessed } from "../../state/access/accessCard.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { getCardDef } from "../../cards/load.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
@@ -90,22 +85,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     "access.midAccess",
     {
       onResolve: (s) => {
-        const accessedId = s.run?.accessingCardId;
-        if (accessedId) onAccessed(s, accessedId);
-        const accessed = accessedId ? s.cards[accessedId] : undefined;
-        if (accessed && (accessed.onAccessGiveTags ?? 0) > 0) {
-          const n = accessed.onAccessGiveTags!;
-          s.runner.tags += n;
-          s.turn.tagsGivenThisTurn += n;
-          log(
-            s,
-            `${accessed.title} — Runner takes ${n} tag(s) on access → ${s.runner.tags}.`,
-          );
-        }
-        noteAccessedCardAbilities(s);
-        if ((s.turn.accessAbilityPending ?? []).length > 0) {
-          checkpointAfterInstruction(s, "access.cardAccessed");
-        }
+        resolveCardAccessed(s);
       },
     },
   ),

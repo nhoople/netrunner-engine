@@ -432,7 +432,7 @@ describe("Ansel 1.0", () => {
   // for the remainder of this run", the basic trash is withheld but
   // Carnivore's `access_trash_from_grip` is still offered. "Cannot" wins
   // over any way of trashing (CR 1.2.2).
-  it.skip("Ansel 1.0: after its third subroutine resolves, the Runner cannot trash an accessed card with Carnivore either (ruling 3; filed, area 8, CR 1.2.2: Carnivore's trash is still offered)", () => {
+  it("Ansel 1.0: after its third subroutine resolves, the Runner cannot trash an accessed card with Carnivore either (ruling 3; filed, area 8, CR 1.2.2: Carnivore's trash is still offered)", () => {
     let s = runnerTurn(fresh(), 10);
     s.servers.hq.ice = [];
     installIce(s, "ansel-1-0", "ansel-1", "hq");
@@ -448,14 +448,17 @@ describe("Ansel 1.0", () => {
     s = must(s, { type: "break_bioroid_subroutine", subIndex: 0 });
     s = drive(s, (x) => optionIds(x).includes("choose-cards-done"));
     s = pick(s, "choose-cards-done");
-    s = drive(s, (x) =>
-      legalActions(x).some(
-        (a) => a.type === "access_card" && a.cardId === "pad-1",
-      ),
+    // HQ's one card is accessed at random (CR 7.3.4a).
+    s = drive(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    s = must(
+      s,
+      legalActions(s).find((a) => a.type === "access_card")!,
     );
-    s = must(s, { type: "access_card", cardId: "pad-1" });
     expect(s.runner.installed).toContain("carn-1");
-    expect(s.run?.accessingCardId).toBe("pad-1");
+    // No way to trash it is left, so the access passes on at once and the
+    // run ends: PAD Campaign stays in HQ and the grip keeps both cards.
+    expect(s.corp.hand).toContain("pad-1");
+    expect(s.runner.hand).toHaveLength(2);
     const types = legalActions(s).map((a) => a.type);
     expect(types).not.toContain("access_trash_from_grip");
     expect(types).not.toContain("trash_accessed");

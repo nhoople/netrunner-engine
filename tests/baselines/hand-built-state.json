@@ -106,7 +106,7 @@
     },
     "tests/blanked/blanked-patchwork-access.test.ts": {
       "run": 1,
-      "zoneList": 9
+      "zoneList": 7
     },
     "tests/blanked/blanked-power-counters.test.ts": {
       "zoneList": 8

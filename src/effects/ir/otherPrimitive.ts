@@ -440,6 +440,12 @@ export type OtherPrimitive =
   /** Leaf: force mid-run access of one installed card (Otoroshi). */
   | { kind: "access_installed_card"; cardId: string }
   /**
+   * Trash the card the Runner is accessing, at no cost, through the one
+   * access-trash point (`trashAccessedCard`, CR 7.1.5): Credit Crash's
+   * trash once the Corp has not paid to prevent it.
+   */
+  | { kind: "trash_accessed_card" }
+  /**
    * Fast Break: X = agendas in Runner score area; gain X¢, draw up to X,
    * then install up to X cards from HQ into root and/or protecting one chosen
    * remote (paying install costs).
