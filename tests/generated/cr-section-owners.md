@@ -104,7 +104,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.4 | Approach Ice | area 14 |  | 10 | 1 | 1 |
 | 6.5 | Encounter Ice | area 11 |  | 123 | 71 | 20 |
 | 6.6 | Movement | area 14 |  | 9 | 8 | 4 |
-| 6.7 | Success | area 14 |  | 57 | 37 | 17 |
+| 6.7 | Success | area 14 |  | 57 | 36 | 17 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 33 | 17 |
 | 6.9 | Steps of a Run | area 14 |  | 141 | 286 | 64 |
 | 7.1 | Accessing Cards | area 8 |  | 145 | 77 | 22 |
