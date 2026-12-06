@@ -27,6 +27,11 @@ import {
   installCorpCard,
   rezInstalledForInstallAndRez,
 } from "../../state/install/installCorp.js";
+import {
+  afterRezPaymentChoice,
+  continueRez,
+  rezCard,
+} from "../../state/rez/rez.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { revealCards } from "../../state/visibility/reveal.js";
@@ -189,6 +194,25 @@ export function applyRezKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
+    case "rez_card_resolve": {
+      // The Corp chose how to pay the rez cost (CR 1.16.2e).
+      const r = rezCard(state, action.cardId, {
+        costMode: "pay",
+        less: action.less,
+        payment: action.forfeitId ? { forfeit: action.forfeitId } : "credits",
+      });
+      return r.ok
+        ? { ok: true }
+        : { ok: false, error: r.error, cites: r.cites };
+    }
+
+    case "rez_card_continue": {
+      // The rest of a rez once a choice one of its steps opened resolved
+      // (CR 8.1.2e).
+      continueRez(state, action.cardId, action.how, action.from);
+      return { ok: true };
+    }
+
     case "rez_and_host": {
       const targets: string[] = [];
       for (const server of Object.values(state.servers)) {
@@ -385,11 +409,15 @@ export function applyRezKinds(
       }
       const notSubtype = action.badPublicityIfNotSubtype;
       const card = state.cards[action.cardId];
-      if (notSubtype && card?.rezzed && !card.subtypes?.includes(notSubtype)) {
-        return evalEffect(ctx, {
+      if (notSubtype && card && !card.subtypes?.includes(notSubtype)) {
+        const takeBadPublicity: Effect = {
           op: "do",
           action: { kind: "give_bad_publicity", amount: 1 },
-        });
+        };
+        // After the Corp's choice of how to pay, when it is still open
+        // (CR 1.16.2e).
+        if (card.rezzed) return evalEffect(ctx, takeBadPublicity);
+        afterRezPaymentChoice(state, action.cardId, takeBadPublicity);
       }
       return { ok: true };
     }

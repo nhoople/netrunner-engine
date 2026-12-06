@@ -236,7 +236,22 @@ interface EndRunEvent {
 /** How a run ended (CR 6.7.2, 6.8.4). */
 export type RunOutcome = "successful" | "unsuccessful" | "neither";
 
+/**
+ * The Corp rezzed a card (`state/rez/rez.ts`, CR 8.1.2e): by the rez action
+ * or an ability (CR 8.1.2a, 8.1.2b), paying `paid` credits from its pool,
+ * or null when the rez cost was ignored (CR 1.16.5), and forfeiting an
+ * agenda to pay for it when it did (CR 1.16.2e).
+ */
+interface RezCardEvent {
+  kind: "rez_card";
+  card: string;
+  by: "action" | "ability";
+  paid: number | null;
+  forfeited?: string;
+}
+
 export type GameEvent =
+  | RezCardEvent
   | MoveCardEvent
   | InstallCardEvent
   | HostCardEvent

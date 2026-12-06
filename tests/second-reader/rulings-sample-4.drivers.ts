@@ -948,8 +948,9 @@ export const drivers: Record<string, Driver> = {
       ) ?? offered(s, "rez_ice", tith)[0];
     let done: GameState | undefined;
     if (rez) {
+      // The Corp chooses to forfeit once it rezzes (CR 1.16.2e).
       done = go(
-        raw(s, { type: "rez_ice", cardId: tith, costCardIds: [takeover] }),
+        raw(s, { type: "rez_ice", cardId: tith }),
         (x) => !x.pendingChoice,
         ["forfeit", takeover],
       );

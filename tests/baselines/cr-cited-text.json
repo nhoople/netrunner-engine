@@ -607,6 +607,7 @@
     "9.2.2d": "Accessing a card is a timing structure. See sections 7.1 and 7.2.",
     "9.2.3": "Priority is a player's opportunity to act and make certain game choices. No more than one player can have priority at any given time.",
     "9.2.4": "A priority window is a general term for a timing step in which one or both players receive priority. Priority windows open for different purposes throughout the game. When a priority window closes, the game continues to the next timing step.",
+    "9.2.4c": "Unless otherwise noted, the player with priority receives priority again after resolving one of their available options. That player will continue to receive priority until they pass.",
     "9.2.4d": "While a priority window is open, another nested priority window can open as well. This nesting allows the game to resolve \"chain reactions,\" as discussed in rule 9.1.2a. The most recently opened priority window is always resolved before returning to an earlier priority window.",
     "9.2.4e": "Whenever a player receives priority during a priority window, a checkpoint occurs immediately before that player may act. See section 10.3.",
     "9.2.6": "An action window is a priority window that opens during a player's action phase if they have unspent clicks.",

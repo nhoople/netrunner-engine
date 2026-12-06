@@ -14,7 +14,8 @@ import {
   runnerCreditsFor,
   spendRunnerCreditsFor,
 } from "../../src/index.js";
-import { applyRezIceRecurringTowardCorpRez } from "../../src/cards/stubs.js";
+import { payRezCost, rezCreditsFromPool } from "../../src/state/rez/rez.js";
+import { putCard } from "../helpers/setup.js";
 import { creditsAvailableForInstall } from "../../src/state/keywordsAndCredits/runnerCredits.js";
 import { firstClickMustIsActive } from "../../src/state/turnAndActions/firstClickMust.js";
 import { corpCreditsForTrace } from "../../src/state/turnAndActions/trace.js";
@@ -89,14 +90,20 @@ describe("blanked recurring spend / first-* (CR 9.12.1d)", () => {
     ds.recurringCredits = 2;
     s.cards["ds-1"] = ds;
     s.servers.hq.root = ["ds-1"];
+    putCard(s, "ice-wall", "server:rd:ice", { id: "iw-1" });
+    s.corp.credits = 5;
 
-    expect(applyRezIceRecurringTowardCorpRez(s, 2)).toBe(0);
+    expect(rezCreditsFromPool(s, "iw-1", 2)).toBe(0);
+    expect(payRezCost(s, "iw-1", 2)).toBe(0);
     expect(ds.recurringCredits).toBe(0);
+    expect(s.corp.credits).toBe(5);
 
     ds.recurringCredits = 2;
     suppressAbilities(s, ds.id);
-    expect(applyRezIceRecurringTowardCorpRez(s, 2)).toBe(2);
+    expect(rezCreditsFromPool(s, "iw-1", 2)).toBe(2);
+    expect(payRezCost(s, "iw-1", 2)).toBe(2);
     expect(ds.recurringCredits).toBe(2);
+    expect(s.corp.credits).toBe(3);
   });
 
   it("drops Making News trace recurring while blanked", () => {

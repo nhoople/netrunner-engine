@@ -6,13 +6,13 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 114,
-    "neverFired": 2189,
-    "neverFiredNoTest": 1135,
-    "neverRun": 142,
+    "firedInPlayouts": 117,
+    "neverFired": 2186,
+    "neverFiredNoTest": 1133,
+    "neverRun": 140,
     "byArea": {
       "area 1": {
-        "neverFired": 285,
+        "neverFired": 284,
         "noTest": 136,
         "neverRun": 14
       },
@@ -32,7 +32,7 @@
         "neverRun": 4
       },
       "area 5": {
-        "neverFired": 54,
+        "neverFired": 53,
         "noTest": 16,
         "neverRun": 6
       },
@@ -52,19 +52,19 @@
         "neverRun": 2
       },
       "area 9": {
-        "neverFired": 162,
+        "neverFired": 161,
         "noTest": 98,
         "neverRun": 13
       },
       "area 11": {
-        "neverFired": 503,
+        "neverFired": 504,
         "noTest": 266,
         "neverRun": 21
       },
       "area 12": {
-        "neverFired": 192,
-        "noTest": 113,
-        "neverRun": 22
+        "neverFired": 190,
+        "noTest": 112,
+        "neverRun": 21
       },
       "area 13": {
         "neverFired": 154,
@@ -77,9 +77,9 @@
         "neverRun": 4
       },
       "area 15": {
-        "neverFired": 438,
-        "noTest": 248,
-        "neverRun": 39
+        "neverFired": 439,
+        "noTest": 247,
+        "neverRun": 38
       },
       "fidelity": {
         "neverFired": 2,
@@ -101,6 +101,7 @@
         "conduit#0",
         "conduit#1",
         "creative-commission#0",
+        "detente#2",
         "dewi-subrotoputri-pedagogical-dhalang#2",
         "gamedragon-pro#1",
         "gamedragon-pro#2",
@@ -110,16 +111,18 @@
         "maglectric-rapid-748-mod#1",
         "mercia-b4ll4rd#1",
         "open-market#4",
+        "phat-gioan-baotixita#1",
         "ping#0",
         "ping#1",
         "poetri-luxury-brands-all-the-rage#0",
         "poetri-luxury-brands-all-the-rage#1",
         "ritual#0",
-        "sang-kancil#1",
         "spin-doctor#1",
         "spin-doctor#2",
         "synapse-global-faster-than-thought#0",
         "synapse-global-faster-than-thought#1",
+        "tranquilizer#2",
+        "tranquilizer#3",
         "whitespace#0",
         "whitespace#1"
       ]
@@ -229,17 +232,18 @@
         "anvil#2",
         "baker#0",
         "barry-baz-wong-tri-maf-veteran#1",
+        "daily-quest#1",
         "daily-quest#2",
         "earth-station-sea-headquarters#3",
         "earth-station-sea-headquarters#5",
         "federal-fundraising#0",
         "flip-switch#1",
         "ganked#1",
+        "ghosttongue#2",
+        "ip-enforcement#0",
         "regolith-mining-license#1",
-        "regolith-mining-license#2",
         "synapse-global-faster-than-thought#0",
         "synapse-global-faster-than-thought#1",
-        "tree-line#3",
         "virtual-service-agent#0",
         "virtual-service-agent#1",
         "wake-implant-v2a-jrj#1",
@@ -283,7 +287,6 @@
         "cultivate#0",
         "flyswatter#0",
         "flyswatter#1",
-        "hype-machine#1",
         "lie-low#1",
         "luana-campos#1",
         "next-big-thing#0",
@@ -291,7 +294,6 @@
         "paywall#0",
         "paywall#1",
         "pt-untaian-lifes-building-blocks#0",
-        "public-access-plaza#0",
         "side-hustle#0",
         "side-hustle#1",
         "vrcation#0"
@@ -7559,15 +7561,6 @@
         "sweeps": 1
       }
     ],
-    "daily-quest": [
-      {
-        "ability": "daily-quest#1",
-        "class": "conditional",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 0
-      }
-    ],
     "daruma": [
       {
         "ability": "daruma#0",
@@ -7971,14 +7964,6 @@
       }
     ],
     "detente": [
-      {
-        "ability": "detente#2",
-        "class": "conditional",
-        "name": "The first time each turn you make a successful run on HQ, you may host 1 card from HQ at random faceup on this hardware. (It is not installed or rezzed.)",
-        "area": "area 1",
-        "tests": 1,
-        "sweeps": 0
-      },
       {
         "ability": "detente#3",
         "class": "paid",
@@ -10520,15 +10505,6 @@
         "sweeps": 1
       }
     ],
-    "ghosttongue": [
-      {
-        "ability": "ghosttongue#2",
-        "class": "conditional",
-        "area": "area 9",
-        "tests": 1,
-        "sweeps": 0
-      }
-    ],
     "gila-hands-arcology": [
       {
         "ability": "gila-hands-arcology#0",
@@ -11833,6 +11809,16 @@
         "sweeps": 0
       }
     ],
+    "hype-machine": [
+      {
+        "ability": "hype-machine#1",
+        "class": "paid",
+        "name": "hype-machine-advance",
+        "area": "area 12",
+        "tests": 1,
+        "sweeps": 6
+      }
+    ],
     "hyperbaric": [
       {
         "ability": "hyperbaric#1",
@@ -12266,15 +12252,6 @@
         "name": "ip-block-etr-tagged",
         "area": "area 14",
         "tests": 0,
-        "sweeps": 2
-      }
-    ],
-    "ip-enforcement": [
-      {
-        "ability": "ip-enforcement#0",
-        "class": "play",
-        "area": "area 5",
-        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -16724,13 +16701,6 @@
     ],
     "phat-gioan-baotixita": [
       {
-        "ability": "phat-gioan-baotixita#1",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 0,
-        "sweeps": 0
-      },
-      {
         "ability": "phat-gioan-baotixita#2",
         "class": "conditional",
         "area": "area 12",
@@ -17428,6 +17398,15 @@
         "name": "Look at the top 5 cards of R&D. If any of those cards are agendas, assets, or upgrades, you may install 1 of those cards in a remote server.",
         "area": "area 4",
         "tests": 3,
+        "sweeps": 2
+      }
+    ],
+    "public-access-plaza": [
+      {
+        "ability": "public-access-plaza#0",
+        "class": "conditional",
+        "area": "area 15",
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -18654,6 +18633,16 @@
         "area": "area 14",
         "tests": 0,
         "sweeps": 3
+      }
+    ],
+    "sang-kancil": [
+      {
+        "ability": "sang-kancil#1",
+        "class": "paid",
+        "name": "sang-kancil-pump",
+        "area": "area 11",
+        "tests": 1,
+        "sweeps": 6
       }
     ],
     "sapper": [
@@ -21406,22 +21395,6 @@
         "sweeps": 0
       }
     ],
-    "tranquilizer": [
-      {
-        "ability": "tranquilizer#2",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 10,
-        "sweeps": 1
-      },
-      {
-        "ability": "tranquilizer#3",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 10,
-        "sweeps": 1
-      }
-    ],
     "transparency-initiative": [
       {
         "ability": "transparency-initiative#0",
@@ -21489,6 +21462,14 @@
         "area": "area 12",
         "tests": 2,
         "sweeps": 5
+      },
+      {
+        "ability": "tree-line#3",
+        "class": "subroutine",
+        "name": "tl-gain-etr",
+        "area": "area 15",
+        "tests": 3,
+        "sweeps": 3
       }
     ],
     "tremolo": [

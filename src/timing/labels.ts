@@ -508,6 +508,10 @@ export const CR = {
   remainVisible: { number: "1.21.6", id: "rule_remain_visible" },
   /** Increase then lower, then floor at 0 (Ghosttongue event play cost −N¢). */
   costCalculation: { number: "1.16.2a", id: "rule_cost_calculation" },
+  /** Pay part or all of a cost in an alternate way; the cost's value is unchanged (CR 1.16.2e). */
+  alternatePayment: { number: "1.16.2e", id: "rule_alternate_payment" },
+  /** Credits on a card spent only as its ability says (CR 1.10.4b). */
+  spendHostedCredits: { number: "1.10.4b", id: "rule_spend_hosted_credits" },
   totalInstallRez: {
     number: "1.16.2f",
     id: "rule_install_and_rez_reducing_total",

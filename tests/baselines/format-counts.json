@@ -297,6 +297,17 @@
         "cardDefFlags": 602
       },
       "reason": "shrink"
+    },
+    {
+      "date": "2026-12-05",
+      "engine": "v1.148.28",
+      "cards": "v1.148.5",
+      "counts": {
+        "knownPrimitiveKinds": 1459,
+        "oneCardKinds": 750,
+        "cardDefFlags": 602
+      },
+      "reason": "Area 7a: the rez procedure's two follow-ups the engine builds during an open choice, rez_card_resolve (the Corp's choice of how to pay a rez cost, CR 1.16.2e) and rez_card_continue (the steps after a rez, once a choice one of them opened resolves, CR 8.1.2e). No card JSON uses either."
     }
   ]
 }

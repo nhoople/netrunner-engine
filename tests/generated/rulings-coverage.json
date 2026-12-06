@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 219,
-    "filed": 50,
+    "tested": 221,
+    "filed": 48,
     "unreachable": 6,
     "uncited": 0
   },
@@ -13,8 +13,8 @@
     {
       "type": "identity",
       "rulings": 55,
-      "tested": 43,
-      "filed": 11,
+      "tested": 45,
+      "filed": 9,
       "uncited": 0
     },
     {
@@ -521,7 +521,7 @@
       "rulings-identity.test.ts › Ob Superheavy Logistics: trashing Rashida Jaheem is a cost, so R&D is shuffled before Rashida's 3 cards are drawn (ruling 3)"
     ],
     "ob-superheavy-logistics-extract-export-excel#4": [
-      "rulings-identity.test.ts › Ob Superheavy Logistics: Daily Quest found outside the Corp's action phase is installed but stays unrezzed (ruling 4; filed, area 7, CR 8.1.3: rezzed despite \"rez only during your action phase\")"
+      "rulings-identity.test.ts › Ob Superheavy Logistics: Daily Quest found outside the Corp's action phase is installed but stays unrezzed (ruling 4; CR 1.2.2)"
     ],
     "ob-superheavy-logistics-extract-export-excel#5": [
       "rulings-identity.test.ts › Ob Superheavy Logistics: a card trashed for Azef Protocol's additional cost finds Malapert Data Vault, installed in Azef's root in time to trigger on the score (ruling 5)"
@@ -646,7 +646,7 @@
       "rulings-agenda.test.ts › Regenesis: Moon Pool trashing nothing from HQ leaves Archives untouched, since Moon Pool itself is removed from the game (ruling 2)"
     ],
     "reina-roja-freedom-fighter#1": [
-      "rulings-identity.test.ts › Reina Roja: rezzing the first ice of the turn by forfeiting an agenda for Tithonium costs no extra credit, since the increase is to the rez cost and not an additional cost (ruling 1; filed, area 7, CR 1.16.2: the forfeit is a discount, so Reina's +1 is owed)"
+      "rulings-identity.test.ts › Reina Roja: rezzing the first ice of the turn by forfeiting an agenda for Tithonium costs no extra credit, since the increase is to the rez cost and not an additional cost (ruling 1; CR 1.16.2e)"
     ],
     "rene-loup-arcemont-party-animal#1": [
       "rulings-identity.test.ts › René \"Loup\" Arcemont: the Runner trashes the 2 grip cards for Carnivore before Loup's draw, then gains 1 credit and draws 1 (ruling 1; filed, area 8, CR 9.3.2b: Carnivore's trash never triggers Loup)"
@@ -923,14 +923,12 @@
     "longevity-serum#1",
     "nbn-reality-plus#4",
     "networking#1",
-    "ob-superheavy-logistics-extract-export-excel#4",
     "ob-superheavy-logistics-extract-export-excel#15",
     "ob-superheavy-logistics-extract-export-excel#16",
     "paricia#1",
     "pharos#1",
     "pinhole-threading#4",
     "ravana-1-0#1",
-    "reina-roja-freedom-fighter#1",
     "rene-loup-arcemont-party-animal#1",
     "running-hot#2",
     "scrubber#1",

@@ -973,7 +973,7 @@ function installedCardsTrashCostBonusTotal(state: GameState): number {
  * while the grid is rezzed: its persistent ability is the trash cost bonus,
  * not this one (CR 9.3.6e).
  */
-function hostServerRezSpenders(
+export function hostServerRezSpenders(
   state: GameState,
   cardId: string,
   payCost: number,
@@ -1001,90 +1001,6 @@ function hostServerRezSpenders(
     spenders.push(up!);
   }
   return spenders;
-}
-
-/** Spend Mahkota recurring credits toward a Corp rez on the host server. */
-/** Recurring credits a rezzed root card could spend on this rez, without spending them. */
-export function quoteHostServerRecurringTowardCorpRez(
-  state: GameState,
-  cardId: string,
-  payCost: number,
-): number {
-  let left = payCost;
-  for (const up of hostServerRezSpenders(state, cardId, payCost)) {
-    if (left <= 0) break;
-    left -= Math.min(left, up.recurringCredits ?? 0);
-  }
-  return left;
-}
-
-export function applyHostServerRecurringTowardCorpRez(
-  state: GameState,
-  cardId: string,
-  payCost: number,
-): number {
-  let left = payCost;
-  for (const up of hostServerRezSpenders(state, cardId, payCost)) {
-    if (left <= 0) break;
-    const pool = up.recurringCredits ?? 0;
-    if (pool <= 0) continue;
-    const take = Math.min(left, pool);
-    up.recurringCredits = pool - take;
-    left -= take;
-  }
-  return left;
-}
-
-/**
- * What `applyRezIceRecurringTowardCorpRez` would leave for the Corp to pay
- * from its pool, without spending anything.
- */
-export function quoteRezIceRecurringTowardCorpRez(
-  state: GameState,
-  payCost: number,
-): number {
-  let left = payCost;
-  for (const card of Object.values(state.cards)) {
-    if (left <= 0) break;
-    if (card.side !== "corp" || !card.rezzed) continue;
-    if (abilitiesSuppressed(state, card.id)) continue;
-    const purposes = card.recurringSpendFor ?? [];
-    if (!purposes.includes("rez_ice") && !purposes.includes("rez")) continue;
-    left -= Math.min(left, card.recurringCredits ?? 0);
-  }
-  return left;
-}
-
-/**
- * Dedicated Server: spend rezzed corp recurring credits marked `rez_ice`
- * toward an ice rez (any server).
- */
-export function applyRezIceRecurringTowardCorpRez(
-  state: GameState,
-  payCost: number,
-): number {
-  if (payCost <= 0) return payCost;
-  let left = payCost;
-  for (const card of Object.values(state.cards)) {
-    if (left <= 0) break;
-    if (card.side !== "corp" || !card.rezzed) continue;
-    if (abilitiesSuppressed(state, card.id)) continue;
-    const purposes = card.recurringSpendFor ?? [];
-    if (!purposes.includes("rez_ice") && !purposes.includes("rez")) continue;
-    const pool = card.recurringCredits ?? 0;
-    if (pool <= 0) continue;
-    const take = Math.min(left, pool);
-    card.recurringCredits = pool - take;
-    left -= take;
-    if (take > 0) {
-      const label = purposes.includes("rez") ? "rez" : "rez_ice";
-      log(
-        state,
-        `Spend ${take}¢ from ${card.title} recurring credits (${label}).`,
-      );
-    }
-  }
-  return left;
 }
 
 /**

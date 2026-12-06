@@ -16,7 +16,7 @@ import {
   corpGainsCreditsOnCreateServerTotal,
   corpLosesCreditsOnCreateServerTotal,
 } from "../../src/state/install/installCorp.js";
-import { interdictionBlocksNonIceRez } from "../../src/actions/rez.js";
+import { interdictionBlocksNonIceRez } from "../../src/state/rez/rez.js";
 import {
   hernandoIceRezSurcharge,
   watchdogFirstIceRezReduction,

@@ -1580,7 +1580,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "8.5.13d",
-    "note": "A card that an 'install and rez' effect cannot rez is installed unrezzed and revealed. Daily Quest ('Rez only during your action phase') is rezzed in the Corp's draw phase: rezInstalledIgnoringCosts (src/effects/install/corpAbilityInstall.ts) checks no rez restriction. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
+    "note": "A card that an 'install and rez' effect cannot rez is installed unrezzed and revealed. Daily Quest ('Rez only during your action phase') is rezzed in the Corp's draw phase. Since slice 7a every rez checks the card's rez restriction (rezRefusal in src/state/rez/rez.ts), but the cards data gives Daily Quest the same field as Front Company ('Rez only during your turn'), rezOnlyDuringCorpTurn, so only the Runner's turn is refused. Needs an action-phase field in a paired cards release.",
     "area": "area 7"
   },
   {
@@ -1687,31 +1687,6 @@
     "rule": "9.1.8f",
     "note": "'You can advance this ice' holds while Pharos is unrezzed (the same cause as clearinghouse#1 and urtica-cipher#1). The card model has no can-advance declaration, so the engine never offers the advance. Already a skipped test in tests/rulings/rulings-ice.test.ts.",
     "area": "area 12"
-  },
-  {
-    "batch": "rulings-sample-4",
-    "case": "reina-roja-freedom-fighter#1",
-    "observations": [
-      {
-        "key": "::legal(rez)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::rezzed(Tithonium)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::corp.score",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.2",
-    "note": "Reina Roja raises the rez cost, which the Corp does not pay when it forfeits an agenda for Tithonium. The engine models the forfeit as a 9-credit discount on the rez cost, so Reina Roja's +1 is still owed and the rez is not offered at 0 credits. Already a skipped test in tests/rulings/rulings-identity.test.ts.",
-    "area": "area 7"
   },
   {
     "batch": "rulings-sample-4",
