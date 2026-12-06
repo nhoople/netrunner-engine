@@ -1490,7 +1490,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/rez/rez.ts#finishRootRez",
+          "site": "src/state/rez/rez.ts#turnRootCardFaceup",
           "kinds": []
         }
       ],
@@ -2486,7 +2486,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/rez.ts#interdictionBlocksNonIceRez",
+          "site": "src/state/rez/rez.ts#interdictionBlocksNonIceRez",
           "kinds": []
         }
       ],
@@ -3872,7 +3872,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/rez/rez.ts#finishIceRez",
+          "site": "src/state/rez/rez.ts#turnIceFaceup",
           "kinds": []
         }
       ],
@@ -5246,7 +5246,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#finishRootRez",
+          "site": "src/state/rez/rez.ts#rootCardRezAbilities",
           "kinds": []
         }
       ],
@@ -7573,15 +7573,15 @@
           "kinds": []
         },
         {
-          "site": "src/actions/rez.ts#interdictionBlocksNonIceRez",
-          "kinds": []
-        },
-        {
           "site": "src/actions/run.ts#finishRunReturnToAction",
           "kinds": []
         },
         {
           "site": "src/state/continuous/currents.ts#isCurrentCard",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#interdictionBlocksNonIceRez",
           "kinds": []
         }
       ],
@@ -10900,7 +10900,11 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/rez/rez.ts#fireFirstIceRezIdentities",
+          "site": "src/state/rez/rez.ts#corpFirstIceRezIdentity",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#runnerFirstIceRezIdentity",
           "kinds": []
         },
         {
@@ -12212,7 +12216,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#finishIceRez",
+          "site": "src/state/rez/rez.ts#iceRezAbilities",
           "kinds": []
         },
         {
@@ -15675,7 +15679,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/rez/rez.ts#finishRootRez",
+          "site": "src/state/rez/rez.ts#turnRootCardFaceup",
           "kinds": []
         }
       ],
@@ -15854,7 +15858,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#finishIceRez",
+          "site": "src/state/rez/rez.ts#iceRezAbilities",
           "kinds": []
         }
       ],
@@ -16156,15 +16160,7 @@
           "kinds": []
         },
         {
-          "site": "src/cards/stubs.ts#applyRezIceRecurringTowardCorpRez",
-          "kinds": []
-        },
-        {
           "site": "src/cards/stubs.ts#hostServerRezSpenders",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#quoteRezIceRecurringTowardCorpRez",
           "kinds": []
         },
         {
@@ -16205,6 +16201,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#rezOnlyCreditCards.scoped",
           "kinds": []
         },
         {
@@ -16756,15 +16756,19 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#finishIceRez",
-          "kinds": []
-        },
-        {
           "site": "src/state/rez/rez.ts#quoteRezCost",
           "kinds": []
         },
         {
+          "site": "src/state/rez/rez.ts#rezForfeitPays",
+          "kinds": []
+        },
+        {
           "site": "src/state/rez/rez.ts#rezLogLine",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#turnIceFaceup",
           "kinds": []
         },
         {
@@ -16798,7 +16802,7 @@
           "kinds": []
         },
         {
-          "site": "src/actions/rez.ts#rezIce",
+          "site": "src/state/rez/rez.ts#rezForfeitPays",
           "kinds": []
         }
       ],
@@ -16936,7 +16940,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/rez.ts#rezAsset",
+          "site": "src/state/rez/rez.ts#rezRefusal",
           "kinds": []
         }
       ],
@@ -16955,7 +16959,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/rez.ts#rezAsset",
+          "site": "src/state/rez/rez.ts#rezRefusal",
           "kinds": []
         }
       ],
@@ -16975,7 +16979,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/rez/rez.ts#finishRootRez",
+          "site": "src/state/rez/rez.ts#chooseRezPowerCounters",
           "kinds": []
         }
       ],
@@ -17839,15 +17843,7 @@
           "kinds": []
         },
         {
-          "site": "src/cards/stubs.ts#applyRezIceRecurringTowardCorpRez",
-          "kinds": []
-        },
-        {
           "site": "src/cards/stubs.ts#cardExport",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#quoteRezIceRecurringTowardCorpRez",
           "kinds": []
         },
         {
@@ -18189,6 +18185,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#rezOnlyCreditCards.scoped",
           "kinds": []
         },
         {
@@ -20109,11 +20109,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#finishIceRez",
+          "site": "src/state/rez/rez.ts#fireSparkAgencyOnAdvertisementRez",
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#fireSparkAgencyOnAdvertisementRez",
+          "site": "src/state/rez/rez.ts#rezSteps",
           "kinds": []
         },
         {
@@ -20265,7 +20265,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/rez/rez.ts#finishIceRez",
+          "site": "src/state/rez/rez.ts#iceRezAbilities",
           "kinds": []
         },
         {
@@ -20593,10 +20593,6 @@
         },
         {
           "site": "src/cards/stubs.ts#applyAdvanceThisServerRecurringTowardAdvance",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#applyRezIceRecurringTowardCorpRez",
           "kinds": []
         },
         {
@@ -22080,15 +22076,19 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#finishIceRez",
-          "kinds": []
-        },
-        {
-          "site": "src/state/rez/rez.ts#finishRootRez",
+          "site": "src/state/rez/rez.ts#chooseRezPowerCounters",
           "kinds": []
         },
         {
           "site": "src/state/rez/rez.ts#fireSparkAgencyOnAdvertisementRez",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#openRezPaymentChoice",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#payRezCost",
           "kinds": []
         },
         {
@@ -22097,6 +22097,18 @@
         },
         {
           "site": "src/state/rez/rez.ts#rezLogLine",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#rootCardRezAbilities",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#turnIceFaceup",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#turnRootCardFaceup",
           "kinds": []
         },
         {
@@ -24079,15 +24091,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#finishRez",
-          "kinds": []
-        },
-        {
-          "site": "src/state/rez/rez.ts#fireFirstIceRezIdentities",
-          "kinds": []
-        },
-        {
           "site": "src/state/rez/rez.ts#hernandoIceRezSurcharge",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#nestPriorityAfterRez",
           "kinds": []
         },
         {
@@ -24100,6 +24108,22 @@
         },
         {
           "site": "src/state/rez/rez.ts#rezLogLine",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#rezOnlyCreditCards",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#rezRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#rezSteps",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#runnerFirstIceRezIdentity",
           "kinds": []
         },
         {

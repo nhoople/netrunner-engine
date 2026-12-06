@@ -8,18 +8,12 @@ import { moveForfeitedAgendaOutOfGame } from "../state/turnAndActions/scoring.js
 import { iceAtRunnerPosition } from "../state/uninstallAndPosition/runPosition.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { getCardDef } from "../cards/load.js";
-import {
-  applyHostServerRecurringTowardCorpRez,
-  applyRezIceRecurringTowardCorpRez,
-  corpMayRez,
-  currentWindow,
-} from "../cards/stubs.js";
+import { corpMayRez, currentWindow } from "../cards/stubs.js";
 import { withCostCheckpoint } from "../legality/checkpoints.js";
 import { ensurePriorityWindow } from "../legality/priority.js";
 import { evalEffect } from "../effects/eval.js";
 import { fireOnForfeit } from "../state/triggers/cardLifecycleHooks.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
@@ -31,7 +25,13 @@ import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 import {
   bioroidRezDiscount,
   finishRez,
+  forfeitableAgendas,
+  payRezCost,
   quoteRezCost,
+  rezCreditsFromPool,
+  rezForfeitPays,
+  rezRefusal,
+  type RezPayment,
 } from "../state/rez/rez.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -40,16 +40,6 @@ function fail(error: string, cites: RuleCite[]): ApplyResult {
 
 function ok(state: GameState): ApplyResult {
   return { ok: true, state };
-}
-
-/** Interdiction-class: current forbids non-ice rez on the Runner's turn. */
-export function interdictionBlocksNonIceRez(state: GameState): boolean {
-  return Object.values(state.cards).some(
-    (c) =>
-      c?.lingerAsCurrent &&
-      c.cannotRezNonIceDuringRunnerTurn &&
-      !abilitiesSuppressed(state, c.id),
-  );
 }
 
 /** Hacktivist Meeting-class: current forces random HQ trash to rez non-ice. */
@@ -160,11 +150,6 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
   if (card.rezzed) {
     return fail("Ice is already rezzed.", [CR.rezUnrezzed, CR.rezProcedure]);
   }
-  if (state.turn.dagCannotRezCardIds?.includes(cardId)) {
-    return fail("Cannot rez this card for the remainder of this turn.", [
-      CR.rezProcedure,
-    ]);
-  }
   const asNonIce = rezzesAsNonIce(state, cardId);
   if (asNonIce) {
     if (!corpMayRez(state.timingKey)) {
@@ -188,109 +173,80 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
       ]);
     }
   }
-  // Cyber Threat-class: the Corp cannot rez ice at all during this run.
-  // (Candidate filters already hide the action; validation must agree.)
-  if (state.run?.forbidCorpRezIceDuringRun && card.type === "ice") {
-    return fail("The Corp cannot rez ice during this run.", [CR.rezProcedure]);
-  }
-  // EMP Device: no more than N ice rezzed for the remainder of this run.
-  if (
-    card.type === "ice" &&
-    state.run?.bfMaxIceRezThisRun !== undefined &&
-    (state.run.bfIceRezzedThisRun ?? 0) >= state.run.bfMaxIceRezThisRun
-  ) {
-    return fail(
-      `The Corp cannot rez more than ${state.run.bfMaxIceRezThisRun} piece of ice for the remainder of this run.`,
-      [CR.cannotPrecedence, CR.rezProcedure],
-    );
-  }
-  // DDoS: Corp cannot rez the outermost piece of ice during a run this turn.
-  if (state.turn.uotCannotRezOutermostIce && state.run) {
-    const sid = iceServerId(state, cardId);
-    if (
-      sid &&
-      state.servers[sid as import("../state/types/servers.js").ServerId]
-        ?.ice[0] === cardId
-    ) {
-      return fail("DDoS — cannot rez outermost ice during a run this turn.", [
-        CR.rezProcedure,
-      ]);
-    }
-  }
-  if (
-    state.turn.cannotScoreOrRezCardIds.includes(cardId) ||
-    state.cannotScoreOrRezUntilNextCorpTurnCardIds.includes(cardId)
-  ) {
-    return fail("Cannot rez this card for the remainder of this turn.", [
-      CR.rezProcedure,
-    ]);
-  }
+  // What forbids any rez of this card (CR 1.2.2, 8.1.2).
+  const refused = rezRefusal(state, cardId);
+  if (refused) return refused;
   // The rez cost with its modifiers (CR 8.1.2d, 1.16.2a).
-  const quote = quoteRezCost(state, cardId, { byAction: true });
-  const { increase, discount, recurringToSpend } = quote;
-  const cost = applyRezIceRecurringTowardCorpRez(state, quote.cost);
-  const agendaCreditDiscount = card.rezCostCreditDiscountOnForfeitAgenda ?? 0;
-  let payCost = cost;
-  let forfeitAgendaOnPay = false;
+  const { cost, increase, discount } = quoteRezCost(state, cardId, {
+    byAction: true,
+  });
+  // Biawak and Tithonium: the Corp may forfeit an agenda to pay part or all
+  // of the rez cost (CR 1.16.2e). It chooses first, then the action resumes.
+  const forfeitPays = rezForfeitPays(state, cardId);
+  const agendas = forfeitableAgendas(state);
+  const resumed = state.pendingRezCardId === cardId;
+  if (resumed && !card.rezAdditionalCost) state.pendingRezCardId = null;
+  let payment: RezPayment = "credits";
   if (state.turn.rezIceForfeitDiscountCardId === cardId) {
     state.turn.rezIceForfeitDiscountCardId = null;
-    payCost = Math.max(0, cost - agendaCreditDiscount);
-    forfeitAgendaOnPay = agendaCreditDiscount > 0;
-  } else if (
-    agendaCreditDiscount > 0 &&
-    state.corp.scoreArea.length > 0 &&
-    state.pendingRezCardId !== cardId
-  ) {
-    const discountedCost = Math.max(0, cost - agendaCreditDiscount);
-    const canPayFull = state.corp.credits >= cost;
-    const canPayDiscount = state.corp.credits >= discountedCost;
-    if (!canPayFull && !canPayDiscount) {
+    // The Corp's pick for this cost comes with the action (CR 1.16.1).
+    const forfeit =
+      (state.costCardIds ?? []).find((x) => agendas.includes(x)) ?? agendas[0];
+    if (forfeit && forfeitPays !== null) payment = { forfeit };
+  } else if (forfeitPays !== null && agendas.length > 0 && !resumed) {
+    const full = rezCreditsFromPool(state, cardId, cost);
+    const withForfeit = rezCreditsFromPool(state, cardId, cost, {
+      forfeit: agendas[0]!,
+    });
+    const canPayFull = state.corp.credits >= full;
+    if (!canPayFull && state.corp.credits < withForfeit) {
       return fail("Insufficient credits to rez.", [
         CR.inherentRezCost,
         CR.rezProcedure,
       ]);
     }
-    if (canPayDiscount && (canPayFull || state.corp.credits < cost)) {
-      state.pendingRezCardId = cardId;
-      openPendingChoose(state, {
-        sourceId: cardId,
-        chooser: "corp",
-        options: [
-          ...(canPayFull
-            ? [
-                {
-                  id: "rez-full",
-                  label: `Rez paying full ${cost}¢`,
-                  effect: {
-                    op: "do" as const,
-                    action: {
-                      kind: "set_rez_ice_forfeit_discount" as const,
-                      cardId,
-                      forfeit: false,
-                    },
+    state.pendingRezCardId = cardId;
+    openPendingChoose(state, {
+      sourceId: cardId,
+      chooser: "corp",
+      options: [
+        ...(canPayFull
+          ? [
+              {
+                id: "rez-full",
+                label: `Rez paying ${full}¢`,
+                effect: {
+                  op: "do" as const,
+                  action: {
+                    kind: "set_rez_ice_forfeit_discount" as const,
+                    cardId,
+                    forfeit: false,
                   },
                 },
-              ]
-            : []),
-          {
-            id: "rez-forfeit-discount",
-            label: `Forfeit 1 agenda (−${agendaCreditDiscount}¢) and rez for ${discountedCost}¢`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "set_rez_ice_forfeit_discount" as const,
-                cardId,
-                forfeit: true,
               },
+            ]
+          : []),
+        {
+          id: "rez-forfeit-discount",
+          label:
+            withForfeit > 0
+              ? `Forfeit 1 agenda and rez paying ${withForfeit}¢`
+              : `Forfeit 1 agenda to rez`,
+          effect: {
+            op: "do" as const,
+            action: {
+              kind: "set_rez_ice_forfeit_discount" as const,
+              cardId,
+              forfeit: true,
             },
           },
-        ],
-        logLine: `${card.title} — may forfeit an agenda for −${agendaCreditDiscount}¢ rez cost.`,
-      });
-      return ok(state);
-    }
+        },
+      ],
+      logLine: `${card.title} — may forfeit an agenda to pay its rez cost (CR ${CR.alternatePayment.number}).`,
+    });
+    return ok(state);
   }
-  if (state.corp.credits < payCost) {
+  if (state.corp.credits < rezCreditsFromPool(state, cardId, cost, payment)) {
     return fail("Insufficient credits to rez.", [
       CR.inherentRezCost,
       CR.rezProcedure,
@@ -354,12 +310,9 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
       }
     }
   }
+  let payCost = 0;
   withCostCheckpoint(state, "rez_ice", () => {
-    applyHostServerRecurringTowardCorpRez(state, cardId, recurringToSpend);
-    state.corp.credits -= payCost;
-    if (forfeitAgendaOnPay) {
-      forfeitAgenda(state);
-    }
+    payCost = payRezCost(state, cardId, cost, payment);
     if (card.rezAdditionalCostForfeitAgenda) {
       forfeitAgenda(state);
     }
@@ -378,7 +331,13 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
   if (bioroidRezDiscount(state, card) > 0) {
     state.turn.pendingBioroidRezDiscount = 0;
   }
-  finishRez(state, cardId, { by: "action", paid: payCost, increase, discount });
+  finishRez(state, cardId, {
+    by: "action",
+    paid: payCost,
+    increase,
+    discount,
+    ...(payment === "credits" ? {} : { forfeited: payment.forfeit }),
+  });
   return ok(state);
 }
 
@@ -399,31 +358,9 @@ export function rezAsset(state: GameState, cardId: string): ApplyResult {
     );
   }
   ensurePriorityWindow(state);
-  if (state.turn.dagCannotRezCardIds?.includes(cardId)) {
-    return fail("Cannot rez this card for the remainder of this turn.", [
-      CR.rezProcedure,
-    ]);
-  }
-  if (card.rezRequiresTagged && !runnerIsTagged(state)) {
-    return fail("Can only be rezzed if the Runner is tagged.", [
-      CR.rezProcedure,
-    ]);
-  }
-  if (
-    state.turn.cannotScoreOrRezCardIds.includes(cardId) ||
-    state.cannotScoreOrRezUntilNextCorpTurnCardIds.includes(cardId)
-  ) {
-    return fail("Cannot rez this card for the remainder of this turn.", [
-      CR.rezProcedure,
-    ]);
-  }
-  // Interdiction: Corp cannot rez non-ice during the Runner's turn.
-  if (state.activeSide === "runner" && interdictionBlocksNonIceRez(state)) {
-    return fail(
-      "Cannot rez non-ice cards during the Runner's turn (Interdiction).",
-      [CR.rezProcedure],
-    );
-  }
+  // What forbids any rez of this card (CR 1.2.2, 8.1.2).
+  const refused = rezRefusal(state, cardId);
+  if (refused) return refused;
   // A card installed onto a root card is in that root (CR 8.5.1a, 1.13.12).
   const inRootOf = (srv: { root: readonly string[] }) =>
     withCorpCardsInstalledOnThem(state, srv.root).includes(cardId);
@@ -439,7 +376,7 @@ export function rezAsset(state: GameState, cardId: string): ApplyResult {
     }
   }
   const { cost } = quoteRezCost(state, cardId, { byAction: true });
-  if (state.corp.credits < cost) {
+  if (state.corp.credits < rezCreditsFromPool(state, cardId, cost)) {
     return fail("Insufficient credits to rez.", [
       CR.inherentRezCost,
       CR.rezProcedure,
@@ -471,17 +408,13 @@ export function rezAsset(state: GameState, cardId: string): ApplyResult {
       return fail("Rez requires forfeiting 1 agenda.", [CR.rezProcedure]);
     }
   }
-  if (card.rezOnlyDuringCorpTurn && state.activeSide !== "corp") {
-    return fail("This card can only be rezzed during your turn.", [
-      CR.rezProcedure,
-    ]);
-  }
+  let paid = 0;
   withCostCheckpoint(state, "rez_asset", () => {
-    state.corp.credits -= cost;
+    paid = payRezCost(state, cardId, cost);
     if (card.rezAdditionalCostForfeitAgenda) {
       forfeitAgenda(state);
     }
   });
-  finishRez(state, cardId, { by: "action", paid: cost });
+  finishRez(state, cardId, { by: "action", paid });
   return ok(state);
 }

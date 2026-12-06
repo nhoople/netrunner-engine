@@ -681,12 +681,10 @@ describe("Reina Roja: Freedom Fighter", () => {
     return s;
   }
 
-  // Filed under area 7: Tithonium's "forfeit an agenda instead of paying
-  // its rez cost" is a discount of its printed 9 credits off the rez cost
-  // (`rezCostCreditDiscountOnForfeitAgenda`), so Reina's +1 is still owed
-  // and a Corp with 0 credits cannot rez it. Forfeiting replaces the whole
-  // rez cost, increases included (CR 1.2.1, 1.16.2).
-  it.skip("Reina Roja: rezzing the first ice of the turn by forfeiting an agenda for Tithonium costs no extra credit, since the increase is to the rez cost and not an additional cost (ruling 1; filed, area 7, CR 1.16.2: the forfeit is a discount, so Reina's +1 is owed)", () => {
+  // Tithonium's "forfeit an agenda instead of paying its rez cost" pays the
+  // whole rez cost, increases included: an alternate payment, not a
+  // discount (CR 1.2.1, 1.16.2e).
+  it("Reina Roja: rezzing the first ice of the turn by forfeiting an agenda for Tithonium costs no extra credit, since the increase is to the rez cost and not an additional cost (ruling 1; CR 1.16.2e)", () => {
     // Without Reina, a Corp with 0 credits rezzes Tithonium by forfeiting.
     const c = rezByForfeit(approachTithonium(0, false));
     expect(c.cards["tith-1"]!.rezzed).toBe(true);
@@ -935,10 +933,10 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     expect(drew).toBeGreaterThan(shuffled);
   });
 
-  // Filed under area 7: the Ob install path rezzes with `rez: true` and
-  // skips Daily Quest's rez restriction (`rezOnlyDuringCorpTurn`), so the
-  // card is rezzed on the Runner's turn (CR 1.2.1, 8.1.3).
-  it.skip('Ob Superheavy Logistics: Daily Quest found outside the Corp\'s action phase is installed but stays unrezzed (ruling 4; filed, area 7, CR 8.1.3: rezzed despite "rez only during your action phase")', () => {
+  // The rez procedure checks Daily Quest's rez restriction
+  // (`rezOnlyDuringCorpTurn`) for every rez, so the Ob install installs it
+  // unrezzed on the Runner's turn (CR 1.2.1, 1.2.2, 8.5.13d).
+  it("Ob Superheavy Logistics: Daily Quest found outside the Corp's action phase is installed but stays unrezzed (ruling 4; CR 1.2.2)", () => {
     let s = runnerTurn(fresh());
     setIdentity(s, "corp", "ob-superheavy-logistics-extract-export-excel");
     installRoot(s, "pad-campaign", "pad-1");

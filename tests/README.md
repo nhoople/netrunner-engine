@@ -35,6 +35,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | `tests/state/install/` | Tests for `src/state/install/`: installing cards (CR 8.5), ice position on install, memory |
 | `tests/state/keywordsAndCredits/` | Tests for `src/state/keywordsAndCredits/`: costs (nested costs, lose a click, forfeit, cards a cost takes), hosted and stealth credits, bad publicity |
 | `tests/state/run/` | Tests for `src/state/run/`: run flow (CR ch. 6), its phases and windows, approach, encounter, bypass, success and run end |
+| `tests/state/rez/` | Tests for `src/state/rez/`: rezzing cards (CR 8.1), the cannot-rez check, how a rez cost is paid, and the steps after a rez |
 | `tests/state/searchAndDeck/` | Tests for `src/state/searchAndDeck/`: searching and what a seat sees of a hidden zone during a search |
 | `tests/state/setupAndEnd/` | Tests for `src/state/setupAndEnd/`: the mulligan and identity faces |
 | `tests/state/swap/` | Tests for `src/state/swap/`: swapping cards (CR 8.8), the run position after a swap (6.2.7) |

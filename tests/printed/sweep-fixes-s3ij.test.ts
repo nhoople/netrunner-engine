@@ -28,7 +28,7 @@ import { fx } from "../../src/effects/ir/fx.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { onCorpDrew } from "../../src/state/cardFlags/staticFlags.js";
 import { onIceRezzed } from "../../src/state/cardFlags/cardDeclarations.js";
-import { quoteHostServerRecurringTowardCorpRez } from "../../src/cards/stubs.js";
+import { rezCreditsFromPool } from "../../src/state/rez/rez.js";
 import { noteInstalledThisTurn } from "../../src/state/install/programHardwareInstall.js";
 import {
   psiCorpBid,
@@ -1185,8 +1185,8 @@ describe("Khondi Plaza (CR 1.10.4b)", () => {
     khondi.recurringCredits = 2;
     putCard(s, "ice-wall", `server:${r}:ice`, { id: "wall" });
     putCard(s, "pad-campaign", `server:${r}:root`, { id: "pad" });
-    expect(quoteHostServerRecurringTowardCorpRez(s, "wall", 2)).toBe(0);
-    expect(quoteHostServerRecurringTowardCorpRez(s, "pad", 2)).toBe(2);
+    expect(rezCreditsFromPool(s, "wall", 2)).toBe(0);
+    expect(rezCreditsFromPool(s, "pad", 2)).toBe(2);
   });
 });
 

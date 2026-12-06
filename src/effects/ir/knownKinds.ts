@@ -851,6 +851,8 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "breach_reduce_access_remainder_of_run",
   "rez_up_to_3_ice_discount",
   "rez_continue",
+  "rez_card_resolve",
+  "rez_card_continue",
   "rez_one",
   "forbid_installs_until_run_end",
   "place_advancements_on_forfeit",

@@ -49,6 +49,7 @@ import {
 } from "./corpInstallTrashFirst.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
+import { afterRezPaymentChoice } from "../../state/rez/rez.js";
 import type { Primitive } from "../ir/primitive.js";
 
 export type InstallCorpCard = Extract<Primitive, { kind: "install_corp_card" }>;
@@ -680,18 +681,20 @@ function afterInstall(
   }
   const notLiability = action.badPublicityIfRezzedNotSubtype;
   const installed = state.cards[cardId];
-  if (
-    notLiability &&
-    installed?.rezzed &&
-    !(installed.subtypes ?? []).includes(notLiability)
-  ) {
+  if (notLiability && !(installed?.subtypes ?? []).includes(notLiability)) {
     // Reanimation Protocol: "If you rezzed a piece of non-liability ice
-    // this way, take 1 bad publicity."
-    const bp = evalEffect(ctx, {
+    // this way, take 1 bad publicity." When the Corp is still choosing how
+    // to pay the rez (CR 1.16.2e), it comes after that choice.
+    const takeBadPublicity: Effect = {
       op: "do",
       action: { kind: "give_bad_publicity", amount: 1 },
-    });
-    if (!bp.ok) return bp;
+    };
+    if (installed?.rezzed) {
+      const bp = evalEffect(ctx, takeBadPublicity);
+      if (!bp.ok) return bp;
+    } else {
+      afterRezPaymentChoice(state, cardId, takeBadPublicity);
+    }
   }
   if (action.thenRemoveOtherCopiesInArchives) {
     // Restore: then "Remove all other copies of that card in Archives

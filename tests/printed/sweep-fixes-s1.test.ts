@@ -34,7 +34,7 @@ import { applyRunAccessRestrictions } from "../../src/state/access/accessFilter.
 import { runnerCreditPoolLocked } from "../../src/state/keywordsAndCredits/runnerCredits.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
-import { quoteHostServerRecurringTowardCorpRez } from "../../src/cards/stubs.js";
+import { rezCreditsFromPool } from "../../src/state/rez/rez.js";
 import { fireScoreOrStealSideEffects } from "../../src/actions/score.js";
 import { identityZone, serverOf } from "../rulings/rulings-helpers.js";
 
@@ -573,10 +573,10 @@ describe("Mahkota Langit Grid", () => {
     asset.rezzed = false;
     upgrade.rezzed = false;
     server.root.push("pad-1", "ash-1");
-    expect(quoteHostServerRecurringTowardCorpRez(s, "pad-1", 2)).toBe(0);
-    expect(quoteHostServerRecurringTowardCorpRez(s, "ash-1", 2)).toBe(2);
+    expect(rezCreditsFromPool(s, "pad-1", 2)).toBe(0);
+    expect(rezCreditsFromPool(s, "ash-1", 2)).toBe(2);
     grid.rezzed = false;
-    expect(quoteHostServerRecurringTowardCorpRez(s, "pad-1", 2)).toBe(2);
+    expect(rezCreditsFromPool(s, "pad-1", 2)).toBe(2);
   });
 });
 

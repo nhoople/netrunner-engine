@@ -91,6 +91,26 @@ export type RezPrimitive =
   | { kind: "rez_sensor_net_bioroid_ignoring_costs_derez_turn_end" }
   | { kind: "rez_sensor_net_bioroid_resolve"; cardId: string }
   | { kind: "rez_up_to_3_ice_discount" }
+  /**
+   * The rez procedure's follow-up (`state/rez/rez.ts`): the Corp chose how
+   * to pay the rez cost, credits or forfeiting `forfeitId` (CR 1.16.2e).
+   */
+  | {
+      kind: "rez_card_resolve";
+      cardId: string;
+      less: number;
+      forfeitId?: string;
+    }
+  /**
+   * The rez procedure's follow-up: the steps of a rez after a choice one of
+   * them opened has resolved, from step `from` (CR 8.1.2e).
+   */
+  | {
+      kind: "rez_card_continue";
+      cardId: string;
+      from: number;
+      how: import("../../state/rez/rez.js").RezPaid;
+    }
   | {
       kind: "rez_continue";
       remaining: number;
