@@ -36,6 +36,7 @@
     "1.7.2c": "The Runner wins if the Corp is required to draw a card from R&D but cannot because R&D is empty.",
     "1.8.3": "Cards that are active are able to affect the game through their abilities.",
     "1.8.3a": "Runner cards that are installed and faceup in the play area, Corp cards that are installed and rezzed, events and operations in the play area, agendas in the Corp's score area, and both players' identities are active.",
+    "1.8.3d": "Identity cards become active when the game begins.",
     "1.8.4": "Cards that are inactive are unable to affect the game or have most of their abilities used.",
     "1.8.4a": "Cards are inactive in R&D, HQ, Archives, the heap, the grip, the stack, the Runner's score area, while set aside, and while removed from the game. Facedown cards in the play area are also inactive.",
     "1.9.4": "Some abilities can cause a player or card to have or be \"considered to have\" 1 or more counters or additional counters without placing or giving those counters. A counter considered to exist in this way conveys all the same information and effects as a counter of the specified type would, except that it cannot be moved or removed from the card or player it belongs to, nor can it be spent to pay a cost.",

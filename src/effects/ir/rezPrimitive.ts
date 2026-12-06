@@ -4,7 +4,11 @@
  * Part of the Effect IR in `effects/ir/`: import each name from the file that declares it.
  */
 export type RezPrimitive =
-  | { kind: "rez_ice_by_id"; iceId: string }
+  /**
+   * The Corp rezzes this ice (False Echo, Forged Activation Orders), or
+   * when it does not, `otherwise`: add it to HQ (the default) or trash it.
+   */
+  | { kind: "rez_ice_by_id"; iceId: string; otherwise?: "hq" | "trash" }
   /** Oversight AI: rez chosen ice ignore costs; host this card on it. */
   | { kind: "rez_and_host" }
   /** Bioroid Efficiency Research: rez chosen unrezzed bioroid ice; host this card. */
@@ -17,36 +21,11 @@ export type RezPrimitive =
   /** Leaf: rez specific ice ignore costs, then may resolve one of its subs. */
   | { kind: "rez_ice_then_may_resolve_sub"; cardId: string }
   /**
-   * The rez of "install and rez", paying the rez cost `less` less
-   * (CR 8.5.15, 1.16.2f): the install procedure's, once an additional
-   * rez cost is paid.
-   */
-  | {
-      kind: "rez_installed_paying";
-      cardId: string;
-      less?: number;
-      /**
-       * Reanimation Protocol: "If you rezzed a piece of non-liability ice
-       * this way, take 1 bad publicity": 1 bad publicity once the card is
-       * rezzed, unless it has this subtype.
-       */
-      badPublicityIfNotSubtype?: string;
-    }
-  /**
-   * The Corp installs this card from HQ or Archives by an ability. Without
-   * `serverId` the Corp is asked for the destination (CR 8.5.16b). With
-   * `trashFirst` the Corp is asked which cards already there to trash
-   * first (CR 8.5.6a, 8.5.6b); `cardIds` are those cards. `rez` rezzes the
-   * card afterwards, ignoring all costs (CR 8.5.15).
-   */
-  /** Rez this installed Corp card, ignoring costs (CR 8.5.15). */
-  | { kind: "rez_installed_card_ignoring_costs"; cardId: string }
-  /**
    * Awakening Center: whenever the Runner passes all ice protecting this
    * server, the Corp may rez 1 hosted piece of bioroid ice paying 7 less,
    * forcing the Runner to encounter it; trashed at run end.
    */
-  | { kind: "rez_hosted"; cardId: string }
+  | { kind: "rez_hosted"; cardId: string; afterRez?: boolean }
   | { kind: "rez_ice_ignoring_costs" }
   /** Eliza's Toybox: rez any installed card, ignoring all costs. */
   | { kind: "rez_card_ignoring_costs" }
@@ -57,23 +36,21 @@ export type RezPrimitive =
    */
   | { kind: "rez_move_innermost"; rezDiscount?: number }
   | { kind: "may_rez_event_derezzed_ice_ignore_costs" }
-  | { kind: "rez_ice_ignore_costs"; cardId: string }
   | { kind: "rez_up_to_ice_protecting_attacked_ignore_costs"; maxIce: number }
   | {
       kind: "rez_one_protecting_attacked_ignore_costs";
       cardId: string;
       remaining: number;
     }
-  /** Internal: after done derezzing, may rez one card with discount. */
+  /**
+   * The Corp may rez 1 installed card paying `discount` less (Executive
+   * Boot Camp), only one with `subtype` when given (Haas-Bioroid:
+   * Architects of Tomorrow's bioroid card).
+   */
   | {
       kind: "may_rez_card_with_discount";
       discount: number;
-    }
-  /** Leaf: rez installed card paying rez cost minus discount. */
-  | {
-      kind: "rez_card_with_discount";
-      cardId: string;
-      discount: number;
+      subtype?: string;
     }
   /**
    * Reduced Service rez helper: pay `amount` credits, place that many power.
@@ -82,24 +59,36 @@ export type RezPrimitive =
   | { kind: "rez_for_expose_interrupt"; cardId: string }
   | { kind: "corp_rez"; iceId: string }
   | { kind: "rez_ice_per_tag" }
-  | { kind: "rez_pick"; cardId: string }
+  /** Shoot the Moon: rez `cardId`, then offer the next; without it, the next. */
+  | { kind: "rez_pick"; cardId?: string }
   | { kind: "may_corp_rez_ignoring_cost" }
-  | { kind: "corp_rez_ignoring_cost"; cardId: string }
   | { kind: "rez_emp_device_limit_ice_this_run" }
   | { kind: "may_rez_surat_discount"; discount?: number }
-  | { kind: "rez_surat_discount_resolve"; cardId: string; discount?: number }
   | { kind: "rez_sensor_net_bioroid_ignoring_costs_derez_turn_end" }
   | { kind: "rez_sensor_net_bioroid_resolve"; cardId: string }
   | { kind: "rez_up_to_3_ice_discount" }
   /**
-   * The rez procedure's follow-up (`state/rez/rez.ts`): the Corp chose how
-   * to pay the rez cost, credits or forfeiting `forfeitId` (CR 1.16.2e).
+   * The rez procedure's follow-up (`state/rez/rez.ts`), and the rez a
+   * sequence waits on: rez `cardId` through `rezCard`. `credits` or
+   * `forfeitId` is the Corp's choice of how to pay the rez cost
+   * (CR 1.16.2e); left out, the Corp is asked when it has a choice.
+   * `additionalPaid` with `additionalForfeitId` / `additionalDerezId`: the
+   * Corp agreed to pay the additional costs with these picks
+   * (CR 1.16.4c). A card the Corp can no longer rez is not rezzed.
    */
   | {
       kind: "rez_card_resolve";
       cardId: string;
       less: number;
+      costMode?: "ignore" | "ignore_all";
+      byAction?: boolean;
+      credits?: boolean;
       forfeitId?: string;
+      additionalPaid?: boolean;
+      additionalForfeitId?: string;
+      additionalDerezId?: string;
+      ifAble?: boolean;
+      effectCostPaid?: boolean;
     }
   /**
    * The rez procedure's follow-up: the steps of a rez after a choice one of
@@ -125,9 +114,4 @@ export type RezPrimitive =
       cardIds: string[];
     }
   /** Mycoweb: may rez 1 installed unrezzed ice paying `discount`¢ less. */
-  | { kind: "may_rez_installed_ice_discount"; discount: number }
-  | {
-      kind: "rez_ice_with_discount";
-      cardId: string;
-      discount: number;
-    };
+  | { kind: "may_rez_installed_ice_discount"; discount: number };

@@ -1380,8 +1380,8 @@ describe("CR examples, chapter 9", () => {
     const secondExpose = at(s.log, "Expose Ice Wall");
     const pending = at(s.log, "Blackguard — 2 instances become pending");
     const window = at(s.log, "Blackguard has 2 instances pending");
-    const rezPad = at(s.log, "Corp must rez PAD Campaign for 2¢");
-    const rezWall = at(s.log, "Corp must rez Ice Wall for 1¢");
+    const rezPad = at(s.log, "the Corp must rez PAD Campaign");
+    const rezWall = at(s.log, "the Corp must rez Ice Wall");
     expect(s.log[pending]).toContain(CR.conditionMetMultipleTimes.number);
     expect(s.log[rezPad]).toContain(CR.conditionMetMultipleTimes.number);
     expect(firstExpose).toBeLessThan(secondExpose);

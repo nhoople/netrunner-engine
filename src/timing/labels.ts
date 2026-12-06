@@ -464,6 +464,11 @@ export const CR = {
     id: "rule_cost_interrupt_static_mandatory",
   },
   costRestrictions: { number: "1.16.1c", id: "rule_cost_restrictions" },
+  /** An effect's install, rez or play: its additional cost is not forced (CR 1.16.4c). */
+  effectAdditionalCostNotForced: {
+    number: "1.16.4c",
+    id: "rule_inherent_and_additional_cost",
+  },
   declineAdditionalCost: {
     number: "1.16.10a",
     id: "rule_decline_additional_cost",

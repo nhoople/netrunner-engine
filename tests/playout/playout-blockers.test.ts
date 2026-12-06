@@ -68,7 +68,7 @@ describe("B1: the access completes after a stolen agenda's choice (CR 7.2.3, 7.2
     expect(rez).toBeDefined();
 
     s = must(s, { type: "choose_option", optionId: rez!.id });
-    expect(s.cards[rez!.id]?.rezzed).toBe(true);
+    expect(s.cards[rez!.id.replace(/^rez-ice-free:/, "")]?.rezzed).toBe(true);
     // 7.2.4: the access is complete; HQ's access limit was 1, so the breach
     // and the run end and the Runner is back in their action phase.
     expect(s.timingKey.startsWith("access.")).toBe(false);

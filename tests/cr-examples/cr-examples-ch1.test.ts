@@ -1406,7 +1406,7 @@ describe("CR examples, chapter 1", () => {
       accessingCardId: null,
     };
     s = must(s, { type: "rez_ice", cardId: "biawak-1" });
-    s = must(s, { type: "choose_option", optionId: "rez-forfeit-discount" });
+    s = must(s, { type: "choose_option", optionId: "rez-forfeit:ag-1" });
     expect(s.cards["biawak-1"]?.rezzed).toBe(true);
     expect(s.corp.credits).toBe(0);
     expect(s.cards["grid-1"]?.recurringCredits).toBe(0);

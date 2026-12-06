@@ -148,7 +148,6 @@ export function createShortGameState(
     pendingScoreAgendaId: null,
     pendingStealAgendaId: null,
     pendingTrashAccessedCardId: null,
-    pendingRezCardId: null,
     deferAfterBasicAction: false,
     runnerAllottedClicksDeltaNextTurn: 0,
     corpAllottedClicksDeltaNextTurn: 0,

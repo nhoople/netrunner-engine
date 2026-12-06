@@ -2,6 +2,7 @@ import type {
   CheckpointFrame,
   CheckpointKind,
 } from "../state/types/checkpoints.js";
+import { rezCard } from "../state/rez/rez.js";
 import type {
   ForbiddenAction,
   Restriction,
@@ -300,17 +301,16 @@ function resolveBlackguardPendingInstance(
     log(state, `${title} — ${card?.title ?? targetId} is already rezzed.`);
     return;
   }
-  const cost = card.rezCost ?? card.installCost ?? 0;
-  if (cost < 0 || state.corp.credits < cost) {
-    log(state, `${title} — Corp cannot rez ${card.title} (need ${cost}¢).`);
-    return;
-  }
-  state.corp.credits -= cost;
-  card.rezzed = true;
-  card.faceup = true;
+  // "The Corp must rez it by paying its rez cost, if able": the rez
+  // procedure, which also refuses what cannot be rezzed (CR 1.2.2, 8.1.2c)
+  // or paid for (CR 1.16.4b); "if able", an additional cost the Corp can
+  // pay is paid (CR 8.5.13d).
+  const rezzed = rezCard(state, targetId, { costMode: "pay", ifAble: true });
   log(
     state,
-    `${title} — Corp must rez ${card.title} for ${cost}¢ (CR ${CR.conditionMetMultipleTimes.number}).`,
+    rezzed.ok
+      ? `${title} — the Corp must rez ${card.title} (CR ${CR.conditionMetMultipleTimes.number}).`
+      : `${title} — ${rezzed.error}`,
   );
 }
 

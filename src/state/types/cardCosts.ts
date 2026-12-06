@@ -54,8 +54,10 @@ export interface CardCostsAndRequirements {
    */
   firstDoubleOperationClickDiscount?: number;
   /**
-   * Effect IR paid as an additional cost when rezzing this card (Valentão).
-   * Uses `pendingRezCardId` when the cost opens a choice.
+   * Effect IR paid as an additional cost when rezzing this card (Valentão,
+   * Piranhas, Plutus). The rez procedure (`rezCard`) charges it before the
+   * rest of the rez, and the Corp may decline it for an ability's rez
+   * (CR 1.16.4c).
    */
   rezAdditionalCost?: Effect;
   /** Mahkota: +N trash cost for assets in this server's root. */

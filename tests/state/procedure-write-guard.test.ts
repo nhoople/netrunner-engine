@@ -118,6 +118,11 @@ const ALLOWLIST: Array<{
     why: "the rez step (area 7, its first part built in slice 5d): the cost is paid, then the card turns faceup and counts as rezzed (CR 8.1.2e)",
   },
   {
+    path: "src/state/rez/active.ts",
+    properties: ["rezzed", "faceup"],
+    why: "a card active without a rez (area 7, slice 7b): an agenda in a score area, a card turned into a counter (CR 8.1.2c, 10.1.4)",
+  },
+  {
     path: "src/state/swap/swap.ts",
     properties: ALL_BUT_LOCATION,
     why: "the swap helper (area 3): a swapped card enters unrezzed (CR 8.8.4a)",

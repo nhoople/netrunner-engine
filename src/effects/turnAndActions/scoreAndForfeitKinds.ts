@@ -2,6 +2,7 @@
  * Primitive kinds for scoring and forfeiting agendas. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { markActiveWithoutRez } from "../../state/rez/active.js";
 import {
   removeCardFromCurrentZone,
   checkWinConditions,
@@ -62,8 +63,7 @@ export function applyScoreAndForfeitKinds(
       removeCardFromCurrentZone(state, sourceId);
       state.corp.scoreArea.push(sourceId);
       source.zone = "corp:score";
-      source.faceup = true;
-      source.rezzed = true;
+      markActiveWithoutRez(source);
       source.convertedInto = "agenda";
       state.turn.agendaPointsScoredThisTurn += pts;
       log(
@@ -200,8 +200,7 @@ export function applyScoreAndForfeitKinds(
       );
       state.corp.scoreArea.push(facedown);
       card.zone = "corp:score";
-      card.faceup = true;
-      card.rezzed = true;
+      markActiveWithoutRez(card);
       state.turn.agendaPointsScoredThisTurn += card.agendaPoints ?? 0;
       log(
         state,
@@ -491,7 +490,7 @@ export function applyScoreAndForfeitKinds(
       if (!uninstallCard(state, cardId, "score-area", { scoreSide: "corp" })) {
         return { ok: false, error: "Not an installed agenda.", cites: [] };
       }
-      card.rezzed = true;
+      markActiveWithoutRez(card);
       log(
         state,
         `Research Grant — score ${card.title} (ignore advancement requirement).`,
@@ -671,8 +670,7 @@ export function applyScoreAndForfeitKinds(
       removeCardFromCurrentZone(state, sourceId);
       state.runner.scoreArea.push(sourceId);
       source.zone = "runner:score";
-      source.faceup = true;
-      source.rezzed = true;
+      markActiveWithoutRez(source);
       log(
         state,
         `Liberated Chela — add to Runner score area as a ${pts}-point agenda.`,
@@ -707,8 +705,7 @@ export function applyScoreAndForfeitKindsWhenSourceExists(
       removeCardFromCurrentZone(state, agendaId);
       state.runner.scoreArea.push(agendaId);
       agenda.zone = "runner:score";
-      agenda.faceup = true;
-      agenda.rezzed = true;
+      markActiveWithoutRez(agenda);
       log(
         state,
         `${source.title} — add hosted ${agenda.title} to Runner score.`,

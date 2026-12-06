@@ -61,7 +61,6 @@ import type { RuleCite } from "../types/restrictions.js";
 import type { Server, ServerId } from "../types/servers.js";
 import type { ZoneId } from "../types/shared.js";
 import { fx } from "../../effects/ir/fx.js";
-import type { Effect } from "../../effects/ir/effect.js";
 import { CR } from "../../timing/labels.js";
 import { installBlockReason } from "../cardFlags/staticFlags.js";
 import { onCorpCardInstalledInRemote } from "../cardFlags/cardDeclarations.js";
@@ -77,7 +76,7 @@ import {
   addOutermostIce,
 } from "../uninstallAndPosition/runPosition.js";
 import { isInstalled } from "../uninstallAndPosition/uninstall.js";
-import { canPayToRez, rezCard } from "../rez/rez.js";
+import { canRez, rezCard, rezOptionLabel } from "../rez/rez.js";
 import { revealCards } from "../visibility/reveal.js";
 import { runnerSeesAccessedCard } from "../visibility/seatVisibility.js";
 import { moveCard } from "../zones.js";
@@ -184,16 +183,17 @@ export interface CorpInstallOptions {
    */
   rezIfAble?: boolean;
   /**
+   * "... and rez it, ..., if able" where "if able" governs only the rez
+   * (Worlds Plaza): the install happens even when the rez cannot, but an
+   * additional cost to rez the Corp can pay is not declined
+   * (CR 8.5.13d.ex2).
+   */
+  rezNoDecline?: boolean;
+  /**
    * The part of "paying a total of N less" taken off the rez cost
    * (CR 1.16.2f); the rest is the install cost's `costMode` discount.
    */
   rezLess?: number;
-  /**
-   * Reanimation Protocol: 1 bad publicity once the card is rezzed paying,
-   * unless it has this subtype. Set here only for the rez that follows an
-   * additional-cost choice; `install_corp_card` checks the rest.
-   */
-  rezBadPublicityIfNotSubtype?: string;
 }
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -676,15 +676,18 @@ interface InstallPlan {
 
 /**
  * "Install and rez ... if able": the Corp may install only a card it can
- * then pay to rez, from what the install cost leaves it (CR 8.5.13d.ex2,
- * 8.1.2d). Without "if able" it may install one it cannot rez, and
- * reveals it (CR 8.5.13d, 8.7.2b.ex3).
+ * then rez, from what the install cost leaves it (CR 8.5.13d.ex2, 8.1.2d):
+ * nothing forbids the rez (CR 1.2.2), and it can pay the rez cost as it
+ * will be once the card is installed, with the modifiers of the server it
+ * goes to, and the additional costs. Without "if able" it may install one
+ * it cannot rez, and reveals it (CR 8.5.13d, 8.7.2b.ex3).
  */
 function cannotPayRezAfter(
   s: GameState,
   card: CardInstance,
   options: CorpInstallOptions,
   installCost: number,
+  server: Server | null,
 ): ApplyResult | null {
   if (options.rezAfter !== "pay" || !options.rezIfAble) return null;
   if (card.type === "agenda") {
@@ -693,13 +696,44 @@ function cannotPayRezAfter(
   // Credits that pay only install costs go first (CR 8.5.11).
   const installOnly = creditsAvailableForInstall(s, "corp") - s.corp.credits;
   const spentFirst = Math.max(0, installCost - installOnly);
-  if (canPayToRez(s, card.id, { less: options.rezLess, spentFirst })) {
+  const at = asInstalledAt(s, card, server, options);
+  if (canRez(at, card.id, { less: options.rezLess, spentFirst })) {
     return null;
   }
-  return fail(`Insufficient credits to install and rez ${card.title}.`, [
+  return fail(`The Corp could not rez ${card.title} once it is installed.`, [
     CR.installAndRez,
     CR.inherentRezCost,
   ]);
+}
+
+/**
+ * A copy of the game with `card` where this install puts it (CR 8.5.15:
+ * the card is rezzed once installed), to quote its rez cost and check its
+ * additional costs there before the install happens. A card going to a new
+ * server or onto a host is quoted in an empty remote of the copy: it has
+ * left HQ (Hacktivist Meeting's random trash cannot take it), and a new
+ * server has no cards to modify it yet.
+ */
+function asInstalledAt(
+  s: GameState,
+  card: CardInstance,
+  server: Server | null,
+  options: CorpInstallOptions,
+): GameState {
+  const copy = structuredClone(s);
+  if (!server || !copy.servers[server.id]) {
+    const fresh = createRemoteServer(copy);
+    moveCard(copy, card.id, `server:${fresh.id}:root`);
+    return copy;
+  }
+  if (card.type === "ice") {
+    moveCard(copy, card.id, `server:${server.id}:ice`, {
+      index: options.icePosition ?? 0,
+    });
+  } else {
+    moveCard(copy, card.id, `server:${server.id}:root`);
+  }
+  return copy;
 }
 
 /**
@@ -903,7 +937,13 @@ function planInstall(
         { number: "8.5.11", id: "sec_install_cost" },
       ]);
     }
-    return cannotPayRezAfter(s, card, options, costAt(s, trashFirst).cost);
+    return cannotPayRezAfter(
+      s,
+      card,
+      options,
+      costAt(s, trashFirst).cost,
+      server,
+    );
   };
   if (
     creditsAvailableForInstall(state, "corp") < costAt(state, trashFirst).cost
@@ -919,6 +959,7 @@ function planInstall(
     card,
     options,
     costAt(state, trashFirst).cost,
+    server,
   );
   if (rezRefused) return refuse(rezRefused);
 
@@ -1199,15 +1240,21 @@ function installSteps(
       options.rezAfter === true ? "ignore" : options.rezAfter,
       {
         less: options.rezLess ?? 0,
-        ifAble: Boolean(options.rezIfAble),
-        badPublicityIfNotSubtype: options.rezBadPublicityIfNotSubtype,
+        ifAble: Boolean(options.rezIfAble || options.rezNoDecline),
       },
     );
   }
   return { ok: true, state };
 }
 
-/** Amazon Industrial Zone: may immediately rez ice protecting this server (−N). */
+/**
+ * Amazon Industrial Zone: "Whenever you install a piece of ice protecting
+ * this server, you may immediately rez it, lowering its rez cost by 3."
+ * Rezzed through the rez procedure (CR 8.1.2b). The offer opens on every
+ * such install, with its options hidden: whether the Corp can rez or
+ * afford the facedown ice is not shown (CR 10.2.2a). When it cannot
+ * (CR 1.2.2, 1.16.4b), the offer holds only the decline.
+ */
 function offerAmazonIndustrialZoneRez(
   state: GameState,
   server: Server,
@@ -1220,23 +1267,25 @@ function offerAmazonIndustrialZoneRez(
     const discount =
       up?.mayImmediatelyRezIceOnInstallProtectingThisServerDiscount;
     if (!up?.rezzed || typeof discount !== "number") continue;
-    const pay = Math.max(0, (card.rezCost ?? 0) - discount);
+    const able = canRez(state, card.id, { less: discount });
     openPendingChoose(state, {
       sourceId: rid,
       chooser: "corp",
+      optionCountHidden: true,
       options: [
-        {
-          id: `aiz-rez:${card.id}`,
-          label: `Rez ${card.title} for ${pay}¢ (−${discount})`,
-          effect: {
-            op: "do",
-            action: {
-              kind: "rez_ice_with_discount",
-              cardId: card.id,
-              discount,
-            },
-          },
-        },
+        ...(able
+          ? [
+              {
+                id: `aiz-rez:${card.id}`,
+                label: rezOptionLabel(state, card.id, { less: discount }),
+                effect: fx.do({
+                  kind: "rez_card_resolve",
+                  cardId: card.id,
+                  less: discount,
+                }),
+              },
+            ]
+          : []),
         {
           id: "decline",
           label: "Decline",
@@ -1246,138 +1295,44 @@ function offerAmazonIndustrialZoneRez(
           },
         },
       ],
-      logLine: `${up.title} — may immediately rez ${card.title} (−${discount}¢).`,
+      logLine: `${up.title} — may immediately rez the installed ice (−${discount}¢).`,
     });
     return;
   }
 }
 
 /**
- * Rez an installed card for "install and rez", ignoring its rez cost
- * (CR 8.5.15, 1.16.5), or paying it `less` less with `pay`.
- */
-export function rezInstalledForInstallAndRez(
-  state: GameState,
-  cardId: string,
-  { pay = false, less = 0 }: { pay?: boolean; less?: number } = {},
-): ApplyResult {
-  const card = state.cards[cardId];
-  if (!card || card.type === "agenda" || !isInstalled(state, cardId)) {
-    return fail("Only an installed ice, asset or upgrade is rezzed.", [
-      CR.rezProcedure,
-    ]);
-  }
-  return rezCard(
-    state,
-    cardId,
-    pay ? { costMode: "pay", less } : { costMode: "ignore" },
-  );
-}
-
-/**
- * The rez half of "install and rez" (CR 8.5.15). An agenda cannot be
- * rezzed, and the Corp need not pay an additional cost to rez
- * (CR 1.16.4c), except under "if able" (CR 8.5.13d.ex2); when it is
- * not rezzed, the installed card is revealed instead (CR 8.5.13d).
+ * The rez half of "install and rez" (CR 8.5.15), through the rez
+ * procedure. An agenda cannot be rezzed (CR 8.1.2c). The Corp need not pay
+ * an additional cost to rez (CR 1.16.4c), except "if able"
+ * (CR 8.5.13d.ex2). When the card is not rezzed, the installed card is
+ * revealed instead (CR 8.5.13d).
  */
 function rezAfterInstall(
   state: GameState,
   sourceId: string,
   cardId: string,
   mode: "ignore" | "ignore_all" | "pay",
-  {
-    less,
-    ifAble,
-    badPublicityIfNotSubtype,
-  }: { less: number; ifAble: boolean; badPublicityIfNotSubtype?: string },
+  { less, ifAble }: { less: number; ifAble: boolean },
 ): void {
   const card = state.cards[cardId];
   if (!card || !isInstalled(state, cardId)) return;
-  const pay = mode === "pay";
-  // An agenda cannot be rezzed, and a card the Corp can no longer pay to
-  // rez is not rezzed (CR 1.16.4b): either is revealed (CR 8.5.13d).
-  if (
-    card.type === "agenda" ||
-    (pay && !canPayToRez(state, cardId, { less }))
-  ) {
+  const reveal = () =>
     revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
+  if (card.type === "agenda") {
+    reveal();
     return;
   }
-  const rez = () => {
-    const r = rezInstalledForInstallAndRez(state, cardId, { pay, less });
-    if (!r.ok)
-      revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
-  };
-  const hasAdditionalCost =
-    Boolean(card.rezAdditionalCostForfeitAgenda) ||
-    Boolean(card.rezAdditionalCostDerezSubtype) ||
-    Boolean(card.rezAdditionalCost);
-  if (!hasAdditionalCost || mode === "ignore_all") {
-    rez();
-    return;
-  }
-  const agendas = card.rezAdditionalCostForfeitAgenda
-    ? state.corp.scoreArea.filter((id) => !state.cards[id]?.cannotForfeit)
-    : [];
-  const reveal: Effect = {
-    op: "do",
-    action: { kind: "reveal_installed_to_verify", cardId, forRez: true },
-  };
-  if (agendas.length === 0 || state.pendingChoice) {
-    // The additional cost is not paid, so the card is not rezzed.
-    revealCards(state, [cardId], sourceId, CR.revealForInstallAndRez);
-    return;
-  }
-  openPendingChoose(state, {
+  const rezzed = rezCard(state, cardId, {
+    costMode: mode,
+    less,
+    ifAble,
     sourceId,
-    chooser: "corp",
-    options: [
-      ...agendas.map((agendaId) => ({
-        id: `install-rez-forfeit:${agendaId}`,
-        label: `Forfeit ${state.cards[agendaId]!.title} to rez ${card.title}`,
-        effect: {
-          op: "seq" as const,
-          effects: [
-            {
-              op: "do" as const,
-              action: {
-                kind: "forfeit_scored_agenda" as const,
-                cardId: agendaId,
-              },
-            },
-            {
-              op: "do" as const,
-              action: pay
-                ? {
-                    kind: "rez_installed_paying" as const,
-                    cardId,
-                    less,
-                    ...(badPublicityIfNotSubtype
-                      ? { badPublicityIfNotSubtype }
-                      : {}),
-                  }
-                : {
-                    kind: "rez_installed_card_ignoring_costs" as const,
-                    cardId,
-                  },
-            },
-          ],
-        },
-      })),
-      // "If able": the Corp cannot decline the additional cost
-      // (CR 8.5.13d.ex2).
-      ...(ifAble
-        ? []
-        : [
-            {
-              id: "install-rez-decline",
-              label: `Do not pay the additional cost to rez ${card.title}`,
-              effect: reveal,
-            },
-          ]),
-    ],
-    logLine: ifAble
-      ? `${card.title} has an additional cost to rez, which the Corp must pay (CR 8.5.13d).`
-      : `${card.title} has an additional cost to rez; the Corp may decline it (CR ${CR.mustNotForceAdditionalCost.number}).`,
+    onDecline: {
+      op: "do",
+      action: { kind: "reveal_installed_to_verify", cardId, forRez: true },
+    },
   });
+  // A card the Corp cannot rez is not rezzed (CR 1.16.4b).
+  if (!rezzed.ok) reveal();
 }

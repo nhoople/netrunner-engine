@@ -2,6 +2,7 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { markActiveWithoutRez } from "../rez/active.js";
 import type { RunState } from "../types/run.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
@@ -607,8 +608,7 @@ export function onAccessed(state: GameState, cardId: string): void {
     }
     state.corp.scoreArea.push(cardId);
     card.zone = "corp:score";
-    card.faceup = true;
-    card.rezzed = true;
+    markActiveWithoutRez(card);
     log(
       state,
       `${card.title} is added to the Corp's score area (Runner is tagged).`,

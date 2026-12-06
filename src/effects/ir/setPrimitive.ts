@@ -6,7 +6,6 @@
 export type SetPrimitive =
   /** Cataloguer: set `run.skipBreach` on the current run. */
   | { kind: "set_run_skip_breach" }
-  | { kind: "set_rez_ice_forfeit_discount"; cardId: string; forfeit: boolean }
   /** Leaf: store Corp's encounter card-type choice. */
   | {
       kind: "set_encounter_chosen_card_type";

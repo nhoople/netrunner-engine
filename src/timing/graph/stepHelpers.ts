@@ -1,4 +1,5 @@
 /** The step builders and the procedures the timing steps call, shared by the step files in timing/graph/. It imports only a type from timing/graph.ts, so the step files never need graph.ts while they load. */
+import { canRez, rezOptionLabel } from "../../state/rez/rez.js";
 import type { GameState } from "../../state/types/game.js";
 import type { TurnPhase } from "../../state/types/turn.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -422,8 +423,9 @@ export function meetPassAllIceConditions(s: GameState): void {
       return h && h.type === "ice" && !h.rezzed;
     });
     if (hostedUnrezzed.length === 0) continue;
-    const affordable = hostedUnrezzed.filter(
-      (hid) => s.corp.credits >= Math.max(0, (s.cards[hid]!.rezCost ?? 0) - 7),
+    // Only ice the Corp could rez, paying 7 less (CR 1.2.2, 1.16.4b).
+    const affordable = hostedUnrezzed.filter((hid) =>
+      canRez(s, hid, { less: 7 }),
     );
     if (affordable.length === 0) continue;
     openPendingChoose(s, {
@@ -431,11 +433,9 @@ export function meetPassAllIceConditions(s: GameState): void {
       chooser: "corp",
       options: [
         ...affordable.map((hid) => {
-          const h = s.cards[hid]!;
-          const pay = Math.max(0, (h.rezCost ?? 0) - 7);
           return {
             id: `awakening-rez:${hid}`,
-            label: `Rez ${h.title} for ${pay}¢ (−7) and force encounter`,
+            label: `${rezOptionLabel(s, hid, { less: 7 })} (−7) and force encounter`,
             effect: {
               op: "do" as const,
               action: { kind: "rez_hosted" as const, cardId: hid },

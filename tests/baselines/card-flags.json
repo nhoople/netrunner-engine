@@ -16,7 +16,7 @@
       "string": 13
     },
     "entries": 867,
-    "withKindBuildingReader": 53,
+    "withKindBuildingReader": 52,
     "unread": 14,
     "unset": 18
   },
@@ -155,11 +155,8 @@
     "playCost": [
       "accelerated_diagnostics"
     ],
-    "rezAdditionalCostForfeitAgenda": [
-      "move_unrezzed_ice_to_hq"
-    ],
-    "rezCost": [
-      "corp_rez"
+    "rezBioroidDiscountOnFirstPass": [
+      "may_rez_card_with_discount"
     ],
     "searchRdNonAgendaOnScoreFromServer": [
       "gain_credits",
@@ -6966,10 +6963,6 @@
           "kinds": []
         },
         {
-          "site": "src/legality/checkpoints.ts#resolveBlackguardPendingInstance",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installRunner.ts#runnerInstallCost",
           "kinds": []
         },
@@ -7569,19 +7562,11 @@
           "kinds": []
         },
         {
-          "site": "src/actions/rez.ts#hacktivistMeetingRequiresHqTrash",
-          "kinds": []
-        },
-        {
           "site": "src/actions/run.ts#finishRunReturnToAction",
           "kinds": []
         },
         {
           "site": "src/state/continuous/currents.ts#isCurrentCard",
-          "kinds": []
-        },
-        {
-          "site": "src/state/rez/rez.ts#interdictionBlocksNonIceRez",
           "kinds": []
         }
       ],
@@ -8376,10 +8361,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/actions/chooseOption.ts#chooseOption",
-          "kinds": []
-        },
         {
           "site": "src/actions/score.ts#fireScoreOrStealSideEffects",
           "kinds": [
@@ -16539,11 +16520,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/rez.ts#rezIce",
-          "kinds": []
-        },
-        {
-          "site": "src/state/install/installCorp.ts#rezAfterInstall",
+          "site": "src/state/rez/rez.ts#rezAdditionalCosts",
           "kinds": []
         }
       ],
@@ -16566,15 +16543,11 @@
           "kinds": []
         },
         {
-          "site": "src/actions/rez.ts#derezCostTargets",
+          "site": "src/state/rez/rez.ts#derezCostTargets",
           "kinds": []
         },
         {
-          "site": "src/actions/rez.ts#rezIce",
-          "kinds": []
-        },
-        {
-          "site": "src/state/install/installCorp.ts#rezAfterInstall",
+          "site": "src/state/rez/rez.ts#rezAdditionalCosts",
           "kinds": []
         }
       ],
@@ -16601,31 +16574,11 @@
           "kinds": []
         },
         {
-          "site": "src/actions/rez.ts#rezAsset",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/rez.ts#rezIce",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts#applyCorpHandAndDeckTrashKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/rez/rezKinds.ts#applyRezKinds",
-          "kinds": [
-            "move_unrezzed_ice_to_hq"
-          ]
-        },
-        {
-          "site": "src/state/install/installCorp.ts#rezAfterInstall",
+          "site": "src/state/rez/rez.ts#rezAdditionalCosts",
           "kinds": []
         }
       ],
-      "kinds": [
-        "move_unrezzed_ice_to_hq"
-      ]
+      "kinds": []
     },
     "rezAsNonIceDuringRunsOnServer": {
       "cardDef": "boolean",
@@ -16664,10 +16617,14 @@
       "readers": [
         {
           "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
-          "kinds": []
+          "kinds": [
+            "may_rez_card_with_discount"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "may_rez_card_with_discount"
+      ]
     },
     "rezCost": {
       "cardDef": "number",
@@ -16690,23 +16647,7 @@
           "kinds": []
         },
         {
-          "site": "src/actions/breakSubroutine.ts#maybeOpenTyrsHandInterrupt",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/breakSubroutine.ts#resolveTyrsHandRezDuringBreakInterrupt",
-          "kinds": []
-        },
-        {
           "site": "src/cards/stubs.ts#cardExport",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts#applyCorpHandAndDeckTrashKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#applyKeywordAndCreditKinds",
           "kinds": []
         },
         {
@@ -16714,18 +16655,8 @@
           "kinds": []
         },
         {
-          "site": "src/effects/rez/rezKinds.ts#applyRezKindsWhenSourceExists",
-          "kinds": []
-        },
-        {
           "site": "src/effects/rez/rezKinds.ts#icePrintedRezCost",
           "kinds": []
-        },
-        {
-          "site": "src/effects/run/runKinds.ts#applyRunKinds",
-          "kinds": [
-            "corp_rez"
-          ]
         },
         {
           "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds",
@@ -16740,19 +16671,11 @@
           "kinds": []
         },
         {
-          "site": "src/legality/checkpoints.ts#resolveBlackguardPendingInstance",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/cardDeclarations.ts#onAccessed",
           "kinds": []
         },
         {
           "site": "src/state/hostingAndTrash/trash.ts#trashCorpCard",
-          "kinds": []
-        },
-        {
-          "site": "src/state/install/installCorp.ts#offerAmazonIndustrialZoneRez",
           "kinds": []
         },
         {
@@ -16774,15 +16697,9 @@
         {
           "site": "src/state/turnAndActions/break.ts#declaredBreakBlock",
           "kinds": []
-        },
-        {
-          "site": "src/timing/graph/stepHelpers.ts#meetPassAllIceConditions",
-          "kinds": []
         }
       ],
-      "kinds": [
-        "corp_rez"
-      ]
+      "kinds": []
     },
     "rezCostCreditDiscountOnForfeitAgenda": {
       "cardDef": "number",
@@ -16797,10 +16714,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/actions/costCards.ts#costCardNeedForAction",
-          "kinds": []
-        },
         {
           "site": "src/state/rez/rez.ts#rezForfeitPays",
           "kinds": []
@@ -16920,7 +16833,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/rez.ts#hacktivistMeetingRequiresHqTrash",
+          "site": "src/state/rez/rez.ts#hacktivistMeetingRequiresHqTrash",
           "kinds": []
         }
       ],
@@ -17919,14 +17832,6 @@
         },
         {
           "site": "src/effects/rez/derezKinds.ts#applyDerezKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/rez/rezKinds.ts#applyRezKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/rez/rezKinds.ts#applyRezKindsWhenSourceExists",
           "kinds": []
         },
         {
@@ -19636,10 +19541,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/rez.ts#derezCostTargets",
-          "kinds": []
-        },
-        {
           "site": "src/cards/load.ts#validateCardShape",
           "kinds": [],
           "mirrors": [
@@ -19779,7 +19680,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/rez/rezKinds.ts#applyRezKinds",
+          "site": "src/effects/rez/rezKinds.ts#applyRezKinds.filter",
           "kinds": []
         },
         {
@@ -20105,7 +20006,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#bioroidRezDiscount",
+          "site": "src/state/rez/rez.ts#derezCostTargets",
           "kinds": []
         },
         {
@@ -20534,14 +20435,6 @@
         },
         {
           "site": "src/actions/rez.ts#forfeitSpecificAgenda",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/rez.ts#rezAsset",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/rez.ts#rezIce",
           "kinds": []
         },
         {
@@ -21888,10 +21781,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/install/installCorp.ts#rezAfterInstall",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installCorp.ts#trashLikeCards",
           "kinds": []
         },
@@ -22084,7 +21973,15 @@
           "kinds": []
         },
         {
+          "site": "src/state/rez/rez.ts#openAdditionalCostChoice.label",
+          "kinds": []
+        },
+        {
           "site": "src/state/rez/rez.ts#openRezPaymentChoice",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#payAdditionalCosts",
           "kinds": []
         },
         {
@@ -22097,6 +21994,10 @@
         },
         {
           "site": "src/state/rez/rez.ts#rezLogLine",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#rezOptionLabel",
           "kinds": []
         },
         {
@@ -22413,10 +22314,6 @@
         },
         {
           "site": "src/state/uninstallAndPosition/uninstall.ts#uninstallCard",
-          "kinds": []
-        },
-        {
-          "site": "src/state/visibility/expose.ts#beginExpose",
           "kinds": []
         },
         {
@@ -23588,6 +23485,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/keywordsAndCredits/payKinds.ts#applyPayKinds",
+          "kinds": []
+        },
+        {
           "site": "src/effects/rez/derezKinds.ts#applyDerezKinds",
           "kinds": []
         },
@@ -23947,6 +23848,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installCorp.ts#asInstalledAt",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/installCorp.ts#cannotPayRezAfter",
           "kinds": []
         },
@@ -23980,10 +23885,6 @@
         },
         {
           "site": "src/state/install/installCorp.ts#rezAfterInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/state/install/installCorp.ts#rezInstalledForInstallAndRez",
           "kinds": []
         },
         {
@@ -24087,10 +23988,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#canPayToRez",
-          "kinds": []
-        },
-        {
           "site": "src/state/rez/rez.ts#hernandoIceRezSurcharge",
           "kinds": []
         },
@@ -24100,6 +23997,10 @@
         },
         {
           "site": "src/state/rez/rez.ts#quoteRezCost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#rezAdditionalCosts",
           "kinds": []
         },
         {
@@ -24120,6 +24021,10 @@
         },
         {
           "site": "src/state/rez/rez.ts#rezSteps",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/rez.ts#rezzable",
           "kinds": []
         },
         {

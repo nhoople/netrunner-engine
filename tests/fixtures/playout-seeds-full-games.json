@@ -579,15 +579,6 @@
     },
     {
       "format": "standard_meta",
-      "deckSeed": 163,
-      "step": 286,
-      "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "choose_option at run.resolveSub: Ice is already rezzed.",
-      "area": "area 7"
-    },
-    {
-      "format": "standard_meta",
       "deckSeed": 174,
       "step": 398,
       "code": "NO_ZONE",

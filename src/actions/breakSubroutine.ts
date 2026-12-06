@@ -1,6 +1,7 @@
 /**
  * Breaking ice subroutines, including bioroid break and the Tyrs Hand interrupt.
  */
+import { rezCard } from "../state/rez/rez.js";
 import { noteRunnerClickDuringRun } from "../state/turnAndActions/clickHooks.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -16,10 +17,7 @@ import {
 } from "../legality/priority.js";
 import { evalEffect, maybeFireFluxFirstBreakCharge } from "../effects/eval.js";
 import { fireAfterBreakSubroutineHooks } from "../effects/turnAndActions/breakAndPlayHooks.js";
-import {
-  fireOnFullyBreak,
-  fireOnRez,
-} from "../state/triggers/cardLifecycleHooks.js";
+import { fireOnFullyBreak } from "../state/triggers/cardLifecycleHooks.js";
 import { effectiveBreakerStrength } from "../cards/stubs.js";
 import {
   allSubroutinesBrokenByRunner,
@@ -289,8 +287,12 @@ function maybeFireOnHostFullyBrokenThisEncounter(state: GameState): void {
 /**
  * Tyr's Hand-class: opens a `break_interrupt` pending window instead of
  * immediately marking `subIndex` broken, when the encountered ice is a
- * bioroid protecting a server with an eligible upgrade (rezzed — always
- * eligible via its `[trash]` ability — or unrezzed and affordable to rez).
+ * bioroid protecting a server whose root holds a card that could prevent
+ * the break: a rezzed one with that ability, or any facedown card. The
+ * Runner may not see what a facedown card is (CR 10.2.2a), so whether the
+ * window opens, and its log line, never depend on whether a facedown card
+ * is Tyr's Hand or whether the Corp could rez it; in the window the Corp
+ * rezzes Tyr's Hand only when it can (`resolveTyrsHandRezDuringBreakInterrupt`).
  * Returns true when the window was opened (caller must not finalize yet).
  */
 function maybeOpenTyrsHandInterrupt(
@@ -303,14 +305,19 @@ function maybeOpenTyrsHandInterrupt(
     s.ice.includes(ice.id),
   );
   if (!server) return false;
-  const eligible = server.root.some((id) => {
-    if (abilitiesSuppressed(state, id)) return false;
+  const mayPrevent = server.root.some((id) => {
     const c = state.cards[id];
-    if (!c?.preventSubroutineBreakOnBioroidByTrash) return false;
-    if (c.rezzed) return true;
-    return state.corp.credits >= (c.rezCost ?? 0);
+    if (!c) return false;
+    // Any card not yet active opens it: the window opening tells the
+    // Runner nothing about a hidden card (CR 10.2.2a).
+    if (!c.rezzed) return true;
+    return (
+      c.rezzed &&
+      Boolean(c.preventSubroutineBreakOnBioroidByTrash) &&
+      !abilitiesSuppressed(state, id)
+    );
   });
-  if (!eligible) return false;
+  if (!mayPrevent) return false;
   const effectId = allocateEffectIdentity(state, `break:${ice.id}:${subIndex}`);
   const expectedEffects = applyActiveReplacementsAtInterruptOpen(
     state,
@@ -324,7 +331,7 @@ function maybeOpenTyrsHandInterrupt(
   };
   log(
     state,
-    `Interrupt — "${ice.subroutines?.[subIndex]?.text ?? ""}" on ${ice.title} would be broken (Tyr's Hand-class).`,
+    `Interrupt — "${ice.subroutines?.[subIndex]?.text ?? ""}" on ${ice.title} would be broken; the Corp may act first.`,
   );
   return true;
 }
@@ -366,22 +373,17 @@ export function resolveTyrsHandRezDuringBreakInterrupt(
       CR.rezProcedure,
     ]);
   }
-  const cost = card.rezCost ?? 0;
-  if (state.corp.credits < cost) {
-    return fail("Insufficient credits to rez.", [CR.inherentRezCost]);
+  // "You may rez this upgrade": the rez procedure, with its rez cost's
+  // modifiers and additional costs (CR 8.1.2b, 1.16.2a, 1.16.4c).
+  const rezzed = rezCard(state, cardId, { costMode: "pay" });
+  if (rezzed.ok && card.rezzed) {
+    const ice = state.cards[pending.iceId];
+    log(
+      state,
+      `${card.title} is rezzed in the interrupt before a subroutine on ${ice?.title ?? "bioroid ice"} is broken.`,
+    );
   }
-  withCostCheckpoint(state, "rez_asset", () => {
-    state.corp.credits -= cost;
-  });
-  card.rezzed = true;
-  card.faceup = true;
-  const ice = state.cards[pending.iceId];
-  log(
-    state,
-    `Rez ${card.title} (interrupt — subroutine break on ${ice?.title ?? "bioroid ice"}).`,
-  );
-  fireOnRez(state, cardId);
-  return ok(state);
+  return rezzed;
 }
 
 /**

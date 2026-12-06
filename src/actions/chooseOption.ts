@@ -49,7 +49,7 @@ import {
   releaseSetAsideHostedCards,
   returnSetAsideAdvancements,
 } from "../state/keywordsAndCredits/costs.js";
-import { forfeitSpecificAgenda, rezIce } from "./rez.js";
+import { forfeitSpecificAgenda } from "./rez.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import {
   trashCard,
@@ -62,12 +62,8 @@ import {
   beginBreachAccess,
 } from "../state/access/access.js";
 import { hostCorpCardFaceupOn, completeStealAgenda } from "./access.js";
+import { fireOnScore } from "../state/triggers/cardLifecycleHooks.js";
 import {
-  fireOnRez,
-  fireOnScore,
-} from "../state/triggers/cardLifecycleHooks.js";
-import {
-  fireHostRezStateTriggers,
   evalEffect,
   resumeExclusiveChoicesIfPending,
   resumePendingEffectContinuation,
@@ -603,21 +599,6 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   }
 
   if (
-    state.cards[sourceId]?.mayRezIceIgnoringCostsOnScoreOrSteal ||
-    (state.cards[optionId]?.type === "ice" &&
-      state.cards[optionId]!.zone.endsWith(":ice") &&
-      !state.cards[optionId]!.rezzed &&
-      isPlaceholderEffect(option.effect))
-  ) {
-    if (optionId !== "decline" && state.cards[optionId]?.type === "ice") {
-      const ice = state.cards[optionId];
-      ice.rezzed = true;
-      ice.faceup = true;
-      log(state, `Rez ${ice.title} ignoring all costs.`);
-      fireOnRez(state, optionId);
-      fireHostRezStateTriggers(state, optionId, "rez");
-    }
-  } else if (
     state.cards[sourceId]?.mayInstallOnScoreOrSteal ||
     (optionId !== "decline" &&
       state.runner.hand.includes(optionId) &&
@@ -1054,24 +1035,6 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       state.pendingDamage
     ) {
       return scored;
-    }
-  }
-
-  // Resume rez after rezAdditionalCost (Valentão).
-  if (state.pendingRezCardId) {
-    const rezId = state.pendingRezCardId;
-    const rezCard = state.cards[rezId];
-    if (rezCard?.type === "ice") {
-      const rezzed = rezIce(state, rezId);
-      if (!rezzed.ok) return rezzed;
-      if (
-        state.pendingTrashProgram ||
-        state.pendingChoice ||
-        state.pendingSabotage ||
-        state.pendingDamage
-      ) {
-        return rezzed;
-      }
     }
   }
 

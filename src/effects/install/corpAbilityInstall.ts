@@ -100,18 +100,12 @@ function costModeOf(action: InstallCorpCard): CorpInstallCostMode {
  */
 function rezOptions(
   action: InstallCorpCard,
-): Pick<
-  CorpInstallOptions,
-  "rezAfter" | "rezLess" | "rezIfAble" | "rezBadPublicityIfNotSubtype"
-> {
+): Pick<CorpInstallOptions, "rezAfter" | "rezLess" | "rezIfAble"> {
   if (!action.rez) return {};
   if (action.rezPaying) {
     return {
       rezAfter: "pay",
       ...(action.rezIfAble ? { rezIfAble: true } : {}),
-      ...(action.badPublicityIfRezzedNotSubtype
-        ? { rezBadPublicityIfNotSubtype: action.badPublicityIfRezzedNotSubtype }
-        : {}),
       rezLess: Math.max(
         0,
         (action.totalLess ?? 0) - (action.installDiscount ?? 0),

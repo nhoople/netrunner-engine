@@ -684,14 +684,20 @@ describe("Part fixes on Flashpoint cards filed under their areas", () => {
   it("Haas-Bioroid: Architects of Tomorrow's 4-credit discount applies only to a bioroid card (CR 1.2.1)", () => {
     const s = board();
     putCard(s, "ice-wall", "server:hq:ice", { id: "wall" });
-    let t = runnerAction(s);
-    t.turn.pendingBioroidRezDiscount = 4;
-    t.corp.credits = 10;
-    t = startRunAt(t, "hq", "approach_ice", 0);
-    t = act(t, { type: "rez_ice", cardId: "wall" });
-    expect(t.cards.wall!.rezzed).toBe(true);
-    expect(t.corp.credits).toBe(10 - (t.cards.wall!.rezCost ?? 0));
-    expect(t.turn.pendingBioroidRezDiscount).toBe(4);
+    putCard(s, "eli-1-0", "server:hq:ice", { id: "eli" });
+    s.corp.credits = 10;
+    evalAs(
+      s,
+      s.corp.identityId,
+      fx.do({
+        kind: "may_rez_card_with_discount",
+        discount: 4,
+        subtype: "bioroid",
+      }),
+    );
+    const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
+    expect(ids).toContain("rez-discount:eli");
+    expect(ids).not.toContain("rez-discount:wall");
   });
 
   it("Hyoubu Research Facility gains nothing from a psi game where the Corp only guessed (CR 10.14.5)", () => {

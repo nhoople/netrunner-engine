@@ -155,9 +155,9 @@ describe("Reanimation Protocol and an additional rez cost (CR 1.16.4c)", () => {
     if (optionIds(t).some((id) => id.startsWith("split-install:"))) {
       t = choose(t, "split-install:0");
     }
-    expect(optionIds(t)).toContain("install-rez-forfeit:ht-1");
-    expect(optionIds(t)).toContain("install-rez-decline");
-    t = choose(t, "install-rez-forfeit:ht-1");
+    expect(optionIds(t)).toContain("rez-additional:ht-1");
+    expect(optionIds(t)).toContain("rez-decline");
+    t = choose(t, "rez-additional:ht-1");
     expect(t.cards["ar-1"]?.rezzed).toBe(true);
     expect(t.corp.badPublicity ?? 0).toBe(badPublicity + 1);
   });
@@ -181,9 +181,14 @@ describe("Reanimation Protocol and an additional rez cost (CR 1.16.4c)", () => {
     if (optionIds(t).some((id) => id.startsWith("split-install:"))) {
       t = choose(t, "split-install:0");
     }
-    t = choose(t, "install-rez-decline");
+    t = choose(t, "rez-decline");
     expect(t.cards["ar-1"]?.rezzed).toBeFalsy();
+    expect(t.cards["ar-1"]?.faceup).toBeFalsy();
     expect(t.corp.badPublicity ?? 0).toBe(badPublicity);
+    // Not rezzed, so it is revealed (CR 8.5.13d, 1.21.3).
+    expect(t.reveals?.at(-1)?.cards).toEqual([
+      { defId: "archer", title: "Archer" },
+    ]);
   });
 });
 

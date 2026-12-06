@@ -2,6 +2,7 @@
  * Primitive kinds for starting runs, encounters, bypass and jacking out. The
  * kind registry (`applyCoreKinds`) dispatches here.
  */
+import { canRez, rezOptionLabel } from "../../state/rez/rez.js";
 import { offerGpiJackOut } from "../../state/cardFlags/cardDeclarations.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -887,11 +888,8 @@ export function applyRunKinds(
       // Printed: "The Corp may rez 1 piece of ice protecting that server.
       // If they do not, run that server. The Corp cannot rez ice during
       // that run." Rezzing costs the printed rez cost as usual.
-      const ice = state.servers[serverId].ice.filter(
-        (id) =>
-          !state.cards[id]?.rezzed &&
-          state.corp.credits >= (state.cards[id]?.rezCost ?? 0),
-      );
+      // Only ice the Corp could rez (CR 1.2.2, 1.16.4b).
+      const ice = state.servers[serverId].ice.filter((id) => canRez(state, id));
       if (ice.length === 0) {
         return runServer(ctx, {
           kind: "run_server",
@@ -905,7 +903,7 @@ export function applyRunKinds(
         options: [
           ...ice.map((id) => ({
             id: `rez:${id}`,
-            label: `Rez ${state.cards[id]!.title} (${state.cards[id]!.rezCost ?? 0}¢)`,
+            label: rezOptionLabel(state, id),
             effect: fx.do({ kind: "corp_rez", iceId: id }),
           })),
           {
