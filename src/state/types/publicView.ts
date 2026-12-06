@@ -98,6 +98,8 @@ export type PublicRunState = Omit<
   | "accessingCardId"
   | "accessCandidateZones"
   | "accessedCardZones"
+  | "accessedObjectsThisRun"
+  | "neutralizeAllThreatsCardId"
 > & {
   accessCandidates: (string | null)[];
   accessedCardIds: (string | null)[];
