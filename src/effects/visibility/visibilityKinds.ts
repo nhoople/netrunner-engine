@@ -4,7 +4,10 @@
  * here.
  */
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
-import { openCardName } from "../../state/visibility/seatVisibility.js";
+import {
+  accessHiddenFromASeat,
+  openCardName,
+} from "../../state/visibility/seatVisibility.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { catalogCardNames } from "./cardNames.js";
 import {
@@ -1639,24 +1642,33 @@ export function applyVisibilityKinds(
       const cardId = action.cardId;
       const card = cardId ? state.cards[cardId] : null;
       if (!card) return { ok: true };
+      const decline = {
+        id: "decline",
+        label: "Decline",
+        effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
+      };
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: [
-          {
-            id: "accept",
-            label: `Reveal ${card.title} and gain 1¢`,
-            effect: fx.do({
-              kind: "reveal_aeneas_gain_resolve",
-              cardId,
-            }),
-          },
-          {
-            id: "decline",
-            label: "Decline",
-            effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
-          },
-        ],
+        options:
+          action.mayReveal === false
+            ? [decline]
+            : [
+                {
+                  id: "accept",
+                  label: `Reveal ${card.title} and gain 1¢`,
+                  effect: fx.do({
+                    kind: "reveal_aeneas_gain_resolve",
+                    cardId,
+                  }),
+                },
+                decline,
+              ],
+        // How many options there are would tell whether a card the Corp
+        // or a spectator may not see has a trash cost (CR 10.2.2b).
+        ...(accessHiddenFromASeat(state, cardId)
+          ? { optionCountHidden: true }
+          : {}),
       });
       return { ok: true };
     }

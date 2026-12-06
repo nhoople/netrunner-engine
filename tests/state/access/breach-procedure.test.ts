@@ -1469,3 +1469,103 @@ describe("the access-trash notes reach no seat (CR 7.1.2, 1.12.1, 10.2.2a)", () 
     }
   });
 });
+
+describe("the access of a card a seat may not see stops the same way whatever the card is (CR 7.1.2, 10.2.2b, 10.2.3a)", () => {
+  /** The Runner's single R&D or HQ card, accessed: the state right after. */
+  function accessOnly(defId: string, server: "rd" | "hq"): GameState {
+    let s = runnerTurn();
+    const card = putCard(s, defId, server === "rd" ? "corp:rd" : "corp:hq");
+    s = must(s, { type: "basic_run", serverId: server });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    const access = legalActions(s).find((a) => a.type === "access_card")!;
+    s = must(s, access);
+    expect(s.run?.accessingCardId).toBe(card.id);
+    return s;
+  }
+
+  const shownTo = (s: GameState, viewer: "corp" | "spectator") => {
+    const view = getPublicView(s, viewer);
+    return { timingKey: view.timingKey, timing: view.timing };
+  };
+
+  it("the Corp sees the same step for an agenda and for a card with no trash cost accessed from R&D, and the Runner decides there", () => {
+    const agenda = accessOnly("hostile-takeover", "rd");
+    const operation = accessOnly("hedge-fund", "rd");
+    expect(agenda.timingKey).toBe("access.midAccess");
+    expect(shownTo(operation, "corp")).toEqual(shownTo(agenda, "corp"));
+    // The steal comes at that stop; the operation's only choice is to pass.
+    expect(legalActions(agenda)).toEqual([
+      { type: "steal_agenda", cardId: agenda.run!.accessingCardId },
+    ]);
+    expect(legalActions(operation)).toEqual([{ type: "finish_access" }]);
+  });
+
+  it("a spectator sees the same step for an agenda and for a card with no trash cost accessed from HQ", () => {
+    const agenda = accessOnly("hostile-takeover", "hq");
+    const operation = accessOnly("hedge-fund", "hq");
+    expect(shownTo(operation, "spectator")).toEqual(
+      shownTo(agenda, "spectator"),
+    );
+  });
+
+  it("an agenda with a steal cost the Runner may decline is declined at that stop, and stays where it was (CR 7.1.6a, 1.16.10a)", () => {
+    let s = runnerTurn();
+    const card = putCard(s, "obokata-protocol", "corp:rd");
+    s = must(s, { type: "basic_run", serverId: "rd" });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    s = must(
+      s,
+      legalActions(s).find((a) => a.type === "access_card")!,
+    );
+    expect(s.timingKey).toBe("access.midAccess");
+    expect(legalActions(s)).toEqual(
+      expect.arrayContaining([
+        { type: "steal_agenda", cardId: card.id },
+        { type: "finish_access" },
+      ]),
+    );
+    s = must(s, { type: "finish_access" });
+    expect(s.cards[card.id]!.zone).toBe("corp:rd");
+    expect(s.runner.scoreArea).not.toContain(card.id);
+  });
+});
+
+describe("Aeneas Informant tells no seat that a hidden card has a trash cost (CR 10.2.2b)", () => {
+  /** The Runner, with Aeneas Informant, accesses R&D's one card and does not trash it. */
+  function passOn(defId: string): GameState {
+    let s = runnerTurn();
+    putCard(s, "aeneas-informant", "runner:installed");
+    putCard(s, defId, "corp:rd");
+    s.runner.credits = 0;
+    s = must(s, { type: "basic_run", serverId: "rd" });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    s = must(
+      s,
+      legalActions(s).find((a) => a.type === "access_card")!,
+    );
+    return must(s, { type: "finish_access" });
+  }
+
+  it("the Corp's view after the Runner passes is the same for PAD Campaign and for Hedge Fund", () => {
+    const view = (s: GameState) => {
+      const v = getPublicView(s, "corp");
+      return {
+        timingKey: v.timingKey,
+        pendingAbilities: v.pendingAbilities,
+        pendingChoice: v.pendingChoice,
+      };
+    };
+    expect(view(passOn("pad-campaign"))).toEqual(view(passOn("hedge-fund")));
+  });
+
+  it("the Runner may still reveal PAD Campaign and gain 1, and has only Decline for Hedge Fund, which has no trash cost", () => {
+    const ids = (s: GameState) =>
+      s.pendingChoice?.options.map((o) => o.id) ?? [];
+    expect(ids(passOn("pad-campaign"))).toEqual(["accept", "decline"]);
+    expect(ids(passOn("hedge-fund"))).toEqual(["decline"]);
+    let s = passOn("pad-campaign");
+    const credits = s.runner.credits;
+    s = must(s, { type: "choose_option", optionId: "accept" });
+    expect(s.runner.credits).toBe(credits + 1);
+  });
+});

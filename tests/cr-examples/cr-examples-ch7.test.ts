@@ -28,6 +28,7 @@ import {
 import { applyRunAccessRestrictions } from "../../src/state/access/accessFilter.js";
 import { engineIdView } from "../helpers/seatView.js";
 import { putCard } from "../helpers/setup.js";
+import { passIdle } from "../../src/demo/passIdle.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
 import type { ServerId } from "../../src/state/types/servers.js";
@@ -324,14 +325,15 @@ describe("CR examples, chapter 7", () => {
     // The cards in HQ are offered as one random choice (CR 7.3.4a).
     expect(s.run?.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE, "flag-1"]);
     expect(s.run?.randomAccessLimit).toBe(2);
-    s = must(s, { type: "access_card", cardId: HQ_RANDOM_CANDIDATE });
+    // A card in HQ stops once at mid-access (CR 10.2.2b); nothing to do.
+    s = passIdle(must(s, { type: "access_card", cardId: HQ_RANDOM_CANDIDATE }));
     const seenId = s.run!.accessedCardIds.at(-1)!;
     const otherId = seenId === "hq-seen" ? "hq-other" : "hq-seen";
     expect(["hq-seen", "hq-other"]).toContain(seenId);
     // Flagship's restriction applies: the other cards in HQ cease.
     refreshHqHandCandidate(s);
     expect(s.run?.accessCandidates).toEqual(["flag-1"]);
-    s = must(s, { type: "access_card", cardId: "flag-1" });
+    s = passIdle(must(s, { type: "access_card", cardId: "flag-1" }));
     s.servers.hq.root = [];
     const cupellation = instantiateCard(
       "cupellation",
@@ -524,7 +526,8 @@ describe("CR examples, chapter 7", () => {
     beginBreachAccess(s);
     expect(s.run?.randomAccessLimit).toBeGreaterThanOrEqual(4);
     expect(s.run?.accessCandidates[0]).toBe("rd-1");
-    let next = must(s, { type: "access_card", cardId: "rd-1" });
+    // A card in R&D stops once at mid-access (CR 10.2.2b); nothing to do.
+    let next = passIdle(must(s, { type: "access_card", cardId: "rd-1" }));
     refreshRdDeckCandidate(next);
     expect(next.run?.accessCandidates[0]).toBe("rd-2");
     next.corp.deck = next.corp.deck.filter((id) => id !== "rd-2");
@@ -533,7 +536,7 @@ describe("CR examples, chapter 7", () => {
     next.corp.deck = ["rd-new", ...next.corp.deck];
     refreshRdDeckCandidate(next);
     expect(next.run?.accessCandidates[0]).toBe("rd-new");
-    next = must(next, { type: "access_card", cardId: "rd-new" });
+    next = passIdle(must(next, { type: "access_card", cardId: "rd-new" }));
     refreshRdDeckCandidate(next);
     expect(next.run?.accessCandidates[0]).toBe("rd-3");
   });

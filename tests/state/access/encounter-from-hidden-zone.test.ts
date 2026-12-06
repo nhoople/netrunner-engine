@@ -15,6 +15,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { canSeeCard } from "../../../src/state/visibility/seatVisibility.js";
+import { passIdle } from "../../../src/demo/passIdle.js";
 import {
   applyAction,
   assertCardsPinnedTag,
@@ -132,6 +133,8 @@ describe("cards accessed in HQ or R&D (CR 7.1.2, 1.21.1a)", () => {
     expect(canSeeCard(s, "arch-1", "spectator")).toBe(false);
     s.activeSide = "corp";
     s = must(s, { type: "choose_option", optionId: "decline" });
+    // The HQ card's access stops once for the Runner (CR 10.2.2b).
+    s = passIdle(s);
 
     expectRunOverWithZahyaChoice(s);
     const arch = s.cards["arch-1"]!;

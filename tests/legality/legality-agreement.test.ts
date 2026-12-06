@@ -42,7 +42,10 @@ function accessingAgenda(defId: string): GameState {
   let s = runnerTurn(fresh());
   installRoot(s, defId, "ag-1", false);
   s = must(s, { type: "basic_run", serverId: serverOf(s, "ag-1") });
-  return drive(s, (x) => x.timingKey === "access.stealAgenda");
+  // A facedown agenda's steal comes at its one mid-access stop (CR 10.2.2b).
+  return drive(s, (x) =>
+    legalActions(x).some((a) => a.type === "steal_agenda"),
+  );
 }
 
 describe("interrupts while the other player holds priority (CR 9.2.9c, 9.9.4d)", () => {

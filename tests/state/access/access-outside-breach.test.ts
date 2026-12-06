@@ -92,9 +92,11 @@ function until(s: GameState, stop: (s: GameState) => boolean): GameState {
     s = answerBreachOnly(s);
     if (stop(s)) return s;
     const legal = legalActions(s);
+    // A facedown card's access stops once for the Runner (CR 10.2.2b).
     const next =
       legal.find((a) => a.type === "continue_run") ??
-      legal.find((a) => a.type === "pass_window");
+      legal.find((a) => a.type === "pass_window") ??
+      legal.find((a) => a.type === "finish_access");
     if (!next) {
       throw new Error(
         `Stuck at ${s.timingKey}: ${legal.map((a) => a.type).join(", ")} ${optionIds(s).join(", ")}`,
@@ -140,7 +142,7 @@ describe("an access an ability grants is not a breach (CR 7.1, 6.7.4b)", () => {
     expect(s.timingKey).toMatch(/^runner\./);
   });
 
-  it("Quest Completed: an access with nothing to decide completes at once, and the play finishes with the event in the heap (CR 8.6.7g)", () => {
+  it("Quest Completed: an access with nothing to decide stops once, as for any facedown card, and the play finishes with the event in the heap (CR 8.6.7g, 10.2.2b)", () => {
     let s = runnerTurn();
     const { id: pad } = inRemote(s, "pad-campaign");
     s.turn.successfulHqRunThisTurn = true;
@@ -155,6 +157,9 @@ describe("an access an ability grants is not a breach (CR 7.1, 6.7.4b)", () => {
     expect(events).toContainEqual(
       expect.objectContaining({ kind: "access_card", card: pad }),
     );
+    // Facedown, so the Runner passes the mid-access stop (CR 10.2.2b).
+    expect(legalActions(s)).toEqual([{ type: "finish_access" }]);
+    s = must(s, { type: "finish_access" });
     expect(s.run).toBeNull();
     expect(s.cards[qc]!.zone).toBe("runner:heap");
     expect(s.runner.clicks).toBe(clicks - 1);
@@ -188,9 +193,11 @@ describe("an access an ability grants is not a breach (CR 7.1, 6.7.4b)", () => {
     s = until(s, (x) => optionIds(x).some((o) => o.startsWith("otoroshi:")));
     const before = events.length;
     s = pick(s, `otoroshi:${pad}:1`);
-    // The access happened in the encounter, before the Runner passed
-    // Otoroshi (nothing to decide: they cannot pay PAD Campaign's trash
-    // cost), and the run goes on.
+    // The access happens in the encounter, before the Runner passes
+    // Otoroshi. Nothing to decide (they cannot pay PAD Campaign's trash
+    // cost), but the card is facedown, so it stops once (CR 10.2.2b).
+    s = must(s, { type: "finish_access" });
+    s = until(s, () => events.slice(before).some((e) => e.kind === "pass_ice"));
     const kinds = events.slice(before).map((e) => e.kind);
     expect(events.slice(before)).toContainEqual(
       expect.objectContaining({ kind: "access_card", card: pad }),

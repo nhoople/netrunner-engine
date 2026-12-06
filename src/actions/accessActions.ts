@@ -39,6 +39,7 @@ import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { advanceRunUntilStop, finishRunReturnToAction } from "./run.js";
 import { subtractRunnerCreditPool } from "../state/keywordsAndCredits/runnerCredits.js";
 import { fail, ok } from "./apply.js";
+import { stealAtMidAccess } from "../legality/candidatePending.js";
 
 type AccessAction = Extract<
   Action,
@@ -171,6 +172,14 @@ export function applyAccessAction(
     }
 
     case "steal_agenda":
+      // An agenda some seat may not see is stolen from the mid-access stop,
+      // which passes the mid-access opportunity (CR 7.1.4, 7.1.6).
+      if (
+        next.run?.accessingCardId === action.cardId &&
+        stealAtMidAccess(next, action.cardId)
+      ) {
+        enterStep(next, "access.stealAgenda");
+      }
       return stealAccessedAgenda(next, action.cardId);
 
     case "trash_accessed":

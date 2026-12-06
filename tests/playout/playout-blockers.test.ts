@@ -21,6 +21,7 @@ import {
   enterStep,
   instantiateCard,
   isActionLegal,
+  legalActions,
   queryLegality,
 } from "../../src/index.js";
 import type { Action } from "../../src/state/types/actions.js";
@@ -58,9 +59,14 @@ describe("B1: the access completes after a stolen agenda's choice (CR 7.2.3, 7.2
 
   it("Send a Message's rez choice ends the access and the run, not a stalled steal step", () => {
     let s = atSteal();
-    expect(s.timingKey).toBe("access.stealAgenda");
+    // A card in HQ: its steal comes at the one mid-access stop (CR 10.2.2b).
+    expect(s.timingKey).toBe("access.midAccess");
     const agendaId = s.run?.accessingCardId;
     expect(agendaId && s.cards[agendaId]?.title).toBe("Send a Message");
+    expect(legalActions(s)).toContainEqual({
+      type: "steal_agenda",
+      cardId: agendaId,
+    });
 
     s = must(s, { type: "steal_agenda", cardId: agendaId! });
     expect(s.cards[agendaId!]?.zone).toBe("runner:score");
@@ -170,11 +176,11 @@ describe("B2: a turn-begin choice does not stall the turn (CR 9.6.6, 11.2_1_d, 1
 });
 
 describe("B1: steal is offered only when its additional costs can be paid (CR 1.16.1, 1.16.10b, 7.2.3)", () => {
-  // Standard meta decklists, seed 63: the Runner accesses SDS Drone Deployment ("as an
+  // Standard meta decklists, seed 63, step 106: the Runner accesses SDS Drone Deployment ("as an
   // additional cost to steal this agenda, the Runner must trash an installed
   // program") with no program installed.
   it("SDS Drone Deployment with no installed program: only finishing the access is legal", () => {
-    const s = replayTo("standard_meta", 63, 63);
+    const s = replayTo("standard_meta", 63, 106);
     expect(s.timingKey).toBe("access.stealAgenda");
     const agendaId = s.run!.accessingCardId!;
     expect(s.cards[agendaId]?.title).toBe("SDS Drone Deployment");

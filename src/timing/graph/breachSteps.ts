@@ -7,6 +7,7 @@ import {
 } from "../../state/access/access.js";
 import { pruneDepartedCandidates } from "../../state/access/candidateZones.js";
 import { breach, endAccessVisibility } from "./stepHelpers.js";
+import { accessHiddenFromASeat } from "../../state/visibility/seatVisibility.js";
 import { onAccessFinishedWithoutStealOrTrash } from "../../state/cardFlags/cardDeclarations.js";
 import { noteFinishAccessRdOncePerTurn } from "../../state/access/accessAbilityHooks.js";
 import { resolveCardAccessed } from "../../state/access/accessCard.js";
@@ -112,6 +113,10 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         "access_trash_paying_printed_cost_from_stealth",
         "access_trash_self_non_agenda_draw",
         "access_host_non_agenda_faceup",
+        // An agenda the Corp or a spectator may not see has the steal step's
+        // choices at this stop (stealAtMidAccess, CR 10.2.2b).
+        "steal_agenda",
+        "access_host_agenda_on_film_critic",
       ],
     },
   ),
@@ -160,7 +165,12 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
             typeof accessed?.trashCost === "number" ||
             (accessed?.defId != null &&
               getCardDef(accessed.defId)?.trashCost != null);
-          if (accessed && hasTrashCost && !inArchives) {
+          // A card the Corp or a spectator may not see asks the Runner
+          // whether its trash cost was met or not, so the question tells
+          // that seat nothing (CR 10.2.2b).
+          const hidden =
+            accessed != null && accessHiddenFromASeat(s, accessedId);
+          if (accessed && (hasTrashCost || hidden) && !inArchives) {
             for (const rid of [...s.runner.installed]) {
               const info = s.cards[rid];
               if (!info?.aeneasInformantRevealGainOnAccessWithoutTrash)
@@ -175,9 +185,10 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
                   action: {
                     kind: "may_reveal_aeneas_gain_one",
                     cardId: accessedId,
+                    mayReveal: hasTrashCost,
                   },
                 },
-                logLine: `${info.title} becomes pending — access without trash (may reveal and gain).`,
+                logLine: `${info.title} becomes pending — access without trash.`,
               });
             }
             if ((s.turn.inlineConditionalPending ?? []).length > 0) {
