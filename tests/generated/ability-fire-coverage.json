@@ -499,7 +499,7 @@
     "bulwark#3": 2,
     "bulwark#4": 2,
     "burke-bugs#0": 4,
-    "by-any-means#1": 1,
+    "by-any-means#1": 2,
     "cacophony#1": 1,
     "cacophony#2": 1,
     "caldera#0": 1,
@@ -734,7 +734,7 @@
     "game-day#1": 2,
     "gamenet-where-dreams-are-real#0": 3,
     "gang-sign#0": 6,
-    "ganked#1": 28,
+    "ganked#1": 29,
     "gatekeeper#1": 1,
     "gbahali#0": 3,
     "gebrselassie#1": 4,
@@ -5971,7 +5971,7 @@
         "ability": "by-any-means#1",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],

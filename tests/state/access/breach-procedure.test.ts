@@ -1397,3 +1397,48 @@ describe("what a seat sees of the run's access notes (CR 1.12.1, 10.2.2a)", () =
     }
   });
 });
+
+describe("the access-trash notes reach no seat (CR 7.1.2, 1.12.1, 10.2.2a)", () => {
+  it("By Any Means' note on the accessed card is not in any seat's view, while Ganked! waits or after it moves the card", () => {
+    let s = runnerTurn();
+    const bam = putCard(s, "by-any-means", "runner:grip");
+    s = must(s, { type: "play_event", cardId: bam.id });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "basic_run"));
+    const ganked = putCard(s, "ganked", "corp:hq");
+    putCard(s, "hedge-fund", "corp:hq");
+    s = must(s, { type: "basic_run", serverId: "hq" });
+    s = walk(s, (x) =>
+      legalActions(x).some(
+        (a) => a.type === "access_card" && a.cardId === HQ_RANDOM_CANDIDATE,
+      ),
+    );
+    // A rezzed ice protecting HQ, for Ganked! to choose.
+    const wall = putCard(s, "ice-wall", "server:hq:ice");
+    wall.rezzed = true;
+    wall.faceup = true;
+    s = accessFromHq(s, ganked.id);
+    const notes = [
+      "byAnyMeansCardId",
+      "firstOperationFreeCardId",
+      "trashFirstNonAgendaCardId",
+    ];
+    const seen = (x: GameState, when: string) => {
+      for (const viewer of ["corp", "runner", "spectator"] as const) {
+        const run = getPublicView(x, viewer).run ?? {};
+        for (const note of notes) {
+          expect(Object.keys(run), `${viewer} ${when}`).not.toContain(note);
+        }
+      }
+    };
+    // Ganked!'s "you may trash it" waits for the Corp, before mid-access.
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    seen(s, "while Ganked! waits");
+    const trash = s.pendingChoice!.options.find(
+      (o) => !/decline|^no$|:no$|pass|skip/i.test(o.id),
+    )!;
+    s = must(s, { type: "choose_option", optionId: trash.id });
+    s = walk(s, (x) => x.run?.encounter != null || !x.run);
+    expect(s.cards[ganked.id]!.zone).toBe("corp:archives");
+    seen(s, "after Ganked! moved");
+  });
+});
