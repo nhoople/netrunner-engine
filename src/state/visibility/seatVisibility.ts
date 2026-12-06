@@ -41,13 +41,21 @@ export function openHostedCredits(card: {
 
 /**
  * Where the Runner accessed `cardId` this breach, if they did. Written when
- * the access begins (`accessActions.ts`), reset with `accessedCardIds`.
+ * the access begins (`accessCard`), reset with `accessedCardIds`.
  */
 function accessedFrom(
   run: NonNullable<GameState["run"]>,
   cardId: string,
-): ZoneId | undefined {
-  return run.accessedCardZones?.find((entry) => entry.cardId === cardId)?.zone;
+):
+  | NonNullable<NonNullable<GameState["run"]>["accessedCardZones"]>[number]
+  | undefined {
+  // The last note: a card accessed twice, or followed into play after it
+  // was accessed in HQ (`noteAccessedCardFollowed`, CR 7.3.1a).
+  const notes = run.accessedCardZones ?? [];
+  for (let i = notes.length - 1; i >= 0; i--) {
+    if (notes[i]!.cardId === cardId) return notes[i];
+  }
+  return undefined;
 }
 
 /**
@@ -84,9 +92,22 @@ export function runnerSeesAccessedCard(
   // installed is a new one.
   const card = state.cards[cardId];
   // Not accessed this breach: no zone noted.
-  const from = accessedFrom(run, cardId);
-  if (!card || from === undefined) return false;
-  return objectZoneOf(state, from) === objectZoneOf(state, zone ?? card.zone);
+  const note = accessedFrom(run, cardId);
+  if (!card || note === undefined) return false;
+  // A card that left the zone and came back is a new object (CR 1.12.1).
+  // An install reading the zone a card came from (`zone`) counts the one
+  // move that took it from there to the play area (CR 8.5.16a).
+  if (note.objectNumber !== undefined) {
+    const moved =
+      zone !== undefined &&
+      objectZoneOf(state, zone) !== objectZoneOf(state, card.zone);
+    if ((card.objectNumber ?? 0) !== note.objectNumber + (moved ? 1 : 0)) {
+      return false;
+    }
+  }
+  return (
+    objectZoneOf(state, note.zone) === objectZoneOf(state, zone ?? card.zone)
+  );
 }
 
 /**
@@ -97,7 +118,7 @@ function revealedWhileAccessed(state: GameState, card: CardInstance): boolean {
   const run = state.run;
   if (!run || run.endedTheRun || run.accessingCardId !== card.id) return false;
   if (!card.mustRevealWhenAccessedFromRd) return false;
-  return accessedFrom(run, card.id) === "corp:rd";
+  return accessedFrom(run, card.id)?.zone === "corp:rd";
 }
 
 /** What a viewer may not see right now (CR 1.21, 10.2.2a). */

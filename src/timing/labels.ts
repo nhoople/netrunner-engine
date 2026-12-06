@@ -1239,6 +1239,27 @@ export const CR = {
   noTrashCost: { number: "7.1.5a", id: "rule_paying_trash_costs" },
   /** The Runner cannot trash or pay the trash cost of a card in Archives (CR 7.1.5b). */
   trashInArchives: { number: "7.1.5b", id: "rule_trash_in_archives" },
+  /** The basic trash ability every Runner has while accessing (CR 7.1.5). */
+  basicTrashAbility: { number: "7.1.5", id: "rule_basic_trash_ability" },
+  /** Mumbad Virtual Tour: any mid-access ability that trashes it, if able (CR 7.1.5c). */
+  mustTrashInstalledIfAble: {
+    number: "7.1.5c",
+    id: "rule_access_installed_must_trash_if_able",
+  },
+  /** Neutralize All Threats: only the basic trash, if able (CR 7.1.5d). */
+  mustTrashByBasicIfAble: {
+    number: "7.1.5d",
+    id: "rule_access_reveal_trash_if_able",
+  },
+  /** A card that moves while being accessed ends the access (CR 7.1.7). */
+  movedWhileAccessing: {
+    number: "7.1.7",
+    id: "rule_moved_while_accessing",
+  },
+  /** An object the Runner is prohibited from accessing is no candidate (CR 7.4.2). */
+  prohibitingAccess: { number: "7.4.2", id: "rule_prohibiting_access" },
+  /** "The first time", "when", "whenever": a trigger condition (CR 9.3.2b). */
+  triggerCondition: { number: "9.3.2b", id: "rule_trigger_condition" },
   /** Which cards are active by default (CR 1.8.3a). */
   activeCardLocations: {
     number: "1.8.3a",

@@ -3,6 +3,8 @@
  * bonuses, breach replacements. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
+import { trashAccessedCard } from "../../state/access/accessTrash.js";
+import { runnerCannotAccessCards } from "../../state/access/accessCard.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { lookAtCards } from "../../state/visibility/reveal.js";
 import { setBreachedServer } from "../../state/uninstallAndPosition/runPosition.js";
@@ -210,6 +212,18 @@ function offerInfoSiftRunnerPick(ctx: EffectCtx): PrimResult {
   return { ok: true };
 }
 
+/**
+ * An ability's access in place of the breach (Pinhole Threading, Otoroshi,
+ * Raymond Flint, Counter Surveillance, Information Sifting) clears the
+ * "skip the breach" a replacement set, so the access happens. Holmegaard's
+ * "the Runner cannot access cards or breach the attacked server" still
+ * stands: a "cannot" wins (CR 1.2.2, 7.4.2), so the breach stays skipped.
+ */
+function reopenBreachUnlessAccessForbidden(state: GameState): void {
+  if (!state.run || runnerCannotAccessCards(state)) return;
+  state.run.skipBreach = false;
+}
+
 export function applyAccessKinds(
   ctx: EffectCtx,
   action: Primitive,
@@ -217,6 +231,24 @@ export function applyAccessKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
+    case "trash_accessed_card": {
+      const cardId = state.run?.accessingCardId;
+      if (!cardId) {
+        log(state, `${source?.title ?? sourceId} — no card is being accessed.`);
+        return { ok: true };
+      }
+      const done = trashAccessedCard(state, cardId, {
+        kind: "ability_at_no_cost",
+        sourceId,
+      });
+      if (!done.ok) {
+        // A "cannot" or the card's place stops the trash; the instruction
+        // does what it can (CR 1.2.2, 7.1.5b).
+        log(state, `${done.error} (CR ${done.cites[0]?.number ?? ""}).`);
+      }
+      return { ok: true };
+    }
+
     case "spend_power_for_bonus_access": {
       const have = source.powerCounters ?? 0;
       const n = Math.min(action.amount, have);
@@ -327,7 +359,7 @@ export function applyAccessKinds(
       if (cands.length > 0) {
         // Enter breach instead of ending the run after skipBreach replace.
         // The access replaces the breach (CR 6.7.4b): it is not one.
-        state.run.skipBreach = false;
+        reopenBreachUnlessAccessForbidden(state);
         state.run.accessReplacesBreach = true;
         log(
           state,
@@ -394,7 +426,7 @@ export function applyAccessKinds(
       state.run.accessCandidates = [action.cardId];
       state.run.randomAccessLimit = 1;
       state.run.accessCandidatesPreset = true;
-      state.run.skipBreach = false;
+      reopenBreachUnlessAccessForbidden(state);
       log(state, `${source.title} — Runner accesses ${card.title}.`);
       return { ok: true };
     }
@@ -514,7 +546,7 @@ export function applyAccessKinds(
         return { ok: true };
       }
       setBreachedServer(state, "hq");
-      state.run.skipBreach = false;
+      reopenBreachUnlessAccessForbidden(state);
       state.run.accessCandidates = [...state.corp.hand];
       state.run.randomAccessLimit =
         state.run.accessCandidates.length > 0 ? 1 : 0;
@@ -1160,7 +1192,7 @@ export function applyAccessKinds(
         return { ok: true };
       }
       state.run.bonusAccess = Math.max(0, amount - 1);
-      state.run.skipBreach = false;
+      reopenBreachUnlessAccessForbidden(state);
       log(
         state,
         `Counter Surveillance — access ${amount} in/at attacked server.`,
@@ -1249,7 +1281,7 @@ export function applyAccessKinds(
       if (!state.run) return { ok: true };
       state.run.accessCandidates = [...pile];
       state.run.randomAccessLimit = pile.length;
-      state.run.skipBreach = false;
+      reopenBreachUnlessAccessForbidden(state);
       log(
         state,
         `Information Sifting — access ${pile.length} card(s) from chosen pile.`,

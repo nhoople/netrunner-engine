@@ -30,6 +30,7 @@ import type { Action, Intent, StepResult } from "../state/types/actions.js";
 import type { GameConfig, GameState } from "../state/types/game.js";
 import type {
   PublicPlayAreaCardView,
+  PublicRunState,
   PublicSetAsideCardView,
   PublicView,
   Viewer,
@@ -314,6 +315,21 @@ function playerView(
 }
 
 /**
+ * The run as a view carries it: the access notes keep only the card and the
+ * zone, since how often a card moved is not for a seat to count (CR 10.2.2a).
+ */
+function publicRun(run: NonNullable<GameState["run"]>): PublicRunState {
+  const copy = structuredClone(run);
+  if (copy.accessedCardZones) {
+    copy.accessedCardZones = copy.accessedCardZones.map(({ cardId, zone }) => ({
+      cardId,
+      zone,
+    }));
+  }
+  return copy;
+}
+
+/**
  * What `viewer` may know of the game: the Corp's or the Runner's seat, or
  * a spectator, who sees open information only (CR 10.2.3a). Every payload
  * goes through the one seat filter (`src/state/visibility/seatVisibility.ts`):
@@ -421,7 +437,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
         };
       }),
     })),
-    run: state.run ? structuredClone(state.run) : null,
+    run: state.run ? publicRun(state.run) : null,
     trace: state.trace ? structuredClone(state.trace) : null,
     pendingDamage: state.pendingDamage
       ? structuredClone(state.pendingDamage)

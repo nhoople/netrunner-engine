@@ -16,16 +16,11 @@
     "trash_rezzed_copy"
   ],
   "noOpChoices": [
-    "src/actions/access.ts#function advanceFromMidAccess",
     "src/legality/checkpointRules.ts#function offerRootEntry",
     "src/state/hostingAndTrash/trashHooks.ts#function offerSkorpiosRfgInsteadOfHeap",
     "src/timing/graph/stepHelpers.ts#function offerDelayedRunEndOrder"
   ],
   "noOpFlags": [
-    "flag:accessTrashWithVirus -> src/actions/access.ts#advanceFromMidAccess",
-    "flag:firstAccessedOperationTrashFreeEachTurn -> src/actions/access.ts#advanceFromMidAccess",
-    "flag:mustTrashFirstAccessedCardWithTrashCostEachTurn -> src/actions/access.ts#advanceFromMidAccess",
-    "flag:mustTrashWhenAccessedWhileInstalled -> src/actions/access.ts#advanceFromMidAccess",
     "flag:trashAfterBreakingThisRun -> src/timing/graph/stepHelpers.ts#offerDelayedRunEndOrder"
   ]
 }

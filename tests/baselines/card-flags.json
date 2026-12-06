@@ -16,7 +16,7 @@
       "string": 13
     },
     "entries": 867,
-    "withKindBuildingReader": 52,
+    "withKindBuildingReader": 51,
     "unread": 14,
     "unset": 18
   },
@@ -114,9 +114,6 @@
     ],
     "maySwapOutermostIceOnPassAfterFullyBreakOncePerTurn": [
       "may_swap_ice_with_other_installed"
-    ],
-    "mustTrashWhenAccessedWhileInstalled": [
-      "gain_credits"
     ],
     "nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower": [
       "may_spend_to_place_power"
@@ -292,19 +289,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#cupellationHostAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#findCupellationHost",
-          "kinds": []
-        },
-        {
           "site": "src/actions/accessActions.ts#applyAccessAction",
           "kinds": []
         },
         {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/state/access/accessTrash.ts#findCupellationHost",
           "kinds": []
         }
       ],
@@ -323,15 +312,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#hasInteractiveMidAccess",
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
           "kinds": []
         },
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/state/access/accessTrash.ts#optionalMeans",
           "kinds": []
         }
       ],
@@ -351,14 +336,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#carnivoreAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": []
-        },
-        {
           "site": "src/actions/costCards.ts#accessTrashFromGripSource",
           "kinds": []
         },
@@ -367,7 +344,15 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#optionalMeans",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
           "kinds": []
         }
       ],
@@ -385,6 +370,10 @@
         "declaration"
       ],
       "readers": [
+        {
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
+          "kinds": []
+        },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#onAccessed",
           "kinds": []
@@ -405,15 +394,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#hasInteractiveMidAccess",
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
           "kinds": []
         },
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/state/access/accessTrash.ts#optionalMeans",
           "kinds": []
         }
       ],
@@ -432,15 +417,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#hasInteractiveMidAccess",
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
           "kinds": []
         },
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/state/access/accessTrash.ts#optionalMeans",
           "kinds": []
         }
       ],
@@ -459,19 +440,15 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#advanceFromMidAccess",
+          "site": "src/state/access/accessCard.ts#advanceFromMidAccess",
           "kinds": []
         },
         {
-          "site": "src/actions/access.ts#hasInteractiveMidAccess",
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
           "kinds": []
         },
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/state/access/accessTrash.ts#optionalMeans",
           "kinds": []
         }
       ],
@@ -490,7 +467,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
           "kinds": []
         }
       ],
@@ -771,10 +748,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": []
-        },
-        {
           "site": "src/actions/rez.ts#forfeitSpecificAgenda",
           "kinds": []
         },
@@ -784,6 +757,10 @@
         },
         {
           "site": "src/effects/turnAndActions/turnAndActionKinds.ts#lastAgendaAdvancementRequirement",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
           "kinds": []
         },
         {
@@ -4145,7 +4122,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#advanceFromMidAccess",
+          "site": "src/state/access/accessCard.ts#accessCard",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
           "kinds": []
         }
       ],
@@ -7781,14 +7762,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#cupellationHostAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#findCupellationHost",
-          "kinds": []
-        },
-        {
           "site": "src/effects/hostingAndTrash/hostKinds.ts#applyHostKinds",
           "kinds": []
         },
@@ -7805,7 +7778,7 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/state/access/accessTrash.ts#findCupellationHost",
           "kinds": []
         },
         {
@@ -8882,7 +8855,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
           "kinds": []
         }
       ],
@@ -8927,7 +8900,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
           "kinds": []
         },
         {
@@ -8950,7 +8923,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#advanceFromMidAccess",
+          "site": "src/state/access/accessTrash.ts#neutralizeAllThreatsActive",
           "kinds": []
         }
       ],
@@ -8969,15 +8942,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#advanceFromMidAccess",
-          "kinds": [
-            "gain_credits"
-          ]
+          "site": "src/state/access/accessTrash.ts#mustTrashAccessed",
+          "kinds": []
         }
       ],
-      "kinds": [
-        "gain_credits"
-      ]
+      "kinds": []
     },
     "nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower": {
       "cardDef": "boolean",
@@ -9146,7 +9115,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
           "kinds": []
         },
         {
@@ -9167,7 +9136,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
           "kinds": []
         },
         {
@@ -9190,7 +9159,7 @@
           "kinds": []
         },
         {
-          "site": "src/timing/graph/breachSteps.ts#BREACH_STEP_DEFS.onResolve",
+          "site": "src/state/access/accessCard.ts#resolveCardAccessed",
           "kinds": []
         }
       ],
@@ -9233,7 +9202,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
           "kinds": []
         }
       ],
@@ -9252,7 +9221,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
           "kinds": []
         }
       ],
@@ -9288,7 +9257,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/hostingAndTrash/trashHooks.ts#noteAccessTrash",
           "kinds": []
         }
       ],
@@ -13398,20 +13367,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#carnivoreAvailable",
-          "kinds": [],
-          "mirrors": [
-            "src/state/types/card.ts#{accessTrashFromGrip}"
-          ]
-        },
-        {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": [],
-          "mirrors": [
-            "src/state/types/card.ts#{accessTrashFromGrip}"
-          ]
-        },
-        {
           "site": "src/actions/costCards.ts#accessTrashFromGripSource",
           "kinds": [],
           "mirrors": [
@@ -13419,7 +13374,14 @@
           ]
         },
         {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
+          "kinds": [],
+          "mirrors": [
+            "src/state/types/card.ts#{accessTrashFromGrip}"
+          ]
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
           "kinds": [],
           "mirrors": [
             "src/state/types/card.ts#{accessTrashFromGrip}"
@@ -14204,17 +14166,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#printedRezOrPlayCost",
-          "kinds": [],
-          "mirrors": [
-            "src/actions/access.ts#{card}"
-          ]
-        },
-        {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": []
-        },
-        {
           "site": "src/actions/chooseOption.ts#chooseOption",
           "kinds": []
         },
@@ -14251,6 +14202,17 @@
         {
           "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#printedRezOrPlayCost",
+          "kinds": [],
+          "mirrors": [
+            "src/state/access/accessTrash.ts#{card}"
+          ]
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#onAccessed",
@@ -16636,17 +16598,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#printedRezOrPlayCost",
-          "kinds": [],
-          "mirrors": [
-            "src/actions/access.ts#{card}"
-          ]
-        },
-        {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": []
-        },
-        {
           "site": "src/cards/stubs.ts#cardExport",
           "kinds": []
         },
@@ -16669,6 +16620,17 @@
         {
           "site": "src/effects/uninstallAndPosition/returnKinds.ts#applyReturnKinds",
           "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#printedRezOrPlayCost",
+          "kinds": [],
+          "mirrors": [
+            "src/state/access/accessTrash.ts#{card}"
+          ]
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#onAccessed",
@@ -17688,14 +17650,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#cupellationHostAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#hasInteractiveMidAccess",
-          "kinds": []
-        },
-        {
           "site": "src/actions/accessActions.ts#applyAccessAction",
           "kinds": []
         },
@@ -17971,6 +17925,14 @@
         },
         {
           "site": "src/state/access/access.ts#offerCupellationHqBreach",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#findCupellationHost",
           "kinds": []
         },
         {
@@ -18252,7 +18214,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
           "kinds": []
         }
       ],
@@ -18432,11 +18394,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/legality/candidatePending.ts#stealDecision",
           "kinds": []
         },
         {
-          "site": "src/legality/candidatePending.ts#stealDecision",
+          "site": "src/state/access/accessCard.ts#stealAccessedAgenda",
           "kinds": []
         }
       ],
@@ -20310,14 +20272,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#advanceFromMidAccess",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#basicTrashRefusal",
-          "kinds": []
-        },
-        {
           "site": "src/actions/access.ts#hostCorpCardFaceupOn",
           "kinds": []
         },
@@ -21457,7 +21411,51 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/accessCard.ts#accessRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#advanceFromMidAccess",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#endAccessOfMovedCard",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#resolveCardAccessed",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#stealAccessedAgenda",
+          "kinds": []
+        },
+        {
           "site": "src/state/access/accessFilter.ts#applyMaxAccessOtherThanSelf",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#basicTrashRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#finishAccessRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#sharedRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
           "kinds": []
         },
         {
@@ -22505,7 +22503,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
+          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
           "kinds": []
         }
       ],
@@ -22552,22 +22550,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#advanceFromMidAccess",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#basicTrashRefusal",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#hasInteractiveMidAccess",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/accessActions.ts#applyAccessAction",
-          "kinds": []
-        },
-        {
           "site": "src/cards/stubs.ts#runnerTrashCostForCard",
           "kinds": []
         },
@@ -22580,7 +22562,19 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/state/access/accessCard.ts#accessCard",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#basicTrashRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
           "kinds": []
         },
         {
@@ -23169,26 +23163,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#advanceFromMidAccess",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#cupellationHostAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#enterStealAgendaOrComplete",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#hasInteractiveMidAccess",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#stealOrTrashBlocked",
-          "kinds": []
-        },
-        {
           "site": "src/actions/accessActions.ts#applyAccessAction",
           "kinds": []
         },
@@ -23718,6 +23692,38 @@
         },
         {
           "site": "src/legality/query.ts#gateAction",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#accessCard",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#enterStealAgendaOrComplete",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#finishAccess",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessCard.ts#fireAccessAbilities",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#accessTrashRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#findCupellationHost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#stealOrTrashBlocked",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#trashCostPurpose",
           "kinds": []
         },
         {

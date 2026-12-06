@@ -3,6 +3,7 @@
  * at the moment that declaration describes.
  */
 import { markFaceupWithoutRez } from "../rez/active.js";
+import { trashAccessedCard } from "../access/accessTrash.js";
 import type { RunState } from "../types/run.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
@@ -171,7 +172,7 @@ export function virusCountersAvailable(
   return n;
 }
 
-function spendVirusCounters(
+export function spendVirusCounters(
   state: GameState,
   card: CardInstance,
   amount: number,
@@ -1263,12 +1264,14 @@ export function resolveDeclaration(
     const card = cardId ? state.cards[cardId] : undefined;
     const cost = Number(costText);
     if (source && card) {
-      spendVirusCounters(state, source, cost);
-      state.turn.khumaloUsedThisTurn = true;
-      // Khumalo: the Runner trashes the card they are accessing (CR 7.1.5).
-      trashCard(state, card.id, { by: "runner", cause: "access" });
-      if (state.run) state.run.breachStoleOrTrashed = true;
-      log(state, `${source.title} trashes ${card.title}.`);
+      // Freedom Khumalo: the Runner trashes the card they are accessing,
+      // through the one access-trash point (CR 7.1.5).
+      const done = trashAccessedCard(state, card.id, {
+        kind: "spend_virus_counters",
+        sourceId: source.id,
+        amount: cost,
+      });
+      if (!done.ok) log(state, `${done.error}`);
     }
     return "ok";
   }

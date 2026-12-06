@@ -15,6 +15,8 @@ import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 import { activeInPlayArea } from "../continuous/active.js";
+import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
+import { fx } from "../../effects/ir/fx.js";
 
 function noteAndCheckpointStored(
   state: GameState,
@@ -562,16 +564,32 @@ function noteFirstCorpCardTrashRecord(
 }
 
 /**
- * Audrey v2-class: whenever the Runner trashes a card they are accessing,
- * fire `onAccessTrash` on installed Runner cards (every trash, no gate).
- * Mâché-class: first access trash records MetPending for the next 10.3.1a
- * scanner pass (phase 3), after recording `lastAccessTrashCost`.
+ * The Runner has trashed the card they were accessing, by any means; the
+ * trash has resolved in full (`trashAccessedCard`, the one access-trash
+ * point, CR 7.1.5). Records the trash cost for abilities that read it, then
+ * the trigger conditions it meets (CR 9.3.2b):
+ * - "Whenever you trash a card you are accessing" (Audrey v2,
+ *   `onAccessTrash` on installed Runner cards), every time;
+ * - "The first time each turn you trash a card you are accessing" (Mâché,
+ *   `onFirstAccessTrashEachTurn`, marked by the 10.3.1a scanner; René
+ *   "Loup" Arcemont's gain and draw), only for the turn's first such
+ *   trash, whether or not the ability's card was there for it.
+ * `trashed: false` (Salsette Slums removes the card from the game instead
+ * of trashing it) records the cost and meets no trigger condition.
  */
-export function noteAccessTrash(state: GameState, trashCost?: number): void {
+export function noteAccessTrash(
+  state: GameState,
+  trashCost?: number,
+  options: { trashed?: boolean } = {},
+): void {
   if (trashCost !== undefined) {
     state.turn.lastAccessTrashCost = Math.max(0, trashCost);
   }
+  if (options.trashed === false) return;
+  const first = !state.turn.accessTrashedThisTurn;
+  state.turn.accessTrashedThisTurn = true;
   if (
+    first &&
     !state.turn.firstAccessTrashUsedThisTurn &&
     !state.turn.firstAccessTrashMetPending
   ) {
@@ -582,6 +600,29 @@ export function noteAccessTrash(state: GameState, trashCost?: number): void {
         break;
       }
     }
+  }
+  // René "Loup" Arcemont: "The first time each turn you trash a card you are
+  // accessing, gain 1 credit and draw 1 card." A conditional ability: it
+  // becomes pending here and resolves in the reaction window after the
+  // trash, Carnivore's cost and all (CR 9.3.2b, 9.6.2; ruling 1).
+  const idId = state.runner.identityId;
+  const gain = state.cards[idId]?.onAccessTrashGain;
+  if (
+    gain &&
+    (first || !gain.oncePerTurn) &&
+    !abilitiesSuppressed(state, idId)
+  ) {
+    noteInlineConditional(state, {
+      cardId: idId,
+      abilityKey: "on-first-access-trash-gain-draw",
+      controller: "runner",
+      mandatory: true,
+      effect: fx.seq(
+        fx.gainCredits("runner", gain.credits),
+        fx.draw("runner", gain.draw),
+      ),
+      logLine: `${state.cards[idId]!.title} becomes pending — the first trash of an accessed card this turn (CR ${CR.triggerCondition.number}).`,
+    });
   }
   const items: StoredConditionalMark[] = [];
   for (const id of [...state.runner.installed]) {
@@ -598,6 +639,9 @@ export function noteAccessTrash(state: GameState, trashCost?: number): void {
     });
   }
   noteAndCheckpointStored(state, items, "access.trash");
+  if ((state.turn.inlineConditionalPending ?? []).length > 0) {
+    checkpointAfterInstruction(state, "access.trash");
+  }
 }
 
 /**

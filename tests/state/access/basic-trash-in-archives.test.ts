@@ -1,8 +1,8 @@
 /**
  * FX-small: the Runner cannot trash or pay the trash cost of a card in the
- * Corp's discard pile (CR 7.1.5b). The access candidates, apply's
- * `trash_accessed`, and Neutralize All Threats' forced trash all ask one
- * check, `basicTrashRefusal`.
+ * Corp's discard pile (CR 7.1.5b). Every means of trashing the card being
+ * accessed, Neutralize All Threats' forced trash among them, asks one check,
+ * `accessTrashRefusal` (src/state/access/accessTrash.ts).
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {

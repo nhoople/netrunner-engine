@@ -61,7 +61,8 @@ import {
   armNestedBreachIfPending,
   beginBreachAccess,
 } from "../state/access/access.js";
-import { hostCorpCardFaceupOn, completeStealAgenda } from "./access.js";
+import { hostCorpCardFaceupOn } from "./access.js";
+import { completeStealAgenda } from "../state/access/accessCard.js";
 import { fireOnScore } from "../state/triggers/cardLifecycleHooks.js";
 import {
   evalEffect,
@@ -303,20 +304,6 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       }
     }
     return ok(state);
-  }
-
-  if (optionId === "must-trash:pay" || optionId === "must-trash:imp") {
-    const cardId = state.run?.accessingCardId;
-    if (!cardId) {
-      return fail("No card is being accessed.", [CR.trashing]);
-    }
-    return applyActionCore(state, {
-      type:
-        optionId === "must-trash:pay"
-          ? "trash_accessed"
-          : "access_trash_with_virus",
-      cardId,
-    });
   }
 
   if (
@@ -997,7 +984,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   if (state.pendingStealAgendaId) {
     const agendaId = state.pendingStealAgendaId;
     state.pendingStealAgendaId = null;
-    const resumed = completeStealAgenda(state, { cardId: agendaId });
+    const resumed = completeStealAgenda(state, agendaId);
     if (!resumed.ok) return resumed;
     if (
       state.pendingChoice ||

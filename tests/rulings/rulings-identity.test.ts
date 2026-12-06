@@ -284,7 +284,7 @@ describe("NBN: Reality Plus", () => {
   // Filed under area 8: after Reality Plus draws the Snare! being accessed
   // into HQ, the Runner is still offered `trash_accessed` on it. A card that
   // moves while being accessed ends the access (CR 7.1.7).
-  it.skip("NBN: Reality Plus: a Snare! drawn into HQ by the tag's draw ends the access, so the Runner cannot trash it (ruling 4; filed, area 8, CR 7.1.7: the access goes on after the card moves)", () => {
+  it("NBN: Reality Plus: a Snare! drawn into HQ by the tag's draw ends the access, so the Runner cannot trash it (ruling 4; filed, area 8, CR 7.1.7: the access goes on after the card moves)", () => {
     let s = runnerTurn(fresh());
     setIdentity(s, "corp", "nbn-reality-plus");
     for (let i = 1; i <= 4; i++) toHand(s, "runner", "sure-gamble", `g-${i}`);
@@ -786,7 +786,7 @@ describe('René "Loup" Arcemont: Party Animal', () => {
   // sit inline in the pay-trash-cost access path only, so Carnivore's trash
   // never triggers them. The ruling adds the order: Carnivore's cost and
   // trash resolve in full before Loup's ability resolves (CR 9.3.2b).
-  it.skip("René \"Loup\" Arcemont: the Runner trashes the 2 grip cards for Carnivore before Loup's draw, then gains 1 credit and draws 1 (ruling 1; filed, area 8, CR 9.3.2b: Carnivore's trash never triggers Loup)", () => {
+  it("René \"Loup\" Arcemont: the Runner trashes the 2 grip cards for Carnivore before Loup's draw, then gains 1 credit and draws 1 (ruling 1; filed, area 8, CR 9.3.2b: Carnivore's trash never triggers Loup)", () => {
     let s = runnerTurn(fresh(), 0);
     setIdentity(s, "runner", "rene-loup-arcemont-party-animal");
     installRunner(s, "carnivore", "carn-1");

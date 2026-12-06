@@ -2,6 +2,7 @@
  * Access-step conditionals. Notes queues for 10.3.1a (phase 3).
  */
 import { abilitiesSuppressed } from "../continuous/abilities.js";
+import { isInstalled } from "../uninstallAndPosition/uninstall.js";
 import type { GameState } from "../types/game.js";
 import type { StoredConditionalEffectKey } from "../types/pendingAbilities.js";
 
@@ -38,10 +39,10 @@ export function noteAccessedCardAbilities(state: GameState): void {
   const card = cardId ? state.cards[cardId] : undefined;
   if (!cardId || !card) return;
   if (abilitiesSuppressed(state, cardId)) return;
-  const installed =
-    card.zone.includes(":root") ||
-    card.zone.includes(":ice") ||
-    card.zone.startsWith("hosted:");
+  // "While installed" counts a card installed onto another card (an asset
+  // on Worlds Plaza), not one hosted without being installed (a card on
+  // Cupellation), CR 8.5.1a, 9.1.8a.
+  const installed = isInstalled(state, cardId);
   if (installed && card.onAccessWhileInstalled) {
     pushMark(state, {
       cardId,

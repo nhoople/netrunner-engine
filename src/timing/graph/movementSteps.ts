@@ -15,6 +15,7 @@ import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { noteRunnerClickLose } from "../../state/turnAndActions/clickHooks.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { endAccessOfMovedCard } from "../../state/access/accessCard.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import {
@@ -135,7 +136,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
       if (s.run?.resumeAccessAfterReencounter && s.run.accessingCardId) {
         s.run.resumeAccessAfterReencounter = false;
         log(s, `Resume access after forced encounter (Ganked!-class).`);
-        return "access.midAccess";
+        // Ganked! trashed itself, so its access is over (CR 7.1.7).
+        return endAccessOfMovedCard(s) ? "access.complete" : "access.midAccess";
       }
       return "run.passIcePaw";
     },

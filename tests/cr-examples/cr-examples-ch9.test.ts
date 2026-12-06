@@ -4523,27 +4523,26 @@ describe("CR examples, chapter 9", () => {
       return s;
     };
 
+    // The Runner chooses between the two ways to trash it, and may not
+    // pass (CR 7.1.5c): no choice of its own, just the mid-access actions.
     let withImp = start();
     withImp = must(withImp, { type: "access_card", cardId: "mvt-1" });
-    expect(withImp.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "must-trash:pay",
-      "must-trash:imp",
+    expect(withImp.pendingChoice).toBeNull();
+    expect(legalActions(withImp)).toEqual([
+      { type: "trash_accessed", cardId: "mvt-1" },
+      { type: "access_trash_with_virus", cardId: "mvt-1" },
     ]);
     withImp = must(withImp, {
-      type: "choose_option",
-      optionId: "must-trash:imp",
+      type: "access_trash_with_virus",
+      cardId: "mvt-1",
     });
     expect(withImp.corp.discardPile).toContain("mvt-1");
     expect(withImp.cards["imp-1"]?.virusCounters).toBe(0);
     expect(withImp.runner.credits).toBe(4);
-    expect(withImp.log.join("\n")).toContain(CR.mustAnyMeans.number);
 
     let withPay = start();
     withPay = must(withPay, { type: "access_card", cardId: "mvt-1" });
-    withPay = must(withPay, {
-      type: "choose_option",
-      optionId: "must-trash:pay",
-    });
+    withPay = must(withPay, { type: "trash_accessed", cardId: "mvt-1" });
     expect(withPay.corp.discardPile).toContain("mvt-1");
     expect(withPay.cards["imp-1"]?.virusCounters).toBe(1);
   });

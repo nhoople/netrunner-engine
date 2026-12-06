@@ -176,7 +176,7 @@ export function emptyTurnBookkeeping(
     hqBreachesThisTurn: 0,
     serversRunThisTurn: [],
     zahyaRunEndUsed: false,
-    reneAccessTrashUsed: false,
+    accessTrashedThisTurn: false,
     firstCorpCardTrashUsedThisTurn: false,
     firstCorpCardTrashMetPending: false,
     firstInstalledCorpCardTrashUsedThisTurn: false,

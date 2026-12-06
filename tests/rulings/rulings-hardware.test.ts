@@ -148,7 +148,7 @@ function useCarnivore(s: GameState): GameState {
 describe("Carnivore", () => {
   // Filed with René "Loup" Arcemont ruling 1 (area 8, sweep S1a): the
   // trash from Carnivore never triggers Loup.
-  it.skip("Carnivore: its ability resolves in full, grip cards and accessed card trashed, before René \"Loup\" Arcemont's draw (ruling 1; filed, area 8, CR 9.3.2b: Carnivore's trash never triggers Loup)", () => {
+  it("Carnivore: its ability resolves in full, grip cards and accessed card trashed, before René \"Loup\" Arcemont's draw (ruling 1; filed, area 8, CR 9.3.2b: Carnivore's trash never triggers Loup)", () => {
     let s = runnerTurn(fresh(), 0);
     setIdentity(s, "runner", "rene-loup-arcemont-party-animal");
     for (const id of s.runner.deck) delete s.cards[id];
@@ -187,7 +187,7 @@ describe("Carnivore", () => {
   });
 
   // Filed with Ansel 1.0 ruling 3 (area 8, CR 1.2.2).
-  it.skip("Carnivore: after Ansel 1.0's last subroutine resolves, it cannot trash accessed cards either (ruling 4; filed, area 8, CR 1.2.2: Carnivore's trash is still offered)", () => {
+  it("Carnivore: after Ansel 1.0's last subroutine resolves, it cannot trash accessed cards either (ruling 4; filed, area 8, CR 1.2.2: Carnivore's trash is still offered)", () => {
     let s = runnerTurn(fresh(), 10);
     s.servers.hq.ice = [];
     installIce(s, "ansel-1-0", "ansel-1", "hq");
@@ -201,15 +201,19 @@ describe("Carnivore", () => {
     s = must(s, { type: "break_bioroid_subroutine", subIndex: 0 });
     s = drive(s, (x) => optionIds(x).includes("choose-cards-done"));
     s = pick(s, "choose-cards-done");
-    s = drive(s, (x) =>
-      legalActions(x).some(
-        (a) => a.type === "access_card" && a.cardId === "pad-1",
-      ),
+    // HQ's one card is accessed at random (CR 7.3.4a).
+    s = drive(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    s = must(
+      s,
+      legalActions(s).find((a) => a.type === "access_card")!,
     );
-    s = must(s, { type: "access_card", cardId: "pad-1" });
     expect(legalActions(s).map((a) => a.type)).not.toContain(
       "access_trash_from_grip",
     );
+    // The access passes on and the run ends: PAD Campaign stays in HQ and
+    // no grip card was trashed.
+    expect(s.corp.hand).toContain("pad-1");
+    expect(s.runner.hand).toHaveLength(2);
   });
 });
 

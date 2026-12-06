@@ -163,7 +163,10 @@ import {
   resolveGeistAfterTrashCost,
   usePaidAbility,
 } from "./paidAbility.js";
-import { advanceFromMidAccess } from "./access.js";
+import {
+  advanceFromMidAccess,
+  atAccessStep,
+} from "../state/access/accessCard.js";
 import { discardPhase, drawN, passWindow } from "./phase.js";
 import {
   actionAllowedHere,
@@ -959,11 +962,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (!paid.ok) return paid;
       if (next.pendingDamage) return ok(next);
       resumeAfterDamage(next);
-      if (
-        next.run?.accessingCardId &&
-        (next.timingKey === "access.cardAccessed" ||
-          next.timingKey === "access.midAccess")
-      ) {
+      if (next.run && atAccessStep(next)) {
         autoWalk(next);
         return advanceFromMidAccess(next);
       }
@@ -1008,11 +1007,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
     if (next.pendingDamage) return ok(next);
     resumeAfterDamage(next);
     // Resume nested access-a-card walk after onAccess damage interrupt.
-    if (
-      next.run?.accessingCardId &&
-      (next.timingKey === "access.cardAccessed" ||
-        next.timingKey === "access.midAccess")
-    ) {
+    if (next.run && atAccessStep(next)) {
       autoWalk(next);
       return advanceFromMidAccess(next);
     }
@@ -1871,12 +1866,9 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
     // goes on to that breach.
     if (!leavePausedStep(state)) return ok(state);
   }
-  if (
-    run.accessingCardId &&
-    (state.timingKey === "access.midAccess" ||
-      state.timingKey === "access.cardAccessed" ||
-      state.timingKey === "access.stealAgenda")
-  ) {
+  // Inside an access, the walk resumes at the access procedure, which ends
+  // the access when the card was trashed or moved meanwhile (CR 7.1.7).
+  if (atAccessStep(state)) {
     autoWalk(state);
     return advanceFromMidAccess(state);
   }
