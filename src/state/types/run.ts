@@ -361,10 +361,16 @@ export interface RunState {
   pendingNestedBreach?: {
     server: ServerId;
     cannotAccessRoot?: boolean;
-    resumeIceId: string;
+    /** The ice whose encounter resumes after the breach (Shiro, Kitsune). */
+    resumeIceId?: string;
     /** Kitsune: the first card accessed must be this one. */
     firstAccessCardId?: string;
   };
+  /**
+   * A breach an ability started outside an encounter (Hades Shard, Raymond
+   * Flint) returns the run to this timing step when it completes (CR 7.3.1).
+   */
+  resumeTimingKeyAfterBreach?: string;
   /** True while a mid-encounter nested breach (Shiro-class) is in progress. */
   nestedBreachFromEncounter?: boolean;
   /** Attacked server to restore after a nested mid-encounter breach. */
@@ -456,6 +462,14 @@ export interface RunState {
    * remainder of the run.
    */
   breachAccessReduction?: number;
+  /**
+   * Counter Surveillance: "access that many cards in and/or in the root of
+   * the attacked server" — a fixed total the breach's procedure reads
+   * instead of its own limits; the server is not breached (CR 7.1.10).
+   */
+  accessTotal?: number;
+  /** Accesses left of the breach's fixed total, when it has one. */
+  accessTotalLeft?: number;
   /** Signal Jamming: cards cannot be installed until the run ends. */
   forbidInstallsUntilRunEnd?: boolean;
   /** The Turning Wheel: named central for +1 access this run. */
@@ -469,8 +483,14 @@ export interface RunState {
    * (Jesminder Sareen's "the first time each run", CR 9.9.5a).
    */
   runnerWouldTakeTagsThisRun?: boolean;
-  /** Dedicated Neural Net: Corp chooses which HQ cards are accessed. */
-  tlmCorpChoosesHqAccess?: boolean;
+  /**
+   * Dedicated Neural Net won its psi game: whenever the Runner chooses to
+   * access a card from the Corp's hand this run, the Corp chooses which
+   * (CR 7.3.4b).
+   */
+  corpChoosesHqAccess?: boolean;
+  /** The card the Corp chose for the Runner's HQ access, until it is taken. */
+  corpChosenHqCardId?: string;
   /** Ansel: Runner cannot steal or trash Corp cards this run. */
   cannotStealOrTrash?: boolean;
   /** Pinhole Threading: an accessed agenda cannot be stolen or trashed this run. */
@@ -701,6 +721,15 @@ export interface RunState {
   skipBreachFromRunStart?: boolean;
   /** Security Testing is waiting to be ordered with another breach replacement (CR 9.9.11a). */
   deferBreachReplacement?: boolean;
+  /**
+   * An "if successful, instead of breaching" choice (Account Siphon) whose
+   * ability resolved in the success window: the Runner decides at the time
+   * the breach would begin (CR 6.7.4c). The id of the card whose ability
+   * offers it.
+   */
+  breachInsteadDecisionFrom?: string;
+  /** The breach would begin now: the decision above is made (CR 6.7.4c). */
+  breachInsteadDecidingNow?: boolean;
   /** Immolation Script: once this run may trash rezzed copy instead of accessing Archives ice. */
   immolationScriptAccessReplace?: boolean;
   /** Pending Archives access card awaiting Immolation Script choice. */

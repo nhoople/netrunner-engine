@@ -21,6 +21,7 @@ import { accessLimitEndsBreach } from "../state/access/access.js";
 import {
   HQ_RANDOM_CANDIDATE,
   drawHqCandidate,
+  eligibleForRandomAccess,
   isStillCandidate,
   noteCandidateAdded,
 } from "../state/access/candidateZones.js";
@@ -83,10 +84,45 @@ export function applyAccessAction(
         // from the cards in HQ at this moment, and treat it as the card the
         // Runner chose (CR 7.3.4a). The log does not name it.
         const at = next.run.accessCandidates.indexOf(HQ_RANDOM_CANDIDATE);
-        const drawn =
-          at >= 0 && isStillCandidate(next, HQ_RANDOM_CANDIDATE)
-            ? drawHqCandidate(next)
-            : null;
+        const offered = at >= 0 && isStillCandidate(next, HQ_RANDOM_CANDIDATE);
+        // Dedicated Neural Net: the Corp chooses the card instead of a random
+        // draw, and the Runner is treated as having chosen it (CR 7.3.4b).
+        const corpPicks = next.run.corpChoosesHqAccess === true;
+        const chosen = next.run.corpChosenHqCardId;
+        next.run.corpChosenHqCardId = undefined;
+        if (offered && corpPicks && chosen === undefined) {
+          const pool = eligibleForRandomAccess(next, next.corp.hand);
+          if (pool.length > 1) {
+            openPendingChoose(next, {
+              sourceId: next.corp.identityId,
+              chooser: "corp",
+              options: pool.map((id) => ({
+                id: `corp-hq-access:${id}`,
+                label: `The Runner accesses ${next.cards[id]!.title}`,
+                effect: {
+                  op: "do" as const,
+                  action: {
+                    kind: "corp_choose_hq_access" as const,
+                    cardId: id,
+                  },
+                },
+              })),
+              logLine: `The Corp chooses which card the Runner accesses from HQ (CR ${CR.corpChoosesHqAccess.number}).`,
+              // Which and how many cards HQ offers is the Corp's to see
+              // (CR 10.2.2a).
+              optionCountHidden: true,
+            });
+            return ok(next);
+          }
+        }
+        const drawn = !offered
+          ? null
+          : corpPicks
+            ? chosen !== undefined &&
+              eligibleForRandomAccess(next, next.corp.hand).includes(chosen)
+              ? chosen
+              : (eligibleForRandomAccess(next, next.corp.hand)[0] ?? null)
+            : drawHqCandidate(next);
         if (!drawn) {
           return fail("No random card from HQ to access.", [
             CR.hqRandomCandidate,
@@ -96,7 +132,11 @@ export function applyAccessAction(
         noteCandidateAdded(next, drawn);
         log(
           next,
-          `The Runner accesses a random card from HQ (CR ${CR.hqRandomCandidate.number}).`,
+          corpPicks
+            ? chosen !== undefined
+              ? `The Runner accesses the card the Corp chose from HQ (CR ${CR.corpChoosesHqAccess.number}).`
+              : `The Runner accesses the only card the Corp could choose from HQ (CR ${CR.corpChoosesHqAccess.number}).`
+            : `The Runner accesses a random card from HQ (CR ${CR.hqRandomCandidate.number}).`,
         );
         const accessed = applyAccessAction(next, {
           type: "access_card",

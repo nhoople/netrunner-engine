@@ -48,7 +48,7 @@
       "meat_damage"
     ],
     "firstSuccessfulHqRunEachTurnPsiCorpChoosesAccess": [
-      "gain_credits",
+      "corp_choose_hq_access",
       "play_psi_game"
     ],
     "flipIdentityOnSuccessfulCentralRun": [
@@ -4455,13 +4455,13 @@
         {
           "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve",
           "kinds": [
-            "gain_credits",
+            "corp_choose_hq_access",
             "play_psi_game"
           ]
         }
       ],
       "kinds": [
-        "gain_credits",
+        "corp_choose_hq_access",
         "play_psi_game"
       ]
     },
@@ -17995,6 +17995,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/hostingAndTrash/host.ts#rootServerOf",
+          "kinds": []
+        },
+        {
           "site": "src/state/hostingAndTrash/host.ts#withCorpCardsInstalledOnThem.add",
           "kinds": []
         },
@@ -20975,6 +20979,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/triggers/resolveKinds.ts#offerDeepDivePick",
+          "kinds": []
+        },
+        {
           "site": "src/effects/turnAndActions/breakAndPlayHooks.ts#fireAfterBreakSubroutineHooks",
           "kinds": []
         },
@@ -21360,6 +21368,10 @@
         },
         {
           "site": "src/legality/query.ts#gateAction",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/access.ts#breachServerNow",
           "kinds": []
         },
         {

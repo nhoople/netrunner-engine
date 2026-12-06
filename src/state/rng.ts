@@ -9,6 +9,7 @@
  */
 
 import type { GameState } from "./types/game.js";
+import { becomeNewObjects } from "./zones.js";
 
 /** Stream position used when a state was never seeded. */
 export const DEFAULT_RNG_SEED = 0x9e3779b9;
@@ -45,7 +46,10 @@ export function randomInt(state: GameState, bound: number): number {
   return Math.floor(random(state) * bound);
 }
 
-/** Shuffle `arr` in place (Fisher–Yates). R&D's shuffles are counted. */
+/**
+ * Shuffle `arr` in place (Fisher–Yates). R&D's shuffles are counted, and a
+ * shuffled deck's cards are new objects (CR 1.12.3).
+ */
 export function shuffleInPlace<T>(state: GameState, arr: T[]): void {
   if ((arr as unknown) === state.corp.deck) {
     state.rdShuffles = (state.rdShuffles ?? 0) + 1;
@@ -55,6 +59,12 @@ export function shuffleInPlace<T>(state: GameState, arr: T[]): void {
     const tmp = arr[i]!;
     arr[i] = arr[j]!;
     arr[j] = tmp;
+  }
+  if (
+    (arr as unknown) === state.corp.deck ||
+    (arr as unknown) === state.runner.deck
+  ) {
+    becomeNewObjects(state, arr as unknown as string[]);
   }
 }
 

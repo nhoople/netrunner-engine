@@ -17,10 +17,12 @@ import {
 } from "../state/run/jackOutCosts.js";
 import {
   afterBasicAction,
+  autoWalk,
   enterStep,
   getStep,
   resolveStep,
 } from "../timing/machine.js";
+import { newBreachShell } from "../state/run/run.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
@@ -115,6 +117,47 @@ export function advanceRunUntilStop(state: GameState): ApplyResult {
     ]);
   }
   return fail("Run walk exceeded step budget.", [CR.runnerBasicRun]);
+}
+
+/**
+ * An ability told the Runner to breach a server with no run in progress
+ * (Raymond Flint, Cataloguer): after a paid ability or a choice resolves,
+ * the breach happens, once nothing waits on a player (CR 7.3.1). Returns
+ * null when no such breach is pending, or a run or choice is open.
+ */
+export function startPendingStandaloneBreach(
+  state: GameState,
+): ApplyResult | null {
+  const pending = state.pendingStandaloneBreach;
+  if (!pending || state.run) return null;
+  if (
+    state.pendingChoice ||
+    state.pendingDamage ||
+    state.pendingTags ||
+    state.pendingTrashProgram ||
+    state.pendingSabotage ||
+    state.trace ||
+    state.psi
+  ) {
+    return null;
+  }
+  state.pendingStandaloneBreach = null;
+  const sid = pending.serverId;
+  if (!state.servers[sid]) {
+    return fail(`Unknown server for standalone breach: ${sid}`, [CR.breach]);
+  }
+  log(state, `Standalone breach of ${sid} begins (CR ${CR.breach.number}).`);
+  state.run = newBreachShell(sid, {
+    runSourceId: pending.sourceId,
+    ...(pending.cannotAccessRoot ? { cannotAccessRoot: true } : {}),
+  });
+  // The breach's first step builds its candidates (`beginBreachAccess`).
+  enterStep(state, "breach.begin");
+  autoWalk(state);
+  const cont = advanceRunUntilStop(state);
+  if (!cont.ok) return cont;
+  finishRunReturnToAction(cont.state);
+  return cont;
 }
 
 export function finishRunReturnToAction(state: GameState): void {

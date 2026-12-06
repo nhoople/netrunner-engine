@@ -210,12 +210,16 @@ export function moveCard(
   }
   const from = objectZoneOf(state, fromZone);
   card.zone = to;
-  if (from !== objectZoneOf(state, to)) newObject(state, card);
   // A card put back where it was has not moved (CR 8.3.1a): no event.
   const stayed =
     fromZone === to &&
     indexBefore >= 0 &&
     cardsInZone(state, to).indexOf(cardId) === indexBefore;
+  // A card that moves to a hidden location becomes a new object even in the
+  // same zone, such as a card rearranged within a deck (CR 1.12.3).
+  if (from !== objectZoneOf(state, to) || (!stayed && isDeckZone(to))) {
+    newObject(state, card);
+  }
   if (!stayed) {
     recordEvent(state, { kind: "move_card", card: cardId, from: fromZone, to });
   }
@@ -239,6 +243,25 @@ export function objectZoneOf(state: GameState, zone: ZoneId): string {
     at = host.zone;
   }
   return isPlayAreaZone(at) ? "play-area" : at;
+}
+
+/** A deck: R&D or the stack, where every card is hidden (CR 4.1.7a). */
+function isDeckZone(zone: ZoneId): boolean {
+  return zone === "corp:rd" || zone === "runner:stack";
+}
+
+/**
+ * The cards in `ids` moved within their hidden zone, as a shuffle moves
+ * every card of a deck: each is a new object (CR 1.12.3).
+ */
+export function becomeNewObjects(
+  state: GameState,
+  ids: readonly string[],
+): void {
+  for (const id of ids) {
+    const card = state.cards[id];
+    if (card) newObject(state, card);
+  }
 }
 
 /** The card is a new object in its zone (CR 1.12.1). */

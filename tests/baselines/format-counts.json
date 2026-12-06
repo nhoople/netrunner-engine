@@ -330,6 +330,17 @@
         "cardDefFlags": 602
       },
       "reason": "Area 8a: trash_accessed_card, the instruction Credit Crash's trash resolves inside the Corp's prevention payment (an unless whose instruction trashes the card being accessed through the one access-trash point, CR 7.1.5, 1.19.1). The engine builds it; no card JSON uses it."
+    },
+    {
+      "date": "2026-12-06",
+      "engine": "v1.148.31",
+      "cards": "v1.148.5",
+      "counts": {
+        "knownPrimitiveKinds": 1454,
+        "oneCardKinds": 750,
+        "cardDefFlags": 602
+      },
+      "reason": "Area 8b: +3 engine-built follow-ups, -1 removed. corp_choose_hq_access is Dedicated Neural Net's Corp choice of the HQ card on a psi win (CR 7.3.4b); access_set_aside_pick and shuffle_set_aside_into_rd are Deep Dive's pick and its shuffle back, built during its open choice (one optional click, ruling 1). begin_replace_breach_hq_hand_only is gone: Raymond Flint's breach is a normal HQ breach (CR 7.3.4a). No card JSON uses the new kinds."
     }
   ]
 }

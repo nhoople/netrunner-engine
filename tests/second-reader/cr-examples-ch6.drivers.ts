@@ -119,8 +119,13 @@ function siphonIntoAsh(r: Report) {
     s,
     (x) => Boolean(x.trace) || !x.run || offered(x, "access_card").length > 0,
   );
-  // Asked to choose before any trace has opened.
-  const askedFirst = Boolean(s.pendingChoice) && !s.trace;
+  // Asked to choose before any trace has opened or resolved (a trace with
+  // nothing to spend resolves without stopping; once it has succeeded, only
+  // Ash can be accessed).
+  const askedFirst =
+    Boolean(s.pendingChoice) &&
+    !s.trace &&
+    !(s.run?.accessOnlyCardIds ?? []).includes(ash);
   debug("first stop:", s.timingKey, Boolean(s.trace), ash);
   return { s, askedFirst };
 }

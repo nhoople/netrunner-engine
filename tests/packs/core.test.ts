@@ -252,6 +252,8 @@ describe("core", () => {
           cannotJackOut: false,
           encounter: null,
           accessingCardId: null,
+          // The breach would begin now (CR 6.7.4c).
+          breachInsteadDecidingNow: true,
         };
         const offer = evalEffect(
           { state: s, sourceId: "siphon" },

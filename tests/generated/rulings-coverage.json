@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 227,
-    "filed": 42,
+    "tested": 228,
+    "filed": 41,
     "unreachable": 6,
     "uncited": 0
   },
@@ -20,8 +20,8 @@
     {
       "type": "event",
       "rulings": 44,
-      "tested": 37,
-      "filed": 7,
+      "tested": 38,
+      "filed": 6,
       "uncited": 0
     },
     {
@@ -263,7 +263,7 @@
       "rulings-upgrade.test.ts › Crisium Grid: with Crisium Grid in Archives, a Sneakdoor Beta run stays on Archives, is not successful, and breaches Archives (ruling 5; CR 6.9.5a)"
     ],
     "deep-dive#1": [
-      "rulings-event.test.ts › Deep Dive: the Runner gets one chance to spend a click for 1 more access, whatever clicks remain (ruling 1; filed, area 8, CR 1.2.1: every remaining click is spent for more accesses)"
+      "rulings-event.test.ts › Deep Dive: the Runner gets one chance to spend a click for 1 more access, whatever clicks remain (ruling 1; CR 1.2.1)"
     ],
     "district-99#1": [
       "rulings-resource.test.ts › District 99: a program trashed from the grip by net damage is the first program trashed that turn, so it may gain a power counter (ruling 1)"
@@ -909,7 +909,6 @@
     "conduit#1",
     "conduit#2",
     "cookbook#1",
-    "deep-dive#1",
     "diviner#1",
     "diviner#2",
     "diviner#3",

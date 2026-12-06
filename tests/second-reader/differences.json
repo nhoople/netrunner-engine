@@ -302,21 +302,6 @@
   },
   {
     "batch": "cr-examples-ch6",
-    "case": "6.7.4c.ex1#a",
-    "observations": [
-      {
-        "key": "trace::decided(Account Siphon)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.7.4c",
-    "note": "The choice between breaching and Account Siphon's effect is made when the breach would begin, after Ash's trace. The engine asks for it when the run is declared successful, before the trace. Moved from area 14: run-event breach replacements still open at the success step (findings row on 6.7.4c); needs an engine release.",
-    "area": "cut B"
-  },
-  {
-    "batch": "cr-examples-ch6",
     "case": "6.8.2c.ex1",
     "observations": [
       {
@@ -344,33 +329,6 @@
     "rule": "6.8.2c",
     "note": "A reaction window open when the run is ended is completed normally, so Formicary can still be rezzed and moved. The engine models Formicary as a paid ability and never offers it once the run has ended. Moved from area 14: Formicary's paid ability becomes a conditional ability in the card data (cut B).",
     "area": "cut B"
-  },
-  {
-    "batch": "cr-examples-ch7",
-    "case": "7.3.6.ex1",
-    "observations": [
-      {
-        "key": "run-over::runner.credits",
-        "expected": 8,
-        "engine": 5
-      },
-      {
-        "key": "run-over::accessed",
-        "expected": [
-          "PAD Campaign",
-          "Enigma",
-          "Ice Wall"
-        ],
-        "engine": [
-          "PAD Campaign",
-          "Enigma"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.3.1",
-    "note": "Hades Shard's [trash] is now open in every paid ability window (PF-S3c), so it is used and Hedge Fund leaves the game. breach_archives then turns the run into a run on Archives instead of breaching Archives now, so the run's own breach of its server never happens.",
-    "area": "area 8"
   },
   {
     "batch": "cr-examples-ch7",
@@ -450,38 +408,6 @@
     "verdict": "engine-wrong",
     "rule": "6.9.5b",
     "note": "With Flagship hosted on Cupellation its restriction ends and 2 cards from HQ become candidates. Under Flagship the engine skips the breach. Otoroshi's own access never happens either: the engine only makes the card a candidate (the root of zahya-sadeghi-versatile-smuggler#2), which an earlier reading of the engine's log had counted as an access. Moved from area 14: Otoroshi's preset access and the breach under Flagship are access code.",
-    "area": "area 8"
-  },
-  {
-    "batch": "cr-examples-ch7",
-    "case": "7.4.7a.ex2",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund",
-          "Offworld Office",
-          "PAD Campaign",
-          "Ice Wall",
-          "Strongbox"
-        ],
-        "engine": [
-          "Hedge Fund",
-          "Offworld Office",
-          "Ice Wall",
-          "Enigma",
-          "Strongbox"
-        ]
-      },
-      {
-        "key": "::zone(PAD Campaign)",
-        "expected": "rd",
-        "engine": "archives"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.10",
-    "note": "Strongbox's click is now charged (PF-S3b), but Seidr Laboratories still does not put PAD Campaign on top of R&D, so the Runner accesses Enigma instead of PAD Campaign. (The random access limit part, CR 7.3.5, was fixed by FX-access.)",
     "area": "area 8"
   },
   {
@@ -1272,31 +1198,6 @@
     "rule": "6.8.5",
     "note": "'Whenever a successful run on R&D ends' is met at step 6.9.6d, after the breach. The card model triggers it when the run is declared successful, so the counter goes on before the breach and Cyberdex Virus Suite's purge removes it: 0 at the end of the run where the ruling has 1. Moved from area 14: Conduit's trigger moves to the run's end in the card data (cut B).",
     "area": "cut B"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "deep-dive#1",
-    "observations": [
-      {
-        "key": "dive::runner.clicks",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "third::legal(third)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "third::runner.clicks",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "note": "Deep Dive gives one optional chance to spend a click for one more access (printed text and ruling). resolve_deep_dive (src/effects/triggers/resolveKinds.ts) spends every remaining click without asking, 2 clicks for 2 more accesses here, and picks the set-aside cards itself.",
-    "area": "area 8"
   },
   {
     "batch": "rulings-sample-2",

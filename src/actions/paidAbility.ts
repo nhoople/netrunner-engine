@@ -47,7 +47,10 @@ import {
   returnSetAsideVirusCounters,
 } from "../state/keywordsAndCredits/costs.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
-import { beginBreachAccess } from "../state/access/access.js";
+import {
+  armNestedBreachIfPending,
+  beginBreachAccess,
+} from "../state/access/access.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import {
@@ -93,6 +96,7 @@ import {
   advanceRunUntilStop,
   finishRunReturnToAction,
   startPendingRun,
+  startPendingStandaloneBreach,
   startRun,
 } from "./run.js";
 import {
@@ -1169,21 +1173,12 @@ export function usePaidAbility(
     if (hardwareUse) return hardwareUse;
   }
 
-  if (state.pendingStandaloneBreach) {
-    const pending = state.pendingStandaloneBreach;
-    state.pendingStandaloneBreach = null;
-    const sid = pending.serverId;
-    if (!state.servers[sid]) {
-      return fail(`Unknown server for standalone breach: ${sid}`, [CR.breach]);
-    }
-    log(state, `Standalone breach of ${sid} begins (CR ${CR.breach.number}).`);
-    state.run = newBreachShell(sid, {
-      runSourceId: pending.sourceId,
-      ...(pending.cannotAccessRoot ? { cannotAccessRoot: true } : {}),
-    });
+  const standalone = startPendingStandaloneBreach(state);
+  if (standalone) return standalone;
+
+  // Hades Shard: a breach during the run, then the run goes on (CR 7.3.1).
+  if (armNestedBreachIfPending(state)) {
     enterStep(state, "breach.begin");
-    beginBreachAccess(state);
-    if (state.pendingChoice) return ok(state);
     autoWalk(state);
     const cont = advanceRunUntilStop(state);
     if (!cont.ok) return cont;

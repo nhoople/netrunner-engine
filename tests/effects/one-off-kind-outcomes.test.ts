@@ -41,7 +41,13 @@ import type { ZoneId } from "../../src/state/types/shared.js";
 import { identityZone, installRoot } from "../rulings/rulings-helpers.js";
 import { eventsOf } from "../helpers/events.js";
 import { runState } from "../state/run/run-state.js";
-import { declineExposeRezOffer, newRemote, putCard } from "../helpers/setup.js";
+import {
+  declineExposeRezOffer,
+  newRemote,
+  playToRunnerAction,
+  putCard,
+  startRunAt,
+} from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -2611,10 +2617,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hades-shard", "hs-1", "runner:installed");
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
     runKind(s, "hs-1", "breach_archives");
-    expect(s.run!.attackedServerId).toBe("archives");
-    expect(s.run!.cannotAccessRoot).toBe(true);
-    // Breaching Archives does not change the attacked server (CR 6.1.2,
-    // 7.3.1), so no set_attacked_server is recorded.
+    // The Archives breach waits for the run's next step; the attacked
+    // server stays HQ (CR 6.1.2, 7.3.1) and no root is accessible.
+    expect(s.run!.attackedServerId).toBe("hq");
+    expect(s.run!.pendingNestedBreach).toEqual({
+      server: "archives",
+      cannotAccessRoot: true,
+    });
     expect(eventsOf(s)).toEqual([]);
   });
 
@@ -6566,18 +6575,93 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.runner.hand).toEqual([]);
   });
 
-  it("Deep Dive: sets aside top of R&D, accesses with clicks, then shuffles remainder back", () => {
+  it("Dedicated Neural Net: on a psi win the Corp chooses the HQ cards the Runner accesses this run, then names the card at the draw (CR 7.3.4b)", () => {
+    const start = createInitialState();
+    start.cards["runner-program-1"]!.rezzed = false;
+    const s = startRunAt(playToRunnerAction(start), "hq", "breach", null);
+    const before = snapshot(s);
+    coversKind("corp_choose_hq_access");
+    runKind(s, s.corp.identityId, "corp_choose_hq_access");
+    expectStateDelta(before, s, { "run.corpChoosesHqAccess": { to: true } });
+    const chosen = snapshot(s);
+    runKind(s, s.corp.identityId, "corp_choose_hq_access", {
+      cardId: "corp-agenda-1",
+    });
+    expectStateDelta(chosen, s, {
+      "run.corpChosenHqCardId": { to: "corp-agenda-1" },
+    });
+  });
+
+  /** Deep Dive's 4 set aside from R&D, Hostile Takeover second, no clicks. */
+  function deepDive(clicks: number): { s: GameState; rest: string[] } {
     const s = createInitialState();
-    put(s, "deep-dive", "dd-1", "runner:play-area");
-    for (let i = 0; i < 5; i++) put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-    put(s, "hostile-takeover", "ht-1", "corp:rd");
-    s.corp.deck = ["ht-1", "rd-0", "rd-1", "rd-2", "rd-3", "rd-4"];
-    s.runner.clicks = 0;
+    putCard(s, "deep-dive", "runner:heap", { id: "dd-1" });
+    for (let i = 0; i < 5; i++) {
+      putCard(s, "hedge-fund", "corp:rd", { id: `rd-${i}` });
+    }
+    putCard(s, "hostile-takeover", "corp:rd", { id: "ht-1" });
+    s.cards["runner-program-1"]!.rezzed = false;
+    const rest = s.corp.deck.filter((id) => !/^(rd-\d|ht-1)$/.test(id));
+    s.corp.deck = ["rd-0", "ht-1", "rd-1", "rd-2", "rd-3", "rd-4", ...rest];
+    s.runner.clicks = clicks;
     runKind(s, "dd-1", "resolve_deep_dive", { setAside: 4, initialAccess: 1 });
-    expect(s.runner.scoreArea).toContain("ht-1");
-    expect(s.corp.deck).toHaveLength(5);
+    return { s, rest };
+  }
+
+  it("Deep Dive: sets aside top of R&D, the Runner picks the card to access, then shuffles the rest back", () => {
+    const { s, rest } = deepDive(0);
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "deep-dive-access:rd-0",
+      "deep-dive-access:ht-1",
+      "deep-dive-access:rd-1",
+      "deep-dive-access:rd-2",
+    ]);
+    const before = snapshot(s);
+    coversKind("access_set_aside_pick");
+    runKind(s, "dd-1", "access_set_aside_pick", { cardId: "ht-1" });
+    expectStateDelta(before, s, {
+      "runner.scoreArea": { to: ["ht-1"] },
+      "corp.corpSetAside": { to: [] },
+    });
+    expect(s.corp.deck).toHaveLength(5 + rest.length);
     expect(s.corp.deck).not.toContain("ht-1");
-    expect(s.corp.corpSetAside ?? []).toEqual([]);
+  });
+
+  it("Deep Dive: with a click left the Runner may spend 1 for one more pick, or shuffle the rest back", () => {
+    const { s } = deepDive(2);
+    const after = applyAction(s, {
+      type: "choose_option",
+      optionId: "deep-dive-access:rd-0",
+    });
+    if (!after.ok) throw new Error(after.error);
+    expect(after.state.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "deep-dive-spend-click",
+      "deep-dive-done",
+    ]);
+    const spend = structuredClone(after.state);
+    spend.pendingChoice = null;
+    const beforeSpend = snapshot(spend);
+    coversKind("access_set_aside_pick");
+    runKind(spend, "dd-1", "access_set_aside_pick", {
+      second: true,
+      accessedCardId: "rd-0",
+    });
+    expectStateDelta(beforeSpend, spend, { "runner.clicks": -1 });
+    // The second pick is "another 1 of those cards", with no further click.
+    const secondPick = (spend as GameState).pendingChoice;
+    expect(secondPick?.options.map((o) => o.id)).toEqual([
+      "deep-dive-access:ht-1",
+      "deep-dive-access:rd-1",
+      "deep-dive-access:rd-2",
+    ]);
+
+    const done = structuredClone(after.state);
+    done.pendingChoice = null;
+    const beforeDone = snapshot(done);
+    coversKind("shuffle_set_aside_into_rd");
+    runKind(done, "dd-1", "shuffle_set_aside_into_rd");
+    expectStateDelta(beforeDone, done, { "corp.corpSetAside": { to: [] } });
+    expect(done.runner.clicks).toBe(2);
   });
 
   it("Marathon: on successful end gains click and returns to grip (the run restriction is its own instruction)", () => {

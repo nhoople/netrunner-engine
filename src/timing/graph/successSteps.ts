@@ -23,6 +23,7 @@ import type { ServerId } from "../../state/types/servers.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import { serversMatchingSpec } from "../../state/run/runStart.js";
 import { CR } from "../labels.js";
+import { evalEffect } from "../../effects/eval.js";
 import { noteValSuccessfulRunTrigger } from "../../effects/triggers/firstTimeEachTurnTriggers.js";
 import { run } from "./stepHelpers.js";
 import type { TimingStepDef } from "../graph.js";
@@ -53,6 +54,10 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
       // come back here to open it before the breach.
       if (s.run?.deferBreachReplacement && !s.pendingChoice)
         return "run.success";
+      // Account Siphon's choice waits for the time the breach would begin
+      // (CR 6.7.4c): come back here to open it.
+      if (s.run?.breachInsteadDecisionFrom && !s.pendingChoice)
+        return "run.success";
       if (s.run?.skipBreach) return "run.closePriorityWindows";
       return "run.breachLink";
     },
@@ -75,6 +80,9 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             else openBreachReplacementChoice(s);
             // Nothing left to choose between: do not come back again.
             s.run.deferBreachReplacement = false;
+          }
+          if (s.run.breachInsteadDecisionFrom && !s.pendingChoice) {
+            decideBreachInsteadNow(s);
           }
           return;
         }
@@ -552,7 +560,6 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
                 continue;
               if (abilitiesSuppressed(s, id)) continue;
               s.turn.tlmDedicatedNeuralNetUsedThisTurn = true;
-              s.run!.tlmCorpChoosesHqAccess = true;
               noteInlineConditional(s, {
                 cardId: id,
                 abilityKey: "dedicated-neural-net-psi-on-first-successful-hq",
@@ -563,13 +570,10 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
                   action: {
                     kind: "play_psi_game",
                     maxBid: 2,
+                    // Only a psi win gives the Corp the choice (CR 7.3.4b).
                     ifBidsDiffer: {
                       op: "do",
-                      action: {
-                        kind: "gain_credits",
-                        side: "corp",
-                        amount: 0,
-                      },
+                      action: { kind: "corp_choose_hq_access" },
                     },
                   },
                 },
@@ -706,6 +710,26 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
     "breach.begin",
   ),
 };
+
+/**
+ * The breach would begin (CR 6.9.5b): the Runner now decides whether to
+ * carry out Account Siphon's effect instead of breaching (CR 6.7.4c). The
+ * breach was replaced meanwhile only if another replacement applied.
+ */
+function decideBreachInsteadNow(s: GameState): void {
+  const run = s.run!;
+  const sourceId = run.breachInsteadDecisionFrom!;
+  run.breachInsteadDecisionFrom = undefined;
+  run.breachInsteadDecidingNow = true;
+  try {
+    evalEffect(
+      { state: s, sourceId },
+      { op: "do", action: { kind: "may_breach_instead_account_siphon" } },
+    );
+  } finally {
+    if (s.run) s.run.breachInsteadDecidingNow = false;
+  }
+}
 
 /**
  * A run on `serverId` cannot be declared successful: an ability of the

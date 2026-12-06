@@ -150,7 +150,22 @@ export function eligibleForRandomAccess(
 ): string[] {
   const run = state.run;
   if (!run || run.cannotAccessCardsThisRun) return [];
-  const accessed = new Set(run.accessedCardIds);
+  // The objects the Runner chose this breach: a card that has since become
+  // a new object, rearranged in R&D or returned to HQ, is eligible again
+  // (CR 1.12.1, 1.12.3, 7.4.7a).
+  const notes = (run.accessedCardZones ?? []).filter((n) => !n.followed);
+  const noted = new Set(notes.map((n) => n.cardId));
+  const accessed = new Set([
+    ...notes
+      .filter(
+        (n) =>
+          n.objectNumber === undefined ||
+          n.objectNumber === (state.cards[n.cardId]?.objectNumber ?? 0),
+      )
+      .map((n) => n.cardId),
+    // An access noted without its object (an access outside the procedure).
+    ...run.accessedCardIds.filter((id) => !noted.has(id)),
+  ]);
   const prohibited = new Set([
     ...(run.forbiddenAccessCardIds ?? []),
     ...state.turn.cannotAccessCardIdsThisTurn,

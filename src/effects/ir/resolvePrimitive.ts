@@ -52,15 +52,29 @@ export type ResolvePrimitive =
       trashed?: number;
     }
   /**
-   * Deep Dive: set aside top `setAside` of R&D faceup; access up to
-   * `initialAccess` (then may spend clicks for more — auto spends available
-   * clicks up to set-aside size); shuffle remainder into R&D.
+   * Deep Dive: set aside top `setAside` of R&D faceup; the Runner picks
+   * one to access, then may spend [click] once to access another; shuffle
+   * the rest into R&D. `initialAccess` (card data gives 1) is not read:
+   * the printed text accesses 1.
    */
   | {
       kind: "resolve_deep_dive";
       setAside?: number;
       initialAccess?: number;
     }
+  /**
+   * Deep Dive's pick, built during its open choice: access `cardId`, or
+   * with no card spend [click] and offer the second pick (`second`) of
+   * the cards other than `accessedCardId`.
+   */
+  | {
+      kind: "access_set_aside_pick";
+      cardId?: string;
+      second?: boolean;
+      accessedCardId?: string;
+    }
+  /** Deep Dive's last step: shuffle the set-aside cards into R&D. */
+  | { kind: "shuffle_set_aside_into_rd" }
   | { kind: "resolve_meeting_of_minds"; subtype: string }
   /** Gachapon: set aside top 6; may install program/virtual −2; shuffle 3; RFG rest. */
   | { kind: "resolve_gachapon" }

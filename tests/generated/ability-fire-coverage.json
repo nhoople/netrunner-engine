@@ -563,7 +563,7 @@
     "corporate-town#1": 3,
     "corporate-troubleshooter#0": 2,
     "corroder#1": 33,
-    "counter-surveillance#0": 1,
+    "counter-surveillance#0": 3,
     "creative-commission#0": 4,
     "crowdfunding#3": 3,
     "crypt#1": 3,
@@ -596,7 +596,7 @@
     "dean-lister#1": 1,
     "decoy#0": 16,
     "dedicated-response-team#0": 3,
-    "deep-dive#1": 1,
+    "deep-dive#1": 2,
     "defense-construct#1": 1,
     "deja-vu#0": 1,
     "demolisher#3": 2,
@@ -758,9 +758,9 @@
     "guinea-pig#0": 2,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 1,
-    "haas-bioroid-precision-design#1": 22,
+    "haas-bioroid-precision-design#1": 23,
     "hades-fragment#2": 1,
-    "hades-shard#3": 2,
+    "hades-shard#3": 5,
     "hafrun#0": 2,
     "hakarl-1-0#0": 9,
     "hakarl-1-0#1": 5,
@@ -795,7 +795,7 @@
     "hoshiko-shiro-untold-protagonist#2": 2,
     "hostage#1": 2,
     "hostile-infrastructure#1": 15,
-    "hostile-takeover#0": 13,
+    "hostile-takeover#0": 14,
     "houdini#2": 2,
     "howler#0": 3,
     "hudson-1-0#1": 1,
@@ -1159,7 +1159,7 @@
     "rashida-jaheem#1": 2,
     "ravana-1-0#0": 4,
     "ravana-1-0#1": 4,
-    "raymond-flint#1": 2,
+    "raymond-flint#1": 3,
     "read-write-share#3": 2,
     "reality-threedee#1": 1,
     "realloc#1": 3,
@@ -1245,7 +1245,7 @@
     "secure-and-protect#1": 2,
     "security-chip#0": 2,
     "security-nexus#3": 6,
-    "seidr-laboratories-destiny-defined#0": 1,
+    "seidr-laboratories-destiny-defined#0": 3,
     "self-destruct#1": 2,
     "self-growth-program#1": 1,
     "self-modifying-code#0": 10,
@@ -1330,7 +1330,7 @@
     "syn-attack#1": 1,
     "synapse-global-faster-than-thought#0": 7,
     "synapse-global-faster-than-thought#1": 6,
-    "sync-bre#1": 1,
+    "sync-bre#1": 7,
     "sync-rerouting#2": 4,
     "synthetic-blood#1": 1,
     "takobi#2": 1,
@@ -1387,7 +1387,7 @@
     "tollbooth#1": 8,
     "topan-ormas-leader#1": 4,
     "tori-hanzo#1": 4,
-    "toshiyuki-sakai#2": 3,
+    "toshiyuki-sakai#2": 5,
     "touch-ups#1": 2,
     "tracker#1": 3,
     "trade-in#0": 2,
@@ -7214,7 +7214,7 @@
         "class": "paid",
         "name": "counter-surveillance-run",
         "area": "area 12",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 5
       }
     ],
@@ -7867,7 +7867,7 @@
         "ability": "deep-dive#1",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -10857,7 +10857,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 22,
+        "tests": 23,
         "sweeps": 1
       }
     ],
@@ -10876,7 +10876,7 @@
         "class": "paid",
         "name": "hades-breach",
         "area": "area 8",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 5
       }
     ],
@@ -11561,7 +11561,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 1
       }
     ],
@@ -17641,7 +17641,7 @@
         "ability": "raymond-flint#1",
         "class": "conditional",
         "area": "area 8",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       },
       {
@@ -18889,7 +18889,7 @@
         "ability": "seidr-laboratories-destiny-defined#0",
         "class": "conditional",
         "area": "area 11",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -20389,7 +20389,7 @@
         "class": "subroutine",
         "name": "sync-bre-access",
         "area": "area 11",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -21323,7 +21323,7 @@
         "class": "conditional",
         "name": "If Toshiyuki Sakai is accessed while installed, you may swap him with an agenda or asset from HQ. The new agenda or asset is installed unrezzed, and keeps all advancement tokens on Toshiyuki Sakai. The Runner can choose not to access the new card.",
         "area": "area 3",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 1
       }
     ],
