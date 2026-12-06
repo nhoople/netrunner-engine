@@ -434,6 +434,24 @@ function optionalMeans(state: GameState): AccessTrashMeans[] {
       out.push({ kind: "spend_virus_counter", sourceId: id });
     }
   }
+  // Freedom Khumalo: an access ability like the others (CR 7.1.5), offered
+  // at mid-access; X is the accessed card's rez or play cost.
+  const accessing = state.run?.accessingCardId
+    ? state.cards[state.run.accessingCardId]
+    : undefined;
+  const identity = state.runner.identityId;
+  for (const id of installed.includes(identity)
+    ? installed
+    : [...installed, identity]) {
+    if (!accessing) break;
+    if (state.cards[id]?.accessTrashNonAgendaWithVirusEqualPrintedCost) {
+      out.push({
+        kind: "spend_virus_counters",
+        sourceId: id,
+        amount: printedRezOrPlayCost(accessing) ?? 0,
+      });
+    }
+  }
   out.push({ kind: "free_this_run" });
   for (const id of installed) {
     if (state.cards[id]?.accessTrashPayingPrintedCostFromStealth) {
@@ -463,6 +481,12 @@ function meansAction(cardId: string, means: AccessTrashMeans): Action | null {
       return { type: "access_trash_from_grip" };
     case "spend_virus_counter":
       return { type: "access_trash_with_virus", cardId };
+    case "spend_virus_counters":
+      return {
+        type: "access_trash_with_virus",
+        cardId,
+        sourceId: means.sourceId,
+      };
     case "free_this_run":
       return { type: "access_trash_free", cardId };
     case "printed_cost_from_stealth":
@@ -505,6 +529,13 @@ export function meansForAction(
         null
       );
     case "access_trash_with_virus":
+      if (action.sourceId !== undefined) {
+        return (
+          usable("spend_virus_counters").find(
+            (m) => "sourceId" in m && m.sourceId === action.sourceId,
+          ) ?? null
+        );
+      }
       return (
         usable("spend_virus_counter").find(
           (m) => !accessTrashRefusal(state, cardId, m),

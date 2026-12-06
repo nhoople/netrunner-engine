@@ -3,7 +3,6 @@
  * at the moment that declaration describes.
  */
 import { markFaceupWithoutRez } from "../rez/active.js";
-import { trashAccessedCard } from "../access/accessTrash.js";
 import type { RunState } from "../types/run.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
@@ -616,27 +615,6 @@ export function onAccessed(state: GameState, cardId: string): void {
       `${card.title} is added to the Corp's score area (Runner is tagged).`,
     );
     return;
-  }
-  if (card.type !== "agenda") {
-    const cost = card.rezCost ?? card.playCost ?? 0;
-    const khumaloIds = state.runner.installed.includes(state.runner.identityId)
-      ? state.runner.installed
-      : [...state.runner.installed, state.runner.identityId];
-    for (const id of khumaloIds) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const khumalo = state.cards[id];
-      if (!khumalo?.accessTrashNonAgendaWithVirusEqualPrintedCost) continue;
-      if (state.turn.khumaloUsedThisTurn) continue;
-      if (virusCountersAvailable(state, khumalo) < cost) continue;
-      offer(state, id, "runner", [
-        {
-          id: `decl:khumalo:${id}:${cardId}:${cost}`,
-          label: `Trash it for ${cost} virus`,
-        },
-        { id: "decl:decline", label: "Decline" },
-      ]);
-      return;
-    }
   }
 }
 
@@ -1255,23 +1233,6 @@ export function resolveDeclaration(
         state,
         `${card.title} is removed from the game instead of being accessed.`,
       );
-    }
-    return "ok";
-  }
-  if (optionId.startsWith("decl:khumalo:")) {
-    const [, , sourceId, cardId, costText] = optionId.split(":");
-    const source = sourceId ? state.cards[sourceId] : undefined;
-    const card = cardId ? state.cards[cardId] : undefined;
-    const cost = Number(costText);
-    if (source && card) {
-      // Freedom Khumalo: the Runner trashes the card they are accessing,
-      // through the one access-trash point (CR 7.1.5).
-      const done = trashAccessedCard(state, card.id, {
-        kind: "spend_virus_counters",
-        sourceId: source.id,
-        amount: cost,
-      });
-      if (!done.ok) log(state, `${done.error}`);
     }
     return "ok";
   }

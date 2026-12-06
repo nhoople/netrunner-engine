@@ -6,7 +6,7 @@
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
-import type { GameState } from "../../src/index.js";
+import type { Action, GameState } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import {
   must,
@@ -770,9 +770,14 @@ export const drivers: Record<string, Driver> = {
     const [beanstalk] = b.rd("beanstalk-royalties");
     let s = drive(run(b.s, "rd"), (x) => offered(x, "access_card").length > 0);
     s = take(s, "access_card", beanstalk);
-    // The engine offers Freedom Khumalo's ability as a choice on access.
-    r.fact("legal(freedom)", hasOption(s, "khumalo"));
-    s = toAction(through(s, runOver, ["khumalo"]));
+    // Freedom Khumalo's ability is a mid-access action that names its card.
+    const freedom = (a: Action) => "sourceId" in a && a.sourceId !== undefined;
+    r.fact(
+      "legal(freedom)",
+      offered(s, "access_trash_with_virus", beanstalk).some(freedom),
+    );
+    s = take(s, "access_trash_with_virus", beanstalk, freedom);
+    s = toAction(through(s, runOver));
     r.snap("freedom", s);
   },
 

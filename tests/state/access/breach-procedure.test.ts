@@ -374,6 +374,70 @@ describe("a run's access bonus is for its own breach (CR 6.9.5b, 7.3.5b)", () =>
   });
 });
 
+describe("Freedom Khumalo's trash is a mid-access ability (CR 7.1.5, 7.1.5d)", () => {
+  /** Run on a remote holding an unrezzed PAD Campaign, to its mid-access. */
+  function atPad(withNat: boolean): { s: GameState; pad: string } {
+    let s = runnerTurn();
+    setIdentity(s, "runner", "freedom-khumalo-crypto-anarchist");
+    s.cards[s.runner.identityId]!.virusCounters = 2;
+    if (withNat) putCard(s, "neutralize-all-threats", "runner:installed");
+    const server = newRemote(s);
+    const pad = putCard(s, "pad-campaign", `server:${server}:root`).id;
+    s = must(s, { type: "basic_run", serverId: server });
+    s = walk(s, (x) => x.timingKey === "access.midAccess");
+    return { s, pad };
+  }
+  const freedom = (s: GameState, pad: string): Action => ({
+    type: "access_trash_with_virus",
+    cardId: pad,
+    sourceId: s.runner.identityId,
+  });
+
+  it("at mid-access the Runner may spend 2 virus counters (PAD Campaign's rez cost) to trash it, beside the basic trash", () => {
+    const { s, pad } = atPad(false);
+    expect(s.pendingChoice).toBeNull();
+    const legal = legalActions(s);
+    expect(legal).toContainEqual(freedom(s, pad));
+    expect(legal).toContainEqual({ type: "trash_accessed", cardId: pad });
+    const after = must(s, freedom(s, pad));
+    expect(after.cards[pad]!.zone).toBe("corp:archives");
+    expect(after.runner.credits).toBe(10);
+  });
+
+  it("when Neutralize All Threats says the card must go by paying its trash cost, Freedom Khumalo is not offered: the basic trash is forced", () => {
+    let s = runnerTurn();
+    setIdentity(s, "runner", "freedom-khumalo-crypto-anarchist");
+    s.cards[s.runner.identityId]!.virusCounters = 2;
+    putCard(s, "neutralize-all-threats", "runner:installed");
+    const server = newRemote(s);
+    const pad = putCard(s, "pad-campaign", `server:${server}:root`).id;
+    s = must(s, { type: "basic_run", serverId: server });
+    const offered: string[] = [];
+    for (let i = 0; i < 60 && s.run; i++) {
+      s = answerBreachOnly(s);
+      const legal = legalActions(s);
+      for (const a of legal) offered.push(JSON.stringify(a));
+      for (const o of s.pendingChoice?.options ?? []) offered.push(o.id);
+      const next = s.pendingChoice
+        ? ({
+            type: "choose_option",
+            optionId: s.pendingChoice.options[0]!.id,
+          } as Action)
+        : (legal.find((a) => a.type === "access_card") ??
+          legal.find((a) => a.type === "trash_accessed") ??
+          legal.find((a) => a.type === "continue_run") ??
+          legal.find((a) => a.type === "pass_window"));
+      if (!next) break;
+      s = must(s, next);
+    }
+    expect(offered.filter((o) => /khumalo|sourceId/i.test(o))).toEqual([]);
+    expect(s.cards[pad]!.zone).toBe("corp:archives");
+    // PAD Campaign's trash cost, 4, paid in credits; no counter spent.
+    expect(s.runner.credits).toBe(6);
+    expect(s.cards[s.runner.identityId]!.virusCounters).toBe(2);
+  });
+});
+
 /** The Corp's first action of the game, with 10 credits each. */
 function corpTurn(): GameState {
   let s = structuredClone(createInitialState());
