@@ -14,6 +14,7 @@ import { endAccessOutsideBreach } from "../../state/access/accessOutsideBreach.j
 import {
   beginQueuedBreach,
   clearBreachAccesses,
+  restoreRunBonusAccess,
 } from "../../state/access/access.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { getCardDef } from "../../cards/load.js";
@@ -214,6 +215,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         run.resumeTimingKeyAfterBreach = undefined;
         clearBreachAccesses(run);
         run.cannotAccessRoot = false;
+        restoreRunBonusAccess(run);
         if (run.attackedServerIdBeforeNestedBreach) {
           setBreachedServer(s, run.attackedServerIdBeforeNestedBreach);
           run.attackedServerIdBeforeNestedBreach = undefined;
@@ -232,6 +234,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         // breach may be accessed again (CR 7.3.1; Psych Mike ruling 1).
         clearBreachAccesses(run);
         run.cannotAccessRoot = false;
+        restoreRunBonusAccess(run);
         if (run.attackedServerIdBeforeNestedBreach) {
           setBreachedServer(s, run.attackedServerIdBeforeNestedBreach);
           run.attackedServerIdBeforeNestedBreach = undefined;
@@ -301,12 +304,14 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           }
         }
         log(s, `Breach complete (appendix 11.5_7).`);
-        // An access that replaces the breach (Pinhole Threading) walks no
-        // breach steps (`accessCardOutsideBreach`), so "finish breaching"
-        // abilities meet only a breach (CR 6.7.4b).
-        breachCreditGain(s);
+        // "Finish breaching" abilities meet only a breach. An access that
+        // replaces the breach (Pinhole Threading) walks no breach steps
+        // (`accessCardOutsideBreach`, CR 6.7.4b); Counter Surveillance's
+        // accesses walk them without breaching (CR 7.1.10).
+        const breached = s.run?.breached === true;
+        if (breached) breachCreditGain(s);
         // Aumakua: finish breach with no steal/trash → place virus.
-        if (s.run && !s.run.breachStoleOrTrashed) {
+        if (s.run && breached && !s.run.breachStoleOrTrashed) {
           for (const rid of s.runner.installed) {
             const card = s.cards[rid];
             if (!card?.placeVirusCounterOnFinishBreachIfNoStealOrTrash)

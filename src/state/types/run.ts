@@ -380,6 +380,13 @@ export interface RunState {
    */
   bonusAccessIfSuccessful?: number;
   /**
+   * The run's `bonusAccess`, set aside while a breach other than the run's
+   * own takes place (Kitsune's breach of HQ during a run on R&D). It is for
+   * the breach of the attacked server (CR 6.9.5b, 7.3.5b), and comes back
+   * when the run goes on.
+   */
+  bonusAccessBeforeOtherBreach?: number;
+  /**
    * The access an ability granted outside a breach that is in progress
    * (Otoroshi, Pinhole Threading, Quest Completed; CR 7.1, 6.7.4b).
    */

@@ -90,8 +90,11 @@ export function applyAccessAction(
         const corpPicks = next.run.corpChoosesHqAccess === true;
         const chosen = next.run.corpChosenHqCardId;
         next.run.corpChosenHqCardId = undefined;
-        if (offered && corpPicks && chosen === undefined) {
-          const pool = eligibleForRandomAccess(next, next.corp.hand);
+        const pool = eligibleForRandomAccess(next, next.corp.hand);
+        // A pick of a card that has since left HQ is no pick: the Corp
+        // chooses again (CR 7.3.4b).
+        const chosenStill = chosen !== undefined && pool.includes(chosen);
+        if (offered && corpPicks && !chosenStill) {
           if (pool.length > 1) {
             openPendingChoose(next, {
               sourceId: next.corp.identityId,
@@ -126,10 +129,10 @@ export function applyAccessAction(
           : firstStill
             ? first
             : corpPicks
-              ? chosen !== undefined &&
-                eligibleForRandomAccess(next, next.corp.hand).includes(chosen)
+              ? chosenStill
                 ? chosen
-                : (eligibleForRandomAccess(next, next.corp.hand)[0] ?? null)
+                : // The only card the Corp could choose.
+                  (pool[0] ?? null)
               : drawHqCandidate(next);
         if (!drawn) {
           return fail("No random card from HQ to access.", [
@@ -141,7 +144,7 @@ export function applyAccessAction(
         log(
           next,
           corpPicks
-            ? chosen !== undefined
+            ? chosenStill
               ? `The Runner accesses the card the Corp chose from HQ (CR ${CR.corpChoosesHqAccess.number}).`
               : `The Runner accesses the only card the Corp could choose from HQ (CR ${CR.corpChoosesHqAccess.number}).`
             : `The Runner accesses a random card from HQ (CR ${CR.hqRandomCandidate.number}).`,

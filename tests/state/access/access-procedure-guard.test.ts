@@ -86,9 +86,12 @@ const RULES: Rule[] = [
   },
   {
     name: "writes breach candidates",
-    // `accessCandidates = x` (`===` is a read) and the array's own writes.
+    // `accessCandidates = x` (`===` is a read), the array's own writes, and
+    // a run built with candidates (`newBreachShell(sid, { accessCandidates:
+    // ids })` or the shorthand `{ accessCandidates }`). A type (`: string[];`),
+    // a new run's empty list (`: [],`) and a destructuring read are none.
     pattern:
-      /\baccessCandidates\s*=(?!=)|\baccessCandidates\.(?:splice|push|unshift|pop|shift)\(/g,
+      /\baccessCandidates\s*=(?!=)|\baccessCandidates\.(?:splice|push|unshift|pop|shift)\(|\baccessCandidates\s*:(?!\s*\[\s*\]\s*,)(?![^,{}\n]*;)|(?<!(?:const|let|var)\s*(?:\{[^}\n]*)?)[{,]\s*accessCandidates\s*(?=[,}])/g,
     owner: ["src/state/access/", "src/timing/graph/breachSteps.ts"],
     fix: "Change the breach's candidates in src/state/access/ (beginBreachAccess, noteCandidateAdded, pruneDepartedCandidates).",
   },
@@ -222,7 +225,7 @@ describe("Every access goes through the access procedure (CR 7.1, 7.1.5)", () =>
     expect(stale).toEqual([]);
   });
 
-  it("fails on a planted access trash, a planted access, a planted candidate write and a planted access outside a breach outside the procedure", () => {
+  it("fails on a planted access trash, a planted access, planted candidate writes (object literals too) and a planted access outside a breach outside the procedure", () => {
     const planted = [
       {
         rel: "src/effects/planted.ts",
@@ -235,13 +238,23 @@ describe("Every access goes through the access procedure (CR 7.1, 7.1.5)", () =>
           "stealAgenda(state, id);",
           "state.run.accessCandidates.push(id);",
           "state.pendingAccess = { sourceId, cardId };",
-          // Reads and clears are fine.
+          "state.run = newBreachShell(sid, { accessCandidates: ids });",
+          "const shell = { ...base, accessCandidates };",
+          // Reads, clears and types are fine.
           "if (state.run.accessingCardId === id) state.run.accessingCardId = null;",
           "if (state.run.accessCandidates === list) return;",
+          "const { accessCandidates } = run;",
+          "type T = { accessCandidates: string[]; };",
         ].join("\n"),
       },
     ];
     const found = problems(scanAccessPaths(planted));
     expect(found.filter((line) => line.startsWith("  →"))).toHaveLength(8);
+    // The two candidate writes in object literals are each a hit.
+    expect(found.filter((line) => line.includes("accessCandidates"))).toEqual([
+      "src/effects/planted.ts:7: state.run.accessCandidates.push(id);",
+      "src/effects/planted.ts:9: state.run = newBreachShell(sid, { accessCandidates: ids });",
+      "src/effects/planted.ts:10: const shell = { ...base, accessCandidates };",
+    ]);
   });
 });

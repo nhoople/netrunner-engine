@@ -1095,6 +1095,7 @@ export function armNestedBreachIfPending(state: GameState): boolean {
     run.resumeTimingKeyAfterBreach = state.timingKey;
   }
   run.attackedServerIdBeforeNestedBreach = run.attackedServerId;
+  setAsideRunBonusAccess(run, pending.server);
   setBreachedServer(state, pending.server);
   run.cannotAccessRoot = pending.cannotAccessRoot ?? false;
   run.accessCandidates = [];
@@ -1131,6 +1132,27 @@ export function armNestedBreachIfPending(state: GameState): boolean {
  * the run starts with none (CR 7.3.1, 7.4.1). Whether the Runner breached
  * during the run (Info Bounty, Kasi String) is kept.
  */
+/**
+ * A breach other than the run's own begins. The run's access bonus is for
+ * its breach of the attacked server (CR 6.9.5b; The Maker's Eye: "when you
+ * breach R&D"), so a breach of another server starts from none, and one of
+ * the same server from the run's. The bonuses that breach adds as it
+ * begins are its own (CR 7.3.5b). `restoreRunBonusAccess` puts the run's
+ * back when the run goes on.
+ */
+function setAsideRunBonusAccess(run: RunState, server: ServerId): void {
+  run.bonusAccessBeforeOtherBreach ??= run.bonusAccess ?? 0;
+  run.bonusAccess =
+    server === run.attackedServerId ? run.bonusAccessBeforeOtherBreach : 0;
+}
+
+/** The run goes on after another breach: its own access bonus is back. */
+export function restoreRunBonusAccess(run: RunState): void {
+  if (run.bonusAccessBeforeOtherBreach === undefined) return;
+  run.bonusAccess = run.bonusAccessBeforeOtherBreach;
+  run.bonusAccessBeforeOtherBreach = undefined;
+}
+
 export function clearBreachAccesses(run: RunState): void {
   run.firstHqAccessCardId = undefined;
   run.accessCandidates = [];
@@ -1152,6 +1174,10 @@ export function beginQueuedBreach(s: GameState): boolean {
   if (!queued || queued.length === 0) return false;
   const next = queued.shift()!;
   const run = s.run!;
+  // The breach before it is over, and with it that breach's bonuses: this
+  // one counts its own (CR 7.3.5b, 7.3.8).
+  setAsideRunBonusAccess(run, next.server);
+  run.bonusAccess = 0;
   setBreachedServer(s, next.server);
   clearBreachAccesses(run);
   run.breachStoleOrTrashed = false;

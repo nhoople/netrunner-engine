@@ -300,6 +300,25 @@ describe("Dedicated Neural Net: the Corp chooses the HQ card only on a psi win (
       r.events.filter((e) => e.kind === "access_card").map((e) => e.card),
     ).toEqual([cards[1]]);
   });
+
+  it("when the card the Corp chose has left HQ, the Corp chooses again; the engine does not pick for it", () => {
+    const run = dnnRun();
+    const third = putCard(run.s, "enigma", "corp:hq").id;
+    let s = bid(run.s, 2, 0);
+    s = walk(s, atHqChoice);
+    // The Corp's pick is in, then the card leaves HQ before the access.
+    const picked = evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      fx.do({ kind: "corp_choose_hq_access", cardId: run.cards[0]! }),
+    );
+    expect(picked.ok).toBe(true);
+    moveCard(s, run.cards[0]!, "corp:archives");
+    s = must(s, { type: "access_card", cardId: HQ_RANDOM_CANDIDATE });
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(
+      [run.cards[1], third].map((id) => `corp-hq-access:${id}`),
+    );
+  });
 });
 
 describe("an ability's breach during a run leaves the attacked server alone (CR 7.3.1)", () => {
@@ -322,6 +341,36 @@ describe("an ability's breach during a run leaves the attacked server alone (CR 
     expect(accessed).toEqual([hedge.id, pad.id]);
     // The run on the remote was successful: it was still the attacked server.
     expect(end.turn.successfulRunServersThisTurn).toContain(server);
+  });
+});
+
+describe("a run's access bonus is for its own breach (CR 6.9.5b, 7.3.5b)", () => {
+  it("The Maker's Eye's 2 additional cards when the Runner breaches R&D do not apply to Kitsune's breach of HQ during that run", () => {
+    let s = runnerTurn();
+    const kitsune = putCard(s, "kitsune", "server:rd:ice");
+    kitsune.rezzed = true;
+    kitsune.faceup = true;
+    const hq = [
+      putCard(s, "hedge-fund", "corp:hq").id,
+      putCard(s, "hedge-fund", "corp:hq").id,
+      putCard(s, "hedge-fund", "corp:hq").id,
+    ];
+    const rd = stackRd(s, ["ice-wall", "ice-wall", "ice-wall", "ice-wall"]);
+    const eye = putCard(s, "the-makers-eye", "runner:grip");
+    s = must(s, { type: "play_event", cardId: eye.id, serverId: "rd" });
+    s = walk(s, (x) => x.pendingChoice?.sourceId === kitsune.id);
+    const accessed: string[] = [];
+    const chose = applyAction(s, {
+      type: "choose_option",
+      optionId: `kitsune:${hq[0]}`,
+    });
+    if (!chose.ok) throw new Error(chose.error);
+    accessed.push(...accessesIn(chose.events));
+    playOn(chose.state, accessed);
+    // Kitsune's breach of HQ: the chosen card only (CR 7.3.4a).
+    expect(accessed.filter((id) => hq.includes(id))).toEqual([hq[0]]);
+    // The run's breach of R&D: the top card and 2 more (The Maker's Eye).
+    expect(accessed.filter((id) => rd.includes(id))).toEqual(rd.slice(0, 3));
   });
 });
 
@@ -770,6 +819,43 @@ describe("Counter Surveillance accesses a fixed total, root cards included, with
     accessed.push(upgrade.id);
     playOn(s, accessed);
     expect(accessed).toHaveLength(2);
+  });
+
+  it("on Archives the facedown cards turn faceup, as when breaching it, but no breach happens: Aumakua gets no counter", () => {
+    let s = runnerTurn();
+    const facedown = putCard(s, "hedge-fund", "corp:archives");
+    facedown.faceup = false;
+    putCard(s, "hedge-fund", "corp:archives");
+    const aumakua = putCard(s, "aumakua", "runner:installed");
+    s.runner.tags = 2;
+    const cs = putCard(s, "counter-surveillance", "runner:installed");
+    const events: { kind: string }[] = [];
+    const step = (x: GameState, action: Action): GameState => {
+      const r = applyAction(x, action);
+      if (!r.ok) throw new Error(`${action.type}: ${r.error}`);
+      events.push(...r.events);
+      return r.state;
+    };
+    s = step(
+      s,
+      legalActions(s).find(
+        (a) => a.type === "use_paid_ability" && a.cardId === cs.id,
+      )!,
+    );
+    s = step(s, { type: "choose_option", optionId: "run:archives" });
+    s = walk(s, (x) =>
+      Boolean(x.pendingChoice?.options.some((o) => o.id === "access:1")),
+    );
+    s = step(s, { type: "choose_option", optionId: "access:1" });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    // CR 7.1.10: the normal rules for breaching Archives, so CR 7.3.2.
+    expect(s.cards[facedown.id]!.faceup).toBe(true);
+    const accessed: string[] = [];
+    s = playOn(s, accessed);
+    expect(accessed).toHaveLength(1);
+    // Not a breach: no "finish breaching" ability (CR 7.1.10).
+    expect(events.some((e) => e.kind === "breach_server")).toBe(false);
+    expect(s.cards[aumakua.id]!.virusCounters ?? 0).toBe(0);
   });
 });
 
