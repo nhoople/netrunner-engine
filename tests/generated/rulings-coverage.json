@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 221,
-    "filed": 48,
+    "tested": 222,
+    "filed": 47,
     "unreachable": 6,
     "uncited": 0
   },
@@ -41,8 +41,8 @@
     {
       "type": "program",
       "rulings": 29,
-      "tested": 23,
-      "filed": 6,
+      "tested": 24,
+      "filed": 5,
       "uncited": 0
     },
     {
@@ -405,7 +405,8 @@
       "rulings-ice.test.ts › Karunā: met through Ganked! mid-breach, the Runner may jack out, which ends the breach before the next access (ruling 1; CR 6.1.5, 6.1.4a)"
     ],
     "leech#1": [
-      "rulings-program.test.ts › Leech: unlike Datasucker it needs no rezzed ice, so it works on Archangel encountered from R&D (ruling 1; filed, area 7, CR 8.1.1: the accessed Archangel is marked rezzed, so Datasucker works too)"
+      "rulings-program.test.ts › Leech: unlike Datasucker it needs no rezzed ice, so it works on Archangel encountered from R&D (ruling 1; CR 9.1.8h, 8.1.1)",
+      "rulings-program.test.ts › Leech: Datasucker, unlike Leech, needs a rezzed piece of ice, so it does not work on Archangel encountered from R&D (ruling 1; filed, cut B, CR 8.1.1: the cards data gives Datasucker's weaken no rezzed-ice condition)"
     ],
     "light-the-fire#1": [
       "rulings-resource.test.ts › Light the Fire!: an agenda in the root is trashed with the rest of the root, so there is nothing to access or steal (ruling 1)"
@@ -918,7 +919,6 @@
     "funhouse#1",
     "hyperloop-extension#1",
     "jinteki-personal-evolution#1",
-    "leech#1",
     "light-the-fire#4",
     "longevity-serum#1",
     "nbn-reality-plus#4",

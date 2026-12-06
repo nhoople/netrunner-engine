@@ -135,17 +135,16 @@ export interface RezQuote {
 
 /**
  * The rez cost of `cardId` with every modifier that applies (CR 8.1.2d,
- * 1.16.2a), lowered by `less` more ("paying N less", CR 1.16.2a). Bribery's
- * additional cost applies only to the rez action on the first approached
- * ice (`byAction`), not to an ability's rez. How the cost is paid (a
- * forfeit, credits that pay only rez costs) does not change its value
- * (CR 1.16.2e), and additional costs are not part of it (CR 1.16.2b;
- * `rezAdditionalCosts`). Changes nothing.
+ * 1.16.2a), lowered by `less` more ("paying N less", CR 1.16.2a). How the
+ * cost is paid (a forfeit, credits that pay only rez costs) does not change
+ * its value (CR 1.16.2e), and additional costs are not part of it
+ * (CR 1.16.2b): Bribery's, Cortez Chip's and Hernando Cortez's credits are
+ * `rezAdditionalCosts`'. Changes nothing.
  */
 export function quoteRezCost(
   state: GameState,
   cardId: string,
-  { less = 0, byAction = false }: { less?: number; byAction?: boolean } = {},
+  { less = 0 }: { less?: number } = {},
 ): RezQuote {
   const card = state.cards[cardId]!;
   if (card.type !== "ice") {
@@ -162,13 +161,8 @@ export function quoteRezCost(
     (card.rezCostIncreasePerCorpCardInHq ?? 0) * state.corp.hand.length;
   const increase =
     (state.run?.iceRezCostIncrease ?? 0) +
-    (byAction && !state.run?.briberyFirstIceRezConsumed
-      ? (state.run?.firstApproachedIceAdditionalRezCost ?? 0)
-      : 0) +
     resolveIceRezCostIncrease(state, cardId) +
-    (state.turn.iceAdditionalRezCostThisTurn[cardId] ?? 0) +
     firstIceRezIncrease(state) +
-    hernandoIceRezSurcharge(state, cardId) +
     iqIncrease -
     watchdogFirstIceRezReduction(state);
   const discount =
@@ -305,7 +299,12 @@ interface RezAdditionalCosts {
   derezSubtype: string | null;
   /** Trash a card from HQ at random, to rez a non-ice card (Hacktivist Meeting). */
   trashFromHqAtRandom: boolean;
-  /** Running Interference: X credits, where X is the rez cost of that ice. */
+  /**
+   * Credits: Running Interference's X (the rez cost of that ice),
+   * Bribery's X (the rez action on the first approached ice), Cortez
+   * Chip's 2 and Hernando Cortez's 1 per subroutine (CR 1.16.4c). Ignoring
+   * the rez cost leaves them (CR 1.16.5a).
+   */
   credits: number;
   /**
    * The card's own additional cost as an effect (`rezAdditionalCost`):
@@ -317,23 +316,31 @@ interface RezAdditionalCosts {
 
 /**
  * The additional costs to rez `cardId`, whose rez cost is `rezCost`
- * (Running Interference's X). Changes nothing.
+ * (Running Interference's X); `byAction` for the rez action (Bribery).
+ * Changes nothing.
  */
 function rezAdditionalCosts(
   state: GameState,
   cardId: string,
   rezCost: number,
+  byAction = false,
 ): RezAdditionalCosts {
   const card = state.cards[cardId]!;
+  const iceCredits =
+    card.type !== "ice"
+      ? 0
+      : (state.run?.iceRezAdditionalCostEqualsPrintedRezCost ? rezCost : 0) +
+        (byAction && !state.run?.briberyFirstIceRezConsumed
+          ? (state.run?.firstApproachedIceAdditionalRezCost ?? 0)
+          : 0) +
+        (state.turn.iceAdditionalRezCostThisTurn[cardId] ?? 0) +
+        hernandoIceRezSurcharge(state, cardId);
   return {
     forfeitAgenda: Boolean(card.rezAdditionalCostForfeitAgenda),
     derezSubtype: card.rezAdditionalCostDerezSubtype ?? null,
     trashFromHqAtRandom:
       card.type !== "ice" && hacktivistMeetingRequiresHqTrash(state),
-    credits:
-      card.type === "ice" && state.run?.iceRezAdditionalCostEqualsPrintedRezCost
-        ? rezCost
-        : 0,
+    credits: iceCredits,
     effect: card.rezAdditionalCost ?? null,
   };
 }
@@ -608,6 +615,11 @@ type RezCostMode =
   | "pay"
   /** Ignore the rez cost; the additional costs still apply (CR 1.16.5a). */
   | "ignore"
+  /**
+   * Ignore credit costs: the rez cost and any additional cost in credits;
+   * an additional cost that is not credits still applies (CR 1.16.5b).
+   */
+  | "ignore_credits"
   /** Ignore all costs, additional costs included (CR 1.16.5c). */
   | "ignore_all";
 
@@ -624,6 +636,13 @@ interface RezCheckOptions {
    * resumes after it: it is not asked for or checked again (CR 1.16.10b).
    */
   effectCostPaid?: boolean;
+  /**
+   * The credits quoted before the card's own additional cost was paid.
+   * All the costs are paid together, at that price (CR 1.16.10b), so
+   * paying the card's own cost (Valentão removing a tag under Watchdog)
+   * does not change what the rest costs.
+   */
+  quoted?: { cost: number; additionalCredits: number };
 }
 
 /**
@@ -638,15 +657,21 @@ function rezPrice(
     less = 0,
     by = "ability",
     effectCostPaid = false,
+    quoted,
   }: RezCheckOptions,
   pool: number = state.corp.credits,
 ) {
-  const quote = quoteRezCost(state, cardId, {
-    less,
-    byAction: by === "action",
-  });
-  const additional = rezAdditionalCosts(state, cardId, quote.cost);
+  const current = quoteRezCost(state, cardId, { less });
+  const quote = quoted ? { ...current, cost: quoted.cost } : current;
+  const additional = rezAdditionalCosts(
+    state,
+    cardId,
+    quote.cost,
+    by === "action",
+  );
   if (effectCostPaid) additional.effect = null;
+  if (quoted) additional.credits = quoted.additionalCredits;
+  if (costMode === "ignore_credits") additional.credits = 0;
   const picks = additionalCostPicks(state, cardId, additional);
   const rezCredits = costMode === "pay" ? quote.cost : 0;
   const ways =
@@ -712,6 +737,8 @@ export function rezOptionLabel(
   const more = additionalCostWords(additional)
     .map((w) => ` and ${w}`)
     .join("");
+  if (options.costMode === "ignore_credits")
+    return `Rez ${title}, ignoring credit costs${more}`;
   return options.costMode === "ignore"
     ? `Rez ${title}, ignoring its rez cost${credits > 0 ? ` (${credits}¢)` : ""}${more}`
     : `Rez ${title} for ${credits}¢${more}`;
@@ -785,8 +812,11 @@ export interface RezPaid {
   by: "action" | "ability";
   /** Credits paid from the Corp's pool. */
   paid?: number;
-  /** The rez cost was ignored (CR 1.16.5). */
-  ignored?: boolean;
+  /**
+   * Which costs were ignored: the rez cost (CR 1.16.5a), every cost in
+   * credits (CR 1.16.5b), or all costs (CR 1.16.5c).
+   */
+  ignored?: "rez_cost" | "credit_costs" | "all_costs";
   increase?: number;
   discount?: number;
   /** The agenda forfeited to pay for it (CR 1.16.2e). */
@@ -869,7 +899,7 @@ export function rezCard(
   const openedBy = card.type === "ice" ? "rez_ice" : "rez_asset";
   if (options.costMode === "ignore_all") {
     withCostCheckpoint(state, openedBy, () => {});
-    finishRez(state, cardId, { by, ignored: true });
+    finishRez(state, cardId, { by, ignored: "all_costs" });
     return { ok: true, state };
   }
   const less = options.less ?? 0;
@@ -940,7 +970,14 @@ export function rezCard(
         cost,
         resolveRez(
           cardId,
-          { ...options, effectCostPaid: true },
+          {
+            ...options,
+            effectCostPaid: true,
+            quoted: {
+              cost: quote.cost,
+              additionalCredits: additional.credits,
+            },
+          },
           pickedPaid,
           payment,
         ),
@@ -958,7 +995,11 @@ export function rezCard(
   finishRez(state, cardId, {
     by,
     paid,
-    ...(options.costMode === "ignore" ? { ignored: true } : {}),
+    ...(options.costMode === "ignore"
+      ? { ignored: "rez_cost" as const }
+      : options.costMode === "ignore_credits"
+        ? { ignored: "credit_costs" as const }
+        : {}),
     increase: quote.increase,
     discount: quote.discount + less,
     ...(payment === "credits" ? {} : { forfeited: payment.forfeit }),
@@ -968,7 +1009,10 @@ export function rezCard(
 
 /**
  * The rez action's picks for its additional costs: those it was taken with
- * (`costCardIds`), else the first it could pay (CR 1.16.1).
+ * (`costCardIds`), else the first it could pay (CR 1.16.1). The action asks
+ * the Corp for the agenda to forfeit or the ice to derez whenever it has a
+ * choice (`costCardNeedForAction` in src/actions/costCards.ts), so the
+ * first pick is the only one when none is named.
  */
 function actionPicks(
   state: GameState,
@@ -1007,6 +1051,12 @@ function resolveRez(
         : { forfeitId: payment.forfeit }),
     ...(options.ifAble ? { ifAble: true } : {}),
     ...(options.effectCostPaid ? { effectCostPaid: true } : {}),
+    ...(options.quoted
+      ? {
+          quotedCost: options.quoted.cost,
+          quotedAdditionalCredits: options.quoted.additionalCredits,
+        }
+      : {}),
   });
 }
 
@@ -1056,9 +1106,11 @@ function openAdditionalCostChoice(
 }
 
 /**
- * After `rezCard` opened a choice for `cardId` (how to pay, or whether to
- * pay an additional cost), the caller's own step after the rez ("if you
- * rezzed ...") goes after each option that rezzes the card. Returns false,
+ * After `rezCard` opened a choice for `cardId` (how to pay, whether to pay
+ * an additional cost, or how to pay the card's own additional cost), the
+ * caller's own step after the rez ("if you rezzed ...") goes after each
+ * option that rezzes the card, or after the rest of the rez that waits on
+ * the card's own cost (Valentão; CR 1.16.10b, 8.1.2e). Returns false,
  * changing nothing, when no such choice is open.
  */
 export function afterRezPaymentChoice(
@@ -1073,7 +1125,29 @@ export function afterRezPaymentChoice(
     o.effect.action.kind === "rez_card_resolve" &&
     o.effect.action.cardId === cardId;
   const rezOptions = choice.options.filter(rezzes);
-  if (rezOptions.length === 0) return false;
+  if (rezOptions.length === 0) {
+    // The card's own additional cost opened its choice; the rest of the
+    // rez waits as a continuation after it.
+    for (
+      let waiting = state.pendingEffectContinuation ?? undefined;
+      waiting;
+      waiting = waiting.followedBy
+    ) {
+      if (
+        waiting.effects.some(
+          (e) =>
+            e.op === "do" &&
+            e.action.kind === "rez_card_resolve" &&
+            e.action.cardId === cardId &&
+            e.action.effectCostPaid === true,
+        )
+      ) {
+        waiting.effects = [...waiting.effects, then];
+        return true;
+      }
+    }
+    return false;
+  }
   if (!choice.options.every((o) => rezzes(o) || o.id === "rez-decline")) {
     return false;
   }
@@ -1130,8 +1204,16 @@ function openRezPaymentChoice(
 }
 
 function rezLogLine(card: CardInstance, how: RezPaid): string {
-  if (how.ignored) {
-    return `Rez ${card.title}, ignoring costs (CR ${CR.installAndRez.number}).`;
+  if (how.ignored === "all_costs") {
+    return `Rez ${card.title}, ignoring all costs (CR ${CR.ignoreAllCosts.number}).`;
+  }
+  if (how.ignored === "credit_costs") {
+    return `Rez ${card.title}, ignoring credit costs (CR ${CR.ignoreCreditCosts.number}).`;
+  }
+  if (how.ignored === "rez_cost") {
+    const more =
+      (how.paid ?? 0) > 0 ? `, paying ${how.paid}¢ of additional costs` : "";
+    return `Rez ${card.title}, ignoring its rez cost${more} (CR ${CR.ignoreNamedCost.number}).`;
   }
   const base = card.rezCost ?? 0;
   const increase = how.increase ?? 0;
@@ -1285,7 +1367,13 @@ function recordRez(state: GameState, card: CardInstance, how: RezPaid): void {
     kind: "rez_card",
     card: card.id,
     by: how.by,
-    paid: how.ignored ? null : (how.paid ?? 0),
+    // Null only when no credits could be owed: all costs or every credit
+    // cost ignored. Ignoring the rez cost alone still pays the additional
+    // credits (CR 1.16.5a).
+    paid:
+      how.ignored === "all_costs" || how.ignored === "credit_costs"
+        ? null
+        : (how.paid ?? 0),
     ...(how.forfeited ? { forfeited: how.forfeited } : {}),
   });
 }

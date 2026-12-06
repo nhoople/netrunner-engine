@@ -24,6 +24,7 @@ import {
   applyActiveReplacementsAtInterruptOpen,
 } from "../triggers/replacements.js";
 import { controllerOf, trashCard } from "../hostingAndTrash/trash.js";
+import { activeInPlayArea } from "../continuous/active.js";
 
 function noteAndCheckpointStored(
   state: GameState,
@@ -461,6 +462,7 @@ export function resolveDamage(
       for (const c of Object.values(state.cards)) {
         if (
           c.zone === "corp:play-area" &&
+          activeInPlayArea(state, c.id) &&
           c.increaseFirstCoreDamagePerTurn &&
           !abilitiesSuppressed(state, c.id)
         ) {

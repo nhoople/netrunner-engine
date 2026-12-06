@@ -469,6 +469,12 @@ export const CR = {
     number: "1.16.4c",
     id: "rule_inherent_and_additional_cost",
   },
+  /** Ignoring a named cost leaves the others, additional costs too (CR 1.16.5a). */
+  ignoreNamedCost: { number: "1.16.5a", id: "rule_ignore_general_cost" },
+  /** Ignoring credit costs removes every cost in credits (CR 1.16.5b). */
+  ignoreCreditCosts: { number: "1.16.5b", id: "rule_ignore_credit_cost" },
+  /** Ignoring all costs removes additional costs too (CR 1.16.5c). */
+  ignoreAllCosts: { number: "1.16.5c", id: "rule_ignore_all_costs" },
   declineAdditionalCost: {
     number: "1.16.10a",
     id: "rule_decline_additional_cost",

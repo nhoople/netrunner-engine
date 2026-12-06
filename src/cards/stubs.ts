@@ -31,6 +31,18 @@ import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import { memoryLimit, usedMemory } from "../state/turnAndActions/turn.js";
 import { applyCardDef, getCardDef } from "./load.js";
+import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
+
+/**
+ * The installed Runner cards that have characteristics: a facedown one has
+ * no card type and no subtypes, so it is no program, icebreaker or fracter
+ * (CR 8.1.4a).
+ */
+function shownRunnerInstalled(state: GameState): string[] {
+  return state.runner.installed.filter(
+    (id) => !facedownInstalledRunnerCard(state, id),
+  );
+}
 
 /** Snapshot a card def for assertions (title, strength, abilities, …). */
 export function cardExport(defId: string) {
@@ -169,7 +181,7 @@ export function effectiveBreakerStrength(
   // CR 9.12.1d: a blanked source's static ability is not applied.
   const selfOk = !abilitiesSuppressed(state, breakerId);
   if (selfOk && card.strengthBonusPerIcebreaker) {
-    const n = state.runner.installed.filter(
+    const n = shownRunnerInstalled(state).filter(
       (id) =>
         Boolean(state.cards[id].breaker) ||
         (state.cards[id].subtypes ?? []).includes("icebreaker"),
@@ -177,7 +189,7 @@ export function effectiveBreakerStrength(
     increases += card.strengthBonusPerIcebreaker * n;
   }
   if (selfOk && typeof card.strengthBonusPerInstalledProgram === "number") {
-    const n = state.runner.installed.filter(
+    const n = shownRunnerInstalled(state).filter(
       (id) => state.cards[id]?.type === "program",
     ).length;
     increases += card.strengthBonusPerInstalledProgram * n;
@@ -414,7 +426,7 @@ export function effectiveIceStrength(state: GameState, iceId: string): number {
     base += card.strengthBonusPerRunnerTag * (state.runner.tags ?? 0);
   }
   if (selfOk && card.strengthBonusPerIcebreaker) {
-    const n = state.runner.installed.filter(
+    const n = shownRunnerInstalled(state).filter(
       (id) =>
         Boolean(state.cards[id].breaker) ||
         (state.cards[id].subtypes ?? []).includes("icebreaker"),
@@ -577,14 +589,14 @@ export function effectiveIceStrength(state: GameState, iceId: string): number {
   // the pin overrides the 2017 UFAQ that treated it as a set.
   if (selfOk && card.strengthBonusIfNoInstalledSubtype) {
     const { subtype, bonus } = card.strengthBonusIfNoInstalledSubtype;
-    const has = state.runner.installed.some((id) =>
+    const has = shownRunnerInstalled(state).some((id) =>
       (state.cards[id].subtypes ?? []).includes(subtype),
     );
     if (!has) base += bonus;
   }
   if (selfOk && card.strengthBonusIfInstalledSubtype) {
     const { subtype, bonus } = card.strengthBonusIfInstalledSubtype;
-    const has = state.runner.installed.some(
+    const has = shownRunnerInstalled(state).some(
       (id) =>
         (state.cards[id].subtypes ?? []).includes(subtype.toLowerCase()) ||
         (state.cards[id].subtypes ?? []).includes(subtype),

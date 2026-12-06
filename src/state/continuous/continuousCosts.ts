@@ -9,6 +9,7 @@ import {
 } from "../../cards/stubs.js";
 import { abilitiesSuppressed } from "./abilities.js";
 import type { GameState } from "../types/game.js";
+import { activeInPlayArea } from "./active.js";
 
 export type ContinuousRezCostMod = {
   kind: "ice_rez_cost_increase" | "ice_rez_cost_reduction";
@@ -101,6 +102,7 @@ export function collectRunnerInstallCostDeltas(
       if (!c || abilitiesSuppressed(state, c.id)) continue;
       if (
         c.zone === "corp:play-area" &&
+        activeInPlayArea(state, c.id) &&
         typeof c.resourceInstallCostIncrease === "number"
       ) {
         push(c.resourceInstallCostIncrease);

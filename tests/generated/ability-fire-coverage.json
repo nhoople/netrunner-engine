@@ -375,7 +375,7 @@
     "angel-arena#1": 2,
     "angel-arena#3": 1,
     "angelique-garza-correa#2": 2,
-    "aniccam#2": 4,
+    "aniccam#2": 3,
     "ankusa#1": 1,
     "anoetic-void#1": 4,
     "another-day-another-paycheck#2": 1,
@@ -387,7 +387,7 @@
     "anvil#0": 4,
     "apex-invasive-predator#2": 6,
     "apocalypse#1": 13,
-    "archangel#2": 6,
+    "archangel#2": 7,
     "archangel#3": 3,
     "architect#1": 5,
     "architect#2": 3,
@@ -450,7 +450,7 @@
     "bigger-picture#1": 1,
     "bio-modeled-network#0": 2,
     "biometric-spoofing#0": 4,
-    "bioroid-efficiency-research#0": 1,
+    "bioroid-efficiency-research#0": 2,
     "bioroid-work-crew#1": 1,
     "bishop#2": 1,
     "black-hat#0": 2,
@@ -485,7 +485,7 @@
     "bring-them-home#2": 2,
     "broadcast-square#1": 2,
     "brute-force-hack#2": 1,
-    "buffer-drive#1": 6,
+    "buffer-drive#1": 5,
     "buffer-drive#2": 1,
     "bug#1": 3,
     "bug-out-bag#1": 3,
@@ -693,7 +693,7 @@
     "fairchild-2-0#1": 2,
     "fairchild-2-0#2": 2,
     "fairchild-2-0#3": 1,
-    "fall-guy#0": 3,
+    "fall-guy#0": 2,
     "fall-guy#1": 2,
     "false-echo#0": 5,
     "false-flag#1": 1,
@@ -811,7 +811,7 @@
     "hyperbaric#1": 2,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 41,
+    "ice-wall#2": 42,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 3,
@@ -878,7 +878,7 @@
     "konjin#1": 5,
     "kuwinda-k4h1u3#1": 1,
     "lab-dog#0": 1,
-    "labor-rights#1": 2,
+    "labor-rights#1": 1,
     "labyrinthine-servers#1": 1,
     "lady-liberty#3": 1,
     "lago-paranoa-shelter#1": 1,
@@ -892,7 +892,7 @@
     "lawyer-up#1": 1,
     "leave-no-trace#1": 3,
     "leech#0": 1,
-    "leech#1": 2,
+    "leech#1": 3,
     "lethe#0": 1,
     "lethe#1": 1,
     "levy-advanced-research-lab#0": 3,
@@ -923,7 +923,7 @@
     "loot-box#1": 1,
     "luana-campos#1": 1,
     "lycian-multi-munition#1": 1,
-    "lycian-multi-munition#5": 1,
+    "lycian-multi-munition#5": 2,
     "mache#1": 2,
     "macrophage#2": 1,
     "mad-dash#1": 1,
@@ -963,7 +963,7 @@
     "mavirus#1": 1,
     "mavirus#2": 1,
     "maxwell-james#3": 1,
-    "maxx-maximum-punk-rock#0": 2,
+    "maxx-maximum-punk-rock#0": 1,
     "maya#2": 3,
     "mayfly#1": 1,
     "mca-informant#1": 1,
@@ -1022,9 +1022,9 @@
     "neotokyo-grid#0": 2,
     "net-ready-eyes#1": 2,
     "net-ready-eyes#2": 1,
-    "net-shield#0": 5,
+    "net-shield#0": 4,
     "networking#0": 3,
-    "neural-emp#1": 3,
+    "neural-emp#1": 2,
     "neural-katana#0": 6,
     "neurospike#0": 4,
     "neurostasis#1": 1,
@@ -1229,12 +1229,12 @@
     "salvaged-vanadis-armory#1": 2,
     "same-old-thing#0": 1,
     "sandstone#0": 1,
-    "satellite-uplink#0": 2,
+    "satellite-uplink#0": 4,
     "savant#2": 2,
     "savoir-faire#1": 4,
     "scapegoat#0": 1,
     "scavenge#0": 1,
-    "sea-source#1": 2,
+    "sea-source#1": 1,
     "sealed-vault#0": 2,
     "sealed-vault#1": 1,
     "sealed-vault#2": 1,
@@ -1251,7 +1251,7 @@
     "self-modifying-code#0": 10,
     "sensei#0": 1,
     "sensie-actors-union#0": 1,
-    "sensor-net-activation#1": 2,
+    "sensor-net-activation#1": 3,
     "sentinel-defense-program#0": 1,
     "severnius-stim-implant#0": 1,
     "shackleton-grid#0": 1,
@@ -4162,7 +4162,7 @@
         "ability": "aniccam#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 4,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -4295,7 +4295,7 @@
         "ability": "archangel#2",
         "class": "conditional",
         "area": "area 15",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 1
       },
       {
@@ -5245,7 +5245,7 @@
         "ability": "bioroid-efficiency-research#0",
         "class": "play",
         "area": "area 7",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       },
       {
@@ -5768,7 +5768,7 @@
         "ability": "buffer-drive#1",
         "class": "conditional",
         "area": "area 1",
-        "tests": 6,
+        "tests": 5,
         "sweeps": 0
       },
       {
@@ -9635,7 +9635,7 @@
         "class": "paid",
         "name": "fall-guy-prevent",
         "area": "area 1",
-        "tests": 3,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -11882,7 +11882,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 41,
+        "tests": 42,
         "sweeps": 3
       }
     ],
@@ -13006,7 +13006,7 @@
         "class": "play",
         "name": "Trash the top 3 cards of your stack. Shuffle 3 cards from your heap into your stack. Draw 1 card. Remove this event from the game instead of trashing it.",
         "area": "area 1",
-        "tests": 2,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -13862,7 +13862,7 @@
         "class": "subroutine",
         "name": "lycian-barrier",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -14467,7 +14467,7 @@
         "class": "conditional",
         "name": "When your turn begins, trash the top 2 cards of your stack. Draw 1 card.",
         "area": "area 1",
-        "tests": 2,
+        "tests": 1,
         "sweeps": 1
       }
     ],
@@ -15511,7 +15511,7 @@
         "class": "paid",
         "name": "net-shield-prevent",
         "area": "area 9",
-        "tests": 5,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -15530,7 +15530,7 @@
         "ability": "neural-emp#1",
         "class": "play",
         "area": "area 9",
-        "tests": 3,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -18677,7 +18677,7 @@
         "class": "play",
         "name": "Expose up to 2 cards.",
         "area": "area 4",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -18781,7 +18781,7 @@
         "ability": "sea-source#1",
         "class": "play",
         "area": "area 11",
-        "tests": 2,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -18997,7 +18997,7 @@
         "class": "paid",
         "name": "sensor-net-rez",
         "area": "area 7",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],

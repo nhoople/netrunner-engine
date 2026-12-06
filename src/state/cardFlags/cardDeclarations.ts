@@ -2,7 +2,7 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
-import { markActiveWithoutRez } from "../rez/active.js";
+import { markFaceupWithoutRez } from "../rez/active.js";
 import type { RunState } from "../types/run.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
@@ -38,6 +38,7 @@ import {
 import { pickRandomSubset } from "../rng.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { uninstallCard } from "../uninstallAndPosition/uninstall.js";
+import { activeInPlayArea } from "../continuous/active.js";
 
 const noop = (side: Side) => fx.do({ kind: "gain_credits", side, amount: 0 });
 
@@ -608,7 +609,7 @@ export function onAccessed(state: GameState, cardId: string): void {
     }
     state.corp.scoreArea.push(cardId);
     card.zone = "corp:score";
-    markActiveWithoutRez(card);
+    markFaceupWithoutRez(card);
     log(
       state,
       `${card.title} is added to the Corp's score area (Runner is tagged).`,
@@ -880,9 +881,11 @@ function maybeBetterCitizen(state: GameState, reason: string): void {
   for (const card of Object.values(state.cards)) {
     if (abilitiesSuppressed(state, card.id)) continue;
     if (!card?.mayTagOnFirstRunEventOrIcebreakerInstallEachTurn) continue;
+    // Active: scored, rezzed, or an active card in the play area. An agenda
+    // waiting there to be installed is not (CR 1.8.3a, 8.5.16a).
     if (
       card.zone !== "corp:score" &&
-      card.zone !== "corp:play-area" &&
+      !activeInPlayArea(state, card.id) &&
       !card.rezzed
     )
       continue;

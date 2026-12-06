@@ -255,21 +255,6 @@
   },
   {
     "batch": "cr-examples-ch6",
-    "case": "6.1.4c.ex1",
-    "observations": [
-      {
-        "key": "unleash::corp.credits",
-        "expected": 6,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.4c",
-    "note": "Unleash lets the Corp resolve a subroutine of the ice it rezzed; the barrier subroutine gains 1 credit and its end-the-run does nothing. After Lycian Multi-Munition's subtype choice the engine never offers the subroutine. Moved from area 14: the subroutine is lost after Lycian Multi-Munition's rez-time subtype choice, which is rez code.",
-    "area": "area 7"
-  },
-  {
-    "batch": "cr-examples-ch6",
     "case": "6.5.9a.ex1",
     "observations": [
       {
@@ -1505,8 +1490,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "8.1.1",
-    "note": "Datasucker's printed text needs a rezzed piece of ice, and an ice in HQ is not installed, so it is not rezzed. The forced encounter with the accessed Archangel marks it rezzed, so Datasucker's ability is offered and used.",
-    "area": "area 7"
+    "note": "Datasucker's printed text needs a rezzed piece of ice, and an ice in HQ is not installed, so it is not rezzed. Since slice 7c the accessed Archangel is not marked rezzed (CR 8.1.1, 9.1.8h), but the cards data gives Datasucker's weaken no rezzed-ice condition, so it is still offered and used. Needs the condition in the cards data (cut B; Nathaniel 2026-12-05: no paired cards release in 7c).",
+    "area": "cut B"
   },
   {
     "batch": "rulings-sample-3",
@@ -1580,8 +1565,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "8.5.13d",
-    "note": "A card that an 'install and rez' effect cannot rez is installed unrezzed and revealed. Daily Quest ('Rez only during your action phase') is rezzed in the Corp's draw phase. Since slice 7a every rez checks the card's rez restriction (rezRefusal in src/state/rez/rez.ts), but the cards data gives Daily Quest the same field as Front Company ('Rez only during your turn'), rezOnlyDuringCorpTurn, so only the Runner's turn is refused. Needs an action-phase field in a paired cards release.",
-    "area": "area 7"
+    "note": "A card that an 'install and rez' effect cannot rez is installed unrezzed and revealed. Daily Quest ('Rez only during your action phase') is rezzed in the Corp's draw phase. Since slice 7a every rez checks the card's rez restriction (rezRefusal in src/state/rez/rez.ts), but the cards data gives Daily Quest the same field as Front Company ('Rez only during your turn'), rezOnlyDuringCorpTurn, so only the Runner's turn is refused. Needs an action-phase field in the cards data (cut B; Nathaniel 2026-12-05: no paired cards release in 7c).",
+    "area": "cut B"
   },
   {
     "batch": "rulings-sample-4",
@@ -2017,21 +2002,6 @@
     "rule": "1.10.4d",
     "note": "Paying a program's paid ability is using that program (9.1.6a), so Mantle's credit can pay Cupellation's 1 credit. The offer (src/legality/candidatePending.ts) and the payment (src/actions/accessActions.ts) read only the credit pool, so with an empty pool the ability is not offered. Already filed by P1-l.",
     "area": "area 15"
-  },
-  {
-    "batch": "jnet-multi-card",
-    "case": "hernando-cortez-vovo-combine-not-well",
-    "observations": [
-      {
-        "key": "::corp.credits",
-        "expected": 18,
-        "engine": 19
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.2b",
-    "note": "An additional cost is not added to the cost it comes with. src/actions/rez.ts adds Hernando Cortez's 2 credits to the rez cost before Vovô Ozetti lowers it, so the Corp pays 1 in all. The rez cost of 1 is lowered to 0 and the additional 2 credits stay: 20 to 18. Already filed.",
-    "area": "area 11"
   },
   {
     "batch": "jnet-multi-card",

@@ -23,6 +23,7 @@ import {
 } from "../../effects/continuation.js";
 import { noteStoredConditional } from "../triggers/storedConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
+import { activeInPlayArea } from "../continuous/active.js";
 
 /**
  * Azmari EdTech: the first time each turn the Runner plays or installs a
@@ -98,6 +99,7 @@ export function noteInstalledThisTurn(
     if (abilitiesSuppressed(state, cur.id)) continue;
     if (
       cur.zone === "corp:play-area" &&
+      activeInPlayArea(state, cur.id) &&
       cur.mayGainCreditWhenRunnerInstallsOrTrashesInstalled
     ) {
       state.corp.credits += 1;

@@ -120,7 +120,7 @@ const SOURCE_NAMES: Readonly<Record<CorpInstallSource, string>> = {
  * ("ignoring all costs", CR 1.16.5c); or lowered by a number of credits.
  */
 export type CorpInstallCostMode =
-  "pay" | "ignore" | "ignore_all" | { discount: number };
+  "pay" | "ignore" | "ignore_credits" | "ignore_all" | { discount: number };
 
 /** How an install differs from the basic action. */
 export interface CorpInstallOptions {
@@ -172,12 +172,13 @@ export interface CorpInstallOptions {
   advancements?: number;
   /**
    * "Install and rez": rezzed once installed (CR 8.5.15) by the rez step,
-   * `rezCard`. true: ignoring the rez cost; "ignore_all": additional rez
-   * costs too (CR 1.16.5c); "pay": paying the rez cost, `rezLess` less.
+   * `rezCard`. true: ignoring the rez cost; "ignore_credits": every cost
+   * in credits (CR 1.16.5b); "ignore_all": additional rez costs too
+   * (CR 1.16.5c); "pay": paying the rez cost, `rezLess` less.
    * A card the Corp then cannot pay to rez is installed and revealed
    * (CR 8.5.13d, 8.7.2b.ex3), unless `rezIfAble`.
    */
-  rezAfter?: boolean | "ignore_all" | "pay";
+  rezAfter?: boolean | "ignore_credits" | "ignore_all" | "pay";
   /**
    * "Install and rez ... if able" (Ad Blitz): the install is refused when
    * the Corp could not then pay to rez the card (CR 8.5.13d.ex2).
@@ -900,10 +901,19 @@ function planInstall(
   const costAt = (s: GameState, trashed: readonly string[]) => {
     const at = server ? (s.servers[server.id] ?? null) : null;
     const base = installCostAt(s, card, at, trashed);
-    // Ignoring all costs removes the additional cost too (CR 1.16.5c);
-    // ignoring the install cost leaves it (CR 1.16.5a).
-    const additional = costMode === "ignore_all" ? 0 : base.additional;
-    if (costMode === "ignore" || costMode === "ignore_all" || hostIgnoresCost) {
+    // Ignoring all costs or credit costs removes the additional cost in
+    // credits too (CR 1.16.5b, 1.16.5c); ignoring the install cost leaves
+    // it (CR 1.16.5a).
+    const additional =
+      costMode === "ignore_all" || costMode === "ignore_credits"
+        ? 0
+        : base.additional;
+    if (
+      costMode === "ignore" ||
+      costMode === "ignore_credits" ||
+      costMode === "ignore_all" ||
+      hostIgnoresCost
+    ) {
       return { cost: additional, firstIceFree: false };
     }
     if (typeof costMode === "object") {
@@ -1147,14 +1157,19 @@ function installSteps(
 
   const host = hostId ? state.cards[hostId] : undefined;
   const ignored =
-    costMode === "ignore" || costMode === "ignore_all" || hostIgnoresCost;
+    costMode === "ignore" ||
+    costMode === "ignore_credits" ||
+    costMode === "ignore_all" ||
+    hostIgnoresCost;
   const paid =
     cost > 0
       ? ` for ${cost}¢`
       : ignored
         ? costMode === "ignore_all"
           ? ", ignoring all costs"
-          : ", ignoring the install cost"
+          : costMode === "ignore_credits"
+            ? ", ignoring credit costs"
+            : ", ignoring the install cost"
         : "";
   const inwardTitle = options.inwardOf
     ? state.cards[options.inwardOf]?.title
@@ -1313,7 +1328,7 @@ function rezAfterInstall(
   state: GameState,
   sourceId: string,
   cardId: string,
-  mode: "ignore" | "ignore_all" | "pay",
+  mode: "ignore" | "ignore_credits" | "ignore_all" | "pay",
   { less, ifAble }: { less: number; ifAble: boolean },
 ): void {
   const card = state.cards[cardId];

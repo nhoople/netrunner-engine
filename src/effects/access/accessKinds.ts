@@ -42,6 +42,7 @@ import {
 } from "../../state/access/gripInsteadOfBreach.js";
 import { installRunnerCardEffect } from "../install/runnerInstallFromGripKinds.js";
 import { applyRunnerInstalledTrashKinds } from "../hostingAndTrash/runnerInstalledTrashKinds.js";
+import { activeInPlayArea } from "../../state/continuous/active.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -98,8 +99,7 @@ export function fireTdatdOnAgendaAccessedOrScored(state: GameState): void {
   for (const card of Object.values(state.cards)) {
     if (!card?.onAgendaAccessedOrScored) continue;
     const inPlay =
-      card.zone === "corp:play-area" ||
-      card.zone === "runner:play-area" ||
+      activeInPlayArea(state, card.id) ||
       (card.rezzed &&
         Object.values(state.servers).some(
           (s) => s.root.includes(card.id) || s.ice.includes(card.id),
@@ -988,7 +988,6 @@ export function applyAccessKinds(
         log(state, `force_encounter — no ice to encounter.`);
         return { ok: true };
       }
-      ice.rezzed = true;
       ice.faceup = true;
       if (state.run) {
         const parent = state.run.encounter;

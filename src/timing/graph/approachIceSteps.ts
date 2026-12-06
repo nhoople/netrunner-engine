@@ -6,6 +6,7 @@ import { wasAbilityUsedThisRun } from "../../state/turnAndActions/turn.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { run, SNITCH_EXPOSE } from "./stepHelpers.js";
 import { CR } from "../labels.js";
+import { isInstalled } from "../../state/uninstallAndPosition/uninstall.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { approachIce, setRunPhase } from "../../state/run/run.js";
@@ -136,7 +137,10 @@ export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
       const iceId =
         runState.forceEncounterIceId ??
         s.servers[runState.attackedServerId].ice[runState.position!];
-      if (s.cards[iceId].rezzed) {
+      // Rezzed ice is encountered; so is ice encountered while it is not
+      // installed (Archangel accessed in HQ or R&D), whose subroutines are
+      // active then though it is not rezzed (CR 9.1.8h, 8.1.1).
+      if (s.cards[iceId].rezzed || !isInstalled(s, iceId)) {
         return "run.encounter";
       }
       log(s, `Ice unrezzed — skip encounter (appendix 11.4_2_c_ii).`);

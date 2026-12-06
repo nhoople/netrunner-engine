@@ -284,11 +284,6 @@ export const AREA_RULES: readonly {
     why: "a Runner install offered without its cost: the legal-move list is area 11's (area 6 is done)",
   },
   {
-    shape: /^REFUSED \w+ at run\.\w+: Ice is already rezzed\./,
-    area: "area 7",
-    why: "a rez offered for ice that is already rezzed",
-  },
-  {
     shape: /^REFUSED basic_trash_resource at corp\.takeAction: /,
     area: "area 15",
     why: "the Corp's trash-a-resource action",

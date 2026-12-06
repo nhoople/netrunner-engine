@@ -116,6 +116,7 @@
     "1.16.4d": "When a player takes an action that plays or installs one or more cards and has no other effects, the play cost or install cost of each of those cards is considered to have been spent to take that action, even though other steps take place between initiating the action and paying that cost.",
     "1.16.5": "Some abilities direct a player to ignore certain costs when performing particular effects.",
     "1.16.5a": "If a player is directed to ignore 1 or more of the 6 main types of costs, the specified costs are removed from the total cost that must be paid. Any other costs (usually additional costs) that are not specified to be ignored still apply normally.",
+    "1.16.5b": "If a player is directed to ignore \"credit costs\", any credits to be paid from any type of cost are removed from the total cost. Any costs that do not consist of credits still apply normally.",
     "1.16.5c": "If a player is directed to ignore \"all costs\", all elements of the relevant cost are removed, including additional costs, so that the total cost becomes 0.",
     "1.16.6b": "The install cost of a piece of ice is a number of credits equal to the number of pieces of ice already protecting the server that ice will be installed protecting.",
     "1.16.7": "The play cost of an operation or event must be paid to play that card. It is listed on the card itself.",

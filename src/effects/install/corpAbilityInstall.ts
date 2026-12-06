@@ -88,6 +88,7 @@ function destinationFor(
  */
 function costModeOf(action: InstallCorpCard): CorpInstallCostMode {
   if (action.ignoreAllCosts) return "ignore_all";
+  if (action.ignoreCreditCosts) return "ignore_credits";
   if (action.ignoreInstallCost) return "ignore";
   const discount = (action.discount ?? 0) + (action.installDiscount ?? 0);
   if (discount > 0) return { discount };
@@ -112,6 +113,7 @@ function rezOptions(
       ),
     };
   }
+  if (action.ignoreCreditCosts) return { rezAfter: "ignore_credits" };
   return { rezAfter: action.rezIgnoringAllCosts ? "ignore_all" : true };
 }
 

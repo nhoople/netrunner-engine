@@ -101,6 +101,13 @@ export type InstallPrimitive =
       ignoreInstallCost?: boolean;
       /** "Ignoring all costs": additional costs too (CR 1.16.5c). */
       ignoreAllCosts?: boolean;
+      /**
+       * "Install and rez ..., ignoring credit costs" (Ob Superheavy
+       * Logistics): the install and the rez ignore every cost in credits,
+       * additional costs in credits too; one that is not credits still
+       * applies (CR 1.16.5b).
+       */
+      ignoreCreditCosts?: boolean;
       /** "Paying N less" (CR 1.16.2). */
       discount?: number;
       /** Rezzed once installed, ignoring its credit cost (CR 8.5.15). */

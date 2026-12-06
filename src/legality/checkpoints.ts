@@ -303,14 +303,25 @@ function resolveBlackguardPendingInstance(
   }
   // "The Corp must rez it by paying its rez cost, if able": the rez
   // procedure, which also refuses what cannot be rezzed (CR 1.2.2, 8.1.2c)
-  // or paid for (CR 1.16.4b); "if able", an additional cost the Corp can
-  // pay is paid (CR 8.5.13d).
-  const rezzed = rezCard(state, targetId, { costMode: "pay", ifAble: true });
+  // or paid for (CR 1.16.4b). A singular "must" cannot force an additional
+  // cost, so the Corp may decline one and the card stays unrezzed
+  // (CR 9.12.3e; Nathaniel, 2026-12-06). The card was just exposed, so the
+  // choice tells the Runner nothing new.
+  const rezzed = rezCard(state, targetId, {
+    costMode: "pay",
+    sourceId: targetId,
+    onDecline: {
+      op: "do",
+      action: { kind: "gain_credits", side: "corp", amount: 0 },
+    },
+  });
   log(
     state,
-    rezzed.ok
-      ? `${title} — the Corp must rez ${card.title} (CR ${CR.conditionMetMultipleTimes.number}).`
-      : `${title} — ${rezzed.error}`,
+    !rezzed.ok
+      ? `${title} — ${rezzed.error}`
+      : card.rezzed
+        ? `${title} — the Corp must rez ${card.title} (CR ${CR.conditionMetMultipleTimes.number}).`
+        : `${title} — the Corp chooses how to pay to rez ${card.title}, and may decline an additional cost (CR ${CR.mustNotForceAdditionalCost.number}).`,
   );
 }
 

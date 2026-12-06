@@ -23529,6 +23529,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/rez/rezKinds.ts#installedCorpCards",
+          "kinds": []
+        },
+        {
           "site": "src/effects/rez/rezKinds.ts#rezzedIceIds",
           "kinds": []
         },

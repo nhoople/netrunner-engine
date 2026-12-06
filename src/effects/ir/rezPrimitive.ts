@@ -18,8 +18,12 @@ export type RezPrimitive =
    * 1 subroutine on that ice.
    */
   | { kind: "rez_may_resolve_sub" }
-  /** Leaf: rez specific ice ignore costs, then may resolve one of its subs. */
-  | { kind: "rez_ice_then_may_resolve_sub"; cardId: string }
+  /**
+   * Leaf: rez specific ice ignore costs, then may resolve one of its subs.
+   * `afterRez`: the rez is done, and a choice it opened (Lycian
+   * Multi-Munition's subtypes) has resolved.
+   */
+  | { kind: "rez_ice_then_may_resolve_sub"; cardId: string; afterRez?: boolean }
   /**
    * Awakening Center: whenever the Runner passes all ice protecting this
    * server, the Corp may rez 1 hosted piece of bioroid ice paying 7 less,
@@ -74,13 +78,16 @@ export type RezPrimitive =
    * (CR 1.16.2e); left out, the Corp is asked when it has a choice.
    * `additionalPaid` with `additionalForfeitId` / `additionalDerezId`: the
    * Corp agreed to pay the additional costs with these picks
-   * (CR 1.16.4c). A card the Corp can no longer rez is not rezzed.
+   * (CR 1.16.4c). `effectCostPaid` with `quotedCost` /
+   * `quotedAdditionalCredits`: the card's own additional cost is paid, and
+   * the rest is paid at the price quoted before it (CR 1.16.10b). A card
+   * the Corp can no longer rez is not rezzed.
    */
   | {
       kind: "rez_card_resolve";
       cardId: string;
       less: number;
-      costMode?: "ignore" | "ignore_all";
+      costMode?: "ignore" | "ignore_credits" | "ignore_all";
       byAction?: boolean;
       credits?: boolean;
       forfeitId?: string;
@@ -89,6 +96,8 @@ export type RezPrimitive =
       additionalDerezId?: string;
       ifAble?: boolean;
       effectCostPaid?: boolean;
+      quotedCost?: number;
+      quotedAdditionalCredits?: number;
     }
   /**
    * The rez procedure's follow-up: the steps of a rez after a choice one of

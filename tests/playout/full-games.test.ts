@@ -438,7 +438,11 @@ describe("the full-game known list", () => {
     // moved: the run's position to cut B, the legal-move list to area 11.
     // The two "install+rez" refusals were filed to area 5. Slice 5d made
     // that install go through the procedure, so neither message exists
-    // any more and area 5 is done: they left this list.
+    // any more and area 5 is done: they left this list. The "Ice is
+    // already rezzed" refusal of a choose_option (area 7) came from the
+    // placeholder ice rez in chooseOption.ts, which slice 7b (#1168) made a
+    // real rez_card_resolve; the message is now the rez action's only, and
+    // area 7 is done.
     const filed: [string, string, string][] = [
       [
         "CRASH",
@@ -460,11 +464,6 @@ describe("the full-game known list", () => {
         "REFUSED",
         "choose_option at runner.takeAction: Insufficient credits for install cost.",
         "area 11",
-      ],
-      [
-        "REFUSED",
-        "choose_option at run.resolveSub: Ice is already rezzed.",
-        "area 7",
       ],
       ["NO_LEGAL_ACTION", "at corp.takeAction", "area 11"],
       ["NO_LEGAL_ACTION", "at runner.takeAction", "area 11"],

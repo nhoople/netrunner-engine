@@ -187,8 +187,8 @@ describe("cards accessed in HQ or R&D (CR 7.1.2, 1.21.1a)", () => {
   it("ends the encounter's mark when the run ends during it (CR 9.1.8h, 6.5.9b)", () => {
     const s = freshState();
     const chrys = instantiateCard("chrysalis", "chrys-1", "corp:rd");
-    // As force_encounter_accessed_ice leaves it for the encounter.
-    chrys.rezzed = true;
+    // As force_encounter_accessed_ice leaves it for the encounter: faceup,
+    // and not rezzed, since it is not installed (CR 8.1.1).
     chrys.faceup = true;
     s.cards["chrys-1"] = chrys;
     s.corp.deck = ["chrys-1", ...s.corp.deck];

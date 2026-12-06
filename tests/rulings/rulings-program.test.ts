@@ -537,12 +537,17 @@ describe("Leech", () => {
     return s;
   }
 
-  // Filed under area 7: the forced encounter with an accessed Archangel
-  // (`force_encounter_accessed_ice`) sets it rezzed and faceup while it is
-  // still in R&D, so Datasucker's "rezzed ice" check passes. A card is
-  // rezzed only if installed and faceup (CR 8.1.1). Leech is offered.
-  it.skip("Leech: unlike Datasucker it needs no rezzed ice, so it works on Archangel encountered from R&D (ruling 1; filed, area 7, CR 8.1.1: the accessed Archangel is marked rezzed, so Datasucker works too)", () => {
-    expect(ability(archangel("leech"), "vir-1", "leech-weaken")).toBeDefined();
+  // The accessed Archangel is encountered while not installed, so it is not
+  // rezzed (CR 8.1.1), though its subroutines are active (CR 9.1.8h).
+  it("Leech: unlike Datasucker it needs no rezzed ice, so it works on Archangel encountered from R&D (ruling 1; CR 9.1.8h, 8.1.1)", () => {
+    const s = archangel("leech");
+    expect(s.cards["aa-1"]!.rezzed).toBe(false);
+    expect(ability(s, "vir-1", "leech-weaken")).toBeDefined();
+  });
+
+  // Datasucker's weaken in the cards data has no "rezzed piece of ice"
+  // condition, so it is offered on the accessed Archangel too.
+  it.skip("Leech: Datasucker, unlike Leech, needs a rezzed piece of ice, so it does not work on Archangel encountered from R&D (ruling 1; filed, cut B, CR 8.1.1: the cards data gives Datasucker's weaken no rezzed-ice condition)", () => {
     expect(
       ability(archangel("datasucker"), "vir-1", "datasucker-weaken"),
     ).toBeUndefined();

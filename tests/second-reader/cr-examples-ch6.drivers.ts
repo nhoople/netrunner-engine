@@ -221,7 +221,9 @@ export const drivers: Record<string, Driver> = {
     const lycian = b.ice("lycian-multi-munition", "hq", false);
     let s = take(b.s, "play_operation", unleash);
     s = toAction(
-      through(s, atAction, [lycian, "barrier", "done", "sub:2", "2", "yes"]),
+      // The last subroutine's option id ends ":2" (`unleash-sub:<ice>:2`);
+      // a bare "2" also matches the ice's own id.
+      through(s, atAction, [lycian, "barrier", "done", "sub:2", ":2", "yes"]),
     );
     r.snap("unleash", s);
     // The Corp's turn ends when it has spent its clicks.
