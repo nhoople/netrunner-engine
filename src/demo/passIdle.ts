@@ -20,6 +20,9 @@
  *   breaching (CR 10.2.2b): it takes the stand-in first if the Runner is
  *   ordering pending abilities (CR 9.2.8d), then answers "Breach", its only
  *   option. That leaves the run as it was before the question existed.
+ * - the mid-access step of a card the Corp or a spectator may not see, where
+ *   the engine now always stops so its timing tells no seat about the card
+ *   (CR 10.2.2b): it passes when passing is the Runner's only option.
  * It reads the engine's own candidates, which include hidden cards, so it is
  * a test driver and not something a seat may see.
  */
@@ -99,6 +102,17 @@ export function answerBreachOnly(
   return state;
 }
 
+/** Passing a mid-access stop the Runner has nothing else to do at. */
+function idleAccessStop(state: GameState): Action | undefined {
+  if (state.timingKey !== "access.midAccess" || state.pendingChoice) {
+    return undefined;
+  }
+  const actions = collectCandidateActions(state);
+  return actions.length === 1 && actions[0]!.type === "finish_access"
+    ? actions[0]
+    : undefined;
+}
+
 /**
  * Pass for idle seats until a seat has something to decide. `onPass`, when
  * given, gets each pass's result, so a test can keep the events it returned.
@@ -110,7 +124,7 @@ export function passIdle(
   for (let i = 0; i < 64; i += 1) {
     const action: Action | undefined = idle(state)
       ? { type: "pass_window" }
-      : breachOnlyAnswer(state);
+      : (breachOnlyAnswer(state) ?? idleAccessStop(state));
     if (!action) break;
     const result = applyAction(state, action);
     if (!result.ok) return state;

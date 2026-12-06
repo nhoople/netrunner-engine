@@ -12,6 +12,7 @@ import {
   fx,
   getCardDef,
   instantiateCard,
+  legalActions,
   seedRng,
   resolveTrace,
   playEffectFromCard,
@@ -5670,8 +5671,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     });
     if (!after.ok) throw new Error(after.error);
     // Each card in the chosen pile is accessed in turn, not as a breach
-    // (CR 7.1.9, 6.7.4b): Hedge Fund, with nothing to decide, then PAD
-    // Campaign, which the Runner may pay to trash.
+    // (CR 7.1.9, 6.7.4b): Hedge Fund, with nothing to decide but in HQ, so
+    // it stops once for the Runner (CR 10.2.2b), then PAD Campaign, which
+    // the Runner may pay to trash.
+    expect(after.state.run?.accessingCardId).toBe("hf-a");
+    expect(legalActions(after.state)).toEqual([{ type: "finish_access" }]);
+    after = applyAction(after.state, { type: "finish_access" });
+    if (!after.ok) throw new Error(after.error);
     expect(after.state.run?.accessedCardIds).toEqual(["hf-a", "pad-1"]);
     expect(after.state.run?.accessingCardId).toBe("pad-1");
     expect(after.state.run?.breached).toBeFalsy();

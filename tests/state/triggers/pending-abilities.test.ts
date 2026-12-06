@@ -1322,7 +1322,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
         op: "do",
         action: { kind: "may_reveal_aeneas_gain_one", cardId: "x-1" },
       },
-      logLine: `${aeneas.title} becomes pending — access without trash (may reveal and gain).`,
+      logLine: `${aeneas.title} becomes pending — access without trash.`,
     });
     expect(s.turn.inlineConditionalPending).toHaveLength(3);
     occurCheckpoint(
@@ -1349,9 +1349,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     ).toBe(true);
     expect(
       s.log.some((line) =>
-        line.includes(
-          "becomes pending — access without trash (may reveal and gain)",
-        ),
+        line.includes("becomes pending — access without trash"),
       ),
     ).toBe(true);
   });
@@ -4572,7 +4570,7 @@ describe("inline flag conditionals pending (CR 9.6.2)", () => {
         action: { kind: "may_reveal_aeneas_gain_one", cardId: "x-1" },
       },
       abilityKey: "aeneas-may-reveal-gain-on-access-without-trash",
-      logLine: `${aeneas.title} becomes pending — access without trash (may reveal and gain).`,
+      logLine: `${aeneas.title} becomes pending — access without trash.`,
     });
     expect(
       s.log.some(

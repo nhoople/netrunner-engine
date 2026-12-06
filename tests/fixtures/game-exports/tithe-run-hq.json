@@ -1186,6 +1186,12 @@
     },
     {
       "action": {
+        "type": "finish_access"
+      },
+      "logSeq": null
+    },
+    {
+      "action": {
         "type": "pass_window"
       },
       "logSeq": null
@@ -1199,7 +1205,7 @@
   ],
   "failures": [],
   "final": {
-    "stateHash": "b391b12e7ff68cf6b5ca6ec354ed07b7a4ec6016c802bf8322d2645bee953e3e",
+    "stateHash": "4feaa98bafd57d03ecf7952c418c8d71aef750b9808669da5f0d93ad2c5fe37b",
     "timingKey": "runner.takeAction",
     "turnNumber": 2,
     "activeSide": "runner",

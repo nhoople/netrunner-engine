@@ -16,6 +16,7 @@ import {
   runnerPsiSpendable,
 } from "../state/turnAndActions/psi.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import { accessHiddenFromASeat } from "../state/visibility/seatVisibility.js";
 import { conditionalInterruptRequiresActiveAtOpen } from "../state/keywordsAndCredits/tags.js";
 import { stealAdditionalCreditsFromActiveLockdowns } from "../state/continuous/lockdowns.js";
 import { applyTakes } from "./trial.js";
@@ -457,39 +458,11 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
   // Nested access-a-card (appendix 11.6): mid-access vs steal steps.
   if (state.run?.accessingCardId) {
     const id = state.run.accessingCardId;
-    const card = state.cards[id];
     const accessKey = state.timingKey;
 
     // 11.6_3 — steal agenda (mandatory when able); decline only when steal blocked.
     if (accessKey === "access.stealAgenda") {
-      if (card.type === "agenda") {
-        const { stealLegal, additionalCost } = stealDecision(state, id);
-        if (stealLegal) actions.push({ type: "steal_agenda", cardId: id });
-        if (stealLegal && additionalCost) {
-          actions.push({ type: "finish_access" });
-        }
-        // Film Critic: may host accessed agenda instead of stealing.
-        for (const rid of state.runner.installed) {
-          if (abilitiesSuppressed(state, rid)) continue;
-          const host = state.cards[rid];
-          if (!host?.mayHostAccessedAgenda) continue;
-          const cap = host.hostAgendaCapacity ?? 1;
-          const hostedAgendas = (host.hostedCardIds ?? []).filter(
-            (hid) => state.cards[hid]?.type === "agenda",
-          ).length;
-          if (hostedAgendas >= cap) continue;
-          actions.push({
-            type: "access_host_agenda_on_film_critic",
-            cardId: id,
-            hostId: rid,
-          });
-        }
-        if (!stealLegal) {
-          actions.push({ type: "finish_access" });
-        }
-      } else {
-        actions.push({ type: "finish_access" });
-      }
+      actions.push(...stealStepActions(state, id));
       return actions;
     }
 
@@ -499,12 +472,79 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
       accessKey === "access.midAccess" ||
       accessKey === "access.cardAccessed"
     ) {
-      actions.push(...midAccessActions(state));
+      const mid = midAccessActions(state);
+      if (
+        accessKey === "access.midAccess" &&
+        stealAtMidAccess(state, id, mid)
+      ) {
+        // An agenda some seat may not see: the steal step's choices come at
+        // this one stop, in place of passing the mid-access opportunity, so
+        // no step tells that seat the card is an agenda (CR 7.1.4, 7.1.6,
+        // 10.2.2b).
+        actions.push(
+          ...mid.filter((a) => a.type !== "finish_access"),
+          ...stealStepActions(state, id),
+        );
+        return actions;
+      }
+      actions.push(...mid);
       return actions;
     }
   }
 
   return null;
+}
+
+/**
+ * The Runner's choices at the steal step (CR 7.1.6): steal the agenda, or
+ * decline when an additional cost lets them (CR 7.1.6a, 1.16.10a) or they
+ * cannot steal it; Film Critic may host it instead. A card that is not an
+ * agenda leaves only the end of the access.
+ */
+function stealStepActions(state: GameState, id: string): Action[] {
+  const card = state.cards[id];
+  if (card?.type !== "agenda") return [{ type: "finish_access" }];
+  const actions: Action[] = [];
+  const { stealLegal, additionalCost } = stealDecision(state, id);
+  if (stealLegal) actions.push({ type: "steal_agenda", cardId: id });
+  if (stealLegal && additionalCost) actions.push({ type: "finish_access" });
+  // Film Critic: may host accessed agenda instead of stealing.
+  for (const rid of state.runner.installed) {
+    if (abilitiesSuppressed(state, rid)) continue;
+    const host = state.cards[rid];
+    if (!host?.mayHostAccessedAgenda) continue;
+    const cap = host.hostAgendaCapacity ?? 1;
+    const hostedAgendas = (host.hostedCardIds ?? []).filter(
+      (hid) => state.cards[hid]?.type === "agenda",
+    ).length;
+    if (hostedAgendas >= cap) continue;
+    actions.push({
+      type: "access_host_agenda_on_film_critic",
+      cardId: id,
+      hostId: rid,
+    });
+  }
+  if (!stealLegal) actions.push({ type: "finish_access" });
+  return actions;
+}
+
+/**
+ * Whether the steal step's choices are offered at the mid-access stop: an
+ * agenda the Corp or a spectator may not see, while the Runner may pass the
+ * mid-access opportunity (a "must trash, if able" comes first, CR 7.1.5c,
+ * 7.1.5d). `mid` is the mid-access actions, when the caller has them.
+ */
+export function stealAtMidAccess(
+  state: GameState,
+  id: string,
+  mid?: Action[],
+): boolean {
+  return (
+    state.timingKey === "access.midAccess" &&
+    state.cards[id]?.type === "agenda" &&
+    accessHiddenFromASeat(state, id) &&
+    (mid ?? midAccessActions(state)).some((a) => a.type === "finish_access")
+  );
 }
 
 /**

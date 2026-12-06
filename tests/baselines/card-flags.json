@@ -5459,7 +5459,7 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/legality/candidatePending.ts#stealStepActions",
           "kinds": []
         }
       ],
@@ -8072,7 +8072,7 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/legality/candidatePending.ts#stealStepActions",
           "kinds": []
         }
       ],
@@ -23679,7 +23679,11 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidatePending.ts#collectPendingCandidates",
+          "site": "src/legality/candidatePending.ts#stealAtMidAccess",
+          "kinds": []
+        },
+        {
+          "site": "src/legality/candidatePending.ts#stealStepActions",
           "kinds": []
         },
         {

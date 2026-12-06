@@ -29,6 +29,8 @@ function must(state: GameState, action: Action): GameState {
 function breachAwaiting(cardId: string, defId: string): GameState {
   let s = createInitialState();
   s = structuredClone(s);
+  // A Runner card is never rezzed (CR 8.1.4f).
+  s.cards["runner-program-1"]!.rezzed = false;
   const card = instantiateCard(defId, cardId, "server:remote-1:root");
   s.cards[cardId] = card;
   s.servers["remote-1"] = {
@@ -86,10 +88,13 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
     expect(BREACH_STEPS.accessComplete.stepNumber).toBe("11.6_4");
   });
 
-  it("non-agenda without mid-access options walks 11.6 then completes", () => {
+  it("a faceup non-agenda without mid-access options walks 11.6 then completes", () => {
     let s = breachAwaiting("pad-1", "pad-campaign");
-    // Ensure no trashCost so mid-access auto-passes.
+    // Ensure no trashCost so mid-access auto-passes. Every seat sees a
+    // faceup card, so the access needs no stop to look the same.
     delete s.cards["pad-1"].trashCost;
+    s.cards["pad-1"].faceup = true;
+    s.cards["pad-1"].rezzed = true;
     const r = applyAction(s, { type: "access_card", cardId: "pad-1" });
     if (!r.ok) throw new Error(r.error);
     s = r.state;
@@ -101,8 +106,19 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
     expect(s.run?.accessingCardId ?? null).toBeNull();
   });
 
-  it("agenda: steal illegal during mid-access; legal on 11.6_3", () => {
+  it("a facedown card with nothing to do still stops at mid-access, so the stop tells no seat about it (CR 7.1.4, 10.2.2b)", () => {
+    let s = breachAwaiting("pad-1", "pad-campaign");
+    delete s.cards["pad-1"].trashCost;
+    s = must(s, { type: "access_card", cardId: "pad-1" });
+    expect(s.timingKey).toBe("access.midAccess");
+    expect(legalActions(s)).toEqual([{ type: "finish_access" }]);
+    s = must(s, { type: "finish_access" });
+    expect(s.run?.accessingCardId ?? null).toBeNull();
+  });
+
+  it("a faceup agenda: steal illegal during mid-access; legal on 11.6_3", () => {
     let s = breachAwaiting("ag-1", "hostile-takeover");
+    s.cards["ag-1"].faceup = true;
     // Force a park on 11.6_2 via trash opportunity.
     s.cards["ag-1"].trashCost = 1;
     s = must(s, { type: "access_card", cardId: "ag-1" });
@@ -131,11 +147,38 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
     expect(s.run?.accessingCardId ?? null).toBeNull();
   });
 
-  it("agenda without mid-access options auto-advances to steal step", () => {
+  it("a facedown agenda's steal comes at the one mid-access stop, after its trash option and in place of passing (CR 7.1.4, 7.1.6, 10.2.2b)", () => {
+    let s = breachAwaiting("ag-1", "hostile-takeover");
+    s.cards["ag-1"].trashCost = 1;
+    s = must(s, { type: "access_card", cardId: "ag-1" });
+    expect(s.timingKey).toBe("access.midAccess");
+    const legal = legalActions(s);
+    expect(legal.some((a) => a.type === "trash_accessed")).toBe(true);
+    expect(legal.some((a) => a.type === "steal_agenda")).toBe(true);
+    // The steal is mandatory (CR 7.1.6): passing is not offered, and refused.
+    expect(legal.some((a) => a.type === "finish_access")).toBe(false);
+    expect(applyAction(s, { type: "finish_access" }).ok).toBe(false);
+    s = must(s, { type: "steal_agenda", cardId: "ag-1" });
+    expect(s.runner.scoreArea).toContain("ag-1");
+    expect(s.run?.accessingCardId ?? null).toBeNull();
+  });
+
+  it("a faceup agenda without mid-access options auto-advances to steal step", () => {
     let s = breachAwaiting("ag-2", "hostile-takeover");
+    s.cards["ag-2"].faceup = true;
     delete s.cards["ag-2"].trashCost;
     s = must(s, { type: "access_card", cardId: "ag-2" });
     expect(s.timingKey).toBe("access.stealAgenda");
+    s = must(s, { type: "steal_agenda", cardId: "ag-2" });
+    expect(s.runner.scoreArea).toContain("ag-2");
+  });
+
+  it("a facedown agenda without mid-access options stops at mid-access like any facedown card, offering the steal (CR 7.1.6, 10.2.2b)", () => {
+    let s = breachAwaiting("ag-2", "hostile-takeover");
+    delete s.cards["ag-2"].trashCost;
+    s = must(s, { type: "access_card", cardId: "ag-2" });
+    expect(s.timingKey).toBe("access.midAccess");
+    expect(legalActions(s)).toEqual([{ type: "steal_agenda", cardId: "ag-2" }]);
     s = must(s, { type: "steal_agenda", cardId: "ag-2" });
     expect(s.runner.scoreArea).toContain("ag-2");
   });

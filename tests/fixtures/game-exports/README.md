@@ -69,3 +69,9 @@ the old one-card shuffle at the start of the breach did not, so the replayed fin
 differs from the old one only in `rngState`, and only the hash was updated.
 
 Engine FX-card-id (a card seen once cannot be followed into a hidden zone, CR 1.12.1, 10.2.2a) records each card's object number and object zone (`objectNumber`, `objectZone`, written by `zones.ts`) and the view epoch (`viewEpoch`, one per applied action), which a seat's view names cards by. With those three fields set back, the replayed state hashes to the old final hash, so only the hash was updated.
+
+Engine area 8c (v1.148.33) always stops the access of a card the Corp or a spectator may
+not see at the mid-access step (CR 10.2.2b), so the Runner passes it there. The HQ access
+at step 14 now has the Runner's `finish_access` as step 15 (`logSeq: null`). The final
+state differs from the earlier one only in `viewEpoch` (one more applied action), so the
+step and the hash were updated.

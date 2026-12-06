@@ -383,8 +383,21 @@ describe("parhelion", () => {
       while (
         s.run &&
         (s.timingKey === "breach.awaitAccess" ||
+          s.timingKey === "access.midAccess" ||
           s.timingKey === "access.stealAgenda")
       ) {
+        // A facedown or hidden card's access stops once at mid-access, with
+        // an agenda's steal offered there (CR 10.2.2b).
+        if (s.timingKey === "access.midAccess") {
+          const id = s.run.accessingCardId!;
+          s = must(
+            s,
+            s.cards[id]?.type === "agenda"
+              ? { type: "steal_agenda", cardId: id }
+              : { type: "finish_access" },
+          );
+          continue;
+        }
         if (s.timingKey === "access.stealAgenda") {
           s = must(s, { type: "steal_agenda", cardId: s.run.accessingCardId! });
           continue;

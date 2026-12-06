@@ -231,6 +231,22 @@ export function canSeeCard(
   return !hiddenCards(state, viewer).face.has(cardId);
 }
 
+/**
+ * Whether the Corp or a spectator may not see the card being accessed: a
+ * card in R&D (CR 7.1.2), in HQ, or facedown (CR 10.2.2a, 10.2.3a). Each
+ * step of such an access must look the same whatever the card is, or its
+ * timing tells that seat about it (CR 10.2.2b).
+ */
+export function accessHiddenFromASeat(
+  state: GameState,
+  cardId: string,
+): boolean {
+  return (
+    !canSeeCard(state, cardId, "corp") ||
+    !canSeeCard(state, cardId, "spectator")
+  );
+}
+
 /** Face of a card for a viewer, from the viewer's hidden set. */
 export function faceFor(
   card: CardInstance,

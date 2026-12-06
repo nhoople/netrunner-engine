@@ -65,7 +65,11 @@ import {
   stealForbiddenThisAccess,
   stealNetOrMeatPrevented,
 } from "../../actions/access.js";
-import { stealDecision } from "../../legality/candidatePending.js";
+import {
+  stealAtMidAccess,
+  stealDecision,
+} from "../../legality/candidatePending.js";
+import { accessHiddenFromASeat } from "../visibility/seatVisibility.js";
 import {
   type AccessTrashMeans,
   type Refusal,
@@ -626,6 +630,12 @@ export function advanceFromMidAccess(state: GameState): ApplyResult {
       }
     }
     if (actions.some((a) => a.type !== "finish_access")) return ok(state);
+    // A card the Corp or a spectator may not see: the Runner always gets
+    // this stop, so whether the access stops here tells no seat whether the
+    // card has a trash cost or is an agenda (CR 7.1.2, 10.2.2b, 10.2.3a).
+    if (actions.length > 0 && accessHiddenFromASeat(state, id)) {
+      return ok(state);
+    }
   }
   return enterStealAgendaOrComplete(state);
 }
@@ -695,6 +705,18 @@ export function finishAccess(state: GameState): ApplyResult {
   }
   const refusal = finishAccessRefusal(state);
   if (refusal) return fail(refusal.reason, refusal.cites);
+  // An agenda some seat may not see had its steal choices at this stop:
+  // passing it declines the steal, when the Runner may (CR 7.1.6a).
+  const id = state.run.accessingCardId;
+  if (stealAtMidAccess(state, id)) {
+    const steal = stealDecision(state, id);
+    if (steal.stealLegal && !steal.additionalCost) {
+      return fail("The Runner must steal the accessed agenda.", [
+        CR.midAccessAgenda,
+      ]);
+    }
+    return completeAccessAndContinue(state);
+  }
   return enterStealAgendaOrComplete(state);
 }
 

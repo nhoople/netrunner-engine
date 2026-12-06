@@ -1308,7 +1308,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
 | `may_corp_reveal_agenda_from_hq` | `then?: Effect`, `else?: Effect` | 1 | card |
-| `may_reveal_aeneas_gain_one` | `cardId: string` | 0 | engine |
+| `may_reveal_aeneas_gain_one` | `cardId: string`, `mayReveal?: boolean` | 0 | engine |
 | `may_reveal_force_draw` | — | 1 | card |
 | `may_reveal_peek_rd_top_for_chosen_type_gain` | `cardType: "agenda" \| "asset" \| "ice" \| "operation" \| "upgrade" \| "event"`, `credits: number` | 0 | engine |
 | `may_reveal_score_from_hq` | — | 1 | card |
