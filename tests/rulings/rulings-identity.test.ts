@@ -579,12 +579,10 @@ describe("Pravdivost Consulting: Political Solutions", () => {
 // ---------------------------------------------------------------------------
 
 describe("Zahya Sadeghi: Versatile Smuggler", () => {
-  // Filed under area 8: Otoroshi's "the Runner accesses that card" sets the
-  // run's access candidates for the breach (`access_installed_card`) instead
-  // of accessing the card during the encounter. When the Runner then jacks
-  // out, the card is never accessed, so Zahya has nothing to count. The
-  // printed text accesses at once (CR 1.2.1, 7.1.1).
-  it.skip("Zahya Sadeghi: a card accessed through Otoroshi counts even when the HQ run then ends unsuccessfully (ruling 2; filed, area 8, CR 7.1.1: Otoroshi's access waits for a breach)", () => {
+  // Otoroshi's "the Runner accesses that card" accesses it while the
+  // subroutine resolves (CR 1.2.1, 7.1.1), so a jack-out afterwards does not
+  // undo it and Zahya counts it (slice 8c).
+  it("Zahya Sadeghi: a card accessed through Otoroshi counts even when the HQ run then ends unsuccessfully (ruling 2; CR 7.1.1)", () => {
     let s = runnerTurn(fresh(), 0);
     setIdentity(s, "runner", "zahya-sadeghi-versatile-smuggler");
     installIce(s, "otoroshi", "oto-1", "hq");
@@ -1317,10 +1315,9 @@ describe("Sportsmetal: Go Big or Go Home", () => {
 // ---------------------------------------------------------------------------
 
 describe("Carnivore", () => {
-  // Filed, fix-now: the access-trash candidate is offered only when the
-  // attacked server is HQ or R&D (candidatePending.ts), but Carnivore's
-  // printed ability has no server restriction (CR 1.2.1, 7.1.4).
-  it.skip("the Runner may use Carnivore on a card accessed in a remote server (CR 1.2.1, 7.1.4; filed, area 8)", () => {
+  // Carnivore's printed ability names no server, so it trashes a card
+  // accessed in a remote server too (CR 1.2.1, 7.1.4; slice 8c).
+  it("the Runner may use Carnivore on a card accessed in a remote server (CR 1.2.1, 7.1.4)", () => {
     let s = runnerTurn(fresh(), 0);
     installRunner(s, "carnivore", "carn-1");
     toHand(s, "runner", "sure-gamble", "g-1");

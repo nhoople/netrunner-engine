@@ -10,9 +10,9 @@ import type { Primitive } from "../ir/primitive.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { stealAgenda } from "../../state/turnAndActions/scoring.js";
+import { accessCardOutsideBreach } from "../../state/access/accessOutsideBreach.js";
 import { noteRunnerClickSpend } from "../../state/turnAndActions/clickHooks.js";
-import { enterSetAside } from "../../state/zones.js";
+import { enterSetAside, moveCard } from "../../state/zones.js";
 import {
   applyPatron,
   resolveBreachReplacement,
@@ -338,11 +338,28 @@ export function applyResolveKinds(
     }
 
     case "access_set_aside_pick": {
-      if (action.cardId === undefined) {
+      if (action.cardId !== undefined) {
+        // "Access 1 of those cards": an access through the access procedure,
+        // so the Runner may trash it and must steal an agenda (CR 7.1.5,
+        // 7.1.6). Not a breach (CR 7.1). Then the extra access is offered,
+        // or after it the cards are shuffled back.
+        accessCardOutsideBreach(state, {
+          sourceId,
+          cardId: action.cardId,
+          then: action.second
+            ? fx.do({ kind: "shuffle_set_aside_into_rd" })
+            : fx.do({
+                kind: "access_set_aside_pick",
+                accessedCardId: action.cardId,
+              }),
+        });
+        return { ok: true };
+      }
+      if (action.second) {
         // "You may spend [click] to access another 1 of those cards": one
-        // chance, one click, whatever clicks remain (Deep Dive ruling 1).
+        // chance, one click (Deep Dive ruling 1).
         if (state.runner.clicks < 1) {
-          shuffleDeepDiveBack(state, source.title);
+          shuffleSetAsideIntoRd(state, source.title);
           return { ok: true };
         }
         state.runner.clicks -= 1;
@@ -352,15 +369,12 @@ export function applyResolveKinds(
         offerDeepDivePick(state, sourceId, true, action.accessedCardId);
         return { ok: true };
       }
-      const card = state.cards[action.cardId];
-      if (card?.zone === "corp:set-aside") {
-        log(state, `${source.title} — access ${card.title} from set-aside.`);
-        if (card.type === "agenda") stealAgenda(state, card.id);
-      }
       const left = (state.corp.corpSetAside ?? []).filter(
-        (id) => state.cards[id]?.zone === "corp:set-aside",
+        (id) =>
+          state.cards[id]?.zone === "corp:set-aside" &&
+          id !== action.accessedCardId,
       );
-      if (!action.second && state.runner.clicks >= 1 && left.length > 0) {
+      if (state.runner.clicks >= 1 && left.length > 0) {
         openPendingChoose(state, {
           sourceId,
           chooser: "runner",
@@ -371,7 +385,9 @@ export function applyResolveKinds(
               effect: fx.do({
                 kind: "access_set_aside_pick",
                 second: true,
-                accessedCardId: action.cardId,
+                ...(action.accessedCardId
+                  ? { accessedCardId: action.accessedCardId }
+                  : {}),
               }),
             },
             {
@@ -383,12 +399,12 @@ export function applyResolveKinds(
         });
         return { ok: true };
       }
-      shuffleDeepDiveBack(state, source.title);
+      shuffleSetAsideIntoRd(state, source.title);
       return { ok: true };
     }
 
     case "shuffle_set_aside_into_rd": {
-      shuffleDeepDiveBack(state, source.title);
+      shuffleSetAsideIntoRd(state, source.title);
       return { ok: true };
     }
 
@@ -790,7 +806,7 @@ function offerDeepDivePick(
     (id) => state.cards[id]?.zone === "corp:set-aside" && id !== accessedCardId,
   );
   if (aside.length === 0) {
-    shuffleDeepDiveBack(state, state.cards[sourceId]?.title ?? "Deep Dive");
+    shuffleSetAsideIntoRd(state, state.cards[sourceId]?.title ?? "Deep Dive");
     return;
   }
   openPendingChoose(state, {
@@ -804,14 +820,16 @@ function offerDeepDivePick(
   });
 }
 
-/** Deep Dive: "the Corp shuffles the set-aside cards into R&D". */
-function shuffleDeepDiveBack(state: GameState, title: string): void {
+/**
+ * Deep Dive and Khusyuk: "the Corp shuffles the set-aside cards into R&D".
+ * Each goes into R&D facedown (CR 4.1.7a) and the deck is shuffled.
+ */
+export function shuffleSetAsideIntoRd(state: GameState, title: string): void {
   const back = (state.corp.corpSetAside ?? []).filter(
     (id) => state.cards[id]?.zone === "corp:set-aside",
   );
   for (const id of back) {
-    state.corp.deck.push(id);
-    state.cards[id]!.zone = "corp:rd";
+    moveCard(state, id, "corp:rd");
     state.cards[id]!.faceup = false;
   }
   shuffleInPlace(state, state.corp.deck);

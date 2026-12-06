@@ -35,6 +35,7 @@ import {
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { stealOrTrashBlocked } from "../../src/state/access/accessTrash.js";
 import { beginBreachAccess } from "../../src/state/access/access.js";
+import { startPendingAccess } from "../../src/state/access/accessOutsideBreach.js";
 import { fireIceRezDuringRunHooks } from "../../src/effects/rez/rezDuringRunHooks.js";
 import { placeMark } from "../../src/state/keywordsAndCredits/keywords.js";
 import { passIdle } from "../../src/demo/passIdle.js";
@@ -439,15 +440,27 @@ describe("Storgotic Resonator", () => {
 
 describe("Pinhole Threading", () => {
   it("an accessed asset can still be trashed; only an agenda is protected from stealing and trashing (CR 1.2.1)", () => {
-    const s = fresh();
-    installRoot(s, "pad-campaign", "pad-1");
-    installRoot(s, "hostile-takeover", "ht-1", false);
-    breachRun(s, "hq");
-    put(s, "pinhole-threading", "pin-1", "runner:play-area");
-    run(s, "pin-1", fx.do({ kind: "access_one_root_other_server" }));
-    expect(s.run!.cannotStealOrTrash).toBeUndefined();
-    expect(stealOrTrashBlocked(s, "pad-1")).toBe(false);
-    expect(stealOrTrashBlocked(s, "ht-1")).toBe(true);
+    const accessing = (target: string): GameState => {
+      const s = fresh();
+      installRoot(s, "pad-campaign", "pad-1");
+      installRoot(s, "hostile-takeover", "ht-1", false);
+      breachRun(s, "hq");
+      put(s, "pinhole-threading", "pin-1", "runner:play-area");
+      run(s, "pin-1", fx.do({ kind: "access_one_root_other_server" }));
+      pick(s, `pinhole-access:${target}`);
+      expect(startPendingAccess(s)).toBe(true);
+      expect(s.run!.accessedCardIds).toContain(target);
+      return s;
+    };
+    const pad = accessing("pad-1");
+    expect(pad.run!.accessingCardId).toBe("pad-1");
+    expect(pad.run!.cannotStealOrTrash).toBeUndefined();
+    expect(stealOrTrashBlocked(pad, "pad-1")).toBe(false);
+    // The agenda can be neither stolen nor trashed, so its access has
+    // nothing to decide and completes with Hostile Takeover where it was.
+    const ht = accessing("ht-1");
+    expect(ht.runner.scoreArea).not.toContain("ht-1");
+    expect(ht.cards["ht-1"]!.zone).toMatch(/^server:remote-\d+:root$/);
   });
 });
 

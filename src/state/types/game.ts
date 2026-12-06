@@ -21,7 +21,7 @@ import type {
 import type { PlayerState } from "./players.js";
 import type { LookEvent, RevealEvent } from "./publicView.js";
 import type { Restriction } from "./restrictions.js";
-import type { RunState } from "./run.js";
+import type { PendingAccess, RunState } from "./run.js";
 import type { Server, ServerId } from "./servers.js";
 import type { Side, ZoneId } from "./shared.js";
 import type { TurnBookkeeping, TurnPhase } from "./turn.js";
@@ -277,14 +277,11 @@ export interface GameState {
     cannotAccessRoot?: boolean;
   } | null;
   /**
-   * Hangeki-class: out-of-run access of one installed Corp card via a
-   * post-run-style breach shell with a single preset candidate.
+   * An access an ability asked for, outside a breach (Quest Completed,
+   * Hangeki, Otoroshi, Detente): it begins once nothing waits for a player
+   * (`startPendingAccess`, CR 7.1).
    */
-  pendingStandaloneCardAccess: {
-    sourceId: string;
-    cardId: string;
-    serverId: ServerId;
-  } | null;
+  pendingAccess: PendingAccess | null;
   /**
    * After run-event onPlay choice (e.g. Reprise return-to-HQ): start this run
    * once the choice resolves. Cleared when the run begins.

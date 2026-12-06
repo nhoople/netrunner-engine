@@ -434,6 +434,7 @@
     "7.1.6": "If, after resolving mid-access abilities, the Runner is still accessing an agenda, they must steal it.",
     "7.1.6a": "Some abilities can create additional costs to steal an agenda. The Runner can decline to pay such costs and not steal the agenda. See section 1.16.10.",
     "7.1.7": "If a card moves to another location while it is being accessed, the access ends immediately.",
+    "7.1.9": "One card, Information Sifting, uses a method other than a breach to establish a set of cards for the Runner to access. The Runner accesses those cards one at a time in the order of their choice. Each access is performed as a separate instruction. See rule 9.11.4b. Accessing cards in this way is an exception to rule 9.12.2a.",
     "7.1.10": "One card, Counter Surveillance, instructs the Runner to access a certain number of cards from a server without mentioning a breach. The procedure for these accesses follows the normal rules for breaching that server except: there is no random access limit if the server is HQ or R&D; and the procedure ends once the designated number of cards have been chosen for access.",
     "7.2": "Steps of Accessing a Card",
     "7.2.1": "The card is accessed. Conditions related to accessing this card are met.",

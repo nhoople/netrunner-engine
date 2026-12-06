@@ -115,14 +115,22 @@ export function applyAccessAction(
             return ok(next);
           }
         }
+        // Kitsune: "the first card they access must be the chosen card".
+        const first = next.run.firstHqAccessCardId;
+        next.run.firstHqAccessCardId = undefined;
+        const firstStill =
+          first !== undefined &&
+          eligibleForRandomAccess(next, next.corp.hand).includes(first);
         const drawn = !offered
           ? null
-          : corpPicks
-            ? chosen !== undefined &&
-              eligibleForRandomAccess(next, next.corp.hand).includes(chosen)
-              ? chosen
-              : (eligibleForRandomAccess(next, next.corp.hand)[0] ?? null)
-            : drawHqCandidate(next);
+          : firstStill
+            ? first
+            : corpPicks
+              ? chosen !== undefined &&
+                eligibleForRandomAccess(next, next.corp.hand).includes(chosen)
+                ? chosen
+                : (eligibleForRandomAccess(next, next.corp.hand)[0] ?? null)
+              : drawHqCandidate(next);
         if (!drawn) {
           return fail("No random card from HQ to access.", [
             CR.hqRandomCandidate,

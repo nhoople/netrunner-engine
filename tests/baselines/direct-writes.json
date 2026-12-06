@@ -65,9 +65,9 @@
       "zone": 1
     },
     "src/effects/access/accessKinds.ts": {
-      "deck": 3,
+      "deck": 2,
       "hand": 1,
-      "zone": 2
+      "zone": 1
     },
     "src/effects/damageAndPrevention/damageAndPreventionKinds.ts": {
       "deck": 2,
@@ -87,8 +87,8 @@
     },
     "src/effects/hostingAndTrash/hostKinds.ts": {
       "deck": 3,
-      "hand": 5,
-      "zone": 8
+      "hand": 4,
+      "zone": 7
     },
     "src/effects/hostingAndTrash/hostedCardKinds.ts": {
       "deck": 2,
@@ -174,9 +174,9 @@
       "zone": 3
     },
     "src/effects/triggers/resolveKinds.ts": {
-      "deck": 6,
+      "deck": 5,
       "discardPile": 2,
-      "zone": 3
+      "zone": 2
     },
     "src/effects/turnAndActions/playKinds.ts": {
       "discardPile": 2
@@ -198,9 +198,9 @@
     },
     "src/effects/uninstallAndPosition/returnKinds.ts": {
       "discardPile": 2,
-      "hand": 5,
+      "hand": 4,
       "scoreArea": 1,
-      "zone": 5
+      "zone": 4
     },
     "src/effects/uninstallAndPosition/uninstallAndPositionKinds.ts": {
       "deck": 1,

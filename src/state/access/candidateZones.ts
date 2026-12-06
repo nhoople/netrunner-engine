@@ -159,8 +159,10 @@ export function eligibleForRandomAccess(
     ...notes
       .filter(
         (n) =>
-          n.objectNumber === undefined ||
-          n.objectNumber === (state.cards[n.cardId]?.objectNumber ?? 0),
+          // Accessed outside a breach: not accessed in this one (CR 7.3.1).
+          !n.outsideBreach &&
+          (n.objectNumber === undefined ||
+            n.objectNumber === (state.cards[n.cardId]?.objectNumber ?? 0)),
       )
       .map((n) => n.cardId),
     // An access noted without its object (an access outside the procedure).

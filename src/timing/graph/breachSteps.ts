@@ -1,5 +1,4 @@
 /** Breaching a server (CR 11.5) and accessing a card within it (CR 11.6); part of STEPS in timing/graph.ts. */
-import type { RunState } from "../../state/types/run.js";
 import {
   beginBreachAccess,
   refreshHqHandCandidate,
@@ -11,6 +10,11 @@ import { breach, endAccessVisibility } from "./stepHelpers.js";
 import { onAccessFinishedWithoutStealOrTrash } from "../../state/cardFlags/cardDeclarations.js";
 import { noteFinishAccessRdOncePerTurn } from "../../state/access/accessAbilityHooks.js";
 import { resolveCardAccessed } from "../../state/access/accessCard.js";
+import { endAccessOutsideBreach } from "../../state/access/accessOutsideBreach.js";
+import {
+  beginQueuedBreach,
+  clearBreachAccesses,
+} from "../../state/access/access.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { getCardDef } from "../../cards/load.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
@@ -131,7 +135,10 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     "11.6_4",
     "Access is complete.",
     "auto",
-    "breach.access",
+    // An access outside a breach goes back to where the game was; one in
+    // a breach goes on to the breach's next candidate (11.5_5).
+    (s) =>
+      s.run?.accessOutsideBreach ? endAccessOutsideBreach(s) : "breach.access",
     {
       onResolve: (s) => {
         endAccessVisibility(s, s.run?.accessingCardId);
@@ -198,36 +205,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     "auto",
     (s) => {
       // Divide and Conquer-class: queue further breaches after this one.
-      const queued = s.run?.queuedBreachesAfterCurrent;
-      if (queued && queued.length > 0) {
-        const next = queued.shift()!;
-        const run = s.run!;
-        setBreachedServer(s, next.server);
-        clearBreachAccesses(run);
-        run.breachStoleOrTrashed = false;
-        run.breached = false;
-        run.accessReplacesBreach = false;
-        run.cannotAccessRoot = next.cannotAccessRoot ?? false;
-        run.wakeImplantPending = false;
-        run.wakeImplantResolved = false;
-        run.mercuryBreachPending = false;
-        run.mediumBreachPending = false;
-        run.cupellationBreachPending = false;
-        run.cupellationBreachResolved = false;
-        run.onBreachRdPending = false;
-        run.onBreachRdResolved = false;
-        run.prettyMaryBreachResolved = false;
-        run.mercuryBreachOffered = false;
-        run.twinningBreachResolved = false;
-        run.heliamphoraHostInsteadUsedThisBreach = false;
-        log(
-          s,
-          `Queued breach of ${next.server} begins${
-            next.cannotAccessRoot ? " (cannot access root)" : ""
-          }.`,
-        );
-        return "breach.begin";
-      }
+      if (beginQueuedBreach(s)) return "breach.begin";
       // Hades Shard, Raymond Flint: a breach during the run outside an
       // encounter; the run goes on from the step it was at (CR 7.3.1).
       const resumeKey = s.run?.resumeTimingKeyAfterBreach;
@@ -323,12 +301,12 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           }
         }
         log(s, `Breach complete (appendix 11.5_7).`);
-        // An access that replaced the breach (Pinhole Threading) was no
-        // breach, so "finish breaching" abilities do not apply (CR 6.7.4b).
-        const breached = !s.run?.accessReplacesBreach;
-        if (breached) breachCreditGain(s);
+        // An access that replaces the breach (Pinhole Threading) walks no
+        // breach steps (`accessCardOutsideBreach`), so "finish breaching"
+        // abilities meet only a breach (CR 6.7.4b).
+        breachCreditGain(s);
         // Aumakua: finish breach with no steal/trash → place virus.
-        if (s.run && breached && !s.run.breachStoleOrTrashed) {
+        if (s.run && !s.run.breachStoleOrTrashed) {
           for (const rid of s.runner.installed) {
             const card = s.cards[rid];
             if (!card?.placeVirusCounterOnFinishBreachIfNoStealOrTrash)
@@ -344,17 +322,3 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     },
   ),
 };
-
-/**
- * Forget the accesses of the breach that just ended, so the next breach in
- * the run starts with none (CR 7.3.1, 7.4.1). Whether the Runner breached
- * during the run (Info Bounty, Kasi String) is kept.
- */
-function clearBreachAccesses(run: RunState): void {
-  run.accessCandidates = [];
-  run.randomAccessLimit = null;
-  run.accessCandidatesPreset = false;
-  run.accessingCardId = null;
-  run.accessedCardIds = [];
-  run.accessedCardZones = [];
-}

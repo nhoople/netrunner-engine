@@ -34,6 +34,10 @@ import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { settleDeferredPlayedEvent } from "./play.js";
 import { continueRunAfterPausedStep } from "./apply.js";
 import { resumePendingEffectContinuation } from "../effects/eval.js";
+import {
+  pendingAccessReady,
+  startPendingAccess,
+} from "../state/access/accessOutsideBreach.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -50,6 +54,9 @@ function ok(state: GameState): ApplyResult {
  */
 function runWalkPaused(state: GameState): boolean {
   return Boolean(
+    // An access an ability asked for begins before the run moves on
+    // (`startPendingAccess`, CR 7.1.1).
+    pendingAccessReady(state) ||
     state.pendingTrashProgram ||
     state.pendingChoice ||
     state.trace ||
@@ -160,10 +167,28 @@ export function startPendingStandaloneBreach(
   return cont;
 }
 
+/**
+ * Begin the access an ability asked for, if it may begin now
+ * (`startPendingAccess`). An access with no run in progress (Quest
+ * Completed, Hangeki, Detente) is part of the action that asked for it: if
+ * it is already complete (nothing to decide, or the Runner cannot access
+ * the card), that action finishes here, as after a breach with no run
+ * (`finishRunReturnToAction`). Returns whether an access began.
+ */
+export function startAccessForAction(state: GameState): boolean {
+  const hadRun = state.run !== null;
+  if (!startPendingAccess(state)) return false;
+  if (!hadRun && !state.run) finishRunReturnToAction(state);
+  return true;
+}
+
 export function finishRunReturnToAction(state: GameState): void {
   if (!state.run) {
     // Hired Help-class: waiting on agenda forfeit before the run begins.
-    if (state.pendingChoice || state.pendingStartRun) return;
+    // An access an ability asked for (Quest Completed) is part of the
+    // action, which finishes after it (`startPendingAccess`).
+    if (state.pendingChoice || state.pendingStartRun || state.pendingAccess)
+      return;
     const eventId = state.playedRunEventId;
     if (eventId) {
       state.playedRunEventId = null;

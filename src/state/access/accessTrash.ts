@@ -300,10 +300,8 @@ export function accessTrashRefusal(
       if (!spec || !activeRunnerSource(state, means.sourceId, true)) {
         return no("Carnivore not available.");
       }
-      const sid = run.attackedServerId;
-      if (sid !== "hq" && sid !== "rd") {
-        return no("Carnivore only on HQ/R&D access.");
-      }
+      // "Access, once per turn": any access, wherever the card is; the
+      // printed ability names no server (CR 1.2.1, 7.1.4).
       if (spec.oncePerTurn && state.turn.carnivoreAccessTrashUsed) {
         return no("Carnivore already used this turn.");
       }

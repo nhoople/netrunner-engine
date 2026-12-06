@@ -47,10 +47,7 @@ import {
   returnSetAsideVirusCounters,
 } from "../state/keywordsAndCredits/costs.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
-import {
-  armNestedBreachIfPending,
-  beginBreachAccess,
-} from "../state/access/access.js";
+import { armNestedBreachIfPending } from "../state/access/access.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import {
@@ -95,6 +92,7 @@ import { approachedIceId } from "./rez.js";
 import {
   advanceRunUntilStop,
   finishRunReturnToAction,
+  startAccessForAction,
   startPendingRun,
   startPendingStandaloneBreach,
   startRun,
@@ -104,7 +102,6 @@ import {
   fireOnFirstResourcePaidAbilityEachTurn,
 } from "../state/triggers/miscConditionalHooks.js";
 import { fireSiAfterPaidAbilityClicks } from "../effects/turnAndActions/turnAndActionKinds.js";
-import { newBreachShell } from "../state/run/run.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -1186,36 +1183,10 @@ export function usePaidAbility(
     return cont;
   }
 
-  if (state.pendingStandaloneCardAccess) {
-    const pending = state.pendingStandaloneCardAccess;
-    state.pendingStandaloneCardAccess = null;
-    const sid = pending.serverId;
-    const card = state.cards[pending.cardId];
-    if (!state.servers[sid] || !card) {
-      return fail(
-        `Unknown card/server for standalone access: ${pending.cardId}`,
-        [CR.breach],
-      );
-    }
-    log(
-      state,
-      `Standalone access of ${card.title} on ${sid} begins (CR ${CR.cardAccessed.number}).`,
-    );
-    state.run = newBreachShell(sid, {
-      accessCandidates: [pending.cardId],
-      randomAccessLimit: 1,
-      accessCandidatesPreset: true,
-      runSourceId: pending.sourceId,
-    });
-    enterStep(state, "breach.begin");
-    beginBreachAccess(state);
-    if (state.pendingChoice) return ok(state);
-    autoWalk(state);
-    const cont = advanceRunUntilStop(state);
-    if (!cont.ok) return cont;
-    finishRunReturnToAction(cont.state);
-    return cont;
-  }
+  // An access the ability asked for (Detente) goes through the access
+  // procedure and is not a breach (CR 7.1, 6.7.4b). The action finishes
+  // once it is complete.
+  if (startAccessForAction(state)) return ok(state);
 
   // Juli Moreira Lee: "the first time each turn you take an action on an
   // installed resource". Only a paid ability whose cost begins with [click]
@@ -1266,7 +1237,7 @@ export function usePaidAbility(
     } else if (
       !state.run &&
       !state.pendingStandaloneBreach &&
-      !state.pendingStandaloneCardAccess
+      !state.pendingAccess
     ) {
       afterBasicAction(state);
     }

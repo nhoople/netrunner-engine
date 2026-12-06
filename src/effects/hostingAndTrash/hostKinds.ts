@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is host.
  * The effect switch in eval.ts dispatches here.
  */
+import { random } from "../../state/rng.js";
 import { rezCard } from "../../state/rez/rez.js";
 import { markFaceupWithoutRez, markNotRezzed } from "../../state/rez/active.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
@@ -375,13 +376,12 @@ export function applyHostKinds(
         log(state, `${source.title} — HQ empty.`);
         return { ok: true };
       }
-      const cardId = hq[hq.length - 1]!;
-      state.corp.hand = hq.filter((id) => id !== cardId);
+      // Detente: "host 1 card from HQ at random faceup on this hardware.
+      // (It is not installed or rezzed.)"
+      const cardId = hq[Math.floor(random(state) * hq.length)]!;
       const card = state.cards[cardId]!;
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.faceup = true;
+      hostCard(state, card.id, sourceId, { faceup: true });
       markNotRezzed(card);
-      card.zone = `hosted:${sourceId}`;
       log(state, `${source.title} hosts ${card.title} from HQ faceup.`);
       return { ok: true };
     }

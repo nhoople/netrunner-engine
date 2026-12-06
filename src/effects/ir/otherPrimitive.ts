@@ -437,8 +437,17 @@ export type OtherPrimitive =
       serverIds: import("../../state/types/servers.js").ServerId[];
       placed?: string[];
     }
-  /** Leaf: force mid-run access of one installed card (Otoroshi). */
-  | { kind: "access_installed_card"; cardId: string }
+  /**
+   * Leaf: the Runner accesses one installed card now, outside a breach
+   * (Otoroshi, Pinhole Threading; CR 7.1.1, 6.7.4b).
+   * `cannotStealOrTrashAgenda`: Pinhole Threading's "if that card is an
+   * agenda, you cannot steal or trash it during this access".
+   */
+  | {
+      kind: "access_installed_card";
+      cardId: string;
+      cannotStealOrTrashAgenda?: boolean;
+    }
   /**
    * Trash the card the Runner is accessing, at no cost, through the one
    * access-trash point (`trashAccessedCard`, CR 7.1.5): Credit Crash's
@@ -810,7 +819,12 @@ export type OtherPrimitive =
   | { kind: "name_reveal_trash_grip_copies" }
   | { kind: "patron_set_named_server"; serverId: string }
   | { kind: "information_sifting_corp_split_hq" }
-  | { kind: "access_pile"; pile: "a" | "b" }
+  /**
+   * Information Sifting: "access each card in the chosen pile", one access
+   * at a time, not a breach (CR 7.1.9). `cardIds`, built by the engine: the
+   * pile's cards still to access.
+   */
+  | { kind: "access_pile"; pile: "a" | "b"; cardIds?: string[] }
   | { kind: "may_corp_forfeit_liberated_chela_or_score" }
   | { kind: "corp_forfeit_rfg" }
   | { kind: "forfeit_resolve"; agendaId: string }

@@ -125,6 +125,53 @@ interface EncounterState {
   strengthLoweredTo?: number;
 }
 
+/**
+ * An access an ability asked for, waiting to begin (CR 7.1): it is not a
+ * breach (CR 6.7.4b). `src/state/access/accessOutsideBreach.ts` starts it.
+ */
+export interface PendingAccess {
+  /** The ability's card (Quest Completed, Otoroshi, Detente). */
+  sourceId: string;
+  cardId: string;
+  /**
+   * Pinhole Threading: "if that card is an agenda, you cannot steal or
+   * trash it during this access" (CR 1.2.2).
+   */
+  cannotStealOrTrashAgenda?: boolean;
+  /**
+   * What the ability does once the access is complete, with `sourceId` as
+   * its source: Khusyuk's and Deep Dive's "the Corp shuffles the set-aside
+   * cards into R&D", Deep Dive's second access.
+   */
+  then?: Effect;
+  /**
+   * The access replaces the run's breach (Pinhole Threading, Khusyuk, Top
+   * Hat, Information Sifting): it happens when the breach would begin, in
+   * step 6.9.5b, not while the "if successful" ability resolves (CR 6.7.4b,
+   * 6.7.4c).
+   */
+  replacesBreach?: boolean;
+}
+
+/** The access in progress outside a breach: where the game goes on from once it is complete. */
+export interface AccessOutsideBreach {
+  sourceId: string;
+  /** The step the run was at, which it goes on from; null with no run. */
+  resumeTimingKey: string | null;
+  /** The encounter the access interrupted (Otoroshi), restored after it. */
+  encounter?: EncounterState | null;
+  /**
+   * The run's "cannot steal or trash agendas" before this access set it for
+   * "this access" (Pinhole Threading), restored after it.
+   */
+  priorCannotStealOrTrashAgendas?: boolean;
+  /** Whether the breach in progress had stolen or trashed before this access (Aumakua). */
+  priorBreachStoleOrTrashed?: boolean;
+  /** How many access notes (`accessedCardZones`) there were when the access began. */
+  accessNotesBefore?: number;
+  then?: Effect;
+}
+
 export interface RunState {
   attackedServerId: ServerId;
   phase: RunPhase;
@@ -180,6 +227,12 @@ export interface RunState {
      * the Runner can still follow (CR 7.3.1a); not where an access began.
      */
     followed?: boolean;
+    /**
+     * An access outside a breach (Otoroshi, Pinhole Threading): the card is
+     * not one the Runner accessed during a breach, so it is neither visible
+     * for the rest of one (CR 7.3.1a) nor already accessed in one (CR 7.3.1).
+     */
+    outsideBreach?: boolean;
   }[];
   /** Aumakua: true if Runner stole or trashed an accessed card this breach. */
   breachStoleOrTrashed?: boolean;
@@ -327,11 +380,10 @@ export interface RunState {
    */
   bonusAccessIfSuccessful?: number;
   /**
-   * Pinhole Threading: the access its "if successful" ability gives
-   * replaces the breach (CR 6.7.4b), so the steps that walk it are no
-   * breach for "whenever you breach" abilities (Aumakua).
+   * The access an ability granted outside a breach that is in progress
+   * (Otoroshi, Pinhole Threading, Quest Completed; CR 7.1, 6.7.4b).
    */
-  accessReplacesBreach?: boolean;
+  accessOutsideBreach?: AccessOutsideBreach;
   /** Times the Runner accessed a card during this run (Zahya Sadeghi). */
   accessCount?: number;
   /** Times the Runner accessed a card in R&D during this run (Psych Mike). */
@@ -348,8 +400,9 @@ export interface RunState {
    */
   breachWhenRunEnds?: ServerId;
   /**
-   * True when `run` is a shell that exists only to host a post-run breach
-   * (not a successful run; CR breach outside a run).
+   * True when `run` is not a run: a shell that holds a breach with no run in
+   * progress (`newBreachShell`, CR 7.3.1) or an access an ability grants
+   * with no run in progress (`newAccessShell`, CR 7.1).
    */
   isPostRunBreach?: boolean;
   /** Mind's Eye: exclude cards in the attacked server root during breach. */
@@ -365,6 +418,8 @@ export interface RunState {
     resumeIceId?: string;
     /** Kitsune: the first card accessed must be this one. */
     firstAccessCardId?: string;
+    /** Kitsune: "when the breach ends, trash this ice". */
+    trashIceAtBreachEnd?: string;
   };
   /**
    * A breach an ability started outside an encounter (Hades Shard, Raymond
@@ -382,7 +437,17 @@ export interface RunState {
   queuedBreachesAfterCurrent?: Array<{
     server: ServerId;
     cannotAccessRoot?: boolean;
+    /** Kitsune: the first card accessed must be this one. */
+    firstAccessCardId?: string;
+    /** Kitsune: "when the breach ends, trash this ice". */
+    trashIceAtBreachEnd?: string;
   }>;
+  /**
+   * Kitsune: during this breach of HQ "the first card they access must be
+   * the chosen card": the first card drawn from HQ is this one, if it is
+   * still there (CR 1.2.1, 7.3.4a).
+   */
+  firstHqAccessCardId?: string;
   /** Breaker ids that broke a subroutine this run (Mayfly). */
   breakersThatBroke?: string[];
   /**
@@ -761,6 +826,11 @@ export interface RunState {
    */
   firstOperationFreeCardId?: string;
   trashFirstNonAgendaCardId?: string;
+  /**
+   * By Any Means: the card being accessed outside Archives, which the
+   * mid-access step trashes (with 1 meat damage) once (CR 7.1.4, 1.2.4).
+   */
+  byAnyMeansCardId?: string;
   /**
    * Watch the World Burn: RFG first non-agenda access this run.
    */

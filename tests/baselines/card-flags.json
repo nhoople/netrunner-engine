@@ -17714,6 +17714,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/access/accessKinds.ts#accessOneInstalledNonIce",
+          "kinds": []
+        },
+        {
           "site": "src/effects/counters/counterKinds.ts#advanceableInstalled",
           "kinds": []
         },
@@ -21448,6 +21452,10 @@
         },
         {
           "site": "src/state/access/accessFilter.ts#applyMaxAccessOtherThanSelf",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessOutsideBreach.ts#startPendingAccess",
           "kinds": []
         },
         {

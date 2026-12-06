@@ -26,6 +26,7 @@ import {
 } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
 import { agendaPointsFor } from "../../src/state/turnAndActions/scoring.js";
+import { runInProgress } from "../../src/state/run/run.js";
 import {
   memoryLimit,
   usedMemory,
@@ -235,8 +236,10 @@ function standard(
     "corp.score": () => agendaPointsFor(s, "corp"),
     "runner.memoryLimit": () => memoryLimit(s),
     "runner.memoryUsed": () => usedMemory(s),
-    "run.active": () => Boolean(s.run),
-    "run.outcome": () => (s.run ? "in-progress" : lastRunOutcome(s)),
+    // A run is in progress: not a breach or an access with no run, which
+    // the engine holds in `state.run` too (CR 6.1.4b, 7.1).
+    "run.active": () => runInProgress(s),
+    "run.outcome": () => (runInProgress(s) ? "in-progress" : lastRunOutcome(s)),
     badPublicityFund: () => s.badPublicityFund ?? 0,
   };
   if (simple[observe]) return simple[observe]!();

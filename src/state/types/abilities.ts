@@ -257,6 +257,12 @@ export interface CostSpec {
    * Hosted counters remain readable on the card instance after RFG.
    */
   rfgSelf?: boolean;
+  /**
+   * Detente's "add 2 hosted cards to HQ": that many cards hosted on the
+   * ability's card go to HQ as a cost, the payer choosing which when it
+   * hosts more (CR 1.16.1).
+   */
+  addHostedCardsToHq?: number;
   /** Trash this many cards from HQ (Corp). */
   trashFromHq?: number;
   /** Trash this many cards from grip (Runner). */

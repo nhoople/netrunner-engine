@@ -15,6 +15,7 @@
  * Approaching the server (CR 6.9.4g) and the breach (CR 6.9.5b) are steps
  * inside the Movement and Success Phases, not phases of their own.
  */
+import { endAccessOfMovedCard } from "../access/accessCard.js";
 import { evalEffect } from "../../effects/eval.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { addBreakerStrengthBoostThisRun } from "../continuous/lingeringEffects.js";
@@ -87,6 +88,21 @@ export function newBreachShell(
 }
 
 /**
+ * The record that holds an access an ability grants with no run in
+ * progress (Quest Completed, Hangeki, Detente, Deep Dive): it is neither a
+ * run nor a breach (CR 7.1, 6.7.4b). Like the breach shell, nothing that
+ * needs a run in progress applies during it (`isPostRunBreach`); no breach
+ * step is walked, and it is gone once the access is complete
+ * (`endAccessOutsideBreach`).
+ */
+export function newAccessShell(
+  serverId: ServerId,
+  fields: Partial<RunState> = {},
+): RunState {
+  return newRunState(serverId, "success", { isPostRunBreach: true, ...fields });
+}
+
+/**
  * The run moves to `phase` (CR 6.9). Recorded when the phase changes.
  * Does nothing when no run is in progress.
  */
@@ -110,6 +126,10 @@ export function approachIce(state: GameState, iceId: string): void {
     // Archangel) returns to it. The engine walks the approach step to
     // reach the encounter.
     if (run.phase === "success") run.forcedEncounterReturnPhase = "success";
+    // With no run in progress (a breach or an access an ability made), the
+    // encounter is one outside a run: "end the run" ends only it
+    // (CR 6.1.4b).
+    if (run.isPostRunBreach) run.encounterOutsideRun = true;
     setRunPhase(state, "approach_ice");
     return;
   }
@@ -149,6 +169,44 @@ export function jackOut(state: GameState): void {
     run.successful = false;
   }
   recordEvent(state, { kind: "jack_out", server: run.attackedServerId });
+}
+
+/**
+ * A run is in progress (CR 6.9): `state.run` holds one, not a breach or an
+ * access an ability made with no run in progress (`isPostRunBreach`).
+ */
+export function runInProgress(state: GameState): boolean {
+  return state.run !== null && !state.run.isPostRunBreach;
+}
+
+/**
+ * An encounter with no run in progress ended: by "end the run" or a jack
+ * out, once the open priority windows are processed (CR 6.1.4b), or after
+ * its steps. No other step of the Run Ends Phase resolves. The game goes
+ * back to the access or breach that was in progress when the encounter
+ * began, which goes on (Ganked! accessed during Virtuoso's breach, or
+ * through Quest Completed). Returns the step to go to.
+ */
+export function endEncounterOutsideRun(state: GameState): string {
+  const run = state.run!;
+  run.encounterOutsideRun = false;
+  run.endedTheRun = false;
+  run.encounter = null;
+  run.forceEncounterIceId = undefined;
+  setRunPhase(state, run.forcedEncounterReturnPhase ?? "success");
+  run.forcedEncounterReturnPhase = undefined;
+  // The encounter began during an access (Ganked!, or any encounter during
+  // an access an ability made): that access goes on (CR 6.1.4b).
+  if (run.resumeAccessAfterReencounter || run.accessOutsideBreach) {
+    run.resumeAccessAfterReencounter = false;
+    // Ganked! trashed itself, so its access is over (CR 7.1.7).
+    if (!run.accessingCardId || endAccessOfMovedCard(state)) {
+      return "access.complete";
+    }
+    return "access.midAccess";
+  }
+  if (run.breaching) return "breach.choose";
+  return "breach.complete";
 }
 
 /**

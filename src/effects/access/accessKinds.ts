@@ -4,21 +4,24 @@
  * dispatches here.
  */
 import { trashAccessedCard } from "../../state/access/accessTrash.js";
-import { runnerCannotAccessCards } from "../../state/access/accessCard.js";
+import { accessCardOutsideBreach } from "../../state/access/accessOutsideBreach.js";
+import { shuffleSetAsideIntoRd } from "../triggers/resolveKinds.js";
+import { cardsInRoot, rootServerOf } from "../../state/hostingAndTrash/host.js";
+import { isInstalled } from "../../state/uninstallAndPosition/uninstall.js";
+import type { ServerId } from "../../state/types/servers.js";
+import {
+  accessRefusal,
+  runnerCannotAccessCards,
+} from "../../state/access/accessCard.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { lookAtCards } from "../../state/visibility/reveal.js";
-import { setBreachedServer } from "../../state/uninstallAndPosition/runPosition.js";
 import {
   type EffectCtx,
   type EvalResult,
-  fireOnAccess,
   evalEffect,
   applyPrimitive,
 } from "../eval.js";
-import {
-  shuffleCorpRdAfterSearch,
-  noteSearchConditionalAbilities,
-} from "../searchAndDeck/searchAndArrange.js";
+import { noteSearchConditionalAbilities } from "../searchAndDeck/searchAndArrange.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
@@ -26,7 +29,6 @@ import { chooseCards } from "../triggers/chooseCards.js";
 import { applyRunAccessRestrictions } from "../../state/access/accessFilter.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { stealAgenda } from "../../state/turnAndActions/scoring.js";
 import { CR } from "../../timing/labels.js";
 import { shuffleRunnerStack } from "../install/runnerInstall.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
@@ -54,37 +56,37 @@ type PrimResult =
 
 /**
  * Quest Completed: "Access 1 installed card (non-ice)." The Runner chooses
- * any card in the root of any server, central or remote; the access goes
- * through the out-of-run access path, so the Runner may trash it by paying
- * its trash cost and must steal an agenda (CR 7.1.5, 7.1.6). A facedown
- * card's title is not in its label: the Runner may not see it until the
- * access (CR 7.1.2, 10.2.2a).
+ * any installed Corp card that is not ice: in the root of any server, or
+ * installed on another card (CR 1.13.6a, 8.5.1a). The access is not a
+ * breach (CR 7.1, 6.7.4b), so the Runner may trash it by paying its trash
+ * cost and must steal an agenda (CR 7.1.5, 7.1.6). A facedown card's title
+ * is not in its label: the Runner may not see it until the access
+ * (CR 7.1.2, 10.2.2a).
  */
 function accessOneInstalledNonIce(ctx: EffectCtx): EvalResult {
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   const name = source?.title ?? "Quest Completed";
   const options: { id: string; label: string; effect: Effect }[] = [];
-  for (const [sid, server] of Object.entries(state.servers)) {
-    for (const id of server.root) {
-      const card = state.cards[id];
-      if (!card || card.type === "ice") continue;
-      // Named as the Runner sees it: a facedown card by where it is
-      // (`openCardName`, CR 10.2.3a).
-      const name = openCardName(state, id, "runner");
-      options.push({
-        id: `access-installed:${id}`,
-        label:
-          name === card.title
-            ? `Access ${name} in the root of ${serverLabel(sid)}`
-            : `Access ${name}`,
-        effect: fx.do({
-          kind: "access_installed",
-          cardId: id,
-          onAccess: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
-        }),
-      });
-    }
+  for (const card of Object.values(state.cards)) {
+    if (!card || card.side !== "corp" || card.type === "ice") continue;
+    if (!isInstalled(state, card.id)) continue;
+    // Named as the Runner sees it: a facedown card by where it is
+    // (`openCardName`, CR 10.2.3a).
+    const seen = openCardName(state, card.id, "runner");
+    const sid = rootServerOf(state, card.id);
+    options.push({
+      id: `access-installed:${card.id}`,
+      label:
+        seen === card.title && sid
+          ? `Access ${seen} in the root of ${serverLabel(sid)}`
+          : `Access ${seen}`,
+      effect: fx.do({
+        kind: "access_installed",
+        cardId: card.id,
+        onAccess: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
+      }),
+    });
   }
   if (options.length === 0) {
     log(state, `${name} — no installed non-ice card to access.`);
@@ -318,41 +320,13 @@ export function applyAccessKinds(
       const rfg = evalEffect({ state, sourceId }, action.onAccess);
       if (!rfg.ok) return rfg;
       const card = state.cards[action.cardId];
-      if (!card) {
-        log(state, `${source.title} access — card missing.`);
-        return { ok: true };
-      }
-      let serverId: import("../../state/types/servers.js").ServerId | null =
-        null;
-      for (const [sid, server] of Object.entries(state.servers)) {
-        if (
-          server.root.includes(action.cardId) ||
-          server.ice.includes(action.cardId)
-        ) {
-          serverId = sid as import("../../state/types/servers.js").ServerId;
-          break;
-        }
-      }
-      if (!serverId) {
+      if (!card || !isInstalled(state, action.cardId)) {
         log(state, `${source.title} access — card no longer installed.`);
         return { ok: true };
       }
-      if (state.run && !state.run.isPostRunBreach) {
-        return applyPrimitive(ctx, {
-          kind: "access_installed_card",
-          cardId: action.cardId,
-        });
-      }
-      state.pendingStandaloneCardAccess = {
-        sourceId,
-        cardId: action.cardId,
-        serverId,
-      };
-      log(
-        state,
-        // A facedown card's title waits for the access (CR 7.1.2, 10.2.2a).
-        `${source.title} — pending out-of-run access of ${openCardName(state, card.id, "runner")}.`,
-      );
+      // An access, not a breach (CR 7.1, 6.7.4b); it begins once the
+      // choice is done (`startPendingAccess`).
+      accessCardOutsideBreach(state, { sourceId, cardId: action.cardId });
       return { ok: true };
     }
 
@@ -363,93 +337,113 @@ export function applyAccessKinds(
         // or trash restriction, so the access follows CR 7.1.5 and 7.1.6.
         return accessOneInstalledNonIce(ctx);
       }
+      // Pinhole Threading: "instead of breaching the attacked server,
+      // access 1 card in the root of another server". The access replaces
+      // the breach and is not one (CR 6.7.4b); cards installed onto a root
+      // card are in that root (CR 4.1.7c, decided 2026-12-06).
       const attacked = state.run.attackedServerId;
       const cands: string[] = [];
-      for (const [sid, server] of Object.entries(state.servers)) {
+      for (const sid of Object.keys(state.servers) as ServerId[]) {
         if (sid === attacked) continue;
-        for (const id of server.root) {
-          cands.push(id);
-        }
+        // A card the Runner cannot access is not offered (CR 7.4.2).
+        cands.push(
+          ...cardsInRoot(state, sid).filter((id) => !accessRefusal(state, id)),
+        );
       }
-      // "If that card is an agenda, you cannot steal or trash it": only an
-      // agenda is protected; an asset or upgrade can still be trashed.
-      state.run.cannotStealOrTrashAgendas = true;
-      state.run.accessCandidates = cands;
-      state.run.randomAccessLimit = cands.length > 0 ? 1 : 0;
-      state.run.accessCandidatesPreset = true;
-      state.run.accessedCardIds = state.run.accessedCardIds ?? [];
-      if (cands.length > 0) {
-        // Enter breach instead of ending the run after skipBreach replace.
-        // The access replaces the breach (CR 6.7.4b): it is not one.
-        reopenBreachUnlessAccessForbidden(state);
-        state.run.accessReplacesBreach = true;
+      if (cands.length === 0 || runnerCannotAccessCards(state)) {
         log(
           state,
-          `${source.title} — instead of breach, access 1 root card among ${cands.length} other-server candidate(s) (cannot steal/trash).`,
+          cands.length === 0
+            ? `${source.title} — no card in the root of another server to access.`
+            : `${source.title} — the Runner cannot access cards this run (CR ${CR.prohibitingAccess.number}).`,
         );
-      } else {
-        log(state, `${source.title} — no other-server root cards to access.`);
+        return { ok: true };
       }
+      const access = (cardId: string): Effect =>
+        fx.do({
+          kind: "access_installed_card",
+          cardId,
+          cannotStealOrTrashAgenda: true,
+        });
+      if (cands.length === 1) {
+        return applyPrimitive(ctx, {
+          kind: "access_installed_card",
+          cardId: cands[0]!,
+          cannotStealOrTrashAgenda: true,
+        });
+      }
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        options: cands.map((id) => {
+          const sid = rootServerOf(state, id);
+          const seen = openCardName(state, id, "runner");
+          return {
+            id: `pinhole-access:${id}`,
+            label:
+              // A facedown card's name already says where it is.
+              seen === state.cards[id]!.title && sid
+                ? `Access ${seen} in the root of ${serverLabel(sid)}`
+                : `Access ${seen}`,
+            effect: access(id),
+          };
+        }),
+        logLine: `${source.title} — instead of breaching, the Runner chooses 1 card in the root of another server to access (CR ${CR.ifSuccessfulReplacesBreach.number}).`,
+      });
       return { ok: true };
     }
 
     case "access_set_aside": {
-      const aside = [...(state.corp.corpSetAside ?? [])];
+      // Khusyuk: "Access 1 of the set-aside cards. The Corp shuffles the
+      // set-aside cards into R&D." The access replaces the breach and is
+      // not one (CR 6.7.4b); it goes through the access procedure (CR 7.1).
       const pick = action.cardId;
-      if (!aside.includes(pick)) {
+      if (state.cards[pick]?.zone !== "corp:set-aside") {
         log(state, `${source.title} — Khusyuk access: card not set aside.`);
+        shuffleSetAsideIntoRd(state, source.title);
         return { ok: true };
       }
-      const card = state.cards[pick]!;
-      log(state, `${source.title} — access ${card.title} from set-aside.`);
-      if (card.type === "agenda") {
-        stealAgenda(state, pick);
-      }
-      // Shuffle remaining set-aside (and unstolen pick if still set-aside) into R&D.
-      const remaining = aside.filter(
-        (id) => id !== pick || state.cards[id]?.zone === "corp:set-aside",
-      );
-      for (const id of remaining) {
-        if (state.cards[id]?.zone !== "corp:set-aside") continue;
-        state.corp.deck.push(id);
-        state.cards[id]!.zone = "corp:rd";
-        state.cards[id]!.faceup = false;
-      }
-      state.corp.corpSetAside = [];
-      shuffleCorpRdAfterSearch(state);
-      log(state, `${source.title} — shuffle set-aside into R&D.`);
+      accessCardOutsideBreach(state, {
+        sourceId,
+        cardId: pick,
+        then: fx.do({ kind: "shuffle_set_aside_into_rd" }),
+      });
       return { ok: true };
     }
 
     case "access_random_hq": {
+      // Detente: "the Runner may access 1 card in HQ at random". An access,
+      // not a breach, through the access procedure (CR 7.1); accessing does
+      // not turn the card faceup (CR 7.1.2).
       const hq = state.corp.hand;
       if (hq.length === 0) {
-        log(state, `Access random HQ — HQ empty.`);
+        log(state, `${source?.title ?? "Detente"} — HQ is empty.`);
         return { ok: true };
       }
-      const cardId = hq[hq.length - 1]!;
-      const card = state.cards[cardId]!;
-      card.faceup = true;
-      log(state, `Accessed ${card.title} in HQ at random (Detente).`);
-      fireOnAccess(state, cardId);
+      const cardId = hq[Math.floor(random(state) * hq.length)]!;
+      log(
+        state,
+        `${source?.title ?? "Detente"} — the Runner accesses a random card from HQ (CR ${CR.hqRandomCandidate.number}).`,
+      );
+      accessCardOutsideBreach(state, { sourceId, cardId });
       return { ok: true };
     }
 
     case "access_installed_card": {
-      if (!state.run) {
-        log(state, `Access installed card — no active run.`);
-        return { ok: true };
-      }
       const card = state.cards[action.cardId];
-      if (!card || !card.zone.includes(":root")) {
-        log(state, `Access installed card — not in a server root.`);
+      if (!card || !isInstalled(state, action.cardId)) {
+        log(state, `Access installed card — not installed.`);
         return { ok: true };
       }
-      state.run.accessCandidates = [action.cardId];
-      state.run.randomAccessLimit = 1;
-      state.run.accessCandidatesPreset = true;
-      reopenBreachUnlessAccessForbidden(state);
-      log(state, `${source.title} — Runner accesses ${card.title}.`);
+      // "The Runner accesses that card" (Otoroshi): now, not at a later
+      // breach (CR 7.1.1, 1.2.1); it is no breach (CR 6.7.4b).
+      accessCardOutsideBreach(state, {
+        sourceId,
+        cardId: action.cardId,
+        ...(action.cannotStealOrTrashAgenda
+          ? { cannotStealOrTrashAgenda: true }
+          : {}),
+      });
       return { ok: true };
     }
 
@@ -720,35 +714,19 @@ export function applyAccessKinds(
     case "breach_hq_resolve": {
       const cardId = (action as { cardId: string }).cardId;
       if (!state.run) return { ok: true };
-      // The breach happens during the encounter (CR 7.3.1), and the
-      // encounter resumes after it unless Kitsune is gone. The nested
-      // breach sets attackedServerId to HQ while it lasts and restores the
-      // run's server afterwards (attackedServerIdBeforeNestedBreach).
-      if (!state.run.breaching && !state.run.breached) {
-        state.run.pendingNestedBreach = {
-          server: "hq",
-          cannotAccessRoot: true,
-          resumeIceId: state.run.encounter?.iceId ?? sourceId,
-          firstAccessCardId: cardId,
-        };
-        state.run.kitsuneIceToTrashAtBreachEnd = sourceId;
-        log(
-          state,
-          `Kitsune — breach HQ; first access ${state.cards[cardId]!.title}.`,
-        );
-        armNestedBreachIfPending(state);
-        return { ok: true };
-      }
-      setBreachedServer(state, "hq");
-      state.run.cannotAccessRoot = true;
-      state.run.accessCandidates = [cardId];
-      state.run.randomAccessLimit = 1;
-      state.run.accessCandidatesPreset = true;
-      state.run.kitsuneIceToTrashAtBreachEnd = sourceId;
-      log(
-        state,
-        `Kitsune — breach HQ; first access ${state.cards[cardId]!.title}.`,
-      );
+      // Kitsune: "the Runner breaches HQ. During this breach, the Runner
+      // cannot access cards in the root of HQ, and the first card they
+      // access must be the chosen card. When the breach ends, trash this
+      // ice." A breach of its own during the encounter, which resumes
+      // after it unless Kitsune is gone (CR 7.3.1); during another breach it
+      // waits for that one to end (CR 7.3.8).
+      breachServerNow(state, sourceId, "hq", {
+        cannotAccessRoot: true,
+        firstAccessCardId: cardId,
+        trashIceAtBreachEnd: sourceId,
+      });
+      log(state, `Kitsune — breach HQ; the chosen card is accessed first.`);
+      armNestedBreachIfPending(state);
       return { ok: true };
     }
     case "shattered_remains_access": {
@@ -989,11 +967,8 @@ export function applyAccessKinds(
         return { ok: true };
       }
       state.run.skipBreach = true;
-      state.pendingStandaloneCardAccess = {
-        sourceId,
-        cardId,
-        serverId: "rd",
-      };
+      // An access in place of the breach, not one (CR 6.7.4b).
+      accessCardOutsideBreach(state, { sourceId, cardId });
       log(
         state,
         `Top Hat — access ${state.cards[cardId]!.title} instead of breaching R&D.`,
@@ -1252,20 +1227,39 @@ export function applyAccessKinds(
     }
 
     case "access_pile": {
+      // Information Sifting: "access each card in the chosen pile". Each is
+      // a separate access, not a breach (CR 7.1.9). The piles are facedown,
+      // so the Runner cannot tell the cards apart: they are accessed in the
+      // pile's order. A card no longer in HQ is no longer in the pile.
       const pile =
-        action.pile === "b"
+        action.cardIds ??
+        (action.pile === "b"
           ? (state.turn.tlmInfoSiftPileB ?? [])
-          : (state.turn.tlmInfoSiftPileA ?? []);
+          : (state.turn.tlmInfoSiftPileA ?? []));
       state.turn.tlmInfoSiftPileA = undefined;
       state.turn.tlmInfoSiftPileB = undefined;
-      if (!state.run) return { ok: true };
-      state.run.accessCandidates = [...pile];
-      state.run.randomAccessLimit = pile.length;
-      reopenBreachUnlessAccessForbidden(state);
-      log(
-        state,
-        `Information Sifting — access ${pile.length} card(s) from chosen pile.`,
-      );
+      const left = pile.filter((id) => state.cards[id]?.zone === "corp:hq");
+      const [first, ...rest] = left;
+      if (!first) return { ok: true };
+      if (action.cardIds === undefined) {
+        log(
+          state,
+          `Information Sifting — access ${left.length} card(s) from the chosen pile (CR ${CR.accessByOtherMethod.number}).`,
+        );
+      }
+      accessCardOutsideBreach(state, {
+        sourceId,
+        cardId: first,
+        ...(rest.length > 0
+          ? {
+              then: fx.do({
+                kind: "access_pile",
+                pile: action.pile,
+                cardIds: rest,
+              }),
+            }
+          : {}),
+      });
       return { ok: true };
     }
 

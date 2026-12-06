@@ -58,7 +58,10 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
       // (CR 6.7.4c): come back here to open it.
       if (s.run?.breachInsteadDecisionFrom && !s.pendingChoice)
         return "run.success";
-      if (s.run?.skipBreach) return "run.closePriorityWindows";
+      // An access that replaces the breach (Pinhole Threading, Khusyuk)
+      // happens where the breach would begin (CR 6.7.4b, 6.7.4c).
+      if (s.run?.skipBreach && !s.pendingAccess?.replacesBreach)
+        return "run.closePriorityWindows";
       return "run.breachLink";
     },
     {
@@ -707,7 +710,9 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
     "11.4_5_b",
     "The Runner breaches the attacked server.",
     "auto",
-    "breach.begin",
+    // An access replaced the breach (CR 6.7.4b): it happened at this step
+    // (`startPendingAccess`), and the run goes on to its Run Ends Phase.
+    (s) => (s.run?.skipBreach ? "run.closePriorityWindows" : "breach.begin"),
   ),
 };
 

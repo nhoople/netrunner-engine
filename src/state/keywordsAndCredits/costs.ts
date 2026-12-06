@@ -10,7 +10,7 @@ import {
   moveForfeitedAgendaOutOfGame,
   removeCardFromCurrentZone,
 } from "../turnAndActions/scoring.js";
-import { enterSetAside } from "../zones.js";
+import { enterSetAside, moveCard } from "../zones.js";
 import {
   fireOnRemoveTags,
   fireOnTakeTagsWhenUntagged,
@@ -30,7 +30,7 @@ import {
 import { noteOutsideCreditPoolSpendDuringRun } from "./outsidePoolSpend.js";
 import { effectiveIceStrength } from "../../cards/stubs.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
-import { hostCard } from "../hostingAndTrash/host.js";
+import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
 import { removeCardFromGame } from "../uninstallAndPosition/uninstall.js";
 import {
   stealthHostedCreditsAvailable,
@@ -251,6 +251,15 @@ export function abilityCost(
     base.powerCounters = (base.powerCounters ?? 0) + 999;
     delete base.powerCountersEqualEncounterStrength;
   }
+  // Detente: "[click], add 2 hosted cards to HQ" — the cards are part of
+  // the cost, paid before the ability resolves (CR 1.16.1). Its card data
+  // names only the click; Cut B moves this to the data.
+  if (
+    ability.effect.op === "do" &&
+    ability.effect.action.kind === "return_two_hosted_may_access"
+  ) {
+    base.addHostedCardsToHq = 2;
+  }
   const discount =
     source?.paidAbilityCreditDiscountIfOwnInstalledTrashedThisTurn ?? 0;
   if (
@@ -302,6 +311,17 @@ export function costCardNeed(
   source?: CardInstance,
 ): CostCardNeed | null {
   const sourceId = source?.id ?? "";
+  if ((cost.addHostedCardsToHq ?? 0) > 0) {
+    return {
+      payer: side,
+      candidates: [...(source?.hostedCardIds ?? [])],
+      count: cost.addHostedCardsToHq ?? 0,
+      what: "add to HQ as a cost",
+      // Detente hosts its cards faceup (CR 1.21.1).
+      hidden: false,
+      sourceId,
+    };
+  }
   if ((cost.trashFromHq ?? 0) > 0) {
     return {
       payer: "corp",
@@ -481,6 +501,11 @@ export function canPayCost(
     state.run?.runnerCannotSpendCredits
   ) {
     return false;
+  }
+  if ((cost.addHostedCardsToHq ?? 0) > 0) {
+    // A cost that cannot be paid in full cannot be paid (CR 1.16.1).
+    const hosted = source?.hostedCardIds?.length ?? 0;
+    if (hosted < (cost.addHostedCardsToHq ?? 0)) return false;
   }
   if ((cost.trashFromHq ?? 0) > 0) {
     if (state.corp.hand.length < (cost.trashFromHq ?? 0)) return false;
@@ -790,6 +815,22 @@ export function payCost(
         state,
         `Spend ${cost.advancementCounters} advancement(s) from ${source.title} → ${source.advancementCounters} (CR ${CR.advancing.number}).`,
       );
+    }
+    if (source && (cost.addHostedCardsToHq ?? 0) > 0) {
+      for (const id of takeCostCards(
+        state,
+        source.hostedCardIds ?? [],
+        cost.addHostedCardsToHq ?? 0,
+        "first",
+      )) {
+        unhostCard(state, id);
+        moveCard(state, id, "corp:hq");
+        state.cards[id]!.faceup = false;
+        log(
+          state,
+          `Add ${state.cards[id]!.title} from ${source.title} to HQ as a cost (CR ${CR.cost.number}).`,
+        );
+      }
     }
     if ((cost.trashFromHq ?? 0) > 0) {
       for (const id of takeCostCards(

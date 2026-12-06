@@ -23,6 +23,7 @@ import {
 } from "../../helpers/setup.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { GameEvent } from "../../../src/state/types/events.js";
+import { engineIdView } from "../../helpers/seatView.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import {
   board,
@@ -296,6 +297,25 @@ describe("Kitsune's breach of HQ happens inside the encounter (CR 7.3.1, 6.9.3)"
       events,
     );
     expect(checkInvariants(s)).toEqual([]);
+    // The Corp's choice stays hidden in HQ until the Runner accesses it
+    // (CR 10.2.2a): until then the Runner's view does not name it.
+    let waiting = 0;
+    const named: string[] = [];
+    s = passUntil(
+      s,
+      (x) => {
+        if (x.run?.accessingCardId === takeover) return true;
+        if (x.run?.firstHqAccessCardId === takeover) {
+          waiting++;
+          if (JSON.stringify(engineIdView(x, "runner")).includes(takeover))
+            named.push(x.timingKey);
+        }
+        return false;
+      },
+      events,
+    );
+    expect(waiting).toBeGreaterThan(0);
+    expect(named).toEqual([]);
     s = passUntil(s, (x) => x.run === null, events);
     expect(s.runner.scoreArea).toContain(takeover);
     expect(s.cards[kitsune]!.zone).toBe("corp:archives");
