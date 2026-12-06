@@ -6581,6 +6581,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/access.ts#hasTrashCost",
+          "kinds": []
+        },
+        {
           "site": "src/state/cardFlags/cardDeclarations.ts#hostLimitReason",
           "kinds": []
         },
@@ -6653,10 +6657,6 @@
         },
         {
           "site": "src/state/visibility/reveal.ts#revealCards",
-          "kinds": []
-        },
-        {
-          "site": "src/timing/graph/breachSteps.ts#BREACH_STEP_DEFS.onResolve",
           "kinds": []
         },
         {
@@ -22582,6 +22582,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/access.ts#hasTrashCost",
+          "kinds": []
+        },
+        {
           "site": "src/state/access/accessCard.ts#accessCard",
           "kinds": []
         },
@@ -22595,10 +22599,6 @@
         },
         {
           "site": "src/state/access/accessTrash.ts#trashAccessedCard",
-          "kinds": []
-        },
-        {
-          "site": "src/timing/graph/breachSteps.ts#BREACH_STEP_DEFS.onResolve",
           "kinds": []
         }
       ],

@@ -157,6 +157,7 @@
     "1.21.6": "If a resolving ability directs one or both players to look at or reveal a card or set of cards, each such card remains visible to the relevant player(s) until the entire ability is finished resolving or the card moves to a different location. See also rule 7.3.1a.",
     "1.21.7": "The ability \"While the Runner is accessing this [type] in R&D, they must reveal it.\" is a static ability that applies for the entire duration of the access. This is also the case for cards with the older wording, \"If [this card] is accessed from R&D, the Runner must reveal it.\"",
     "2.5": "Agenda Points",
+    "2.6.1": "Assets, upgrades, and some ice and operations have trash costs. A trash cost is a number appearing in the lower-right corner of the card within a {trashcost} symbol.",
     "2.9.1": "Base link is a number appearing near the top-left of Runner identity cards, next to the {link} symbol.",
     "2.11.1": "Minimum deck size is a number shown as the uppermost of two small boxes in the lower-left of Corp identities and the lower-right of Runner identities.",
     "2.12.1": "The influence limit is a number shown as the lowermost of two small boxes in the lower-left of Corp identities and the lower-right of Runner identities.",

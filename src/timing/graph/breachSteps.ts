@@ -4,6 +4,7 @@ import {
   refreshHqHandCandidate,
   refreshRdDeckCandidate,
   accessLimitEndsBreach,
+  hasTrashCost,
 } from "../../state/access/access.js";
 import { pruneDepartedCandidates } from "../../state/access/candidateZones.js";
 import { breach, endAccessVisibility } from "./stepHelpers.js";
@@ -18,7 +19,6 @@ import {
   restoreRunBonusAccess,
 } from "../../state/access/access.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
-import { getCardDef } from "../../cards/load.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import {
   setBreachedServer,
@@ -161,16 +161,17 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           const inArchives =
             accessed?.zone === "corp:archives" ||
             s.corp.discardPile.includes(accessedId);
-          const hasTrashCost =
-            typeof accessed?.trashCost === "number" ||
-            (accessed?.defId != null &&
-              getCardDef(accessed.defId)?.trashCost != null);
           // A card the Corp or a spectator may not see asks the Runner
           // whether its trash cost was met or not, so the question tells
-          // that seat nothing (CR 10.2.2b).
+          // that seat nothing (CR 10.2.2b). Its payload names only the
+          // card: the handler reads the trash cost as it resolves.
           const hidden =
             accessed != null && accessHiddenFromASeat(s, accessedId);
-          if (accessed && (hasTrashCost || hidden) && !inArchives) {
+          if (
+            accessed &&
+            (hasTrashCost(s, accessedId) || hidden) &&
+            !inArchives
+          ) {
             for (const rid of [...s.runner.installed]) {
               const info = s.cards[rid];
               if (!info?.aeneasInformantRevealGainOnAccessWithoutTrash)
@@ -185,7 +186,6 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
                   action: {
                     kind: "may_reveal_aeneas_gain_one",
                     cardId: accessedId,
-                    mayReveal: hasTrashCost,
                   },
                 },
                 logLine: `${info.title} becomes pending — access without trash.`,
