@@ -4,7 +4,7 @@ import type { GameState } from "../types/game.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
-import { HQ_RANDOM_CANDIDATE } from "./candidateZones.js";
+import { HQ_RANDOM_CANDIDATE, runAccessCapForbids } from "./candidateZones.js";
 import { runnerCannotAccessCards } from "./accessCard.js";
 
 export function applyRunAccessRestrictions(state: GameState): void {
@@ -25,6 +25,11 @@ export function applyRunAccessRestrictions(state: GameState): void {
     const forbid = new Set(state.turn.cannotAccessCardIdsThisTurn);
     cands = cands.filter((id) => !forbid.has(id));
   }
+  // Hudson 1.0: once its cap is reached, cards other than those already
+  // accessed this run cease to be candidates (CR 7.4.2, 7.4.2b).
+  cands = cands.filter(
+    (id) => id === HQ_RANDOM_CANDIDATE || !runAccessCapForbids(state, id),
+  );
   // Eater broke a subroutine, or Holmegaard's trace succeeded: no card can
   // be accessed this run (CR 7.4.2).
   if (runnerCannotAccessCards(state)) {

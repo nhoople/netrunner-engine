@@ -8,9 +8,6 @@
     }
   },
   "tests/api/short-game.test.ts": {
-    "Phase 1 mechanics smoke > central HQ breach offers an HQ card candidate": {
-      "MULTIPLE_ZONES": "area 8"
-    },
     "library API > demo host loop (runLibraryApiSlice) exercises the public API": {
       "RUNNER_CARD_REZZED": "area 16"
     },
@@ -548,7 +545,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 9 > offers Shipment from MirrorMorph as three separate installs (CR 9.11.4b.ex1)": {
-      "NO_ZONE": "area 8",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "CR examples, chapter 9 > orders Brainstorm's core-damage subroutines after Marker's earlier one (CR 9.8.3e.ex1)": {
@@ -3293,7 +3289,6 @@
       "RUNNER_CARD_REZZED": "area 16"
     },
     "ice uninstalled while it is encountered (CR 8.5.10, 6.2.7c) > the innermost ice leaving sends the Runner on to the server": {
-      "NO_ZONE": "area 8",
       "RUNNER_CARD_REZZED": "area 16"
     },
     "ice uninstalled while it is encountered (CR 8.5.10, 6.2.7c) > the run continues with an approach of the next ice inward": {

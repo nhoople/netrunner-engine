@@ -107,7 +107,7 @@
       "rulings-ice.test.ts › Ansel 1.0: ice installed with its second subroutine goes outermost, outward from the Runner, who never approaches it (ruling 2)"
     ],
     "ansel-1-0#3": [
-      "rulings-ice.test.ts › Ansel 1.0: after its third subroutine resolves, the Runner cannot trash an accessed card with Carnivore either (ruling 3; filed, area 8, CR 1.2.2: Carnivore's trash is still offered)"
+      "rulings-ice.test.ts › Ansel 1.0: after its third subroutine resolves, the Runner cannot trash an accessed card with Carnivore either (ruling 3; CR 1.2.2)"
     ],
     "archer#1": [
       "rulings-ice.test.ts › Archer: Send a Message's \"ignoring all costs\" covers the agenda forfeit too (ruling 1)"
@@ -182,7 +182,7 @@
       "rulings-identity.test.ts › Captain Padma Isbister: a card with 2 power counters has at least 1, so it can be charged to 3 (ruling 1)"
     ],
     "carnivore#1": [
-      "rulings-hardware.test.ts › Carnivore: its ability resolves in full, grip cards and accessed card trashed, before René \"Loup\" Arcemont's draw (ruling 1; filed, area 8, CR 9.3.2b: Carnivore's trash never triggers Loup)"
+      "rulings-hardware.test.ts › Carnivore: its ability resolves in full, grip cards and accessed card trashed, before René \"Loup\" Arcemont's draw (ruling 1; CR 9.3.2b)"
     ],
     "carnivore#2": [
       "rulings-hardware.test.ts › Carnivore: it trashes an accessed operation, which has no trash cost (ruling 2)"
@@ -191,7 +191,7 @@
       "rulings-hardware.test.ts › Carnivore: it trashes an accessed agenda, which ends the access, so the Runner does not steal it (ruling 3)"
     ],
     "carnivore#4": [
-      "rulings-hardware.test.ts › Carnivore: after Ansel 1.0's last subroutine resolves, it cannot trash accessed cards either (ruling 4; filed, area 8, CR 1.2.2: Carnivore's trash is still offered)"
+      "rulings-hardware.test.ts › Carnivore: after Ansel 1.0's last subroutine resolves, it cannot trash accessed cards either (ruling 4; CR 1.2.2)"
     ],
     "carpe-diem#1": [
       "rulings-event.test.ts › Carpe Diem: the mark it identifies stays the Runner's mark after the event is trashed (ruling 1)"
@@ -483,7 +483,7 @@
       "rulings-identity.test.ts › NBN: Reality Plus: a prevented tag is not taken, so it does not trigger; a tag taken later that turn does (rulings 2, 3)"
     ],
     "nbn-reality-plus#4": [
-      "rulings-identity.test.ts › NBN: Reality Plus: a Snare! drawn into HQ by the tag's draw ends the access, so the Runner cannot trash it (ruling 4; filed, area 8, CR 7.1.7: the access goes on after the card moves)"
+      "rulings-identity.test.ts › NBN: Reality Plus: a Snare! drawn into HQ by the tag's draw ends the access, so the Runner cannot trash it (ruling 4; CR 7.1.7)"
     ],
     "networking#1": [
       "rulings-event.test.ts › Networking: added back to the grip it is never trashed, so Aniccam draws nothing (ruling 1; filed, area 11, CR 8.6.7g: it stays in the play area as well as the grip)"
@@ -650,7 +650,7 @@
       "rulings-identity.test.ts › Reina Roja: rezzing the first ice of the turn by forfeiting an agenda for Tithonium costs no extra credit, since the increase is to the rez cost and not an additional cost (ruling 1; CR 1.16.2e)"
     ],
     "rene-loup-arcemont-party-animal#1": [
-      "rulings-identity.test.ts › René \"Loup\" Arcemont: the Runner trashes the 2 grip cards for Carnivore before Loup's draw, then gains 1 credit and draws 1 (ruling 1; filed, area 8, CR 9.3.2b: Carnivore's trash never triggers Loup)"
+      "rulings-identity.test.ts › René \"Loup\" Arcemont: the Runner trashes the 2 grip cards for Carnivore before Loup's draw, then gains 1 credit and draws 1 (ruling 1; CR 9.3.2b)"
     ],
     "revolver#1": [
       "rulings-program.test.ts › Revolver: spending a power counter is not a [trash] ability, so Tech Trader gains nothing; trashing Revolver to break does (ruling 1)"

@@ -428,11 +428,10 @@ describe("Ansel 1.0", () => {
     );
   });
 
-  // Filed under area 8: after "The Runner cannot steal or trash Corp cards
-  // for the remainder of this run", the basic trash is withheld but
-  // Carnivore's `access_trash_from_grip` is still offered. "Cannot" wins
-  // over any way of trashing (CR 1.2.2).
-  it("Ansel 1.0: after its third subroutine resolves, the Runner cannot trash an accessed card with Carnivore either (ruling 3; filed, area 8, CR 1.2.2: Carnivore's trash is still offered)", () => {
+  // After "The Runner cannot steal or trash Corp cards for the remainder
+  // of this run", no way of trashing is offered, Carnivore's included:
+  // "cannot" wins (CR 1.2.2).
+  it("Ansel 1.0: after its third subroutine resolves, the Runner cannot trash an accessed card with Carnivore either (ruling 3; CR 1.2.2)", () => {
     let s = runnerTurn(fresh(), 10);
     s.servers.hq.ice = [];
     installIce(s, "ansel-1-0", "ansel-1", "hq");

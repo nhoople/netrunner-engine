@@ -281,10 +281,9 @@ describe("NBN: Reality Plus", () => {
     expect(optionIds(s)).toEqual(["gain2", "draw2"]);
   });
 
-  // Filed under area 8: after Reality Plus draws the Snare! being accessed
-  // into HQ, the Runner is still offered `trash_accessed` on it. A card that
-  // moves while being accessed ends the access (CR 7.1.7).
-  it("NBN: Reality Plus: a Snare! drawn into HQ by the tag's draw ends the access, so the Runner cannot trash it (ruling 4; filed, area 8, CR 7.1.7: the access goes on after the card moves)", () => {
+  // Reality Plus draws the Snare! being accessed into HQ. A card that moves
+  // while being accessed ends the access, so no trash is offered (CR 7.1.7).
+  it("NBN: Reality Plus: a Snare! drawn into HQ by the tag's draw ends the access, so the Runner cannot trash it (ruling 4; CR 7.1.7)", () => {
     let s = runnerTurn(fresh());
     setIdentity(s, "corp", "nbn-reality-plus");
     for (let i = 1; i <= 4; i++) toHand(s, "runner", "sure-gamble", `g-${i}`);
@@ -780,11 +779,10 @@ describe('Ayla "Bios" Rahim: Simulant Specialist', () => {
 // ---------------------------------------------------------------------------
 
 describe('René "Loup" Arcemont: Party Animal', () => {
-  // Already filed under area 8 (sweep S1a, engine #943): the gain and draw
-  // sit inline in the pay-trash-cost access path only, so Carnivore's trash
-  // never triggers them. The ruling adds the order: Carnivore's cost and
+  // Loup's gain and draw follow any trash of an accessed card, Carnivore's
+  // included. The ruling adds the order: Carnivore's cost and
   // trash resolve in full before Loup's ability resolves (CR 9.3.2b).
-  it("René \"Loup\" Arcemont: the Runner trashes the 2 grip cards for Carnivore before Loup's draw, then gains 1 credit and draws 1 (ruling 1; filed, area 8, CR 9.3.2b: Carnivore's trash never triggers Loup)", () => {
+  it('René "Loup" Arcemont: the Runner trashes the 2 grip cards for Carnivore before Loup\'s draw, then gains 1 credit and draws 1 (ruling 1; CR 9.3.2b)', () => {
     let s = runnerTurn(fresh(), 0);
     setIdentity(s, "runner", "rene-loup-arcemont-party-animal");
     installRunner(s, "carnivore", "carn-1");

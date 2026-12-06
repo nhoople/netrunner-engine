@@ -219,7 +219,30 @@ export function eligibleForRandomAccess(
       ? new Set(run.accessOnlyCardIds)
       : null;
   return ids.filter(
-    (id) => !accessed.has(id) && !prohibited.has(id) && (!only || only.has(id)),
+    (id) =>
+      !accessed.has(id) &&
+      !prohibited.has(id) &&
+      (!only || only.has(id)) &&
+      !runAccessCapForbids(state, id),
+  );
+}
+
+/**
+ * Hudson 1.0's "the Runner cannot access more than N cards during this run":
+ * once the Runner has accessed N different cards this run, every other card
+ * is prohibited, and the cards already accessed are not (CR 7.4.2b, 1.2.2).
+ * It never touches the random access limit (CR 7.4.2b). A card that has
+ * moved is a new object, so another card (CR 1.12.1).
+ */
+export function runAccessCapForbids(state: GameState, cardId: string): boolean {
+  const run = state.run;
+  const cap = run?.accessCapThisRun;
+  if (!run || cap === undefined) return false;
+  const accessed = run.accessedObjectsThisRun ?? [];
+  if (accessed.length < cap) return false;
+  const objectNumber = state.cards[cardId]?.objectNumber ?? 0;
+  return !accessed.some(
+    (o) => o.cardId === cardId && o.objectNumber === objectNumber,
   );
 }
 

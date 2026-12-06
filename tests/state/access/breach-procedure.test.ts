@@ -1318,3 +1318,38 @@ describe("the breach's choices before a card is accessed (CR 7.4.3)", () => {
     expect(s.run?.accessingCardId).toBe(upgrade.id);
   });
 });
+
+describe('Hudson 1.0: "the Runner cannot access more than 1 card during this run" (CR 1.2.2, 7.3.6)', () => {
+  it("after Immolation Script replaces the first access, the Runner may still access 1 card, and then no more, though trashing the copy added a candidate", () => {
+    let s = runnerTurn();
+    const script = putCard(s, "immolation-script", "runner:grip");
+    const hudson = putCard(s, "hudson-1-0", "server:archives:ice");
+    hudson.rezzed = true;
+    hudson.faceup = true;
+    const wall = putCard(s, "wall-of-static", "corp:archives");
+    const hedge = putCard(s, "hedge-fund", "corp:archives");
+    const copy = putCard(s, "wall-of-static", "server:hq:ice");
+    copy.rezzed = true;
+    copy.faceup = true;
+    s = must(s, {
+      type: "play_event",
+      cardId: script.id,
+      serverId: "archives",
+    });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    s = must(s, { type: "access_card", cardId: wall.id });
+    s = must(s, {
+      type: "choose_option",
+      optionId: `immolation-replace:${wall.id}:${copy.id}`,
+    });
+    // The trashed copy entered Archives: a candidate (CR 7.4.6d).
+    expect(s.cards[copy.id]!.zone).toBe("corp:archives");
+    const took = applyAction(s, { type: "access_card", cardId: hedge.id });
+    if (!took.ok) throw new Error(took.error);
+    const accessed = accessesIn(took.events);
+    playOn(took.state, accessed);
+    // Hedge Fund only: the copy that entered Archives is a candidate the
+    // Runner may not access once 1 card was accessed.
+    expect(accessed).toEqual([hedge.id]);
+  });
+});

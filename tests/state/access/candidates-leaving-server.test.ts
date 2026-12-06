@@ -24,7 +24,8 @@ import { uninstallCard } from "../../../src/state/uninstallAndPosition/uninstall
 import { moveCard } from "../../../src/state/zones.js";
 import { Board, Report, offered } from "../../second-reader/harness.js";
 import {
-  accessedSince,
+  accessedAfter,
+  accessMark,
   drive,
   go,
   idle,
@@ -57,7 +58,7 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     b.identity("corp", "poetri-luxury-brands-all-the-rage");
     const [takeover, wall] = b.hq("hostile-takeover", "ice-wall");
     const [legwork] = b.grip("legwork");
-    const from = b.s.log.length;
+    const from = accessMark(b.s);
     let s = toAccessChoice(playRun(b.s, legwork!, "hq"));
     // Legwork accesses 2 more cards: HQ is offered as one random choice.
     expect(accessChoices(s)).toEqual([HQ_RANDOM_CANDIDATE]);
@@ -88,7 +89,7 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     expect(s.runner.scoreArea).toContain(takeover);
     expect(s.cards[wall!]!.zone).toMatch(/^server:remote.*:ice$/);
     expect(s.cards[wall!]!.faceup).toBe(false);
-    expect(accessedSince(s, from)).toEqual(["Hostile Takeover"]);
+    expect(accessedAfter(s, from)).toEqual(["Hostile Takeover"]);
   });
 
   it("a candidate trashed mid-breach by something other than Mumbad Virtual Tour or MaW is not offered, and access_card refuses it citing CR 7.4.5", () => {
@@ -105,9 +106,9 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     if (!refused.ok) {
       expect(refused.cites.map((c) => c.number)).toContain("7.4.5");
     }
-    const from = s.log.length;
+    const from = accessMark(s);
     s = go(s, idle);
-    expect(accessedSince(s, from)).toEqual(["PAD Campaign"]);
+    expect(accessedAfter(s, from)).toEqual(["PAD Campaign"]);
   });
 
   it("a candidate returned to HQ mid-breach of a remote server is not offered, and the breach can finish without it (CR 7.4.5)", () => {
@@ -116,12 +117,10 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     s = raw(s, { type: "access_card", cardId: pad });
     uninstallCard(s, melange, "hand");
     expect(s.cards[melange]!.zone).toBe("corp:hq");
-    const from = s.log.length;
+    const from = accessMark(s);
     s = go(s, idle);
-    expect(accessedSince(s, from)).toEqual([]);
-    expect(s.log.slice(from).join("\n")).toMatch(
-      /1 candidate\(s\) left the breached server and ceased to be candidates \(CR 7\.4\.5, 1\.12\.1\)/,
-    );
+    expect(accessedAfter(s, from)).toEqual([]);
+    expect(s.run).toBeNull();
   });
 
   it("an upgrade in Archives' root trashed mid-breach of Archives is still accessed, as a new object in Archives (CR 7.4.5, 7.4.6d)", () => {
@@ -133,12 +132,12 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     s = raw(s, { type: "access_card", cardId: fund });
     trashCard(s, grid, { by: "corp" });
     expect(s.cards[grid]!.zone).toBe("corp:archives");
-    const from = s.log.length;
+    const from = accessMark(s);
     s = go(s, idle);
-    expect(accessedSince(s, from)).toContain("Hokusai Grid");
+    expect(accessedAfter(s, from)).toContain("Hokusai Grid");
   });
 
-  it("when a card leaves HQ before the Runner's random access, the access draws from the cards still in HQ, and no log line says which card left (CR 7.3.4a, 7.4.5)", () => {
+  it("when a card leaves HQ before the Runner's random access, the access draws from the cards still in HQ (CR 7.3.4a, 7.4.5)", () => {
     const b = new Board(new Report(), "runner", 5);
     const grid = b.root("hokusai-grid", "hq");
     const hand = b.hq("hedge-fund", "pad-campaign", "ice-wall");
@@ -148,20 +147,17 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     // While the Runner accesses Hokusai Grid, a card leaves HQ.
     const left = hand[0]!;
     trashCard(s, left, { by: "corp" });
-    const from = s.log.length;
+    const from = accessMark(s);
     s = go(s, idle);
-    const accessed = accessedSince(s, from);
+    const accessed = accessedAfter(s, from);
     expect(accessed).toHaveLength(1);
-    expect(s.log.slice(from).join("\n")).not.toMatch(
-      /left the breached server|drawn at random/,
-    );
     expect(accessed[0]).not.toBe(s.cards[left]!.title);
     expect(hand.slice(1).map((id) => s.cards[id]!.title)).toContain(
       accessed[0],
     );
   });
 
-  it("an upgrade in HQ's root returned to HQ mid-breach of HQ ceases to be a candidate, and the log says so (CR 7.4.5)", () => {
+  it("an upgrade in HQ's root returned to HQ mid-breach of HQ ceases to be a candidate (CR 7.4.5)", () => {
     const b = new Board(new Report(), "runner", 5);
     const grid = b.root("hokusai-grid", "hq");
     b.hq("pad-campaign");
@@ -171,12 +167,10 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     expect(s.run?.accessingCardId).toBeTruthy();
     uninstallCard(s, grid, "hand");
     expect(s.cards[grid]!.zone).toBe("corp:hq");
-    const from = s.log.length;
+    const from = accessMark(s);
     s = go(s, idle);
-    expect(accessedSince(s, from)).toEqual([]);
-    expect(s.log.slice(from).join("\n")).toMatch(
-      /1 candidate\(s\) left the breached server and ceased to be candidates \(CR 7\.4\.5, 1\.12\.1\)/,
-    );
+    expect(accessedAfter(s, from)).toEqual([]);
+    expect(s.run).toBeNull();
   });
 
   it("a breach of HQ does not pick its random card before the Runner accesses it: the Corp's view holds no HQ hand id as a candidate (CR 7.3.4a, 10.2.2a)", () => {
@@ -237,9 +231,9 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
       // While the Runner accesses Hokusai Grid, two cards enter HQ.
       moveCard(s, pad!, "corp:hq");
       moveCard(s, wall!, "corp:hq");
-      const from = s.log.length;
+      const from = accessMark(s);
       s = go(s, idle);
-      const got = accessedSince(s, from);
+      const got = accessedAfter(s, from);
       expect(got).toHaveLength(1);
       accessed.add(got[0]!);
     }
@@ -267,12 +261,22 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
       );
       s = raw(s, { type: "access_card", cardId: grid });
       moveCard(s, georgia!, "server:hq:root");
-      const from = s.log.length;
-      s = go(s, idle, [`root-access:${decision}:${georgia}`]);
-      expect(s.log.slice(from).join("\n")).toMatch(
-        /The Runner declares whether the card that entered the root becomes a candidate/,
-      );
-      expect(accessedSince(s, from)).toEqual(
+      const from = accessMark(s);
+      let declared = false;
+      s = go(s, idle, [`root-access:${decision}:${georgia}`], (x) => {
+        if (
+          x.pendingChoice?.chooser === "runner" &&
+          x.pendingChoice.options.some(
+            (o) => o.id === `root-access:${decision}:${georgia}`,
+          )
+        ) {
+          declared = true;
+        }
+        return undefined;
+      });
+      // The Runner declares whether it becomes a candidate (CR 10.3.1j).
+      expect(declared).toBe(true);
+      expect(accessedAfter(s, from)).toEqual(
         decision === "yes" ? ["Georgia Emelyov"] : [],
       );
     });
@@ -286,9 +290,9 @@ describe("a candidate that leaves the breached server is not accessed (CR 7.4.5)
     // A card in HQ moves into HQ's root.
     s = raw(s, { type: "access_card", cardId: grid });
     moveCard(s, georgia!, "server:hq:root");
-    const from = s.log.length;
+    const from = accessMark(s);
     s = go(s, idle, [`root-access:yes:${georgia}`]);
-    expect(accessedSince(s, from).sort()).toEqual(
+    expect(accessedAfter(s, from).sort()).toEqual(
       [s.cards[georgia!]!.title, s.cards[fund!]!.title].sort(),
     );
   });

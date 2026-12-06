@@ -90,15 +90,14 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
     let s = breachAwaiting("pad-1", "pad-campaign");
     // Ensure no trashCost so mid-access auto-passes.
     delete s.cards["pad-1"].trashCost;
-    s = must(s, { type: "access_card", cardId: "pad-1" });
-    expect(
-      s.log.some(
-        (l) => l.includes("7.2.1") && l.includes("11.6_1") && l.includes("PAD"),
-      ),
-    ).toBe(true);
-    expect(s.log.some((l) => l.includes("11.6_4") || l.includes("7.2.4"))).toBe(
-      true,
-    );
+    const r = applyAction(s, { type: "access_card", cardId: "pad-1" });
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
+    expect(r.events).toContainEqual({
+      kind: "access_card",
+      card: "pad-1",
+      from: "server:remote-1:root",
+    });
     expect(s.run?.accessingCardId ?? null).toBeNull();
   });
 
@@ -129,9 +128,7 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
 
     s = must(s, { type: "steal_agenda", cardId: "ag-1" });
     expect(s.runner.scoreArea).toContain("ag-1");
-    expect(s.log.some((l) => l.includes("11.6_4") || l.includes("7.2.4"))).toBe(
-      true,
-    );
+    expect(s.run?.accessingCardId ?? null).toBeNull();
   });
 
   it("agenda without mid-access options auto-advances to steal step", () => {

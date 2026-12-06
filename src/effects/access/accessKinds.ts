@@ -542,21 +542,21 @@ export function applyAccessKinds(
     }
 
     case "cap_run_access_remaining": {
+      // "The Runner cannot access more than N cards during this run": once
+      // N different cards are accessed, no other card may be; never the
+      // breach's random access limit (CR 1.2.2, 7.3.6, 7.4.2b).
       if (!state.run) return { ok: true };
-      const max = action.max;
-      const room = Math.max(0, max - state.run.accessedCardIds.length);
-      if (state.run.randomAccessLimit === null) {
-        state.run.randomAccessLimit = room;
-      } else {
-        state.run.randomAccessLimit = Math.min(
-          state.run.randomAccessLimit,
-          room,
-        );
-      }
+      state.run.accessCapThisRun = Math.min(
+        state.run.accessCapThisRun ?? action.max,
+        action.max,
+      );
       log(
         state,
-        `${source.title} — access capped at ${state.run.randomAccessLimit} card(s) this run.`,
+        `${source.title} — the Runner cannot access more than ${state.run.accessCapThisRun} card(s) this run.`,
       );
+      // A card the Runner is now prohibited from accessing ceases to be a
+      // candidate (CR 7.4.2).
+      applyRunAccessRestrictions(state);
       return { ok: true };
     }
     case "ss_activate_by_any_means": {
