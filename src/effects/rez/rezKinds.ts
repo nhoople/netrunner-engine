@@ -29,6 +29,11 @@ import {
 } from "../../state/rez/rez.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import {
+  deferContinuationAfter,
+  effectResolutionBlocked,
+} from "../continuation.js";
+import { withCorpCardsInstalledOnThem } from "../../state/hostingAndTrash/host.js";
 import type { ServerId } from "../../state/types/servers.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { GameState } from "../../state/types/game.js";
@@ -193,6 +198,24 @@ function rezEffect(
   });
 }
 
+/**
+ * Every installed Corp card in a server (only ice, with `iceOnly`), with
+ * the cards installed onto them (CR 8.5.1a): a bioroid ice installed onto
+ * Awakening Center is installed ice, which "rez a piece of ice" can rez.
+ */
+function installedCorpCards(state: GameState, iceOnly: boolean): string[] {
+  const out: string[] = [];
+  for (const server of Object.values(state.servers)) {
+    for (const id of withCorpCardsInstalledOnThem(state, [
+      ...server.ice,
+      ...server.root,
+    ])) {
+      if (!iceOnly || state.cards[id]?.type === "ice") out.push(id);
+    }
+  }
+  return out;
+}
+
 /** Installed unrezzed cards the Corp could rez this way, ice first. */
 function rezzableInstalled(
   state: GameState,
@@ -202,13 +225,9 @@ function rezzableInstalled(
     filter = () => true,
   }: { iceOnly?: boolean; filter?: (id: string) => boolean } = {},
 ): string[] {
-  const out: string[] = [];
-  for (const server of Object.values(state.servers)) {
-    for (const id of iceOnly ? server.ice : [...server.ice, ...server.root]) {
-      if (filter(id) && canRez(state, id, options)) out.push(id);
-    }
-  }
-  return out;
+  return installedCorpCards(state, iceOnly).filter(
+    (id) => filter(id) && canRez(state, id, options),
+  );
 }
 
 /**
@@ -219,10 +238,8 @@ function rezzableInstalled(
  * which facedown cards the Corp could rez or afford (CR 10.2.2a).
  */
 function anyUnrezzedInstalled(state: GameState, iceOnly = false): boolean {
-  return Object.values(state.servers).some((server) =>
-    (iceOnly ? server.ice : [...server.ice, ...server.root]).some(
-      (id) => state.cards[id] && !state.cards[id]!.rezzed,
-    ),
+  return installedCorpCards(state, iceOnly).some(
+    (id) => state.cards[id] && !state.cards[id]!.rezzed,
   );
 }
 
@@ -256,6 +273,14 @@ export function applyRezKinds(
           : {}),
         ...(action.ifAble ? { ifAble: true } : {}),
         ...(action.effectCostPaid ? { effectCostPaid: true } : {}),
+        ...(action.quotedCost !== undefined
+          ? {
+              quoted: {
+                cost: action.quotedCost,
+                additionalCredits: action.quotedAdditionalCredits ?? 0,
+              },
+            }
+          : {}),
       });
       // A card the Corp can no longer rez is not rezzed (CR 1.16.4b).
       if (!r.ok) log(state, `${r.error} It is not rezzed.`);
@@ -398,8 +423,27 @@ export function applyRezKinds(
     }
 
     case "rez_ice_then_may_resolve_sub": {
-      const rez = rezCard(state, action.cardId, { costMode: "ignore_all" });
-      if (!rez.ok) log(state, `${rez.error} It is not rezzed.`);
+      if (!action.afterRez) {
+        const rez = rezCard(state, action.cardId, { costMode: "ignore_all" });
+        if (!rez.ok) log(state, `${rez.error} It is not rezzed.`);
+        // A choice the rez opened (Lycian Multi-Munition's "when you rez
+        // this ice, choose 1 or more subtypes") resolves first; then the
+        // Corp may resolve a subroutine, on the ice as it now is
+        // (CR 8.1.2e, 6.1.4c).
+        if (rez.ok && effectResolutionBlocked(state)) {
+          deferContinuationAfter(state, {
+            sourceId,
+            effects: [
+              fx.do({
+                kind: "rez_ice_then_may_resolve_sub",
+                cardId: action.cardId,
+                afterRez: true,
+              }),
+            ],
+          });
+          return { ok: true };
+        }
+      }
       const ice = state.cards[action.cardId];
       const subs = ice?.subroutines ?? [];
       if (!ice?.rezzed || subs.length === 0) {
@@ -428,8 +472,10 @@ export function applyRezKinds(
           },
         },
       });
+      // The subroutine is the ice's: "if this ice is a barrier" reads the
+      // ice, not Unleash (CR 6.1.4c).
       openPendingChoose(state, {
-        sourceId,
+        sourceId: action.cardId,
         chooser: "corp",
         options,
         logLine: `${source.title} — may resolve 1 subroutine on ${ice.title}.`,

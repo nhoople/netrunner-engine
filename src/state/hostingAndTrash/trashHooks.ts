@@ -14,6 +14,7 @@ import { type StoredConditionalMark } from "../triggers/storedTriggers.js";
 import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
+import { activeInPlayArea } from "../continuous/active.js";
 
 function noteAndCheckpointStored(
   state: GameState,
@@ -782,6 +783,7 @@ function gainDeathAndTaxesOnRunnerTrash(state: GameState): void {
     if (abilitiesSuppressed(state, cur.id)) continue;
     if (
       cur.zone === "corp:play-area" &&
+      activeInPlayArea(state, cur.id) &&
       cur.mayGainCreditWhenRunnerInstallsOrTrashesInstalled
     ) {
       state.corp.credits += 1;

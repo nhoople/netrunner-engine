@@ -688,7 +688,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `install_chatterjee_program_resolve` | `cardId: string`, `discount: number` | 0 | engine |
 | `install_compile_program` | — | 1 | card |
 | `install_compile_resolve` | `cardId: string`, `zone: "stack" \| "heap"` | 0 | engine |
-| `install_corp_card` | `cardId?: string`, `from?: Array<"hq" \| "archives">`, `cardTypes?: Array<"agenda" \| "asset" \| "ice" \| "upgrade">`, `subtype?: string`, `required?: boolean`, `count?: number`, `serverId?: string`, `ignoreInstallCost?: boolean`, `ignoreAllCosts?: boolean`, `discount?: number`, `rez?: boolean`, `rezIgnoringAllCosts?: boolean`, `rezPaying?: boolean`, `rezIfAble?: boolean`, `totalLess?: number`, `installDiscount?: number`, `badPublicityIfRezzedNotSubtype?: string`, `excludeServerId?: string`, `excludeRootOfServerId?: string`, `onlyServerId?: string`, `serverKind?: "remote" \| "central"`, `inRoot?: boolean`, `newRemote?: boolean`, `advancements?: number`, `cannotScoreThisTurn?: boolean`, `cannotScoreOrRezThisTurn?: boolean`, `cannotScoreOrRezUntilNextTurn?: boolean`, `oneServer?: boolean`, `differentServers?: boolean`, `earlierCardIds?: string[]`, `advancementsIfRunnerTagged?: number`, `thenHostSourceAsCondition?: boolean`, `thenRemoveOtherCopiesInArchives?: boolean`, `reveal?: boolean`, `thenMayRemoveTagToAdvance?: boolean`, `thenMoveSourceToServerRoot?: boolean`, `faceup?: boolean`, `ifNotInstalled?: "add_to_hq" \| "shuffle_into_rd"`, `inwardOfSource?: boolean`, `icePosition?: number \| "innermost"`, `anyPosition?: boolean`, `thenTrashSourceAndDerezAtRunEnd?: boolean`, `thenRunnerApproachesIt?: boolean`, `trashFirst?: boolean`, `cardIds?: string[]` | 0 | engine |
+| `install_corp_card` | `cardId?: string`, `from?: Array<"hq" \| "archives">`, `cardTypes?: Array<"agenda" \| "asset" \| "ice" \| "upgrade">`, `subtype?: string`, `required?: boolean`, `count?: number`, `serverId?: string`, `ignoreInstallCost?: boolean`, `ignoreAllCosts?: boolean`, `ignoreCreditCosts?: boolean`, `discount?: number`, `rez?: boolean`, `rezIgnoringAllCosts?: boolean`, `rezPaying?: boolean`, `rezIfAble?: boolean`, `totalLess?: number`, `installDiscount?: number`, `badPublicityIfRezzedNotSubtype?: string`, `excludeServerId?: string`, `excludeRootOfServerId?: string`, `onlyServerId?: string`, `serverKind?: "remote" \| "central"`, `inRoot?: boolean`, `newRemote?: boolean`, `advancements?: number`, `cannotScoreThisTurn?: boolean`, `cannotScoreOrRezThisTurn?: boolean`, `cannotScoreOrRezUntilNextTurn?: boolean`, `oneServer?: boolean`, `differentServers?: boolean`, `earlierCardIds?: string[]`, `advancementsIfRunnerTagged?: number`, `thenHostSourceAsCondition?: boolean`, `thenRemoveOtherCopiesInArchives?: boolean`, `reveal?: boolean`, `thenMayRemoveTagToAdvance?: boolean`, `thenMoveSourceToServerRoot?: boolean`, `faceup?: boolean`, `ifNotInstalled?: "add_to_hq" \| "shuffle_into_rd"`, `inwardOfSource?: boolean`, `icePosition?: number \| "innermost"`, `anyPosition?: boolean`, `thenTrashSourceAndDerezAtRunEnd?: boolean`, `thenRunnerApproachesIt?: boolean`, `trashFirst?: boolean`, `cardIds?: string[]` | 0 | engine |
 | `install_crowdfunding_resolve` | — | 0 | engine |
 | `install_customized_secretary_hosted_program` | — | 1 | card |
 | `install_davinci_resolve` | `cardId: string` | 0 | engine |
@@ -1373,7 +1373,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `rez_bioroid_and_host` | — | 1 | card |
 | `rez_card_continue` | `cardId: string`, `from: number`, `how: import("../../state/rez/rez.js").RezPaid` | 0 | engine |
 | `rez_card_ignoring_costs` | — | 1 | card |
-| `rez_card_resolve` | `cardId: string`, `less: number`, `costMode?: "ignore" \| "ignore_all"`, `byAction?: boolean`, `credits?: boolean`, `forfeitId?: string`, `additionalPaid?: boolean`, `additionalForfeitId?: string`, `additionalDerezId?: string`, `ifAble?: boolean`, `effectCostPaid?: boolean` | 0 | engine |
+| `rez_card_resolve` | `cardId: string`, `less: number`, `costMode?: "ignore" \| "ignore_credits" \| "ignore_all"`, `byAction?: boolean`, `credits?: boolean`, `forfeitId?: string`, `additionalPaid?: boolean`, `additionalForfeitId?: string`, `additionalDerezId?: string`, `ifAble?: boolean`, `effectCostPaid?: boolean`, `quotedCost?: number`, `quotedAdditionalCredits?: number` | 0 | engine |
 | `rez_continue` | `remaining: number`, `discount: number`, `cardIds: string[]` | 0 | engine |
 | `rez_emp_device_limit_ice_this_run` | — | 1 | card |
 | `rez_for_expose_interrupt` | `cardId: string` | 0 | engine |
@@ -1381,7 +1381,7 @@ Card counts are from cards `v1.148.5` (2016 cards).
 | `rez_ice_by_id` | `iceId: string`, `otherwise?: "hq" \| "trash"` | 0 | engine |
 | `rez_ice_ignoring_costs` | — | 1 | card, engine |
 | `rez_ice_per_tag` | — | 1 | card |
-| `rez_ice_then_may_resolve_sub` | `cardId: string` | 0 | engine |
+| `rez_ice_then_may_resolve_sub` | `cardId: string`, `afterRez?: boolean` | 0 | engine |
 | `rez_may_resolve_sub` | — | 1 | card |
 | `rez_move_innermost` | `rezDiscount?: number` | 1 | card, engine |
 | `rez_one` | `cardId: string`, `discount: number`, `remaining: number`, `cardIds: string[]` | 0 | engine |

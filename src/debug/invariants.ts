@@ -250,8 +250,8 @@ export function checkInvariants(state: GameState): Problem[] {
   };
 
   // CR 9.1.8h: ice encountered while not installed has active subroutines.
-  // The engine marks it rezzed and faceup for that encounter (Archangel,
-  // Chrysalis).
+  // The engine turns it faceup for that encounter (Archangel, Chrysalis); it
+  // is not rezzed, since only an installed card is (CR 8.1.1).
   const encounteredOutsidePlay = new Set(
     [state.run?.encounter?.iceId, state.run?.forceEncounterIceId].filter(
       (id): id is string => typeof id === "string",
@@ -308,8 +308,7 @@ export function checkInvariants(state: GameState): Problem[] {
       card.rezzed &&
       zones.length === 1 &&
       zones[0] === card.zone &&
-      CORP_NOT_INSTALLED.has(card.zone) &&
-      !encounteredOutsidePlay.has(card.id)
+      CORP_NOT_INSTALLED.has(card.zone)
     ) {
       report(
         "REZZED_OUTSIDE_PLAY",

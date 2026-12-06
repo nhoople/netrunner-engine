@@ -522,14 +522,16 @@ export function applySearchKinds(
         state,
         `${source.title} — find a card with printed rez ${targetCost}¢; shuffle R&D (CR ${CR.shuffleDeckAfterSearch.number}).`,
       );
-      // Install and rez it, ignoring credit costs. The Corp picks the
-      // destination (CR 8.5.16b).
+      // Install and rez it, ignoring credit costs: Tread Lightly's increase
+      // and Hernando Cortez's additional credits too, not Archer's forfeit
+      // (CR 1.16.5b; rulings 7 and 11). The Corp picks the destination
+      // (CR 8.5.16b).
       return evalEffect(ctx, {
         op: "do",
         action: {
           kind: "install_corp_card",
           cardId: pick,
-          ignoreInstallCost: true,
+          ignoreCreditCosts: true,
           rez: true,
         },
       });

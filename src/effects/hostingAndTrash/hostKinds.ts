@@ -3,7 +3,7 @@
  * The effect switch in eval.ts dispatches here.
  */
 import { rezCard } from "../../state/rez/rez.js";
-import { markActiveWithoutRez, markNotRezzed } from "../../state/rez/active.js";
+import { markFaceupWithoutRez, markNotRezzed } from "../../state/rez/active.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -49,7 +49,7 @@ export function applyHostKinds(
       removeCardFromCurrentZone(state, sourceId);
       hostCard(state, source.id, action.iceId, { installed: true });
       source.zone = `hosted:${action.iceId}`;
-      markActiveWithoutRez(source);
+      markFaceupWithoutRez(source);
       source.convertedInto = "counter";
       log(
         state,
@@ -644,7 +644,7 @@ export function applyHostKinds(
       source.convertedInto = "counter";
       // The engine marks an active Corp card rezzed; a Runner card is never
       // rezzed (CR 8.1.4f).
-      if (source.side === "corp") markActiveWithoutRez(source);
+      if (source.side === "corp") markFaceupWithoutRez(source);
       log(
         state,
         `Host ${source.title} on ${host.title} as a condition counter (CR ${CR.cardToCounter.number}).`,

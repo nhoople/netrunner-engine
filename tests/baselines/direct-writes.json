@@ -67,7 +67,6 @@
     "src/effects/access/accessKinds.ts": {
       "deck": 3,
       "hand": 1,
-      "rezzed": 1,
       "zone": 2
     },
     "src/effects/damageAndPrevention/damageAndPreventionKinds.ts": {

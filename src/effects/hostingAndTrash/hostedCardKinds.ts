@@ -2,7 +2,7 @@
  * Primitive kinds for hosting cards on other cards, and taking hosted cards
  * back. The kind registry (`applyCoreKinds`) dispatches here.
  */
-import { markActiveWithoutRez, markNotRezzed } from "../../state/rez/active.js";
+import { markFaceupWithoutRez, markNotRezzed } from "../../state/rez/active.js";
 import { derezCard, rezCard } from "../../state/rez/rez.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
@@ -125,7 +125,7 @@ export function applyHostedCardKinds(
       removeCardFromCurrentZone(state, sourceId);
       hostCard(state, source.id, action.iceId, { installed: true });
       source.zone = `hosted:${action.iceId}`;
-      markActiveWithoutRez(source);
+      markFaceupWithoutRez(source);
       source.convertedInto = "counter";
       log(
         state,

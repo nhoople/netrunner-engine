@@ -301,3 +301,29 @@ describe("an offer to rez looks the same whatever the facedown card is (CR 10.2.
     expectSameViews(ichi, wall);
   });
 });
+
+describe("a bioroid installed onto Awakening Center is installed ice, which a rez of a piece of ice can rez (CR 8.5.1a, 1.16.4b)", () => {
+  /** Only a facedown Ichi 1.0 on Awakening Center; no ice in a server. */
+  function hostedIchi(): GameState {
+    const s = corpTurn(0);
+    card(s, "awakening-center", "ac-1", "server:remote-1:root", true);
+    installCorpOnHost(s, "ichi-1-0", "ac-1", { id: "hosted" });
+    return s;
+  }
+
+  it("Bioroid Efficiency Research offers it", () => {
+    const s = hostedIchi();
+    card(s, "bioroid-efficiency-research", "ber-1", "corp:play-area");
+    runKind(s, "ber-1", "rez_bioroid_and_host");
+    expect(ids(s)).toEqual(["ber:hosted"]);
+    expect(s.pendingChoice?.optionCountHidden).toBe(true);
+  });
+
+  it("Sensor Net Activation offers it", () => {
+    const s = hostedIchi();
+    card(s, "sensor-net-activation", "sna-1", "corp:score");
+    runKind(s, "sna-1", "rez_sensor_net_bioroid_ignoring_costs_derez_turn_end");
+    expect(ids(s)).toEqual(["sensor-net:hosted"]);
+    expect(s.pendingChoice?.optionCountHidden).toBe(true);
+  });
+});

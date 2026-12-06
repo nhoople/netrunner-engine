@@ -387,7 +387,7 @@
     "anvil#0": 4,
     "apex-invasive-predator#2": 6,
     "apocalypse#1": 13,
-    "archangel#2": 6,
+    "archangel#2": 7,
     "archangel#3": 3,
     "architect#1": 5,
     "architect#2": 3,
@@ -450,7 +450,7 @@
     "bigger-picture#1": 1,
     "bio-modeled-network#0": 2,
     "biometric-spoofing#0": 4,
-    "bioroid-efficiency-research#0": 1,
+    "bioroid-efficiency-research#0": 2,
     "bioroid-work-crew#1": 1,
     "bishop#2": 1,
     "black-hat#0": 2,
@@ -811,7 +811,7 @@
     "hyperbaric#1": 2,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 41,
+    "ice-wall#2": 42,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 3,
@@ -892,7 +892,7 @@
     "lawyer-up#1": 1,
     "leave-no-trace#1": 3,
     "leech#0": 1,
-    "leech#1": 2,
+    "leech#1": 3,
     "lethe#0": 1,
     "lethe#1": 1,
     "levy-advanced-research-lab#0": 3,
@@ -923,7 +923,7 @@
     "loot-box#1": 1,
     "luana-campos#1": 1,
     "lycian-multi-munition#1": 1,
-    "lycian-multi-munition#5": 1,
+    "lycian-multi-munition#5": 2,
     "mache#1": 2,
     "macrophage#2": 1,
     "mad-dash#1": 1,
@@ -1229,7 +1229,7 @@
     "salvaged-vanadis-armory#1": 2,
     "same-old-thing#0": 1,
     "sandstone#0": 1,
-    "satellite-uplink#0": 2,
+    "satellite-uplink#0": 5,
     "savant#2": 2,
     "savoir-faire#1": 4,
     "scapegoat#0": 1,
@@ -1251,7 +1251,7 @@
     "self-modifying-code#0": 10,
     "sensei#0": 1,
     "sensie-actors-union#0": 1,
-    "sensor-net-activation#1": 2,
+    "sensor-net-activation#1": 3,
     "sentinel-defense-program#0": 1,
     "severnius-stim-implant#0": 1,
     "shackleton-grid#0": 1,
@@ -4295,7 +4295,7 @@
         "ability": "archangel#2",
         "class": "conditional",
         "area": "area 15",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 1
       },
       {
@@ -5245,7 +5245,7 @@
         "ability": "bioroid-efficiency-research#0",
         "class": "play",
         "area": "area 7",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       },
       {
@@ -11882,7 +11882,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 41,
+        "tests": 42,
         "sweeps": 3
       }
     ],
@@ -13862,7 +13862,7 @@
         "class": "subroutine",
         "name": "lycian-barrier",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -18677,7 +18677,7 @@
         "class": "play",
         "name": "Expose up to 2 cards.",
         "area": "area 4",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -18997,7 +18997,7 @@
         "class": "paid",
         "name": "sensor-net-rez",
         "area": "area 7",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],

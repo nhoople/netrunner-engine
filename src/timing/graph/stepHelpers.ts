@@ -1,5 +1,4 @@
 /** The step builders and the procedures the timing steps call, shared by the step files in timing/graph/. It imports only a type from timing/graph.ts, so the step files never need graph.ts while they load. */
-import { markNotRezzed } from "../../state/rez/active.js";
 import { canRez, derezCard, rezOptionLabel } from "../../state/rez/rez.js";
 import type { GameState } from "../../state/types/game.js";
 import type { TurnPhase } from "../../state/types/turn.js";
@@ -160,13 +159,12 @@ export function turnBeginPaused(state: GameState): boolean {
 }
 
 /**
- * Ice encountered while not installed is marked rezzed and faceup so its
- * subroutines are active for that encounter (CR 9.1.8h). Once the encounter
- * is over, a card that is not installed is not rezzed (CR 8.1.1). A card in
- * HQ or R&D is neither faceup nor facedown (CR 1.21.1a, 4.1.5, 4.1.6) once
- * the access that showed it is over too (CR 7.1.2, 6.5.9a): `accessOver`
- * says the run has ended. A card in Archives keeps its faceup status:
- * Archives is a public zone (CR 4.1.4).
+ * Ice encountered while not installed is turned faceup for that encounter;
+ * its subroutines are active though it is not rezzed (CR 9.1.8h, 8.1.1).
+ * A card in HQ or R&D is neither faceup nor facedown (CR 1.21.1a, 4.1.5,
+ * 4.1.6) once the access that showed it is over too (CR 7.1.2, 6.5.9a):
+ * `accessOver` says the run has ended. A card in Archives keeps its faceup
+ * status: Archives is a public zone (CR 4.1.4).
  */
 export function clearEncounterOutsidePlayMark(
   s: GameState,
@@ -176,9 +174,6 @@ export function clearEncounterOutsidePlayMark(
   const ice = iceId ? s.cards[iceId] : undefined;
   if (!ice) return;
   const hidden = ice.zone === "corp:hq" || ice.zone === "corp:rd";
-  if (ice.rezzed && (hidden || ice.zone === "corp:archives")) {
-    markNotRezzed(ice);
-  }
   if (
     ice.faceup &&
     hidden &&

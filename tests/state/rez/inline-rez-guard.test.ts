@@ -8,7 +8,7 @@
  * This guard reads src/** for code that marks a card rezzed itself
  * (`x.rezzed = true`, or `rezzed: true` in an object) outside
  * src/state/rez/. A card that becomes active without a rez (an agenda in a
- * score area, a card turned into a counter) uses `markActiveWithoutRez` in
+ * score area, a card turned into a counter) uses `markFaceupWithoutRez` in
  * src/state/rez/active.ts. The few exceptions are listed below by file and
  * count, each with its reason; the list only shrinks.
  */
@@ -25,11 +25,6 @@ const EXCEPTIONS: ReadonlyArray<{ path: string; count: number; why: string }> =
       path: "src/state/setupAndEnd/createGame.ts",
       count: 1,
       why: "an identity starts the game faceup and active; it is never rezzed (CR 1.8.3d)",
-    },
-    {
-      path: "src/effects/access/accessKinds.ts",
-      count: 1,
-      why: "Archangel-class ice accessed from R&D or HQ is marked rezzed to be encountered; slice 7c clears it with the Leech skipped test (CR 8.1.1)",
     },
   ];
 
@@ -71,7 +66,7 @@ describe("Every rez goes through the rez procedure (CR 8.1.2e)", () => {
       if (writes.length > allowed) {
         problems.push(
           ...writes,
-          `  → ${file} marks a card rezzed ${writes.length} time(s), ${allowed} allowed. Rez it with rezCard (src/state/rez/rez.ts); for an agenda or counter that becomes active without a rez, use markActiveWithoutRez (src/state/rez/active.ts).`,
+          `  → ${file} marks a card rezzed ${writes.length} time(s), ${allowed} allowed. Rez it with rezCard (src/state/rez/rez.ts); for an agenda or counter that becomes active without a rez, use markFaceupWithoutRez (src/state/rez/active.ts).`,
         );
       }
     }

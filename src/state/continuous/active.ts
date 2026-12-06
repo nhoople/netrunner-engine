@@ -87,6 +87,20 @@ export function installedCardActive(
   return null;
 }
 
+/**
+ * Whether `cardId` is in a play area and active there: an operation or
+ * event being played or lingering (CR 1.8.3a, 1.8.4a). A card that waits
+ * there to be installed is not yet installed, so it is not active
+ * (CR 8.5.16a).
+ */
+export function activeInPlayArea(state: GameState, cardId: string): boolean {
+  const zone = state.cards[cardId]?.zone;
+  return (
+    (zone === "corp:play-area" || zone === "runner:play-area") &&
+    isCardActive(state, cardId)
+  );
+}
+
 /** Whether `cardId` is active (CR 1.8.3a, 1.8.4a). */
 export function isCardActive(state: GameState, cardId: string): boolean {
   const card = state.cards[cardId];

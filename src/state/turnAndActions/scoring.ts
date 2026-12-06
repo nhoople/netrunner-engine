@@ -1,6 +1,6 @@
 /** Agenda scoring / stealing and game-end checks. */
 
-import { markActiveWithoutRez, markNotRezzed } from "../rez/active.js";
+import { markFaceupWithoutRez, markNotRezzed } from "../rez/active.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { isCardActive } from "../continuous/active.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -331,7 +331,7 @@ export function scoreAgenda(state: GameState, cardId: string): void {
   }
   state.corp.scoreArea.push(cardId);
   card.zone = "corp:score";
-  markActiveWithoutRez(card);
+  markFaceupWithoutRez(card);
   card.scoredFromServerId = serverId as import("../types/servers.js").ServerId;
   card.scoredThisTurn = true;
   onAgendaScored(state, card);
@@ -368,7 +368,7 @@ export function stealAgenda(state: GameState, cardId: string): void {
   removeCardFromCurrentZone(state, cardId);
   state.runner.scoreArea.push(cardId);
   card.zone = "runner:score";
-  markActiveWithoutRez(card);
+  markFaceupWithoutRez(card);
   if (state.run) {
     state.run.accessCandidates = state.run.accessCandidates.filter(
       (id) => id !== cardId,

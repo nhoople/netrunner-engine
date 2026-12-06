@@ -2,7 +2,7 @@
  * Primitive kinds whose procedure is add.
  * The effect switch in eval.ts dispatches here.
  */
-import { markActiveWithoutRez } from "../../state/rez/active.js";
+import { markFaceupWithoutRez } from "../../state/rez/active.js";
 import { moveCard } from "../../state/zones.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { pickRandomSubset } from "../../state/rng.js";
@@ -42,7 +42,7 @@ export function applyAddKinds(
       // Leaving its host ends the host relationship (CR 1.13.12).
       unhostCard(state, sourceId);
       moveCard(state, sourceId, "runner:score");
-      markActiveWithoutRez(source);
+      markFaceupWithoutRez(source);
       source.convertedInto = "agenda";
       if (state.run) {
         state.run.accessCandidates = state.run.accessCandidates.filter(
@@ -66,7 +66,7 @@ export function applyAddKinds(
       removeCardFromCurrentZone(state, sourceId);
       state.corp.scoreArea.push(sourceId);
       source.zone = "corp:score";
-      markActiveWithoutRez(source);
+      markFaceupWithoutRez(source);
       source.convertedInto = "agenda";
       state.turn.agendaPointsScoredThisTurn += pts;
       log(
@@ -244,7 +244,7 @@ export function applyAddKinds(
       state.corp.hand = state.corp.hand.filter((id) => id !== action.cardId);
       state.corp.scoreArea.push(action.cardId);
       card.zone = "corp:score";
-      markActiveWithoutRez(card);
+      markFaceupWithoutRez(card);
       state.turn.agendaPointsScoredThisTurn += card.agendaPoints ?? 0;
       log(
         state,
@@ -780,7 +780,7 @@ export function applyAddKinds(
       // An agenda added to the score area is not scored (CR 1.17.3e), so it
       // does not count as points scored this turn.
       moveCard(state, action.cardId, "corp:score");
-      markActiveWithoutRez(card);
+      markFaceupWithoutRez(card);
       log(
         state,
         `Add ${card.title} from HQ to Corp score area (${card.agendaPoints ?? 0} AP).`,
