@@ -275,6 +275,11 @@ export interface GameState {
     serverId: ServerId;
     /** Mind's Eye: exclude server-root cards from this breach. */
     cannotAccessRoot?: boolean;
+    /**
+     * Breaches asked for before this one began: each takes place when the
+     * one before it ends (CR 7.3.8).
+     */
+    queuedAfter?: Array<{ server: ServerId; cannotAccessRoot?: boolean }>;
   } | null;
   /**
    * An access an ability asked for, outside a breach (Quest Completed,

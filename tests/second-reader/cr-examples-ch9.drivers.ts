@@ -38,6 +38,7 @@ import {
   what,
   run,
   runnerWindow,
+  toRunnerPriority,
 } from "./driving.js";
 import type { Driver } from "./driving.js";
 import { engineIdView } from "../helpers/seatView.js";
@@ -593,7 +594,7 @@ export const drivers: Record<string, Driver> = {
       if (x.run?.encounter?.iceId !== chrysalis || met) return undefined;
       debug("chrysalis:", what(x));
       met = true;
-      return breakSubs(pump(x, mayfly, 1), mayfly, 1);
+      return breakSubs(pump(toRunnerPriority(x), mayfly, 1), mayfly, 1);
     });
     debug("gang sign: encounter", met, what(s));
     r.snapFor("encounter", "run.active", s);

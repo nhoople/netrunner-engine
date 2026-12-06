@@ -348,11 +348,9 @@ export function applyBreachKinds(
         log(state, `${source.title} — breach ${server} when the run ends.`);
         return { ok: true };
       }
-      state.pendingStandaloneBreach = {
-        sourceId,
-        serverId: server,
-        ...(action.cannotAccessRoot ? { cannotAccessRoot: true } : {}),
-      };
+      breachServerNow(state, sourceId, server, {
+        cannotAccessRoot: action.cannotAccessRoot ?? false,
+      });
       log(state, `${source.title} — pending standalone breach of ${server}.`);
       return { ok: true };
     }

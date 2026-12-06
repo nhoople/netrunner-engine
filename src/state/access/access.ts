@@ -1019,6 +1019,16 @@ export function breachServerNow(
       : {}),
   };
   if (!run) {
+    const waiting = state.pendingStandaloneBreach;
+    if (waiting) {
+      // A breach is already asked for: this one takes place when that one
+      // ends (CR 7.3.8).
+      waiting.queuedAfter = [
+        ...(waiting.queuedAfter ?? []),
+        { server, ...(cannotAccessRoot ? { cannotAccessRoot: true } : {}) },
+      ];
+      return;
+    }
     state.pendingStandaloneBreach = {
       sourceId,
       serverId: server,
@@ -1026,7 +1036,13 @@ export function breachServerNow(
     };
     return;
   }
-  if (breachInProgress(state) || run.isPostRunBreach) {
+  // A breach in progress, or one already asked for that has not begun: this
+  // one takes place when that one ends (CR 7.3.8).
+  if (
+    breachInProgress(state) ||
+    run.isPostRunBreach ||
+    run.pendingNestedBreach
+  ) {
     run.queuedBreachesAfterCurrent = [
       ...(run.queuedBreachesAfterCurrent ?? []),
       { server, cannotAccessRoot, ...kitsune },

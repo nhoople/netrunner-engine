@@ -414,6 +414,122 @@ describe("Raymond Flint's breach is a normal breach of HQ (CR 7.3.4a, 7.3.5b)", 
   });
 });
 
+/**
+ * The Corp scores a Hostile Takeover from a new remote on its turn, with
+ * the Runner's `rig` installed and HQ holding only `inHq`. Returns the state
+ * after the score and every event recorded from then on, as the test plays
+ * on with `play`.
+ */
+function scoreWith(
+  rig: string[],
+  inHq: string[],
+): { s: GameState; events: { kind: string }[] } {
+  let s = corpTurn();
+  for (const id of rig) putCard(s, id, "runner:installed");
+  for (const id of [...s.corp.hand]) moveCard(s, id, "corp:archives");
+  for (const id of inHq) putCard(s, id, "corp:hq");
+  const agenda = putCard(s, "hostile-takeover", `server:${newRemote(s)}:root`);
+  agenda.advancementCounters = 2;
+  const scoreAt = (x: GameState) =>
+    legalActions(x).find(
+      (a) => a.type === "score_agenda" && a.cardId === agenda.id,
+    );
+  for (let i = 0; i < 6 && !scoreAt(s); i++) {
+    s = must(
+      s,
+      legalActions(s).find((a) => a.type === "pass_window") ??
+        legalActions(s).find((a) => a.type === "basic_gain_credit")!,
+    );
+  }
+  const r = applyAction(s, scoreAt(s)!);
+  if (!r.ok) throw new Error(r.error);
+  return { s: r.state, events: [...r.events] };
+}
+
+/**
+ * Play on until the Corp may act again, answering each choice with the
+ * option whose id starts with one of `answers` (else the first), accessing
+ * each card the breach offers and passing every window.
+ */
+function playOnToCorp(
+  s: GameState,
+  events: { kind: string }[],
+  answers: string[] = [],
+): GameState {
+  for (let i = 0; i < 80; i++) {
+    const legal = legalActions(s);
+    if (
+      !s.run &&
+      !s.pendingChoice &&
+      legal.some((a) => a.type === "basic_gain_credit")
+    ) {
+      return s;
+    }
+    let action: Action | undefined;
+    if (s.pendingChoice) {
+      const ids = s.pendingChoice.options.map((o) => o.id);
+      const id =
+        ids.find((o) => answers.some((a) => o.startsWith(a))) ?? ids[0]!;
+      action = { type: "choose_option", optionId: id };
+    } else {
+      action =
+        legal.find((a) => a.type === "access_card") ??
+        legal.find((a) => a.type === "finish_access") ??
+        legal.find((a) => a.type === "steal_agenda") ??
+        legal.find((a) => a.type === "pass_window");
+    }
+    if (!action) {
+      throw new Error(
+        `stuck at ${s.timingKey}: ${legal.map((a) => a.type).join(", ")}`,
+      );
+    }
+    const r = applyAction(s, action);
+    if (!r.ok) throw new Error(`${action.type} at ${s.timingKey}: ${r.error}`);
+    events.push(...r.events);
+    s = r.state;
+  }
+  throw new Error(`the Corp never acts again; at ${s.timingKey}`);
+}
+
+describe("Gang Sign's breach of HQ needs no run (CR 7.3.1, 7.3.8)", () => {
+  it("when the Corp scores an agenda, the Runner breaches HQ then, with no run, and the Corp's turn goes on", () => {
+    const { s: scored, events } = scoreWith(["gang-sign"], ["hedge-fund"]);
+    const s = playOnToCorp(scored, events);
+    expect(events.filter((e) => e.kind === "breach_server")).toEqual([
+      { kind: "breach_server", server: "hq" },
+    ]);
+    expect(events).toContainEqual(
+      expect.objectContaining({ kind: "access_card", from: "corp:hq" }),
+    );
+    expect(events.some((e) => e.kind === "end_run")).toBe(false);
+    expect(s.activeSide).toBe("corp");
+    expect(s.run).toBeNull();
+  });
+
+  it("with two Gang Signs, the Runner breaches HQ twice, one breach after the other", () => {
+    const { s: scored, events } = scoreWith(
+      ["gang-sign", "gang-sign"],
+      ["hedge-fund", "hedge-fund"],
+    );
+    playOnToCorp(scored, events);
+    expect(events.filter((e) => e.kind === "breach_server")).toEqual([
+      { kind: "breach_server", server: "hq" },
+      { kind: "breach_server", server: "hq" },
+    ]);
+  });
+
+  it("Archangel accessed in that breach: the Corp pays 3, the Runner encounters it with no run in progress, and the breach then finishes (CR 6.1.4b, 9.2.2)", () => {
+    const { s: scored, events } = scoreWith(["gang-sign"], ["archangel"]);
+    const s = playOnToCorp(scored, events, ["accept"]);
+    expect(events).toContainEqual(
+      expect.objectContaining({ kind: "encounter_ice" }),
+    );
+    expect(events.some((e) => e.kind === "end_run")).toBe(false);
+    expect(s.activeSide).toBe("corp");
+    expect(s.run).toBeNull();
+  });
+});
+
 describe("Seidr Laboratories' card on top of R&D mid-breach (CR 7.4.7a.ex2)", () => {
   it("after the Runner spends a click for Strongbox, the card Seidr adds to the top of R&D is the next candidate, and the card already accessed is skipped", () => {
     let s = runnerTurn();

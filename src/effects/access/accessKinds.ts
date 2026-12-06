@@ -1056,11 +1056,7 @@ export function applyAccessKinds(
       const server = action.server ?? "rd";
       const cannotAccessRoot = action.cannotAccessRoot ?? true;
       if (!state.run) {
-        state.pendingStandaloneBreach = {
-          sourceId,
-          serverId: server,
-          ...(cannotAccessRoot ? { cannotAccessRoot: true } : {}),
-        };
+        breachServerNow(state, sourceId, server, { cannotAccessRoot });
         log(
           state,
           `${state.cards[sourceId]?.title ?? sourceId} — pending standalone breach of ${server}.`,
