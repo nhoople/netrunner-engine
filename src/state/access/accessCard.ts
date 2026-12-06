@@ -74,7 +74,7 @@ import {
   meansForAction,
   midAccessActions,
   mustTrashAccessed,
-  neutralizeAllThreatsActive,
+  neutralizeAllThreatsSource,
   printedRezOrPlayCost,
   stealOrTrashBlocked,
   trashAccessedCard,
@@ -183,13 +183,16 @@ export function accessCard(state: GameState, cardId: string): ApplyResult {
   // Neutralize All Threats: "The first time each turn you access a card with
   // a trash cost ... you must trash that card by paying its trash cost, if
   // able" (CR 7.1.5d). The first such access uses it up wherever the card is.
+  const nat = neutralizeAllThreatsSource(state);
   if (
     card.trashCost !== undefined &&
     !state.turn.neutralizeAllThreatsCheckedThisTurn &&
-    neutralizeAllThreatsActive(state)
+    nat
   ) {
     state.turn.neutralizeAllThreatsCheckedThisTurn = true;
     run.neutralizeAllThreatsCardId = cardId;
+    // "... reveal it": shown to both players (CR 1.21.3).
+    revealCards(state, [cardId], nat, CR.mustTrashByBasicIfAble, "runner");
   }
   // Edward Kim's and Credit Crash's "the first ... you access": decided as
   // the access begins, so a card that leaves before mid-access still uses

@@ -438,6 +438,42 @@ describe("Freedom Khumalo's trash is a mid-access ability (CR 7.1.5, 7.1.5d)", (
   });
 });
 
+describe("Neutralize All Threats (CR 7.1.5d, 1.16.10a, 9.12.3e)", () => {
+  /** Run on a new remote holding `defId`, to its mid-access, with NAT installed. */
+  function natAccess(
+    defId: string,
+    rezzed: boolean,
+  ): { s: GameState; id: string } {
+    let s = runnerTurn();
+    putCard(s, "neutralize-all-threats", "runner:installed");
+    const server = newRemote(s);
+    const card = putCard(s, defId, `server:${server}:root`);
+    card.rezzed = rezzed;
+    card.faceup = rezzed;
+    s = must(s, { type: "basic_run", serverId: server });
+    s = walk(s, (x) => x.timingKey === "access.midAccess");
+    return { s, id: card.id };
+  }
+
+  it("reveals the card it applies to, to both players", () => {
+    const { s } = natAccess("daniela-jorge-inacio", false);
+    expect(s.reveals?.at(-1)).toMatchObject({
+      revealedBy: "runner",
+      sourceTitle: "Neutralize All Threats",
+      cards: [{ title: "Daniela Jorge Inácio" }],
+    });
+  });
+
+  it("cannot force Daniela Jorge Inácio's additional cost to trash it: the Runner may pass", () => {
+    const { s, id } = natAccess("daniela-jorge-inacio", true);
+    const legal = legalActions(s);
+    expect(legal).toContainEqual({ type: "trash_accessed", cardId: id });
+    expect(legal).toContainEqual({ type: "finish_access" });
+    const passed = must(s, { type: "finish_access" });
+    expect(passed.cards[id]!.zone).not.toBe("corp:archives");
+  });
+});
+
 /** The Corp's first action of the game, with 10 credits each. */
 function corpTurn(): GameState {
   let s = structuredClone(createInitialState());

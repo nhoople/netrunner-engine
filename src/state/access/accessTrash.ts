@@ -573,13 +573,23 @@ export function mustTrashAccessed(
   ) {
     return "any";
   }
-  if (state.run?.neutralizeAllThreatsCardId === cardId) return "basic";
+  if (state.run?.neutralizeAllThreatsCardId === cardId) {
+    // A "must" cannot force an additional cost the player wishes to decline
+    // (CR 1.16.10a, 9.12.3e): with one to trash this card (Daniela Jorge
+    // Inácio), the Runner may still pass.
+    if (card.trashAdditionalCost && !abilitiesSuppressed(state, cardId)) {
+      return null;
+    }
+    return "basic";
+  }
   return null;
 }
 
-/** Is a Neutralize All Threats active for the Runner? */
-export function neutralizeAllThreatsActive(state: GameState): boolean {
-  return state.runner.installed.some(
+/** The active Neutralize All Threats the Runner has installed, if any. */
+export function neutralizeAllThreatsSource(
+  state: GameState,
+): string | undefined {
+  return state.runner.installed.find(
     (id) =>
       !abilitiesSuppressed(state, id) &&
       state.cards[id]?.mustTrashFirstAccessedCardWithTrashCostEachTurn,
