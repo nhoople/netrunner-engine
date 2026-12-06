@@ -1441,4 +1441,31 @@ describe("the access-trash notes reach no seat (CR 7.1.2, 1.12.1, 10.2.2a)", () 
     expect(s.cards[ganked.id]!.zone).toBe("corp:archives");
     seen(s, "after Ganked! moved");
   });
+
+  it("Credit Crash's mark that the card accessed is not an agenda is not in any seat's view while Ganked! waits", () => {
+    let s = runnerTurn();
+    const ganked = putCard(s, "ganked", "corp:hq");
+    putCard(s, "hedge-fund", "corp:hq");
+    const crash = putCard(s, "credit-crash", "runner:grip");
+    s = must(s, { type: "play_event", cardId: crash.id, serverId: "hq" });
+    s = walk(s, (x) =>
+      legalActions(x).some(
+        (a) => a.type === "access_card" && a.cardId === HQ_RANDOM_CANDIDATE,
+      ),
+    );
+    const wall = putCard(s, "ice-wall", "server:hq:ice");
+    wall.rezzed = true;
+    wall.faceup = true;
+    s = accessFromHq(s, ganked.id);
+    // Ganked! waits for the Corp, before the mid-access step. The engine
+    // has already met Credit Crash's "a card other than an agenda".
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.run?.trashFirstNonAgendaAccessUsed).toBe(true);
+    for (const viewer of ["corp", "runner", "spectator"] as const) {
+      const run = getPublicView(s, viewer).run ?? {};
+      expect(Object.keys(run), viewer).not.toContain(
+        "trashFirstNonAgendaAccessUsed",
+      );
+    }
+  });
 });
