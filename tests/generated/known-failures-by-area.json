@@ -30,7 +30,7 @@
     "invariants": 26,
     "playouts (CI)": 2,
     "playouts (weekly)": 188,
-    "playouts (full games)": 71,
+    "playouts (full games)": 62,
     "skipped tests": 105,
     "log-reading tests": 95
   },
@@ -48,9 +48,9 @@
       "area 11": 135
     },
     "playouts (full games)": {
-      "area 15": 17,
-      "area 13": 27,
-      "area 11": 27
+      "area 15": 19,
+      "area 13": 17,
+      "area 11": 26
     },
     "skipped tests": {
       "area 15": 15,
