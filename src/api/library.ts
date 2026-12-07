@@ -20,6 +20,7 @@ import {
   seatPayload,
   seatPendingView,
   secretIdsFrom,
+  shownTo,
   stringsIn,
   type HiddenCards,
 } from "../state/visibility/seatVisibility.js";
@@ -212,7 +213,7 @@ function publicPendingChoice(
     copy.options = [{ id: "hidden:0", label: "Hidden", effect: noEffect }];
     return copy;
   }
-  if (choice.shownToOpponent) {
+  if (shownTo(choice, viewer)) {
     copy.options = copy.options.map((option) => ({
       ...option,
       effect: noEffect,

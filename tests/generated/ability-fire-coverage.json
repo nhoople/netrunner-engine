@@ -970,7 +970,7 @@
     "mamba#1": 1,
     "mamba#2": 1,
     "mammon#1": 1,
-    "mammon#2": 2,
+    "mammon#2": 1,
     "mandatory-seed-replacement#0": 4,
     "marathon#1": 2,
     "marcus-batty#1": 1,
@@ -14067,7 +14067,7 @@
         "ability": "mammon#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
+        "tests": 1,
         "sweeps": 0
       },
       {

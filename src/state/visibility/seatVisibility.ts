@@ -481,6 +481,19 @@ function installsOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
 }
 
 /**
+ * True when the open choice is shown to this viewer as the chooser's
+ * opponent (Chronos Protocol: the Corp looks at the grip). Only the other
+ * player looks; a spectator sees neither hand (CR 1.21.2, 10.2.2a), so the
+ * usual hiding applies to them.
+ */
+export function shownTo(
+  choice: { shownToOpponent?: boolean },
+  viewer: Viewer,
+): boolean {
+  return choice.shownToOpponent === true && viewer !== "spectator";
+}
+
+/**
  * True when the other player's open choice offers to install cards in the
  * grip or the stack the viewer may not see (Rigging Up, Topan): how
  * many options there are would tell how many of those cards can be
@@ -493,7 +506,7 @@ export function choiceCountHiddenFrom(
   hidden: HiddenCards = hiddenCards(state, viewer),
 ): boolean {
   const choice = state.pendingChoice;
-  if (!choice || choice.chooser === viewer || choice.shownToOpponent) {
+  if (!choice || choice.chooser === viewer || shownTo(choice, viewer)) {
     return false;
   }
   if (choice.optionCountHidden) return true;
@@ -524,7 +537,7 @@ export function choiceHiddenFrom(
   hidden: HiddenCards = hiddenCards(state, viewer),
 ): boolean {
   const choice = state.pendingChoice;
-  if (!choice || choice.chooser === viewer || choice.shownToOpponent) {
+  if (!choice || choice.chooser === viewer || shownTo(choice, viewer)) {
     return false;
   }
   if (
