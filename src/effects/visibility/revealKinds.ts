@@ -40,7 +40,6 @@ export function applyRevealKinds(
         return { ok: true };
       }
       const card = state.cards[top]!;
-      card.faceup = true;
       revealCards(state, [card.id], sourceId);
       log(state, `Eureka! — reveal ${card.title}.`);
       // "You may install that card, lowering the install cost by 10, if
@@ -217,7 +216,6 @@ export function applyRevealKinds(
       source.hostedCredits = (source.hostedCredits ?? 0) + cost;
       state.runner.hand.push(top);
       card.zone = "runner:grip";
-      card.faceup = true;
       revealCards(state, [card.id], sourceId);
       log(
         state,
@@ -477,7 +475,6 @@ export function applyRevealKinds(
       state.runner.hand.push(cardId);
       const card = state.cards[cardId]!;
       card.zone = "runner:grip";
-      card.faceup = true;
       revealCards(state, [card.id], sourceId);
       log(state, `Reveal ${card.title} from top of stack → grip.`);
       return { ok: true };
@@ -766,7 +763,6 @@ export function applyRevealKinds(
         return { ok: true };
       }
       const card = state.cards[top]!;
-      card.faceup = true;
       revealCards(state, [card.id], sourceId);
       log(state, `Reveal top of stack — ${card.title}.`);
       if (card.type !== "program" && card.type !== "hardware") {

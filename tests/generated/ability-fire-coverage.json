@@ -9,7 +9,7 @@
     "firedInPlayouts": 128,
     "neverFired": 2175,
     "neverFiredNoTest": 1113,
-    "neverRun": 135,
+    "neverRun": 137,
     "byArea": {
       "area 1": {
         "neverFired": 283,
@@ -32,7 +32,7 @@
         "neverRun": 5
       },
       "area 5": {
-        "neverFired": 56,
+        "neverFired": 55,
         "noTest": 16,
         "neverRun": 6
       },
@@ -62,9 +62,9 @@
         "neverRun": 21
       },
       "area 12": {
-        "neverFired": 189,
+        "neverFired": 190,
         "noTest": 112,
-        "neverRun": 18
+        "neverRun": 19
       },
       "area 13": {
         "neverFired": 153,
@@ -72,14 +72,14 @@
         "neverRun": 10
       },
       "area 14": {
-        "neverFired": 188,
-        "noTest": 133,
+        "neverFired": 186,
+        "noTest": 131,
         "neverRun": 5
       },
       "area 15": {
-        "neverFired": 434,
-        "noTest": 243,
-        "neverRun": 36
+        "neverFired": 436,
+        "noTest": 245,
+        "neverRun": 37
       },
       "fidelity": {
         "neverFired": 1,
@@ -308,11 +308,9 @@
       "fired": [
         "anthill-excavation-contract#0",
         "anthill-excavation-contract#2",
-        "byte#2",
-        "clean-getaway#1",
-        "flyswatter#0",
-        "flyswatter#1",
-        "jailbreak#1",
+        "bran-1-0#0",
+        "bran-1-0#1",
+        "bran-1-0#2",
         "kessleroid#1",
         "kessleroid#2",
         "key-performance-indicators#0",
@@ -322,10 +320,9 @@
         "melies-u-only-the-brightest#5",
         "melies-u-only-the-brightest#6",
         "muslihat-multifarious-marketeer#1",
-        "predictive-planogram#0",
+        "pennyshaver#1",
         "regolith-mining-license#1",
         "sacrifice-zone-expansion#2",
-        "the-red-room#2",
         "transfer-of-wealth#1",
         "wildcat-strike#0"
       ]
@@ -335,7 +332,7 @@
   "sweeps": {
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates play, rez, subroutines, and paid abilities without throwing": 1067,
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
-    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
+    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 30,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
@@ -500,7 +497,9 @@
     "botulus#3": 3,
     "brahman#1": 2,
     "brain-rewiring#0": 1,
-    "bran-1-0#0": 11,
+    "bran-1-0#0": 12,
+    "bran-1-0#1": 1,
+    "bran-1-0#2": 1,
     "bravado#1": 1,
     "breached-dome#1": 2,
     "bring-them-home#2": 2,
@@ -521,7 +520,6 @@
     "bulwark#4": 2,
     "burke-bugs#0": 4,
     "by-any-means#1": 2,
-    "byte#2": 1,
     "cacophony#1": 1,
     "cacophony#2": 1,
     "caldera#0": 1,
@@ -562,7 +560,6 @@
     "city-surveillance#0": 3,
     "city-works-project#2": 1,
     "clan-vengeance#1": 1,
-    "clean-getaway#1": 1,
     "clone-chip#0": 7,
     "clone-retirement#1": 1,
     "clone-suffrage-movement#0": 1,
@@ -622,6 +619,7 @@
     "decoy#0": 16,
     "dedicated-processor#1": 3,
     "dedicated-response-team#0": 3,
+    "dedication-ceremony#0": 1,
     "deep-dive#1": 2,
     "defense-construct#1": 1,
     "deja-vu#0": 1,
@@ -632,7 +630,7 @@
     "deuces-wild#0": 1,
     "devil-charm#1": 2,
     "digital-rights-management#1": 1,
-    "direct-access#2": 3,
+    "direct-access#2": 5,
     "director-haas#2": 4,
     "dirty-laundry#1": 3,
     "disposable-hq#1": 2,
@@ -748,8 +746,8 @@
     "flip-switch#0": 2,
     "flip-switch#1": 2,
     "flower-sermon#1": 1,
-    "flyswatter#0": 2,
-    "flyswatter#1": 2,
+    "flyswatter#0": 1,
+    "flyswatter#1": 1,
     "forged-activation-orders#0": 4,
     "frame-job#1": 1,
     "frantic-coding#0": 3,
@@ -796,7 +794,7 @@
     "hakarl-1-0#3": 1,
     "hammer#1": 5,
     "hammer#3": 1,
-    "hansei-review#0": 6,
+    "hansei-review#0": 5,
     "harmony-ar-therapy#0": 1,
     "harvester#0": 1,
     "harvester#1": 1,
@@ -805,7 +803,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 1,
-    "hedge-fund#0": 25,
+    "hedge-fund#0": 24,
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 2,
@@ -875,7 +873,7 @@
     "jackpot#1": 3,
     "jaguarundi#0": 4,
     "jaguarundi#1": 3,
-    "jailbreak#1": 13,
+    "jailbreak#1": 12,
     "jak-sinclair#2": 1,
     "jarogniew-mercs#1": 2,
     "jinteki-biotech-life-imagined#3": 1,
@@ -1044,7 +1042,7 @@
     "muse#0": 1,
     "museum-of-history#2": 1,
     "mushin-no-shin#1": 4,
-    "muslihat-multifarious-marketeer#1": 1,
+    "muslihat-multifarious-marketeer#1": 2,
     "mutate#0": 1,
     "mutual-favor#0": 4,
     "mycoweb#0": 1,
@@ -1408,7 +1406,6 @@
     "the-personal-touch#1": 1,
     "the-price#0": 1,
     "the-price-of-freedom#0": 1,
-    "the-red-room#2": 1,
     "the-supplier#2": 3,
     "the-supplier#3": 5,
     "the-turning-wheel#2": 1,
@@ -1745,9 +1742,9 @@
     "botulus#3": 6,
     "brain-rewiring#0": 1,
     "braintrust#0": 1,
-    "bran-1-0#0": 3,
-    "bran-1-0#1": 3,
-    "bran-1-0#2": 3,
+    "bran-1-0#0": 4,
+    "bran-1-0#1": 4,
+    "bran-1-0#2": 4,
     "breached-dome#1": 1,
     "breaking-news#0": 1,
     "bring-them-home#2": 2,
@@ -1773,7 +1770,7 @@
     "business-as-usual#0": 2,
     "buzzsaw#1": 5,
     "by-any-means#1": 2,
-    "byte#2": 2,
+    "byte#2": 1,
     "c-i-fund#0": 1,
     "c-i-fund#1": 2,
     "cache#1": 5,
@@ -1837,7 +1834,6 @@
     "city-works-project#2": 1,
     "clairvoyant-monitor#0": 3,
     "clan-vengeance#1": 5,
-    "clean-getaway#1": 1,
     "clearinghouse#0": 2,
     "cleaver#1": 5,
     "climactic-showdown#1": 1,
@@ -2169,8 +2165,8 @@
     "flower-sermon#0": 1,
     "flower-sermon#1": 2,
     "fly-on-the-wall#0": 1,
-    "flyswatter#0": 4,
-    "flyswatter#1": 5,
+    "flyswatter#0": 3,
+    "flyswatter#1": 4,
     "flywheel#0": 3,
     "flywheel#1": 3,
     "focus-group#1": 2,
@@ -2413,7 +2409,7 @@
     "jaguarundi#0": 1,
     "jaguarundi#1": 4,
     "jaguarundi#2": 2,
-    "jailbreak#1": 2,
+    "jailbreak#1": 1,
     "jak-sinclair#2": 1,
     "janaina-jk-dumont-kindelan#1": 1,
     "janaina-jk-dumont-kindelan#2": 5,
@@ -2819,7 +2815,7 @@
     "peeping-tom#0": 1,
     "peer-review#0": 2,
     "pelangi#1": 5,
-    "pennyshaver#1": 6,
+    "pennyshaver#1": 7,
     "pennyshaver#3": 2,
     "penrose#1": 6,
     "penrose#2": 2,
@@ -3250,7 +3246,6 @@
     "the-noble-path#0": 2,
     "the-price#0": 2,
     "the-price-of-freedom#0": 2,
-    "the-red-room#2": 1,
     "the-red-room#3": 5,
     "the-shadow-net#1": 2,
     "the-supplier#2": 5,
@@ -5725,32 +5720,6 @@
         "sweeps": 1
       }
     ],
-    "bran-1-0": [
-      {
-        "ability": "bran-1-0#0",
-        "class": "subroutine",
-        "name": "bran-install",
-        "area": "area 5",
-        "tests": 11,
-        "sweeps": 3
-      },
-      {
-        "ability": "bran-1-0#1",
-        "class": "subroutine",
-        "name": "bran-etr1",
-        "area": "area 14",
-        "tests": 0,
-        "sweeps": 3
-      },
-      {
-        "ability": "bran-1-0#2",
-        "class": "subroutine",
-        "name": "bran-etr2",
-        "area": "area 14",
-        "tests": 0,
-        "sweeps": 3
-      }
-    ],
     "bravado": [
       {
         "ability": "bravado#1",
@@ -6046,6 +6015,16 @@
         "area": "area 11",
         "tests": 2,
         "sweeps": 2
+      }
+    ],
+    "byte": [
+      {
+        "ability": "byte#2",
+        "class": "conditional",
+        "name": "When the Runner accesses this asset anywhere except in Archives, you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.",
+        "area": "area 15",
+        "tests": 0,
+        "sweeps": 1
       }
     ],
     "c-i-fund": [
@@ -6748,6 +6727,15 @@
         "area": "area 1",
         "tests": 1,
         "sweeps": 5
+      }
+    ],
+    "clean-getaway": [
+      {
+        "ability": "clean-getaway#1",
+        "class": "conditional",
+        "area": "area 15",
+        "tests": 0,
+        "sweeps": 0
       }
     ],
     "cleaver": [
@@ -7919,7 +7907,7 @@
         "ability": "dedication-ceremony#0",
         "class": "play",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -8102,7 +8090,7 @@
         "ability": "direct-access#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 0
       }
     ],
@@ -11147,7 +11135,7 @@
         "class": "play",
         "name": "Gain 10[credit]. If there are any cards in HQ, trash 1 of them.",
         "area": "area 15",
-        "tests": 6,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -21100,6 +21088,13 @@
       }
     ],
     "the-red-room": [
+      {
+        "ability": "the-red-room#2",
+        "class": "conditional",
+        "area": "area 12",
+        "tests": 0,
+        "sweeps": 0
+      },
       {
         "ability": "the-red-room#3",
         "class": "paid",

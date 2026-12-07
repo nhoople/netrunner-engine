@@ -146,7 +146,6 @@ export function applySearchKinds(
       state.runner.deck = state.runner.deck.filter((x) => x !== id);
       state.runner.hand.push(id);
       state.cards[id]!.zone = "runner:grip";
-      state.cards[id]!.faceup = true;
       shuffleRunnerStack(state);
       revealCards(state, [id], sourceId);
       log(
@@ -192,7 +191,6 @@ export function applySearchKinds(
       }
       state.runner.hand.push(id);
       state.cards[id]!.zone = "runner:grip";
-      state.cards[id]!.faceup = true;
       revealCards(state, [id], sourceId);
       log(
         state,
@@ -272,7 +270,6 @@ export function applySearchKinds(
         state.corp.deck = state.corp.deck.filter((x) => x !== id);
         state.corp.hand.push(id);
         state.cards[id].zone = "corp:hq";
-        state.cards[id].faceup = true;
         revealCards(state, [id], sourceId);
         log(
           state,
@@ -293,13 +290,12 @@ export function applySearchKinds(
       }
       const pick = ops[0]!;
       state.corp.deck = state.corp.deck.filter((x) => x !== pick);
-      state.cards[pick].faceup = true;
       revealCards(state, [pick], sourceId);
       log(state, `Search R&D — reveal ${state.cards[pick].title}.`);
       shuffleCorpRdAfterSearch(state);
       state.corp.deck.unshift(pick);
       state.cards[pick].zone = "corp:rd";
-      state.cards[pick].faceup = true;
+      // Revealed, then facedown on top of R&D (CR 1.21.3a).
       log(state, `Put ${state.cards[pick].title} on top of R&D.`);
       return { ok: true };
     }
@@ -625,7 +621,6 @@ export function applySearchKinds(
       enterSetAside(state, [id], { side: "runner", faceup: false });
       log(state, `A card found and set aside facedown (CR ${CR.find.number}).`);
       finishSearch();
-      card.faceup = true;
       revealCards(state, [card.id], sourceId);
       log(state, `${card.title} revealed (CR ${CR.revealForSearch.number}).`);
       // "If you made a successful run this turn, you may install that

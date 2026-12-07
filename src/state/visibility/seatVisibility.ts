@@ -439,16 +439,18 @@ export function openCardName(
     // (CR 1.13.7d): a seat that cannot tell its cards apart numbers them in
     // the order of their refs, which change every action, not in the order
     // they were hosted.
-    const refs = seatRefs(state, viewer);
-    const slots = facedown.flatMap((id, i) =>
-      refs.unordered.has(id) ? [i] : [],
-    );
-    const byRef = slots
-      .map((i) => facedown[i]!)
-      .sort((a, b) => (refs.byId.get(a)! < refs.byId.get(b)! ? -1 : 1));
-    slots.forEach((i, k) => {
-      facedown[i] = byRef[k]!;
-    });
+    if (facedown.length > 1) {
+      const refs = seatRefs(state, viewer);
+      const slots = facedown.flatMap((id, i) =>
+        refs.unordered.has(id) ? [i] : [],
+      );
+      const byRef = slots
+        .map((i) => facedown[i]!)
+        .sort((a, b) => (refs.byId.get(a)! < refs.byId.get(b)! ? -1 : 1));
+      slots.forEach((i, k) => {
+        facedown[i] = byRef[k]!;
+      });
+    }
     const on = `hosted on ${openCardName(state, host.id, viewer, hidden)}`;
     return facedown.length > 1
       ? `facedown card ${facedown.indexOf(cardId) + 1} ${on}`

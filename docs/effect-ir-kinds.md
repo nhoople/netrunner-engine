@@ -1522,7 +1522,7 @@ Card counts are from cards `v1.148.7` (2016 cards).
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
 | `may_shuffle_register_title_from_heap_on_successful_run_end` | `title: string` | 1 | card |
-| `may_shuffle_title_from_heap_into_stack` | `title: string` | 1 | card, engine |
+| `may_shuffle_title_from_heap_into_stack` | `title: string`, `fromHeap?: boolean` | 1 | card, engine |
 | `shuffle_all_grip_into_stack` | — | 1 | card |
 | `shuffle_any_hq_draw` | — | 1 | card, engine |
 | `shuffle_any_number_hq_to_rd` | — | 1 | card, engine |

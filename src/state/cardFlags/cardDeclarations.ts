@@ -1136,9 +1136,14 @@ export function resolveDeclaration(
     // `decl:charlatan:<ice id>:<cost>`; a card id may hold colons.
     const rest = optionId.slice("decl:charlatan:".length);
     const at = rest.lastIndexOf(":");
-    const iceId = rest.slice(0, at);
-    const cost = Number(rest.slice(at + 1));
-    if (state.run && iceId && state.runner.credits >= cost) {
+    const iceId = at < 0 ? "" : rest.slice(0, at);
+    const cost = at < 0 ? NaN : Number(rest.slice(at + 1));
+    if (
+      state.run &&
+      iceId &&
+      Number.isFinite(cost) &&
+      state.runner.credits >= cost
+    ) {
       subtractRunnerCreditPool(state, cost);
       // The encounter step bypasses this ice when the Runner encounters it
       // after this approach (CR 6.5.8a).

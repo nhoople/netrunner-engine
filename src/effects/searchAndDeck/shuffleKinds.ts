@@ -712,14 +712,23 @@ export function applyShuffleKinds(
       // the event is still there; it is not trashed once it has left
       // (CR 8.6.6a). Only this event: once it has left the play area it is
       // a new object (CR 1.12.1), and another copy is not "this event"
-      // (CR 1.2.1).
+      // (CR 1.2.1). "1 copy of Boomerang from your heap" (`fromHeap`)
+      // is any copy there (CR 10.1.5).
       const source = state.cards[sourceId];
-      const matches =
-        source?.title === action.title && source.zone === "runner:play-area"
+      const matches = action.fromHeap
+        ? state.runner.discardPile.filter(
+            (id) => state.cards[id]?.title === action.title,
+          )
+        : source?.title === action.title && source.zone === "runner:play-area"
           ? [sourceId]
           : [];
       if (matches.length === 0) {
-        log(state, `May shuffle ${action.title} — it is no longer in play.`);
+        log(
+          state,
+          action.fromHeap
+            ? `May shuffle ${action.title} from heap — none in heap.`
+            : `May shuffle ${action.title} — it is no longer in play.`,
+        );
         return { ok: true };
       }
       openPendingChoose(state, {

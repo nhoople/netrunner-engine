@@ -109,6 +109,36 @@ describe("a revealed card is shown, not turned faceup (CR 1.21.3, 1.21.3a)", () 
   });
 });
 
+describe("a card revealed by a search or a look is shown, not turned faceup (CR 1.21.3a, 1.21.6)", () => {
+  it("the top of the stack revealed into the grip is shown to the Corp only while the ability resolves", () => {
+    const s = createInitialState();
+    const source = putCard(s, "sure-gamble", "runner:play-area");
+    const top = putCard(s, "corroder", "runner:stack", { index: 0 });
+    run(
+      s,
+      source.id,
+      doKind({ kind: "reveal_runner_stack_top_to_grip", cardId: top.id }),
+    );
+    expect(s.runner.hand).toContain(top.id);
+    expect(canSeeCard(s, top.id, "corp")).toBe(true);
+    endLooksAndReveals(s);
+    expect(canSeeCard(s, top.id, "corp")).toBe(false);
+  });
+
+  it("the operation the Corp searches out of R&D is revealed, then goes on top of R&D facedown", () => {
+    const s = createInitialState();
+    const source = putCard(s, "hedge-fund", "corp:play-area");
+    putCard(s, "ice-wall", "corp:rd", { index: 0 });
+    const op = putCard(s, "beanstalk-royalties", "corp:rd", { index: 1 });
+    run(s, source.id, doKind({ kind: "search_rd_operation_to_top_rd" }));
+    expect(s.corp.deck[0]).toBe(op.id);
+    expect(s.cards[op.id]!.faceup).toBe(false);
+    expect(canSeeCard(s, op.id, "runner")).toBe(true);
+    endLooksAndReveals(s);
+    expect(canSeeCard(s, op.id, "runner")).toBe(false);
+  });
+});
+
 describe("the Runner cannot count the facedown cards the Corp can advance (CR 10.2.2a, 10.2.2b)", () => {
   /** A board with one facedown card in each of `roots`' remotes, and the kind resolving. */
   function placing(roots: string[]): GameState {
@@ -177,7 +207,11 @@ describe("the Corp cannot tell what the Runner looked at from whether they are a
   /** MuslihaT looks at the top of the stack, with `top` there. */
   function looking(top: string): GameState {
     const s = createInitialState();
-    const id = putCard(s, "muslihat-multifarious-marketeer", "runner:installed");
+    const id = putCard(
+      s,
+      "muslihat-multifarious-marketeer",
+      "runner:installed",
+    );
     putCard(s, top, "runner:stack", { id: "top", index: 0 });
     run(
       s,

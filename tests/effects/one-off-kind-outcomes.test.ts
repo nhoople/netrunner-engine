@@ -3453,6 +3453,20 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(placed.state.corp.credits).toBe(5);
   });
 
+  it("Dedication Ceremony: with only faceup cards on offer, the count is open, so one candidate takes the counters without a choice (CR 10.2.2a)", () => {
+    const s = createInitialState();
+    put(s, "dedication-ceremony", "dc-1", "corp:play-area");
+    put(s, "project-beale", "ag-1", "server:remote-1:root");
+    const wall = put(s, "ice-wall", "iw-1", "server:remote-1:ice");
+    wall.rezzed = true;
+    runCardKind(s, "dc-1", "dedication-ceremony", "place_advancements");
+    // The facedown agenda is not faceup, so the rezzed Ice Wall is the only
+    // card it can choose, and every seat can see that.
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.cards["iw-1"]?.advancementCounters).toBe(3);
+    expect(s.cards["ag-1"]?.advancementCounters ?? 0).toBe(0);
+  });
+
   it("Trick Shot: places hosted credits on the run", () => {
     const s = createInitialState();
     put(s, "trick-shot", "ts-1", "runner:play-area");

@@ -215,6 +215,10 @@ describe("Direct Access shuffles itself into the stack from the play area (CR 8.
     expect(s.cards[da]!.zone).toBe("runner:stack");
     expect(s.runner.deck).toContain(da);
     expect(s.runner.discardPile).not.toContain(da);
+    // Not trashed, but the play effect still completes and the action ends
+    // (CR 8.6.6a, 8.6.7i).
+    expect(s.playedRunEventId).toBeNull();
+    expect(s.timingKey).toBe("runner.actionPaw");
   });
 
   it("declined, the event is trashed when its run ends (CR 8.6.7g)", () => {
@@ -227,13 +231,19 @@ describe("Direct Access shuffles itself into the stack from the play area (CR 8.
     const events: GameEvent[] = [];
     s = playEvent(s, "Direct Access", "archives");
     const da = card(s, "Direct Access").id;
-    s = playUntil(s, (x) => runOver(x) && !x.pendingChoice, events, (x) =>
-      x.pendingChoice?.options.some((o) => o.id === "decline-shuffle")
-        ? "decline-shuffle"
-        : x.pendingChoice?.options[0]?.id,
+    s = playUntil(
+      s,
+      (x) => runOver(x) && !x.pendingChoice,
+      events,
+      (x) =>
+        x.pendingChoice?.options.some((o) => o.id === "decline-shuffle")
+          ? "decline-shuffle"
+          : x.pendingChoice?.options[0]?.id,
     );
     expect(s.cards[da]!.zone).toBe("runner:heap");
     expect(s.runner.deck).not.toContain(da);
+    expect(s.playedRunEventId).toBeNull();
+    expect(s.timingKey).toBe("runner.actionPaw");
   });
 
   it("only this event: a copy already in the heap is not offered once the event has left the play area (CR 1.2.1, 1.12.1)", () => {
@@ -254,6 +264,52 @@ describe("Direct Access shuffles itself into the stack from the play area (CR 8.
     expect(r.ok).toBe(true);
     expect(s.pendingChoice).toBeFalsy();
     expect(s.runner.discardPile).toEqual(expect.arrayContaining([a, b]));
+  });
+});
+
+describe("a run event's resolution finishes only on the Runner's turn (CR 8.6.7g)", () => {
+  it("a Corp choice with a run event's id left over does not trash the event or end the Corp's action", () => {
+    let s = board({
+      corpHand: ["Hedge Fund"],
+      runnerHand: ["Direct Access"],
+    });
+    s = settle(toAction(s, "corp"));
+    const da = card(s, "Direct Access").id;
+    moveCard(s, da, "runner:play-area");
+    s.playedRunEventId = da;
+    const clicks = s.corp.clicks;
+    const r = evalEffect(
+      { state: s, sourceId: card(s, "Hedge Fund").id },
+      {
+        op: "choose",
+        chooser: "corp",
+        options: [
+          {
+            id: "a",
+            label: "A",
+            effect: {
+              op: "do",
+              action: { kind: "gain_credits", side: "corp", amount: 0 },
+            },
+          },
+          {
+            id: "b",
+            label: "B",
+            effect: {
+              op: "do",
+              action: { kind: "gain_credits", side: "corp", amount: 0 },
+            },
+          },
+        ],
+      },
+    );
+    expect(r.ok).toBe(true);
+    expect(s.pendingChoice).toBeTruthy();
+    const events: GameEvent[] = [];
+    s = step(s, { type: "choose_option", optionId: "a" }, events);
+    expect(s.cards[da]!.zone).toBe("runner:play-area");
+    expect(s.corp.clicks).toBe(clicks);
+    expect(s.activeSide).toBe("corp");
   });
 });
 

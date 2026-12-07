@@ -241,6 +241,9 @@ export function applyPlaceKinds(
           const c = state.cards[id];
           return Boolean(c?.faceup || c?.rezzed);
         });
+        // Only faceup cards remain, so the count no longer follows hidden
+        // information (CR 10.2.2a).
+        filteredHidden = false;
       }
       if (candidates.length === 0 && !filteredHidden) {
         log(state, `Place advancements — no eligible card.`);

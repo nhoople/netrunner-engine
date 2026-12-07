@@ -167,7 +167,6 @@ export function applyArchivesAndHeapRetrievalKinds(
       );
       state.runner.hand.push(action.cardId);
       card.zone = "runner:grip";
-      card.faceup = true;
       shuffleRunnerStack(state);
       revealCards(state, [card.id], sourceId);
       log(state, `Meeting of Minds — reveal ${card.title} and add to grip.`);
