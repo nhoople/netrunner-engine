@@ -23,7 +23,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run `npm run fetch-cr` before tests.");
   if (!cardsDataPresent()) throw new Error("Run `npm run fetch-cards`.");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.5");
+  assertCardsPinnedTag("v1.148.6");
 });
 
 /** Chronos Protocol's first net damage of the turn, with 3 cards in the grip. */

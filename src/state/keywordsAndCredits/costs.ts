@@ -216,14 +216,11 @@ export function approachedIceMissesStipulation(
 }
 
 /**
- * An ability whose cost is X credits, X chosen by its payer (Recon Drone),
- * read from its kind until cut B writes the cost into the card data.
+ * An ability whose cost is X credits, X chosen by its payer (Recon Drone:
+ * the `creditsX` cost field).
  */
 export function abilityCostsXCredits(ability: PaidAbility): boolean {
-  return (
-    ability.effect.op === "do" &&
-    ability.effect.action.kind === "prevent_x_damage"
-  );
+  return Boolean(ability.cost?.creditsX);
 }
 
 export function abilityCost(
@@ -262,20 +259,11 @@ export function abilityCost(
     base.powerCounters = (base.powerCounters ?? 0) + 999;
     delete base.powerCountersEqualEncounterStrength;
   }
-  // Detente: "[click], add 2 hosted cards to HQ" — the cards are part of
-  // the cost, paid before the ability resolves (CR 1.16.1). Its card data
-  // names only the click; Cut B moves this to the data.
-  if (
-    ability.effect.op === "do" &&
-    ability.effect.action.kind === "return_two_hosted_may_access"
-  ) {
-    base.addHostedCardsToHq = 2;
-  }
   // Recon Drone: "X[credit], [trash]". X is chosen with the action and paid
-  // with the trash (CR 1.16.1, 9.1.6a). Its card data names only the trash;
-  // cut B moves X to the data.
-  if (abilityCostsXCredits(ability)) {
+  // with the trash (CR 1.16.1, 9.1.6a).
+  if (base.creditsX) {
     base.credits = (base.credits ?? 0) + (state?.costX ?? 0);
+    delete base.creditsX;
   }
   const discount =
     source?.paidAbilityCreditDiscountIfOwnInstalledTrashedThisTurn ?? 0;

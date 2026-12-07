@@ -756,7 +756,7 @@ function gateAction(
         (!ab.requireDuringRun || Boolean(state.run))
       ) {
         if (
-          conditionalInterruptRequiresActiveAtOpen(action.abilityId) &&
+          conditionalInterruptRequiresActiveAtOpen(ab) &&
           state.pendingTags.activeAtOpen &&
           !state.pendingTags.activeAtOpen.includes(action.cardId)
         ) {

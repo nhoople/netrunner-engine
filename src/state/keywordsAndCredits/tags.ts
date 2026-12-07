@@ -1,5 +1,6 @@
 /** Tag interrupt window helpers (CR 9.9.5 / 9.1.2a chain reactions). */
 
+import type { PaidAbility } from "../types/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { noteFirstTagThisTurn } from "../triggers/miscConditionalHooks.js";
@@ -54,14 +55,15 @@ export function effectiveRunnerTags(state: GameState): number {
 }
 
 /**
- * No One Home's interrupt is conditional: it is pending only if that card was
- * active when the interrupt window opened (CR 9.9.4c.ex2). Decoy is a paid
- * interrupt and is not on this list (CR 9.9.4d).
+ * "The first time each turn you would take tags" (No One Home) is a
+ * conditional interrupt: it is pending only if its card was active when the
+ * interrupt window opened (CR 9.9.4c.ex2). Decoy is a paid interrupt and has
+ * no such condition (CR 9.9.4d).
  */
 export function conditionalInterruptRequiresActiveAtOpen(
-  abilityId: string,
+  ability: PaidAbility | undefined,
 ): boolean {
-  return abilityId.startsWith("no-one-home");
+  return Boolean(ability?.onlyFirstTagsOrNetDamageThisTurn);
 }
 
 /**

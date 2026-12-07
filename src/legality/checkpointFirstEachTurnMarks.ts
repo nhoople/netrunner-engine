@@ -23,6 +23,7 @@ import {
   PREDICATE_VAL_BASIC_CLICK_DRAW_TRIGGERS,
   PREDICATE_FIRST_HARDWARE_INSTALL,
   PREDICATE_FIRST_PROGRAM_INSTALL,
+  PREDICATE_FIRST_GRIP_PROGRAM_INSTALL,
   PREDICATE_FIRST_VIRUS_INSTALL,
   PREDICATE_FIRST_RUN_BEGIN,
   PREDICATE_FIRST_RD_RUN_BEGIN,
@@ -801,6 +802,33 @@ export function markFirstProgramInstall(
 }
 
 /**
+ * Autoscripter: first program from the grip during the Runner's turn
+ * (phase 3 — marked at 10.3.1a from MetPending).
+ */
+export function markFirstGripProgramInstall(
+  state: GameState,
+  diff: CheckpointDiff,
+): void {
+  const match = evaluateTriggerPredicate(
+    state,
+    diff,
+    PREDICATE_FIRST_GRIP_PROGRAM_INSTALL,
+  );
+  if (match.kind !== "first_grip_program_install" || !match.matched) {
+    state.turn.firstGripProgramInstallMetPending = false;
+    return;
+  }
+  state.turn.firstGripProgramInstallMetPending = false;
+  state.turn.firstGripProgramInstallUsedThisTurn = true;
+  markRunnerStoredConditionals(
+    state,
+    "on-first-grip-program-install",
+    "onFirstGripProgramInstallDuringOwnTurn",
+    "first program installed from the grip during the Runner's turn",
+  );
+}
+
+/**
  * Avgustina first virus install (phase 3 — marked at 10.3.1a from MetPending).
  */
 export function markFirstVirusInstall(
@@ -1148,6 +1176,7 @@ function markRunnerStoredConditionals(
   effectKey:
     | "onFirstHardwareInstallEachTurn"
     | "onFirstProgramInstallEachTurn"
+    | "onFirstGripProgramInstallDuringOwnTurn"
     | "onFirstVirusInstallThisTurn",
   logSuffix: string,
 ): void {

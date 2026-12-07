@@ -111,6 +111,13 @@ export interface CardDef {
     clickCost: number;
   };
   onFirstProgramInstallEachTurn?: Effect;
+  /**
+   * Autoscripter: "The first time you install a program from your grip
+   * during your turn" (CR 9.3.7c). Apart from LilyPAD's first program
+   * install each turn: a program from the heap, or during the Corp's turn,
+   * does not count.
+   */
+  onFirstGripProgramInstallDuringOwnTurn?: Effect;
   /** Masterwork: first hardware install each turn. */
   onFirstHardwareInstallEachTurn?: Effect;
   /** Baklan: first ice encounter each run. */
@@ -207,6 +214,8 @@ export interface CardDef {
   persistent?: boolean;
   /** Rez only during Corp turn (Front Company). */
   rezOnlyDuringCorpTurn?: boolean;
+  /** "Rez only during your action phase" (Daily Quest, CR 5.6.2a). */
+  rezOnlyDuringCorpActionPhase?: boolean;
   /** While rezzed: first run each turn cannot target remotes (Front Company). */
   firstRunCannotTargetRemote?: boolean;
   /**
@@ -630,6 +639,8 @@ export interface CardDef {
   runEventOptional?: boolean;
   /** "Install only on a piece of ice"; "rezzed": on a rezzed one (CR 1.13.6c). */
   installOnIce?: boolean | "rezzed";
+  /** "Install only on an icebreaker" (The Personal Touch, CR 1.13.6c). */
+  installOnIcebreaker?: boolean;
   caissaAdvanceOnSuccessfulRun?: boolean;
   hostStrengthModifier?: number;
   /** Chisel: host ice strength modifier per virus counter on this trojan. */
@@ -706,8 +717,12 @@ export interface CardDef {
   onRunBeginMaySpendAgendaCounterRezUpToIceProtectingAttacked?: {
     maxIce: number;
   };
-  /** Lightning Laboratory: config for delayed end-of-turn derez (fires runner.turnEnds). */
-  onCorpTurnEndDerezUpToIceProtectingLightningServer?: { maxIce: number };
+  /**
+   * Lightning Laboratory: "When this turn ends, derez 2 pieces of ice
+   * protecting that server": exactly `count`, or every rezzed one if fewer
+   * (CR 1.2.4, 1.15.2e). Fires at runner.turnEnds.
+   */
+  derezIceProtectingServerWhenTurnEnds?: { count: number };
   /** Brasília: once/turn on rez ice protecting this server during a run. */
   oncePerTurnOnRezIceProtectingThisServerDuringRun?: {
     mayDerezOtherIceForStrengthBonus: number;
@@ -1482,7 +1497,12 @@ export interface CardDef {
   onScoreIfRunnerTaggedPlaceAgendaCounter?: boolean;
   playRequiresScoredAgendaNotInstalledThisTurn?: boolean;
   rezAdditionalCostForfeitAgenda?: boolean;
-  rezCostCreditDiscountOnForfeitAgenda?: number;
+  /**
+   * Forfeit 1 agenda to pay for part of the rez cost, an alternate payment
+   * (CR 1.16.2e): N credits of it (Biawak), or `"all"` for "instead of
+   * paying its rez cost" (Tithonium).
+   */
+  rezForfeitAgendaPays?: number | "all";
   /** As an additional rez cost, derez another rezzed ice with this subtype (Bloop). */
   rezAdditionalCostDerezSubtype?: string;
   playAdditionalClick?: boolean;

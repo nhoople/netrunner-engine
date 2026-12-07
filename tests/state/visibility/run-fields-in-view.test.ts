@@ -34,7 +34,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.5");
+  assertCardsPinnedTag("v1.148.6");
 });
 
 type ViewOfField = "stripped" | "reshaped" | "sent";
@@ -93,6 +93,8 @@ const RUN_FIELDS = {
   bonusAccess: "sent",
   bonusAccessIfSuccessful: "sent",
   bonusAccessBeforeOtherBreach: "sent",
+  // Conduit: X is its hosted virus counters, which both seats see (CR 7.3.5b).
+  bonusAccessFromSourceVirus: "sent",
   accessesInsteadOfBreach: "sent",
   accessOutsideBreach: "sent",
   accessCount: "sent",
@@ -129,7 +131,7 @@ const RUN_FIELDS = {
   twinningBreachResolved: "sent",
   mercuryBreachOffered: "sent",
   iceRezCostIncrease: "sent",
-  iceRezAdditionalCostEqualsPrintedRezCost: "sent",
+  iceRezAdditionalCostEqualsRezCost: "sent",
   briberyFirstIceAdditionalRezEqualsX: "sent",
   firstApproachedIceAdditionalRezCost: "sent",
   briberyFirstIceRezConsumed: "sent",

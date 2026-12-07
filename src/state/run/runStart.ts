@@ -76,8 +76,10 @@ export function isServerAllowedForSpec(
 
 export interface RunModifiers {
   bonusAccess?: number;
+  /** Conduit: +X R&D access, X read when the breach begins (CR 7.3.5b). */
+  bonusAccessFromSourceVirus?: boolean;
   iceRezCostIncrease?: number;
-  iceRezAdditionalCostEqualsPrintedRezCost?: boolean;
+  iceRezAdditionalCostEqualsRezCost?: boolean;
   /** Bribery: +X rez on first unrezzed ice approached. */
   firstApproachedIceAdditionalRezCost?: number;
   eventCredits?: number;
@@ -147,7 +149,9 @@ export function modifiersFromStartsRun(
 ): RunModifiers {
   const mods: RunModifiers = {
     runSourceId: sourceId,
-    successTiedToServers: spec.servers,
+    successTiedToServers: spec.successNotTiedToServers
+      ? undefined
+      : spec.servers,
     onSuccessfulRunEffect: spec.onSuccessfulRun
       ? structuredClone(spec.onSuccessfulRun)
       : undefined,
@@ -158,15 +162,12 @@ export function modifiersFromStartsRun(
       spec.addPowerCounterOnSubroutineResolve;
   }
   if (spec.bonusAccess) mods.bonusAccess = spec.bonusAccess;
-  if (spec.bonusAccessFromVirus) {
-    const virus = state.cards[sourceId]?.virusCounters ?? 0;
-    mods.bonusAccess = (mods.bonusAccess ?? 0) + virus;
-  }
+  if (spec.bonusAccessFromVirus) mods.bonusAccessFromSourceVirus = true;
   if (spec.iceRezCostIncrease) {
     mods.iceRezCostIncrease = spec.iceRezCostIncrease;
   }
-  if (spec.iceRezAdditionalCostEqualsPrintedRezCost) {
-    mods.iceRezAdditionalCostEqualsPrintedRezCost = true;
+  if (spec.iceRezAdditionalCostEqualsRezCost) {
+    mods.iceRezAdditionalCostEqualsRezCost = true;
   }
   if (spec.briberyFirstIceAdditionalRezEqualsX) {
     mods.firstApproachedIceAdditionalRezCost = state.turn.briberyXPaid ?? 0;

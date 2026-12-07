@@ -1,26 +1,17 @@
 {
-  "cardsPin": "v1.148.5",
+  "cardsPin": "v1.148.6",
   "counts": {
     "cards": 2016,
-    "cardsWithHits": 5,
-    "hits": 5,
-    "kindsInCorpus": 913,
-    "kindsCovered": 712,
+    "cardsWithHits": 2,
+    "hits": 2,
+    "kindsInCorpus": 917,
+    "kindsCovered": 716,
     "phraseRules": 61,
     "kindPhrases": 18
   },
   "entries": {
-    "flip-switch": [
-      "end_the_run: no \"end the run\""
-    ],
     "grndl-power-unleashed": [
       "gain_credits: no \"gain or take\""
-    ],
-    "hermes": [
-      "draw: no \"draw\""
-    ],
-    "lionsmane": [
-      "end_the_run: no \"end the run\""
     ],
     "pawn": [
       "advance_caissa_host_inward_or_install [flag caissaAdvanceOnSuccessfulRun]: no \"advance\""

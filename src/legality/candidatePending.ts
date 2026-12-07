@@ -157,7 +157,7 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
           continue;
         }
         if (
-          conditionalInterruptRequiresActiveAtOpen(ab.id) &&
+          conditionalInterruptRequiresActiveAtOpen(ab) &&
           state.pendingTags.activeAtOpen &&
           !state.pendingTags.activeAtOpen.includes(id)
         ) {

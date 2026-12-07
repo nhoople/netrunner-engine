@@ -293,9 +293,24 @@ export function noteFirstProgramInstall(state: GameState): void {
   state.turn.firstProgramInstallMetPending = true;
 }
 
+/**
+ * Autoscripter: the first program installed from the grip during the
+ * Runner's turn — queue MetPending for 10.3.1a (phase 3).
+ */
+export function noteFirstGripProgramInstall(state: GameState): void {
+  if (state.turn.firstGripProgramInstallUsedThisTurn) return;
+  if (state.turn.firstGripProgramInstallMetPending) return;
+  if (!anyRunnerSourceHas(state, "onFirstGripProgramInstallDuringOwnTurn"))
+    return;
+  state.turn.firstGripProgramInstallMetPending = true;
+}
+
 function anyRunnerSourceHas(
   state: GameState,
-  effectKey: "onFirstHardwareInstallEachTurn" | "onFirstProgramInstallEachTurn",
+  effectKey:
+    | "onFirstHardwareInstallEachTurn"
+    | "onFirstProgramInstallEachTurn"
+    | "onFirstGripProgramInstallDuringOwnTurn",
 ): boolean {
   const sources = [...state.runner.installed];
   if (state.runner.identityId) sources.push(state.runner.identityId);

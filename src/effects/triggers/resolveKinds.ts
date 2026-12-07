@@ -413,7 +413,10 @@ export function applyResolveKinds(
       if (!iceId) return { ok: true };
       const ice = state.cards[iceId];
       if (ice) {
-        const gain = ice.rezCost ?? ice.installCost ?? 0;
+        // "Gain credits equal to its printed rez cost": a card's rezCost is
+        // copied from its definition and no effect writes it, so it is the
+        // printed cost, not the cost as modified (CR 1.16.2a).
+        const gain = ice.rezCost ?? 0;
         const gained = grantAbilityCredits(ctx, "corp", gain);
         if (!gained.ok) return gained;
         const line = `realloc() — gain ${gain}¢ from ${ice.title}, then derez.`;

@@ -263,6 +263,11 @@ export interface CostSpec {
    * hosts more (CR 1.16.1).
    */
   addHostedCardsToHq?: number;
+  /**
+   * "X[credit]": X credits, X chosen by the payer with the action
+   * (Recon Drone, CR 1.16.1, 9.1.6a).
+   */
+  creditsX?: boolean;
   /** Trash this many cards from HQ (Corp). */
   trashFromHq?: number;
   /** Trash this many cards from grip (Runner). */
@@ -332,7 +337,10 @@ export interface StartsRunSpec {
   requiresProtectingIce?: boolean;
   /** High-Stakes Job: only servers with at least one unrezzed ice. */
   requiresUnrezzedIce?: boolean;
-  /** Conduit: +X R&D access where X = virus counters on source. */
+  /**
+   * Conduit: +X R&D access where X = virus counters on the source, read
+   * when the breach begins (CR 7.3.5b; Conduit rulings 2–3).
+   */
   bonusAccessFromVirus?: boolean;
   /** Flat bonus accesses (Jailbreak). */
   bonusAccess?: number;
@@ -340,8 +348,18 @@ export interface StartsRunSpec {
   bonusAccessUnusedMuCapped?: number;
   /** Tread Lightly: ice rez cost increase for this run. */
   iceRezCostIncrease?: number;
-  /** Running Interference: additional rez cost equals printed rez cost. */
-  iceRezAdditionalCostEqualsPrintedRezCost?: boolean;
+  /**
+   * Running Interference: "the Corp must pay X as an additional cost to rez
+   * each piece of ice, where X is the rez cost of that ice": the rez cost
+   * as quoted now, with its modifiers (CR 1.16.2a).
+   */
+  iceRezAdditionalCostEqualsRezCost?: boolean;
+  /**
+   * Light the Fire!: "When that run is successful" is not an "If
+   * successful" ability, so it is not tied to the servers the run could
+   * be made against (CR 6.7.4a; Light the Fire! ruling 4).
+   */
+  successNotTiedToServers?: boolean;
   /** Bribery: first approached unrezzed ice +X rez (X = bribery play cost). */
   briberyFirstIceAdditionalRezEqualsX?: boolean;
   /** Showing Off: access R&D from the bottom. */
@@ -561,6 +579,11 @@ export interface PaidAbility {
   /** Encounter ice must have this subtype (e.g. Abagnale bypass). */
   requireEncounterSubtype?: string;
   /**
+   * "Rezzed piece of ice currently being encountered" (Datasucker): ice
+   * encountered from R&D or HQ is not installed, so not rezzed (CR 8.1.1).
+   */
+  requireEncounteredIceRezzed?: boolean;
+  /**
    * Encountered ice must be this card's chosenIceId (Boomerang).
    */
   requireEncounterChosenIce?: boolean;
@@ -623,6 +646,11 @@ export interface PaidAbility {
    * (Sacrificial Construct: a program or a piece of hardware). CR 9.9.3a.
    */
   requirePendingTrashCardTypes?: CardType[];
+  /**
+   * The pending trash must be of another card than this ability's own
+   * (Fall Guy: "another installed resource"). CR 9.9.3a.
+   */
+  requirePendingTrashAnotherCard?: boolean;
   /**
    * Legal only the first time net damage would be dealt this run, and only
    * while this card is installed in the attacked server (CR 9.9.5a).

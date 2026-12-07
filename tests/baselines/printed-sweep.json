@@ -286,7 +286,7 @@
       "abilities": [
         "Host icebreaker gains AI and \"Interface → Lose [click]: Break 1 subroutine.\""
       ],
-      "note": "Area 11 (moved). The gained lose-[click] break needs the break helper to take a break ability with its own subtype; today the host's breaksSubtype is set to '*', so its printed break breaks any subtype. The AI subtype and the gained ability are also never removed when it leaves (area 1: what a hosted card gives its host).",
+      "note": "Area 11 (moved). The gained lose-[click] break needs the break helper to take a break ability with its own subtype; today the host's breaksSubtype is set to '*', so its printed break breaks any subtype. The AI subtype and the gained ability are also never removed when it leaves (area 1: what a hosted card gives its host). Cut B1 (cards v1.148.6): installOnIcebreaker now refuses the install with no icebreaker installed (CR 1.13.6c); the gained break ability is unchanged.",
       "cr": [
         "1.2.1",
         "3.9.5h",
@@ -1100,15 +1100,16 @@
     },
     "autoscripter": {
       "cycle": "lunar",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "The first time you install a program from your grip during your turn, gain [click]."
       ],
-      "note": "Area 6 (moved). 'From your grip during your turn' needs the Runner install procedure to say where a card was installed from; first_program_install_each_turn is LilyPAD's trigger.",
+      "note": "The Runner install counts programs installed from the grip during the Runner's turn; the first gains [click]. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "9.6.5c",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1193",
+      "test": "a program installed from the heap gives no click: Autoscripter counts a program from the grip during the Runner's turn (CR 1.2.1)"
     },
     "avgustina-ivanovskaya": {
       "cycle": "borealis",
@@ -2687,17 +2688,18 @@
     },
     "conduit": {
       "cycle": "system-gateway",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever a successful run on R&D ends, you may place 1 virus counter",
         "Run R&D: access X additional cards, X = hosted virus counters"
       ],
-      "note": "The counter trigger is successful_run (6.9.5a, before the breach) instead of the run ending (6.9.6d), and X is read at run start instead of at the R&D breach. The two errors hide each other. Paired cut A: change the trigger in the card data and read X at the breach in the engine, together.",
+      "note": "The counter is placed when a successful run on R&D ends (successful_run_end), and X is read as the R&D breach begins (Conduit rulings 1–3). Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "6.8.5",
-        "6.9.5a",
-        "6.9.6d"
-      ]
+        "6.9.6d",
+        "7.3.5b"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Conduit: the virus counter is placed when the run ends, after the breach of R&D (ruling 1; CR 6.9.6d)"
     },
     "congratulations": {
       "cycle": "ashes",
@@ -3192,16 +3194,16 @@
     },
     "daily-quest": {
       "cycle": "ashes",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Rez only during your action phase."
       ],
-      "note": "rezOnlyDuringCorpTurn checks only the active side, so the Corp can rez it in the draw-phase and discard-phase paid ability windows. Other cards may share the flag, so the fix needs an action-phase-only flag. Paired cut A: an action-phase-only rez flag (Front Company keeps rezOnlyDuringCorpTurn), with its engine reader.",
+      "note": "rezOnlyDuringCorpActionPhase: rez only in the action phase's paid ability window. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "5.6.1b",
-        "5.6.3b",
-        "1.2.1"
-      ]
+        "5.6.2a"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Daily Quest cannot be rezzed during the Corp's draw phase: only during their action phase (CR 5.6.2a)"
     },
     "daniela-jorge-inacio": {
       "cycle": "liberation",
@@ -3497,12 +3499,17 @@
     },
     "detente": {
       "cycle": "elevation",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "The first time each turn you make a successful run on HQ, you may host 1 card from HQ at random",
         "[click], add 2 hosted cards to HQ: The Runner may access 1 card in HQ at random"
       ],
-      "note": "Already in the plan, area 8 (access): host_random_hq takes the last HQ card, not a random one, and access_random_hq bypasses access_card. Also: 'add 2 hosted cards to HQ' is a cost inside the effect, so the ability can be used with fewer than 2 hosted cards, and the first two are taken without a choice."
+      "note": "Adding 2 hosted cards to HQ is the ability's cost (addHostedCardsToHq). Random host and access went through area 8. Fixed in paired cut B1 (cards v1.148.6).",
+      "cr": [
+        "1.16.1"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Detente's click ability costs adding 2 hosted cards to HQ: with 1 hosted card it cannot be used (CR 1.16.1)"
     },
     "deuces-wild": {
       "cycle": "flashpoint",
@@ -4833,15 +4840,16 @@
     },
     "flip-switch": {
       "cycle": "ashes",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "[trash]: Jack out."
       ],
-      "note": "Confirms 1.12: the model uses end_the_run, though a jack_out kind exists. Jack-out restrictions do not stop it, and jack-out reactions never fire. Paired cut A: jack_out instead of end_the_run, as Lionsmane. Cut A1 (2026-12-01) moved it to area 14 (cut B): no effect runs the jack-out procedure.",
+      "note": "[trash]: jack_out runs the jack-out procedure. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "6.1.5",
-        "1.2.1"
-      ]
+        "6.1.5"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Flip Switch's [trash] ability jacks the Runner out, so Au Revoir pays its credit (CR 6.1.5)"
     },
     "flood-the-market": {
       "cycle": "vantage-point",
@@ -5884,14 +5892,17 @@
     },
     "hermes": {
       "cycle": "liberation",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever an agenda is scored or stolen, add 1 unrezzed card to HQ."
       ],
-      "note": "Confirms 1.12: the trigger draws 1 card for the Corp. Printed: the Runner adds 1 installed unrezzed Corp card to HQ. +1 MU and the console limit match. Paired cut A: the Runner adds 1 installed unrezzed Corp card to HQ, not a Corp draw. Cut A1 (2026-12-01) moved it to area 2 (cut B): add_installed_to_hq needs chooser and unrezzed fields.",
+      "note": "On an agenda scored or stolen, the Runner adds 1 installed unrezzed Corp card to HQ (add_installed_to_hq with chooser and unrezzed); options name each card by position. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "1.2.1"
-      ]
+        "1.15.2",
+        "8.1.1"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Hermes: the Runner adds 1 unrezzed Corp card to HQ, and sees it only by where it is (CR 1.15.2, 8.1.1, 10.2.2a)"
     },
     "hernando-cortez": {
       "cycle": "flashpoint",
@@ -6566,11 +6577,17 @@
     },
     "ip-enforcement": {
       "cycle": "elevation",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Install 1 agenda from the Runner's score area with a printed agenda point value equal to X"
       ],
-      "note": "area 5 (Corp install): install_runner_score_agenda_on_server places the agenda inline and faceup, offers no new remote, takes it out of the score area before checking the server, and skips the root trash. Paired cut A: the play cost. The pinned card data has none; the NSG catalog has cost null (how it stores X) and jnet charges X credits; confirm against the printed card before adding it. cr-checker: CR 8.5.2, 8.5.2a, 8.5.6a, 1.16.2c."
+      "note": "The play cost is X (playCostX), X at most the Runner's tags, and exactly X tags are removed. The install from the Runner's score area went through area 5's Corp install procedure. Fixed in paired cut B1 (cards v1.148.6).",
+      "cr": [
+        "8.6.2a",
+        "1.16.1"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "IP Enforcement's play cost is X: the Corp pays X credits and removes exactly X tags, with no second choice (CR 8.6.2a, 1.16.1)"
     },
     "ipo": {
       "cycle": "terminal-directive",
@@ -7494,16 +7511,17 @@
     },
     "lionsmane": {
       "cycle": "vantage-point",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Do 2 net damage unless the Runner jacks out."
       ],
-      "note": "The jack-out option resolves end_the_run, skipping jack-out restrictions and triggers. Paired cut A: use offer_jack_out, as Karunā does. Confirms the 1.12 finding. Cut A1 (2026-12-01) moved it to area 14 (cut B): no effect runs the jack-out procedure.",
+      "note": "The jack-out option is an unless cost that runs the jack-out procedure (jack_out), so jack-out restrictions and reactions apply. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "6.1.5",
         "1.16.11b",
-        "1.16.1"
-      ]
+        "6.1.5"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Lionsmane's third subroutine: the Runner may jack out, the jack-out procedure, so Au Revoir pays its credit (CR 1.16.11b, 6.1.5)"
     },
     "liquidation": {
       "cycle": "flashpoint",
@@ -7788,16 +7806,17 @@
     },
     "maglectric-rapid-748-mod": {
       "cycle": "elevation",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Whenever you make a successful run on HQ, you may trash this hardware to derez 1 installed Corp card"
       ],
-      "note": "Engine#948 makes may_derez_installed's chooser the ability's controller, so the Runner chooses. Paired cut A: after the trash cost is paid, derez without the Decline (a non-may derez kind). Cut A1 (2026-12-01) moved it to area 7 (cut B): no non-optional derez kind.",
+      "note": "Once the trash cost is paid, derez_installed derezzes 1 card with no Decline; the Runner chooses. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "1.14.4",
-        "1.15.2",
-        "1.16.11a"
-      ]
+        "1.16.11a",
+        "8.1.3"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "trashing Maglectric Rapid derezzes 1 installed Corp card: no Decline once it is trashed (CR 1.16.11a, 8.1.3)"
     },
     "magnet": {
       "cycle": "mumbad",
@@ -8693,16 +8712,17 @@
     },
     "muresh-bodysuit": {
       "cycle": "genesis",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "[interrupt] → The first time each turn you would suffer meat damage, prevent 1 meat damage."
       ],
-      "note": "Area 9 (damage prevention): modelled as an optional 0-cost paid interrupt with once_per_turn. The printed ability is a mandatory conditional interrupt on the first meat damage each turn; it needs the same per-turn first-damage condition as Net Shield and a mandatory interrupt in the shared prevent helper (also in the RF-1b row).",
+      "note": "A mandatory conditional interrupt on the first meat damage each turn (onlyFirstDamageWouldThisTurn meat, mandatoryInterrupt). Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "9.3.7c",
-        "9.6.9b",
-        "9.9.5a"
-      ]
+        "9.9.5a",
+        "9.6.9b"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Muresh Bodysuit's prevention is mandatory: the Runner cannot accept the first meat damage before it resolves (CR 9.2.9f, 9.6.9b)"
     },
     "musaazi": {
       "cycle": "kitara",
@@ -8783,19 +8803,18 @@
     },
     "mycoweb": {
       "cycle": "elevation",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "You may install 1 piece of ice from Archives, ignoring all costs",
         "Resolve 1 subroutine on a rezzed sentry",
         "Resolve 1 subroutine on another rezzed code gate"
       ],
-      "note": "may_install_from_archives_ignore_costs offers any card type, and may_resolve_subroutine_on_rezzed_ice adds a Decline the subroutines do not print. Paired cut A: an ice-only field on the install and a non-may resolve kind. No new remote for ice is area 5. Cut A1 (2026-12-01) moved it to area 5 (cut B): the install has no card-type field; the kind rename is done.",
+      "note": "The Archives install takes cardTypes [ice]. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "1.2.1",
-        "8.5.2a",
-        "6.9.3c",
-        "1.15.2e"
-      ]
+        "1.2.1"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Mycoweb's first subroutine installs only a piece of ice from Archives (CR 1.2.1)"
     },
     "myoshu": {
       "cycle": "vantage-point",
@@ -9002,17 +9021,16 @@
     },
     "net-shield": {
       "cycle": "core-set",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Interrupt -> The first time each turn you would suffer net damage, you may pay 1[credit] to prevent 1 net damage."
       ],
-      "note": "Area 9 (damage prevention): modelled as a paid interrupt with once_per_turn, which it does not print. It needs a conditional interrupt met only by the first net damage each turn (a per-turn \"damage would be dealt\" count by type, as run.netDamageWould does per run for Tori Hanzō) with an optional 1-credit cost, in the shared prevent helper; card JSON then drops the flag (cut B).",
+      "note": "A conditional interrupt on the first net damage each turn (onlyFirstDamageWouldThisTurn net), with an optional 1-credit cost. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "9.3.7c",
-        "9.3.6g",
-        "9.9.3d",
-        "1.16.11a"
-      ]
+        "9.9.5a"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Net Shield looks only at the first net damage this turn, even when the Runner let it through"
     },
     "netchip": {
       "cycle": "mumbad",
@@ -9773,16 +9791,16 @@
     },
     "parasite": {
       "cycle": "core-set",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Install only on a rezzed piece of ice."
       ],
-      "note": "Area 6 (Runner install): \"Install only on a rezzed piece of ice\" needs a rezzed-host check in the Runner install (src/actions/installRunner.ts checks it for Egret's grant alone) and in the install candidates; card JSON then names it (a field beside installOnIce). The turn-begins counter, -1 strength per counter and trash at 0 or less match.",
+      "note": "installOnIce \"rezzed\" in the card data; the Runner install checks the host is rezzed. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "1.13.6c",
-        "9.1.8c",
-        "1.2.1"
-      ]
+        "1.13.6c"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Parasite installs only on rezzed ice (CR 1.13.6c)"
     },
     "paricia": {
       "cycle": "creation-and-control",
@@ -10388,11 +10406,16 @@
     },
     "project-ingatan": {
       "cycle": "elevation",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "you may remove 1 hosted agenda counter to install 1 card from Archives, ignoring all costs"
       ],
-      "note": "area 5 (Corp install): install_hq_card_ignore_costs / install_archives_card_ignore_costs place the card inline; upgrades cannot go in a central root, ice gets no new remote, an agenda or asset already in the root is not trashed. Dividends and the counter gate match. cr-checker: CR 8.5.2a, 8.5.2c, 8.5.6a."
+      "note": "The Archives install is a required install_corp_card through area 5's Corp install procedure. Fixed in paired cut B1 (cards v1.148.6).",
+      "cr": [
+        "1.2.1"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Project Ingatan installs 1 card from Archives with no way to decline (CR 1.2.1)"
     },
     "project-junebug": {
       "cycle": "core-set",
@@ -10777,15 +10800,17 @@
     },
     "recon-drone": {
       "cycle": "flashpoint",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "[interrupt] → X[credit], [trash]: Prevent X damage from a card you are accessing."
       ],
-      "note": "Area 9 (moved). 'Damage from a card you are accessing' needs the damage-prevention checks to know the damage's source (four copies: paidAbility, damage.ts, candidatePending, query), and X is chosen after the trash, not paid with it.",
+      "note": "X credits are part of the cost (creditsX), chosen before paying, and prevent X damage from the card being accessed. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "1.2.1",
-        "9.1.6a"
-      ]
+        "1.16.1",
+        "9.9.5a"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Recon Drone's X is chosen before anything is paid, then paid with the trash, and prevents X"
     },
     "reconstruction-contract": {
       "cycle": "kitara",
@@ -10837,11 +10862,16 @@
     },
     "red-level-clearance": {
       "cycle": "ashes",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Install 1 non-agenda card from HQ."
       ],
-      "note": "Area 5 (Corp install): may_install_from_hq_paying_costs installs through install_hq_card_paying_costs, which always makes a new remote (ice included), as S1b found. Choose-2 of draw, gain, install, click matches."
+      "note": "The install mode is a required install_corp_card through area 5's Corp install procedure. Fixed in paired cut B1 (cards v1.148.6).",
+      "cr": [
+        "1.2.1"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Red Level Clearance's install mode installs 1 card from HQ with no way to decline (CR 1.2.1)"
     },
     "red-planet-couriers": {
       "cycle": "red-sand",
@@ -11342,7 +11372,7 @@
       "abilities": [
         "The Corp must pay X as an additional cost to rez each ice, X its rez cost"
       ],
-      "note": "Area 7 (rez costs): X is read from the printed rez cost; the card says the rez cost of that ice. The rez procedure does not tell rez-cost modifiers from other additional costs, which X needs.",
+      "note": "Area 7 (rez costs): X is read from the printed rez cost; the card says the rez cost of that ice. The rez procedure does not tell rez-cost modifiers from other additional costs, which X needs. Cut B1 (cards v1.148.6): the field is renamed to say the rez cost; X is still the printed rez cost, with no behaviour change.",
       "cr": [
         "8.1.2e",
         "1.16.2"
@@ -12918,11 +12948,16 @@
     },
     "synapse-global-faster-than-thought": {
       "cycle": "elevation",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "The first time each turn a tag is removed, you may reveal and install 1 card from HQ, ignoring all costs"
       ],
-      "note": "area 5 (Corp install): install_hq_card_ignore_costs / install_archives_card_ignore_costs place the card inline; upgrades cannot go in a central root, ice gets no new remote, an agenda or asset already in the root is not trashed, and the card is installed faceup (a reveal is not a faceup install). The once-per-turn trigger and the click ability match. cr-checker: CR 8.5.2, 1.21.3, 8.5.6a."
+      "note": "The install reveals the card (reveal: true) and goes through area 5's Corp install procedure. Fixed in paired cut B1 (cards v1.148.6).",
+      "cr": [
+        "1.21.3"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Synapse Global reveals the card it installs from HQ, because its text says so (CR 1.21.3)"
     },
     "sync-bre": {
       "cycle": "red-sand",
@@ -13341,7 +13376,7 @@
       "abilities": [
         "Install The Personal Touch only on an icebreaker."
       ],
-      "note": "Area 6 (Runner install): it installs as ordinary hardware, then an install trigger (gamedragon_may_host_on_icebreaker) hosts it, so with no icebreaker installed it installs unhosted, and the host is changed after the install. Adjusted Matrix and Dedicated Processor share the kind and the problem; GAMEDRAGON Pro, which prints 'you may host', matches it. +1 strength to the host matches.",
+      "note": "Area 6 (Runner install): it installs as ordinary hardware, then an install trigger (gamedragon_may_host_on_icebreaker) hosts it, so with no icebreaker installed it installs unhosted, and the host is changed after the install. Adjusted Matrix and Dedicated Processor share the kind and the problem; GAMEDRAGON Pro, which prints 'you may host', matches it. +1 strength to the host matches. Cut B1 (cards v1.148.6): installOnIcebreaker now refuses the install with no icebreaker installed (CR 1.13.6c); the host is still chosen by the install trigger after the install, not at CR 8.5.16b.",
       "cr": [
         "1.13.6c",
         "8.5.16b",
@@ -13636,16 +13671,16 @@
     },
     "tithonium": {
       "cycle": "red-sand",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "You may forfeit an agenda to rez Tithonium instead of paying its rez cost."
       ],
-      "note": "Area 7 (moved; already in its row). Forfeiting instead of paying the rez cost needs the rez procedure's cost modes; it is a 9-credit discount today.",
+      "note": "rezForfeitAgendaPays \"all\": forfeiting an agenda pays the whole rez cost. Fixed in paired cut B1 (cards v1.148.6).",
       "cr": [
-        "1.16.2a",
-        "1.16.2e",
-        "8.1.2d"
-      ]
+        "1.16.2e"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Tithonium can be rezzed with 0 credits by forfeiting an agenda instead of paying its rez cost (CR 1.16.2e)"
     },
     "tl-dr": {
       "cycle": "data-and-destiny",
@@ -14280,12 +14315,17 @@
     },
     "vaporframe-fabricator": {
       "cycle": "ashes",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Once per turn → [click]: Install 1 card from HQ, ignoring all costs.",
         "When the Runner trashes this asset, you may install 1 card from HQ, ignoring all costs. You cannot install that card in the root of this server."
       ],
-      "note": "Area 5 (Corp install): both abilities install through install_hq_card_ignore_costs (inline, faceup, no new remote for ice, no trash of an agenda or asset in the root), as S1b found. Area 1 (trash hooks): onTrash fires when the Corp trashes it too. The excluded-root rule matches. cr-checker: CR 1.14.5a (who carries out the trash); it may also fire for an unrezzed card trashed on access (CR 9.1.8g), not tested."
+      "note": "Both installs are required install_corp_card through area 5's Corp install procedure. Fixed in paired cut B1 (cards v1.148.6).",
+      "cr": [
+        "1.2.1"
+      ],
+      "fixedIn": "engine#1193",
+      "test": "Vaporframe Fabricator's click ability installs 1 card from HQ with no way to decline (CR 1.2.1)"
     },
     "vasilisa": {
       "cycle": "borealis",

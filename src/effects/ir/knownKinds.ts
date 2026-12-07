@@ -312,6 +312,7 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "derez_card",
   "derez_source",
   "may_derez_installed",
+  "derez_installed",
   "trash_corp_card",
   "may_trash_installed",
   "trash_installed",

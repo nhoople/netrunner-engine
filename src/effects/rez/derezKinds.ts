@@ -15,6 +15,16 @@ import { fx } from "../ir/fx.js";
 import { derezCard } from "../../state/rez/rez.js";
 import type { Side } from "../../state/types/shared.js";
 
+/** "Up to N": the Corp may stop derezzing before N. */
+const DONE_DEREZ_PROTECTING = {
+  id: "done-derez-protecting",
+  label: "Done",
+  effect: {
+    op: "do" as const,
+    action: { kind: "gain_credits" as const, side: "corp" as const, amount: 0 },
+  },
+};
+
 /** The player whose effect derezzes: the controller of its source (CR 8.1.3a). */
 function derezzer(state: EffectCtx["state"], sourceId: string): Side {
   return state.cards[sourceId]?.side ?? "corp";
@@ -97,7 +107,8 @@ export function applyDerezKinds(
       return { ok: true };
     }
 
-    case "may_derez_installed": {
+    case "may_derez_installed":
+    case "derez_installed": {
       const excludeSelf = action.excludeSelf !== false;
       const onlyIce = Boolean(action.onlyIce);
       const excludeAttacked = Boolean(action.excludeProtectingAttackedServer);
@@ -141,19 +152,26 @@ export function applyDerezKinds(
       // The player who controls the ability chooses (CR 1.14.4, 1.15.2):
       // the Runner for Maglectric Rapid and Stegodon MK IV.
       const chooser = source.side === "runner" ? "runner" : "corp";
-      options.push({
-        id: "decline",
-        label: "Decline",
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: chooser, amount: 0 },
-        },
-      });
+      // With no "may" there is no decline: a target is derezzed
+      // (CR 1.16.11a, 8.1.3).
+      const optional = action.kind === "may_derez_installed";
+      if (optional) {
+        options.push({
+          id: "decline",
+          label: "Decline",
+          effect: {
+            op: "do",
+            action: { kind: "gain_credits", side: chooser, amount: 0 },
+          },
+        });
+      }
       openPendingChoose(state, {
         sourceId,
         chooser,
         options,
-        logLine: `${source.title} — may derez another installed card (CR ${CR.derez.number}).`,
+        logLine: optional
+          ? `${source.title} — may derez another installed card (CR ${CR.derez.number}).`
+          : `${source.title} — derez another installed card (CR ${CR.derez.number}).`,
       });
       return { ok: true };
     }
@@ -275,14 +293,7 @@ export function applyDerezKinds(
         sourceId,
         chooser: "corp",
         options: [
-          {
-            id: "done-derez-protecting",
-            label: "Done",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
+          ...(action.required ? [] : [DONE_DEREZ_PROTECTING]),
           ...rezzed.map((id) => ({
             id: `derez-protecting:${id}`,
             label: `Derez ${state.cards[id]!.title}`,
@@ -293,11 +304,14 @@ export function applyDerezKinds(
                 cardId: id,
                 serverId,
                 remaining: maxIce - 1,
+                ...(action.required ? { required: true } : {}),
               },
             },
           })),
         ],
-        logLine: `Derez up to ${maxIce} ice protecting ${serverId}.`,
+        logLine: action.required
+          ? `Derez ${maxIce} ice protecting ${serverId}.`
+          : `Derez up to ${maxIce} ice protecting ${serverId}.`,
       });
       return { ok: true };
     }
@@ -325,14 +339,7 @@ export function applyDerezKinds(
         sourceId,
         chooser: "corp",
         options: [
-          {
-            id: "done-derez-protecting",
-            label: "Done",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
+          ...(action.required ? [] : [DONE_DEREZ_PROTECTING]),
           ...rezzed.map((id) => ({
             id: `derez-protecting:${id}`,
             label: `Derez ${state.cards[id]!.title}`,
@@ -343,6 +350,7 @@ export function applyDerezKinds(
                 cardId: id,
                 serverId,
                 remaining: remaining - 1,
+                ...(action.required ? { required: true } : {}),
               },
             },
           })),

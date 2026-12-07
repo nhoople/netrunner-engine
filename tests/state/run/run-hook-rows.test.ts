@@ -435,9 +435,19 @@ describe("the run ends (CR 6.9.6d)", () => {
     const s = startRunAt(open(), "hq", "breach", null);
     active(s, "dedicated-response-team", "server:rd:root", "drt");
     const before = snapshot(s);
-    note(s, "a successful run ends (Dedicated Response Team)");
+    note(s, "a successful run ends (Dedicated Response Team, Conduit)");
     expectStateDelta(before, s, {
       "turn.successfulRunEndPendingIds": { to: ["drt"] },
+    });
+  });
+
+  it("Conduit: a successful run ends, for an installed Runner card (CR 6.9.6d, 1.8.3a)", () => {
+    const s = startRunAt(open(), "rd", "breach", null);
+    active(s, "conduit", "runner:installed", "cnd");
+    const before = snapshot(s);
+    note(s, "a successful run ends (Dedicated Response Team, Conduit)");
+    expectStateDelta(before, s, {
+      "turn.successfulRunEndPendingIds": { to: ["cnd"] },
     });
   });
 

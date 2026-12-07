@@ -259,6 +259,13 @@ function rezRefusal(state: GameState, cardId: string): ApplyResult | null {
   if (card.rezOnlyDuringCorpTurn && state.activeSide !== "corp") {
     return refuse("This card can only be rezzed during your turn.");
   }
+  // Daily Quest: "Rez only during your action phase" (CR 5.6.2a).
+  if (
+    card.rezOnlyDuringCorpActionPhase &&
+    (state.activeSide !== "corp" || state.turnPhase !== "corp_action")
+  ) {
+    return refuse("This card can only be rezzed during your action phase.");
+  }
   return null;
 }
 
@@ -329,7 +336,7 @@ function rezAdditionalCosts(
   const iceCredits =
     card.type !== "ice"
       ? 0
-      : (state.run?.iceRezAdditionalCostEqualsPrintedRezCost ? rezCost : 0) +
+      : (state.run?.iceRezAdditionalCostEqualsRezCost ? rezCost : 0) +
         (byAction && !state.run?.briberyFirstIceRezConsumed
           ? (state.run?.firstApproachedIceAdditionalRezCost ?? 0)
           : 0) +
@@ -500,20 +507,17 @@ function rezOnlyCreditCards(state: GameState, cardId: string): CardInstance[] {
  * What forfeiting an agenda pays of `cardId`'s rez cost, an alternate way
  * to pay part or all of it (CR 1.16.2e), or null when the card has none.
  * Biawak's forfeit pays for 10 of its rez cost. Tithonium's is "instead of
- * paying its rez cost": all of it, so an increase such as Reina Roja's is
- * paid by the forfeit too (Reina Roja ruling 1). The cards JSON gives both
- * as one number, `rezCostCreditDiscountOnForfeitAgenda`; Tithonium's equals
- * its printed rez cost, which reads as "all of it" until a cards release
- * gives that its own value.
+ * paying its rez cost": `"all"`, so an increase such as Reina Roja's is
+ * paid by the forfeit too (Reina Roja ruling 1).
  */
 function rezForfeitPays(
   state: GameState,
   cardId: string,
 ): number | "all" | null {
-  const card = state.cards[cardId];
-  const pays = card?.rezCostCreditDiscountOnForfeitAgenda ?? 0;
-  if (!card || pays <= 0) return null;
-  return pays >= (card.rezCost ?? 0) ? "all" : pays;
+  const pays = state.cards[cardId]?.rezForfeitAgendaPays;
+  if (pays === undefined) return null;
+  if (pays === "all") return "all";
+  return pays > 0 ? pays : null;
 }
 
 /** The Corp's agendas it may forfeit to pay a cost (CR 1.16.3). */

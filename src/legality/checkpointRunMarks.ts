@@ -840,7 +840,7 @@ export function markSuccessfulRunEndOnce(
   }
 }
 
-/** Corp onSuccessfulRunEnd (phase 3). */
+/** onSuccessfulRunEnd: rezzed Corp cards and the rig (phase 3). */
 export function markSuccessfulRunEnd(
   state: GameState,
   diff: CheckpointDiff,
@@ -859,11 +859,12 @@ export function markSuccessfulRunEnd(
   for (const cardId of cardIds) {
     if (abilitiesSuppressed(state, cardId)) continue;
     const card = state.cards[cardId];
-    if (!card?.rezzed || !card.onSuccessfulRunEnd) continue;
+    if (!card?.onSuccessfulRunEnd) continue;
+    if (card.side === "corp" && !card.rezzed) continue;
     createPendingAbilityInstance(state, {
       abilityKey: "on-successful-run-end",
       sourceId: card.id,
-      controller: "corp",
+      controller: card.side === "runner" ? "runner" : "corp",
       mandatory: true,
       payload: {
         kind: "stored_conditional",

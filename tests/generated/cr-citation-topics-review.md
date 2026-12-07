@@ -8,9 +8,28 @@ the top groups: for each site, say whether the citation is wrong, and which rule
 numbers are left out so edits elsewhere do not churn this file; `grep -n "CR <number>" <file>`
 finds the site.
 
-2 sites in 2 groups.
+7 sites in 4 groups.
 
-## 1. CR 9.3.7d — 1 site
+## 1. CR 1.15.2e — 3 sites
+
+Rule: 1 Game Concepts › 1.15 Targets › 1.15.2e
+
+| File | Via | Code topic | Sites |
+| --- | --- | --- | --- |
+| `src/cards/cardDef.ts` | literal | derez+rez | 1 |
+| `src/effects/ir/derezPrimitive.ts` | literal | derez+rez | 1 |
+| `src/state/types/card.ts` | literal | derez+rez | 1 |
+
+## 2. CR 1.16.11a — 2 sites
+
+Rule: 1 Game Concepts › 1.16 Costs › 1.16.11a
+
+| File | Via | Code topic | Sites |
+| --- | --- | --- | --- |
+| `src/effects/ir/derezPrimitive.ts` | literal | derez | 1 |
+| `src/effects/rez/derezKinds.ts` | literal | derez | 1 |
+
+## 3. CR 9.3.7d — 1 site
 
 Rule: 9 Abilities › 9.3 Interpreting Card Text › 9.3.7d
 
@@ -18,7 +37,7 @@ Rule: 9 Abilities › 9.3 Interpreting Card Text › 9.3.7d
 | --- | --- | --- | --- |
 | `src/state/triggers/cardLifecycleHooks.ts` | literal | checkpoint | 1 |
 
-## 2. CR 9.3.7e — 1 site
+## 4. CR 9.3.7e — 1 site
 
 Rule: 9 Abilities › 9.3 Interpreting Card Text › 9.3.7e
 

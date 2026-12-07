@@ -219,6 +219,10 @@ export type TriggerPredicate =
       kind: "first_program_install";
     }
   | {
+      /** First program from the grip during the Runner's turn (Autoscripter). */
+      kind: "first_grip_program_install";
+    }
+  | {
       /** First virus program install this turn (Avgustina; phase 3 MetPending). */
       kind: "first_virus_install";
     }
@@ -555,6 +559,10 @@ export type TriggerPredicateMatch =
     }
   | {
       kind: "first_program_install";
+      matched: boolean;
+    }
+  | {
+      kind: "first_grip_program_install";
       matched: boolean;
     }
   | {
@@ -1072,6 +1080,13 @@ export function evaluateTriggerPredicate(
         state.turn.firstProgramInstallMetPending &&
         !state.turn.firstProgramInstallUsedThisTurn;
       return { kind: "first_program_install", matched };
+    }
+    case "first_grip_program_install": {
+      void diff;
+      const matched =
+        state.turn.firstGripProgramInstallMetPending &&
+        !state.turn.firstGripProgramInstallUsedThisTurn;
+      return { kind: "first_grip_program_install", matched };
     }
     case "first_virus_install": {
       void diff;
@@ -1620,6 +1635,10 @@ export const PREDICATE_FIRST_HARDWARE_INSTALL: TriggerPredicate = {
 
 export const PREDICATE_FIRST_PROGRAM_INSTALL: TriggerPredicate = {
   kind: "first_program_install",
+};
+
+export const PREDICATE_FIRST_GRIP_PROGRAM_INSTALL: TriggerPredicate = {
+  kind: "first_grip_program_install",
 };
 
 export const PREDICATE_FIRST_VIRUS_INSTALL: TriggerPredicate = {

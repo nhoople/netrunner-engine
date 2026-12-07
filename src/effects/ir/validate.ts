@@ -1408,7 +1408,10 @@ export function validateEffectTree(
           if (tErr) return tErr;
         }
       }
-      if (action.kind === "may_derez_installed") {
+      if (
+        action.kind === "may_derez_installed" ||
+        action.kind === "derez_installed"
+      ) {
         if (
           action.excludeSelf !== undefined &&
           typeof action.excludeSelf !== "boolean"

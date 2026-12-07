@@ -903,10 +903,20 @@ export function noteSuccessfulRunEndOncePerTurn(
   state.turn.successfulRunEndOncePendingIds.push(cardId);
 }
 
-/** Queue a rezzed Corp onSuccessfulRunEnd card id. */
+/**
+ * Queue an onSuccessfulRunEnd card id: a rezzed Corp card or a Runner card
+ * in the rig (an active card, CR 1.8.3a).
+ */
 export function noteSuccessfulRunEnd(state: GameState, cardId: string): void {
   const card = state.cards[cardId];
-  if (!card?.rezzed || !card.onSuccessfulRunEnd) return;
+  if (!card?.onSuccessfulRunEnd) return;
+  if (
+    card.side === "corp"
+      ? !card.rezzed
+      : !state.runner.installed.includes(cardId)
+  ) {
+    return;
+  }
   if (abilitiesSuppressed(state, cardId)) return;
   if (!state.turn.successfulRunEndPendingIds) {
     state.turn.successfulRunEndPendingIds = [];
@@ -1535,7 +1545,7 @@ export const RUN_HOOKS: readonly RunHook[] = [
   },
   {
     timing: "run_ends",
-    name: "a successful run ends (Dedicated Response Team)",
+    name: "a successful run ends (Dedicated Response Team, Conduit)",
     cr: "6.9.6d",
     note: (s) => {
       if (s.run?.successful !== true) return;
@@ -1544,6 +1554,7 @@ export const RUN_HOOKS: readonly RunHook[] = [
           noteSuccessfulRunEnd(s, id);
         }
       }
+      for (const id of s.runner.installed) noteSuccessfulRunEnd(s, id);
     },
   },
 ];

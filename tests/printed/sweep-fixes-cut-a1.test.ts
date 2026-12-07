@@ -40,7 +40,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.5");
+  assertCardsPinnedTag("v1.148.6");
 });
 
 /** The default board with no Runner card marked rezzed (CR 8.1.4f). */
@@ -176,7 +176,10 @@ describe("Time Bomb (CR 1.2.1)", () => {
     bomb.powerCounters = 3;
     run(s, bomb.id, conditional("time-bomb", "turn_begin"));
     expect(s.runner.discardPile).toContain(bomb.id);
-    expect(bomb.powerCounters ?? 0).toBe(0);
+    // Trashing it and sabotaging 3 are one instruction (CR 9.11.3): the
+    // Corp is asked to sabotage before any checkpoint returns its counters
+    // to the bank (CR 10.3.1l).
+    expect(s.pendingChoice?.chooser).toBe("corp");
   });
 });
 

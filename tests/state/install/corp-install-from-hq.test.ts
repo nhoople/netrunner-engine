@@ -47,7 +47,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.5");
+  assertCardsPinnedTag("v1.148.6");
 });
 
 const NEW = "__new_remote__";
@@ -570,10 +570,11 @@ describe("the text's limits on the install", () => {
     let s = corpPlays(0);
     setIdentity(s, "corp", "synapse-global-faster-than-thought");
     toHand(s, "corp", "adonis-campaign", "adonis");
+    // "reveal it": the card data says so (paired cut B1).
     s = resolve(
       s,
       s.corp.identityId,
-      fx({ kind: "may_install_from_hq_ignore_costs" }),
+      fx({ kind: "may_install_from_hq_ignore_costs", reveal: true }),
     );
     // A new remote is the only place for the asset.
     s = choose(s, "choose-card:adonis");

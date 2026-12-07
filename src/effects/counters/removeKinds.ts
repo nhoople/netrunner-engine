@@ -10,6 +10,7 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { lookAtCards } from "../../state/visibility/reveal.js";
 import { CR } from "../../timing/labels.js";
 import { evalEffect, applyPrimitive } from "../eval.js";
+import { fx } from "../ir/fx.js";
 
 export function applyRemoveKinds(
   ctx: EffectCtx,
@@ -94,6 +95,19 @@ export function applyRemoveKinds(
     }
 
     case "remove_enforcement_tags": {
+      // "As an additional cost to play this operation, remove X tags": X is
+      // the play cost's X (CR 8.6.2a), so exactly X tags, no choice.
+      const chosenX = state.turn.lastPlayCostX;
+      if (source.playCostXMaxRunnerTags && chosenX !== undefined) {
+        const n = Math.min(chosenX, state.runner.tags);
+        return evalEffect(
+          ctx,
+          fx.seq(
+            fx.do({ kind: "remove_tags", amount: n }),
+            fx.do({ kind: "store_ip_enforcement_tags_removed", amount: n }),
+          ),
+        );
+      }
       const max = state.runner.tags;
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
       for (let n = 0; n <= max; n++) {

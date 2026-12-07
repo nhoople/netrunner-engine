@@ -133,6 +133,7 @@ export type StoredConditionalEffectKey =
   | "onProgramOrHardwareInstall"
   | "onFirstHardwareInstallEachTurn"
   | "onFirstProgramInstallEachTurn"
+  | "onFirstGripProgramInstallDuringOwnTurn"
   | "onHardwareInstall"
   | "onHardwareInstallOrTrash"
   | "onFirstInstallEachTurn"

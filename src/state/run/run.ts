@@ -458,9 +458,9 @@ export function initiateRun(
   state.run = newRunState(serverId, "initiation", {
     bonusAccess: mods.bonusAccess,
     bonusAccessIfSuccessful: mods.bonusAccess,
+    bonusAccessFromSourceVirus: mods.bonusAccessFromSourceVirus,
     iceRezCostIncrease: mods.iceRezCostIncrease,
-    iceRezAdditionalCostEqualsPrintedRezCost:
-      mods.iceRezAdditionalCostEqualsPrintedRezCost,
+    iceRezAdditionalCostEqualsRezCost: mods.iceRezAdditionalCostEqualsRezCost,
     firstApproachedIceAdditionalRezCost:
       mods.firstApproachedIceAdditionalRezCost,
     briberyFirstIceRezConsumed: false,
