@@ -1,3 +1,4 @@
+import { setZone } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -34,8 +35,15 @@ function setupRun(s: GameState): GameState {
     const c = instantiateCard("sure-gamble", `grip-${i}`, "runner:grip");
     s.cards[`grip-${i}`] = c;
   }
-  s.runner.hand = ["grip-0", "grip-1", "grip-2", "grip-3", "grip-4", "grip-5"];
-  s.corp.hand = [];
+  setZone(s, "runner:grip", [
+    "grip-0",
+    "grip-1",
+    "grip-2",
+    "grip-3",
+    "grip-4",
+    "grip-5",
+  ]);
+  setZone(s, "corp:hq", []);
   s.activeSide = "runner";
   s.timingKey = "run.approachIce";
   s.run = {
@@ -69,7 +77,7 @@ function driveToEncounter(s: GameState): GameState {
 describe("Brainstorm run-scoped subroutines", () => {
   it("gains X = grip size per run, not cumulatively across runs", () => {
     let s = setupRun(createInitialState());
-    s.runner.hand = ["grip-0", "grip-1", "grip-2"];
+    setZone(s, "runner:grip", ["grip-0", "grip-1", "grip-2"]);
     s = driveToEncounter(s);
     expect(brainstormExtras(s)).toBe(3);
 
@@ -90,7 +98,7 @@ describe("Brainstorm run-scoped subroutines", () => {
     const usedIce = s.cards["bs-1"]!;
     const s2 = setupRun(createInitialState());
     s2.cards["bs-1"] = usedIce;
-    s2.runner.hand = ["grip-3", "grip-4", "grip-5"];
+    setZone(s2, "runner:grip", ["grip-3", "grip-4", "grip-5"]);
     const after = driveToEncounter(s2);
     expect(brainstormExtras(after)).toBe(3);
   });

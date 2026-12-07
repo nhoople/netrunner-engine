@@ -24,6 +24,7 @@ import {
 import { controllerOf, trashCard } from "../hostingAndTrash/trash.js";
 import { activeInPlayArea } from "../continuous/active.js";
 import { recordEvent } from "../events.js";
+import { flatlineRunner } from "../setupAndEnd/gameEnd.js";
 import type { PendingDamage } from "../types/pendingChoices.js";
 import {
   damageInterruptCarriers,
@@ -718,10 +719,7 @@ function sufferPickedDamage(
 
   if (left > 0) {
     // Still owing damage with empty grip → flatline (CR 10.4.3 style).
-    state.winner = "corp";
-    state.winReason = "flatline";
-    state.done = true;
-    log(
+    flatlineRunner(
       state,
       `Runner flatlined — could not suffer remaining ${left} ${label} damage (CR ${CR.flatline.number}).`,
     );
@@ -904,23 +902,6 @@ export function replacePendingDamage(
     ...(pending.expectedEffects ?? {}),
     damage: { type, amount },
   };
-}
-
-/**
- * The Runner is flatlined if, at the beginning of their discard step, their
- * maximum hand size is less than 0 (CR 1.7.2b). Not before: core damage
- * that takes it below 0 leaves the Runner in the game until then.
- */
-export function flatlineAtDiscardStep(state: GameState): boolean {
-  if (state.done || state.runner.maxHandSize >= 0) return false;
-  state.winner = "corp";
-  state.winReason = "flatline";
-  state.done = true;
-  log(
-    state,
-    `Runner flatlined — max hand size ${state.runner.maxHandSize} at the beginning of the discard step (CR ${CR.flatline.number}).`,
-  );
-  return true;
 }
 
 /**

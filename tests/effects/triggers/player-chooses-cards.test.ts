@@ -7,6 +7,7 @@
  * there are hidden from the Runner.
  * CR 7.3.4a: a card accessed from the Corp's hand is a random candidate.
  */
+import { setZone } from "../../helpers/setup.js";
 import { HQ_RANDOM_CANDIDATE } from "../../../src/state/access/candidateZones.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -49,15 +50,16 @@ function put(s: GameState, defId: string, id: string, zone: ZoneId) {
 }
 
 function hq(s: GameState, cards: Array<[string, string]>): void {
-  s.corp.hand = [];
-  for (const [defId, id] of cards) {
-    put(s, defId, id, "corp:hq");
-    s.corp.hand.push(id);
-  }
+  for (const [defId, id] of cards) put(s, defId, id, "corp:hq");
+  setZone(
+    s,
+    "corp:hq",
+    cards.map(([, id]) => id),
+  );
 }
 
 function archives(s: GameState, cards: Array<[string, string, boolean]>): void {
-  s.corp.discardPile = [];
+  setZone(s, "corp:archives", []);
   for (const [defId, id, faceup] of cards) {
     put(s, defId, id, "corp:archives").faceup = faceup;
     s.corp.discardPile.push(id);
@@ -65,11 +67,12 @@ function archives(s: GameState, cards: Array<[string, string, boolean]>): void {
 }
 
 function grip(s: GameState, cards: Array<[string, string]>): void {
-  s.runner.hand = [];
-  for (const [defId, id] of cards) {
-    put(s, defId, id, "runner:grip");
-    s.runner.hand.push(id);
-  }
+  for (const [defId, id] of cards) put(s, defId, id, "runner:grip");
+  setZone(
+    s,
+    "runner:grip",
+    cards.map(([, id]) => id),
+  );
 }
 
 function run(s: GameState, kind: string, extra: object = {}): void {
@@ -151,7 +154,7 @@ describe("discard step (CR 5.5.4c)", () => {
 
   it("does not ask when the hand is within its maximum", () => {
     let s = runnerAtDiscard();
-    s.runner.hand = s.runner.hand.slice(0, 5);
+    setZone(s, "runner:grip", s.runner.hand.slice(0, 5));
     s = must(s, { type: "discard_to_hand_size" });
     expect(s.pendingChoice).toBeNull();
     expect(s.runner.hand).toHaveLength(5);
@@ -172,7 +175,7 @@ describe("discard step (CR 5.5.4c)", () => {
       ["hedge-fund", "h-5"],
       ["ice-wall", "h-6"],
     ]);
-    s.corp.discardPile = [];
+    setZone(s, "corp:archives", []);
     s = must(s, { type: "discard_to_hand_size" });
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.hiddenFromOpponent).toBe(true);
@@ -199,7 +202,7 @@ describe("trash from HQ is the Corp's choice (CR 1.15.2)", () => {
       ["hostile-takeover", "h-2"],
       ["ice-wall", "h-3"],
     ]);
-    s.corp.discardPile = [];
+    setZone(s, "corp:archives", []);
     return s;
   }
 
@@ -230,7 +233,7 @@ describe("trash from HQ is the Corp's choice (CR 1.15.2)", () => {
       ["hedge-fund", "h-1"],
       ["hedge-fund", "h-2"],
     ]);
-    s.corp.discardPile = [];
+    setZone(s, "corp:archives", []);
     run(s, "trash_hq", { pick: "first" });
     expect(s.pendingChoice).toBeNull();
     expect(s.corp.hand).toHaveLength(1);
@@ -281,7 +284,7 @@ describe("trash from HQ is the Corp's choice (CR 1.15.2)", () => {
 describe("cards taken from Archives are the Corp's choice (CR 4.4.6c)", () => {
   function mixedArchives(): GameState {
     const s = createInitialState();
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     archives(s, [
       ["hedge-fund", "a-1", true],
       ["hostile-takeover", "a-2", false],
@@ -313,7 +316,7 @@ describe("cards taken from Archives are the Corp's choice (CR 4.4.6c)", () => {
 
   it("does not ask when Archives holds one card", () => {
     const s = createInitialState();
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     archives(s, [["hedge-fund", "a-1", true]]);
     run(s, "archives_to_hq", { amount: 1 });
     expect(s.pendingChoice).toBeNull();
@@ -325,7 +328,11 @@ describe("cards taken from Archives are the Corp's choice (CR 4.4.6c)", () => {
     for (let i = 0; i < 12; i += 1) {
       put(s, "hedge-fund", `rd-${i}`, "corp:rd");
     }
-    s.corp.deck = Array.from({ length: 12 }, (_, i) => `rd-${i}`);
+    setZone(
+      s,
+      "corp:rd",
+      Array.from({ length: 12 }, (_, i) => `rd-${i}`),
+    );
     const before = [...s.corp.deck];
     run(s, "shuffle_archives_to_rd", { amount: 3 });
     expect(optionIds(s)).toContain("choose-cards-done");
@@ -350,7 +357,11 @@ describe("shuffles and random picks use the seeded stream", () => {
       const s = createInitialState();
       seedRng(s, seed);
       for (let i = 0; i < 9; i += 1) put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-      s.corp.deck = Array.from({ length: 9 }, (_, i) => `rd-${i}`);
+      setZone(
+        s,
+        "corp:rd",
+        Array.from({ length: 9 }, (_, i) => `rd-${i}`),
+      );
       const marilyn = put(
         s,
         "marilyn-campaign",
@@ -442,7 +453,7 @@ describe("a choice shown to the other player", () => {
 describe("the other player does not read hidden cards off an open choice (CR 1.21.2)", () => {
   function hemorrhage(): GameState {
     const s = structuredClone(createInitialState());
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     for (const [i, defId] of [
       "hedge-fund",
       "ice-wall",

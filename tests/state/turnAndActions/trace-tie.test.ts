@@ -37,11 +37,6 @@ function fresh(link: number): GameState {
   s.runner.credits = 5;
   s.runner.tags = 0;
   s.corp.credits = 5;
-  // The default fixture marks a Runner program rezzed; clear it so the
-  // invariant check only sees what these traces do.
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   return s;
 }
 

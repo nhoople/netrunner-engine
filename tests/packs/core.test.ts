@@ -47,11 +47,6 @@ describe("core", () => {
         );
 
         const s = structuredClone(createInitialState());
-        // The default board marks Marjanah in the grip rezzed, which no
-        // Runner card can be (CR 8.1.4f; area 16): undone here.
-        for (const c of Object.values(s.cards)) {
-          if (c.side === "runner") c.rezzed = false;
-        }
         s.servers["remote-1"] = {
           id: "remote-1",
           kind: "remote",
@@ -154,11 +149,6 @@ describe("core", () => {
 
       it("expose accept path faces the card up", () => {
         const s = structuredClone(createInitialState());
-        // The default board marks Marjanah in the grip rezzed, which no
-        // Runner card can be (CR 8.1.4f; area 16): undone here.
-        for (const c of Object.values(s.cards)) {
-          if (c.side === "runner") c.rezzed = false;
-        }
         s.servers["remote-1"] = {
           id: "remote-1",
           kind: "remote",
@@ -359,11 +349,6 @@ describe("core", () => {
     describe("FFG Core Set set-complete gate", () => {
       it("interaction smoke — interrupt chain: Zaibatsu prevent × expose", () => {
         const s = structuredClone(createInitialState());
-        // The default board marks Marjanah in the grip rezzed, which no
-        // Runner card can be (CR 8.1.4f; area 16): undone here.
-        for (const c of Object.values(s.cards)) {
-          if (c.side === "runner") c.rezzed = false;
-        }
         s.servers["remote-1"] = {
           id: "remote-1",
           kind: "remote",

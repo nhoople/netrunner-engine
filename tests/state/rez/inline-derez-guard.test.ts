@@ -23,8 +23,8 @@ const EXCEPTIONS: ReadonlyArray<{ path: string; count: number; why: string }> =
   [
     {
       path: "src/state/setupAndEnd/createGame.ts",
-      count: 2,
-      why: "the default board's placeholder deck cards are created in R&D and the stack, never in play",
+      count: 3,
+      why: "the default board's placeholder cards are created in R&D, the stack and the grip, never in play",
     },
   ];
 

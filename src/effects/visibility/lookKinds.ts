@@ -10,6 +10,7 @@ import { corpCanInstallByAbility } from "../install/corpAbilityInstall.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
+import { moveCard } from "../../state/zones.js";
 import {
   offerRdArrangeChoice,
   offerCultivateTrashChoice,
@@ -242,10 +243,12 @@ export function applyLookKinds(
           cites: [],
         };
       }
-      const taken = state.corp.deck.splice(
-        0,
-        Math.min(n, state.corp.deck.length),
-      );
+      // The cards are set aside facedown while they are arranged (CR 8.3.3).
+      const taken = state.corp.deck.slice(0, n);
+      for (const id of taken) {
+        moveCard(state, id, "corp:set-aside");
+        state.cards[id]!.faceup = false;
+      }
       state.turn.rdLookedCards = taken;
       state.turn.rdArrangePlaced = [];
       state.turn.rdArrangeThenMayDrawIfUnprotected = Boolean(

@@ -52,9 +52,6 @@ beforeAll(() => {
 /** The default board, with Runner cards unrezzed (CR 8.1.4f; area 1). */
 function board(): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   return s;
 }
 

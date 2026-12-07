@@ -84,7 +84,7 @@ function play(s: GameState, defId: string, id: string): GameState {
  */
 function lookAtTopOfRd(s: GameState, n: number): void {
   // Evaluated outside an action: while the look is open its cards are in
-  // no zone list, a known problem of the look (area 16), and the action
+  // no zone list, a known problem of the look (area 13), and the action
   // that answers it puts them back.
   const r = evalEffect(
     { state: s, sourceId: s.corp.identityId },

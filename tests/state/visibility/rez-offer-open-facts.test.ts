@@ -53,11 +53,6 @@ beforeAll(() => {
 /** The default board with two remotes, the Runner's cards not rezzed. */
 function board(): GameState {
   const s = createInitialState();
-  // The default board marks Marjanah in the grip rezzed, which no Runner
-  // card can be (CR 8.1.4f; area 16): undone here.
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   newRemote(s, "remote-1");
   newRemote(s, "remote-2");
   return s;

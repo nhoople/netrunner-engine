@@ -7,7 +7,7 @@ import { applyIdentityFace } from "../../state/setupAndEnd/identityFace.js";
 import { recomputeRunnerLink } from "../../state/hostingAndTrash/trashHooks.js";
 import { fireOnFlipToBackIfRunMatchesFace } from "../../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { checkWinConditions } from "../../state/turnAndActions/scoring.js";
+import { checkAssassinationWin } from "../../state/setupAndEnd/gameEnd.js";
 import {
   legalRebirthIdentityIds,
   switchRunnerIdentity,
@@ -105,24 +105,7 @@ export function applySetupAndEndKinds(
     }
 
     case "check_assassination_win": {
-      const n = state.runner.scoreArea.filter((id) =>
-        (state.cards[id]?.subtypes ?? []).includes("assassination"),
-      ).length;
-      if (n >= action.amount) {
-        state.winner = "runner";
-        state.winReason = "runner_alternate";
-        state.done = true;
-        log(
-          state,
-          `Runner wins — ${n} assassination agendas (need ${action.amount}).`,
-        );
-      } else {
-        log(
-          state,
-          `Assassination win check — ${n}/${action.amount} assassination agendas.`,
-        );
-      }
-      checkWinConditions(state);
+      checkAssassinationWin(state, action.amount);
       return { ok: true };
     }
     case "jinteki_biotech_flip": {

@@ -3,6 +3,7 @@
  * trashing installed programs first (CR 3.9.3b / 8.5.6c). Found by the
  * ported jnet trash-existing-programs scenario.
  */
+import { setZone } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyIntent,
@@ -68,7 +69,7 @@ describe("program install memory", () => {
       "runner:grip",
     );
     state.cards["cor-1"] = instantiateCard("corroder", "cor-1", "runner:grip");
-    state.runner.hand = ["eh-1", "cor-1"];
+    setZone(state, "runner:grip", ["eh-1", "cor-1"]);
     state.runner.credits = 10;
     state = toTakeAction(state, "runner");
 

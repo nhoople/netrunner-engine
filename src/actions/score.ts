@@ -19,7 +19,6 @@ import { fireFirstAdvancementOnServer } from "../state/triggers/storedTriggers.j
 import { fireFirstAgendaScoredOrStolenThisTurn } from "../state/turnAndActions/agendaHooks.js";
 import {
   canScoreAgenda,
-  checkWinConditions,
   effectiveAdvancementRequirement,
   scoreAgenda,
 } from "../state/turnAndActions/scoring.js";
@@ -645,8 +644,6 @@ export function scoreAgendaAction(
         state,
         `${idCard.title} — place 1 power → ${idCard.powerCounters} (agenda not installed/advanced this turn).`,
       );
-      checkWinConditions(state);
-      if (state.winner) return ok(state);
     }
   }
   if (idCard?.onAgendaScored) {

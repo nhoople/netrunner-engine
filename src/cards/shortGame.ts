@@ -1,39 +1,11 @@
 /**
  * Short-game setup from card data for integration tests / library hosts.
  */
-import { START_STEP, STEPS, cursorFrom } from "../timing/graph.js";
-import { DEFAULT_CONFIG } from "../state/setupAndEnd/createGame.js";
+import { emptyGameState } from "../state/setupAndEnd/createGame.js";
 import { recomputeRunnerLink } from "../state/hostingAndTrash/trashHooks.js";
-import { emptyTurnBookkeeping } from "../state/turnAndActions/turn.js";
 import type { CardInstance } from "../state/types/card.js";
 import type { GameConfig, GameState } from "../state/types/game.js";
-import type { PlayerState } from "../state/types/players.js";
-import type { Server, ServerId } from "../state/types/servers.js";
 import { instantiateCard } from "./instantiateCard.js";
-
-function player(side: "corp" | "runner", identityId: string): PlayerState {
-  return {
-    side,
-    clicks: 0,
-    credits: 5,
-    maxHandSize: 5,
-    identityId,
-    tags: 0,
-    coreDamage: 0,
-    link: 0,
-    memoryLimit: side === "runner" ? 4 : 0,
-    deck: [],
-    hand: [],
-    discardPile: [],
-    scoreArea: [],
-    installed: [],
-    playArea: [],
-  };
-}
-
-function central(id: "hq" | "rd" | "archives"): Server {
-  return { id, kind: "central", ice: [], root: [] };
-}
 
 /**
  * Scripted short game: Corp has Hedge Fund + Send a Message + Ice Wall;
@@ -47,11 +19,17 @@ export function createShortGameState(
     cards[c.id] = c;
   };
 
-  put(instantiateCard("haas-bioroid-precision-design", "corp-id", "corp:hq"));
+  put(
+    instantiateCard(
+      "haas-bioroid-precision-design",
+      "corp-id",
+      "corp:identity",
+    ),
+  );
   const runnerId = instantiateCard(
     "the-catalyst-convention-breaker",
     "runner-id",
-    "runner:grip",
+    "runner:identity",
   );
   runnerId.link = 0;
   put(runnerId);
@@ -71,8 +49,13 @@ export function createShortGameState(
     put(instantiateCard("sure-gamble", `runner-fill-${i}`, "runner:stack"));
   }
 
-  const corp = player("corp", "corp-id");
-  corp.deck = [
+  const state = emptyGameState(
+    { stopAfterFirstCycle: false, agendaPointsToWin: 3, ...config },
+    "Short game start — Gateway / SU21 cards.",
+  );
+  state.cards = cards;
+  state.corp.identityId = "corp-id";
+  state.corp.deck = [
     "corp-hedge",
     "corp-agenda",
     "corp-ice-1",
@@ -82,94 +65,16 @@ export function createShortGameState(
     "corp-fill-3",
     "corp-fill-4",
   ];
-  corp.credits = 10;
-
-  const runner = player("runner", "runner-id");
-  runner.deck = [
+  state.corp.credits = 10;
+  state.runner.identityId = "runner-id";
+  state.runner.deck = [
     "runner-sg",
     "runner-aesop",
     "runner-fill-1",
     "runner-fill-2",
     "runner-fill-3",
   ];
-  runner.hand = ["runner-program-1"];
-  runner.credits = 5;
-
-  const servers: Record<ServerId, Server> = {
-    hq: central("hq"),
-    rd: central("rd"),
-    archives: central("archives"),
-  };
-
-  const start = STEPS[START_STEP];
-  const state: GameState = {
-    turnNumber: 1,
-    activeSide: "corp",
-    turnPhase: start.turnPhase ?? "corp_draw",
-    corp,
-    runner,
-    cards,
-    servers,
-    nextRemoteNumber: 1,
-    run: null,
-    badPublicityFund: 0,
-    timingKey: START_STEP,
-    timing: cursorFrom(start),
-    checkpoints: [],
-    previousCheckpointSnapshot: null,
-    pendingAbilities: [],
-    reactionStack: [],
-    lingeringEffects: [],
-    priorityStack: [],
-    restrictions: [],
-    trace: null,
-    psi: null,
-    pendingDamage: null,
-    pendingExpose: null,
-    pendingTrashPrevent: null,
-    pendingTags: null,
-    pendingEndTheRun: null,
-    pendingSubroutineBreak: null,
-    pendingStrengthIncrease: null,
-    pendingEffectContinuation: null,
-    pendingTrashProgram: null,
-    pendingSabotage: null,
-    pendingChoice: null,
-    pendingExclusiveChoices: null,
-    pendingStartRunOnMark: null,
-    pendingStartRun: null,
-    pendingStandaloneBreach: null,
-    pendingAccess: null,
-    pendingRunEventStart: null,
-    pendingPlayedEventTrashId: null,
-    pendingTerminalOperationId: null,
-    pendingPlayCostXCardId: null,
-    playedRunEventId: null,
-    pendingScoreAgendaId: null,
-    pendingStealAgendaId: null,
-    pendingTrashAccessedCardId: null,
-    deferAfterBasicAction: false,
-    runnerAllottedClicksDeltaNextTurn: 0,
-    corpAllottedClicksDeltaNextTurn: 0,
-    corpCannotAdvanceCardsNextTurn: false,
-    cannotScoreOrRezUntilNextCorpTurnCardIds: [],
-    turn: emptyTurnBookkeeping(),
-    removedFromGame: [],
-    rfgPrintedTitlesOnAccess: [],
-    pendingExtraRunnerTurns: 0,
-    lastForfeitedAgendaPoints: 0,
-    lastForfeitedAdvancementRequirement: 0,
-    winner: null,
-    winReason: null,
-    config: {
-      ...DEFAULT_CONFIG,
-      stopAfterFirstCycle: false,
-      agendaPointsToWin: 3,
-      ...config,
-    },
-    log: ["Short game start — Gateway / SU21 cards."],
-    done: false,
-  };
+  state.runner.hand = ["runner-program-1"];
   recomputeRunnerLink(state);
   return state;
 }

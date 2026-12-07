@@ -1,3 +1,4 @@
+import { setZone } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyIntent,
@@ -50,13 +51,13 @@ describe("Gateway harden pass 2", () => {
     const ev = instantiateCard("jailbreak", "jb-1", "runner:grip");
     s = structuredClone(s);
     s.cards["jb-1"] = ev;
-    s.runner.hand = ["jb-1"];
+    setZone(s, "runner:grip", ["jb-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 4;
     s.activeSide = "runner";
     s.timingKey = "runner.takeAction";
     // Empty R&D → successful run with no access candidates
-    s.corp.deck = [];
+    setZone(s, "corp:rd", []);
     s = must(s, { type: "play_event", cardId: "jb-1", serverId: "rd" });
     // The Runner does not jack out (CR 6.9.4c).
     s = must(s, { type: "continue_run" });
@@ -80,7 +81,7 @@ describe("Gateway harden pass 2", () => {
     const ev = instantiateCard("tread-lightly", "tl-2", "runner:grip");
     s = structuredClone(s);
     s.cards["tl-2"] = ev;
-    s.runner.hand = ["tl-2"];
+    setZone(s, "runner:grip", ["tl-2"]);
     s.runner.credits = 5;
     s.runner.clicks = 4;
     s.corp.credits = 20;
@@ -123,7 +124,7 @@ describe("Gateway harden pass 2", () => {
     const bot = instantiateCard("botulus", "bot-1", "runner:grip");
     s = structuredClone(s);
     s.cards["bot-1"] = bot;
-    s.runner.hand = ["bot-1"];
+    setZone(s, "runner:grip", ["bot-1"]);
     s.runner.credits = 10;
     s.runner.clicks = 4;
     s.corp.credits = 20;

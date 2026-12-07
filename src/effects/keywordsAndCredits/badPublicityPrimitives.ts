@@ -5,7 +5,6 @@
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { fireFirstBadPublicityTake } from "../../state/keywordsAndCredits/badPublicityHooks.js";
 import { fireWouldTakeBadPublicity } from "../../state/triggers/storedTriggers.js";
-import { checkWinConditions } from "../../state/turnAndActions/scoring.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { EffectCtx } from "../eval.js";
 import { abilityCreditTally } from "./creditTally.js";
@@ -88,7 +87,6 @@ export function applyBadPublicityPrimitive(
         `Take ${take} bad publicity from ${source.title} → player BP ${state.corp.badPublicity} (hosted ${source.badPublicityCounters}).`,
       );
       fireFirstBadPublicityTake(state, take);
-      checkWinConditions(state);
       return { ok: true };
     }
     case "suffer_bad_publicity": {

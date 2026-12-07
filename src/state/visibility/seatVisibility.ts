@@ -214,6 +214,16 @@ function cardVerdict(
     if (card.side === "runner" && gripOpen) return "open";
     return "secret";
   }
+  // Cards set aside from R&D for the other player to arrange: their owner
+  // may not look at them while they are arranged (CR 8.3.3a, Cataloguer).
+  if (
+    !card.faceup &&
+    card.lookedBy !== undefined &&
+    card.lookedBy !== viewer &&
+    state.turn.rdLookedCards.includes(card.id)
+  ) {
+    return "secret";
+  }
   // A player may look at facedown cards they control (CR 1.21.2a).
   if (card.side === viewer) return "open";
   if (card.faceup || card.rezzed) return "open";
@@ -471,6 +481,19 @@ function installsOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
 }
 
 /**
+ * True when the open choice is shown to this viewer as the chooser's
+ * opponent (Chronos Protocol: the Corp looks at the grip). Only the other
+ * player looks; a spectator sees neither hand (CR 1.21.2, 10.2.2a), so the
+ * usual hiding applies to them.
+ */
+export function shownTo(
+  choice: { shownToOpponent?: boolean },
+  viewer: Viewer,
+): boolean {
+  return choice.shownToOpponent === true && viewer !== "spectator";
+}
+
+/**
  * True when the other player's open choice offers to install cards in the
  * grip or the stack the viewer may not see (Rigging Up, Topan): how
  * many options there are would tell how many of those cards can be
@@ -483,7 +506,7 @@ export function choiceCountHiddenFrom(
   hidden: HiddenCards = hiddenCards(state, viewer),
 ): boolean {
   const choice = state.pendingChoice;
-  if (!choice || choice.chooser === viewer || choice.shownToOpponent) {
+  if (!choice || choice.chooser === viewer || shownTo(choice, viewer)) {
     return false;
   }
   if (choice.optionCountHidden) return true;
@@ -514,7 +537,7 @@ export function choiceHiddenFrom(
   hidden: HiddenCards = hiddenCards(state, viewer),
 ): boolean {
   const choice = state.pendingChoice;
-  if (!choice || choice.chooser === viewer || choice.shownToOpponent) {
+  if (!choice || choice.chooser === viewer || shownTo(choice, viewer)) {
     return false;
   }
   if (

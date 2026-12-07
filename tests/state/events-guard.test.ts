@@ -47,6 +47,8 @@ const RECORDERS = new Set([
   "src/state/install/installCorp.ts",
   "src/state/install/installRunner.ts",
   "src/state/rez/rez.ts",
+  "src/state/setupAndEnd/gameEnd.ts",
+  "src/state/setupAndEnd/setupGame.ts",
   "src/state/access/accessCard.ts",
   "src/state/damageAndPrevention/damage.ts",
   "src/state/damageAndPrevention/prevent.ts",

@@ -270,12 +270,17 @@ export function discardPhase(
     }
   }
   const maxHand = effectiveMaxHandSize(state, p.side);
-  if (state.turn.skipDiscardThisTurn) {
+  const done = state.turn.discardStepDone;
+  if (done) {
+    // A "when your discard phase ends" choice paused the step after the
+    // discard; resume past it.
+  } else if (state.turn.skipDiscardThisTurn) {
     state.turn.skipDiscardThisTurn = false;
     log(
       state,
       `${p.side} skips discard step (hand ${p.hand.length}, max ${maxHand}).`,
     );
+    state.turn.discardStepDone = "discarded";
   } else {
     // CR 5.5.4c: the discarding player chooses the cards, and the chosen
     // cards are discarded simultaneously.
@@ -325,6 +330,7 @@ export function discardPhase(
       state,
       `${p.side} discards to hand size ${maxHand} (CR ${CR.maxHandSize.number}).`,
     );
+    state.turn.discardStepDone = "discarded";
     if (p.side === "runner") {
       const idCard = state.cards[state.runner.identityId];
       if (
@@ -338,7 +344,8 @@ export function discardPhase(
       }
     }
   }
-  if (p.side === "corp") {
+  if (p.side === "corp" && done !== "phaseEnd") {
+    state.turn.discardStepDone = "phaseEnd";
     const walk: string[] = [];
     for (const id of state.corp.scoreArea) walk.push(id);
     for (const server of Object.values(state.servers)) {
@@ -353,24 +360,30 @@ export function discardPhase(
       return ok(state);
     }
   } else if (p.side === "runner") {
-    // Identity + installed (The Class Act and cousins).
-    const walk = [state.runner.identityId, ...state.runner.installed];
-    fireOnDiscardPhaseEnd(state, walk);
-    if (state.pendingChoice) {
-      return ok(state);
+    if (done !== "phaseEnd" && done !== "flipBack") {
+      state.turn.discardStepDone = "phaseEnd";
+      // Identity + installed (The Class Act and cousins).
+      const walk = [state.runner.identityId, ...state.runner.installed];
+      fireOnDiscardPhaseEnd(state, walk);
+      if (state.pendingChoice) {
+        return ok(state);
+      }
     }
     // Méliès U: while flipped, flip back when Runner discard phase ends.
     const corpId = state.cards[state.corp.identityId];
     if (
+      done !== "flipBack" &&
       corpId?.identityFlipped &&
       corpId.identityFlippedHooks?.onRunnerDiscardPhaseEnd
     ) {
+      state.turn.discardStepDone = "flipBack";
       fireOnRunnerDiscardPhaseEndFlipped(state, state.corp.identityId);
       if (state.pendingChoice) {
         return ok(state);
       }
     }
   }
+  state.turn.discardStepDone = undefined;
   const next =
     typeof getStep(state).next === "function"
       ? (getStep(state).next as (s: GameState) => string)(state)

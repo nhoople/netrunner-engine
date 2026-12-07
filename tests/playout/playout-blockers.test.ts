@@ -113,8 +113,6 @@ describe("B1: the access completes after a stolen agenda's choice (CR 7.2.3, 7.2
 /** AU Co. as the Corp identity, at the start of the Corp's turn. */
 function auCoTurnBegins(powerCounters: number): GameState {
   const s = createInitialState();
-  // The default grip Marjanah is marked rezzed (CR 8.1.4f); clear it.
-  s.cards["runner-program-1"]!.rezzed = false;
   const identity = instantiateCard(
     "au-co-the-gold-standard-in-clones",
     s.corp.identityId,

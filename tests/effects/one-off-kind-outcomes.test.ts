@@ -1,3 +1,5 @@
+import { setZone } from "../helpers/setup.js";
+import { moveCard } from "../../src/state/zones.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import {
@@ -70,8 +72,24 @@ function put(
     if (!s.servers[root[1]! as ServerId]) newRemote(s, root[1]! as ServerId);
     return putCard(s, defId, zone, { id });
   }
-  // A card given the Runner's rig is put in the rig (CR 4.1.2b).
-  if (zone === "runner:installed" && !s.cards[id]) {
+  // A new identity replaces the side's identity, which leaves the game
+  // (CR 1.6.1, 4.6.4a).
+  const identitySide =
+    zone === "corp:identity"
+      ? "corp"
+      : zone === "runner:identity"
+        ? "runner"
+        : null;
+  if (identitySide && !s.cards[id]) {
+    const old = s[identitySide].identityId;
+    const card = putCard(s, defId, zone, { id });
+    if (old && old !== id) moveCard(s, old, "removed-from-game");
+    s[identitySide].identityId = id;
+    eventsOf(s);
+    return card;
+  }
+  // A card given a zone with a list is put in that list (CR 4.1.2b).
+  if (!s.cards[id] && !zone.includes(":ice") && !zone.startsWith("hosted:")) {
     const card = putCard(s, defId, zone, { id });
     // The setup's move is not one of the effect's events.
     eventsOf(s);
@@ -129,7 +147,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Fester: Corp loses 2 credits on purge only when they have at least 2", () => {
     const s = createInitialState();
     put(s, "fester", "fester-1", "runner:installed");
-    s.runner.installed = ["fester-1"];
+    setZone(s, "runner:installed", ["fester-1"]);
     s.corp.credits = 5;
     coversKind("corp_lose_two_if_can");
     const before = snapshot(s);
@@ -143,11 +161,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Beth Kilrain-Chang: tiers at 5-9 / 10-14 / 15+ Corp credits", () => {
     const s = createInitialState();
     put(s, "beth-kilrain-chang", "beth-1", "runner:installed");
-    s.runner.installed = ["beth-1"];
+    setZone(s, "runner:installed", ["beth-1"]);
     for (let i = 0; i < 3; i++)
       put(s, "sure-gamble", `sg-${i}`, "runner:stack");
-    s.runner.deck = ["sg-0", "sg-1", "sg-2"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["sg-0", "sg-1", "sg-2"]);
+    setZone(s, "runner:grip", []);
     s.runner.credits = 4;
     s.runner.clicks = 4;
 
@@ -177,8 +195,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const estelle = put(s, "estelle-moon", "estelle-1", "server:remote-1:root");
     estelle.powerCounters = 3;
     for (let i = 0; i < 4; i++) put(s, "hedge-fund", `hf-${i}`, "corp:rd");
-    s.corp.deck = ["hf-0", "hf-1", "hf-2", "hf-3"];
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["hf-0", "hf-1", "hf-2", "hf-3"]);
+    setZone(s, "corp:hq", []);
     s.corp.credits = 5;
     runKind(s, "estelle-1", "trash_per_power");
     expect(s.corp.credits).toBe(11);
@@ -188,7 +206,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("High-Risk Investment: gain credits equal to the Runner's pool", () => {
     const s = createInitialState();
     put(s, "high-risk-investment", "hri-1", "corp:score");
-    s.corp.scoreArea = ["hri-1"];
+    setZone(s, "corp:score", ["hri-1"]);
     s.runner.credits = 7;
     s.corp.credits = 2;
     coversKind("gain_credits_equal_to_runner_credits");
@@ -203,8 +221,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "lawyer-up", "lawyer-1", "runner:play-area");
     for (let i = 0; i < 4; i++)
       put(s, "sure-gamble", `sg-${i}`, "runner:stack");
-    s.runner.deck = ["sg-0", "sg-1", "sg-2", "sg-3"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["sg-0", "sg-1", "sg-2", "sg-3"]);
+    setZone(s, "runner:grip", []);
     s.runner.tags = 2;
     runKind(s, "lawyer-1", "lawyer_up");
     expect(s.pendingChoice?.options.map((o) => o.id)).toContain(
@@ -225,8 +243,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "hedge-fund", "hq-2", "corp:hq");
     for (let i = 0; i < 3; i++) put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-    s.corp.hand = ["hq-1", "hq-2"];
-    s.corp.deck = ["rd-0", "rd-1", "rd-2"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2"]);
+    setZone(s, "corp:rd", ["rd-0", "rd-1", "rd-2"]);
     runKind(s, "sr-1", "shuffle_any_hq_draw");
     let after = applyAction(s, {
       type: "choose_option",
@@ -247,7 +265,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "mark-yale", "yale-1", "server:remote-1:root");
     const agenda = put(s, "hostile-takeover", "ht-1", "corp:score");
     agenda.agendaCounters = 1;
-    s.corp.scoreArea = ["ht-1"];
+    setZone(s, "corp:score", ["ht-1"]);
     s.corp.credits = 3;
     runKind(s, "yale-1", "mark_yale_spend_any_agenda_counter_gain_2");
     const after = applyAction(s, {
@@ -282,7 +300,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "chronos-project", "chronos-1", "corp:score");
     put(s, "corroder", "heap-1", "runner:heap");
     put(s, "sure-gamble", "heap-2", "runner:heap");
-    s.runner.discardPile = ["heap-1", "heap-2"];
+    setZone(s, "runner:heap", ["heap-1", "heap-2"]);
     coversKind("rfg_runner_heap");
     const before = snapshot(s);
     runKind(s, "chronos-1", "rfg_runner_heap");
@@ -298,7 +316,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     const stim = put(s, "stim-dealer", "stim-1", "runner:installed");
     stim.powerCounters = 1;
-    s.runner.installed = ["stim-1"];
+    setZone(s, "runner:installed", ["stim-1"]);
     s.runner.clicks = 4;
     runKind(s, "stim-1", "stim_dealer_turn_begin");
     expect(s.cards["stim-1"]?.powerCounters).toBe(2);
@@ -312,7 +330,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Data Folding: gains 1 credit with 2+ unused MU, nothing below", () => {
     const s = createInitialState();
     put(s, "data-folding", "df-1", "runner:installed");
-    s.runner.installed = ["df-1"];
+    setZone(s, "runner:installed", ["df-1"]);
     s.runner.credits = 5;
     runKind(s, "df-1", "gain_if_unused_mu_gte", { threshold: 2, amount: 1 });
     expect(s.runner.credits).toBe(6);
@@ -347,7 +365,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "dean-lister", "dl-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["prog-1"];
+    setZone(s, "runner:installed", ["prog-1"]);
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["a", "b", "c"];
     runKind(s, "dl-1", "boost_icebreaker");
     const opt = s.pendingChoice?.options.find((o) => o.id === "boost:prog-1");
@@ -358,7 +377,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "security-chip", "sc-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["prog-1"];
+    setZone(s, "runner:installed", ["prog-1"]);
     s.runner.link = 2;
     runKind(s, "sc-1", "boost_breakers_per_link");
     const opt = s.pendingChoice?.options.find((o) => o.id === "sc:prog-1");
@@ -465,7 +484,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     vbg.virusCounters = 2;
     const ds = put(s, "datasucker", "ds-1", "runner:installed");
     ds.virusCounters = 1;
-    s.runner.installed = ["vbg-1", "ds-1"];
+    setZone(s, "runner:installed", ["vbg-1", "ds-1"]);
     runKind(s, "vbg-1", "move_counter");
     const after = applyAction(s, {
       type: "choose_option",
@@ -481,8 +500,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "macrophage", "mac-1", "server:hq:ice");
     put(s, "datasucker", "ds-1", "runner:installed");
     put(s, "datasucker", "ds-2", "runner:heap");
-    s.runner.installed = ["ds-1"];
-    s.runner.discardPile = ["ds-2"];
+    setZone(s, "runner:installed", ["ds-1"]);
+    setZone(s, "runner:heap", ["ds-2"]);
     runKind(s, "mac-1", "trash_installed_virus");
     expect(s.runner.discardPile).toContain("ds-1");
     runKind(s, "mac-1", "rfg_virus_from_heap");
@@ -499,7 +518,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "neurospike", "ns-1", "runner:play-area");
     for (let i = 0; i < 4; i++) put(s, "sure-gamble", `sg-${i}`, "runner:grip");
-    s.runner.hand = ["sg-0", "sg-1", "sg-2", "sg-3"];
+    setZone(s, "runner:grip", ["sg-0", "sg-1", "sg-2", "sg-3"]);
     s.turn.agendaPointsScoredThisTurn = 3;
     runKind(s, "ns-1", "net_damage_agenda_points_this_turn");
     expect(s.runner.hand.length).toBe(1); // 3 net damage trashes 3 grip cards
@@ -528,8 +547,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hades-fragment", "hades-1", "corp:score");
     put(s, "hedge-fund", "arch-1", "corp:archives");
     put(s, "hedge-fund", "rd-1", "corp:rd");
-    s.corp.discardPile = ["arch-1"];
-    s.corp.deck = ["rd-1"];
+    setZone(s, "corp:archives", ["arch-1"]);
+    setZone(s, "corp:rd", ["rd-1"]);
     runKind(s, "hades-1", "may_add_archives_card_to_rd_bottom_only");
     const after = applyAction(s, {
       type: "choose_option",
@@ -559,7 +578,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "assimilator", "assim-1", "runner:installed");
     const facedown = put(s, "corroder", "fd-1", "runner:installed");
     facedown.faceup = false;
-    s.runner.installed = ["assim-1", "fd-1"];
+    setZone(s, "runner:installed", ["assim-1", "fd-1"]);
     runKind(s, "assim-1", "ss_assimilator_turn_facedown_faceup");
     const after = applyAction(s, {
       type: "choose_option",
@@ -575,8 +594,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "hedge-fund", "hq-2", "corp:hq");
     for (let i = 0; i < 5; i++) put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-    s.corp.hand = ["hq-1", "hq-2"];
-    s.corp.deck = ["rd-0", "rd-1", "rd-2", "rd-3", "rd-4"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2"]);
+    setZone(s, "corp:rd", ["rd-0", "rd-1", "rd-2", "rd-3", "rd-4"]);
     runKind(s, "cs-1", "shuffle_corporate_hq_to_rd_draw", { draw: 5 });
     expect(s.corp.hand.length).toBe(5);
     expect(s.corp.deck.length).toBe(2);
@@ -587,8 +606,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "election-day", "ed-1", "corp:play-area");
     put(s, "hedge-fund", "hq-1", "corp:hq");
     for (let i = 0; i < 5; i++) put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-    s.corp.hand = ["hq-1"];
-    s.corp.deck = ["rd-0", "rd-1", "rd-2", "rd-3", "rd-4"];
+    setZone(s, "corp:hq", ["hq-1"]);
+    setZone(s, "corp:rd", ["rd-0", "rd-1", "rd-2", "rd-3", "rd-4"]);
     runKind(s, "ed-1", "trash_hq_draw", { amount: 5 });
     expect(s.corp.discardPile).toContain("hq-1");
     expect(s.corp.hand.length).toBe(5);
@@ -599,8 +618,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "shannon-claire", "sh-1", "server:remote-1:root");
     put(s, "hedge-fund", "top-1", "corp:rd");
     put(s, "hedge-fund", "bottom-1", "corp:rd");
-    s.corp.deck = ["top-1", "bottom-1"];
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["top-1", "bottom-1"]);
+    setZone(s, "corp:hq", []);
     runKind(s, "sh-1", "draw_from_bottom_of_rd", { amount: 1 });
     expect(s.corp.hand).toEqual(["bottom-1"]);
     expect(s.corp.deck).toEqual(["top-1"]);
@@ -611,7 +630,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "shannon-claire", "sh-1", "server:remote-1:root");
     put(s, "hostile-takeover", "ht-1", "corp:rd");
     put(s, "hedge-fund", "rd-1", "corp:rd");
-    s.corp.deck = ["ht-1", "rd-1"];
+    setZone(s, "corp:rd", ["ht-1", "rd-1"]);
     runKind(s, "sh-1", "search_rd_or_archives_agenda_to_bottom_rd");
     const after = applyAction(s, {
       type: "choose_option",
@@ -628,8 +647,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sensie-actors-union", "sensie-1", "server:remote-1:root");
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "hedge-fund", "rd-1", "corp:rd");
-    s.corp.hand = ["hq-1"];
-    s.corp.deck = ["rd-1"];
+    setZone(s, "corp:hq", ["hq-1"]);
+    setZone(s, "corp:rd", ["rd-1"]);
     runKind(s, "sensie-1", "sensie_add_one_hq_to_bottom_rd");
     expect(s.corp.hand).toEqual([]);
     expect(s.corp.deck[s.corp.deck.length - 1]).toBe("hq-1");
@@ -649,7 +668,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "eureka", "eu-1", "runner:play-area");
     put(s, "sure-gamble", "top-1", "runner:stack");
-    s.runner.deck = ["top-1"];
+    setZone(s, "runner:stack", ["top-1"]);
     runKind(s, "eu-1", "reveal_install_or_trash", { discount: 5 });
     expect(s.runner.discardPile).toContain("top-1");
     expect(s.runner.deck).toEqual([]);
@@ -664,7 +683,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       "runner:installed",
     );
     put(s, "corroder", "prog-1", "runner:heap");
-    s.runner.discardPile = ["prog-1"];
+    setZone(s, "runner:heap", ["prog-1"]);
     s.turn.runnerDiscardedToMaxHandIds = ["prog-1"];
     runKind(
       s,
@@ -684,7 +703,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.servers["hq"].ice = ["ng-1"];
     s.servers["rd"].ice = ["nsilver-1"];
     for (let i = 0; i < 3; i++) put(s, "sure-gamble", `sg-${i}`, "runner:grip");
-    s.runner.hand = ["sg-0", "sg-1", "sg-2"];
+    setZone(s, "runner:grip", ["sg-0", "sg-1", "sg-2"]);
     runKind(s, "ng-1", "next_gold_net_damage");
     expect(s.runner.hand.length).toBe(1);
     expect(s.runner.discardPile.length).toBe(2);
@@ -694,7 +713,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "enhanced-vision", "ev-1", "runner:installed");
     put(s, "hedge-fund", "hq-1", "corp:hq");
-    s.corp.hand = ["hq-1"];
+    setZone(s, "corp:hq", ["hq-1"]);
     runKind(s, "ev-1", "reveal_random_hq_card");
     expect(s.log.some((l) => l.includes("Hedge Fund"))).toBe(true);
   });
@@ -705,6 +724,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     komainu.rezzed = true;
     s.servers["hq"].ice = ["kom-1"];
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["a", "b", "c", "d"];
     const base = s.cards["kom-1"]?.subroutines?.length ?? 0;
     runKind(s, "kom-1", "add_net_subs_for_rezzed_ice");
@@ -744,7 +764,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "holmegaard", "holm-1", "server:hq:ice");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["prog-1"];
+    setZone(s, "runner:installed", ["prog-1"]);
     runKind(s, "holm-1", "trash_installed_icebreaker");
     const after = applyAction(s, {
       type: "choose_option",
@@ -813,8 +833,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     for (const id of ["g1", "g2", "g3"])
       put(s, "sure-gamble", id, "runner:grip");
     put(s, "sure-gamble", "top-0", "runner:stack");
-    s.runner.hand = ["g1", "g2", "g3"];
-    s.runner.deck = ["top-0"];
+    setZone(s, "runner:grip", ["g1", "g2", "g3"]);
+    setZone(s, "runner:stack", ["top-0"]);
     runKind(s, "dl-1", "choose_n_grip_to_stack_top", { count: 2 });
     let after = applyAction(s, { type: "choose_option", optionId: "dl:g1" });
     if (!after.ok) throw new Error(after.error);
@@ -871,7 +891,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "bloodletter", "bl-1", "corp:play-area");
     for (const id of ["t1", "t2", "t3"])
       put(s, "sure-gamble", id, "runner:stack");
-    s.runner.deck = ["t1", "t2", "t3"];
+    setZone(s, "runner:stack", ["t1", "t2", "t3"]);
     runKind(s, "bl-1", "trash_program_or_top_2_stack");
     const after = applyAction(s, { type: "choose_option", optionId: "mill2" });
     if (!after.ok) throw new Error(after.error);
@@ -885,6 +905,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "brain-rewiring", "br-1", "corp:score");
     s.corp.credits = 5;
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["a", "b"];
     runKind(s, "br-1", "brain_rewiring_spend_credits_force_bottom_draw");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
@@ -896,8 +917,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "logos", "logos-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:stack");
-    s.runner.deck = ["prog-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["prog-1"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "logos-1", "search_stack_take_to_grip");
     const after = applyAction(s, {
       type: "choose_option",
@@ -912,8 +933,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "paige-piper", "pp-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
     put(s, "corroder", "prog-2", "runner:stack");
-    s.runner.installed = ["pp-1", "prog-1"];
-    s.runner.deck = ["prog-2"];
+    setZone(s, "runner:installed", ["pp-1", "prog-1"]);
+    setZone(s, "runner:stack", ["prog-2"]);
     s.turn.installedThisTurn = ["prog-1"];
     runKind(s, "pp-1", "search_stack_copies_to_heap");
     // "any number of copies": the Runner says how many (CR 1.15.2).
@@ -935,8 +956,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "localized-product-line", "lpl-1", "corp:play-area");
     put(s, "hedge-fund", "hf-1", "corp:rd");
     put(s, "hedge-fund", "hf-2", "corp:rd");
-    s.corp.deck = ["hf-1", "hf-2"];
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["hf-1", "hf-2"]);
+    setZone(s, "corp:hq", []);
     runKind(s, "lpl-1", "search_rd_copies_to_hq");
     // The Corp picks the copies one at a time (CR 8.7.2e).
     answer(s, "choose-card:hf-1");
@@ -964,8 +985,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "woman-in-the-red-dress", "wrd-1", "runner:installed");
     put(s, "hedge-fund", "top-1", "corp:rd");
     put(s, "hedge-fund", "bottom-1", "corp:rd");
-    s.corp.deck = ["top-1", "bottom-1"]; // index 0 is the top (commitDraw shifts)
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["top-1", "bottom-1"]); // index 0 is the top (commitDraw shifts)
+    setZone(s, "corp:hq", []);
     runKind(s, "wrd-1", "reveal_top_rd_corp_may_draw");
     const opt = s.pendingChoice?.options.find((o) => o.id === "draw");
     expect(opt?.label).toContain("Hedge Fund");
@@ -981,7 +1002,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     ares.advancementCounters = 6;
     put(s, "corroder", "prog-1", "runner:installed");
     put(s, "corroder", "prog-2", "runner:installed");
-    s.runner.installed = ["prog-1", "prog-2"];
+    setZone(s, "runner:installed", ["prog-1", "prog-2"]);
     runKind(s, "ares-1", "score_project_ares_on", { past: 4 });
     // Runner chooses which installed cards to trash, one at a time.
     for (let guard = 0; guard < 6 && s.pendingChoice; guard++) {
@@ -1013,7 +1034,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "bifrost-array", "bif-1", "corp:score");
     put(s, "profiteering", "prof-1", "corp:score");
-    s.corp.scoreArea = ["bif-1", "prof-1"];
+    setZone(s, "corp:score", ["bif-1", "prof-1"]);
     runKind(s, "bif-1", "may_score_bifrost_trigger_scored_agenda_on");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids.some((id) => id.includes("prof-1"))).toBe(true);
@@ -1029,7 +1050,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       ice: [],
       root: ["rg-2"],
     };
-    s.corp.scoreArea = ["rg-1"];
+    setZone(s, "corp:score", ["rg-1"]);
     runKind(s, "rg-1", "score_another_installed_copy_of_self");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids.some((id) => id.includes("rg-2"))).toBe(true);
@@ -1040,8 +1061,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "levy-advanced-research-lab", "levy-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:stack");
     put(s, "sure-gamble", "ev-1", "runner:stack");
-    s.runner.deck = ["prog-1", "ev-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["prog-1", "ev-1"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "levy-1", "reveal_levy_advanced_research_lab");
     const opt = s.pendingChoice?.options.find((o) => o.id.includes("prog-1"));
     expect(opt).toBeDefined();
@@ -1057,8 +1078,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "ice-wall", "top-2", "corp:rd");
     put(s, "ice-wall", "top-3", "corp:rd");
     put(s, "hedge-fund", "bottom-1", "corp:rd");
-    s.corp.deck = ["top-op", "top-2", "top-3", "bottom-1"];
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["top-op", "top-2", "top-3", "bottom-1"]);
+    setZone(s, "corp:hq", []);
     s.corp.credits = 10;
     runKind(s, "ad-1", "accelerated_diagnostics");
     // The Corp may play the operation; the other looked cards are trashed.
@@ -1086,7 +1107,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "top-2", "corp:rd");
     put(s, "ice-wall", "top-3", "corp:rd");
     put(s, "hedge-fund", "bottom-1", "corp:rd");
-    s.corp.deck = ["top-1", "top-2", "top-3", "bottom-1"];
+    setZone(s, "corp:rd", ["top-1", "top-2", "top-3", "bottom-1"]);
     runKind(s, "kh-1", "breach_instead_keyhole");
     // Any of the 3 looked cards may be trashed, not only a program.
     expect(s.pendingChoice?.chooser).toBe("runner");
@@ -1110,8 +1131,14 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sure-gamble", "top-3", "runner:stack");
     put(s, "sure-gamble", "top-4", "runner:stack");
     put(s, "sure-gamble", "bottom-1", "runner:stack");
-    s.runner.deck = ["top-prog", "top-2", "top-3", "top-4", "bottom-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", [
+      "top-prog",
+      "top-2",
+      "top-3",
+      "top-4",
+      "bottom-1",
+    ]);
+    setZone(s, "runner:grip", []);
     s.runner.credits = 5;
     runKind(s, "inj-1", "reveal_top_four");
     expect(s.runner.discardPile).toContain("top-prog");
@@ -1125,7 +1152,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "power-shutdown", "ps-1", "corp:play-area");
     put(s, "hedge-fund", "top-1", "corp:rd");
     put(s, "hedge-fund", "bottom-1", "corp:rd");
-    s.corp.deck = ["top-1", "bottom-1"];
+    setZone(s, "corp:rd", ["top-1", "bottom-1"]);
     runKind(s, "ps-1", "trash_rd", { amount: 1 });
     expect(s.corp.discardPile).toContain("top-1");
     expect(s.corp.deck).toEqual(["bottom-1"]);
@@ -1136,7 +1163,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "equivocation", "eq-1", "runner:installed");
     put(s, "hedge-fund", "top-1", "corp:rd");
     put(s, "ice-wall", "bottom-1", "corp:rd");
-    s.corp.deck = ["top-1", "bottom-1"];
+    setZone(s, "corp:rd", ["top-1", "bottom-1"]);
     runKind(s, "eq-1", "may_reveal_force_draw");
     // The Runner decides before seeing the card (CR 1.21.3).
     const opt = s.pendingChoice?.options.find((o) => o.id === "reveal");
@@ -1153,7 +1180,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "angel-arena", "aa-1", "runner:installed");
     put(s, "corroder", "top-1", "runner:stack");
     put(s, "sure-gamble", "second-1", "runner:stack");
-    s.runner.deck = ["top-1", "second-1"];
+    setZone(s, "runner:stack", ["top-1", "second-1"]);
     runKind(s, "aa-1", "reveal_top_may_bottom");
     expect(s.cards["top-1"]?.faceup).toBe(true);
     const after = applyAction(s, {
@@ -1169,9 +1196,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "oracle-may", "om-1", "runner:installed");
     put(s, "corroder", "top-1", "runner:stack");
     put(s, "sure-gamble", "second-1", "runner:stack");
-    s.runner.deck = ["top-1", "second-1"];
-    s.runner.installed = [];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["top-1", "second-1"]);
+    setZone(s, "runner:installed", []);
+    setZone(s, "runner:grip", []);
     s.runner.credits = 3;
     runKind(s, "om-1", "reveal_oracle_top_match", { cardType: "program" });
     // Printed text: draw it and gain 2¢ (not install). Card text wins (CR 1.2.1).
@@ -1198,7 +1225,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const agenda = put(s, "hostile-takeover", "ht-1", "corp:score");
     agenda.agendaPoints = 2;
     agenda.faceup = true;
-    s.corp.scoreArea = ["ht-1"];
+    setZone(s, "corp:score", ["ht-1"]);
     s.runner.credits = 3;
     runKind(s, "iain-1", "corp_gain_iain_if_ahead_on_agenda");
     expect(s.runner.credits).toBe(5);
@@ -1218,7 +1245,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "windfall", "wf-1", "runner:play-area");
     put(s, "corroder", "only-1", "runner:stack");
-    s.runner.deck = ["only-1"];
+    setZone(s, "runner:stack", ["only-1"]);
     s.runner.credits = 5;
     runKind(s, "wf-1", "shuffle_trash_top_gain_install_cost");
     expect(s.runner.discardPile).toContain("only-1");
@@ -1260,7 +1287,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "top-1", "corp:rd");
     put(s, "hedge-fund", "top-2", "corp:rd");
     put(s, "hedge-fund", "third-1", "corp:rd");
-    s.corp.deck = ["top-1", "top-2", "third-1"];
+    setZone(s, "corp:rd", ["top-1", "top-2", "third-1"]);
     s.turn.damageSufferedThisTurn = 2;
     runKind(s, "va-1", "trash_top_rd_equal_damage_suffered_this_turn");
     expect(s.corp.discardPile).toEqual(
@@ -1274,7 +1301,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "waiver", "wv-1", "server:hq:ice");
     put(s, "corroder", "cheap-1", "runner:grip"); // install cost 2
     put(s, "blackat", "pricey-1", "runner:grip"); // install cost 4+
-    s.runner.hand = ["cheap-1", "pricey-1"];
+    setZone(s, "runner:grip", ["cheap-1", "pricey-1"]);
     s.turn.lastTraceExcess = 3;
     runKind(s, "wv-1", "reveal_grip_trash_cost_lte_excess");
     expect(s.runner.hand).toEqual(["pricey-1"]);
@@ -1285,7 +1312,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "ip-block", "ipb-1", "server:hq:ice");
     put(s, "darwin", "ai-1", "runner:installed");
-    s.runner.installed = ["ai-1"];
+    setZone(s, "runner:installed", ["ai-1"]);
     runKind(s, "ipb-1", "give_tags_if_runner_has_installed_subtype", {
       subtype: "ai",
       amount: 1,
@@ -1298,8 +1325,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "whampoa-reclamation", "wr-1", "server:remote-1:root");
     put(s, "hedge-fund", "arch-1", "corp:archives");
     put(s, "hedge-fund", "rd-1", "corp:rd");
-    s.corp.discardPile = ["arch-1"];
-    s.corp.deck = ["rd-1"];
+    setZone(s, "corp:archives", ["arch-1"]);
+    setZone(s, "corp:rd", ["rd-1"]);
     runKind(s, "wr-1", "trash_whampoa_hq_archives_to_rd_bottom");
     const after = applyAction(s, {
       type: "choose_option",
@@ -1316,8 +1343,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "tyson-observatory", "ty-1", "runner:installed");
     put(s, "clone-chip", "hw-1", "runner:stack");
-    s.runner.deck = ["hw-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["hw-1"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "ty-1", "search_stack_type_add_to_grip", {
       cardType: "hardware",
     });
@@ -1357,7 +1384,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hemorrhage", "hem-1", "runner:installed");
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "ice-wall", "hq-2", "corp:hq");
-    s.corp.hand = ["hq-1", "hq-2"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2"]);
     runKind(s, "hem-1", "corp_trash_from_hq");
     const after = applyAction(s, {
       type: "choose_option",
@@ -1393,8 +1420,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "arch-1", "corp:archives");
     put(s, "hedge-fund", "arch-2", "corp:archives");
     put(s, "ice-wall", "arch-3", "corp:archives");
-    s.corp.discardPile = ["arch-1", "arch-2", "arch-3"];
-    s.corp.hand = [];
+    setZone(s, "corp:archives", ["arch-1", "arch-2", "arch-3"]);
+    setZone(s, "corp:hq", []);
     runKind(s, "ro-1", "reclamation_order_archives_to_hq");
     const after = applyAction(s, {
       type: "choose_option",
@@ -1425,7 +1452,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "taurus", "taurus-1", "server:hq:ice");
     put(s, "clone-chip", "hw-1", "runner:installed");
-    s.runner.installed = ["hw-1"];
+    setZone(s, "runner:installed", ["hw-1"]);
     s.runner.link = 0;
     runKind(s, "taurus-1", "trace_taurus_subroutine");
     const opt = s.pendingChoice?.options[0];
@@ -1442,7 +1469,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "sagittarius", "sag-1", "server:hq:ice");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["prog-1"];
+    setZone(s, "runner:installed", ["prog-1"]);
     s.runner.link = 0;
     runKind(s, "sag-1", "trace_sagittarius_subroutine");
     const opt = s.pendingChoice?.options[0];
@@ -1542,7 +1569,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "heartbeat", "hb-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["hb-1", "prog-1"];
+    setZone(s, "runner:installed", ["hb-1", "prog-1"]);
     s.pendingDamage = {
       type: "net",
       remaining: 2,
@@ -1567,8 +1594,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "street-peddler", "res-1", "runner:installed");
     put(s, "ghost-runner", "virt-1", "runner:installed");
     put(s, "sure-gamble", "grip-1", "runner:grip");
-    s.runner.installed = ["hw-1", "res-1", "virt-1"];
-    s.runner.hand = ["grip-1"];
+    setZone(s, "runner:installed", ["hw-1", "res-1", "virt-1"]);
+    setZone(s, "runner:grip", ["grip-1"]);
     s.runner.credits = 7;
     s.runner.tags = 2;
     runKind(s, "sac-1", "prevent_all_damage");
@@ -1620,7 +1647,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Liberated Chela: with no Corp agenda to forfeit, it scores itself for 2 points", () => {
     const s = createInitialState();
     put(s, "liberated-chela", "chela-1", "runner:installed");
-    s.runner.installed = ["chela-1"];
+    setZone(s, "runner:installed", ["chela-1"]);
     runKind(s, "chela-1", "may_corp_forfeit_liberated_chela_or_score");
     expect(s.runner.scoreArea).toContain("chela-1");
     expect(s.cards["chela-1"]?.agendaPoints).toBe(2);
@@ -1630,8 +1657,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "standoff", "so-1", "corp:score");
     put(s, "hedge-fund", "rd-1", "corp:rd");
-    s.corp.deck = ["rd-1"];
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["rd-1"]);
+    setZone(s, "corp:hq", []);
     s.corp.credits = 3;
     runKind(s, "so-1", "trash_loop");
     const after = applyAction(s, {
@@ -1648,7 +1675,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "information-overload", "io-1", "server:hq:ice");
     put(s, "corroder", "prog-1", "runner:installed");
     put(s, "clone-chip", "hw-1", "runner:installed");
-    s.runner.installed = ["prog-1", "hw-1"];
+    setZone(s, "runner:installed", ["prog-1", "hw-1"]);
     s.runner.link = 0;
     runKind(s, "io-1", "information_overload_encounter");
     expect(s.runner.tags).toBe(1);
@@ -1675,7 +1702,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "snoop", "snoop-1", "server:hq:ice");
     put(s, "corroder", "g1", "runner:grip");
     put(s, "sure-gamble", "g2", "runner:grip");
-    s.runner.hand = ["g1", "g2"];
+    setZone(s, "runner:grip", ["g1", "g2"]);
     runKind(s, "snoop-1", "reveal_grip_may_trash_one");
     const opt = s.pendingChoice?.options[0];
     expect(opt).toBeDefined();
@@ -1733,7 +1760,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Rebirth: switches to a same-faction identity from outside the game (CR 1.5.4)", () => {
     const s = createInitialState();
     // Primary: anarch Edward Kim.
-    put(s, "edward-kim-humanitys-hammer", "runner-id", "runner:grip");
+    put(s, "edward-kim-humanitys-hammer", "runner-id", "runner:identity");
     s.runner.identityId = "runner-id";
     // Outside-game pile: Alice (same faction) + Andromeda (criminal — not offered).
     put(
@@ -1752,7 +1779,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "rebirth", "reb-1", "runner:heap");
     runKind(s, "reb-1", "rebirth_switch_identity_same_faction");
     expect(s.runner.identityId).toBe("alice-extra");
-    expect(s.cards["alice-extra"]!.zone).toBe("runner:grip");
+    // The new identity is in the play area (CR 4.6.4a).
+    expect(s.cards["alice-extra"]!.zone).toBe("runner:identity");
     expect(s.runner.additionalIdentities).toContain("runner-id");
     expect(s.runner.additionalIdentities).toContain("andy-extra");
     expect(s.runner.additionalIdentities).not.toContain("alice-extra");
@@ -1769,8 +1797,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sure-gamble", "stk-1", "runner:stack");
     put(s, "sure-gamble", "stk-2", "runner:stack");
     put(s, "sure-gamble", "stk-3", "runner:stack");
-    s.runner.installed = ["ram-1", "ram-2"];
-    s.runner.deck = ["stk-1", "stk-2", "stk-3"];
+    setZone(s, "runner:installed", ["ram-1", "ram-2"]);
+    setZone(s, "runner:stack", ["stk-1", "stk-2", "stk-3"]);
     s.pendingDamage = {
       type: "net",
       remaining: 3,
@@ -1786,7 +1814,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "snatch-and-grab", "snatch-1", "corp:play-area");
     put(s, "john-masanori", "conn-1", "runner:installed");
-    s.runner.installed = ["conn-1"];
+    setZone(s, "runner:installed", ["conn-1"]);
     s.runner.link = 0;
     runKind(s, "snatch-1", "snatch_and_grab_on_play");
     let after = applyAction(s, {
@@ -1804,7 +1832,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s2 = createInitialState();
     put(s2, "snatch-and-grab", "snatch-1", "corp:play-area");
     put(s2, "john-masanori", "conn-1", "runner:installed");
-    s2.runner.installed = ["conn-1"];
+    setZone(s2, "runner:installed", ["conn-1"]);
     s2.runner.link = 0;
     runKind(s2, "snatch-1", "snatch_and_grab_on_play");
     let a2 = applyAction(s2, {
@@ -1845,7 +1873,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "best-defense", "bd-1", "corp:play-area");
     put(s, "corroder", "cheap-1", "runner:installed");
     put(s, "paperclip", "pricey-1", "runner:installed");
-    s.runner.installed = ["cheap-1", "pricey-1"];
+    setZone(s, "runner:installed", ["cheap-1", "pricey-1"]);
     s.runner.tags = 2; // Corroder costs 2, Paperclip costs 4
     runKind(s, "bd-1", "trash_installed_with_install_cost_lte_tags");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
@@ -1857,7 +1885,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "financial-collapse", "fc-1", "corp:play-area");
     put(s, "street-peddler", "res-1", "runner:installed");
     put(s, "daily-casts", "res-2", "runner:installed");
-    s.runner.installed = ["res-1", "res-2"];
+    setZone(s, "runner:installed", ["res-1", "res-2"]);
     s.runner.credits = 9;
     runKind(s, "fc-1", "lose_2_per_resource_or_trash");
     const after = applyAction(s, { type: "choose_option", optionId: "lose" });
@@ -1984,7 +2012,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sure-gamble", "h1", "runner:heap");
     put(s, "sure-gamble", "h2", "runner:heap");
     put(s, "corroder", "h3", "runner:heap");
-    s.runner.discardPile = ["h1", "h2", "h3"];
+    setZone(s, "runner:heap", ["h1", "h2", "h3"]);
     runKind(s, "ark-1", "name_and_rfg_heap_copies");
     const opt = s.pendingChoice?.options.find((o) => o.id.startsWith("ark:"));
     if (!opt) throw new Error("expected ark option");
@@ -2002,7 +2030,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "chop-bot-3000", "chop-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["chop-1", "prog-1"];
+    setZone(s, "runner:installed", ["chop-1", "prog-1"]);
     runKind(s, "chop-1", "trash_chop_bot_installed_then_draw_or_remove_tag");
     const after = applyAction(s, {
       type: "choose_option",
@@ -2017,7 +2045,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "clyde-van-rite", "clyde-1", "runner:installed");
     put(s, "sure-gamble", "top-1", "runner:stack");
-    s.runner.deck = ["top-1"];
+    setZone(s, "runner:stack", ["top-1"]);
     s.runner.credits = 0;
     runKind(s, "clyde-1", "pay_or_trash_top_stack");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
@@ -2062,7 +2090,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "dr-lovegood", "love-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["love-1", "prog-1"];
+    setZone(s, "runner:installed", ["love-1", "prog-1"]);
     runKind(s, "love-1", "blank_installed_abilities");
     const after = applyAction(s, {
       type: "choose_option",
@@ -2095,8 +2123,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "hedge-fund", "hq-2", "corp:hq");
     put(s, "ice-wall", "rd-1", "corp:rd");
-    s.corp.hand = ["hq-1", "hq-2"];
-    s.corp.deck = ["rd-1"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2"]);
+    setZone(s, "corp:rd", ["rd-1"]);
     runKind(s, "dhq-1", "add_hq_to_bottom_rd");
     // The Corp picks which cards, in the order they go under R&D.
     answer(s, "choose-card:hq-2");
@@ -2109,7 +2137,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "bloo-moose", "bloo-1", "runner:installed");
     put(s, "sure-gamble", "heap-1", "runner:heap");
-    s.runner.discardPile = ["heap-1"];
+    setZone(s, "runner:heap", ["heap-1"]);
     s.runner.credits = 3;
     runKind(s, "bloo-1", "rfg_heap_gain_credits");
     const after = applyAction(s, {
@@ -2126,8 +2154,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "game-day", "gd-1", "runner:play-area");
     for (let i = 0; i < 5; i++)
       put(s, "sure-gamble", `stk-${i}`, "runner:stack");
-    s.runner.deck = ["stk-0", "stk-1", "stk-2", "stk-3", "stk-4"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["stk-0", "stk-1", "stk-2", "stk-3", "stk-4"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "gd-1", "draw_until_grip_equals_max_hand_size");
     expect(s.runner.hand.length).toBe(5); // default max hand size
     expect(s.runner.deck.length).toBe(0);
@@ -2137,8 +2165,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "blockade-runner", "br-1", "runner:installed");
     put(s, "sure-gamble", "grip-1", "runner:grip");
-    s.runner.hand = ["grip-1"];
-    s.runner.deck = [];
+    setZone(s, "runner:grip", ["grip-1"]);
+    setZone(s, "runner:stack", []);
     runKind(s, "br-1", "shuffle_one_grip_into_stack");
     expect(s.runner.hand).toEqual([]);
     expect(s.runner.deck).toEqual(["grip-1"]);
@@ -2168,8 +2196,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hasty-relocation", "hr-1", "corp:play-area");
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "ice-wall", "rd-1", "corp:rd");
-    s.corp.hand = ["hq-1"];
-    s.corp.deck = ["rd-1"];
+    setZone(s, "corp:hq", ["hq-1"]);
+    setZone(s, "corp:rd", ["rd-1"]);
     runKind(s, "hr-1", "add_n_hq_to_top_rd", { amount: 3 });
     // A single HQ card moves straight to the top of R&D (deck index 0).
     expect(s.corp.hand).toEqual([]);
@@ -2182,7 +2210,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     src.advancementCounters = 2;
     put(s, "clone-chip", "hw-1", "runner:installed");
     put(s, "clone-chip", "hw-2", "runner:installed");
-    s.runner.installed = ["hw-1", "hw-2"];
+    setZone(s, "runner:installed", ["hw-1", "hw-2"]);
     s.corp.credits = 5;
     runKind(s, "sr-1", "shattered_remains_access");
     let after = applyAction(s, { type: "choose_option", optionId: "pay" });
@@ -2219,7 +2247,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s2 = createInitialState();
     put(s2, "mad-dash", "md-1", "runner:play-area");
     put(s2, "sure-gamble", "grip-1", "runner:grip");
-    s2.runner.hand = ["grip-1"];
+    setZone(s2, "runner:grip", ["grip-1"]);
     s2.run = runState("hq", "run_ends", {
       agendasStolenThisRun: 0,
       accessCandidates: [],
@@ -2234,9 +2262,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "inst-1", "runner:installed");
     put(s, "corroder", "grip-1", "runner:grip");
     put(s, "sure-gamble", "stk-1", "runner:stack");
-    s.runner.installed = ["cap-1", "inst-1"];
-    s.runner.hand = ["grip-1"];
-    s.runner.deck = ["stk-1"];
+    setZone(s, "runner:installed", ["cap-1", "inst-1"]);
+    setZone(s, "runner:grip", ["grip-1"]);
+    setZone(s, "runner:stack", ["stk-1"]);
     runKind(s, "cap-1", "trash_grip_draw_for_installed_dupes");
     const after = applyAction(s, {
       type: "choose_option",
@@ -2251,7 +2279,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "media-blitz", "mb-1", "corp:play-area");
     put(s, "project-beale", "scored-1", "runner:score");
-    s.runner.scoreArea = ["scored-1"];
+    setZone(s, "runner:score", ["scored-1"]);
     runKind(s, "mb-1", "gain_text_of_runner_scored_agenda");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids).toEqual(["mb:scored-1"]);
@@ -2262,7 +2290,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     installRoot(s, "executive-search-firm", "esf-1", false);
     put(s, "hedge-fund", "match-1", "corp:rd");
     put(s, "ice-wall", "other-1", "corp:rd");
-    s.corp.deck = ["match-1", "other-1"];
+    setZone(s, "corp:rd", ["match-1", "other-1"]);
     runKind(s, "esf-1", "search_rd_for_any_subtype_to_hq", {
       subtypes: ["transaction"],
     });
@@ -2274,8 +2302,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const src = put(s, "chatterjee-university", "chat-1", "runner:installed");
     src.powerCounters = 2;
     put(s, "corroder", "prog-1", "runner:grip");
-    s.runner.hand = ["prog-1"];
-    s.runner.installed = ["chat-1"];
+    setZone(s, "runner:grip", ["prog-1"]);
+    setZone(s, "runner:installed", ["chat-1"]);
     runKind(s, "chat-1", "install_chatterjee_program_discount");
     const after = applyAction(s, {
       type: "choose_option",
@@ -2290,7 +2318,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "the-future-is-now", "fin-1", "corp:play-area");
     put(s, "hedge-fund", "rd-1", "corp:rd");
     put(s, "ice-wall", "rd-2", "corp:rd");
-    s.corp.deck = ["rd-1", "rd-2"];
+    setZone(s, "corp:rd", ["rd-1", "rd-2"]);
     runKind(s, "fin-1", "search_rd_any_card_to_hq");
     const after = applyAction(s, {
       type: "choose_option",
@@ -2306,7 +2334,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "consulting-visit", "cv-1", "corp:play-area");
     put(s, "hedge-fund", "op-1", "corp:rd");
     put(s, "ice-wall", "rd-2", "corp:rd");
-    s.corp.deck = ["op-1", "rd-2"];
+    setZone(s, "corp:rd", ["op-1", "rd-2"]);
     runKind(s, "cv-1", "search_rd_play_operation");
     const ids = (s.pendingChoice?.options ?? []).map((o) => o.id).join(" ");
     const handOrChoice =
@@ -2318,7 +2346,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "casting-call", "cc-1", "corp:play-area");
     put(s, "project-beale", "ag-1", "corp:hq");
-    s.corp.hand = ["ag-1"];
+    setZone(s, "corp:hq", ["ag-1"]);
     runKind(s, "cc-1", "install_agenda_faceup");
     // How many HQ cards qualify is hidden, so even one is asked (CR 10.2.2a).
     // The agenda installs faceup, so it is open from step 8.5.16a and its
@@ -2334,7 +2362,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "apex-invasive-predator", "apex-1", "runner:installed");
     put(s, "corroder", "g1", "runner:grip");
-    s.runner.hand = ["g1"];
+    setZone(s, "runner:grip", ["g1"]);
     runKind(s, "apex-1", "install_from_grip_facedown");
     const after = applyAction(s, {
       type: "choose_option",
@@ -2350,7 +2378,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hunting-grounds", "hg-1", "runner:play-area");
     for (let i = 0; i < 4; i++)
       put(s, "sure-gamble", `stk-${i}`, "runner:stack");
-    s.runner.deck = ["stk-0", "stk-1", "stk-2", "stk-3"];
+    setZone(s, "runner:stack", ["stk-0", "stk-1", "stk-2", "stk-3"]);
     runKind(s, "hg-1", "install_top_n_of_stack_facedown", { amount: 3 });
     expect(s.runner.installed).toEqual(["stk-0", "stk-1", "stk-2"]);
     expect(s.runner.deck).toEqual(["stk-3"]);
@@ -2362,7 +2390,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "street-peddler", "sp-1", "runner:installed");
     for (let i = 0; i < 3; i++)
       put(s, "sure-gamble", `stk-${i}`, "runner:stack");
-    s.runner.deck = ["stk-0", "stk-1", "stk-2"];
+    setZone(s, "runner:stack", ["stk-0", "stk-1", "stk-2"]);
     runKind(s, "sp-1", "host_top_n_of_stack_facedown", { amount: 3 });
     expect(s.runner.deck).toEqual([]);
     expect(s.cards["sp-1"]?.hostedCardIds).toEqual(["stk-0", "stk-1", "stk-2"]);
@@ -2373,7 +2401,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "mushin-no-shin", "mu-1", "corp:play-area");
     put(s, "melange-mining-corp", "as-1", "corp:hq");
-    s.corp.hand = ["as-1"];
+    setZone(s, "corp:hq", ["as-1"]);
     s.corp.credits = 5;
     runKind(s, "mu-1", "install_mushin_from_hq_root");
     // How many HQ cards qualify is hidden, so even one is asked (CR 10.2.2a).
@@ -2394,7 +2422,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "artist-colony", "ac-1", "runner:installed");
     put(s, "corroder", "stk-1", "runner:stack");
     put(s, "sure-gamble", "stk-2", "runner:stack");
-    s.runner.deck = ["stk-1", "stk-2"];
+    setZone(s, "runner:stack", ["stk-1", "stk-2"]);
     s.runner.credits = 5;
     runKind(s, "ac-1", "search_stack_install");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
@@ -2407,7 +2435,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "reclaim", "rec-1", "runner:play-area");
     put(s, "corroder", "heap-1", "runner:heap");
     put(s, "street-peddler", "heap-2", "runner:heap");
-    s.runner.discardPile = ["heap-1", "heap-2"];
+    setZone(s, "runner:heap", ["heap-1", "heap-2"]);
     s.runner.credits = 5;
     runKind(s, "rec-1", "install_reclaim_from_heap");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
@@ -2420,7 +2448,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const src = put(s, "davinci", "dav-1", "runner:installed");
     src.powerCounters = 2;
     put(s, "corroder", "g1", "runner:grip");
-    s.runner.hand = ["g1"];
+    setZone(s, "runner:grip", ["g1"]);
     s.runner.credits = 0;
     runKind(s, "dav-1", "install_from_grip_ignore_cost");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
@@ -2446,7 +2474,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "career-fair", "cf-1", "runner:play-area");
     put(s, "daily-casts", "res-1", "runner:grip");
     put(s, "street-peddler", "res-2", "runner:grip");
-    s.runner.hand = ["res-1", "res-2"];
+    setZone(s, "runner:grip", ["res-1", "res-2"]);
     s.runner.credits = 3;
     runKind(s, "cf-1", "install_resource_discount", { discount: 3 });
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
@@ -2467,7 +2495,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "the-foundry-refining-the-process", "tf-1", identityZone(s, "corp"));
     s.corp.identityId = "tf-1";
     put(s, "ice-wall", "rd-1", "corp:rd");
-    s.corp.deck = ["rd-1"];
+    setZone(s, "corp:rd", ["rd-1"]);
     s.turn.iceRezzedThisTurn = 1;
     runKind(s, "tf-1", "search_foundry_copy_to_hq");
     // Only copy in R&D is Ice Wall; the identity itself is not ice, so
@@ -2540,7 +2568,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "severnius-stim-implant", "sev-1", "runner:installed");
     for (let i = 0; i < 3; i++) put(s, "sure-gamble", `g${i}`, "runner:grip");
-    s.runner.hand = ["g0", "g1", "g2"];
+    setZone(s, "runner:grip", ["g0", "g1", "g2"]);
     runKind(s, "sev-1", "trash_severnius_grip_run_hq_or_rd");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids).toContain("trash-n:2");
@@ -2549,10 +2577,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
 
   it("Expert Schedule Analyzer: instead of breaching HQ, reveal it and skip the breach", () => {
     const s = createInitialState();
-    s.cards["runner-program-1"]!.rezzed = false;
     put(s, "expert-schedule-analyzer", "esa-1", "runner:installed");
     put(s, "hedge-fund", "hq-1", "corp:hq");
-    s.corp.hand = ["hq-1"];
+    setZone(s, "corp:hq", ["hq-1"]);
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
     runKind(s, "esa-1", "may_breach_instead_expert_schedule_analyzer");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -2571,7 +2598,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "code-siphon", "cs-1", "runner:play-area");
     put(s, "corroder", "stk-1", "runner:stack");
-    s.runner.deck = ["stk-1"];
+    setZone(s, "runner:stack", ["stk-1"]);
     s.run = { attackedServerId: "rd", position: null } as GameState["run"];
     runKind(s, "cs-1", "may_breach_instead_code_siphon");
     const after = applyAction(s, {
@@ -2598,7 +2625,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "record-reconstructor", "rr-1", "runner:installed");
     put(s, "hedge-fund", "arch-1", "corp:archives").faceup = true;
-    s.corp.discardPile = ["arch-1"];
+    setZone(s, "corp:archives", ["arch-1"]);
     s.run = runState("archives", "success", { successful: true });
     runKind(s, "rr-1", "breach_instead_record_reconstructor_archives");
     expect(s.pendingChoice?.chooser).toBe("runner");
@@ -2659,7 +2686,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "power-nap", "heap-1", "runner:heap");
     put(s, "power-nap", "heap-2", "runner:heap");
     put(s, "sure-gamble", "heap-3", "runner:heap");
-    s.runner.discardPile = ["heap-1", "heap-2", "heap-3"];
+    setZone(s, "runner:heap", ["heap-1", "heap-2", "heap-3"]);
     s.runner.credits = 3;
     const onPlay = playEffectFromCard(getCardDef("power-nap"));
     if (!onPlay) throw new Error("power-nap has no onPlay effect");
@@ -2683,8 +2710,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sherlock-2-0", "sh-1", "server:hq:ice");
     put(s, "corroder", "prog-1", "runner:installed");
     put(s, "sure-gamble", "stk-1", "runner:stack");
-    s.runner.installed = ["prog-1"];
-    s.runner.deck = ["stk-1"];
+    setZone(s, "runner:installed", ["prog-1"]);
+    setZone(s, "runner:stack", ["stk-1"]);
     runKind(s, "sh-1", "add_installed_program_to_stack_bottom");
     expect(s.runner.installed).toEqual([]);
     expect(s.runner.deck).toEqual(["stk-1", "prog-1"]); // bottom is the end
@@ -2694,7 +2721,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "self-growth-program", "sgp-1", "runner:installed");
     put(s, "corroder", "inst-1", "runner:installed");
-    s.runner.installed = ["sgp-1", "inst-1"];
+    setZone(s, "runner:installed", ["sgp-1", "inst-1"]);
     runKind(s, "sgp-1", "add_n_installed_runner_to_grip", { amount: 2 });
     const after = applyAction(s, {
       type: "choose_option",
@@ -2749,7 +2776,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "window", "win-1", "runner:installed");
     put(s, "sure-gamble", "top-1", "runner:stack");
     put(s, "sure-gamble", "bot-1", "runner:stack");
-    s.runner.deck = ["top-1", "bot-1"];
+    setZone(s, "runner:stack", ["top-1", "bot-1"]);
     runKind(s, "win-1", "draw_from_stack_bottom", {
       side: "runner",
       amount: 1,
@@ -2762,7 +2789,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "frame-job", "fj-1", "runner:play-area");
     put(s, "project-beale", "sc-1", "runner:score");
-    s.runner.scoreArea = ["sc-1"];
+    setZone(s, "runner:score", ["sc-1"]);
     runKind(s, "fj-1", "choose_forfeit_runner_scored_agenda");
     expect(s.runner.scoreArea).toEqual([]);
     expect(s.removedFromGame).toContain("sc-1");
@@ -2787,6 +2814,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Personalized Portal: the Corp gains 1 credit per 2 cards in the grip", () => {
     const s = createInitialState();
     installRoot(s, "personalized-portal", "pp-1", false);
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["a", "b", "c", "d", "e"];
     s.corp.credits = 3;
     runKind(s, "pp-1", "gain_personalized_portal");
@@ -2823,7 +2851,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     src.rezzed = true;
     put(s, "project-beale", "ag-1", "corp:hq");
     put(s, "nisei-mk-ii", "ag-2", "corp:hq");
-    s.corp.hand = ["ag-1", "ag-2"];
+    setZone(s, "corp:hq", ["ag-1", "ag-2"]);
     runKind(s, "lak-1", "cannot_steal_copies_of_revealed_agenda");
     expect(s.pendingChoice?.options.length).toBe(2);
   });
@@ -2878,7 +2906,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     bm.hostedCardIds = ["h-1", "h-2"];
     s.cards["h-1"]!.hostId = "bm-1";
     s.cards["h-2"]!.hostId = "bm-1";
-    s.runner.hand = [];
+    setZone(s, "runner:grip", []);
     runKind(s, "bm-1", "add_all_hosted_to_grip");
     expect(s.runner.hand).toEqual(["h-1", "h-2"]);
     expect(s.cards["bm-1"]?.hostedCardIds).toEqual([]);
@@ -2890,7 +2918,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "prog-1", "hosted:ll-1");
     ll.hostedCardIds = ["prog-1"];
     s.cards["prog-1"]!.hostId = "ll-1";
-    s.runner.hand = [];
+    setZone(s, "runner:grip", []);
     runKind(s, "ll-1", "add_hosted_program_to_grip");
     const after = applyAction(s, {
       type: "choose_option",
@@ -2910,7 +2938,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       ice: [],
       root: ["as-1"],
     };
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     runKind(s, "rp-1", "add_installed_to_hq");
     const after = applyAction(s, {
       type: "choose_option",
@@ -2924,11 +2952,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "vigil", "vg-1", "runner:installed");
     put(s, "sure-gamble", "stk-1", "runner:stack");
-    s.runner.deck = ["stk-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["stk-1"]);
+    setZone(s, "runner:grip", []);
+    setZone(s, "corp:hq", []);
     s.corp.hand = ["a", "b", "c", "d"];
     runKind(s, "vg-1", "draw_if_hq_full");
     expect(s.runner.hand).toEqual([]);
+    setZone(s, "corp:hq", []);
     s.corp.hand = ["a", "b", "c", "d", "e"];
     runKind(s, "vg-1", "draw_if_hq_full");
     expect(s.runner.hand).toEqual(["stk-1"]);
@@ -2939,9 +2969,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "harvester", "hv-1", "server:hq:ice");
     s.runner.maxHandSize = 5;
     for (let i = 0; i < 4; i++) put(s, "sure-gamble", `g-${i}`, "runner:grip");
-    s.runner.hand = ["g-0", "g-1", "g-2", "g-3"];
+    setZone(s, "runner:grip", ["g-0", "g-1", "g-2", "g-3"]);
     for (let i = 0; i < 3; i++) put(s, "sure-gamble", `d-${i}`, "runner:stack");
-    s.runner.deck = ["d-0", "d-1", "d-2"];
+    setZone(s, "runner:stack", ["d-0", "d-1", "d-2"]);
     runKind(s, "hv-1", "draw_then_discard_down_to_hand_size", {
       drawAmount: 3,
     });
@@ -2976,7 +3006,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "bulwark", "bw-1", "server:hq:ice");
     put(s, "crypsis", "ai-1", "runner:installed");
-    s.runner.installed = ["ai-1"];
+    setZone(s, "runner:installed", ["ai-1"]);
     s.corp.credits = 3;
     runKind(s, "bw-1", "gain_credits_if_runner_has_installed_subtype", {
       subtype: "ai",
@@ -3007,7 +3037,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "kala-ghoda-real-tv", "kg-1", "runner:installed");
     put(s, "sure-gamble", "top-1", "runner:stack");
-    s.runner.deck = ["top-1"];
+    setZone(s, "runner:stack", ["top-1"]);
     const logsBefore = s.log.length;
     runKind(s, "kg-1", "look_at_top_of_stack");
     expect(s.runner.deck).toEqual(["top-1"]);
@@ -3019,7 +3049,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "ashen-epilogue", "ae-1", "runner:play-area");
     for (let i = 0; i < 7; i++)
       put(s, "sure-gamble", `stk-${i}`, "runner:stack");
-    s.runner.deck = [
+    setZone(s, "runner:stack", [
       "stk-0",
       "stk-1",
       "stk-2",
@@ -3027,10 +3057,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       "stk-4",
       "stk-5",
       "stk-6",
-    ];
+    ]);
     runKind(s, "ae-1", "rfg_top_of_stack", { amount: 5 });
     expect(s.runner.deck).toEqual(["stk-5", "stk-6"]);
-    expect(s.removedFromGame).toHaveLength(5);
+    expect(s.removedFromGame).toEqual(
+      expect.arrayContaining(["stk-0", "stk-1", "stk-2", "stk-3", "stk-4"]),
+    );
+    expect(s.cards["stk-0"]!.zone).toBe("removed-from-game");
   });
 
   it("Lockdown: the Runner cannot draw for the remainder of the turn", () => {
@@ -3069,7 +3102,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "aesops-pawnshop", "ap-1", "runner:installed");
     put(s, "corroder", "inst-1", "runner:installed");
     put(s, "corroder", "inst-2", "runner:installed");
-    s.runner.installed = ["ap-1", "inst-1", "inst-2"];
+    setZone(s, "runner:installed", ["ap-1", "inst-1", "inst-2"]);
     s.runner.credits = 0;
     runKind(s, "ap-1", "trash_aesop_for_credits", { amount: 3 });
     const after = applyAction(s, {
@@ -3096,8 +3129,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     ice.rezzed = true;
     s.servers["rd"].ice = ["ns-2"];
     put(s, "hedge-fund", "arch-1", "corp:archives");
-    s.corp.discardPile = ["arch-1"];
-    s.corp.hand = [];
+    setZone(s, "corp:archives", ["arch-1"]);
+    setZone(s, "corp:hq", []);
     runKind(s, "ns-1", "cotc_next_sapphire_archives_to_hq");
     const after = applyAction(s, {
       type: "choose_option",
@@ -3111,8 +3144,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "hatchet-job", "hj-1", "corp:play-area");
     put(s, "corroder", "inst-1", "runner:installed");
-    s.runner.installed = ["inst-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:installed", ["inst-1"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "hj-1", "add_installed_non_virtual_runner_to_grip");
     const after = applyAction(s, {
       type: "choose_option",
@@ -3132,8 +3165,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     );
     put(s, "sure-gamble", "sa-1", "runner:set-aside");
     put(s, "sure-gamble", "sa-2", "runner:set-aside");
-    s.runner.setAside = ["sa-1", "sa-2"];
-    s.runner.hand = [];
+    setZone(s, "runner:grip", []);
+    setZone(s, "runner:set-aside", ["sa-1", "sa-2"]);
     runKind(s, "ayla-1", "ayla_set_aside_to_grip");
     const after = applyAction(s, {
       type: "choose_option",
@@ -3368,8 +3401,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "museum-of-history", "moh-1", "server:remote-1:root");
     put(s, "hedge-fund", "arch-1", "corp:archives");
-    s.corp.discardPile = ["arch-1"];
-    s.corp.deck = [];
+    setZone(s, "corp:archives", ["arch-1"]);
+    setZone(s, "corp:rd", []);
     runKind(s, "moh-1", "shuffle_one_archives_into_rd");
     expect(s.corp.discardPile).toEqual([]);
     expect(s.corp.deck).toEqual(["arch-1"]);
@@ -3379,9 +3412,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "bring-them-home", "bth-1", "corp:play-area");
     for (let i = 0; i < 3; i++) put(s, "sure-gamble", `g-${i}`, "runner:grip");
-    s.runner.hand = ["g-0", "g-1", "g-2"];
+    setZone(s, "runner:grip", ["g-0", "g-1", "g-2"]);
     put(s, "sure-gamble", "stk-1", "runner:stack");
-    s.runner.deck = ["stk-1"];
+    setZone(s, "runner:stack", ["stk-1"]);
     runKind(s, "bth-1", "add_random_grip_to_stack_top", { count: 2 });
     expect(s.runner.hand).toHaveLength(1);
     expect(s.runner.deck).toHaveLength(3);
@@ -3398,10 +3431,17 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "bring-them-home", "bth-1", "corp:play-area");
     put(s, "sure-gamble", "g-0", "runner:grip");
     put(s, "diesel", "g-1", "runner:grip");
-    s.runner.hand = ["g-0", "g-1"];
+    setZone(s, "runner:grip", ["g-0", "g-1"]);
     for (let i = 0; i < 6; i++)
       put(s, "sure-gamble", `stk-${i}`, "runner:stack");
-    s.runner.deck = ["stk-0", "stk-1", "stk-2", "stk-3", "stk-4", "stk-5"];
+    setZone(s, "runner:stack", [
+      "stk-0",
+      "stk-1",
+      "stk-2",
+      "stk-3",
+      "stk-4",
+      "stk-5",
+    ]);
     runKind(s, "bth-1", "shuffle_random_grip_into_stack", { count: 1 });
     expect(s.runner.hand).toHaveLength(1);
     expect(s.runner.deck).toHaveLength(7);
@@ -3419,9 +3459,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       put(s, "daniela-jorge-inacio", "dan-1", "server:hq:root");
       for (let i = 0; i < 4; i++)
         put(s, "sure-gamble", `g-${i}`, "runner:grip");
-      s.runner.hand = ["g-0", "g-1", "g-2", "g-3"];
+      setZone(s, "runner:grip", ["g-0", "g-1", "g-2", "g-3"]);
       put(s, "sure-gamble", "stk-1", "runner:stack");
-      s.runner.deck = ["stk-1"];
+      setZone(s, "runner:stack", ["stk-1"]);
       runKind(s, "dan-1", "add_random_grip_to_stack_bottom", { count: 2 });
       expect(s.runner.hand).toHaveLength(2);
       expect(s.runner.deck[0]).toBe("stk-1");
@@ -3477,8 +3517,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "uninstall", "un-1", "runner:play-area");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["prog-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:installed", ["prog-1"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "un-1", "uninstall_program_or_hardware_to_grip");
     const after = applyAction(s, {
       type: "choose_option",
@@ -3492,7 +3532,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     const src = put(s, "jackpot", "jk-1", "runner:installed");
     src.hostedCredits = 3;
-    s.runner.installed = ["jk-1"];
+    setZone(s, "runner:installed", ["jk-1"]);
     s.runner.credits = 0;
     runKind(s, "jk-1", "win_jackpot_take_credits");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
@@ -3543,7 +3583,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "klevetnik", "kl-1", "server:hq:ice");
     put(s, "aesops-pawnshop", "res-1", "runner:installed");
     put(s, "daily-casts", "res-2", "runner:installed");
-    s.runner.installed = ["res-1", "res-2"];
+    setZone(s, "runner:installed", ["res-1", "res-2"]);
     runKind(s, "kl-1", "blank_installed_resource_until_corp_turn_end");
     const after = applyAction(s, {
       type: "choose_option",
@@ -3573,8 +3613,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     ice.rezzed = true;
     s.servers["rd"].ice = ["ns-2"];
     put(s, "hedge-fund", "hq-1", "corp:hq");
-    s.corp.hand = ["hq-1"];
-    s.corp.deck = [];
+    setZone(s, "corp:hq", ["hq-1"]);
+    setZone(s, "corp:rd", []);
     runKind(s, "ns-1", "cotc_next_sapphire_hq_to_rd");
     const after = applyAction(s, {
       type: "choose_option",
@@ -3658,7 +3698,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "replanting", "rp-1", "corp:play-area");
     put(s, "ice-wall", "iw-1", "corp:hq");
     put(s, "adonis-campaign", "as-1", "corp:hq");
-    s.corp.hand = ["iw-1", "as-1"];
+    setZone(s, "corp:hq", ["iw-1", "as-1"]);
     runKind(s, "rp-1", "install_2_from_hq_ignore_costs");
     let after = choose(s, "choose-card:iw-1");
     after = choose(after, "install-dest:hq");
@@ -3703,7 +3743,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       attackedServerId: "hq",
       encounter: { iceId: "iw-1" },
     } as unknown as GameState["run"];
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     runKind(s, "an-1", "add_fully_broken_barrier_to_hq");
     expect(s.corp.hand).toContain("iw-1");
     expect(s.servers["hq"].ice).toEqual([]);
@@ -3715,8 +3755,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "inst-1", "runner:installed");
     put(s, "corroder", "inst-2", "runner:installed");
     put(s, "corroder", "inst-3", "runner:installed");
-    s.runner.installed = ["inst-1", "inst-2", "inst-3"];
-    s.runner.deck = [];
+    setZone(s, "runner:installed", ["inst-1", "inst-2", "inst-3"]);
+    setZone(s, "runner:stack", []);
     runKind(s, "jua-1", "choose_jua_two_bounce_one");
     let after = applyAction(s, {
       type: "choose_option",
@@ -3738,7 +3778,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "glenn-station", "gs-1", "server:hq:root");
     s.servers["hq"]!.root = ["gs-1"];
     put(s, "hedge-fund", "hq-1", "corp:hq");
-    s.corp.hand = ["hq-1"];
+    setZone(s, "corp:hq", ["hq-1"]);
     runKind(s, "gs-1", "glenn_host_from_hq");
     const after = applyAction(s, {
       type: "choose_option",
@@ -3753,7 +3793,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     const src = put(s, "matryoshka", "mat-1", "runner:installed");
     put(s, "matryoshka", "mat-2", "runner:grip");
-    s.runner.hand = ["mat-2"];
+    setZone(s, "runner:grip", ["mat-2"]);
     runKind(s, "mat-1", "host_copy_from_grip", { title: "Matryoshka" });
     expect(s.runner.hand).toEqual([]);
     expect(src.hostedCardIds).toContain("mat-2");
@@ -3779,7 +3819,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       root: ["ag-1"],
     };
     put(s, "hostile-takeover", "sc-1", "corp:score");
-    s.corp.scoreArea = ["sc-1"]; // scored points must not count
+    setZone(s, "corp:score", ["sc-1"]); // scored points must not count
     runKind(s, "sso-1", "advance_sso_ice");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids).toEqual(["sso:iw-1"]);
@@ -3800,7 +3840,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "hedge-fund", "hq-2", "corp:hq");
     put(s, "hedge-fund", "hq-3", "corp:hq");
-    s.corp.hand = ["hq-1", "hq-2", "hq-3"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2", "hq-3"]);
     runKind(s, "syn-1", "corp_draw_syn_attack_discard_2_or_4");
     let after = applyAction(s, { type: "choose_option", optionId: "discard2" });
     if (!after.ok) throw new Error(after.error);
@@ -3826,7 +3866,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.servers["hq"]!.root = ["gs-1"];
     put(s, "hedge-fund", "hq-1", "hosted:gs-1");
     hostCard(s, "hq-1", "gs-1");
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     runKind(s, "gs-1", "glenn_retrieve_to_hq");
     const after = applyAction(s, {
       type: "choose_option",
@@ -3841,8 +3881,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "license-acquisition", "la-1", "corp:score");
     put(s, "adonis-campaign", "as-1", "corp:hq");
     put(s, "marked-accounts", "as-2", "corp:archives");
-    s.corp.hand = ["as-1"];
-    s.corp.discardPile = ["as-2"];
+    setZone(s, "corp:hq", ["as-1"]);
+    setZone(s, "corp:archives", ["as-2"]);
     runKind(s, "la-1", "install_and_rez_asset_or_upgrade_free");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     // "You may": the Corp can pick either card or none.
@@ -3884,7 +3924,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       root: ["nc-1"],
     };
     put(s, "adonis-campaign", "as-1", "corp:hq");
-    s.corp.hand = ["as-1"];
+    setZone(s, "corp:hq", ["as-1"]);
     runKind(s, "nc-1", "install_from_hq_new_remote");
     // A new remote is the one place, still asked (CR 10.2.2a).
     const picked = applyAction(s, {
@@ -3907,8 +3947,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "bran-1-0", "bran-1", "server:hq:ice");
     s.servers["hq"].ice = ["bran-1"];
     put(s, "ice-wall", "iw-a", "corp:archives");
-    s.corp.discardPile = ["iw-a"];
-    s.corp.hand = [];
+    setZone(s, "corp:archives", ["iw-a"]);
+    setZone(s, "corp:hq", []);
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
     runKind(s, "bran-1", "install_ice_inward_free");
     // "You may": the Corp picks the ice or none (CR 1.15.2).
@@ -3960,7 +4000,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const ice = put(s, "ice-wall", "iw-1", "server:hq:ice");
     ice.rezzed = true;
     s.servers["hq"].ice = ["iw-1"];
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     s.corp.credits = 0;
     runKind(s, "bs-1", "may_return_rezzed_to_hq_gain_rez_cost");
     const after = applyAction(s, {
@@ -3977,7 +4017,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "maya", "my-1", "runner:installed");
     put(s, "hedge-fund", "rd-1", "corp:rd");
     put(s, "hedge-fund", "rd-2", "corp:rd");
-    s.corp.deck = ["rd-1", "rd-2"];
+    setZone(s, "corp:rd", ["rd-1", "rd-2"]);
     s.run = {
       position: null,
       attackedServerId: "rd",
@@ -4024,7 +4064,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "subcontract", "sub-1", "corp:play-area");
     put(s, "hedge-fund", "hq-1", "corp:hq");
-    s.corp.hand = ["hq-1"];
+    setZone(s, "corp:hq", ["hq-1"]);
     runKind(s, "sub-1", "play_ops_from_hq", { max: 2 });
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids).toContain("subcontract-play:hq-1");
@@ -4035,7 +4075,15 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "power-shutdown", "ps-1", "corp:play-area");
     for (let i = 0; i < 7; i++) put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-    s.corp.deck = ["rd-0", "rd-1", "rd-2", "rd-3", "rd-4", "rd-5", "rd-6"];
+    setZone(s, "corp:rd", [
+      "rd-0",
+      "rd-1",
+      "rd-2",
+      "rd-3",
+      "rd-4",
+      "rd-5",
+      "rd-6",
+    ]);
     runKind(s, "ps-1", "power_shutdown");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids).toContain("trash-7"); // "any number" is not capped at 5
@@ -4054,7 +4102,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "daily-casts", "grip-1", "runner:grip");
     put(s, "sure-gamble", "grip-2", "runner:grip");
     put(s, "corroder", "grip-3", "runner:grip");
-    s.runner.hand = ["grip-1", "grip-2", "grip-3"];
+    setZone(s, "runner:grip", ["grip-1", "grip-2", "grip-3"]);
     s.turn.lastTraceExcess = 2;
     runKind(s, "iop-1", "invasion_of_privacy_success");
     let after = applyAction(s, {
@@ -4078,7 +4126,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "political-graffiti", "pg-1", "runner:play-area");
     put(s, "project-beale", "sc-1", "corp:score");
     put(s, "nisei-mk-ii", "sc-2", "corp:score");
-    s.corp.scoreArea = ["sc-1", "sc-2"];
+    setZone(s, "corp:score", ["sc-1", "sc-2"]);
     s.run = runState("archives", "success", { successful: true });
     runKind(s, "pg-1", "host_on_scored_agenda");
     const opt = s.pendingChoice?.options[0];
@@ -4222,7 +4270,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     b.virusCounters = 1;
     for (let i = 0; i < 3; i++)
       put(s, "sure-gamble", `stk-${i}`, "runner:stack");
-    s.runner.deck = ["stk-0", "stk-1", "stk-2"];
+    setZone(s, "runner:stack", ["stk-0", "stk-1", "stk-2"]);
     runKind(s, "ri-1", "cotc_reverse_infection_purge");
     expect(s.cards["v-1"]?.virusCounters).toBe(0);
     expect(s.cards["v-2"]?.virusCounters).toBe(0);
@@ -4233,7 +4281,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Wari: names a subtype, exposes ice, and bounces it to HQ if it matches", () => {
     const s = createInitialState();
     put(s, "wari", "wa-1", "runner:installed");
-    s.runner.installed = ["wa-1"];
+    setZone(s, "runner:installed", ["wa-1"]);
     put(s, "enigma", "en-1", "server:hq:ice");
     s.servers["hq"].ice = ["en-1"];
     runKind(s, "wa-1", "dtwn_wari");
@@ -4258,8 +4306,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     src.advancementCounters = 2;
     put(s, "hedge-fund", "arch-1", "corp:archives");
     put(s, "hedge-fund", "arch-2", "corp:archives");
-    s.corp.discardPile = ["arch-1", "arch-2"];
-    s.corp.hand = [];
+    setZone(s, "corp:archives", ["arch-1", "arch-2"]);
+    setZone(s, "corp:hq", []);
     runKind(s, "dc-1", "add_facedown_archives_to_hq_per_advancement");
     let after = applyAction(s, {
       type: "choose_option",
@@ -4307,7 +4355,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "malia-z0l0k4", "mz-1", "server:remote-1:root");
     put(s, "daily-casts", "res-1", "runner:installed");
-    s.runner.installed = ["res-1"];
+    setZone(s, "runner:installed", ["res-1"]);
     runKind(s, "mz-1", "choose_malia_resource");
     const after = applyAction(s, {
       type: "choose_option",
@@ -4339,7 +4387,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const bm = put(s, "bookmark", "bm-1", "runner:installed");
     put(s, "sure-gamble", "g-1", "runner:grip");
     put(s, "sure-gamble", "g-2", "runner:grip");
-    s.runner.hand = ["g-1", "g-2"];
+    setZone(s, "runner:grip", ["g-1", "g-2"]);
     runKind(s, "bm-1", "host_up_to_3_from_grip_facedown");
     let after = applyAction(s, {
       type: "choose_option",
@@ -4385,7 +4433,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "prog-1", "runner:stack");
     put(s, "sure-gamble", "stk-1", "runner:stack");
     put(s, "sure-gamble", "stk-2", "runner:stack");
-    s.runner.deck = ["prog-1", "stk-1", "stk-2"];
+    setZone(s, "runner:stack", ["prog-1", "stk-1", "stk-2"]);
     s.runner.credits = 0;
     runKind(s, "fc-1", "look_top_install", { n: 10, discount: 5 });
     const after = applyAction(s, {
@@ -4404,7 +4452,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "nuvem-sa-law-of-the-land", "nv-1", identityZone(s, "corp"));
     put(s, "hedge-fund", "rd-1", "corp:rd");
     put(s, "hedge-fund", "rd-2", "corp:rd");
-    s.corp.deck = ["rd-1", "rd-2"];
+    setZone(s, "corp:rd", ["rd-1", "rd-2"]);
     runKind(s, "nv-1", "look_top_rd_may_trash");
     const opt = s.pendingChoice?.options.find((o) => o.id !== "leave-top");
     if (!opt) throw new Error("expected a trash option");
@@ -4420,7 +4468,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "imp", "hst-1", "hosted:ap-1");
     src.hostedCardIds = ["hst-1"];
     s.cards["hst-1"]!.hostId = "ap-1";
-    s.runner.hand = [];
+    setZone(s, "runner:grip", []);
     runKind(s, "ap-1", "may_add_hosted_card_to_grip");
     const after = applyAction(s, {
       type: "choose_option",
@@ -4466,7 +4514,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const src = put(s, "friday-chip", "fch-1", "runner:installed");
     src.virusCounters = 2;
     put(s, "crypsis", "vir-1", "runner:installed");
-    s.runner.installed = ["fch-1", "vir-1"];
+    setZone(s, "runner:installed", ["fch-1", "vir-1"]);
     runKind(s, "fch-1", "move_friday_chip_virus");
     const after = applyAction(s, {
       type: "choose_option",
@@ -4483,7 +4531,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "g-1", "runner:grip");
     put(s, "corroder", "g-2", "runner:grip");
     put(s, "sure-gamble", "g-3", "runner:grip");
-    s.runner.hand = ["g-1", "g-2", "g-3"];
+    setZone(s, "runner:grip", ["g-1", "g-2", "g-3"]);
     runKind(s, "is-1", "name_type_trash_from_grip");
     let after = applyAction(s, {
       type: "choose_option",
@@ -4507,7 +4555,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "net-ready-eyes", "nre-1", "runner:installed");
     put(s, "corroder", "br-1", "runner:installed");
     put(s, "gordian-blade", "br-2", "runner:installed");
-    s.runner.installed = ["nre-1", "br-1", "br-2"];
+    setZone(s, "runner:installed", ["nre-1", "br-1", "br-2"]);
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
     runKind(s, "nre-1", "net_ready_eyes_choose_icebreaker_strength", {
       amount: 1,
@@ -4598,7 +4646,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "takobi", "tk-1", "runner:installed");
     put(s, "corroder", "br-1", "runner:installed");
-    s.runner.installed = ["tk-1", "br-1"];
+    setZone(s, "runner:installed", ["tk-1", "br-1"]);
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
     runKind(s, "tk-1", "pump_takobi_breaker", { amount: 3 });
     const after = applyAction(s, {
@@ -4617,9 +4665,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
 
   it("Mandatory Seed Replacement: swaps ice between servers, and each server keeps its number of ice (CR 8.3.1, 8.3.2, 6.2.2f)", () => {
     const s = createInitialState();
-    s.cards["runner-program-1"]!.rezzed = false;
     put(s, "mandatory-seed-replacement", "msr-1", "corp:score");
-    s.corp.scoreArea = ["msr-1"];
+    setZone(s, "corp:score", ["msr-1"]);
     coversKind("rearrange_ice");
     put(s, "ice-wall", "iw-a", "server:hq:ice");
     put(s, "enigma", "en-1", "server:rd:ice");
@@ -4648,7 +4695,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "pad-campaign", "pad-1", "server:rd:root");
     s.servers["rd"]!.root = ["pad-1"];
     put(s, "priority-requisition", "pr-1", "corp:rd");
-    s.corp.deck = ["pr-1"];
+    setZone(s, "corp:rd", ["pr-1"]);
     s.corp.credits = 5;
     s.run = {
       attackedServerId: "hq",
@@ -4714,7 +4761,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Sage: breaks 1 code gate subroutine; refuses a sentry", () => {
     const s = createInitialState();
     put(s, "sage", "sage-1", "runner:installed");
-    s.runner.installed = ["sage-1"];
+    setZone(s, "runner:installed", ["sage-1"]);
     const ice = put(s, "enigma", "en-1", "server:hq:ice");
     ice.subroutines = [{ text: "A" }, { text: "B" }] as never;
     s.run = {
@@ -4744,7 +4791,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Adept: breaks 1 sentry subroutine", () => {
     const s = createInitialState();
     put(s, "adept", "ad-1", "runner:installed");
-    s.runner.installed = ["ad-1"];
+    setZone(s, "runner:installed", ["ad-1"]);
     const raven = put(s, "data-raven", "dr-1", "server:hq:ice");
     raven.subroutines = [{ text: "A" }] as never;
     s.run = {
@@ -4759,7 +4806,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Savant: breaks 2 code gate subroutines on a code gate", () => {
     const s = createInitialState();
     put(s, "savant", "sv-1", "runner:installed");
-    s.runner.installed = ["sv-1"];
+    setZone(s, "runner:installed", ["sv-1"]);
     const ice = put(s, "enigma", "en-1", "server:hq:ice");
     ice.subroutines = [{ text: "A" }, { text: "B" }] as never;
     s.run = {
@@ -4775,7 +4822,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "endless-hunger", "eh-1", "runner:installed");
     put(s, "daily-casts", "dc-1", "runner:installed");
-    s.runner.installed = ["eh-1", "dc-1"];
+    setZone(s, "runner:installed", ["eh-1", "dc-1"]);
     const ice = put(s, "ice-wall", "iw-1", "server:hq:ice");
     ice.subroutines = [{ text: "End the run." }] as never;
     s.run = {
@@ -4822,10 +4869,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Oracle May: draw and gain 2 on a type match; trash on a miss", () => {
     const s = createInitialState();
     put(s, "oracle-may", "om-1", "runner:installed");
-    s.runner.installed = ["om-1"];
+    setZone(s, "runner:installed", ["om-1"]);
     put(s, "corroder", "prog-1", "runner:stack");
-    s.runner.deck = ["prog-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["prog-1"]);
+    setZone(s, "runner:grip", []);
     s.runner.credits = 3;
     runKind(s, "om-1", "choose_card_type_reveal_stack_top");
     const after = applyAction(s, {
@@ -4839,8 +4886,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s2 = createInitialState();
     put(s2, "oracle-may", "om-1", "runner:installed");
     put(s2, "corroder", "prog-1", "runner:stack");
-    s2.runner.deck = ["prog-1"];
-    s2.runner.hand = [];
+    setZone(s2, "runner:stack", ["prog-1"]);
+    setZone(s2, "runner:grip", []);
     runKind(s2, "om-1", "choose_card_type_reveal_stack_top");
     const after2 = applyAction(s2, {
       type: "choose_option",
@@ -4883,7 +4930,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "white-hat", "wh-1", "runner:play-area");
     put(s, "hedge-fund", "hf-1", "corp:hq");
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     // Link 99 with 0/0 bids makes the trace fail (printed: reveal HQ).
     s.runner.link = 99;
     runKind(s, "wh-1", "cotc_white_hat");
@@ -4960,7 +5007,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hafrun", "haf-1", "server:hq:ice");
     put(s, "corroder", "prog-1", "runner:installed");
     put(s, "daily-casts", "dc-1", "runner:installed");
-    s.runner.installed = ["prog-1", "dc-1"];
+    setZone(s, "runner:installed", ["prog-1", "dc-1"]);
     runKind(s, "haf-1", "forbid_installed_runner_break_for_run");
     expect(s.pendingChoice?.chooser).toBe("corp");
     const after = applyAction(s, {
@@ -4994,7 +5041,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "mca-informant", "mca-1", "corp:play-area");
     put(s, "fall-guy", "fg-1", "runner:installed");
-    s.runner.installed = ["fg-1"];
+    setZone(s, "runner:installed", ["fg-1"]);
     runKind(s, "mca-1", "host_on_connection");
     expect(s.pendingChoice?.chooser).toBe("corp");
     const after = applyAction(s, {
@@ -5010,8 +5057,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "scavenge", "sc-1", "runner:play-area");
     put(s, "corroder", "prog-1", "runner:grip");
-    s.runner.hand = ["prog-1"];
-    s.runner.installed = [];
+    setZone(s, "runner:grip", ["prog-1"]);
+    setZone(s, "runner:installed", []);
     s.runner.credits = 5;
     s.turn.lastTrashedOwnProgramInstallCost = 2;
     runKind(s, "sc-1", "install_scavenge_program");
@@ -5047,7 +5094,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "rolodex", "rx-1", "runner:installed");
     for (let i = 0; i < 5; i++)
       put(s, "sure-gamble", `sg-${i}`, "runner:stack");
-    s.runner.deck = ["sg-0", "sg-1", "sg-2", "sg-3", "sg-4"];
+    setZone(s, "runner:stack", ["sg-0", "sg-1", "sg-2", "sg-3", "sg-4"]);
     runKind(s, "rx-1", "look_top_n_stack_arrange", { n: 5 });
     expect(s.turn.ohStackLookedCards).toHaveLength(5);
     expect(s.pendingChoice).toBeTruthy();
@@ -5057,10 +5104,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "spy-camera", "cam-1", "runner:installed");
     put(s, "spy-camera", "cam-2", "runner:installed");
-    s.runner.installed = ["cam-1", "cam-2"];
+    setZone(s, "runner:installed", ["cam-1", "cam-2"]);
     for (let i = 0; i < 4; i++)
       put(s, "sure-gamble", `sg-${i}`, "runner:stack");
-    s.runner.deck = ["sg-0", "sg-1", "sg-2", "sg-3"];
+    setZone(s, "runner:stack", ["sg-0", "sg-1", "sg-2", "sg-3"]);
     runKind(s, "cam-1", "look_top_x_stack_arrange");
     expect(s.turn.ohStackLookedCards).toHaveLength(2);
   });
@@ -5102,8 +5149,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hf-a", "corp:hq");
     put(s, "hedge-fund", "hf-b", "corp:hq");
     put(s, "pad-campaign", "pad-1", "corp:hq");
-    s.corp.hand = ["hf-a", "hf-b", "pad-1"];
-    s.corp.deck = [];
+    setZone(s, "corp:hq", ["hf-a", "hf-b", "pad-1"]);
+    setZone(s, "corp:rd", []);
     s.run = {
       attackedServerId: "hq",
       position: null,
@@ -5167,7 +5214,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Matryoshka: spends credits and turns a hosted copy facedown to break X", () => {
     const s = createInitialState();
     const mat = put(s, "matryoshka", "mat-1", "runner:installed");
-    s.runner.installed = ["mat-1"];
+    setZone(s, "runner:installed", ["mat-1"]);
     const hosted = put(s, "matryoshka", "mat-host", "hosted:mat-1");
     hosted.faceup = true;
     hostCard(s, "mat-host", mat.id);
@@ -5199,7 +5246,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Bishop: hosts on ice that is not already hosting a Caïssa", () => {
     const s = createInitialState();
     put(s, "bishop", "bish-1", "runner:installed");
-    s.runner.installed = ["bish-1"];
+    setZone(s, "runner:installed", ["bish-1"]);
     put(s, "ice-wall", "iw-1", "server:remote-1:ice");
     put(s, "enigma", "en-1", "server:remote-2:ice");
     s.servers["remote-1"] = {
@@ -5231,7 +5278,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Pawn: hosts on the outermost ice protecting a central server", () => {
     const s = createInitialState();
     put(s, "pawn", "pawn-1", "runner:installed");
-    s.runner.installed = ["pawn-1"];
+    setZone(s, "runner:installed", ["pawn-1"]);
     put(s, "ice-wall", "iw-out", "server:hq:ice");
     put(s, "enigma", "en-in", "server:hq:ice");
     // Index 0 = outermost (CR 6.2 / 4.6.9).
@@ -5257,7 +5304,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "injection-attack", "inj-1", "runner:play-area");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["prog-1"];
+    setZone(s, "runner:installed", ["prog-1"]);
     runKind(s, "inj-1", "choose_breaker_run", { strengthBonus: 2 });
     expect(s.pendingChoice?.chooser).toBe("runner");
     const after = applyAction(s, {
@@ -5323,7 +5370,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("The Turning Wheel: chooses HQ or R&D for +1 access this run", () => {
     const s = createInitialState();
     put(s, "the-turning-wheel", "tw-1", "runner:installed");
-    s.runner.installed = ["tw-1"];
+    setZone(s, "runner:installed", ["tw-1"]);
     s.run = {
       attackedServerId: "hq",
       position: null,
@@ -5341,7 +5388,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Copycat: trashes itself and continues the run from another rezzed copy", () => {
     const s = createInitialState();
     put(s, "copycat", "cc-1", "runner:installed");
-    s.runner.installed = ["cc-1"];
+    setZone(s, "runner:installed", ["cc-1"]);
     const a = put(s, "ice-wall", "iw-a", "server:hq:ice");
     a.rezzed = true;
     const b = put(s, "ice-wall", "iw-b", "server:rd:ice");
@@ -5389,7 +5436,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     for (let i = 0; i < 5; i++) {
       put(s, "hedge-fund", `hf-${i}`, "corp:rd");
     }
-    s.corp.deck = ["hf-0", "hf-1", "hf-2", "hf-3", "hf-4"];
+    setZone(s, "corp:rd", ["hf-0", "hf-1", "hf-2", "hf-3", "hf-4"]);
     runKind(s, "an-1", "cotc_anansi_arrange_rd", { amount: 5 });
     expect(s.turn.rdLookedCards).toHaveLength(5);
     expect(s.pendingChoice?.chooser).toBe("corp");
@@ -5402,7 +5449,15 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     for (let i = 0; i < 7; i++) {
       put(s, "hedge-fund", `hf-${i}`, "corp:rd");
     }
-    s.corp.deck = ["hf-0", "hf-1", "hf-2", "hf-3", "hf-4", "hf-5", "hf-6"];
+    setZone(s, "corp:rd", [
+      "hf-0",
+      "hf-1",
+      "hf-2",
+      "hf-3",
+      "hf-4",
+      "hf-5",
+      "hf-6",
+    ]);
     runKind(s, "bp-1", "dtwn_bacterial_programming");
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.options.map((o) => o.id)).toContain("begin");
@@ -5417,7 +5472,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "emergent-creativity", "ec-1", "runner:play-area");
     put(s, "corroder", "prog-1", "runner:grip");
-    s.runner.hand = ["prog-1"];
+    setZone(s, "runner:grip", ["prog-1"]);
     runKind(s, "ec-1", "dtwn_emergent_creativity");
     expect(s.pendingChoice?.chooser).toBe("runner");
     expect(s.pendingChoice?.options.map((o) => o.id)).toContain("begin");
@@ -5427,7 +5482,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "threat-assessment", "ta-1", "corp:play-area");
     put(s, "daily-casts", "dc-1", "runner:installed");
-    s.runner.installed = ["dc-1"];
+    setZone(s, "runner:installed", ["dc-1"]);
     runKind(s, "ta-1", "dtwn_threat_assessment");
     let after = applyAction(s, {
       type: "choose_option",
@@ -5473,7 +5528,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "another-day-another-paycheck", "adap-1", "runner:play-area");
     put(s, "nisei-mk-ii", "nisei-1", "runner:score");
-    s.runner.scoreArea = ["nisei-1"];
+    setZone(s, "runner:score", ["nisei-1"]);
     s.cards["nisei-1"]!.agendaPoints = 2;
     s.runner.credits = 3;
     s.runner.link = 99; // force Trace failure at 0/0 bids
@@ -5505,7 +5560,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.servers["archives"]!.ice = ["en-1"];
     const a = put(s, "corroder", "prog-a", "runner:installed");
     const b = put(s, "datasucker", "prog-b", "runner:installed");
-    s.runner.installed = ["prog-a", "prog-b"];
+    setZone(s, "runner:installed", ["prog-a", "prog-b"]);
     hostCard(s, a.id, "iw-1", { installed: true });
     hostCard(s, b.id, "en-1", { installed: true });
     runKind(s, "mag-1", "host_ice_program_on_self");
@@ -5531,7 +5586,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     if (!(trojan.subtypes ?? []).includes("trojan")) {
       trojan.subtypes = [...(trojan.subtypes ?? []), "trojan"];
     }
-    s.runner.installed = ["imp-1"];
+    setZone(s, "runner:installed", ["imp-1"]);
     s.run = {
       attackedServerId: "hq",
       position: null,
@@ -5549,9 +5604,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("London Library: hosts a non-virus program from the grip ignoring cost", () => {
     const s = createInitialState();
     put(s, "london-library", "ll-1", "runner:installed");
-    s.runner.installed = ["ll-1"];
+    setZone(s, "runner:installed", ["ll-1"]);
     put(s, "corroder", "prog-1", "runner:grip");
-    s.runner.hand = ["prog-1"];
+    setZone(s, "runner:grip", ["prog-1"]);
     runKind(s, "ll-1", "host_non_virus_program_ignore_cost");
     const after = applyAction(s, {
       type: "choose_option",
@@ -5589,7 +5644,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "on-the-lam", "otl-1", "runner:play-area");
     put(s, "daily-casts", "dc-1", "runner:installed");
-    s.runner.installed = ["dc-1"];
+    setZone(s, "runner:installed", ["dc-1"]);
     runKind(s, "otl-1", "host_on_installed_resource_as_condition");
     const after = applyAction(s, {
       type: "choose_option",
@@ -5635,7 +5690,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hf-a", "corp:hq");
     put(s, "hedge-fund", "hf-b", "corp:hq");
     put(s, "pad-campaign", "pad-1", "corp:hq");
-    s.corp.hand = ["hf-a", "hf-b", "pad-1"];
+    setZone(s, "corp:hq", ["hf-a", "hf-b", "pad-1"]);
     s.run = runState("hq", "success", { successful: true });
     s.timingKey = "run.closePriorityWindows";
     runKind(s, "is-1", "information_sifting_corp_split_hq");
@@ -5684,7 +5739,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "restore", "res-1", "corp:play-area");
     put(s, "pad-campaign", "pad-1", "corp:archives");
     put(s, "pad-campaign", "pad-2", "corp:archives");
-    s.corp.discardPile = ["pad-1", "pad-2"];
+    setZone(s, "corp:archives", ["pad-1", "pad-2"]);
     s.corp.credits = 20;
     runKind(
       s,
@@ -5707,7 +5762,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "successful-field-test", "sft-1", "corp:score");
     put(s, "pad-campaign", "pad-1", "corp:hq");
-    s.corp.hand = ["pad-1"];
+    setZone(s, "corp:hq", ["pad-1"]);
     runKind(s, "sft-1", "install_any_number_from_hq_ignore_costs");
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -5734,7 +5789,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     };
     s.turn.installedThisTurn = ["pad-1"];
     put(s, "ice-wall", "iw-1", "corp:hq");
-    s.corp.hand = ["iw-1"];
+    setZone(s, "corp:hq", ["iw-1"]);
     runKind(s, "asa-1", "install_asa_non_agenda_same_server");
     // The Corp already chose to (the ability's "may"). One card in HQ is
     // still asked (CR 10.2.2a); then one place is left, asked too.
@@ -5757,7 +5812,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       root: ["wp-1"],
     };
     put(s, "pad-campaign", "pad-1", "corp:hq");
-    s.corp.hand = ["pad-1"];
+    setZone(s, "corp:hq", ["pad-1"]);
     s.corp.credits = 10;
     runKind(s, "wp-1", "install_asset_from_hq_rez_discount", { discount: 2 });
     const after = applyAction(s, {
@@ -5773,7 +5828,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "compile", "comp-1", "runner:play-area");
     put(s, "corroder", "prog-1", "runner:stack");
-    s.runner.deck = ["prog-1"];
+    setZone(s, "runner:stack", ["prog-1"]);
     runKind(s, "comp-1", "install_compile_program");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining(["stack", "heap"]),
@@ -5783,7 +5838,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Customized Secretary: installs a hosted program paying costs", () => {
     const s = createInitialState();
     const sec = put(s, "customized-secretary", "cs-1", "runner:installed");
-    s.runner.installed = ["cs-1"];
+    setZone(s, "runner:installed", ["cs-1"]);
     const hosted = put(s, "corroder", "prog-1", "hosted:cs-1");
     sec.hostedCardIds = ["prog-1"];
     hosted.hostId = "cs-1";
@@ -5815,10 +5870,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     );
     s.runner.identityId = "hk-1";
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["prog-1"];
+    setZone(s, "runner:installed", ["prog-1"]);
     s.turn.installedThisTurn = ["prog-1"];
     put(s, "datasucker", "prog-2", "runner:grip");
-    s.runner.hand = ["prog-2"];
+    setZone(s, "runner:grip", ["prog-2"]);
     s.runner.credits = 10;
     runKind(s, "hk-1", "install_hayley_same_type_from_grip");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
@@ -5830,7 +5885,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "priority-construction", "pc-1", "corp:play-area");
     put(s, "ice-wall", "iw-1", "corp:hq");
-    s.corp.hand = ["iw-1"];
+    setZone(s, "corp:hq", ["iw-1"]);
     newRemote(s, "remote-1");
     runKind(
       s,
@@ -5856,7 +5911,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "mti-mwekundu-life-improved", "mti-1", identityZone(s, "corp"));
     s.corp.identityId = "mti-1";
     put(s, "ice-wall", "iw-1", "corp:hq");
-    s.corp.hand = ["iw-1"];
+    setZone(s, "corp:hq", ["iw-1"]);
     put(s, "enigma", "en-1", "server:hq:ice");
     s.servers["hq"]!.ice = ["en-1"];
     s.run = {
@@ -5878,7 +5933,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("The Supplier: may install a hosted card at turn begin (−2¢)", () => {
     const s = createInitialState();
     const supplier = put(s, "the-supplier", "sup-1", "runner:installed");
-    s.runner.installed = ["sup-1"];
+    setZone(s, "runner:installed", ["sup-1"]);
     const hosted = put(s, "daily-casts", "dc-1", "hosted:sup-1");
     supplier.hostedCardIds = ["dc-1"];
     hosted.hostId = "sup-1";
@@ -5893,7 +5948,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "friends-in-high-places", "fihp-1", "corp:play-area");
     put(s, "pad-campaign", "pad-1", "corp:archives");
-    s.corp.discardPile = ["pad-1"];
+    setZone(s, "corp:archives", ["pad-1"]);
     s.corp.credits = 20;
     runKind(s, "fihp-1", "install_up_to_n_from_archives_paying", { max: 2 });
     expect(s.pendingChoice?.chooser).toBe("corp");
@@ -5927,7 +5982,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "sadaka", "sad-1", "server:hq:ice");
     for (let i = 0; i < 3; i++) put(s, "hedge-fund", `hf-${i}`, "corp:rd");
-    s.corp.deck = ["hf-0", "hf-1", "hf-2"];
+    setZone(s, "corp:rd", ["hf-0", "hf-1", "hf-2"]);
     runKind(s, "sad-1", "look_sadaka_top_3");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining(["arrange", "shuffle"]),
@@ -5947,7 +6002,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "psychokinesis", "pk-1", "corp:play-area");
     put(s, "pad-campaign", "pad-1", "corp:rd");
     for (let i = 0; i < 4; i++) put(s, "hedge-fund", `hf-${i}`, "corp:rd");
-    s.corp.deck = ["pad-1", "hf-0", "hf-1", "hf-2", "hf-3"];
+    setZone(s, "corp:rd", ["pad-1", "hf-0", "hf-1", "hf-2", "hf-3"]);
     runKind(s, "pk-1", "look_top5_may_install_remote");
     expect(s.turn.rdLookedCards).toHaveLength(5);
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
@@ -5960,8 +6015,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "express-delivery", "ed-1", "runner:play-area");
     for (let i = 0; i < 4; i++)
       put(s, "sure-gamble", `sg-${i}`, "runner:stack");
-    s.runner.deck = ["sg-0", "sg-1", "sg-2", "sg-3"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["sg-0", "sg-1", "sg-2", "sg-3"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "ed-1", "look_top_n_stack_add_one_to_grip_shuffle", { n: 4 });
     const after = applyAction(s, {
       type: "choose_option",
@@ -5978,7 +6033,14 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "making-an-entrance", "mae-1", "runner:play-area");
     for (let i = 0; i < 6; i++)
       put(s, "sure-gamble", `sg-${i}`, "runner:stack");
-    s.runner.deck = ["sg-0", "sg-1", "sg-2", "sg-3", "sg-4", "sg-5"];
+    setZone(s, "runner:stack", [
+      "sg-0",
+      "sg-1",
+      "sg-2",
+      "sg-3",
+      "sg-4",
+      "sg-5",
+    ]);
     runKind(s, "mae-1", "look_top_n_stack_trash_any_arrange_rest", { n: 6 });
     expect(s.turn.siStackLookedCards).toHaveLength(6);
     expect(s.pendingChoice).toBeTruthy();
@@ -5990,9 +6052,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.identityId = "mel-1";
     put(s, "hedge-fund", "hf-top", "corp:rd");
     put(s, "pad-campaign", "pad-1", "corp:archives");
-    s.corp.deck = ["hf-top"];
-    s.corp.discardPile = ["pad-1"];
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["hf-top"]);
+    setZone(s, "corp:archives", ["pad-1"]);
+    setZone(s, "corp:hq", []);
     runKind(s, "mel-1", "look_top_rd_may_trash_if_do_archives_to_hq");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining(["leave-top", "trash-top-archives"]),
@@ -6058,7 +6120,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const ice = put(s, "ice-wall", "iw-1", "corp:archives");
     ice.faceup = false;
     ice.subroutines = [{ text: "End the run." }] as never;
-    s.corp.discardPile = ["iw-1"];
+    setZone(s, "corp:archives", ["iw-1"]);
     runKind(s, "ng-1", "may_flip_archives_ice_resolve_subroutine");
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(
@@ -6069,7 +6131,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Crowdfunding: may install from heap after enough successful runs", () => {
     const s = createInitialState();
     put(s, "crowdfunding", "cf-1", "runner:heap");
-    s.runner.discardPile = ["cf-1"];
+    setZone(s, "runner:heap", ["cf-1"]);
     s.turn.successfulRunCountThisTurn = 3;
     runKind(s, "cf-1", "may_install_crowdfunding_from_heap_ignore_costs", {
       minSuccessfulRuns: 3,
@@ -6081,7 +6143,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "team-sponsorship", "ts-1", "corp:score");
     put(s, "pad-campaign", "pad-1", "corp:hq");
-    s.corp.hand = ["pad-1"];
+    setZone(s, "corp:hq", ["pad-1"]);
     runKind(s, "ts-1", "may_install_from_hq_or_archives_ignore_costs");
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.options.map((o) => o.id)).toContain(
@@ -6096,7 +6158,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "bloom", "bloom-1", "server:hq:ice");
     put(s, "ice-wall", "iw-1", "corp:hq");
-    s.corp.hand = ["iw-1"];
+    setZone(s, "corp:hq", ["iw-1"]);
     s.servers["hq"]!.ice = ["bloom-1"];
     s.run = {
       position: 0,
@@ -6117,7 +6179,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Madani: may install one hosted program", () => {
     const s = createInitialState();
     const mad = put(s, "madani", "mad-1", "runner:installed");
-    s.runner.installed = ["mad-1"];
+    setZone(s, "runner:installed", ["mad-1"]);
     const hosted = put(s, "corroder", "prog-1", "hosted:mad-1");
     mad.hostedCardIds = ["prog-1"];
     hosted.hostId = "mad-1";
@@ -6133,9 +6195,17 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     for (let i = 0; i < 7; i++) put(s, "hedge-fund", `hf-${i}`, "corp:rd");
     put(s, "pad-campaign", "pad-1", "corp:hq");
     // Top is index 0; bottom is last.
-    s.corp.deck = ["hf-0", "hf-1", "hf-2", "hf-3", "hf-4", "hf-5", "hf-6"];
-    s.corp.hand = ["pad-1"];
-    s.runner.hand = []; // <2 grip
+    setZone(s, "corp:rd", [
+      "hf-0",
+      "hf-1",
+      "hf-2",
+      "hf-3",
+      "hf-4",
+      "hf-5",
+      "hf-6",
+    ]);
+    setZone(s, "corp:hq", ["pad-1"]);
+    setZone(s, "runner:grip", []); // <2 grip
     s.runner.credits = 0; // <6¢
     runKind(s, "nih-1", "may_look_nihongai_top5_swap_hq");
     const after = applyAction(s, {
@@ -6187,12 +6257,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Bug: may_pay_reveal_top pays 2¢ to reveal the Corp card just drawn", () => {
     const s = createInitialState();
     put(s, "bug", "bug-1", "runner:installed");
-    s.runner.installed = ["bug-1"];
+    setZone(s, "runner:installed", ["bug-1"]);
     put(s, "hedge-fund", "hf-drawn", "corp:rd");
     put(s, "sure-gamble", "sg-stack", "runner:stack");
-    s.corp.deck = ["hf-drawn"];
-    s.corp.hand = [];
-    s.runner.deck = ["sg-stack"];
+    setZone(s, "corp:rd", ["hf-drawn"]);
+    setZone(s, "corp:hq", []);
+    setZone(s, "runner:stack", ["sg-stack"]);
     s.runner.credits = 5;
     // Draw fires Bug (may_pay_reveal_top) via onCorpDrawCard with the drawn id.
     drawCards(s, "corp", 1);
@@ -6219,7 +6289,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "pivot", "piv-1", "corp:play-area");
     put(s, "pad-campaign", "pad-1", "corp:hq");
-    s.corp.hand = ["pad-1"];
+    setZone(s, "corp:hq", ["pad-1"]);
     s.corp.credits = 10;
     runKind(s, "piv-1", "may_play_or_install_from_hq");
     expect(s.pendingChoice?.chooser).toBe("corp");
@@ -6232,7 +6302,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const ice = put(s, "data-raven", "dr-1", "server:hq:ice");
     ice.subtypes = ["sentry"];
     put(s, "sure-gamble", "sg-0", "runner:stack");
-    s.runner.deck = ["sg-0"];
+    setZone(s, "runner:stack", ["sg-0"]);
     s.run = {
       position: 0,
       attackedServerId: "hq",
@@ -6307,8 +6377,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sure-gamble", "sg-1", "runner:grip");
     put(s, "sure-gamble", "sg-2", "runner:grip");
     put(s, "diesel", "d-1", "runner:grip");
-    s.runner.hand = ["sg-1", "sg-2", "d-1"];
-    s.runner.discardPile = [];
+    setZone(s, "runner:grip", ["sg-1", "sg-2", "d-1"]);
+    setZone(s, "runner:heap", []);
     runKind(s, "salem-1", "name_reveal_trash_grip_copies");
     expect(s.pendingChoice?.chooser).toBe("corp");
     const after = applyAction(s, {
@@ -6361,7 +6431,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "new-angeles-sol-your-news", "sol-1", identityZone(s, "corp"));
     put(s, "enforced-curfew", "cur-1", "corp:hq");
-    s.corp.hand = ["cur-1"];
+    setZone(s, "corp:hq", ["cur-1"]);
     s.corp.credits = 10;
     runKind(s, "sol-1", "play_current_from_hq_or_archives");
     expect(s.pendingChoice?.chooser).toBe("corp");
@@ -6375,7 +6445,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "planned-assault", "pa-1", "runner:play-area");
     put(s, "account-siphon", "as-1", "runner:stack");
     put(s, "sure-gamble", "sg-1", "runner:stack");
-    s.runner.deck = ["as-1", "sg-1"];
+    setZone(s, "runner:stack", ["as-1", "sg-1"]);
     s.runner.credits = 5;
     runKind(s, "pa-1", "play_run_event_from_stack");
     expect(s.pendingChoice?.options.some((o) => o.id === "pa:as-1")).toBe(true);
@@ -6412,7 +6482,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Dorm Computer: prevent_dorm_computer_run_all_tags arms tag prevention and offers a run", () => {
     const s = createInitialState();
     put(s, "dorm-computer", "dc-1", "runner:installed");
-    s.runner.installed = ["dc-1"];
+    setZone(s, "runner:installed", ["dc-1"]);
     runKind(s, "dc-1", "prevent_dorm_computer_run_all_tags");
     expect(s.pendingChoice?.chooser).toBe("runner");
     // The prevention rides on the run the ability starts.
@@ -6443,7 +6513,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "sacrificial-construct", "sc-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["sc-1", "prog-1"];
+    setZone(s, "runner:installed", ["sc-1", "prog-1"]);
     s.pendingTrashPrevent = {
       cardId: "prog-1",
       trashExpected: true,
@@ -6475,7 +6545,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     const tr = put(s, "tracker", "tr-1", "runner:installed");
     tr.chosenServerId = "rd";
-    s.runner.installed = ["tr-1"];
+    setZone(s, "runner:installed", ["tr-1"]);
     runKind(s, "tr-1", "prevent_tracker_run_chosen_first_sub");
     expect(s.pendingStartRun).toEqual({
       sourceId: "tr-1",
@@ -6488,7 +6558,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "fall-guy", "fg-1", "runner:installed");
     put(s, "daily-casts", "dc-1", "runner:installed");
-    s.runner.installed = ["fg-1", "dc-1"];
+    setZone(s, "runner:installed", ["fg-1", "dc-1"]);
     s.pendingTrashPrevent = {
       cardId: "dc-1",
       trashExpected: true,
@@ -6501,7 +6571,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("BlacKat: pump_blackat_strength is +2 with stealth spend, else +1", () => {
     const s = createInitialState();
     put(s, "blackat", "bk-1", "runner:installed");
-    s.runner.installed = ["bk-1"];
+    setZone(s, "runner:installed", ["bk-1"]);
     s.run = {
       position: 0,
       attackedServerId: "hq",
@@ -6519,7 +6589,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
 
     const s2 = createInitialState();
     put(s2, "blackat", "bk-2", "runner:installed");
-    s2.runner.installed = ["bk-2"];
+    setZone(s2, "runner:installed", ["bk-2"]);
     s2.run = {
       position: 0,
       attackedServerId: "hq",
@@ -6541,11 +6611,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "reeducation", "re-1", "corp:score");
     put(s, "hedge-fund", "hf-1", "corp:hq");
     put(s, "pad-campaign", "pad-1", "corp:hq");
-    s.corp.hand = ["hf-1", "pad-1"];
+    setZone(s, "corp:hq", ["hf-1", "pad-1"]);
     for (let i = 0; i < 3; i++) {
       put(s, "hedge-fund", `rd-${i}`, "corp:rd");
     }
-    s.corp.deck = ["rd-0", "rd-1", "rd-2"];
+    setZone(s, "corp:rd", ["rd-0", "rd-1", "rd-2"]);
     runKind(s, "re-1", "reeducation_hq_bottom_rd_draw_runner_grip_to_stack");
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
@@ -6573,7 +6643,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.servers["hq"]!.ice = ["rav-1"];
     s.servers["rd"]!.ice = ["vik-1"];
     put(s, "sure-gamble", "sg-1", "runner:grip");
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     runKind(s, "rav-1", "resolve_bioroid_subroutine");
     // The Corp chooses which subroutine (CR 1.15.2).
     answer(s, "sub:vik-1:0");
@@ -6583,7 +6653,6 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
 
   it("Dedicated Neural Net: on a psi win the Corp chooses the HQ cards the Runner accesses this run, then names the card at the draw (CR 7.3.4b)", () => {
     const start = createInitialState();
-    start.cards["runner-program-1"]!.rezzed = false;
     const s = startRunAt(playToRunnerAction(start), "hq", "breach", null);
     const before = snapshot(s);
     coversKind("corp_choose_hq_access");
@@ -6606,9 +6675,16 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       putCard(s, "hedge-fund", "corp:rd", { id: `rd-${i}` });
     }
     putCard(s, "hostile-takeover", "corp:rd", { id: "ht-1" });
-    s.cards["runner-program-1"]!.rezzed = false;
     const rest = s.corp.deck.filter((id) => !/^(rd-\d|ht-1)$/.test(id));
-    s.corp.deck = ["rd-0", "ht-1", "rd-1", "rd-2", "rd-3", "rd-4", ...rest];
+    setZone(s, "corp:rd", [
+      "rd-0",
+      "ht-1",
+      "rd-1",
+      "rd-2",
+      "rd-3",
+      "rd-4",
+      ...rest,
+    ]);
     s.runner.clicks = clicks;
     runKind(s, "dd-1", "resolve_deep_dive", { setAside: 4, initialAccess: 1 });
     return { s, rest };
@@ -6688,7 +6764,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Marathon: on successful end gains click and returns to grip (the run restriction is its own instruction)", () => {
     const s = createInitialState();
     put(s, "marathon", "mar-1", "runner:heap");
-    s.runner.discardPile = ["mar-1"];
+    setZone(s, "runner:heap", ["mar-1"]);
     s.runner.clicks = 2;
     s.run = runState("remote-1", "run_ends", {
       successful: true,
@@ -6703,13 +6779,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Moon Pool: RFGs self, trashes HQ, reveals facedown Archives into R&D, advances", () => {
     const s = createInitialState();
     put(s, "moon-pool", "mp-1", "corp:archives");
-    s.corp.discardPile = ["mp-1"];
+    setZone(s, "corp:archives", ["mp-1"]);
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "hedge-fund", "hq-2", "corp:hq");
-    s.corp.hand = ["hq-1", "hq-2"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2"]);
     const facedown = put(s, "hostile-takeover", "fa-1", "corp:archives");
     facedown.faceup = false;
-    s.corp.discardPile.push("fa-1");
     const host = put(s, "pad-campaign", "host-1", "server:remote-1:root");
     host.canAdvance = true;
     host.advancementCounters = 0;
@@ -6760,13 +6835,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Moon Pool: the Corp may trash and reveal nothing", () => {
     const s = createInitialState();
     put(s, "moon-pool", "mp-1", "corp:archives");
-    s.corp.discardPile = ["mp-1"];
+    setZone(s, "corp:archives", ["mp-1"]);
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "ice-wall", "hq-2", "corp:hq");
-    s.corp.hand = ["hq-1", "hq-2"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2"]);
     put(s, "hostile-takeover", "fa-1", "corp:archives").faceup = false;
-    s.corp.discardPile.push("fa-1");
-    s.corp.deck = [];
+    setZone(s, "corp:rd", []);
     runKind(s, "mp-1", "resolve_moon_pool", {
       trashHqMax: 2,
       revealArchivesMax: 2,
@@ -6782,12 +6856,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Moon Pool: R&D is shuffled even when no card goes into it (ruling 2022-10-22)", () => {
     const s = createInitialState();
     put(s, "moon-pool", "mp-1", "removed-from-game");
-    s.corp.hand = [];
-    s.corp.discardPile = [];
-    s.corp.deck = [];
+    setZone(s, "corp:hq", []);
+    setZone(s, "corp:archives", []);
+    setZone(s, "corp:rd", []);
     for (let i = 0; i < 6; i += 1) {
       put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-      s.corp.deck.push(`rd-${i}`);
     }
     seedRng(s, 7);
     const before = s.rngState;
@@ -6811,9 +6884,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Moon Pool: the counter may go on any installed card (CR 1.18.2)", () => {
     const s = createInitialState();
     put(s, "moon-pool", "mp-1", "removed-from-game");
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     put(s, "hostile-takeover", "fa-1", "corp:archives").faceup = false;
-    s.corp.discardPile = ["fa-1"];
+    setZone(s, "corp:archives", ["fa-1"]);
     put(s, "ice-wall", "ice-1", "server:hq:ice");
     s.servers["hq"]!.ice = ["ice-1"];
     put(s, "pad-campaign", "asset-1", "server:remote-1:root");
@@ -6824,7 +6897,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       root: ["asset-1"],
     };
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["prog-1"];
+    setZone(s, "runner:installed", ["prog-1"]);
     runKind(s, "mp-1", "resolve_moon_pool", {
       trashHqMax: 2,
       revealArchivesMax: 2,
@@ -6853,8 +6926,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       ice: [],
       root: ["mp-1"],
     };
-    s.corp.hand = [];
-    s.corp.discardPile = [];
+    setZone(s, "corp:hq", []);
+    setZone(s, "corp:archives", []);
     s.corp.clicks = 3;
     s.activeSide = "corp";
     s.timingKey = "corp.actionPaw";
@@ -6885,7 +6958,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     };
     put(s, "hedge-fund", "arc-1", "corp:archives").faceup = true;
     put(s, "ice-wall", "arc-2", "corp:archives").faceup = true;
-    s.corp.discardPile = ["arc-1", "arc-2"];
+    setZone(s, "corp:archives", ["arc-1", "arc-2"]);
     s.activeSide = "corp";
     s.timingKey = "corp.actionPaw";
     const r = applyAction(s, {
@@ -6908,9 +6981,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Buffer Drive: removed from the game as the cost, not as part of the effect", () => {
     const s = createInitialState();
     put(s, "buffer-drive", "buf-1", "runner:installed");
-    s.runner.installed = ["buf-1"];
+    setZone(s, "runner:installed", ["buf-1"]);
     put(s, "sure-gamble", "heap-1", "runner:heap");
-    s.runner.discardPile = ["heap-1"];
+    setZone(s, "runner:heap", ["heap-1"]);
     s.activeSide = "runner";
     s.timingKey = "runner.actionPaw";
     const r = applyAction(s, {
@@ -6935,7 +7008,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "op-1", "corp:rd");
     put(s, "ice-wall", "iw-new", "corp:rd");
     put(s, "hedge-fund", "op-2", "corp:rd");
-    s.corp.deck = ["op-1", "iw-new", "op-2"];
+    setZone(s, "corp:rd", ["op-1", "iw-new", "op-2"]);
     s.servers["hq"]!.ice = [];
     s.turn.mutateTrashedIce = {
       iceId: "trashed-iw",
@@ -6959,11 +7032,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "simulation-reset", "sr-1", "corp:play-area");
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "hedge-fund", "hq-2", "corp:hq");
-    s.corp.hand = ["hq-1", "hq-2"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2"]);
     put(s, "hedge-fund", "arch-1", "corp:archives");
-    s.corp.discardPile = ["arch-1"];
+    setZone(s, "corp:archives", ["arch-1"]);
     for (let i = 0; i < 3; i++) put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-    s.corp.deck = ["rd-0", "rd-1", "rd-2"];
+    setZone(s, "corp:rd", ["rd-0", "rd-1", "rd-2"]);
     runKind(s, "sr-1", "resolve_simulation_reset", { trashHqMax: 2 });
     // "Trash up to 5 cards from HQ": the Corp picks.
     let t = choose(s, "choose-card:hq-1");
@@ -6981,12 +7054,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "simulation-reset", "sr-1", "corp:play-area");
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "ice-wall", "hq-2", "corp:hq");
-    s.corp.hand = ["hq-1", "hq-2"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2"]);
     put(s, "hostile-takeover", "arch-1", "corp:archives").faceup = true;
     put(s, "project-atlas", "arch-2", "corp:archives").faceup = true;
-    s.corp.discardPile = ["arch-1", "arch-2"];
+    setZone(s, "corp:archives", ["arch-1", "arch-2"]);
     for (let i = 0; i < 3; i++) put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-    s.corp.deck = ["rd-0", "rd-1", "rd-2"];
+    setZone(s, "corp:rd", ["rd-0", "rd-1", "rd-2"]);
     runKind(s, "sr-1", "resolve_simulation_reset", { trashHqMax: 5 });
     let t = choose(s, "choose-card:hq-1");
     t = choose(t, "choose-cards-done");
@@ -7057,7 +7130,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.runner.credits = 4;
     put(s, "desperado", "desp-1", "runner:stack");
     put(s, "sure-gamble", "sg-1", "runner:stack");
-    s.runner.deck = ["sg-1", "desp-1"];
+    setZone(s, "runner:stack", ["sg-1", "desp-1"]);
     runKind(s, "ti-1", "resolve_trade_in");
     expect(s.runner.credits).toBe(5);
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
@@ -7076,7 +7149,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "24-7-news-cycle", "news-1", "corp:play-area");
     put(s, "hostile-takeover", "ht-1", "corp:score");
-    s.corp.scoreArea = ["ht-1"];
+    setZone(s, "corp:score", ["ht-1"]);
     s.corp.credits = 2;
     runKind(s, "news-1", "resolve_when_scored_on_scored_agenda");
     expect(s.pendingChoice?.chooser).toBe("corp");
@@ -7093,8 +7166,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "beta-build", "bb-1", "runner:play-area");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["prog-1"];
-    s.runner.deck = [];
+    setZone(s, "runner:installed", ["prog-1"]);
+    setZone(s, "runner:stack", []);
     s.run = runState("hq", "movement", { betaBuildTrackedInstallId: "prog-1" });
     runKind(s, "bb-1", "return_tracked_install_to_stack_top_if_installed");
     expect(s.runner.installed).not.toContain("prog-1");
@@ -7107,9 +7180,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "fear-the-masses", "ftm-1", "runner:play-area");
     put(s, "fear-the-masses", "ftm-2", "runner:grip");
     put(s, "fear-the-masses", "ftm-3", "runner:grip");
-    s.runner.hand = ["ftm-2", "ftm-3"];
+    setZone(s, "runner:grip", ["ftm-2", "ftm-3"]);
     for (let i = 0; i < 5; i++) put(s, "hedge-fund", `rd-${i}`, "corp:rd");
-    s.corp.deck = ["rd-0", "rd-1", "rd-2", "rd-3", "rd-4"];
+    setZone(s, "corp:rd", ["rd-0", "rd-1", "rd-2", "rd-3", "rd-4"]);
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
     runKind(s, "ftm-1", "reveal_copies_trash_rd");
     expect(s.run?.skipBreach).toBe(true);
@@ -7129,13 +7202,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Customized Secretary: reveals top 5 and offers to host revealed programs", () => {
     const s = createInitialState();
     put(s, "customized-secretary", "cs-1", "runner:installed");
-    s.runner.installed = ["cs-1"];
+    setZone(s, "runner:installed", ["cs-1"]);
     put(s, "corroder", "prog-1", "runner:stack");
     put(s, "sure-gamble", "sg-1", "runner:stack");
     put(s, "datasucker", "prog-2", "runner:stack");
     put(s, "sure-gamble", "sg-2", "runner:stack");
     put(s, "sure-gamble", "sg-3", "runner:stack");
-    s.runner.deck = ["prog-1", "sg-1", "prog-2", "sg-2", "sg-3"];
+    setZone(s, "runner:stack", ["prog-1", "sg-1", "prog-2", "sg-2", "sg-3"]);
     runKind(s, "cs-1", "reveal_host_programs");
     expect(s.pendingChoice?.chooser).toBe("runner");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
@@ -7155,7 +7228,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "perfect-recall", "pr-1", "server:hq:root");
     put(s, "hostile-takeover", "ht-1", "corp:hq");
     put(s, "hedge-fund", "hf-1", "corp:hq");
-    s.corp.hand = ["ht-1", "hf-1"];
+    setZone(s, "corp:hq", ["ht-1", "hf-1"]);
     s.servers["hq"]!.root = ["pr-1"];
     s.run = { attackedServerId: "hq", position: null } as GameState["run"];
     runKind(s, "pr-1", "reveal_hq_forbid_steal_trash_copies_this_run");
@@ -7179,7 +7252,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     pb.advancementCounters = 2;
     put(s, "hostile-takeover", "ht-1", "corp:hq");
     put(s, "priority-requisition", "pr-1", "corp:hq");
-    s.corp.hand = ["ht-1", "pr-1"];
+    setZone(s, "corp:hq", ["ht-1", "pr-1"]);
     s.servers["remote-1"] = {
       id: "remote-1",
       kind: "remote",
@@ -7207,8 +7280,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "pad-campaign", "rd-1", "corp:rd");
     put(s, "ice-wall", "rd-2", "corp:rd");
     put(s, "hostile-takeover", "rd-3", "corp:rd");
-    s.corp.deck = ["rd-0", "rd-1", "rd-2", "rd-3"];
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["rd-0", "rd-1", "rd-2", "rd-3"]);
+    setZone(s, "corp:hq", []);
     s.servers["rd"]!.root = ["bd-1"];
     runKind(s, "bd-1", "reveal_top_3");
     expect(s.pendingChoice?.chooser).toBe("corp");
@@ -7237,8 +7310,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "open-forum", "of-1", "server:remote-1:root");
     put(s, "hedge-fund", "top-1", "corp:rd");
     put(s, "pad-campaign", "hq-1", "corp:hq");
-    s.corp.deck = ["top-1"];
-    s.corp.hand = ["hq-1"];
+    setZone(s, "corp:rd", ["top-1"]);
+    setZone(s, "corp:hq", ["hq-1"]);
     s.servers["remote-1"] = {
       id: "remote-1",
       kind: "remote",
@@ -7265,8 +7338,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "concerto", "con-1", "runner:play-area");
     put(s, "sure-gamble", "top-1", "runner:stack");
-    s.runner.deck = ["top-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["top-1"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "con-1", "reveal_top_stack_to_grip_place_hosted_credits");
     expect(s.runner.hand).toContain("top-1");
     expect(s.runner.deck).toEqual([]);
@@ -7307,7 +7380,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Sensor Net Activation: rezzes an unrezzed bioroid ignoring costs and queues turn-end derez", () => {
     const s = createInitialState();
     put(s, "sensor-net-activation", "sna-1", "corp:score");
-    s.corp.scoreArea = ["sna-1"];
+    setZone(s, "corp:score", ["sna-1"]);
     const ice = put(s, "eli-1-0", "eli-1", "server:hq:ice");
     ice.rezzed = false;
     s.servers["hq"]!.ice = ["eli-1"];
@@ -7366,8 +7439,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "mumbad-city-hall", "mch-1", "server:remote-1:root");
     put(s, "product-recall", "pr-1", "corp:rd");
     put(s, "hedge-fund", "hf-1", "corp:rd");
-    s.corp.deck = ["hf-1", "pr-1"];
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["hf-1", "pr-1"]);
+    setZone(s, "corp:hq", []);
     s.servers["remote-1"] = {
       id: "remote-1",
       kind: "remote",
@@ -7391,10 +7464,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Crypt: searches stack for a virus program, installs paying cost, then shuffles", () => {
     const s = createInitialState();
     put(s, "crypt", "crypt-1", "runner:installed");
-    s.runner.installed = ["crypt-1"];
+    setZone(s, "runner:installed", ["crypt-1"]);
     put(s, "datasucker", "ds-1", "runner:stack");
     put(s, "sure-gamble", "sg-1", "runner:stack");
-    s.runner.deck = ["sg-1", "ds-1"];
+    setZone(s, "runner:stack", ["sg-1", "ds-1"]);
     s.runner.credits = 5;
     runKind(s, "crypt-1", "search_crypt_install");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -7423,7 +7496,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "prog-1", "runner:stack");
     put(s, "datasucker", "ds-1", "runner:stack");
     put(s, "sure-gamble", "sg-1", "runner:stack");
-    s.runner.deck = ["sg-1", "ds-1", "prog-1"];
+    setZone(s, "runner:stack", ["sg-1", "ds-1", "prog-1"]);
     s.runner.credits = 5;
     runKind(s, "kw-1", "search_kabonesa_install");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -7447,8 +7520,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "tori-hanzo", "sys-1", "corp:rd");
     put(s, "midori", "sys-2", "corp:rd");
     put(s, "hedge-fund", "hf-1", "corp:rd");
-    s.corp.deck = ["hf-1", "sys-1", "sys-2"];
-    s.corp.hand = [];
+    setZone(s, "corp:rd", ["hf-1", "sys-1", "sys-2"]);
+    setZone(s, "corp:hq", []);
     s.turn.lastPlayCostX = 2;
     runKind(s, "rt-1", "search_rd_up_to_x_subtype_to_hq", {
       subtype: "sysop",
@@ -7465,10 +7538,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "rosetta-2-0", "ros-1", "runner:installed");
     put(s, "datasucker", "old-1", "runner:installed");
-    s.runner.installed = ["ros-1", "old-1"];
+    setZone(s, "runner:installed", ["ros-1", "old-1"]);
     put(s, "corroder", "prog-1", "runner:stack");
     put(s, "sure-gamble", "sg-1", "runner:stack");
-    s.runner.deck = ["sg-1", "prog-1"];
+    setZone(s, "runner:stack", ["sg-1", "prog-1"]);
     s.runner.credits = 1;
     runKind(s, "ros-1", "search_rosetta_rfg_program_install_non_virus");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["rfg:old-1"]);
@@ -7495,12 +7568,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Asmund Pudlat: hosts up to 2 virus/weapon cards with different names from the stack", () => {
     const s = createInitialState();
     put(s, "asmund-pudlat", "asm-1", "runner:installed");
-    s.runner.installed = ["asm-1"];
+    setZone(s, "runner:installed", ["asm-1"]);
     put(s, "botulus", "v-1", "runner:stack");
     put(s, "botulus", "v-2", "runner:stack");
     put(s, "poison-vial", "w-1", "runner:stack");
     put(s, "sure-gamble", "sg-1", "runner:stack");
-    s.runner.deck = ["v-1", "v-2", "w-1", "sg-1"];
+    setZone(s, "runner:stack", ["v-1", "v-2", "w-1", "sg-1"]);
     runKind(s, "asm-1", "search_stack_host_virus_or_weapon", { max: 2 });
     expect(s.cards["asm-1"]?.hostedCardIds).toEqual(["v-1", "w-1"]);
     expect(s.cards["v-1"]?.hostId).toBe("asm-1");
@@ -7515,8 +7588,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hostage", "hos-1", "runner:play-area");
     put(s, "kati-jones", "kj-1", "runner:stack");
     put(s, "sure-gamble", "sg-1", "runner:stack");
-    s.runner.deck = ["sg-1", "kj-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:stack", ["sg-1", "kj-1"]);
+    setZone(s, "runner:grip", []);
     s.runner.credits = 5;
     runKind(s, "hos-1", "search_stack_subtype_may_install", {
       subtype: "connection",
@@ -7553,7 +7626,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     };
     s.run = runState("remote-1", "movement");
     for (let i = 0; i < 4; i++) put(s, "sure-gamble", `sg-${i}`, "runner:grip");
-    s.runner.hand = ["sg-0", "sg-1", "sg-2", "sg-3"];
+    setZone(s, "runner:grip", ["sg-0", "sg-1", "sg-2", "sg-3"]);
     s.runner.link = 0;
     runKind(s, "sd-1", "self_destruct_ability");
     expect(s.servers["remote-1"]!.ice).toEqual([]);
@@ -7580,7 +7653,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "pad-campaign", "pad-1", "server:remote-1:root");
     put(s, "hostile-takeover", "ht-1", "server:remote-1:root");
     put(s, "hedge-fund", "rd-1", "corp:rd");
-    s.corp.deck = ["rd-1"];
+    setZone(s, "corp:rd", ["rd-1"]);
     s.servers["remote-1"] = {
       id: "remote-1",
       kind: "remote",
@@ -7607,8 +7680,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     rws.hostedCardIds = ["h-1", "h-2"];
     s.cards["h-1"]!.hostId = "rws-1";
     s.cards["h-2"]!.hostId = "rws-1";
-    s.runner.installed = ["rws-1"];
-    s.runner.deck = ["stk-0"];
+    setZone(s, "runner:installed", ["rws-1"]);
+    setZone(s, "runner:stack", ["stk-0"]);
     runKind(s, "rws-1", "shuffle_hosted_cards_into_stack");
     expect(rws.hostedCardIds).toEqual([]);
     expect(s.runner.deck).toEqual(
@@ -7626,8 +7699,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "pad-campaign", "a-2", "corp:archives");
     put(s, "hedge-fund", "rd-0", "corp:rd");
     s.corp.identityId = "jb-1";
-    s.corp.discardPile = ["a-1", "a-2"];
-    s.corp.deck = ["rd-0"];
+    setZone(s, "corp:archives", ["a-1", "a-2"]);
+    setZone(s, "corp:rd", ["rd-0"]);
     runKind(s, "jb-1", "shuffle_jinteki_biotech_archives_into_rd");
     expect(s.corp.discardPile).toEqual([]);
     expect(s.corp.deck).toEqual(expect.arrayContaining(["rd-0", "a-1", "a-2"]));
@@ -7644,9 +7717,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "diesel", "heap-2", "runner:heap");
     put(s, "sure-gamble", "heap-3", "runner:heap");
     put(s, "sure-gamble", "stk-0", "runner:stack");
-    s.runner.installed = ["trope-1"];
-    s.runner.discardPile = ["heap-1", "heap-2", "heap-3"];
-    s.runner.deck = ["stk-0"];
+    setZone(s, "runner:installed", ["trope-1"]);
+    setZone(s, "runner:heap", ["heap-1", "heap-2", "heap-3"]);
+    setZone(s, "runner:stack", ["stk-0"]);
     runKind(s, "trope-1", "shuffle_n_heap_cards_into_stack_per_power_counter");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining([
@@ -7678,8 +7751,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "prog-1", "runner:installed");
     put(s, "daily-casts", "res-1", "runner:installed");
     put(s, "sure-gamble", "stk-0", "runner:stack");
-    s.runner.installed = ["prog-1", "res-1"];
-    s.runner.deck = ["stk-0"];
+    setZone(s, "runner:installed", ["prog-1", "res-1"]);
+    setZone(s, "runner:stack", ["stk-0"]);
     runKind(s, "dm-1", "shuffle_n_installed_runner_into_stack", { amount: 2 });
     let after = applyAction(s, {
       type: "choose_option",
@@ -7706,9 +7779,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "fall-guy", "fg-1", "runner:heap");
     put(s, "sure-gamble", "sg-heap", "runner:heap");
     put(s, "sure-gamble", "stk-0", "runner:stack");
-    s.runner.installed = ["back-1"];
-    s.runner.discardPile = ["sot-1", "fg-1", "sg-heap"];
-    s.runner.deck = ["stk-0"];
+    setZone(s, "runner:installed", ["back-1"]);
+    setZone(s, "runner:heap", ["sot-1", "fg-1", "sg-heap"]);
+    setZone(s, "runner:stack", ["stk-0"]);
     runKind(
       s,
       "back-1",
@@ -7767,7 +7840,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("MKUltra: +2 strength then breaks up to 2 sentry subs if it can interface", () => {
     const s = createInitialState();
     put(s, "mkultra", "mk-1", "runner:installed");
-    s.runner.installed = ["mk-1"];
+    setZone(s, "runner:installed", ["mk-1"]);
     const ice = put(s, "cobra", "cobra-1", "server:hq:ice");
     ice.subroutines = [{ text: "A" }, { text: "B" }, { text: "C" }] as never;
     s.servers["hq"]!.ice = ["cobra-1"];
@@ -7810,7 +7883,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Black Orchestra: +2 strength then breaks up to 2 code gate subs if it can interface", () => {
     const s = createInitialState();
     put(s, "black-orchestra", "bo-1", "runner:installed");
-    s.runner.installed = ["bo-1"];
+    setZone(s, "runner:installed", ["bo-1"]);
     const ice = put(s, "enigma", "en-1", "server:hq:ice");
     ice.subroutines = [{ text: "A" }, { text: "B" }] as never;
     s.servers["hq"]!.ice = ["en-1"];
@@ -7860,7 +7933,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       root: ["shi-1"],
     };
     for (let i = 0; i < 3; i++) put(s, "sure-gamble", `sg-${i}`, "runner:grip");
-    s.runner.hand = ["sg-0", "sg-1", "sg-2"];
+    setZone(s, "runner:grip", ["sg-0", "sg-1", "sg-2"]);
     s.corp.credits = 5;
     runKind(s, "shi-1", "spend_shi_kyu_for_net_damage");
     expect(s.pendingChoice?.options.map((o) => o.id)).toContain("shi:2");
@@ -7904,7 +7977,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Paperclip: spends X for +X strength then breaks up to X if it can interface", () => {
     const s = createInitialState();
     put(s, "paperclip", "pc-1", "runner:installed");
-    s.runner.installed = ["pc-1"];
+    setZone(s, "runner:installed", ["pc-1"]);
     s.runner.credits = 5;
     const ice = put(s, "wall-of-static", "wos-1", "server:hq:ice");
     ice.subroutines = [{ text: "A" }, { text: "B" }] as never;
@@ -7975,9 +8048,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "wake-up-call", "wuc-1", "corp:play-area");
     put(s, "desperado", "hw-1", "runner:installed");
     put(s, "daily-casts", "res-1", "runner:installed");
-    s.runner.installed = ["hw-1", "res-1"];
+    setZone(s, "runner:installed", ["hw-1", "res-1"]);
     for (let i = 0; i < 5; i++) put(s, "sure-gamble", `sg-${i}`, "runner:grip");
-    s.runner.hand = ["sg-0", "sg-1", "sg-2", "sg-3", "sg-4"];
+    setZone(s, "runner:grip", ["sg-0", "sg-1", "sg-2", "sg-3", "sg-4"]);
     runKind(s, "wuc-1", "ss_wake_up_call");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining(["wuc:hw-1", "wuc:res-1"]),
@@ -8001,8 +8074,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "the-supplier", "sup-1", "runner:installed");
     put(s, "daily-casts", "dc-1", "runner:grip");
     put(s, "sure-gamble", "sg-1", "runner:grip");
-    s.runner.installed = ["sup-1"];
-    s.runner.hand = ["dc-1", "sg-1"];
+    setZone(s, "runner:installed", ["sup-1"]);
+    setZone(s, "runner:grip", ["dc-1", "sg-1"]);
     runKind(s, "sup-1", "supplier_host_from_grip");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["host:dc-1"]);
     const after = applyAction(s, {
@@ -8018,7 +8091,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Surfer: swaps the encountered barrier with adjacent ice; still on that barrier", () => {
     const s = createInitialState();
     put(s, "surfer", "sur-1", "runner:installed");
-    s.runner.installed = ["sur-1"];
+    setZone(s, "runner:installed", ["sur-1"]);
     const barrier = put(s, "ice-wall", "iw-1", "server:hq:ice");
     barrier.subroutines = [{ text: "ETR" }] as never;
     put(s, "enigma", "en-1", "server:hq:ice");
@@ -8055,8 +8128,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       ice: [],
       root: ["ar-1"],
     };
-    s.corp.hand = ["hq-1"];
-    s.corp.discardPile = ["arch-1"];
+    setZone(s, "corp:hq", ["hq-1"]);
+    setZone(s, "corp:archives", ["arch-1"]);
     runKind(s, "ar-1", "swap_hq_archives_per_advancement_on_self");
     // "Swap … for each advancement token": no "you may", so no way to stop
     // early (CR 1.2.1).
@@ -8077,8 +8150,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "exchange-of-information", "eoi-1", "corp:play-area");
     put(s, "hostile-takeover", "ht-1", "corp:score");
     put(s, "priority-requisition", "pr-1", "runner:score");
-    s.corp.scoreArea = ["ht-1"];
-    s.runner.scoreArea = ["pr-1"];
+    setZone(s, "corp:score", ["ht-1"]);
+    setZone(s, "runner:score", ["pr-1"]);
     runKind(s, "eoi-1", "swap_scored_agendas");
     expect(s.corp.scoreArea).toEqual(["pr-1"]);
     expect(s.runner.scoreArea).toEqual(["ht-1"]);
@@ -8091,9 +8164,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "turntable", "tt-1", "runner:installed");
     put(s, "hostile-takeover", "stolen-1", "runner:score");
     put(s, "priority-requisition", "corp-1", "corp:score");
-    s.runner.installed = ["tt-1"];
-    s.runner.scoreArea = ["stolen-1"];
-    s.corp.scoreArea = ["corp-1"];
+    setZone(s, "runner:installed", ["tt-1"]);
+    setZone(s, "runner:score", ["stolen-1"]);
+    setZone(s, "corp:score", ["corp-1"]);
     s.turn.lastStolenAgendaId = "stolen-1";
     runKind(s, "tt-1", "swap_stolen_with_corp_scored");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -8119,7 +8192,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       ice: [],
       root: ["sak-1"],
     };
-    s.corp.hand = ["hq-1"];
+    setZone(s, "corp:hq", ["hq-1"]);
     runKind(s, "sak-1", "may_swap_with_hq");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "toshiyuki-swap:hq-1",
@@ -8147,7 +8220,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       root: ["cwp-1"],
     };
     for (let i = 0; i < 4; i++) put(s, "sure-gamble", `sg-${i}`, "runner:grip");
-    s.runner.hand = ["sg-0", "sg-1", "sg-2", "sg-3"];
+    setZone(s, "runner:grip", ["sg-0", "sg-1", "sg-2", "sg-3"]);
     runKind(s, "cwp-1", "tdatd_city_works_meat");
     expect(s.runner.hand.length).toBe(1);
     expect(s.runner.discardPile.length).toBe(3);
@@ -8189,8 +8262,14 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       put(s, "hedge-fund", `arch-${i}`, "corp:archives");
     }
     put(s, "pad-campaign", "hq-keep", "corp:hq");
-    s.corp.discardPile = ["arch-0", "arch-1", "arch-2", "arch-3", "arch-4"];
-    s.corp.hand = ["hq-keep"];
+    setZone(s, "corp:archives", [
+      "arch-0",
+      "arch-1",
+      "arch-2",
+      "arch-3",
+      "arch-4",
+    ]);
+    setZone(s, "corp:hq", ["hq-keep"]);
     runKind(s, "gc-1", "tdatd_glut_cipher");
     expect(s.corp.hand.length).toBe(1);
     expect(s.corp.discardPile.length).toBe(5);
@@ -8201,7 +8280,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "knobkierie", "knob-1", "runner:installed");
     const virus = put(s, "datasucker", "ds-1", "runner:installed");
     virus.virusCounters = 0;
-    s.runner.installed = ["knob-1", "ds-1"];
+    setZone(s, "runner:installed", ["knob-1", "ds-1"]);
     runKind(s, "knob-1", "tdatd_knobkierie_place_virus");
     expect(s.cards["ds-1"]?.virusCounters).toBe(1);
   });
@@ -8263,9 +8342,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     };
     put(s, "hostile-takeover", "ht-1", "corp:score");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.corp.scoreArea = ["ht-1"];
-    s.runner.installed = ["prog-1"];
-    s.runner.hand = [];
+    setZone(s, "corp:score", ["ht-1"]);
+    setZone(s, "runner:installed", ["prog-1"]);
+    setZone(s, "runner:grip", []);
     s.runner.link = 0;
     s.turn.lastScoredOrStolenAgendaId = "ht-1";
     runKind(s, "amani-1", "trace_amani");
@@ -8283,7 +8362,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Security Nexus: Trace[5] success tags and ETRs; failure bypasses", () => {
     const s = createInitialState();
     put(s, "security-nexus", "sn-1", "runner:installed");
-    s.runner.installed = ["sn-1"];
+    setZone(s, "runner:installed", ["sn-1"]);
     s.runner.link = 0;
     const ice = put(s, "ice-wall", "iw-1", "server:hq:ice");
     ice.subroutines = [{ text: "ETR" }] as never;
@@ -8302,7 +8381,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
 
     const s2 = createInitialState();
     put(s2, "security-nexus", "sn-2", "runner:installed");
-    s2.runner.installed = ["sn-2"];
+    setZone(s2, "runner:installed", ["sn-2"]);
     s2.runner.link = 99;
     const ice2 = put(s2, "ice-wall", "iw-2", "server:hq:ice");
     ice2.subroutines = [{ text: "ETR" }] as never;
@@ -8415,7 +8494,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sure-gamble", "sg-0", "runner:grip");
     put(s, "diesel", "sg-1", "runner:grip");
     put(s, "sure-gamble", "sg-2", "runner:grip");
-    s.runner.hand = ["sg-0", "sg-1", "sg-2"];
+    setZone(s, "runner:grip", ["sg-0", "sg-1", "sg-2"]);
     runKind(s, "tnp-1", "trash_all_cards_from_grip");
     expect(s.runner.hand).toEqual([]);
     expect(s.runner.discardPile).toEqual(
@@ -8450,9 +8529,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "hedge-fund", "arch-0", "corp:archives");
     put(s, "hedge-fund", "rd-0", "corp:rd");
-    s.corp.hand = ["hq-0", "hq-1"];
-    s.corp.discardPile = ["arch-0"];
-    s.corp.deck = ["rd-0"];
+    setZone(s, "corp:hq", ["hq-0", "hq-1"]);
+    setZone(s, "corp:archives", ["arch-0"]);
+    setZone(s, "corp:rd", ["rd-0"]);
     runKind(s, "dtm-1", "trash_distract_hq_shuffle_archives");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining(["trash-0", "trash1:hq-0", "trash1:hq-1"]),
@@ -8487,7 +8566,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "trade-in", "ti-1", "runner:play-area");
     put(s, "desperado", "hw-1", "runner:installed");
-    s.runner.installed = ["hw-1"];
+    setZone(s, "runner:installed", ["hw-1"]);
     runKind(s, "ti-1", "trash_hardware_additional_cost");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "trade-in-hw:hw-1",
@@ -8506,7 +8585,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "power-grid-overload", "pgo-1", "corp:play-area");
     put(s, "clone-chip", "cheap-1", "runner:installed"); // install 1
     put(s, "desperado", "pricey-1", "runner:installed"); // install 3
-    s.runner.installed = ["cheap-1", "pricey-1"];
+    setZone(s, "runner:installed", ["cheap-1", "pricey-1"]);
     s.turn.lastTraceExcess = 2;
     runKind(s, "pgo-1", "trash_hardware_install_cost_lte_last_trace_excess", {
       pick: "choose",
@@ -8521,7 +8600,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "desperado", "console-1", "runner:installed");
     put(s, "plascrete-carapace", "gear-1", "runner:installed");
     s.servers["hq"]!.ice = ["enf-1"];
-    s.runner.installed = ["console-1", "gear-1"];
+    setZone(s, "runner:installed", ["console-1", "gear-1"]);
     runKind(s, "enf-1", "trash_hardware_with_subtype", {
       subtype: "console",
       pick: "choose",
@@ -8536,7 +8615,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "desperado", "hw-1", "runner:installed");
     put(s, "daily-casts", "res-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
-    s.runner.installed = ["hw-1", "res-1", "prog-1"];
+    setZone(s, "runner:installed", ["hw-1", "res-1", "prog-1"]);
     runKind(s, "hbt-1", "trash_hellion_beta_two_installed_non_program");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining(["hellion:hw-1", "hellion:res-1"]),
@@ -8566,7 +8645,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "reuse", "reuse-1", "corp:play-area");
     put(s, "hedge-fund", "hq-0", "corp:hq");
     put(s, "hedge-fund", "hq-1", "corp:hq");
-    s.corp.hand = ["hq-0", "hq-1"];
+    setZone(s, "corp:hq", ["hq-0", "hq-1"]);
     s.corp.credits = 5;
     runKind(s, "reuse-1", "trash_hq_gain_credits");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
@@ -8598,7 +8677,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hq-1", "corp:hq");
     const agenda = put(s, "hostile-takeover", "ht-1", "server:remote-1:root");
     agenda.advancementCounters = 0;
-    s.corp.hand = ["hq-0", "hq-1"];
+    setZone(s, "corp:hq", ["hq-0", "hq-1"]);
     s.servers["remote-1"] = {
       id: "remote-1",
       kind: "remote",
@@ -8628,8 +8707,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hq-trash", "corp:hq");
     const ice = put(s, "enforcer-1-0", "ice-1", "server:hq:ice");
     ice.rezzed = true;
-    s.corp.scoreArea = ["sp-1"];
-    s.corp.hand = ["hq-keep", "hq-trash"];
+    setZone(s, "corp:score", ["sp-1"]);
+    setZone(s, "corp:hq", ["hq-keep", "hq-trash"]);
     s.servers["hq"]!.ice = ["ice-1"];
     s.run = {
       position: null,
@@ -8656,7 +8735,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hunter-seeker", "hs-1", "corp:play-area");
     put(s, "desperado", "hw-1", "runner:installed");
     put(s, "ice-wall", "iw-1", "server:hq:ice");
-    s.runner.installed = ["hw-1"];
+    setZone(s, "runner:installed", ["hw-1"]);
     s.servers["hq"]!.ice = ["iw-1"];
     runKind(s, "hs-1", "trash_hunter_seeker_installed");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
@@ -8692,7 +8771,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "enforcing-loyalty", "el-1", "corp:play-area");
     put(s, "corroder", "anarch-1", "runner:installed"); // anarch
     put(s, "plascrete-carapace", "neutral-1", "runner:installed"); // matches neutral ID
-    s.runner.installed = ["anarch-1", "neutral-1"];
+    setZone(s, "runner:installed", ["anarch-1", "neutral-1"]);
     runKind(s, "el-1", "trash_installed_not_matching_runner_identity_faction");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "trash:anarch-1",
@@ -8711,8 +8790,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "kimberlite-field", "kf-1", "corp:score");
     put(s, "corroder", "cheap-1", "runner:installed"); // install 2
     put(s, "gordian-blade", "pricey-1", "runner:installed"); // install 4
-    s.corp.scoreArea = ["kf-1"];
-    s.runner.installed = ["cheap-1", "pricey-1"];
+    setZone(s, "corp:score", ["kf-1"]);
+    setZone(s, "runner:installed", ["cheap-1", "pricey-1"]);
     s.turn.lastTrashedRezzedPrintedRezCost = 2;
     runKind(s, "kf-1", "trash_installed_runner_lte_last_trashed_rez", {
       pick: "choose",
@@ -8751,7 +8830,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     ice.rezzed = true;
     ice.strength = 5;
     s.runner.identityId = "null-1";
-    s.runner.hand = ["grip-1"];
+    setZone(s, "runner:grip", ["grip-1"]);
     s.servers["hq"]!.ice = ["iw-1"];
     s.run = {
       position: 0,
@@ -8776,7 +8855,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "cold-read", "cr-1", "runner:play-area");
     put(s, "corroder", "used-1", "runner:installed");
     put(s, "gordian-blade", "unused-1", "runner:installed");
-    s.runner.installed = ["used-1", "unused-1"];
+    setZone(s, "runner:installed", ["used-1", "unused-1"]);
     s.run = {
       position: null,
       attackedServerId: "hq",
@@ -8792,7 +8871,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "the-price-of-freedom", "tpof-1", "runner:play-area");
     put(s, "aesops-pawnshop", "conn-1", "runner:installed");
     put(s, "daily-casts", "non-1", "runner:installed");
-    s.runner.installed = ["conn-1", "non-1"];
+    setZone(s, "runner:installed", ["conn-1", "non-1"]);
     runKind(s, "tpof-1", "trash_own_resource_with_subtype", {
       subtype: "connection",
     });
@@ -8817,7 +8896,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "retribution", "ret-1", "corp:play-area");
     put(s, "corroder", "prog-1", "runner:installed");
     put(s, "desperado", "hw-1", "runner:installed");
-    s.runner.installed = ["prog-1", "hw-1"];
+    setZone(s, "runner:installed", ["prog-1", "hw-1"]);
     runKind(s, "ret-1", "trash_program_or_hardware", { pick: "choose" });
     expect(s.pendingTrashProgram?.candidates.sort()).toEqual(
       ["hw-1", "prog-1"].sort(),
@@ -8838,8 +8917,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hq-0", "corp:hq");
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "hedge-fund", "hq-2", "corp:hq");
-    s.runner.installed = ["cv-1"];
-    s.corp.hand = ["hq-0", "hq-1", "hq-2"];
+    setZone(s, "runner:installed", ["cv-1"]);
+    setZone(s, "corp:hq", ["hq-0", "hq-1", "hq-2"]);
     runKind(s, "cv-1", "trash_random_hq_per_power_on_self");
     expect(s.corp.hand.length).toBe(1);
     expect(s.corp.discardPile.length).toBe(2);
@@ -8851,7 +8930,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "daily-casts", "res-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
     s.servers["hq"]!.ice = ["ham-1"];
-    s.runner.installed = ["res-1", "prog-1"];
+    setZone(s, "runner:installed", ["res-1", "prog-1"]);
     runKind(s, "ham-1", "trash_resource_or_hardware", { pick: "choose" });
     expect(s.runner.discardPile).toContain("res-1");
     expect(s.runner.installed).toEqual(["prog-1"]);
@@ -8886,7 +8965,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "political-operative", "po-1", "runner:installed");
     const pad = put(s, "pad-campaign", "pad-1", "server:remote-1:root");
     pad.rezzed = true;
-    s.runner.installed = ["po-1"];
+    setZone(s, "runner:installed", ["po-1"]);
     s.runner.credits = 5;
     s.servers["remote-1"] = {
       id: "remote-1",
@@ -8913,8 +8992,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hq-1", "corp:hq");
     put(s, "daily-casts", "res-1", "runner:installed");
     s.servers["hq"]!.ice = ["sad-1"];
-    s.corp.hand = ["hq-1"];
-    s.runner.installed = ["res-1"];
+    setZone(s, "corp:hq", ["hq-1"]);
+    setZone(s, "runner:installed", ["res-1"]);
     runKind(s, "sad-1", "trash_sadaka_hq_then_resource");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "sadaka-hq:hq-1",
@@ -8941,7 +9020,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "trojan-horse", "th-1", "corp:play-area");
     put(s, "corroder", "cheap-1", "runner:installed"); // install 2
     put(s, "gordian-blade", "pricey-1", "runner:installed"); // install 4
-    s.runner.installed = ["cheap-1", "pricey-1"];
+    setZone(s, "runner:installed", ["cheap-1", "pricey-1"]);
     s.turn.lastTraceExcess = 3;
     runKind(s, "th-1", "trash_trojan_horse");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -8964,7 +9043,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "ice-wall", "hq-copy", "corp:hq");
     s.servers["hq"]!.ice = ["iw-1"];
     s.servers["hq"]!.root = ["twins-1"];
-    s.corp.hand = ["hq-copy"];
+    setZone(s, "corp:hq", ["hq-copy"]);
     s.run = {
       attackedServerId: "hq",
       position: 0,
@@ -8990,7 +9069,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "brk-1", "runner:installed");
     put(s, "gordian-blade", "unused-1", "runner:installed");
     s.servers["hq"]!.root = ["wow-1"];
-    s.runner.installed = ["brk-1", "unused-1"];
+    setZone(s, "runner:installed", ["brk-1", "unused-1"]);
     s.run = {
       position: null,
       attackedServerId: "hq",
@@ -9052,7 +9131,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const b = put(s, "desperado", "hw-1", "runner:installed");
     a.faceup = true;
     b.faceup = true;
-    s.runner.installed = ["prog-1", "hw-1"];
+    setZone(s, "runner:installed", ["prog-1", "hw-1"]);
     runKind(s, "apo-1", "turn_all_installed_runner_cards_facedown");
     expect(s.cards["prog-1"]?.faceup).toBe(false);
     expect(s.cards["hw-1"]?.faceup).toBe(false);
@@ -9065,7 +9144,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     guest.faceup = false;
     guest.hostId = "mat-1";
     host.hostedCardIds = ["mat-2"];
-    s.runner.installed = ["mat-1"];
+    setZone(s, "runner:installed", ["mat-1"]);
     runKind(s, "mat-1", "turn_hosted_cards_faceup");
     expect(s.cards["mat-2"]?.faceup).toBe(true);
   });
@@ -9077,7 +9156,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "desperado", "b-1", "runner:installed");
     put(s, "daily-casts", "c-1", "runner:installed");
     s.servers["hq"]!.root = ["wt-1"];
-    s.runner.installed = ["a-1", "b-1", "c-1"];
+    setZone(s, "runner:installed", ["a-1", "b-1", "c-1"]);
     runKind(s, "wt-1", "warroid_runner_trashes_installed", { amount: 2 });
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining(["trash:a-1", "trash:b-1", "trash:c-1"]),
@@ -9104,7 +9183,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "contaminate", "ctm-1", "runner:play-area");
     const prog = put(s, "corroder", "prog-1", "runner:installed");
     prog.virusCounters = 0;
-    s.runner.installed = ["prog-1"];
+    setZone(s, "runner:installed", ["prog-1"]);
     runKind(s, "ctm-1", "win_contaminate");
     expect(s.cards["prog-1"]?.virusCounters).toBe(3);
   });
@@ -9114,7 +9193,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "embezzle", "emb-1", "runner:play-area");
     put(s, "pad-campaign", "hq-1", "corp:hq");
     put(s, "hedge-fund", "hq-2", "corp:hq");
-    s.corp.hand = ["hq-1", "hq-2"];
+    setZone(s, "corp:hq", ["hq-1", "hq-2"]);
     s.runner.credits = 0;
     runKind(s, "emb-1", "win_embezzle");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -9138,7 +9217,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "gebrselassie", "geb-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
     put(s, "wyrm", "ai-1", "runner:installed");
-    s.runner.installed = ["geb-1", "prog-1", "ai-1"];
+    setZone(s, "runner:installed", ["geb-1", "prog-1", "ai-1"]);
     runKind(s, "geb-1", "win_gebrselassie_host");
     // Only Corroder is a non-AI icebreaker — auto-hosts.
     expect(s.cards["geb-1"]?.hostId).toBe("prog-1");
@@ -9151,8 +9230,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "aesops-pawnshop", "res-1", "runner:installed"); // not virtual — not a target
     put(s, "xanadu", "virt-1", "runner:installed");
     s.servers["rd"]!.root = ["int-1"];
-    s.runner.installed = ["prog-1", "res-1", "virt-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:installed", ["prog-1", "res-1", "virt-1"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "int-1", "win_intake_bounce");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "intake:prog-1",
@@ -9171,7 +9250,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     const src = put(s, "jackpot", "jk-1", "runner:installed");
     src.hostedCredits = 0;
-    s.runner.installed = ["jk-1"];
+    setZone(s, "runner:installed", ["jk-1"]);
     runKind(s, "jk-1", "win_jackpot_place_credit");
     expect(s.cards["jk-1"]?.hostedCredits).toBe(1);
   });
@@ -9181,9 +9260,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "remote-enforcement", "re-1", "corp:score");
     put(s, "ice-wall", "iw-1", "corp:rd");
     put(s, "hedge-fund", "rd-2", "corp:rd");
-    s.corp.deck = ["iw-1", "rd-2"]; // top at index 0
+    setZone(s, "corp:rd", ["iw-1", "rd-2"]); // top at index 0
     s.corp.credits = 5;
-    s.corp.scoreArea = ["re-1"];
+    setZone(s, "corp:score", ["re-1"]);
     runKind(s, "re-1", "win_remote_enforcement");
     // "You may search": the Corp may also find nothing (CR 8.7.2e).
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -9219,7 +9298,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sure-gamble", "g-1", "runner:grip");
     put(s, "sure-gamble", "g-2", "runner:grip");
     put(s, "corroder", "prog-1", "runner:grip");
-    s.runner.hand = ["g-1", "g-2", "prog-1"];
+    setZone(s, "runner:grip", ["g-1", "g-2", "prog-1"]);
     s.corp.credits = 0;
     runKind(s, "sp-1", "win_standard_procedure");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
@@ -9239,8 +9318,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "viral-weaponization", "vw-1", "corp:score");
     put(s, "sure-gamble", "g-1", "runner:grip");
     put(s, "sure-gamble", "g-2", "runner:grip");
-    s.corp.scoreArea = ["vw-1"];
-    s.runner.hand = ["g-1", "g-2"];
+    setZone(s, "corp:score", ["vw-1"]);
+    setZone(s, "runner:grip", ["g-1", "g-2"]);
     runKind(s, "vw-1", "win_viral_weaponization");
     expect(s.runner.hand).toHaveLength(0);
     expect(s.runner.discardPile).toEqual(
@@ -9254,9 +9333,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "prog-1", "runner:installed");
     for (let i = 0; i < 3; i++)
       put(s, "sure-gamble", `sg-${i}`, "runner:stack");
-    s.runner.installed = ["prog-1"];
-    s.runner.deck = ["sg-0", "sg-1", "sg-2"];
-    s.runner.hand = [];
+    setZone(s, "runner:installed", ["prog-1"]);
+    setZone(s, "runner:stack", ["sg-0", "sg-1", "sg-2"]);
+    setZone(s, "runner:grip", []);
     runKind(s, "it-1", "trash_draw");
     const after = applyAction(s, {
       type: "choose_option",

@@ -38,8 +38,6 @@ function mirrormorph(): GameState {
     id,
     identityZone(s, "corp"),
   );
-  // The default board's program is not rezzed (CR 8.1.4f).
-  s.cards["runner-program-1"]!.rezzed = false;
   s.activeSide = "corp";
   return s;
 }

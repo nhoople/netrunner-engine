@@ -2,6 +2,7 @@
  * Comprehensive Rules examples from chapter 6.
  * Each test plays that example's board.
  */
+import { setZone } from "../helpers/setup.js";
 import { playRunToEnd, putCard } from "../helpers/setup.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -173,7 +174,7 @@ describe("CR examples, chapter 6", () => {
     let s = createInitialState();
     const sneak = instantiateCard("sneakdoor-beta", "sd-1", "runner:installed");
     s.cards["sd-1"] = sneak;
-    s.runner.installed = ["sd-1"];
+    setZone(s, "runner:installed", ["sd-1"]);
     const wall = instantiateCard("ice-wall", "hq-ice", "server:hq:ice");
     wall.rezzed = true;
     wall.faceup = true;
@@ -217,7 +218,7 @@ describe("CR examples, chapter 6", () => {
     );
     s.cards["mir-1"] = ice;
     s.cards["inv-1"] = breaker;
-    s.runner.installed = ["inv-1"];
+    setZone(s, "runner:installed", ["inv-1"]);
     s.servers.archives.ice = ["mir-1"];
     s.run = {
       attackedServerId: "archives",
@@ -339,7 +340,7 @@ describe("CR examples, chapter 6", () => {
     s.cards["out-2"] = otherOuter;
     s.cards["in-2"] = otherInner;
     s.cards["rook-1"] = rook;
-    s.runner.installed = ["rook-1"];
+    setZone(s, "runner:installed", ["rook-1"]);
     remote(s, "remote-1", ["out-1", "in-1"]);
     remote(s, "remote-2", ["out-2", "in-2"]);
     s.servers.hq.ice = ["one-1"];
@@ -378,7 +379,7 @@ describe("CR examples, chapter 6", () => {
     s.cards["hq-mid"] = mid;
     s.cards["hq-inner"] = inner;
     s.cards["slip-1"] = slip;
-    s.runner.installed = ["slip-1"];
+    setZone(s, "runner:installed", ["slip-1"]);
     s.servers.archives.ice = ["passed-1"];
     s.servers.hq.ice = ["hq-outer", "hq-mid", "hq-inner"];
     s.run = {
@@ -410,9 +411,6 @@ describe("CR examples, chapter 6", () => {
   // (CR 6.1.5, 6.1.4a). Declining it, only the derez is left.
   it("derezzes Cell Portal met through Ganked! during the breach and does not move the Runner (CR 6.2.5d.ex1)", () => {
     let s = runnerTurn(createInitialState());
-    for (const card of Object.values(s.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     putCard(s, "cell-portal", "server:rd:ice", { id: "cell-1" });
     putCard(s, "ganked", "server:rd:root", { id: "gk-1" });
     s = must(s, { type: "basic_run", serverId: "rd" });
@@ -465,7 +463,7 @@ describe("CR examples, chapter 6", () => {
     s.cards["draft-1"] = drafter;
     s.cards["inner-1"] = inner;
     s.cards["fresh-1"] = fresh;
-    s.corp.hand = ["fresh-1"];
+    setZone(s, "corp:hq", ["fresh-1"]);
     s.servers.hq.ice = ["draft-1", "inner-1"];
     s.run = {
       attackedServerId: "hq",
@@ -512,7 +510,7 @@ describe("CR examples, chapter 6", () => {
     s.cards["bran-1"] = bran;
     const inward = instantiateCard("ice-wall", "in-1", "corp:hq");
     s.cards["in-1"] = inward;
-    s.corp.hand = ["in-1"];
+    setZone(s, "corp:hq", ["in-1"]);
     runnerTurn(s, 4, 5);
 
     s = must(s, { type: "basic_run", serverId });
@@ -599,7 +597,7 @@ describe("CR examples, chapter 6", () => {
     incoming.title = "New Outer";
     s.cards["old-1"] = outer;
     s.cards["new-1"] = incoming;
-    s.corp.hand = ["new-1"];
+    setZone(s, "corp:hq", ["new-1"]);
     s.servers.hq.ice = ["old-1"];
     s.run = {
       attackedServerId: "hq",
@@ -647,7 +645,7 @@ describe("CR examples, chapter 6", () => {
     s.cards["passed-1"] = passed;
     s.cards["inner-1"] = inner;
     s.cards["swap-1"] = incoming;
-    s.corp.hand = ["swap-1"];
+    setZone(s, "corp:hq", ["swap-1"]);
     s.servers.hq.ice = ["passed-1", "inner-1"];
     s.run = {
       attackedServerId: "hq",
@@ -756,7 +754,7 @@ describe("CR examples, chapter 6", () => {
     femme.chosenIceId = "troll-1";
     s.cards["troll-1"] = troll;
     s.cards["femme-1"] = femme;
-    s.runner.installed = ["femme-1"];
+    setZone(s, "runner:installed", ["femme-1"]);
     s.runner.credits = 0;
     s.servers.hq.ice = ["troll-1"];
     s.run = {
@@ -793,13 +791,13 @@ describe("CR examples, chapter 6", () => {
     s.cards["shiro-1"] = shiro;
     s.cards["chrys-1"] = chrysalis;
     s.servers.hq.ice = ["shiro-1"];
-    s.corp.deck = ["chrys-1", ...s.corp.deck];
-    s.runner.hand = [
+    setZone(s, "corp:rd", ["chrys-1", ...s.corp.deck]);
+    setZone(s, "runner:grip", [
       "runner-program-1",
       "runner-fill-1",
       "runner-fill-2",
       "runner-fill-3",
-    ];
+    ]);
     s.run = {
       attackedServerId: "hq",
       phase: "encounter_ice",
@@ -865,7 +863,7 @@ describe("CR examples, chapter 6", () => {
     s.cards["wall-2"] = copy;
     s.cards["inner-1"] = inner;
     s.cards["twins-1"] = twins;
-    s.corp.hand = ["wall-2"];
+    setZone(s, "corp:hq", ["wall-2"]);
     s.servers.hq.ice = ["wall-1", "inner-1"];
     s.servers.hq.root = ["twins-1"];
     s.run = {
@@ -976,10 +974,6 @@ describe("CR examples, chapter 6", () => {
     const ash = instantiateCard("ash-2x3zb9cy", "ash-1", "server:hq:root");
     ash.rezzed = true;
     ash.faceup = true;
-    // The default board marks a grip program rezzed (CR 8.1.4f).
-    for (const card of Object.values(s.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     putCard(s, "account-siphon", "runner:heap", { id: "sip-1" });
     s.cards["ash-1"] = ash;
     s.servers.hq.root = ["ash-1"];
@@ -1072,7 +1066,7 @@ describe("CR examples, chapter 6", () => {
     const nisei = instantiateCard("nisei-mk-ii", "nisei-1", "corp:score");
     nisei.agendaCounters = 1;
     s.cards["nisei-1"] = nisei;
-    s.corp.scoreArea = ["nisei-1"];
+    setZone(s, "corp:score", ["nisei-1"]);
 
     // SMC-class paid ability that would be illegal after PAW close (Runner
     // must not get another PAW act after Nisei ETR — CR 6.8.2a example).
@@ -1084,7 +1078,8 @@ describe("CR examples, chapter 6", () => {
       side: "runner",
       zone: "runner:installed",
       faceup: true,
-      rezzed: true,
+      // A Runner card is never rezzed (CR 8.1.4f).
+      rezzed: false,
       installCost: 0,
       paidAbilities: [
         {
@@ -1097,7 +1092,7 @@ describe("CR examples, chapter 6", () => {
         },
       ],
     };
-    s.runner.installed = ["smc"];
+    setZone(s, "runner:installed", ["smc"]);
     s.runner.credits = 5;
     s.badPublicityFund = 1;
 
@@ -1146,7 +1141,7 @@ describe("CR examples, chapter 6", () => {
     );
     s.cards["toll-1"] = booth;
     s.cards["nexus-1"] = nexus;
-    s.runner.installed = ["nexus-1"];
+    setZone(s, "runner:installed", ["nexus-1"]);
     s.runner.link = 0;
     s.runner.credits = 5;
     s.servers.hq.ice = ["toll-1"];
@@ -1295,12 +1290,12 @@ describe("CR examples, chapter 6", () => {
     s.cards["geo-1"] = georgia;
     s.servers.hq.root = ["geo-1"];
     s.servers.hq.ice = [];
-    s.runner.hand = [
+    setZone(s, "runner:grip", [
       "runner-program-1",
       "runner-fill-1",
       "runner-fill-2",
       "runner-fill-3",
-    ];
+    ]);
     createPendingAbilityInstance(s, {
       abilityKey: "chum:net-on-run-end",
       sourceId: s.corp.identityId,
@@ -1340,12 +1335,12 @@ describe("CR examples, chapter 6", () => {
     s.servers.hq.root = ["drt-1"];
     s.servers.hq.ice = [];
     s.runner.tags = 1;
-    s.runner.hand = [
+    setZone(s, "runner:grip", [
       "runner-program-1",
       "runner-fill-1",
       "runner-fill-2",
       "runner-fill-3",
-    ];
+    ]);
     s.run = {
       attackedServerId: "hq",
       phase: "run_ends",

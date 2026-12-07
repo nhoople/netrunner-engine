@@ -67,9 +67,6 @@ function rezzedIce(s: GameState, defId: string, id: string, serverId = "hq") {
 
 function runnerTurn(): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   s.activeSide = "runner";
   s.runner.clicks = 4;
   s.runner.credits = 10;

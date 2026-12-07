@@ -13,6 +13,7 @@
  * CR 6.2.6: the Runner's position is an element of the path, not an index.
  * Card text decides whether the install cost is paid (CR 1.2.1).
  */
+import { setZone } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { iceAtRunnerPosition } from "../../../src/state/uninstallAndPosition/runPosition.js";
@@ -54,15 +55,16 @@ function put(s: GameState, defId: string, id: string, zone: ZoneId) {
 }
 
 function hq(s: GameState, cards: Array<[string, string]>): void {
-  s.corp.hand = [];
-  for (const [defId, id] of cards) {
-    put(s, defId, id, "corp:hq");
-    s.corp.hand.push(id);
-  }
+  for (const [defId, id] of cards) put(s, defId, id, "corp:hq");
+  setZone(
+    s,
+    "corp:hq",
+    cards.map(([, id]) => id),
+  );
 }
 
 function archives(s: GameState, cards: Array<[string, string, boolean]>): void {
-  s.corp.discardPile = [];
+  setZone(s, "corp:archives", []);
   for (const [defId, id, faceup] of cards) {
     put(s, defId, id, "corp:archives").faceup = faceup;
     s.corp.discardPile.push(id);
@@ -124,8 +126,8 @@ function corpTurn(): GameState {
   s.corp.clicks = 3;
   s.corp.credits = 5;
   s.priorityStack = [];
-  s.corp.hand = [];
-  s.corp.discardPile = [];
+  setZone(s, "corp:hq", []);
+  setZone(s, "corp:archives", []);
   return s;
 }
 
@@ -395,17 +397,12 @@ describe("an ability install during a run (CR 6.2.6)", () => {
 describe("install and rez (CR 8.5.15, 8.5.13d)", () => {
   function trustOperation(scoredAgenda: boolean): GameState {
     const s = corpTurn();
-    // The engine's default board marks Marjanah in the grip rezzed, which
-    // no Runner card can be (CR 8.1.4f; area 16): undone here.
-    for (const c of Object.values(s.cards)) {
-      if (c.side === "runner") c.rezzed = false;
-    }
     putCard(s, "trust-operation", "corp:play-area", { id: "to-1" });
     archives(s, [["archer", "archer", true]]);
-    s.corp.scoreArea = [];
+    setZone(s, "corp:score", []);
     if (scoredAgenda) {
       put(s, "hostile-takeover", "scored", "corp:score").faceup = true;
-      s.corp.scoreArea = ["scored"];
+      setZone(s, "corp:score", ["scored"]);
     }
     run(s, "to-1", "install_and_rez_from_archives_free");
     return choose(s, "install-dest:hq");
@@ -430,7 +427,7 @@ describe("install and rez (CR 8.5.15, 8.5.13d)", () => {
     const s = corpTurn();
     s.turn.lastTrashedRezzedPrintedRezCost = 2;
     const wall = put(s, "ice-wall", "wall", "corp:rd");
-    s.corp.deck = ["wall", ...s.corp.deck];
+    setZone(s, "corp:rd", ["wall", ...s.corp.deck]);
     run(s, s.corp.identityId, "search_rd_install_rez_by_printed_rez_cost", {
       delta: -1 * (2 - (wall.rezCost ?? 0)),
     });
@@ -473,8 +470,8 @@ describe("Keyhole (card text: no 'may')", () => {
   it("looks at the top 3 of R&D without asking the Runner first", () => {
     const s = createInitialState();
     put(s, "keyhole", "kh-1", "runner:installed").faceup = true;
-    s.runner.installed = ["kh-1"];
-    s.corp.deck = [];
+    setZone(s, "runner:installed", ["kh-1"]);
+    setZone(s, "corp:rd", []);
     for (const id of ["top-1", "top-2", "top-3", "top-4"]) {
       put(s, "hedge-fund", id, "corp:rd");
       s.corp.deck.push(id);
@@ -559,7 +556,7 @@ describe("card definitions say whether the install cost is paid (CR 1.2.1)", () 
 
 describe("card definitions for searches and modes (CR 1.2.1)", () => {
   function deck(s: GameState, n: number): void {
-    s.corp.deck = [];
+    setZone(s, "corp:rd", []);
     for (let i = 0; i < n; i += 1) {
       put(s, i === 0 ? "ice-wall" : "hedge-fund", `rd-${i}`, "corp:rd");
       s.corp.deck.push(`rd-${i}`);
@@ -570,7 +567,7 @@ describe("card definitions for searches and modes (CR 1.2.1)", () => {
     const s = corpTurn();
     deck(s, 5);
     put(s, "graft", "graft-1", "corp:score").faceup = true;
-    s.corp.scoreArea = ["graft-1"];
+    setZone(s, "corp:score", ["graft-1"]);
     const r = evalEffect(
       { state: s, sourceId: "graft-1" },
       getCardDef("graft").onScore!,
@@ -594,7 +591,7 @@ describe("card definitions for searches and modes (CR 1.2.1)", () => {
     const s = corpTurn();
     deck(s, 3);
     put(s, "project-atlas", "atlas-1", "corp:score").faceup = true;
-    s.corp.scoreArea = ["atlas-1"];
+    setZone(s, "corp:score", ["atlas-1"]);
     const search = getCardDef("project-atlas").paidAbilities?.find(
       (a) => a.id === "atlas-search",
     );

@@ -9,11 +9,8 @@ import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import {
-  agendaCounterPoints,
-  removeCardFromCurrentZone,
-  checkWinConditions,
-} from "../../state/turnAndActions/scoring.js";
+import { agendaCounterPoints } from "../../state/turnAndActions/scoring.js";
+import { moveCard } from "../../state/zones.js";
 import { returnRdLookedToDeckTop } from "../searchAndDeck/searchAndArrange.js";
 import { fx } from "../ir/fx.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
@@ -215,14 +212,9 @@ export function applyReturnKinds(
         log(state, `Return ${source.title} to grip.`);
         return { ok: true };
       }
-      // Move source from heap to grip.
-      state.runner.discardPile = state.runner.discardPile.filter(
-        (id) => id !== sourceId,
-      );
-      if (!state.runner.hand.includes(sourceId)) {
-        state.runner.hand.push(sourceId);
-      }
-      source.zone = "runner:grip";
+      // From the heap, or from the play area while the event resolves
+      // (Networking): it leaves the zone it is in (CR 4.1.2b).
+      moveCard(state, sourceId, "runner:grip");
       source.faceup = true;
       log(state, `Return ${source.title} to grip.`);
       return { ok: true };
@@ -237,9 +229,7 @@ export function applyReturnKinds(
         };
       }
       if (!uninstallCard(state, sourceId, "hand")) {
-        removeCardFromCurrentZone(state, sourceId);
-        state.corp.hand.push(sourceId);
-        source.zone = "corp:hq";
+        moveCard(state, sourceId, "corp:hq");
         source.faceup = false;
         markNotRezzed(source);
       }
@@ -395,12 +385,6 @@ export function applyReturnKinds(
         state,
         `${card.title} returned to HQ from Runner score (${source.title}).`,
       );
-      if (state.winner === "runner" && state.winReason === "runner_agenda") {
-        state.winner = null;
-        state.winReason = null;
-        state.done = false;
-      }
-      checkWinConditions(state);
       return { ok: true };
     }
     default:

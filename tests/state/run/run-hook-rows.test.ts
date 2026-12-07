@@ -45,9 +45,6 @@ beforeAll(() => {
  */
 function board(iceOnHq = 0, rezzed = true): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   for (const [id, zone] of [
     ["wall", "server:hq:ice"],
     ["wall-rd", "server:rd:ice"],

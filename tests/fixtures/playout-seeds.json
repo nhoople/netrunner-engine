@@ -11,6 +11,15 @@
       "area": "area 13"
     },
     {
+      "format": "startup",
+      "deckSeed": 3,
+      "step": 144,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-07",
+      "detail": "corp:phat-gioan-baotixita:21 (Phật Gioan Baotixita) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
       "format": "core",
       "deckSeed": 12,
       "step": 105,

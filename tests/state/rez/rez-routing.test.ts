@@ -73,15 +73,10 @@ function card(
 }
 
 /**
- * The engine's default board, with its one known defect undone: it marks
- * Marjanah in the grip rezzed, which no Runner card can be (CR 8.1.4f;
- * area 16, RUNNER_CARD_REZZED). HQ holds `hq` Hedge Funds.
+ * The engine's default board. HQ holds `hq` Hedge Funds.
  */
 function board(hq = 3): GameState {
   const s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   for (let i = 0; i < hq; i++) card(s, "hedge-fund", `hq-${i}`, "corp:hq");
   return s;
 }

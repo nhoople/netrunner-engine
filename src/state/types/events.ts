@@ -19,6 +19,7 @@
 import type { TrashBy, TrashCause } from "../hostingAndTrash/trash.js";
 import type { IcePlacement } from "../uninstallAndPosition/rearrange.js";
 import type { UninstallDestination } from "../uninstallAndPosition/uninstall.js";
+import type { GameState } from "./game.js";
 import type { RunPhase } from "./run.js";
 import type { ServerId } from "./servers.js";
 import type { DamageType, Side, ZoneId } from "./shared.js";
@@ -333,7 +334,31 @@ export type PreventedInstruction =
   | "end_run"
   | "when_encountered";
 
+/**
+ * The game ended (`endGame` in `state/setupAndEnd/gameEnd.ts`, CR 1.7.1): a
+ * player met a win condition, or both did at once and it is a draw
+ * (CR 1.7.1a). The first ending stands.
+ */
+interface EndGameEvent {
+  kind: "end_game";
+  winner: Side | "draw";
+  reason: NonNullable<GameState["winReason"]>;
+}
+
+/**
+ * A player chose whether to take a mulligan (CR 1.6.6a). With `take`, they
+ * shuffled their starting hand back into their deck and drew a new one, each
+ * card a `move_card`; without it, they kept the hand.
+ */
+interface ChooseMulliganEvent {
+  kind: "choose_mulligan";
+  side: Side;
+  take: boolean;
+}
+
 export type GameEvent =
+  | EndGameEvent
+  | ChooseMulliganEvent
   | SufferDamageEvent
   | PreventDamageEvent
   | PreventInstructionEvent

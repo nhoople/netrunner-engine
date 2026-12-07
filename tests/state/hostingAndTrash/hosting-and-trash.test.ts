@@ -673,12 +673,19 @@ describe("more of the trash procedure's branches", () => {
     expect(s.turn.corpCardsAddedToArchivesThisTurn).toBe(archivesBefore);
     // Its own ability resolves at once: the Runner scores it (printed text).
     expect(s.cards["dh-1"]?.zone).toBe("runner:score");
-    expect(eventsOf(s)).toContainEqual({
+    const events = eventsOf(s);
+    expect(events).toContainEqual({
       kind: "trash_card",
       card: "dh-1",
       by: "runner",
       cause: "access",
     });
+    // It moves to the score area through moveCard, as one event (CR 4.1.2b).
+    expect(
+      events.filter((e) => e.kind === "move_card" && e.card === "dh-1"),
+    ).toEqual([
+      expect.objectContaining({ kind: "move_card", to: "runner:score" }),
+    ]);
   });
 
   it("Threat assets give tags only when the Runner trashes them (CR 1.14.5a)", () => {

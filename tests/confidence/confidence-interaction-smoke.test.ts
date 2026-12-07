@@ -2,6 +2,7 @@
  * Corpus interaction smoke (Gateway→VP): ≥3 diverse matrix rows from
  * docs/interaction-smoke-samples.md — happy path + one failure/prevent path.
  */
+import { setZone } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   abilitiesSuppressed,
@@ -51,7 +52,8 @@ describe("confidence smoke — prevent × cost (AirbladeX net prevent)", () => {
     const abx = instantiateCard("airbladex-jsrf-ed", "abx", "runner:installed");
     abx.powerCounters = 2;
     s.cards["abx"] = abx;
-    s.runner.installed = ["abx"];
+    setZone(s, "runner:installed", ["abx"]);
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["h1", "h2"];
     for (const id of ["h1", "h2"]) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -102,7 +104,8 @@ describe("confidence smoke — prevent × cost (AirbladeX net prevent)", () => {
     const abx = instantiateCard("airbladex-jsrf-ed", "abx", "runner:installed");
     abx.powerCounters = 2;
     s.cards["abx"] = abx;
-    s.runner.installed = ["abx"];
+    setZone(s, "runner:installed", ["abx"]);
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["h1"];
     s.cards["h1"] = instantiateCard("sure-gamble", "h1", "runner:grip");
     // No active run — AirbladeX requireDuringRun blocks prevent.
@@ -134,7 +137,7 @@ describe("confidence smoke — blank × host (Hush × Anvil, Parhelion)", () => 
     const hush = instantiateCard("hush", "hush-1", "runner:installed");
     hush.hostId = "ice-1";
     s.cards["hush-1"] = hush;
-    s.runner.installed = ["hush-1"];
+    setZone(s, "runner:installed", ["hush-1"]);
 
     expect(abilitiesSuppressed(s, "ice-1")).toBe(true);
     expect(abilitiesSuppressed(s, "hush-1")).toBe(false);
@@ -151,10 +154,10 @@ describe("confidence smoke — blank × host (Hush × Anvil, Parhelion)", () => 
     const hush = instantiateCard("hush", "hush-1", "runner:installed");
     hush.hostId = "ice-1";
     s.cards["hush-1"] = hush;
-    s.runner.installed = ["hush-1"];
+    setZone(s, "runner:installed", ["hush-1"]);
     expect(abilitiesSuppressed(s, "ice-1")).toBe(true);
 
-    s.runner.installed = [];
+    setZone(s, "runner:installed", []);
     delete s.cards["hush-1"];
     expect(abilitiesSuppressed(s, "ice-1")).toBe(false);
   });
@@ -259,7 +262,7 @@ describe("confidence smoke — Mayfly delayed trash (host / run-end)", () => {
     const mayfly = instantiateCard("mayfly", "mf-1", "runner:installed");
     mayfly.trashAfterBreakingThisRun = true;
     s.cards["mf-1"] = mayfly;
-    s.runner.installed = ["mf-1"];
+    setZone(s, "runner:installed", ["mf-1"]);
     s.run = {
       attackedServerId: "archives",
       phase: "run_ends",

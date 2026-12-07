@@ -33,7 +33,7 @@ import { hostCard as engineHostCard } from "../../src/state/hostingAndTrash/host
 import type { RunState } from "../../src/state/types/run.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
-import { moveCard, zoneIdForHand } from "../../src/state/zones.js";
+import { cardsInZone, moveCard, zoneIdForHand } from "../../src/state/zones.js";
 import {
   createRemoteServer,
   installCorpCard,
@@ -92,6 +92,59 @@ export function putCard(
     );
   }
   return card;
+}
+
+/**
+ * Make `zone` hold exactly `ids`, in that order (in a deck 0 is the top),
+ * moving each card that is not already in its place with `moveCard` so its `zone` and its list agree
+ * (CR 4.1.1c, 4.1.2b). A card the zone held that `ids` leaves out, such as a
+ * placeholder card of `createInitialState`, is removed from the game
+ * (CR 4.9), out of the way of every procedure that uses the game's zones,
+ * and still in exactly one list. Throws when an id is not
+ * a card or the zone has no list.
+ */
+export function setZone(
+  s: GameState,
+  zone: ZoneId,
+  ids: readonly string[],
+): void {
+  const keep = new Set(ids);
+  for (const id of [...cardsInZone(s, zone)]) {
+    if (!keep.has(id)) moveCard(s, id, "removed-from-game");
+  }
+  for (const id of ids) {
+    if (!s.cards[id]) throw new Error(`setZone: ${id} is not a card`);
+  }
+  // Cards already there in the order asked stay put, so they stay the same
+  // objects (CR 1.12.3); the others are put at their place.
+  const there = cardsInZone(s, zone);
+  const inOrder =
+    ids.filter((id) => there.includes(id)).join("\n") === there.join("\n");
+  ids.forEach((id, index) => {
+    if (inOrder && there.includes(id)) return;
+    if (!moveCard(s, id, zone, inOrder ? { index } : {})) {
+      throw new Error(`setZone: ${zone} has no list to put ${id} in`);
+    }
+  });
+}
+
+/**
+ * Make `id` the side's identity, faceup in the play area (CR 1.6.1, 4.6.4a),
+ * with `moveCard`. The identity it replaces leaves the game (CR 4.9), so
+ * each card stays in exactly one zone. Throws when `id` is not a card.
+ */
+export function replaceIdentity(
+  s: GameState,
+  side: "corp" | "runner",
+  id: string,
+): void {
+  if (!s.cards[id]) throw new Error(`replaceIdentity: ${id} is not a card`);
+  const old = s[side].identityId;
+  if (old && old !== id && s.cards[old]) {
+    moveCard(s, old, "removed-from-game");
+  }
+  moveCard(s, id, side === "corp" ? "corp:identity" : "runner:identity");
+  s[side].identityId = id;
 }
 
 /**

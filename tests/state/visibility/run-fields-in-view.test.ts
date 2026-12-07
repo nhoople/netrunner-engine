@@ -290,7 +290,6 @@ describe("every field of the run is decided for the seats' views (CR 7.1.2, 10.2
 
   it("no seat's view of the run holds a stripped field, and every other field reaches it", () => {
     const start = structuredClone(createInitialState());
-    start.cards["runner-program-1"]!.rezzed = false;
     let s = playToRunnerAction(start);
     const r = applyAction(s, { type: "basic_run", serverId: "hq" });
     if (!r.ok) throw new Error(r.error);

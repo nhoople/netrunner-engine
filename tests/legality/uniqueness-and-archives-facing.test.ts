@@ -157,9 +157,6 @@ describe("a card a checkpoint trashes (CR 10.3.1d, 10.3.1g)", () => {
 
   it("meets Rolodex's own 'when Rolodex is trashed' ability at the next checkpoint (CR 10.3.1a, 10.3.1d)", () => {
     const s = createInitialState();
-    for (const card of Object.values(s.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     installRunner(s, "rolodex", "rdx-old");
     checkpointAfterInstruction(s, "test.first");
     installRunner(s, "rolodex", "rdx-new");

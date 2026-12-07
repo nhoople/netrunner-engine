@@ -4,6 +4,7 @@
  * not pick which card is trashed or forfeited when more than one would do.
  * CR 4.4.6b: cards trashed from HQ as a cost enter Archives facedown.
  */
+import { setZone } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -41,19 +42,21 @@ function put(s: GameState, defId: string, id: string, zone: ZoneId) {
 }
 
 function hq(s: GameState, cards: Array<[string, string]>): void {
-  s.corp.hand = [];
-  for (const [defId, id] of cards) {
-    put(s, defId, id, "corp:hq");
-    s.corp.hand.push(id);
-  }
+  for (const [defId, id] of cards) put(s, defId, id, "corp:hq");
+  setZone(
+    s,
+    "corp:hq",
+    cards.map(([, id]) => id),
+  );
 }
 
 function grip(s: GameState, cards: Array<[string, string]>): void {
-  s.runner.hand = [];
-  for (const [defId, id] of cards) {
-    put(s, defId, id, "runner:grip");
-    s.runner.hand.push(id);
-  }
+  for (const [defId, id] of cards) put(s, defId, id, "runner:grip");
+  setZone(
+    s,
+    "runner:grip",
+    cards.map(([, id]) => id),
+  );
 }
 
 function installed(s: GameState, defId: string, id: string) {
@@ -135,7 +138,7 @@ describe("a cost that trashes from HQ asks the Corp which card (CR 1.16.1)", () 
       ["pad-campaign", "h-3"],
     ]);
     put(s, "hostile-takeover", "arch-1", "corp:archives").faceup = true;
-    s.corp.discardPile = ["arch-1"];
+    setZone(s, "corp:archives", ["arch-1"]);
     return s;
   }
   const use: Action = {
@@ -310,7 +313,7 @@ describe("a cost that trashes from the grip asks the Runner which card (CR 1.16.
     installed(s, "corroder", "p-1");
     installed(s, "gordian-blade", "p-2");
     put(s, "mimic", "heap-1", "runner:heap").faceup = true;
-    s.runner.discardPile = ["heap-1"];
+    setZone(s, "runner:heap", ["heap-1"]);
     const use: Action = {
       type: "use_paid_ability",
       cardId: "sim-1",
@@ -337,7 +340,7 @@ describe("a cost that trashes from the grip asks the Runner which card (CR 1.16.
     installed(s, "corroder", "p-1");
     installed(s, "gordian-blade", "p-2");
     put(s, "mimic", "heap-1", "runner:heap").faceup = true;
-    s.runner.discardPile = ["heap-1"];
+    setZone(s, "runner:heap", ["heap-1"]);
     s.turn.installedProgramTrashedThisTurn = true;
     const after = must(s, {
       type: "use_paid_ability",
@@ -358,7 +361,7 @@ describe("additional cost to trash a resource (Manuel Lattes de Moura, Sebastiã
     installed(s, "manuel-lattes-de-moura", "man-1");
     put(s, "hostile-takeover", "score-1", "corp:score");
     put(s, "project-atlas", "score-2", "corp:score");
-    s.corp.scoreArea = ["score-1", "score-2"];
+    setZone(s, "corp:score", ["score-1", "score-2"]);
     hq(s, [
       ["hedge-fund", "h-1"],
       ["ice-wall", "h-2"],
@@ -380,7 +383,7 @@ describe("additional cost to trash a resource (Manuel Lattes de Moura, Sebastiã
 
   it("no pick below the threat level", () => {
     const s = tagged();
-    s.corp.scoreArea = [];
+    setZone(s, "corp:score", []);
     const after = must(s, { type: "basic_trash_resource", cardId: "man-1" });
     expect(after.pendingCost).toBeUndefined();
     expect(after.corp.hand).toEqual(["h-1", "h-2"]);

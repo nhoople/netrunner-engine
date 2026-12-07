@@ -13,10 +13,10 @@ import {
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
-  createInitialState,
   crDataPresent,
   evalEffect,
   legalActions,
+  setupGame,
 } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import { passIdle } from "../../src/demo/passIdle.js";
@@ -129,10 +129,7 @@ describe("Weyland Consortium: Built to Last", () => {
 // ---------------------------------------------------------------------------
 
 describe("Jinteki: Personal Evolution", () => {
-  // Filed under area 16: the engine logs "Runner wins with 7 agenda points",
-  // keeps resolving, and the pending net damage flatlines the Runner and
-  // sets the winner to the Corp. The game ends at the win (CR 1.7.1).
-  it.skip("Jinteki: Personal Evolution: a Runner with an empty grip who steals their seventh agenda point wins before the net damage resolves (ruling 1; filed, area 16, CR 1.7.1: the later flatline overwrites the win)", () => {
+  it("Jinteki: Personal Evolution: a Runner with an empty grip who steals their seventh agenda point wins before the net damage resolves (ruling 1; CR 1.7.1, 10.3.1c)", () => {
     let s = runnerTurn(fresh());
     setIdentity(s, "corp", "jinteki-personal-evolution");
     for (const id of ["pr-a", "pr-b"]) {
@@ -147,6 +144,7 @@ describe("Jinteki: Personal Evolution", () => {
     // pending net damage never resolves, so it is not a flatline.
     expect(s.done).toBe(true);
     expect(s.winner).toBe("runner");
+    expect(s.winReason).toBe("runner_agenda");
   });
 });
 
@@ -732,28 +730,44 @@ describe("Quetzal: Free Spirit", () => {
 // ---------------------------------------------------------------------------
 
 describe('Ayla "Bios" Rahim: Simulant Specialist', () => {
-  // Filed under area 16: the engine sets aside the top 6 cards of the stack
-  // in "opening.beforeFirstTurn", after both starting hands and mulligans,
-  // and never shuffles 2 of them back. Ayla's text sets aside 6 before the
-  // starting hand is drawn and shuffles 2 back (CR 1.6.1a, 1.6.6).
-  it.skip('Ayla "Bios" Rahim: the cards are set aside before the starting hand is drawn, so a mulligan leaves them alone (ruling 1; filed, area 16, CR 1.6.1a: set aside after the mulligans, and 2 are never shuffled back)', () => {
-    // At the opening, before the Corp's mulligan.
-    let s = createInitialState();
-    for (const card of Object.values(s.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
-    setIdentity(s, "runner", "ayla-bios-rahim-simulant-specialist");
-    for (let i = 1; i <= 12; i++) {
-      put(s, "sure-gamble", `st-${i}`, "runner:stack");
-      s.runner.deck.push(`st-${i}`);
+  it('Ayla "Bios" Rahim: the cards are set aside before the starting hand is drawn, so a mulligan leaves them alone (ruling 1; CR 1.6.1a, 1.6.6)', () => {
+    const deck = (side: string, defId: string, n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `${side}-${i}`, defId }));
+    let s = setupGame({
+      corp: {
+        identityId: "haas-bioroid-engineering-the-future",
+        cards: deck("c", "hedge-fund", 44),
+      },
+      runner: {
+        identityId: "ayla-bios-rahim-simulant-specialist",
+        cards: deck("r", "sure-gamble", 45),
+      },
+      random: () => 0.5,
+    });
+    // After the shuffle and before any starting hand (ruling 1): 6 set
+    // aside, and the Runner chooses 2 to shuffle back, one at a time.
+    expect(s.timingKey).toBe("opening.identitySetup");
+    expect(s.runner.setAside).toHaveLength(6);
+    expect(s.runner.hand).toHaveLength(0);
+    expect(s.corp.hand).toHaveLength(0);
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    s = pick(s, "setup-shuffle-back");
+    s = pick(s, "setup-shuffle-back");
+    expect(s.timingKey).toBe("opening.corpMulligan");
+    expect(s.runner.setAside).toHaveLength(4);
+    expect(s.runner.hand).toHaveLength(5);
+    expect(s.runner.deck).toHaveLength(36);
+    for (const id of s.runner.setAside ?? []) {
+      expect(s.cards[id]!.zone).toBe("runner:set-aside");
+      expect(s.cards[id]!.faceup).toBe(false);
     }
     s = must(s, { type: "keep_starting_hand" });
     expect(s.timingKey).toBe("opening.runnerMulligan");
-    // At the Runner's mulligan, 4 cards are already set aside.
-    expect(s.runner.setAside ?? []).toHaveLength(4);
     const aside = [...(s.runner.setAside ?? [])];
     s = must(s, { type: "mulligan" });
     expect(s.runner.setAside).toEqual(aside);
+    expect(s.runner.hand).toHaveLength(5);
+    expect(s.runner.deck).toHaveLength(36);
   });
 
   it('Ayla "Bios" Rahim: set-aside cards are not installed, so Endless Hunger cannot trash them (ruling 2)', () => {

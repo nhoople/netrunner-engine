@@ -39,7 +39,6 @@ function mirrormorph(clicks: number): GameState {
     id,
     identityZone(s, "corp"),
   );
-  s.cards["runner-program-1"]!.rezzed = false;
   const rml = instantiateCard(
     "regolith-mining-license",
     "rml-1",

@@ -1,6 +1,8 @@
 /**
  * Conditional abilities whose data was loaded and whose moment was not called.
  */
+import { replaceIdentity } from "../../helpers/setup.js";
+import { setZone } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -73,7 +75,7 @@ describe("stored conditional triggers", () => {
     s.servers.hq.root = ["vw-1"];
     const grip = instantiateCard("sure-gamble", "g-1", "runner:grip");
     s.cards["g-1"] = grip;
-    s.runner.hand = ["g-1"];
+    setZone(s, "runner:grip", ["g-1"]);
     scoreAgenda(s, "vw-1");
     s.timingKey = "corp.loseClicks";
     enterStep(s, "corp.turnEnds");
@@ -111,7 +113,7 @@ describe("stored conditional triggers", () => {
     const s = createInitialState();
     const sol = instantiateCard("order-of-sol", "sol-1", "runner:installed");
     s.cards["sol-1"] = sol;
-    s.runner.installed = ["sol-1"];
+    setZone(s, "runner:installed", ["sol-1"]);
     s.runner.credits = 1;
     // payCost opens a cost checkpoint (CR 1.10 / 10.3.1a), so Sol marks there.
     payCost(s, "runner", { credits: 1 }, "test");
@@ -133,7 +135,7 @@ describe("stored conditional triggers", () => {
     const s = createInitialState();
     const sol = instantiateCard("order-of-sol", "sol-1", "runner:installed");
     s.cards["sol-1"] = sol;
-    s.runner.installed = ["sol-1"];
+    setZone(s, "runner:installed", ["sol-1"]);
     s.runner.credits = 1;
     s.corp.credits = 5;
     s.psi = {
@@ -183,7 +185,7 @@ describe("stored conditional triggers", () => {
     fail.cards["ga-1"] = georgia;
     fail.cards["g-1"] = grip;
     fail.servers.hq.root = ["ga-1"];
-    fail.runner.hand = ["g-1"];
+    setZone(fail, "runner:grip", ["g-1"]);
     fail.activeSide = "runner";
     fail.timingKey = "run.jackOutWindow";
     runOn(fail, "hq");
@@ -200,8 +202,8 @@ describe("stored conditional triggers", () => {
     const prog = instantiateCard("corroder", "ff-1", "runner:grip");
     s.cards["sf-1"] = savoir;
     s.cards["ff-1"] = prog;
-    s.runner.installed = ["sf-1"];
-    s.runner.hand = ["ff-1"];
+    setZone(s, "runner:installed", ["sf-1"]);
+    setZone(s, "runner:grip", ["ff-1"]);
     s.runner.credits = 5;
     s.activeSide = "runner";
     s.timingKey = "runner.actionPaw";
@@ -244,7 +246,7 @@ describe("stored conditional triggers", () => {
     const uninstalled = createInitialState();
     const future = instantiateCard("the-future-perfect", "fp-1", "corp:hq");
     uninstalled.cards["fp-1"] = future;
-    uninstalled.corp.hand = ["fp-1"];
+    setZone(uninstalled, "corp:hq", ["fp-1"]);
     runOn(uninstalled, "hq");
     uninstalled.run!.accessingCardId = "fp-1";
     uninstalled.timingKey = "breach.access";
@@ -256,7 +258,7 @@ describe("stored conditional triggers", () => {
     const notRd = createInitialState();
     const shi = instantiateCard("shi-kyu", "shi-1", "corp:hq");
     notRd.cards["shi-1"] = shi;
-    notRd.corp.hand = ["shi-1"];
+    setZone(notRd, "corp:hq", ["shi-1"]);
     runOn(notRd, "hq");
     notRd.run!.accessingCardId = "shi-1";
     notRd.timingKey = "breach.access";
@@ -271,8 +273,8 @@ describe("stored conditional triggers", () => {
     const top = instantiateCard("sure-gamble", "top-1", "corp:rd");
     s.cards["bug-1"] = bug;
     s.cards["top-1"] = top;
-    s.runner.installed = ["bug-1"];
-    s.corp.deck = ["top-1", ...s.corp.deck];
+    setZone(s, "runner:installed", ["bug-1"]);
+    setZone(s, "corp:rd", ["top-1", ...s.corp.deck]);
     const drawn = evalEffect(
       { state: s, sourceId: "bug-1" },
       fx.do({ kind: "draw", side: "corp", amount: 1 }),
@@ -290,7 +292,7 @@ describe("stored conditional triggers", () => {
     s.cards["g-1"] = grip;
     s.cards["g-2"] = grip2;
     s.servers.hq.ice = ["trap-1"];
-    s.runner.hand = ["g-1", "g-2"];
+    setZone(s, "runner:grip", ["g-1", "g-2"]);
     completeExpose(s, "trap-1");
     expect(s.runner.hand).toHaveLength(0);
     expect(s.log.join("\n")).toContain("It's a Trap!");
@@ -325,7 +327,7 @@ describe("stored conditional triggers", () => {
     encounter.cards["ice-1"] = ice;
     encounter.cards["pan-1"] = pan;
     encounter.servers.hq.ice = ["ice-1"];
-    encounter.runner.installed = ["pan-1"];
+    setZone(encounter, "runner:installed", ["pan-1"]);
     runOn(encounter, "hq");
     encounter.run!.position = 0;
     encounter.timingKey = "run.iceRezzed";
@@ -355,7 +357,7 @@ describe("stored conditional triggers", () => {
     const card = instantiateCard("sure-gamble", "c-1", "corp:rd");
     s.cards["maya-1"] = maya;
     s.cards["c-1"] = card;
-    s.runner.installed = ["maya-1"];
+    setZone(s, "runner:installed", ["maya-1"]);
     runOn(s, "rd");
     s.run!.accessingCardId = "c-1";
     s.timingKey = "access.stealAgenda";
@@ -375,7 +377,7 @@ describe("stored conditional triggers", () => {
     ice.rezzed = true;
     s.cards["tennin-1"] = id;
     s.cards["ag-1"] = ice;
-    s.corp.identityId = "tennin-1";
+    replaceIdentity(s, "corp", "tennin-1");
     s.servers.hq.ice = ["ag-1"];
     s.turn.successfulRunLastTurn = false;
     s.timingKey = "corp.mandatoryDraw";
@@ -392,7 +394,7 @@ describe("stored conditional triggers", () => {
       identityZone(s, "corp"),
     );
     s.cards["nisei-1"] = id;
-    s.corp.identityId = "nisei-1";
+    replaceIdentity(s, "corp", "nisei-1");
     s.corp.credits = 5;
     s.runner.credits = 5;
     const started = evalEffect(

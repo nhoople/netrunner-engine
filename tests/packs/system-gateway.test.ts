@@ -1,3 +1,4 @@
+import { setZone } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyIntent,
@@ -211,8 +212,8 @@ describe("card corpus system-gateway", () => {
     const ferm = instantiateCard("fermenter", "ferm-1", "runner:grip");
     s = structuredClone(s);
     s.cards["ferm-1"] = ferm;
-    s.runner.hand = ["ferm-1"];
-    s.runner.installed = [];
+    setZone(s, "runner:grip", ["ferm-1"]);
+    setZone(s, "runner:installed", []);
     s.runner.credits = 5;
     s.runner.clicks = 4;
     s.activeSide = "runner";

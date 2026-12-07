@@ -48,9 +48,6 @@ beforeAll(() => {
 /** The test board, with no Runner card marked rezzed (CR 8.1.4f). */
 function base(): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   return s;
 }
 

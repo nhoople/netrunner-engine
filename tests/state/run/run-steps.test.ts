@@ -212,8 +212,6 @@ describe("Mind Game moves the Runner during its encounter (CR 6.2.8b)", () => {
 
   it("a move to the outermost position later in the Movement Phase also leads to that ice's approach, not a move inward (Letheia Nisei's or Cell Portal's kind)", () => {
     let s = createInitialState();
-    for (const c of Object.values(s.cards))
-      if (c.side === "runner") c.rezzed = false;
     putCard(s, "ice-wall", "server:hq:ice", { id: "inner" });
     putCard(s, "ice-wall", "server:hq:ice", { id: "outer", index: 0 });
     s = startRunAt(playToRunnerAction(s), "hq", "movement", 0);

@@ -1,5 +1,6 @@
 /**
- * Both score areas already at the agenda-point total is a draw (CR 10.3.1c).
+ * Both score areas already at the agenda-point total is a draw (CR 10.3.1c,
+ * 1.7.1a), checked on state and the `end_game` event.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -9,9 +10,11 @@ import {
   CR,
   createInitialState,
   crDataPresent,
-  instantiateCard,
 } from "../../src/index.js";
+import type { GameState } from "../../src/index.js";
 import { occurCheckpoint } from "../../src/legality/checkpoints.js";
+import { eventsOf } from "../helpers/events.js";
+import { putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -21,16 +24,14 @@ beforeAll(() => {
 });
 
 function scoreAgenda(
-  state: ReturnType<typeof createInitialState>,
+  state: GameState,
   id: string,
   side: "corp" | "runner",
   points: number,
 ): void {
-  const zone = side === "corp" ? "corp:score" : "runner:score";
-  const card = instantiateCard("hostile-takeover", id, zone);
+  const card = putCard(state, "hostile-takeover", `${side}:score`, { id });
   card.agendaPoints = points;
-  state.cards[id] = card;
-  state[side].scoreArea = [id];
+  card.faceup = true;
 }
 
 describe("agenda-point draw (CR 10.3.1c)", () => {
@@ -38,6 +39,7 @@ describe("agenda-point draw (CR 10.3.1c)", () => {
     const s = createInitialState();
     scoreAgenda(s, "c-ag", "corp", 7);
     scoreAgenda(s, "r-ag", "runner", 7);
+    eventsOf(s);
     occurCheckpoint(
       s,
       "timing",
@@ -45,14 +47,12 @@ describe("agenda-point draw (CR 10.3.1c)", () => {
       [CR.checkpointAgendaPoints],
       "test",
     );
-    const drawn = s.log.findIndex((line) =>
-      line.includes("The game is a draw"),
-    );
-    expect(drawn).toBeGreaterThanOrEqual(0);
-    expect(s.log[drawn]).toContain(CR.checkpointAgendaPoints.number);
     expect(s.winner).toBe("draw");
     expect(s.winReason).toBe("draw");
     expect(s.done).toBe(true);
-    expect(s.log.join("\n")).not.toContain("Corp wins with");
+    // One ending, the draw: neither side's win is recorded as well.
+    expect(eventsOf(s).filter((e) => e.kind === "end_game")).toEqual([
+      { kind: "end_game", winner: "draw", reason: "draw" },
+    ]);
   });
 });

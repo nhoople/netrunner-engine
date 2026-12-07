@@ -1,7 +1,9 @@
 /**
  * parhelion play tests.
  */
+import { setZone } from "../helpers/setup.js";
 import { moveCard } from "../../src/state/zones.js";
+import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { putCard, newRemote } from "../helpers/setup.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { describe, expect, it, beforeAll } from "vitest";
@@ -227,7 +229,7 @@ describe("parhelion", () => {
         );
         asmund.trashWhenNoHostedCards = true;
         s.cards["asm-1"] = asmund;
-        s.runner.installed = ["asm-1"];
+        setZone(s, "runner:installed", ["asm-1"]);
 
         const v1 = instantiateCard("botulus", "v-1", "runner:stack");
         const v2 = instantiateCard("botulus", "v-2", "runner:stack"); // same title
@@ -237,7 +239,7 @@ describe("parhelion", () => {
         s.cards["v-2"] = v2;
         s.cards["w-1"] = w1;
         s.cards["fill-1"] = fill;
-        s.runner.deck = ["v-1", "v-2", "w-1", "fill-1"];
+        setZone(s, "runner:stack", ["v-1", "v-2", "w-1", "fill-1"]);
 
         const r = evalEffect(
           { state: s, sourceId: "asm-1" },
@@ -264,7 +266,7 @@ describe("parhelion", () => {
         asmund.trashWhenNoHostedCards = true;
         asmund.hostedCardIds = ["v-1"];
         s.cards["asm-1"] = asmund;
-        s.runner.installed = ["asm-1"];
+        setZone(s, "runner:installed", ["asm-1"]);
         const v1 = instantiateCard("botulus", "v-1", "hosted:asm-1");
         v1.hostId = "asm-1";
         v1.faceup = true;
@@ -308,9 +310,10 @@ describe("parhelion", () => {
         const top = instantiateCard("sure-gamble", "top-1", "runner:stack");
         top.playCost = 5;
         s.cards["top-1"] = top;
-        s.runner.deck = ["top-1", ...s.runner.deck];
+        setZone(s, "runner:stack", ["top-1", ...s.runner.deck]);
         const ev = instantiateCard("concerto", "con-1", "runner:heap");
         s.cards["con-1"] = ev;
+        moveCard(s, "con-1", "runner:heap");
         const r = evalEffect(
           { state: s, sourceId: "con-1" },
           fx.revealTopStackToGripPlaceHostedCredits(),
@@ -437,7 +440,7 @@ describe("parhelion", () => {
         zen.onFirstSuccessfulCentralRunThisTurn = fx.draw("runner", 1);
         zen.unsupported = [];
         s.cards["zen-1"] = zen;
-        s.runner.installed = ["zen-1"];
+        setZone(s, "runner:installed", ["zen-1"]);
         // Stack cards to draw
         for (let i = 0; i < 3; i++) {
           const id = `stk-${i}`;
@@ -509,7 +512,7 @@ describe("parhelion", () => {
         ]);
         nga.unsupported = [];
         s.cards["nga-1"] = nga;
-        s.runner.installed = ["nga-1"];
+        setZone(s, "runner:installed", ["nga-1"]);
         s.servers.hq.ice = [];
         s.activeSide = "runner";
         s.timingKey = "runner.takeAction";
@@ -551,7 +554,7 @@ describe("parhelion", () => {
         ];
         nuka.unsupported = [];
         s.cards["nuka-1"] = nuka;
-        s.runner.installed = ["nuka-1"];
+        setZone(s, "runner:installed", ["nuka-1"]);
         for (let i = 0; i < 6; i++) {
           const id = `stk-n-${i}`;
           s.cards[id] = instantiateCard("sure-gamble", id, "runner:stack");
@@ -685,7 +688,7 @@ describe("parhelion", () => {
         setPrintedPlay(op, fx.giveTags(1));
         op.unsupported = [];
         s.cards["dt-1"] = op;
-        s.corp.hand = ["dt-1"];
+        setZone(s, "corp:hq", ["dt-1"]);
         s.corp.credits = 10;
         s.corp.clicks = 3;
         s.activeSide = "corp";
@@ -759,7 +762,7 @@ describe("parhelion", () => {
           "runner:installed",
         );
         s.cards["gan-1"] = g;
-        s.runner.installed = ["gan-1"];
+        setZone(s, "runner:installed", ["gan-1"]);
         const r = evalEffect(
           { state: s, sourceId: "gan-1" },
           fx.mayChooseServer(),
@@ -791,7 +794,7 @@ describe("parhelion", () => {
         g.namedServerId = "hq";
         g.firstEncounterSubsBecomeNetDamage = 1;
         s.cards["gan-1"] = g;
-        s.runner.installed = ["gan-1"];
+        setZone(s, "runner:installed", ["gan-1"]);
 
         const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
         ice.rezzed = true;
@@ -851,7 +854,7 @@ describe("parhelion", () => {
         s = structuredClone(s);
         const op = instantiateCard("hedge-fund", "op-1", "corp:rd");
         s.cards["op-1"] = op;
-        s.corp.deck = ["op-1", ...s.corp.deck];
+        setZone(s, "corp:rd", ["op-1", ...s.corp.deck]);
         const r = evalEffect(
           { state: s, sourceId: "corp-id" },
           fx.searchRdOperationToHq(),
@@ -902,13 +905,13 @@ describe("parhelion", () => {
         s = structuredClone(s);
         const filler = instantiateCard("hedge-fund", "hq-1", "corp:hq");
         s.cards["hq-1"] = filler;
-        s.corp.hand = ["hq-1"];
+        setZone(s, "corp:hq", ["hq-1"]);
         const ice = instantiateCard("hafrun", "haf-1", "server:hq:ice");
         s.cards["haf-1"] = ice;
         s.servers.hq.ice = ["haf-1"];
         const orca = instantiateCard("orca", "orca-1", "runner:installed");
         s.cards["orca-1"] = orca;
-        s.runner.installed = ["orca-1"];
+        setZone(s, "runner:installed", ["orca-1"]);
         s.run = {
           attackedServerId: "hq",
           phase: "approach_ice",
@@ -942,7 +945,7 @@ describe("parhelion", () => {
         s = structuredClone(s);
         const res = instantiateCard("red-team", "res-1", "runner:installed");
         s.cards["res-1"] = res;
-        s.runner.installed = ["res-1"];
+        setZone(s, "runner:installed", ["res-1"]);
         const ice = instantiateCard("klevetnik", "klev-1", "server:hq:ice");
         s.cards["klev-1"] = ice;
         s.servers.hq.ice = ["klev-1"];
@@ -1063,8 +1066,10 @@ describe("parhelion", () => {
         const a = instantiateCard("sure-gamble", "heap-a", "runner:heap");
         const b = instantiateCard("sure-gamble", "heap-b", "runner:heap");
         s.cards["heap-a"] = a;
+        moveCard(s, "heap-a", "runner:heap");
         s.cards["heap-b"] = b;
-        s.runner.discardPile = ["heap-a"];
+        moveCard(s, "heap-b", "runner:heap");
+        setZone(s, "runner:heap", ["heap-a"]);
         const r1 = evalEffect(
           { state: s, sourceId: "runner-id" },
           fx.addFromHeapToGrip("choose"),
@@ -1075,7 +1080,7 @@ describe("parhelion", () => {
 
         // heap-a goes back to the heap, and heap-b is there too (CR 4.1.1c).
         moveCard(s, "heap-a", "runner:heap");
-        s.runner.discardPile = ["heap-a", "heap-b"];
+        setZone(s, "runner:heap", ["heap-a", "heap-b"]);
         const r2 = evalEffect(
           { state: s, sourceId: "runner-id" },
           fx.addFromHeapToGrip("choose"),
@@ -1207,7 +1212,7 @@ describe("parhelion", () => {
         setPrintedPlay(ship, playEffectFromCard(def)!);
         ship.unsupported = [];
         s.cards["ship-1"] = ship;
-        s.corp.hand = ["ship-1"];
+        setZone(s, "corp:hq", ["ship-1"]);
         const agenda = instantiateCard(
           "hostile-takeover",
           "ag-1",
@@ -1406,7 +1411,7 @@ describe("parhelion", () => {
         s = structuredClone(s);
         const card = instantiateCard("mr-hendrik", "hendrik-hq", "corp:hq");
         s.cards["hendrik-hq"] = card;
-        s.corp.hand = ["hendrik-hq"];
+        setZone(s, "corp:hq", ["hendrik-hq"]);
         s.corp.credits = 5;
         const r = evalEffect(
           { state: s, sourceId: "hendrik-hq" },
@@ -1493,7 +1498,7 @@ describe("parhelion", () => {
         const card = instantiateCard("nightmare-archive", "na-rd", "corp:rd");
         card.faceup = false;
         s.cards["na-rd"] = card;
-        s.corp.deck = ["na-rd", ...s.corp.deck];
+        setZone(s, "corp:rd", ["na-rd", ...s.corp.deck]);
         s.activeSide = "runner";
         s.timingKey = "breach.awaitAccess";
         s.run = emptyRun("rd", ["na-rd"]);
@@ -1564,7 +1569,7 @@ describe("parhelion", () => {
           ice: [],
           root: ["pad-1"],
         };
-        s.runner.hand = [
+        setZone(s, "runner:grip", [
           (() => {
             const c = instantiateCard("sure-gamble", "sg-1", "runner:grip");
             s.cards["sg-1"] = c;
@@ -1575,7 +1580,7 @@ describe("parhelion", () => {
             s.cards["sg-2"] = c;
             return "sg-2";
           })(),
-        ];
+        ]);
         const gripBefore = s.runner.hand.length;
         const r = evalEffect(
           { state: s, sourceId: "corp-id" },
@@ -1606,7 +1611,7 @@ describe("parhelion", () => {
         );
         wake.powerCounters = 2;
         s.cards["wake-1"] = wake;
-        s.runner.installed = ["wake-1"];
+        setZone(s, "runner:installed", ["wake-1"]);
         clearMark(s);
         s.servers.rd.ice = [];
         // Put a few cards in R&D
@@ -1614,7 +1619,7 @@ describe("parhelion", () => {
           const id = `rd-${i}`;
           const c = instantiateCard("hedge-fund", id, "corp:rd");
           s.cards[id] = c;
-          s.corp.deck = [id, ...s.corp.deck];
+          setZone(s, "corp:rd", [id, ...s.corp.deck]);
         }
         s.runner.credits = 5;
         s.runner.clicks = 4;
@@ -1656,7 +1661,7 @@ describe("parhelion", () => {
         };
         const sg = instantiateCard("sure-gamble", "sg-1", "runner:grip");
         s.cards["sg-1"] = sg;
-        s.runner.hand = ["sg-1"];
+        setZone(s, "runner:grip", ["sg-1"]);
         const ag = instantiateCard(
           "hostile-takeover",
           "ag-1",
@@ -1721,7 +1726,7 @@ describe("parhelion", () => {
         const hush = instantiateCard("hush", "hush-1", "runner:installed");
         hush.hostId = "ice-1";
         s.cards["hush-1"] = hush;
-        s.runner.installed = ["hush-1"];
+        setZone(s, "runner:installed", ["hush-1"]);
         expect(abilitiesSuppressed(s, "ice-1")).toBe(true);
 
         // Rehost clears blank on previous host
@@ -1763,7 +1768,7 @@ describe("parhelion", () => {
         s.cards["flux-1"] = flux;
         const orca = instantiateCard("orca", "orca-1", "runner:installed");
         s.cards["orca-1"] = orca;
-        s.runner.installed = ["prop-1", "flux-1", "orca-1"];
+        setZone(s, "runner:installed", ["prop-1", "flux-1", "orca-1"]);
 
         const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
         ice.rezzed = true;
@@ -1862,7 +1867,8 @@ describe("parhelion", () => {
           "corp:archives",
         );
         s.cards["arch-1"] = asset;
-        s.corp.discardPile = ["arch-1"];
+        moveCard(s, "arch-1", "corp:archives");
+        setZone(s, "corp:archives", ["arch-1"]);
         const remotesBefore = Object.keys(s.servers).filter((k) =>
           k.startsWith("remote-"),
         ).length;
@@ -1984,7 +1990,7 @@ describe("parhelion", () => {
         ev.runEvent = { servers: "any" };
         ev.runEventOptional = true;
         s.cards["rep-1"] = ev;
-        s.runner.hand = ["rep-1"];
+        setZone(s, "runner:grip", ["rep-1"]);
         s.runner.credits = 5;
         s.runner.clicks = 4;
         s.activeSide = "runner";
@@ -2111,7 +2117,7 @@ describe("parhelion", () => {
         prog.type = "program";
         prog.installCost = 1;
         s.cards["p-1"] = prog;
-        s.runner.installed = ["p-1"];
+        setZone(s, "runner:installed", ["p-1"]);
         s.turn.lastTrashedRezzedPrintedRezCost = null;
         const r = evalEffect(
           { state: s, sourceId: "corp-id" },
@@ -2333,10 +2339,10 @@ describe("parhelion", () => {
         s = structuredClone(s);
         const main = instantiateCard("matryoshka", "mat-1", "runner:installed");
         s.cards["mat-1"] = main;
-        s.runner.installed = ["mat-1"];
+        setZone(s, "runner:installed", ["mat-1"]);
         const copy = instantiateCard("matryoshka", "mat-2", "runner:grip");
         s.cards["mat-2"] = copy;
-        s.runner.hand = ["mat-2"];
+        setZone(s, "runner:grip", ["mat-2"]);
 
         const r = evalEffect(
           { state: s, sourceId: "mat-1" },
@@ -2381,7 +2387,7 @@ describe("parhelion", () => {
           breakViaPaidAbilityOnly: true,
         };
         s.cards["mat-1"] = main;
-        s.runner.installed = ["mat-1"];
+        setZone(s, "runner:installed", ["mat-1"]);
         const copy = instantiateCard("matryoshka", "mat-2", "hosted:mat-1");
         copy.hostId = "mat-1";
         copy.faceup = true;
@@ -2478,7 +2484,8 @@ describe("parhelion", () => {
           },
         ];
         s.cards["arch-ice"] = ice;
-        s.corp.discardPile = ["arch-ice"];
+        moveCard(s, "arch-ice", "corp:archives");
+        setZone(s, "corp:archives", ["arch-ice"]);
         const grid = putCard(s, "nanisivik-grid", "server:hq:root", {
           id: "nan-1",
         });
@@ -2519,7 +2526,8 @@ describe("parhelion", () => {
           },
         ];
         s.cards["arch-ice"] = ice;
-        s.corp.discardPile = ["arch-ice"];
+        moveCard(s, "arch-ice", "corp:archives");
+        setZone(s, "corp:archives", ["arch-ice"]);
 
         const grid = instantiateCard(
           "nanisivik-grid",
@@ -2620,7 +2628,7 @@ describe("parhelion", () => {
         s.corp.credits = 10;
         const zato = instantiateCard("zato-city-grid", "zato-hq", "corp:hq");
         s.cards["zato-hq"] = zato;
-        s.corp.hand = ["zato-hq"];
+        setZone(s, "corp:hq", ["zato-hq"]);
         const r = applyAction(s, {
           type: "basic_install",
           cardId: "zato-hq",
@@ -2660,7 +2668,7 @@ describe("parhelion", () => {
         s = structuredClone(s);
         const orca = instantiateCard("orca", "orca-1", "runner:installed");
         s.cards["orca-1"] = orca;
-        s.runner.installed = ["orca-1"];
+        setZone(s, "runner:installed", ["orca-1"]);
         const prop = instantiateCard("propeller", "prop-1", "runner:installed");
         prop.powerCounters = 1;
         s.cards["prop-1"] = prop;
@@ -2733,7 +2741,7 @@ describe("parhelion", () => {
         s = structuredClone(s);
         const filler = instantiateCard("sure-gamble", "sg-1", "runner:grip");
         s.cards["sg-1"] = filler;
-        s.runner.hand = ["sg-1"];
+        setZone(s, "runner:grip", ["sg-1"]);
         const handBefore = s.runner.hand.length;
         const deckBefore = s.runner.deck.length;
         const r = evalEffect(
@@ -2761,10 +2769,10 @@ describe("parhelion", () => {
         s = structuredClone(s);
         const ib = instantiateCard("info-bounty", "ib-1", "runner:installed");
         s.cards["ib-1"] = ib;
-        s.runner.installed = ["ib-1"];
+        setZone(s, "runner:installed", ["ib-1"]);
         placeMark(s, "archives", s.corp.identityId);
         s.servers.archives.ice = [];
-        s.corp.discardPile = [];
+        setZone(s, "corp:archives", []);
         s.runner.credits = 5;
         s.runner.clicks = 4;
         s.activeSide = "runner";
@@ -2835,8 +2843,9 @@ describe("parhelion", () => {
         s.timingKey = "runner.takeAction";
         s.runner.clicks = 1;
         s.runner.credits = 5;
+        setZone(s, "runner:grip", []);
         s.runner.hand = ["rain-1"];
-        s.runner.deck = [];
+        setZone(s, "runner:stack", []);
         for (let i = 0; i < 5; i++) {
           const id = `deck-${i}`;
           s.cards[id] = instantiateCard("sure-gamble", id, "runner:stack");
@@ -2904,6 +2913,7 @@ describe("parhelion", () => {
         );
         src.powerCounters = 2;
         s.cards["r-1"] = src;
+        moveCard(s, "r-1", "runner:heap");
         const before = s.runner.hand.length;
         const r = evalEffect(
           { state: s, sourceId: "r-1" },
@@ -2989,6 +2999,10 @@ describe("parhelion", () => {
         expect(r.ok).toBe(true);
         expect(s.cards["bh-2"]!.badPublicityCounters).toBe(0);
         expect(s.corp.badPublicity).toBe(1);
+        // The game ends at the checkpoint after the instruction (CR 10.3.1c,
+        // 1.7.1), the one win check in gameEnd.ts.
+        expect(s.winner).toBeNull();
+        checkpointAfterInstruction(s, "test");
         expect(s.winner).toBe("corp");
         expect(s.winReason).toBe("corp_alternate");
         expect(s.done).toBe(true);
@@ -3127,7 +3141,7 @@ describe("parhelion", () => {
         ];
         vial.unsupported = [];
         s.cards["vial-1"] = vial;
-        s.runner.installed = ["vial-1"];
+        setZone(s, "runner:installed", ["vial-1"]);
 
         const ice = instantiateCard("palisade", "ice-1", "server:hq:ice");
         ice.rezzed = true;
@@ -3260,15 +3274,16 @@ describe("parhelion", () => {
         s.cards["prog-1"] = prog;
         s.cards["fill-2"] = filler2;
         // Top of stack = index 0 (shift order).
-        s.runner.deck = ["fill-1", "prog-1", "fill-2"];
+        setZone(s, "runner:stack", ["fill-1", "prog-1", "fill-2"]);
         s.runner.credits = 5;
-        s.runner.installed = [];
+        setZone(s, "runner:installed", []);
         const src = instantiateCard(
           "spark-of-inspiration",
           "spark-1",
           "runner:heap",
         );
         s.cards["spark-1"] = src;
+        moveCard(s, "spark-1", "runner:heap");
 
         const r = evalEffect(
           { state: s, sourceId: "spark-1" },
@@ -3297,7 +3312,7 @@ describe("parhelion", () => {
         const prog = instantiateCard("leech", "prog-2", "runner:stack");
         prog.installCost = 5;
         s.cards["prog-2"] = prog;
-        s.runner.deck = ["prog-2"];
+        setZone(s, "runner:stack", ["prog-2"]);
         s.runner.credits = 20;
         const src = instantiateCard(
           "spark-of-inspiration",
@@ -3305,6 +3320,7 @@ describe("parhelion", () => {
           "runner:heap",
         );
         s.cards["spark-2"] = src;
+        moveCard(s, "spark-2", "runner:heap");
 
         evalEffect(
           { state: s, sourceId: "spark-2" },
@@ -3344,12 +3360,12 @@ describe("parhelion", () => {
         s.cards["wt-1"] = tree;
         const hw = instantiateCard("pennyshaver", "hw-1", "runner:installed");
         s.cards["hw-1"] = hw;
-        s.runner.installed = ["wt-1", "hw-1"];
+        setZone(s, "runner:installed", ["wt-1", "hw-1"]);
 
         const found = instantiateCard("docklands-pass", "hw-2", "runner:stack");
         found.installCost = 5;
         s.cards["hw-2"] = found;
-        s.runner.deck = ["hw-2"];
+        setZone(s, "runner:stack", ["hw-2"]);
         s.runner.credits = 5;
 
         const r = evalEffect(
@@ -3380,9 +3396,9 @@ describe("parhelion", () => {
         s.cards["wt-3"] = tree;
         const hw = instantiateCard("pennyshaver", "hw-3", "runner:installed");
         s.cards["hw-3"] = hw;
-        s.runner.installed = ["wt-3", "hw-3"];
+        setZone(s, "runner:installed", ["wt-3", "hw-3"]);
         s.servers.hq.ice = [];
-        s.corp.hand = [];
+        setZone(s, "corp:hq", []);
         s.activeSide = "runner";
         s.timingKey = "runner.takeAction";
         s.runner.clicks = 4;
@@ -3420,7 +3436,7 @@ describe("parhelion", () => {
         s = structuredClone(s);
         const tree = instantiateCard("world-tree", "wt-2", "runner:installed");
         s.cards["wt-2"] = tree;
-        s.runner.installed = ["wt-2"];
+        setZone(s, "runner:installed", ["wt-2"]);
         const r = evalEffect(
           { state: s, sourceId: "wt-2" },
           fx.mayTrashOtherInstalledSearchStackSameTypeInstall(3),
@@ -3470,7 +3486,7 @@ describe("parhelion", () => {
         cyber.unsupported = [];
         s.cards["tr-1"] = tr;
         s.cards["cy-1"] = cyber;
-        s.runner.installed = ["tr-1", "cy-1"];
+        setZone(s, "runner:installed", ["tr-1", "cy-1"]);
         s.runner.credits = 5;
         const ice = instantiateCard("palisade", "ice-1", "server:hq:ice");
         ice.rezzed = true;
@@ -3519,7 +3535,7 @@ describe("parhelion", () => {
         bas.allottedClicksBonus = 1;
         bas.unsupported = [];
         s.cards["bas-1"] = bas;
-        s.runner.installed = ["bas-1"];
+        setZone(s, "runner:installed", ["bas-1"]);
         s.timingKey = "runner.gainClicks";
         resolveAndAdvance(s);
         expect(s.runner.clicks).toBe(5);
@@ -3566,7 +3582,7 @@ describe("parhelion", () => {
         s.cards["k2-1"] = k2;
         s.cards["cl-1"] = fracter;
         s.cards["ai-1"] = ai;
-        s.runner.installed = ["k2-1", "cl-1", "ai-1"];
+        setZone(s, "runner:installed", ["k2-1", "cl-1", "ai-1"]);
         expect(effectiveBreakerStrength(s, "cl-1")).toBe(
           (fracter.breaker?.strength ?? 0) + 2,
         );
@@ -3645,7 +3661,7 @@ describe("parhelion", () => {
         };
         tv.unsupported = [];
         s.cards["tv-1"] = tv;
-        s.runner.installed = ["tv-1"];
+        setZone(s, "runner:installed", ["tv-1"]);
         s.runner.credits = 10;
         placeMark(s, "rd", s.corp.identityId);
         const ice = instantiateCard("palisade", "ice-1", "server:hq:ice");
@@ -3698,7 +3714,7 @@ describe("parhelion", () => {
         n.rfgOnUninstall = true;
         n.unsupported = [];
         s.cards["nan-1"] = n;
-        s.runner.installed = ["nan-1"];
+        setZone(s, "runner:installed", ["nan-1"]);
         trashCard(s, "nan-1");
         expect(s.runner.installed).not.toContain("nan-1");
         expect(s.runner.discardPile).not.toContain("nan-1");
@@ -3715,7 +3731,7 @@ describe("parhelion", () => {
         n.onAgendaScoredOrStolen = fx.rfgSelf();
         n.unsupported = [];
         s.cards["nan-2"] = n;
-        s.runner.installed = ["nan-2"];
+        setZone(s, "runner:installed", ["nan-2"]);
         // Score a synthetic agenda via host path: place agenda and score
         const remote = "remote-1" as ServerId;
         newRemote(s, remote);

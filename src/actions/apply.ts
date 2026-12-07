@@ -5,6 +5,10 @@ import {
 import { runApplyHook } from "../debug/applyHook.js";
 import { settleObjects } from "../state/zones.js";
 import {
+  keepStartingHand as keepStartingHandOf,
+  takeMulligan as takeMulliganFor,
+} from "../state/setupAndEnd/setupGame.js";
+import {
   costCardNeedForAction,
   costHasChoice,
   openCostChoice,
@@ -18,8 +22,6 @@ import {
   cloneState,
   log,
 } from "../state/setupAndEnd/createGame.js";
-import { runnerWinsOnEmptyRnd } from "../state/setupAndEnd/emptyRnd.js";
-import { startingHandSizeFor } from "../state/setupAndEnd/startingHand.js";
 import { currentWindow, effectiveIceStrength } from "../cards/stubs.js";
 import {
   enhancedLoginProtocolClick,
@@ -187,7 +189,6 @@ import {
 } from "../timing/machine.js";
 import { fireOnCorpBasicClickForCreditOrDraw } from "../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { shuffleInPlace } from "../state/rng.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { chooseOption } from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
@@ -264,8 +265,7 @@ function keepStartingHand(state: GameState): ApplyResult {
       CR.mulligan,
     ]);
   }
-  const who = side === "corp" ? "Corp" : "Runner";
-  log(state, `${who} keeps their starting hand`);
+  keepStartingHandOf(state, side);
   resolveAndAdvance(state);
   return ok(state);
 }
@@ -281,37 +281,7 @@ function takeMulligan(state: GameState): ApplyResult {
       CR.mulligan,
     ]);
   }
-  const p = side === "corp" ? state.corp : state.runner;
-  const deckZone = side === "corp" ? "corp:rd" : "runner:stack";
-  const handZone = side === "corp" ? "corp:hq" : "runner:grip";
-
-  for (const id of p.hand) {
-    const card = state.cards[id];
-    card.zone = deckZone;
-    if (side === "corp") card.faceup = false;
-  }
-  p.deck.push(...p.hand);
-  p.hand = [];
-  shuffleInPlace(state, p.deck);
-
-  const n = startingHandSizeFor(state.cards[p.identityId]);
-  let drawn = 0;
-  for (let i = 0; i < n; i++) {
-    const top = p.deck.shift();
-    if (!top) break;
-    drawn += 1;
-    p.hand.push(top);
-    const card = state.cards[top];
-    card.zone = handZone;
-    card.faceup = side === "runner";
-  }
-  if (side === "corp" && drawn < n) {
-    runnerWinsOnEmptyRnd(state);
-    return ok(state);
-  }
-
-  const who = side === "corp" ? "Corp" : "Runner";
-  log(state, `${who} takes a mulligan`);
+  if (!takeMulliganFor(state, side)) return ok(state);
   resolveAndAdvance(state);
   return ok(state);
 }
@@ -1129,7 +1099,14 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (chosen.ok) openExtraDifferentActionWindow(chosen.state);
       // The active player finished choosing what to discard: the discard
       // step now discards those cards together (CR 5.5.4c).
-      if (chosen.ok && next.turn.chosenDiscardIds && !next.pendingChoice) {
+      // A "when your discard phase ends" choice finished: the step goes on
+      // past it (CR 5.6.3d, 5.7.2d, 5.1.4b).
+      if (
+        chosen.ok &&
+        (next.turn.chosenDiscardIds || next.turn.discardStepDone) &&
+        !next.pendingChoice &&
+        !next.done
+      ) {
         return discardPhase(next, undefined, true);
       }
       return chosen;

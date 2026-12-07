@@ -37,9 +37,6 @@ function choose(s: GameState, optionId: string): GameState {
 /** Valentão facedown on HQ, the Runner with 2 tags, the Corp with 10. */
 function board(): GameState {
   const s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   putCard(s, "valentao", "server:hq:ice", { id: "val-1" });
   s.runner.tags = 2;
   s.corp.credits = 10;

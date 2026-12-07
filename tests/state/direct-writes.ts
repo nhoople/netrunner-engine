@@ -27,7 +27,7 @@ const TRACKED: Record<string, readonly string[]> = {
   CardInstance: ["zone", "hostId", "hostedCardIds", "rezzed"],
   Server: ["ice", "root"],
   PlayerState: ["installed", "hand", "deck", "discardPile", "scoreArea"],
-  GameState: ["removedFromGame"],
+  GameState: ["removedFromGame", "winner", "winReason"],
   RunState: ["position", "attackedServerId"],
 };
 

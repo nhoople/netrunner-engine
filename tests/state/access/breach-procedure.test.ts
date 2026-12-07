@@ -53,7 +53,6 @@ function must(state: GameState, action: Action): GameState {
 /** The Runner's first action of a turn, with 10 credits each and empty centrals. */
 function runnerTurn(): GameState {
   const start = structuredClone(createInitialState());
-  start.cards["runner-program-1"]!.rezzed = false;
   const s = playToRunnerAction(start);
   s.corp.credits = 10;
   s.runner.credits = 10;
@@ -549,7 +548,6 @@ describe("Neutralize All Threats (CR 7.1.5d, 1.16.10a, 9.12.3e)", () => {
 /** The Corp's first action of the game, with 10 credits each. */
 function corpTurn(): GameState {
   let s = structuredClone(createInitialState());
-  s.cards["runner-program-1"]!.rezzed = false;
   for (let i = 0; i < 40; i++) {
     const legal = legalActions(s);
     if (

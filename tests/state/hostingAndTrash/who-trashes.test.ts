@@ -9,6 +9,7 @@
  * a cost of 0 can still be paid.
  * CR 8.6.3: cards an effect plays are chosen and played one at a time.
  */
+import { setZone } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -49,8 +50,8 @@ function board(activeSide: "corp" | "runner"): GameState {
   s.activeSide = activeSide;
   s.timingKey = activeSide === "corp" ? "corp.takeAction" : "runner.takeAction";
   s.priorityStack = [];
-  s.corp.hand = [];
-  s.runner.hand = [];
+  setZone(s, "corp:hq", []);
+  setZone(s, "runner:grip", []);
   const rezzed = (defId: string, id: string, zone: ZoneId) => {
     const card = put(s, defId, id, zone);
     card.rezzed = true;
@@ -283,7 +284,7 @@ describe("Accelerated Diagnostics", () => {
   function diagnostics(credits: number): GameState {
     const s = board("corp");
     s.corp.credits = credits;
-    s.corp.deck = [];
+    setZone(s, "corp:rd", []);
     ["hedge-fund", "ice-wall", "beanstalk-royalties", "pad-campaign"].forEach(
       (defId, i) => {
         put(s, defId, `rd-${i}`, "corp:rd").faceup = false;
@@ -351,7 +352,7 @@ describe("Accelerated Diagnostics", () => {
 
   it("trashes the three cards without asking when none is an operation", () => {
     const s = board("corp");
-    s.corp.deck = [];
+    setZone(s, "corp:rd", []);
     ["ice-wall", "pad-campaign", "enigma"].forEach((defId, i) => {
       put(s, defId, `rd-${i}`, "corp:rd").faceup = false;
       s.corp.deck.push(`rd-${i}`);
@@ -373,7 +374,7 @@ describe("card-specific trashes use the trash procedure (CR 1.14.5, CR 4.4.6b)",
     trypano.hostId = "host-ice";
     trypano.virusCounters = 4;
     ice.hostedCardIds = ["tryp-1"];
-    s.runner.installed = ["tryp-1"];
+    setZone(s, "runner:installed", ["tryp-1"]);
     s.turn.runnerTrashedCorpCardThisTurn = false;
     doKind(s, "tryp-1", "add_virus_counter", { amount: 1 });
     // Trypano's static condition is checked at a checkpoint (CR 9.6.7a).

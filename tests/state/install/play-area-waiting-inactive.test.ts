@@ -28,9 +28,6 @@ beforeAll(() => {
 /** The Runner plays Inside Job, a run event, with Better Citizen Program in HQ. */
 function board(): GameState {
   const s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   putCard(s, "better-citizen-program", "corp:hq", { id: "bcp-1" });
   putCard(s, "inside-job", "runner:play-area", { id: "ij-1" });
   return s;

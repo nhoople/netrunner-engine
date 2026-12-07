@@ -1,6 +1,7 @@
 /**
  * uprising play tests.
  */
+import { setZone } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -365,7 +366,7 @@ describe("uprising", () => {
         const s = createInitialState();
         const card = instantiateCard("aniccam", "an", "runner:installed");
         s.cards["an"] = card;
-        s.runner.installed = ["an"];
+        setZone(s, "runner:installed", ["an"]);
         fireOnFirstEventTrashedThisTurn(s);
         expect(s.turn.firstEventTrashedMetPending).toBe(true);
         occurCheckpoint(
@@ -781,7 +782,7 @@ describe("uprising", () => {
         const argus = instantiateCard("argus-crackdown", "argus-1", "corp:hq");
         s.cards["sync-1"] = sync;
         s.cards["argus-1"] = argus;
-        s.corp.hand = ["sync-1", "argus-1"];
+        setZone(s, "corp:hq", ["sync-1", "argus-1"]);
 
         s = must(s, { type: "play_operation", cardId: "sync-1" });
         expect(s.cards["sync-1"]!.zone).toBe("corp:play-area");
@@ -941,7 +942,7 @@ describe("uprising", () => {
         let s = corpPlayReady(createInitialState());
         const hy = instantiateCard("hyoubu-precog-manifold", "hy-1", "corp:hq");
         s.cards["hy-1"] = hy;
-        s.corp.hand = ["hy-1"];
+        setZone(s, "corp:hq", ["hy-1"]);
         s = must(s, { type: "play_operation", cardId: "hy-1" });
         expect(s.cards["hy-1"]!.zone).toBe("corp:play-area");
         expect(s.pendingChoice?.chooser).toBe("corp");
@@ -960,7 +961,7 @@ describe("uprising", () => {
         ag.advancementCounters = 2;
         s.cards["napd-1"] = napd;
         s.cards["ag-1"] = ag;
-        s.corp.hand = ["napd-1"];
+        setZone(s, "corp:hq", ["napd-1"]);
         if (!s.servers["remote-1"]) {
           s.servers["remote-1"] = {
             id: "remote-1",
@@ -987,7 +988,7 @@ describe("uprising", () => {
         s.cards["next-1"] = next;
         s.cards["iw-next"] = ice;
         s.servers.hq.ice = ["iw-next"];
-        s.corp.hand = ["next-1"];
+        setZone(s, "corp:hq", ["next-1"]);
         expect(effectiveIceStrength(s, "iw-next")).toBe(1);
         s = must(s, { type: "play_operation", cardId: "next-1" });
         expect(effectiveIceStrength(s, "iw-next")).toBe(3);
@@ -995,7 +996,7 @@ describe("uprising", () => {
         const boom = instantiateCard("boomerang", "boom-1", "runner:installed");
         boom.chosenIceId = "iw-next";
         s.cards["boom-1"] = boom;
-        s.runner.installed = ["boom-1"];
+        setZone(s, "runner:installed", ["boom-1"]);
         s.run = {
           attackedServerId: "hq",
           phase: "encounter_ice",
@@ -1145,7 +1146,7 @@ describe("uprising", () => {
           "corp:hq",
         );
         s.cards["drm-1"] = drm;
-        s.corp.hand = ["drm-1"];
+        setZone(s, "corp:hq", ["drm-1"]);
         s.turn.successfulHqRunLastTurn = true;
         expect(
           queryLegality(s).legal.some(
@@ -1209,8 +1210,8 @@ describe("uprising", () => {
         prog.memoryCost = 1;
         s.cards["cafe-1"] = cafe;
         s.cards["prog-1"] = prog;
-        s.runner.installed = ["cafe-1"];
-        s.runner.hand = ["prog-1"];
+        setZone(s, "runner:installed", ["cafe-1"]);
+        setZone(s, "runner:grip", ["prog-1"]);
 
         const r = evalEffect(
           { state: s, sourceId: "cafe-1" },
@@ -1332,12 +1333,12 @@ describe("uprising", () => {
         s.cards["buf-1"] = buf;
         s.cards["a-1"] = a;
         s.cards["b-1"] = b;
-        s.runner.installed = ["buf-1"];
-        s.runner.hand = ["a-1", "b-1"];
+        setZone(s, "runner:installed", ["buf-1"]);
+        setZone(s, "runner:grip", ["a-1", "b-1"]);
         s.turn.pendingGripOrStackTrashBatchIds = ["a-1", "b-1"];
         // Simulate already in heap after trash.
-        s.runner.hand = [];
-        s.runner.discardPile = ["a-1", "b-1"];
+        setZone(s, "runner:grip", []);
+        setZone(s, "runner:heap", ["a-1", "b-1"]);
         a.zone = "runner:heap";
         b.zone = "runner:heap";
 
@@ -1426,6 +1427,7 @@ describe("uprising", () => {
           root: ["prana-1"],
         };
         s.corp.credits = 5;
+        setZone(s, "runner:grip", []);
         s.runner.hand = ["h1", "h2"];
         for (const id of ["h1", "h2"]) {
           s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -1501,7 +1503,7 @@ describe("uprising", () => {
           "corp:archives",
         );
         s2.cards["vac-2"] = vac2;
-        s2.corp.discardPile = ["vac-2"];
+        setZone(s2, "corp:archives", ["vac-2"]);
         stealAgenda(s2, "vac-2");
         expect(s2.cards["vac-2"]!.agendaCounters ?? 0).toBe(0);
         expect(agendaPointsFor(s2, "runner")).toBe(3);
@@ -1594,7 +1596,7 @@ describe("uprising", () => {
         );
         hw.powerCounters = 2;
         s.cards["hw-1"] = hw;
-        s.runner.installed = ["back-1", "hw-1"];
+        setZone(s, "runner:installed", ["back-1", "hw-1"]);
         // No ice protects HQ: the Runner has no position there.
         s.run = {
           attackedServerId: "hq",

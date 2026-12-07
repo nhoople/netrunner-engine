@@ -4,6 +4,8 @@
  * counters are trashed and the swap's checkpoint occurs (CR 8.8.4b). The
  * Runner keeps approaching the new ice (CR 6.2.7b).
  */
+import { setZone } from "../../helpers/setup.js";
+import { moveCard } from "../../../src/state/zones.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -59,10 +61,10 @@ function approachingHostedIce(upgrade: "midori" | "mitra-aman"): GameState {
   addCard(s, upgrade, "up", "server:hq:root", true);
   s.servers.hq.root = ["up"];
   addCard(s, "enigma", "new", "corp:hq");
-  s.corp.hand = ["new"];
+  setZone(s, "corp:hq", ["new"]);
   const old = addCard(s, "enigma", "old", "corp:archives");
   old.faceup = true;
-  s.corp.discardPile = ["old"];
+  setZone(s, "corp:archives", ["old"]);
   s.runner.credits = 20;
   s.runner.clicks = 4;
   s.corp.credits = 20;
@@ -77,7 +79,7 @@ function approachingHostedIce(upgrade: "midori" | "mitra-aman"): GameState {
   // As a trojan install leaves it: listed as installed, hosted by hostId.
   const parasite = addCard(s, "parasite", "par", "runner:installed");
   parasite.hostId = "a";
-  s.runner.installed = ["par"];
+  setZone(s, "runner:installed", ["par"]);
   s.cards["a"]!.advancementCounters = 2;
   return s;
 }
@@ -159,7 +161,7 @@ describe("Midori through its trigger: the chosen ice is swapped in, not rezzed i
     addCard(s, "midori", "mid", "server:hq:root", true);
     s.servers.hq.root = ["mid"];
     addCard(s, "ice-wall", "new", "corp:hq");
-    s.corp.hand = ["new"];
+    setZone(s, "corp:hq", ["new"]);
     s.runner.credits = 20;
     s.runner.clicks = 4;
     s.corp.credits = 20;
@@ -184,8 +186,9 @@ describe("a choice keyed by a grip card id resolves its own effect", () => {
   it("Bahia Bands' install from grip keeps its 1 credit discount", () => {
     let s = createInitialState();
     addCard(s, "bahia-bands", "bb", "runner:play-area");
+    moveCard(s, "bb", "runner:play-area");
     const corroder = addCard(s, "corroder", "cor", "runner:grip");
-    s.runner.hand = ["cor"];
+    setZone(s, "runner:grip", ["cor"]);
     s.runner.credits = 10;
     s.runner.clicks = 4;
     s.activeSide = "runner";

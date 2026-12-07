@@ -62,9 +62,6 @@ function installRunner(s: GameState, defId: string, id: string) {
  */
 function encountering(iceDef: string, iceId = "ice-1"): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   s.activeSide = "runner";
   s.runner.clicks = 3;
   s.runner.credits = 10;
@@ -619,9 +616,6 @@ function getAbilityIds(def: unknown): string[] {
 describe("a played run: a pumped breaker breaks ice it could not before (CR 3.9.5g, 3.9.5b)", () => {
   it("GS Striker M1 at strength 1 cannot break a strength-2 Enigma; after paying 2 credits for +3 strength it breaks both subroutines and the Runner passes the ice (CR 3.9.5g, 3.9.5b)", () => {
     let s = createInitialState();
-    for (const card of Object.values(s.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     const enigma = put(s, "enigma", "en-1", "server:hq:ice");
     enigma.rezzed = true;
     enigma.faceup = true;

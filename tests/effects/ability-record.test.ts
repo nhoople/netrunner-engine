@@ -2,6 +2,7 @@
  * CR 9.3 ability records: play, paid, and subroutine resolve from records;
  * other classes still materialize onto hooks the engine already evaluates.
  */
+import { setZone } from "../helpers/setup.js";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -228,7 +229,7 @@ describe("CR 9.3 ability records", () => {
     delete gamble.onPlay;
     expect(hasPlayEffect(gamble)).toBe(true);
     s.cards["sg-1"] = gamble;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 10;
     s.runner.clicks = 1;
     s.activeSide = "runner";

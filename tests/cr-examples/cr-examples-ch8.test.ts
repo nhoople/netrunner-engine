@@ -2,6 +2,9 @@
  * Comprehensive Rules examples from chapter 8.
  * Each test plays that example's board.
  */
+import { moveCard } from "../../src/state/zones.js";
+import { replaceIdentity } from "../helpers/setup.js";
+import { setZone } from "../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -105,7 +108,8 @@ describe("CR examples, chapter 8", () => {
     const waste = instantiateCard("wasteland", "waste-1", "runner:installed");
     s.cards["hb-1"] = harbinger;
     s.cards["waste-1"] = waste;
-    s.runner.installed = ["hb-1", "waste-1"];
+    setZone(s, "runner:installed", ["hb-1", "waste-1"]);
+    eventsOf(s);
     s.runner.credits = 0;
     s.pendingTrashPrevent = {
       cardId: "hb-1",
@@ -140,7 +144,7 @@ describe("CR examples, chapter 8", () => {
     s.cards["prog-1"] = program;
     s.cards["sac-1"] = sac;
     s.cards["d99-1"] = district;
-    s.runner.installed = ["prog-1", "sac-1", "d99-1"];
+    setZone(s, "runner:installed", ["prog-1", "sac-1", "d99-1"]);
     expect(maybeOpenTrashPrevent(s, "prog-1")).toBe(true);
     const prevented = must(s, {
       type: "use_paid_ability",
@@ -178,6 +182,7 @@ describe("CR examples, chapter 8", () => {
     const s = createInitialState();
     const source = instantiateCard("cultivate", "cult-1", "corp:play-area");
     s.cards["cult-1"] = source;
+    moveCard(s, "cult-1", "corp:play-area");
     const titles = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon"];
     const ids = titles.map((title, index) => {
       const id = `look-${index}`;
@@ -187,7 +192,7 @@ describe("CR examples, chapter 8", () => {
       s.cards[id] = card;
       return id;
     });
-    s.corp.deck = [...ids];
+    setZone(s, "corp:rd", [...ids]);
     const looked = evalEffect(
       { state: s, sourceId: "cult-1" },
       fx.do({ kind: "look_top_n_rd_trash_one_hq_one_arrange_rest", n: 5 }),
@@ -242,9 +247,10 @@ describe("CR examples, chapter 8", () => {
     s.cards["wrap-1"] = wrap;
     s.cards["enigma-1"] = enigma;
     s.cards["toll-1"] = toll;
+    moveCard(s, "toll-1", "corp:archives");
     s.servers.hq.root = ["dbs-1", "raman-1"];
-    s.corp.deck = ["wrap-1", "enigma-1"];
-    s.corp.discardPile = ["toll-1"];
+    setZone(s, "corp:rd", ["wrap-1", "enigma-1"]);
+    setZone(s, "corp:archives", ["toll-1"]);
     s.corp.clicks = 1;
     s.activeSide = "corp";
     s.timingKey = "corp.mandatoryDraw";
@@ -274,9 +280,10 @@ describe("CR examples, chapter 8", () => {
     const prog = instantiateCard("corroder", "co-1", "runner:grip");
     prog.installCost = 1;
     s.cards["mi-1"] = mass;
+    moveCard(s, "mi-1", "runner:play-area");
     s.cards["dh-1"] = dheg;
     s.cards["co-1"] = prog;
-    s.runner.hand = ["dh-1", "co-1"];
+    setZone(s, "runner:grip", ["dh-1", "co-1"]);
     const started = evalEffect(
       { state: s, sourceId: "mi-1" },
       fx.do({
@@ -319,7 +326,7 @@ describe("CR examples, chapter 8", () => {
     const grid = instantiateCard("nanisivik-grid", "nan-1", "corp:hq");
     s.cards["hf-1"] = hedge;
     s.cards["nan-1"] = grid;
-    s.corp.hand = ["hf-1", "nan-1"];
+    setZone(s, "corp:hq", ["hf-1", "nan-1"]);
     corpTurn(s, 2, 10);
 
     const operation = applyAction(s, {
@@ -330,7 +337,7 @@ describe("CR examples, chapter 8", () => {
     expect(operation.ok).toBe(false);
     const secondAsset = instantiateCard("pad-campaign", "pad-2", "corp:hq");
     s.cards["pad-2"] = secondAsset;
-    s.corp.hand = ["hf-1", "nan-1", "pad-2"];
+    setZone(s, "corp:hq", ["hf-1", "nan-1", "pad-2"]);
     // A second asset replaces the first: the root holds 1 asset or agenda
     // (CR 4.6.6e), so the one there must be trashed (CR 8.5.6a). It was
     // facedown and stays so in Archives, unrevealed (CR 8.5.7). The new
@@ -378,7 +385,7 @@ describe("CR examples, chapter 8", () => {
     s.cards["bran-1"] = bran;
     const inward = instantiateCard("ice-wall", "in-1", "corp:hq");
     s.cards["in-1"] = inward;
-    s.corp.hand = ["in-1"];
+    setZone(s, "corp:hq", ["in-1"]);
     runnerTurn(s, 4, 5);
 
     s = must(s, { type: "basic_run", serverId });
@@ -430,7 +437,7 @@ describe("CR examples, chapter 8", () => {
     s.cards["nan-old"] = oldGrid;
     const nextGrid = instantiateCard("nanisivik-grid", "nan-new", "corp:hq");
     s.cards["nan-new"] = nextGrid;
-    s.corp.hand = ["nan-new"];
+    setZone(s, "corp:hq", ["nan-new"]);
     corpTurn(s, 1, 10);
 
     s = must(s, {
@@ -458,8 +465,8 @@ describe("CR examples, chapter 8", () => {
     archer.faceup = false;
     s.cards["ob-1"] = identity;
     s.cards["archer-1"] = archer;
-    s.corp.identityId = "ob-1";
-    s.corp.deck = ["archer-1"];
+    replaceIdentity(s, "corp", "ob-1");
+    setZone(s, "corp:rd", ["archer-1"]);
     s.corp.credits = 0;
     s.turn.lastTrashedRezzedPrintedRezCost = 5;
     const searched = evalEffect(
@@ -497,8 +504,10 @@ describe("CR examples, chapter 8", () => {
     );
     agenda.faceup = true;
     s.cards["trust-1"] = op;
+    moveCard(s, "trust-1", "corp:play-area");
     s.cards["agenda-1"] = agenda;
-    s.corp.discardPile = ["agenda-1"];
+    moveCard(s, "agenda-1", "corp:archives");
+    setZone(s, "corp:archives", ["agenda-1"]);
     s.nextRemoteNumber = 1;
     const installed = evalEffect(
       { state: s, sourceId: "trust-1" },
@@ -523,9 +532,10 @@ describe("CR examples, chapter 8", () => {
     steep.rezCost = 3;
     steep.title = "Steep Ad";
     s.cards["blitz-1"] = blitz;
+    moveCard(s, "blitz-1", "corp:play-area");
     s.cards["cheap-1"] = cheap;
     s.cards["steep-1"] = steep;
-    s.corp.hand = ["cheap-1", "steep-1"];
+    setZone(s, "corp:hq", ["cheap-1", "steep-1"]);
     s.corp.credits = 0;
     s.turn.lastPlayCostX = 1;
     const offered = evalEffect(
@@ -565,10 +575,11 @@ describe("CR examples, chapter 8", () => {
     bran.faceup = false;
     bran.rezzed = false;
     s.cards["bran-arch"] = bran;
-    s.corp.discardPile = ["bran-arch"];
+    moveCard(s, "bran-arch", "corp:archives");
+    setZone(s, "corp:archives", ["bran-arch"]);
     const wall = instantiateCard("ice-wall", "hq-ice", "corp:hq");
     s.cards["hq-ice"] = wall;
-    s.corp.hand = ["hq-ice"];
+    setZone(s, "corp:hq", ["hq-ice"]);
     runnerTurn(s, 1, 5);
 
     s = must(s, { type: "basic_run", serverId: "hq" });
@@ -594,7 +605,7 @@ describe("CR examples, chapter 8", () => {
     s.cards["sc-1"] = sub;
     s.cards["hf-1"] = hedge;
     s.cards["ipo-1"] = ipo;
-    s.corp.hand = ["sc-1", "hf-1", "ipo-1"];
+    setZone(s, "corp:hq", ["sc-1", "hf-1", "ipo-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.runner.tags = 1;
@@ -646,8 +657,8 @@ describe("CR examples, chapter 8", () => {
     const program = instantiateCard("corroder", "co-1", "runner:stack");
     s.cards["tr-1"] = ev;
     s.cards["co-1"] = program;
-    s.runner.hand = ["tr-1"];
-    s.runner.deck = ["co-1"];
+    setZone(s, "runner:grip", ["tr-1"]);
+    setZone(s, "runner:stack", ["co-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -693,7 +704,7 @@ describe("CR examples, chapter 8", () => {
     let s = createInitialState();
     const ev = instantiateCard("ashen-epilogue", "ae-1", "runner:grip");
     s.cards["ae-1"] = ev;
-    s.runner.hand = [...s.runner.hand, "ae-1"];
+    setZone(s, "runner:grip", [...s.runner.hand, "ae-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -716,15 +727,16 @@ describe("CR examples, chapter 8", () => {
     let s = createInitialState();
     const colony = instantiateCard("artist-colony", "ac-1", "runner:installed");
     s.cards["ac-1"] = colony;
-    s.runner.installed = ["ac-1"];
+    setZone(s, "runner:installed", ["ac-1"]);
     const agenda = instantiateCard("hostile-takeover", "ag-1", "runner:score");
     agenda.faceup = true;
     agenda.agendaPoints = 2;
     s.cards["ag-1"] = agenda;
-    s.runner.scoreArea = ["ag-1"];
+    moveCard(s, "ag-1", "runner:score");
+    setZone(s, "runner:score", ["ag-1"]);
     const event = instantiateCard("sure-gamble", "sg-1", "runner:stack");
     s.cards["sg-1"] = event;
-    s.runner.deck = ["sg-1"];
+    setZone(s, "runner:stack", ["sg-1"]);
     s.activeSide = "runner";
     s.timingKey = "runner.actionPaw";
     s.runner.credits = 0;
@@ -744,14 +756,8 @@ describe("CR examples, chapter 8", () => {
 
   it("lets Self-modifying Code install Imp by trashing a grip card for Patchwork (CR 8.7.2b.ex2)", () => {
     const s = runnerTurn(createInitialState(), 0, 0);
-    // Only the cards this example names are in the Runner's zones.
-    for (const id of [
-      ...s.runner.installed,
-      ...s.runner.deck,
-      ...s.runner.hand,
-    ]) {
-      delete s.cards[id];
-    }
+    // Only the cards this example names are in the Runner's zones: setZone
+    // sets the others aside.
     putCard(s, "self-modifying-code", "runner:heap", { id: "smc-1" });
     const patch = instantiateCard("patchwork", "pw-1", "runner:installed");
     const imp = instantiateCard("imp", "imp-1", "runner:stack");
@@ -759,9 +765,9 @@ describe("CR examples, chapter 8", () => {
     s.cards["pw-1"] = patch;
     s.cards["imp-1"] = imp;
     s.cards["grip-1"] = grip;
-    s.runner.installed = ["pw-1"];
-    s.runner.deck = ["imp-1"];
-    s.runner.hand = ["grip-1"];
+    setZone(s, "runner:installed", ["pw-1"]);
+    setZone(s, "runner:stack", ["imp-1"]);
+    setZone(s, "runner:grip", ["grip-1"]);
     const found = evalEffect(
       { state: s, sourceId: "smc-1" },
       fx.do({ kind: "search_stack_program_install" }),
@@ -790,9 +796,9 @@ describe("CR examples, chapter 8", () => {
     const imp2 = instantiateCard("imp", "imp-2", "runner:stack");
     empty.cards["pw-2"] = patch2;
     empty.cards["imp-2"] = imp2;
-    empty.runner.installed = ["pw-2"];
-    empty.runner.deck = ["imp-2"];
-    empty.runner.hand = [];
+    setZone(empty, "runner:installed", ["pw-2"]);
+    setZone(empty, "runner:stack", ["imp-2"]);
+    setZone(empty, "runner:grip", []);
     const missed = evalEffect(
       { state: empty, sourceId: "pw-2" },
       fx.do({ kind: "search_stack_program_install" }),
@@ -824,8 +830,7 @@ describe("CR examples, chapter 8", () => {
       ice: [],
       root: ["tucana-1"],
     };
-    for (const id of s.corp.deck) delete s.cards[id];
-    s.corp.deck = ["pharos-1"];
+    setZone(s, "corp:rd", ["pharos-1"]);
     s.corp.credits = 0;
     const found = evalEffect(
       { state: s, sourceId: "tucana-1" },
@@ -883,7 +888,7 @@ describe("CR examples, chapter 8", () => {
       ice: [],
       root: ["ts-1"],
     };
-    s.corp.deck = ["pad-1", "next-1"];
+    setZone(s, "corp:rd", ["pad-1", "next-1"]);
     s.nextRemoteNumber = 2;
     s.turn.remotesCreatedThisTurn = 0;
     const searching = evalEffect(
@@ -993,7 +998,7 @@ describe("CR examples, chapter 8", () => {
     s.cards["pal-1"] = palisade;
     const bot = instantiateCard("botulus", "bot-1", "runner:grip");
     s.cards["bot-1"] = bot;
-    s.runner.hand = ["bot-1"];
+    setZone(s, "runner:grip", ["bot-1"]);
     runnerTurn(s, 1, 5);
     s = must(s, {
       type: "basic_install",
@@ -1025,7 +1030,7 @@ describe("CR examples, chapter 8", () => {
       identityZone(s, "corp"),
     );
     s.cards["teia-1"] = teia;
-    s.corp.identityId = "teia-1";
+    replaceIdentity(s, "corp", "teia-1");
     const tatu = instantiateCard("tatu-bola", "tb-1", "server:remote-1:ice");
     tatu.rezzed = true;
     tatu.faceup = true;
@@ -1042,7 +1047,7 @@ describe("CR examples, chapter 8", () => {
     };
     newRemote(s, "remote-2");
     s.nextRemoteNumber = 3;
-    s.corp.hand = ["pal-1", "pad-1"];
+    setZone(s, "corp:hq", ["pal-1", "pad-1"]);
     s.corp.credits = 5;
 
     const opened = evalEffect(

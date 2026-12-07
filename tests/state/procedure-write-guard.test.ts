@@ -128,6 +128,11 @@ const ALLOWLIST: Array<{
     why: "the swap helper (area 3): a swapped card enters unrezzed (CR 8.8.4a)",
   },
   {
+    path: "src/state/setupAndEnd/gameEnd.ts",
+    properties: ["winner", "winReason"],
+    why: "endGame, the one writer of the winner: the first win condition met ends the game (CR 1.7.1)",
+  },
+  {
     path: "src/state/uninstallAndPosition/runPosition.ts",
     properties: ["position", "attackedServerId"],
     why: "setRunnerPosition / noteIceUninstalled / addOutermostIce / addIceAt (CR 6.2.4, 6.2.6)",

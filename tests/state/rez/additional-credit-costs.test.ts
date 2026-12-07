@@ -37,9 +37,6 @@ function must(state: GameState, action: Action): GameState {
 /** The default board with its Runner cards unrezzed, and Ice Wall on HQ. */
 function board(): GameState {
   const s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   putCard(s, "ice-wall", "server:hq:ice", { id: "wall-1" });
   return s;
 }

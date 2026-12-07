@@ -13,7 +13,7 @@ import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import type { ServerId } from "../types/servers.js";
 import type { Side, ZoneId } from "../types/shared.js";
-import { runnerWinsOnEmptyRnd } from "../setupAndEnd/emptyRnd.js";
+import { runnerWinsOnEmptyRnd } from "../setupAndEnd/gameEnd.js";
 import { CR } from "../../timing/labels.js";
 import { openCardName } from "../visibility/seatVisibility.js";
 import { beginExpose, exposeLegalTargets } from "../visibility/expose.js";
@@ -1050,44 +1050,6 @@ export function paidAbilitiesIncludingHosted(
     return guest.paidAbilities ?? [];
   });
   return [...own, ...hosted];
-}
-
-export function startIdentitySetup(state: GameState): void {
-  const adam = state.cards[state.runner.identityId];
-  const n = adam?.startWithDirectiveCards ?? 0;
-  if (n > 0 && !state.turn.adamDirectivesInstalled) {
-    state.turn.adamDirectivesInstalled = true;
-    const directives = state.runner.deck.filter((id) =>
-      (state.cards[id]?.subtypes ?? []).some(
-        (s) => s.toLowerCase() === "directive",
-      ),
-    );
-    for (const id of directives.slice(0, n)) {
-      state.runner.deck = state.runner.deck.filter((x) => x !== id);
-      state.runner.installed.push(id);
-      const card = state.cards[id]!;
-      card.zone = "runner:installed";
-      card.faceup = true;
-      log(state, `${adam.title} — ${card.title} starts installed.`);
-    }
-  }
-  const ayla = state.cards[state.runner.identityId];
-  if (ayla?.aylaSetAside && !state.turn.aylaSetAsideDone) {
-    state.turn.aylaSetAsideDone = true;
-    const setAside = state.runner.deck.slice(0, 6);
-    state.runner.deck = state.runner.deck.slice(setAside.length);
-    state.runner.setAside = [...(state.runner.setAside ?? []), ...setAside];
-    for (const id of setAside) {
-      const card = state.cards[id];
-      if (card) {
-        card.zone = "runner:set-aside";
-        card.faceup = false;
-      }
-    }
-    if (setAside.length > 0) {
-      log(state, `${ayla.title} — set aside ${setAside.length} cards.`);
-    }
-  }
 }
 
 function drawOne(state: GameState, side: Side): void {

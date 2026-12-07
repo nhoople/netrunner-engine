@@ -1,3 +1,4 @@
+import { setZone } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyIntent,
@@ -66,7 +67,7 @@ describe("SU21 partial closures", () => {
     ag.advancementCounters = 7; // past 3 → floor(4/2)=2 counters
     s = structuredClone(s);
     s.cards["beale-1"] = ag;
-    s.corp.scoreArea = ["beale-1"];
+    setZone(s, "corp:score", ["beale-1"]);
     const r = evalEffect(
       { state: s, sourceId: "beale-1" },
       fx.placeAgendaCountersPast(3, 2),
@@ -137,7 +138,7 @@ describe("SU21 partial closures", () => {
     const oak = instantiateCard("oaktown-renovation", "oak-1", "corp:hq");
     s = structuredClone(s);
     s.cards["oak-1"] = oak;
-    s.corp.hand = ["oak-1"];
+    setZone(s, "corp:hq", ["oak-1"]);
     s.corp.credits = 10;
     s.corp.clicks = 4;
     s.activeSide = "corp";
@@ -244,7 +245,7 @@ describe("SU21 partial closures", () => {
 
     const ag = instantiateCard("hostile-takeover", "ht-scored", "corp:score");
     s.cards["ht-scored"] = ag;
-    s.corp.scoreArea = ["ht-scored"];
+    setZone(s, "corp:score", ["ht-scored"]);
     s = must(s, { type: "rez_ice", cardId: iceId });
     expect(s.cards[iceId].rezzed).toBe(true);
     expect(s.corp.scoreArea).toEqual([]);
@@ -258,7 +259,7 @@ describe("SU21 partial closures", () => {
     s = structuredClone(s);
     const op = instantiateCard("psychographics", "psy-1", "corp:hq");
     s.cards["psy-1"] = op;
-    s.corp.hand = ["psy-1"];
+    setZone(s, "corp:hq", ["psy-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 3;
     s.runner.tags = 3;
@@ -288,7 +289,7 @@ describe("SU21 partial closures", () => {
     s = structuredClone(s);
     const at = instantiateCard("atman", "at-1", "runner:grip");
     s.cards["at-1"] = at;
-    s.runner.hand = ["at-1"];
+    setZone(s, "runner:grip", ["at-1"]);
     s.runner.credits = 5; // 3 install + 2 for counters
     s.runner.clicks = 2;
     s.activeSide = "runner";

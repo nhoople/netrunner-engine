@@ -40,9 +40,6 @@ function runnerTurn(): GameState {
   s.runner.credits = 10;
   s.corp.credits = 5;
   s.priorityStack = [];
-  // The default opening marks a Runner program rezzed; Runner cards are not (CR 8.1.4f).
-  for (const card of Object.values(s.cards))
-    if (card.side === "runner") card.rezzed = false;
   return s;
 }
 

@@ -77,11 +77,6 @@ function board(
   runnerHand: [string, string][],
 ): GameState {
   const state = createInitialState({ stopAfterFirstCycle: false });
-  // The default board marks a grip program rezzed; clear it so the
-  // invariant check sees a clean board (CR 8.1.4f).
-  for (const card of Object.values(state.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   for (const [defId, id] of corpHand) {
     state.cards[id] = instantiateCard(defId, id, "corp:hq");
   }

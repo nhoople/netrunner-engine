@@ -19,8 +19,12 @@ export type ZoneId =
   | "corp:hq"
   | "corp:archives"
   | "corp:play-area"
+  /** The Corp's identity, in the play area and in no list (CR 1.6.1, 4.6.4a). */
+  | "corp:identity"
   | "corp:score"
   | "runner:play-area"
+  /** The Runner's identity, in the play area and in no list (CR 1.6.1, 4.6.4a). */
+  | "runner:identity"
   | "runner:stack"
   | "runner:grip"
   | "runner:heap"

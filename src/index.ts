@@ -54,6 +54,12 @@ export {
   cloneState,
 } from "./state/setupAndEnd/createGame.js";
 export {
+  setupGame,
+  type SetupCard,
+  type SetupDeck,
+  type SetupGameOptions,
+} from "./state/setupAndEnd/setupGame.js";
+export {
   handName,
   deckName,
   discardPileName,
@@ -365,11 +371,15 @@ export {
 export {
   agendaPointsFor,
   canScoreAgenda,
-  checkWinConditions,
   effectiveAdvancementRequirement,
   scoreAgenda,
   stealAgenda,
 } from "./state/turnAndActions/scoring.js";
+export {
+  checkWinConditions,
+  endGame,
+  type WinReason,
+} from "./state/setupAndEnd/gameEnd.js";
 export {
   allocateEffectIdentity,
   applyActiveReplacementsAtInterruptOpen,
@@ -397,8 +407,8 @@ export {
 } from "./state/hostingAndTrash/host.js";
 export {
   runnerAbilityCarrierIds,
-  legalFenrisHostIds,
-  hostFenrisIdentity,
+  outsideGameIdentitiesToHost,
+  hostOutsideGameIdentity,
   returnHostedIdentityToOutsideGame,
   ensureAdditionalIdentities,
   RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE,

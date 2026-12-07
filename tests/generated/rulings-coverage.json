@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 233,
-    "filed": 36,
+    "tested": 236,
+    "filed": 33,
     "unreachable": 6,
     "uncited": 0
   },
@@ -13,15 +13,15 @@
     {
       "type": "identity",
       "rulings": 55,
-      "tested": 48,
-      "filed": 6,
+      "tested": 50,
+      "filed": 4,
       "uncited": 0
     },
     {
       "type": "event",
       "rulings": 44,
-      "tested": 38,
-      "filed": 6,
+      "tested": 39,
+      "filed": 5,
       "uncited": 0
     },
     {
@@ -122,7 +122,7 @@
       "rulings-resource.test.ts › Avgustina Ivanovskaya: the Corp trashes the sabotaged card, so Demolisher gains the Runner nothing (ruling 1)"
     ],
     "ayla-bios-rahim-simulant-specialist#1": [
-      "rulings-identity.test.ts › Ayla \"Bios\" Rahim: the cards are set aside before the starting hand is drawn, so a mulligan leaves them alone (ruling 1; filed, area 16, CR 1.6.1a: set aside after the mulligans, and 2 are never shuffled back)"
+      "rulings-identity.test.ts › Ayla \"Bios\" Rahim: the cards are set aside before the starting hand is drawn, so a mulligan leaves them alone (ruling 1; CR 1.6.1a, 1.6.6)"
     ],
     "ayla-bios-rahim-simulant-specialist#2": [
       "rulings-identity.test.ts › Ayla \"Bios\" Rahim: set-aside cards are not installed, so Endless Hunger cannot trash them (ruling 2)"
@@ -393,7 +393,7 @@
       "rulings-event.test.ts › Jailbreak: a run event stays in the play area until its run is over, not in the heap (ruling 3)"
     ],
     "jinteki-personal-evolution#1": [
-      "rulings-identity.test.ts › Jinteki: Personal Evolution: a Runner with an empty grip who steals their seventh agenda point wins before the net damage resolves (ruling 1; filed, area 16, CR 1.7.1: the later flatline overwrites the win)"
+      "rulings-identity.test.ts › Jinteki: Personal Evolution: a Runner with an empty grip who steals their seventh agenda point wins before the net damage resolves (ruling 1; CR 1.7.1, 10.3.1c)"
     ],
     "jinteki-restoring-humanity#1": [
       "rulings-identity.test.ts › Jinteki: Restoring Humanity: a card discarded to hand size at the end of the turn is the facedown card in Archives that gains 1 credit, since the gain comes after the hand size check (rulings 1, 2)"
@@ -486,7 +486,7 @@
       "rulings-identity.test.ts › NBN: Reality Plus: a Snare! drawn into HQ by the tag's draw ends the access, so the Runner cannot trash it (ruling 4; CR 7.1.7)"
     ],
     "networking#1": [
-      "rulings-event.test.ts › Networking: added back to the grip it is never trashed, so Aniccam draws nothing (ruling 1; filed, area 11, CR 8.6.7g: it stays in the play area as well as the grip)"
+      "rulings-event.test.ts › Networking: added back to the grip it is never trashed, so Aniccam draws nothing (ruling 1; CR 8.6.7g, 4.1.2b)"
     ],
     "neurospike#1": [
       "rulings-operation.test.ts › Neurospike: an agenda scored and then forfeited this turn still counts its printed points (ruling 1)"
@@ -899,7 +899,6 @@
     ]
   },
   "filed": [
-    "ayla-bios-rahim-simulant-specialist#1",
     "azef-protocol#2",
     "backstitching#4",
     "blood-in-the-water#1",
@@ -911,10 +910,8 @@
     "cookbook#1",
     "funhouse#1",
     "hyperloop-extension#1",
-    "jinteki-personal-evolution#1",
     "light-the-fire#4",
     "longevity-serum#1",
-    "networking#1",
     "ob-superheavy-logistics-extract-export-excel#15",
     "ob-superheavy-logistics-extract-export-excel#16",
     "paricia#1",

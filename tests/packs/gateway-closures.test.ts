@@ -1,3 +1,4 @@
+import { setZone } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyIntent,
@@ -50,7 +51,7 @@ describe("Gateway partial closures", () => {
     s = structuredClone(s);
     s.cards["hr-1"] = op;
     s.cards["hq-1"] = filler;
-    s.corp.hand = ["hr-1", "hq-1"];
+    setZone(s, "corp:hq", ["hr-1", "hq-1"]);
     s.corp.credits = 10;
     s.corp.clicks = 3;
     s.activeSide = "corp";
@@ -72,7 +73,7 @@ describe("Gateway partial closures", () => {
       s.cards[id] = instantiateCard("hedge-fund", id, "corp:rd");
       s.corp.deck.push(id);
     }
-    s.corp.hand = ["sp-1"];
+    setZone(s, "corp:hq", ["sp-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 3;
     s.activeSide = "corp";
@@ -89,13 +90,13 @@ describe("Gateway partial closures", () => {
     s = structuredClone(s);
     s.cards["sp-1"] = instantiateCard("sprint", "sp-1", "corp:hq");
     const defs = ["hedge-fund", "ice-wall", "pad-campaign", "hostile-takeover"];
-    s.corp.deck = [];
+    setZone(s, "corp:rd", []);
     defs.forEach((defId, i) => {
       const id = `fill-${i}`;
       s.cards[id] = instantiateCard(defId, id, "corp:rd");
       s.corp.deck.push(id);
     });
-    s.corp.hand = ["sp-1"];
+    setZone(s, "corp:hq", ["sp-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 3;
     s.activeSide = "corp";
@@ -129,7 +130,7 @@ describe("Gateway partial closures", () => {
     s = structuredClone(s);
     s.cards["ech-1"] = ech;
     s.cards["cl-1"] = other;
-    s.runner.installed = ["ech-1", "cl-1"];
+    setZone(s, "runner:installed", ["ech-1", "cl-1"]);
     expect(effectiveBreakerStrength(s, "ech-1")).toBe(2);
   });
 

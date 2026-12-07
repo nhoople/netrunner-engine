@@ -30,11 +30,6 @@
     "src/actions/access.ts": {
       "zone": 1
     },
-    "src/actions/apply.ts": {
-      "deck": 2,
-      "hand": 2,
-      "zone": 2
-    },
     "src/actions/breakSubroutine.ts": {
       "deck": 1
     },
@@ -140,10 +135,10 @@
       "zone": 2
     },
     "src/effects/searchAndDeck/searchAndArrange.ts": {
-      "deck": 3,
+      "deck": 1,
       "hand": 1,
       "removedFromGame": 2,
-      "zone": 4
+      "zone": 2
     },
     "src/effects/searchAndDeck/searchAndShuffleKinds.ts": {
       "deck": 21,
@@ -164,9 +159,8 @@
       "zone": 12
     },
     "src/effects/triggers/chooseCards.ts": {
-      "deck": 2,
-      "hand": 1,
-      "zone": 3
+      "deck": 1,
+      "zone": 1
     },
     "src/effects/triggers/resolveKinds.ts": {
       "deck": 5,
@@ -192,10 +186,10 @@
       "zone": 3
     },
     "src/effects/uninstallAndPosition/returnKinds.ts": {
-      "discardPile": 2,
-      "hand": 4,
+      "discardPile": 1,
+      "hand": 2,
       "scoreArea": 1,
-      "zone": 4
+      "zone": 2
     },
     "src/effects/uninstallAndPosition/uninstallAndPositionKinds.ts": {
       "deck": 1,
@@ -203,7 +197,7 @@
       "zone": 3
     },
     "src/effects/visibility/lookKinds.ts": {
-      "deck": 14
+      "deck": 13
     },
     "src/effects/visibility/revealKinds.ts": {
       "deck": 6,
@@ -216,12 +210,11 @@
       "zone": 3
     },
     "src/state/cardFlags/cardDeclarations.ts": {
-      "deck": 4,
+      "deck": 2,
       "discardPile": 1,
       "hand": 2,
-      "installed": 1,
       "scoreArea": 1,
-      "zone": 4
+      "zone": 2
     },
     "src/state/damageAndPrevention/damage.ts": {
       "deck": 1
@@ -232,15 +225,9 @@
     "src/state/keywordsAndCredits/keywords.ts": {
       "deck": 1
     },
-    "src/state/setupAndEnd/additionalIdentities.ts": {
-      "discardPile": 1,
-      "installed": 1,
-      "removedFromGame": 1,
-      "zone": 4
-    },
     "src/state/setupAndEnd/createGame.ts": {
       "deck": 2,
-      "hand": 2
+      "hand": 1
     },
     "src/state/turnAndActions/scoring.ts": {
       "removedFromGame": 2,

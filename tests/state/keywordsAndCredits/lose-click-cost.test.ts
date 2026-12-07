@@ -53,7 +53,6 @@ function corpWithAbility(cost: PaidAbility["cost"]): GameState {
     id,
     identityZone(s, "corp"),
   );
-  s.cards["runner-program-1"]!.rezzed = false;
   const card = instantiateCard("sealed-vault", "sv-1", "server:remote-1:root");
   card.rezzed = true;
   card.faceup = true;
@@ -139,7 +138,6 @@ function encounterMarkus(): GameState {
   s.activeSide = "runner";
   s.runner.clicks = 2;
   s.priorityStack = [];
-  s.cards["runner-program-1"]!.rezzed = false;
   const markus = instantiateCard("markus-1-0", "mk-1", "server:hq:ice");
   markus.rezzed = true;
   markus.faceup = true;

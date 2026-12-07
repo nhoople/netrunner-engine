@@ -54,8 +54,6 @@ function must(state: GameState, action: Action): GameState {
 /** The Runner's first action of a turn, with 10 credits each. */
 function runnerTurn(identity?: string): GameState {
   const start = structuredClone(createInitialState());
-  // The fixture marks its Marjanah rezzed; Runner cards never are (CR 8.1.4f).
-  start.cards["runner-program-1"]!.rezzed = false;
   const s = playToRunnerAction(start);
   s.corp.credits = 10;
   s.runner.credits = 10;

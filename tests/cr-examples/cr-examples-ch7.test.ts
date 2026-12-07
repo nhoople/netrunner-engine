@@ -2,6 +2,8 @@
  * Comprehensive Rules examples from chapter 7.
  * Each test plays that example's board.
  */
+import { setZone } from "../helpers/setup.js";
+import { moveCard } from "../../src/state/zones.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -99,7 +101,7 @@ describe("CR examples, chapter 7", () => {
     s.cards["scatter-1"] = scatter;
     s.cards["palisade-1"] = palisade;
     s.cards["unknown-1"] = unknown;
-    s.corp.hand = ["scatter-1", "palisade-1", "unknown-1"];
+    setZone(s, "corp:hq", ["scatter-1", "palisade-1", "unknown-1"]);
     s.corp.credits = 10;
     breach(s, "hq", ["scatter-1", "palisade-1"]);
     const known = evalEffect(
@@ -158,8 +160,8 @@ describe("CR examples, chapter 7", () => {
     s.cards["ai-1"] = face;
     s.cards["arch-1"] = first;
     s.cards["arch-2"] = second;
-    s.runner.installed = ["ai-1"];
-    s.corp.discardPile = ["arch-1", "arch-2"];
+    setZone(s, "runner:installed", ["ai-1"]);
+    setZone(s, "corp:archives", ["arch-1", "arch-2"]);
     expect(face.archivesAccessMayRfgInstead).toBeTruthy();
     breach(s, "archives");
     beginBreachAccess(s);
@@ -192,7 +194,7 @@ describe("CR examples, chapter 7", () => {
     s.cards["rezzed-ice"] = copy;
     s.cards["arch-op"] = other;
     s.servers.hq.ice = ["rezzed-ice"];
-    s.corp.discardPile = ["arch-ice", "arch-op"];
+    setZone(s, "corp:archives", ["arch-ice", "arch-op"]);
     breach(s, "archives");
     s.run!.immolationScriptAccessReplace = true;
     beginBreachAccess(s);
@@ -210,10 +212,6 @@ describe("CR examples, chapter 7", () => {
 
   it("Hudson 1.0 prohibits only other cards: a second breach in the run may access the card already accessed, and no other (CR 7.4.2b)", () => {
     let s = createInitialState();
-    // No Runner card is rezzed (CR 8.1.4f).
-    for (const card of Object.values(s.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     const op = putCard(s, "hedge-fund", "corp:archives").id;
     const other = putCard(s, "hedge-fund", "corp:archives").id;
     breach(s, "archives");
@@ -251,7 +249,8 @@ describe("CR examples, chapter 7", () => {
     );
     s.cards["clone-1"] = agenda;
     s.cards["flint-1"] = flint;
-    s.runner.installed = ["flint-1"];
+    setZone(s, "runner:installed", ["flint-1"]);
+    setZone(s, "corp:hq", []);
     s.corp.hand = ["clone-1", "hq-other"];
     const other = instantiateCard("hedge-fund", "hq-other", "corp:hq");
     s.cards["hq-other"] = other;
@@ -317,9 +316,9 @@ describe("CR examples, chapter 7", () => {
     s.cards["dock-1"] = docklands;
     s.cards["hq-seen"] = seen;
     s.cards["hq-other"] = other;
-    s.runner.installed = ["dock-1"];
+    setZone(s, "runner:installed", ["dock-1"]);
     s.servers.hq.root = ["flag-1"];
-    s.corp.hand = ["hq-other", "hq-seen"];
+    setZone(s, "corp:hq", ["hq-other", "hq-seen"]);
     breach(s, "hq");
     beginBreachAccess(s);
     // The cards in HQ are offered as one random choice (CR 7.3.4a).
@@ -369,9 +368,9 @@ describe("CR examples, chapter 7", () => {
     s.cards["hq-prior"] = prior;
     s.cards["hq-a"] = a;
     s.cards["hq-b"] = b;
-    s.runner.installed = ["dock-1"];
+    setZone(s, "runner:installed", ["dock-1"]);
     s.servers.hq.root = ["flag-1"];
-    s.corp.hand = ["hq-b", "hq-a", "hq-prior"];
+    setZone(s, "corp:hq", ["hq-b", "hq-a", "hq-prior"]);
     breach(s, "hq");
     s.run!.accessedCardIds = ["hq-prior"];
     beginBreachAccess(s);
@@ -399,7 +398,7 @@ describe("CR examples, chapter 7", () => {
     s.cards["arch-ice"] = ice;
     s.cards["rezzed-ice"] = copy;
     s.servers.hq.ice = ["rezzed-ice"];
-    s.corp.discardPile = ["arch-ice"];
+    setZone(s, "corp:archives", ["arch-ice"]);
     breach(s, "archives");
     s.run!.immolationScriptAccessReplace = true;
     beginBreachAccess(s);
@@ -456,7 +455,7 @@ describe("CR examples, chapter 7", () => {
     s.cards["up-1"] = upgrade;
     const filler = instantiateCard("hedge-fund", "arch-fill", "corp:archives");
     s.cards["arch-fill"] = filler;
-    s.corp.discardPile = ["arch-fill"];
+    setZone(s, "corp:archives", ["arch-fill"]);
     s.servers.archives.root = ["up-1"];
     breach(s, "archives");
     beginBreachAccess(s);
@@ -480,11 +479,11 @@ describe("CR examples, chapter 7", () => {
     agenda.title = "Bacterial Programming";
     s.cards["gift-1"] = gift;
     s.cards["agenda-1"] = agenda;
-    s.corp.deck = [
+    setZone(s, "corp:rd", [
       "gift-1",
       "agenda-1",
       ...s.corp.deck.filter((id) => id !== "gift-1" && id !== "agenda-1"),
-    ];
+    ]);
     breach(s, "rd");
     s.run!.bonusAccess = 2;
     beginBreachAccess(s);
@@ -496,10 +495,10 @@ describe("CR examples, chapter 7", () => {
     const giftAgain = instantiateCard("hedge-fund", "gift-2", "corp:rd");
     giftAgain.title = "Celebrity Gift";
     next.cards["gift-2"] = giftAgain;
-    next.corp.deck = [
+    setZone(next, "corp:rd", [
       "gift-2",
       ...next.corp.deck.filter((id) => id !== "gift-2"),
-    ];
+    ]);
     refreshRdDeckCandidate(next);
     expect(next.run?.accessCandidates[0]).toBe("gift-2");
     expect(next.run?.accessedCardIds).toContain("gift-1");
@@ -520,7 +519,7 @@ describe("CR examples, chapter 7", () => {
     s.cards["rd-4"] = fourth;
     s.cards["box-1"] = strongbox;
     s.servers.rd.root = ["box-1"];
-    s.corp.deck = ["rd-1", "rd-2", "rd-3", "rd-4"];
+    setZone(s, "corp:rd", ["rd-1", "rd-2", "rd-3", "rd-4"]);
     breach(s, "rd");
     s.run!.bonusAccess = 3;
     beginBreachAccess(s);
@@ -530,10 +529,10 @@ describe("CR examples, chapter 7", () => {
     let next = passIdle(must(s, { type: "access_card", cardId: "rd-1" }));
     refreshRdDeckCandidate(next);
     expect(next.run?.accessCandidates[0]).toBe("rd-2");
-    next.corp.deck = next.corp.deck.filter((id) => id !== "rd-2");
+    moveCard(next, "rd-2", "removed-from-game");
     const added = instantiateCard("hedge-fund", "rd-new", "corp:rd");
     next.cards["rd-new"] = added;
-    next.corp.deck = ["rd-new", ...next.corp.deck];
+    setZone(next, "corp:rd", ["rd-new", ...next.corp.deck]);
     refreshRdDeckCandidate(next);
     expect(next.run?.accessCandidates[0]).toBe("rd-new");
     next = passIdle(must(next, { type: "access_card", cardId: "rd-new" }));

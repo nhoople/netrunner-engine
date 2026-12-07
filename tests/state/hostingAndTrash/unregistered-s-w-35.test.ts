@@ -57,7 +57,6 @@ const PRINTED: Effect = {
 /** Runner at take-action with S&W installed and a successful HQ run. */
 function runnerWithSw(): GameState {
   const s = createInitialState();
-  s.cards["runner-program-1"]!.rezzed = false;
   for (const server of Object.values(s.servers)) {
     server.root = [];
     server.ice = [];

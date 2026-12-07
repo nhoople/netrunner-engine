@@ -1,5 +1,7 @@
 /** Named CR citations used by the host engine (not a compiler). */
 export const CR = {
+  /** Identities that alter setup at their own step (Ayla before the starting hand). */
+  setupIdentity: { number: "1.6.1a", id: "rule_setup_identity" },
   /** Starting hand size (default 5). */
   startHand: { number: "1.6.6", id: "rule_start_hand" },
   /** After drawing starting hands: Corp then Runner may mulligan once. */
@@ -1133,6 +1135,8 @@ export const CR = {
   cardToCounter: { number: "10.1.4", id: "rule_card_to_counter" },
   scoringAgenda: { number: "1.17.6", id: "rule_agenda_scored" },
   stealingAgenda: { number: "1.17.7", id: "rule_agenda_stolen" },
+  /** The game ends when a player meets a win condition (CR 1.7.1). */
+  gameEnds: { number: "1.7.1", id: "rule_game_end" },
   corpWinAgenda: { number: "1.7.2a", id: "rule_win_agenda_points" },
   runnerWinAgenda: { number: "1.7.2a", id: "rule_win_agenda_points" },
   flatline: { number: "1.7.2b", id: "rule_flatline" },

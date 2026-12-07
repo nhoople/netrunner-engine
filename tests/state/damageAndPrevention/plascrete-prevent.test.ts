@@ -2,6 +2,7 @@
  * CR adherence optional: Plascrete-class meat damage prevent IR through the
  * damage interrupt PAW path (CR 9.9.3a / 9.9.5 / 10.4).
  */
+import { setZone } from "../../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyAction,
@@ -98,7 +99,8 @@ describe("CR optional — Plascrete meat prevent interrupt", () => {
         ],
       };
     }
-    s.runner.installed = ["pc"];
+    setZone(s, "runner:installed", ["pc"]);
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["h1", "h2"];
     for (const id of ["h1", "h2"]) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -163,7 +165,8 @@ describe("CR optional — Plascrete meat prevent interrupt", () => {
         },
       ],
     };
-    s.runner.installed = ["pc"];
+    setZone(s, "runner:installed", ["pc"]);
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["h1"];
     s.cards["h1"] = instantiateCard("sure-gamble", "h1", "runner:grip");
 

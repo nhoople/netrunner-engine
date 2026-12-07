@@ -33,7 +33,7 @@ const PARTS = [
   {
     file: "openingSteps.ts",
     steps: OPENING_STEP_DEFS,
-    numbers: /^1\.6\.(6|7)/,
+    numbers: /^1\.6\.(1|6|7)[a-z]?$/,
   },
   { file: "corpTurnSteps.ts", steps: CORP_TURN_STEP_DEFS, numbers: /^11\.2_/ },
   {

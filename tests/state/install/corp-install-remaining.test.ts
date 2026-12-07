@@ -85,7 +85,7 @@ function choose(s: GameState, optionId: string): GameState {
 /**
  * Resolve an R&D look as `sourceId`'s instruction, outside an action:
  * while the look is open its cards are in no zone list, a known problem of
- * the look (area 16), and the action that answers it puts them back.
+ * the look (area 13), and the action that answers it puts them back.
  */
 function lookAtRd(s: GameState, sourceId: string, effect: Effect): void {
   const r = evalEffect({ state: s, sourceId }, effect);

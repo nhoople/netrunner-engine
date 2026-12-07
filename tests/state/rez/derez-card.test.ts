@@ -32,14 +32,10 @@ beforeAll(() => {
 });
 
 /**
- * The Runner's turn on the engine's default board, with its one known
- * defect undone: it marks Marjanah in the grip rezzed (CR 8.1.4f; area 16).
+ * The Runner's turn on the engine's default board.
  */
 function runnerTurn(): GameState {
   const s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   s.activeSide = "runner";
   s.timingKey = "runner.takeAction";
   s.runner.clicks = 4;

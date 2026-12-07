@@ -97,9 +97,6 @@ function rezzedRemoteAsset(s: GameState, defId: string, id: string) {
 /** A new game in the Runner's action step, with no Runner card rezzed. */
 function runnerTurn(): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   s.activeSide = "runner";
   s.runner.clicks = 4;
   s.runner.credits = 10;
@@ -202,9 +199,6 @@ describe("lingering effects and their expiry at 10.3.1b (CR 9.10)", () => {
 
     // The Corp's turn ends: the checkpoint before the Runner's turn removes it.
     const t = createInitialState();
-    for (const card of Object.values(t.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     rezzedIce(t, "klevetnik", "klev-1");
     installRunner(t, "daily-casts", "dc-1");
     blankAbilitiesUntilCorpTurnEnd(t, { createdBy: "klev-1", cardId: "dc-1" });
@@ -433,9 +427,6 @@ describe("lingering effects and their expiry at 10.3.1b (CR 9.10)", () => {
 
   it("Bad Times' memory limit cut 'until the end of the turn' ends when the Corp's turn ends (CR 1.2.1, 9.10.1, 10.3.1b)", () => {
     let s = createInitialState();
-    for (const card of Object.values(s.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     put(s, "bad-times", "bad-1", "corp:hq");
     s.corp.hand = ["bad-1"];
     s.runner.tags = 1;

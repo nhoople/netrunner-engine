@@ -59,7 +59,6 @@ function encounter(defId: string): GameState {
   s.runner.credits = 5;
   s.corp.credits = 5;
   s.priorityStack = [];
-  s.cards["runner-program-1"]!.rezzed = false;
   const ice = instantiateCard(defId, "ice-1", "server:hq:ice");
   ice.rezzed = true;
   ice.faceup = true;
