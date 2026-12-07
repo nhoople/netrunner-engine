@@ -36,21 +36,23 @@ export interface HostOptions {
 
 /**
  * Host `cardId` on `hostId` (CR 1.13.1). Ends any earlier host relationship
- * first (CR 1.13.4, 1.13.12).
+ * first (CR 1.13.4, 1.13.12). Returns false, changing nothing, when the
+ * card is not hosted: a card that cannot leave its zone (Blacklist's heap,
+ * CR 1.2.1), or a card or host that does not exist.
  */
 export function hostCard(
   state: GameState,
   cardId: string,
   hostId: string,
   options: HostOptions = {},
-): void {
+): boolean {
   const card = state.cards[cardId];
   const host = state.cards[hostId];
-  if (!card || !host) return;
+  if (!card || !host) return false;
   const hostedHereBefore = card.hostId === hostId;
-  if (!options.installed) {
+  if (!options.installed && card.zone !== `hosted:${hostId}`) {
     // A card that cannot leave its zone is not hosted (Blacklist, CR 1.2.1).
-    if (!removeCardFromCurrentZone(state, cardId)) return;
+    if (!removeCardFromCurrentZone(state, cardId)) return false;
     moveCard(state, cardId, `hosted:${hostId}`);
   }
   if (card.hostId && card.hostId !== hostId) unhostCard(state, cardId);
@@ -67,6 +69,7 @@ export function hostCard(
       installed: Boolean(options.installed),
     });
   }
+  return true;
 }
 
 /**
@@ -74,8 +77,9 @@ export function hostCard(
  * Corp has no rig to keep it in, so it moves to its host's zone,
  * `hosted:<hostId>`, as a card hosted without being installed does
  * (CR 1.13.12), and is marked `installedOnHost`, since hosted and installed
- * are distinct states (CR 1.13.2). Only the Corp install procedure
- * (`install/installCorp.ts`) calls it. A Runner card installed onto a host
+ * are distinct states (CR 1.13.2). The Corp install procedure
+ * (`install/installCorp.ts`) calls it, and so does a condition counter that
+ * installs itself (`installConditionOnHost`, CR 1.13.6d). A Runner card installed onto a host
  * stays in the rig: `hostCard(…, { installed: true })`.
  */
 export function installOnHost(
@@ -90,6 +94,21 @@ export function installOnHost(
   if (card.zone !== zone && !moveCard(state, cardId, zone)) return;
   hostCard(state, cardId, hostId, { installed: true, faceup: options.faceup });
   card.installedOnHost = true;
+}
+
+/**
+ * An operation that converts itself into a condition counter and installs
+ * itself onto a card (Oversight AI, Bioroid Efficiency Research,
+ * Transparency Initiative, CR 1.13.6d): installed onto its host, faceup
+ * (CR 8.5.16b). False, changing nothing, when it cannot move there.
+ */
+export function installConditionOnHost(
+  state: GameState,
+  cardId: string,
+  hostId: string,
+): boolean {
+  installOnHost(state, cardId, hostId, { faceup: true });
+  return state.cards[cardId]?.hostId === hostId;
 }
 
 /**

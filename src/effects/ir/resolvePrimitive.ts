@@ -54,8 +54,8 @@ export type ResolvePrimitive =
   /**
    * Deep Dive: set aside top `setAside` of R&D faceup; the Runner picks
    * one to access, then may spend [click] once to access another; shuffle
-   * the rest into R&D. `initialAccess` (card data gives 1) is not read:
-   * the printed text accesses 1.
+   * the rest into R&D. `initialAccess` must be 1 (the validator refuses
+   * any other value): the printed text accesses 1.
    */
   | {
       kind: "resolve_deep_dive";

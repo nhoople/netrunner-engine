@@ -151,14 +151,14 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       const destination = state.turn.installCostXDestination ?? {
         kind: "installed",
       };
+      const from = state.turn.installCostXFrom ?? {};
       state.turn.installCostXDestination = undefined;
+      state.turn.installCostXFrom = undefined;
       const installed = installRunnerCard(
         state,
         pending.sourceId,
         destination,
-        {
-          installCostX: x,
-        },
+        { ...from, installCostX: x },
       );
       if (!installed.ok) return installed;
       if (installed.state.pendingChoice) return installed;

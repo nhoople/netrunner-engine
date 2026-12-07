@@ -1,5 +1,6 @@
 /** `GameConfig` and `GameState`: the whole game. */
 
+import type { TrashCause } from "../hostingAndTrash/trash.js";
 import type { CardInstance } from "./card.js";
 import type { CheckpointFrame, CheckpointSnapshot } from "./checkpoints.js";
 import type { LingeringEffect } from "./lingering.js";
@@ -171,6 +172,8 @@ export interface GameState {
     expectedEffects?: ExpectedEffects;
     /** The player carrying out the trash, when recorded (CR 1.14.5). */
     by?: "corp" | "runner" | null;
+    /** Why the card is being trashed, kept through the window (CR 1.14.5). */
+    cause?: TrashCause | null;
   } | null;
   /** When true, skip trash-prevent interrupt (accepting pending trash). */
   suppressTrashPrevent?: boolean;

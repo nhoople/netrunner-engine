@@ -388,7 +388,7 @@ function trashPlayedEvent(state: GameState, cardId: string): void {
     );
     return;
   }
-  trashCard(state, cardId);
+  trashCard(state, cardId, { by: null, cause: "rule" });
   log(state, `${card.title} trashed (CR ${CR.trashPlayedCard.number}).`);
 }
 

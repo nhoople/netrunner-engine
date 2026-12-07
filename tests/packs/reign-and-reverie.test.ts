@@ -991,7 +991,7 @@ describe("reign-and-reverie", () => {
 
         // The hosted identity waits for the checkpoint (CR 1.13.13, 10.3.1g),
         // which returns it to the outside-game pile (CR 1.5.4b).
-        trashCard(s, fenrisId);
+        trashCard(s, fenrisId, { by: null });
         checkpointAfterInstruction(s, "test.trash");
         expect(s.runner.additionalIdentities).toContain(hostedId);
         expect(s.cards[hostedId]!.zone).toBe(
@@ -1061,7 +1061,7 @@ describe("reign-and-reverie", () => {
 
         // The hosted identity waits for the checkpoint (CR 1.13.13, 10.3.1g),
         // which returns it to the outside-game pile (CR 1.5.4b).
-        trashCard(s, fenrisId);
+        trashCard(s, fenrisId, { by: null });
         checkpointAfterInstruction(s, "test.trash");
         expect(s.cards[fenrisId]!.firstIceRezCostIncrease).toBeUndefined();
         expect(runnerAbilityCarrierIds(s)).toEqual(["runner-id"]);

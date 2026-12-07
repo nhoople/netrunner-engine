@@ -1338,8 +1338,8 @@ describe("uprising", () => {
         setZone(s, "runner:grip", ["a-1", "b-1"]);
         s.turn.pendingGripOrStackTrashBatchIds = ["a-1", "b-1"];
         // Simulate already in heap after trash.
-        setZone(s, "runner:grip", []);
         setZone(s, "runner:heap", ["a-1", "b-1"]);
+        setZone(s, "runner:grip", []);
         a.zone = "runner:heap";
         b.zone = "runner:heap";
 

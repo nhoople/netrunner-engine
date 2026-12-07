@@ -235,12 +235,38 @@ function installsOnlyOnRezzedIce(card: CardInstance): boolean {
  * An installed icebreaker for "Install only on an icebreaker" (CR 1.13.6c).
  * A facedown card has no subtypes (CR 8.1.4a).
  */
-function hasInstalledIcebreaker(state: GameState): boolean {
-  return state.runner.installed.some((id) => {
-    if (facedownInstalledRunnerCard(state, id)) return false;
+function icebreakerHosts(state: GameState, card: CardInstance): string[] {
+  const allowAi = icebreakerHostMayBeAi(card);
+  return state.runner.installed.filter((id) => {
+    if (id === card.id || facedownInstalledRunnerCard(state, id)) return false;
     const c = state.cards[id];
-    return Boolean(c?.breaker || (c?.subtypes ?? []).includes("icebreaker"));
+    if (!c?.breaker && !(c?.subtypes ?? []).includes("icebreaker")) {
+      return false;
+    }
+    return allowAi || !(c.subtypes ?? []).includes("ai");
   });
+}
+
+/**
+ * Whether an "Install only on an icebreaker" card may be hosted on an AI
+ * icebreaker. Dedicated Processor says "a non-AI icebreaker": its card data
+ * writes that only on its install ability's `allowAi` (CR 1.13.6c), so that
+ * is read here until the card data declares it.
+ */
+function icebreakerHostMayBeAi(card: CardInstance): boolean {
+  const walk = (node: unknown, depth: number): boolean => {
+    if (!node || typeof node !== "object" || depth > 12) return true;
+    if (Array.isArray(node)) return node.every((n) => walk(n, depth + 1));
+    const record = node as Record<string, unknown>;
+    if (
+      record.kind === "gamedragon_may_host_on_icebreaker" &&
+      record.allowAi === false
+    ) {
+      return false;
+    }
+    return Object.values(record).every((n) => walk(n, depth + 1));
+  };
+  return walk(card.abilities ?? [], 0);
 }
 
 /** The host of a host destination, or null for the rig. */
@@ -671,7 +697,9 @@ function planInstall(
           [CR.hostOnlyOnAnother],
         );
       }
-      if (card.installOnIcebreaker && !hasInstalledIcebreaker(state)) {
+      if (card.installOnIcebreaker) {
+        // The host is chosen as the card is installed (CR 1.13.6c,
+        // 8.5.16b), not after it lands in the rig.
         return refuse(`${card.title} can only be installed on an icebreaker.`, [
           CR.hostOnlyOnAnother,
         ]);
@@ -717,6 +745,20 @@ function planInstall(
         return refuse("The host must be an installed Runner card.", [
           CR.hostViaInstall,
         ]);
+      }
+      if (card.installOnIcebreaker) {
+        // "Install only on an icebreaker": the card's own text allows the
+        // host (CR 1.13.6c).
+        if (!icebreakerHosts(state, card).includes(host.id)) {
+          return refuse(
+            icebreakerHostMayBeAi(card)
+              ? `${card.title} can only be installed on an icebreaker.`
+              : `${card.title} can only be installed on a non-AI icebreaker.`,
+            [CR.hostOnlyOnAnother],
+          );
+        }
+        hostId = host.id;
+        break;
       }
       const refused = runnerHostRefusal(
         state,
@@ -927,7 +969,7 @@ function fromTrashStep(
     options.installCostX === undefined &&
     (options.costMode ?? "pay") === "pay"
   ) {
-    return chooseInstallCostX(state, card, destination);
+    return chooseInstallCostX(state, card, destination, options);
   }
   return finishInstall(state, card, hostId, destination, options);
 }
@@ -988,9 +1030,18 @@ function chooseInstallCostX(
   state: GameState,
   card: CardInstance,
   destination: InstallDestination,
+  options: RunnerInstallOptions,
 ): ApplyResult {
   const maxX = creditsAvailableForInstall(state, "runner", card);
   state.turn.installCostXDestination = destination;
+  // The resumed install keeps where the card comes from (Autoscripter
+  // counts only a grip install, CR 1.2.1). The programs to trash were
+  // trashed at step 8.5.16c and are not trashed again.
+  state.turn.installCostXFrom = {
+    ...(options.source ? { source: options.source } : {}),
+    ...(options.hostedOn ? { hostedOn: options.hostedOn } : {}),
+    ...(options.hostNamedByAbility ? { hostNamedByAbility: true } : {}),
+  };
   state.deferAfterBasicAction = true;
   openPendingChoose(state, {
     sourceId: card.id,
@@ -1427,6 +1478,13 @@ export function runnerInstallDestinations(
       for (const iceId of server.ice) ice.push({ kind: "host_ice", iceId });
     }
     return ice;
+  }
+  if (card.installOnIcebreaker) {
+    // Only onto an icebreaker, chosen at 8.5.16b (CR 1.13.6c).
+    return icebreakerHosts(state, card).map((hostId) => ({
+      kind: "host_card" as const,
+      hostId,
+    }));
   }
   const out: InstallDestination[] = [{ kind: "installed" }];
   for (const id of state.runner.installed) {

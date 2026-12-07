@@ -5,7 +5,12 @@
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { facedownInstalledRunnerCard } from "../../state/continuous/active.js";
 import { CR } from "../../timing/labels.js";
-import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
+import {
+  controllerOf,
+  trashCard,
+  trashCardsTogether,
+  whoTrashes,
+} from "../../state/hostingAndTrash/trash.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import {
   pendingTrashAmong,
@@ -149,14 +154,14 @@ export function applyRunnerInstalledTrashKinds(
         );
         return { ok: true };
       }
-      for (const id of [...targets]) {
-        const title = state.cards[id]!.title;
-        trashCard(state, id);
-        log(
-          state,
-          `Trash installed resource ${title} (CR ${CR.trashing.number}).`,
-        );
-      }
+      // Trashed together (CR 9.12.2a).
+      const trashed = trashCardsTogether(state, targets, {
+        by: whoTrashes(state, sourceId, targets[0]!),
+      });
+      log(
+        state,
+        `Trash ${trashed.length} installed resource(s) (CR ${CR.trashing.number}).`,
+      );
       return { ok: true };
     }
 
@@ -187,7 +192,7 @@ export function applyRunnerInstalledTrashKinds(
       }
       const resId = targets[0]!;
       const title = state.cards[resId]!.title;
-      trashCard(state, resId);
+      trashCard(state, resId, { by: whoTrashes(state, sourceId, resId) });
       log(
         state,
         `Trash installed ${action.subtype} resource ${title} (CR ${CR.trashing.number}).`,
@@ -300,7 +305,7 @@ export function applyRunnerInstalledTrashKinds(
         const progId = programs[0]!;
         const title = state.cards[progId].title;
         const cost = state.cards[progId].installCost;
-        trashCard(state, progId);
+        trashCard(state, progId, { by: "runner" });
         state.turn.lastTrashedOwnProgramInstallCost = cost;
         log(state, `Trash own program ${title} (CR ${CR.trashing.number}).`);
         return { ok: true };
@@ -332,7 +337,9 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       looked.splice(idx, 1);
-      trashCard(state, action.cardId);
+      trashCard(state, action.cardId, {
+        by: whoTrashes(state, sourceId, action.cardId),
+      });
       log(state, `Trash ${state.cards[action.cardId]!.title} from stack look.`);
       state.turn.rdLookedCards = looked;
       if (looked.length === 0) {
@@ -401,7 +408,7 @@ export function applyRunnerInstalledTrashKinds(
       }
       const id = targets[0]!;
       const title = state.cards[id]!.title;
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       log(
         state,
         `Trash ${title} (virtual resource or link) (CR ${CR.trashing.number}).`,
@@ -447,7 +454,7 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       const id = hw[0]!;
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       log(
         state,
         `Trash installed hardware ${state.cards[id].title} (CR ${CR.trashing.number}).`,
@@ -484,7 +491,7 @@ export function applyRunnerInstalledTrashKinds(
         );
       }
       const id = hw[0]!;
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       log(
         state,
         `Trash installed hardware ${state.cards[id].title} (install ≤${maxCost}) (CR ${CR.trashing.number}).`,
@@ -564,7 +571,7 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       const id = cands[0]!;
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       log(
         state,
         `Trash installed ${state.cards[id].title} (CR ${CR.trashing.number}).`,
@@ -593,7 +600,7 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       const id = cands[0]!;
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       log(
         state,
         `Trash installed ${state.cards[id].title} (CR ${CR.trashing.number}).`,
@@ -617,7 +624,7 @@ export function applyRunnerInstalledTrashKinds(
       if (programs.length === 1) {
         const pick = programs[0]!;
         const title = state.cards[pick]!.title;
-        trashCard(state, pick);
+        trashCard(state, pick, { by: whoTrashes(state, sourceId, pick) });
         log(
           state,
           `Trash installed program ${title} (CR ${CR.trashing.number}).`,
@@ -664,7 +671,7 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_installed_runner_card": {
       const cardId = action.cardId;
       if (!state.runner.installed.includes(cardId)) return { ok: true };
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });
       state.turn.projectAresTrashedCount =
         (state.turn.projectAresTrashedCount ?? 0) + 1;
       state.turn.projectAresTrashRemaining = Math.max(
@@ -690,7 +697,7 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       const id = cands[0]!;
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       log(
         state,
         `Trash installed ${state.cards[id].title} (CR ${CR.trashing.number}).`,
@@ -722,7 +729,7 @@ export function applyRunnerInstalledTrashKinds(
         );
       }
       const id = cands[0]!;
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       log(
         state,
         `Trash installed ${state.cards[id].title} (≤${maxCost}¢) (CR ${CR.trashing.number}).`,
@@ -851,7 +858,9 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       const title = state.cards[action.cardId]!.title;
-      trashCard(state, action.cardId);
+      trashCard(state, action.cardId, {
+        by: whoTrashes(state, sourceId, action.cardId),
+      });
       log(state, `Trash installed ${title} (CR ${CR.trashing.number}).`);
       return { ok: true };
     }
@@ -863,7 +872,9 @@ export function applyRunnerInstalledTrashKinds(
       }
       const title = state.cards[action.cardId]!.title;
       const cost = state.cards[action.cardId]!.installCost;
-      trashCard(state, action.cardId);
+      trashCard(state, action.cardId, {
+        by: whoTrashes(state, sourceId, action.cardId),
+      });
       state.turn.lastTrashedOwnProgramInstallCost = cost;
       log(state, `Trash installed ${title} (CR ${CR.trashing.number}).`);
       return { ok: true };
@@ -997,7 +1008,7 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       if (installed.length === 1) {
-        trashCard(state, installed[0]!);
+        trashCard(state, installed[0]!, { by: "runner" });
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -1018,7 +1029,9 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       if (progs.length === 1) {
-        trashCard(state, progs[0]!);
+        trashCard(state, progs[0]!, {
+          by: whoTrashes(state, sourceId, progs[0]!),
+        });
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -1276,7 +1289,7 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_chop_bot_then_choose": {
       const cardId = (action as { cardId: string }).cardId;
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -1376,9 +1389,14 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_all_resources": {
-      for (const id of [...state.runner.installed]) {
-        if (state.cards[id]?.type === "resource") trashCard(state, id);
-      }
+      // Trashed together (CR 9.12.2a).
+      trashCardsTogether(
+        state,
+        state.runner.installed.filter(
+          (id) => state.cards[id]?.type === "resource",
+        ),
+        { by: controllerOf(state, sourceId) },
+      );
       log(state, `The All-Seeing I — trash all resources.`);
       return { ok: true };
     }
@@ -1527,7 +1545,7 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_sadaka_resource": {
       const cardId = (action as { cardId: string }).cardId;
       if (!state.runner.installed.includes(cardId)) return { ok: true };
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });
       log(state, `Sadaka — trash resource ${state.cards[cardId]?.title}.`);
       return { ok: true };
     }
@@ -1547,7 +1565,7 @@ export function applyRunnerInstalledTrashKinds(
       if (resources.length === 1) {
         const resId = resources[0]!;
         const title = state.cards[resId]!.title;
-        trashCard(state, resId);
+        trashCard(state, resId, { by: whoTrashes(state, sourceId, resId) });
         log(state, `Trash own ${subtype} resource ${title}.`);
         return { ok: true };
       }
@@ -1569,7 +1587,7 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_own_resource_with_subtype_resolve": {
       const cardId = action.cardId;
       if (!state.runner.installed.includes(cardId)) return { ok: true };
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });
       log(state, `Trash own resource ${state.cards[cardId]!.title}.`);
       return { ok: true };
     }
@@ -1579,7 +1597,7 @@ export function applyRunnerInstalledTrashKinds(
         log(state, `Snatch and Grab — connection already gone.`);
         return { ok: true };
       }
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });
       log(state, `Snatch and Grab — trash ${state.cards[cardId]!.title}.`);
       return { ok: true };
     }
@@ -1628,7 +1646,7 @@ export function applyRunnerInstalledTrashKinds(
           cites: [],
         };
       }
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });
       log(state, `NEXT Gold — trash ${card.title}.`);
       if (remaining > 0) {
         const progs = installedPrograms(state);
@@ -1871,7 +1889,9 @@ export function applyRunnerInstalledTrashKindsWhenSourceExists(
         });
         return { ok: true };
       }
-      trashCard(state, targets[0]!);
+      trashCard(state, targets[0]!, {
+        by: whoTrashes(state, sourceId, targets[0]!),
+      });
       return { ok: true };
     }
     default:

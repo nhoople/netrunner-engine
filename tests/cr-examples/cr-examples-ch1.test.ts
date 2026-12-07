@@ -485,7 +485,7 @@ describe("CR examples, chapter 1", () => {
     };
     enterStep(s, "breach.awaitAccess");
     const accessed = must(s, { type: "access_card", cardId: "top-1" });
-    trashCard(accessed, "top-1");
+    trashCard(accessed, "top-1", { by: null });
     expect(accessed.run?.accessedCardIds).toContain("top-1");
     expect(accessed.run?.randomAccessLimit).toBe(1);
     expect(accessed.corp.deck).not.toContain("top-1");
@@ -1417,6 +1417,22 @@ describe("CR examples, chapter 1", () => {
     expect(done.corp.clicks).toBe(0);
     expect(done.cards["ht-1"]?.advancementCounters ?? 0).toBe(0);
     expect(done.corp.discardPile).toContain("psy-1");
+  });
+
+  it("an IP Enforcement played by another card's effect removes no tags for an earlier play's X (CR 8.6.2a, 1.16.2c)", () => {
+    const s = createInitialState();
+    s.cards["ipe-2"] = instantiateCard("ip-enforcement", "ipe-2", "corp:hq");
+    setZone(s, "corp:hq", ["ipe-2"]);
+    s.runner.tags = 3;
+    s.corp.credits = 5;
+    // An earlier play this turn chose X = 2.
+    s.turn.lastPlayCostX = 2;
+    evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      fx.do({ kind: "play_hq_operation_card", cardId: "ipe-2" }),
+    );
+    expect(s.turn.lastPlayCostX).toBe(0);
+    expect(s.runner.tags).toBe(3);
   });
 
   it("a Psychographics played by another card's effect does not reuse an earlier play's X (CR 8.6.2a); X is 0 until effect plays offer the choice", () => {

@@ -453,15 +453,6 @@
     },
     {
       "format": "standard",
-      "deckSeed": 83,
-      "step": 157,
-      "code": "OFF_BOARD_HOSTED",
-      "recorded": "2026-11-28",
-      "detail": "runner:hush:18 (Hush) is in runner:grip with hostId corp:pulse:35",
-      "area": "cut B"
-    },
-    {
-      "format": "standard",
       "deckSeed": 99,
       "step": 135,
       "code": "NO_ZONE",

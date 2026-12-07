@@ -290,8 +290,10 @@ export function markStoredConditionalNote(
   for (const m of marks) {
     const card = state.cards[m.cardId];
     if (!card) continue;
-    // Trash / delayed abilities that outlive the source skip the active-source
-    // and blanking gates here (CR 9.6.13c); blanking still checked at resolve.
+    // A trash ability whose own move met its trigger stays active in the new
+    // zone (CR 9.1.8g), and a delayed ability outlives its source
+    // (CR 9.6.13c): both skip the active-source and blanking gates here;
+    // blanking is still checked at resolve.
     if (!m.independentOfSource && abilitiesSuppressed(state, m.cardId)) {
       continue;
     }

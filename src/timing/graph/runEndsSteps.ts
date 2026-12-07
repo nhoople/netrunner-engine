@@ -212,7 +212,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             if (abilitiesSuppressed(s, id)) continue;
             const c = s.cards[id];
             if (c?.trashSelfOnUnsuccessfulRunThisTurn) {
-              trashCard(s, id);
+              trashCard(s, id, { by: "runner" });
               log(s, `${c.title} — trashed (unsuccessful run).`);
             }
           }

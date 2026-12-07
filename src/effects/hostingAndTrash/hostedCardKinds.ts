@@ -8,6 +8,7 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import {
   hostCard,
+  installConditionOnHost,
   unhostCard,
   unhostAllFrom,
 } from "../../state/hostingAndTrash/host.js";
@@ -24,7 +25,7 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { serverIdForIce } from "../../cards/stubs.js";
 import { CR } from "../../timing/labels.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
 import { random } from "../../state/rng.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import {
@@ -122,9 +123,11 @@ export function applyHostedCardKinds(
         log(state, `Oversight AI — ${rezzed.error}`);
         return { ok: true };
       }
-      removeCardFromCurrentZone(state, sourceId);
-      hostCard(state, source.id, action.iceId, { installed: true });
-      source.zone = `hosted:${action.iceId}`;
+      // "Install Oversight AI on that ice as a hosted condition counter":
+      // installed onto its host (CR 1.13.6d, 8.5.16b).
+      if (!installConditionOnHost(state, source.id, action.iceId)) {
+        return { ok: true };
+      }
       markFaceupWithoutRez(source);
       source.convertedInto = "counter";
       log(
@@ -323,7 +326,7 @@ export function applyHostedCardKinds(
           iceId: nextId,
         });
       }
-      trashCard(state, sourceId);
+      trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       const isCaissa = (id: string) => {
         const c = state.cards[id];
         return (
@@ -368,6 +371,15 @@ export function applyHostedCardKinds(
     case "gamedragon_may_host_on_icebreaker": {
       const allowAi = Boolean(action.allowAi);
       const requireHost = Boolean(action.requireHost);
+      // A mod installed onto its icebreaker chose the host at 8.5.16b
+      // (CR 1.13.6c); its install ability only grants the host its text.
+      const installedOn = source.hostId ? state.cards[source.hostId] : null;
+      if (requireHost && installedOn) {
+        return applyPrimitive(ctx, {
+          kind: "host_hardware_on_icebreaker",
+          icebreakerId: installedOn.id,
+        });
+      }
       const breakers = state.runner.installed.filter((id) => {
         const c = state.cards[id];
         if (!c?.breaker && !(c?.subtypes ?? []).includes("icebreaker")) {
@@ -565,10 +577,11 @@ export function applyHostedCardKinds(
       if (!(agenda.subtypes ?? []).includes("public")) {
         agenda.subtypes = [...(agenda.subtypes ?? []), "public"];
       }
-      removeCardFromCurrentZone(state, sourceId);
-      hostCard(state, source.id, agendaId, { installed: true });
-      source.zone = `hosted:${agendaId}`;
-      source.faceup = true;
+      // "Install Transparency Initiative on that agenda as a hosted
+      // condition counter": installed onto its host (CR 1.13.6d, 8.5.16b).
+      if (!installConditionOnHost(state, source.id, agendaId)) {
+        return { ok: true };
+      }
       // "Whenever you advance host agenda, gain 1 credit" is the hosted
       // card's own advance ability, which advanceCard resolves from the
       // hosted cards; nothing is added to the agenda, so the gain is 1
@@ -637,9 +650,8 @@ export function applyHostedCardKinds(
       if (!card || !state.corp.hand.includes(cardId)) {
         return { ok: false, error: "Glenn host target not in HQ.", cites: [] };
       }
-      state.corp.hand = state.corp.hand.filter((id) => id !== cardId);
-      card.zone = `hosted:${sourceId}`;
-      hostCard(state, card.id, sourceId, { installed: true });
+      // Hosted facedown without being installed (CR 1.13.2a, 1.13.7d).
+      hostCard(state, card.id, sourceId, { faceup: false });
       markNotRezzed(card);
       log(state, `Glenn Station — host ${card.title} facedown.`);
       return { ok: true };
@@ -723,10 +735,10 @@ export function applyHostedCardKinds(
         return { ok: true };
       }
       if (!source) return { ok: true };
-      removeCardFromCurrentZone(state, sourceId);
-      hostCard(state, source.id, agendaId, { installed: true });
-      source.zone = `hosted:${agendaId}`;
-      source.faceup = true;
+      // Hosted on the agenda, not installed (CR 1.13.2a, 1.13.7b).
+      if (!hostCard(state, source.id, agendaId, { faceup: true })) {
+        return { ok: true };
+      }
       log(
         state,
         `Political Graffiti — host on ${agenda.title} (−1 agenda point while hosted; trash on virus purge).`,
@@ -984,11 +996,8 @@ export function applyHostedCardKinds(
       if (!cardId || !source) return { ok: true };
       const card = state.cards[cardId];
       if (!card) return { ok: true };
-      // Remove from deck if still there
-      state.runner.deck = state.runner.deck.filter((id) => id !== cardId);
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.faceup = true;
-      card.zone = `hosted:${sourceId}`;
+      // Hosted without being installed (CR 1.13.2a, 1.13.7b).
+      hostCard(state, card.id, sourceId, { faceup: true });
       log(state, `Customized Secretary hosts ${card.title}.`);
       return { ok: true };
     }
@@ -1021,10 +1030,10 @@ export function applyHostedCardKinds(
       const host = state.cards[hostId];
       if (!host) return { ok: true };
       // Remove MCA from play-area / wherever
-      removeCardFromCurrentZone(state, sourceId);
-      hostCard(state, source.id, hostId, { installed: true });
-      source.zone = `hosted:${hostId}`;
-      source.faceup = true;
+      // Hosted as a condition, not installed (CR 1.13.2a, 1.13.7b).
+      if (!hostCard(state, source.id, hostId, { faceup: true })) {
+        return { ok: true };
+      }
       source.mcaInformantCondition = true;
       source.additionalTagsWhileHosted = 1;
       host.mcaInformantHosted = true;
@@ -1074,11 +1083,9 @@ export function applyHostedCardKindsWhenSourceExists(
       const cardId = action.cardId;
       if (!state.runner.hand.includes(cardId)) return { ok: true };
       if ((state.turn.uotBookmarkHostRemaining ?? 0) <= 0) return { ok: true };
-      state.runner.hand = state.runner.hand.filter((id) => id !== cardId);
       const card = state.cards[cardId]!;
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.faceup = false;
-      card.zone = `hosted:${sourceId}`;
+      // Hosted facedown without being installed (CR 1.13.2a, 1.13.7d).
+      hostCard(state, card.id, sourceId, { faceup: false });
       state.turn.uotBookmarkHostRemaining =
         (state.turn.uotBookmarkHostRemaining ?? 1) - 1;
       log(state, `${source.title} hosts a card facedown from grip.`);
@@ -1119,11 +1126,9 @@ export function applyHostedCardKindsWhenSourceExists(
           log(state, `${source.title} — stack empty while hosting.`);
           break;
         }
-        state.runner.deck.shift();
         const card = state.cards[top]!;
-        hostCard(state, card.id, sourceId, { installed: true });
-        card.faceup = false;
-        card.zone = `hosted:${sourceId}`;
+        // Hosted facedown without being installed (CR 1.13.2a, 1.13.7d).
+        hostCard(state, card.id, sourceId, { faceup: false });
         log(state, `${source.title} hosts a card facedown from stack.`);
       }
       return { ok: true };

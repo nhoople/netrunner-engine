@@ -1017,7 +1017,7 @@ describe("I've Had Worse", () => {
       put(hit, "sure-gamble", `st-${i}`, "runner:stack");
     hit.runner.deck = ["st-0", "st-1", "st-2", "st-3"];
     hit.turn.gripTrashDamageType = "meat";
-    trashCard(hit, "ihw-1");
+    trashCard(hit, "ihw-1", { by: null });
     hit.turn.gripTrashDamageType = undefined;
     expect(hit.runner.hand).toHaveLength(3);
 
@@ -1027,9 +1027,9 @@ describe("I've Had Worse", () => {
       put(other, "sure-gamble", `st-${i}`, "runner:stack");
     other.runner.deck = ["st-0", "st-1", "st-2", "st-3"];
     other.turn.gripTrashDamageType = "core";
-    trashCard(other, "ihw-1");
+    trashCard(other, "ihw-1", { by: null });
     other.turn.gripTrashDamageType = undefined;
-    trashCard(other, "st-0");
+    trashCard(other, "st-0", { by: null });
     expect(other.runner.hand).toHaveLength(0);
   });
 });

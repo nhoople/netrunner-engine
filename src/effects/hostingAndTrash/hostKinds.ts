@@ -17,11 +17,13 @@ import {
 } from "../../state/setupAndEnd/additionalIdentities.js";
 import { cancelPendingIfSourceInactive } from "../../state/triggers/pendingAbilities.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { CR } from "../../timing/labels.js";
 import { applyPrimitive, evalEffect } from "../eval.js";
 import { chooseCards } from "../triggers/chooseCards.js";
-import { hostCard } from "../../state/hostingAndTrash/host.js";
+import {
+  hostCard,
+  installConditionOnHost,
+} from "../../state/hostingAndTrash/host.js";
 
 export function applyHostKinds(
   ctx: EffectCtx,
@@ -47,9 +49,11 @@ export function applyHostKinds(
         log(state, `Bioroid Efficiency Research — ${rezzed.error}`);
         return { ok: true };
       }
-      removeCardFromCurrentZone(state, sourceId);
-      hostCard(state, source.id, action.iceId, { installed: true });
-      source.zone = `hosted:${action.iceId}`;
+      // "Install Bioroid Efficiency Research on that ice as a hosted
+      // condition counter": installed onto its host (CR 1.13.6d, 8.5.16b).
+      if (!installConditionOnHost(state, source.id, action.iceId)) {
+        return { ok: true };
+      }
       markFaceupWithoutRez(source);
       source.convertedInto = "counter";
       log(
@@ -115,13 +119,9 @@ export function applyHostKinds(
         log(state, `Host from grip — ${action.cardId} not in grip.`);
         return { ok: true };
       }
-      state.runner.hand = state.runner.hand.filter(
-        (id) => id !== action.cardId,
-      );
       const card = state.cards[action.cardId]!;
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.faceup = false;
-      card.zone = `hosted:${sourceId}`;
+      // Hosted facedown without being installed (CR 1.13.2a, 1.13.7d).
+      hostCard(state, card.id, sourceId, { faceup: false });
       log(state, `${source.title} hosts a card facedown from grip.`);
       // Draw 1
       if (state.runner.deck.length === 0) {
@@ -236,12 +236,8 @@ export function applyHostKinds(
         log(state, `Host from grip — not a program or hardware.`);
         return { ok: true };
       }
-      state.runner.hand = state.runner.hand.filter(
-        (id) => id !== action.cardId,
-      );
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.faceup = true;
-      card.zone = `hosted:${sourceId}`;
+      // Hosted without being installed (CR 1.13.2a, 1.13.7b).
+      hostCard(state, card.id, sourceId, { faceup: true });
       log(state, `${source.title} hosts ${card.title} faceup from grip.`);
       return { ok: true };
     }
@@ -306,11 +302,9 @@ export function applyHostKinds(
         log(state, `${source.title} — stack empty; cannot host.`);
         return { ok: true };
       }
-      state.runner.deck.shift();
       const card = state.cards[top]!;
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.faceup = true;
-      card.zone = `hosted:${sourceId}`;
+      // Hosted without being installed (CR 1.13.2a, 1.13.7b).
+      hostCard(state, card.id, sourceId, { faceup: true });
       log(state, `${source.title} hosts ${card.title} from stack faceup.`);
       return { ok: true };
     }
@@ -391,11 +385,9 @@ export function applyHostKinds(
         log(state, `Host stack card — ${action.cardId} not in stack.`);
         return { ok: true };
       }
-      state.runner.deck = state.runner.deck.filter((x) => x !== action.cardId);
       const card = state.cards[action.cardId]!;
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.faceup = true;
-      card.zone = `hosted:${sourceId}`;
+      // Hosted without being installed (CR 1.13.2a, 1.13.7b).
+      hostCard(state, card.id, sourceId, { faceup: true });
       log(state, `${source.title} hosts ${card.title} faceup (not installed).`);
       return { ok: true };
     }
@@ -408,11 +400,9 @@ export function applyHostKinds(
         log(state, `${source.title} — no ${action.title} in grip to host.`);
         return { ok: true };
       }
-      state.runner.hand = state.runner.hand.filter((id) => id !== match);
       const card = state.cards[match]!;
-      hostCard(state, card.id, sourceId, { installed: true });
-      card.faceup = true;
-      card.zone = `hosted:${sourceId}`;
+      // Hosted without being installed (CR 1.13.2a, 1.13.7b).
+      hostCard(state, card.id, sourceId, { faceup: true });
       log(state, `${source.title} hosts ${card.title} faceup (not installed).`);
       return { ok: true };
     }

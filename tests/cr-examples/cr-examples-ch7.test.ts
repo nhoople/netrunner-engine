@@ -461,7 +461,7 @@ describe("CR examples, chapter 7", () => {
     beginBreachAccess(s);
     const first = step(s, { type: "access_card", cardId: "up-1" });
     s = first.state;
-    trashCard(s, "up-1");
+    trashCard(s, "up-1", { by: null });
     expect(s.cards["up-1"]!.zone).toBe("corp:archives");
     expect(s.run?.accessCandidates).toContain("up-1");
     enterStep(s, "breach.awaitAccess");

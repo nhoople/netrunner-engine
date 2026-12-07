@@ -36,7 +36,11 @@ import {
 } from "../../state/visibility/expose.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
-import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
+import {
+  controllerOf,
+  trashCard,
+  whoTrashes,
+} from "../../state/hostingAndTrash/trash.js";
 import {
   resetEncounterBreaks,
   shiftEncounterBreaks,
@@ -991,7 +995,7 @@ export function applyVisibilityKinds(
       const toGrip: string[] = [];
       for (const id of revealed) {
         if (state.cards[id]?.type === "program") {
-          trashCard(state, id);
+          trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
           gained += 1;
         } else {
           toGrip.push(id);
@@ -1609,7 +1613,7 @@ export function applyVisibilityKinds(
         log(state, `Waiver — reveal ${card.title} (cost ${cost}).`);
         if (typeof cost === "number" && cost <= excess) {
           state.runner.hand = state.runner.hand.filter((x) => x !== id);
-          trashCard(state, id);
+          trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
           log(state, `Waiver — trash ${card.title} (cost ≤ ${excess}).`);
         }
       }

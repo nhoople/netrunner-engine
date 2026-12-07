@@ -140,7 +140,7 @@ function giveTags(
       if (abilitiesSuppressed(state, id)) continue;
       const res = state.cards[id];
       if (!res?.trashSelfWhenRunnerTagged) continue;
-      trashCard(state, id);
+      trashCard(state, id, { by: "runner" });
       log(state, `${res.title} — trashed (Runner is tagged).`);
     }
   }

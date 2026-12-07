@@ -2803,7 +2803,7 @@ describe("pending ability instances (CR 9.6.2 / 9.6.12)", () => {
     });
     markPendingAbilityImminent(s, imminent.id);
 
-    trashCard(s, "dd-1");
+    trashCard(s, "dd-1", { by: null });
     expect(pending.status).toBe("cancelled");
     expect(imminent.status).toBe("imminent");
     expect(
@@ -2841,7 +2841,7 @@ describe("pending ability instances (CR 9.6.2 / 9.6.12)", () => {
     });
     markPendingAbilityImminent(s, imminent.id);
 
-    trashCard(s, "pad-1");
+    trashCard(s, "pad-1", { by: null });
     expect(pending.status).toBe("cancelled");
     expect(imminent.status).toBe("imminent");
     expect(
@@ -3665,7 +3665,7 @@ describe("storedTriggers pending bag (CR 9.6.2)", () => {
     const rolodex = instantiateCard("rolodex", "rolo-1", "runner:installed");
     s.cards["rolo-1"] = rolodex;
     setZone(s, "runner:installed", ["rolo-1"]);
-    trashCard(s, "rolo-1");
+    trashCard(s, "rolo-1", { by: null });
     expect(
       s.log.some(
         (line) => line.includes("Rolodex") && line.includes("becomes pending"),

@@ -28,6 +28,8 @@ import { evalEffect } from "../eval.js";
 import { maybeFireNuvemFirstRdTrash } from "./trashTargetsAndHooks.js";
 import { iceStrength } from "../continuous/iceStrength.js";
 import { createPendingAbilityInstance } from "../../state/triggers/pendingAbilities.js";
+import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
+import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import {
   fireOnRezzedCardTrashed,
   fireOnRunnerTrashFromThisServerRootOrProtecting,
@@ -39,15 +41,39 @@ import {
  * Ronald Five trashed by the Runner meets its own trigger condition as it
  * moves to Archives, and the ability stays active until it resolves
  * (CR 9.1.8g).
- * The click is lost through the lose-click procedure (`lose_clicks`).
+ * Each instance becomes pending and resolves at the checkpoint after the
+ * trash, not inside it (CR 9.6.4b, 10.3.1a). An instance stays active
+ * without its source only when that Ronald Five was trashed by the same
+ * trash (`trashedTogether`, CR 9.1.8g); one still in a root that becomes
+ * inactive first does not resolve (CR 9.6.10). The click is lost through
+ * the lose-click procedure (`lose_clicks`).
  */
-function fireRonaldFiveOnRunnerTrash(
+export function noteRonaldFiveOnRunnerTrash(
   state: GameState,
+  sourceIds: readonly string[],
   trashedId: string,
-  trashedBy: "corp" | "runner" | null | undefined,
-  wasRezzed: boolean,
-): void {
-  if (trashedBy !== "runner") return;
+  trashedTogether: readonly string[],
+): number {
+  const trashed = state.cards[trashedId]?.title ?? trashedId;
+  for (const id of sourceIds) {
+    noteInlineConditional(state, {
+      cardId: id,
+      abilityKey: `ronald-five:lose-click:${trashedId}`,
+      controller: "corp",
+      mandatory: true,
+      independentOfSource: trashedTogether.includes(id),
+      effect: {
+        op: "do",
+        action: { kind: "lose_clicks", side: "runner", amount: 1 },
+      },
+      logLine: `${state.cards[id]?.title ?? id} becomes pending — the Runner trashed ${trashed}; they lose [click] (CR ${CR.abilityRemainsActive.number}).`,
+    });
+  }
+  return sourceIds.length;
+}
+
+/** The active Ronald Fives in a root (CR 9.1.7). */
+export function activeRonaldFives(state: GameState): string[] {
   const sources: string[] = [];
   for (const server of Object.values(state.servers)) {
     for (const id of server.root) {
@@ -57,6 +83,17 @@ function fireRonaldFiveOnRunnerTrash(
       sources.push(id);
     }
   }
+  return sources;
+}
+
+function noteRonaldFiveForTrash(
+  state: GameState,
+  trashedId: string,
+  trashedBy: "corp" | "runner" | null | undefined,
+  wasRezzed: boolean,
+): number {
+  if (trashedBy !== "runner") return 0;
+  const sources = activeRonaldFives(state);
   if (
     wasRezzed &&
     state.cards[trashedId]?.runnerLosesClickWhenTrashesCorpCard &&
@@ -64,20 +101,7 @@ function fireRonaldFiveOnRunnerTrash(
   ) {
     sources.push(trashedId);
   }
-  for (const id of sources) {
-    log(
-      state,
-      `${state.cards[id]!.title} — the Runner trashed a Corp card; they lose [click] (CR ${CR.abilityRemainsActive.number}).`,
-    );
-    const r = evalEffect(
-      { state, sourceId: id },
-      {
-        op: "do",
-        action: { kind: "lose_clicks", side: "runner", amount: 1 },
-      },
-    );
-    if (!r.ok) log(state, `${state.cards[id]!.title} — ${r.error}`);
-  }
+  return noteRonaldFiveOnRunnerTrash(state, sources, trashedId, [trashedId]);
 }
 
 function maybeFireThreatGiveTagsOnRezzedTrash(
@@ -293,6 +317,13 @@ export function noteCorpCardTrashedToArchives(
   // A trashed Hostile Infrastructure outside a set is noted here and marked
   // at the one checkpoint its other copies use, so all its instances share
   // one reaction window (CR 9.2.8a, 9.2.8d).
+  // Ronald Five is noted with the other abilities this trash meets, and
+  // they all become pending at one checkpoint (CR 9.2.8a, 10.3.5). A
+  // simultaneous set notes it for every card of the set (trashCorpCardSet,
+  // CR 9.12.2a).
+  const ronaldNoted = origin.simultaneousSet
+    ? 0
+    : noteRonaldFiveForTrash(state, cardId, trashedBy, wasRezzed);
   const hostileSelf =
     !origin.simultaneousSet &&
     Boolean(card.netDamageWheneverRunnerTrashesCorpCard);
@@ -302,11 +333,6 @@ export function noteCorpCardTrashedToArchives(
     !(origin.simultaneousSet && card.netDamageWheneverRunnerTrashesCorpCard)
   ) {
     fireCorpOnTrash(state, cardId, origin.simultaneousSet || hostileSelf);
-  }
-  // A simultaneous set marks Ronald Five for every card of the set
-  // (trashCorpCardSet, CR 9.12.2a).
-  if (!origin.simultaneousSet) {
-    fireRonaldFiveOnRunnerTrash(state, cardId, trashedBy, wasRezzed);
   }
   fireCotcOnCorpCardTrashed(state, trashedBy, wasInstalled);
   noteTrashMatchingRunnerIdentityFaction(state, cardId);
@@ -340,6 +366,9 @@ export function noteCorpCardTrashedToArchives(
     state.activeSide === "corp"
   ) {
     maybeFireNuvemFirstRdTrash(state);
+  }
+  if (ronaldNoted > 0 && (state.turn.inlineConditionalPending ?? []).length) {
+    checkpointAfterInstruction(state, "corp.trash");
   }
 }
 

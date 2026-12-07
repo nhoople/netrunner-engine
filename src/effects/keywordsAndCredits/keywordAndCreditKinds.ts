@@ -32,7 +32,11 @@ import {
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import {
+  controllerOf,
+  trashCard,
+  whoTrashes,
+} from "../../state/hostingAndTrash/trash.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { memoryLimit, usedMemory } from "../../state/turnAndActions/turn.js";
 import { revealCards } from "../../state/visibility/reveal.js";
@@ -419,7 +423,7 @@ export function applyKeywordAndCreditKinds(
       );
       for (let i = 0; i < n && hw.length > 0; i++) {
         const id = hw.shift()!;
-        trashCard(state, id);
+        trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
         log(state, `Shattered Remains — trash ${state.cards[id]!.title}.`);
       }
       return { ok: true };
@@ -1057,7 +1061,7 @@ export function applyKeywordAndCreditKinds(
       if (take <= 0) return { ok: true };
       state.runner.credits += take;
       source.hostedCredits = 0;
-      trashCard(state, sourceId);
+      trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       log(state, `Jackpot! — take ${take}¢ and trash.`);
       return { ok: true };
     }

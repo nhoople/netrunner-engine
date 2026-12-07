@@ -4,6 +4,11 @@ import { log } from "../setupAndEnd/createGame.js";
 import { recordEvent } from "../events.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
+import type { TrashCause } from "./trash.js";
+import {
+  noteRunnerCardTrashed,
+  noteRunnerInstalledCardTrashing,
+} from "./trashHooks.js";
 import { CR } from "../../timing/labels.js";
 import {
   allocateEffectIdentity,
@@ -106,7 +111,8 @@ function hasPayableTrashInterrupt(
 export function maybeOpenTrashPrevent(
   state: GameState,
   cardId: string,
-  by: "corp" | "runner" | null = null,
+  by: "corp" | "runner" | null,
+  cause: TrashCause | null,
 ): boolean {
   if (state.suppressTrashPrevent) return false;
   if (state.pendingTrashPrevent) return false;
@@ -145,6 +151,7 @@ export function maybeOpenTrashPrevent(
     trashExpected: (expectedEffects.trashCardIds?.length ?? 0) > 0,
     expectedEffects,
     by,
+    cause,
   };
   log(
     state,
@@ -198,27 +205,18 @@ export function triggerPendingTrashInterrupt(
   card.faceup = false;
   state.pendingTrashPrevent = null;
   // It is still considered trashed (Harbinger's printed text; CR 1.2.1,
-  // 8.2.2): the interrupt replaces only where it goes. Why it was trashed is
-  // not kept through the prevent window.
+  // 1.19.1): the interrupt replaces only where it goes. The trash keeps the
+  // player and the cause it had when the window opened (CR 1.14.5), and
+  // meets the conditions any trash of an installed card meets.
+  const by = pending.by ?? null;
   recordEvent(state, {
     kind: "trash_card",
     card: cardId,
-    by: pending.by ?? null,
-    cause: null,
+    by,
+    cause: pending.cause ?? null,
   });
-  state.turn.dadOwnInstalledTrashedThisTurn =
-    (state.turn.dadOwnInstalledTrashedThisTurn ?? 0) + 1;
-  if (state.turn.dadOwnInstalledTrashedThisTurn === 1) {
-    for (const id of state.runner.installed) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const installed = state.cards[id];
-      const credits = installed?.gainCreditsOnFirstOwnInstalledTrashEachTurn;
-      if (typeof credits === "number" && credits > 0) {
-        state.runner.credits += credits;
-        log(state, `${installed!.title} — gain ${credits}¢ (first own trash).`);
-      }
-    }
-  }
+  noteRunnerInstalledCardTrashing(state, card, by);
+  noteRunnerCardTrashed(state, card, true, by);
   log(
     state,
     `${card.title} turns facedown instead of being trashed (CR ${CR.conditionalInterruptStillRelevant.number}).`,
@@ -246,6 +244,7 @@ export function acceptPendingInstalledTrash(
     state: GameState,
     cardId: string,
     by: "corp" | "runner" | null,
+    cause: TrashCause | null,
   ) => void,
 ): void {
   const pending = state.pendingTrashPrevent;
@@ -262,10 +261,11 @@ export function acceptPendingInstalledTrash(
   const id = pending.cardId;
   // The trash goes ahead as the same player's (CR 1.14.5, 1.14.5a).
   const by = pending.by ?? null;
+  const cause = pending.cause ?? null;
   state.pendingTrashPrevent = null;
   state.suppressTrashPrevent = true;
   try {
-    trashFn(state, id, by);
+    trashFn(state, id, by, cause);
   } finally {
     state.suppressTrashPrevent = false;
   }

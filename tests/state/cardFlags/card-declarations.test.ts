@@ -11,6 +11,7 @@ import {
 } from "../../../src/index.js";
 import { installCorp } from "../../../src/actions/installCorp.js";
 import { installRunner } from "../../../src/actions/installRunner.js";
+import { installRunnerCard } from "../../../src/state/install/installRunner.js";
 import { removeCardFromCurrentZone } from "../../../src/state/turnAndActions/scoring.js";
 import {
   badPublicityConsidered,
@@ -244,6 +245,31 @@ describe("remaining static declarations", () => {
     if (!installed.ok) throw new Error(installed.error);
     expect(installed.state.runner.installed).toContain("bag-1");
     expect(installed.state.runner.credits).toBe(before - 2);
+  });
+
+  it("an X install cost chosen for a card installed from the heap resumes the same install from the heap (CR 8.5.11b, 8.5.16d)", () => {
+    const s = createInitialState();
+    s.cards["bag-1"] = instantiateCard("bug-out-bag", "bag-1", "runner:heap");
+    setZone(s, "runner:heap", ["bag-1"]);
+    const offered = installRunnerCard(
+      s,
+      "bag-1",
+      { kind: "installed" },
+      {
+        source: "heap",
+      },
+    );
+    if (!offered.ok) throw new Error(offered.error);
+    expect(
+      offered.state.pendingChoice?.options.some((o) => o.id === "install-x:2"),
+    ).toBe(true);
+    const installed = applyAction(offered.state, {
+      type: "choose_option",
+      optionId: "install-x:2",
+    });
+    if (!installed.ok) throw new Error(installed.error);
+    expect(installed.state.runner.installed).toContain("bag-1");
+    expect(installed.state.runner.discardPile).not.toContain("bag-1");
   });
 
   it("lets the Runner choose Chameleon's breaker subtype", () => {

@@ -22,7 +22,7 @@ import { deferContinuationAfter } from "../continuation.js";
 import type { EffectCtx } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { trashCard, whoTrashes } from "../../state/hostingAndTrash/trash.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { moveCard } from "../../state/zones.js";
 
@@ -166,7 +166,7 @@ function finish(
       for (const id of ids) {
         if (!state.runner.hand.includes(id)) continue;
         const title = state.cards[id]!.title;
-        trashCard(state, id);
+        trashCard(state, id, { by: whoTrashes(state, ctx.sourceId, id) });
         log(
           state,
           `Runner trashes ${title} from the grip (CR ${CR.trashing.number}).`,

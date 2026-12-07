@@ -205,6 +205,11 @@ export function followEncounteredIce(state: GameState, iceId: string): void {
     placeRunner(state, server.id, at);
     return;
   }
+  // Swapped onto a host (Tāo Salonga onto Awakening Center), the ice is in
+  // no run position. The Runner stays in theirs, and the encounter ends as
+  // for ice that left its position, so the run goes on to the Movement
+  // Phase (CR 6.2.7c; CR 6.2.7d is silent here, decided 2026-12-07).
+  run.encounter.iceUninstalled = true;
 }
 
 /**

@@ -26,7 +26,7 @@ import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js
 import { CR } from "../../timing/labels.js";
 import { offerSiStackArrangeChoice } from "./deckOrderKinds.js";
 import { shuffleInPlace, pickRandomSubset } from "../../state/rng.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { trashCard, whoTrashes } from "../../state/hostingAndTrash/trash.js";
 
 function facedownArchivesIds(state: EffectCtx["state"]): string[] {
   return state.corp.discardPile.filter((id: string) => {
@@ -412,7 +412,7 @@ export function applyArchivesAndHeapRetrievalKinds(
       const card = state.cards[cardId];
       if (!card || card.type !== "hardware") return { ok: true };
       const half = Math.floor((card.installCost ?? 0) / 2);
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });
       state.turn.tradeInCredits = half;
       log(state, `Trade-In — trashed ${card.title} for ${half}¢ (recorded).`);
       return { ok: true };

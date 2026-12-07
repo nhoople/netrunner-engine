@@ -100,8 +100,9 @@ export function putCard(
  * (CR 4.1.1c, 4.1.2b). A card the zone held that `ids` leaves out, such as a
  * placeholder card of `createInitialState`, is removed from the game
  * (CR 4.9), out of the way of every procedure that uses the game's zones,
- * and still in exactly one list. Throws when an id is not
- * a card or the zone has no list.
+ * and still in exactly one list. It cannot come back (CR 4.9.5): put a new
+ * card with `putCard`. Throws when an id is not a card, the zone has no
+ * list, or the card cannot move there.
  */
 export function setZone(
   s: GameState,

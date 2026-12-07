@@ -427,7 +427,10 @@ export interface TurnBookkeeping {
     controller: "corp" | "runner";
     mandatory: boolean;
     logLine: string;
-    /** Trash / delayed abilities that outlive the source (CR 9.6.13c). */
+    /**
+     * Trash abilities met by their own move (CR 9.1.8g) and delayed
+     * abilities (CR 9.6.13c), which outlive the source.
+     */
     independentOfSource?: boolean;
   }>;
   /**
@@ -696,6 +699,15 @@ export interface TurnBookkeeping {
   briberyServerId?: ServerId;
   /** Destination for the install paused to choose X. */
   installCostXDestination?: InstallDestination;
+  /**
+   * Where the card paused to choose X is installed from, kept so the
+   * resumed install is the same install (CR 8.5.11b, 8.5.16d).
+   */
+  installCostXFrom?: {
+    source?: "grip" | "heap" | "stack" | "set-aside" | "hosted";
+    hostedOn?: string;
+    hostNamedByAbility?: boolean;
+  };
   operationPaidWindowOpen?: boolean;
   hqRunPaidWindowOpen?: boolean;
   playingEventId?: string;

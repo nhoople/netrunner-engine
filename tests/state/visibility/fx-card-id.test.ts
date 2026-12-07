@@ -262,6 +262,28 @@ describe("what a seat may still keep track of (CR 1.12.1, 4.6.1, 10.2.3b)", () =
     expect(refOf(s, "bounced", "runner")).not.toBe(installed);
   });
 
+  it("cards hosted facedown without being installed keep a stable ref only for their controller (CR 1.13.7d)", () => {
+    let s = corpTurn(fresh());
+    seedRng(s, 23);
+    putCard(s, "glenn-station", "server:hq:root", { id: "glenn" });
+    putCard(s, "hedge-fund", "corp:hq", { id: "kept" });
+    expect(hostCard(s, "kept", "glenn", { faceup: false })).toBe(true);
+    const kept = s.cards["kept"]!;
+    expect(kept.zone).toBe("hosted:glenn");
+    expect(trackableBy(kept, "corp")).toBe(true);
+    expect(trackableBy(kept, "runner")).toBe(false);
+    expect(trackableBy(kept, "spectator")).toBe(false);
+    settleObjects(s);
+    const corpRef = refOf(s, "kept", "corp");
+    const runnerRef = refOf(s, "kept", "runner");
+    s = must(s, { type: "basic_gain_credit" });
+    expect(refOf(s, "kept", "corp")).toBe(corpRef);
+    expect(refOf(s, "kept", "runner")).not.toBe(runnerRef);
+    // Faceup, a hosted card is tracked by every seat (CR 1.13.7b).
+    s.cards["kept"]!.faceup = true;
+    expect(trackableBy(s.cards["kept"]!, "runner")).toBe(true);
+  });
+
   it("the Corp keeps track of the cards in its own HQ, and nobody tracks a card in R&D (CR 4.1.5, 4.1.6)", () => {
     let s = corpTurn(fresh());
     putCard(s, "hedge-fund", "corp:hq", { id: "own" });

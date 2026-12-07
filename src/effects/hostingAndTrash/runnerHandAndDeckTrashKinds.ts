@@ -13,7 +13,12 @@ import {
 } from "../eval.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
-import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
+import {
+  controllerOf,
+  trashCard,
+  trashCardsTogether,
+  whoTrashes,
+} from "../../state/hostingAndTrash/trash.js";
 import {
   beginGripOrStackTrashBatch,
   endGripOrStackTrashBatch,
@@ -49,7 +54,8 @@ export function trashRandomGripForPersonalityProfiles(
   }
   const idx = Math.floor(random(state) * state.runner.hand.length);
   const trashId = state.runner.hand[idx]!;
-  trashCard(state, trashId);
+  // "They trash 1 card from the grip at random": the Runner (CR 1.14.5).
+  trashCard(state, trashId, { by: "runner" });
   log(
     state,
     `${card.title} — Runner trashes ${state.cards[trashId]!.title} from grip at random.`,
@@ -197,7 +203,7 @@ export function applyRunnerHandAndDeckTrashKinds(
       const cardId = action.cardId;
       if (!state.runner.hand.includes(cardId)) return { ok: true };
       state.runner.hand = state.runner.hand.filter((id) => id !== cardId);
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });
       // Invasion of Privacy's chain counts down via trash_next; other
       // callers (e.g. Snoop) trash directly without that loop.
       const rem = state.turn.invasionPrivacyTrashRemaining ?? 0;
@@ -250,7 +256,7 @@ export function applyRunnerHandAndDeckTrashKinds(
         log(state, `Trash grip to draw — card not in grip.`);
         return { ok: true };
       }
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       const drawn = drawCards(state, "runner", 1);
       log(state, `Trash ${state.cards[id]!.title} from grip; draw ${drawn}.`);
       return { ok: true };
@@ -262,18 +268,19 @@ export function applyRunnerHandAndDeckTrashKinds(
       const named = (state.costCardIds ?? []).filter((id) =>
         state.runner.hand.includes(id),
       );
-      for (let i = 0; i < n; i++) {
-        const id = named[i] ?? state.runner.hand[state.runner.hand.length - 1];
-        if (!id) {
-          return {
-            ok: false,
-            error: `Cannot trash ${n} from grip — only ${i} available.`,
-            cites: [CR.playEvent],
-          };
-        }
-        trashCard(state, id);
-        log(state, `Trash ${state.cards[id]!.title} from grip as cost.`);
+      const rest = state.runner.hand.filter((id) => !named.includes(id));
+      const picks = [...named, ...rest.reverse()].slice(0, n);
+      if (picks.length < n) {
+        return {
+          ok: false,
+          error: `Cannot trash ${n} from grip — only ${picks.length} available.`,
+          cites: [CR.playEvent],
+        };
       }
+      // The cost's cards are trashed together, by the player paying it
+      // (CR 9.12.2a, 1.14.5).
+      trashCardsTogether(state, picks, { by: "runner", cause: "cost" });
+      log(state, `Trash ${picks.length} card(s) from grip as cost.`);
       return { ok: true };
     }
 
@@ -378,7 +385,7 @@ export function applyRunnerHandAndDeckTrashKinds(
         log(state, `Trash grip — card not in grip.`);
         return { ok: true };
       }
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       log(state, `Trash ${state.cards[id]!.title} from grip.`);
       return { ok: true };
     }
@@ -436,7 +443,7 @@ export function applyRunnerHandAndDeckTrashKinds(
         log(state, `Trash grip hardware — not hardware in grip.`);
         return { ok: true };
       }
-      trashCard(state, id);
+      trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       source.hostedCredits = (source.hostedCredits ?? 0) + action.amount;
       log(
         state,
@@ -451,7 +458,7 @@ export function applyRunnerHandAndDeckTrashKinds(
         return { ok: true };
       }
       const topId = state.runner.deck[0]!;
-      trashCard(state, topId);
+      trashCard(state, topId, { by: whoTrashes(state, sourceId, topId) });
       log(
         state,
         `${source.title} — trash top of stack (${state.cards[topId]?.title ?? topId}).`,
@@ -533,14 +540,12 @@ export function applyRunnerHandAndDeckTrashKinds(
         state.runner.hand,
         Math.min(n, state.runner.hand.length),
       );
-      for (const id of picks) {
-        const title = state.cards[id]!.title;
-        trashCard(state, id);
-        log(
-          state,
-          `Trash ${title} from grip at random (CR ${CR.trashing.number}).`,
-        );
-      }
+      // Trashed together (CR 9.12.2a).
+      trashCardsTogether(state, picks, { by: controllerOf(state, sourceId) });
+      log(
+        state,
+        `Trash ${picks.length} card(s) from grip at random (CR ${CR.trashing.number}).`,
+      );
       return { ok: true };
     }
     case "rfg_runner_heap": {
@@ -702,7 +707,7 @@ export function applyRunnerHandAndDeckTrashKinds(
       }
       looked.splice(idx, 1);
       state.turn.siStackLookedCards = looked;
-      trashCard(state, cardId);
+      trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });
       log(
         state,
         `Making an Entrance — trash ${state.cards[cardId]!.title} from looked cards.`,
@@ -934,10 +939,8 @@ export function applyRunnerHandAndDeckTrashKinds(
     }
     case "trash_all_cards_from_grip": {
       const hand = [...state.runner.hand];
-      for (const id of hand) {
-        state.runner.hand = state.runner.hand.filter((x) => x !== id);
-        trashCard(state, id);
-      }
+      // Trashed together (CR 9.12.2a).
+      trashCardsTogether(state, hand, { by: controllerOf(state, sourceId) });
       log(
         state,
         `${source?.title ?? "The Noble Path"} — trash ${hand.length} card(s) from grip.`,

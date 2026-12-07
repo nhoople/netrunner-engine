@@ -442,7 +442,9 @@ describe("the full-game known list", () => {
     // already rezzed" refusal of a choose_option (area 7) came from the
     // placeholder ice rez in chooseOption.ts, which slice 7b (#1168) made a
     // real rez_card_resolve; the message is now the rez action's only, and
-    // area 7 is done.
+    // area 7 is done. The three hosting shapes (HOST_NOT_IN_PLAY,
+    // OFF_BOARD_HOSTED) were filed to cut B; cut B4 ended hosting on every
+    // move and trashes a gone host's cards before priority, so they left.
     const filed: [string, string, string][] = [
       [
         "CRASH",
@@ -476,21 +478,6 @@ describe("the full-game known list", () => {
         "REFUSED",
         "basic_trash_resource at corp.takeAction: Cannot trash this resource while another resource is installed.",
         "area 15",
-      ],
-      [
-        "HOST_NOT_IN_PLAY",
-        "runner:parasite:35 (Parasite) is hosted on corp:viper:39 (Viper), which is in corp:archives",
-        "cut B",
-      ],
-      [
-        "HOST_NOT_IN_PLAY",
-        "runner:marjanah:19 (Marjanah) is hosted on runner:madani:16 (Madani), which is in runner:heap",
-        "cut B",
-      ],
-      [
-        "OFF_BOARD_HOSTED",
-        "runner:slap-vandal:33 (Slap Vandal) is in runner:grip with hostId obj_kn550eg5",
-        "cut B",
       ],
     ];
     expect(filed.map(([code, detail]) => tag(code, detail))).toEqual(

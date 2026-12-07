@@ -333,7 +333,7 @@ describe("core", () => {
         s.cards["mo"] = prog;
         s.runner.installed.push("mo");
 
-        expect(maybeOpenTrashPrevent(s, "mo")).toBe(true);
+        expect(maybeOpenTrashPrevent(s, "mo", null, null)).toBe(true);
         expect(s.pendingTrashPrevent?.cardId).toBe("mo");
         preventPendingInstalledTrash(s);
         expect(s.pendingTrashPrevent).toBeNull();
@@ -341,7 +341,7 @@ describe("core", () => {
 
         // After prevent, a fresh trash with no interrupt payable goes through.
         s.runner.installed = s.runner.installed.filter((id) => id !== "sc");
-        trashCard(s, "mo");
+        trashCard(s, "mo", { by: null });
         expect(s.runner.discardPile).toContain("mo");
       });
     });
@@ -392,7 +392,7 @@ describe("core", () => {
         const hw = instantiateCard("desperado", "desp", "runner:installed");
         s.cards["desp"] = hw;
         s.runner.installed.push("desp");
-        expect(maybeOpenTrashPrevent(s, "desp")).toBe(true);
+        expect(maybeOpenTrashPrevent(s, "desp", null, null)).toBe(true);
         preventPendingInstalledTrash(s);
         expect(s.runner.installed).toContain("desp");
       });

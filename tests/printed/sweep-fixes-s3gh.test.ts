@@ -232,8 +232,8 @@ describe("Ronald Five", () => {
 });
 
 describe("Ronald Five (trashed set)", () => {
-  it("when the Runner trashes a set of Corp cards with Ronald Five among them, they lose a click for each card of the set (CR 9.12.2a, 9.1.8g)", () => {
-    const s = runnerTurn(fresh());
+  it("when the Runner trashes a set of Corp cards with Ronald Five among them, one instance per card becomes pending and each resolves at the checkpoint, not inside the trash (CR 10.3.1a, 9.12.2a, 9.1.8g, 9.2.8d)", () => {
+    let s = runnerTurn(fresh());
     installRoot(s, "ronald-five", "r5-1");
     installRoot(s, "pad-campaign", "pad-1");
     installRoot(s, "pad-campaign", "pad-2");
@@ -241,6 +241,24 @@ describe("Ronald Five (trashed set)", () => {
       by: "runner",
       instruction: "test set",
     });
+    // Nothing is lost inside the trash: three instances wait for the Corp
+    // to order them (CR 10.3.1a, 9.2.8d).
+    expect(s.runner.clicks).toBe(4);
+    let option = s.pendingChoice?.options.find(
+      (o) => o.id.startsWith("trigger:") && o.label === "Ronald Five",
+    );
+    expect(option).toBeDefined();
+    while (option) {
+      const r = applyAction(s, {
+        type: "choose_option",
+        optionId: option!.id,
+      });
+      expect(r.ok).toBe(true);
+      if (r.ok) s = r.state;
+      option = s.pendingChoice?.options.find(
+        (o) => o.id.startsWith("trigger:") && o.label === "Ronald Five",
+      );
+    }
     expect(s.runner.clicks).toBe(1);
   });
 });

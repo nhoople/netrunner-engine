@@ -251,9 +251,6 @@ export function noteRunnerCardTrashedToHeap(
   by: "corp" | "runner" | null = null,
 ): void {
   const cardId = card.id;
-  // Storgotic Resonator: "you trash" is the Corp. A Runner card the Runner
-  // trashes (a cost, their own ability) does not meet it (CR 1.14.5).
-  if (by !== "runner") noteTrashMatchingRunnerIdentityFaction(state, cardId);
   fireOnTrashFromGripOrStack(state, card, fromZone);
   // Tri-maf / Rolodex-class: onTrash when Runner card hits heap — note for 10.3.1a.
   if (card.onTrash) {
@@ -274,7 +271,26 @@ export function noteRunnerCardTrashedToHeap(
     );
   }
   noteGripOrStackTrashForBufferDrive(state, cardId, fromZone);
-  noteFirstProgramOrHardwareTrashEachTurn(state, cardId);
+  noteRunnerCardTrashed(state, card, wasInstalled, by);
+}
+
+/**
+ * The conditions a trashed Runner card meets wherever it goes: to the heap,
+ * or facedown in place when an interrupt says it is still considered
+ * trashed (Harbinger, CR 1.2.1, 1.19.1). Who trashed it decides which ones
+ * (CR 1.14.5).
+ */
+export function noteRunnerCardTrashed(
+  state: GameState,
+  card: CardInstance,
+  wasInstalled: boolean,
+  by: "corp" | "runner" | null,
+): void {
+  // Storgotic Resonator: "you trash" is the Corp, so only a trash the Corp
+  // carries out meets it: not the Runner's own, nor one no player carries
+  // out, such as a played event reaching the heap (CR 1.14.5a, 8.6.7g).
+  if (by === "corp") noteTrashMatchingRunnerIdentityFaction(state, card.id);
+  noteFirstProgramOrHardwareTrashEachTurn(state, card.id);
   if (card.type === "event") {
     fireOnFirstEventTrashedThisTurn(state);
   }

@@ -84,15 +84,6 @@
     },
     {
       "format": "startup",
-      "deckSeed": 107,
-      "step": 440,
-      "code": "OFF_BOARD_HOSTED",
-      "recorded": "2026-12-03",
-      "detail": "runner:stowaway:38 (Stowaway) is in runner:grip with hostId corp:syailendra:41",
-      "area": "cut B"
-    },
-    {
-      "format": "startup",
       "deckSeed": 131,
       "step": 259,
       "code": "NO_ZONE",
@@ -108,15 +99,6 @@
       "recorded": "2026-12-03",
       "detail": "runner has -2 credits",
       "area": "area 15"
-    },
-    {
-      "format": "startup",
-      "deckSeed": 143,
-      "step": 912,
-      "code": "HOST_NOT_IN_PLAY",
-      "recorded": "2026-12-03",
-      "detail": "runner:marjanah:19 (Marjanah) is hosted on runner:madani:16 (Madani), which is in runner:heap",
-      "area": "cut B"
     },
     {
       "format": "startup",
@@ -300,15 +282,6 @@
     },
     {
       "format": "standard",
-      "deckSeed": 191,
-      "step": 305,
-      "code": "OFF_BOARD_HOSTED",
-      "recorded": "2026-12-03",
-      "detail": "runner:slap-vandal:33 (Slap Vandal) is in runner:grip with hostId obj_kn550eg5",
-      "area": "cut B"
-    },
-    {
-      "format": "standard",
       "deckSeed": 192,
       "step": 248,
       "code": "NO_ZONE",
@@ -369,15 +342,6 @@
       "recorded": "2026-12-03",
       "detail": "choose_option at runner.discard: Not in discard step.",
       "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 60,
-      "step": 217,
-      "code": "HOST_NOT_IN_PLAY",
-      "recorded": "2026-12-03",
-      "detail": "runner:parasite:35 (Parasite) is hosted on corp:viper:39 (Viper), which is in corp:archives",
-      "area": "cut B"
     },
     {
       "format": "eternal",
@@ -657,15 +621,6 @@
       "recorded": "2026-12-03",
       "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
       "area": "area 11"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 43,
-      "step": 368,
-      "code": "OFF_BOARD_HOSTED",
-      "recorded": "2026-12-03",
-      "detail": "runner:tranquilizer:28 (Tranquilizer) is in runner:grip with hostId corp:doomscroll:8",
-      "area": "cut B"
     },
     {
       "format": "sample_decks",

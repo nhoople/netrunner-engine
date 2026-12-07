@@ -530,7 +530,7 @@ describe("a checkpoint's trash (CR 10.3.1g)", () => {
     recomputeRunnerMaxHandSize(s);
     const linkWith = s.runner.link;
     const handWith = s.runner.maxHandSize;
-    trashCard(s, "bs-1", { cause: "checkpoint" });
+    trashCard(s, "bs-1", { by: null, cause: "checkpoint" });
     expect(s.runner.link).toBe(linkWith - 1);
     expect(s.runner.maxHandSize).toBe(handWith - 1);
     expect(s.activeOrder).toEqual(["oca-1"]);
@@ -576,7 +576,7 @@ describe("hostCard and unhostCard keep both ends in step (CR 1.13.4)", () => {
     expect(controllerOf(s, "co-1")).toBe("runner");
     expect(controllerOf(s, "corp-id")).toBe("corp");
     expect(controllerOf(s, "missing")).toBeNull();
-    expect(() => trashCard(s, "missing")).not.toThrow();
+    expect(() => trashCard(s, "missing", { by: null })).not.toThrow();
     expect(() => discardCard(s, "missing")).not.toThrow();
   });
 });
@@ -640,7 +640,7 @@ describe("more of the trash procedure's branches", () => {
     s.cards["up-1"]!.faceup = true;
     hostCard(s, "fd-1", "sp-1", { faceup: false });
     for (const id of ["fd-1", "up-1", "dn-1"]) {
-      trashCard(s, id, { cause: "checkpoint" });
+      trashCard(s, id, { by: null, cause: "checkpoint" });
     }
     expect(s.cards["fd-1"]).toMatchObject({
       zone: "runner:heap",
@@ -719,7 +719,7 @@ describe("more of the trash procedure's branches", () => {
       });
     }
     trashCard(s, "mc-1", { by: "runner" });
-    trashCard(s, "pad-1", { cause: "checkpoint" });
+    trashCard(s, "pad-1", { by: null, cause: "checkpoint" });
     expect(
       s.pendingAbilities
         .filter((p) => p.status === "pending")

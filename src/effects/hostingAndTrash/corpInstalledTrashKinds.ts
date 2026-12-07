@@ -18,7 +18,11 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
-import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
+import {
+  controllerOf,
+  trashCard,
+  trashCardsTogether,
+} from "../../state/hostingAndTrash/trash.js";
 import { catalogCardNames } from "../visibility/cardNames.js";
 import {
   unhostAllFrom,
@@ -42,6 +46,7 @@ import type { ServerId } from "../../state/types/servers.js";
 import type { GameState } from "../../state/types/game.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
+import { activeRonaldFives, noteRonaldFiveOnRunnerTrash } from "./corpTrash.js";
 import { noteStoredConditional } from "../../state/triggers/storedConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import {
@@ -101,16 +106,7 @@ export function trashCorpCardSet(
   // Ronald Five meets its trigger once per card of the set, itself
   // included, so its sources are gathered before any card moves to
   // Archives (CR 9.12.2a, 9.1.8g).
-  const ronaldFive = Object.values(state.servers)
-    .flatMap((server) => server.root)
-    .filter((id) => {
-      const card = state.cards[id];
-      return (
-        Boolean(card?.rezzed) &&
-        Boolean(card?.runnerLosesClickWhenTrashesCorpCard) &&
-        !abilitiesSuppressed(state, id)
-      );
-    });
+  const ronaldFive = activeRonaldFives(state);
   const trashed: string[] = [];
   const trashedFrom = new Set<string>();
   for (const id of ids) {
@@ -127,21 +123,17 @@ export function trashCorpCardSet(
     }
     if (opts.logEach) log(state, opts.logEach(card.title));
   }
+  let noted = 0;
   if (opts.by === "runner") {
-    for (const id of ronaldFive) {
-      for (let n = 0; n < trashed.length; n++) {
-        const r = evalEffect(
-          { state, sourceId: id },
-          {
-            op: "do",
-            action: { kind: "lose_clicks", side: "runner", amount: 1 },
-          },
-        );
-        if (!r.ok) log(state, `${state.cards[id]?.title ?? id} — ${r.error}`);
-      }
+    for (const trashedId of trashed) {
+      noted += noteRonaldFiveOnRunnerTrash(
+        state,
+        ronaldFive,
+        trashedId,
+        trashed,
+      );
     }
   }
-  let noted = 0;
   if (opts.by === "runner") {
     for (const id of infrastructure) {
       const card = state.cards[id];
@@ -1028,7 +1020,7 @@ export function applyCorpInstalledTrashKinds(
         if (!card) continue;
         unhostCard(state, card.id);
         if (card.side === "runner") {
-          trashCard(state, id);
+          trashCard(state, id, { by: controllerOf(state, sourceId) });
         } else {
           trashCard(state, id, { by: source.side });
         }
@@ -1211,12 +1203,12 @@ export function applyCorpInstalledTrashKinds(
     case "trash_top_n_may_install_discount": {
       const count = Math.max(0, action.count);
       const discount = Math.max(0, action.discount);
-      const milled: string[] = [];
-      for (let i = 0; i < count && state.runner.deck.length > 0; i++) {
-        const id = state.runner.deck[0]!;
-        trashCard(state, id);
-        milled.push(id);
-      }
+      // The top cards are trashed together (CR 9.12.2a).
+      const milled = trashCardsTogether(
+        state,
+        state.runner.deck.slice(0, count),
+        { by: controllerOf(state, sourceId) },
+      );
       log(
         state,
         `${source.title} — trash top ${milled.length} of stack to heap.`,

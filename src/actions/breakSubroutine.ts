@@ -50,7 +50,7 @@ import {
   allocateEffectIdentity,
   applyActiveReplacementsAtInterruptOpen,
 } from "../state/triggers/replacements.js";
-import { trashCard } from "../state/hostingAndTrash/trash.js";
+import { trashCard, whoTrashes } from "../state/hostingAndTrash/trash.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -202,7 +202,7 @@ export function breakSubroutine(
       for (let i = 0; i < chiyashiN; i++) {
         if (state.runner.deck.length === 0) break;
         const top = state.runner.deck.shift()!;
-        trashCard(state, top);
+        trashCard(state, top, { by: whoTrashes(state, ice.id, top) });
       }
       log(
         state,

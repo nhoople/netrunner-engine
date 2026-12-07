@@ -16,6 +16,8 @@
  */
 
 import { recordEvent } from "./events.js";
+import { unhostCard } from "./hostingAndTrash/host.js";
+import { endEffectsOnPreviousObject } from "./turnAndActions/turn.js";
 import type { CardInstance } from "./types/card.js";
 import type { GameState } from "./types/game.js";
 import type { PlayerState } from "./types/players.js";
@@ -177,14 +179,17 @@ export interface MoveCardOptions {
  * at `index`, so it is in exactly 1 zone (CR 4.1.1c) and never in both or
  * neither (CR 4.1.2b). A move within one zone reorders it.
  *
- * Only the location changes. Face, rez state, counters, host links
- * (`hostingAndTrash/host.ts`), the Runner's position (`runPosition.ts`) and
- * the leave-a-zone steps (`removeCardFromCurrentZone`) are the caller's.
+ * Only the location changes, with what the move itself ends: a hosted card
+ * that leaves for another zone stops being hosted (CR 1.13.12, through
+ * `hostingAndTrash/host.ts`), and effects on the previous object end
+ * (CR 1.12.2). Face, rez state, counters, new host links, the Runner's
+ * position (`runPosition.ts`) and the leave-a-zone steps
+ * (`removeCardFromCurrentZone`) are the caller's.
  * For a hosted zone (`hosted:<host>`) only `zone` is written: the host's
  * `hostedCardIds` belongs to `hostCard` (CR 4.1.7c, 1.13).
  *
  * Returns false and changes nothing when the card or the zone does not
- * exist.
+ * exist, or the card has been removed from the game (CR 4.9.5).
  */
 export function moveCard(
   state: GameState,
@@ -196,6 +201,9 @@ export function moveCard(
   const ref = zoneListOf(state, to);
   if (!card || !ref) return false;
   const fromZone = card.zone;
+  // A card removed from the game never leaves that zone (CR 4.9.5).
+  if (fromZone === "removed-from-game" && to !== fromZone) return false;
+  if (card.hostId && endsHosting(fromZone, to)) unhostCard(state, cardId);
   // Within one zone, where it was (a move to another zone is always a move).
   const indexBefore =
     fromZone === to ? cardsInZone(state, to).indexOf(cardId) : -1;
@@ -230,6 +238,9 @@ export function moveCard(
   // same zone, such as a card rearranged within a deck (CR 1.12.3).
   if (from !== objectZoneOf(state, to) || (!stayed && isDeckZone(to))) {
     newObject(state, card);
+    // Effects on the previous object end, whatever path moved the card
+    // (CR 1.12.2).
+    endEffectsOnPreviousObject(state, cardId);
   }
   if (!stayed) {
     recordEvent(state, { kind: "move_card", card: cardId, from: fromZone, to });
@@ -255,6 +266,30 @@ export function objectZoneOf(state: GameState, zone: ZoneId): string {
   }
   return isPlayAreaZone(at) ? "play-area" : at;
 }
+
+/**
+ * A hosted card that moves to another zone stops being hosted
+ * (CR 1.13.12), as does one installed from a hosted state (CR 1.13.2c).
+ * Hosting it elsewhere is `hostCard`'s to end. A card set aside while its
+ * host's trash ability resolves is still hosted (CR 9.5.5, 10.3.1g).
+ */
+function endsHosting(from: ZoneId, to: ZoneId): boolean {
+  if (from === to || to.startsWith("hosted:")) return false;
+  return to !== "runner:set-aside" && to !== "corp:set-aside";
+}
+
+/** Zones outside the play area that no hosted card can be in (CR 1.13.12). */
+const OFF_BOARD_ZONES: ReadonlySet<ZoneId> = new Set<ZoneId>([
+  "corp:rd",
+  "corp:hq",
+  "corp:archives",
+  "corp:score",
+  "runner:stack",
+  "runner:grip",
+  "runner:heap",
+  "runner:score",
+  "removed-from-game",
+]);
 
 /** A deck: R&D or the stack, where every card is hidden (CR 4.1.7a). */
 function isDeckZone(zone: ZoneId): boolean {
@@ -291,6 +326,11 @@ function newObject(state: GameState, card: CardInstance): void {
  */
 export function settleObjects(state: GameState): void {
   for (const card of Object.values(state.cards)) {
+    // A writer that moved a hosted card off the board without `moveCard`
+    // left its link: the move ended it (CR 1.13.12).
+    if (card.hostId && OFF_BOARD_ZONES.has(card.zone)) {
+      unhostCard(state, card.id);
+    }
     const zone = objectZoneOf(state, card.zone);
     if (card.objectZone === undefined) card.objectZone = zone;
     else if (card.objectZone !== zone) newObject(state, card);
