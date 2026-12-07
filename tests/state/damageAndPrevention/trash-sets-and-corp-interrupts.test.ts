@@ -12,6 +12,7 @@ import {
   createInitialState,
   dealDamage,
   evalEffect,
+  getPublicView,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
@@ -85,6 +86,42 @@ describe("Skorpios Defense Systems sees the cards trashed together as one set (C
     expect(s.runner.hand).toHaveLength(3);
     expect(s.runner.deck).toHaveLength(stackBefore - 3);
     expect(s.turn.skorpiosRfgUsedThisTurn).toBeFalsy();
+  });
+
+  it("the cards that reach the heap are one batch for Buffer Drive (CR 10.4.3)", () => {
+    let s = corpTurn(fresh());
+    setIdentity(s, "corp", "skorpios-defense-systems-persuasive-power");
+    putCard(s, "buffer-drive", "runner:installed", { id: "bd-1" });
+    worseGrip(s);
+    dealDamage(s, "net", 3, s.corp.identityId);
+    s = must(s, { type: "choose_option", optionId: "skorpios-rfg:sg-1" });
+    // Buffer Drive's "1 or more cards" is met once, by the whole set.
+    expect(s.turn.bufferDriveGripStackTrashMetPending).toBe(true);
+    expect([...(s.turn.pendingGripOrStackTrashBatchIds ?? [])].sort()).toEqual([
+      "ihw",
+      "sg-2",
+    ]);
+  });
+});
+
+describe("every seat sees the cards Skorpios sets aside (CR 4.8.6, 4.1.4)", () => {
+  it("they are faceup and named for the Corp, the Runner and a spectator, and so are the Corp's options", () => {
+    const s = corpTurn(fresh());
+    setIdentity(s, "corp", "skorpios-defense-systems-persuasive-power");
+    worseGrip(s);
+    dealDamage(s, "net", 3, s.corp.identityId);
+    for (const viewer of ["corp", "runner", "spectator"] as const) {
+      const view = getPublicView(s, viewer);
+      const aside = view.setAside.filter((c) => c.side === "runner");
+      expect(aside.map((c) => c.title).sort()).toEqual([
+        "I've Had Worse",
+        "Sure Gamble",
+        "Sure Gamble",
+      ]);
+      expect(aside.every((c) => c.faceup)).toBe(true);
+      const labels = (view.pendingChoice?.options ?? []).map((o) => o.label);
+      expect(labels.some((l) => l.includes("I've Had Worse"))).toBe(true);
+    }
   });
 });
 

@@ -56,4 +56,20 @@ describe("Director Haas's pending record (CR 9.6.12)", () => {
     // Not in Archives: it waits for its own ability (CR 1.19.1).
     expect(s.corp.discardPile).not.toContain("dh-1");
   });
+
+  it("notes no record when Haas is trashed while the Runner is not accessing it, and it goes to Archives", () => {
+    let s = fresh();
+    putCard(s, "director-haas", "server:hq:root", { id: "dh-1" });
+    putCard(s, "pad-campaign", "server:hq:root", { id: "pad-1" });
+    s = startRunAt(playToRunnerAction(s), "hq", "breach", null);
+    s = must(s, { type: "access_card", cardId: "pad-1" });
+    // The Runner is accessing another card (CR 7.1.5): Haas's ability is
+    // only "while being accessed", so it is not met.
+    trashCard(s, "dh-1", { by: "corp" });
+    expect(s.corp.discardPile).toContain("dh-1");
+    expect(s.pendingAbilities).not.toContainEqual(
+      expect.objectContaining({ sourceId: "dh-1" }),
+    );
+    expect(s.runner.scoreArea).not.toContain("dh-1");
+  });
 });

@@ -132,7 +132,8 @@ export function setAsideForSkorpios(
   });
   pending.cards.push({ cardId: card.id, fromZone, wasInstalled, by });
   moveCard(state, card.id, "runner:set-aside");
-  card.faceup = false;
+  // Set aside faceup: Skorpios does not say facedown (CR 4.8.6).
+  card.faceup = true;
   if ((state.turn.gripOrStackTrashBatchDepth ?? 0) === 0) {
     openSkorpiosChoice(state);
   }

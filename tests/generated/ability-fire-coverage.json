@@ -839,8 +839,8 @@
     "ipo#1": 1,
     "it-department#1": 1,
     "its-a-trap#0": 1,
-    "ive-had-worse#0": 5,
-    "ive-had-worse#1": 5,
+    "ive-had-worse#0": 6,
+    "ive-had-worse#1": 6,
     "jackpot#0": 1,
     "jackpot#1": 3,
     "jaguarundi#0": 4,
@@ -12331,14 +12331,14 @@
         "ability": "ive-had-worse#0",
         "class": "play",
         "area": "area 13",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       },
       {
         "ability": "ive-had-worse#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],

@@ -82,14 +82,14 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 3.8 | Hardware | reference | 3.8.5 → area 6 | 1 | 3 | 2 |
 | 3.9 | Programs | reference | 3.9.3 → area 6; 3.9.5 → area 11 | 60 | 95 | 14 |
 | 3.10 | Resources | reference |  | 0 | 0 | 0 |
-| 4.1 | General | reference |  | 54 | 60 | 21 |
+| 4.1 | General | reference |  | 54 | 61 | 22 |
 | 4.2 | Deck | area 13 |  | 2 | 1 | 1 |
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 0 | 0 |
 | 4.4 | Discard Pile | area 1 |  | 54 | 40 | 16 |
 | 4.5 | Score Area | area 11 |  | 0 | 1 | 1 |
 | 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 74 | 63 | 32 |
 | 4.7 | Bank | reference |  | 0 | 0 | 0 |
-| 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 20 | 6 | 5 |
+| 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 21 | 7 | 6 |
 | 4.9 | Remove from the Game | area 2 |  | 12 | 10 | 4 |
 | 5.1 | General | area 11 |  | 16 | 5 | 2 |
 | 5.2 | Actions | area 11 |  | 223 | 47 | 20 |
@@ -107,7 +107,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 57 | 36 | 17 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 33 | 17 |
 | 6.9 | Steps of a Run | area 14 |  | 143 | 288 | 65 |
-| 7.1 | Accessing Cards | area 8 |  | 163 | 94 | 25 |
+| 7.1 | Accessing Cards | area 8 |  | 163 | 95 | 26 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 16 | 9 |
 | 7.3 | Breaching Servers | area 8 |  | 140 | 85 | 27 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 57 | 14 |
@@ -135,7 +135,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.1 | General | reference |  | 20 | 17 | 10 |
 | 10.2 | Information | area 4 |  | 247 | 365 | 65 |
 | 10.3 | Checkpoints | fidelity |  | 255 | 181 | 37 |
-| 10.4 | Damage | area 9 |  | 47 | 24 | 13 |
+| 10.4 | Damage | area 9 |  | 47 | 25 | 13 |
 | 10.5 | Tags | area 15 |  | 20 | 2 | 2 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 4 | 1 |
 | 10.7 | Link | area 15 |  | 0 | 0 | 0 |
