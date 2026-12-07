@@ -17,7 +17,7 @@ describe("free-mars", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Free Mars v1.133.0 set-complete", () => {
@@ -46,9 +46,7 @@ describe("free-mars", () => {
           getCardDef("water-monopoly").nonVirtualResourceInstallCostIncrease,
         ).toBe(1);
         expect(getCardDef("tithonium").cannotHostCards).toBe(true);
-        expect(
-          getCardDef("tithonium").rezCostCreditDiscountOnForfeitAgenda,
-        ).toBe(9);
+        expect(getCardDef("tithonium").rezForfeitAgendaPays).toBe("all");
         expect(getCardDef("open-forum").afterMandatoryDraw).toBeTruthy();
         expect(
           getCardDef("transparency-initiative").hostAgendaGainsPublic,

@@ -43,6 +43,13 @@ export interface CardTriggerHooks {
    */
   onFirstProgramInstallEachTurn?: Effect;
   /**
+   * Autoscripter: "The first time you install a program from your grip
+   * during your turn" (CR 9.3.7c). Apart from LilyPAD's first program
+   * install each turn: a program from the heap, or during the Corp's turn,
+   * does not count.
+   */
+  onFirstGripProgramInstallDuringOwnTurn?: Effect;
+  /**
    * Effect IR the first time each turn the Runner installs a piece of
    * hardware (Masterwork v37).
    */
@@ -534,8 +541,6 @@ export interface CardTriggerHooks {
   onRunBeginMaySpendAgendaCounterRezUpToIceProtectingAttacked?: {
     maxIce: number;
   };
-  /** Lightning Laboratory: config for delayed end-of-turn derez (fires runner.turnEnds). */
-  onCorpTurnEndDerezUpToIceProtectingLightningServer?: { maxIce: number };
   /** Thunderbolt identity: on rez AP/destroyer ice during a run. */
   onRezApOrDestroyerIceDuringRun?: {
     strengthBonus: number;

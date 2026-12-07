@@ -635,6 +635,27 @@ function buildBreachCandidates(state: GameState): void {
     );
   }
 
+  // Conduit: X is the virus counters it hosts as the breach begins
+  // (CR 7.3.5b). Trashed before then, it hosts none (ruling 2); counters
+  // placed or purged later do not change this breach (ruling 3).
+  if (
+    serverId === "rd" &&
+    run.bonusAccessFromSourceVirus &&
+    run.successful === true &&
+    run.runSourceId
+  ) {
+    const source = state.cards[run.runSourceId];
+    const x =
+      source && state.runner.installed.includes(source.id)
+        ? (source.virusCounters ?? 0)
+        : 0;
+    if (x > 0) run.bonusAccess = (run.bonusAccess ?? 0) + x;
+    log(
+      state,
+      `${source?.title ?? "Conduit"} — access +${x} on R&D breach (hosted virus counters).`,
+    );
+  }
+
   const statics = staticBreachAccessBonuses(state, serverId);
   if (statics.manuel > 0) {
     run.bonusAccess = (run.bonusAccess ?? 0) + statics.manuel;

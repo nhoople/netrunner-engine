@@ -389,10 +389,11 @@ export function fireScoreOrStealSideEffects(
     }
   }
 
-  // Daeg-class / Leela-class: on agenda scored or stolen (rig + Runner identity)
+  // Daeg-class / Leela-class / Hermes: on agenda scored or stolen (rig +
+  // Runner identity). A facedown installed card has no abilities (CR 8.1.4a).
   fireOnAgendaScoredOrStolen(state, [
     state.runner.identityId,
-    ...state.runner.installed,
+    ...state.runner.installed.filter((id) => !abilitiesSuppressed(state, id)),
   ]);
 
   // Perfect Recall: power on agenda scored/stolen from this server

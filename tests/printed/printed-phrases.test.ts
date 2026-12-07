@@ -71,7 +71,7 @@ import {
 } from "../../src/cards/load.js";
 import { KNOWN_PRIMITIVE_KINDS } from "../../src/effects/ir/knownKinds.js";
 
-const CARDS_PIN = "v1.148.5";
+const CARDS_PIN = "v1.148.6";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const CARDS_DIR = join(ROOT, "vendor/cards-data");
 const PRINTED_DIR = join(CARDS_DIR, "print/printed");
@@ -116,7 +116,7 @@ const PHRASE_RULES: Array<[string, Phrase]> = [
   ["brain", CORE],
   ["end_the_run", ETR],
   ["etr", ETR],
-  ["jack_out", p("jack out", /jack out/)],
+  ["jack_out", p("jack out", /jacks? out/)],
   ["bypass", p("bypass", /bypass/)],
   ["breach", ACCESS],
   ["access", ACCESS],

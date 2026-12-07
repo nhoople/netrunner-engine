@@ -10,6 +10,7 @@ import {
   openPendingEndTheRun,
   endTheRunNow,
 } from "../../state/run/endTheRun.js";
+import { jackOutRefusal } from "../../state/run/jackOutCosts.js";
 import type { GameState } from "../../state/types/game.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import { CR } from "../../timing/labels.js";
@@ -80,7 +81,7 @@ function instructionLabel(effect: Effect): string {
 /**
  * Payability for the shared `unless` primitive (CR 1.16.11b).
  * Credit (lose or pay, including a tally), click, tag, net, core,
- * trash-an-installed-card, and shuffle-grip costs are recognized.
+ * trash-an-installed-card, shuffle-grip and jack-out costs are recognized.
  * Anything else fails closed. Tag payability includes CR 1.16.1b.
  */
 type NestedCostPart = {
@@ -239,6 +240,28 @@ function nestedCostPart(
         cards === 0
           ? "Shuffle grip into stack (empty)"
           : "Shuffle all cards from grip into stack";
+      break;
+    }
+    case "jack_out": {
+      // "... unless the Runner jacks out" (Lionsmane): the Runner can pay
+      // only when they could jack out now; otherwise the instruction
+      // resolves (CR 1.16.11b, 6.1.5). Paying runs the jack-out procedure.
+      if (payer !== "runner") {
+        return {
+          ok: false,
+          error: "unless jack-out costs are paid by the Runner.",
+          cites: [CR.nestedCostUnless],
+        };
+      }
+      const refused =
+        !state.run || state.run.endedTheRun
+          ? "no run to jack out of"
+          : jackOutRefusal(state);
+      empty = false;
+      payable = refused === null;
+      costLabel = "jacks out";
+      payLabel = "Jack out";
+      unpaidLog = `The Runner cannot jack out (${refused ?? ""}) — the instruction resolves (CR ${CR.nestedCostUnless.number}).`;
       break;
     }
     default:

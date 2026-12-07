@@ -49,7 +49,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.5");
+  assertCardsPinnedTag("v1.148.6");
 });
 
 /** The demo state, with its Runner cards not marked rezzed (CR 8.1.4f). */

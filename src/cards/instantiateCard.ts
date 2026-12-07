@@ -209,6 +209,7 @@ export function instantiateCardWithEmptyFields(
     runEvent: def.runEvent ? structuredClone(def.runEvent) : undefined,
     runEventOptional: def.runEventOptional,
     installOnIce: def.installOnIce,
+    installOnIcebreaker: def.installOnIcebreaker,
     caissaAdvanceOnSuccessfulRun: def.caissaAdvanceOnSuccessfulRun,
     hostStrengthModifier: def.hostStrengthModifier,
     hostStrengthPerVirusCounter: def.hostStrengthPerVirusCounter,
@@ -261,6 +262,7 @@ export function instantiateCardWithEmptyFields(
     serverRootAssetTrashCostBonus: def.serverRootAssetTrashCostBonus,
     corpCardTrashCostReduction: def.corpCardTrashCostReduction,
     rezOnlyDuringCorpTurn: def.rezOnlyDuringCorpTurn,
+    rezOnlyDuringCorpActionPhase: def.rezOnlyDuringCorpActionPhase,
     firstRunCannotTargetRemote: def.firstRunCannotTargetRemote,
     iceGainsTrashToResolveChosenSubOnEncounter:
       def.iceGainsTrashToResolveChosenSubOnEncounter,
@@ -1001,8 +1003,7 @@ export function instantiateCardWithEmptyFields(
     playRequiresNoActiveLockdown: def.playRequiresNoActiveLockdown,
     lingerUntilCorpNextTurnBegins: def.lingerUntilCorpNextTurnBegins,
     rezAdditionalCostForfeitAgenda: def.rezAdditionalCostForfeitAgenda,
-    rezCostCreditDiscountOnForfeitAgenda:
-      def.rezCostCreditDiscountOnForfeitAgenda,
+    rezForfeitAgendaPays: def.rezForfeitAgendaPays,
     rezAdditionalCostDerezSubtype: def.rezAdditionalCostDerezSubtype,
     playAdditionalClick: def.playAdditionalClick,
     playAdditionalClicks: def.playAdditionalClicks,

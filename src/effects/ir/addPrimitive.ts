@@ -128,7 +128,17 @@ export type AddPrimitive =
   | { kind: "add_n_hq_to_top_rd"; amount?: number }
   | { kind: "add_n_hq_to_top_rd_continue"; remaining: number }
   | { kind: "add_facedown_archives_to_hq_per_advancement" }
-  | { kind: "add_installed_to_hq" }
+  | {
+      /**
+       * "Add 1 installed card to HQ" (Replanting: the Corp picks any).
+       * Hermes: "add 1 unrezzed card to HQ", which the Runner picks.
+       */
+      kind: "add_installed_to_hq";
+      /** Who picks the card. Default the Corp. */
+      chooser?: "corp" | "runner";
+      /** Only an unrezzed card: installed and facedown (CR 8.1.1). */
+      unrezzed?: boolean;
+    }
   | { kind: "add_or_remove_power" }
   | { kind: "add_n_installed_runner_to_grip"; amount?: number }
   | {

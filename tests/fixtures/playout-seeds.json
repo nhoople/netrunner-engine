@@ -18,15 +18,6 @@
       "recorded": "2026-12-07",
       "detail": "corp:phat-gioan-baotixita:21 (Phật Gioan Baotixita) is in corp:rd and in no zone list",
       "area": "area 13"
-    },
-    {
-      "format": "core",
-      "deckSeed": 12,
-      "step": 105,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-05",
-      "detail": "corp:bumi-1-0:5 (Bumi 1.0) is in corp:rd and in no zone list",
-      "area": "area 13"
     }
   ]
 }

@@ -358,7 +358,11 @@ export type InstallPrimitive =
       types: Array<"agenda" | "asset" | "ice" | "upgrade">;
     }
   /** Synapse Global: may install from HQ ignoring costs. */
-  | { kind: "may_install_from_hq_ignore_costs" }
+  | {
+      kind: "may_install_from_hq_ignore_costs";
+      /** "Reveal and install" (Synapse Global, CR 1.21.3). */
+      reveal?: boolean;
+    }
   /**
    * Vaporframe Fabricator onTrash: may install from HQ ignoring costs, but
    * cannot install into the root of the server that hosted the source.

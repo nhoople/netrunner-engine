@@ -1,22 +1,22 @@
 {
-  "cardsPin": "v1.148.5",
+  "cardsPin": "v1.148.6",
   "counts": {
-    "cardDefFlags": 602,
-    "cardDefBoolean": 332,
-    "cardDefNumber": 270,
-    "schemaProperties": 858,
+    "cardDefFlags": 603,
+    "cardDefBoolean": 334,
+    "cardDefNumber": 269,
+    "schemaProperties": 860,
     "schemaByType": {
       "$ref": 1,
       "any": 4,
       "array": 16,
-      "boolean": 332,
-      "integer": 269,
+      "boolean": 333,
+      "integer": 268,
       "object": 222,
-      "oneOf": 1,
+      "oneOf": 3,
       "string": 13
     },
-    "entries": 867,
-    "withKindBuildingReader": 52,
+    "entries": 869,
+    "withKindBuildingReader": 53,
     "unread": 14,
     "unset": 18
   },
@@ -154,6 +154,10 @@
     ],
     "playCost": [
       "accelerated_diagnostics"
+    ],
+    "playCostXMaxRunnerTags": [
+      "remove_tags",
+      "store_ip_enforcement_tags_removed"
     ],
     "rezBioroidDiscountOnFirstPass": [
       "may_rez_card_with_discount"
@@ -2097,6 +2101,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/install/installRunner.ts#hasInstalledIcebreaker",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/installRunner.ts#openChoicesOnInstall",
           "kinds": []
         },
@@ -2866,10 +2874,6 @@
       "readers": [
         {
           "site": "src/state/continuous/continuousEffects.ts#collectSubtypeGrantEffects",
-          "kinds": []
-        },
-        {
-          "site": "src/state/install/installRunner.ts#installsOnlyOnRezzedIce",
           "kinds": []
         }
       ],
@@ -3673,6 +3677,25 @@
       "readers": [
         {
           "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
+          "kinds": []
+        }
+      ],
+      "kinds": []
+    },
+    "derezIceProtectingServerWhenTurnEnds": {
+      "cardDef": "other",
+      "schema": "object",
+      "flag": false,
+      "cardCount": 1,
+      "cards": [
+        "lightning-laboratory"
+      ],
+      "setVia": [
+        "declaration"
+      ],
+      "readers": [
+        {
+          "site": "src/timing/graph/runnerTurnSteps.ts#RUNNER_TURN_STEP_DEFS.onResolve",
           "kinds": []
         }
       ],
@@ -6943,10 +6966,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/triggers/resolveKinds.ts#applyResolveKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/visibility/revealKinds.ts#applyRevealKinds",
           "kinds": []
         },
@@ -7125,26 +7144,22 @@
     },
     "installOnIce": {
       "cardDef": "other",
-      "schema": "boolean",
-      "flag": true,
-      "cardCount": 21,
+      "schema": "oneOf",
+      "flag": false,
+      "cardCount": 17,
       "cards": [
-        "bishop",
         "botulus",
         "chisel",
         "chromatophores",
         "egret",
         "flux-capacitor",
         "hush",
-        "knight",
         "kyuban",
         "living-mural",
         "monkeywrench",
         "parasite",
-        "pawn",
         "physarum-entangler",
         "pichacao",
-        "rook",
         "saci",
         "slap-vandal",
         "stowaway",
@@ -7161,6 +7176,26 @@
         },
         {
           "site": "src/state/install/installRunner.ts#installsOnlyOnRezzedIce",
+          "kinds": []
+        }
+      ],
+      "kinds": []
+    },
+    "installOnIcebreaker": {
+      "cardDef": "boolean",
+      "schema": "boolean",
+      "flag": true,
+      "cardCount": 2,
+      "cards": [
+        "adjusted-matrix",
+        "the-personal-touch"
+      ],
+      "setVia": [
+        "declaration"
+      ],
+      "readers": [
+        {
+          "site": "src/state/install/installRunner.ts#planInstall",
           "kinds": []
         }
       ],
@@ -10011,25 +10046,6 @@
       ],
       "kinds": []
     },
-    "onCorpTurnEndDerezUpToIceProtectingLightningServer": {
-      "cardDef": "other",
-      "schema": "object",
-      "flag": false,
-      "cardCount": 1,
-      "cards": [
-        "lightning-laboratory"
-      ],
-      "setVia": [
-        "declaration"
-      ],
-      "readers": [
-        {
-          "site": "src/timing/graph/runnerTurnSteps.ts#RUNNER_TURN_STEP_DEFS.onResolve",
-          "kinds": []
-        }
-      ],
-      "kinds": []
-    },
     "onCreditsGainedFromAgendaOrOperationAbility": {
       "cardDef": "other",
       "schema": "object",
@@ -10970,9 +10986,8 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 2,
+      "cardCount": 1,
       "cards": [
-        "autoscripter",
         "lilypad"
       ],
       "setVia": [],
@@ -12714,7 +12729,7 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 45,
+      "cardCount": 44,
       "setVia": [],
       "readers": [
         {
@@ -12747,8 +12762,9 @@
       "cardDef": "other",
       "schema": "object",
       "flag": false,
-      "cardCount": 1,
+      "cardCount": 2,
       "cards": [
+        "conduit",
         "dedicated-response-team"
       ],
       "setVia": [],
@@ -13469,6 +13485,10 @@
       "cardCount": 465,
       "setVia": [],
       "readers": [
+        {
+          "site": "src/actions/apply.ts#applyResolved",
+          "kinds": []
+        },
         {
           "site": "src/actions/apply.ts#resumeAfterEncounterStartTrace",
           "kinds": []
@@ -14284,10 +14304,11 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 3,
+      "cardCount": 4,
       "cards": [
         "ad-blitz",
         "brute-force-hack",
+        "ip-enforcement",
         "recruiting-trip"
       ],
       "setVia": [
@@ -14301,6 +14322,10 @@
         {
           "site": "src/effects/eval.ts#evalCond",
           "kinds": []
+        },
+        {
+          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "kinds": []
         }
       ],
       "kinds": []
@@ -14309,8 +14334,9 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 1,
+      "cardCount": 2,
       "cards": [
+        "ip-enforcement",
         "psychographics"
       ],
       "setVia": [
@@ -14322,11 +14348,21 @@
           "kinds": []
         },
         {
+          "site": "src/effects/counters/removeKinds.ts#applyRemoveKinds",
+          "kinds": [
+            "remove_tags",
+            "store_ip_enforcement_tags_removed"
+          ]
+        },
+        {
           "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         }
       ],
-      "kinds": []
+      "kinds": [
+        "remove_tags",
+        "store_ip_enforcement_tags_removed"
+      ]
     },
     "playOnlyIfRunnerStoleAgendaLastTurn": {
       "cardDef": "boolean",
@@ -16664,10 +16700,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#rezForfeitPays",
-          "kinds": []
-        },
-        {
           "site": "src/state/rez/rez.ts#rezLogLine",
           "kinds": []
         },
@@ -16677,26 +16709,6 @@
         },
         {
           "site": "src/state/turnAndActions/break.ts#declaredBreakBlock",
-          "kinds": []
-        }
-      ],
-      "kinds": []
-    },
-    "rezCostCreditDiscountOnForfeitAgenda": {
-      "cardDef": "number",
-      "schema": "integer",
-      "flag": true,
-      "cardCount": 2,
-      "cards": [
-        "biawak",
-        "tithonium"
-      ],
-      "setVia": [
-        "declaration"
-      ],
-      "readers": [
-        {
-          "site": "src/state/rez/rez.ts#rezForfeitPays",
           "kinds": []
         }
       ],
@@ -16801,6 +16813,26 @@
       ],
       "kinds": []
     },
+    "rezForfeitAgendaPays": {
+      "cardDef": "other",
+      "schema": "oneOf",
+      "flag": false,
+      "cardCount": 2,
+      "cards": [
+        "biawak",
+        "tithonium"
+      ],
+      "setVia": [
+        "declaration"
+      ],
+      "readers": [
+        {
+          "site": "src/state/rez/rez.ts#rezForfeitPays",
+          "kinds": []
+        }
+      ],
+      "kinds": []
+    },
     "rezNonIceAdditionalCostRandomTrashHq": {
       "cardDef": "boolean",
       "schema": "boolean",
@@ -16820,13 +16852,31 @@
       ],
       "kinds": []
     },
+    "rezOnlyDuringCorpActionPhase": {
+      "cardDef": "boolean",
+      "schema": "boolean",
+      "flag": true,
+      "cardCount": 1,
+      "cards": [
+        "daily-quest"
+      ],
+      "setVia": [
+        "declaration"
+      ],
+      "readers": [
+        {
+          "site": "src/state/rez/rez.ts#rezRefusal",
+          "kinds": []
+        }
+      ],
+      "kinds": []
+    },
     "rezOnlyDuringCorpTurn": {
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 2,
+      "cardCount": 1,
       "cards": [
-        "daily-quest",
         "front-company"
       ],
       "setVia": [
@@ -17943,6 +17993,10 @@
           "kinds": []
         },
         {
+          "site": "src/legality/checkpointRunMarks.ts#markSuccessfulRunEnd",
+          "kinds": []
+        },
+        {
           "site": "src/legality/priority.ts#paidAbilityActor",
           "kinds": []
         },
@@ -18103,6 +18157,10 @@
         },
         {
           "site": "src/state/rez/rez.ts#rezOnlyCreditCards.scoped",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/runHooks.ts#noteSuccessfulRunEnd",
           "kinds": []
         },
         {
@@ -19944,6 +20002,10 @@
         },
         {
           "site": "src/state/install/installRunner.ts#fireCookbookOnVirusInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#hasInstalledIcebreaker",
           "kinds": []
         },
         {

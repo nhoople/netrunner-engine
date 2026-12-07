@@ -51,7 +51,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.5");
+  assertCardsPinnedTag("v1.148.6");
 });
 
 /** The basic install offers for `cardId`. */
@@ -101,8 +101,6 @@ describe("where a Runner card can be installed (CR 8.5.16b, 1.13.6)", () => {
     installIce(s, "ice-wall", "iw-1", "hq", false);
     installIce(s, "enigma", "en-1", "rd", true);
     toHand(s, "runner", "parasite", "pa-1");
-    // The pinned cards do not carry this limit yet (paired cut B).
-    s.cards["pa-1"]!.installOnIce = "rezzed";
     expect(offers(s, "pa-1")).toEqual([
       install("pa-1", { kind: "host_ice", iceId: "en-1" }),
     ]);

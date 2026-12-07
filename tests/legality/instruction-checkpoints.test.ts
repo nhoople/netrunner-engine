@@ -84,7 +84,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.5");
+  assertCardsPinnedTag("v1.148.6");
 });
 
 function must(
@@ -161,7 +161,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     expect(s.checkpoints).toHaveLength(0);
   });
 
-  it("checkpoints between Build Script's credit gain and its draw (CR 9.1.2)", () => {
+  it("does not checkpoint between Build Script's credit gain and its draw: one sentence is one instruction (CR 9.11.3)", () => {
     let s = createInitialState();
     const ev = instantiateCard("build-script", "bs-1", "runner:grip");
     const top = instantiateCard("sure-gamble", "top-1", "runner:stack");
@@ -179,19 +179,46 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s = must(s, { type: "play_event", cardId: "bs-1" });
 
     const gain = at(s.log, "runner gains 1¢");
-    const between = at(
-      s.log,
-      "Checkpoint open [instruction] Between instructions",
-    );
     const aside = at(s.log, "Set aside 2");
-    expect(s.log[between]).toContain(CR.resolveAbility.number);
-    expect(gain).toBeLessThan(between);
-    expect(between).toBeLessThan(aside);
+    expect(gain).toBeLessThan(aside);
+    // "Gain 1[credit] and draw 2 cards." is one sentence, so one instruction
+    // with no checkpoint inside it (CR 9.11.3, 9.11.2).
+    expect(
+      s.log
+        .slice(gain, aside)
+        .some((line) =>
+          line.includes("Checkpoint open [instruction] Between instructions"),
+        ),
+    ).toBe(false);
     expect(s.runner.credits).toBe(6);
     expect(s.runner.hand).toEqual(["top-1", "top-2"]);
     expect(s.cards["bs-1"]?.zone).toBe("runner:heap");
     expect(s.log.join("\n")).not.toContain("Sure Gamble");
     expect(s.checkpoints).toHaveLength(0);
+  });
+
+  it("does not checkpoint between Vulture Fund's credit gain and its bad publicity: one sentence is one instruction (CR 9.11.3)", () => {
+    let s = createInitialState();
+    s.cards["vf-1"] = instantiateCard("vulture-fund", "vf-1", "corp:hq");
+    setZone(s, "corp:hq", ["vf-1"]);
+    s.corp.credits = 10;
+    s.corp.clicks = 1;
+    s.activeSide = "corp";
+    s.timingKey = "corp.takeAction";
+
+    s = must(s, { type: "play_operation", cardId: "vf-1" });
+
+    const gain = at(s.log, "corp gains 14¢");
+    const bp = s.log.findIndex((l, i) => i > gain && /bad publicity/i.test(l));
+    expect(bp).toBeGreaterThan(gain);
+    expect(
+      s.log
+        .slice(gain, bp)
+        .some((line) =>
+          line.includes("Checkpoint open [instruction] Between instructions"),
+        ),
+    ).toBe(false);
+    expect(s.corp.badPublicity).toBe(1);
   });
 
   it("installs Jak Sinclair for 1 credit with 2 link (CR 9.1.8d)", () => {

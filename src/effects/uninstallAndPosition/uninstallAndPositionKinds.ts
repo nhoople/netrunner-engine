@@ -840,17 +840,30 @@ export function applyUninstallAndPositionKinds(
     }
 
     case "add_installed_to_hq": {
-      const installed = installedCorpCards(state);
+      // The player who controls the ability picks (CR 1.15.2): the Runner
+      // for Hermes. An unrezzed card is installed and facedown; a faceup
+      // agenda is neither rezzed nor unrezzed (CR 8.1.1).
+      const chooser = action.chooser ?? "corp";
+      const installed = installedCorpCards(state).filter((id) => {
+        if (!action.unrezzed) return true;
+        const c = state.cards[id]!;
+        return !c.rezzed && !c.faceup;
+      });
       if (installed.length === 0) {
-        log(state, `Replanting — no installed card.`);
+        log(
+          state,
+          `${source?.title ?? "Add to HQ"} — no ${action.unrezzed ? "unrezzed" : "installed"} card.`,
+        );
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
-        chooser: "corp",
+        chooser,
         options: installed.map((id) => ({
           id: `hq:${id}`,
-          label: `Add ${state.cards[id]!.title} to HQ`,
+          // A facedown card is named by where it is for a chooser who
+          // cannot see its face (CR 1.21.1, 10.2.2a).
+          label: `Add ${openCardName(state, id, chooser)} to HQ`,
           effect: fx.do({ kind: "move_to_hq", cardId: id }),
         })),
       });
@@ -861,8 +874,10 @@ export function applyUninstallAndPositionKinds(
       const cardId = action.cardId;
       if (!cardId || !state.cards[cardId]) return { ok: true };
       const card = state.cards[cardId]!;
+      // A facedown card is not named in the log (CR 10.2.2a).
+      const line = `${source?.title ?? "Add to HQ"} — add ${card.faceup ? card.title : "a facedown card"} to HQ.`;
       if (uninstallCard(state, cardId, "hand")) {
-        log(state, `Replanting — add ${card.title} to HQ.`);
+        log(state, line);
         return { ok: true };
       }
       removeCardFromCurrentZone(state, cardId);
@@ -872,7 +887,7 @@ export function applyUninstallAndPositionKinds(
       unhostCard(state, card.id);
       card.advancementCounters = 0;
       state.corp.hand.push(cardId);
-      log(state, `Replanting — add ${card.title} to HQ.`);
+      log(state, line);
       return { ok: true };
     }
 

@@ -3,7 +3,6 @@
 import { log } from "../setupAndEnd/createGame.js";
 import { recordEvent } from "../events.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
-import type { Effect } from "../../effects/ir/effect.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
 import {
@@ -45,20 +44,8 @@ export function trashInterruptRelevant(
 type TrashInterruptAbility = {
   onlyCorpTrashes?: boolean;
   requirePendingTrashCardTypes?: readonly string[];
-  effect?: Effect;
+  requirePendingTrashAnotherCard?: boolean;
 };
-
-/**
- * Fall Guy: "Prevent a player from trashing another installed resource"
- * (CR 1.2.1, 9.9.3a), read from its kind until paired cut B writes the
- * card type filter and an "another" field into its card data.
- */
-function preventsAnotherResourceOnly(ability: TrashInterruptAbility): boolean {
-  return (
-    ability.effect?.op === "do" &&
-    ability.effect.action.kind === "prevent_trash_resource"
-  );
-}
 
 /**
  * The card half of {@link trashInterruptRelevant}: the card types it
@@ -71,8 +58,9 @@ export function trashInterruptRelevantToCard(
   sourceId: string,
 ): boolean {
   const type = state.cards[cardId]?.type;
-  if (preventsAnotherResourceOnly(ability)) {
-    return cardId !== sourceId && type === "resource";
+  // Fall Guy: "another installed resource" than itself (CR 9.9.3a).
+  if (ability.requirePendingTrashAnotherCard && cardId === sourceId) {
+    return false;
   }
   const types = ability.requirePendingTrashCardTypes;
   if (!types) return true;

@@ -325,6 +325,10 @@ function validateCardShape(raw: unknown, path: string): CardDef {
   checkEffect(c.onBypass, "onBypass");
   checkEffect(c.onFirstProgramInstallEachTurn, "onFirstProgramInstallEachTurn");
   checkEffect(
+    c.onFirstGripProgramInstallDuringOwnTurn,
+    "onFirstGripProgramInstallDuringOwnTurn",
+  );
+  checkEffect(
     c.onFirstHardwareInstallEachTurn,
     "onFirstHardwareInstallEachTurn",
   );

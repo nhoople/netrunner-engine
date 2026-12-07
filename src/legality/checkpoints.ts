@@ -100,6 +100,7 @@ import {
   markValRunnerTriggers,
   markFirstHardwareInstall,
   markFirstProgramInstall,
+  markFirstGripProgramInstall,
   markFirstVirusInstall,
   markValSuccessfulRunTriggers,
   markFirstRunBegin,
@@ -371,6 +372,7 @@ function markConditionalAbilities(state: GameState): void {
   markValRunnerTriggers(state, diff, "basic_click_draw");
   markFirstHardwareInstall(state, diff);
   markFirstProgramInstall(state, diff);
+  markFirstGripProgramInstall(state, diff);
   markFirstVirusInstall(state, diff);
   markValSuccessfulRunTriggers(state, diff);
   markFirstSuccessfulMarkRun(state, diff);

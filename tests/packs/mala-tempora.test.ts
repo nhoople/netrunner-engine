@@ -16,7 +16,7 @@ describe("mala-tempora", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Mala Tempora v1.97.0 set-complete", () => {
@@ -24,7 +24,7 @@ describe("mala-tempora", () => {
         expect(getCardDef("torch").breaker?.breaksSubtype).toBe("code gate");
         expect(
           getCardDef("running-interference").runEvent
-            ?.iceRezAdditionalCostEqualsPrintedRezCost,
+            ?.iceRezAdditionalCostEqualsRezCost,
         ).toBe(true);
         expect(getCardDef("deep-red").muBonusOnlyForCaissaPrograms).toBe(true);
         expect(getCardDef("paper-wall").trashSelfWhenFullyBrokenByRunner).toBe(

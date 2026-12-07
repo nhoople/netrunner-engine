@@ -52,7 +52,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.5");
+  assertCardsPinnedTag("v1.148.6");
 });
 
 /** Walk on to the Runner's next action (see `walkThrough`). */
@@ -373,11 +373,9 @@ describe("Light the Fire!", () => {
     );
   });
 
-  // Filed under area 14: the engine treats "When that run is successful"
-  // as an "If successful" ability tied to the remote (CR 6.7.4a), so once
-  // Susanoo-no-Mikoto moves the run to Archives nothing is trashed and the
-  // Runner accesses the upgrade instead.
-  it.skip("Light the Fire!: when Susanoo-no-Mikoto moves the run to Archives, it trashes the upgrades in Archives' root and the Runner breaches Archives normally (ruling 4; filed, cut B, CR 6.7.4a: its trash is tied to the remote and does not happen; it needs a card field for 'when that run is successful')", () => {
+  // "When that run is successful" is not an "If successful" ability, so it
+  // is not tied to the remote (paired cut B1: `successNotTiedToServers`).
+  it("Light the Fire!: when Susanoo-no-Mikoto moves the run to Archives, it trashes the upgrades in Archives' root and the Runner breaches Archives normally (ruling 4; CR 6.7.4a)", () => {
     let s = ltfBoard("pad-campaign");
     installIce(s, "susanoo-no-mikoto", "su-1", LTF_SERVER);
     s.servers.archives.ice = [];

@@ -19,12 +19,18 @@ export type DerezPrimitive =
       kind: "derez_up_to_ice_protecting_server";
       serverId: string;
       maxIce: number;
+      /**
+       * No "up to": derez `maxIce`, or every rezzed one if fewer, with no
+       * Done (Lightning Laboratory, CR 1.2.4, 1.15.2e).
+       */
+      required?: boolean;
     }
   | {
       kind: "derez_one_protecting_server";
       cardId: string;
       serverId: string;
       remaining: number;
+      required?: boolean;
     }
   | {
       kind: "derez_brasilia_other_ice_for_strength";
@@ -64,7 +70,13 @@ export type DerezPrimitive =
    * ("if you do"). No-op (no choice) when no eligible targets.
    */
   | {
-      kind: "may_derez_installed";
+      /**
+       * `may_derez_installed` lets the chooser decline; `derez_installed`
+       * has no "may" (Maglectric Rapid (748 Mod): "trash this hardware to
+       * derez 1 installed Corp card", CR 1.16.11a, 8.1.3), so a target is derezzed if
+       * one can be.
+       */
+      kind: "may_derez_installed" | "derez_installed";
       /** Exclude the effect source from targets (default true). */
       excludeSelf?: boolean;
       /** Only ice cards (Stegodon). */

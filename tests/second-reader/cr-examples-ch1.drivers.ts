@@ -448,7 +448,8 @@ export const drivers: Record<string, Driver> = {
     b.s.runner.tags = 4;
     const [ip] = b.hq("ip-enforcement");
     let s = take(b.s, "play_operation", ip);
-    s = through(s, atAction, ["remove-3"]);
+    // X is chosen as the play cost is paid; the 3 tags go with it (CR 8.6.2a).
+    s = through(s, atAction, ["play-cost-x:3"]);
     try {
       s = toAction(through(s, atAction, [nbt, "new"]));
     } catch (error) {

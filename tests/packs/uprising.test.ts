@@ -42,7 +42,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Uprising v1.35.0 kickoff", () => {
@@ -106,7 +106,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Uprising v1.36.0 A-slice", () => {
@@ -168,7 +168,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Uprising v1.37.1 B-slice", () => {
@@ -271,7 +271,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Uprising v1.38.1 C-slice", () => {
@@ -341,7 +341,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Uprising v1.39.0 D-slice", () => {
@@ -420,7 +420,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Uprising v1.42.0 E-slice", () => {
@@ -476,7 +476,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Uprising v1.42.0 F-slice", () => {
@@ -545,7 +545,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Uprising v1.42.0 G-slice", () => {
@@ -570,8 +570,9 @@ describe("uprising", () => {
         expect(ab?.flag).toBe("once_per_turn");
         expect(ab?.cost?.clicks ?? ab?.clickCost).toBe(1);
         expect(validateEffectTree(ab!.effect)).toBeNull();
+        // "Install 1 card from HQ": required (paired cut B1).
         expect(JSON.stringify(ab!.effect)).toContain(
-          "may_install_from_hq_ignore_costs",
+          '{"kind":"install_corp_card","ignoreAllCosts":true,"required":true}',
         );
         expect(validateEffectTree(def.onTrash!)).toBeNull();
         expect(JSON.stringify(def.onTrash)).toContain(
@@ -622,7 +623,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Uprising v1.43.0 H-slice", () => {
@@ -712,7 +713,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     function must(state: GameState, action: Action): GameState {
@@ -1033,7 +1034,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     function must(state: GameState, action: Action): GameState {
@@ -1375,7 +1376,7 @@ describe("uprising", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     function must(state: GameState, action: Action): GameState {

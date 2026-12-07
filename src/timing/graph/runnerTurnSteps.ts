@@ -463,12 +463,14 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
         if (pending) {
           s.turn.lightningPendingDerez = null;
           const src =
-            s.corp.scoreArea.find((id) => {
-              const c = s.cards[id];
-              return Boolean(
-                c?.onCorpTurnEndDerezUpToIceProtectingLightningServer,
-              );
-            }) ?? s.corp.identityId;
+            s.corp.scoreArea.find((id) =>
+              Boolean(s.cards[id]?.derezIceProtectingServerWhenTurnEnds),
+            ) ?? s.corp.identityId;
+          // The card's printed count; if it left the score area, the count
+          // it rezzed with.
+          const count =
+            s.cards[src]?.derezIceProtectingServerWhenTurnEnds?.count ??
+            pending.maxIce;
           noteInlineConditional(s, {
             cardId: src,
             abilityKey: "lightning-lab-end-of-turn-derez",
@@ -479,7 +481,8 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
               action: {
                 kind: "derez_up_to_ice_protecting_server",
                 serverId: pending.serverId,
-                maxIce: pending.maxIce,
+                maxIce: count,
+                required: true,
               },
             },
             logLine: `${s.cards[src]?.title ?? "Lightning Laboratory"} becomes pending — turn end (derez ice).`,

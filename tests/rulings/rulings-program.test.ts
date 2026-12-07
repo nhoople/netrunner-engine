@@ -50,7 +50,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.5");
+  assertCardsPinnedTag("v1.148.6");
 });
 
 /** Walk on to the Runner's next action (see `walkThrough`). */
@@ -335,10 +335,9 @@ function conduitWalk(s: GameState): {
 }
 
 describe("Conduit", () => {
-  // Filed under area 14: Conduit's counter is placed when the run is
-  // declared successful (its data uses the successful-run trigger), so it
-  // is already there during the breach; it should wait for the run to end.
-  it.skip("Conduit: the virus counter is placed when the run ends, after the breach of R&D (ruling 1; filed, cut B, CR 6.9.6d: the counter is placed at success, before the breach; the trigger moves to the run's end in the card data)", () => {
+  // "Whenever a successful run on R&D ends" (paired cut B1: Conduit's
+  // card data triggers at the run's end).
+  it("Conduit: the virus counter is placed when the run ends, after the breach of R&D (ruling 1; CR 6.9.6d)", () => {
     const { state, accesses, countersDuringBreach } = conduitWalk(
       useConduit(conduitBoard(0)),
     );
@@ -347,9 +346,8 @@ describe("Conduit", () => {
     expect(state.cards["cd-1"]!.virusCounters).toBe(1);
   });
 
-  // Filed under area 14: the extra accesses are fixed when the ability is
-  // used, so Conduit trashed before the breach still gives 2 more.
-  it.skip("Conduit: trashed before R&D is breached, it has no counters, so there are no additional accesses (ruling 2; filed, cut B, CR 6.7.4b: the count is taken when the run starts, not when the breach begins; it follows ruling 1's card data change)", () => {
+  // The count is read when the breach begins (paired cut B1).
+  it("Conduit: trashed before R&D is breached, it has no counters, so there are no additional accesses (ruling 2; CR 7.3.5b)", () => {
     const s = useConduit(conduitBoard(2));
     trashCard(s, "cd-1", { by: "runner" });
     const { accesses } = conduitWalk(s);
@@ -545,9 +543,9 @@ describe("Leech", () => {
     expect(ability(s, "vir-1", "leech-weaken")).toBeDefined();
   });
 
-  // Datasucker's weaken in the cards data has no "rezzed piece of ice"
-  // condition, so it is offered on the accessed Archangel too.
-  it.skip("Leech: Datasucker, unlike Leech, needs a rezzed piece of ice, so it does not work on Archangel encountered from R&D (ruling 1; filed, cut B, CR 8.1.1: the cards data gives Datasucker's weaken no rezzed-ice condition)", () => {
+  // Datasucker's weaken needs "a rezzed piece of ice currently being
+  // encountered" (`requireEncounteredIceRezzed`, paired cut B1).
+  it("Leech: Datasucker, unlike Leech, needs a rezzed piece of ice, so it does not work on Archangel encountered from R&D (ruling 1; CR 8.1.1)", () => {
     expect(
       ability(archangel("datasucker"), "vir-1", "datasucker-weaken"),
     ).toBeUndefined();

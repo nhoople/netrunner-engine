@@ -941,6 +941,14 @@ export function usePaidAbility(
       );
     }
   }
+  if (ability.requireEncounteredIceRezzed) {
+    const enc = state.run?.encounter;
+    if (!enc || !state.cards[enc.iceId]?.rezzed) {
+      return fail("Ability requires a rezzed piece of ice being encountered.", [
+        CR.paidAbility,
+      ]);
+    }
+  }
   if (ability.requireEncounterChosenIce) {
     const enc = state.run?.encounter;
     if (!enc) {

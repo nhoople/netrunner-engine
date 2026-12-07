@@ -84,6 +84,7 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
       onlyDuringArchivesRun: a.onlyDuringArchivesRun,
       requireRunnerClicksEq: a.requireRunnerClicksEq,
       requireEncounterSubtype: a.requireEncounterSubtype,
+      requireEncounteredIceRezzed: a.requireEncounteredIceRezzed,
       requireEncounterChosenIce: a.requireEncounterChosenIce,
       requireAttackingMark: a.requireAttackingMark,
       requireBrokenSubThisEncounter: a.requireBrokenSubThisEncounter,
@@ -109,6 +110,7 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
       requirePendingTrashCardTypes: a.requirePendingTrashCardTypes
         ? [...a.requirePendingTrashCardTypes]
         : undefined,
+      requirePendingTrashAnotherCard: a.requirePendingTrashAnotherCard,
       requiresCorpCreditsGte: a.requiresCorpCreditsGte,
       startsRun: a.startsRun ? structuredClone(a.startsRun) : undefined,
     }));
@@ -289,6 +291,11 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
   if (def.onBypass) card.onBypass = structuredClone(def.onBypass);
   if (def.onBypassMayInstallFromHeap) {
     card.onBypassMayInstallFromHeap = { ...def.onBypassMayInstallFromHeap };
+  }
+  if (def.onFirstGripProgramInstallDuringOwnTurn) {
+    card.onFirstGripProgramInstallDuringOwnTurn = structuredClone(
+      def.onFirstGripProgramInstallDuringOwnTurn,
+    );
   }
   if (def.onFirstProgramInstallEachTurn) {
     card.onFirstProgramInstallEachTurn = structuredClone(
@@ -485,9 +492,9 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
       ...def.onRunBeginMaySpendAgendaCounterRezUpToIceProtectingAttacked,
     };
   }
-  if (def.onCorpTurnEndDerezUpToIceProtectingLightningServer) {
-    card.onCorpTurnEndDerezUpToIceProtectingLightningServer = {
-      ...def.onCorpTurnEndDerezUpToIceProtectingLightningServer,
+  if (def.derezIceProtectingServerWhenTurnEnds) {
+    card.derezIceProtectingServerWhenTurnEnds = {
+      ...def.derezIceProtectingServerWhenTurnEnds,
     };
   }
   if (def.oncePerTurnOnRezIceProtectingThisServerDuringRun) {

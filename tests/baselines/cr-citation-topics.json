@@ -1,11 +1,21 @@
 {
   "_comment": "Citation-topic mismatches (CR audit tool 1.5b, tests/cr-citations/cr-citation-topics.test.ts). Each entry is `<file> CR <number> [(CR.<label>)] [<code topic>]`: code about that topic citing a rule whose section never mentions it. Shrink-only: UPDATE_CR_CITATION_TOPICS=1 npx vitest run tests/cr-citations/cr-citation-topics.test.ts removes fixed entries and refuses to add one. reviewed: the cr-checker verdict on each entry (wrong / partly / right = false positive), from the review of tests/generated/cr-citation-topics-review.md on 2026-11-14.",
   "mismatches": [
+    "src/cards/cardDef.ts CR 1.15.2e [derez+rez]",
+    "src/effects/ir/derezPrimitive.ts CR 1.15.2e [derez+rez]",
+    "src/effects/ir/derezPrimitive.ts CR 1.16.11a [derez]",
+    "src/effects/rez/derezKinds.ts CR 1.16.11a [derez]",
     "src/state/triggers/cardLifecycleHooks.ts CR 9.3.7d [checkpoint]",
+    "src/state/types/card.ts CR 1.15.2e [derez+rez]",
     "src/timing/graph/encounterIceSteps.ts CR 9.3.7e [position]"
   ],
   "reviewed": {
+    "src/cards/cardDef.ts CR 1.15.2e [derez+rez]": "right: Lightning Laboratory derezzes exactly 2, or every one if fewer, with no 'up to'; CR 1.2.4 (as much as possible) and 1.15.2e (as many targets as possible) decide that, per cr-checker (cut B1). 8.1.3 only defines derez.",
+    "src/effects/ir/derezPrimitive.ts CR 1.15.2e [derez+rez]": "right: Lightning Laboratory derezzes exactly 2, or every one if fewer, with no 'up to'; CR 1.2.4 (as much as possible) and 1.15.2e (as many targets as possible) decide that, per cr-checker (cut B1). 8.1.3 only defines derez.",
+    "src/effects/ir/derezPrimitive.ts CR 1.16.11a [derez]": "right: Maglectric Rapid's derez has no decline because the nested cost was paid (CR 1.16.11a), per cr-checker (cut B1); 8.1.3 is cited beside it for what derez does.",
+    "src/effects/rez/derezKinds.ts CR 1.16.11a [derez]": "right: Maglectric Rapid's derez has no decline because the nested cost was paid (CR 1.16.11a), per cr-checker (cut B1); 8.1.3 is cited beside it for what derez does.",
     "src/state/triggers/cardLifecycleHooks.ts CR 9.3.7d [checkpoint]": "right: 9.3.7d defines play abilities, which the function notes; the checkpoint is carried by the 8.6.7e cite. 9.7.1 would be a better companion than 10.3.1a.",
+    "src/state/types/card.ts CR 1.15.2e [derez+rez]": "right: Lightning Laboratory derezzes exactly 2, or every one if fewer, with no 'up to'; CR 1.2.4 (as much as possible) and 1.15.2e (as many targets as possible) decide that, per cr-checker (cut B1). 8.1.3 only defines derez.",
     "src/timing/graph/encounterIceSteps.ts CR 9.3.7e [position]": "right: 9.3.7e is the subroutine ability record the code refreshes from; 9.8.2/9.8.3 would add the order rule but the cite is not wrong."
   }
 }

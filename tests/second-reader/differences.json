@@ -830,42 +830,6 @@
   },
   {
     "batch": "rulings-sample-2",
-    "case": "conduit#2",
-    "observations": [
-      {
-        "key": "::accessed",
-        "expected": [
-          "Hedge Fund"
-        ],
-        "engine": [
-          "Hedge Fund",
-          "PAD Campaign",
-          "Ice Wall"
-        ]
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.3.5b",
-    "note": "An 'access additional cards' ability applies when the breach begins, and the ruling says a Conduit trashed before the breach gives none. bonusAccessFromVirus (src/state/run/runStart.ts) reads Conduit's virus counters when the run starts, so the Runner still accesses 3 cards. Moved from area 8 to cut B: reading the counters when the breach begins (CR 7.3.5b) is an engine change, but Conduit's card data places its counter on \"successful_run\", not when the successful run ends (ruling 1), so with that change the counter placed on success would count for this breach. Both need Conduit's trigger fixed in its card data first.",
-    "area": "cut B"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "conduit#3",
-    "observations": [
-      {
-        "key": "end::counters(Conduit,virus)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.8.5",
-    "note": "'Whenever a successful run on R&D ends' is met at step 6.9.6d, after the breach. The card model triggers it when the run is declared successful, so the counter goes on before the breach and Cyberdex Virus Suite's purge removes it: 0 at the end of the run where the ruling has 1. Moved from area 14: Conduit's trigger moves to the run's end in the card data (cut B).",
-    "area": "cut B"
-  },
-  {
-    "batch": "rulings-sample-2",
     "case": "divert-power#1#b",
     "observations": [
       {
@@ -921,46 +885,6 @@
   },
   {
     "batch": "rulings-sample-3",
-    "case": "leech#1#b",
-    "observations": [
-      {
-        "key": "::legal(encounter)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "::strength(Archangel)",
-        "expected": 6,
-        "engine": 5
-      },
-      {
-        "key": "::counters(Datasucker,virus)",
-        "expected": 2,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.1.1",
-    "note": "Datasucker's printed text needs a rezzed piece of ice, and an ice in HQ is not installed, so it is not rezzed. Since slice 7c the accessed Archangel is not marked rezzed (CR 8.1.1, 9.1.8h), but the cards data gives Datasucker's weaken no rezzed-ice condition, so it is still offered and used. Needs the condition in the cards data (cut B; Nathaniel 2026-12-05: no paired cards release in 7c).",
-    "area": "cut B"
-  },
-  {
-    "batch": "rulings-sample-3",
-    "case": "light-the-fire#4",
-    "observations": [
-      {
-        "key": "::zone(SanSan City Grid)",
-        "expected": "archives",
-        "engine": "root:Archives"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.7.4a",
-    "note": "Light the Fire!'s 'when that run is successful' is not tied to the server the run began on, and the ruling says the upgrades in the root of the new attacked server are trashed. The engine ties it to the remote server, so after Susanoo-no-Mikoto moves the run to Archives nothing is trashed and SanSan City Grid is accessed in the root. Moved from area 14: needs a card field for 'when that run is successful' (cut B).",
-    "area": "cut B"
-  },
-  {
-    "batch": "rulings-sample-3",
     "case": "mestnichestvo#1#b",
     "observations": [
       {
@@ -988,21 +912,6 @@
     "rule": "8.6.7",
     "note": "The ruling says Mitosis can be played only with at least 1 card in HQ that could be installed. CR v26.03 has no such rule: 8.6.7 needs only the play cost and the card's own restrictions, and 1.15.2e reads the other way (with too few valid targets, choose as many as possible). The engine follows the CR and offers the play. The same open question as spin-doctor#2-b and divert-power#1#b. Recommended: adopt the three rulings as one rule.",
     "area": "area 11"
-  },
-  {
-    "batch": "rulings-sample-4",
-    "case": "ob-superheavy-logistics-extract-export-excel#4",
-    "observations": [
-      {
-        "key": "::rezzed(Daily Quest)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.5.13d",
-    "note": "A card that an 'install and rez' effect cannot rez is installed unrezzed and revealed. Daily Quest ('Rez only during your action phase') is rezzed in the Corp's draw phase. Since slice 7a every rez checks the card's rez restriction (rezRefusal in src/state/rez/rez.ts), but the cards data gives Daily Quest the same field as Front Company ('Rez only during your turn'), rezOnlyDuringCorpTurn, so only the Runner's turn is refused. Needs an action-phase field in the cards data (cut B; Nathaniel 2026-12-05: no paired cards release in 7c).",
-    "area": "cut B"
   },
   {
     "batch": "rulings-sample-4",

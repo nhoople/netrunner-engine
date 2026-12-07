@@ -1045,13 +1045,14 @@ export const drivers: Record<string, Driver> = {
     b.card(conduit).virusCounters = 2;
     b.rd("hedge-fund", "cyberdex-virus-suite", "pad-campaign");
     const from = b.s.log.length;
-    // The engine asks about Conduit's counter when the run is successful.
-    // The breach is read from the last state in which the run is still on.
+    // Cyberdex Virus Suite purges mid-breach; the engine asks about
+    // Conduit's counter when the run ends (paired cut B1). The breach is
+    // read from the last state in which the run is still on.
     let inRun: GameState | undefined;
     const s = go(
       raw(b.s, ability(b.s, conduit)!),
       idle,
-      ["virus", "accept"],
+      ["Purge", "virus", "accept"],
       (x) => {
         if (x.run) inRun = cloneState(x);
         return undefined;

@@ -32,37 +32,23 @@ export function damageKind(type: DamageType): "net" | "meat" | "core" {
 
 /**
  * "The first time each turn you would suffer <type> damage" (CR 9.9.5a),
- * read from the ability id until paired cut B writes
- * `onlyFirstDamageWouldThisTurn` and `mandatoryInterrupt` into the card data.
- * Muresh Bodysuit prints no "may", so its interrupt is mandatory
- * (CR 9.6.9b); Net Shield's "you may pay" is optional.
+ * the card data's `onlyFirstDamageWouldThisTurn` (Net Shield, Muresh
+ * Bodysuit).
  */
-const FIRST_DAMAGE_WOULD_INTERRUPTS: Record<
-  string,
-  { type: DamageType; mandatory?: true }
-> = {
-  "net-shield-prevent": { type: "net" },
-  "muresh-bodysuit-prevent": { type: "meat", mandatory: true },
-};
-
-/** The damage type an ability's "first time each turn you would suffer" names. */
 function firstDamageWouldType(
-  ability: Pick<PaidAbility, "id" | "onlyFirstDamageWouldThisTurn">,
+  ability: Pick<PaidAbility, "onlyFirstDamageWouldThisTurn">,
 ): DamageType | undefined {
-  return (
-    ability.onlyFirstDamageWouldThisTurn ??
-    FIRST_DAMAGE_WOULD_INTERRUPTS[ability.id]?.type
-  );
+  return ability.onlyFirstDamageWouldThisTurn;
 }
 
-/** A mandatory conditional interrupt (CR 9.6.9b): Muresh Bodysuit. */
+/**
+ * A mandatory conditional interrupt (CR 9.6.9b): Muresh Bodysuit prints no
+ * "may"; Net Shield's "you may pay" is optional.
+ */
 function isMandatoryInterrupt(
-  ability: Pick<PaidAbility, "id" | "mandatoryInterrupt">,
+  ability: Pick<PaidAbility, "mandatoryInterrupt">,
 ): boolean {
-  return (
-    ability.mandatoryInterrupt ??
-    FIRST_DAMAGE_WOULD_INTERRUPTS[ability.id]?.mandatory === true
-  );
+  return Boolean(ability.mandatoryInterrupt);
 }
 
 /**

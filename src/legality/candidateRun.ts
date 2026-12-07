@@ -226,6 +226,10 @@ export function addPaidWindowCandidates(
             continue;
           }
         }
+        if (ab.requireEncounteredIceRezzed) {
+          const enc = state.run?.encounter;
+          if (!enc || !state.cards[enc.iceId]?.rezzed) continue;
+        }
         if (ab.requireEncounterChosenIce) {
           const enc = state.run?.encounter;
           if (!enc) continue;

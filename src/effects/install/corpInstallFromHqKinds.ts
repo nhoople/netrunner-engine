@@ -49,16 +49,14 @@ export function applyCorpInstallFromHqKinds(
       );
 
     case "may_install_from_hq_ignore_costs":
-      // Vaporframe Fabricator's paid ability; Synapse Global: "you may
-      // reveal and install 1 card from HQ, ignoring all costs". Synapse is
-      // the one identity with this kind; the reveal becomes a card field in
-      // paired cut B.
+      // Synapse Global: "you may reveal and install 1 card from HQ,
+      // ignoring all costs" (the `reveal` field, CR 1.21.3).
       return evalEffect(
         ctx,
         fx.do({
           kind: "install_corp_card",
           ignoreAllCosts: true,
-          ...(source?.type === "identity" ? { reveal: true } : {}),
+          ...(action.reveal ? { reveal: true } : {}),
         }),
       );
 

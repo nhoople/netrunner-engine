@@ -127,6 +127,20 @@ export interface CardInstance
   setAsideGroupId?: string;
   /** Rez only during Corp turn, not during a Runner run PAW (Front Company). */
   rezOnlyDuringCorpTurn?: boolean;
+  /** "Rez only during your action phase" (Daily Quest, CR 5.6.2a). */
+  rezOnlyDuringCorpActionPhase?: boolean;
+  /**
+   * Forfeit 1 agenda to pay for part of the rez cost, an alternate payment
+   * (CR 1.16.2e): N credits of it (Biawak), or `"all"` for "instead of
+   * paying its rez cost" (Tithonium).
+   */
+  rezForfeitAgendaPays?: number | "all";
+  /**
+   * Lightning Laboratory: "When this turn ends, derez 2 pieces of ice
+   * protecting that server": exactly `count`, or every rezzed one if fewer
+   * (CR 1.2.4, 1.15.2e). Fires at runner.turnEnds.
+   */
+  derezIceProtectingServerWhenTurnEnds?: { count: number };
   /**
    * While rezzed: the first run the Runner makes each turn cannot target a
    * remote server (Front Company).
@@ -793,10 +807,15 @@ export interface CardInstance
   runEventOptional?: boolean;
   /**
    * "Install only on a piece of ice" (CR 1.13.6c). `"rezzed"`: "Install
-   * only on a rezzed piece of ice" (Egret, Parasite); the pinned cards do
-   * not carry that value yet (paired cut B).
+   * only on a rezzed piece of ice" (Egret, Parasite).
    */
   installOnIce?: boolean | "rezzed";
+  /**
+   * "Install only on an icebreaker" (The Personal Touch, Adjusted Matrix,
+   * CR 1.13.6c): not installed while no icebreaker is installed. The host
+   * is still picked by the card's install ability.
+   */
+  installOnIcebreaker?: boolean;
   /** Pawn-class Caïssa advance after successful run while hosted. */
   caissaAdvanceOnSuccessfulRun?: boolean;
   /** Ice instance this card is hosted on (trojans). */

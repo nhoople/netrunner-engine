@@ -80,3 +80,9 @@ CR audit area 9 added two turn fields (`damageWouldThisTurn`, the per-turn count
 damage that would be suffered by type, CR 9.9.5a; and `damageTrashedCardIds`, the
 cards the last damage trashed). The replayed state with those two fields removed
 hashes to the old final hash, so only the hash was updated.
+
+Paired cut B1 added three turn fields for Autoscripter's "the first time each turn you
+install a program from your grip during your turn" (`gripProgramsInstalledDuringRunnerTurn`,
+`firstGripProgramInstallMetPending`, `firstGripProgramInstallUsedThisTurn`). The replayed
+state with those three fields removed hashes to the old final hash, so only the hash was
+updated.

@@ -48,7 +48,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.47.0 kickoff", () => {
@@ -131,7 +131,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.48.0 A-slice", () => {
@@ -236,7 +236,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     function corpWithVulnerabilityAudit(): GameState {
@@ -394,7 +394,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.51.0 C-slice", () => {
@@ -424,8 +424,10 @@ describe("downfall", () => {
         expect(JSON.stringify(playEffectFromCard(def))).toContain(
           "choose_exactly_n",
         );
+        // "Install 1 card from HQ": no "may", so the install is required
+        // (paired cut B1).
         expect(JSON.stringify(playEffectFromCard(def))).toContain(
-          "may_install_from_hq_paying_costs",
+          '{"kind":"install_corp_card","cardTypes":["asset","ice","upgrade"],"required":true}',
         );
         expect(JSON.stringify(playEffectFromCard(def))).toContain(
           "gain_clicks",
@@ -502,7 +504,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.51.0 D-slice", () => {
@@ -533,12 +535,14 @@ describe("downfall", () => {
 
       it("Public Health Portal reveals top of R&D then gains 2¢", () => {
         const def = getCardDef("public-health-portal");
-        expect(def.onTurnBegin).toEqual(
-          fx.seq(
+        // One sentence, one instruction (CR 9.11.3).
+        expect(def.onTurnBegin).toEqual({
+          ...fx.seq(
             fx.do({ kind: "reveal_top_of_rd" }),
             fx.gainCredits("corp", 2),
           ),
-        );
+          oneInstruction: true,
+        });
         expect(validateEffectTree(def.onTurnBegin!)).toBeNull();
       });
 
@@ -581,7 +585,8 @@ describe("downfall", () => {
         )!;
         expect(jack.cost?.trashSelf).toBe(true);
         expect(jack.requireDuringRun).toBe(true);
-        expect(JSON.stringify(jack.effect)).toContain("end_the_run");
+        // "Jack out", the procedure, not "end the run" (CR 6.1.5).
+        expect(jack.effect).toEqual(fx.do({ kind: "jack_out" }));
         expect(validateEffectTree(jack.effect)).toBeNull();
 
         const tag = def.paidAbilities!.find(
@@ -617,7 +622,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.52.0 E-slice", () => {
@@ -742,7 +747,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.53.0 F-slice", () => {
@@ -812,7 +817,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.54.0 G-slice", () => {
@@ -863,7 +868,8 @@ describe("downfall", () => {
 
       it("Daily Quest pays runner on success and corp if no success last turn", () => {
         const def = getCardDef("daily-quest");
-        expect(def.rezOnlyDuringCorpTurn).toBe(true);
+        // "Rez only during your action phase" (CR 5.6.1b).
+        expect(def.rezOnlyDuringCorpActionPhase).toBe(true);
         expect(def.onSuccessfulRun).toEqual(
           fx.do({ kind: "gain_credits", side: "runner", amount: 2 }),
         );
@@ -995,7 +1001,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.55.0 H-slice", () => {
@@ -1173,7 +1179,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.56.0 I-slice", () => {
@@ -1338,7 +1344,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.57.0 J-slice", () => {
@@ -1571,7 +1577,7 @@ describe("downfall", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Downfall v1.58.0 K-slice", () => {

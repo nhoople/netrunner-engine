@@ -24,7 +24,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.01.0 kickoff", () => {
@@ -50,12 +50,14 @@ describe("elevation", () => {
         expect(def.onRez).toEqual(
           fx.do({ kind: "place_hosted_credits", amount: 8 }),
         );
-        expect(def.onTurnBegin).toEqual(
-          fx.seq(
+        // One sentence, one instruction (CR 9.11.3).
+        expect(def.onTurnBegin).toEqual({
+          ...fx.seq(
             fx.do({ kind: "take_hosted_credits", amount: 4 }),
             fx.draw("corp", 1),
           ),
-        );
+          oneInstruction: true,
+        });
 
         const state = createGame({ seed: 1 });
         const asset = instantiateCard(
@@ -94,7 +96,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.02.0 A-slice", () => {
@@ -172,7 +174,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.03.0 B-slice", () => {
@@ -279,7 +281,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.04.0 B-slice", () => {
@@ -341,7 +343,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.05.0 B-slice", () => {
@@ -402,7 +404,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.06.0 B-slice", () => {
@@ -446,7 +448,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.07.0 B-slice", () => {
@@ -460,8 +462,10 @@ describe("elevation", () => {
         expect(JSON.stringify(c.onDiscardPhaseEnd)).toContain(
           "remove_agenda_counters",
         );
+        // "Install 1 card from Archives": required once the counters are
+        // removed (paired cut B1).
         expect(JSON.stringify(c.onDiscardPhaseEnd)).toContain(
-          "may_install_from_archives_ignore_costs",
+          '{"kind":"install_corp_card","from":["archives"],"ignoreAllCosts":true,"required":true}',
         );
         expect(validateEffectTree(c.onDiscardPhaseEnd!)).toBeNull();
       });
@@ -537,7 +541,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.08.0 B-slice", () => {
@@ -584,7 +588,7 @@ describe("elevation", () => {
 
       it("Biawak optional forfeit rez discount + destroyer subs", () => {
         const c = getCardDef("biawak");
-        expect(c.rezCostCreditDiscountOnForfeitAgenda).toBe(10);
+        expect(c.rezForfeitAgendaPays).toBe(10);
         expect(c.subroutines?.length).toBe(3);
       });
 
@@ -612,7 +616,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.09.0 B-slice", () => {
@@ -676,7 +680,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.10.0 B-slice", () => {
@@ -727,7 +731,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.11.0 B-slice", () => {
@@ -817,7 +821,7 @@ describe("elevation", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.5");
+      assertCardsPinnedTag("v1.148.6");
     });
 
     describe("Elevation v1.12.0 final B-slice", () => {

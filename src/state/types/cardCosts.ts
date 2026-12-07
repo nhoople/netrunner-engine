@@ -335,11 +335,6 @@ export interface CardCostsAndRequirements {
   /** Rez requires forfeiting 1 scored agenda (Archer, Corporate Town). */
   rezAdditionalCostForfeitAgenda?: boolean;
   /**
-   * Optional: forfeit 1 scored agenda when rezzing to reduce rez cost by N¢
-   * (Biawak).
-   */
-  rezCostCreditDiscountOnForfeitAgenda?: number;
-  /**
    * As an additional rez cost, derez another rezzed ice with this subtype
    * (Bloop: harmonic).
    */

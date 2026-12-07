@@ -523,8 +523,8 @@ export interface RunState {
   mercuryBreachOffered?: boolean;
   /** Additional ice rez cost during this run (Tread Lightly). */
   iceRezCostIncrease?: number;
-  /** Running Interference: pay additional rez equal to printed rez cost. */
-  iceRezAdditionalCostEqualsPrintedRezCost?: boolean;
+  /** Running Interference: pay additional rez equal to the current rez cost (CR 1.16.2a). */
+  iceRezAdditionalCostEqualsRezCost?: boolean;
   /** Bribery: first approached unrezzed ice +X rez (X = bribery play cost). */
   briberyFirstIceAdditionalRezEqualsX?: boolean;
   /** Bribery: additional rez cost remaining for first unrezzed ice this run. */
@@ -584,6 +584,12 @@ export interface RunState {
   bannedProgramInstanceIds?: string[];
   /** Card id that started this run (event/ability); used for on-success effects. */
   runSourceId?: string;
+  /**
+   * Conduit: "If successful, access X additional cards when you breach
+   * R&D. X is equal to the number of hosted virus counters." X is read
+   * when the breach begins (CR 7.3.5b).
+   */
+  bonusAccessFromSourceVirus?: boolean;
   /** Effect to fire when this run succeeds (from run event / ability). */
   onSuccessfulRunEffect?: Effect;
   /**

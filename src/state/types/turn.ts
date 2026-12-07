@@ -291,8 +291,8 @@ export interface TurnBookkeeping {
    */
   successfulRunEndOncePendingIds: string[];
   /**
-   * Rezzed Corp card ids whose onSuccessfulRunEnd met since previous
-   * checkpoint (Dedicated Response Team); marked pending at the next 10.3.1a
+   * Rezzed Corp and installed Runner card ids whose onSuccessfulRunEnd met
+   * since previous checkpoint (Dedicated Response Team, Conduit); marked pending at the next 10.3.1a
    * (phase 3).
    */
   successfulRunEndPendingIds: string[];
@@ -664,6 +664,12 @@ export interface TurnBookkeeping {
   firstProgramInstallMetPending: boolean;
   /** First-program-install conditional already marked this turn. */
   firstProgramInstallUsedThisTurn: boolean;
+  /** Programs installed from the grip during the Runner's turn (Autoscripter). */
+  gripProgramsInstalledDuringRunnerTurn: number;
+  /** The first of those met since the previous checkpoint (phase 3). */
+  firstGripProgramInstallMetPending: boolean;
+  /** Its conditional already marked this turn. */
+  firstGripProgramInstallUsedThisTurn: boolean;
   /**
    * First virus program install this turn met since previous checkpoint
    * (Avgustina); marked pending at the next 10.3.1a (phase 3).
@@ -1283,7 +1289,8 @@ export interface TurnBookkeeping {
   brasiliaAbilityUsedIds: string[];
   /**
    * Lightning Laboratory: after spending an agenda counter on run begin,
-   * derez up to maxIce protecting serverId at runner.turnEnds.
+   * derez the source's `derezIceProtectingServerWhenTurnEnds` count of ice
+   * protecting serverId at runner.turnEnds (maxIce is the rez's "up to").
    */
   lightningPendingDerez: { serverId: ServerId; maxIce: number } | null;
   /**

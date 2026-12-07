@@ -41,6 +41,7 @@
 import { markNotRezzed } from "../rez/active.js";
 import { cloneState, log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
+import { facedownInstalledRunnerCard } from "../continuous/active.js";
 import { recordEvent } from "../events.js";
 import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { addBreakerStrengthBoostThisTurn } from "../continuous/lingeringEffects.js";
@@ -60,6 +61,7 @@ import {
 import {
   noteInstalledThisTurn,
   noteProgramOrHardwareInstalled,
+  noteFirstGripProgramInstall,
 } from "./programHardwareInstall.js";
 import {
   firstJobConnectionOrHardwareDiscount,
@@ -224,20 +226,21 @@ function installsOnlyOnIce(card: CardInstance): boolean {
   return Boolean(card.installOnIce);
 }
 
-/**
- * "Install only on a rezzed piece of ice" (CR 1.13.6c). Until the cards
- * carry `installOnIce: "rezzed"` (paired cut B), a card that installs only
- * on ice and gives its host every ice subtype is read as Egret's limit, as
- * the engine read it before.
- */
+/** "Install only on a rezzed piece of ice" (CR 1.13.6c). */
 function installsOnlyOnRezzedIce(card: CardInstance): boolean {
-  if (card.installOnIce === "rezzed") return true;
-  return Boolean(
-    card.installOnIce &&
-    (card.continuousSubtypeGrants ?? []).some(
-      (grant) => grant.kind === "host_grant_bcs",
-    ),
-  );
+  return card.installOnIce === "rezzed";
+}
+
+/**
+ * An installed icebreaker for "Install only on an icebreaker" (CR 1.13.6c).
+ * A facedown card has no subtypes (CR 8.1.4a).
+ */
+function hasInstalledIcebreaker(state: GameState): boolean {
+  return state.runner.installed.some((id) => {
+    if (facedownInstalledRunnerCard(state, id)) return false;
+    const c = state.cards[id];
+    return Boolean(c?.breaker || (c?.subtypes ?? []).includes("icebreaker"));
+  });
 }
 
 /** The host of a host destination, or null for the rig. */
@@ -667,6 +670,11 @@ function planInstall(
           `${card.title} can only be installed on a piece of ice.`,
           [CR.hostOnlyOnAnother],
         );
+      }
+      if (card.installOnIcebreaker && !hasInstalledIcebreaker(state)) {
+        return refuse(`${card.title} can only be installed on an icebreaker.`, [
+          CR.hostOnlyOnAnother,
+        ]);
       }
       break;
     case "host_ice": {
@@ -1209,6 +1217,17 @@ function afterInstalled(
   fireOnInstall(state, cardId);
   fireCookbookOnVirusInstall(state, cardId);
   noteVirusProgramInstalled(state, cardId);
+  // Autoscripter: "a program from your grip during your turn".
+  if (
+    card.type === "program" &&
+    (options.source ?? "grip") === "grip" &&
+    state.activeSide === "runner"
+  ) {
+    state.turn.gripProgramsInstalledDuringRunnerTurn += 1;
+    if (state.turn.gripProgramsInstalledDuringRunnerTurn === 1) {
+      noteFirstGripProgramInstall(state);
+    }
+  }
   noteProgramOrHardwareInstalled(state, cardId);
   recomputeRunnerLink(state);
   if (card.type === "program" && (card.subtypes ?? []).includes("icebreaker")) {

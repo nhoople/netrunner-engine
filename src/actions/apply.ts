@@ -879,7 +879,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       );
       if (
         bornDuringWindow &&
-        conditionalInterruptRequiresActiveAtOpen(action.abilityId)
+        conditionalInterruptRequiresActiveAtOpen(
+          next.cards[action.cardId]?.paidAbilities?.find(
+            (a) => a.id === action.abilityId,
+          ),
+        )
       ) {
         const title = next.cards[action.cardId]?.title ?? action.cardId;
         return fail(

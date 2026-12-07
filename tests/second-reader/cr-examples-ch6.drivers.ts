@@ -249,11 +249,11 @@ export const drivers: Record<string, Driver> = {
     const eli = b.ice("eli-1-0", "rd");
     const drafter = b.ice("drafter", "rd");
     const troll = b.ice("troll", "archives");
-    // Rook goes onto Enigma through the engine's own install.
+    // Rook is installed in the rig, then its click ability hosts it on
+    // Enigma: Caïssa programs install normally (paired cut B1).
     const [rook] = b.grip("rook");
-    let s = take(b.s, "basic_install", rook, (a) =>
-      JSON.stringify(a).includes(enigma),
-    );
+    let s = toAction(take(b.s, "basic_install", rook));
+    s = take(s, "use_paid_ability", rook);
     s = toAction(through(s, atAction, [enigma]));
     s.runner.clicks = 4;
     s = take(s, "use_paid_ability", rook);
