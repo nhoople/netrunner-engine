@@ -1170,11 +1170,9 @@ export function applySearchKinds(
         return { ok: true };
       }
       for (const id of picks) {
-        state.runner.deck = state.runner.deck.filter((x) => x !== id);
         const card = state.cards[id]!;
-        hostCard(state, card.id, sourceId, { installed: true });
-        card.faceup = true;
-        card.zone = `hosted:${sourceId}`;
+        // Hosted without being installed (CR 1.13.2a, 1.13.7b).
+        hostCard(state, card.id, sourceId, { faceup: true });
         log(
           state,
           `${source.title} hosts ${card.title} faceup (not installed).`,

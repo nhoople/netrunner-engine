@@ -306,8 +306,9 @@ export function moveForfeitedAgendaOutOfGame(
  * in two zones (CR 4.1.1c).
  *
  * Returns false and changes nothing when the card cannot leave: Blacklist,
- * "Cards cannot leave the Runner's heap for any reason" (CR 1.2.1). A caller
- * that would place the card stops there.
+ * "Cards cannot leave the Runner's heap for any reason" (CR 1.2.1), or a
+ * card removed from the game (CR 4.9.5). A caller that would place the card
+ * stops there.
  */
 export function removeCardFromCurrentZone(
   state: GameState,
@@ -318,6 +319,8 @@ export function removeCardFromCurrentZone(
     return false;
   }
   const card = state.cards[cardId];
+  // A card removed from the game cannot move out of that zone (CR 4.9.5).
+  if (card?.zone === "removed-from-game") return false;
   // A revealed card stays visible only until it moves (CR 1.21.6).
   if (card?.revealing) delete card.revealing;
   noteIceUninstalled(state, cardId);

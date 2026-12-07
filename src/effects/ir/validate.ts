@@ -991,11 +991,11 @@ export function validateEffectTree(
         ) {
           return `${path}.action.setAside: must be a non-negative number`;
         }
-        if (
-          action.initialAccess !== undefined &&
-          (typeof action.initialAccess !== "number" || action.initialAccess < 1)
-        ) {
-          return `${path}.action.initialAccess: must be a positive number`;
+        // The procedure accesses 1 card first, as Deep Dive's text says
+        // (CR 1.2.1). Any other value would be silently ignored, so it is
+        // refused until the card data drops the field.
+        if (action.initialAccess !== undefined && action.initialAccess !== 1) {
+          return `${path}.action.initialAccess: only 1 is supported (the procedure accesses 1 card first)`;
         }
       }
       if (action.kind === "score_self_as_agenda") {

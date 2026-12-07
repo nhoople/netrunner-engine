@@ -111,10 +111,12 @@ describe("CR examples, chapter 8", () => {
     setZone(s, "runner:installed", ["hb-1", "waste-1"]);
     eventsOf(s);
     s.runner.credits = 0;
+    // The example's Runner trashes their own installed card (CR 1.14.5a).
     s.pendingTrashPrevent = {
       cardId: "hb-1",
       pendingInterruptIds: ["hb-1"],
       trashExpected: true,
+      by: "runner",
     };
     const turned = triggerPendingTrashInterrupt(s, "hb-1");
     expect(turned.ok).toBe(true);
@@ -124,7 +126,7 @@ describe("CR examples, chapter 8", () => {
     expect(s.runner.credits).toBe(1);
     // It is still a trash, recorded as one, with no move to the heap.
     expect(eventsOf(s)).toEqual([
-      { kind: "trash_card", card: "hb-1", by: null, cause: null },
+      { kind: "trash_card", card: "hb-1", by: "runner", cause: null },
     ]);
   });
 
@@ -145,7 +147,7 @@ describe("CR examples, chapter 8", () => {
     s.cards["sac-1"] = sac;
     s.cards["d99-1"] = district;
     setZone(s, "runner:installed", ["prog-1", "sac-1", "d99-1"]);
-    expect(maybeOpenTrashPrevent(s, "prog-1")).toBe(true);
+    expect(maybeOpenTrashPrevent(s, "prog-1", null, null)).toBe(true);
     const prevented = must(s, {
       type: "use_paid_ability",
       cardId: "sac-1",
@@ -156,7 +158,7 @@ describe("CR examples, chapter 8", () => {
     expect(prevented.cards["d99-1"]?.powerCounters ?? 0).toBe(0);
     expect(prevented.turn.firstProgramOrHardwareTrashUsedThisTurn).toBeFalsy();
     expect(prevented.pendingChoice).toBeNull();
-    trashCard(prevented, "prog-1");
+    trashCard(prevented, "prog-1", { by: null });
     expect(prevented.turn.firstProgramOrHardwareTrashMetPending).toBe(true);
     expect(prevented.pendingChoice).toBeNull();
     occurCheckpoint(

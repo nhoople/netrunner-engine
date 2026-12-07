@@ -10,7 +10,7 @@ import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { revealCards } from "../../state/visibility/reveal.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { trashCard, whoTrashes } from "../../state/hostingAndTrash/trash.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import {
   uninstallCard,
@@ -727,7 +727,7 @@ export function applySearchAndShuffleKinds(
       const taken = action.cardIds.filter((id) => copies.includes(id));
       for (const id of taken) {
         state.runner.deck = state.runner.deck.filter((x) => x !== id);
-        trashCard(state, id);
+        trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
       }
       for (let i = state.runner.deck.length - 1; i > 0; i--) {
         const j = Math.floor(random(state) * (i + 1));

@@ -1803,7 +1803,7 @@ describe("CR examples, chapter 9", () => {
     ]);
     expect(s.runner.tags).toBe(0);
 
-    trashCard(s, "jb-1");
+    trashCard(s, "jb-1", { by: null });
     expect(s.runner.installed).not.toContain("jb-1");
     expect(s.cards["jb-1"]?.zone).toBe("runner:heap");
 
@@ -2654,7 +2654,7 @@ describe("CR examples, chapter 9", () => {
     s.cards["sc-1"] = construct;
     s.runner.installed.push("hb-1", "sc-1");
 
-    trashCard(s, "hb-1");
+    trashCard(s, "hb-1", { by: null });
     expect(s.pendingTrashPrevent?.pendingInterruptIds).toEqual(["hb-1"]);
     expect(s.cards["hb-1"]?.zone).toBe("runner:installed");
     const offered = legalActions(s);
@@ -3317,7 +3317,7 @@ describe("CR examples, chapter 9", () => {
     s.run = null;
     expect(breakerStrength(s, "puf-1")).toBe(4);
 
-    trashCard(s, "geb-1");
+    trashCard(s, "geb-1", { by: null });
     expect(breakerStrength(s, "puf-1")).toBe(4);
     expect(s.log.join("\n")).toContain(
       CR.replacementStaticMustRemainActive.number,

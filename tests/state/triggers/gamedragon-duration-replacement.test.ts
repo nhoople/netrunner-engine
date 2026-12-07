@@ -109,7 +109,7 @@ describe("Gamedragon Pro duration replacement (CR 9.9.9a)", () => {
       ).ok,
     ).toBe(true);
 
-    trashCard(s, "gdp-1");
+    trashCard(s, "gdp-1", { by: null });
     // Strength read syncs host-duration replacements (CR 9.9.9a).
     // Corroder 2 + encounter pump 2 (host +1 gone with Gamedragon).
     expect(breakerStrength(s, "corr-1")).toBe(4);
@@ -154,7 +154,7 @@ describe("Gamedragon Pro duration replacement (CR 9.9.9a)", () => {
     const mid = breakerStrength(s, "corr-1"); // 2 base + 1 host + 2 pump
     expect(mid).toBe(5);
 
-    trashCard(s, "gdp-1");
+    trashCard(s, "gdp-1", { by: null });
     // Host bonus gone; pump held until checkpoint (CR 9.9.9a.ex1).
     expect(breakerStrength(s, "corr-1")).toBe(4);
     expect(s.log.join("\n")).toContain(

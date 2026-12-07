@@ -113,6 +113,15 @@ describe("card data model", () => {
     expect(err).toMatch(/unknown primitive/);
   });
 
+  it("refuses a Deep Dive initial access other than 1, which the procedure would ignore (CR 1.2.1)", () => {
+    const action = (initialAccess: number) => ({
+      op: "do" as const,
+      action: { kind: "resolve_deep_dive", setAside: 8, initialAccess },
+    });
+    expect(validateEffectTree(action(1))).toBeNull();
+    expect(validateEffectTree(action(2))).toMatch(/only 1 is supported/);
+  });
+
   it("fail-closed on unknown effect op", () => {
     const err = validateEffectTree({ op: "explode", effects: [] });
     expect(err).toMatch(/unknown op/);

@@ -45,8 +45,15 @@ function noteAndCheckpointStored(
   }
 }
 
-function trashToHeap(state: GameState, cardId: string): void {
-  trashCard(state, cardId);
+/**
+ * A card trashed by damage: the player responsible for the damage trashes
+ * it (CR 10.4.2a), the controller of the damage's source.
+ */
+function trashToHeap(state: GameState, cardId: string, sourceId: string): void {
+  trashCard(state, cardId, {
+    by: controllerOf(state, sourceId),
+    cause: "damage",
+  });
 }
 
 /** Titanium Ribs-class: Runner chooses which grip cards damage trashes. */
@@ -448,7 +455,8 @@ export function resolveDamage(
       state.runner.deck.length > 0
     ) {
       const top = state.runner.deck.shift()!;
-      trashToHeap(state, top);
+      // The identity's own ability trashes it, not the damage (CR 1.14.5).
+      trashCard(state, top, { by: "corp" });
       log(
         state,
         `Jinteki: Potential Unleashed — trash top of stack (${state.cards[top]?.title ?? top}).`,
@@ -689,7 +697,7 @@ function sufferPickedDamage(
   beginGripOrStackTrashBatch(state);
   state.turn.gripTrashDamageType = type;
   for (const id of picks) {
-    trashToHeap(state, id);
+    trashToHeap(state, id, sourceId);
   }
   endGripOrStackTrashBatch(state);
   state.turn.gripTrashDamageType = undefined;

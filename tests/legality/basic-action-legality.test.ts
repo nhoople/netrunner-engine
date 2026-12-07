@@ -58,6 +58,9 @@ describe("basic action legality", () => {
     expect(state.timingKey).toBe("corp.takeAction");
     state.corp.clicks = 3;
     state.corp.credits = 5;
+    // corp-fill-3 waits in Archives for the operation check below: a card
+    // setZone removes from the game cannot come back (CR 4.9.5).
+    moveCard(state, "corp-fill-3", "corp:archives");
     setZone(state, "corp:rd", ["corp-fill-2"]);
 
     expect(ofType(state, "basic_gain_credit")).toHaveLength(1);
@@ -66,7 +69,9 @@ describe("basic action legality", () => {
     state.corp.clicks = 3;
 
     expect(ofType(state, "basic_draw")).toHaveLength(1);
-    setZone(state, "corp:rd", []);
+    // R&D empties into Archives: a card setZone removes from the game
+    // cannot come back (CR 4.9.5).
+    moveCard(state, "corp-fill-2", "corp:archives");
     expect(ofType(state, "basic_draw")).toHaveLength(0);
     setZone(state, "corp:rd", ["corp-fill-2"]);
 

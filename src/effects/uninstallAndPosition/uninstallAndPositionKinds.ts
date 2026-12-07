@@ -605,7 +605,7 @@ export function applyUninstallAndPositionKinds(
         log(state, `Slipstream — no passed ice context.`);
         return { ok: true };
       }
-      trashCard(state, sourceId);
+      trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       const passedId = state.run.lastPassedRezzedIceId;
       let passedPos = -1;
       let passedServer: import("../../state/types/servers.js").ServerId | null =

@@ -21,7 +21,8 @@
  * - `cause: "checkpoint"` is a trash no player carries out (CR 10.3.1d–g):
  *   no prevention (CR 1.13.13: it cannot be prevented), no "a player
  *   trashes" condition, but the card's own "when trashed" ability is noted
- *   for the next checkpoint (CR 9.6.13c, 10.3.1a).
+ *   for the next checkpoint, active in the discard pile until it resolves
+ *   (CR 9.1.8g, 10.3.1a).
  *
  * `by` is the player who carries out the trash: the controller of the
  * ability, unless its text names the other player (CR 1.14.5). Conditions
@@ -77,11 +78,13 @@ export type TrashCause =
 
 export interface TrashOptions {
   /**
-   * The player who carries out the trash (CR 1.14.5). `null` or omitted: no
-   * player is recorded, so no "the Runner trashes" condition is met. A
-   * checkpoint trash names one only when its rule does (CR 3.9.3c).
+   * The player who carries out the trash (CR 1.14.5): the controller of the
+   * ability (`controllerOf`), unless its text names the other player
+   * (CR 1.14.5a). Every caller says it. `null`: no player carries it out, so
+   * no "the Runner trashes" condition is met, as for a checkpoint trash
+   * whose rule names no one (CR 10.3.1d, 3.9.3c).
    */
-  by?: TrashBy | null;
+  by: TrashBy | null;
   cause?: TrashCause;
   /**
    * A Corp card's face in Archives when the procedure sets it, not the
@@ -118,11 +121,46 @@ export function controllerOf(
   return state.cards[sourceId]?.side ?? null;
 }
 
+/**
+ * Who carries out a trash that the ability of `sourceId` makes of `cardId`
+ * (CR 1.14.5): the ability's controller, unless its text names the other
+ * player (CR 1.14.5a). A Corp card whose text says "the Runner trashes" one
+ * of the Runner's cards (Burke Bugs, It's a Trap!, Lab Dog, Kala Ghoda Real
+ * TV, Mlinzi) names the Runner, so "the first time you trash" abilities
+ * count it (Reaver). The text is read from the source's subroutines and
+ * ability labels until the card data names the player on the kind.
+ */
+export function whoTrashes(
+  state: GameState,
+  sourceId: string,
+  cardId: string,
+): TrashBy | null {
+  const controller = controllerOf(state, sourceId);
+  if (controller !== "corp" || state.cards[cardId]?.side !== "runner") {
+    return controller;
+  }
+  return namesRunnerAsTrasher(state.cards[sourceId]) ? "runner" : "corp";
+}
+
+// "The Runner trashes" (Burke Bugs) and "The Runner must trash"
+// (Bloodletter) name the Runner as the player who trashes.
+const RUNNER_TRASHES = /\bthe runner (?:trashes|must trash)\b/i;
+
+function namesRunnerAsTrasher(source: CardInstance | undefined): boolean {
+  if (!source) return false;
+  return (
+    (source.subroutines ?? []).some((sub) =>
+      RUNNER_TRASHES.test(sub.text ?? ""),
+    ) ||
+    (source.abilities ?? []).some((ab) => RUNNER_TRASHES.test(ab.label ?? ""))
+  );
+}
+
 /** Trash `cardId` (CR 1.19.1). See the module comment. */
 export function trashCard(
   state: GameState,
   cardId: string,
-  options: TrashOptions = {},
+  options: TrashOptions,
 ): void {
   const card = state.cards[cardId];
   if (!card) return;
@@ -154,6 +192,31 @@ export function trashCard(
       options.cause ?? null,
     );
   }
+}
+
+/**
+ * Trash `ids` as one set: cards trashed together by one instruction are
+ * trashed simultaneously (CR 9.12.2a), so Skorpios Defense Systems sees the
+ * Runner cards among them as one set and Buffer Drive one batch (CR 9.1.8b,
+ * 10.4.3). Each card still goes through `trashCard` with `options`. Returns
+ * the ids that left their zone.
+ */
+export function trashCardsTogether(
+  state: GameState,
+  ids: readonly string[],
+  options: TrashOptions,
+): string[] {
+  const trashed: string[] = [];
+  beginGripOrStackTrashBatch(state);
+  for (const id of ids) {
+    const card = state.cards[id];
+    if (!card) continue;
+    const before = card.zone;
+    trashCard(state, id, options);
+    if (card.zone !== before) trashed.push(id);
+  }
+  endGripOrStackTrashBatch(state);
+  return trashed;
 }
 
 /**
@@ -232,7 +295,9 @@ function trashRunnerCard(
   const fromZone = card.zone;
   const wasInstalled =
     fromZone === "runner:installed" || state.runner.installed.includes(cardId);
-  if (!noInterrupt && maybeOpenTrashPrevent(state, cardId, by)) return;
+  if (!noInterrupt && maybeOpenTrashPrevent(state, cardId, by, cause)) {
+    return;
+  }
   recordTrash(state, cardId, by, cause);
   if (wasInstalled) noteRunnerInstalledCardTrashing(state, card, by);
   // Leave the zone while still hosted, so ice hosted on a card ends
@@ -484,7 +549,7 @@ export function resolveMarilynTrash(state: GameState, optionId: string): void {
  * met, unless the rule names one: the Runner trashes programs over the
  * memory limit (CR 3.9.3c, 1.14.5a). It cannot be prevented (CR 1.13.13). The card's own "when this
  * card is trashed" ability is noted here and marked pending at 10.3.1a of
- * the next checkpoint (CR 10.3.1a, 9.6.13c).
+ * the next checkpoint (CR 10.3.1a, 9.1.8g).
  */
 function trashByCheckpoint(
   state: GameState,

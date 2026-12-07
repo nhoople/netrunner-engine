@@ -151,14 +151,14 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       const destination = state.turn.installCostXDestination ?? {
         kind: "installed",
       };
+      const from = state.turn.installCostXFrom ?? {};
       state.turn.installCostXDestination = undefined;
+      state.turn.installCostXFrom = undefined;
       const installed = installRunnerCard(
         state,
         pending.sourceId,
         destination,
-        {
-          installCostX: x,
-        },
+        { ...from, installCostX: x },
       );
       if (!installed.ok) return installed;
       if (installed.state.pendingChoice) return installed;
@@ -169,8 +169,12 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       return installed;
     }
     if (optionId.startsWith("decl:bazaar:")) {
-      const cardId = optionId.slice("decl:bazaar:".length);
-      return installRunner(state, cardId, { kind: "installed" });
+      const [cardId, hostId] = optionId.slice("decl:bazaar:".length).split(":");
+      return installRunner(
+        state,
+        cardId!,
+        hostId ? { kind: "host_card", hostId } : { kind: "installed" },
+      );
     }
     if (optionId.startsWith("decl:deep:")) {
       const installedId = optionId.split(":")[3];

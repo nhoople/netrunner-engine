@@ -210,7 +210,7 @@ describe("Fall Guy prevents another installed resource's trash (CR 1.2.1, 9.9.3a
     const s = corpTurn(fresh());
     installRunner(s, "fall-guy", "fg-1");
     installRunner(s, "liberated-account", "la-1");
-    expect(maybeOpenTrashPrevent(s, "la-1", "corp")).toBe(true);
+    expect(maybeOpenTrashPrevent(s, "la-1", "corp", null)).toBe(true);
     expect(offered(s, "fg-1")).toBe(true);
     const r = applyAction(s, use("fg-1", "fall-guy-prevent"));
     expect(r.ok).toBe(true);
@@ -231,9 +231,9 @@ describe("Fall Guy prevents another installed resource's trash (CR 1.2.1, 9.9.3a
     installRunner(s, "corroder", "co-1");
     // Its own trash: no other interrupt applies to a resource here, so the
     // window does not open at all.
-    expect(maybeOpenTrashPrevent(s, "fg-1", "corp")).toBe(false);
+    expect(maybeOpenTrashPrevent(s, "fg-1", "corp", null)).toBe(false);
     // A program's trash opens the window for Sacrificial Construct only.
-    expect(maybeOpenTrashPrevent(s, "co-1", "corp")).toBe(true);
+    expect(maybeOpenTrashPrevent(s, "co-1", "corp", null)).toBe(true);
     expect(offered(s, "sc-1")).toBe(true);
     expect(offered(s, "fg-1")).toBe(false);
     expect(applyAction(s, use("fg-1", "fall-guy-prevent")).ok).toBe(false);

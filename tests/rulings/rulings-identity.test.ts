@@ -26,7 +26,7 @@ import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { currentMark } from "../../src/state/keywordsAndCredits/keywords.js";
 import { fireScoreOrStealSideEffects } from "../../src/actions/score.js";
 import { expectStateDelta, snapshot } from "../effects/kind-coverage.js";
-import { installCorpOnHost } from "../helpers/setup.js";
+import { installCorpOnHost, putCard, setZone } from "../helpers/setup.js";
 import {
   atCorpAction,
   atRunnerAction,
@@ -1290,6 +1290,34 @@ describe("Tāo Salonga: Telepresence Magician", () => {
     expect(partners.some((id) => id.includes("bran-1"))).toBe(true);
     expect(partners.some((id) => id.includes("iw-1"))).toBe(false);
     expect(partners.some((id) => id.includes("rav-1"))).toBe(false);
+  });
+});
+
+describe("Tāo Salonga: Telepresence Magician (onto Awakening Center)", () => {
+  // Decided 2026-12-07: ice swapped onto Awakening Center is in no run
+  // position, so the encounter with it ends and the run goes on to the
+  // Movement Phase from the same position (CR 6.2.7c).
+  it("swapping the ice being encountered onto Awakening Center ends the encounter, and the run goes on from the same position (CR 6.2.7c)", () => {
+    let s = runnerTurn(fresh());
+    setIdentity(s, "runner", "tao-salonga-telepresence-magician");
+    setZone(s, "server:hq:ice", []);
+    setZone(s, "server:rd:ice", []);
+    installRoot(s, "awakening-center", "ac-1");
+    installCorpOnHost(s, "ansel-1-0", "ac-1", { id: "ansel-1" });
+    installIce(s, "bran-1-0", "bran-1", "hq");
+    s = must(s, { type: "basic_run", serverId: "hq" });
+    s = drive(s, (x) => x.run?.encounter?.iceId === "bran-1");
+    const position = s.run!.position;
+    putCard(s, "hostile-takeover", "runner:score", { id: "ht-1" });
+    fireScoreOrStealSideEffects(s, "ht-1", "steal");
+    s = passIdle(s);
+    s = pick(s, "tenma:bran-1");
+    s = pick(s, "tenma:ansel-1");
+    expect(s.servers.hq.ice).toEqual(["ansel-1"]);
+    expect(s.cards["bran-1"]!.hostId).toBe("ac-1");
+    expect(s.run?.attackedServerId).toBe("hq");
+    expect(s.run?.position).toBe(position);
+    expect(s.run?.encounter?.iceUninstalled ?? true).toBe(true);
   });
 });
 

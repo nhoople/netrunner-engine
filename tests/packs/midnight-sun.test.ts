@@ -2336,7 +2336,7 @@ describe("midnight-sun", () => {
         for (const id of ["d1", "d2", "d3"]) {
           s.cards[id] = instantiateCard("sure-gamble", id, "runner:stack");
         }
-        trashCard(s, "sk-1");
+        trashCard(s, "sk-1", { by: null });
         expect(s.runner.discardPile).toContain("sk-1");
         expect(s.pendingChoice).not.toBeNull();
         expect(s.pendingChoice!.chooser).toBe("runner");

@@ -242,11 +242,6 @@ export const AREA_RULES: readonly {
   why: string;
 }[] = [
   {
-    shape: /^(?:HOST_NOT_IN_PLAY|OFF_BOARD_HOSTED) /,
-    area: "cut B",
-    why: "hosting; area 1 is done, so its leftovers ride with cut B",
-  },
-  {
     shape: /^CRASH checkInvariants at run\./,
     area: "cut B",
     why: "the invariant checker crashes reading the run's server; area 14 is done, so its leftovers ride with cut B",

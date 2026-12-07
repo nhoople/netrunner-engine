@@ -34,7 +34,11 @@ import {
 } from "../state/turnAndActions/firstClickMust.js";
 import { basicDrawBonus } from "../state/cardFlags/staticFlags.js";
 import { onTagsRemoved } from "../state/cardFlags/cardDeclarations.js";
-import { withCostCheckpoint } from "../legality/checkpoints.js";
+import {
+  checkpointAfterInstruction,
+  withCostCheckpoint,
+} from "../legality/checkpoints.js";
+import { hostedCardsAwaitCheckpoint } from "../legality/checkpointRules.js";
 import {
   breakInterruptPriorityHolder,
   nestPriorityAfterAbility,
@@ -471,6 +475,23 @@ export function applyAction(state: GameState, action: Action): StepResult {
     // Begin the next access, if one is waiting.
   }
   if (!result.state.done) autoWalk(result.state);
+  // A host left play and its hosted cards are still there: a checkpoint
+  // occurs before a player receives priority (CR 10.3.3), and it trashes
+  // them (CR 1.13.13, 10.3.1g). Not while a choice, trace, psi game or
+  // trash-prevent window is still open inside the resolving instruction:
+  // the checkpoint after it finishes does that (CR 10.3.5).
+  const st = result.state;
+  if (
+    !st.done &&
+    !st.pendingChoice &&
+    !st.trace &&
+    !st.psi &&
+    !st.pendingTrashPrevent &&
+    hostedCardsAwaitCheckpoint(st)
+  ) {
+    checkpointAfterInstruction(result.state, "priority");
+    autoWalk(result.state);
+  }
   // Cards that changed zones are new objects, named afresh in each seat's
   // view, and a card a viewer cannot track gets a new ref each action
   // (CR 1.12.1, 10.2.2a).
@@ -859,8 +880,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           CR.interruptMandatoryBeforePass,
         ]);
       }
-      acceptPendingInstalledTrash(next, (s, id, by) =>
-        trashCard(s, id, { by }),
+      acceptPendingInstalledTrash(next, (s, id, by, cause) =>
+        trashCard(s, id, { by, cause: cause ?? undefined }),
       );
       afterWindow(next);
       return ok(next);
@@ -1541,7 +1562,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         bad = spendClick(next);
       });
       if (bad) return bad;
-      trashCard(next, action.cardId);
+      trashCard(next, action.cardId, { by: "corp" });
       log(
         next,
         `Corp trashes ${target.title} with the basic action (CR ${CR.corpBasicTrashResource.number}).`,
@@ -1762,8 +1783,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (!next.pendingTrashPrevent) {
         return fail("No pending installed trash.", [CR.trashing]);
       }
-      acceptPendingInstalledTrash(next, (s, id, by) =>
-        trashCard(s, id, { by }),
+      acceptPendingInstalledTrash(next, (s, id, by, cause) =>
+        trashCard(s, id, { by, cause: cause ?? undefined }),
       );
       return ok(next);
     case "trigger_pending_trash_interrupt":

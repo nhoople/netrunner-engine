@@ -84,7 +84,7 @@ export function pendingTrashAmong(
   }
   const id = candidates[0]!;
   const title = state.cards[id].title;
-  trashCard(state, id, chooser ? { by: chooser } : {});
+  trashCard(state, id, { by: chooser ?? null });
   log(state, `Trash installed ${title} (CR ${CR.trashing.number}).`);
   return { ok: true };
 }

@@ -160,7 +160,7 @@ function trashByCheckpoint(
   cite: RuleCite,
   why = "",
 ): void {
-  trashCard(state, id, { cause: "checkpoint", cite, why });
+  trashCard(state, id, { by: null, cause: "checkpoint", cite, why });
 }
 
 /**
@@ -514,6 +514,15 @@ function discardPileCounters(card: CardInstance): number {
     (card.hostedCredits ?? 0) +
     (card.recurringCredits ?? 0)
   );
+}
+
+/**
+ * Whether a card is still hosted on a host that left play, which the next
+ * checkpoint trashes (CR 1.13.13, 10.3.1g). The engine runs that
+ * checkpoint before any player receives priority (CR 10.3.3).
+ */
+export function hostedCardsAwaitCheckpoint(state: GameState): boolean {
+  return hostedOnUninstalledCard(state).length > 0;
 }
 
 function hostedOnUninstalledCard(state: GameState): string[] {

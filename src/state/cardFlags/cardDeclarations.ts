@@ -29,7 +29,10 @@ import { fx } from "../../effects/ir/fx.js";
 import { startTrace } from "../turnAndActions/trace.js";
 import { memoryLimit, usedMemory } from "../turnAndActions/turn.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
-import { runnerInstallRefusal } from "../install/installRunner.js";
+import {
+  runnerInstallDestinations,
+  runnerInstallRefusal,
+} from "../install/installRunner.js";
 import { hiddenGripCard } from "../access/gripInsteadOfBreach.js";
 import {
   dropHqHandCandidates,
@@ -793,30 +796,44 @@ export function onProgramOrHardwareInstalled(
         !abilitiesSuppressed(state, id) &&
         state.cards[id]?.onInstallHardwareFromGripMayInstallAnotherCopy,
     );
+    // A copy that installs onto an icebreaker names that host as its
+    // destination (CR 8.5.16b): one option per host it can go on.
     const copy = state.runner.hand.find(
-      (hid) =>
-        state.cards[hid]?.defId === installed.defId &&
-        !runnerInstallRefusal(state, hid, { kind: "installed" }),
+      (hid) => state.cards[hid]?.defId === installed.defId,
     );
+    const hosts = copy
+      ? installed.installOnIcebreaker
+        ? runnerInstallDestinations(state, state.cards[copy]!).flatMap((d) =>
+            d.kind === "host_card" && !runnerInstallRefusal(state, copy, d)
+              ? [d.hostId]
+              : [],
+          )
+        : runnerInstallRefusal(state, copy, { kind: "installed" })
+          ? []
+          : [null]
+      : [];
     // Asked whenever the grip holds a card the Corp or a spectator cannot
     // see, copy or not, so the question does not tell them the grip holds
     // one (CR 10.2.2a, 10.2.2b). A grip they can see is asked only when a
     // copy can be installed.
     const hidden = hiddenGripCard(state) !== undefined;
-    if (bazaar && (copy || hidden)) {
+    if (bazaar && (hosts.length > 0 || hidden)) {
       offer(
         state,
         bazaar,
         "runner",
         [
-          ...(copy
-            ? [
-                {
+          ...hosts.map((hostId) =>
+            hostId === null
+              ? {
                   id: `decl:bazaar:${copy}`,
                   label: `Install another ${installed.title}`,
+                }
+              : {
+                  id: `decl:bazaar:${copy}:${hostId}`,
+                  label: `Install another ${installed.title} on ${state.cards[hostId]!.title}`,
                 },
-              ]
-            : []),
+          ),
           { id: "decl:decline", label: "Decline" },
         ],
         hidden

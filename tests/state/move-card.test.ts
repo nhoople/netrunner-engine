@@ -36,6 +36,7 @@ import {
   type UninstallDestination,
 } from "../../src/state/uninstallAndPosition/uninstall.js";
 import type { GameState } from "../../src/state/types/game.js";
+import { putCard } from "../helpers/setup.js";
 import type { RunState } from "../../src/state/types/run.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import {
@@ -221,6 +222,12 @@ describe("moveCard: a card's zone and the list it sits in always agree (CR 4.1.1
       expect(listsHolding(s, id)).toEqual([zone]);
       expect(zoneProblems(s, id)).toEqual([]);
 
+      // A card removed from the game never leaves that zone (CR 4.9.5).
+      if (zone === "removed-from-game") {
+        expect(moveCard(s, id, home)).toBe(false);
+        expect(listsHolding(s, id)).toEqual([zone]);
+        return;
+      }
       expect(moveCard(s, id, home)).toBe(true);
       expect(s.cards[id]!.zone).toBe(home);
       expect(listsHolding(s, id)).toEqual([home]);
@@ -281,17 +288,15 @@ describe("moveCard: a card's zone and the list it sits in always agree (CR 4.1.1
     expect(zoneProblems(s, "runnerCard")).toEqual([]);
   });
 
-  it("a card leaving the removed-from-game list or the outside-game pile is not left listed there (CR 4.1.1c)", () => {
+  it("a card leaving the outside-game pile is not left listed there; a card removed from the game does not leave (CR 4.1.1c, 4.9.5)", () => {
     const s = board();
     moveCard(s, "corpCard", "removed-from-game");
     moveCard(s, "runnerCard", "runner:outside-game-identities");
-    removeCardFromCurrentZone(s, "corpCard");
+    expect(removeCardFromCurrentZone(s, "corpCard")).toBe(false);
     removeCardFromCurrentZone(s, "runnerCard");
-    expect(listsHolding(s, "corpCard")).toEqual([]);
+    expect(listsHolding(s, "corpCard")).toEqual(["removed-from-game"]);
     expect(listsHolding(s, "runnerCard")).toEqual([]);
-    moveCard(s, "corpCard", "corp:hq");
     moveCard(s, "runnerCard", "runner:grip");
-    expect(listsHolding(s, "corpCard")).toEqual(["corp:hq"]);
     expect(listsHolding(s, "runnerCard")).toEqual(["runner:grip"]);
   });
 
@@ -413,7 +418,8 @@ describe("the area 1 and 2 helpers move cards only through moveCard (CR 4.1.1c, 
     expect(listsHolding(s, "virus")).toEqual(["runner:heap"]);
     // Nor can it be hosted out of the heap.
     moveCard(s, "runnerCard", "runner:installed");
-    hostCard(s, "virus", "runnerCard");
+    // `hostCard` says it hosted nothing (CR 1.2.1, 1.13.1).
+    expect(hostCard(s, "virus", "runnerCard")).toBe(false);
     expect(s.cards.virus!.zone).toBe("runner:heap");
     expect(s.cards.virus!.hostId).toBeUndefined();
     expect(s.cards.runnerCard!.hostedCardIds ?? []).toEqual([]);
@@ -456,5 +462,35 @@ describe("the area 1 and 2 helpers move cards only through moveCard (CR 4.1.1c, 
     removeIcePositions(s, "remote-1", [1]);
     expect(s.servers["remote-1"].ice).toEqual(["iceCard"]);
     expect(zoneProblems(s, "iceCard")).toEqual([]);
+  });
+});
+
+describe("moves through any path (CR 1.12, 1.13.12, 4.9.5)", () => {
+  it("a hosted card moved to another zone by any path is no longer hosted (CR 1.13.12)", () => {
+    const s = board();
+    moveCard(s, "runnerCard", "runner:installed");
+    putCard(s, "datasucker", "runner:grip", { id: "virus" });
+    expect(hostCard(s, "virus", "runnerCard")).toBe(true);
+    expect(s.cards.virus!.zone).toBe("hosted:runnerCard");
+    moveCard(s, "virus", "runner:grip");
+    expect(s.cards.virus!.hostId).toBeUndefined();
+    expect(s.cards.runnerCard!.hostedCardIds ?? []).toEqual([]);
+    expect(zoneProblems(s, "virus")).toEqual([]);
+  });
+
+  it("a card removed from the game cannot leave that zone (CR 4.9.5)", () => {
+    const s = board();
+    expect(removeCardFromGame(s, "runnerCard")).toBe(true);
+    expect(moveCard(s, "runnerCard", "runner:grip")).toBe(false);
+    expect(removeCardFromCurrentZone(s, "runnerCard")).toBe(false);
+    expect(listsHolding(s, "runnerCard")).toEqual(["removed-from-game"]);
+  });
+
+  it("effects on a card end when any path moves it: Test Run's return no longer applies (CR 1.12.1, 1.12.2)", () => {
+    const s = board();
+    moveCard(s, "runnerCard", "runner:installed");
+    s.cards.runnerCard!.bounceToStackAtTurnEnd = true;
+    moveCard(s, "runnerCard", "runner:grip");
+    expect(s.cards.runnerCard!.bounceToStackAtTurnEnd).toBeUndefined();
   });
 });

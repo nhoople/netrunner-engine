@@ -64,6 +64,16 @@ export function trackableBy(card: CardInstance, viewer: Viewer): boolean {
   if (card.zone === "corp:archives" && !card.faceup) return viewer === "corp";
   if (card.zone === "corp:hq") return viewer === "corp";
   if (card.zone === "runner:grip") return viewer === "runner";
+  // Cards hosted facedown without being installed are an unordered group
+  // on their host that their controller may arrange (CR 1.13.7d), so no
+  // other seat can tell one from another (Bookmark, Glenn Station).
+  if (
+    card.zone.startsWith("hosted:") &&
+    !card.installedOnHost &&
+    !card.faceup
+  ) {
+    return viewer === card.side;
+  }
   return true;
 }
 

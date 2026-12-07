@@ -28,7 +28,7 @@ import {
   rezOptionLabel,
 } from "../../state/rez/rez.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
 import {
   deferContinuationAfter,
   effectResolutionBlocked,
@@ -1344,7 +1344,7 @@ export function applyRezKinds(
         ...(state.turn.dagCannotRezCardIds ?? []),
         rezzedId,
       ];
-      trashCard(state, sourceId);
+      trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       return { ok: true };
     }
 

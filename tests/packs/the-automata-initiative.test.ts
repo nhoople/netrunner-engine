@@ -1253,8 +1253,10 @@ describe("the-automata-initiative", () => {
         );
         expect(s.corp.hand.length).toBe(1);
 
-        setZone(s, "corp:hq", []);
+        // Back to R&D first: a card setZone removes from the game cannot
+        // come back (CR 4.9.5).
         setZone(s, "corp:rd", ["rd-a", "rd-b"]);
+        setZone(s, "corp:hq", []);
         mustEval(
           evalEffect(
             { state: s, sourceId: "fed-1" },

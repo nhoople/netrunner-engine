@@ -24,10 +24,10 @@ import {
   preventInstruction,
 } from "../../state/damageAndPrevention/prevent.js";
 import {
-  beginGripOrStackTrashBatch,
-  endGripOrStackTrashBatch,
-} from "../../state/hostingAndTrash/trashHooks.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
+  controllerOf,
+  trashCard,
+  trashCardsTogether,
+} from "../../state/hostingAndTrash/trash.js";
 import { autoResolveTrace } from "../../state/turnAndActions/trace.js";
 import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
@@ -358,23 +358,16 @@ export function applyDamageAndPreventionKinds(
       // Trash all installed hardware, non-virtual resources, all grip; lose
       // credits; remove tags. The cards are trashed as one set (CR 9.12.2a),
       // so Skorpios sees them together (CR 10.4.3).
-      beginGripOrStackTrashBatch(state);
-      for (const id of [...state.runner.installed]) {
+      const toTrash = state.runner.installed.filter((id) => {
         const c = state.cards[id];
-        if (!c) continue;
-        if (c.type === "hardware") {
-          trashCard(state, id);
-        } else if (
-          c.type === "resource" &&
-          !(c.subtypes ?? []).includes("virtual")
-        ) {
-          trashCard(state, id);
-        }
-      }
-      for (const id of [...state.runner.hand]) {
-        trashCard(state, id);
-      }
-      endGripOrStackTrashBatch(state);
+        return (
+          c?.type === "hardware" ||
+          (c?.type === "resource" && !(c.subtypes ?? []).includes("virtual"))
+        );
+      });
+      trashCardsTogether(state, [...toTrash, ...state.runner.hand], {
+        by: controllerOf(state, sourceId),
+      });
       emptyRunnerCreditPool(state);
       if (state.runner.tags > 0) {
         const removed = state.runner.tags;
@@ -472,7 +465,7 @@ export function applyDamageAndPreventionKinds(
       for (let i = 0; i < prevent; i++) {
         const top = state.runner.deck.shift();
         if (!top) break;
-        trashCard(state, top);
+        trashCard(state, top, { by: controllerOf(state, sourceId) });
       }
       log(
         state,
@@ -548,7 +541,7 @@ export function applyDamageAndPreventionKinds(
         for (const id of [...state.runner.installed]) {
           const res = state.cards[id];
           if (!res?.trashSelfWhenRunnerTagged) continue;
-          trashCard(state, id);
+          trashCard(state, id, { by: "runner" });
           log(state, `${res.title} — trashed (Runner is tagged).`);
         }
       }

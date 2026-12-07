@@ -389,12 +389,12 @@ describe("Sacrificial Construct", () => {
     const resource = runnerTurn(fresh());
     installRunner(resource, "sacrificial-construct", "sc-1");
     installRunner(resource, "aesops-pawnshop", "ap-1");
-    expect(maybeOpenTrashPrevent(resource, "ap-1", "corp")).toBe(false);
+    expect(maybeOpenTrashPrevent(resource, "ap-1", "corp", null)).toBe(false);
 
     const program = runnerTurn(fresh());
     installRunner(program, "sacrificial-construct", "sc-1");
     installRunner(program, "corroder", "cor-1");
-    expect(maybeOpenTrashPrevent(program, "cor-1", "corp")).toBe(true);
+    expect(maybeOpenTrashPrevent(program, "cor-1", "corp", null)).toBe(true);
     expect(
       legalActions(program).some(
         (a) => a.type === "use_paid_ability" && a.cardId === "sc-1",

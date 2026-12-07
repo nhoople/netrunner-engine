@@ -417,7 +417,7 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
             const hosted = s.cards[hid];
             if (!hosted || hosted.type !== "program") continue;
             unhostCard(s, hosted.id);
-            trashCard(s, hid);
+            trashCard(s, hid, { by: "runner" });
             log(s, `${host.title} — trash hosted ${hosted.title} at turn end.`);
           }
         }

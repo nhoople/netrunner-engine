@@ -590,14 +590,8 @@ export function releaseSetAsideHostedCards(state: GameState): void {
     if (card.zone !== "runner:set-aside" && card.zone !== "corp:set-aside") {
       continue;
     }
-    state.runner.setAside = (state.runner.setAside ?? []).filter(
-      (x) => x !== id,
-    );
-    if (state.corp.corpSetAside) {
-      state.corp.corpSetAside = state.corp.corpSetAside.filter((x) => x !== id);
-    }
-    card.zone = `hosted:${pending.sourceId}`;
-    hostCard(state, card.id, pending.sourceId, { installed: true });
+    // Back on its host from the set-aside zone (CR 9.5.5).
+    hostCard(state, card.id, pending.sourceId);
     restored += 1;
   }
   if (restored === 0) return;

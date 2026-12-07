@@ -27,9 +27,6 @@
     }
   ],
   "counts": {
-    "src/actions/access.ts": {
-      "zone": 1
-    },
     "src/actions/breakSubroutine.ts": {
       "deck": 1
     },
@@ -76,19 +73,18 @@
       "zone": 1
     },
     "src/effects/hostingAndTrash/hostKinds.ts": {
-      "deck": 3,
-      "hand": 4,
-      "zone": 7
+      "deck": 1,
+      "hand": 1,
+      "zone": 1
     },
     "src/effects/hostingAndTrash/hostedCardKinds.ts": {
-      "deck": 2,
-      "hand": 4,
-      "zone": 10
+      "hand": 2,
+      "zone": 2
     },
     "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts": {
       "deck": 2,
       "discardPile": 2,
-      "hand": 2,
+      "hand": 1,
       "removedFromGame": 6,
       "zone": 3
     },
@@ -148,9 +144,9 @@
       "zone": 17
     },
     "src/effects/searchAndDeck/searchKinds.ts": {
-      "deck": 12,
+      "deck": 11,
       "hand": 9,
-      "zone": 11
+      "zone": 10
     },
     "src/effects/searchAndDeck/shuffleKinds.ts": {
       "deck": 12,
@@ -218,9 +214,6 @@
     },
     "src/state/damageAndPrevention/damage.ts": {
       "deck": 1
-    },
-    "src/state/keywordsAndCredits/costs.ts": {
-      "zone": 1
     },
     "src/state/keywordsAndCredits/keywords.ts": {
       "deck": 1

@@ -279,6 +279,14 @@
           ]
         },
         {
+          "site": "src/state/hostingAndTrash/trash.ts#namesRunnerAsTrasher",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#icebreakerHostMayBeAi",
+          "kinds": []
+        },
+        {
           "site": "src/state/turnAndActions/break.ts#printedTest",
           "kinds": []
         },
@@ -2107,7 +2115,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/install/installRunner.ts#hasInstalledIcebreaker",
+          "site": "src/state/install/installRunner.ts#icebreakerHosts",
           "kinds": []
         },
         {
@@ -4928,10 +4936,6 @@
         {
           "site": "src/state/hostingAndTrash/trashHooks.ts#noteRunnerTrashedOwnInstalledCard",
           "kinds": []
-        },
-        {
-          "site": "src/state/hostingAndTrash/trashPrevent.ts#triggerPendingTrashInterrupt",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -7206,7 +7210,15 @@
       ],
       "readers": [
         {
+          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/installRunner.ts#planInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/install/installRunner.ts#runnerInstallDestinations",
           "kinds": []
         }
       ],
@@ -17456,11 +17468,11 @@
       ],
       "readers": [
         {
-          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet",
+          "site": "src/effects/hostingAndTrash/corpTrash.ts#activeRonaldFives",
           "kinds": []
         },
         {
-          "site": "src/effects/hostingAndTrash/corpTrash.ts#fireRonaldFiveOnRunnerTrash",
+          "site": "src/effects/hostingAndTrash/corpTrash.ts#noteRonaldFiveForTrash",
           "kinds": []
         }
       ],
@@ -18112,6 +18124,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/hostingAndTrash/trash.ts#whoTrashes",
+          "kinds": []
+        },
+        {
           "site": "src/state/hostingAndTrash/trashHooks.ts#purgeVirusCounters",
           "kinds": []
         },
@@ -18233,6 +18249,10 @@
         },
         {
           "site": "src/state/visibility/reveal.ts#revealCards",
+          "kinds": []
+        },
+        {
+          "site": "src/state/visibility/seatRefs.ts#trackableBy",
           "kinds": []
         },
         {
@@ -19476,6 +19496,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/hostingAndTrash/trash.ts#namesRunnerAsTrasher",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/costs.ts#abilityCost",
           "kinds": []
         },
@@ -20009,7 +20033,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/install/installRunner.ts#hasInstalledIcebreaker",
+          "site": "src/state/install/installRunner.ts#icebreakerHosts",
           "kinds": []
         },
         {
@@ -20676,10 +20700,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/hostingAndTrash/corpTrash.ts#fireRonaldFiveOnRunnerTrash",
-          "kinds": []
-        },
-        {
           "site": "src/effects/hostingAndTrash/corpTrash.ts#markStaticHostTrashConditions",
           "kinds": []
         },
@@ -20701,6 +20721,10 @@
         },
         {
           "site": "src/effects/hostingAndTrash/corpTrash.ts#maybeFireYakovCredits",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/hostingAndTrash/corpTrash.ts#noteRonaldFiveOnRunnerTrash",
           "kinds": []
         },
         {
@@ -24011,7 +24035,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#noteRunnerCardTrashedToHeap",
+          "site": "src/state/hostingAndTrash/trashHooks.ts#noteRunnerCardTrashed",
           "kinds": []
         },
         {

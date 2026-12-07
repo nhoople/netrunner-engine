@@ -13,7 +13,10 @@ export type StoredConditionalPendingMark = {
   controller: Side;
   mandatory: boolean;
   logLine: string;
-  /** Trash / delayed abilities that outlive the source (CR 9.6.13c). */
+  /**
+   * Trash abilities met by their own move (CR 9.1.8g) and delayed abilities
+   * (CR 9.6.13c), which outlive the source.
+   */
   independentOfSource?: boolean;
 };
 
@@ -41,7 +44,10 @@ export function noteStoredConditional(
 }
 
 export type NoteStoredConditionalOptions = {
-  /** Trash / delayed abilities that outlive the source (CR 9.6.13c). */
+  /**
+   * Trash abilities met by their own move (CR 9.1.8g) and delayed abilities
+   * (CR 9.6.13c), which outlive the source.
+   */
   independentOfSource?: boolean;
 };
 

@@ -198,7 +198,7 @@ export function finishRunReturnToAction(state: GameState): void {
       state.playedRunEventId = null;
       const card = state.cards[eventId];
       if (card && card.zone === "runner:play-area" && !card.lingerAsCurrent) {
-        trashCard(state, eventId);
+        trashCard(state, eventId, { by: null, cause: "rule" });
         log(state, `${card.title} trashed (CR ${CR.trashPlayedCard.number}).`);
       }
       log(state, `Play effect complete (CR ${CR.playComplete.number}).`);

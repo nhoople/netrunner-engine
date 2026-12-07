@@ -355,8 +355,13 @@ function runRuleOfSwap(
   if (!run) return null;
   const encountered = run.encounter?.iceId;
   if (encountered && ids.includes(encountered)) {
-    return encountered === outOfPlay
-      ? `The encountered ice is uninstalled, so the encounter ends (CR ${CR.encounteredIceLeaves.number}).`
+    // Onto a host (Awakening Center), the ice is in no run position: the
+    // encounter ends as for ice that left its position (decided 2026-12-07).
+    const ontoHost = ids.some(
+      (id) => id !== encountered && state.cards[id]?.hostId,
+    );
+    return encountered === outOfPlay || ontoHost
+      ? `The encountered ice leaves its position, so the encounter ends (CR ${CR.encounteredIceLeaves.number}).`
       : `The Runner stays with the encountered ice (CR ${CR.encounteredIceMoves.number}).`;
   }
   const atPosition = iceAtRunnerPosition(state);

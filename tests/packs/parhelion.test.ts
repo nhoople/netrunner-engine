@@ -1068,7 +1068,9 @@ describe("parhelion", () => {
         s.cards["heap-a"] = a;
         moveCard(s, "heap-a", "runner:heap");
         s.cards["heap-b"] = b;
-        moveCard(s, "heap-b", "runner:heap");
+        // heap-b waits in the grip: a card setZone removes from the game
+        // cannot come back (CR 4.9.5).
+        moveCard(s, "heap-b", "runner:grip");
         setZone(s, "runner:heap", ["heap-a"]);
         const r1 = evalEffect(
           { state: s, sourceId: "runner-id" },
@@ -3715,7 +3717,7 @@ describe("parhelion", () => {
         n.unsupported = [];
         s.cards["nan-1"] = n;
         setZone(s, "runner:installed", ["nan-1"]);
-        trashCard(s, "nan-1");
+        trashCard(s, "nan-1", { by: null });
         expect(s.runner.installed).not.toContain("nan-1");
         expect(s.runner.discardPile).not.toContain("nan-1");
         expect(s.removedFromGame).toContain("nan-1");

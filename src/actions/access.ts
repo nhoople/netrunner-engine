@@ -8,7 +8,6 @@ import { markNotRezzed } from "../state/rez/active.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { evalEffect } from "../effects/eval.js";
-import { removeCardFromCurrentZone } from "../state/turnAndActions/scoring.js";
 import { stealAdditionalCreditsFromActiveLockdowns } from "../state/continuous/lockdowns.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
@@ -52,11 +51,8 @@ export function hostCorpCardFaceupOn(
 ): void {
   const host = state.cards[hostId]!;
   const card = state.cards[cardId]!;
-  removeCardFromCurrentZone(state, cardId);
-  // Also strip from Archives / access tracking zones already covered.
-  hostCard(state, card.id, hostId, { installed: true });
-  card.zone = `hosted:${hostId}`;
-  card.faceup = true;
+  // Hosted without being installed, faceup (CR 1.13.2a, 1.13.7b).
+  if (!hostCard(state, card.id, hostId, { faceup: true })) return;
   markNotRezzed(card);
   log(state, `${host.title} hosts ${card.title} faceup (not installed).`);
 }
