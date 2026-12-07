@@ -3701,15 +3701,17 @@
     },
     "diviner": {
       "cycle": "system-gateway",
-      "result": "wrong",
+      "result": "fixed",
       "abilities": [
         "Do 1 net damage; end the run if the trashed card's printed play or install cost is odd"
       ],
-      "note": "The end-the-run check uses grip_count_odd. Paired cut A: a cond on the printed play or install cost of the card the damage trashed (X counts as 0; nothing trashed ends nothing).",
+      "note": "Area 9: the end-the-run check reads the printed play or install cost of the card the damage trashed (damage_trashed_card_cost_odd; X counts as 0; nothing trashed ends nothing).",
       "cr": [
         "10.4.2a",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1188",
+      "test": "Diviner: it checks the cost of the card the net damage trashed from the grip, not HQ (ruling 3; CR 1.2.1)"
     },
     "diwan": {
       "cycle": "mumbad",
@@ -4611,11 +4613,17 @@
     },
     "fall-guy": {
       "cycle": "spin",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Interrupt [trash]: prevent a player from trashing another installed resource"
       ],
-      "note": "Area 9: the trash interrupt window opens for any installed program, hardware or resource and nothing checks the target, so Fall Guy can prevent the trash of a program, hardware or itself; LLDS Energy Regulator and Sacrificial Construct share the missing target filter. [trash]: gain 2 matches."
+      "note": "Area 9: the engine offers it only for another installed resource being trashed. [trash]: gain 2 matches.",
+      "cr": [
+        "1.2.1",
+        "9.9.3"
+      ],
+      "fixedIn": "engine#1188",
+      "test": "Fall Guy cannot prevent its own trash, nor a program's"
     },
     "false-echo": {
       "cycle": "spin",
@@ -7957,15 +7965,17 @@
     },
     "marilyn-campaign": {
       "cycle": "terminal-directive",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "[interrupt] → When this asset would be trashed, you may shuffle it into R&D instead of adding it to Archives."
       ],
-      "note": "Area 1 (moved). The optional 'shuffle into R&D instead' is an interrupt inside the trash procedure, which cannot ask the Corp yet.",
+      "note": "Area 9: the trash pauses for the Corp's choice to shuffle it into R&D or let it reach Archives; either way it is trashed.",
       "cr": [
-        "9.2.9f",
+        "9.6.9c",
         "1.2.1"
-      ]
+      ],
+      "fixedIn": "engine#1188",
+      "test": "Marilyn Campaign's trash waits for the Corp's choice: it may shuffle itself into R&D instead (CR 9.6.9c, 1.2.1)"
     },
     "marjanah": {
       "cycle": "system-gateway",
@@ -12159,16 +12169,17 @@
     },
     "skorpios-defense-systems-persuasive-power": {
       "cycle": "terminal-directive",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "[interrupt] → Whenever 1 or more Runner cards would be trashed (from any location), set those cards aside instead of adding them to the heap. You can look at those cards. You may remove 1 of them from the game."
       ],
-      "note": "Area 9 (moved). Several Runner cards trashed together are offered one at a time (second reader 9.1.8b.ex1#b, area 9); the set-aside and heap move need the trash and damage procedures.",
+      "note": "Area 9: the Runner cards trashed together are set aside and the Corp chooses once for the set.",
       "cr": [
-        "9.2.9a",
-        "9.9.4b",
-        "1.14.5"
-      ]
+        "9.1.8b",
+        "10.4.3"
+      ],
+      "fixedIn": "engine#1188",
+      "test": "offers 1 choice naming every card the damage trashes, and a card it removes never reaches the heap"
     },
     "skulljack": {
       "cycle": "sansan",
