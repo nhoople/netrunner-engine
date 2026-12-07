@@ -8,18 +8,18 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 1122,
-    "neverRun": 135,
+    "neverFiredNoTest": 1121,
+    "neverRun": 139,
     "byArea": {
       "area 1": {
         "neverFired": 286,
         "noTest": 138,
-        "neverRun": 15
+        "neverRun": 16
       },
       "area 2": {
         "neverFired": 18,
         "noTest": 8,
-        "neverRun": 1
+        "neverRun": 2
       },
       "area 3": {
         "neverFired": 16,
@@ -58,7 +58,7 @@
       },
       "area 11": {
         "neverFired": 504,
-        "noTest": 265,
+        "noTest": 264,
         "neverRun": 20
       },
       "area 12": {
@@ -74,7 +74,7 @@
       "area 14": {
         "neverFired": 190,
         "noTest": 136,
-        "neverRun": 4
+        "neverRun": 6
       },
       "area 15": {
         "neverFired": 436,
@@ -347,7 +347,7 @@
     "tests/timing/choice-timing.test.ts > conditional abilities resolve on their turn step > follows a choice opened when the turn, run, encounter, or success step resolves": 232,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > resolves the next unbroken subroutine on its encounter step": 299,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > uses an interrupt-only ability while that interrupt is open": 30,
-    "tests/timing/choice-timing.test.ts > later turn steps > resolves turn end, approach, pass, breach, run end, and access": 95,
+    "tests/timing/choice-timing.test.ts > later turn steps > resolves turn end, approach, pass, breach, and access": 74,
     "tests/timing/choice-timing.test.ts > later turn steps > scores an agenda from its server and steals an accessed agenda": 109,
     "tests/timing/choice-timing.test.ts > paid-ability choices stay on the step that allowed them > refuses a paid ability with no window open, and keeps a choice on that step": 321
   },
@@ -382,7 +382,7 @@
     "alice-merchant-clan-agitator#2": 2,
     "allele-repression#1": 1,
     "always-be-running#2": 1,
-    "always-have-a-backup-plan#1": 2,
+    "always-have-a-backup-plan#1": 3,
     "amani-senai#1": 2,
     "amanuensis#3": 2,
     "an-offer-you-cant-refuse#0": 1,
@@ -402,7 +402,9 @@
     "ansel-1-0#2": 10,
     "anthill-excavation-contract#0": 2,
     "anthill-excavation-contract#2": 3,
-    "anvil#0": 4,
+    "anvil#0": 5,
+    "anvil#1": 1,
+    "anvil#2": 1,
     "apex-invasive-predator#2": 6,
     "apocalypse#1": 14,
     "archangel#2": 11,
@@ -420,7 +422,7 @@
     "artificial-cryptocrash#0": 2,
     "artist-colony#0": 5,
     "asa-group-security-through-vigilance#0": 1,
-    "ash-2x3zb9cy#1": 5,
+    "ash-2x3zb9cy#1": 6,
     "ashen-epilogue#0": 3,
     "asmund-pudlat#1": 2,
     "asmund-pudlat#2": 2,
@@ -447,6 +449,7 @@
     "bacterial-programming#1": 3,
     "bad-times#1": 4,
     "bahia-bands#1": 2,
+    "baker#0": 1,
     "baklan-bochkin#1": 1,
     "ballista#0": 5,
     "bamboo-dome#1": 1,
@@ -486,7 +489,7 @@
     "bookmark#1": 2,
     "bookmark#2": 2,
     "boom#2": 3,
-    "boomerang#2": 5,
+    "boomerang#2": 6,
     "border-control#0": 4,
     "border-control#1": 5,
     "border-control#2": 4,
@@ -564,7 +567,7 @@
     "clone-suffrage-movement#0": 1,
     "clyde-van-rite#1": 1,
     "coalescence#1": 1,
-    "code-replicator#0": 1,
+    "code-replicator#0": 3,
     "code-siphon#1": 1,
     "cold-read#1": 2,
     "cold-site-server#2": 1,
@@ -586,6 +589,7 @@
     "counter-surveillance#0": 5,
     "creative-commission#0": 4,
     "crowdfunding#3": 3,
+    "crypsis#2": 1,
     "crypt#1": 3,
     "cultivate#0": 3,
     "curupira#1": 1,
@@ -632,7 +636,7 @@
     "disposable-hq#1": 2,
     "distract-the-masses#1": 1,
     "district-99#1": 5,
-    "diversion-of-funds#2": 2,
+    "diversion-of-funds#2": 3,
     "divert-power#0": 6,
     "divested-trust#0": 1,
     "divide-and-conquer#1": 4,
@@ -645,7 +649,7 @@
     "doomscroll#0": 1,
     "doomscroll#1": 1,
     "doomscroll#2": 1,
-    "doppelganger#2": 4,
+    "doppelganger#2": 5,
     "dorm-computer#1": 2,
     "dr-lovegood#1": 3,
     "drafter#0": 4,
@@ -657,8 +661,8 @@
     "dummy-box#0": 2,
     "early-bird#1": 1,
     "early-premiere#0": 1,
-    "earth-station-sea-headquarters#3": 1,
-    "earth-station-sea-headquarters#5": 1,
+    "earth-station-sea-headquarters#3": 2,
+    "earth-station-sea-headquarters#5": 2,
     "easy-mark#0": 1,
     "eavesdrop#0": 1,
     "eden-shard#2": 1,
@@ -686,8 +690,8 @@
     "enforcer-1-0#4": 1,
     "enforcing-loyalty#1": 1,
     "enhanced-vision#1": 2,
-    "enigma#0": 1,
-    "enigma#1": 3,
+    "enigma#0": 2,
+    "enigma#1": 5,
     "envelopment#3": 8,
     "environmental-testing#0": 4,
     "equivocation#1": 1,
@@ -725,6 +729,7 @@
     "faust#2": 2,
     "fawkes#1": 1,
     "fear-the-masses#2": 1,
+    "federal-fundraising#0": 1,
     "feedback-filter#0": 5,
     "fencer-fueno#1": 2,
     "fencer-fueno#2": 2,
@@ -740,7 +745,7 @@
     "flare#0": 4,
     "flashbang#0": 1,
     "flip-switch#0": 2,
-    "flip-switch#1": 1,
+    "flip-switch#1": 2,
     "flower-sermon#1": 1,
     "flyswatter#0": 2,
     "flyswatter#1": 2,
@@ -776,7 +781,7 @@
     "greasing-the-palm#0": 2,
     "greenmail#1": 1,
     "grubber#0": 1,
-    "guard#1": 2,
+    "guard#1": 3,
     "guinea-pig#0": 2,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 1,
@@ -835,7 +840,7 @@
     "hyperbaric#1": 2,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 44,
+    "ice-wall#2": 46,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 3,
@@ -899,7 +904,7 @@
     "komainu#0": 2,
     "kompromat#1": 1,
     "kongamato#0": 2,
-    "konjin#1": 5,
+    "konjin#1": 6,
     "kuwinda-k4h1u3#1": 1,
     "lab-dog#0": 1,
     "labor-rights#1": 2,
@@ -1009,7 +1014,7 @@
     "meteor-mining#0": 2,
     "methuselah#3": 1,
     "midnight-3-arcology#0": 4,
-    "midori#2": 4,
+    "midori#2": 5,
     "mind-game#0": 4,
     "minds-eye#3": 2,
     "mindscaping#0": 2,
@@ -1222,7 +1227,7 @@
     "restore#0": 5,
     "restoring-face#0": 1,
     "retribution#0": 1,
-    "retrieval-run#1": 3,
+    "retrieval-run#1": 4,
     "reuse#0": 1,
     "reverse-infection#0": 2,
     "reversed-accounts#1": 3,
@@ -1231,7 +1236,7 @@
     "revolver#3": 4,
     "rex-campaign#3": 1,
     "rezeki#0": 1,
-    "rigged-results#0": 1,
+    "rigged-results#0": 2,
     "rigging-up#0": 16,
     "ritual#0": 3,
     "rng-key#1": 3,
@@ -1310,7 +1315,7 @@
     "singularity#2": 12,
     "sisyphus-protocol#0": 2,
     "slash-and-burn-agriculture#0": 2,
-    "slipstream#0": 3,
+    "slipstream#0": 4,
     "smartware-distributor#0": 2,
     "smartware-distributor#1": 3,
     "snare#1": 7,
@@ -1415,8 +1420,8 @@
     "timely-public-release#1": 1,
     "tinkering#0": 8,
     "titan-transnational-investing-in-your-future#0": 1,
-    "tithe#0": 14,
-    "tithe#1": 15,
+    "tithe#0": 16,
+    "tithe#1": 17,
     "tl-dr#0": 3,
     "tocsin#0": 1,
     "tollbooth#0": 16,
@@ -1488,6 +1493,7 @@
     "vrcation#0": 4,
     "vulture-fund#0": 1,
     "waiver#0": 1,
+    "wake-implant-v2a-jrj#1": 1,
     "wake-implant-v2a-jrj#2": 1,
     "wake-up-call#3": 1,
     "wall-of-static#0": 4,
@@ -1507,6 +1513,7 @@
     "will-o-the-wisp#0": 4,
     "windfall#0": 1,
     "window#0": 1,
+    "window-of-opportunity#0": 1,
     "woman-in-the-red-dress#1": 1,
     "world-tree#1": 3,
     "worlds-plaza#3": 6,
@@ -1558,7 +1565,6 @@
     "aimor#0": 3,
     "airbladex-jsrf-ed#3": 3,
     "airbladex-jsrf-ed#4": 2,
-    "aircheck#1": 1,
     "akhet#3": 3,
     "akhet#4": 2,
     "akiko-nisei-head-case#1": 1,
@@ -1571,7 +1577,6 @@
     "all-nighter#0": 5,
     "allele-repression#1": 5,
     "always-be-running#2": 2,
-    "always-have-a-backup-plan#1": 1,
     "amanuensis#2": 1,
     "amanuensis#3": 1,
     "amelia-earhart#2": 1,
@@ -1682,7 +1687,7 @@
     "bellona#1": 1,
     "best-defense#0": 2,
     "beta-build#0": 3,
-    "beta-build#2": 2,
+    "beta-build#2": 1,
     "beth-kilrain-chang#1": 1,
     "biased-reporting#0": 2,
     "biawak#1": 3,
@@ -1740,7 +1745,6 @@
     "bran-1-0#0": 3,
     "bran-1-0#1": 3,
     "bran-1-0#2": 3,
-    "bravado#1": 1,
     "breached-dome#1": 1,
     "breaking-news#0": 1,
     "bring-them-home#2": 2,
@@ -1808,7 +1812,6 @@
     "charlatan#0": 5,
     "charlotte-cacador#2": 2,
     "charlotte-cacador#3": 5,
-    "charm-offensive#1": 1,
     "chatterjee-university#1": 5,
     "chatterjee-university#2": 5,
     "checkpoint#1": 3,
@@ -1848,15 +1851,12 @@
     "cobra#0": 3,
     "cobra#1": 3,
     "cohort-guidance-program#0": 1,
-    "cold-read#1": 1,
     "cold-site-server#0": 5,
     "cold-site-server#2": 1,
     "colossus#2": 3,
     "colossus#3": 2,
     "commercial-bankers-group#0": 1,
     "commercialization#0": 2,
-    "compile#1": 1,
-    "compile#2": 1,
     "complete-image#3": 2,
     "concerto#0": 2,
     "conduit#0": 1,
@@ -1924,7 +1924,6 @@
     "daily-quest#2": 2,
     "daruma#0": 1,
     "darwin#2": 1,
-    "data-breach#1": 1,
     "data-dealer#0": 2,
     "data-folding#0": 1,
     "data-hound#0": 3,
@@ -1974,9 +1973,7 @@
     "dewi-subrotoputri-pedagogical-dhalang#2": 1,
     "diesel#0": 2,
     "digital-rights-management#1": 2,
-    "direct-access#2": 1,
     "director-haas-pet-project#2": 1,
-    "dirty-laundry#1": 1,
     "disposable-hq#1": 1,
     "disrupter#0": 3,
     "distract-the-masses#1": 2,
@@ -2309,7 +2306,6 @@
     "high-profile-target#1": 2,
     "high-risk-investment#0": 1,
     "high-risk-investment#1": 2,
-    "high-stakes-job#1": 1,
     "hijacked-router#2": 1,
     "himitsu-bako#0": 5,
     "himitsu-bako#1": 3,
@@ -2460,7 +2456,6 @@
     "knowledge-seeker#2": 2,
     "knowledge-seeker#3": 1,
     "komainu#0": 1,
-    "kompromat#1": 1,
     "kongamato#0": 5,
     "konjin#1": 1,
     "kraken#1": 2,
@@ -2485,7 +2480,6 @@
     "launch-campaign#0": 2,
     "launch-campaign#1": 1,
     "lawyer-up#1": 2,
-    "leave-no-trace#1": 1,
     "leech#0": 5,
     "leech#1": 2,
     "lemuria-codecracker#0": 2,
@@ -2564,7 +2558,6 @@
     "macrophage#1": 2,
     "macrophage#2": 2,
     "macrophage#3": 2,
-    "mad-dash#1": 1,
     "madani#1": 5,
     "madani#2": 5,
     "magdalene-keino-chemutai-cryptarchitect#1": 1,
@@ -2583,7 +2576,6 @@
     "mammon#3": 2,
     "mammon#4": 5,
     "mandatory-seed-replacement#0": 1,
-    "marathon#1": 1,
     "marcus-batty#1": 2,
     "marilyn-campaign#0": 2,
     "marilyn-campaign#1": 1,
@@ -2663,7 +2655,6 @@
     "mlinzi#0": 3,
     "mlinzi#1": 3,
     "mlinzi#2": 3,
-    "mobius#1": 1,
     "modded#0": 2,
     "monolith#3": 3,
     "moon-pool#0": 5,
@@ -2935,7 +2926,6 @@
     "quicksand#1": 1,
     "quicksand#2": 3,
     "rainbow#0": 3,
-    "raindrops-cut-stone#1": 1,
     "ramujan-reliant-550-bmi#1": 3,
     "rashida-jaheem#1": 1,
     "ravana-1-0#0": 3,
@@ -3011,7 +3001,6 @@
     "rover-algorithm#0": 2,
     "rsvp#0": 3,
     "rubicon-switch#1": 5,
-    "run-amok#1": 1,
     "running-hot#0": 2,
     "ryo-phoenix-ono-out-of-the-ashes#1": 1,
     "ryon-knight#1": 2,
@@ -3176,7 +3165,6 @@
     "stavka#2": 3,
     "steelskin-scarring#0": 2,
     "stim-dealer#0": 1,
-    "stimhack#1": 1,
     "sting#0": 1,
     "sting#1": 1,
     "stock-buy-back#1": 2,
@@ -3222,7 +3210,6 @@
     "sync-bre#0": 3,
     "sync-bre#1": 2,
     "sync-everything-everywhere#1": 5,
-    "take-a-dive#2": 1,
     "takobi#2": 5,
     "tallie-perrault#2": 5,
     "tapestry#0": 3,
@@ -3324,7 +3311,6 @@
     "tributary#2": 3,
     "tributary#3": 3,
     "trick-of-light#0": 2,
-    "trick-shot#2": 1,
     "trickster-taka#1": 2,
     "trickster-taka#2": 2,
     "trickster-taka#4": 2,
@@ -3917,7 +3903,7 @@
         "name": "When that run ends, if it was successful, you may run a remote server.",
         "area": "area 14",
         "tests": 1,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "akhet": [
@@ -4050,8 +4036,8 @@
         "class": "conditional",
         "name": "When that run ends, if it was unsuccessful, you may run the attacked server again, ignoring any additional costs to run. During the second run, whenever you encounter the last piece of ice you encountered during the first run, bypass it.",
         "area": "area 14",
-        "tests": 2,
-        "sweeps": 1
+        "tests": 3,
+        "sweeps": 0
       }
     ],
     "amani-senai": [
@@ -4580,7 +4566,7 @@
         "class": "conditional",
         "name": "Whenever there is a successful run on this server, Trace[4]. If successful, the Runner cannot access any cards other than Ash 2X3ZB9CY for the remainder of this run.",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -5623,7 +5609,7 @@
         "class": "paid",
         "name": "boomerang-break",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -5770,7 +5756,7 @@
         "class": "conditional",
         "area": "area 15",
         "tests": 1,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "breached-dome": [
@@ -6510,7 +6496,7 @@
         "name": "When that run ends, you may trash 1 rezzed copy of a card you accessed in Archives during that run.",
         "area": "area 1",
         "tests": 0,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "chastushka": [
@@ -6916,7 +6902,7 @@
         "class": "conditional",
         "name": "Whenever the Runner passes a rezzed piece of ice protecting this server, you may trash this upgrade. If you do, the Runner must approach that ice again. They may jack out.",
         "area": "area 15",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -6947,7 +6933,7 @@
         "name": "When that run ends, trash 1 installed program you used during that run. Trashing a program this way cannot be prevented.",
         "area": "area 1",
         "tests": 2,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "cold-site-server": [
@@ -7010,7 +6996,7 @@
         "name": "The first time you encounter a piece of ice during this run, you may search your stack or heap for a program and install it, ignoring all costs.",
         "area": "area 6",
         "tests": 6,
-        "sweeps": 1
+        "sweeps": 0
       },
       {
         "ability": "compile#2",
@@ -7018,7 +7004,7 @@
         "name": "When the run ends, add that program to the bottom of your stack if it is still installed.",
         "area": "area 14",
         "tests": 3,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "complete-image": [
@@ -7388,7 +7374,7 @@
         "class": "paid",
         "name": "crypsis-pump",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -7657,7 +7643,7 @@
         "name": "If successful, when that run ends, you may run R&D again.",
         "area": "area 14",
         "tests": 0,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "data-dealer": [
@@ -8119,7 +8105,7 @@
         "class": "conditional",
         "area": "area 13",
         "tests": 2,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "director-haas": [
@@ -8147,7 +8133,7 @@
         "class": "conditional",
         "area": "area 15",
         "tests": 3,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "disposable-hq": [
@@ -8221,7 +8207,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching HQ, you may force the Corp to lose up to 5[credit], then you gain 1[credit] for each credit lost.",
         "area": "area 8",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -8362,7 +8348,7 @@
         "class": "conditional",
         "name": "Once per turn → When a successful run ends, you may run any server.",
         "area": "area 14",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 0
       }
     ],
@@ -9089,7 +9075,7 @@
         "class": "subroutine",
         "name": "enigma-click",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -9097,7 +9083,7 @@
         "class": "subroutine",
         "name": "enigma-etr",
         "area": "area 14",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -11487,7 +11473,7 @@
         "class": "conditional",
         "area": "area 15",
         "tests": 1,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "hijacked-router": [
@@ -11999,7 +11985,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 44,
+        "tests": 46,
         "sweeps": 3
       }
     ],
@@ -13070,7 +13056,7 @@
         "name": "When that run ends, if it was successful, give the Corp 1 bad publicity unless they derez 1 piece of ice protecting the attacked server.",
         "area": "area 7",
         "tests": 1,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "kongamato": [
@@ -13088,7 +13074,7 @@
         "ability": "konjin#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -13342,7 +13328,7 @@
         "name": "When the run ends, derez all ice that was rezzed during this run.",
         "area": "area 7",
         "tests": 3,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "leech": [
@@ -14113,7 +14099,7 @@
         "name": "When that run ends, if you stole an agenda during that run, add this event to your score area as an agenda worth 1 agenda point. Otherwise, suffer 1 meat damage.",
         "area": "area 14",
         "tests": 1,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "madani": [
@@ -14311,7 +14297,7 @@
         "name": "When the run ends, gain [click] and add Marathon to your grip instead of trashing it if the run was successful.",
         "area": "area 11",
         "tests": 2,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "marcus-batty": [
@@ -14874,7 +14860,7 @@
         "class": "conditional",
         "name": "Whenever the Runner approaches a piece of ice protecting this server, you may swap that ice with 1 piece of ice from HQ. (The new ice is installed unrezzed.) If you do, the Runner may jack out. Use this ability only once per run.",
         "area": "area 3",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 1
       }
     ],
@@ -15044,7 +15030,7 @@
         "name": "If successful, when that run ends, you may run R&D again. If the second run is successful, gain 4[credit].",
         "area": "area 14",
         "tests": 1,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "modded": [
@@ -17816,7 +17802,7 @@
         "class": "conditional",
         "area": "area 13",
         "tests": 3,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "ramujan-reliant-550-bmi": [
@@ -18288,7 +18274,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching Archives, you may install 1 program from your heap, ignoring all costs.",
         "area": "area 6",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 0
       }
     ],
@@ -18404,7 +18390,7 @@
         "ability": "rigged-results#0",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -18607,7 +18593,7 @@
         "name": "When the run ends, trash 1 piece of ice that was rezzed during this run.",
         "area": "area 1",
         "tests": 1,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "running-hot": [
@@ -19739,7 +19725,7 @@
         "class": "conditional",
         "name": "Whenever you pass a rezzed piece of ice, you may trash this resource. If you do, choose 1 piece of ice protecting a central server in the same position as the passed ice. Move to that ice and approach it. You may jack out.",
         "area": "area 15",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 0
       }
     ],
@@ -20237,7 +20223,7 @@
         "name": "When that run ends, suffer 1 core damage. This damage cannot be prevented.",
         "area": "area 9",
         "tests": 4,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "sting": [
@@ -20705,7 +20691,7 @@
         "name": "Remove this event from the game.",
         "area": "area 2",
         "tests": 0,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "takobi": [
@@ -21840,7 +21826,7 @@
         "name": "When that run ends, you may run a remote server.",
         "area": "area 14",
         "tests": 0,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "trieste-model-bioroids": [
