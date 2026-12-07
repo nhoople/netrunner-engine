@@ -4,12 +4,17 @@ import {
 } from "../state/hostingAndTrash/trashPrevent.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
-import { abilityCost, canPayCost } from "../state/keywordsAndCredits/costs.js";
 import {
-  allButNDamageRelevant,
-  firstNetDamageWouldAllows,
-  firstTagsOrNetDamageThisTurnAllows,
-} from "../state/damageAndPrevention/damage.js";
+  abilityCost,
+  abilityCostsXCredits,
+  canPayCost,
+} from "../state/keywordsAndCredits/costs.js";
+import { firstTagsOrNetDamageThisTurnAllows } from "../state/damageAndPrevention/damage.js";
+import {
+  damageInterruptCarriers,
+  damageInterruptRefusal,
+  pendingMandatoryDamageInterrupts,
+} from "../state/damageAndPrevention/prevent.js";
 import { corpCreditsForTrace } from "../state/turnAndActions/trace.js";
 import {
   corpPsiSpendable,
@@ -212,7 +217,7 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
         if (abilitiesSuppressed(state, id)) continue;
         for (const ab of card.paidAbilities ?? []) {
           if (!ab.windows.includes("trash_interrupt")) continue;
-          if (!trashInterruptRelevant(state, ab, pending)) continue;
+          if (!trashInterruptRelevant(state, ab, pending, id)) continue;
           const cost = abilityCost(ab, state, card);
           if (!canPayCost(state, "runner", cost, card)) continue;
           offerInterrupt(state, actions, id, ab.id);
@@ -296,7 +301,11 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
   }
 
   if (state.pendingDamage) {
-    actions.push({ type: "accept_damage" });
+    // No pass while a mandatory interrupt is still pending and relevant
+    // (CR 9.2.9f, 9.6.9b): Muresh Bodysuit.
+    if (pendingMandatoryDamageInterrupts(state).length === 0) {
+      actions.push({ type: "accept_damage" });
+    }
     if (state.pendingDamage.preventByLoseAllClicks) {
       if (state.runner.clicks > 0) {
         actions.push({ type: "prevent_damage_lose_all_clicks" });
@@ -308,106 +317,22 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
         actions.push({ type: "prevent_damage", amount: a });
       }
     }
-    // Interrupt PAW applies to net/meat/core (brain alias) prevent abilities.
-    const pendingType = state.pendingDamage.type;
-    const used = state.pendingDamage.interruptUsedSourceIds ?? [];
-    for (const id of state.runner.installed) {
+    // Every damage interrupt relevant to this damage, both sides' (CR 9.9.3,
+    // 9.9.4d, 9.2.9c), by the one relevance check.
+    for (const { id, payer } of damageInterruptCarriers(state)) {
       const card = state.cards[id];
-      if (abilitiesSuppressed(state, id)) continue;
-      if (used.includes(id)) continue;
+      if (!card) continue;
       for (const ab of card.paidAbilities ?? []) {
-        if (!ab.windows.includes("damage_interrupt")) continue;
-        if (ab.onlyDuringOwnTurn && state.activeSide !== card.side) continue;
-        if (ab.requireDuringRun && !state.run) continue;
-        if (ab.forbidDuringRun && state.run) continue;
-        if (ab.onlyDuringHqRun && state.run?.attackedServerId !== "hq")
-          continue;
-        if (
-          ab.onlyDuringArchivesRun &&
-          state.run?.attackedServerId !== "archives"
-        )
-          continue;
-        if (
-          ab.requirePendingDamageTypes &&
-          !ab.requirePendingDamageTypes.includes(pendingType)
-        ) {
+        if (damageInterruptRefusal(state, state.pendingDamage, id, ab)) {
           continue;
         }
-        if (
-          !firstNetDamageWouldAllows(
-            state,
-            id,
-            ab.onlyFirstNetDamageWouldThisRun,
-          )
-        ) {
+        if (abilityCostsXCredits(ab)) {
+          // X is chosen when the ability is used; X = 0 is always payable.
+          offerInterrupt(state, actions, id, ab.id);
           continue;
         }
-        if (
-          !firstTagsOrNetDamageThisTurnAllows(
-            state,
-            ab.onlyFirstTagsOrNetDamageThisTurn,
-          )
-        ) {
-          continue;
-        }
-        if (!allButNDamageRelevant(state, ab)) continue;
         const cost = abilityCost(ab, state, card);
-        if (!canPayCost(state, "runner", cost, card)) continue;
-        offerInterrupt(state, actions, id, ab.id);
-      }
-    }
-    // Corp rezzed sources (Prāna Condenser) during damage interrupt.
-    const corpInterruptIds: string[] = [
-      state.corp.identityId,
-      ...state.corp.scoreArea,
-    ];
-    for (const server of Object.values(state.servers)) {
-      for (const id of [...server.root, ...server.ice]) {
-        if (state.cards[id]?.rezzed) corpInterruptIds.push(id);
-      }
-    }
-    for (const id of corpInterruptIds) {
-      const card = state.cards[id];
-      if (!card || abilitiesSuppressed(state, id)) continue;
-      if (used.includes(id)) continue;
-      for (const ab of card.paidAbilities ?? []) {
-        if (!ab.windows.includes("damage_interrupt")) continue;
-        if (ab.onlyDuringOwnTurn && state.activeSide !== card.side) continue;
-        if (ab.requireDuringRun && !state.run) continue;
-        if (ab.forbidDuringRun && state.run) continue;
-        if (ab.onlyDuringHqRun && state.run?.attackedServerId !== "hq")
-          continue;
-        if (
-          ab.onlyDuringArchivesRun &&
-          state.run?.attackedServerId !== "archives"
-        )
-          continue;
-        if (
-          ab.requirePendingDamageTypes &&
-          !ab.requirePendingDamageTypes.includes(pendingType)
-        ) {
-          continue;
-        }
-        if (
-          !firstNetDamageWouldAllows(
-            state,
-            id,
-            ab.onlyFirstNetDamageWouldThisRun,
-          )
-        ) {
-          continue;
-        }
-        if (
-          !firstTagsOrNetDamageThisTurnAllows(
-            state,
-            ab.onlyFirstTagsOrNetDamageThisTurn,
-          )
-        ) {
-          continue;
-        }
-        if (!allButNDamageRelevant(state, ab)) continue;
-        const cost = abilityCost(ab, state, card);
-        if (!canPayCost(state, "corp", cost, card)) continue;
+        if (!canPayCost(state, payer, cost, card)) continue;
         offerInterrupt(state, actions, id, ab.id);
       }
     }

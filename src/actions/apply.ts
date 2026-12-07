@@ -8,6 +8,7 @@ import {
   costCardNeedForAction,
   costHasChoice,
   openCostChoice,
+  openCostXChoice,
   openInstallTrashChoice,
   takeCostPick,
   validateCostCards,
@@ -65,9 +66,13 @@ import {
 } from "../state/keywordsAndCredits/runnerCredits.js";
 import {
   acceptPendingDamage,
-  preventPendingDamage,
+  corpDamageInterruptsOnPass,
   preventPendingDamageLoseAllClicks,
 } from "../state/damageAndPrevention/damage.js";
+import {
+  pendingMandatoryDamageInterrupts,
+  preventDamage,
+} from "../state/damageAndPrevention/prevent.js";
 import {
   acceptPendingTags,
   conditionalInterruptRequiresActiveAtOpen,
@@ -162,6 +167,7 @@ import {
 import { rezAsset, rezIce } from "./rez.js";
 import {
   findPaidAbility,
+  paidAbilityXCostPayer,
   resolveGeistAfterTrashCost,
   usePaidAbility,
 } from "./paidAbility.js";
@@ -660,6 +666,41 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
     }
   }
 
+  // A cost of X credits (Recon Drone): the payer chooses X before anything
+  // is paid, among the values the action can be taken with, and X is paid
+  // with the rest of the cost (CR 1.16.1, 9.1.6a).
+  if (action.type === "use_paid_ability") {
+    const xPayer = paidAbilityXCostPayer(
+      state,
+      action.cardId,
+      action.abilityId,
+    );
+    if (xPayer && action.costX === undefined) {
+      const credits =
+        xPayer === "runner" ? state.runner.credits : state.corp.credits;
+      // X may exceed the damage: the value can go below 0 (CR 9.9.7a).
+      const cap = credits;
+      const xValues: number[] = [];
+      for (let x = 0; x <= cap; x++) {
+        if (applyWithCostCards(state, { ...action, costX: x }, undefined).ok) {
+          xValues.push(x);
+        }
+      }
+      if (xValues.length === 0) {
+        return applyWithCostCards(state, { ...action, costX: 0 }, undefined);
+      }
+      const asking = cloneState(state);
+      openCostXChoice(asking, action, xPayer, action.cardId, xValues);
+      return ok(asking);
+    }
+    if (!xPayer && action.costX !== undefined) {
+      return fail("That ability's cost has no X.", [CR.cost]);
+    }
+    if (xPayer && (!Number.isInteger(action.costX) || action.costX! < 0)) {
+      return fail("X must be 0 or more.", [CR.cost]);
+    }
+  }
+
   const need = costCardNeedForAction(state, action);
   const named = (action as { costCardIds?: string[] }).costCardIds;
   if (named) {
@@ -683,8 +724,12 @@ function applyWithCostCards(
 ): ApplyResult {
   const next = cloneState(state);
   next.costCardIds = costCardIds ? [...costCardIds] : undefined;
+  next.costX = action.type === "use_paid_ability" ? action.costX : undefined;
   const result = applyResolved(next, action);
-  if (result.ok) result.state.costCardIds = undefined;
+  if (result.ok) {
+    result.state.costCardIds = undefined;
+    result.state.costX = undefined;
+  }
   return result;
 }
 
@@ -1000,7 +1045,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         if (action.amount < 1 || action.amount > next.pendingDamage.remaining) {
           return fail("Cannot prevent that much damage.", [CR.preventDamage]);
         }
-        preventPendingDamage(next, action.amount);
+        preventDamage(next, action.amount, null);
         break;
       case "prevent_damage_lose_all_clicks":
         if (!next.pendingDamage.preventByLoseAllClicks) {
@@ -1016,6 +1061,15 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         preventPendingDamageLoseAllClicks(next);
         break;
       case "accept_damage":
+        // A mandatory interrupt still pending and relevant must resolve
+        // before the Runner passes the window (CR 9.2.9f, 9.6.9b).
+        if (pendingMandatoryDamageInterrupts(next).length > 0) {
+          return fail(
+            "A mandatory interrupt on this damage must resolve first.",
+            [CR.interruptMandatoryBeforePass],
+          );
+        }
+        if (corpDamageInterruptsOnPass(next)) return ok(next);
         acceptPendingDamage(next);
         break;
       default:

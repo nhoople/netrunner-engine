@@ -4,7 +4,6 @@
  */
 import { jackOutRefusal } from "../../state/run/jackOutCosts.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
-import { preventPendingExpose } from "../../state/visibility/expose.js";
 import { resumeExposeUpTo } from "../visibility/exposeAndReveal.js";
 import {
   applyPrimitive,
@@ -12,14 +11,22 @@ import {
   type EffectCtx,
   type EvalResult,
 } from "../eval.js";
-import { preventPendingInstalledTrash } from "../../state/hostingAndTrash/trashPrevent.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { catalogCardNames } from "../visibility/cardNames.js";
 import {
   dealDamage,
-  removePendingDamageEntirely,
+  replacePendingDamage,
   resolveRibsPick,
 } from "../../state/damageAndPrevention/damage.js";
+import {
+  preventDamage,
+  preventDamageAllButN,
+  preventInstruction,
+} from "../../state/damageAndPrevention/prevent.js";
+import {
+  beginGripOrStackTrashBatch,
+  endGripOrStackTrashBatch,
+} from "../../state/hostingAndTrash/trashHooks.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { autoResolveTrace } from "../../state/turnAndActions/trace.js";
 import { fx } from "../ir/fx.js";
@@ -28,10 +35,7 @@ import { type Primitive } from "../ir/primitive.js";
 import { random } from "../../state/rng.js";
 import { CR } from "../../timing/labels.js";
 import { rezzedIceIds } from "../rez/rezKinds.js";
-import {
-  emptyRunnerCreditPool,
-  subtractRunnerCreditPool,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
+import { emptyRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { memoryLimit, usedMemory } from "../../state/turnAndActions/turn.js";
 
@@ -63,56 +67,27 @@ export function applyDamageAndPreventionKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
-    case "prevent_pending_subroutine_break": {
-      const pending = state.pendingSubroutineBreak;
-      if (!pending) {
-        log(state, `${source.title} — no pending subroutine break to prevent.`);
-        return { ok: true };
-      }
-      pending.prevented = true;
-      log(state, `${source.title} — prevent 1 subroutine from being broken.`);
+    case "prevent_pending_subroutine_break":
+      preventInstruction(state, "break_subroutine", sourceId);
       return { ok: true };
-    }
 
-    case "prevent_pending_end_the_run_from_corp_card_ability": {
-      const pending = state.pendingEndTheRun;
-      if (!pending?.fromCorpCardAbility) {
-        log(
-          state,
-          `${source.title} — no pending Corp-card-ability end the run to prevent.`,
-        );
-        return { ok: true };
-      }
-      state.pendingEndTheRun = null;
-      log(
-        state,
-        `${source.title} — prevent Corp card ability from ending the run.`,
-      );
+    case "prevent_pending_end_the_run_from_corp_card_ability":
+      preventInstruction(state, "end_run", sourceId);
       return { ok: true };
-    }
 
     case "prevent_pending_expose": {
-      preventPendingExpose(state, action.amount);
+      preventInstruction(state, "expose", sourceId, action.amount);
       resumeExposeUpTo(state);
       return { ok: true };
     }
 
-    case "prevent_pending_installed_trash": {
-      preventPendingInstalledTrash(state);
+    case "prevent_pending_installed_trash":
+      preventInstruction(state, "trash", sourceId);
       return { ok: true };
-    }
 
-    case "prevent_current_ice_on_encounter": {
-      const enc = state.run?.encounter;
-      if (!enc) {
-        log(state, `prevent_current_ice_on_encounter — no encounter.`);
-        return { ok: true };
-      }
-      enc.onEncounterPrevented = true;
-      enc.onEncounterPending = false;
-      log(state, `Prevent when encountered ability on current ice.`);
+    case "prevent_current_ice_on_encounter":
+      preventInstruction(state, "when_encountered", sourceId);
       return { ok: true };
-    }
 
     case "name_net_damage_loop": {
       // Complete Image: "Choose a card name" (CR 1.2.1). Any Runner card name
@@ -331,23 +306,9 @@ export function applyDamageAndPreventionKinds(
       });
       return { ok: true };
     }
-    case "prevent_all_but_n_pending_damage": {
-      const leave = action.leave ?? 1;
-      const pending = state.pendingDamage;
-      if (!pending || pending.type !== "net" || pending.remaining <= leave) {
-        log(
-          state,
-          `Prevent all but ${leave} is relevant only when net damage is ${leave + 1} or more (CR ${CR.preventAllButOne.number}).`,
-        );
-        return { ok: true };
-      }
-      pending.remaining = leave;
-      log(
-        state,
-        `Expected ${pending.type} damage is set to ${leave} (CR ${CR.preventAllButOne.number}).`,
-      );
+    case "prevent_all_but_n_pending_damage":
+      preventDamageAllButN(state, action.leave ?? 1, sourceId);
       return { ok: true };
-    }
 
     case "may_core_if_rezzed_next_ice": {
       const hasNext = rezzedIceIds(state).some((id) =>
@@ -393,8 +354,11 @@ export function applyDamageAndPreventionKinds(
     }
 
     case "prevent_all_damage": {
-      removePendingDamageEntirely(state, "Sacrificial Clone");
-      // Trash all installed hardware, non-virtual resources, all grip; lose credits; remove tags.
+      preventDamage(state, "all", sourceId);
+      // Trash all installed hardware, non-virtual resources, all grip; lose
+      // credits; remove tags. The cards are trashed as one set (CR 9.12.2a),
+      // so Skorpios sees them together (CR 10.4.3).
+      beginGripOrStackTrashBatch(state);
       for (const id of [...state.runner.installed]) {
         const c = state.cards[id];
         if (!c) continue;
@@ -410,6 +374,7 @@ export function applyDamageAndPreventionKinds(
       for (const id of [...state.runner.hand]) {
         trashCard(state, id);
       }
+      endGripOrStackTrashBatch(state);
       emptyRunnerCreditPool(state);
       if (state.runner.tags > 0) {
         const removed = state.runner.tags;
@@ -453,56 +418,15 @@ export function applyDamageAndPreventionKinds(
 
     case "prevent_no_one_home": {
       const mode = (action as { mode?: string }).mode ?? "tags";
-      if (mode === "tags") {
-        if (state.pendingTags) state.pendingTags.remaining = 0;
-        log(state, `No One Home — prevent all tags.`);
-      } else {
-        removePendingDamageEntirely(state, "No One Home");
-      }
+      if (mode === "tags") preventInstruction(state, "tags", sourceId);
+      else preventDamage(state, "all", sourceId);
       return { ok: true };
     }
     case "prevent_x_damage": {
-      const pending = state.pendingDamage?.remaining ?? 0;
-      if (pending <= 0) {
-        log(state, `Recon Drone — no pending damage.`);
-        return { ok: true };
-      }
-      const maxX = Math.min(pending, state.runner.credits);
-      if (maxX <= 0) {
-        log(state, `Recon Drone — no credits to spend.`);
-        return { ok: true };
-      }
-      const options: { id: string; label: string; effect: Effect }[] = [];
-      for (let x = 1; x <= maxX; x++) {
-        options.push({
-          id: `recon-drone-x:${x}`,
-          label: `Spend ${x}¢: prevent ${x} damage`,
-          effect: fx.do({
-            kind: "prevent_x_damage_resolve",
-            amount: x,
-          }),
-        });
-      }
-      options.push({
-        id: "decline",
-        label: "Decline",
-        effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
-      });
-      openPendingChoose(state, { sourceId, chooser: "runner", options });
+      // Recon Drone: X was chosen and paid with the trash, as the cost
+      // (CR 1.16.1, 9.1.6a), so the ability prevents that many.
+      preventDamage(state, state.costX ?? 0, sourceId);
       return { ok: true };
-    }
-
-    case "prevent_x_damage_resolve": {
-      const x = action.amount ?? 0;
-      if (x <= 0 || state.runner.credits < x) {
-        log(state, `Recon Drone — cannot afford ${x}¢.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, x);
-      return evalEffect(
-        ctx,
-        fx.do({ kind: "prevent_pending_damage", amount: x }),
-      );
     }
 
     case "prevent_tracker_run_chosen_first_sub": {
@@ -559,7 +483,7 @@ export function applyDamageAndPreventionKinds(
         return { ok: true };
       }
       const prevent = Math.min(x, pending.remaining);
-      pending.remaining -= prevent;
+      preventDamage(state, prevent, sourceId);
       for (let i = 0; i < prevent; i++) {
         const top = state.runner.deck.shift();
         if (!top) break;
@@ -782,19 +706,18 @@ export function applyDamageAndPreventionKinds(
         );
         return { ok: true };
       }
-      pending.type = "core";
-      pending.remaining = 1;
+      replacePendingDamage(state, "core", 1);
       log(
         state,
         `Tori Hanzō — replace net damage with 1 core damage (CR ${CR.ordinalWould.number}).`,
       );
       return { ok: true };
     }
-    case "prevent_trash_resource": {
-      preventPendingInstalledTrash(state);
-      log(state, `Fall Guy — prevent trash of another resource.`);
+    case "prevent_trash_resource":
+      // Fall Guy: "another installed resource". The trash interrupt's
+      // relevance check offers it only for that (CR 9.9.3a, 1.2.1).
+      preventInstruction(state, "trash", sourceId);
       return { ok: true };
-    }
     default:
       return null;
   }

@@ -482,7 +482,7 @@ describe("CR examples, chapter 9", () => {
     expect(dealt.ok).toBe(true);
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "skorpios-rfg:ihw-1",
-      "skorpios-heap:ihw-1",
+      "skorpios-heap",
     ]);
     expect(s.runner.hand).toEqual([]);
     expect(s.runner.deck).toEqual(["top-1", "top-2", "top-3"]);

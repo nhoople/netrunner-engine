@@ -39,10 +39,8 @@ import {
   preventPendingTags,
 } from "../../../src/index.js";
 import { abilitiesSuppressed } from "../../../src/state/continuous/abilities.js";
-import {
-  dealDamage,
-  preventPendingDamage,
-} from "../../../src/state/damageAndPrevention/damage.js";
+import { dealDamage } from "../../../src/state/damageAndPrevention/damage.js";
+import { preventDamage } from "../../../src/state/damageAndPrevention/prevent.js";
 import { suppressAbilities } from "../../../src/state/continuous/lingeringEffects.js";
 import { currentMark } from "../../../src/state/keywordsAndCredits/keywords.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
@@ -5147,7 +5145,7 @@ describe("damage expected effects (CR 9.9.2)", () => {
       amount: 2,
     });
 
-    preventPendingDamage(s, 1);
+    preventDamage(s, 1, null);
     expect(s.pendingDamage?.remaining).toBe(1);
     expect(s.pendingDamage?.expectedEffects?.damage?.amount).toBe(1);
   });

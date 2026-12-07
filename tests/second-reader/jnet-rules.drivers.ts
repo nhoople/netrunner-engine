@@ -492,7 +492,7 @@ export const drivers: Record<string, Driver> = {
       const end = go(
         raw(x, play),
         idle,
-        ["Calvin", "draw", "Hostile", "Hostile", "Hostile"],
+        ["marilyn-rd", "Calvin", "draw", "Hostile", "Hostile", "Hostile"],
         watch,
       );
       return { end, chooser };

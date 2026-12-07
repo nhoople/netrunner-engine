@@ -6888,6 +6888,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/eval.ts#evalCond",
+          "kinds": []
+        },
+        {
           "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#applyCorpInstalledTrashKinds",
           "kinds": []
         },
@@ -7057,6 +7061,10 @@
         "declaration"
       ],
       "readers": [
+        {
+          "site": "src/effects/eval.ts#evalCond",
+          "kinds": []
+        },
         {
           "site": "src/effects/install/runnerEffectInstall.ts#applyInstallRunnerCard",
           "kinds": []
@@ -9053,7 +9061,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#noteFirstCorpCardTrashEachTurn",
+          "site": "src/state/hostingAndTrash/trashHooks.ts#noteHostileInfrastructure",
           "kinds": []
         }
       ],
@@ -12991,6 +12999,10 @@
       "setVia": [],
       "readers": [
         {
+          "site": "src/effects/hostingAndTrash/corpTrash.ts#noteCorpCardTrashedToArchives",
+          "kinds": []
+        },
+        {
           "site": "src/state/hostingAndTrash/trash.ts#trashByCheckpoint",
           "kinds": []
         },
@@ -13518,7 +13530,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/damageAndPrevention/damage.ts#hasPayableDamageInterrupt.scan",
+          "site": "src/state/damageAndPrevention/damage.ts#hasPayableDamageInterrupt",
+          "kinds": []
+        },
+        {
+          "site": "src/state/damageAndPrevention/prevent.ts#pendingMandatoryDamageInterrupts",
           "kinds": []
         },
         {
@@ -14174,6 +14190,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/eval.ts#evalCond",
+          "kinds": []
+        },
+        {
           "site": "src/effects/searchAndDeck/deckOrderKinds.ts#applyDeckOrderKinds",
           "kinds": []
         },
@@ -14269,6 +14289,10 @@
       "readers": [
         {
           "site": "src/actions/play.ts#playOperation",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/eval.ts#evalCond",
           "kinds": []
         }
       ],
@@ -17987,6 +18011,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/damageAndPrevention/prevent.ts#damageInterruptRefusal",
+          "kinds": []
+        },
+        {
           "site": "src/state/hostingAndTrash/host.ts#rootServerOf",
           "kinds": []
         },
@@ -21683,7 +21711,23 @@
           "kinds": []
         },
         {
+          "site": "src/state/damageAndPrevention/prevent.ts#damageInterruptRefusal",
+          "kinds": []
+        },
+        {
+          "site": "src/state/damageAndPrevention/prevent.ts#preventDamage",
+          "kinds": []
+        },
+        {
+          "site": "src/state/damageAndPrevention/prevent.ts#preventInstruction",
+          "kinds": []
+        },
+        {
           "site": "src/state/hostingAndTrash/trash.ts#noteOtherCardsTrashTriggers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/hostingAndTrash/trash.ts#resolveMarilynTrash",
           "kinds": []
         },
         {
@@ -21747,6 +21791,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/hostingAndTrash/trashHooks.ts#noteHostileInfrastructure",
+          "kinds": []
+        },
+        {
           "site": "src/state/hostingAndTrash/trashHooks.ts#noteRunnerCardTrashedToHeap",
           "kinds": []
         },
@@ -21755,7 +21803,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#offerSkorpiosRfgInsteadOfHeap",
+          "site": "src/state/hostingAndTrash/trashHooks.ts#openSkorpiosChoice",
           "kinds": []
         },
         {

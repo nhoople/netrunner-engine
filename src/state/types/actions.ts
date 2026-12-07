@@ -101,6 +101,12 @@ export type Action =
        * (CR 1.16.1).
        */
       costCardIds?: string[];
+      /**
+       * X, for an ability whose cost is X credits (Recon Drone), paid with
+       * the rest of the cost (CR 1.16.1, 9.1.6a). Left out, the engine asks
+       * the payer.
+       */
+      costX?: number;
     }
   | { type: "use_identity_ability"; abilityId: string }
   | { type: "continue_run" }

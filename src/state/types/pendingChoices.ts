@@ -41,6 +41,11 @@ export interface PendingCost {
   /** The action field the picks go in. Defaults to costCardIds. */
   into?: "costCardIds" | "trashFirstIds";
   /**
+   * The payer chooses X for a cost of X credits instead of picking cards:
+   * the values of X the action can be taken with (CR 1.16.1, 9.1.6a).
+   */
+  xValues?: number[];
+  /**
    * With `anyNumber`: candidates the payer must pick before stopping, the
    * cards an install trashes anyway (CR 8.5.6a).
    */
@@ -176,6 +181,28 @@ export interface PendingDamage {
    * Updated as prevents resolve; interrupt relevance keys off this bag.
    */
   expectedEffects?: ExpectedEffects;
+  /**
+   * This was the first time this turn damage of its type became imminent
+   * (CR 9.9.5a): Net Shield and Muresh Bodysuit look for it. The type is
+   * the one it had when it became imminent, before any replacement.
+   */
+  firstOfTypeThisTurn?: DamageType;
+  /**
+   * This net damage was the first time this turn the Runner would take
+   * tags or suffer net damage (No One Home; CR 9.9.5a).
+   */
+  firstTagsOrNetThisTurn?: boolean;
+  /**
+   * The Corp's interrupt that raises this damage (The Cleaners), still to
+   * resolve when the Corp has priority (CR 9.2.9c, 9.9.7f.ex1).
+   */
+  corpIncrease?: number;
+  /**
+   * The Runner's installed cards when the interrupt window opened. A
+   * conditional interrupt is pending only if its card was active then
+   * (CR 9.2.9a, 9.9.4c); a paid one need not be (CR 9.9.4d).
+   */
+  activeAtOpen?: string[];
 }
 
 /** Corp chooses which program to trash (e.g. Rototurret). */

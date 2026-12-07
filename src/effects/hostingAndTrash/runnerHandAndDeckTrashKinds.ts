@@ -14,6 +14,10 @@ import {
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
 import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
+import {
+  beginGripOrStackTrashBatch,
+  endGripOrStackTrashBatch,
+} from "../../state/hostingAndTrash/trashHooks.js";
 import { drawCards } from "../searchAndDeck/draw.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
@@ -732,11 +736,14 @@ export function applyRunnerHandAndDeckTrashKinds(
       const hasDirective = picked.some((id) =>
         (state.cards[id]?.subtypes ?? []).includes("directive"),
       );
+      // One set (CR 9.12.2a): Skorpios sees the cards together (CR 10.4.3).
+      beginGripOrStackTrashBatch(state);
       const trashed = picked.filter((id) => {
         const before = state.cards[id]!.zone;
         trashCard(state, id, { by: "runner", simultaneousSet: true });
         return state.cards[id]?.zone !== before;
       });
+      endGripOrStackTrashBatch(state);
       const draws = trashed.length * (hasDirective ? 2 : 1);
       log(
         state,

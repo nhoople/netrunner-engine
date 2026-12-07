@@ -874,7 +874,6 @@ export type OtherPrimitive =
     }
   /** Quorum (qu) Flashpoint */
   | { kind: "prevent_x_damage" }
-  | { kind: "prevent_x_damage_resolve"; amount: number }
   | { kind: "prevent_tracker_run_chosen_first_sub" }
   | { kind: "schedule_additional_runner_turn" }
   | { kind: "spend_x_pump" }

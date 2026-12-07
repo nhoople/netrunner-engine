@@ -281,21 +281,6 @@
   },
   {
     "batch": "cr-examples-ch10",
-    "case": "10.4.1.ex1",
-    "observations": [
-      {
-        "key": "punitive::runner.grip",
-        "expected": 1,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.4.1",
-    "note": "Punitive Counterstrike counts the agendas stolen in the Runner's turn that just ended, and The Cleaners adds 1. The engine rolls the stolen points only when the Runner's turn begins, so on the Corp's turn X is 0.",
-    "area": "area 9"
-  },
-  {
-    "batch": "cr-examples-ch10",
     "case": "10.4.3.ex1#a",
     "observations": [
       {
@@ -353,26 +338,6 @@
     "rule": "10.8.6c",
     "note": "In a trace the Corp and then the Runner may spend credits. The trace on Gemini's subroutine resolves at once, so neither can.",
     "area": "area 11"
-  },
-  {
-    "batch": "cr-examples-ch9",
-    "case": "9.1.8b.ex1#b",
-    "observations": [
-      {
-        "key": "::zone(I've Had Worse)",
-        "expected": "removed",
-        "engine": "heap"
-      },
-      {
-        "key": "::runner.heap",
-        "expected": 2,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.4.3",
-    "area": "area 9",
-    "note": "Skorpios Defense Systems lets the Corp remove 1 of the cards being trashed together. The engine offers only one of the three cards trashed by the damage (a Sure Gamble), so I've Had Worse cannot be removed. It goes to the heap, and the 3 cards its ability draws are left in the set-aside zone and never reach the grip"
   },
   {
     "batch": "cr-examples-ch9",
@@ -453,21 +418,6 @@
     "rule": "9.9.4d",
     "area": "area 15",
     "note": "A paid ability interrupt need not have been active when the window opened. The engine gives Casting Call's 2 tags with no interrupt window at all, so neither Decoy can be used"
-  },
-  {
-    "batch": "cr-examples-ch9",
-    "case": "9.9.7f.ex1",
-    "observations": [
-      {
-        "key": "::zone(Guru Davinder)",
-        "expected": "rig",
-        "engine": "heap"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.2.9c",
-    "area": "area 9",
-    "note": "In an interrupt window the active player has priority first, and The Cleaners' printed ability is a conditional interrupt the Corp uses when it has priority. The engine applies its +1 as the window opens, so the damage is 3, two Plascrete Carapace counters leave 1, Guru Davinder then prevents 1 and its second ability triggers. By the example the Runner removes the damage first and Guru Davinder stays"
   },
   {
     "batch": "cr-examples-ch9",
@@ -961,36 +911,6 @@
     "area": "area 11"
   },
   {
-    "batch": "rulings-sample-2",
-    "case": "diviner#1#b",
-    "observations": [
-      {
-        "key": "::run.outcome",
-        "expected": "unsuccessful",
-        "engine": "successful"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "note": "Diviner ends the run if the card its net damage trashed has an odd printed play or install cost. The card model's condition is grip_count_odd, read after the damage (0 cards, even), not Sure Gamble's cost of 5, so the run goes on.",
-    "area": "area 9"
-  },
-  {
-    "batch": "rulings-sample-2",
-    "case": "diviner#3",
-    "observations": [
-      {
-        "key": "::run.outcome",
-        "expected": "unsuccessful",
-        "engine": "successful"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "note": "Same root as diviner#1#b: the engine reads the number of cards left in the grip, not the trashed Sure Gamble's printed play cost of 5.",
-    "area": "area 9"
-  },
-  {
     "batch": "rulings-sample-3",
     "case": "hyperloop-extension#1",
     "observations": [
@@ -1249,21 +1169,6 @@
     "rule": "1.16.1a",
     "note": "The act of paying a cost cannot be modified or cancelled by optional interrupt abilities. The engine leaves the core damage of Running Hot's additional cost pending in an interrupt window and offers Feedback Filter's prevention there. Already a skipped test in tests/rulings/rulings-event.test.ts.",
     "area": "area 11"
-  },
-  {
-    "batch": "rulings-sample-4",
-    "case": "running-hot#4",
-    "observations": [
-      {
-        "key": "end::winner",
-        "expected": "corp",
-        "engine": "none"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.7.2b",
-    "note": "The Runner is flatlined if their maximum hand size is below 0 at the start of their discard step. computeRunnerMaxHandSize (src/state/continuous/handSize.ts) never goes below 0, so 6 core damage reads 0, and the discard step has no flatline check: the Runner plays on.",
-    "area": "area 16"
   },
   {
     "batch": "rulings-sample-5",

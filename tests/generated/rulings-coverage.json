@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 275,
     "cards": 134,
-    "tested": 230,
-    "filed": 39,
+    "tested": 233,
+    "filed": 36,
     "unreachable": 6,
     "uncited": 0
   },
@@ -27,8 +27,8 @@
     {
       "type": "ice",
       "rulings": 34,
-      "tested": 28,
-      "filed": 6,
+      "tested": 31,
+      "filed": 3,
       "uncited": 0
     },
     {
@@ -278,13 +278,13 @@
       "rulings-event.test.ts › Divide and Conquer: Aumakua gets a counter for each of the three breaches with nothing trashed or stolen (ruling 2)"
     ],
     "diviner#1": [
-      "rulings-ice.test.ts › Diviner: a trashed card with play or install cost 0 does not end the run (ruling 1; filed, area 9, CR 1.2.1: it checks the grip count, not the trashed card)"
+      "rulings-ice.test.ts › Diviner: a trashed card with play or install cost 0 does not end the run (ruling 1; CR 1.2.1)"
     ],
     "diviner#2": [
-      "rulings-ice.test.ts › Diviner: a trashed card with an X cost counts as 0, so it does not end the run (ruling 2; filed, area 9, CR 1.2.1: it checks the grip count, not the trashed card)"
+      "rulings-ice.test.ts › Diviner: a trashed card with an X cost counts as 0, so it does not end the run (ruling 2; CR 1.2.1)"
     ],
     "diviner#3": [
-      "rulings-ice.test.ts › Diviner: it checks the cost of the card the net damage trashed from the grip, not HQ (ruling 3; filed, area 9, CR 1.2.1: it checks the grip count, not the trashed card)"
+      "rulings-ice.test.ts › Diviner: it checks the cost of the card the net damage trashed from the grip, not HQ (ruling 3; CR 1.2.1)"
     ],
     "dj-fenris#1": [
       "rulings-resource.test.ts › DJ Fenris: turned facedown by Apocalypse it keeps the hosted identity, which has no effect until Fenris is faceup again (ruling 1; CR 8.1.4a)"
@@ -909,9 +909,6 @@
     "conduit#1",
     "conduit#2",
     "cookbook#1",
-    "diviner#1",
-    "diviner#2",
-    "diviner#3",
     "funhouse#1",
     "hyperloop-extension#1",
     "jinteki-personal-evolution#1",

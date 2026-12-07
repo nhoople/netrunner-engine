@@ -36,6 +36,7 @@ import {
 import {
   controllerOf,
   discardCard,
+  resolveMarilynTrash,
   resolveSkorpiosTrash,
   trashCard,
 } from "../../../src/state/hostingAndTrash/trash.js";
@@ -48,6 +49,7 @@ import {
   snapshot,
 } from "../../effects/kind-coverage.js";
 import { identityZone } from "../../rulings/rulings-helpers.js";
+import { putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -374,12 +376,19 @@ describe("what leaves play with a trashed card", () => {
     }
   });
 
-  it("Marilyn Campaign shuffles itself into R&D instead (CR 1.2.1)", () => {
+  it("Marilyn Campaign's trash waits for the Corp's choice: it may shuffle itself into R&D instead (CR 9.6.9c, 1.2.1)", () => {
     const s = createInitialState();
     put(s, "marilyn-campaign", "mc-1", "server:hq:root");
     s.servers.hq.root = ["mc-1"];
     s.cards["mc-1"]!.rezzed = true;
     trashCard(s, "mc-1", { by: "runner" });
+    expect(s.pendingChoice).toMatchObject({
+      chooser: "corp",
+      options: [{ id: "marilyn-rd:mc-1" }, { id: "marilyn-archives:mc-1" }],
+    });
+    expect(s.cards["mc-1"]?.zone).toBe("corp:set-aside");
+    expect(s.turn.runnerTrashedCorpCardThisTurn).toBeFalsy();
+    resolveMarilynTrash(s, "marilyn-rd:mc-1");
     expect(s.cards["mc-1"]).toMatchObject({
       zone: "corp:rd",
       faceup: false,
@@ -388,6 +397,22 @@ describe("what leaves play with a trashed card", () => {
     expect(s.corp.deck).toContain("mc-1");
     expect(s.corp.discardPile).not.toContain("mc-1");
     expect(s.servers.hq.root).toEqual([]);
+  });
+
+  it("the Corp may decline Marilyn Campaign's shuffle: it goes to Archives, trashed by the Runner (CR 9.6.9c, 1.19.1)", () => {
+    const s = createInitialState();
+    putCard(s, "marilyn-campaign", "server:hq:root", { id: "mc-1" });
+    s.cards["mc-1"]!.rezzed = true;
+    trashCard(s, "mc-1", { by: "runner" });
+    resolveMarilynTrash(s, "marilyn-archives:mc-1");
+    expect(s.cards["mc-1"]).toMatchObject({
+      zone: "corp:archives",
+      faceup: true,
+      rezzed: false,
+    });
+    expect(s.corp.deck).not.toContain("mc-1");
+    expect(s.turn.runnerTrashedCorpCardThisTurn).toBe(true);
+    expect(s.turn.pendingMarilynTrash).toBeUndefined();
   });
 
   it("Director Haas waits for its own ability while the Runner accesses it", () => {
@@ -466,7 +491,7 @@ describe("what leaves play with a trashed card", () => {
   });
 
   it("Skorpios removes the trashed card from the game, or lets it reach the heap", () => {
-    for (const option of ["skorpios-rfg:co-1", "skorpios-heap:co-1"]) {
+    for (const option of ["skorpios-rfg:co-1", "skorpios-heap"]) {
       const s = createInitialState();
       put(
         s,
@@ -478,7 +503,9 @@ describe("what leaves play with a trashed card", () => {
       put(s, "corroder", "co-1", "runner:installed");
       s.runner.installed = ["co-1"];
       trashCard(s, "co-1", { by: "corp", cause: "cost" });
-      expect(s.turn.pendingSkorpiosTrash?.cardId).toBe("co-1");
+      expect(s.turn.pendingSkorpiosTrash?.cards.map((c) => c.cardId)).toEqual([
+        "co-1",
+      ]);
       resolveSkorpiosTrash(s, option);
       const rfg = option.startsWith("skorpios-rfg");
       expect(s.cards["co-1"]?.zone).toBe(
@@ -562,6 +589,7 @@ describe("a replaced trash is still a trash", () => {
     s.cards["mc-1"]!.rezzed = true;
     const archivesBefore = s.turn.corpCardsAddedToArchivesThisTurn;
     trashCard(s, "mc-1", { by: "runner" });
+    resolveMarilynTrash(s, "marilyn-rd:mc-1");
     expect(s.turn.runnerTrashedCorpCardThisTurn).toBe(true);
     expect(s.turn.corpCardsAddedToArchivesThisTurn).toBe(archivesBefore);
   });

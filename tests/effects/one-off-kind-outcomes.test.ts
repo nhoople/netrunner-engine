@@ -776,22 +776,17 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.servers["rd"].ice).toEqual(["iw-1"]);
   });
 
-  it("Recon Drone: spending X prevents X pending damage", () => {
+  it("Recon Drone: the X paid with its cost is the damage it prevents (CR 9.1.6a)", () => {
     const s = createInitialState();
     put(s, "recon-drone", "rd-1", "runner:installed");
-    s.runner.credits = 5;
     s.pendingDamage = {
       type: "net",
       remaining: 3,
       sourceId: "some-ice",
     } as GameState["pendingDamage"];
+    s.costX = 2;
     runKind(s, "rd-1", "prevent_x_damage");
-    const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
-    expect(ids).toContain("recon-drone-x:2");
-    s.pendingChoice = null;
-    runKind(s, "rd-1", "prevent_x_damage_resolve", { amount: 2 });
     expect(s.pendingDamage?.remaining).toBe(1);
-    expect(s.runner.credits).toBe(3);
   });
 
   it("Rubicon Switch: derezzes ice rezzed this turn for its printed rez cost", () => {

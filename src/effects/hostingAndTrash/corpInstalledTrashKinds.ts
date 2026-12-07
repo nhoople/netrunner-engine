@@ -20,7 +20,11 @@ import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
 import { trashCard, controllerOf } from "../../state/hostingAndTrash/trash.js";
 import { catalogCardNames } from "../visibility/cardNames.js";
-import { unhostAllFrom, unhostCard } from "../../state/hostingAndTrash/host.js";
+import {
+  unhostAllFrom,
+  unhostCard,
+  withCorpCardsInstalledOnThem,
+} from "../../state/hostingAndTrash/host.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { markRemainingSubroutinesNotBrokenByRunner } from "../../state/turnAndActions/break.js";
 import { iceStrength } from "../continuous/iceStrength.js";
@@ -190,12 +194,18 @@ function rfgCard(state: EffectCtx["state"], cardId: string): void {
   removeCardFromGame(state, cardId);
 }
 
+/**
+ * Every installed Corp card: those in a root or protecting a server, and
+ * the Corp cards installed onto them (CR 8.5.1a, 1.13.12). Apocalypse's set
+ * includes the hosted ones, so they are trashed with it, by the Runner, not
+ * left for the 10.3.1g checkpoint (CR 9.12.2a).
+ */
 function installedCorpIds(state: EffectCtx["state"]): string[] {
   const out: string[] = [];
   for (const server of Object.values(state.servers)) {
-    for (const id of [...server.root, ...server.ice]) out.push(id);
+    out.push(...server.root, ...server.ice);
   }
-  return out;
+  return withCorpCardsInstalledOnThem(state, out);
 }
 
 function rfgFromHeap(state: EffectCtx["state"], cardId: string): void {

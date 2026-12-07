@@ -17,7 +17,7 @@
   ],
   "noOpChoices": [
     "src/legality/checkpointRules.ts#function offerRootEntry",
-    "src/state/hostingAndTrash/trashHooks.ts#function offerSkorpiosRfgInsteadOfHeap",
+    "src/state/hostingAndTrash/trashHooks.ts#function openSkorpiosChoice",
     "src/timing/graph/stepHelpers.ts#function offerDelayedRunEndOrder"
   ],
   "noOpFlags": [

@@ -24,7 +24,10 @@ import {
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import { passIdle } from "../../../src/demo/passIdle.js";
-import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
+import {
+  resolveMarilynTrash,
+  trashCard,
+} from "../../../src/state/hostingAndTrash/trash.js";
 import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
@@ -363,6 +366,7 @@ describe("shuffles and random picks use the seeded stream", () => {
         root: ["mc-1"],
       };
       trashCard(s, "mc-1", { by: "corp" });
+      resolveMarilynTrash(s, "marilyn-rd:mc-1");
       expect(s.corp.deck).toContain("mc-1");
       positions.add(s.corp.deck.indexOf("mc-1"));
     }

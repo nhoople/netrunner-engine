@@ -46,7 +46,9 @@ import {
   fireOnUninstall,
   noteRunnerCardTrashedToHeap,
   noteRunnerInstalledCardTrashing,
-  offerSkorpiosRfgInsteadOfHeap,
+  setAsideForSkorpios,
+  beginGripOrStackTrashBatch,
+  endGripOrStackTrashBatch,
   recomputeRunnerLink,
 } from "./trashHooks.js";
 import {
@@ -57,6 +59,8 @@ import {
 import { noteStoredConditional } from "../triggers/storedConditionalHooks.js";
 import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
+import { openPendingChoose } from "../triggers/pendingChoice.js";
+import type { Effect } from "../../effects/ir/effect.js";
 import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { shuffleInPlace } from "../rng.js";
@@ -251,9 +255,7 @@ function trashRunnerCard(
     return;
   }
   if (wasInstalled && card.onUninstall) fireOnUninstall(state, card);
-  if (offerSkorpiosRfgInsteadOfHeap(state, card, fromZone, wasInstalled)) {
-    return;
-  }
+  if (setAsideForSkorpios(state, card, fromZone, wasInstalled, by)) return;
   arriveInHeap(state, card, fromZone, wasInstalled, by);
 }
 
@@ -274,28 +276,46 @@ function removeFromGame(state: GameState, card: CardInstance): void {
   card.faceup = true;
 }
 
-/** Skorpios chose the destination of a trashed Runner card (CR 9.1.8b). */
+/**
+ * Skorpios's choice for the set-aside cards: the one it names is removed from
+ * the game, the rest reach the heap together, still as cards trashed by the
+ * damage that trashed them (CR 9.1.8b, 10.4.3). A removed card never reaches
+ * the heap, so its heap ability is not active (I've Had Worse, 9.1.8b.ex1).
+ */
 export function resolveSkorpiosTrash(state: GameState, optionId: string): void {
   const pending = state.turn.pendingSkorpiosTrash;
   if (!pending) return;
   state.turn.pendingSkorpiosTrash = undefined;
-  const card = state.cards[pending.cardId];
-  if (!card) return;
-  if (optionId.startsWith("skorpios-rfg:")) {
-    state.turn.skorpiosRfgUsedThisTurn = true;
-    removeFromGame(state, card);
-    const idCard = state.cards[state.corp.identityId];
-    log(
-      state,
-      `${idCard?.title ?? "Skorpios"} removes ${card.title} from the game instead of adding it to the heap.`,
-    );
-    log(
-      state,
-      `${card.title} is not active (CR ${CR.abilityActiveInZone.number}).`,
-    );
-    return;
+  const removeId = optionId.startsWith("skorpios-rfg:")
+    ? optionId.slice("skorpios-rfg:".length)
+    : null;
+  const idCard = state.cards[state.corp.identityId];
+  const damageType = state.turn.gripTrashDamageType;
+  const lethal = state.turn.lethalDamageSkippingTrashTriggers;
+  state.turn.gripTrashDamageType = pending.damageType;
+  state.turn.lethalDamageSkippingTrashTriggers = pending.lethal;
+  beginGripOrStackTrashBatch(state);
+  for (const entry of pending.cards) {
+    const card = state.cards[entry.cardId];
+    if (!card) continue;
+    if (card.id === removeId) {
+      state.turn.skorpiosRfgUsedThisTurn = true;
+      removeFromGame(state, card);
+      log(
+        state,
+        `${idCard?.title ?? "Skorpios"} removes ${card.title} from the game instead of adding it to the heap.`,
+      );
+      log(
+        state,
+        `${card.title} is not active (CR ${CR.abilityActiveInZone.number}).`,
+      );
+      continue;
+    }
+    arriveInHeap(state, card, entry.fromZone, entry.wasInstalled, entry.by);
   }
-  arriveInHeap(state, card, pending.fromZone, pending.wasInstalled);
+  endGripOrStackTrashBatch(state);
+  state.turn.gripTrashDamageType = damageType;
+  state.turn.lethalDamageSkippingTrashTriggers = lethal;
 }
 
 /**
@@ -343,23 +363,41 @@ function trashCorpCard(
     printedRez,
     simultaneousSet,
   };
-  // Marilyn Campaign: when would be trashed, may shuffle into R&D instead.
-  if (card.mayShuffleIntoRdWhenTrashed && card.rezzed) {
+  // Marilyn Campaign: "When this asset would be trashed, you may shuffle it
+  // into R&D instead". The trash pauses while the Corp chooses (CR 9.6.9c).
+  // With another choice open the Corp cannot be asked now, so the card
+  // goes where the trash sends it, the default the optional replacement
+  // would change (CR 9.6.9c).
+  if (
+    card.mayShuffleIntoRdWhenTrashed &&
+    card.rezzed &&
+    !abilitiesSuppressed(state, cardId) &&
+    !state.pendingChoice &&
+    !state.turn.pendingMarilynTrash
+  ) {
     unhostCard(state, cardId);
     removeCardFromCurrentZone(state, cardId);
     endEffectsOnPreviousObject(state, cardId);
     // CR 9.6.10: still-pending instances for this source die when it leaves play.
     cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
-    moveCard(state, cardId, "corp:rd");
-    card.faceup = false;
-    markNotRezzed(card);
-    card.hostedCredits = undefined;
-    shuffleInPlace(state, state.corp.deck);
-    log(state, `${card.title} — shuffle into R&D instead of trash.`);
-    // "It is still considered trashed": the trash triggers fire.
-    noteCorpCardTrashedToArchives(state, cardId, {
-      ...origin,
-      inArchives: false,
+    moveCard(state, cardId, "corp:set-aside");
+    state.turn.pendingMarilynTrash = { cardId, ...origin, faceup };
+    openPendingChoose(state, {
+      sourceId: cardId,
+      chooser: "corp",
+      options: [
+        {
+          id: `marilyn-rd:${cardId}`,
+          label: `Shuffle ${card.title} into R&D`,
+          effect: NO_EFFECT,
+        },
+        {
+          id: `marilyn-archives:${cardId}`,
+          label: `Add ${card.title} to Archives`,
+          effect: NO_EFFECT,
+        },
+      ],
+      logLine: `${card.title} would be trashed: the Corp may shuffle it into R&D instead (CR ${CR.optionalPartOfConditional.number}).`,
     });
     return;
   }
@@ -398,6 +436,40 @@ function trashCorpCard(
   cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
   placeInDiscardPile(state, card, faceup);
   noteCorpCardTrashedToArchives(state, cardId, origin);
+}
+
+const NO_EFFECT: Effect = {
+  op: "do",
+  action: { kind: "gain_credits", side: "corp", amount: 0 },
+};
+
+/**
+ * The Corp chose where Marilyn Campaign goes. Either way it was trashed, so
+ * its trash triggers are met now (printed: "It is still considered
+ * trashed"; CR 1.19.1).
+ */
+export function resolveMarilynTrash(state: GameState, optionId: string): void {
+  const pending = state.turn.pendingMarilynTrash;
+  if (!pending) return;
+  state.turn.pendingMarilynTrash = undefined;
+  const card = state.cards[pending.cardId];
+  if (!card) return;
+  const { faceup, ...origin } = pending;
+  card.hostedCredits = undefined;
+  if (optionId.startsWith("marilyn-rd:")) {
+    moveCard(state, card.id, "corp:rd");
+    card.faceup = false;
+    markNotRezzed(card);
+    shuffleInPlace(state, state.corp.deck);
+    log(state, `${card.title} — shuffle into R&D instead of trash.`);
+    noteCorpCardTrashedToArchives(state, card.id, {
+      ...origin,
+      inArchives: false,
+    });
+    return;
+  }
+  placeInDiscardPile(state, card, faceup);
+  noteCorpCardTrashedToArchives(state, card.id, origin);
 }
 
 /**

@@ -521,11 +521,10 @@ describe("Brân 1.0", () => {
 // ---------------------------------------------------------------------------
 
 describe("Diviner", () => {
-  // Filed under area 9, fix-now candidate: Diviner's subroutine is modelled
-  // as "if grip count odd, end the run" (`op:grip_count_odd`), so it reads
-  // how many cards are left in the grip, not the printed cost of the card
-  // the net damage trashed. Each test below picks a grip where the two
-  // differ (CR 1.2.1).
+  // "If you trash a card this way with a printed play or install cost that
+  // is an odd number, end the run": the card the net damage trashed, not
+  // the grip it leaves (CR 1.2.1). Each test picks a grip where the two
+  // differ.
 
   /** Diviner's subroutine with `n` copies of `gripDef` in the grip. */
   function diviner(gripDef: string, n: number): GameState {
@@ -537,24 +536,25 @@ describe("Diviner", () => {
     return walk(s);
   }
 
-  it.skip("Diviner: a trashed card with play or install cost 0 does not end the run (ruling 1; filed, area 9, CR 1.2.1: it checks the grip count, not the trashed card)", () => {
+  it("Diviner: a trashed card with play or install cost 0 does not end the run (ruling 1; CR 1.2.1)", () => {
     // 1 card left in the grip (odd), but Diesel costs 0.
     const s = diviner("diesel", 2);
     expect(s.runner.discardPile).toHaveLength(1);
-    expect(s.log.join("\n")).toMatch(/Run successful/);
+    expect(s.turn.successfulRunThisTurn).toBe(true);
   });
 
-  it.skip("Diviner: a trashed card with an X cost counts as 0, so it does not end the run (ruling 2; filed, area 9, CR 1.2.1: it checks the grip count, not the trashed card)", () => {
+  it("Diviner: a trashed card with an X cost counts as 0, so it does not end the run (ruling 2; CR 1.2.1)", () => {
     const s = diviner("angel-arena", 2);
     expect(s.runner.discardPile).toHaveLength(1);
-    expect(s.log.join("\n")).toMatch(/Run successful/);
+    expect(s.turn.successfulRunThisTurn).toBe(true);
   });
 
-  it.skip("Diviner: it checks the cost of the card the net damage trashed from the grip, not HQ (ruling 3; filed, area 9, CR 1.2.1: it checks the grip count, not the trashed card)", () => {
+  it("Diviner: it checks the cost of the card the net damage trashed from the grip, not HQ (ruling 3; CR 1.2.1)", () => {
     // 2 cards left in the grip (even), but Sure Gamble costs 5: odd.
     const s = diviner("sure-gamble", 3);
     expect(s.runner.discardPile).toHaveLength(1);
-    expect(s.log.join("\n")).toMatch(/End the run \(CR 6\.1\.4\)/);
+    expect(s.turn.successfulRunThisTurn).toBe(false);
+    expect(s.turn.unsuccessfulRunThisTurn).toBe(true);
   });
 });
 

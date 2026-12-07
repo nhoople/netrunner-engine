@@ -635,6 +635,19 @@ export interface PaidAbility {
    */
   onlyFirstTagsOrNetDamageThisTurn?: boolean;
   /**
+   * "The first time each turn you would suffer <type> damage": a
+   * conditional interrupt relevant only to the first damage of that type
+   * to become imminent this turn, whether or not it was prevented
+   * (CR 9.9.5a). Net Shield (net), Muresh Bodysuit (meat).
+   */
+  onlyFirstDamageWouldThisTurn?: DamageType;
+  /**
+   * A mandatory conditional interrupt: while it is pending and relevant,
+   * its controller cannot pass the window (CR 9.2.9f, 9.6.9b). Muresh
+   * Bodysuit: "prevent 1 meat damage", with no "may".
+   */
+  mandatoryInterrupt?: boolean;
+  /**
    * After resolving once for this pendingDamage open, do not re-offer this
    * source (Prāna Condenser; CR 9.12.2b).
    */

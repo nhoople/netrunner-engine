@@ -26,10 +26,7 @@ import {
   paidAbilityActor,
   priorityHolderForStep,
 } from "./priority.js";
-import {
-  allButNDamageRelevant,
-  firstNetDamageWouldAllows,
-} from "../state/damageAndPrevention/damage.js";
+import { damageInterruptRefusal } from "../state/damageAndPrevention/prevent.js";
 import { conditionalInterruptRequiresActiveAtOpen } from "../state/keywordsAndCredits/tags.js";
 
 interface WindowInfo {
@@ -739,27 +736,19 @@ function gateAction(
       const ab = state.cards[action.cardId]?.paidAbilities?.find(
         (a) => a.id === action.abilityId,
       );
-      if (ab && state.pendingDamage && !allButNDamageRelevant(state, ab)) {
-        return {
-          ok: false,
-          reason:
-            "Prevent all but 1 is relevant only when net damage is 2 or more.",
-          cites: [CR.preventAllButOne],
-        };
-      }
       if (
+        ab &&
         state.pendingDamage &&
-        ab?.windows.includes("damage_interrupt") &&
-        (!ab.requireDuringRun || Boolean(state.run)) &&
-        (!ab.requirePendingDamageTypes ||
-          ab.requirePendingDamageTypes.includes(state.pendingDamage.type)) &&
-        firstNetDamageWouldAllows(
-          state,
-          action.cardId,
-          ab.onlyFirstNetDamageWouldThisRun,
-        )
+        ab.windows.includes("damage_interrupt")
       ) {
-        return { ok: true };
+        const refusal = damageInterruptRefusal(
+          state,
+          state.pendingDamage,
+          action.cardId,
+          ab,
+        );
+        if (!refusal) return { ok: true };
+        return { ok: false, reason: refusal.reason, cites: refusal.cites };
       }
       if (
         state.pendingTags &&
@@ -802,6 +791,7 @@ function gateAction(
             state,
             ab,
             state.pendingTrashPrevent.cardId,
+            action.cardId,
           )
         ) {
           return {
