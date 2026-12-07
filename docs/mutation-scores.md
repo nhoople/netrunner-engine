@@ -38,6 +38,8 @@ A score is killed ÷ (killed + survived + no coverage). "Covered" leaves out the
 | 4. Visibility (FX-card-id) | 2026-12-01 | FX-card-id PR | 779 | 634 | 129 | 16 | 81.39% | 83.09% |
 | 14. Run flow (start) | 2026-12-03 | area 14 PR 1 branch | 1830 | 763 | 744 | 323 | 41.69% | 50.63% |
 | 14. Run flow (close) | 2026-12-03 | area 14 PR 6 branch | 1849 | 1065 | 602 | 182 | 57.60% | 63.89% |
+| 9. Damage and prevention: hosting and trash (start) | 2026-12-06 | area 9 PR (#1188) first draft | 509 | 381 | 102 | 26 | 74.85% | 78.88% |
+| 9. Damage and prevention: hosting and trash (close) | 2026-12-06 | area 9 PR (#1188) | 511 | 394 | 92 | 25 | 77.10% | 81.07% |
 
 ## 14. Run flow (start, 2026-12-03)
 
@@ -74,6 +76,49 @@ Five tests were added after this run, for the gaps it showed: Lean and Mean's an
 - **Default fields of a new run** (about 70 `BooleanLiteral`, `ArrayDeclaration` and `?? false`): a `false` or `[]` that every reader treats like a missing field.
 - **The hook rows' marks** (about 150 in `pushMark`, `pushServerSuccessMark`, `noteHostEncounter` and the pass rows): the ability keys and labels a mark carries. The row tests check the card the row queues, not every field of its mark.
 - **Log text and the rows' `name` and `note` strings** (47): nothing reads them.
+
+## 9. Damage and prevention: hosting and trash (2026-12-06)
+
+Area 9 changed `src/state/hostingAndTrash/trash.ts`. It added Skorpios's choice over a set of cards, the Marilyn Campaign interrupt that pauses the trash, and Director Haas's pending record. So it re-ran `npm run mutate:hosting-trash` with the same files and test globs as area 1. trash.ts has grown since area 1, from 317 mutants to 511 for both files. Most of the growth is code other areas added, and it is listed below.
+
+The start run tested a draft from before the last Marilyn fix. The close run tests #1188's head. It adds 2 tests:
+- Director Haas trashed while another card is accessed goes to Archives and notes no record.
+- The cards Skorpios sends to the heap reach Buffer Drive as one batch.
+
+Each was checked by removing its branch by hand. The 7 area 1 survivors on Director Haas's pending record (`controller`, `mandatory`, `independentOfSource`) are now killed by `tests/state/hostingAndTrash/director-haas-trash-record.test.ts`.
+
+| File | Score | Covered | Killed | Survived | No coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `host.ts` | 88.19% | 88.89% | 112 | 14 | 1 |
+| `trash.ts` | 73.44% | 78.33% | 282 | 78 | 24 |
+
+### What survives in `trash.ts`
+
+No survivor changes where a card goes, or which choice or pending ability area 9's code opens.
+
+**Area 9's code (26):**
+- **Log, label and option text (9):** the Skorpios removal line (with its `?? "Skorpios"` fallback), Marilyn's option labels and log lines, and Haas's `logLine`. Nothing reads them.
+- **`NO_EFFECT` (5):** Marilyn's options carry it only to fill the field. `chooseOption` resolves them by option id and never runs it.
+- **Guards whose caller already ensures the condition (5):**
+  - `if (!pending) return` and `if (!card)` in `resolveSkorpiosTrash` and `resolveMarilynTrash`. Both are called only while their pending record is set.
+  - `startsWith("")` on the Skorpios option id. It gives `removeId` `""`, which names no card.
+- **Marilyn's leave-zone calls (3):** `unhostCard`, `removeCardFromCurrentZone` and `endEffectsOnPreviousObject`. `moveCard` to the set-aside zone also leaves the zone lists. Marilyn is never hosted and has no lasting effect.
+- **Haas's checkpoint guard (4):** `storedConditionalPending.length > 0` always holds right after `noteStoredConditionals`. The checkpoint's label string is never read.
+
+**Not area 9's code (76):**
+- **The checkpoint trash and `noteOtherCardsTrashTriggers` (56, of which 20 have no coverage):** Q-Coherence Chip and Gravedigger met by a card a checkpoint trashes, the installed-Corp-card regex, and the link and hand size recompute. The area's test globs have no checkpoint trash of an installed program or Corp card. This is listed in #1188's "Found, not fixed" for area 11 (turn structure and checkpoints).
+- **Other guards and calls the next step repeats (15):**
+  - `discardCard`'s `discard_card` event shape and its leave-zone calls;
+  - the `wasInstalled` clause in `trashRunnerCard`;
+  - `cause ?? null`;
+  - `trashCardsThatTrashWhenAProgramIs`'s guard and `by`;
+  - the corp trash's `endEffectsOnPreviousObject`;
+  - Haas's `state.run?.`;
+  - the refusal `log`.
+- **Hellion Beta Test's flag (1):** `trashedBy === "runner" && accessing` → `true`. This is killed by `tests/printed/sweep-fixes-s3ij.test.ts`, which is outside the area's test globs.
+- **Log text (4):** the uninstall line, the checkpoint trash's `logLine`, and the Q-Coherence and Gravedigger `logLine`s.
+
+`host.ts` is unchanged since area 1. Its 15 survivors are the same kinds as area 1's: equivalent guards and the duplicate-push guard. Its count rose with code added before area 9.
 
 ## 1. Hosting and trash (2026-11-19)
 
