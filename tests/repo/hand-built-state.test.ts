@@ -80,10 +80,19 @@ describe("hand-built state in tests (CR audit tool 1.21)", () => {
     expect(
       sample.filter((w) => w.kind === "zoneList").map((w) => w.line),
     ).toEqual([40, 41, 42, 43, 44, 45, 46, 47]);
-    expect(sample.filter((w) => w.line >= 50)).toEqual([]);
+    expect(sample.filter((w) => w.line >= 50 && w.kind !== "remote")).toEqual(
+      [],
+    );
   });
 
-  it("a new hand-built run object, run field, zone or zone list write fails the check and names the helper to use (CR 6.9, 4.1.1c)", () => {
+  it("sees a remote server built whole by hand, by index or by name (cut B5)", () => {
+    const sample = scanHandBuiltState(SAMPLE);
+    expect(
+      sample.filter((w) => w.kind === "remote").map((w) => w.line),
+    ).toEqual([56, 62]);
+  });
+
+  it("a new hand-built run object, run field, zone, zone list write or remote server fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b)", () => {
     const base = readBaseline().counts;
     const added = countHandBuilt(
       scanHandBuiltState(SAMPLE).map((w) => ({
@@ -104,6 +113,9 @@ describe("hand-built state in tests (CR audit tool 1.21)", () => {
       ),
       expect.stringMatching(
         /^tests\/state\/run\/new\.test\.ts: direct zone list writes: 8, baseline 0\. Put the card with putCard/,
+      ),
+      expect.stringMatching(
+        /^tests\/state\/run\/new\.test\.ts: remote servers built by hand: 2, baseline 0\. Make the remote with newRemote/,
       ),
     ]);
   });

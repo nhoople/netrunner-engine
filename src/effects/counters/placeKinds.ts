@@ -12,6 +12,7 @@ import { revealCards } from "../../state/visibility/reveal.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
+import type { CardInstance } from "../../state/types/card.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
@@ -112,6 +113,14 @@ export function applyPlaceKinds(
         return { ok: true };
       }
       const installed: string[] = [];
+      // Whether a facedown card was looked at: whether it can be advanced is
+      // hidden from the Runner, so how many cards are on offer, or whether
+      // any is, follows hidden information (CR 10.2.2a).
+      let filteredHidden = false;
+      const advanceable = (c: CardInstance): boolean => {
+        if (!c.rezzed && !c.faceup) filteredHidden = true;
+        return c.type === "agenda" || Boolean(c.canAdvance);
+      };
       if (action.anyInstalledIce) {
         for (const server of Object.values(state.servers)) {
           for (const id of server.ice) {
@@ -176,7 +185,7 @@ export function applyPlaceKinds(
             for (const id of [...server.root, ...server.ice]) {
               if (action.excludeSelf && id === sourceId) continue;
               const c = state.cards[id];
-              if (c && (c.type === "agenda" || c.canAdvance)) {
+              if (c && advanceable(c)) {
                 installed.push(id);
               }
             }
@@ -198,10 +207,7 @@ export function applyPlaceKinds(
               const c = state.cards[id];
               // "A card you can advance" limits the pick (CR 1.18.3); "a
               // card" does not, since placing is not advancing (CR 1.18.2).
-              if (
-                c &&
-                (action.anyCard || c.type === "agenda" || c.canAdvance)
-              ) {
+              if (c && (action.anyCard || advanceable(c))) {
                 installed.push(id);
               }
             }
@@ -214,7 +220,7 @@ export function applyPlaceKinds(
             const c = state.cards[id];
             // Advanceable only: agendas always; other cards need canAdvance
             // (CR §1.9.5f / Vasilisa; Seamless Launch).
-            if (c.type === "agenda" || c.canAdvance) {
+            if (advanceable(c)) {
               installed.push(id);
             }
           }
@@ -236,7 +242,7 @@ export function applyPlaceKinds(
           return Boolean(c?.faceup || c?.rezzed);
         });
       }
-      if (candidates.length === 0) {
+      if (candidates.length === 0 && !filteredHidden) {
         log(state, `Place advancements — no eligible card.`);
         if (action.then) return evalEffect(ctx, action.then);
         return { ok: true };
@@ -255,7 +261,10 @@ export function applyPlaceKinds(
           action.targetId,
         );
       }
-      if (candidates.length > 1) {
+      // With the count following hidden information, the Corp always
+      // chooses, even from one card or none, and the Runner is not shown
+      // how many options there are (CR 10.2.2a, 10.2.2b).
+      if (candidates.length > 1 || filteredHidden) {
         const options: Array<{ id: string; label: string; effect: Effect }> =
           candidates.map((id) => ({
             id: `adv:${id}`,
@@ -265,10 +274,23 @@ export function applyPlaceKinds(
               action: { ...structuredClone(action), targetId: id },
             },
           }));
+        if (options.length === 0) {
+          // No card can take them: as much as can be done is nothing
+          // (CR 1.2.4).
+          options.push({
+            id: "adv-none",
+            label: "No card can take them",
+            effect: action.then ?? {
+              op: "do",
+              action: { kind: "gain_credits", side: "corp", amount: 0 },
+            },
+          });
+        }
         openPendingChoose(state, {
           sourceId,
           chooser: "corp",
           options,
+          ...(filteredHidden ? { optionCountHidden: true } : {}),
           logLine: `${source.title} — choose card for advancements (CR ${CR.announceTargets.number}).`,
         });
         return { ok: true };

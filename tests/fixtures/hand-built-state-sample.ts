@@ -46,16 +46,18 @@ export function sampleSetup(state: GameState, saved: RunState): void {
   Object.assign(state.corp, { scoreArea: ["sample"] });
   state.cards["sample"]!.hostedCardIds = ["other"];
   // Not counted: reading a run field or a list, a sorted copy, a list sorted
-  // for an assertion, a variable bound to a list, and a server built whole.
+  // for an assertion, and a variable bound to a list.
   if (state.run!.phase === "encounter_ice") void state.corp.hand.includes("x");
   void [...state.corp.deck].sort();
   expect(state.runner.hand.sort()).toEqual([]);
   const ice = state.servers.hq.ice;
   ice.push("sample");
+  // Remote servers built whole by hand, by index and by name.
   state.servers["remote-1"] = {
     id: "remote-1",
     kind: "remote",
     ice: [],
     root: [],
   };
+  (state.servers as Record<string, unknown>).hq = { id: "hq" };
 }

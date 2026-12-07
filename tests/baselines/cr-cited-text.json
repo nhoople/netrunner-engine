@@ -550,6 +550,7 @@
     "8.5.11b": "If a card has an install cost of X, the value for X is chosen by the player at the time the cost would normally be paid, according to any stipulations indicated in the card's text box. This value of X is maintained until the install effect is complete.",
     "8.5.11c": "After the install cost is paid, a checkpoint occurs, as required by rule 10.3.4.",
     "8.5.12": "Some upgrades have an ability that specifies \"central server\", \"remote server\", or 1 or more particular central servers followed by the word \"only\". This is a restriction on the locations an upgrade can occupy that applies at all times, even if the upgrade is inactive. The Corp cannot choose the root of a non-specified server as the installation destination for such an upgrade, and such an upgrade cannot be moved or swapped into the root of a non-specified server.",
+    "8.5.13": "If a player attempts to install a facedown card or a card from a hidden or secret zone, they are required in certain cases to reveal that card in order to verify that the installation is valid.",
     "8.5.13a": "Players are not required to and should not reveal an installed card simply to verify that it has an appropriate card type.",
     "8.5.13b": "Players are not required to and should not reveal an installed card to verify that it meets server limitations.",
     "8.5.13c": "Players are required to reveal an installed card to verify any other requirements imposed by the ability that installs the card.",

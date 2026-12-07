@@ -91,9 +91,9 @@ function runScript(script: string, ...args: string[]) {
 
 describe("playouts played to the end", () => {
   it("a full-game playout stops at the game's end and records how it was won", () => {
-    // Learn to play starter seed 12 runs past the 200-step budget and ends
-    // with the Runner flatlined at step 212.
-    const full = playout("learn_to_play_starter", 12, FULL_GAME_STEPS);
+    // Learn to play starter seed 9 runs past the 200-step budget and ends
+    // with the Runner flatlined at step 474.
+    const full = playout("learn_to_play_starter", 9, FULL_GAME_STEPS);
     const moved =
       "this seed's game changed with the engine: pick a Learn to play seed that ends after step 200 (npm run playouts:full -- --formats learn_to_play_starter --seeds 10)";
     expect(full.steps, moved).toBeGreaterThan(PLAYOUT_STEPS);
@@ -436,6 +436,8 @@ describe("the full-game known list", () => {
     ]);
     // The four run shapes were filed to area 14. Area 14 is done, so they
     // moved: the run's position to cut B, the legal-move list to area 11.
+    // Cut B is done (cut B5), and its 1,800-game full run hit neither of the
+    // run's-position shapes, so a new one goes to area 11.
     // The two "install+rez" refusals were filed to area 5. Slice 5d made
     // that install go through the procedure, so neither message exists
     // any more and area 5 is done: they left this list. The "Ice is
@@ -449,12 +451,12 @@ describe("the full-game known list", () => {
       [
         "CRASH",
         "checkInvariants at run.approachPaw: Cannot read properties of undefined (reading 'ice')",
-        "cut B",
+        "area 11",
       ],
       [
         "ENCOUNTER_ICE_MISMATCH",
         "encountering corp:doomscroll:8 but the ice at position 2 of archives is corp:ping:26",
-        "cut B",
+        "area 11",
       ],
       ["NO_LEGAL_ACTION", "at run.resolveSub", "area 11"],
       [
@@ -477,6 +479,12 @@ describe("the full-game known list", () => {
       [
         "REFUSED",
         "basic_trash_resource at corp.takeAction: Cannot trash this resource while another resource is installed.",
+        "area 15",
+      ],
+      // Cut B5's full run, eternal 157: 419's "expose unless the Corp pays".
+      [
+        "REFUSED",
+        "choose_option at corp.actionPaw: Corp cannot pay 1¢.",
         "area 15",
       ],
     ];

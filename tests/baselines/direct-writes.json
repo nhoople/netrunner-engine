@@ -115,9 +115,9 @@
     },
     "src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts": {
       "deck": 3,
-      "discardPile": 5,
-      "hand": 10,
-      "zone": 10
+      "discardPile": 4,
+      "hand": 9,
+      "zone": 9
     },
     "src/effects/searchAndDeck/deckOrderKinds.ts": {
       "deck": 39,
@@ -149,10 +149,10 @@
       "zone": 10
     },
     "src/effects/searchAndDeck/shuffleKinds.ts": {
-      "deck": 12,
-      "discardPile": 4,
+      "deck": 11,
+      "discardPile": 3,
       "hand": 4,
-      "zone": 12
+      "zone": 11
     },
     "src/effects/triggers/chooseCards.ts": {
       "deck": 1,

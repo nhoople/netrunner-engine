@@ -233,7 +233,13 @@ function publicPendingChoice(
       [...named].some((value) => hiddenSet.has(value)) ||
       hiddenIds.some((id) => idNames(option.id, id)) ||
       lookedTitles.some((title) => option.label.includes(title));
-    if (!hidden) return { ...option, effect: noEffect };
+    const { openLabel, ...shown } = option;
+    if (!hidden) return { ...shown, effect: noEffect };
+    // The choice offers cards by open information only: the viewer sees
+    // where each is, not its face (CR 4.6.2, 10.2.3a, 10.2.3b).
+    if (openLabel !== undefined && !choice.hiddenFromOpponent) {
+      return { id: option.id, label: openLabel, effect: noEffect };
+    }
     return {
       id: `hidden:${index}`,
       label: choice.hiddenFromOpponent

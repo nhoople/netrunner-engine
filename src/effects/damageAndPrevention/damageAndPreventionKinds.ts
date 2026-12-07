@@ -379,7 +379,6 @@ export function applyDamageAndPreventionKinds(
 
     case "trace_to_prevent_tags_or_net_damage": {
       const mode = (action as { mode?: string }).mode ?? "tags";
-      state.turn.cotcNoOneHomeUsed = true;
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",

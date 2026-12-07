@@ -491,6 +491,9 @@ describe("Weyland Consortium: Built to Last", () => {
     s.activeSide = "corp";
     s.timingKey = "corp.takeAction";
     s = must(s, { type: "play_operation", cardId: "sl-1" });
+    // The agenda is facedown: the Corp picks it even as the only card
+    // (CR 10.2.2a).
+    s = must(s, { type: "choose_option", optionId: "adv:ht-1" });
     expect(s.cards["ht-1"]?.advancementCounters).toBe(2);
     // Seamless Launch costs 1; Built to Last adds nothing.
     expect(s.corp.credits).toBe(4);

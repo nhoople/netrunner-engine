@@ -110,6 +110,9 @@ function zahya(r: Report, useFirst: boolean, direct: boolean): void {
   const oneRun = (s: GameState, label: string, use: boolean): GameState => {
     let asked = false;
     s = go(s, idle, [], (x) => {
+      // The Runner does not shuffle Direct Access into the stack (the
+      // example's own words); the engine offers it as the run ends.
+      if (hasOption(x, "decline-shuffle")) return pick(x, "decline-shuffle");
       if (!zahyaAsked(x)) return undefined;
       debug("zahya:", what(x));
       asked = true;

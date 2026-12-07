@@ -243,13 +243,13 @@ export const AREA_RULES: readonly {
 }[] = [
   {
     shape: /^CRASH checkInvariants at run\./,
-    area: "cut B",
-    why: "the invariant checker crashes reading the run's server; area 14 is done, so its leftovers ride with cut B",
+    area: "area 11",
+    why: "the invariant checker crashes reading the run's server. Cut B is done and no game of its 1,800-game full run (cut B5) hit it, so a new one goes to area 11, which runs the run's windows next",
   },
   {
     shape: /^ENCOUNTER_ICE_MISMATCH /,
-    area: "cut B",
-    why: "the encountered ice is not at the run's position: the forced-encounter sites that set it (area 14 findings row 118) ride with cut B",
+    area: "area 11",
+    why: "the encountered ice is not at the run's position (area 14 findings row 118). Cut B is done and no game of its 1,800-game full run (cut B5) hit it, so a new one goes to area 11, which runs the run's windows next",
   },
   {
     shape: /^NO_LEGAL_ACTION at run\./,
@@ -277,6 +277,11 @@ export const AREA_RULES: readonly {
       /^REFUSED \w+ at runner\.takeAction: Insufficient credits for install cost\./,
     area: "area 11",
     why: "a Runner install offered without its cost: the legal-move list is area 11's (area 6 is done)",
+  },
+  {
+    shape: /^REFUSED choose_option at corp\.\w+: Corp cannot pay N¢\.$/,
+    area: "area 15",
+    why: "an \"unless the Corp pays\" choice offers Pay to a Corp that cannot pay it (419's expose, CR 1.16.11b): credits are area 15's (cut B5's full run, eternal 157)",
   },
   {
     shape: /^REFUSED basic_trash_resource at corp\.takeAction: /,

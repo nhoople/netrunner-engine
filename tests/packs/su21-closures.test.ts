@@ -280,6 +280,8 @@ describe("SU21 partial closures", () => {
     s.timingKey = "corp.takeAction";
     s = must(s, { type: "play_operation", cardId: "psy-1" });
     s = must(s, { type: "choose_option", optionId: "play-cost-x:3" });
+    // The agenda is facedown: the Corp picks it (CR 10.2.2a).
+    s = must(s, { type: "choose_option", optionId: "adv:ht-1" });
     expect(s.corp.credits).toBe(2); // spent 3
     expect(s.cards["ht-1"].advancementCounters).toBe(3);
   });

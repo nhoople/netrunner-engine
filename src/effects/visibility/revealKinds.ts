@@ -136,7 +136,7 @@ export function applyRevealKinds(
         log(state, `Reveal HQ card — not in HQ.`);
         return { ok: true };
       }
-      card.faceup = true;
+      // Revealed, not turned faceup (CR 1.21.3a).
       revealCards(state, [card.id], sourceId);
       log(state, `Reveal ${card.title} from HQ.`);
       return { ok: true };
@@ -261,7 +261,7 @@ export function applyRevealKinds(
       state.turn.rdArrangePlaced = [];
       state.turn.rdArrangeThenMayDrawIfUnprotected = false;
       for (const id of taken) {
-        state.cards[id].faceup = true;
+        // Revealed, not turned faceup (CR 1.21.3a).
         revealCards(state, [id], sourceId);
         log(state, `${source.title} reveals ${state.cards[id].title}.`);
       }
@@ -490,12 +490,9 @@ export function applyRevealKinds(
         return { ok: true };
       }
       const top = state.cards[topId]!;
-      top.faceup = true;
+      // Revealed, not turned faceup; it stays on top (CR 1.21.3, 1.21.3a).
       revealCards(state, [top.id], sourceId);
       log(state, `${source.title} — reveal top of R&D (${top.title}).`);
-      // Reveal is informational; leave card on top (faceup flag cleared for
-      // unrevealed deck convention after the pulse is logged).
-      top.faceup = false;
       return { ok: true };
     }
 
@@ -818,7 +815,7 @@ export function applyRevealKinds(
       // Deck top is index 0 (commitDraw shifts); the bottom is the last card.
       const topId = state.corp.deck[0]!;
       const top = state.cards[topId]!;
-      top.faceup = true;
+      // Revealed, not turned faceup (CR 1.21.3a).
       revealCards(state, [top.id], sourceId);
       log(state, `${source.title} — reveal top of R&D: ${top.title}.`);
       openPendingChoose(state, {

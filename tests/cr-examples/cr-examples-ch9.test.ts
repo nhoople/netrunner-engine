@@ -319,6 +319,9 @@ describe("CR examples, chapter 9", () => {
       }
       s = must(s, { type: "access_card", cardId: cand });
     }
+    // Direct Access is still in the play area when its run ends (CR 8.6.5):
+    // the Runner declines to shuffle it into the stack, so it is trashed.
+    s = must(s, { type: "choose_option", optionId: "decline-shuffle" });
 
     const complete = at(s.log, "Run complete — successful");
     const resolving = at(s.log, "Direct Access is resolving");
@@ -5066,10 +5069,12 @@ describe("CR examples, chapter 9 timing (RA-1)", () => {
           line.startsWith("Checkpoint open [instruction] Between instructions"),
         ),
     ).toEqual([]);
-    const done = must(played, {
+    const paid = must(played, {
       type: "choose_option",
       optionId: "play-cost-x:2",
     });
+    // The agenda is facedown: the Corp picks it (CR 10.2.2a).
+    const done = must(paid, { type: "choose_option", optionId: "adv:ht-1" });
     expect(done.cards["ht-1"]?.advancementCounters).toBe(2);
     expect(done.corp.credits).toBe(3);
   });

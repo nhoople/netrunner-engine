@@ -985,6 +985,20 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   if (!state.pendingChoice) settleDeferredPlayedEvent(state);
   if (!state.pendingChoice) settleDeferredTerminalOperation(state);
   if (state.pendingChoice) return ok(state);
+  // A run event whose run ended while a choice of its own was open, such as
+  // Direct Access's shuffle (CR 8.6.5), finishes resolving now: it is
+  // trashed if it is still in the play area (CR 8.6.6a), and the action
+  // ends.
+  if (
+    !state.run &&
+    state.playedRunEventId &&
+    !state.pendingStartRun &&
+    !state.pendingAccess
+  ) {
+    state.deferAfterBasicAction = false;
+    finishRunReturnToAction(state);
+    return ok(state);
+  }
   if (state.deferAfterBasicAction) {
     state.deferAfterBasicAction = false;
     afterBasicAction(state);

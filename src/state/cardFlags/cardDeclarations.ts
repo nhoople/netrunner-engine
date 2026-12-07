@@ -1133,8 +1133,11 @@ export function resolveDeclaration(
     return "ok";
   }
   if (optionId.startsWith("decl:charlatan:")) {
-    const [, , iceId, costText] = optionId.split(":");
-    const cost = Number(costText);
+    // `decl:charlatan:<ice id>:<cost>`; a card id may hold colons.
+    const rest = optionId.slice("decl:charlatan:".length);
+    const at = rest.lastIndexOf(":");
+    const iceId = rest.slice(0, at);
+    const cost = Number(rest.slice(at + 1));
     if (state.run && iceId && state.runner.credits >= cost) {
       subtractRunnerCreditPool(state, cost);
       // The encounter step bypasses this ice when the Runner encounters it

@@ -269,13 +269,14 @@ export function objectZoneOf(state: GameState, zone: ZoneId): string {
 
 /**
  * A hosted card that moves to another zone stops being hosted
- * (CR 1.13.12), as does one installed from a hosted state (CR 1.13.2c).
- * Hosting it elsewhere is `hostCard`'s to end. A card set aside while its
- * host's trash ability resolves is still hosted (CR 9.5.5, 10.3.1g).
+ * (CR 1.13.12), as does one installed from a hosted state (CR 1.13.2c),
+ * set-aside included. Hosting it elsewhere is `hostCard`'s to end. The one
+ * exception, a card set aside as its host's [trash] cost is paid, which is
+ * still hosted for that ability (CR 9.5.5), is set aside by the cost
+ * (`enterSetAside`), not moved here.
  */
 function endsHosting(from: ZoneId, to: ZoneId): boolean {
-  if (from === to || to.startsWith("hosted:")) return false;
-  return to !== "runner:set-aside" && to !== "corp:set-aside";
+  return from !== to && !to.startsWith("hosted:");
 }
 
 /** Zones outside the play area that no hosted card can be in (CR 1.13.12). */

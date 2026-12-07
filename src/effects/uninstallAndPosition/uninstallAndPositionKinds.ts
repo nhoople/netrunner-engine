@@ -864,6 +864,11 @@ export function applyUninstallAndPositionKinds(
           // A facedown card is named by where it is for a chooser who
           // cannot see its face (CR 1.21.1, 10.2.2a).
           label: `Add ${openCardName(state, id, chooser)} to HQ`,
+          // Which cards are on offer follows only open information (any
+          // installed card; "unrezzed" is open, CR 8.1.1), so a seat that
+          // cannot see a card's face still sees where it is (Hermes,
+          // Replanting; CR 4.6.2, 10.2.3a, 10.2.3b).
+          openLabel: `Add ${openCardName(state, id, "spectator")} to HQ`,
           effect: fx.do({ kind: "move_to_hq", cardId: id }),
         })),
       });

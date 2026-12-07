@@ -2944,7 +2944,6 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     });
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids).toContain("noh-trace");
-    expect(s.turn.cotcNoOneHomeUsed).toBe(true);
   });
 
   it("NEXT Sapphire: draw choices run from 0 to the number of rezzed NEXT ice", () => {
@@ -3438,12 +3437,20 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.credits = 5;
     s.turn.lastPlayCostX = 2;
     runCardKind(s, "pg-1", "psychographics", "place_advancements");
-    // Only the agenda can be advanced; it is the one place (CR 1.18.3).
-    expect(s.pendingChoice).toBeFalsy();
-    expect(s.cards["ag-1"]?.advancementCounters).toBe(2);
-    expect(s.cards["as-1"]?.advancementCounters ?? 0).toBe(0);
+    // Only the agenda can be advanced, so it is the one option (CR 1.18.3).
+    // Both cards are facedown, so the Corp still chooses, and the Runner is
+    // not shown how many options there are (CR 10.2.2a).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["adv:ag-1"]);
+    expect(s.pendingChoice?.optionCountHidden).toBe(true);
+    const placed = applyAction(s, {
+      type: "choose_option",
+      optionId: "adv:ag-1",
+    });
+    if (!placed.ok) throw new Error(placed.error);
+    expect(placed.state.cards["ag-1"]?.advancementCounters).toBe(2);
+    expect(placed.state.cards["as-1"]?.advancementCounters ?? 0).toBe(0);
     // X was paid as the play cost, not again here.
-    expect(s.corp.credits).toBe(5);
+    expect(placed.state.corp.credits).toBe(5);
   });
 
   it("Trick Shot: places hosted credits on the run", () => {

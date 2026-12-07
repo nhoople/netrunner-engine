@@ -6,15 +6,15 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 126,
-    "neverFired": 2177,
-    "neverFiredNoTest": 1117,
-    "neverRun": 136,
+    "firedInPlayouts": 128,
+    "neverFired": 2175,
+    "neverFiredNoTest": 1113,
+    "neverRun": 135,
     "byArea": {
       "area 1": {
-        "neverFired": 286,
-        "noTest": 134,
-        "neverRun": 13
+        "neverFired": 283,
+        "noTest": 133,
+        "neverRun": 12
       },
       "area 2": {
         "neverFired": 18,
@@ -22,13 +22,13 @@
         "neverRun": 2
       },
       "area 3": {
-        "neverFired": 16,
-        "noTest": 2,
+        "neverFired": 17,
+        "noTest": 3,
         "neverRun": 0
       },
       "area 4": {
         "neverFired": 71,
-        "noTest": 28,
+        "noTest": 27,
         "neverRun": 5
       },
       "area 5": {
@@ -57,12 +57,12 @@
         "neverRun": 14
       },
       "area 11": {
-        "neverFired": 504,
-        "noTest": 264,
-        "neverRun": 20
+        "neverFired": 506,
+        "noTest": 265,
+        "neverRun": 21
       },
       "area 12": {
-        "neverFired": 187,
+        "neverFired": 189,
         "noTest": 112,
         "neverRun": 18
       },
@@ -72,13 +72,13 @@
         "neverRun": 10
       },
       "area 14": {
-        "neverFired": 190,
-        "noTest": 136,
-        "neverRun": 6
+        "neverFired": 188,
+        "noTest": 133,
+        "neverRun": 5
       },
       "area 15": {
-        "neverFired": 436,
-        "noTest": 244,
+        "neverFired": 434,
+        "noTest": 243,
         "neverRun": 36
       },
       "fidelity": {
@@ -175,22 +175,18 @@
       "fired": [
         "hedge-fund#0",
         "karuna#0",
+        "nico-campaign#0",
         "pennyshaver#1",
         "pennyshaver#3",
-        "red-team#2",
         "regolith-mining-license#1",
         "regolith-mining-license#2",
         "seamless-launch#0",
-        "smartware-distributor#0",
         "smartware-distributor#1",
         "telework-contract#2",
         "tithe#0",
         "tithe#1",
-        "unity#1",
         "urtica-cipher#0",
-        "vrcation#0",
-        "whitespace#0",
-        "whitespace#1"
+        "vrcation#0"
       ]
     },
     "sample_decks": {
@@ -278,16 +274,15 @@
         "barry-baz-wong-tri-maf-veteran#1",
         "beta-build#0",
         "beta-build#2",
-        "botulus#1",
-        "botulus#2",
-        "cacophony#2",
+        "charm-offensive#1",
         "conduit#1",
         "cultivate#0",
-        "ezam#0",
+        "esca#1",
         "ezam#1",
         "ezam#2",
         "fermenter#0",
         "fermenter#1",
+        "fermenter#2",
         "flyswatter#0",
         "flyswatter#1",
         "lie-low#1",
@@ -296,13 +291,12 @@
         "paywall#1",
         "phat-gioan-baotixita#1",
         "pt-untaian-lifes-building-blocks#0",
+        "rising-tide#1",
         "side-hustle#0",
         "side-hustle#1",
         "smartware-distributor#0",
         "smartware-distributor#1",
         "topan-ormas-leader#1",
-        "vertigo#0",
-        "vertigo#1",
         "vrcation#0"
       ]
     },
@@ -312,11 +306,15 @@
         2
       ],
       "fired": [
+        "anthill-excavation-contract#0",
+        "anthill-excavation-contract#2",
         "byte#2",
         "clean-getaway#1",
         "flyswatter#0",
         "flyswatter#1",
         "jailbreak#1",
+        "kessleroid#1",
+        "kessleroid#2",
         "key-performance-indicators#0",
         "lie-low#1",
         "melies-u-only-the-brightest#1",
@@ -326,6 +324,7 @@
         "muslihat-multifarious-marketeer#1",
         "predictive-planogram#0",
         "regolith-mining-license#1",
+        "sacrifice-zone-expansion#2",
         "the-red-room#2",
         "transfer-of-wealth#1",
         "wildcat-strike#0"
@@ -336,8 +335,8 @@
   "sweeps": {
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates play, rez, subroutines, and paid abilities without throwing": 1067,
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
-    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 30,
-    "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
+    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
+    "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
@@ -546,8 +545,9 @@
     "cfc-excavation-contract#0": 1,
     "chairman-hiro#2": 1,
     "chakana#0": 1,
-    "charlatan#0": 3,
+    "charlatan#0": 4,
     "charlotte-cacador#2": 1,
+    "charm-offensive#1": 1,
     "chastushka#1": 15,
     "chatterjee-university#2": 2,
     "checkpoint#1": 2,
@@ -632,7 +632,7 @@
     "deuces-wild#0": 1,
     "devil-charm#1": 2,
     "digital-rights-management#1": 1,
-    "direct-access#2": 2,
+    "direct-access#2": 3,
     "director-haas#2": 4,
     "dirty-laundry#1": 3,
     "disposable-hq#1": 2,
@@ -692,12 +692,13 @@
     "enforcer-1-0#4": 1,
     "enforcing-loyalty#1": 1,
     "enhanced-vision#1": 2,
-    "enigma#0": 2,
-    "enigma#1": 5,
+    "enigma#0": 3,
+    "enigma#1": 6,
     "envelopment#3": 8,
     "environmental-testing#0": 4,
     "equivocation#1": 1,
     "esa-afontov-eco-insurrectionist#1": 15,
+    "esca#1": 1,
     "escher#1": 1,
     "estelle-moon#2": 1,
     "eureka#1": 2,
@@ -715,8 +716,6 @@
     "expo-grid#0": 1,
     "expose#1": 2,
     "express-delivery#0": 1,
-    "ezam#1": 1,
-    "ezam#2": 1,
     "faerie#2": 3,
     "fairchild-2-0#1": 2,
     "fairchild-2-0#2": 2,
@@ -736,8 +735,8 @@
     "fencer-fueno#1": 2,
     "fencer-fueno#2": 2,
     "fencer-fueno#4": 3,
-    "fermenter#0": 1,
-    "fermenter#1": 1,
+    "fermenter#0": 3,
+    "fermenter#1": 3,
     "fermenter#2": 5,
     "fester#0": 1,
     "film-critic#2": 1,
@@ -806,14 +805,14 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 1,
-    "hedge-fund#0": 26,
+    "hedge-fund#0": 25,
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 2,
     "hellion-beta-test#1": 1,
     "hemorrhage#1": 5,
     "herald#4": 1,
-    "hermes#2": 2,
+    "hermes#2": 3,
     "high-risk-investment#1": 1,
     "high-stakes-job#1": 1,
     "hivemind#1": 4,
@@ -842,7 +841,7 @@
     "hyperbaric#1": 2,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 46,
+    "ice-wall#2": 47,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 3,
@@ -1000,7 +999,7 @@
     "maxwell-james#3": 1,
     "maxx-maximum-punk-rock#0": 2,
     "maya#2": 3,
-    "mayfly#1": 2,
+    "mayfly#1": 3,
     "mca-informant#1": 1,
     "measured-response#2": 4,
     "media-blitz#2": 1,
@@ -1076,8 +1075,8 @@
     "next-sapphire#2": 1,
     "next-wave-2#0": 1,
     "ngo-front#1": 2,
-    "nico-campaign#0": 4,
-    "nico-campaign#1": 5,
+    "nico-campaign#0": 3,
+    "nico-campaign#1": 4,
     "nightdancer#0": 1,
     "nightdancer#1": 1,
     "nightmare-archive#1": 3,
@@ -1111,7 +1110,7 @@
     "pad-factory#1": 1,
     "paige-piper#1": 1,
     "paintbrush#0": 2,
-    "palisade#1": 2,
+    "palisade#1": 3,
     "pan-weave#2": 5,
     "panchatantra#0": 3,
     "panic-button#1": 2,
@@ -1128,7 +1127,7 @@
     "peer-review#0": 2,
     "pelangi#1": 2,
     "pennyshaver#1": 3,
-    "pennyshaver#3": 1,
+    "pennyshaver#3": 2,
     "perfect-recall#2": 1,
     "persephone#1": 3,
     "personal-workshop#1": 2,
@@ -1185,6 +1184,7 @@
     "psychographics#2": 7,
     "psychokinesis#1": 3,
     "pt-untaian-lifes-building-blocks#0": 2,
+    "public-health-portal#0": 1,
     "public-support#2": 1,
     "public-trail#0": 15,
     "puffer#2": 3,
@@ -1215,15 +1215,15 @@
     "recruiting-trip#1": 3,
     "red-level-clearance#0": 1,
     "red-planet-couriers#1": 1,
-    "red-team#2": 3,
-    "red-team#3": 3,
+    "red-team#2": 2,
+    "red-team#3": 2,
     "reeducation#0": 1,
     "regenesis#0": 7,
-    "regolith-mining-license#1": 4,
-    "regolith-mining-license#2": 8,
+    "regolith-mining-license#1": 5,
+    "regolith-mining-license#2": 10,
     "rejig#1": 3,
     "remote-enforcement#0": 2,
-    "replanting#1": 2,
+    "replanting#1": 3,
     "research-grant#0": 1,
     "reshape#0": 2,
     "respirocytes#1": 2,
@@ -1320,7 +1320,7 @@
     "slash-and-burn-agriculture#0": 2,
     "slipstream#0": 4,
     "smartware-distributor#0": 2,
-    "smartware-distributor#1": 3,
+    "smartware-distributor#1": 2,
     "snare#1": 7,
     "snatch-and-grab#0": 1,
     "sneakdoor-beta#0": 16,
@@ -1341,6 +1341,7 @@
     "sso-industries-fueling-innovation#0": 3,
     "standard-procedure#1": 1,
     "standoff#0": 1,
+    "stargate#1": 1,
     "stavka#0": 8,
     "stavka#1": 2,
     "stavka#2": 2,
@@ -1385,7 +1386,7 @@
     "taurus#0": 2,
     "team-sponsorship#0": 1,
     "tech-startup#0": 6,
-    "telework-contract#2": 4,
+    "telework-contract#2": 3,
     "temple-of-the-liberated-mind#2": 1,
     "tempus#2": 1,
     "tenma-line#0": 2,
@@ -1430,7 +1431,7 @@
     "tocsin#0": 1,
     "tollbooth#0": 16,
     "tollbooth#1": 8,
-    "topan-ormas-leader#1": 5,
+    "topan-ormas-leader#1": 4,
     "tori-hanzo#1": 4,
     "toshiyuki-sakai#2": 5,
     "touch-ups#1": 2,
@@ -1471,15 +1472,13 @@
     "unsmiling-tsarevna#0": 1,
     "unsmiling-tsarevna#3": 1,
     "upayoga#1": 1,
-    "urtica-cipher#0": 7,
+    "urtica-cipher#0": 8,
     "utopia-shard#3": 2,
     "valley-grid#0": 1,
     "vaporframe-fabricator#0": 4,
     "vaporframe-fabricator#1": 1,
     "vasilisa#0": 1,
     "vera-ivanovna-shuyskaya#1": 3,
-    "vertigo#0": 1,
-    "vertigo#1": 1,
     "vicsek#0": 1,
     "vicsek#1": 1,
     "vigil#3": 2,
@@ -1511,14 +1510,14 @@
     "whampoa-reclamation#0": 5,
     "whistleblower#1": 1,
     "white-hat#1": 1,
-    "whitespace#0": 12,
-    "whitespace#1": 12,
+    "whitespace#0": 10,
+    "whitespace#1": 10,
     "wildcat-strike#0": 4,
     "will-o-the-wisp#0": 4,
     "windfall#0": 1,
     "window#0": 1,
     "window-of-opportunity#0": 1,
-    "woman-in-the-red-dress#1": 1,
+    "woman-in-the-red-dress#1": 2,
     "world-tree#1": 3,
     "worlds-plaza#3": 6,
     "wormhole#2": 2,
@@ -1605,8 +1604,8 @@
     "ansel-2-0#2": 2,
     "ansel-2-0#3": 2,
     "anson-rose#1": 1,
-    "anthill-excavation-contract#0": 2,
-    "anthill-excavation-contract#2": 1,
+    "anthill-excavation-contract#0": 3,
+    "anthill-excavation-contract#2": 2,
     "anvil#0": 2,
     "anvil#1": 4,
     "anvil#2": 3,
@@ -1741,8 +1740,8 @@
     "boto#1": 4,
     "boto#2": 2,
     "boto#3": 2,
-    "botulus#1": 2,
-    "botulus#2": 2,
+    "botulus#1": 1,
+    "botulus#2": 1,
     "botulus#3": 6,
     "brain-rewiring#0": 1,
     "braintrust#0": 1,
@@ -1778,7 +1777,6 @@
     "c-i-fund#0": 1,
     "c-i-fund#1": 2,
     "cache#1": 5,
-    "cacophony#2": 1,
     "caduceus#0": 3,
     "caduceus#1": 2,
     "caldera#0": 3,
@@ -1816,6 +1814,7 @@
     "charlatan#0": 5,
     "charlotte-cacador#2": 2,
     "charlotte-cacador#3": 5,
+    "charm-offensive#1": 1,
     "chatterjee-university#1": 5,
     "chatterjee-university#2": 5,
     "checkpoint#1": 3,
@@ -2080,7 +2079,7 @@
     "errand-boy#1": 3,
     "errand-boy#2": 3,
     "eru-ayase-pessoa#1": 2,
-    "esca#1": 1,
+    "esca#1": 2,
     "escalate-vitriol#0": 5,
     "estelle-moon#2": 5,
     "euler#1": 2,
@@ -2110,7 +2109,7 @@
     "expose#1": 5,
     "express-delivery#0": 2,
     "extract#0": 2,
-    "ezam#0": 6,
+    "ezam#0": 5,
     "ezam#1": 4,
     "ezam#2": 4,
     "f2p#0": 6,
@@ -2152,7 +2151,7 @@
     "fenris#2": 2,
     "fermenter#0": 3,
     "fermenter#1": 3,
-    "fermenter#2": 5,
+    "fermenter#2": 6,
     "fetal-ai#3": 1,
     "film-critic#2": 5,
     "financial-collapse#1": 2,
@@ -2444,8 +2443,8 @@
     "kati-jones#3": 2,
     "katorga-breakout#1": 1,
     "keegan-lane#1": 2,
-    "kessleroid#1": 3,
-    "kessleroid#2": 3,
+    "kessleroid#1": 4,
+    "kessleroid#2": 4,
     "key-performance-indicators#0": 3,
     "keyhole#0": 2,
     "kimberlite-field#0": 1,
@@ -2992,7 +2991,7 @@
     "rigging-up#0": 2,
     "rime#2": 4,
     "riot-suppression#2": 2,
-    "rising-tide#1": 5,
+    "rising-tide#1": 6,
     "ritual#0": 2,
     "rogue-trading#2": 5,
     "ronin#1": 2,
@@ -3009,6 +3008,7 @@
     "ryo-phoenix-ono-out-of-the-ashes#1": 1,
     "ryon-knight#1": 2,
     "sacrifice#1": 2,
+    "sacrifice-zone-expansion#2": 1,
     "sacrificial-clone#0": 3,
     "sacrificial-construct#0": 3,
     "sadaka#0": 3,
@@ -3120,7 +3120,7 @@
     "slot-machine#1": 4,
     "slot-machine#2": 2,
     "slot-machine#3": 2,
-    "smartware-distributor#0": 7,
+    "smartware-distributor#0": 6,
     "smartware-distributor#1": 3,
     "snare#1": 1,
     "snatch-and-grab#0": 2,
@@ -3347,7 +3347,7 @@
     "under-the-bus#1": 2,
     "underworld-contact#0": 1,
     "uninstall#0": 2,
-    "unity#1": 6,
+    "unity#1": 5,
     "universal-connectivity-fee#0": 3,
     "unleash#1": 2,
     "unorthodox-predictions#0": 1,
@@ -3383,8 +3383,7 @@
     "veritas#0": 3,
     "veritas#1": 3,
     "veritas#2": 2,
-    "vertigo#0": 1,
-    "vertigo#1": 4,
+    "vertigo#1": 3,
     "veterans-program#0": 1,
     "vicsek#0": 3,
     "vicsek#1": 2,
@@ -4273,22 +4272,6 @@
         "class": "conditional",
         "area": "area 12",
         "tests": 0,
-        "sweeps": 1
-      }
-    ],
-    "anthill-excavation-contract": [
-      {
-        "ability": "anthill-excavation-contract#0",
-        "class": "conditional",
-        "area": "area 1",
-        "tests": 2,
-        "sweeps": 2
-      },
-      {
-        "ability": "anthill-excavation-contract#2",
-        "class": "conditional",
-        "area": "area 1",
-        "tests": 3,
         "sweeps": 1
       }
     ],
@@ -5681,6 +5664,20 @@
     ],
     "botulus": [
       {
+        "ability": "botulus#1",
+        "class": "conditional",
+        "area": "area 12",
+        "tests": 9,
+        "sweeps": 1
+      },
+      {
+        "ability": "botulus#2",
+        "class": "conditional",
+        "area": "area 12",
+        "tests": 9,
+        "sweeps": 1
+      },
+      {
         "ability": "botulus#3",
         "class": "paid",
         "name": "break-host",
@@ -6092,6 +6089,13 @@
         "area": "area 12",
         "tests": 1,
         "sweeps": 0
+      },
+      {
+        "ability": "cacophony#2",
+        "class": "conditional",
+        "area": "area 12",
+        "tests": 1,
+        "sweeps": 0
       }
     ],
     "caduceus": [
@@ -6479,7 +6483,7 @@
         "class": "paid",
         "name": "charlatan-run",
         "area": "area 14",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 5
       }
     ],
@@ -6491,16 +6495,6 @@
         "area": "area 15",
         "tests": 0,
         "sweeps": 5
-      }
-    ],
-    "charm-offensive": [
-      {
-        "ability": "charm-offensive#1",
-        "class": "conditional",
-        "name": "When that run ends, you may trash 1 rezzed copy of a card you accessed in Archives during that run.",
-        "area": "area 1",
-        "tests": 0,
-        "sweeps": 0
       }
     ],
     "chastushka": [
@@ -8108,7 +8102,7 @@
         "ability": "direct-access#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -9079,7 +9073,7 @@
         "class": "subroutine",
         "name": "enigma-click",
         "area": "area 11",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 3
       },
       {
@@ -9087,7 +9081,7 @@
         "class": "subroutine",
         "name": "enigma-etr",
         "area": "area 14",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -9220,16 +9214,6 @@
         "area": "area 13",
         "tests": 15,
         "sweeps": 0
-      }
-    ],
-    "esca": [
-      {
-        "ability": "esca#1",
-        "class": "conditional",
-        "name": "When the Runner accesses this asset, they lose 1[credit]. If they are tagged, do 1 net damage.",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 1
       }
     ],
     "escalate-vitriol": [
@@ -9555,6 +9539,16 @@
         "area": "area 15",
         "tests": 0,
         "sweeps": 0
+      }
+    ],
+    "ezam": [
+      {
+        "ability": "ezam#0",
+        "class": "paid",
+        "name": "ezam-swap",
+        "area": "area 3",
+        "tests": 0,
+        "sweeps": 5
       }
     ],
     "f2p": [
@@ -9902,16 +9896,6 @@
         "area": "area 14",
         "tests": 0,
         "sweeps": 2
-      }
-    ],
-    "fermenter": [
-      {
-        "ability": "fermenter#2",
-        "class": "paid",
-        "name": "fermenter-cash",
-        "area": "area 15",
-        "tests": 5,
-        "sweeps": 5
       }
     ],
     "fester": [
@@ -11440,7 +11424,7 @@
         "class": "conditional",
         "name": "Whenever an agenda is scored or stolen, add 1 unrezzed card to HQ.",
         "area": "area 11",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -11989,7 +11973,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 46,
+        "tests": 47,
         "sweeps": 3
       }
     ],
@@ -12859,24 +12843,6 @@
         "area": "area 1",
         "tests": 0,
         "sweeps": 2
-      }
-    ],
-    "kessleroid": [
-      {
-        "ability": "kessleroid#1",
-        "class": "subroutine",
-        "name": "kessleroid-etr-1",
-        "area": "area 14",
-        "tests": 0,
-        "sweeps": 3
-      },
-      {
-        "ability": "kessleroid#2",
-        "class": "subroutine",
-        "name": "kessleroid-etr-2",
-        "area": "area 14",
-        "tests": 0,
-        "sweeps": 3
       }
     ],
     "keyhole": [
@@ -17611,7 +17577,7 @@
         "class": "conditional",
         "name": "When your turn begins, reveal the top card of R&D and gain 2[credit].",
         "area": "area 4",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       }
     ],
@@ -18144,7 +18110,7 @@
         "class": "play",
         "name": "Add one of your installed cards to HQ. Install 2 cards from HQ, ignoring all costs.",
         "area": "area 5",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -18428,16 +18394,6 @@
         "sweeps": 2
       }
     ],
-    "rising-tide": [
-      {
-        "ability": "rising-tide#1",
-        "class": "paid",
-        "name": "rising-tide-pump",
-        "area": "area 11",
-        "tests": 0,
-        "sweeps": 5
-      }
-    ],
     "ritual": [
       {
         "ability": "ritual#0",
@@ -18653,16 +18609,6 @@
         "area": "area 15",
         "tests": 1,
         "sweeps": 2
-      }
-    ],
-    "sacrifice-zone-expansion": [
-      {
-        "ability": "sacrifice-zone-expansion#2",
-        "class": "conditional",
-        "name": "Once per turn → When the Runner makes a successful run on another server, you may remove 1 hosted advancement counter to do 1 meat damage.",
-        "area": "area 12",
-        "tests": 1,
-        "sweeps": 0
       }
     ],
     "sacrificial-clone": [
@@ -20119,7 +20065,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching R&D, reveal the top 3 cards of R&D. Trash 1 of the revealed cards.",
         "area": "area 14",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 0
       }
     ],
@@ -22137,6 +22083,16 @@
         "sweeps": 2
       }
     ],
+    "unity": [
+      {
+        "ability": "unity#1",
+        "class": "paid",
+        "name": "unity-pump",
+        "area": "area 11",
+        "tests": 3,
+        "sweeps": 5
+      }
+    ],
     "universal-connectivity-fee": [
       {
         "ability": "universal-connectivity-fee#0",
@@ -22510,6 +22466,23 @@
         "area": "area 11",
         "tests": 0,
         "sweeps": 2
+      }
+    ],
+    "vertigo": [
+      {
+        "ability": "vertigo#0",
+        "class": "conditional",
+        "area": "area 11",
+        "tests": 0,
+        "sweeps": 0
+      },
+      {
+        "ability": "vertigo#1",
+        "class": "subroutine",
+        "name": "vertigo-lose-click",
+        "area": "area 11",
+        "tests": 0,
+        "sweeps": 3
       }
     ],
     "veterans-program": [
@@ -23079,7 +23052,7 @@
         "class": "conditional",
         "name": "When your turn begins, reveal the top card of R&D. The Corp may draw that card.",
         "area": "area 4",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       }
     ],

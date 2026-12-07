@@ -2,7 +2,7 @@
  * Scanner for hand-built state in tests (CR audit tool 1.21), used by
  * tests/repo/hand-built-state.test.ts.
  *
- * It counts four kinds of write in `tests/**\/*.ts` (fixtures excepted), read
+ * It counts five kinds of write in `tests/**\/*.ts` (fixtures excepted), read
  * from the syntax tree so a write split over lines or through a cast counts:
  *   - `run`: a run object written to `run` by hand, as a literal
  *     (`s.run = { … }`) or from a local factory (`s.run = runState(…)`). Only
@@ -20,7 +20,11 @@
  *     or through `Object.assign(player, { hand })`), an index or its
  *     `length` written (`s.corp.deck[0] = id`), or a call that changes it in
  *     place (`s.corp.hand.push(id)`, `server.ice.unshift(id)`, `splice`,
- *     `sort`, …).
+ *     `sort`, …);
+ *   - `remote`: a server written whole into `servers` by hand
+ *     (`s.servers["remote-1"] = { id, kind, ice, root }`). The engine creates
+ *     a remote with `createRemoteServer` (CR 4.6.8b, 8.5.16e); a test makes
+ *     one with `newRemote` and puts cards in it with `putCard` (cut B5).
  * Not counted, on purpose:
  *   - a list sorted as the value an assertion checks
  *     (`expect(s.corp.deck.sort()).toEqual(…)`): it reads the state the test
@@ -29,10 +33,8 @@
  *     bound to a list (`const ice = server.ice`): without types the scan
  *     cannot tell it from a local array (on 2026-11-28 the only such
  *     variables were read, not written);
- *   - an object literal written whole with list keys, such as a remote
- *     server built by hand (`s.servers["remote-1"] = { ice, root }`): the
- *     same keys name other things (`{ ice: 2, draw: 2 }`), and no helper yet
- *     puts a card in a remote the engine has not created.
+ *   - an object literal written whole with list keys anywhere but a server
+ *     (`{ ice: 2, draw: 2 }`): the same keys name other things.
  * The scan reads syntax only, so a `run`, `zone` or zone list field on any
  * object counts; a false hit can only add to the baseline, never hide a
  * write. The engine reaches a run only through its run start and steps, and
@@ -45,7 +47,7 @@ import ts from "typescript";
 
 export const ROOT = process.cwd();
 
-const KINDS = ["run", "runField", "zone", "zoneList"] as const;
+const KINDS = ["run", "runField", "zone", "zoneList", "remote"] as const;
 type HandBuiltKind = (typeof KINDS)[number];
 
 export type HandBuiltWrite = {
@@ -150,6 +152,15 @@ function isRunField(target: ts.Expression): boolean {
   return false;
 }
 
+/** A server written into `servers` by hand: `x.servers["remote-1"]`, `x.servers.hq`. */
+function isServerSlot(target: ts.Expression): boolean {
+  const t = strip(target);
+  if (!ts.isPropertyAccessExpression(t) && !ts.isElementAccessExpression(t)) {
+    return false;
+  }
+  return propertyName(t.expression) === "servers";
+}
+
 /** A zone list itself: `x.hand`, `x["ice"]`. */
 function isZoneList(target: ts.Expression): boolean {
   const name = propertyName(target);
@@ -237,6 +248,12 @@ function scanSource(file: string, text: string): HandBuiltWrite[] {
     ) {
       if (ASSIGNMENT_OPERATORS.has(node.operatorToken.kind)) {
         check(node, propertyName(node.left), node.right);
+        if (
+          isServerSlot(node.left) &&
+          ts.isObjectLiteralExpression(strip(node.right))
+        ) {
+          record(node, "remote");
+        }
       }
       const name = propertyName(node.left);
       if (name !== "run" && name !== "zone") checkField(node, node.left);
@@ -352,6 +369,8 @@ const MESSAGES: Record<HandBuiltKind, (now: number, was: number) => string> = {
     `direct zone writes: ${now}, baseline ${was}. ${ZONE_HELPER}`,
   zoneList: (now, was) =>
     `direct zone list writes: ${now}, baseline ${was}. ${ZONE_HELPER}`,
+  remote: (now, was) =>
+    `remote servers built by hand: ${now}, baseline ${was}. Make the remote with newRemote in tests/helpers/setup.ts, which creates it with the engine's createRemoteServer (CR 4.6.8b), and put its cards there with putCard`,
 };
 
 /**

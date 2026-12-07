@@ -380,12 +380,15 @@ export function applyLookKinds(
       const isRunEvent =
         card.type === "event" && (card.subtypes ?? []).includes("run");
       lookAtCards(state, [top], sourceId);
-      if (!isBreaker && !isRunEvent) {
-        return { ok: true };
-      }
+      // MuslihaT: whether the Runner may reveal the card follows the card
+      // they looked at (CR 1.21.2), so the choice opens either way and the
+      // Corp is not shown how many options it has: otherwise whether it
+      // opened would tell the Corp what the card is (CR 10.2.2b).
+      const mayReveal = isBreaker || isRunEvent;
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: true,
         options: [
           {
             id: "decline",
@@ -395,17 +398,21 @@ export function applyLookKinds(
               action: { kind: "gain_credits", side: "runner", amount: 0 },
             },
           },
-          {
-            id: `reveal-top:${top}`,
-            label: `Reveal ${card.title} and add to grip`,
-            effect: {
-              op: "do",
-              action: {
-                kind: "reveal_runner_stack_top_to_grip",
-                cardId: top,
-              },
-            },
-          },
+          ...(mayReveal
+            ? [
+                {
+                  id: `reveal-top:${top}`,
+                  label: `Reveal ${card.title} and add to grip`,
+                  effect: {
+                    op: "do" as const,
+                    action: {
+                      kind: "reveal_runner_stack_top_to_grip" as const,
+                      cardId: top,
+                    },
+                  },
+                },
+              ]
+            : []),
         ],
       });
       return { ok: true };

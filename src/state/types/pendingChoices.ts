@@ -227,7 +227,13 @@ export interface PendingSabotage {
 export interface PendingChoice {
   sourceId: string;
   chooser: Side;
-  options: Array<{ id: string; label: string; effect: Effect }>;
+  /** `openLabel`: see `PendingChoiceOption` (`openPendingChoose`). */
+  options: Array<{
+    id: string;
+    label: string;
+    effect: Effect;
+    openLabel?: string;
+  }>;
   /** Corp names how many times a mandatory loop resolves (CR 10.1.6a). */
   loopCount?: boolean;
   /** What the chooser is deciding, when the options alone do not say. */

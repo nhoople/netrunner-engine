@@ -1,0 +1,337 @@
+/**
+ * Cut B cleanup, visibility (CR audit program, slice Cut B5): the
+ * visibility rows area 4, FX-card-id, TL-leftovers-2 and cuts B1, B2 and B4
+ * left. Each describe block is one findings row, and each test names what a
+ * seat may or may not see, with its rule (CR 1.21, 10.2).
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+import {
+  assertPinnedTag,
+  cardsDataPresent,
+  createInitialState,
+  crDataPresent,
+} from "../../../src/index.js";
+import type { GameState } from "../../../src/index.js";
+import { evalEffect } from "../../../src/effects/eval.js";
+import type { Effect } from "../../../src/effects/ir/effect.js";
+import { endLooksAndReveals } from "../../../src/state/visibility/reveal.js";
+import { canSeeCard } from "../../../src/state/visibility/seatVisibility.js";
+import { hostCard, newRemote, putCard } from "../../helpers/setup.js";
+import {
+  seatRefs,
+  toSeatRefs,
+  trackableBy,
+} from "../../../src/state/visibility/seatRefs.js";
+import { openCardName } from "../../../src/state/visibility/seatVisibility.js";
+import { moveCard } from "../../../src/state/zones.js";
+import { engineIdView } from "../../helpers/seatView.js";
+
+beforeAll(() => {
+  if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
+  if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
+  assertPinnedTag("v26.03");
+});
+
+function run(s: GameState, sourceId: string, effect: Effect): void {
+  const r = evalEffect({ state: s, sourceId }, effect);
+  expect(r.ok, r.ok ? "" : r.error).toBe(true);
+}
+
+const doKind = (action: Record<string, unknown>): Effect =>
+  ({ op: "do", action }) as unknown as Effect;
+
+describe("a revealed card is shown, not turned faceup (CR 1.21.3, 1.21.3a)", () => {
+  it("an HQ card the Corp reveals is shown to the Runner while the ability resolves, and is never faceup", () => {
+    const s = createInitialState();
+    const portal = putCard(s, "public-health-portal", "corp:hq");
+    const shown = putCard(s, "hedge-fund", "corp:hq");
+    run(
+      s,
+      portal.id,
+      doKind({ kind: "reveal_corp_hand_card", cardId: shown.id }),
+    );
+    expect(s.cards[shown.id]!.faceup).toBe(false);
+    expect(s.cards[shown.id]!.revealing).toBe(true);
+    expect(canSeeCard(s, shown.id, "runner")).toBe(true);
+    endLooksAndReveals(s);
+    expect(canSeeCard(s, shown.id, "runner")).toBe(false);
+  });
+
+  it("the top of R&D that Public Health Portal reveals stays on top, shown, and never faceup", () => {
+    const s = createInitialState();
+    const portal = putCard(s, "public-health-portal", "corp:hq");
+    const top = putCard(s, "hedge-fund", "corp:rd", { index: 0 });
+    run(s, portal.id, doKind({ kind: "reveal_top_of_rd" }));
+    expect(s.corp.deck[0]).toBe(top.id);
+    expect(s.cards[top.id]!.faceup).toBe(false);
+    expect(s.cards[top.id]!.revealing).toBe(true);
+  });
+
+  it("the top of R&D that Woman in the Red Dress reveals is shown to both players, not faceup, while the Corp decides whether to draw it", () => {
+    const s = createInitialState();
+    const dress = putCard(s, "woman-in-the-red-dress", "runner:installed");
+    const top = putCard(s, "hedge-fund", "corp:rd", { index: 0 });
+    run(s, dress.id, doKind({ kind: "reveal_top_rd_corp_may_draw" }));
+    expect(s.pendingChoice).not.toBeNull();
+    expect(s.cards[top.id]!.faceup).toBe(false);
+    expect(canSeeCard(s, top.id, "spectator")).toBe(true);
+  });
+
+  it("the cards Stargate reveals from R&D are not faceup while the Runner picks one to trash", () => {
+    const s = createInitialState();
+    const stargate = putCard(s, "stargate", "runner:installed");
+    const tops = [0, 1, 2].map((i) =>
+      putCard(s, "hedge-fund", "corp:rd", { index: i }),
+    );
+    run(s, stargate.id, doKind({ kind: "reveal_top_n_rd_trash_one", n: 3 }));
+    for (const card of tops) expect(s.cards[card.id]!.faceup).toBe(false);
+  });
+
+  it("copies Reclamation Order reveals from Archives go to HQ facedown and hidden from the Runner, with the reveal on record", () => {
+    const s = createInitialState();
+    const order = putCard(s, "reclamation-order", "corp:play-area");
+    const copy = putCard(s, "hedge-fund", "corp:archives");
+    run(
+      s,
+      order.id,
+      doKind({
+        kind: "take_reclamation_copies_to_hq",
+        defId: "hedge-fund",
+        amount: 1,
+      }),
+    );
+    expect(s.corp.hand).toContain(copy.id);
+    expect(s.cards[copy.id]!.faceup).toBe(false);
+    expect(canSeeCard(s, copy.id, "runner")).toBe(false);
+    expect(s.reveals?.at(-1)?.cards.map((c) => c.title)).toEqual([
+      "Hedge Fund",
+    ]);
+  });
+});
+
+describe("the Runner cannot count the facedown cards the Corp can advance (CR 10.2.2a, 10.2.2b)", () => {
+  /** A board with one facedown card in each of `roots`' remotes, and the kind resolving. */
+  function placing(roots: string[]): GameState {
+    const s = createInitialState();
+    const source = putCard(s, "hedge-fund", "corp:play-area", { id: "op" });
+    roots.forEach((defId, i) => {
+      const remote = newRemote(s);
+      putCard(s, defId, `server:${remote}:root`, { id: `root-${i}` });
+    });
+    run(s, source.id, doKind({ kind: "place_advancements", amount: 1 }));
+    return s;
+  }
+  const runnerSees = (s: GameState) => engineIdView(s, "runner").pendingChoice;
+
+  it("one facedown agenda or two: the Runner sees the same open choice, with its options hidden", () => {
+    const one = placing(["hostile-takeover", "pad-campaign"]);
+    const two = placing(["hostile-takeover", "project-atlas"]);
+    expect(one.pendingChoice?.options.length).toBe(1);
+    expect(two.pendingChoice?.options.length).toBe(2);
+    expect(runnerSees(one)).toEqual(runnerSees(two));
+    expect(runnerSees(one)?.options.map((o) => o.label)).toEqual(["Hidden"]);
+  });
+
+  it("no facedown card the Corp can advance, or one: the Runner sees a choice open either way", () => {
+    const none = placing(["pad-campaign"]);
+    const one = placing(["hostile-takeover"]);
+    expect(none.pendingChoice?.options.map((o) => o.id)).toEqual(["adv-none"]);
+    expect(runnerSees(none)).toEqual(runnerSees(one));
+  });
+
+  it("with every card faceup the count is open, so one card takes the counters with no choice", () => {
+    const s = createInitialState();
+    const source = putCard(s, "hedge-fund", "corp:play-area", { id: "op" });
+    const remote = newRemote(s);
+    const agenda = putCard(s, "hostile-takeover", `server:${remote}:root`);
+    agenda.faceup = true;
+    run(s, source.id, doKind({ kind: "place_advancements", amount: 1 }));
+    expect(s.pendingChoice).toBeNull();
+    expect(s.cards[agenda.id]!.advancementCounters).toBe(1);
+  });
+});
+
+/** The refs `viewer` gets for `ids`, in the order a list would carry them by ref. */
+function inRefOrder(
+  s: GameState,
+  viewer: "corp" | "runner" | "spectator",
+  ids: string[],
+): string[] {
+  const refs = seatRefs(s, viewer);
+  return [...ids].sort((a, b) =>
+    refs.byId.get(a)! < refs.byId.get(b)! ? -1 : 1,
+  );
+}
+
+/** Four cards hosted facedown on Bookmark, not installed (CR 1.13.7d). */
+function bookmarkGroup(): { s: GameState; bookmark: string; hosted: string[] } {
+  const s = createInitialState();
+  const bookmark = putCard(s, "bookmark", "runner:installed").id;
+  const hosted = ["sure-gamble", "dirty-laundry", "easy-mark", "diesel"].map(
+    (defId) => hostCard(s, defId, bookmark, { faceup: false }).id,
+  );
+  return { s, bookmark, hosted };
+}
+
+describe("the Corp cannot tell what the Runner looked at from whether they are asked (CR 1.21.2, 10.2.2b)", () => {
+  /** MuslihaT looks at the top of the stack, with `top` there. */
+  function looking(top: string): GameState {
+    const s = createInitialState();
+    const id = putCard(s, "muslihat-multifarious-marketeer", "runner:installed");
+    putCard(s, top, "runner:stack", { id: "top", index: 0 });
+    run(
+      s,
+      id.id,
+      doKind({ kind: "look_top_stack_may_reveal_breaker_or_run_event" }),
+    );
+    return s;
+  }
+
+  it("MuslihaT finds an icebreaker or not: the Corp and a spectator see the same open choice", () => {
+    const breaker = looking("corroder");
+    const other = looking("sure-gamble");
+    expect(breaker.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "decline",
+      "reveal-top:top",
+    ]);
+    expect(other.pendingChoice?.options.map((o) => o.id)).toEqual(["decline"]);
+    for (const viewer of ["corp", "spectator"] as const) {
+      expect(engineIdView(breaker, viewer).pendingChoice).toEqual(
+        engineIdView(other, viewer).pendingChoice,
+      );
+    }
+  });
+});
+
+describe("cards hosted facedown without being installed are listed in no order a seat can follow (CR 1.13.7d, 10.2.2a)", () => {
+  it("the Runner's view lists Glenn Station's facedown cards in the order of their refs, not the order they were hosted", () => {
+    const s = createInitialState();
+    const remote = newRemote(s);
+    const glenn = putCard(s, "glenn-station", `server:${remote}:root`);
+    const hosted = ["hedge-fund", "ice-wall", "pad-campaign", "enigma"].map(
+      (defId) => hostCard(s, defId, glenn.id, { faceup: false }).id,
+    );
+    const rows = (viewer: "runner" | "corp") =>
+      engineIdView(s, viewer)
+        .servers.find((server) => server.id === remote)!
+        .root.find((row) => row.id === glenn.id)!
+        .hostedCards.map((row) => row.id);
+    expect(rows("runner")).toEqual(inRefOrder(s, "runner", hosted));
+    expect(inRefOrder(s, "runner", hosted)).not.toEqual(hosted);
+    // The Corp controls the group and keeps its order (CR 1.13.7d).
+    expect(rows("corp")).toEqual(hosted);
+  });
+
+  it("the Runner, who controls the group, keeps the order they hosted the cards in", () => {
+    const { s, hosted } = bookmarkGroup();
+    const refs = seatRefs(s, "runner");
+    expect(toSeatRefs(hosted, refs)).toEqual(
+      hosted.map((id) => refs.byId.get(id)),
+    );
+  });
+
+  it("a facedown card on Bookmark is numbered for the Corp by its ref, so the number does not follow the card from one action to the next", () => {
+    const { s, bookmark, hosted } = bookmarkGroup();
+    const order = inRefOrder(s, "corp", hosted);
+    for (const id of hosted) {
+      expect(openCardName(s, id, "corp")).toBe(
+        `facedown card ${order.indexOf(id) + 1} hosted on Bookmark`,
+      );
+    }
+    void bookmark;
+  });
+});
+
+describe("the facedown cards in Archives are listed in no order a seat can follow (CR 4.4.2, 10.2.2a)", () => {
+  it("a list of facedown Archives cards sent to the Runner is in ref order, and the refs change every action", () => {
+    const s = createInitialState();
+    const ids = ["hedge-fund", "ice-wall", "pad-campaign", "enigma"].map(
+      (defId) => putCard(s, defId, "corp:archives").id,
+    );
+    const runner = seatRefs(s, "runner");
+    for (const id of ids)
+      expect(trackableBy(s.cards[id]!, "runner")).toBe(false);
+    expect(toSeatRefs(ids, runner)).toEqual(
+      inRefOrder(s, "runner", ids).map((id) => runner.byId.get(id)),
+    );
+    // The Corp sees its own Archives and keeps the order.
+    const corp = seatRefs(s, "corp");
+    expect(toSeatRefs(ids, corp)).toEqual(ids.map((id) => corp.byId.get(id)));
+  });
+
+  it("legal intents and view rows naming those cards are reordered with them; other items keep their places", () => {
+    const s = createInitialState();
+    const ids = ["hedge-fund", "ice-wall", "pad-campaign", "enigma"].map(
+      (defId) => putCard(s, defId, "corp:archives").id,
+    );
+    const runner = seatRefs(s, "runner");
+    const legal = [
+      { actor: "runner", action: { type: "pass_window" } },
+      ...ids.map((cardId) => ({
+        actor: "runner",
+        action: { type: "access_card", cardId },
+      })),
+    ];
+    const sent = toSeatRefs(legal, runner) as typeof legal;
+    expect(sent[0]).toEqual(legal[0]);
+    expect(
+      sent.slice(1).map((e) => (e.action as { cardId: string }).cardId),
+    ).toEqual(inRefOrder(s, "runner", ids).map((id) => runner.byId.get(id)));
+  });
+});
+
+describe("cards set aside facedown are a group the other seat cannot tell apart (CR 4.8.7, 10.2.2b)", () => {
+  it("a card the Corp sets aside facedown gets a new ref for the Runner every action, and keeps its ref for the Corp", () => {
+    const s = createInitialState();
+    const card = putCard(s, "hedge-fund", "corp:hq");
+    moveCard(s, card.id, "corp:set-aside");
+    s.cards[card.id]!.faceup = false;
+    expect(trackableBy(s.cards[card.id]!, "runner")).toBe(false);
+    expect(trackableBy(s.cards[card.id]!, "spectator")).toBe(false);
+    expect(trackableBy(s.cards[card.id]!, "corp")).toBe(true);
+  });
+});
+
+describe("a seat sees where a card on offer is when the offer follows open information (CR 4.6.2, 10.2.3a, 10.2.3b)", () => {
+  function hermesBoard(chooser: "corp" | "runner"): GameState {
+    const s = createInitialState();
+    const remote = newRemote(s);
+    putCard(s, "pad-campaign", `server:${remote}:root`, { id: "pad" });
+    const source =
+      chooser === "runner"
+        ? putCard(s, "hermes", "runner:installed")
+        : putCard(s, "replanting", "corp:play-area");
+    run(
+      s,
+      source.id,
+      doKind({
+        kind: "add_installed_to_hq",
+        ...(chooser === "runner" ? { chooser: "runner", unrezzed: true } : {}),
+      }),
+    );
+    return s;
+  }
+
+  it("a spectator sees Hermes' option by where the facedown card is, as the Runner does", () => {
+    const s = hermesBoard("runner");
+    const labels = engineIdView(s, "spectator").pendingChoice?.options.map(
+      (o) => o.label,
+    );
+    expect(labels).toEqual([
+      "Add the facedown card in the root of Remote 1 to HQ",
+    ]);
+  });
+
+  it("the Runner sees Replanting's option by where the card is; the Corp sees its title", () => {
+    const s = hermesBoard("corp");
+    expect(
+      engineIdView(s, "corp").pendingChoice?.options.map((o) => o.label),
+    ).toEqual(["Add PAD Campaign to HQ"]);
+    const runnerView = engineIdView(s, "runner").pendingChoice;
+    expect(runnerView?.options.map((o) => o.label)).toEqual([
+      "Add the facedown card in the root of Remote 1 to HQ",
+    ]);
+    expect(JSON.stringify(runnerView)).not.toContain("PAD Campaign");
+    expect(runnerView?.options[0]?.id).toBe("hq:pad");
+  });
+});

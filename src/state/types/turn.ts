@@ -807,8 +807,6 @@ export interface TurnBookkeeping {
   dtwnFirstSuccessfulHqOrRdFired?: boolean;
   /** Council of the Crest — Marathon forbidden servers this turn. */
   cotcForbiddenServerIds?: string[];
-  /** Council of the Crest — No One Home used this turn. */
-  cotcNoOneHomeUsed?: boolean;
   /** Council of the Crest — Azmari named-type trigger fired this turn (the named type itself lives on the identity instance). */
   cotcAzmariNamedTypeFired?: boolean;
   /** The Devil and the Dragon — 419 first Corp install. */
