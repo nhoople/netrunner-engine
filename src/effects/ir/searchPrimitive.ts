@@ -55,7 +55,7 @@ export type SearchPrimitive =
    * nothing (CR 8.7.2e).
    */
   | {
-      kind: "search_rd_install_rez_ice_on_source_server";
+      kind: "search_rd_install_and_rez_ice";
       totalDiscount: number;
       cardIds?: string[];
     }

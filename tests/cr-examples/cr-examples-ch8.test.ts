@@ -39,7 +39,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 function must(state: GameState, action: Action): GameState {
@@ -835,7 +835,7 @@ describe("CR examples, chapter 8", () => {
     const found = evalEffect(
       { state: s, sourceId: "tucana-1" },
       fx.do({
-        kind: "search_rd_install_rez_ice_on_source_server",
+        kind: "search_rd_install_and_rez_ice",
         totalDiscount: 3,
       }),
     );

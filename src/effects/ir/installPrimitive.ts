@@ -42,16 +42,6 @@ export type InstallPrimitive =
   /** Leaf: install one card from `turn.rdLookedCards` paying installCost. */
   | { kind: "install_rd_looked_card_paying_costs"; cardId: string }
   /**
-   * Install up to `max` cards from HQ into new remotes, place `advancements`
-   * on each, and forbid scoring/rezzing those cards this turn (Mitosis).
-   * Pays install costs; skips cards that cannot be afforded.
-   */
-  | {
-      kind: "install_hq_new_remotes_with_advancements";
-      max: number;
-      advancements: number;
-    }
-  /**
    * Install 1 card from HQ or Archives. The Corp picks the card and its
    * destination (CR 1.15.2, 8.5.16b) and pays the install cost unless
    * `ignoreInstallCost` is set.
@@ -275,28 +265,6 @@ export type InstallPrimitive =
       types?: Array<"program" | "hardware" | "resource">;
       subtype?: string;
     }
-  /**
-   * Greasing the Palm: may install one HQ card paying printed install cost.
-   */
-  | {
-      kind: "may_install_from_hq_paying_costs";
-      thenMayRemoveTagToAdvance?: boolean;
-      /** Warm Reception: installed card cannot be scored this turn. */
-      cannotScoreInstalledCardThisTurn?: boolean;
-      excludeAgenda?: boolean;
-    }
-  /**
-   * Advanced Assembly Lines: install one HQ card paying its install cost,
-   * with no Decline (the printed install is not optional).
-   */
-  | {
-      kind: "install_from_hq_paying_costs";
-      excludeAgenda?: boolean;
-    }
-  /**
-   * Digital Rights Management: may install 1 HQ card in a remote root paying costs.
-   */
-  | { kind: "may_install_from_hq_in_remote_root_paying_costs" }
   | { kind: "may_install_ice_from_hq_other_server_ignore_costs" }
   /**
    * Minelayer: may install 1 ice from HQ protecting the server that contains
@@ -305,14 +273,6 @@ export type InstallPrimitive =
   | { kind: "may_install_ice_from_hq_protecting_this_server_ignore_costs" }
   | { kind: "may_install_and_rez_from_hq"; totalDiscount: number }
   | { kind: "install_hosted_card_ignore_costs"; cardId: string }
-  /**
-   * Arella Salvatore: may install from HQ ignoring costs, then place
-   * `amount` advancement counters on the installed card.
-   */
-  | {
-      kind: "may_install_from_hq_ignore_costs_then_place_advancements";
-      amount: number;
-    }
   /**
    * Reboot: install up to `max` cards from heap into the installed area facedown
    * (ignore costs); interactive multi-pick with Done.
@@ -324,38 +284,10 @@ export type InstallPrimitive =
       remaining: number;
       justInstalledId?: string;
     }
-  /**
-   * Saraswati: install 1 HQ card on a remote root, place `amount`
-   * advancements, forbid score/rez until next Corp turn begins.
-   */
-  | {
-      kind: "install_from_hq_on_remote_root_place_advancement_cannot_score_or_rez_until_next_corp_turn";
-      amount: number;
-    }
-  | {
-      kind: "may_install_ice_from_hq_discount_then_move_source";
-      discount: number;
-    }
   /** A Teia: may install from HQ on another remote ignoring costs. */
   | {
       kind: "may_install_from_hq_on_other_remote_ignore_costs";
       cannotScoreInstalledCardThisTurn?: boolean;
-    }
-  /**
-   * "You may install 1 card from Archives, ignoring all costs" (Project
-   * Ingatan); Mycoweb's "1 piece of ice" is `cardTypes: ["ice"]`.
-   */
-  | {
-      kind: "may_install_from_archives_ignore_costs";
-      cardTypes?: Array<"agenda" | "asset" | "ice" | "upgrade">;
-    }
-  /**
-   * Retirement Plan: install 1 agenda/asset/ice from Archives paying
-   * install cost (mandatory; no Decline).
-   */
-  | {
-      kind: "install_from_archives";
-      types: Array<"agenda" | "asset" | "ice" | "upgrade">;
     }
   /** Synapse Global: may install from HQ ignoring costs. */
   | {
@@ -374,14 +306,6 @@ export type InstallPrimitive =
       kind: "install_program_from_grip_paying_cost";
       cardId?: string;
       trackOnRunEndTrashUnlessSubtype?: string;
-    }
-  /**
-   * Kakurenbo: may install 1 agenda/asset/upgrade from Archives in a remote
-   * root (paying install cost), then place `amount` advancements on it.
-   */
-  | {
-      kind: "may_install_from_archives_in_remote_root_with_advancements";
-      amount: number;
     }
   /** Internal: install set-aside program/virtual without shuffling rest. */
   | { kind: "install_set_aside"; cardId: string; discount: number }
@@ -437,8 +361,6 @@ export type InstallPrimitive =
       /** Topan: Effect after the chosen card installs (baked into choice options). */
       thenOnInstall?: Effect;
     }
-  /** KPI: install 1 ice from HQ ignoring costs (any server; mandatory choose). */
-  | { kind: "install_ice_from_hq_ignore_costs" }
   /**
    * Monolith: on install, may install up to `remaining` programs from grip,
    * each paying `discount`¢ less.
@@ -473,8 +395,6 @@ export type InstallPrimitive =
       cardId: string;
       firstThisTurnDiscountPerUniqueConnection?: boolean;
     }
-  /** Shipment from MirrorMorph: install up to max from HQ paying costs. */
-  | { kind: "install_up_to_from_hq_paying_costs"; max: number }
   | { kind: "install_program_from_grip" }
   | { kind: "install_supplier_turn_begin" }
   | { kind: "install_supplier_hosted"; cardId: string }
@@ -486,10 +406,8 @@ export type InstallPrimitive =
       cardId: string;
       discount?: number;
     }
-  | { kind: "install_agenda_faceup" }
   | { kind: "install_from_grip_ignore_cost" }
   | { kind: "install_davinci_resolve"; cardId: string }
-  | { kind: "may_install_from_hq_or_archives_ignore_costs" }
   | {
       kind: "install_asset_from_hq_rez_discount";
       discount?: number;
@@ -513,11 +431,9 @@ export type InstallPrimitive =
       lookedIds: string[];
       discount?: number;
     }
-  | { kind: "install_up_to_n_from_archives_paying"; max?: number }
   | { kind: "install_remote"; cardId: string }
   | { kind: "install_customized_secretary_hosted_program" }
   | { kind: "may_install_ice_from_hq_inward_of_source_ignore_costs" }
-  | { kind: "install_2_from_hq_ignore_costs" }
   /**
    * Leaf: a search of the stack is complete. The stack is shuffled
    * (CR 8.7.3), then the found card, if any (`cardId` empty: the Runner
@@ -536,11 +452,6 @@ export type InstallPrimitive =
       /** The Runner declined a "you may search" (CR 9.6.9c): only the printed shuffle (CR 1.2.1). */
       declined?: boolean;
     }
-  | {
-      kind: "install_ice_from_hq_outermost_remote_ignore_costs_place_advancements";
-      advancements?: number;
-    }
-  | { kind: "install_and_rez_from_archives_paying_costs_rfg_other_copies" }
   | { kind: "may_install_diana_program_from_grip_ignoring_costs" }
   | { kind: "install_diana_program_resolve"; cardId: string }
   | { kind: "install_asa_non_agenda_same_server" }
@@ -565,7 +476,6 @@ export type InstallPrimitive =
     }
   | { kind: "install_crowdfunding_resolve" }
   | { kind: "install_ice_hq_or_archives_any_position_ignore_costs" }
-  | { kind: "install_mushin_from_hq_root" }
   /**
    * Retrieval Run: if successful, instead of breaching Archives, the Runner
    * may install 1 program from the heap, ignoring all costs.
@@ -576,16 +486,6 @@ export type InstallPrimitive =
       kind: "install_program_from_stack_or_heap_free";
       from?: "stack" | "heap";
       cardIds?: string[];
-    }
-  /**
-   * NEXT Design onGameStart: may install up to `remaining` ice from HQ, ≤1
-   * per server, ignoring all costs; then draw until HQ has `thenDrawToHq`.
-   */
-  | {
-      kind: "may_install_next_design_ice";
-      remaining: number;
-      usedServerIds: string[];
-      thenDrawToHq: number;
     }
   /** Leaf: install a set-aside program paying `discount`¢ less; shuffle remainder. */
   | { kind: "install_set_aside_program"; cardId: string; discount: number }

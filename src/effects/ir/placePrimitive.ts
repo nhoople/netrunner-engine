@@ -31,6 +31,12 @@ export type PlacePrimitive =
   | {
       kind: "place_advancements";
       amount: number;
+      /**
+       * Place X, the value chosen for the card's play cost of X, instead of
+       * `amount` (Psychographics, CR 8.6.2a: X keeps its value while the
+       * operation resolves). An X of 0 places nothing.
+       */
+      amountIsPlayCostX?: boolean;
       preferNotInstalledThisTurn?: boolean;
       /**
        * Only target advanceable cards in the same server root as the source
@@ -190,10 +196,4 @@ export type PlacePrimitive =
   | { kind: "may_place_advancement_on_self_meat" }
   | { kind: "place_advancement_on_self"; amount?: number }
   | { kind: "place_x_counters" }
-  | { kind: "place_x_resolve"; amount: number }
-  | { kind: "place_advancements_x_from_tags" }
-  | {
-      kind: "place_advancements_x_from_tags_resolve";
-      cardId: string;
-      amount: number;
-    };
+  | { kind: "place_x_resolve"; amount: number };

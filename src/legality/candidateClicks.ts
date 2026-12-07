@@ -646,15 +646,6 @@ function addClickActions(
               state.corp.clicks >= clicksNeeded &&
               playRestrictionOk(state, id)
             ) {
-              // Psychographics needs a tagged Runner; IP Enforcement's X
-              // can be 0 (CR 8.6.2a).
-              if (
-                card.playCostXMaxRunnerTags &&
-                !card.playCostX &&
-                state.runner.tags <= 0
-              ) {
-                continue;
-              }
               actions.push({ type: "play_operation", cardId: id });
             }
           }

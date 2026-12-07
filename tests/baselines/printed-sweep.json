@@ -13811,7 +13811,7 @@
       "abilities": [
         "[click], 2[credit]: Run the chosen server. The first time a subroutine would resolve during that run, prevent it from resolving."
       ],
-      "note": "Area 14 (run flow): prevent_tracker_run_chosen_first_sub builds state.run by hand instead of the run procedure, so 6.3.2a (e.g. Peace in Our Time's no runs), run costs (6.3.2b) and run-declared triggers are skipped. Choosing a server at turn begin and the subroutine prevention match."
+      "note": "Area 14 (run flow): run_chosen_server_prevent_first_subroutine builds state.run by hand instead of the run procedure, so 6.3.2a (e.g. Peace in Our Time's no runs), run costs (6.3.2b) and run-declared triggers are skipped. Choosing a server at turn begin and the subroutine prevention match."
     },
     "trade-in": {
       "cycle": "lunar",

@@ -21,21 +21,6 @@
   },
   {
     "batch": "cr-examples-ch1",
-    "case": "1.16.2c.ex1",
-    "observations": [
-      {
-        "key": "::legal(x0)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.2c",
-    "note": "X may be 0. Psychographics offers 1 to 3 only",
-    "area": "area 11"
-  },
-  {
-    "batch": "cr-examples-ch1",
     "case": "1.16.4d.ex1",
     "observations": [
       {

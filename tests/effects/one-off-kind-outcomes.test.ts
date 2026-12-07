@@ -35,6 +35,7 @@ import { drawCards } from "../../src/effects/searchAndDeck/draw.js";
 import type { GameState } from "../../src/state/types/game.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { Primitive } from "../../src/effects/ir/primitive.js";
+import type { Effect } from "../../src/effects/ir/effect.js";
 import { onRunnerEventPlayed } from "../../src/state/cardFlags/cardDeclarations.js";
 import { beginRunnerTurnFlags } from "../../src/state/turnAndActions/turn.js";
 import { RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE } from "../../src/state/setupAndEnd/additionalIdentities.js";
@@ -57,7 +58,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 function put(
@@ -117,6 +118,42 @@ function runKind<K extends Primitive["kind"]>(
     fx.do({ kind, ...extra } as unknown as Primitive),
   );
   if (!r.ok) throw new Error(`${kind}: ${r.error ?? "failed"}`);
+}
+
+/**
+ * The instruction in a card's own data that matches `test` (its first
+ * match), so a test plays what the card data says rather than a kind
+ * named by hand.
+ */
+function cardInstruction(defId: string, test: (e: Effect) => boolean): Effect {
+  let found: Effect | undefined;
+  const walk = (n: unknown): void => {
+    if (found || n === null || typeof n !== "object") return;
+    if (Array.isArray(n)) return n.forEach(walk);
+    if (test(n as Effect)) {
+      found = n as Effect;
+      return;
+    }
+    Object.values(n).forEach(walk);
+  };
+  walk(getCardDef(defId).abilities);
+  if (!found) throw new Error(`${defId}: no matching instruction`);
+  return found;
+}
+
+/** Resolve the `do` of `kind` that a card's data names, as that card. */
+function runCardKind(
+  s: GameState,
+  sourceId: string,
+  defId: string,
+  kind: Primitive["kind"],
+) {
+  const effect = cardInstruction(
+    defId,
+    (e) => e.op === "do" && e.action.kind === kind,
+  );
+  const r = evalEffect({ state: s, sourceId }, effect);
+  if (!r.ok) throw new Error(`${defId} ${kind}: ${r.error ?? "failed"}`);
 }
 
 /** Answer the open choice; the state is replaced by the result. */
@@ -868,7 +905,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.run!.breachAccessReduction).toBe(1);
 
     put(s, "labyrinthine-servers", "lab-1", "corp:score");
-    runKind(s, "lab-1", "prevent_labyrinthine_jack_out");
+    // "The Runner cannot jack out for the remainder of this run": the card
+    // data's `prevent` with `forbid: "jack_out"` (CR 1.2.2).
+    const r = evalEffect(
+      { state: s, sourceId: "lab-1" },
+      cardInstruction("labyrinthine-servers", (e) => e.op === "prevent"),
+    );
+    expect(r.ok).toBe(true);
     expect(s.run!.cannotJackOut).toBe(true);
   });
 
@@ -2347,7 +2390,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "casting-call", "cc-1", "corp:play-area");
     put(s, "project-beale", "ag-1", "corp:hq");
     setZone(s, "corp:hq", ["ag-1"]);
-    runKind(s, "cc-1", "install_agenda_faceup");
+    runCardKind(s, "cc-1", "casting-call", "install_corp_card");
     // How many HQ cards qualify is hidden, so even one is asked (CR 10.2.2a).
     // The agenda installs faceup, so it is open from step 8.5.16a and its
     // one destination, a new remote, is taken at once (CR 10.2.3b).
@@ -2403,7 +2446,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "melange-mining-corp", "as-1", "corp:hq");
     setZone(s, "corp:hq", ["as-1"]);
     s.corp.credits = 5;
-    runKind(s, "mu-1", "install_mushin_from_hq_root");
+    runCardKind(s, "mu-1", "mushin-no-shin", "install_corp_card");
     // How many HQ cards qualify is hidden, so even one is asked (CR 10.2.2a).
     // A new remote is then the only place, still asked (CR 10.2.2a).
     answer(s, "choose-card:as-1");
@@ -2558,7 +2601,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "counter-surveillance", "cs-1", "runner:play-area");
     s.runner.tags = 2;
-    runKind(s, "cs-1", "counter_surveillance_run");
+    runCardKind(s, "cs-1", "counter-surveillance", "run_server");
     const after = applyAction(s, { type: "choose_option", optionId: "run:rd" });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.run?.attackedServerId).toBe("rd");
@@ -2881,7 +2924,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("No One Home: the Corp may trace[0] to stop the prevention", () => {
     const s = createInitialState();
     put(s, "no-one-home", "noh-1", "runner:installed");
-    runKind(s, "noh-1", "cotc_no_one_home", { mode: "tags" });
+    runKind(s, "noh-1", "trace_to_prevent_tags_or_net_damage", {
+      mode: "tags",
+    });
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids).toContain("noh-trace");
     expect(s.turn.cotcNoOneHomeUsed).toBe(true);
@@ -3357,7 +3402,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(after.state.corp.credits).toBe(2);
   });
 
-  it("Psychographics: the Corp chooses X (up to tags) and the advanceable target", () => {
+  it("Psychographics: X chosen as its play cost is placed on the advanceable card the Corp chooses, with no second payment (CR 8.6.2a)", () => {
     const s = createInitialState();
     put(s, "psychographics", "pg-1", "corp:play-area");
     put(s, "project-beale", "ag-1", "server:remote-1:root");
@@ -3376,17 +3421,14 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     };
     s.runner.tags = 3;
     s.corp.credits = 5;
-    runKind(s, "pg-1", "place_advancements_x_from_tags");
-    const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
-    expect(ids).toContain("psycho:ag-1:2");
-    expect(ids.some((id) => id.startsWith("psycho:as-1"))).toBe(false);
-    const after = applyAction(s, {
-      type: "choose_option",
-      optionId: "psycho:ag-1:2",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.cards["ag-1"]?.advancementCounters).toBe(2);
-    expect(after.state.corp.credits).toBe(3);
+    s.turn.lastPlayCostX = 2;
+    runCardKind(s, "pg-1", "psychographics", "place_advancements");
+    // Only the agenda can be advanced; it is the one place (CR 1.18.3).
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.cards["ag-1"]?.advancementCounters).toBe(2);
+    expect(s.cards["as-1"]?.advancementCounters ?? 0).toBe(0);
+    // X was paid as the play cost, not again here.
+    expect(s.corp.credits).toBe(5);
   });
 
   it("Trick Shot: places hosted credits on the run", () => {
@@ -3699,7 +3741,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "ice-wall", "iw-1", "corp:hq");
     put(s, "adonis-campaign", "as-1", "corp:hq");
     setZone(s, "corp:hq", ["iw-1", "as-1"]);
-    runKind(s, "rp-1", "install_2_from_hq_ignore_costs");
+    runCardKind(s, "rp-1", "replanting", "install_corp_card");
     let after = choose(s, "choose-card:iw-1");
     after = choose(after, "install-dest:hq");
     // The asset is the last card, still asked (CR 10.2.2a); a new remote
@@ -4226,7 +4268,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       attackedServerId: "hq",
       encounter: { iceId: "iw-1", broken: [] },
     } as unknown as GameState["run"];
-    runKind(s, "lb-1", "bypass_current_encounter");
+    runCardKind(s, "lb-1", "logic-bomb", "bypass_ice");
     // The bypass procedure (CR 6.5.8a): the ice is bypassed and none of its
     // subroutines is left to resolve.
     expect(s.run!.bypassedIceIds).toContain("iw-1");
@@ -5741,11 +5783,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "pad-campaign", "pad-2", "corp:archives");
     setZone(s, "corp:archives", ["pad-1", "pad-2"]);
     s.corp.credits = 20;
-    runKind(
-      s,
-      "res-1",
-      "install_and_rez_from_archives_paying_costs_rfg_other_copies",
-    );
+    runCardKind(s, "res-1", "restore", "install_corp_card");
     // The copies are facedown in Archives, so the pick is asked (CR
     // 10.2.2a); a new remote is then the only place, asked too.
     answer(s, "choose-card:pad-1");
@@ -5887,12 +5925,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "ice-wall", "iw-1", "corp:hq");
     setZone(s, "corp:hq", ["iw-1"]);
     newRemote(s, "remote-1");
-    runKind(
-      s,
-      "pc-1",
-      "install_ice_from_hq_outermost_remote_ignore_costs_place_advancements",
-      { advancements: 3 },
-    );
+    runCardKind(s, "pc-1", "priority-construction", "install_corp_card");
     // One ice in HQ is still asked (CR 10.2.2a).
     const picked = choose(s, "choose-card:iw-1");
     expect(picked.pendingChoice?.options.map((o) => o.id)).toEqual(
@@ -5950,7 +5983,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "pad-campaign", "pad-1", "corp:archives");
     setZone(s, "corp:archives", ["pad-1"]);
     s.corp.credits = 20;
-    runKind(s, "fihp-1", "install_up_to_n_from_archives_paying", { max: 2 });
+    runCardKind(s, "fihp-1", "friends-in-high-places", "install_corp_card");
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.options.map((o) => o.id)).toContain(
       "choose-cards-done",
@@ -6144,7 +6177,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "team-sponsorship", "ts-1", "corp:score");
     put(s, "pad-campaign", "pad-1", "corp:hq");
     setZone(s, "corp:hq", ["pad-1"]);
-    runKind(s, "ts-1", "may_install_from_hq_or_archives_ignore_costs");
+    runCardKind(s, "ts-1", "team-sponsorship", "install_corp_card");
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.options.map((o) => o.id)).toContain(
       "choose-cards-done",
@@ -6479,12 +6512,16 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.run?.cannotDeclareSuccessful).toBe(true);
   });
 
-  it("Dorm Computer: prevent_dorm_computer_run_all_tags arms tag prevention and offers a run", () => {
+  it("Dorm Computer: its run_server arms tag prevention, and the run is not optional", () => {
     const s = createInitialState();
     put(s, "dorm-computer", "dc-1", "runner:installed");
     setZone(s, "runner:installed", ["dc-1"]);
-    runKind(s, "dc-1", "prevent_dorm_computer_run_all_tags");
+    runCardKind(s, "dc-1", "dorm-computer", "run_server");
     expect(s.pendingChoice?.chooser).toBe("runner");
+    // "Run any server" has no "may": no Decline (CR 1.2.4).
+    expect(
+      s.pendingChoice!.options.some((o) => /decline/i.test(o.id + o.label)),
+    ).toBe(false);
     // The prevention rides on the run the ability starts.
     const run = s.pendingChoice!.options.find((o) => o.id === "run:hq")!;
     expect(JSON.stringify(run.effect)).toContain(
@@ -6541,12 +6578,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     );
   });
 
-  it("Tracker: prevent_tracker_run_chosen_first_sub queues a run on the chosen server for the run procedure (CR 6.3.2a)", () => {
+  it("Tracker: run_chosen_server_prevent_first_subroutine queues a run on the chosen server for the run procedure (CR 6.3.2a)", () => {
     const s = createInitialState();
     const tr = put(s, "tracker", "tr-1", "runner:installed");
     tr.chosenServerId = "rd";
     setZone(s, "runner:installed", ["tr-1"]);
-    runKind(s, "tr-1", "prevent_tracker_run_chosen_first_sub");
+    runKind(s, "tr-1", "run_chosen_server_prevent_first_subroutine");
     expect(s.pendingStartRun).toEqual({
       sourceId: "tr-1",
       serverId: "rd",

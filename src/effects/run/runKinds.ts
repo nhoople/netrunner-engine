@@ -38,7 +38,7 @@ import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.j
 
 type RunServerAction = Extract<
   Primitive,
-  { kind: "run_server" | "may_run_server" | "may_start_run" }
+  { kind: "run_server" | "may_run_server" }
 >;
 
 /** The servers `action` lets the Runner run on (CR 6.3.2a). */

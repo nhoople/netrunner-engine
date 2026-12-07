@@ -47,7 +47,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 const NEW = "__new_remote__";
@@ -112,7 +112,11 @@ describe("installs from HQ offer every destination the CR allows (CR 8.5.2a, 8.5
     s = resolve(
       s,
       "aal",
-      fx({ kind: "install_from_hq_paying_costs", excludeAgenda: true }),
+      fx({
+        kind: "install_corp_card",
+        required: true,
+        cardTypes: ["asset", "ice", "upgrade"],
+      }),
     );
     // "Install a non-agenda card", and Ice Wall is the only one. The pick
     // is still asked, since how many HQ cards qualify is hidden
@@ -142,7 +146,11 @@ describe("installs from HQ offer every destination the CR allows (CR 8.5.2a, 8.5
     s = resolve(
       s,
       "aal",
-      fx({ kind: "install_from_hq_paying_costs", excludeAgenda: true }),
+      fx({
+        kind: "install_corp_card",
+        required: true,
+        cardTypes: ["asset", "ice", "upgrade"],
+      }),
     );
     // One card can be picked, so it is installed without a pick.
     const ids = optionIds(s);
@@ -166,7 +174,16 @@ describe("installs from HQ offer every destination the CR allows (CR 8.5.2a, 8.5
     let s = corpPlays(0);
     installIce(s, "ice-wall", "iw-0", "hq");
     toHand(s, "corp", "enigma", "en");
-    s = resolve(s, "hq", fx({ kind: "install_ice_from_hq_ignore_costs" }));
+    s = resolve(
+      s,
+      "hq",
+      fx({
+        kind: "install_corp_card",
+        cardTypes: ["ice"],
+        ignoreAllCosts: true,
+        required: true,
+      }),
+    );
     // One ice in HQ is still asked (CR 10.2.2a).
     s = choose(s, "choose-card:en");
     expect(optionIds(s)).toContain(`install-dest:${NEW}`);
@@ -252,8 +269,10 @@ describe("like cards and ice already there may be trashed first (CR 8.5.6, 8.5.1
       s,
       "mercia",
       fx({
-        kind: "may_install_ice_from_hq_discount_then_move_source",
+        kind: "install_corp_card",
+        cardTypes: ["ice"],
         discount: 1,
+        thenMoveSourceToServerRoot: true,
       }),
     );
     s = choose(s, "choose-card:en");
@@ -439,10 +458,7 @@ describe("the text's limits on the install", () => {
     s = resolve(
       s,
       "wr",
-      fx({
-        kind: "may_install_from_hq_paying_costs",
-        cannotScoreInstalledCardThisTurn: true,
-      }),
+      fx({ kind: "install_corp_card", cannotScoreThisTurn: true }),
     );
     s = choose(s, "choose-card:adonis");
     s = choose(s, `install-dest:${NEW}`);
@@ -636,7 +652,16 @@ describe("costs: Diwan's additional cost and BANGUN's faceup agendas", () => {
     let t = corpPlays(0);
     withDiwanOn(t, "hq");
     toHand(t, "corp", "ice-wall", "iw");
-    t = resolve(t, "hq", fx({ kind: "install_ice_from_hq_ignore_costs" }));
+    t = resolve(
+      t,
+      "hq",
+      fx({
+        kind: "install_corp_card",
+        cardTypes: ["ice"],
+        ignoreAllCosts: true,
+        required: true,
+      }),
+    );
     t = choose(t, "choose-card:iw");
     t = choose(t, "install-dest:hq");
     expect(t.servers.hq.ice).toEqual(["iw"]);
@@ -654,8 +679,10 @@ describe("costs: Diwan's additional cost and BANGUN's faceup agendas", () => {
       s,
       "mercia",
       fx({
-        kind: "may_install_ice_from_hq_discount_then_move_source",
+        kind: "install_corp_card",
+        cardTypes: ["ice"],
         discount: 1,
+        thenMoveSourceToServerRoot: true,
       }),
     );
     s = choose(s, "choose-card:iw");
@@ -698,7 +725,11 @@ describe("costs: Diwan's additional cost and BANGUN's faceup agendas", () => {
     t = resolve(
       t,
       "aal",
-      fx({ kind: "install_from_hq_paying_costs", excludeAgenda: true }),
+      fx({
+        kind: "install_corp_card",
+        required: true,
+        cardTypes: ["asset", "ice", "upgrade"],
+      }),
     );
     t = choose(t, "choose-card:iw");
     expect(optionIds(t)).toContain("install-dest:hq");

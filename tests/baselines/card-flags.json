@@ -1,5 +1,5 @@
 {
-  "cardsPin": "v1.148.6",
+  "cardsPin": "v1.148.7",
   "counts": {
     "cardDefFlags": 603,
     "cardDefBoolean": 334,
@@ -7185,9 +7185,10 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 2,
+      "cardCount": 3,
       "cards": [
         "adjusted-matrix",
+        "dedicated-processor",
         "the-personal-touch"
       ],
       "setVia": [
@@ -14304,11 +14305,12 @@
       "cardDef": "boolean",
       "schema": "boolean",
       "flag": true,
-      "cardCount": 4,
+      "cardCount": 5,
       "cards": [
         "ad-blitz",
         "brute-force-hack",
         "ip-enforcement",
+        "psychographics",
         "recruiting-trip"
       ],
       "setVia": [
@@ -14324,7 +14326,7 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/triggers/cardLifecycleHooks.ts#noteCheckpointAndResolvePlay",
           "kinds": []
         }
       ],
@@ -14353,10 +14355,6 @@
             "remove_tags",
             "store_ip_enforcement_tags_removed"
           ]
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
-          "kinds": []
         }
       ],
       "kinds": [

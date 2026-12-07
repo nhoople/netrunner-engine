@@ -54,7 +54,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.59.0 kickoff", () => {
@@ -117,7 +117,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.60.0 A-slice", () => {
@@ -167,7 +167,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.61.0 B-slice", () => {
@@ -226,7 +226,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.62.0 C-slice", () => {
@@ -244,7 +244,7 @@ describe("system-core-2019", () => {
         expect(def.paidAbilities?.[1]?.cost).toEqual({ trashSelf: true });
         expect(def.paidAbilities?.[1]?.requireEncounterSubtype).toBe("barrier");
         expect(def.paidAbilities?.[1]?.effect).toEqual(
-          fx.do({ kind: "bypass_current_ice", requireSubtype: "barrier" }),
+          fx.do({ kind: "bypass_ice", requireSubtype: "barrier" }),
         );
         expect(validateEffectTree(def.paidAbilities![0].effect)).toBeNull();
         expect(validateEffectTree(def.paidAbilities![1].effect)).toBeNull();
@@ -310,7 +310,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.63.0 D-slice", () => {
@@ -391,7 +391,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.64.0 E-slice", () => {
@@ -474,7 +474,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.65.0 F-slice", () => {
@@ -534,7 +534,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.66.0 G-slice", () => {
@@ -721,7 +721,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.69.0 H-slice", () => {
@@ -821,7 +821,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.69.0 I-slice", () => {
@@ -973,7 +973,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.69.0 J-slice", () => {
@@ -1109,7 +1109,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.70.0 K-slice", () => {
@@ -1248,7 +1248,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.71.0 L-slice", () => {
@@ -1345,7 +1345,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.72.0 M-slice", () => {
@@ -1494,7 +1494,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.73.0 N-slice", () => {
@@ -1624,7 +1624,7 @@ describe("system-core-2019", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("System Core 2019 v1.74.0 O-slice set-complete", () => {

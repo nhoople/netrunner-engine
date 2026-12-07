@@ -261,7 +261,7 @@ describe("every run starts through initiateRun (CR 6.3.2a)", () => {
     otg.rezzed = true;
     const r = evalEffect(
       { state: s, sourceId: s.runner.identityId },
-      { op: "do", action: { kind: "may_start_run", servers: "central" } },
+      { op: "do", action: { kind: "may_run_server", servers: "central" } },
     );
     expect(r.ok).toBe(true);
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -278,7 +278,10 @@ describe("every run starts through initiateRun (CR 6.3.2a)", () => {
     const before = snapshot(s);
     const r = evalEffect(
       { state: s, sourceId: "tr-1" },
-      { op: "do", action: { kind: "prevent_tracker_run_chosen_first_sub" } },
+      {
+        op: "do",
+        action: { kind: "run_chosen_server_prevent_first_subroutine" },
+      },
     );
     expect(r.ok).toBe(true);
     expectStateDelta(before, s, {

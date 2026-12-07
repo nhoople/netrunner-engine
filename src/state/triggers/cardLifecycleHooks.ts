@@ -116,6 +116,18 @@ export function noteCheckpointAndResolvePlay(
   cardId: string,
   openedBy: string,
 ): boolean {
+  // A card with a play cost of X played by an effect: never reuse the X
+  // an earlier play left this turn, since X is chosen for each play
+  // (CR 8.6.2a). Known gap: the effect play kinds do not offer the X choice
+  // the CR gives the player when the cost is paid (CR 1.16.2c, 1.16.4b), so
+  // X is 0 here until they do.
+  if (state.cards[cardId]?.playCostX) {
+    state.turn.lastPlayCostX = 0;
+    log(
+      state,
+      `X is 0: an effect play does not yet offer the choice of X (CR ${CR.playCostX.number}).`,
+    );
+  }
   noteCorpOperationPlayed(state, cardId);
   const noted = fireOnPlay(state, cardId);
   occurCheckpoint(

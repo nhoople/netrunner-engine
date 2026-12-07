@@ -216,7 +216,8 @@
       "cr-examples-ch1.test.ts › pays Cayambe Grid's 6 credits as one payment, so GameNET gains 1 (CR 1.16.2b.ex1)"
     ],
     "1.16.2c.ex1": [
-      "cr-examples-ch1.test.ts › cannot spend more credits on Psychographics than the Runner has tags (CR 1.16.2c.ex1)"
+      "cr-examples-ch1.test.ts › cannot spend more credits on Psychographics than the Runner has tags (CR 1.16.2c.ex1)",
+      "cr-examples-ch1.test.ts › plays Psychographics with X = 0 when the Runner has no tags (CR 1.16.1d, 1.16.2c.ex1)"
     ],
     "1.16.2e.ex1": [
       "cr-examples-ch1.test.ts › pays Biawak with credits, Mahkota Langit Grid, and a forfeited agenda (CR 1.16.2e.ex1)"

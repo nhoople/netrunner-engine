@@ -26,7 +26,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.88 Corporate Hospitality / Boto / Capacitor / FoF / Seraph", () => {
@@ -88,7 +88,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.89 Powers / Stoke / Boi-tatá / Sorocaban / Piranhas", () => {
@@ -145,7 +145,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.90 Charlotte / Janaína / Arruaceiras / Logjam / Hammer", () => {
@@ -203,7 +203,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.91 policing / breach / tags", () => {
@@ -259,7 +259,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.92 Malandragem / Physarum / Lobisomem / Trick Shot / Privileged Access", () => {
@@ -309,7 +309,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.93 Amanuensis / Ashen / Sudden / Working Prototype / Spree", () => {
@@ -356,7 +356,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.94 Hearts / Warm Reception / Basalt / Juli / Alarm Clock", () => {
@@ -372,9 +372,7 @@ describe("rebellion-without-rehearsal", () => {
       it("Warm Reception may install and may derez-pair when unprotected", () => {
         const def = getCardDef("warm-reception");
         expect(validateEffectTree(def.onTurnBegin!)).toBeNull();
-        expect(JSON.stringify(def.onTurnBegin)).toContain(
-          "may_install_from_hq_paying_costs",
-        );
+        expect(JSON.stringify(def.onTurnBegin)).toContain("install_corp_card");
         expect(JSON.stringify(def.onTurnBegin)).toContain("derez_source");
       });
 
@@ -400,7 +398,7 @@ describe("rebellion-without-rehearsal", () => {
       it("Alarm Clock may start an HQ run with 2-click first-encounter bypass", () => {
         const def = getCardDef("alarm-clock");
         expect(validateEffectTree(def.onTurnBegin!)).toBeNull();
-        expect(JSON.stringify(def.onTurnBegin)).toContain("may_start_run");
+        expect(JSON.stringify(def.onTurnBegin)).toContain("may_run_server");
         expect(JSON.stringify(def.onTurnBegin)).toContain(
           "bypassFirstEncounterForClicks",
         );
@@ -413,7 +411,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.95 Holo Man / Isaac / Kingmaking / Amelia / Cohort", () => {
@@ -467,7 +465,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.96 Business / Tributary / Meeting / Manuel / Window", () => {
@@ -530,7 +528,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.97 Sebastião / Cloud Eater / Descent / Nuvem / Sisyphus", () => {
@@ -587,7 +585,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.98 Eminent / Lightning / Brasília / Thunderbolt / Lycian", () => {
@@ -647,7 +645,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("RWR v0.99 Burner / Cataloguer / Muse / Jeitinho / Wizard's Chest", () => {
@@ -720,7 +718,7 @@ describe("rebellion-without-rehearsal", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     function must(

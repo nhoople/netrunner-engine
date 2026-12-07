@@ -576,11 +576,6 @@ export function validateEffectTree(
           return `${path}.action.amount: must be a non-negative number`;
         }
       }
-      if (action.kind === "install_up_to_from_hq_paying_costs") {
-        if (typeof action.max !== "number" || action.max < 0) {
-          return `${path}.action.max: must be a non-negative number`;
-        }
-      }
       if (action.kind === "deja_vu_add_heap_cards") {
         if (!Array.isArray(action.cardIds)) {
           return `${path}.action.cardIds: required string[]`;
@@ -937,21 +932,6 @@ export function validateEffectTree(
           return `${path}.action.cardId: required string`;
         }
       }
-      if (action.kind === "install_from_archives") {
-        if (!Array.isArray(action.types) || action.types.length === 0) {
-          return `${path}.action.types: required non-empty array`;
-        }
-        for (const t of action.types) {
-          if (
-            t !== "agenda" &&
-            t !== "asset" &&
-            t !== "ice" &&
-            t !== "upgrade"
-          ) {
-            return `${path}.action.types: invalid type ${t}`;
-          }
-        }
-      }
       if (action.kind === "rfg_specific_heap_card") {
         if (typeof action.cardId !== "string") {
           return `${path}.action.cardId: required string`;
@@ -981,17 +961,6 @@ export function validateEffectTree(
           typeof action.required !== "boolean"
         ) {
           return `${path}.action.required: must be boolean when present`;
-        }
-      }
-      if (action.kind === "install_hq_new_remotes_with_advancements") {
-        if (typeof action.max !== "number" || action.max < 0) {
-          return `${path}.action.max: must be a non-negative number`;
-        }
-        if (
-          typeof action.advancements !== "number" ||
-          action.advancements < 0
-        ) {
-          return `${path}.action.advancements: must be a non-negative number`;
         }
       }
       if (action.kind === "resolve_moon_pool") {

@@ -44,7 +44,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 function neverFiredInPlayouts(): Ability[] {
@@ -133,7 +133,7 @@ describe("ability fire coverage (CR audit tool 1.18)", () => {
     expect(ruleForName("net_damage")).toBe("10.4");
     expect(ruleForName("end_the_run")).toBe("6.1");
     expect(ruleForName("may_install_from_grip")).toBe("8.5.4");
-    expect(ruleForName("may_install_from_hq_paying_costs")).toBe("8.5");
+    expect(ruleForName("install_corp_card")).toBe("8.5");
     expect(ruleForName("unless")).toBeNull();
     for (const ability of supportedAbilities()) {
       expect(ability.area, ability.key).toMatch(

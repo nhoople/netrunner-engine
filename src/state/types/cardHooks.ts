@@ -397,7 +397,7 @@ export interface CardTriggerHooks {
   onSuccessfulRunOtherServerOncePerTurn?: Effect;
   /**
    * Once per turn when a successful run ends, evaluate this effect
-   * (Doppelgänger may_start_run any server).
+   * (Doppelgänger may_run_server any server).
    */
   onSuccessfulRunEndOncePerTurn?: Effect;
   /**

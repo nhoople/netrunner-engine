@@ -18,7 +18,7 @@ describe("a-study-in-static", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("ASIS forbid_runner_runs_this_turn", () => {
@@ -37,10 +37,10 @@ describe("a-study-in-static", () => {
       });
     });
 
-    describe("ASIS doppelganger may_start_run", () => {
-      it("validates may_start_run any", () => {
+    describe("ASIS doppelganger may_run_server", () => {
+      it("validates may_run_server any", () => {
         expect(
-          validateEffectTree(fx.do({ kind: "may_start_run", servers: "any" })),
+          validateEffectTree(fx.do({ kind: "may_run_server", servers: "any" })),
         ).toBeNull();
       });
     });
@@ -57,7 +57,7 @@ describe("a-study-in-static", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("A Study in Static v1.91.0 set-complete", () => {
@@ -67,7 +67,7 @@ describe("a-study-in-static", () => {
           getCardDef("doppelganger").onSuccessfulRunEndOncePerTurn,
         ).toMatchObject({
           op: "do",
-          action: { kind: "may_start_run", servers: "any" },
+          action: { kind: "may_run_server", servers: "any" },
         });
         expect(getCardDef("inside-man").recurringSpendFor).toEqual([
           "install_hardware",

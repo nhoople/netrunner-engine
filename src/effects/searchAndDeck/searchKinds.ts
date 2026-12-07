@@ -425,7 +425,7 @@ export function applySearchKinds(
       return { ok: true };
     }
 
-    case "search_rd_install_rez_ice_on_source_server": {
+    case "search_rd_install_and_rez_ice": {
       // Tucana: "you may search R&D for 1 piece of ice. Install and rez
       // that ice, paying a total of 3 less." Anywhere the Corp declares,
       // not only this server (CR 8.5.16b); the Corp divides the 3

@@ -18,10 +18,10 @@ import { CR } from "../../timing/labels.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import {
   finishPlaceAdvancementsOnTarget,
+  placeAdvancementsAmount,
   evalEffect,
   applyPrimitive,
 } from "../eval.js";
-import { fx } from "../ir/fx.js";
 import { random } from "../../state/rng.js";
 
 export function applyPlaceKinds(
@@ -101,6 +101,16 @@ export function applyPlaceKinds(
     }
 
     case "place_advancements": {
+      if (
+        action.amountIsPlayCostX &&
+        placeAdvancementsAmount(state, action) === 0
+      ) {
+        // X is 0: placing 0 counters is as much of the instruction as can be
+        // carried out, so no card is chosen (CR 1.2.4, 1.16.2c.ex1).
+        log(state, `Place advancements — X is 0.`);
+        if (action.then) return evalEffect(ctx, action.then);
+        return { ok: true };
+      }
       const installed: string[] = [];
       if (action.anyInstalledIce) {
         for (const server of Object.values(state.servers)) {
@@ -457,58 +467,6 @@ export function applyPlaceKinds(
         })),
         logLine: `${source.title} — choose advanceable card (${amount} iced rooted remote(s)).`,
       });
-      return { ok: true };
-    }
-
-    case "place_advancements_x_from_tags": {
-      // Printed: "X must be equal to or less than the number of tags the
-      // Runner has. Place X advancement counters on 1 installed card you
-      // can advance." The Corp chooses both X and the target.
-      const maxX = Math.min(state.corp.credits, state.runner.tags);
-      if (maxX <= 0) {
-        log(state, `Psychographics — X=0 (no tags or credits).`);
-        return { ok: true };
-      }
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          if (c && (c.type === "agenda" || c.canAdvance)) targets.push(id);
-        }
-      }
-      if (targets.length === 0) {
-        log(state, `Psychographics — no advanceable target.`);
-        return { ok: true };
-      }
-      const options: { id: string; label: string; effect: Effect }[] = [];
-      for (const id of targets) {
-        for (let x = 1; x <= maxX; x++) {
-          options.push({
-            id: `psycho:${id}:${x}`,
-            label: `Pay ${x}¢: place ${x} advancement(s) on ${state.cards[id]!.title}`,
-            effect: fx.do({
-              kind: "place_advancements_x_from_tags_resolve",
-              cardId: id,
-              amount: x,
-            }),
-          });
-        }
-      }
-      openPendingChoose(state, { sourceId, chooser: "corp", options });
-      return { ok: true };
-    }
-
-    case "place_advancements_x_from_tags_resolve": {
-      const cardId = action.cardId;
-      const x = action.amount;
-      const t = cardId ? state.cards[cardId] : undefined;
-      if (!t || state.corp.credits < x) return { ok: true };
-      state.corp.credits -= x;
-      t.advancementCounters = (t.advancementCounters ?? 0) + x;
-      log(
-        state,
-        `Psychographics — spend ${x}¢, place ${x} advancement(s) on ${t.title}.`,
-      );
       return { ok: true };
     }
 

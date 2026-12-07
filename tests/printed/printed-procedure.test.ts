@@ -19,7 +19,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 function walkSources(dir: string, out: string[]): void {
@@ -106,6 +106,15 @@ const KNOWN_DRAW_BYPASSES = new Set([
   "woman-in-the-red-dress", // reveal_top_rd_corp_may_draw → draw_top_rd_to_hand
 ]);
 
+/**
+ * Draws that do use the shared draw, through a kind the access step starts
+ * from run state, which this source walk does not follow. Their labels (cards
+ * v1.148.7, paired cut B2) brought them into this check.
+ */
+const DRAWS_REACHED_FROM_STATE = new Set([
+  "rng-key", // dtwn_rng_key names the number; accessCard.ts opens dtwn_rng_key_reward, whose "draw" option is fx.do({ kind: "draw" })
+]);
+
 function instructsDraw(text: string): boolean {
   if (/\bbottom\b/i.test(text)) return false;
   const stripped = text
@@ -134,7 +143,11 @@ describe("printed instructions use the shared procedure", () => {
       if (/\bCharge\b/.test(text)) needs.push(["Charge", charge]);
       if (/identify the mark/i.test(text))
         needs.push(["identify the mark", mark]);
-      if (instructsDraw(text) && !KNOWN_DRAW_BYPASSES.has(cardId))
+      if (
+        instructsDraw(text) &&
+        !KNOWN_DRAW_BYPASSES.has(cardId) &&
+        !DRAWS_REACHED_FROM_STATE.has(cardId)
+      )
         needs.push(["draw", draw]);
       for (const [name, allowed] of needs) {
         if ([...found].some((kind) => allowed.has(kind))) continue;

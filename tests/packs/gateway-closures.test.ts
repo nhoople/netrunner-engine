@@ -134,12 +134,15 @@ describe("Gateway partial closures", () => {
     expect(effectiveBreakerStrength(s, "ech-1")).toBe(2);
   });
 
-  it("MU bonus tracked; Diviner ETR on odd grip after net", () => {
+  it("MU bonus tracked; Diviner ends the run when the net damage trashed an odd-cost card", () => {
     expect(getCardDef("t400-memory-diamond").muBonus).toBe(1);
     expect(getCardDef("diviner").unsupported ?? []).toEqual([]);
     const sub = getCardDef("diviner").subroutines![0]!;
     expect(sub.effect).toEqual(
-      fx.seq(fx.netDamage(1), fx.if({ op: "grip_count_odd" }, fx.etr())),
+      fx.seq(
+        fx.netDamage(1),
+        fx.if({ op: "damage_trashed_card_cost_odd" }, fx.etr()),
+      ),
     );
   });
 

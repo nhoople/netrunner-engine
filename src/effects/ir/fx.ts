@@ -527,15 +527,6 @@ export const fx = {
     fx.do({ kind: "forbid_steal_trash_this_run" }),
   accessOneRootOtherServer: (): Effect =>
     fx.do({ kind: "access_one_root_other_server" }),
-  installHqNewRemotesWithAdvancements: (
-    max: number,
-    advancements: number,
-  ): Effect =>
-    fx.do({
-      kind: "install_hq_new_remotes_with_advancements",
-      max,
-      advancements,
-    }),
   moonPoolResolve: (trashHqMax = 2, revealArchivesMax = 2): Effect =>
     fx.do({
       kind: "resolve_moon_pool",
@@ -686,11 +677,6 @@ export const fx = {
   addIceAdditionalRezCostThisTurn: (cardId: string, amount: number): Effect =>
     fx.do({ kind: "add_ice_additional_rez_cost_this_turn", cardId, amount }),
   shuffleSourceIntoRd: (): Effect => fx.do({ kind: "shuffle_source_into_rd" }),
-  mayInstallFromHqPayingCosts: (thenMayRemoveTagToAdvance?: boolean): Effect =>
-    fx.do({
-      kind: "may_install_from_hq_paying_costs",
-      ...(thenMayRemoveTagToAdvance ? { thenMayRemoveTagToAdvance: true } : {}),
-    }),
   placeAdvancementsOn: (cardId: string, amount: number): Effect =>
     fx.do({ kind: "place_advancements_on", cardId, amount }),
   chooseExactlyN: (n: number, options: ChoiceOption[]): Effect =>
@@ -877,8 +863,6 @@ export const fx = {
     fx.do({ kind: "forged_activation_orders" }),
   installProgramFromStackOrHeapFree: (): Effect =>
     fx.do({ kind: "install_program_from_stack_or_heap_free" }),
-  placeAdvancementsXFromTags: (): Effect =>
-    fx.do({ kind: "place_advancements_x_from_tags" }),
   troubleshooterFortify: (): Effect =>
     fx.do({ kind: "troubleshooter_fortify" }),
   resolveBioroidSubroutine: (): Effect =>
@@ -896,13 +880,6 @@ export const fx = {
     fx.do({ kind: "set_named_server", serverId }),
   chooseServer: (): Effect => fx.do({ kind: "choose_server" }),
   chooseServerRunner: (): Effect => fx.do({ kind: "choose_server_runner" }),
-  nextDesignMayInstallIce: (remaining: number, thenDrawToHq: number): Effect =>
-    fx.do({
-      kind: "may_install_next_design_ice",
-      remaining,
-      usedServerIds: [],
-      thenDrawToHq,
-    }),
   drawUntilHqHas: (amount: number): Effect =>
     fx.do({ kind: "draw_until_hq_has", amount }),
   setChosenServer: (serverId: string): Effect =>
@@ -1015,8 +992,6 @@ export const fx = {
     fx.do({ kind: "trash_runner_rig_card_record_program_cost", cardId }),
   scavengeInstallProgram: (): Effect =>
     fx.do({ kind: "install_scavenge_program" }),
-  haasPetProjectSetup: (remaining: number): Effect =>
-    fx.do({ kind: "haas_pet_project_setup", remaining }),
   installUpToNProgramsFromGripDiscount: (
     remaining: number,
     discount: number,
