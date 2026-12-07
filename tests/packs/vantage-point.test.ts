@@ -20,7 +20,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.13.0 kickoff", () => {
@@ -66,7 +66,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.14.0 B-slice", () => {
@@ -114,7 +114,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.15.0 B-slice", () => {
@@ -163,7 +163,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.17.0 B-slice", () => {
@@ -213,7 +213,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.17.0 B-slice", () => {
@@ -263,7 +263,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.18.0 B-slice", () => {
@@ -304,7 +304,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.19.0 B-slice", () => {
@@ -339,7 +339,7 @@ describe("vantage-point", () => {
         expect(def.playAdditionalClick).toBe(true);
         expect(validateEffectTree(playEffectFromCard(def)!)).toBeNull();
         expect(JSON.stringify(playEffectFromCard(def))).toContain(
-          "install_from_archives",
+          "install_corp_card",
         );
       });
     });
@@ -350,7 +350,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.20.0 B-slice", () => {
@@ -396,7 +396,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.21.0 B-slice", () => {
@@ -435,7 +435,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.22.0 B-slice", () => {
@@ -470,7 +470,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.23.0 B-slice", () => {
@@ -514,7 +514,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.24.0 B-slice", () => {
@@ -556,7 +556,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.25.0 B-slice", () => {
@@ -593,7 +593,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.26.0 B-slice", () => {
@@ -625,7 +625,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.27.0 B-slice", () => {
@@ -660,7 +660,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.28.0 B-slice", () => {
@@ -702,7 +702,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.29.0 B-slice", () => {
@@ -746,7 +746,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.30.0 B-slice", () => {
@@ -769,7 +769,7 @@ describe("vantage-point", () => {
         expect(def.runEvent?.blockCreditPoolSpendAndLose).toBe(true);
         expect(validateEffectTree(def.runEvent!.onRunEnd!)).toBeNull();
         expect(JSON.stringify(def.runEvent!.onRunEnd)).toContain(
-          "may_start_run",
+          "may_run_server",
         );
         expect(JSON.stringify(def.runEvent!.onRunEnd)).toContain(
           "run_successful",
@@ -783,7 +783,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.31.0 B-slice", () => {
@@ -852,7 +852,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.32.0 B-slice", () => {
@@ -888,7 +888,7 @@ describe("vantage-point", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Vantage Point v1.33.0 B-slice", () => {

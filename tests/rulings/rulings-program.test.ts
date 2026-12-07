@@ -50,7 +50,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 /** Walk on to the Runner's next action (see `walkThrough`). */

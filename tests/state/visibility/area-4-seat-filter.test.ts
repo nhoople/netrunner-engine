@@ -55,7 +55,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 /** Pass and continue until the Runner may access a card, or a choice opens. */
@@ -204,7 +204,13 @@ describe("an HQ card the Runner accessed, waiting to be installed (CR 7.3.1a, 8.
     // card from HQ", resolved during the breach.
     const r = evalEffect(
       { state: s, sourceId: s.corp.identityId },
-      { op: "do", action: { kind: "may_install_from_hq_paying_costs" } },
+      {
+        op: "do",
+        action: {
+          kind: "install_corp_card",
+          cardTypes: ["asset", "ice", "upgrade"],
+        },
+      },
     );
     expect(r.ok).toBe(true);
     s = must(s, { type: "choose_option", optionId: `choose-card:${accessed}` });

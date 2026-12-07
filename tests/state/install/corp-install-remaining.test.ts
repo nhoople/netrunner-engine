@@ -48,7 +48,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 const NEW = "__new_remote__";
@@ -140,7 +140,12 @@ describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
     s = resolve(
       s,
       "hq",
-      fx({ kind: "install_from_archives", types: ["agenda", "asset", "ice"] }),
+      fx({
+        kind: "install_corp_card",
+        from: ["archives"],
+        cardTypes: ["agenda", "asset", "ice"],
+        required: true,
+      }),
     );
     // The old asset is facedown, so the Corp is asked, and picks it itself
     // before it may stop (CR 8.5.6a, 10.2.2a).
@@ -161,8 +166,10 @@ describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
       s,
       "hq",
       fx({
-        kind: "install_from_archives",
-        types: ["agenda", "asset", "ice", "upgrade"],
+        kind: "install_corp_card",
+        from: ["archives"],
+        cardTypes: ["agenda", "asset", "ice", "upgrade"],
+        required: true,
       }),
     );
     s = choose(s, "install-dest:hq");
@@ -183,7 +190,9 @@ describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
       s,
       "hq",
       fx({
-        kind: "may_install_from_archives_ignore_costs",
+        kind: "install_corp_card",
+        from: ["archives"],
+        ignoreAllCosts: true,
         cardTypes: ["ice"],
       }),
     );
@@ -201,7 +210,11 @@ describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
     s = resolve(
       s,
       "hq",
-      fx({ kind: "may_install_from_archives_ignore_costs" }),
+      fx({
+        kind: "install_corp_card",
+        from: ["archives"],
+        ignoreAllCosts: true,
+      }),
     );
     s = choose(s, "choose-card:pad");
     const remote = serverOf(s, "pad");
@@ -217,7 +230,7 @@ describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
     s = resolve(
       s,
       "hq",
-      fx({ kind: "install_up_to_n_from_archives_paying", max: 2 }),
+      fx({ kind: "install_corp_card", from: ["archives"], count: 2 }),
     );
     s = choose(s, "choose-card:en");
     s = choose(s, "install-dest:hq");
@@ -238,7 +251,12 @@ describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
       s,
       "res",
       fx({
-        kind: "install_and_rez_from_archives_paying_costs_rfg_other_copies",
+        kind: "install_corp_card",
+        from: ["archives"],
+        required: true,
+        rez: true,
+        rezPaying: true,
+        thenRemoveOtherCopiesInArchives: true,
       }),
     );
     s = choose(s, "choose-card:pad-1");
@@ -262,7 +280,12 @@ describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
       s,
       "res",
       fx({
-        kind: "install_and_rez_from_archives_paying_costs_rfg_other_copies",
+        kind: "install_corp_card",
+        from: ["archives"],
+        required: true,
+        rez: true,
+        rezPaying: true,
+        thenRemoveOtherCopiesInArchives: true,
       }),
     );
     // "(Paying all costs)" has no "if able": protecting HQ is offered even
@@ -291,8 +314,10 @@ describe("ice already protecting the server may be trashed first (CR 8.5.6b)", (
       s,
       "hq",
       fx({
-        kind: "install_from_archives",
-        types: ["agenda", "asset", "ice", "upgrade"],
+        kind: "install_corp_card",
+        from: ["archives"],
+        cardTypes: ["agenda", "asset", "ice", "upgrade"],
+        required: true,
       }),
     );
     // Two ice protect HQ: 2¢, with 1¢ to pay. Trashing Ice Wall leaves
@@ -453,7 +478,18 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     toHand(s, "corp", "ice-wall", "iw");
     toHand(s, "corp", "enigma", "en");
     toHand(s, "corp", "pad-campaign", "pad");
-    s = resolve(s, "hq", fx({ kind: "haas_pet_project_setup", remaining: 3 }));
+    s = resolve(
+      s,
+      "hq",
+      fx({
+        kind: "install_corp_card",
+        from: ["hq", "archives"],
+        count: 3,
+        newRemote: true,
+        oneServer: true,
+        ignoreInstallCost: true,
+      }),
+    );
     s = choose(s, "choose-card:iw");
     // "Create a new remote server": the first card makes it, with no other
     // place to choose. That one place is still asked while the card is
@@ -483,8 +519,13 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
       s,
       "hq",
       fx({
-        kind: "install_from_hq_on_remote_root_place_advancement_cannot_score_or_rez_until_next_corp_turn",
-        amount: 1,
+        kind: "install_corp_card",
+        cardTypes: ["agenda", "asset", "upgrade"],
+        serverKind: "remote",
+        inRoot: true,
+        advancements: 1,
+        cannotScoreOrRezUntilNextTurn: true,
+        required: true,
       }),
     );
     // "In the root of a remote server": the ice is not offered.
@@ -509,8 +550,12 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
       s,
       "hq",
       fx({
-        kind: "install_ice_from_hq_outermost_remote_ignore_costs_place_advancements",
+        kind: "install_corp_card",
+        cardTypes: ["ice"],
+        serverKind: "remote",
+        ignoreAllCosts: true,
         advancements: 3,
+        required: true,
       }),
     );
     // One card in HQ qualifies, and that is still asked (CR 10.2.2a), and
@@ -555,8 +600,14 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
       s,
       "hq",
       fx({
-        kind: "reveal_hq_subtype_install_and_rez_ignore_costs",
-        subtype: "Barrier",
+        kind: "install_corp_card",
+        cardTypes: ["ice"],
+        subtype: "barrier",
+        reveal: true,
+        ignoreAllCosts: true,
+        rez: true,
+        rezIgnoringAllCosts: true,
+        required: true,
       }),
     );
     expect(optionIds(s)).not.toContain("choose-card:en");
@@ -576,10 +627,7 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     s = resolve(
       s,
       "hq",
-      fx({
-        kind: "may_install_from_hq_ignore_costs_then_place_advancements",
-        amount: 1,
-      }),
+      fx({ kind: "install_corp_card", ignoreAllCosts: true, advancements: 1 }),
     );
     s = choose(s, "choose-card:en");
     s = choose(s, "install-dest:hq");
@@ -595,7 +643,11 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     s = resolve(
       s,
       "hq",
-      fx({ kind: "may_install_from_hq_or_archives_ignore_costs" }),
+      fx({
+        kind: "install_corp_card",
+        from: ["hq", "archives"],
+        ignoreInstallCost: true,
+      }),
     );
     s = choose(s, "choose-card:en");
     s = choose(s, "install-dest:hq");
@@ -611,7 +663,12 @@ describe("installs from HQ still written inline now use the procedure (CR 8.5.16
     s = resolve(
       s,
       "hq",
-      fx({ kind: "may_install_next_design_ice", remaining: 3 }),
+      fx({
+        kind: "install_corp_card",
+        cardTypes: ["ice"],
+        count: 3,
+        differentServers: true,
+      }),
     );
     s = choose(s, "choose-card:iw-1");
     s = choose(s, "install-dest:hq");

@@ -1,5 +1,4 @@
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
-import { aliasedEffect } from "./kindAliases.js";
 import { addRestriction, occurCheckpoint } from "../legality/checkpoints.js";
 
 import { log } from "../state/setupAndEnd/createGame.js";
@@ -369,6 +368,16 @@ export function hostServerUnprotectedByIce(
   return server.ice.length === 0;
 }
 
+/** The counters `place_advancements` places: its amount, or the play cost's X. */
+export function placeAdvancementsAmount(
+  state: GameState,
+  action: Extract<Primitive, { kind: "place_advancements" }>,
+): number {
+  return action.amountIsPlayCostX
+    ? Math.max(0, state.turn.lastPlayCostX ?? 0)
+    : action.amount;
+}
+
 export function finishPlaceAdvancementsOnTarget(
   ctx: EffectCtx,
   action: Extract<Primitive, { kind: "place_advancements" }>,
@@ -383,7 +392,7 @@ export function finishPlaceAdvancementsOnTarget(
     if (action.then) return evalEffect(ctx, action.then);
     return { ok: true };
   }
-  let amount = action.amount;
+  let amount = placeAdvancementsAmount(state, action);
   if (
     (action.bonusAmountIfNoCorpInstallFromHqThisTurn ?? 0) > 0 &&
     !state.turn.corpInstalledFromHqThisTurn
@@ -543,7 +552,6 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
           state.cards[id].type === "hardware" &&
           !facedownInstalledRunnerCard(state, id),
       );
-    case "grip_count_odd":
     case "damage_trashed_card_cost_odd":
       // "If you trash a card this way with a printed play or install cost
       // that is an odd number" (Diviner, CR 1.2.1): the cards the damage
@@ -724,9 +732,6 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
 }
 
 export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
-  // An old kind card JSON still names resolves as its general kind.
-  const aliased = aliasedEffect(action);
-  if (aliased) return evalEffect(ctx, aliased);
   const chosen = applyChooseCard(ctx, action);
   if (chosen) return chosen;
   const chosenCards = applyChooseCards(ctx, action, evalEffect);

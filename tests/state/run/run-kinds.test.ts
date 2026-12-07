@@ -21,6 +21,7 @@ import { evalEffect } from "../../../src/effects/eval.js";
 import { takeEvents } from "../../../src/state/events.js";
 import { startPendingRun } from "../../../src/actions/run.js";
 import { moveCard } from "../../../src/state/zones.js";
+import { getCardDef } from "../../../src/cards/load.js";
 import {
   coversKind,
   expectStateDelta,
@@ -74,6 +75,18 @@ function run(s: GameState, sourceId: string, action: Primitive) {
   return r;
 }
 
+/** The instruction a card's data gives, by ability index and path. */
+function cardInstruction(
+  defId: string,
+  index: number,
+  ...path: Array<string | number>
+): Effect {
+  let node: unknown = getCardDef(defId).abilities![index]!.instructions;
+  for (const key of path)
+    node = (node as Record<string | number, unknown>)[key];
+  return node as Effect;
+}
+
 /** The Runner's action phase with HQ protected by one Ice Wall. */
 function boardWithRezzedIce(rezzed = true): GameState {
   const s = createInitialState();
@@ -98,12 +111,12 @@ function pastTheWall(): GameState {
 }
 
 describe("run_server: every run an effect starts (CR 6.9.1, 6.3.2a)", () => {
-  it("the old may_start_run offers the same servers as may_run_server, and a chosen server queues one run_server for the run procedure", () => {
-    const a = boardWithRezzedIce();
+  it("may_run_server offers the servers it names, and a chosen server queues one run_server for the run procedure", () => {
     const b = boardWithRezzedIce();
-    run(a, a.runner.identityId, { kind: "may_start_run", servers: "central" });
     run(b, b.runner.identityId, { kind: "may_run_server", servers: "central" });
-    expect(a.pendingChoice?.options).toEqual(b.pendingChoice?.options);
+    expect(b.pendingChoice?.options.map((o) => o.id)).toEqual(
+      expect.arrayContaining(["run:hq", "run:rd", "run:archives"]),
+    );
     const rd = b.pendingChoice!.options.find((o) => o.id === "run:rd")!;
     expect(rd.effect).toEqual(act({ kind: "run_server", serverId: "rd" }));
   });
@@ -132,9 +145,13 @@ describe("run_server: every run an effect starts (CR 6.9.1, 6.3.2a)", () => {
     expect(started.state.run?.cannotJackOut).toBe(true);
   });
 
-  it("Counter Surveillance's old kind is a run on a chosen server whose success replaces the breach", () => {
+  it("Counter Surveillance's card data is a run on a chosen server whose success replaces the breach", () => {
     const s = boardWithRezzedIce();
-    run(s, s.runner.identityId, { kind: "counter_surveillance_run" });
+    const r = evalEffect(
+      { state: s, sourceId: s.runner.identityId },
+      cardInstruction("counter-surveillance", 0),
+    );
+    expect(r.ok).toBe(true);
     const hq = s.pendingChoice!.options.find((o) => o.id === "run:hq")!;
     expect(hq.effect).toEqual(
       act({
@@ -176,9 +193,12 @@ describe("jack_out: jacking out because an ability says so (CR 6.1.5)", () => {
     expect(snapshot(s).run).toEqual(before.run);
   });
 
-  it('Karunā\'s "the Runner may jack out" (the old offer_jack_out) offers the jack-out procedure, not an end of the run', () => {
+  it('Karunā\'s "the Runner may jack out" in its card data offers the jack-out procedure, not an end of the run', () => {
     const s = encounteringWall();
-    run(s, "wall", { kind: "offer_jack_out" });
+    expect(cardInstruction("karuna", 0, "effects", 1)).toEqual(
+      act({ kind: "may_jack_out" }),
+    );
+    run(s, "wall", { kind: "may_jack_out" });
     const jack = s.pendingChoice?.options.find((o) => o.id === "jack_out");
     expect(jack?.effect).toEqual(act({ kind: "jack_out" }));
   });
@@ -399,10 +419,14 @@ describe("additional costs to jack out (CR 1.16.10)", () => {
 });
 
 describe("bypass_ice: the bypass (CR 6.5.8)", () => {
-  it("Logic Bomb's bypass (the old bypass_current_encounter) goes through the bypass procedure: the bypass is recorded and no subroutine is left to resolve (CR 6.5.8a, 6.5.8c)", () => {
+  it("Logic Bomb's bypass in its card data goes through the bypass procedure: the bypass is recorded and no subroutine is left to resolve (CR 6.5.8a, 6.5.8c)", () => {
     const s = encounteringWall();
     putCard(s, "logic-bomb", "runner:installed", { id: "lb" });
-    run(s, "lb", { kind: "bypass_current_encounter" });
+    const r = evalEffect(
+      { state: s, sourceId: "lb" },
+      cardInstruction("logic-bomb", 0, "effects", 0),
+    );
+    expect(r.ok).toBe(true);
     expect(takeEvents(s)).toContainEqual({ kind: "bypass_ice", ice: "wall" });
     expect(s.run?.bypassedIceIds).toContain("wall");
     expect(s.run?.encounter?.broken.every(Boolean)).toBe(true);

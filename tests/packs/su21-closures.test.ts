@@ -279,7 +279,7 @@ describe("SU21 partial closures", () => {
     s.activeSide = "corp";
     s.timingKey = "corp.takeAction";
     s = must(s, { type: "play_operation", cardId: "psy-1" });
-    s = must(s, { type: "choose_option", optionId: "psycho:ht-1:3" });
+    s = must(s, { type: "choose_option", optionId: "play-cost-x:3" });
     expect(s.corp.credits).toBe(2); // spent 3
     expect(s.cards["ht-1"].advancementCounters).toBe(3);
   });

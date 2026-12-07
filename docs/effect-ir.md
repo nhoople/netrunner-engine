@@ -24,7 +24,7 @@ Primitive ::= end_the_run
             | take_hosted_credits | place_hosted_credits {amount}
          | add_virus_counter | gain_credits_per_virus
          | increase_hand_size {side, amount}
-         | remove_tags {amount, tally?} | gain_credits_per_advancement | bypass_current_ice
+         | remove_tags {amount, tally?} | gain_credits_per_advancement | bypass_ice
          | remove_power_counter
          | sabotage {amount, interactive?}
          | identify_mark

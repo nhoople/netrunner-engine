@@ -34,7 +34,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 function step(
@@ -283,11 +283,14 @@ describe("Credits that pay only rez costs pay any rez (CR 1.10.4b)", () => {
     mumba.recurringCredits = 2;
     card(s, "pad-campaign", "pad-1", "corp:archives");
     card(s, "restore", "rs-1", "corp:play-area");
-    runKind(
-      s,
-      "rs-1",
-      "install_and_rez_from_archives_paying_costs_rfg_other_copies",
-    );
+    // Restore: install from Archives, rez paying, remove other copies.
+    runKind(s, "rs-1", "install_corp_card", {
+      from: ["archives"],
+      required: true,
+      rez: true,
+      rezPaying: true,
+      thenRemoveOtherCopiesInArchives: true,
+    });
     let t = s;
     if (optionIds(t).some((id) => id.includes("pad-1"))) {
       t = choose(

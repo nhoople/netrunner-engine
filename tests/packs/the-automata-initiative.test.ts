@@ -54,7 +54,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI B-1001 / Umbrella / Pichação / Cybersand / Urban Art", () => {
@@ -207,7 +207,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI Banner / Curupira / Debbie / VSA / Mercury", () => {
@@ -303,7 +303,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI Beatriz / Laser Pointer / M.I.C.", () => {
@@ -355,7 +355,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     function must(
@@ -473,7 +473,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     const frontIr = {
@@ -671,7 +671,7 @@ describe("the-automata-initiative", () => {
             fx.if(
               { op: "last_agenda_scored_or_stolen_from_source_server_root" },
               fx.do({
-                kind: "search_rd_install_rez_ice_on_source_server",
+                kind: "search_rd_install_and_rez_ice",
                 totalDiscount: 3,
               }),
             ),
@@ -725,7 +725,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI Hermes / Salvo / Monkeywrench / Capybara / Ablative", () => {
@@ -880,7 +880,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI LilyPAD / Hannah / Armed / Saci / Tatu-Bola", () => {
@@ -1049,7 +1049,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI Oppo / Epiphany / Pivot / Federal / Wage Workers", () => {
@@ -1299,7 +1299,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     function must<T extends { ok: boolean }>(
@@ -1383,7 +1383,12 @@ describe("the-automata-initiative", () => {
           validateEffectTree(fx.enableHostedCreditsSpendFor(["trash"])),
         ).toBeNull();
         expect(
-          validateEffectTree(fx.mayInstallFromHqPayingCosts(true)),
+          validateEffectTree(
+            fx.do({
+              kind: "install_corp_card",
+              thenMayRemoveTagToAdvance: true,
+            }),
+          ),
         ).toBeNull();
         expect(
           validateEffectTree(fx.mayMoveSourceUpgradeToAnotherServerRoot()),
@@ -1595,7 +1600,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI Slash / Audrey / Price / Lago / Angelique", () => {
@@ -1744,7 +1749,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI Solidarity / Eru / Valentão / S-Dobrado", () => {
@@ -1889,7 +1894,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI threat + Mindscaping / Shibboleth / Jaguarundi", () => {
@@ -1980,7 +1985,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("TAI Tree Line / Phoneutria / Slap Vandal / Attini", () => {
@@ -2102,7 +2107,7 @@ describe("the-automata-initiative", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     function must(

@@ -334,12 +334,10 @@ export type OtherPrimitive =
    * from `servers` (any server when neither is given). Every run an effect
    * starts goes through this kind and the run procedure (`initiateRun`,
    * CR 6.3.2a); the other fields are the run's modifiers. The Runner may
-   * decline `may_run_server` (Aircheck, Alarm Clock). `may_start_run` is
-   * its alias until paired cut B rewrites the card JSON
-   * (`src/effects/kindAliases.ts`).
+   * decline `may_run_server` (Aircheck, Alarm Clock).
    */
   | {
-      kind: "run_server" | "may_run_server" | "may_start_run";
+      kind: "run_server" | "may_run_server";
       /** The server to run, with no choice. */
       serverId?: string;
       /** The servers the Runner chooses from when `serverId` is not given. */
@@ -366,8 +364,6 @@ export type OtherPrimitive =
       /** Always Have a Backup Plan: bypass this ice when it is encountered. */
       bypassIceId?: string;
     }
-  /** Alias of `may_jack_out` until paired cut B (`src/effects/kindAliases.ts`). */
-  | { kind: "offer_jack_out" }
   /** Leaf: apply Peeping Tom type choice → reveal → gain run-scoped subs. */
   | {
       kind: "peeping_tom_apply_type";
@@ -548,8 +544,6 @@ export type OtherPrimitive =
    * nothing once that encounter has ended.
    */
   | { kind: "bypass_ice"; requireSubtype?: string; iceId?: string }
-  /** Alias of `bypass_ice` until paired cut B (`src/effects/kindAliases.ts`). */
-  | { kind: "bypass_current_ice"; requireSubtype?: string }
   /**
    * Internal: Corp declined ice trash — register `amount` bonus accesses on
    * the first HQ/R&D breach this turn.
@@ -583,12 +577,6 @@ export type OtherPrimitive =
   | { kind: "realloc_two_rezzed_ice" }
   /** Leaf: pick second ice after first selected for realloc. */
   | { kind: "pick_second"; firstIceId: string }
-  /**
-   * Director Haas' Pet Project: onScore — may install up to `remaining`
-   * cards from HQ and/or Archives into a single new remote, ignoring all
-   * costs (agendas/assets/upgrades to root, ice to protect it).
-   */
-  | { kind: "haas_pet_project_setup"; remaining: number }
   /**
    * Leaf: if `cardId` is chargeable (≥1 power), offer may-charge that card;
    * otherwise no-op (if able).
@@ -764,8 +752,6 @@ export type OtherPrimitive =
   | { kind: "net_damage_equal_unused_mu" }
   | { kind: "valley_grid_hand_size_penalty_until_next_corp_turn" }
   | { kind: "give_tag_remove_if_successful" }
-  /** Breaker Bay (bb) */
-  | { kind: "prevent_dorm_computer_run_all_tags" }
   | { kind: "draw_until_grip_equals_max_hand_size" }
   | { kind: "score_another_installed_copy_of_self" }
   | { kind: "score_installed_agenda_ignore_requirement"; cardId: string }
@@ -874,7 +860,12 @@ export type OtherPrimitive =
     }
   /** Quorum (qu) Flashpoint */
   | { kind: "prevent_x_damage" }
-  | { kind: "prevent_tracker_run_chosen_first_sub" }
+  /**
+   * Tracker: "Run the chosen server. The first time a subroutine would
+   * resolve during that run, prevent it from resolving." The server is the
+   * one Tracker chose when the Runner's turn began.
+   */
+  | { kind: "run_chosen_server_prevent_first_subroutine" }
   | { kind: "schedule_additional_runner_turn" }
   | { kind: "spend_x_pump" }
   | { kind: "spend_x_pump_resolve"; amount: number }
@@ -897,8 +888,6 @@ export type OtherPrimitive =
       cardIds: string[];
     }
   | { kind: "refresh_khondi_plaza_recurring" }
-  /** Alias until paired cut B (`src/effects/kindAliases.ts`). */
-  | { kind: "counter_surveillance_run" }
   | { kind: "counter_surveillance_on_success" }
   | { kind: "access_n"; amount: number }
   | { kind: "mobius_on_run_end" }
@@ -1003,8 +992,14 @@ export type OtherPrimitive =
     }
   | { kind: "dtwn_jua_runner_pick_bounce"; cardIds: string[] }
   | { kind: "dtwn_threat_assessment" }
-  | { kind: "cotc_no_one_home"; mode?: string }
-  | { kind: "prevent_no_one_home"; mode?: string }
+  /**
+   * No One Home: "have the Corp trace[0]. If unsuccessful, prevent all
+   * tags or all net damage." `mode` is what is prevented: `"tags"` or
+   * `"net"`.
+   */
+  | { kind: "trace_to_prevent_tags_or_net_damage"; mode?: string }
+  /** No One Home's unsuccessful trace: prevent all tags or all net damage. */
+  | { kind: "prevent_all_tags_or_net_damage"; mode?: string }
   | { kind: "break_last_subroutine" }
   | { kind: "cotc_white_hat" }
   | { kind: "trace_white_hat" }
@@ -1062,8 +1057,6 @@ export type OtherPrimitive =
   | { kind: "win_slipstream" }
   | { kind: "win_gebrselassie_host" }
   | { kind: "win_compile_bottom_of_stack" }
-  /** Alias of `bypass_ice` until paired cut B (`src/effects/kindAliases.ts`). */
-  | { kind: "bypass_current_encounter" }
   | { kind: "lose_remaining_clicks" }
   | { kind: "win_jackpot_place_credit" }
   | { kind: "win_jackpot_take_credits" }
@@ -1104,7 +1097,6 @@ export type OtherPrimitive =
       count: number;
       picked: string[];
     }
-  | { kind: "prevent_labyrinthine_jack_out" }
   | { kind: "universal_connectivity_fee_sub" }
   /**
    * Spend [click] as an additional cost (CR 1.16.10): the Corp's by default

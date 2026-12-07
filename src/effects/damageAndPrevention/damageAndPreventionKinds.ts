@@ -384,7 +384,7 @@ export function applyDamageAndPreventionKinds(
       return { ok: true };
     }
 
-    case "cotc_no_one_home": {
+    case "trace_to_prevent_tags_or_net_damage": {
       const mode = (action as { mode?: string }).mode ?? "tags";
       state.turn.cotcNoOneHomeUsed = true;
       openPendingChoose(state, {
@@ -405,7 +405,7 @@ export function applyDamageAndPreventionKinds(
                   amount: 0,
                 }),
                 onFailure: fx.do({
-                  kind: "prevent_no_one_home",
+                  kind: "prevent_all_tags_or_net_damage",
                   mode,
                 }),
               },
@@ -416,7 +416,7 @@ export function applyDamageAndPreventionKinds(
       return { ok: true };
     }
 
-    case "prevent_no_one_home": {
+    case "prevent_all_tags_or_net_damage": {
       const mode = (action as { mode?: string }).mode ?? "tags";
       if (mode === "tags") preventInstruction(state, "tags", sourceId);
       else preventDamage(state, "all", sourceId);
@@ -429,7 +429,7 @@ export function applyDamageAndPreventionKinds(
       return { ok: true };
     }
 
-    case "prevent_tracker_run_chosen_first_sub": {
+    case "run_chosen_server_prevent_first_subroutine": {
       const serverId = source.chosenServerId as ServerId | undefined;
       if (!serverId || !state.servers[serverId]) {
         log(state, `Tracker — no chosen server.`);
@@ -450,21 +450,6 @@ export function applyDamageAndPreventionKinds(
         state,
         `Tracker — run ${serverId}; first subroutine that would resolve is prevented.`,
       );
-      return { ok: true };
-    }
-    case "prevent_dorm_computer_run_all_tags": {
-      // "Whenever you would take tags during that run": the prevention
-      // lasts for the run this ability makes and ends with it (CR 9.10.1).
-      const r = evalEffect(ctx, {
-        op: "do",
-        action: {
-          kind: "may_run_server",
-          servers: "any",
-          preventAllTagsThisRun: true,
-        },
-      });
-      if (!r.ok) return r;
-      log(state, `Dorm Computer — run; prevent all tags this run.`);
       return { ok: true };
     }
     case "prevent_ramujan_damage_trash_stack": {
@@ -495,13 +480,6 @@ export function applyDamageAndPreventionKinds(
       );
       return { ok: true };
     }
-    case "prevent_labyrinthine_jack_out": {
-      if (!state.run) return { ok: true };
-      state.run.cannotJackOut = true;
-      log(state, `Labyrinthine Servers — Runner cannot jack out this run.`);
-      return { ok: true };
-    }
-
     case "resolve_tempus": {
       openPendingChoose(state, {
         sourceId,

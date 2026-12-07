@@ -55,7 +55,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 function must(state: GameState, action: Action): GameState {
@@ -3798,7 +3798,7 @@ describe("CR examples, chapter 9", () => {
     s.corp.credits = 0;
     const opened = evalEffect(
       { state: s, sourceId: "ship-1" },
-      fx.do({ kind: "install_up_to_from_hq_paying_costs", max: 3 }),
+      fx.do({ kind: "install_corp_card", count: 3 }),
     );
     expect(opened.ok).toBe(true);
     // A new remote is the one place for PAD Campaign, still asked while it
@@ -5055,8 +5055,10 @@ describe("CR examples, chapter 9 timing (RA-1)", () => {
     const from = s.log.length;
     const played = must(s, { type: "play_operation", cardId: "psy-1" });
     const options = played.pendingChoice?.options.map((o) => o.id) ?? [];
-    expect(options).toContain("psycho:ht-1:2");
-    expect(options.some((id) => id.endsWith(":3"))).toBe(false);
+    // X is a cost restricted by the Runner's 2 tags (CR 8.6.2a): it is
+    // chosen with the play cost, and 3 is not offered.
+    expect(options).toContain("play-cost-x:2");
+    expect(options).not.toContain("play-cost-x:3");
     expect(
       played.log
         .slice(from)
@@ -5066,7 +5068,7 @@ describe("CR examples, chapter 9 timing (RA-1)", () => {
     ).toEqual([]);
     const done = must(played, {
       type: "choose_option",
-      optionId: "psycho:ht-1:2",
+      optionId: "play-cost-x:2",
     });
     expect(done.cards["ht-1"]?.advancementCounters).toBe(2);
     expect(done.corp.credits).toBe(3);

@@ -26,7 +26,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 function must(state: GameState, action: Action): GameState {
@@ -281,7 +281,7 @@ describe("Tucana: the ice it finds goes wherever the Corp declares (CR 8.5.16b)"
     card(s, "tucana", "tuc-1", "server:remote-1:root", true);
     card(s, "logjam", "jam-1", "corp:rd");
 
-    runKind(s, "tuc-1", "search_rd_install_rez_ice_on_source_server", {
+    runKind(s, "tuc-1", "search_rd_install_and_rez_ice", {
       totalDiscount: 3,
     });
     let t = choose(s, "choose-card:jam-1");
@@ -303,7 +303,7 @@ describe("Tucana: the ice it finds goes wherever the Corp declares (CR 8.5.16b)"
     card(s, "tucana", "tuc-1", "server:remote-1:root", true);
     card(s, "logjam", "jam-1", "corp:rd");
 
-    runKind(s, "tuc-1", "search_rd_install_rez_ice_on_source_server", {
+    runKind(s, "tuc-1", "search_rd_install_and_rez_ice", {
       totalDiscount: 3,
     });
     const t = choose(s, "choose-cards-done");

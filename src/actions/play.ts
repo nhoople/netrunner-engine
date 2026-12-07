@@ -691,15 +691,6 @@ export function playOperation(
   if (state.corp.credits < cost) {
     return fail("Insufficient credits to play operation.", [CR.playOperation]);
   }
-  if (
-    card.playCostXMaxRunnerTags &&
-    !card.playCostX &&
-    state.runner.tags <= 0
-  ) {
-    return fail("Psychographics requires the Runner to be tagged.", [
-      CR.playOperation,
-    ]);
-  }
   if (card.playAdditionalCostForfeitAgenda) {
     const agendas = state.corp.scoreArea.filter(
       (id) => !state.cards[id]?.cannotForfeit,
@@ -732,8 +723,10 @@ export function playOperation(
   placeOperationInPlayArea(state, cardId);
   if (card.playCostX) {
     const increase = operationAndEventPlayCostIncreaseTotal(state);
-    // IP Enforcement: X is also the tags removed as an additional cost, so
-    // it is at most the Runner's tags (CR 1.16.1, 8.6.2a).
+    // "X must be equal to or less than the number of tags the Runner has"
+    // (Psychographics), and IP Enforcement's X is also the tags it removes
+    // as an additional cost: X is at most the Runner's tags, and may be 0
+    // (CR 1.16.1d, 8.6.2a).
     const maxX = card.playCostXMaxRunnerTags
       ? Math.min(state.corp.credits - increase, state.runner.tags)
       : state.corp.credits - increase;

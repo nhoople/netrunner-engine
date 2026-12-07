@@ -36,7 +36,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 function must(state: GameState, action: Action): GameState {
@@ -1373,15 +1373,79 @@ describe("CR examples, chapter 1", () => {
     s.timingKey = "corp.takeAction";
     const played = must(s, { type: "play_operation", cardId: "psy-1" });
     const optionIds = played.pendingChoice?.options.map((o) => o.id) ?? [];
-    expect(optionIds).toContain("psycho:ht-1:2");
-    // CR 1.16.2c.ex1: X may not exceed the Runner's 2 tags.
-    expect(optionIds.some((id) => id.endsWith(":3"))).toBe(false);
+    // CR 1.16.2c.ex1: X may be 0, and may not exceed the Runner's 2 tags.
+    expect(optionIds).toEqual([
+      "play-cost-x:0",
+      "play-cost-x:1",
+      "play-cost-x:2",
+    ]);
+    // X is part of the play cost (CR 8.6.2a): 2 credits are paid before
+    // the effect, and the effect charges nothing more.
     const done = must(played, {
       type: "choose_option",
-      optionId: "psycho:ht-1:2",
+      optionId: "play-cost-x:2",
     });
     expect(done.corp.credits).toBe(3);
     expect(done.cards["ht-1"]?.advancementCounters).toBe(2);
+  });
+
+  it("plays Psychographics with X = 0 when the Runner has no tags (CR 1.16.1d, 1.16.2c.ex1)", () => {
+    const s = createInitialState();
+    s.cards["psy-1"] = instantiateCard("psychographics", "psy-1", "corp:hq");
+    s.cards["ht-1"] = instantiateCard(
+      "hostile-takeover",
+      "ht-1",
+      "server:remote-1:root",
+    );
+    setZone(s, "corp:hq", ["psy-1"]);
+    s.servers["remote-1"] = {
+      id: "remote-1",
+      kind: "remote",
+      ice: [],
+      root: ["ht-1"],
+    };
+    s.runner.tags = 0;
+    s.corp.credits = 5;
+    s.corp.clicks = 1;
+    s.activeSide = "corp";
+    s.timingKey = "corp.takeAction";
+    // No tags is no reason to refuse the play. X = 0 is the only value,
+    // so it is not asked.
+    const done = must(s, { type: "play_operation", cardId: "psy-1" });
+    expect(done.pendingChoice).toBeFalsy();
+    expect(done.corp.credits).toBe(5);
+    expect(done.corp.clicks).toBe(0);
+    expect(done.cards["ht-1"]?.advancementCounters ?? 0).toBe(0);
+    expect(done.corp.discardPile).toContain("psy-1");
+  });
+
+  it("a Psychographics played by another card's effect does not reuse an earlier play's X (CR 8.6.2a); X is 0 until effect plays offer the choice", () => {
+    const s = createInitialState();
+    s.cards["psy-2"] = instantiateCard("psychographics", "psy-2", "corp:hq");
+    s.cards["ht-1"] = instantiateCard(
+      "hostile-takeover",
+      "ht-1",
+      "server:remote-1:root",
+    );
+    setZone(s, "corp:hq", ["psy-2"]);
+    s.servers["remote-1"] = {
+      id: "remote-1",
+      kind: "remote",
+      ice: [],
+      root: ["ht-1"],
+    };
+    s.runner.tags = 3;
+    s.corp.credits = 5;
+    // An earlier Psychographics this turn was played with X = 3.
+    s.turn.lastPlayCostX = 3;
+    const r = evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      fx.do({ kind: "play_hq_operation_card", cardId: "psy-2" }),
+    );
+    expect(r.ok).toBe(true);
+    expect(s.turn.lastPlayCostX).toBe(0);
+    expect(s.cards["ht-1"]?.advancementCounters ?? 0).toBe(0);
+    expect(s.corp.credits).toBe(5);
   });
 
   it("pays Biawak with credits, Mahkota Langit Grid, and a forfeited agenda (CR 1.16.2e.ex1)", () => {
@@ -1450,7 +1514,7 @@ describe("CR examples, chapter 1", () => {
     const offered = evalEffect(
       { state: s, sourceId: "tucana-1" },
       fx.do({
-        kind: "search_rd_install_rez_ice_on_source_server",
+        kind: "search_rd_install_and_rez_ice",
         totalDiscount: 3,
       }),
     );

@@ -24,7 +24,7 @@ describe("creation-and-control", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Alix T4LB07 gain_credits_per_power_counter", () => {
@@ -69,14 +69,14 @@ describe("creation-and-control", () => {
     });
 
     describe("NEXT Design onGameStart setup chain", () => {
-      it("validates next_design_may_install_ice", () => {
+      it("validates NEXT Design's install of up to 3 ice, one per server", () => {
         expect(
           validateEffectTree(
             fx.do({
-              kind: "may_install_next_design_ice",
-              remaining: 3,
-              usedServerIds: [],
-              thenDrawToHq: 5,
+              kind: "install_corp_card",
+              cardTypes: ["ice"],
+              count: 3,
+              differentServers: true,
             }),
           ),
         ).toBeNull();
@@ -150,9 +150,20 @@ describe("creation-and-control", () => {
       });
     });
 
-    describe("Director Haas' Pet Project haas_pet_project_setup", () => {
-      it("validates the primitive", () => {
-        expect(validateEffectTree(fx.haasPetProjectSetup(3))).toBeNull();
+    describe("Director Haas' Pet Project's install", () => {
+      it("validates the install of up to 3 cards into one new server", () => {
+        expect(
+          validateEffectTree(
+            fx.do({
+              kind: "install_corp_card",
+              from: ["hq", "archives"],
+              count: 3,
+              newRemote: true,
+              oneServer: true,
+              ignoreInstallCost: true,
+            }),
+          ),
+        ).toBeNull();
       });
     });
 
@@ -607,7 +618,7 @@ describe("creation-and-control", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.6");
+      assertCardsPinnedTag("v1.148.7");
     });
 
     describe("Creation and Control v1.95.0 set-complete", () => {

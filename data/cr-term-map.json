@@ -586,7 +586,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "Primitive.bypass_current_ice",
+        "Primitive.bypass_ice",
         "RunState.bypassedIceIds"
       ],
       "aliasesBanned": [],

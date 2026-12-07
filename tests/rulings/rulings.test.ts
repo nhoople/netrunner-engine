@@ -36,7 +36,7 @@ import {
 } from "../../src/index.js";
 import { itCalls } from "../cr-citations/cr-citations.js";
 
-const CARDS_TAG = "v1.148.6";
+const CARDS_TAG = "v1.148.7";
 
 beforeAll(() => {
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");

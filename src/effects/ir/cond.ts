@@ -45,12 +45,6 @@ export type Cond =
   /** Kamali 1.0: the Runner has an installed piece of hardware. */
   | { op: "has_installed_hardware" }
   /**
-   * Diviner's old name for `damage_trashed_card_cost_odd`, kept as an
-   * engine alias until paired cut B rewrites its card data. It does not
-   * read the grip count (CR 1.2.1).
-   */
-  | { op: "grip_count_odd" }
-  /**
    * Diviner: a card the last damage trashed has an odd printed play or
    * install cost; X counts as 0, and 0 is not odd (CR 1.2.1).
    */
@@ -204,7 +198,6 @@ export const KNOWN_COND_OPS = new Set([
   "hq_nonempty",
   "has_installed_resource",
   "has_installed_hardware",
-  "grip_count_odd",
   "damage_trashed_card_cost_odd",
   "grip_count_gte",
   "hq_count_gt_grip",

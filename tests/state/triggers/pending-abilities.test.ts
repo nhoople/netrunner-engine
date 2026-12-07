@@ -53,7 +53,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
@@ -4564,7 +4564,7 @@ describe("inline flag conditionals pending (CR 9.6.2)", () => {
 
     await markInlineAtCheckpoint(s, {
       sourceId: "nero-1",
-      effect: { op: "do", action: { kind: "offer_jack_out" } },
+      effect: { op: "do", action: { kind: "may_jack_out" } },
       abilityKey: "nero-may-jack-out-on-encounter-sentry",
       logLine: `${nero.title} becomes pending — encounter sentry (may jack out).`,
     });

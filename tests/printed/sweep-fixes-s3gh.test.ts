@@ -66,7 +66,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 /** Evaluate an effect as `sourceId`'s ability. */
@@ -736,7 +736,7 @@ describe("Advanced Assembly Lines", () => {
       "advanced-assembly-lines",
       (a) => a.id === "aal-install",
     );
-    coversKind("install_from_hq_paying_costs");
+    coversKind("install_corp_card");
     const before = snapshot(s);
     evalAs(s, "aal-1", effect);
     // PAD Campaign is the one card it can install. The pick is still

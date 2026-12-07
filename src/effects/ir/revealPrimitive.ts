@@ -55,14 +55,6 @@ export type RevealPrimitive =
       creditsEach?: number;
     }
   /**
-   * Building Blocks: reveal a card of subtype from HQ; install and rez ignoring
-   * all costs.
-   */
-  | {
-      kind: "reveal_hq_subtype_install_and_rez_ignore_costs";
-      subtype: string;
-    }
-  /**
    * Engram Flush subroutine: reveal grip; Corp may trash 1 revealed card of
    * the encounter's chosen card type.
    */

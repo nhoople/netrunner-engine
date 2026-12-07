@@ -26,7 +26,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.6");
+  assertCardsPinnedTag("v1.148.7");
 });
 
 /**
@@ -174,7 +174,7 @@ describe("a search of R&D is asked whatever R&D holds (CR 8.7.2e, 10.2.2b)", () 
     for (const id of [...s.corp.deck]) moveCard(s, id, "removed-from-game");
     for (const [defId, id] of rd) put(s, defId, id, "corp:rd");
     run(s, "tuc-1", {
-      kind: "search_rd_install_rez_ice_on_source_server",
+      kind: "search_rd_install_and_rez_ice",
       totalDiscount: 3,
     });
     return s;
