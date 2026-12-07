@@ -181,8 +181,10 @@ export function discardCard(state: GameState, cardId: string): void {
   const faceup =
     card.side === "runner" ? true : visibleToRunnerBeforeMove(state, card);
   recordEvent(state, { kind: "discard_card", card: cardId });
-  unhostCard(state, cardId);
+  // Leave the zone while still hosted, so ice hosted on a card ends
+  // its approach or encounter (CR 6.2.7a, 6.2.7c); then the host link.
   removeCardFromCurrentZone(state, cardId);
+  unhostCard(state, cardId);
   endEffectsOnPreviousObject(state, cardId);
   placeInDiscardPile(state, card, faceup);
 }
@@ -233,8 +235,10 @@ function trashRunnerCard(
   if (!noInterrupt && maybeOpenTrashPrevent(state, cardId, by)) return;
   recordTrash(state, cardId, by, cause);
   if (wasInstalled) noteRunnerInstalledCardTrashing(state, card, by);
-  unhostCard(state, cardId);
+  // Leave the zone while still hosted, so ice hosted on a card ends
+  // its approach or encounter (CR 6.2.7a, 6.2.7c); then the host link.
   removeCardFromCurrentZone(state, cardId);
+  unhostCard(state, cardId);
   endEffectsOnPreviousObject(state, cardId);
   // CR 9.6.10: still-pending instances for this source die when it leaves
   // play (including turn-begin leftovers on the bag; CR 9.6.5d). Scoped to
@@ -375,8 +379,8 @@ function trashCorpCard(
     !state.pendingChoice &&
     !state.turn.pendingMarilynTrash
   ) {
-    unhostCard(state, cardId);
     removeCardFromCurrentZone(state, cardId);
+    unhostCard(state, cardId);
     endEffectsOnPreviousObject(state, cardId);
     // CR 9.6.10: still-pending instances for this source die when it leaves play.
     cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
@@ -428,8 +432,10 @@ function trashCorpCard(
     });
     return;
   }
-  unhostCard(state, cardId);
+  // Leave the zone while still hosted, so ice hosted on a card ends
+  // its approach or encounter (CR 6.2.7a, 6.2.7c); then the host link.
   removeCardFromCurrentZone(state, cardId);
+  unhostCard(state, cardId);
   endEffectsOnPreviousObject(state, cardId);
   // CR 9.6.10: still-pending instances for this source die when it leaves
   // play. Scoped to cardId so later on-trash triggers for this card remain.
@@ -499,8 +505,10 @@ function trashByCheckpoint(
   const wasInstalled = state.runner.installed.includes(id);
   const wasInstalledCorp =
     card.side === "corp" && /^server:[^:]+:(root|ice)$/.test(card.zone);
-  unhostCard(state, id);
+  // Leave the zone while still hosted, so ice hosted on a card ends
+  // its approach or encounter (CR 6.2.7a, 6.2.7c); then the host link.
   removeCardFromCurrentZone(state, id);
+  unhostCard(state, id);
   endEffectsOnPreviousObject(state, id);
   // CR 9.6.10: pending instances from this source end when it leaves play.
   cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== id);

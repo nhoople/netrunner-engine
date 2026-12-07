@@ -1061,7 +1061,7 @@ describe("later turn steps", () => {
     card: { side: string } & Record<string, unknown>,
     field: string,
   ): void {
-    if (field === "onRunEnd" || field === "onAccess") return;
+    if (field === "onAccess") return;
     const current = card[field];
     if (!current || typeof current !== "object" || !("op" in current)) return;
     markHook(card, current as Effect, (effect) => {
@@ -1069,7 +1069,10 @@ describe("later turn steps", () => {
     });
   }
 
-  it("resolves turn end, approach, pass, breach, run end, and access", () => {
+  // A run event's run-end ability is a run_end conditional ability (Cold
+  // Read, Stimhack), not a step hook: its choice at run end is covered by
+  // the run-flow tests (tests/state/run/run-flow-cleanup.test.ts, CR 6.9.6).
+  it("resolves turn end, approach, pass, breach, and access", () => {
     const failures: string[] = [];
     let resolved = 0;
     const hook = (def: CardDef, field: string): boolean => {
@@ -1119,9 +1122,6 @@ describe("later turn steps", () => {
           server: "hq",
         });
       }
-      // A run-end effect lives on the card's run event (StartsRunSpec).
-      if (def.runEvent?.onRunEnd)
-        specs.push({ field: "onRunEnd", step: "run.ends", server: "hq" });
       if (hook(def, "onAccess"))
         specs.push({
           field: "onAccess",
@@ -1194,14 +1194,6 @@ describe("later turn steps", () => {
           }
           if (spec.step === "run.approachServer" && state.run)
             state.run.position = null;
-          const runEvent = card.runEvent;
-          if (spec.field === "onRunEnd" && state.run && runEvent?.onRunEnd) {
-            markHook(card, runEvent.onRunEnd, (effect) => {
-              runEvent.onRunEnd = effect;
-            });
-            state.run.runSourceId = cardId;
-            state.run.onRunEndEffect = runEvent.onRunEnd;
-          }
           if (
             spec.field === "onBreachHqIfHostingCorpCard" &&
             state.corp.hand[0]

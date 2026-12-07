@@ -454,7 +454,7 @@ export function applyResolveKinds(
       }
       resolveBreachReplacement(state, action.mode);
       if (
-        action.mode === "account_siphon" &&
+        action.mode === "run_event" &&
         state.run?.onSuccessfulRunEffect &&
         state.run.runSourceId
       ) {

@@ -114,7 +114,10 @@ function instructions(
 const playOf = (defId: string) =>
   instructions(defId, (a) => a.class === "play");
 
-/** A run in progress on `serverId`, at its success step. */
+/**
+ * A run in progress on `serverId`, at its success step, where the breach
+ * would begin: an optional "instead of breaching" decides now (CR 6.7.4c).
+ */
 function successfulRun(s: GameState, serverId: ServerId): void {
   s.run = {
     attackedServerId: serverId,
@@ -128,6 +131,7 @@ function successfulRun(s: GameState, serverId: ServerId): void {
     endedTheRun: false,
     cannotJackOut: false,
     accessingCardId: null,
+    breachInsteadDecidingNow: true,
   };
 }
 

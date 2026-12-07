@@ -31,6 +31,7 @@ import {
 } from "../../helpers/setup.js";
 import { setIdentity } from "../../rulings/rulings-helpers.js";
 import { placeMark } from "../../../src/state/keywordsAndCredits/keywords.js";
+import { markSubroutineBrokenByRunner } from "../../../src/state/turnAndActions/break.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -264,6 +265,27 @@ describe("the encounter ends (CR 6.9.3e)", () => {
     expectStateDelta(before, s, {
       "turn.encounterEndNotFullyBrokenPendingIds": { to: ["ice"] },
     });
+  });
+
+  it("Mirāju: the encounter ends with its printed subroutine broken (CR 6.9.3e)", () => {
+    const s = encountering("miraju");
+    markSubroutineBrokenByRunner(s.run!.encounter!, 0, "runner-id");
+    const before = snapshot(s);
+    note(s, "encounter ends with its printed subroutine broken (Mirāju)", {
+      iceId: "ice",
+    });
+    expectStateDelta(before, s, {
+      "turn.encounterEndPrintedSubBrokenPendingIds": { to: ["ice"] },
+    });
+  });
+
+  it("Mirāju: an encounter that ends with its subroutine unbroken is not noted (CR 6.5.7a, 6.9.3e)", () => {
+    const s = encountering("miraju");
+    notesNothing(
+      s,
+      "encounter ends with its printed subroutine broken (Mirāju)",
+      { iceId: "ice" },
+    );
   });
 });
 

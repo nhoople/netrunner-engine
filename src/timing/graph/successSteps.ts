@@ -3,7 +3,7 @@ import {
   openBreachReplacementChoice,
   skipSecurityTesting,
   hasCompetingBreachReplacement,
-  accountSiphonReplacesBreach,
+  runEventReplacesBreach,
 } from "../breachReplacementOrder.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { setAttackedServer } from "../../state/uninstallAndPosition/runPosition.js";
@@ -54,8 +54,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
       // come back here to open it before the breach.
       if (s.run?.deferBreachReplacement && !s.pendingChoice)
         return "run.success";
-      // Account Siphon's choice waits for the time the breach would begin
-      // (CR 6.7.4c): come back here to open it.
+      // An optional "instead of breaching" choice waits for the time the
+      // breach would begin (CR 6.7.4c): come back here to open it.
       if (s.run?.breachInsteadDecisionFrom && !s.pendingChoice)
         return "run.success";
       // An access that replaces the breach (Pinhole Threading, Khusyuk)
@@ -595,6 +595,9 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               s.run!.attackedServerId,
             );
           if (src && fxRun && !stillAllowed) {
+            // Its "instead of breaching" does not apply either, so the
+            // Runner breaches the server normally (CR 6.7.4a, 6.7.4b).
+            if (s.run!.skipBreachFromRunStart) s.run!.skipBreach = false;
             log(
               s,
               `If successful does not trigger — ${s.run!.attackedServerId} is not a server this run could have chosen (CR ${CR.ifSuccessfulTiedToServer.number}).`,
@@ -602,7 +605,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
           } else if (
             src &&
             fxRun &&
-            !(s.run!.deferBreachReplacement && accountSiphonReplacesBreach(s))
+            !(s.run!.deferBreachReplacement && runEventReplacesBreach(s))
           ) {
             // "If successful" is a conditional ability (CR 6.7.4): pending
             // with the Runner's other successful-run abilities, which the
@@ -718,19 +721,20 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
 
 /**
  * The breach would begin (CR 6.9.5b): the Runner now decides whether to
- * carry out Account Siphon's effect instead of breaching (CR 6.7.4c). The
- * breach was replaced meanwhile only if another replacement applied.
+ * carry out the "if successful" effect instead of breaching (CR 6.7.4c).
+ * If another replacement applied meanwhile, the breach is no longer
+ * expected and the effect has nothing to replace (CR 9.9.11a).
  */
 function decideBreachInsteadNow(s: GameState): void {
   const run = s.run!;
   const sourceId = run.breachInsteadDecisionFrom!;
+  const action = run.breachInsteadDecisionAction;
   run.breachInsteadDecisionFrom = undefined;
+  run.breachInsteadDecisionAction = undefined;
+  if (!action) return;
   run.breachInsteadDecidingNow = true;
   try {
-    evalEffect(
-      { state: s, sourceId },
-      { op: "do", action: { kind: "may_breach_instead_account_siphon" } },
-    );
+    evalEffect({ state: s, sourceId }, { op: "do", action });
   } finally {
     if (s.run) s.run.breachInsteadDecidingNow = false;
   }

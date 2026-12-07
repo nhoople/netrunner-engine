@@ -1907,8 +1907,11 @@ function continueAfterInterruptWindow(state: GameState): ApplyResult {
  */
 export function continueRunAfterPausedStep(state: GameState): ApplyResult {
   const run = state.run!;
-  // ETR from jack-out offer
-  if (run.endedTheRun) {
+  // The run ended while a choice was open (an ETR from a jack-out offer):
+  // it goes to the Run Ends Phase. A choice answered in the Run Ends Phase
+  // (a run-end ability's) resumes it where it paused: its steps resolve
+  // once (CR 6.9.6a, 6.9.6d).
+  if (run.endedTheRun && run.phase !== "run_ends") {
     enterStep(state, "run.closePriorityWindows");
   } else if (state.timingKey !== "run.ends" || run.isPostRunBreach) {
     // Run Ends is not skipped: a run-end ability's choice (Boomerang)

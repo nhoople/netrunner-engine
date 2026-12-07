@@ -333,15 +333,39 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             break;
           }
         }
-        // Always Have a Backup Plan: bypass the last ice from the first run.
-        if (
-          runState.backupPlanBypassIceId &&
-          runState.backupPlanBypassIceId === iceId
-        ) {
-          runState.backupPlanBypassIceId = undefined;
-          runState.bypassFirstEncounter = true; // reuse bypass path below
+        // Always Have a Backup Plan bypasses that ice whenever the Runner
+        // encounters it this run; Charlatan bypasses it at the encounter
+        // after the approach it paid on. Each names one ice, so a bypass an
+        // upgrade blocks bypasses nothing else (CR 6.5.8a, 1.2.1).
+        const namedBypass =
+          runState.backupPlanBypassIceId === iceId ||
+          runState.bypassNextEncounterIceId === iceId;
+        if (runState.bypassNextEncounterIceId === iceId) {
+          runState.bypassNextEncounterIceId = undefined;
+        }
+        // One bypass per encounter (CR 6.5.8a). The encounter still began
+        // (CR 6.9.3a), so it is one of the "first times you encounter" the
+        // effects below count; theirs met their condition with this one and
+        // lapse when it ends the encounter (CR 9.2.8f).
+        const bypassedByName =
+          namedBypass && !iceBypassBlockedByServerUpgrade(s, iceId);
+        if (bypassedByName) {
+          if ((runState.bypassEncountersRemaining ?? 0) > 0) {
+            runState.bypassEncountersRemaining! -= 1;
+          }
+          runState.bypassFirstEncounter = false;
+          runState.bypassedIceIds = [...(runState.bypassedIceIds ?? []), iceId];
+          log(s, `Bypass ${ice.title} (CR ${CR.bypass.number}).`);
+          runState.encounter = { iceId, broken: [] };
+          markRemainingSubroutinesNotBrokenByRunner(
+            runState.encounter,
+            (ice.subroutines ?? []).length,
+          );
+          fireOnBypassTriggers(s, iceId);
+          noteEncounterEndIfRezzed(s, iceId);
         }
         if (
+          !bypassedByName &&
           (runState.bypassEncountersRemaining ?? 0) > 0 &&
           !iceBypassBlockedByServerUpgrade(s, iceId)
         ) {
@@ -364,6 +388,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         // Inside Job / S-Dobrado: bypass first encounter
         if (
+          !bypassedByName &&
           runState.bypassFirstEncounter &&
           !iceBypassBlockedByServerUpgrade(s, iceId)
         ) {

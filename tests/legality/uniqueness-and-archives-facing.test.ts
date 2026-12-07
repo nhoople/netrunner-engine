@@ -319,6 +319,8 @@ describe("cards trashed out of HQ and R&D by card effects are facedown (CR 4.4.6
       "server:remote-1:root",
     );
     onAccessFinishedWithoutStealOrTrash(s, "seen");
+    // A conditional ability: pending until the checkpoint (CR 10.3.1a).
+    checkpointAfterInstruction(s, "access.complete");
     expect(s.corp.hand).toHaveLength(7);
     return { s, trashed: s.corp.discardPile.at(-1)! };
   }

@@ -3,7 +3,9 @@ import { noteApproachIce } from "../../state/cardFlags/cardDeclarations.js";
 import { noteRunHooks } from "../../state/run/runHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { wasAbilityUsedThisRun } from "../../state/turnAndActions/turn.js";
-import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
+import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
+import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
+import type { GameState } from "../../state/types/game.js";
 import { run, SNITCH_EXPOSE } from "./stepHelpers.js";
 import { CR } from "../labels.js";
 import { isInstalled } from "../../state/uninstallAndPosition/uninstall.js";
@@ -36,68 +38,13 @@ export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         // Note even when a later Snitch choice may open; the checkpoint marks,
         // and the reaction window waits on any open choice (CR 10.3.2).
         noteRunHooks(s, "approach_ice", { iceId });
+        // Snitch: "Once per run, you may expose an unrezzed piece of ice when
+        // you approach it. You may then jack out." A conditional ability met
+        // as the approach begins (CR 9.6.4): pending beside the Corp's
+        // approach abilities (Midori), in the reaction window the checkpoint
+        // opens (CR 10.3.1a, 9.6.9), not a choice that one of them hides.
+        if (ice && !ice.rezzed) noteSnitch(s, iceId);
         checkpointAfterInstruction(s, "run.approachIce");
-        // Snitch: once per run, approaching unrezzed ice → may expose then jack out.
-        if (!s.pendingChoice && ice && !ice.rezzed) {
-          for (const id of s.runner.installed) {
-            const snitch = s.cards[id];
-            if (
-              !snitch?.mayExposeApproachedUnrezzedIceOncePerRunThenMayJackOut
-            ) {
-              continue;
-            }
-            // Each copy's "once per run" is used only when its optional part
-            // is carried out (CR 9.6.9d, 9.1.6b); declining keeps it.
-            if (wasAbilityUsedThisRun(s, id, SNITCH_EXPOSE)) continue;
-            openPendingChoose(s, {
-              sourceId: id,
-              chooser: "runner",
-              options: [
-                {
-                  id: "snitch-expose",
-                  // The ice is not exposed yet: its title stays hidden from
-                  // the Runner until it is (CR 10.2.2a, 1.21.4).
-                  label: `Expose the approached ice, then may jack out`,
-                  effect: {
-                    op: "seq",
-                    effects: [
-                      {
-                        op: "do",
-                        action: {
-                          kind: "mark_ability_used_this_run",
-                          abilityId: SNITCH_EXPOSE,
-                        },
-                      },
-                      {
-                        op: "do",
-                        action: {
-                          kind: "expose",
-                          pick: "choose",
-                          cardId: iceId,
-                        },
-                      },
-                      { op: "do", action: { kind: "may_jack_out" } },
-                    ],
-                  },
-                },
-                {
-                  id: "decline",
-                  label: "Decline",
-                  effect: {
-                    op: "do",
-                    action: {
-                      kind: "gain_credits",
-                      side: "runner",
-                      amount: 0,
-                    },
-                  },
-                },
-              ],
-              logLine: `${snitch.title} — may expose the approached ice, then may jack out.`,
-            });
-            break;
-          }
-        }
       },
     },
   ),
@@ -148,3 +95,64 @@ export const APPROACH_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
     },
   ),
 };
+
+/**
+ * Note Snitch's "when you approach" ability for the approached unrezzed ice.
+ * Each copy's "once per run" is used only when its optional part is carried
+ * out (CR 9.6.9d, 9.1.6b); declining keeps it.
+ */
+function noteSnitch(s: GameState, iceId: string): void {
+  for (const id of s.runner.installed) {
+    const snitch = s.cards[id];
+    if (!snitch?.mayExposeApproachedUnrezzedIceOncePerRunThenMayJackOut) {
+      continue;
+    }
+    if (abilitiesSuppressed(s, id)) continue;
+    if (wasAbilityUsedThisRun(s, id, SNITCH_EXPOSE)) continue;
+    noteInlineConditional(s, {
+      cardId: id,
+      abilityKey: SNITCH_EXPOSE,
+      controller: "runner",
+      mandatory: true,
+      effect: {
+        op: "choose",
+        chooser: "runner",
+        options: [
+          {
+            id: "snitch-expose",
+            // The ice is not exposed yet: its title stays hidden from the
+            // Runner until it is (CR 10.2.2a, 1.21.4).
+            label: `Expose the approached ice, then may jack out`,
+            effect: {
+              op: "seq",
+              effects: [
+                {
+                  op: "do",
+                  action: {
+                    kind: "mark_ability_used_this_run",
+                    abilityId: SNITCH_EXPOSE,
+                  },
+                },
+                {
+                  op: "do",
+                  action: { kind: "expose", pick: "choose", cardId: iceId },
+                },
+                { op: "do", action: { kind: "may_jack_out" } },
+              ],
+            },
+          },
+          {
+            id: "decline",
+            label: "Decline",
+            effect: {
+              op: "do",
+              action: { kind: "gain_credits", side: "runner", amount: 0 },
+            },
+          },
+        ],
+      },
+      logLine: `${snitch.title} becomes pending — the Runner approaches unrezzed ice (may expose it, then may jack out).`,
+    });
+    break;
+  }
+}

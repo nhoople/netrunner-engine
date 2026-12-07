@@ -298,6 +298,8 @@ export const CR = {
   encounterBreakPaw: { number: "6.5.4", id: "rule_encounter_break_paw" },
   encounterSubResolve: { number: "6.5.5", id: "rule_encounter_sub_resolve" },
   fullyBreak: { number: "6.5.7a", id: "rule_fully_break" },
+  /** A bypass aborts the Encounter Ice Phase; the Runner passes the ice (CR 6.5.8a). */
+  bypass: { number: "6.5.8a", id: "rule_bypass" },
   endTheRun: { number: "6.1.4", id: "rule_end_the_run" },
   endEncounterOutsideRun: {
     number: "6.1.4b",

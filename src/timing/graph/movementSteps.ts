@@ -8,19 +8,16 @@ import {
   printedSubroutineBrokenByRunner,
   encounterFullyBrokenByRunner,
   encounterFullyBrokenBy,
-  subroutinesBrokenByRunnerCount,
 } from "../../state/turnAndActions/break.js";
 import { noteRunHooks } from "../../state/run/runHooks.js";
+import { noteEncounterEnds } from "../../state/run/encounterEnd.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
-import { noteRunnerClickLose } from "../../state/turnAndActions/clickHooks.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { endAccessOfMovedCard } from "../../state/access/accessCard.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import {
   run,
-  noteEncounterEndIfBrokeEarly,
   meetPassAllIceConditions,
   clearEncounterOutsidePlayMark,
   removeTldrSubroutineCopies,
@@ -57,7 +54,10 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
       if (iceId && s.run) {
         const server = s.servers[s.run.attackedServerId];
         const pos = server.ice.indexOf(iceId);
-        if (pos >= 0) {
+        // Sisyphus Protocol and Code Replicator: the Runner approaches or
+        // encounters the ice they just passed, in their own position. A
+        // forced encounter names its ice and moves no one (CR 6.5.9a).
+        if (pos >= 0 && s.run.forceEncounterIceId !== iceId) {
           setRunnerPosition(s, pos);
           s.run.reencounterIceId = undefined;
           log(
@@ -102,12 +102,9 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
           Object.values(s.servers).some((srv) => srv.ice.includes(parentId));
         s.run.resumeEncounterIceId = undefined;
         if (stillRezzed) {
-          const host = Object.values(s.servers).find((srv) =>
-            srv.ice.includes(parentId),
-          );
-          if (host && host.id === s.run.attackedServerId) {
-            setRunnerPosition(s, host.ice.indexOf(parentId));
-          }
+          // The forced encounter changed no position (CR 6.5.9a); a move
+          // during it changed the run's (CR 6.5.9d), so the Runner stays
+          // where it left them.
           if (s.run.suspendedEncounter?.iceId === parentId) {
             s.run.encounter = s.run.suspendedEncounter;
           } else {
@@ -117,6 +114,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               broken: subs.map(() => false),
             };
           }
+          s.run.encounter.resumedAfterForcedEncounter = true;
           s.run.suspendedEncounter = undefined;
           s.run.skipOnEncounterOnce = true;
           setRunPhase(s, "encounter_ice");
@@ -167,7 +165,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
         // ceased to exist, CR 4.6.8e): the Runner passes no ice.
         const pos = runState.endedTheRun ? null : runState.position;
         if (pos !== null && !afterForcedEncounter && runState.positionVacated) {
-          noteEncounterEndIfBrokeEarly(s, "the ice was uninstalled");
+          // The encounter ends with the ice gone (CR 6.2.7c, 8.5.10).
+          noteEncounterEnds(s);
           // The Runner passes the position; there is no ice in it to pass
           // (CR 8.5.10). No position is more inward when no ice is.
           runState.passReplacedByEncounterEnd = false;
@@ -192,8 +191,23 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
           const iceId = movedOff
             ? runState.encounter!.iceId
             : s.servers[runState.attackedServerId].ice[pos!];
-          const passes = !movedOff;
-          if (iceId) {
+          // The encountered ice was swapped out of play (Project Yagi-Uda):
+          // its encounter ends (CR 6.2.7c) and the Runner passes the
+          // position, not the ice swapped into it, whose "when passed"
+          // conditions are not met (CR 8.5.10, 6.2.7e; decided 2026-11-29).
+          const swappedOut =
+            !movedOff &&
+            Boolean(runState.encounter?.iceUninstalled) &&
+            runState.encounter?.iceId !== iceId;
+          const passes = !movedOff && !swappedOut;
+          if (swappedOut) {
+            noteEncounterEnds(s);
+            log(
+              s,
+              `The Runner passes the position; the ice swapped into it is not passed (CR ${CR.uninstallIceDuringRun.number}).`,
+            );
+          }
+          if (iceId && !swappedOut) {
             const iceAtPosition = s.cards[iceId];
             // Mirāju replaces passing this ice with a move (CR 6.1.3e) when
             // the Runner broke its printed subroutine; a resolved subroutine
@@ -332,209 +346,8 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 });
               }
             }
-            // The encounter ends (CR 6.9.3e): note its hooks for 10.3.1a.
-            noteRunHooks(s, "encounter_ends", { iceId });
-            // Weyland Builder of Nations: first advanced-ice encounter end → 1 meat.
-            if (
-              !s.turn.bmFirstAdvancedIceEncounterEndMeatUsed &&
-              (ice.advancementCounters ?? 0) > 0
-            ) {
-              const idCard = s.cards[s.corp.identityId];
-              if (idCard?.firstAdvancedIceEncounterEndMeatDamageEachTurn) {
-                s.turn.bmFirstAdvancedIceEncounterEndMeatUsed = true;
-                noteInlineConditional(s, {
-                  cardId: idCard.id,
-                  abilityKey: "first-advanced-ice-encounter-end-meat",
-                  controller: "corp",
-                  mandatory: true,
-                  effect: {
-                    op: "do",
-                    action: { kind: "meat_damage", amount: 1 },
-                  },
-                  logLine: `${idCard.title} becomes pending — first advanced ice encounter ends (meat damage).`,
-                });
-              }
-            }
-            // Chum: if that boosted encounter ended without fully breaking → net.
-            if (
-              runState.chumActiveEncounter &&
-              runState.chumActiveEncounter.iceId === iceId
-            ) {
-              const chumEnc = runState.chumActiveEncounter;
-              runState.chumActiveEncounter = undefined;
-              const fully = encounterFullyBrokenByRunner(runState.encounter);
-              if (!fully && chumEnc.netDamageIfNotFullyBroken > 0) {
-                // A delayed conditional ability met as this encounter ends;
-                // it resolves in the reaction window after the encounter and
-                // then expires (CR 9.6.13c), whether or not Chum is still
-                // active (CR 9.10.1).
-                const amount = chumEnc.netDamageIfNotFullyBroken;
-                noteInlineConditional(s, {
-                  cardId: chumEnc.chumSourceId,
-                  abilityKey: "chum-net-damage-on-encounter-end",
-                  controller: "corp",
-                  mandatory: true,
-                  independentOfSource: true,
-                  effect: { op: "do", action: { kind: "net_damage", amount } },
-                  logLine: `Chum becomes pending — the encounter ended without the Runner fully breaking the ice (${amount} net damage; CR ${CR.delayedAbilityOnce.number}).`,
-                });
-              }
-            }
-            // Chief Slee: place power per unbroken sub when any encounter ends.
-            // A subroutine that resolved is unbroken (CR 6.5.7a).
-            {
-              const unbroken =
-                (runState.encounter?.broken.length ?? 0) -
-                subroutinesBrokenByRunnerCount(runState.encounter);
-              if (unbroken > 0) {
-                for (const server of Object.values(s.servers)) {
-                  for (const rid of server.root) {
-                    const asset = s.cards[rid];
-                    if (
-                      !asset?.rezzed ||
-                      !asset.placePowerPerUnbrokenSubOnAnyEncounterEnd
-                    ) {
-                      continue;
-                    }
-                    asset.powerCounters = (asset.powerCounters ?? 0) + unbroken;
-                    log(
-                      s,
-                      `${asset.title} — place ${unbroken} power (unbroken subs on ${ice.title}) → ${asset.powerCounters}.`,
-                    );
-                  }
-                }
-              }
-            }
-            // Mason Bellamy: broke ≥1 sub → Runner loses [click]. A subroutine
-            // that resolved was not broken (CR 6.5.7a).
-            const brokeAny =
-              subroutinesBrokenByRunnerCount(runState.encounter) > 0;
-            if (brokeAny) {
-              const server = s.servers[runState.attackedServerId];
-              for (const rid of server?.root ?? []) {
-                const up = s.cards[rid];
-                if (
-                  !up?.rezzed ||
-                  !up.loseClickOnProtectingIceEncounterEndIfBroke
-                ) {
-                  continue;
-                }
-                if (s.runner.clicks > 0) {
-                  s.runner.clicks -= 1;
-                  s.turn.runnerClicksSpentThisTurn += 1;
-                  noteRunnerClickLose(s);
-                }
-                log(
-                  s,
-                  `${up.title} — Runner loses [click] (broke a subroutine on ${ice.title}).`,
-                );
-              }
-            }
-            // Crypsis: if this breaker broke a sub, remove 1 virus or trash.
-            // Tycoon: Corp gains credits if this breaker broke a sub.
-            const brokeBreakers =
-              runState.encounter?.breakersThatBrokeThisEncounter ?? [];
-            for (const bid of brokeBreakers) {
-              const br = s.cards[bid];
-              if (!br) continue;
-              if (
-                typeof br.corpGainsCreditsOnEncounterEndIfBroke === "number"
-              ) {
-                const n = br.corpGainsCreditsOnEncounterEndIfBroke;
-                s.corp.credits += n;
-                log(s, `${br.title} — Corp gains ${n}¢ (broke a subroutine).`);
-              }
-              // "Whenever an encounter ends, if you used this program to
-              // break a subroutine during that encounter, …" (Faerie trashes
-              // itself; Brahman adds a program to the stack). A conditional
-              // ability in card JSON (CR 9.3.7c), met as the encounter ends
-              // (CR 9.6.4), not when the run ends.
-              if (
-                br.onEncounterEndIfBroke &&
-                s.runner.installed.includes(bid) &&
-                !abilitiesSuppressed(s, bid)
-              ) {
-                noteInlineConditional(s, {
-                  cardId: bid,
-                  abilityKey: "encounter-end-if-broke",
-                  controller: "runner",
-                  mandatory: true,
-                  effect: br.onEncounterEndIfBroke,
-                  logLine: `${br.title} becomes pending — it broke a subroutine during this encounter.`,
-                });
-              }
-              if (!br.removeVirusOrTrashOnEncounterEndIfBroke) continue;
-              if ((br.virusCounters ?? 0) >= 1) {
-                br.virusCounters = (br.virusCounters ?? 0) - 1;
-                log(
-                  s,
-                  `${br.title} — remove 1 virus counter (broke a subroutine).`,
-                );
-              } else {
-                // Its own ability trashes it (CR 1.14.5).
-                trashCard(s, bid, { by: "runner" });
-                log(
-                  s,
-                  `${br.title} — trash (broke a subroutine; no virus counters).`,
-                );
-              }
-            }
-            // The Runner broke every subroutine; resolved ones do not count
-            // (CR 6.5.7a).
-            const allBroken = encounterFullyBrokenByRunner(runState.encounter);
-            if (allBroken) {
-              // Fractal Threat Matrix: trash top N of stack.
-              const server = s.servers[runState.attackedServerId];
-              if (server) {
-                for (const rid of server.root) {
-                  const up = s.cards[rid];
-                  const n = up?.rezzed
-                    ? up.trashTopOfStackWhenAllSubsBrokenOnProtectingIce
-                    : undefined;
-                  if (!n) continue;
-                  for (let i = 0; i < n; i++) {
-                    const top = s.runner.deck[0];
-                    if (!top) break;
-                    const tc = s.cards[top];
-                    // The upgrade's ability: the Corp trashes it (CR 1.14.5).
-                    trashCard(s, top, { by: "corp" });
-                    log(
-                      s,
-                      `${up!.title} — trash top of stack (${tc?.title ?? top}).`,
-                    );
-                  }
-                }
-              }
-              for (const hid of ice.hostedCardIds ?? []) {
-                const cond = s.cards[hid];
-                if (!cond?.trashHostIfAllSubsBrokenThisEncounter) continue;
-                // The hosted condition's ability: the Corp trashes the ice
-                // (CR 1.14.5). The condition stays hosted and the next
-                // checkpoint trashes it (CR 1.13.13, 10.3.1g).
-                trashCard(s, iceId, { by: "corp" });
-                log(
-                  s,
-                  `${cond.title} — trash host ${ice.title} (all subroutines broken).`,
-                );
-                break;
-              }
-            }
-            // Stick and Poke: remove synthetic subroutine after encounter.
-            if (runState.encounter?.stickAndPokeSynthetic) {
-              const synId = `${ice.defId}-stick-and-poke`;
-              ice.subroutines = (ice.subroutines ?? []).filter(
-                (sub) => sub.id !== synId,
-              );
-              runState.encounter.stickAndPokeSynthetic = false;
-            }
-            // Sensei: remove synthetic ETR after encounter.
-            if (runState.encounter?.senseiEtrSynthetic) {
-              const synId = `${ice.defId}-sensei-etr`;
-              ice.subroutines = (ice.subroutines ?? []).filter(
-                (sub) => sub.id !== synId,
-              );
-              runState.encounter.senseiEtrSynthetic = false;
-            }
+            // The encounter with this ice ends (CR 6.9.3e).
+            if (runState.encounter?.iceId === iceId) noteEncounterEnds(s);
             // Sipa: "The first time each turn you pass the outermost piece
             // of ice protecting a server after fully breaking it, you may
             // swap it with another installed piece of ice." A conditional
@@ -702,8 +515,19 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
     "11.4_4_f",
     "Did the Runner move to a new position?",
     "branch",
-    (s) =>
-      s.run!.position !== null ? "run.approachIce" : "run.approachServer",
+    (s) => {
+      const run = s.run!;
+      if (run.position === null) return "run.approachServer";
+      // The ice in the new position left it in the 6.9.4e window: the
+      // position stays while the Runner is in it (CR 6.2.4) but holds no
+      // ice to approach, so the approach ends at once and the run goes on
+      // in the Movement Phase, passing no ice (CR 6.2.7a, 6.9.4a).
+      if (run.positionVacated) {
+        setRunPhase(s, "movement");
+        return "run.passIcePaw";
+      }
+      return "run.approachIce";
+    },
   ),
   "run.approachServer": run(
     "run.approachServer",

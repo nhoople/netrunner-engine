@@ -3,12 +3,11 @@
  * The effect switch in eval.ts dispatches here.
  */
 import type { EffectCtx, EvalResult } from "../eval.js";
-import { setRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
+import type { GameState } from "../../state/types/game.js";
 import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { enterSetAside } from "../../state/zones.js";
-import { serverHostingCard } from "../eval.js";
 import { markAbilityUsedThisRun } from "../../state/turnAndActions/turn.js";
 
 export function applySetKinds(
@@ -118,34 +117,13 @@ export function applySetKinds(
         log(state, `set_reencounter_ice — not ice.`);
         return { ok: true };
       }
-      const server = state.servers[state.run.attackedServerId];
-      let pos = server?.ice.indexOf(action.iceId) ?? -1;
-      // Ice may protect the access source server (same as attacked on central).
-      if (pos < 0) {
-        for (const s of Object.values(state.servers)) {
-          const i = s.ice.indexOf(action.iceId);
-          if (i >= 0) {
-            pos = i;
-            // Forced encounter uses attacked-server position bookkeeping.
-            if (s.id === state.run.attackedServerId) break;
-          }
-        }
-      }
-      if (pos < 0 || !server?.ice.includes(action.iceId)) {
-        // Ice protecting another server (upgrade's host) — still schedule by id.
-        const hostServer = serverHostingCard(state, action.iceId);
-        if (hostServer) {
-          pos = hostServer.ice.indexOf(action.iceId);
-        }
-      }
-      if (pos < 0) {
+      if (!isInstalledIce(state, action.iceId)) {
         log(state, `set_reencounter_ice — ice not installed.`);
         return { ok: true };
       }
-      // Prefer attacked-server ice index when present.
-      const attacked = state.servers[state.run.attackedServerId];
-      const attackedPos = attacked?.ice.indexOf(action.iceId) ?? -1;
-      setRunnerPosition(state, attackedPos >= 0 ? attackedPos : pos);
+      // A forced encounter: the Runner encounters this ice without changing
+      // their position, if any (CR 6.5.9a).
+      state.run.forceEncounterIceId = action.iceId;
       state.run.reencounterIceId = action.iceId;
       if (state.run.accessingCardId) {
         state.run.resumeAccessAfterReencounter = true;
@@ -171,12 +149,7 @@ export function applySetKinds(
       state.run.forceEncounterIceId = action.iceId;
       state.run.reencounterIceId = action.iceId;
       state.run.encounter = null;
-      const host = Object.values(state.servers).find((s) =>
-        s.ice.includes(action.iceId),
-      );
-      if (host && host.id === state.run.attackedServerId) {
-        setRunnerPosition(state, host.ice.indexOf(action.iceId));
-      }
+      // The Runner stays in their position (CR 6.5.9a).
       log(
         state,
         `Runner will encounter ${ice.title}, then resume ${source.title}.`,
@@ -186,4 +159,11 @@ export function applySetKinds(
     default:
       return null;
   }
+}
+
+/** `iceId` is ice protecting a server (CR 4.6.3). */
+function isInstalledIce(state: GameState, iceId: string): boolean {
+  return Object.values(state.servers).some((server) =>
+    server.ice.includes(iceId),
+  );
 }

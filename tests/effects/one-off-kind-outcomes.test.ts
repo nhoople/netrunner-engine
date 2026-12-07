@@ -2623,7 +2623,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "expert-schedule-analyzer", "esa-1", "runner:installed");
     put(s, "hedge-fund", "hq-1", "corp:hq");
     setZone(s, "corp:hq", ["hq-1"]);
-    s.run = { attackedServerId: "hq", position: null } as GameState["run"];
+    s.run = {
+      attackedServerId: "hq",
+      position: null,
+      // The breach would begin now (CR 6.7.4c).
+      breachInsteadDecidingNow: true,
+    } as GameState["run"];
     runKind(s, "esa-1", "may_breach_instead_expert_schedule_analyzer");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "breach",
@@ -2642,7 +2647,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "code-siphon", "cs-1", "runner:play-area");
     put(s, "corroder", "stk-1", "runner:stack");
     setZone(s, "runner:stack", ["stk-1"]);
-    s.run = { attackedServerId: "rd", position: null } as GameState["run"];
+    s.run = {
+      attackedServerId: "rd",
+      position: null,
+      // The breach would begin now (CR 6.7.4c).
+      breachInsteadDecidingNow: true,
+    } as GameState["run"];
     runKind(s, "cs-1", "may_breach_instead_code_siphon");
     const after = applyAction(s, {
       type: "choose_option",
@@ -2656,7 +2666,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "wanton-destruction", "wd-1", "runner:play-area");
     s.runner.clicks = 2;
-    s.run = { attackedServerId: "hq", position: null } as GameState["run"];
+    s.run = {
+      attackedServerId: "hq",
+      position: null,
+      // The breach would begin now (CR 6.7.4c).
+      breachInsteadDecidingNow: true,
+    } as GameState["run"];
     runKind(s, "wd-1", "breach_instead_wanton_destruction");
     // Declining breaches HQ as normal: only the replacement skips it.
     expect(s.run!.skipBreach ?? false).toBe(false);
@@ -4456,7 +4471,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.turn.cotcLastPassedIceId = "iw-1";
     runKind(s, "cr-1", "cotc_code_replicator");
     expect(s.corp.discardPile).toContain("cr-1");
-    expect(s.run!.reencounterIceId).toBe("iw-1");
+    // The step becomes the Approach Ice Phase for the Runner's position
+    // (CR 6.1.3b), and the Runner may jack out first (CR 1.2.1).
+    expect(s.run!.approachAfterMove).toBe(true);
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "jack_out",
+      "continue",
+    ]);
   });
 
   it("RNG Key: names a number for the next card accessed this run", () => {
@@ -6102,6 +6123,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.run = {
       attackedServerId: "hq",
       position: null,
+      // The breach would begin now (CR 6.7.4c).
+      breachInsteadDecidingNow: true,
     } as unknown as GameState["run"];
     runKind(s, "dof-1", "may_breach_instead_diversion_funds_ka");
     expect(s.pendingChoice?.chooser).toBe("runner");
@@ -6127,6 +6150,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.run = {
       attackedServerId: "hq",
       position: null,
+      // The breach would begin now (CR 6.7.4c).
+      breachInsteadDecidingNow: true,
     } as unknown as GameState["run"];
     runKind(s, "er-1", "may_breach_instead_exploratory_romp", { amount: 3 });
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(

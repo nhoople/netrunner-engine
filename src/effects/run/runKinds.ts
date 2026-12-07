@@ -127,14 +127,6 @@ function queueRun(
   mods: Omit<RunServerAction, "kind" | "servers" | "serverId">,
 ): void {
   const source = state.cards[sourceId];
-  // Doppelgänger's once per turn is used when the Runner runs, not when
-  // the ability becomes pending (CR 9.6.9d, 9.3.6g).
-  if (
-    source?.onSuccessfulRunEndOncePerTurn &&
-    !state.turn.onSuccessfulRunEndFiredIds.includes(sourceId)
-  ) {
-    state.turn.onSuccessfulRunEndFiredIds.push(sourceId);
-  }
   const { ignoreAdditionalCosts, bypassIceId, ...rest } = mods;
   state.pendingStartRun = {
     sourceId,

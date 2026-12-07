@@ -69,7 +69,13 @@ describe("trace-amount", () => {
         s.runner.credits = 3;
         s.corp.credits = 5;
         // The Success Phase of a run on HQ, which no ice protects.
-        s.run = { ...emptyRun("hq")!, phase: "success", position: null };
+        s.run = {
+          ...emptyRun("hq")!,
+          phase: "success",
+          position: null,
+          // The breach would begin now (CR 6.7.4c).
+          breachInsteadDecidingNow: true,
+        };
         const r = evalEffect(
           { state: s, sourceId: s.runner.identityId },
           fx.vampMayInsteadOfBreach(),

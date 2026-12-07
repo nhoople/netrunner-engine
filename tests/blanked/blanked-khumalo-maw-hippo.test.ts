@@ -24,6 +24,7 @@ import {
 import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
 import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
 import { runState } from "../state/run/run-state.js";
+import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -46,6 +47,8 @@ describe("blanked Maw / Hippo / Polyhistor (CR 9.12.1d)", () => {
     s.cards["hf-1"] = accessed;
 
     onAccessFinishedWithoutStealOrTrash(s, "hf-1");
+    // A conditional ability: pending until the checkpoint (CR 10.3.1a).
+    checkpointAfterInstruction(s, "access.complete");
     expect(s.corp.discardPile).toContain("hq-1");
 
     s.corp.hand = ["hq-1"];
@@ -55,6 +58,8 @@ describe("blanked Maw / Hippo / Polyhistor (CR 9.12.1d)", () => {
     suppressAbilities(s, maw.id);
     expect(abilitiesSuppressed(s, "maw-1")).toBe(true);
     onAccessFinishedWithoutStealOrTrash(s, "hf-1");
+    // A conditional ability: pending until the checkpoint (CR 10.3.1a).
+    checkpointAfterInstruction(s, "access.complete");
     expect(s.corp.discardPile).not.toContain("hq-1");
   });
 
