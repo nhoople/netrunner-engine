@@ -152,7 +152,10 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           onAccessFinishedWithoutStealOrTrash(s, s.run.accessingCardId);
         }
         noteFinishAccessRdOncePerTurn(s);
-        if ((s.turn.accessAbilityPending ?? []).length > 0) {
+        if (
+          (s.turn.accessAbilityPending ?? []).length > 0 ||
+          (s.turn.inlineConditionalPending ?? []).length > 0
+        ) {
           checkpointAfterInstruction(s, "access.complete");
         }
         const accessedId = s.run?.accessingCardId;

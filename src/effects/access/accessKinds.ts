@@ -3,6 +3,7 @@
  * bonuses, breach replacements. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
+import { deferBreachInsteadDecision } from "../../timing/breachReplacementOrder.js";
 import { trashAccessedCard } from "../../state/access/accessTrash.js";
 import { accessCardOutsideBreach } from "../../state/access/accessOutsideBreach.js";
 import { shuffleSetAsideIntoRd } from "../triggers/resolveKinds.js";
@@ -569,6 +570,9 @@ export function applyAccessKinds(
     }
     case "may_breach_instead_code_siphon": {
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
+      // Decided when the breach would begin (CR 6.7.4c).
+      if (deferBreachInsteadDecision(state, sourceId, action))
+        return { ok: true };
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -639,6 +643,9 @@ export function applyAccessKinds(
     }
     case "may_breach_instead_diversion_funds_ka": {
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
+      // Decided when the breach would begin (CR 6.7.4c).
+      if (deferBreachInsteadDecision(state, sourceId, action))
+        return { ok: true };
       if (!state.run || state.run.attackedServerId !== "hq") {
         log(state, `Diversion of Funds — not a successful HQ run.`);
         return { ok: true };
@@ -883,6 +890,9 @@ export function applyAccessKinds(
 
     case "breach_instead_wanton_destruction": {
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
+      // Decided when the breach would begin (CR 6.7.4c).
+      if (deferBreachInsteadDecision(state, sourceId, action))
+        return { ok: true };
       const clicks = state.runner.clicks;
       // "You may": declining leaves the breach of HQ as normal; only the
       // replacement skips it (CR 6.7.4c, 9.6.9).

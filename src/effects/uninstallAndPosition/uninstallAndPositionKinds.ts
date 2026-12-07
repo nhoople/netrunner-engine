@@ -659,15 +659,15 @@ export function applyUninstallAndPositionKinds(
       const server = state.servers[serverId];
       if (!server) return { ok: true };
       if (!moveRunnerToIce(state, action.iceId)) return { ok: true };
-      state.run.encounter = {
-        iceId: action.iceId,
-        broken: (state.cards[action.iceId]?.subroutines ?? []).map(() => false),
-      };
+      // "Move to that ice and approach it": the current timing step becomes
+      // the Approach Ice Phase for that ice, not an encounter (CR 6.2.8a).
+      state.run.approachAfterMove = true;
       log(
         state,
         `Slipstream — approach ${state.cards[action.iceId]?.title} on ${action.serverId}.`,
       );
-      return { ok: true };
+      // "You may jack out." (CR 1.2.1)
+      return evalEffect(ctx, fx.do({ kind: "may_jack_out" }));
     }
 
     case "win_intake_bounce": {

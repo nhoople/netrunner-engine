@@ -152,7 +152,7 @@ export type ResolvePrimitive =
       kind: "resolve_breach_replacement";
       mode:
         | "security_testing"
-        | "account_siphon"
+        | "run_event"
         | "showing_off_first"
         | "patron"
         | "security_testing_first";

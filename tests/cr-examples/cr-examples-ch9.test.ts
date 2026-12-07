@@ -3481,7 +3481,7 @@ describe("CR examples, chapter 9", () => {
     again = answerBreachOnly(again);
     const siphoned = must(again, {
       type: "choose_option",
-      optionId: "replacement:account-siphon",
+      optionId: "replacement:run-event",
     });
     const skipped = at(
       siphoned.log,

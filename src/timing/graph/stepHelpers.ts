@@ -28,7 +28,6 @@ import { noteRunHooks } from "../../state/run/runHooks.js";
 import { onPassedAllIce } from "../../state/cardFlags/cardDeclarations.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { TimingStepDef } from "../graph.js";
-import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 
 const TLDR_COPY_SUFFIX = "-tldr-copy";
 
@@ -646,33 +645,6 @@ export function offerDelayedRunEndOrder(s: GameState): boolean {
       },
     ],
   });
-}
-
-/**
- * Faerie: "Whenever an encounter ends, if you used this program to break a
- * subroutine during that encounter, trash this program." An encounter also
- * ends when the run ends during it (CR 6.1.4) or when the encountered ice is
- * uninstalled (CR 8.5.10), so the ability is met there as well as where an
- * encounter ends while the run goes on.
- */
-export function noteEncounterEndIfBrokeEarly(s: GameState, why: string): void {
-  const enc = s.run?.encounter;
-  if (!enc) return;
-  for (const bid of enc.breakersThatBrokeThisEncounter ?? []) {
-    const br = s.cards[bid];
-    if (!br?.onEncounterEndIfBroke) continue;
-    if (!s.runner.installed.includes(bid) || abilitiesSuppressed(s, bid)) {
-      continue;
-    }
-    noteInlineConditional(s, {
-      cardId: bid,
-      abilityKey: "encounter-end-if-broke",
-      controller: "runner",
-      mandatory: true,
-      effect: br.onEncounterEndIfBroke,
-      logLine: `${br.title} becomes pending — it broke a subroutine during an encounter that ended because ${why}.`,
-    });
-  }
 }
 
 /**

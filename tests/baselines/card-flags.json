@@ -16,7 +16,7 @@
       "string": 13
     },
     "entries": 869,
-    "withKindBuildingReader": 53,
+    "withKindBuildingReader": 55,
     "unread": 14,
     "unset": 18
   },
@@ -43,6 +43,9 @@
     ],
     "creditsPerAccessOnCentralRunEnd": [
       "gain_credits"
+    ],
+    "drawPerAccessOnFirstSuccessfulHqOrRdRunEndEachTurn": [
+      "draw"
     ],
     "etrSubroutinesPerPowerCounter": [
       "end_the_run"
@@ -84,6 +87,9 @@
     ],
     "jemisonOnForfeitPlaceAdvancementsEqualAgendaPointsPlus1": [
       "place_advancements_on_forfeit"
+    ],
+    "mawFirstAccessNotArchivesNoStealOrTrashForceCorpTrashHq": [
+      "trash_hq"
     ],
     "mayExposeApproachedUnrezzedIceOncePerRunThenMayJackOut": [
       "expose",
@@ -3045,7 +3051,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
           "kinds": []
         }
       ],
@@ -3858,10 +3864,14 @@
       "readers": [
         {
           "site": "src/timing/graph/runEndsSteps.ts#RUN_ENDS_STEP_DEFS.onResolve",
-          "kinds": []
+          "kinds": [
+            "draw"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "draw"
+      ]
     },
     "drawWhenCorpRezzesIce": {
       "cardDef": "number",
@@ -4175,7 +4185,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
           "kinds": [
             "meat_damage"
           ]
@@ -6667,6 +6677,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
+          "kinds": []
+        },
+        {
           "site": "src/state/triggers/storedTriggers.ts#sameAbility",
           "kinds": []
         },
@@ -6691,10 +6705,6 @@
         },
         {
           "site": "src/timing/graph/encounterIceSteps.ts#ENCOUNTER_ICE_STEP_DEFS.onResolve",
-          "kinds": []
-        },
-        {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
           "kinds": []
         }
       ],
@@ -7691,7 +7701,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
           "kinds": []
         }
       ],
@@ -7730,10 +7740,14 @@
       "readers": [
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#onAccessFinishedWithoutStealOrTrash",
-          "kinds": []
+          "kinds": [
+            "trash_hq"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "trash_hq"
+      ]
     },
     "maxAccessOtherThanSelf": {
       "cardDef": "number",
@@ -7983,7 +7997,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/approachIceSteps.ts#APPROACH_ICE_STEP_DEFS.onResolve",
+          "site": "src/timing/graph/approachIceSteps.ts#noteSnitch",
           "kinds": [
             "expose",
             "gain_credits",
@@ -10302,11 +10316,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
-          "kinds": []
-        },
-        {
-          "site": "src/timing/graph/stepHelpers.ts#noteEncounterEndIfBrokeEarly",
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
           "kinds": []
         }
       ],
@@ -12792,7 +12802,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/run/runKinds.ts#queueRun",
+          "site": "src/actions/run.ts#startPendingRun",
           "kinds": []
         },
         {
@@ -13983,7 +13993,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
           "kinds": []
         }
       ],
@@ -16364,7 +16374,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
           "kinds": []
         }
       ],
@@ -19426,10 +19436,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/uninstallAndPosition/uninstallAndPositionKinds.ts#applyUninstallAndPositionKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/visibility/visibilityKinds.ts#applyVisibilityKinds",
           "kinds": []
         },
@@ -19478,6 +19484,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
+          "kinds": []
+        },
+        {
           "site": "src/state/run/onEncounter.ts#chosenIceBypassOffered",
           "kinds": []
         },
@@ -19499,10 +19509,6 @@
         },
         {
           "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS",
-          "kinds": []
-        },
-        {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
           "kinds": []
         },
         {
@@ -22150,6 +22156,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
+          "kinds": []
+        },
+        {
           "site": "src/state/run/jackOutCosts.ts#pay",
           "kinds": []
         },
@@ -22498,11 +22508,23 @@
           "kinds": []
         },
         {
+          "site": "src/timing/breachReplacementOrder.ts#deferBreachInsteadDecision",
+          "kinds": []
+        },
+        {
+          "site": "src/timing/breachReplacementOrder.ts#openBreachReplacementChoice",
+          "kinds": []
+        },
+        {
           "site": "src/timing/breachReplacementOrder.ts#skipSecurityTesting",
           "kinds": []
         },
         {
           "site": "src/timing/graph/approachIceSteps.ts#APPROACH_ICE_STEP_DEFS.onResolve",
+          "kinds": []
+        },
+        {
+          "site": "src/timing/graph/approachIceSteps.ts#noteSnitch",
           "kinds": []
         },
         {
@@ -22555,10 +22577,6 @@
         },
         {
           "site": "src/timing/graph/stepHelpers.ts#meetPassAllIceConditions",
-          "kinds": []
-        },
-        {
-          "site": "src/timing/graph/stepHelpers.ts#noteEncounterEndIfBrokeEarly",
           "kinds": []
         },
         {
@@ -22804,7 +22822,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
           "kinds": []
         }
       ],
@@ -23130,7 +23148,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
+          "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
           "kinds": []
         }
       ],

@@ -1516,13 +1516,16 @@ export function applyCorpInstalledTrashKinds(
         return { ok: true };
       }
       trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
-      state.run.reencounterIceId = iceId;
-      state.run.cotcCodeReplicatorMayJackOut = true;
+      // "The Runner must approach that ice again": the step becomes the
+      // Approach Ice Phase for the ice in the Runner's position, with no
+      // move and none of the Movement Phase's remaining steps (CR 6.1.3b,
+      // 6.1.3d). "They may jack out" is the card's own (CR 1.2.1).
+      state.run.approachAfterMove = true;
       log(
         state,
-        `Code Replicator — trash self; Runner approaches ${state.cards[iceId]?.title} again (may jack out).`,
+        `Code Replicator — trash self; the Runner approaches ${state.cards[iceId]?.title} again (CR 6.1.3b).`,
       );
-      return { ok: true };
+      return evalEffect(ctx, fx.do({ kind: "may_jack_out" }));
     }
 
     case "trash_all_installed_corp_cards": {

@@ -433,6 +433,17 @@ export function startPendingRun(state: GameState): ApplyResult | null {
     }
     const walked = startRun(state, pending.serverId as ServerId, mods);
     if (!walked.ok) return walked;
+    // Doppelgänger's once per turn is used when the Runner runs, not when
+    // the ability becomes pending or queues a run that is then refused
+    // (CR 9.6.9d, 9.3.6g).
+    const source = walked.state.cards[pending.sourceId];
+    const fired = walked.state.turn.onSuccessfulRunEndFiredIds;
+    if (
+      source?.onSuccessfulRunEndOncePerTurn &&
+      !fired.includes(pending.sourceId)
+    ) {
+      fired.push(pending.sourceId);
+    }
     if (pending.cannotJackOut && walked.state.run) {
       walked.state.run.cannotJackOut = true;
       log(walked.state, `The Runner cannot jack out this run.`);

@@ -80,7 +80,6 @@ import {
 } from "../state/triggers/storedTriggers.js";
 import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
 import { resolveDelayedRunEndOrder } from "../effects/run/runKinds.js";
-import { setRunnerPosition } from "../state/uninstallAndPosition/runPosition.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { modifiersFromStartsRun } from "../state/run/runStart.js";
 import { scoreAgendaAction } from "./score.js";
@@ -725,25 +724,14 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     });
   }
 
-  // Ganked!-class: mid-access forced encounter — divert to approachIce.
+  // Ganked!-class: a forced encounter during an access. The Runner's
+  // position does not change (CR 6.5.9a): the encounter names its ice.
   if (
     state.run?.reencounterIceId &&
     state.run.resumeAccessAfterReencounter &&
     state.run.accessingCardId
   ) {
     const iceId = state.run.reencounterIceId;
-    const server = state.servers[state.run.attackedServerId];
-    const pos = server?.ice.indexOf(iceId) ?? -1;
-    if (pos >= 0) {
-      setRunnerPosition(state, pos);
-      state.run.reencounterIceId = undefined;
-      enterStep(state, "run.approachIce");
-      autoWalk(state);
-      const cont = advanceRunUntilStop(state);
-      if (!cont.ok) return cont;
-      finishRunReturnToAction(cont.state);
-      return cont;
-    }
     if (state.cards[iceId]?.type === "ice") {
       state.run.forceEncounterIceId = iceId;
       state.run.reencounterIceId = undefined;
@@ -766,11 +754,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   ) {
     const iceId = state.run.reencounterIceId;
     state.run.reencounterIceId = undefined;
-    const server = state.servers[state.run.attackedServerId];
-    const pos = server?.ice.indexOf(iceId) ?? -1;
-    if (pos >= 0) {
-      setRunnerPosition(state, pos);
-    }
+    // A forced encounter: the Runner stays in their position (CR 6.5.9a).
     state.run.forceEncounterIceId = iceId;
     enterStep(state, "run.approachIce");
     autoWalk(state);

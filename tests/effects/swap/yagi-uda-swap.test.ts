@@ -131,6 +131,15 @@ describe("Project Yagi-Uda swaps the encountered ice into HQ (CR 8.8.4b, 6.2.7c)
     expect(t.timingKey).toBe("run.jackOutWindow");
   });
 
+  it("the Runner passes the position, not the ice swapped into it (CR 8.5.10, 6.2.7e; decided 2026-11-29)", () => {
+    const s = encountering(runOn("hq", [["ice-wall", "new"]]), "a");
+    pick(s, "new", "a");
+    const t = pass(s);
+    expect(t.timingKey).toBe("run.jackOutWindow");
+    expect(eventsOf(t).filter((e) => e.kind === "pass_ice")).toEqual([]);
+    expect(t.run?.passedIceIds ?? []).not.toContain("new");
+  });
+
   it("the Runner then moves inward from that position to the next ice", () => {
     let s = encountering(runOn("hq", [["ice-wall", "new"]]), "a");
     pick(s, "new", "a");

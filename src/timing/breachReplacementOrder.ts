@@ -9,10 +9,11 @@ import type { GameState } from "../state/types/game.js";
 import { CR } from "./labels.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { breachAlreadyReplaced } from "../state/access/breachAlreadyReplaced.js";
+import type { Primitive } from "../effects/ir/primitive.js";
 
 export type BreachReplacementMode =
   | "security_testing"
-  | "account_siphon"
+  | "run_event"
   | "showing_off_first"
   | "security_testing_first"
   | "patron";
@@ -27,12 +28,51 @@ function securityTestingId(state: GameState): string | null {
   return null;
 }
 
-export function accountSiphonReplacesBreach(state: GameState): boolean {
+/**
+ * The "if successful" effects that give the Runner an effect they may carry
+ * out instead of breaching (CR 6.7.4c): Account Siphon, Retrieval Run,
+ * Wanton Destruction and the rest. Each decides when the breach would begin.
+ */
+const OPTIONAL_BREACH_INSTEAD_KINDS: ReadonlySet<Primitive["kind"]> = new Set([
+  "may_breach_instead_account_siphon",
+  "may_breach_instead_code_siphon",
+  "may_breach_instead_diversion_funds_ka",
+  "may_breach_instead_expert_schedule_analyzer",
+  "may_breach_instead_exploratory_romp",
+  "may_breach_instead_indexing",
+  "may_breach_instead_vamp",
+  "may_install_heap_program_instead_of_breach",
+  "breach_instead_wanton_destruction",
+]);
+
+/** The run's own "if successful" effect may replace the breach (CR 6.7.4c). */
+export function runEventReplacesBreach(state: GameState): boolean {
   const effect = state.run?.onSuccessfulRunEffect;
   return (
-    effect?.op === "do" &&
-    effect.action.kind === "may_breach_instead_account_siphon"
+    effect?.op === "do" && OPTIONAL_BREACH_INSTEAD_KINDS.has(effect.action.kind)
   );
+}
+
+/**
+ * An optional "instead of breaching" effect resolving in the success window
+ * waits: the Runner decides at the time the breach would begin, after the
+ * window's other abilities (CR 6.7.4c, 6.9.5b). Returns true when it was
+ * set aside; `run.success` comes back to it (decideBreachInsteadNow).
+ */
+export function deferBreachInsteadDecision(
+  state: GameState,
+  sourceId: string,
+  action: Primitive,
+): boolean {
+  const run = state.run;
+  if (!run || run.breachInsteadDecidingNow) return false;
+  run.breachInsteadDecisionFrom = sourceId;
+  run.breachInsteadDecisionAction = action;
+  log(
+    state,
+    `${state.cards[sourceId]?.title ?? "The run"} — the Runner decides when the breach would begin (CR ${CR.ifSuccessfulOptionalInstead.number}).`,
+  );
+  return true;
 }
 
 function showingOffReplacesBreach(state: GameState): boolean {
@@ -43,7 +83,7 @@ function showingOffReplacesBreach(state: GameState): boolean {
 
 export function hasCompetingBreachReplacement(state: GameState): boolean {
   if (!securityTestingId(state)) return false;
-  return accountSiphonReplacesBreach(state) || showingOffReplacesBreach(state);
+  return runEventReplacesBreach(state) || showingOffReplacesBreach(state);
 }
 
 function applySecurityTesting(state: GameState): void {
@@ -104,10 +144,12 @@ export function openBreachReplacementChoice(state: GameState): void {
   const run = state.run;
   const stId = securityTestingId(state);
   if (!run || !stId) return;
-  const siphon = accountSiphonReplacesBreach(state);
+  const runEvent = runEventReplacesBreach(state);
+  const runEventTitle =
+    state.cards[run.runSourceId ?? ""]?.title ?? "the run's effect";
   const showingOff = showingOffReplacesBreach(state);
   const options: Array<{ id: string; label: string; effect: Effect }> = [];
-  if (siphon) {
+  if (runEvent) {
     options.push(
       {
         id: "replacement:security-testing",
@@ -121,13 +163,13 @@ export function openBreachReplacementChoice(state: GameState): void {
         },
       },
       {
-        id: "replacement:account-siphon",
-        label: "Apply Account Siphon",
+        id: "replacement:run-event",
+        label: `Apply ${runEventTitle}`,
         effect: {
           op: "do",
           action: {
             kind: "resolve_breach_replacement",
-            mode: "account_siphon",
+            mode: "run_event",
           },
         },
       },

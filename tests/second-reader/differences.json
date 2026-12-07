@@ -195,23 +195,6 @@
   },
   {
     "batch": "cr-examples-ch6",
-    "case": "6.7.4a.ex1#a",
-    "observations": [
-      {
-        "key": "run-over::accessed",
-        "expected": [
-          "Hedge Fund"
-        ],
-        "engine": []
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.7.4a",
-    "note": "When the run has moved to a server Because I Can could not have run, its 'If successful' effect does not apply and the breach is normal. The engine skips the breach of Archives altogether. Moved from area 14: the fix is in the success step's run-event replacements and needs an engine release; area 14 closed without one.",
-    "area": "cut B"
-  },
-  {
-    "batch": "cr-examples-ch6",
     "case": "6.8.2c.ex1",
     "observations": [
       {
@@ -237,8 +220,8 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.8.2c",
-    "note": "A reaction window open when the run is ended is completed normally, so Formicary can still be rezzed and moved. The engine models Formicary as a paid ability and never offers it once the run has ended. Moved from area 14: Formicary's paid ability becomes a conditional ability in the card data (cut B).",
-    "area": "cut B"
+    "note": "A reaction window open when the run is ended is completed normally, so Formicary can still be rezzed and moved. The engine models Formicary as a paid ability and never offers it once the run has ended. Moved from area 14: Formicary's paid ability becomes a conditional ability in the card data. Cut B3 left it: the fix needs a cards release, which cut B3 does not make (area 11).",
+    "area": "area 11"
   },
   {
     "batch": "cr-examples-ch8",
@@ -867,21 +850,6 @@
     "rule": "9.6.14c",
     "note": "Same root as hyperloop-extension#1: 24/7 News Cycle uses whenScoredEffect too, so after Hostile Takeover is forfeited it finds no agenda to resolve and the Corp gains nothing.",
     "area": "area 11"
-  },
-  {
-    "batch": "rulings-sample-3",
-    "case": "mestnichestvo#1#b",
-    "observations": [
-      {
-        "key": "::runner.grip",
-        "expected": 2,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.4",
-    "note": "An encounter ended by 'End the run' has still ended, here with Mestnichestvo advanced, so Builder of Nations' condition is met. The engine marks that ability only in the pass-ice step (src/timing/graph/movementSteps.ts), so an encounter ended by a subroutine never triggers it and no meat damage is done. Knowledge Seeker, Anansi and Chief Slee's encounter-end hooks sit in the same block. Moved from area 14: encounter-end abilities are still marked only in the pass-ice step; needs an engine release.",
-    "area": "cut B"
   },
   {
     "batch": "rulings-sample-3",

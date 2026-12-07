@@ -1,6 +1,7 @@
 /** The run in progress: its phase, the current encounter, and the run's own bookkeeping. */
 
 import type { Effect } from "../../effects/ir/effect.js";
+import type { Primitive } from "../../effects/ir/primitive.js";
 import type { StartsRunSpec } from "./abilities.js";
 import type { ServerId } from "./servers.js";
 import type { CardType, ZoneId } from "./shared.js";
@@ -61,6 +62,14 @@ interface EncounterState {
    * `encounterFullyBrokenBy` (`turnAndActions/break.ts`).
    */
   fullyBrokenBySource?: string | null;
+  /**
+   * This encounter resumed after a forced encounter it caused (Konjin). A
+   * move during the forced encounter changed the run's position, not this
+   * encounter (CR 6.5.9a, 6.5.9d), so its ice need not be in that position.
+   */
+  resumedAfterForcedEncounter?: boolean;
+  /** The encounter's end was noted (`noteEncounterEnds`, CR 6.9.3e). */
+  endNoted?: boolean;
   /** Breaker ids that broke a subroutine this encounter (Crypsis). */
   breakersThatBrokeThisEncounter?: string[];
   /**
@@ -343,8 +352,6 @@ export interface RunState {
   dtwnRngKeyNamedNumber?: number;
   dtwnRngKeySourceId?: string;
   dtwnRngKeyPendingReveal?: boolean;
-  /** Council of the Crest — Code Replicator may jack out before reencounter. */
-  cotcCodeReplicatorMayJackOut?: boolean;
   /** Ice ids that gained a Thunderbolt synthetic subroutine this run. */
   thunderboltGrantedIceIds?: string[];
   /** Howler: card id to trash at run end (set when its subroutine fires). */
@@ -822,6 +829,8 @@ export interface RunState {
    * offers it.
    */
   breachInsteadDecisionFrom?: string;
+  /** The "instead of breaching" effect to resolve then (CR 6.7.4c). */
+  breachInsteadDecisionAction?: Primitive;
   /** The breach would begin now: the decision above is made (CR 6.7.4c). */
   breachInsteadDecidingNow?: boolean;
   /** Immolation Script: once this run may trash rezzed copy instead of accessing Archives ice. */
@@ -924,10 +933,15 @@ export interface RunState {
    */
   whistleblowerNamedTitle?: string;
   /**
-   * Always Have a Backup Plan: auto-bypass this ice id when encountered on
-   * the second run.
+   * Always Have a Backup Plan's second run: the Runner bypasses this ice
+   * whenever they encounter it during the run (CR 6.5.8a).
    */
   backupPlanBypassIceId?: string;
+  /**
+   * Charlatan: the Runner bypasses this ice when they encounter it after
+   * the approach they paid on, once (CR 6.5.8a).
+   */
+  bypassNextEncounterIceId?: string;
   /** Backup Plan second run: ignore additional costs to initiate. */
   backupPlanIgnoreAdditionalCosts?: boolean;
   /** Tracker: prevent the first subroutine that would resolve this run. */

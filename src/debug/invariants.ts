@@ -447,6 +447,7 @@ export function checkInvariants(state: GameState): Problem[] {
       // position.
       !run.forcedEncounterReturnPhase &&
       !run.resumeEncounterIceId &&
+      !encounter.resumedAfterForcedEncounter &&
       !CORP_NOT_INSTALLED.has(state.cards[encounter.iceId]?.zone ?? "")
     ) {
       const atPosition = iceAtRunnerPosition(state);

@@ -150,11 +150,16 @@ function current(s: GameState, defId: string, id: string): void {
   enterLingeringPlayArea(s, id, card.side);
 }
 
-/** A run in progress on `serverId`, at its success step. */
+/**
+ * A run in progress on `serverId`, at its success step, where the breach
+ * would begin: an optional "instead of breaching" decides now (CR 6.7.4c).
+ */
 function successfulRun(s: GameState, serverId: ServerId): void {
-  runOn(s, serverId);
-  s.run!.phase = "success";
-  s.run!.successful = true;
+  runOn(s, serverId, {
+    phase: "success",
+    successful: true,
+    breachInsteadDecidingNow: true,
+  });
 }
 
 /** The position in the game's random stream: a shuffle moves it. */
@@ -163,7 +168,11 @@ function shuffles(s: GameState): number {
 }
 
 /** A run in progress on `serverId`, encountering nothing. */
-function runOn(s: GameState, serverId: ServerId): void {
+function runOn(
+  s: GameState,
+  serverId: ServerId,
+  at: Partial<NonNullable<GameState["run"]>> = {},
+): void {
   s.run = {
     attackedServerId: serverId,
     phase: "approach_ice",
@@ -176,6 +185,7 @@ function runOn(s: GameState, serverId: ServerId): void {
     endedTheRun: false,
     cannotJackOut: false,
     accessingCardId: null,
+    ...at,
   };
 }
 

@@ -35,8 +35,8 @@ import {
   dropHqHandCandidates,
   eligibleForRandomAccess,
 } from "../access/candidateZones.js";
-import { pickRandomSubset } from "../rng.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
+import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { uninstallCard } from "../uninstallAndPosition/uninstall.js";
 import { activeInPlayArea } from "../continuous/active.js";
 
@@ -642,19 +642,22 @@ export function onAccessFinishedWithoutStealOrTrash(
     if (abilitiesSuppressed(state, id)) continue;
     const maw = state.cards[id];
     if (!maw?.mawFirstAccessNotArchivesNoStealOrTrashForceCorpTrashHq) continue;
-    const hq = [...state.corp.hand];
-    if (hq.length === 0) {
-      log(state, `${maw.title} — HQ is empty.`);
-      return;
-    }
-    // At random, from the seeded stream.
-    const pick = pickRandomSubset(state, hq, 1)[0]!;
-    // "Force the Corp to trash": the Corp carries it out (CR 1.14.5).
-    // Not visible to the Runner when trashed: facedown (CR 4.4.6b).
-    // MaW resolves mid-breach: if the trashed card was a candidate, the
-    // breach drops it at its next step (CR 7.4.5, candidateZones.ts).
-    trashCard(state, pick, { by: "corp" });
-    log(state, `${maw.title} — Corp trashes 1 card from HQ at random.`);
+    // A conditional ability: it becomes pending and resolves at the
+    // checkpoint after the access completes (CR 9.3.2, 10.3.1a). "Force the
+    // Corp to trash": the Corp carries it out (CR 1.14.5), facedown from HQ
+    // (CR 4.4.6b). If the trashed card was a breach candidate, the breach
+    // drops it at its next step (CR 7.4.5, candidateZones.ts).
+    noteInlineConditional(state, {
+      cardId: id,
+      abilityKey: "maw-corp-trashes-hq-at-random",
+      controller: "runner",
+      mandatory: true,
+      effect: {
+        op: "do",
+        action: { kind: "trash_hq", pick: "random", amount: 1 },
+      },
+      logLine: `${maw.title} becomes pending — first access this turn not in Archives, not stolen or trashed (Corp trashes 1 card from HQ at random).`,
+    });
     return;
   }
 }
@@ -1119,7 +1122,7 @@ export function resolveDeclaration(
       subtractRunnerCreditPool(state, cost);
       // The encounter step bypasses this ice when the Runner encounters it
       // after this approach (CR 6.5.8a).
-      state.run.backupPlanBypassIceId = iceId;
+      state.run.bypassNextEncounterIceId = iceId;
       log(state, `Charlatan — pay ${cost}¢; bypass the ice when encountered.`);
     }
     if (iceId) offerGpiOnApproach(state, iceId);

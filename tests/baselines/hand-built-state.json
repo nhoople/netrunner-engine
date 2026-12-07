@@ -446,7 +446,7 @@
     },
     "tests/printed/sweep-fixes-s3ef.test.ts": {
       "run": 1,
-      "runField": 17,
+      "runField": 15,
       "zone": 1,
       "zoneList": 31
     },
@@ -767,7 +767,7 @@
     },
     "tests/timing/choice-timing.test.ts": {
       "run": 1,
-      "runField": 16,
+      "runField": 14,
       "zone": 6,
       "zoneList": 9
     },

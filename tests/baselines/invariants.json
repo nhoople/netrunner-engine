@@ -46,15 +46,6 @@
     }
   },
   "tests/second-reader/second-reader.test.ts": {
-    "the engine agrees with a blind reading of A sample of the official rulings (every fifth card that has rulings) (read by Claude Fable 5.2) > Ruling pinhole-threading#4-b: Henry Phillips beside Ganked! pays nothing, because the run is on HQ": {
-      "POSITION_OUT_OF_RANGE": "cut B"
-    },
-    "the engine agrees with a blind reading of A sample of the official rulings (every fifth card that has rulings) (read by Claude Fable 5.2) > Ruling pinhole-threading#4: Henry Phillips in HQ's root pays out when a subroutine is broken on ice Ganked! forced, during a Pinhole Threading run on HQ": {
-      "POSITION_OUT_OF_RANGE": "cut B"
-    },
-    "the engine agrees with a blind reading of The CR's own examples, chapter 6 (Runs) (read by Claude Fable 5.2) > CR 6.2.3.ex2: Slipstream moves the Runner to the innermost ice of a central server, whatever ice is outward of it": {
-      "ENCOUNTER_ICE_MISMATCH": "cut B"
-    },
     "the engine agrees with a blind reading of The CR's own examples, chapter 7 (Accessing Cards and Breaching Servers) (read by Claude Fable 5.2) > CR 7.4.7a.ex1: after Bacterial Programming rearranges R&D the breach goes on from the top and Celebrity Gift is accessed again": {
       "NO_ZONE": "area 13"
     },
@@ -75,9 +66,6 @@
     },
     "the engine agrees with a blind reading of The jinteki multi-card scenarios (scenarios_test) (read by Claude Fable 5.2) > Scenario masterwork-overinstall-boomerang-complex-case#b: Masterwork's draw with The Class Act resolves first, then Boomerang's ability, choosing Tree Line, and the new Boomerang breaks Tree Line's subroutine": {
       "NO_ZONE": "area 13"
-    },
-    "the engine agrees with a blind reading of The jinteki run scenarios (runs_test) (read by Claude Fable 5.2) > Scenario forced-encounters-forced-encounters-redirection: Bullfrog moved during a forced encounter takes the run to its new server": {
-      "ENCOUNTER_ICE_MISMATCH": "cut B"
     }
   },
   "tests/state/hostingAndTrash/who-trashes.test.ts": {

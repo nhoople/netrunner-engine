@@ -180,6 +180,8 @@ describe("CR examples, chapter 10", () => {
       endedTheRun: false,
       cannotJackOut: false,
       accessingCardId: null,
+      // The breach would begin now (CR 6.7.4c).
+      breachInsteadDecidingNow: true,
     };
     const opened = evalEffect(
       { state: s, sourceId: "idx-1" },

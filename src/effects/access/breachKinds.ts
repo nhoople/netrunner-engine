@@ -3,6 +3,7 @@ import type { ServerId } from "../../state/types/servers.js";
  * Primitive kinds whose procedure is breach.
  * The effect switch in eval.ts dispatches here.
  */
+import { deferBreachInsteadDecision } from "../../timing/breachReplacementOrder.js";
 import { breachAlreadyReplaced } from "../../state/access/breachAlreadyReplaced.js";
 import { breachServerNow } from "../../state/access/access.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -31,6 +32,9 @@ export function applyBreachKinds(
       // may install 1 program from your heap, ignoring all costs." The
       // Runner may breach instead, and picks the program (CR 1.2.1, 9.9.1).
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
+      // Decided when the breach would begin (CR 6.7.4c).
+      if (deferBreachInsteadDecision(state, sourceId, action))
+        return { ok: true };
       if (!state.run || state.run.attackedServerId !== "archives") {
         log(
           state,
@@ -79,6 +83,9 @@ export function applyBreachKinds(
 
     case "may_breach_instead_indexing": {
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
+      // Decided when the breach would begin (CR 6.7.4c).
+      if (deferBreachInsteadDecision(state, sourceId, action))
+        return { ok: true };
       if (!state.run || state.run.attackedServerId !== "rd") {
         log(state, `Indexing — not a successful R&D run.`);
         return { ok: true };
@@ -164,14 +171,8 @@ export function applyBreachKinds(
       }
       // The Runner decides whether to breach at the time the breach would
       // begin, after the success window's other abilities (CR 6.7.4c).
-      if (!state.run.breachInsteadDecidingNow) {
-        state.run.breachInsteadDecisionFrom = sourceId;
-        log(
-          state,
-          `Account Siphon — the Runner decides when the breach would begin (CR ${CR.ifSuccessfulOptionalInstead.number}).`,
-        );
+      if (deferBreachInsteadDecision(state, sourceId, action))
         return { ok: true };
-      }
       const maxLose = Math.min(5, state.corp.credits);
       const options: Array<{ id: string; label: string; effect: Effect }> = [
         {
@@ -235,6 +236,9 @@ export function applyBreachKinds(
     }
     case "may_breach_instead_exploratory_romp": {
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
+      // Decided when the breach would begin (CR 6.7.4c).
+      if (deferBreachInsteadDecision(state, sourceId, action))
+        return { ok: true };
       const server = state.run?.attackedServerId
         ? state.servers[state.run.attackedServerId]
         : undefined;
@@ -281,6 +285,9 @@ export function applyBreachKinds(
 
     case "may_breach_instead_vamp": {
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
+      // Decided when the breach would begin (CR 6.7.4c).
+      if (deferBreachInsteadDecision(state, sourceId, action))
+        return { ok: true };
       if (!state.run || state.run.attackedServerId !== "hq") {
         log(state, `Vamp — not a successful HQ run.`);
         return { ok: true };
@@ -357,6 +364,9 @@ export function applyBreachKinds(
 
     case "may_breach_instead_expert_schedule_analyzer": {
       if (breachAlreadyReplaced(state, sourceId)) return { ok: true };
+      // Decided when the breach would begin (CR 6.7.4c).
+      if (deferBreachInsteadDecision(state, sourceId, action))
+        return { ok: true };
       if (!state.run || state.run.attackedServerId !== "hq") {
         log(state, `${source.title} — no successful HQ run to replace.`);
         return { ok: true };

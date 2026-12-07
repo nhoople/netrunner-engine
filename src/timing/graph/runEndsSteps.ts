@@ -6,7 +6,6 @@ import {
   pawStepKeysForRunEnds,
   reactionStepKeysForRunEnds,
   noteChumEncounterEndedByRunEnd,
-  noteEncounterEndIfBrokeEarly,
   resolveDeferredPersistentAmaze,
   clearEncounterOutsidePlayMark,
   clearTldrSubroutineCopies,
@@ -20,7 +19,6 @@ import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { currentMark } from "../../state/keywordsAndCredits/keywords.js";
 import { evalEffect } from "../../effects/eval.js";
-import { drawCards } from "../../effects/searchAndDeck/draw.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import {
   cancelPendingIfSourceInactive,
@@ -33,6 +31,7 @@ import {
   createPendingAbilityInstance,
 } from "../../state/triggers/pendingAbilities.js";
 import { CR } from "../labels.js";
+import { noteEncounterEnds } from "../../state/run/encounterEnd.js";
 import { firstDecl } from "../../state/continuous/continuousSubs.js";
 import { activeCreditLockEvent } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -85,7 +84,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         // resolves in the Run Ends Phase, while run effects such as The
         // Noble Path's still apply (CR 6.1.4, 6.8.5.ex1, 9.6.13c).
         noteChumEncounterEndedByRunEnd(s);
-        noteEncounterEndIfBrokeEarly(s, "the run ended");
+        // An encounter in progress ends with the run (CR 6.1.4).
+        noteEncounterEnds(s);
         // CR 6.8.2 / appendix 11.4_6_a — drain open windows by class:
         // a) PAWs close (no further paid abilities / rez);
         // b) phase-begin reaction windows close;
@@ -273,6 +273,43 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             checkpointAfterInstruction(s, "run.ends");
             if (s.pendingChoice) return;
           }
+          // Obelus: "the first time each turn a successful run on HQ or R&D
+          // ends" is that run's end, with or without an access (CR 9.3.2b),
+          // and the draw goes through the draw procedure (CR 8.4.2).
+          if (
+            (runState.attackedServerId === "hq" ||
+              runState.attackedServerId === "rd") &&
+            runState.successful &&
+            !s.turn.esObelusRunEndUsed
+          ) {
+            s.turn.esObelusRunEndUsed = true;
+            for (const rid of s.runner.installed) {
+              const card = s.cards[rid];
+              if (!card?.drawPerAccessOnFirstSuccessfulHqOrRdRunEndEachTurn)
+                continue;
+              if (abilitiesSuppressed(s, rid)) continue;
+              // "Each time you accessed a card during that run": every access,
+              // a breach an ability made during the run included (CR 7.3.6).
+              // A conditional ability: it becomes pending and resolves at
+              // the next checkpoint, like the run's other run-end abilities
+              // (CR 9.3.2, 10.3.1a).
+              const n = runState.accessCount ?? 0;
+              if (n > 0) {
+                noteInlineConditional(s, {
+                  cardId: rid,
+                  abilityKey: "obelus-draw-on-successful-hq-rd-run-end",
+                  controller: "runner",
+                  mandatory: true,
+                  effect: {
+                    op: "do",
+                    action: { kind: "draw", side: "runner", amount: n },
+                  },
+                  logLine: `${card.title} becomes pending — successful run on ${runState.attackedServerId} ended (draw ${n}).`,
+                });
+              }
+              break;
+            }
+          }
           // Boomerang-class: delayed conditional — may shuffle title from heap
           // into stack when the run ends successfully (CR 9.10 lingering).
           if (
@@ -306,9 +343,13 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
                 independentOfSource: true,
               });
             }
-            if ((s.turn.inlineConditionalPending ?? []).length > 0) {
-              checkpointAfterInstruction(s, "run.ends");
-            }
+          }
+          // Obelus and a heap shuffle, met as the run ends, are pending
+          // together, and the Runner orders them (CR 9.2.8a, 9.2.8d).
+          // Window of Opportunity's rez still resolves at its own
+          // checkpoint before them.
+          if ((s.turn.inlineConditionalPending ?? []).length > 0) {
+            checkpointAfterInstruction(s, "run.ends");
             if (s.pendingChoice) return;
           }
           if (runState.successful === true) {
@@ -372,30 +413,6 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           }
         }
         const sid = runState.attackedServerId;
-        // Obelus: "the first time each turn a successful run on HQ or R&D
-        // ends" is that run's end, with or without an access (CR 9.3.2b),
-        // and the draw goes through the draw procedure (CR 8.4.2).
-        if (
-          (sid === "hq" || sid === "rd") &&
-          runState.successful &&
-          !s.turn.esObelusRunEndUsed
-        ) {
-          s.turn.esObelusRunEndUsed = true;
-          for (const rid of s.runner.installed) {
-            const card = s.cards[rid];
-            if (!card?.drawPerAccessOnFirstSuccessfulHqOrRdRunEndEachTurn)
-              continue;
-            if (abilitiesSuppressed(s, rid)) continue;
-            // "Each time you accessed a card during that run": every access,
-            // a breach an ability made during the run included (CR 7.3.6).
-            const n = runState.accessCount ?? 0;
-            if (n > 0) {
-              const drew = drawCards(s, "runner", n);
-              log(s, `Obelus — draw ${drew} (${n} access(es) on ${sid}).`);
-            }
-            break;
-          }
-        }
         // Amelia Earhart: HQ/R&D run end, if accessed ≥ min, place power.
         if (sid === "hq" || sid === "rd") {
           // "If you accessed 3 or more cards during that run": every access

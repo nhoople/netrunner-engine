@@ -13,8 +13,8 @@ Card counts are from cards `v1.148.7` (2016 cards).
 | Kinds in `KNOWN_PRIMITIVE_KINDS` | 1423 |
 | Kinds used by card JSON | 869 |
 | Kinds used by exactly one card | 718 |
-| Kinds built by the engine | 661 |
-| Kinds built by both cards and the engine | 120 |
+| Kinds built by the engine | 660 |
+| Kinds built by both cards and the engine | 119 |
 | Engine-only kinds (no card uses them; the engine builds them) | 541 |
 | Kinds neither a card nor the engine builds | 13 |
 | Verb groups | 75 |
@@ -192,7 +192,7 @@ Card counts are from cards `v1.148.7` (2016 cards).
 
 ## `breach`
 
-24 kinds: 18 used by cards, 7 built by the engine.
+24 kinds: 18 used by cards, 6 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -211,7 +211,7 @@ Card counts are from cards `v1.148.7` (2016 cards).
 | `breach_server_during_encounter` | `server: "hq" \| "rd" \| "archives"`, `cannotAccessRoot?: boolean` | 0 | engine |
 | `breach_server_standalone` | `server: "rd" \| "hq" \| "archives" \| string`, `cannotAccessRoot?: boolean` | 2 | card |
 | `breach_server_when_run_ends` | `server: "hq" \| "rd" \| "archives"` | 1 | card |
-| `may_breach_instead_account_siphon` | — | 1 | card, engine |
+| `may_breach_instead_account_siphon` | — | 1 | card |
 | `may_breach_instead_analog_dreamers` | — | 0 | engine |
 | `may_breach_instead_code_siphon` | — | 1 | card |
 | `may_breach_instead_diversion_funds_ka` | — | 1 | card |
@@ -1200,7 +1200,7 @@ Card counts are from cards `v1.148.7` (2016 cards).
 | `resolve_back_channels` | `cardId: string` | 0 | engine |
 | `resolve_biased_reporting` | `cardType: "resource" \| "hardware" \| "program"` | 0 | engine |
 | `resolve_bioroid_subroutine` | — | 1 | card |
-| `resolve_breach_replacement` | `mode: "security_testing" \| "account_siphon" \| "showing_off_first" \| "patron" \| "security_testing_first"` | 0 | engine |
+| `resolve_breach_replacement` | `mode: "security_testing" \| "run_event" \| "showing_off_first" \| "patron" \| "security_testing_first"` | 0 | engine |
 | `resolve_burner` | `reveal: number`, `move: number` | 1 | card |
 | `resolve_contaminate` | `cardId: string` | 0 | engine |
 | `resolve_deep_dive` | `setAside?: number`, `initialAccess?: number` | 1 | card |

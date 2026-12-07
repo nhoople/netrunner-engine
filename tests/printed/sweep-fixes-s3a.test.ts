@@ -450,6 +450,8 @@ describe("Retrieval Run", () => {
       endedTheRun: false,
       cannotJackOut: false,
       accessingCardId: null,
+      // The breach would begin now (CR 6.7.4c).
+      breachInsteadDecidingNow: true,
     } as unknown as GameState["run"];
     coversKind("may_install_heap_program_instead_of_breach");
     const before = snapshot(s);
