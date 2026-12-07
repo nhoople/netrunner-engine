@@ -190,6 +190,40 @@ describe("remaining static declarations", () => {
     expect(copied.state.runner.credits).toBe(before - second.installCost);
   });
 
+  it("offers Bazaar's copy of an icebreaker mod once per icebreaker it can go on (CR 8.5.16b)", () => {
+    const s = createInitialState();
+    s.runner.credits = 20;
+    for (const [defId, id, zone] of [
+      ["bazaar", "bazaar-1", "runner:installed"],
+      ["corroder", "cor-1", "runner:installed"],
+      ["gordian-blade", "gor-1", "runner:installed"],
+      ["dedicated-processor", "dp-1", "runner:grip"],
+      ["dedicated-processor", "dp-2", "runner:grip"],
+    ] as const) {
+      s.cards[id] = instantiateCard(defId, id, zone);
+    }
+    setZone(s, "runner:installed", ["bazaar-1", "cor-1", "gor-1"]);
+    setZone(s, "runner:grip", ["dp-1", "dp-2"]);
+    const installed = installRunner(s, "dp-1", {
+      kind: "host_card",
+      hostId: "cor-1",
+    });
+    if (!installed.ok) throw new Error(installed.error);
+    const ids = installed.state.pendingChoice?.options.map((o) => o.id);
+    expect(ids).toEqual([
+      "decl:bazaar:dp-2:cor-1",
+      "decl:bazaar:dp-2:gor-1",
+      "decl:decline",
+    ]);
+    const copied = applyAction(installed.state, {
+      type: "choose_option",
+      optionId: "decl:bazaar:dp-2:gor-1",
+    });
+    if (!copied.ok) throw new Error(copied.error);
+    expect(copied.state.cards["dp-2"]!.hostId).toBe("gor-1");
+    expect(copied.state.cards["dp-2"]!.zone).toBe("runner:installed");
+  });
+
   it("resolves a Caïssa click ability without spending a click when Deep Red is installed", () => {
     const s = createInitialState();
     const deep = instantiateCard("deep-red", "deep-1", "runner:installed");

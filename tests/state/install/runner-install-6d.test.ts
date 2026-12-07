@@ -254,6 +254,37 @@ describe("Bazaar and a host an ability names (6d)", () => {
     }
   });
 
+  it("Bazaar's copy of an icebreaker mod is one option per icebreaker, and the Corp and a spectator see the same question as with no copy (CR 8.5.16b, 10.2.2a)", () => {
+    function mod(other: string): GameState {
+      let s = runnerTurn(fresh(), 10);
+      installRunner(s, "bazaar", "bz-1");
+      installRunner(s, "corroder", "co-1");
+      installRunner(s, "gordian-blade", "gb-1");
+      emptyGrip(s);
+      toHand(s, "runner", "dedicated-processor", "dp-1");
+      toHand(s, "runner", other, "g-2");
+      s = must(s, {
+        type: "basic_install",
+        cardId: "dp-1",
+        destination: { kind: "host_card", hostId: "co-1" },
+      });
+      return s;
+    }
+    const withCopy = mod("dedicated-processor");
+    const without = mod("sure-gamble");
+    expect(optionIds(withCopy)).toEqual([
+      "decl:bazaar:g-2:co-1",
+      "decl:bazaar:g-2:gb-1",
+      "decl:decline",
+    ]);
+    expect(optionIds(without)).toEqual(["decl:decline"]);
+    for (const viewer of ["corp", "spectator"] as const) {
+      expect(engineIdView(without, viewer).pendingChoice, viewer).toEqual(
+        engineIdView(withCopy, viewer).pendingChoice,
+      );
+    }
+  });
+
   it("Bazaar offers only a copy the install procedure allows: one the Runner can pay for (CR 1.16.4b, 8.5.14)", () => {
     let s = runnerTurn(fresh(), 1);
     installRunner(s, "bazaar", "bz-1");

@@ -7210,6 +7210,10 @@
       ],
       "readers": [
         {
+          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/installRunner.ts#planInstall",
           "kinds": []
         },

@@ -477,8 +477,18 @@ export function applyAction(state: GameState, action: Action): StepResult {
   if (!result.state.done) autoWalk(result.state);
   // A host left play and its hosted cards are still there: a checkpoint
   // occurs before a player receives priority (CR 10.3.3), and it trashes
-  // them (CR 1.13.13, 10.3.1g).
-  if (!result.state.done && hostedCardsAwaitCheckpoint(result.state)) {
+  // them (CR 1.13.13, 10.3.1g). Not while a choice, trace, psi game or
+  // trash-prevent window is still open inside the resolving instruction:
+  // the checkpoint after it finishes does that (CR 10.3.5).
+  const st = result.state;
+  if (
+    !st.done &&
+    !st.pendingChoice &&
+    !st.trace &&
+    !st.psi &&
+    !st.pendingTrashPrevent &&
+    hostedCardsAwaitCheckpoint(st)
+  ) {
     checkpointAfterInstruction(result.state, "priority");
     autoWalk(result.state);
   }

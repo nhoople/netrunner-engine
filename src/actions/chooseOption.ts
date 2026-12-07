@@ -169,8 +169,12 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       return installed;
     }
     if (optionId.startsWith("decl:bazaar:")) {
-      const cardId = optionId.slice("decl:bazaar:".length);
-      return installRunner(state, cardId, { kind: "installed" });
+      const [cardId, hostId] = optionId.slice("decl:bazaar:".length).split(":");
+      return installRunner(
+        state,
+        cardId!,
+        hostId ? { kind: "host_card", hostId } : { kind: "installed" },
+      );
     }
     if (optionId.startsWith("decl:deep:")) {
       const installedId = optionId.split(":")[3];
