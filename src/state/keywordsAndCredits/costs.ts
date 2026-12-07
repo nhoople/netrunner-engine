@@ -215,6 +215,17 @@ export function approachedIceMissesStipulation(
   return !(ice?.rezzed && (ice.subtypes ?? []).includes("bioroid"));
 }
 
+/**
+ * An ability whose cost is X credits, X chosen by its payer (Recon Drone),
+ * read from its kind until cut B writes the cost into the card data.
+ */
+export function abilityCostsXCredits(ability: PaidAbility): boolean {
+  return (
+    ability.effect.op === "do" &&
+    ability.effect.action.kind === "prevent_x_damage"
+  );
+}
+
 export function abilityCost(
   ability: PaidAbility,
   state?: GameState,
@@ -259,6 +270,12 @@ export function abilityCost(
     ability.effect.action.kind === "return_two_hosted_may_access"
   ) {
     base.addHostedCardsToHq = 2;
+  }
+  // Recon Drone: "X[credit], [trash]". X is chosen with the action and paid
+  // with the trash (CR 1.16.1, 9.1.6a). Its card data names only the trash;
+  // cut B moves X to the data.
+  if (abilityCostsXCredits(ability)) {
+    base.credits = (base.credits ?? 0) + (state?.costX ?? 0);
   }
   const discount =
     source?.paidAbilityCreditDiscountIfOwnInstalledTrashedThisTurn ?? 0;

@@ -1,4 +1,5 @@
 import type { Action } from "../state/types/actions.js";
+import { flatlineAtDiscardStep } from "../state/damageAndPrevention/damage.js";
 import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import { maybeFireFirstEmptyGripTriggers } from "../state/damageAndPrevention/damage.js";
@@ -96,6 +97,9 @@ export function enterStep(state: GameState, key: string): void {
   // outside that phase, on the discard step, before the Runner discards.
   if (previousKey === "runner.actionPhaseEnd" && key === "runner.discard") {
     checkpointAfterRunnerActionPhase(state);
+    // CR 1.7.2b: a maximum hand size below 0 flatlines the Runner at the
+    // beginning of their discard step, not when core damage lowers it.
+    flatlineAtDiscardStep(state);
   }
   // CR 10.3.6 / 5.6.3e: the discard phase and the Corp's turn finish together.
   // The phase checkpoint is outside the discard phase, before the checkpoint

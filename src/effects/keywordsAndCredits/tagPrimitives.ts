@@ -8,7 +8,6 @@ import { onTagsRemoved } from "../../state/cardFlags/cardDeclarations.js";
 import {
   hasPayableTagInterrupt,
   openPendingTags,
-  preventPendingTags,
 } from "../../state/keywordsAndCredits/tags.js";
 import {
   fireOnFirstAvoidOrRemoveTagThisTurn,
@@ -25,6 +24,7 @@ import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import { fireOnFirstTagThisTurn } from "../../state/triggers/miscConditionalHooks.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { preventInstruction } from "../../state/damageAndPrevention/prevent.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -201,10 +201,7 @@ export function applyTagPrimitive(
       return { ok: true };
     }
     case "prevent_pending_tags": {
-      const before = state.pendingTags?.remaining ?? 0;
-      preventPendingTags(state, action.amount);
-      const after = state.pendingTags?.remaining ?? 0;
-      if (before > after) {
+      if (preventInstruction(state, "tags", sourceId, action.amount)) {
         const r = fireOnFirstAvoidOrRemoveTagThisTurn(state);
         if (!r.ok) return r;
       }

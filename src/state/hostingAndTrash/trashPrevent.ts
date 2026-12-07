@@ -3,6 +3,7 @@
 import { log } from "../setupAndEnd/createGame.js";
 import { recordEvent } from "../events.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
+import type { Effect } from "../../effects/ir/effect.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
 import {
@@ -33,25 +34,48 @@ export function trashInterruptRelevantToActor(
  */
 export function trashInterruptRelevant(
   state: GameState,
-  ability: {
-    onlyCorpTrashes?: boolean;
-    requirePendingTrashCardTypes?: readonly string[];
-  },
+  ability: TrashInterruptAbility,
   pending: { cardId: string; by?: "corp" | "runner" | null },
+  sourceId: string,
 ): boolean {
   if (!trashInterruptRelevantToActor(ability, pending.by)) return false;
-  return trashInterruptRelevantToCard(state, ability, pending.cardId);
+  return trashInterruptRelevantToCard(state, ability, pending.cardId, sourceId);
 }
 
-/** The card-type half of {@link trashInterruptRelevant}. */
+type TrashInterruptAbility = {
+  onlyCorpTrashes?: boolean;
+  requirePendingTrashCardTypes?: readonly string[];
+  effect?: Effect;
+};
+
+/**
+ * Fall Guy: "Prevent a player from trashing another installed resource"
+ * (CR 1.2.1, 9.9.3a), read from its kind until paired cut B writes the
+ * card type filter and an "another" field into its card data.
+ */
+function preventsAnotherResourceOnly(ability: TrashInterruptAbility): boolean {
+  return (
+    ability.effect?.op === "do" &&
+    ability.effect.action.kind === "prevent_trash_resource"
+  );
+}
+
+/**
+ * The card half of {@link trashInterruptRelevant}: the card types it
+ * prevents, and "another" card than the interrupt's own (`sourceId`).
+ */
 export function trashInterruptRelevantToCard(
   state: GameState,
-  ability: { requirePendingTrashCardTypes?: readonly string[] },
+  ability: TrashInterruptAbility,
   cardId: string,
+  sourceId: string,
 ): boolean {
+  const type = state.cards[cardId]?.type;
+  if (preventsAnotherResourceOnly(ability)) {
+    return cardId !== sourceId && type === "resource";
+  }
   const types = ability.requirePendingTrashCardTypes;
   if (!types) return true;
-  const type = state.cards[cardId]?.type;
   return type !== undefined && types.includes(type);
 }
 
@@ -73,7 +97,7 @@ function hasPayableTrashInterrupt(
     if (!card) continue;
     for (const ab of card.paidAbilities ?? []) {
       if (!ab.windows.includes("trash_interrupt")) continue;
-      if (!trashInterruptRelevant(state, ab, { cardId, by })) continue;
+      if (!trashInterruptRelevant(state, ab, { cardId, by }, id)) continue;
       const cost = ab.cost
         ? { ...ab.cost }
         : { clicks: ab.clickCost, credits: ab.creditCost };

@@ -601,10 +601,12 @@ describe("CR examples, chapter 10", () => {
       },
     );
     expect(struck.ok).toBe(true);
-    expect(s.log.some((line) => line.includes("Meat damage increased"))).toBe(
-      true,
-    );
+    // On the Corp's turn the Corp has priority first and cannot pass with
+    // The Cleaners pending, so it resolves as the window opens
+    // (CR 9.2.9c, 9.2.9f).
+    expect(s.activeSide).toBe("corp");
     expect(s.pendingDamage).toMatchObject({ type: "meat", remaining: 3 });
+    expect(s.pendingDamage?.corpIncrease).toBeUndefined();
   });
 
   it("flatlines to BOOM! before I've Had Worse can draw (CR 10.4.3.ex1)", () => {

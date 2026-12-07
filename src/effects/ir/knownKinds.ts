@@ -815,7 +815,6 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "look_nihongai_swap_continue",
   "give_tags_if_runner_has_installed_subtype",
   "prevent_x_damage",
-  "prevent_x_damage_resolve",
   "gain_credits_per_corp_credits",
   "prevent_tracker_run_chosen_first_sub",
   "schedule_additional_runner_turn",

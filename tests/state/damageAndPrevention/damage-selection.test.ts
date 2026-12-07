@@ -14,6 +14,7 @@ import {
   seedRng,
   setRng,
 } from "../../../src/index.js";
+import { eventsOf } from "../../helpers/events.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -54,9 +55,13 @@ describe("CR G1 — random simultaneous damage trash (10.4.2a / 10.4.3)", () => 
     // partial shuffle — not ["c","d"] from the back-of-hand heuristic.
     expect(s.runner.discardPile.sort()).not.toEqual(["c", "d"]);
     expect(calls).toBeGreaterThan(0);
-    expect(
-      s.log.some((l) => l.includes(CR.multipleDamageSimultaneous.number)),
-    ).toBe(true);
+    // One damage, one set of cards trashed together (CR 10.4.3).
+    const suffered = eventsOf(s).filter((e) => e.kind === "suffer_damage");
+    expect(suffered).toHaveLength(1);
+    expect(suffered[0]).toMatchObject({ damage: "net", amount: 2 });
+    expect([...(suffered[0] as { trashed: string[] }).trashed].sort()).toEqual(
+      [...s.runner.discardPile].sort(),
+    );
   });
 
   it("multi-point damage selects the set before trashing (simultaneous)", () => {

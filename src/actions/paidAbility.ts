@@ -16,11 +16,8 @@ import {
   runnerCannotUseProgram,
 } from "../state/continuous/abilities.js";
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
-import {
-  allButNDamageRelevant,
-  firstNetDamageWouldAllows,
-  firstTagsOrNetDamageThisTurnAllows,
-} from "../state/damageAndPrevention/damage.js";
+import { firstTagsOrNetDamageThisTurnAllows } from "../state/damageAndPrevention/damage.js";
+import { damageInterruptRefusal } from "../state/damageAndPrevention/prevent.js";
 import { directHostedTakeFromEmpty } from "../state/keywordsAndCredits/hostedCredits.js";
 import {
   currentWindow,
@@ -39,6 +36,7 @@ import {
   encounterBeginsConditional,
   approachedIceMissesStipulation,
   canPayCost,
+  abilityCostsXCredits,
   costBeginsWithClick,
   paidAbilityOpenIn,
   payCost,
@@ -394,6 +392,21 @@ export function paidAbilityCostAndPayer(
 }
 
 /**
+ * Who pays a paid ability whose cost is X credits (Recon Drone), or null
+ * for any other ability (CR 1.16.1).
+ */
+export function paidAbilityXCostPayer(
+  state: GameState,
+  cardId: string,
+  abilityId: string,
+): "corp" | "runner" | null {
+  const card = state.cards[cardId];
+  const ability = paidAbilityOn(state, cardId, abilityId);
+  if (!card || !ability || !abilityCostsXCredits(ability)) return null;
+  return paidAbilityPayer(state, card, ability);
+}
+
+/**
  * The Runner used a paid ability of an installed program during a run, so
  * they used that program (CR 9.1.6; Cold Read).
  */
@@ -472,56 +485,20 @@ export function usePaidAbility(
       CR.paidAbility,
     ]);
   }
-  if (
-    state.pendingDamage &&
-    ability.windows.includes("damage_interrupt") &&
-    !allButNDamageRelevant(state, ability)
-  ) {
-    return fail(
-      "Prevent all but 1 is relevant only when net damage is 2 or more.",
-      [CR.preventAllButOne],
-    );
-  }
-
   // Damage / tag interrupt PAWs — open while pending awaits prevent/accept,
-  // independent of graph timingKey (CR 9.9.3a / 9.9.5 / 9.1.2a).
+  // independent of graph timingKey (CR 9.9.3a / 9.9.5 / 9.1.2a). Whether a
+  // damage interrupt is relevant is the one check in prevent.ts.
+  const damageRefusal =
+    state.pendingDamage && ability.windows.includes("damage_interrupt")
+      ? damageInterruptRefusal(state, state.pendingDamage, cardId, ability)
+      : null;
+  if (damageRefusal && !ability.windows.some((w) => w !== "damage_interrupt")) {
+    return fail(damageRefusal.reason, damageRefusal.cites);
+  }
   const damageInterruptOpen =
     Boolean(state.pendingDamage) &&
     ability.windows.includes("damage_interrupt") &&
-    (!ability.requireDuringRun || Boolean(state.run)) &&
-    (!ability.requirePendingDamageTypes ||
-      ability.requirePendingDamageTypes.includes(state.pendingDamage!.type)) &&
-    firstNetDamageWouldAllows(
-      state,
-      cardId,
-      ability.onlyFirstNetDamageWouldThisRun,
-    ) &&
-    firstTagsOrNetDamageThisTurnAllows(
-      state,
-      ability.onlyFirstTagsOrNetDamageThisTurn,
-    );
-  // Corp damage interrupts (Prāna) are once per pending instance (CR 9.12.2b).
-  // Runner AirbladeX-class may fire multiple times by paying again.
-  const corpDamageInterruptOnce = damageInterruptOpen && card.side === "corp";
-  if (
-    corpDamageInterruptOnce &&
-    state.pendingDamage?.interruptUsedSourceIds?.includes(cardId)
-  ) {
-    return fail("Interrupt already used for this damage instance.", [
-      CR.paidAbility,
-      CR.preventDamage,
-    ]);
-  }
-  if (
-    damageInterruptOpen &&
-    ability.oncePerPendingDamageInstance &&
-    state.pendingDamage?.interruptUsedSourceIds?.includes(cardId)
-  ) {
-    return fail("Interrupt already used for this damage instance.", [
-      CR.paidAbility,
-      CR.preventDamage,
-    ]);
-  }
+    !damageRefusal;
   const tagInterruptOpen =
     Boolean(state.pendingTags) &&
     ability.windows.includes("tag_interrupt") &&
@@ -536,7 +513,7 @@ export function usePaidAbility(
   const trashInterruptOpen =
     Boolean(state.pendingTrashPrevent) &&
     ability.windows.includes("trash_interrupt") &&
-    trashInterruptRelevant(state, ability, state.pendingTrashPrevent!);
+    trashInterruptRelevant(state, ability, state.pendingTrashPrevent!, cardId);
   const traceInterruptOpen =
     Boolean(state.trace) &&
     ability.windows.includes("trace_interrupt") &&

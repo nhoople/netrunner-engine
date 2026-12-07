@@ -53,7 +53,10 @@ import {
 } from "../state/keywordsAndCredits/costs.js";
 import { forfeitSpecificAgenda } from "./rez.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { resolveSkorpiosTrash } from "../state/hostingAndTrash/trash.js";
+import {
+  resolveMarilynTrash,
+  resolveSkorpiosTrash,
+} from "../state/hostingAndTrash/trash.js";
 import {
   armNestedBreachIfPending,
   beginBreachAccess,
@@ -511,7 +514,9 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     state.run.delayedRunEndChoice = optionId;
   } else if (
     optionId.startsWith("skorpios-rfg:") ||
-    optionId.startsWith("skorpios-heap:")
+    optionId === "skorpios-heap" ||
+    optionId.startsWith("marilyn-rd:") ||
+    optionId.startsWith("marilyn-archives:")
   ) {
     // Destination is applied after the choice is logged.
   } else if (optionId.startsWith("resolve-next:")) {
@@ -649,10 +654,16 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   }
   if (
     state.turn.pendingSkorpiosTrash &&
-    (optionId.startsWith("skorpios-rfg:") ||
-      optionId.startsWith("skorpios-heap:"))
+    (optionId.startsWith("skorpios-rfg:") || optionId === "skorpios-heap")
   ) {
     resolveSkorpiosTrash(state, optionId);
+  }
+  if (
+    state.turn.pendingMarilynTrash &&
+    (optionId.startsWith("marilyn-rd:") ||
+      optionId.startsWith("marilyn-archives:"))
+  ) {
+    resolveMarilynTrash(state, optionId);
   }
   if (state.run?.delayedRunEndChoice && state.timingKey === "run.ends") {
     const choice = state.run.delayedRunEndChoice;

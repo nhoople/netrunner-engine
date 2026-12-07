@@ -724,6 +724,19 @@ export interface TurnBookkeeping {
    * as each becomes imminent (No One Home).
    */
   tagsOrNetDamageWouldThisTurn?: number;
+  /**
+   * Times this turn damage of each type became imminent ("would" be
+   * suffered), counted as each becomes imminent, whether or not it is then
+   * prevented (CR 9.9.5a). Core damage counts its "brain" alias too
+   * (CR 10.4.2c). Net Shield and Muresh Bodysuit look for the first.
+   */
+  damageWouldThisTurn?: { net?: number; meat?: number; core?: number };
+  /**
+   * The grip cards the last damage to resolve trashed ("if you trash a card
+   * this way", Diviner; CR 1.2.1). Cleared when the next damage becomes
+   * imminent.
+   */
+  damageTrashedCardIds?: string[];
   /** The Runner suffered meat damage this turn (Officer Frank). */
   meatDamageSufferedThisTurn?: boolean;
   /** Total damage (net/meat/core) suffered by Runner this turn (Vanadis). */
@@ -1091,11 +1104,36 @@ export interface TurnBookkeeping {
   counterSpendSourceIds?: string[];
   /** Skorpios has removed a trashed Runner card from the game this turn. */
   skorpiosRfgUsedThisTurn?: boolean;
-  /** A trashed Runner card is waiting on Skorpios's remove-from-the-game choice. */
-  pendingSkorpiosTrash?: {
+  /**
+   * Marilyn Campaign would be trashed: it waits set aside while the Corp
+   * chooses to shuffle it into R&D or let it reach Archives (CR 9.6.9c). The
+   * trash's origin is kept for the trash triggers that follow either way.
+   */
+  pendingMarilynTrash?: {
     cardId: string;
-    fromZone: string;
-    wasInstalled: boolean;
+    trashedBy: "corp" | "runner" | null;
+    zoneBefore: string;
+    wasRezzed: boolean;
+    printedRez: number | null;
+    simultaneousSet: boolean;
+    faceup: boolean;
+  };
+  /**
+   * Skorpios set aside the Runner cards being trashed together, which wait on
+   * its remove-1-from-the-game choice (CR 9.1.8b, 10.4.3). `open` once the
+   * choice is offered; until then more cards of the same set join. The
+   * damage's type and lethality are kept for the cards' heap triggers.
+   */
+  pendingSkorpiosTrash?: {
+    cards: {
+      cardId: string;
+      fromZone: string;
+      wasInstalled: boolean;
+      by: "corp" | "runner" | null;
+    }[];
+    open: boolean;
+    damageType?: string;
+    lethal?: boolean;
   };
   /** Nesting depth for simultaneous grip/stack trash batches. */
   gripOrStackTrashBatchDepth: number;

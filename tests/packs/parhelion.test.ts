@@ -1348,7 +1348,7 @@ describe("parhelion", () => {
 
         s = must(s, { type: "choose_option", optionId: "pay" });
         expect(s.corp.credits).toBe(3);
-        expect(s.pendingDamage).toEqual({
+        expect(s.pendingDamage).toMatchObject({
           type: "core",
           remaining: 1,
           sourceId: "hendrik-1",

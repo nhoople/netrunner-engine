@@ -21,7 +21,7 @@ import type { IcePlacement } from "../uninstallAndPosition/rearrange.js";
 import type { UninstallDestination } from "../uninstallAndPosition/uninstall.js";
 import type { RunPhase } from "./run.js";
 import type { ServerId } from "./servers.js";
-import type { Side, ZoneId } from "./shared.js";
+import type { DamageType, Side, ZoneId } from "./shared.js";
 
 /** A card moved from one zone to another, or within one (`moveCard`, CR 4.1.2). */
 interface MoveCardEvent {
@@ -277,7 +277,66 @@ interface StealAgendaEvent {
   card: string;
 }
 
+/**
+ * The Runner suffered damage (`resolveDamage` in
+ * `state/damageAndPrevention/damage.ts`, CR 10.4.1): the amount that
+ * resolved after prevention, and the grip cards it trashed together
+ * (CR 10.4.3). Damage prevented to 0 does not occur and is no event
+ * (CR 9.9.7d).
+ */
+interface SufferDamageEvent {
+  kind: "suffer_damage";
+  damage: DamageType;
+  amount: number;
+  /** The card responsible for it (CR 10.4.1). */
+  source: string;
+  /** The grip cards it trashed, chosen as one set (CR 10.4.3). */
+  trashed: string[];
+}
+
+/**
+ * Damage that would be suffered was prevented (`preventDamage` in
+ * `state/damageAndPrevention/prevent.ts`, CR 9.9.5, 9.9.7b): `amount`
+ * points of it, or all of it.
+ */
+interface PreventDamageEvent {
+  kind: "prevent_damage";
+  damage: DamageType;
+  amount: number;
+  /** "Prevent all" removed the damage from the expected effects (CR 9.9.7b). */
+  all: boolean;
+  /** The card whose ability prevented it, or null. */
+  by: string | null;
+}
+
+/**
+ * Another imminent instruction was prevented (`preventInstruction` in
+ * `state/damageAndPrevention/prevent.ts`, CR 9.9.5): tags, an installed
+ * card's trash, an expose, a subroutine being broken, the run ending, or a
+ * "when encountered" ability.
+ */
+interface PreventInstructionEvent {
+  kind: "prevent_instruction";
+  instruction: PreventedInstruction;
+  /** For tags, how many were prevented; otherwise 1. */
+  amount: number;
+  /** The card whose ability prevented it, or null. */
+  by: string | null;
+}
+
+/** What `preventInstruction` prevents (CR 9.9.5). */
+export type PreventedInstruction =
+  | "tags"
+  | "trash"
+  | "expose"
+  | "break_subroutine"
+  | "end_run"
+  | "when_encountered";
+
 export type GameEvent =
+  | SufferDamageEvent
+  | PreventDamageEvent
+  | PreventInstructionEvent
   | AccessCardEvent
   | StealAgendaEvent
   | RezCardEvent

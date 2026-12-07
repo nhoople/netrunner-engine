@@ -33,7 +33,7 @@ import type {
   PaidAbilityWindow,
 } from "../../src/state/types/abilities.js";
 import type { ServerId } from "../../src/state/types/servers.js";
-import { newRemote } from "../helpers/setup.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -880,10 +880,16 @@ function armInterrupt(
       openRun(state, serverId, state.servers.hq.ice[0] ?? null);
       if (state.run) state.run.netDamageWould = 1;
     }
+    const type = ability.requirePendingDamageTypes?.[0] ?? "net";
+    // The open damage is the first of its type this turn, as it is when
+    // Net Shield's or Muresh Bodysuit's interrupt opens in a game
+    // (CR 9.9.5a).
     state.pendingDamage = {
-      type: ability.requirePendingDamageTypes?.[0] ?? "net",
+      type,
       remaining: 2,
       sourceId: cardId,
+      firstOfTypeThisTurn: type === "brain" ? "core" : type,
+      firstTagsOrNetThisTurn: type === "net",
     };
     return;
   }
@@ -905,7 +911,15 @@ function armInterrupt(
     // them (CR 9.9.3a).
     let target = cardId;
     const types = ability.requirePendingTrashCardTypes;
-    if (types && !types.includes(state.cards[cardId]!.type)) {
+    // Fall Guy prevents the trash of another installed resource (CR 1.2.1).
+    const fallGuy =
+      ability.effect.op === "do" &&
+      ability.effect.action.kind === "prevent_trash_resource";
+    if (fallGuy) {
+      target = putCard(state, "liberated-account", "runner:installed", {
+        id: "trash-target",
+      }).id;
+    } else if (types && !types.includes(state.cards[cardId]!.type)) {
       const prog = instantiateCard(
         types.includes("program") ? "corroder" : "plascrete-carapace",
         "trash-target",

@@ -1072,6 +1072,11 @@ export const CR = {
     number: "9.2.9f",
     id: "rule_interrupt_window_must_resolve_mandatory_abilities",
   },
+  /** A conditional ability's optional part may be declined (CR 9.6.9c). */
+  optionalPartOfConditional: {
+    number: "9.6.9c",
+    id: "rule_mandatory_conditional_ability_with_optional_effects",
+  },
   /** X in an install cost is chosen when it is paid (CR 8.5.11b). */
   installCostX: { number: "8.5.11b", id: "rule_install_cost_x" },
   /** A host that lists what it can host is an install destination (CR 1.13.6a). */

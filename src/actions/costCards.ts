@@ -284,6 +284,20 @@ function mayPick(state: GameState, pending: PendingCost, id: string): boolean {
 
 function offer(state: GameState): void {
   const pending = state.pendingCost!;
+  if (pending.xValues) {
+    state.pendingChoice = null;
+    openPendingChoose(state, {
+      sourceId: pending.sourceId,
+      chooser: pending.payer,
+      options: pending.xValues.map((x) => ({
+        id: `cost-x:${x}`,
+        label: `X = ${x}: pay ${x}[credit]`,
+        effect: NO_EFFECT,
+      })),
+      prompt: `Choose X, paid with the rest of the cost.`,
+    });
+    return;
+  }
   const left = pending.candidates.filter(
     (id) => !pending.picked.includes(id) && mayPick(state, pending, id),
   );
@@ -382,6 +396,33 @@ export function openCostChoice(
 }
 
 /**
+ * Hold a paid ability whose cost is X credits (Recon Drone: "X[credit],
+ * [trash]") and ask its payer for X, among `xValues`, the values the action
+ * can be taken with. Nothing is paid until X is chosen; then X is paid with
+ * the rest of the cost (CR 1.16.1, 9.1.6a).
+ */
+export function openCostXChoice(
+  state: GameState,
+  action: Action,
+  payer: "corp" | "runner",
+  sourceId: string,
+  xValues: number[],
+): void {
+  state.pendingCost = {
+    action: structuredClone(action),
+    payer,
+    candidates: [],
+    count: 0,
+    picked: [],
+    what: "pay X credits",
+    hidden: false,
+    sourceId,
+    xValues: [...xValues],
+  };
+  offer(state);
+}
+
+/**
  * Take one pick. Returns the held action with its picks once they are all
  * in, or null while more are needed.
  */
@@ -398,6 +439,20 @@ export function takeCostPick(
       error: "No cost is waiting for cards.",
       cites: [CR.cost],
     };
+  if (pending.xValues) {
+    const x = optionId.startsWith("cost-x:")
+      ? Number(optionId.slice("cost-x:".length))
+      : NaN;
+    if (!pending.xValues.includes(x)) {
+      return { ok: false, error: "Choose X for the cost.", cites: [CR.cost] };
+    }
+    state.pendingChoice = null;
+    state.pendingCost = undefined;
+    return {
+      ok: true,
+      action: { ...pending.action, costX: x } as Action,
+    };
+  }
   const stop = Boolean(pending.anyNumber) && optionId === "cost-card-done";
   if (stop && !mayStop(state, pending)) {
     // The cards the install trashes anyway are picked first (CR 8.5.6a),

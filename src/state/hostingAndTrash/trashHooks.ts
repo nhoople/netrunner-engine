@@ -4,7 +4,7 @@
 
 import { dealDamage } from "../damageAndPrevention/damage.js";
 import { log } from "../setupAndEnd/createGame.js";
-import { trashCard } from "./trash.js";
+import { resolveSkorpiosTrash, trashCard } from "./trash.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
@@ -17,6 +17,8 @@ import { openPendingChoose } from "../triggers/pendingChoice.js";
 import { activeInPlayArea } from "../continuous/active.js";
 import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { fx } from "../../effects/ir/fx.js";
+import { moveCard } from "../zones.js";
+import type { Effect } from "../../effects/ir/effect.js";
 
 function noteAndCheckpointStored(
   state: GameState,
@@ -103,48 +105,84 @@ function skorpiosIdentity(state: GameState): CardInstance | undefined {
   if (!idCard?.skorpiosRfgOneTrashedRunnerCardOncePerTurn) return undefined;
   if (abilitiesSuppressed(state, idCard.id)) return undefined;
   if (state.turn.skorpiosRfgUsedThisTurn) return undefined;
-  if (state.pendingChoice || state.turn.pendingSkorpiosTrash) return undefined;
+  const pending = state.turn.pendingSkorpiosTrash;
+  if (pending?.open) return undefined;
+  if (state.pendingChoice && !pending) return undefined;
   return idCard;
 }
 
-/** Corp may remove this trashed Runner card from the game instead of the heap. */
-export function offerSkorpiosRfgInsteadOfHeap(
+/**
+ * Skorpios Defense Systems: the Runner cards that would be trashed are set
+ * aside instead of reaching the heap (CR 9.1.8b). Cards trashed together
+ * join one set (CR 10.4.3), and the Corp's choice opens when the set is
+ * complete: at once for a single trash, at the end of a damage batch.
+ * Returns false when Skorpios does not apply and the card goes to the heap.
+ */
+export function setAsideForSkorpios(
   state: GameState,
   card: CardInstance,
   fromZone: string,
   wasInstalled: boolean,
+  by: "corp" | "runner" | null,
 ): boolean {
-  const idCard = skorpiosIdentity(state);
-  if (!idCard) return false;
-  state.turn.pendingSkorpiosTrash = {
-    cardId: card.id,
-    fromZone,
-    wasInstalled,
+  if (!skorpiosIdentity(state)) return false;
+  const pending = (state.turn.pendingSkorpiosTrash ??= {
+    cards: [],
+    open: false,
+  });
+  pending.cards.push({ cardId: card.id, fromZone, wasInstalled, by });
+  moveCard(state, card.id, "runner:set-aside");
+  // Set aside faceup: Skorpios does not say facedown (CR 4.8.6).
+  card.faceup = true;
+  if ((state.turn.gripOrStackTrashBatchDepth ?? 0) === 0) {
+    openSkorpiosChoice(state);
+  }
+  return true;
+}
+
+/**
+ * The Corp looks at the set-aside cards and may remove 1 of them from the
+ * game; the rest go to the heap (CR 9.1.8b).
+ */
+function openSkorpiosChoice(state: GameState): void {
+  const pending = state.turn.pendingSkorpiosTrash;
+  const idCard = state.cards[state.corp.identityId];
+  if (!pending || pending.open || !idCard) return;
+  // Another choice opened while the set was gathered: the Corp cannot be
+  // asked, so the cards go to the heap as the trash sends them.
+  if (state.pendingChoice) {
+    pending.open = true;
+    resolveSkorpiosTrash(state, "skorpios-heap");
+    return;
+  }
+  pending.open = true;
+  pending.damageType = state.turn.gripTrashDamageType;
+  pending.lethal = state.turn.lethalDamageSkippingTrashTriggers;
+  const noop: Effect = {
+    op: "do",
+    action: { kind: "gain_credits", side: "corp", amount: 0 },
   };
+  const titles = pending.cards.map((c) => state.cards[c.cardId]?.title ?? "");
   openPendingChoose(state, {
     sourceId: idCard.id,
     chooser: "corp",
     options: [
+      ...pending.cards.map((c) => ({
+        id: `skorpios-rfg:${c.cardId}`,
+        label: `Remove ${state.cards[c.cardId]?.title ?? c.cardId} from the game`,
+        effect: noop,
+      })),
       {
-        id: `skorpios-rfg:${card.id}`,
-        label: `Remove ${card.title} from the game`,
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: 0 },
-        },
-      },
-      {
-        id: `skorpios-heap:${card.id}`,
-        label: `Add ${card.title} to the heap`,
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: 0 },
-        },
+        id: "skorpios-heap",
+        label:
+          pending.cards.length === 1
+            ? `Add ${titles[0]} to the heap`
+            : "Remove none; add them all to the heap",
+        effect: noop,
       },
     ],
-    logLine: `${idCard.title} may remove ${card.title} from the game instead of adding it to the heap.`,
+    logLine: `${idCard.title} may remove 1 of ${titles.join(", ")} from the game instead of adding it to the heap (CR ${CR.applyingReplacementEffects.number}, ${CR.multipleDamageSimultaneous.number}).`,
   });
-  return true;
 }
 
 /**
@@ -419,6 +457,9 @@ export function endGripOrStackTrashBatch(state: GameState): void {
   if (depth <= 0) return;
   state.turn.gripOrStackTrashBatchDepth = depth - 1;
   if (state.turn.gripOrStackTrashBatchDepth === 0) {
+    // The set is complete: Skorpios chooses before any of its cards reach
+    // the heap (CR 9.1.8b, 10.4.3).
+    openSkorpiosChoice(state);
     const deferred = state.turn.deferredGripTrashTriggers ?? [];
     state.turn.deferredGripTrashTriggers = undefined;
     for (const pending of deferred) {
@@ -489,31 +530,51 @@ export function noteFirstCorpCardTrashEachTurn(
   trashedBy: "corp" | "runner" = "runner",
   setTriggersMarkedByCaller = false,
   wasInstalled = false,
+  /** The trashed card's own Hostile Infrastructure instance was noted. */
+  hostileSelfNoted = false,
 ): void {
   if (trashedBy !== "runner") return;
   noteRunnerStoleOrTrashedCorpCard(state);
   state.turn.runnerTrashedCorpCardThisTurn = true;
-  // Hostile Infrastructure meets its trigger only when the Runner trashes
-  // the Corp card (CR 1.14.5a).
-  for (const server of setTriggersMarkedByCaller
-    ? []
-    : Object.values(state.servers)) {
+  // First-trash conditionals mark at 10.3.1a (phase 3).
+  noteFirstCorpCardTrashRecord(state, FIRST_CORP_CARD_TRASH_ANY);
+  if (wasInstalled) {
+    noteFirstCorpCardTrashRecord(state, FIRST_CORP_CARD_TRASH_INSTALLED);
+  }
+  if (!setTriggersMarkedByCaller) {
+    noteHostileInfrastructure(state, hostileSelfNoted);
+  }
+}
+
+/**
+ * Hostile Infrastructure meets its trigger when the Runner trashes a Corp
+ * card (CR 1.14.5a). Each active copy's instance becomes pending at the
+ * checkpoint after the trash and resolves in its reaction window, where the
+ * Corp orders it with the trash's other abilities (CR 10.3.1a, 9.6.2,
+ * 9.2.8d); the trash procedure does not deal the damage itself. A set's
+ * instances are marked by its caller (`trashCorpCardSet`, CR 9.12.2a).
+ */
+function noteHostileInfrastructure(state: GameState, selfNoted: boolean): void {
+  let noted = selfNoted ? 1 : 0;
+  for (const server of Object.values(state.servers)) {
     for (const id of [...server.root, ...server.ice]) {
       if (abilitiesSuppressed(state, id)) continue;
       const card = state.cards[id];
       if (!card?.rezzed) continue;
       const n = card.netDamageWheneverRunnerTrashesCorpCard;
       if (!n) continue;
-      dealDamage(state, "net", n, id);
-      if (state.pendingChoice || state.pendingDamage) return;
+      noteInlineConditional(state, {
+        cardId: id,
+        abilityKey: "hostile-infrastructure:net-on-trash",
+        controller: "corp",
+        mandatory: true,
+        effect: { op: "do", action: { kind: "net_damage", amount: n } },
+        logLine: `${card.title} becomes pending — the Runner trashed a Corp card.`,
+      });
+      noted += 1;
     }
   }
-  // First-trash conditionals mark at 10.3.1a (phase 3). Hostile net damage
-  // above stays immediate (continuous trigger while resolving the trash).
-  noteFirstCorpCardTrashRecord(state, FIRST_CORP_CARD_TRASH_ANY);
-  if (wasInstalled) {
-    noteFirstCorpCardTrashRecord(state, FIRST_CORP_CARD_TRASH_INSTALLED);
-  }
+  if (noted > 0) checkpointAfterInstruction(state, "corp.trash.runnerTrashed");
 }
 
 /** One "first time each turn the Runner trashes a Corp card" record. */

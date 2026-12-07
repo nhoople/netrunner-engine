@@ -48,6 +48,8 @@ const RECORDERS = new Set([
   "src/state/install/installRunner.ts",
   "src/state/rez/rez.ts",
   "src/state/access/accessCard.ts",
+  "src/state/damageAndPrevention/damage.ts",
+  "src/state/damageAndPrevention/prevent.ts",
 ]);
 
 /** The module that keeps the events (src/state/events.ts) handles its own lists. */

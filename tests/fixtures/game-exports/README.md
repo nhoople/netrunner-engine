@@ -75,3 +75,8 @@ not see at the mid-access step (CR 10.2.2b), so the Runner passes it there. The 
 at step 14 now has the Runner's `finish_access` as step 15 (`logSeq: null`). The final
 state differs from the earlier one only in `viewEpoch` (one more applied action), so the
 step and the hash were updated.
+
+CR audit area 9 added two turn fields (`damageWouldThisTurn`, the per-turn count of
+damage that would be suffered by type, CR 9.9.5a; and `damageTrashedCardIds`, the
+cards the last damage trashed). The replayed state with those two fields removed
+hashes to the old final hash, so only the hash was updated.

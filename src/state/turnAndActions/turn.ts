@@ -317,6 +317,11 @@ export function beginCorpTurnFlags(state: GameState): void {
     corpTurnBegan: false,
     // Runner's just-ended turn success becomes "last turn" for Corp ops (Public Trail).
     successfulRunLastTurn: state.turn.successfulRunThisTurn,
+    // The agenda points the Runner stole in the turn that just ended are
+    // "stolen last turn" on the Corp's turn (Punitive Counterstrike, Game
+    // Over; CR 10.4.1.ex1).
+    agendaPointsStolenLastTurn: state.turn.agendaPointsStolenThisTurn,
+    agendaPointsStolenThisTurn: 0,
     successfulHqRunLastTurn: state.turn.successfulHqRunThisTurn,
     accessedACardLastTurn: state.turn.accessedACardThisTurn,
     accessedACardThisTurn: false,

@@ -76,8 +76,6 @@
     "tests/state/cardFlags/card-declarations.test.ts": "area 10",
     "tests/state/cardFlags/static-flags.test.ts": "area 10",
     "tests/state/counters/placed-counters-grip-costs-search.test.ts": "area 12",
-    "tests/state/damageAndPrevention/damage-selection.test.ts": "area 9",
-    "tests/state/damageAndPrevention/snare-tag-interrupt.test.ts": "area 9",
     "tests/state/keywordsAndCredits/bad-publicity.test.ts": "area 15",
     "tests/state/keywordsAndCredits/forfeit-self-cost.test.ts": "area 15",
     "tests/state/keywordsAndCredits/pay-or-penalty-cards.test.ts": "area 15",

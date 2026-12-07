@@ -5,7 +5,6 @@
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   dealDamage,
-  preventPendingDamage,
   addPendingDamage,
   preventAllPendingNetOrMeat,
 } from "../../state/damageAndPrevention/damage.js";
@@ -17,6 +16,7 @@ import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
+import { preventDamage } from "../../state/damageAndPrevention/prevent.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -309,7 +309,7 @@ export function applyDamagePrimitive(
       return dealStandardDamage(ctx, { kind: "meat_damage", amount: n });
     }
     case "prevent_pending_damage": {
-      preventPendingDamage(state, action.amount);
+      preventDamage(state, action.amount, ctx.sourceId);
       return { ok: true };
     }
     case "add_pending_damage": {

@@ -544,7 +544,23 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
           !facedownInstalledRunnerCard(state, id),
       );
     case "grip_count_odd":
-      return state.runner.hand.length % 2 === 1;
+    case "damage_trashed_card_cost_odd":
+      // "If you trash a card this way with a printed play or install cost
+      // that is an odd number" (Diviner, CR 1.2.1): the cards the damage
+      // trashed, not the grip it left. An X cost counts as 0.
+      return (state.turn.damageTrashedCardIds ?? []).some((id) => {
+        const card = state.cards[id];
+        if (!card) return false;
+        const cost =
+          card.type === "event"
+            ? card.playCostX
+              ? 0
+              : (card.playCost ?? 0)
+            : card.installCostX
+              ? 0
+              : (card.installCost ?? 0);
+        return cost % 2 === 1;
+      });
     case "grip_count_gte":
       return state.runner.hand.length >= cond.amount;
     case "hq_count_gt_grip":

@@ -290,12 +290,18 @@ export function noteCorpCardTrashedToArchives(
   // Archives until its instance resolves (CR 9.1.8g). In a simultaneous set
   // the caller marks one instance per card, this one included
   // (CR 9.1.8g.ex1), so it is not noted again.
+  // A trashed Hostile Infrastructure outside a set is noted here and marked
+  // at the one checkpoint its other copies use, so all its instances share
+  // one reaction window (CR 9.2.8a, 9.2.8d).
+  const hostileSelf =
+    !origin.simultaneousSet &&
+    Boolean(card.netDamageWheneverRunnerTrashesCorpCard);
   if (
     trashedBy === "runner" &&
     wasRezzed &&
     !(origin.simultaneousSet && card.netDamageWheneverRunnerTrashesCorpCard)
   ) {
-    fireCorpOnTrash(state, cardId, origin.simultaneousSet);
+    fireCorpOnTrash(state, cardId, origin.simultaneousSet || hostileSelf);
   }
   // A simultaneous set marks Ronald Five for every card of the set
   // (trashCorpCardSet, CR 9.12.2a).
@@ -310,6 +316,7 @@ export function noteCorpCardTrashedToArchives(
     trashedBy ?? "corp",
     origin.simultaneousSet,
     wasInstalled,
+    hostileSelf && wasRezzed && Boolean(card.onTrash),
   );
   maybeFireOnRezzedCardTrashed(state, wasRezzed, printedRez, trashedBy);
   maybeFireHostileArchitecture(

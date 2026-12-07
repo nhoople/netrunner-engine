@@ -78,7 +78,9 @@ export function computeRunnerMaxHandSize(state: GameState): number {
   // Şifr: −1 max hand size until the Runner's next turn begins (CR 9.12.1a
   // decrease after any set-to-credits). Survives recompute while the flag is on.
   if (state.turn.sifrHandSizePenaltyActive) n -= 1;
-  return Math.max(0, n);
+  // Not raised to 0: a maximum hand size below 0 flatlines the Runner at the
+  // beginning of their discard step (CR 1.7.2b).
+  return n;
 }
 
 export function recomputeRunnerMaxHandSize(state: GameState): void {

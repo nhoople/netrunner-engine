@@ -414,6 +414,12 @@ export interface GameState {
   pendingCost?: PendingCost;
   /** The picks for the cost being paid by the action now resolving. */
   costCardIds?: string[];
+  /**
+   * The X chosen for an ability whose cost is X credits (Recon Drone:
+   * "X[credit], [trash]"), paid with the rest of the cost (CR 1.16.1,
+   * 9.1.6a), for the action now resolving.
+   */
+  costX?: number;
   log: string[];
   /** True when the game (or demo cycle) has finished. */
   done: boolean;

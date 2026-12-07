@@ -2411,7 +2411,7 @@ describe("the-automata-initiative", () => {
           fx.netDamage(2),
         );
         expect(r.ok).toBe(true);
-        expect(s.pendingDamage).toEqual({
+        expect(s.pendingDamage).toMatchObject({
           type: "net",
           remaining: 2,
           sourceId: "ice-src",

@@ -1,7 +1,6 @@
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Damage types + prevention hooks (CR 10.4). */
 
-import type { Effect } from "../../effects/ir/effect.js";
 import { log } from "../setupAndEnd/createGame.js";
 import {
   beginGripOrStackTrashBatch,
@@ -9,7 +8,6 @@ import {
 } from "../hostingAndTrash/trashHooks.js";
 import type { DamageType } from "../types/shared.js";
 import type { GameState } from "../types/game.js";
-import type { PaidAbility } from "../types/abilities.js";
 import { CR } from "../../timing/labels.js";
 import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
 import { scoredAgendaMeatDamageIncrease } from "../continuous/breakerMods.js";
@@ -25,6 +23,15 @@ import {
 } from "../triggers/replacements.js";
 import { controllerOf, trashCard } from "../hostingAndTrash/trash.js";
 import { activeInPlayArea } from "../continuous/active.js";
+import { recordEvent } from "../events.js";
+import type { PendingDamage } from "../types/pendingChoices.js";
+import {
+  damageInterruptCarriers,
+  damageInterruptRefusal,
+  damageKind,
+  preventDamage,
+  preventDamageAsImminent,
+} from "./prevent.js";
 
 function noteAndCheckpointStored(
   state: GameState,
@@ -98,135 +105,64 @@ export function isCoreDamageType(type: DamageType): boolean {
 }
 
 /**
- * True when there is a payable `damage_interrupt` ability
- * (AirbladeX / Plascrete / Prāna-class). Lightweight cost check to avoid
- * importing `costs.ts` (which itself imports `dealDamage`).
- *
- * When `damageType` is set, abilities with `requirePendingDamageTypes` must
- * include that type (or be untyped).
+ * True when there is a payable damage interrupt relevant to `pending`
+ * (AirbladeX, Plascrete Carapace, Net Shield, Prāna Condenser). Relevance is
+ * `damageInterruptRefusal`'s (CR 9.9.3); the cost check is a light one, so
+ * this module need not import `costs.ts` (which imports `dealDamage`). With
+ * no `pending`, it asks about the damage now imminent, as one of `damageType`
+ * if given.
  */
 export function hasPayableDamageInterrupt(
   state: GameState,
-  damageType?: DamageType,
+  pendingOrType?: PendingDamage | DamageType,
 ): boolean {
-  const scan = (ids: string[], payer: "runner" | "corp"): boolean => {
-    for (const id of ids) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const card = state.cards[id];
-      if (!card) continue;
-      if (state.pendingDamage?.interruptUsedSourceIds?.includes(id)) {
-        continue;
-      }
-      for (const ab of card.paidAbilities ?? []) {
-        if (!ab.windows.includes("damage_interrupt")) continue;
-        if (ab.requireDuringRun && !state.run) continue;
-        if (
-          damageType &&
-          ab.requirePendingDamageTypes &&
-          !ab.requirePendingDamageTypes.includes(damageType)
-        ) {
-          continue;
-        }
-        if (
-          !firstNetDamageWouldAllows(
-            state,
-            id,
-            ab.onlyFirstNetDamageWouldThisRun,
-          )
-        ) {
-          continue;
-        }
-        if (
-          !firstTagsOrNetDamageThisTurnAllows(
-            state,
-            ab.onlyFirstTagsOrNetDamageThisTurn,
-          )
-        ) {
-          continue;
-        }
-        if (!allButNDamageRelevant(state, ab)) continue;
-        if (
-          !damageType &&
-          ab.requirePendingDamageTypes &&
-          state.pendingDamage &&
-          !ab.requirePendingDamageTypes.includes(state.pendingDamage.type)
-        ) {
-          continue;
-        }
-        const cost = ab.cost
-          ? { ...ab.cost }
-          : { clicks: ab.clickCost, credits: ab.creditCost };
-        if ((cost.powerCounters ?? 0) > (card.powerCounters ?? 0)) continue;
-        if (payer === "runner") {
-          if ((cost.clicks ?? 0) > state.runner.clicks) continue;
-          if ((cost.credits ?? 0) > state.runner.credits) continue;
-        } else {
-          if ((cost.clicks ?? 0) > state.corp.clicks) continue;
-          if ((cost.credits ?? 0) > state.corp.credits) continue;
-        }
-        return true;
-      }
-    }
-    return false;
-  };
-
-  if (scan(state.runner.installed, "runner")) return true;
-
-  // Corp rezzed assets/upgrades/ice + identity (Prāna Condenser) and scored agendas.
-  const corpIds: string[] = [state.corp.identityId, ...state.corp.scoreArea];
-  for (const server of Object.values(state.servers)) {
-    for (const id of [...server.root, ...server.ice]) {
-      const c = state.cards[id];
-      if (c?.rezzed) corpIds.push(id);
+  const pending: PendingDamage | null =
+    typeof pendingOrType === "object"
+      ? pendingOrType
+      : state.pendingDamage
+        ? {
+            ...state.pendingDamage,
+            ...(pendingOrType ? { type: pendingOrType } : {}),
+          }
+        : pendingOrType
+          ? { type: pendingOrType, remaining: 1, sourceId: "" }
+          : null;
+  if (!pending) return false;
+  for (const { id, payer } of damageInterruptCarriers(state)) {
+    const card = state.cards[id];
+    if (!card) continue;
+    for (const ab of card.paidAbilities ?? []) {
+      if (damageInterruptRefusal(state, pending, id, ab)) continue;
+      if (state.turn.usedAbilities.includes(`${id}:${ab.id}`)) continue;
+      const cost = ab.cost
+        ? { ...ab.cost }
+        : { clicks: ab.clickCost, credits: ab.creditCost };
+      if ((cost.powerCounters ?? 0) > (card.powerCounters ?? 0)) continue;
+      const pool = payer === "runner" ? state.runner : state.corp;
+      if ((cost.clicks ?? 0) > pool.clicks) continue;
+      if ((cost.credits ?? 0) > pool.credits) continue;
+      return true;
     }
   }
-  return scan(corpIds, "corp");
+  return false;
 }
 
 /** Chrome Parlor: all damage from a cybernetic just installed this turn. */
 function chromeParlorPreventsInstallDamage(
   state: GameState,
   sourceId: string,
-): boolean {
+): string | null {
   const srcCard = state.cards[sourceId];
-  if (!srcCard || srcCard.type !== "hardware") return false;
-  if (!(srcCard.subtypes ?? []).includes("cybernetic")) return false;
-  if (!(state.turn.installedThisTurn ?? []).includes(sourceId)) return false;
-  return state.runner.installed.some(
-    (id) =>
-      state.cards[id]?.preventCyberneticInstallDamage &&
-      !abilitiesSuppressed(state, id),
+  if (!srcCard || srcCard.type !== "hardware") return null;
+  if (!(srcCard.subtypes ?? []).includes("cybernetic")) return null;
+  if (!(state.turn.installedThisTurn ?? []).includes(sourceId)) return null;
+  return (
+    state.runner.installed.find(
+      (id) =>
+        state.cards[id]?.preventCyberneticInstallDamage &&
+        !abilitiesSuppressed(state, id),
+    ) ?? null
   );
-}
-function allButNLeave(effect: Effect): number | null {
-  if (
-    effect.op === "do" &&
-    effect.action.kind === "prevent_all_but_n_pending_damage"
-  ) {
-    return effect.action.leave ?? 1;
-  }
-  if (effect.op === "seq") {
-    for (const child of effect.effects) {
-      const leave = allButNLeave(child);
-      if (leave !== null) return leave;
-    }
-  }
-  return null;
-}
-
-/**
- * Bio-Modeled Network is relevant only when imminent net damage is greater
- * than the amount the ability would leave (CR 9.9.7c).
- */
-export function allButNDamageRelevant(
-  state: GameState,
-  ability: PaidAbility,
-): boolean {
-  const leave = allButNLeave(ability.effect);
-  if (leave === null) return true;
-  const pending = state.pendingDamage;
-  if (!pending || pending.type !== "net") return false;
-  return pending.remaining > leave;
 }
 
 /**
@@ -241,15 +177,27 @@ export function firstTagsOrNetDamageThisTurnAllows(
   return !onlyFirst || (state.turn.tagsOrNetDamageWouldThisTurn ?? 0) === 1;
 }
 
-export function firstNetDamageWouldAllows(
+/**
+ * Damage of `type` becomes imminent: count it as one more time this turn the
+ * Runner "would" suffer it, whatever happens to it next (CR 9.9.5a). Says
+ * whether it is the first of its type this turn, and the first tags or net
+ * damage (No One Home).
+ */
+function noteDamageWould(
   state: GameState,
-  cardId: string,
-  onlyFirst: boolean | undefined,
-): boolean {
-  if (!onlyFirst) return true;
-  const run = state.run;
-  if (!run || run.netDamageWould !== 1) return false;
-  return state.servers[run.attackedServerId]?.root.includes(cardId) ?? false;
+  type: DamageType,
+): { firstOfType: boolean; firstTagsOrNet: boolean } {
+  const kind = damageKind(type);
+  const counts = { ...(state.turn.damageWouldThisTurn ?? {}) };
+  counts[kind] = (counts[kind] ?? 0) + 1;
+  state.turn.damageWouldThisTurn = counts;
+  let firstTagsOrNet = false;
+  if (kind === "net") {
+    state.turn.tagsOrNetDamageWouldThisTurn =
+      (state.turn.tagsOrNetDamageWouldThisTurn ?? 0) + 1;
+    firstTagsOrNet = state.turn.tagsOrNetDamageWouldThisTurn === 1;
+  }
+  return { firstOfType: counts[kind] === 1, firstTagsOrNet };
 }
 
 /**
@@ -279,10 +227,8 @@ export function dealDamage(
   } = {},
 ): "applied" | "pending" | "flatline" {
   if (amount <= 0) return "applied";
-  if (type === "net") {
-    state.turn.tagsOrNetDamageWouldThisTurn =
-      (state.turn.tagsOrNetDamageWouldThisTurn ?? 0) + 1;
-  }
+  const would = noteDamageWould(state, type);
+  state.turn.damageTrashedCardIds = [];
   if (type === "net" && state.run) {
     state.run.netDamageWould = (state.run.netDamageWould ?? 0) + 1;
     const watching = Object.values(state.servers).some((server) =>
@@ -300,25 +246,28 @@ export function dealDamage(
     }
   }
 
-  let keptRestriction = false;
-  if (chromeParlorPreventsInstallDamage(state, sourceId)) {
-    log(
+  // The Cleaners-class: the Corp's interrupt raises meat damage it would do
+  // (CR 9.9.4c). With a window open it resolves when the Corp has priority:
+  // on the Runner's turn after the Runner's (CR 9.2.9c, 9.9.7f.ex1), on the
+  // Corp's turn first, as the Corp cannot pass with it pending (CR 9.2.9f);
+  // with no window it resolves now.
+  const corpIncrease =
+    type === "meat" && !opts.runnerSuffers
+      ? scoredAgendaMeatDamageIncrease(state)
+      : 0;
+  const parlor = chromeParlorPreventsInstallDamage(state, sourceId);
+  if (parlor) {
+    preventDamageAsImminent(
       state,
-      `Chrome Parlor — prevent all ${amount} ${type} damage from the cybernetic install. Damage is no longer an expected effect (CR ${CR.preventAllDamage.number}).`,
+      type,
+      amount,
+      parlor,
+      "Chrome Parlor",
+      "from the cybernetic install",
     );
     return "applied";
   }
-  if (type === "meat" && !opts.runnerSuffers) {
-    const bonus = scoredAgendaMeatDamageIncrease(state);
-    if (bonus > 0) {
-      amount += bonus;
-      keptRestriction = true;
-      log(
-        state,
-        `Meat damage increased by ${bonus} from scored agenda(s) (The Cleaners-class).`,
-      );
-    }
-  } else if (
+  if (
     type === "meat" &&
     opts.runnerSuffers &&
     scoredAgendaMeatDamageIncrease(state) > 0
@@ -330,9 +279,9 @@ export function dealDamage(
   }
 
   if (opts.cannotPrevent) {
-    const cite = keptRestriction
-      ? ` (CR ${CR.staticKeepsRestriction.number})`
-      : "";
+    amount = increaseDamage(state, amount, corpIncrease);
+    const cite =
+      corpIncrease > 0 ? ` (CR ${CR.staticKeepsRestriction.number})` : "";
     log(
       state,
       `${amount} ${type} damage from ${sourceId} cannot be prevented${cite}.`,
@@ -341,14 +290,17 @@ export function dealDamage(
   }
 
   if (state.turn.leveragePreventRunnerDamage) {
-    log(state, `Leverage — prevent ${amount} ${type} damage.`);
+    preventDamageAsImminent(state, type, amount, null, "Leverage");
     return "applied";
   }
 
   if (state.run?.preventAllDamageThisRun) {
-    log(
+    preventDamageAsImminent(
       state,
-      `Prevent all damage this run — prevent ${amount} ${type} damage.`,
+      type,
+      amount,
+      state.run.runSourceId ?? null,
+      "Prevent all damage this run",
     );
     return "applied";
   }
@@ -359,15 +311,25 @@ export function dealDamage(
       if (abilitiesSuppressed(state, id)) continue;
       const card = state.cards[id];
       if (card?.preventAllMeatDamage) {
-        log(state, `${card.title} — prevent all ${amount} meat damage.`);
+        preventDamageAsImminent(state, type, amount, id, card.title);
         return "applied";
       }
     }
   }
 
+  // The damage as it becomes imminent: what decides whether a damage
+  // interrupt is relevant and the window opens (CR 9.9.3, 9.2.9a).
+  const imminent: PendingDamage = {
+    type,
+    remaining: amount,
+    sourceId,
+    ...(would.firstOfType ? { firstOfTypeThisTurn: damageKind(type) } : {}),
+    ...(would.firstTagsOrNet ? { firstTagsOrNetThisTurn: true } : {}),
+    activeAtOpen: [...state.runner.installed],
+  };
   let interactive = Boolean(opts.interactive);
   let interruptPawOnly = Boolean(opts.interruptPawOnly);
-  const canInterrupt = hasPayableDamageInterrupt(state, type);
+  const canInterrupt = hasPayableDamageInterrupt(state, imminent);
   const damageOpensInterrupt =
     type === "net" || type === "meat" || isCoreDamageType(type);
 
@@ -392,23 +354,56 @@ export function dealDamage(
     );
     const remaining = expectedEffects.damage?.amount ?? amount;
     state.pendingDamage = {
+      ...imminent,
       type: expectedEffects.damage?.type ?? type,
       remaining,
-      sourceId,
       ...(opts.preventByLoseAllClicks ? { preventByLoseAllClicks: true } : {}),
       ...(interruptPawOnly ? { interruptPawOnly: true } : {}),
+      ...(corpIncrease > 0 ? { corpIncrease } : {}),
       expectedEffects,
     };
+
+    if (state.activeSide === "corp") corpDamageInterruptsOnPass(state);
     log(
       state,
-      `Pending ${remaining} ${expectedEffects.damage?.type ?? type} damage from ${sourceId} (CR ${CR.sufferDamage.number}${
+      `Pending ${state.pendingDamage.remaining} ${expectedEffects.damage?.type ?? type} damage from ${sourceId} (CR ${CR.sufferDamage.number}${
         interruptPawOnly ? `; interrupt PAW ${CR.preventDamage.number}` : ""
       }).`,
     );
     return "pending";
   }
 
+  amount = increaseDamage(state, amount, corpIncrease);
   return resolveDamage(state, type, amount, sourceId);
+}
+
+/** The Cleaners-class increase resolves (CR 9.9.4c). */
+function increaseDamage(state: GameState, amount: number, by: number): number {
+  if (by <= 0) return amount;
+  log(
+    state,
+    `Meat damage increased by ${by} from scored agenda(s) (The Cleaners-class).`,
+  );
+  return amount + by;
+}
+
+/**
+ * The Runner passes priority in the damage window. A Corp interrupt that is
+ * still to resolve (The Cleaners) resolves now, while the damage is still
+ * imminent, even at 0 (CR 9.9.7f.ex1); the Runner then has priority
+ * again if an interrupt of theirs is still relevant. Returns true when the
+ * window stays open.
+ */
+export function corpDamageInterruptsOnPass(state: GameState): boolean {
+  const pending = state.pendingDamage;
+  if (!pending?.corpIncrease) return false;
+  const by = pending.corpIncrease;
+  pending.corpIncrease = undefined;
+  pending.remaining = increaseDamage(state, pending.remaining, by);
+  if (pending.expectedEffects?.damage) {
+    pending.expectedEffects.damage.amount = pending.remaining;
+  }
+  return hasPayableDamageInterrupt(state, pending);
 }
 
 export function resolveDamage(
@@ -421,10 +416,15 @@ export function resolveDamage(
   const beforeCore = state.turn.coreDamageSufferedThisTurn;
 
   // Chrome Parlor: prevent all damage from a cybernetic installed this turn (CR 9.9.7b).
-  if (chromeParlorPreventsInstallDamage(state, sourceId)) {
-    log(
+  const parlor = chromeParlorPreventsInstallDamage(state, sourceId);
+  if (parlor) {
+    preventDamageAsImminent(
       state,
-      `Chrome Parlor — prevent all ${amount} ${type} damage from the cybernetic install. Damage is no longer an expected effect (CR ${CR.preventAllDamage.number}).`,
+      type,
+      amount,
+      parlor,
+      "Chrome Parlor",
+      "from the cybernetic install",
     );
     return "applied";
   }
@@ -695,6 +695,14 @@ function sufferPickedDamage(
   if (lethal) state.turn.lethalDamageSkippingTrashTriggers = false;
   const trashed = picks.length;
   left -= trashed;
+  state.turn.damageTrashedCardIds = [...picks];
+  recordEvent(state, {
+    kind: "suffer_damage",
+    damage: type,
+    amount,
+    source: sourceId,
+    trashed: [...picks],
+  });
 
   const cite = core
     ? CR.coreDamage
@@ -721,18 +729,8 @@ function sufferPickedDamage(
     return "flatline";
   }
 
-  if (state.runner.maxHandSize < 0) {
-    state.winner = "corp";
-    state.winReason = "flatline";
-    state.done = true;
-    log(
-      state,
-      `Runner flatlined — max hand size < 0 (CR ${CR.flatline.number}).`,
-    );
-    state.pendingDamage = null;
-    return "flatline";
-  }
-
+  // A maximum hand size below 0 flatlines the Runner only at the beginning
+  // of their discard step (CR 1.7.2b): `flatlineAtDiscardStep`.
   state.pendingDamage = null;
 
   if (amount > 0 && !state.done) {
@@ -874,62 +872,55 @@ function sufferPickedDamage(
   return "applied";
 }
 
-function syncDamageExpectedEffects(
-  pending: NonNullable<GameState["pendingDamage"]>,
-): void {
-  if (!pending.expectedEffects) {
-    pending.expectedEffects = {
-      damage: { type: pending.type, amount: pending.remaining },
-    };
-    return;
-  }
-  pending.expectedEffects.damage = {
-    type: pending.type,
-    amount: pending.remaining,
-  };
-}
-
-export function preventPendingDamage(state: GameState, amount: number): void {
-  const pending = state.pendingDamage;
-  if (!pending || amount <= 0) return;
-  pending.remaining -= amount;
-  syncDamageExpectedEffects(pending);
-  if (pending.remaining <= 0) {
-    log(
-      state,
-      `Expected ${pending.type} damage is ${pending.remaining}. The instruction is still imminent (CR ${CR.negativeDamageValue.number}).`,
-    );
-    return;
-  }
-  log(
-    state,
-    `Prevent ${amount} ${pending.type} damage → ${pending.remaining} remaining (CR ${CR.preventDamage.number}).`,
-  );
-}
-
 /** Another interrupt raises an imminent damage amount (CR 9.9.7a). */
 export function addPendingDamage(state: GameState, amount: number): void {
   const pending = state.pendingDamage;
   if (!pending || amount <= 0) return;
   pending.remaining += amount;
-  syncDamageExpectedEffects(pending);
+  pending.expectedEffects = {
+    ...(pending.expectedEffects ?? {}),
+    damage: { type: pending.type, amount: pending.remaining },
+  };
   log(
     state,
     `Expected ${pending.type} damage is now ${pending.remaining} (CR ${CR.negativeDamageValue.number}).`,
   );
 }
 
-/** "Prevent all" removes the damage from the expected effects (CR 9.9.7b). */
-export function removePendingDamageEntirely(
+/**
+ * An interrupt replaces the imminent damage with damage of another type or
+ * amount (Tori Hanzō: 1 core damage instead; CR 9.9.10).
+ */
+export function replacePendingDamage(
   state: GameState,
-  why: string,
+  type: DamageType,
+  amount: number,
 ): void {
-  if (!state.pendingDamage) return;
-  state.pendingDamage = null;
+  const pending = state.pendingDamage;
+  if (!pending) return;
+  pending.type = type;
+  pending.remaining = amount;
+  pending.expectedEffects = {
+    ...(pending.expectedEffects ?? {}),
+    damage: { type, amount },
+  };
+}
+
+/**
+ * The Runner is flatlined if, at the beginning of their discard step, their
+ * maximum hand size is less than 0 (CR 1.7.2b). Not before: core damage
+ * that takes it below 0 leaves the Runner in the game until then.
+ */
+export function flatlineAtDiscardStep(state: GameState): boolean {
+  if (state.done || state.runner.maxHandSize >= 0) return false;
+  state.winner = "corp";
+  state.winReason = "flatline";
+  state.done = true;
   log(
     state,
-    `${why} — damage is no longer an expected effect (CR ${CR.preventAllDamage.number}).`,
+    `Runner flatlined — max hand size ${state.runner.maxHandSize} at the beginning of the discard step (CR ${CR.flatline.number}).`,
   );
+  return true;
 }
 
 /**
@@ -948,8 +939,7 @@ export function preventAllPendingNetOrMeat(
     log(state, `${title} — no imminent net or meat damage.`);
     return;
   }
-  const amount = pending.remaining;
-  removePendingDamageEntirely(state, title);
+  const amount = preventDamage(state, "all", sourceId);
   const pay = card?.autoPreventNetOrMeatDamagePayOrTrash;
   if (typeof pay !== "number" || amount < 1) {
     log(
@@ -992,11 +982,8 @@ export function preventPendingDamageLoseAllClicks(state: GameState): void {
   if (!pending?.preventByLoseAllClicks) return;
   const lost = state.runner.clicks;
   state.runner.clicks = 0;
-  state.pendingDamage = null;
-  log(
-    state,
-    `Runner loses ${lost} click(s) to prevent ${pending.remaining} ${pending.type} damage (CR ${CR.preventDamage.number}).`,
-  );
+  log(state, `Runner loses ${lost} click(s) to prevent the damage.`);
+  preventDamage(state, "all", pending.sourceId);
 }
 
 export function acceptPendingDamage(state: GameState): "applied" | "flatline" {

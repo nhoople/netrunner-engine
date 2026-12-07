@@ -11,19 +11,11 @@ import {
   evalEffect,
   legalActions,
 } from "../../../src/index.js";
-import type { Action } from "../../../src/state/types/actions.js";
-import type { GameState } from "../../../src/state/types/game.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   assertPinnedTag("v26.03");
 });
-
-function must(state: GameState, action: Action): GameState {
-  const r = applyAction(state, action);
-  if (!r.ok) throw new Error(`${r.error} ${JSON.stringify(r.cites)}`);
-  return r.state;
-}
 
 describe("CR C4 — Snare tag interrupt before damage (9.1.2a)", () => {
   it("parks on pendingTags then continues seq into net damage", () => {
@@ -115,19 +107,24 @@ describe("CR C4 — Snare tag interrupt before damage (9.1.2a)", () => {
     ).toBe(true);
 
     // Avoid the tag — seq continues to net damage.
-    s = must(s, {
+    const avoided = applyAction(s, {
       type: "use_paid_ability",
       cardId: "decoy-1",
       abilityId: "avoid-tag",
     });
+    expect(avoided.ok).toBe(true);
+    if (!avoided.ok) return;
+    s = avoided.state;
     expect(s.pendingTags).toBeNull();
     expect(s.runner.tags).toBe(0);
     expect(s.runner.installed).not.toContain("decoy-1");
-    // Net damage should have applied (or pending if interrupt) after continuation.
+    // The continuation reached the net damage: it is pending, or the Runner
+    // suffered it (CR 9.1.2a, 10.4.1).
     expect(
-      s.pendingDamage !== null ||
-        s.runner.hand.length < 3 ||
-        s.log.some((l) => /net damage|Pending 3 net/i.test(l)),
+      s.pendingDamage?.type === "net" ||
+        avoided.events.some(
+          (e) => e.kind === "suffer_damage" && e.damage === "net",
+        ),
     ).toBe(true);
   });
 
@@ -176,12 +173,18 @@ describe("CR C4 — Snare tag interrupt before damage (9.1.2a)", () => {
     };
     evalEffect({ state: s, sourceId: "decoy-2" }, snareFx);
     expect(s.pendingTags?.remaining).toBe(1);
-    s = must(s, { type: "accept_tags" });
+    const accepted = applyAction(s, { type: "accept_tags" });
+    expect(accepted.ok).toBe(true);
+    if (!accepted.ok) return;
+    s = accepted.state;
     expect(s.runner.tags).toBe(1);
     expect(s.pendingTags).toBeNull();
+    // The continuation reached the net damage (CR 9.1.2a, 10.4.1).
     expect(
-      s.pendingDamage !== null ||
-        s.log.some((l) => /net damage|Pending .* net/i.test(l)),
+      s.pendingDamage?.type === "net" ||
+        accepted.events.some(
+          (e) => e.kind === "suffer_damage" && e.damage === "net",
+        ),
     ).toBe(true);
   });
 });
