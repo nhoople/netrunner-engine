@@ -15,10 +15,7 @@ import { trashDurationPassedCurrents } from "../state/continuous/currents.js";
 import { CR } from "../timing/labels.js";
 import { expireLingeringEffects } from "../state/continuous/lingeringEffects.js";
 import { currentCheckpoint } from "./checkpoints.js";
-import {
-  agendaPointsFor,
-  checkWinConditions,
-} from "../state/turnAndActions/scoring.js";
+import { checkWinConditions } from "../state/setupAndEnd/gameEnd.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import {
   usedMemory,
@@ -103,20 +100,16 @@ export function removeExpiredDurationAbilities(state: GameState): void {
 }
 
 /**
- * CR 10.3.1c. Count each score area. A side at the agenda-point total wins.
- * Below that total, nobody wins.
+ * CR 10.3.1c. Count each score area: a player at their agenda-point total
+ * wins, and both at once is a draw (`checkWinConditions`, the one win check
+ * in `state/setupAndEnd/gameEnd.ts`).
  */
 export function checkAgendaPointWin(state: GameState): void {
-  const need = state.config.agendaPointsToWin;
-  const corpPts = agendaPointsFor(state, "corp");
-  const runnerPts = agendaPointsFor(state, "runner");
-  if (corpPts >= need || runnerPts >= need) {
-    checkWinConditions(state);
-    return;
-  }
+  checkWinConditions(state);
+  if (state.done) return;
   log(
     state,
-    `Agenda points checked (CR ${CR.checkpointAgendaPoints.number}); neither player has ${need}.`,
+    `Agenda points checked (CR ${CR.checkpointAgendaPoints.number}); neither player has ${state.config.agendaPointsToWin}.`,
   );
 }
 

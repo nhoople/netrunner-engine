@@ -72,8 +72,6 @@ describe("blanked Patchwork / access helpers (CR 9.12.1d)", () => {
 
   it("drops Carnivore access-trash while blanked", () => {
     const start = structuredClone(createInitialState());
-    // The fixture marks its Marjanah rezzed; Runner cards never are (CR 8.1.4f).
-    start.cards["runner-program-1"]!.rezzed = false;
     let s = playToRunnerAction(start);
     const carn = putCard(s, "carnivore", "runner:installed");
     const pad = putCard(s, "pad-campaign", "corp:hq");

@@ -24,6 +24,7 @@ import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { revealCards } from "../../state/visibility/reveal.js";
+import { moveCard } from "../../state/zones.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -139,9 +140,7 @@ function finish(
     case "archives_to_hq": {
       for (const id of ids) {
         if (!state.corp.discardPile.includes(id)) continue;
-        removeCardFromCurrentZone(state, id);
-        state.corp.hand.push(id);
-        state.cards[id]!.zone = "corp:hq";
+        moveCard(state, id, "corp:hq");
         state.cards[id]!.faceup = false;
       }
       log(
@@ -153,9 +152,7 @@ function finish(
     case "shuffle_hq_to_rd": {
       for (const id of ids) {
         if (!state.corp.hand.includes(id)) continue;
-        removeCardFromCurrentZone(state, id);
-        state.corp.deck.push(id);
-        state.cards[id]!.zone = "corp:rd";
+        moveCard(state, id, "corp:rd");
         state.cards[id]!.faceup = false;
       }
       shuffleInPlace(state, state.corp.deck);

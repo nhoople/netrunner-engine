@@ -12,10 +12,7 @@ import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { dropCandidate } from "../../state/access/candidateZones.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import {
-  removeCardFromCurrentZone,
-  checkWinConditions,
-} from "../../state/turnAndActions/scoring.js";
+import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
 import { unhostCard } from "../../state/hostingAndTrash/host.js";
 import { fireOnAgendaAddedToRunnerScore } from "../../state/hostingAndTrash/trashHooks.js";
@@ -54,7 +51,6 @@ export function applyAddKinds(
         `Runner adds ${source.title} to the score area as a ${pts}-point agenda (CR ${CR.scoringAgenda.number}).`,
       );
       fireOnAgendaAddedToRunnerScore(state);
-      checkWinConditions(state);
       return { ok: true };
     }
 
@@ -74,7 +70,6 @@ export function applyAddKinds(
           (action.cannotForfeit ? " (cannot forfeit)" : "") +
           ` (CR ${CR.scoringAgenda.number}).`,
       );
-      checkWinConditions(state);
       return { ok: true };
     }
 
@@ -249,7 +244,6 @@ export function applyAddKinds(
         state,
         `Add ${card.title} from HQ to Corp score area (${card.agendaPoints ?? 0} AP).`,
       );
-      checkWinConditions(state);
       return { ok: true };
     }
 
@@ -784,7 +778,6 @@ export function applyAddKinds(
         state,
         `Add ${card.title} from HQ to Corp score area (${card.agendaPoints ?? 0} AP).`,
       );
-      checkWinConditions(state);
       return { ok: true };
     }
 

@@ -43,8 +43,6 @@ function must(state: GameState, action: Action): GameState {
 /** Runner with Security Nexus encounters a rezzed Tollbooth on HQ. */
 function encounterTollbooth(): GameState {
   const s = createInitialState();
-  // The default fixture marks Marjanah rezzed (CR 8.1.4f); not part of this test.
-  s.cards["runner-program-1"]!.rezzed = false;
   const booth = instantiateCard("tollbooth", "toll-1", "server:hq:ice");
   booth.rezzed = true;
   booth.faceup = true;

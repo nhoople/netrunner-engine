@@ -16,7 +16,7 @@ import {
   instantiateCard,
   loadCardCatalog,
   validateEffectTree,
-  legalFenrisHostIds,
+  outsideGameIdentitiesToHost,
   abilitiesSuppressed,
   runnerAbilityCarrierIds,
   RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE,
@@ -921,7 +921,7 @@ describe("reign-and-reverie", () => {
         );
         // Same title instance as primary faction shaper — filter out.
         s.cards["gmod-extra"]!.faction = "shaper";
-        expect(legalFenrisHostIds(s, true)).toEqual([]);
+        expect(outsideGameIdentitiesToHost(s, true)).toEqual([]);
 
         const quetzal = instantiateCard(
           "quetzal-free-spirit",
@@ -930,7 +930,7 @@ describe("reign-and-reverie", () => {
         );
         s.cards["quetzal-extra"] = quetzal;
         s.runner.additionalIdentities = ["quetzal-extra"];
-        expect(legalFenrisHostIds(s, true)).toEqual(["quetzal-extra"]);
+        expect(outsideGameIdentitiesToHost(s, true)).toEqual(["quetzal-extra"]);
 
         const r = evalEffect(
           { state: s, sourceId: "fenris" },

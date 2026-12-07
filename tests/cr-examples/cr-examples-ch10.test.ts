@@ -2,6 +2,9 @@
  * Comprehensive Rules examples from chapter 10.
  * Each test plays that example's board.
  */
+import { moveCard } from "../../src/state/zones.js";
+import { replaceIdentity } from "../helpers/setup.js";
+import { setZone } from "../helpers/setup.js";
 import { putCard } from "../helpers/setup.js";
 import { answerBreachOnly } from "../../src/demo/passIdle.js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -83,20 +86,9 @@ function setCorpPile(state: GameState, hq: number, rd: number): void {
     state.cards[id] = instantiateCard("hedge-fund", id, "corp:rd");
     ids.push(id);
   }
-  state.corp.hand = [];
-  state.corp.deck = [];
-  for (let i = 0; i < hq; i++) {
-    const id = ids[i]!;
-    state.cards[id]!.zone = "corp:hq";
-    state.cards[id]!.faceup = false;
-    state.corp.hand.push(id);
-  }
-  for (let i = 0; i < rd; i++) {
-    const id = ids[hq + i]!;
-    state.cards[id]!.zone = "corp:rd";
-    state.cards[id]!.faceup = false;
-    state.corp.deck.push(id);
-  }
+  setZone(state, "corp:hq", ids.slice(0, hq));
+  setZone(state, "corp:rd", ids.slice(hq, hq + rd));
+  for (const id of ids.slice(0, hq + rd)) state.cards[id]!.faceup = false;
 }
 
 describe("CR examples, chapter 10", () => {
@@ -170,11 +162,12 @@ describe("CR examples, chapter 10", () => {
     const snare = instantiateCard("snare", "snare-1", "corp:rd");
     const pad = instantiateCard("pad-campaign", "pad-1", "corp:hq");
     s.cards["idx-1"] = indexing;
+    moveCard(s, "idx-1", "runner:heap");
     s.cards["brain-1"] = brain;
     s.cards["snare-1"] = snare;
     s.cards["pad-1"] = pad;
-    s.corp.deck = ["brain-1", "snare-1"];
-    s.corp.hand = ["pad-1"];
+    setZone(s, "corp:rd", ["brain-1", "snare-1"]);
+    setZone(s, "corp:hq", ["pad-1"]);
     s.run = {
       attackedServerId: "rd",
       phase: "success",
@@ -255,7 +248,7 @@ describe("CR examples, chapter 10", () => {
     );
     femme.chosenIceId = ice.id;
     state.cards[femme.id] = femme;
-    state.runner.installed = [femme.id];
+    setZone(state, "runner:installed", [femme.id]);
 
     const corp = engineIdView(state, "corp");
     const runner = engineIdView(state, "runner");
@@ -339,6 +332,7 @@ describe("CR examples, chapter 10", () => {
       "server:hq:root",
     );
     s.cards["tm-1"] = current;
+    moveCard(s, "tm-1", "corp:play-area");
     s.cards["ag-1"] = agenda;
     s.corp.playArea = ["tm-1"];
     s.servers.hq.root = ["ag-1"];
@@ -401,8 +395,8 @@ describe("CR examples, chapter 10", () => {
     s.cards["one-b"] = oneB;
     s.cards["two-1"] = two;
     s.cards["zero-1"] = zero;
-    s.corp.hand = ["bad-1"];
-    s.runner.installed = ["one-a", "one-b", "two-1", "zero-1"];
+    setZone(s, "corp:hq", ["bad-1"]);
+    setZone(s, "runner:installed", ["one-a", "one-b", "two-1", "zero-1"]);
     s.runner.memoryLimit = 4;
     s.runner.tags = 1;
     s.corp.credits = 4;
@@ -443,7 +437,7 @@ describe("CR examples, chapter 10", () => {
       ice: ["draft-1"],
       root: ["gank-1"],
     };
-    s.corp.hand = ["pad-1"];
+    setZone(s, "corp:hq", ["pad-1"]);
     s.timing.structure = "breach";
     s.run = {
       attackedServerId: "remote-1",
@@ -517,7 +511,7 @@ describe("CR examples, chapter 10", () => {
     amaze.faceup = true;
     s.cards["jes-1"] = jes;
     s.cards["amaze-1"] = amaze;
-    s.runner.identityId = "jes-1";
+    replaceIdentity(s, "runner", "jes-1");
     s.servers.hq.root.push("amaze-1");
     s.runner.tags = 0;
     s.run = {
@@ -567,11 +561,14 @@ describe("CR examples, chapter 10", () => {
     );
     s.cards["argus-1"] = argus;
     s.cards["cl-1"] = cleaners;
+    moveCard(s, "cl-1", "corp:score");
     s.cards["pun-1"] = punitive;
+    moveCard(s, "pun-1", "corp:hq");
     s.cards["spoof-1"] = spoof;
-    s.corp.identityId = "argus-1";
-    s.corp.scoreArea = ["cl-1"];
-    s.runner.installed = ["spoof-1"];
+    replaceIdentity(s, "corp", "argus-1");
+    setZone(s, "corp:score", ["cl-1"]);
+    setZone(s, "runner:installed", ["spoof-1"]);
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["g1", "g2", "g3", "g4", "g5"];
     for (const id of s.runner.hand) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -615,12 +612,12 @@ describe("CR examples, chapter 10", () => {
     const boom = instantiateCard("boom", "boom-1", "corp:hq");
     s.cards["worse-1"] = worse;
     s.cards["boom-1"] = boom;
-    s.runner.hand = ["worse-1"];
+    setZone(s, "runner:grip", ["worse-1"]);
     for (const id of ["g1", "g2", "g3"]) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
       s.runner.hand.push(id);
     }
-    s.corp.hand = ["boom-1"];
+    setZone(s, "corp:hq", ["boom-1"]);
     s.runner.tags = 2;
     s.corp.clicks = 3;
     s.corp.credits = 10;
@@ -646,8 +643,8 @@ describe("CR examples, chapter 10", () => {
     for (const id of ["d1", "d2", "d3"]) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:stack");
     }
-    s.runner.hand = ["worse-1", "g1", "g2", "g3"];
-    s.runner.deck = ["d1", "d2", "d3"];
+    setZone(s, "runner:grip", ["worse-1", "g1", "g2", "g3"]);
+    setZone(s, "runner:stack", ["d1", "d2", "d3"]);
     const dealt = evalEffect(
       { state: s, sourceId: s.corp.identityId },
       { op: "do", action: { kind: "net_damage", amount: 3 } },
@@ -685,11 +682,11 @@ describe("CR examples, chapter 10", () => {
         "runner:installed",
       );
       s.cards["clan-1"] = clan;
-      s.runner.installed = ["clan-1"];
+      setZone(s, "runner:installed", ["clan-1"]);
       for (const id of ["g1", "g2", "g3"]) {
         s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
       }
-      s.runner.hand = ["g1", "g2", "g3"];
+      setZone(s, "runner:grip", ["g1", "g2", "g3"]);
       const dealt = evalEffect(
         { state: s, sourceId: s.corp.identityId },
         { op: "do", action: { kind: "net_damage", amount: 2 } },
@@ -728,7 +725,7 @@ describe("CR examples, chapter 10", () => {
 
   it("resolves Gemini's strength ability after the trace is determined (CR 10.8.5.ex1)", () => {
     const grip = (s: GameState) => {
-      s.runner.hand = [];
+      setZone(s, "runner:grip", []);
       for (let i = 0; i < 3; i++) {
         const card = instantiateCard("sure-gamble", `grip-${i}`, "runner:grip");
         s.cards[card.id] = card;
@@ -790,7 +787,7 @@ describe("CR examples, chapter 10", () => {
     const deckBefore = s.runner.deck.length;
     const card = instantiateCard("crowdfunding", "cf-1", "runner:grip");
     s.cards["cf-1"] = card;
-    s.runner.hand = ["cf-1"];
+    setZone(s, "runner:grip", ["cf-1"]);
     s.runner.clicks = 1;
     runnerTurn(s);
     s = must(s, {
@@ -807,10 +804,6 @@ describe("CR examples, chapter 10", () => {
 
   it("gives Virtuoso's extra HQ access on the first successful mark run (CR 10.11.5.ex1)", () => {
     let s = createInitialState();
-    // Runner cards are never rezzed (CR 8.1.4f).
-    for (const card of Object.values(s.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     s.turnNumber = 3;
     clearMark(s);
     s.run = {
@@ -835,7 +828,7 @@ describe("CR examples, chapter 10", () => {
     const virtuoso = instantiateCard("virtuoso", "virt-1", "runner:installed");
     s.cards["virt-1"] = virtuoso;
     putCard(s, "carpe-diem", "runner:heap", { id: "carpe-1" });
-    s.runner.installed = ["virt-1"];
+    setZone(s, "runner:installed", ["virt-1"]);
     // The mark is a random central server (CR 10.11.2a): use a seed that
     // lands on HQ.
     for (let seed = 1; seed < 50; seed++) {
@@ -881,8 +874,8 @@ describe("CR examples, chapter 10", () => {
       identityZone(s, "runner"),
     );
     s.cards["esa-1"] = esa;
-    s.runner.identityId = "esa-1";
-    s.runner.hand = [];
+    replaceIdentity(s, "runner", "esa-1");
+    setZone(s, "runner:grip", []);
     for (const id of ["grip-a", "grip-b"]) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
       s.runner.hand.push(id);
@@ -937,7 +930,7 @@ describe("CR examples, chapter 10", () => {
     let s = createInitialState();
     const event = instantiateCard("chastushka", "ch-1", "runner:grip");
     s.cards["ch-1"] = event;
-    s.runner.hand = ["ch-1"];
+    setZone(s, "runner:grip", ["ch-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     runnerTurn(s);
@@ -968,7 +961,7 @@ describe("CR examples, chapter 10", () => {
     let s = createInitialState();
     const event = instantiateCard("chastushka", "ch-2", "runner:grip");
     s.cards["ch-2"] = event;
-    s.runner.hand = ["ch-2"];
+    setZone(s, "runner:grip", ["ch-2"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     runnerTurn(s);
@@ -1057,7 +1050,7 @@ describe("CR examples, chapter 10", () => {
     });
     adrian.rezzed = true;
     s.cards["fen-1"] = fencer;
-    s.runner.installed = ["fen-1"];
+    setZone(s, "runner:installed", ["fen-1"]);
     s.runner.credits = 0;
     s.corp.credits = 5;
     s.run = {

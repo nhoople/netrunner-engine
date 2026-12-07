@@ -5,7 +5,6 @@
 import { markFaceupWithoutRez } from "../../state/rez/active.js";
 import {
   removeCardFromCurrentZone,
-  checkWinConditions,
   canScoreAgenda,
   scoreAgenda,
   moveForfeitedAgendaOutOfGame,
@@ -70,7 +69,6 @@ export function applyScoreAndForfeitKinds(
         state,
         `Corp adds ${source.title} to the score area as a ${pts}-point agenda (CR ${CR.scoringAgenda.number}).`,
       );
-      checkWinConditions(state);
       return { ok: true };
     }
 
@@ -206,7 +204,6 @@ export function applyScoreAndForfeitKinds(
         state,
         `Regenesis — score facedown ${card.title} from Archives for ${card.agendaPoints ?? 0} points (CR ${CR.scoringAgenda.number}).`,
       );
-      checkWinConditions(state);
       return { ok: true };
     }
 

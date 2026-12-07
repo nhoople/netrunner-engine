@@ -70,9 +70,6 @@ function toTakeAction(state: GameState, side: "corp" | "runner"): GameState {
 /** The default board with no Runner card marked rezzed (CR 8.1.4f). */
 function fresh(): GameState {
   const s = createInitialState({ stopAfterFirstCycle: false });
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   return s;
 }
 

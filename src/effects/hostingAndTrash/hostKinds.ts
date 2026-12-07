@@ -12,8 +12,8 @@ import type { Primitive } from "../ir/primitive.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
-  hostFenrisIdentity,
-  legalFenrisHostIds,
+  hostOutsideGameIdentity,
+  outsideGameIdentitiesToHost,
 } from "../../state/setupAndEnd/additionalIdentities.js";
 import { cancelPendingIfSourceInactive } from "../../state/triggers/pendingAbilities.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -318,7 +318,7 @@ export function applyHostKinds(
     case "host_gmod_identity_from_outside_game": {
       const requireMismatch =
         action.requireFactionMismatchWithRunnerIdentity !== false;
-      const candidates = legalFenrisHostIds(state, requireMismatch);
+      const candidates = outsideGameIdentitiesToHost(state, requireMismatch);
       if (candidates.length === 0) {
         return {
           ok: false,
@@ -332,7 +332,7 @@ export function applyHostKinds(
         };
       }
       if (candidates.length === 1) {
-        hostFenrisIdentity(state, sourceId, candidates[0]!);
+        hostOutsideGameIdentity(state, sourceId, candidates[0]!);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -358,7 +358,7 @@ export function applyHostKinds(
     case "host_gmod_identity": {
       const requireMismatch =
         action.requireFactionMismatchWithRunnerIdentity !== false;
-      const candidates = legalFenrisHostIds(state, requireMismatch);
+      const candidates = outsideGameIdentitiesToHost(state, requireMismatch);
       if (!candidates.includes(action.cardId)) {
         return {
           ok: false,
@@ -366,7 +366,7 @@ export function applyHostKinds(
           cites: [CR.additionalIdentity, CR.additionalIdentitiesPile],
         };
       }
-      hostFenrisIdentity(state, sourceId, action.cardId);
+      hostOutsideGameIdentity(state, sourceId, action.cardId);
       return { ok: true };
     }
 

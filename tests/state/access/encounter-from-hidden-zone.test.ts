@@ -54,7 +54,6 @@ function must(state: GameState, action: Action): GameState {
  */
 function freshState(): GameState {
   const s = createInitialState();
-  s.cards["runner-program-1"]!.rezzed = false;
   s.cards["runner-id"] = instantiateCard(
     "zahya-sadeghi-versatile-smuggler",
     "runner-id",

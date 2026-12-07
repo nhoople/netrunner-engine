@@ -16,7 +16,7 @@ import {
   runnerHeapLocked,
 } from "../../src/state/cardFlags/cardDeclarations.js";
 import { wirelessNetPavilionExtra } from "../../src/state/keywordsAndCredits/costs.js";
-import { checkWinConditions } from "../../src/state/turnAndActions/scoring.js";
+import { checkWinConditions } from "../../src/state/setupAndEnd/gameEnd.js";
 import type { ServerId } from "../../src/index.js";
 import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
 

@@ -630,11 +630,9 @@ describe("Networking", () => {
     return drive(s, atRunnerAction);
   }
 
-  // Filed under area 11: paying to add Networking to the grip leaves it in
-  // the play area as well (the invariant reports MULTIPLE_ZONES). An event
-  // added to the grip during its play is not trashed at step 8.6.7g, and a
-  // card is in one zone (CR 8.6.7g, 4.1.2b).
-  it.skip("Networking: added back to the grip it is never trashed, so Aniccam draws nothing (ruling 1; filed, area 11, CR 8.6.7g: it stays in the play area as well as the grip)", () => {
+  // An event added to the grip during its play is not trashed at step
+  // 8.6.7g, and it is in one zone (CR 8.6.7g, 4.1.2b).
+  it("Networking: added back to the grip it is never trashed, so Aniccam draws nothing (ruling 1; CR 8.6.7g, 4.1.2b)", () => {
     const s = networking(true);
     expect(s.runner.tags).toBe(0);
     expect(s.runner.hand).toEqual(["nw-1"]);

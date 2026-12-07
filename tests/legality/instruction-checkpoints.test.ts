@@ -34,6 +34,8 @@
  * CR 10.3.2 is checked after the frame closes and stays closed when nothing
  * is marked pending.
  */
+import { setZone } from "../helpers/setup.js";
+import { moveCard } from "../../src/state/zones.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -105,7 +107,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     s.cards["sg-1"] = ev;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -139,7 +141,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     s.cards["sg-1"] = ev;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -167,8 +169,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["bs-1"] = ev;
     s.cards["top-1"] = top;
     s.cards["top-2"] = next;
-    s.runner.hand = ["bs-1"];
-    s.runner.deck = ["top-1", "top-2"];
+    setZone(s, "runner:grip", ["bs-1"]);
+    setZone(s, "runner:stack", ["top-1", "top-2"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -196,7 +198,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const jak = instantiateCard("jak-sinclair", "jak-1", "runner:grip");
     s.cards["jak-1"] = jak;
-    s.runner.hand = ["jak-1"];
+    setZone(s, "runner:grip", ["jak-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.runner.link = 2;
@@ -244,7 +246,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const dealer = instantiateCard("drug-dealer", "dd-1", "runner:installed");
     s.cards["aesop-1"] = aesop;
     s.cards["dd-1"] = dealer;
-    s.runner.installed = ["aesop-1", "dd-1"];
+    setZone(s, "runner:installed", ["aesop-1", "dd-1"]);
     s.runner.credits = 5;
     s.activeSide = "runner";
     s.timingKey = "runner.turnBegins";
@@ -355,7 +357,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const agenda = instantiateCard("hostile-takeover", "ht-1", "corp:score");
     s.cards["hive-1"] = hive;
     s.cards["ht-1"] = agenda;
-    s.corp.scoreArea = ["ht-1"];
+    setZone(s, "corp:score", ["ht-1"]);
     s.servers.hq.ice = ["hive-1"];
     s.activeSide = "runner";
     s.timingKey = "run.approachIce";
@@ -401,7 +403,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["en-1"] = enigma;
     s.cards["sm-1"] = magic;
     s.servers.hq.ice = ["en-1"];
-    s.runner.installed = ["sm-1"];
+    setZone(s, "runner:installed", ["sm-1"]);
     s.runner.clicks = 4;
     s.activeSide = "runner";
     s.timingKey = "run.approachIce";
@@ -472,8 +474,10 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["bio-1"] = bio;
     s.cards["ff-1"] = filter;
     s.cards["snare-1"] = snare;
-    s.runner.installed = ["bio-1", "ff-1"];
+    moveCard(s, "snare-1", "corp:hq");
+    setZone(s, "runner:installed", ["bio-1", "ff-1"]);
     s.runner.credits = 8;
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["g1", "g2", "g3"];
     for (const id of s.runner.hand) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -578,9 +582,9 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       s.cards["echo-1"] = echo;
       s.cards["arch-1"] = archer;
       s.cards["agenda-1"] = agenda;
-      s.runner.installed = ["echo-1"];
+      setZone(s, "runner:installed", ["echo-1"]);
       s.servers.hq.ice = ["arch-1"];
-      s.corp.scoreArea = ["agenda-1"];
+      setZone(s, "corp:score", ["agenda-1"]);
       s.corp.credits = 4;
       s.run = {
         attackedServerId: "hq",
@@ -701,7 +705,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const card = instantiateCard("parasite", "mu-1", "runner:installed");
     card.memoryCost = 2;
     s.cards["mu-1"] = card;
-    s.runner.installed = ["mu-1"];
+    setZone(s, "runner:installed", ["mu-1"]);
     s.runner.memoryLimit = 2;
     addLingeringEffect(s, {
       createdBy: s.corp.identityId,
@@ -781,7 +785,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     // An upgrade: an asset cannot go in a central root (CR 4.6.6e).
     const pad = instantiateCard("ash-2x3zb9cy", "pad-1", "corp:hq");
     s.cards["pad-1"] = pad;
-    s.corp.hand = ["pad-1"];
+    setZone(s, "corp:hq", ["pad-1"]);
     s.timing.structure = "breach";
     s.run = {
       attackedServerId: "hq",
@@ -833,7 +837,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const s = createInitialState();
     const pad = instantiateCard("ash-2x3zb9cy", "pad-2", "corp:hq");
     s.cards["pad-2"] = pad;
-    s.corp.hand = ["pad-2"];
+    setZone(s, "corp:hq", ["pad-2"]);
     s.timing.structure = "breach";
     s.run = {
       attackedServerId: "hq",
@@ -876,6 +880,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const boom = instantiateCard("hedge-fund", "boom-1", "corp:hq");
     s.cards["worse-1"] = worse;
     s.cards["boom-1"] = boom;
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["worse-1", "g1", "g2", "g3"];
     for (const id of ["g1", "g2", "g3"]) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -898,7 +903,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("dirty-laundry", "dl-1", "runner:grip");
     s.cards["dl-1"] = ev;
-    s.runner.hand = ["dl-1"];
+    setZone(s, "runner:grip", ["dl-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -908,7 +913,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       if (held) held.zone = "corp:rd";
       s.corp.deck.push(id);
     }
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
 
     s = must(s, { type: "play_event", cardId: "dl-1", serverId: "hq" });
     // The Runner does not jack out (CR 6.9.4c).
@@ -930,10 +935,10 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const res = instantiateCard("daily-casts", "dc-1", "runner:installed");
     s.cards["dc-1"] = res;
-    s.runner.installed = ["dc-1"];
+    setZone(s, "runner:installed", ["dc-1"]);
     const ev = instantiateCard("on-the-lam", "otl-1", "runner:grip");
     s.cards["otl-1"] = ev;
-    s.runner.hand = ["otl-1"];
+    setZone(s, "runner:grip", ["otl-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -962,7 +967,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("napd-cordon", "nc-1", "corp:hq");
     s.cards["nc-1"] = op;
-    s.corp.hand = ["nc-1"];
+    setZone(s, "corp:hq", ["nc-1"]);
     s.corp.clicks = 1;
     s.activeSide = "corp";
     s.timingKey = "corp.takeAction";
@@ -984,7 +989,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("petty-cash", "pc-1", "corp:archives");
     s.cards["pc-1"] = op;
-    s.corp.discardPile = ["pc-1"];
+    setZone(s, "corp:archives", ["pc-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -1013,7 +1018,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const sysop = instantiateCard("simone-diego", "sd-1", "corp:rd");
     s.cards["rt-1"] = op;
     s.cards["sd-1"] = sysop;
-    s.corp.hand = ["rt-1"];
+    setZone(s, "corp:hq", ["rt-1"]);
     s.corp.deck.unshift("sd-1");
     s.corp.credits = 3;
     s.corp.clicks = 1;
@@ -1058,8 +1063,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["sg-1"] = event;
     s.cards["dc-1"] = resource;
     s.cards["co-1"] = breaker;
-    s.runner.hand = ["so-1"];
-    s.runner.deck = ["sg-1", "dc-1", "co-1"];
+    setZone(s, "runner:grip", ["so-1"]);
+    setZone(s, "runner:stack", ["sg-1", "dc-1", "co-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1094,8 +1099,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["sg-1"] = event;
     s.cards["dc-1"] = resource;
     s.cards["co-1"] = breaker;
-    s.runner.hand = ["so-1"];
-    s.runner.deck = ["sg-1", "dc-1", "co-1"];
+    setZone(s, "runner:grip", ["so-1"]);
+    setZone(s, "runner:stack", ["sg-1", "dc-1", "co-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1143,8 +1148,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["sg-1"] = event;
     s.cards["dc-1"] = resource;
     s.cards["co-1"] = breaker;
-    s.runner.hand = ["so-1"];
-    s.runner.deck = ["sg-1", "dc-1", "co-1"];
+    setZone(s, "runner:grip", ["so-1"]);
+    setZone(s, "runner:stack", ["sg-1", "dc-1", "co-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1178,8 +1183,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["sg-1"] = event;
     s.cards["dc-1"] = resource;
     s.cards["co-1"] = breaker;
-    s.runner.hand = ["so-1"];
-    s.runner.deck = ["sg-1", "dc-1", "co-1"];
+    setZone(s, "runner:grip", ["so-1"]);
+    setZone(s, "runner:stack", ["sg-1", "dc-1", "co-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1209,8 +1214,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const breaker = instantiateCard("corroder", "co-1", "runner:stack");
     s.cards["so-1"] = ev;
     s.cards["co-1"] = breaker;
-    s.runner.hand = ["so-1"];
-    s.runner.deck = ["co-1"];
+    setZone(s, "runner:grip", ["so-1"]);
+    setZone(s, "runner:stack", ["co-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1253,8 +1258,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["sg-1"] = event;
     s.cards["dc-1"] = resource;
     s.cards["co-1"] = breaker;
-    s.runner.hand = ["so-1"];
-    s.runner.deck = ["sg-1", "dc-1", "co-1"];
+    setZone(s, "runner:grip", ["so-1"]);
+    setZone(s, "runner:stack", ["sg-1", "dc-1", "co-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1295,9 +1300,9 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["so-1"] = ev;
     s.cards["sg-1"] = gamble;
     s.cards["co-1"] = breaker;
-    s.corp.scoreArea = ["pp-1"];
-    s.runner.hand = ["so-1", "sg-1"];
-    s.runner.deck = ["co-1"];
+    setZone(s, "corp:score", ["pp-1"]);
+    setZone(s, "runner:grip", ["so-1", "sg-1"]);
+    setZone(s, "runner:stack", ["co-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1347,7 +1352,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       ice: ["pal-1"],
       root: ["ma-1"],
     };
-    s.corp.discardPile = ["iw-1"];
+    setZone(s, "corp:archives", ["iw-1"]);
     s.corp.credits = 5;
     s.run = {
       attackedServerId: "remote-1",
@@ -1402,7 +1407,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       ice: ["tb-1"],
       root: [],
     };
-    s.corp.hand = ["pal-1"];
+    setZone(s, "corp:hq", ["pal-1"]);
     s.corp.credits = 5;
 
     const opened = evalEffect(
@@ -1474,8 +1479,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       root: ["raman-1"],
     };
     s.nextRemoteNumber = 3;
-    s.corp.deck = ["wrap-1", "en-1"];
-    s.corp.discardPile = ["toll-1"];
+    setZone(s, "corp:rd", ["wrap-1", "en-1"]);
+    setZone(s, "corp:archives", ["toll-1"]);
     const clicks = s.corp.clicks;
     expect(clicks).toBeGreaterThan(0);
 
@@ -1533,7 +1538,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     s.cards["sg-1"] = ev;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1554,7 +1559,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     s.cards["sg-1"] = ev;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1577,7 +1582,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     s.cards["sg-1"] = ev;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1599,7 +1604,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -1620,7 +1625,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -1643,7 +1648,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -1667,7 +1672,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -1690,7 +1695,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     s.cards["sg-1"] = ev;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1711,7 +1716,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     s.cards["sg-1"] = ev;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1734,7 +1739,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     s.cards["sg-1"] = ev;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1758,7 +1763,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const ev = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     s.cards["sg-1"] = ev;
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -1781,7 +1786,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -1800,7 +1805,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -1824,7 +1829,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -1845,7 +1850,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -1867,7 +1872,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     let s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     s.corp.credits = 5;
     s.corp.clicks = 1;
     s.activeSide = "corp";
@@ -2580,7 +2585,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const boost = instantiateCard("sub-boost", "sb-1", "corp:hq");
     s.cards["ice-1"] = ice;
     s.cards["sb-1"] = boost;
-    s.corp.hand = ["sb-1"];
+    setZone(s, "corp:hq", ["sb-1"]);
     s.servers.hq.ice = ["ice-1"];
     const hosted = evalEffect(
       { state: s, sourceId: "sb-1" },
@@ -2593,7 +2598,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     expect(s.cards["sb-1"]!.convertedInto).toBe("counter");
     s.servers.hq.ice = [];
     ice.zone = "corp:archives";
-    s.corp.discardPile = ["ice-1"];
+    setZone(s, "corp:archives", ["ice-1"]);
     occurCheckpoint(
       s,
       "instruction",
@@ -2613,7 +2618,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const s = createInitialState();
     const op = instantiateCard("hedge-fund", "hf-1", "corp:hq");
     s.cards["hf-1"] = op;
-    s.corp.hand = ["hf-1"];
+    setZone(s, "corp:hq", ["hf-1"]);
     const scored = evalEffect(
       { state: s, sourceId: "hf-1" },
       { op: "do", action: { kind: "score_self_as_agenda", agendaPoints: 2 } },
@@ -2623,7 +2628,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     expect(s.cards["hf-1"]!.agendaPoints).toBe(2);
     removeCardFromCurrentZone(s, "hf-1");
     op.zone = "corp:archives";
-    s.corp.discardPile = ["hf-1"];
+    setZone(s, "corp:archives", ["hf-1"]);
     occurCheckpoint(
       s,
       "instruction",
@@ -2658,7 +2663,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     agenda.agendaCounters = 1;
     s.cards["ag-1"] = agenda;
     s.cards["wall-1"] = hosted;
-    s.runner.scoreArea = ["ag-1"];
+    setZone(s, "runner:score", ["ag-1"]);
     removeCardFromCurrentZone(s, "ag-1");
     agenda.zone = "corp:archives";
     agenda.faceup = true;
@@ -2767,7 +2772,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     ice.type = "agenda";
     ice.subtypes = ["initiative"];
     s.cards["ice-1"] = ice;
-    s.corp.discardPile = ["ice-1"];
+    setZone(s, "corp:archives", ["ice-1"]);
     s = must(s, { type: "basic_gain_credit" });
     expect(s.cards["ice-1"]!.type).toBe("ice");
     expect(s.cards["ice-1"]!.convertedInto).toBeUndefined();
@@ -2789,7 +2794,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     ice.powerCounters = 2;
     ice.advancementCounters = 1;
     s.cards["ice-1"] = ice;
-    s.corp.discardPile = ["ice-1"];
+    setZone(s, "corp:archives", ["ice-1"]);
     s = must(s, { type: "basic_gain_credit" });
     expect(s.cards["ice-1"]!.powerCounters).toBe(0);
     expect(s.cards["ice-1"]!.advancementCounters).toBe(0);
@@ -3004,7 +3009,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
 
   it("checkpoints outside the movement phase after the Runner approaches an empty server, before the run is successful (CR 10.3.6, 9.2.2b)", () => {
     let s = createInitialState();
-    s.corp.discardPile = [];
+    setZone(s, "corp:archives", []);
     s.activeSide = "runner";
     s.runner.clicks = 1;
     enterStep(s, "runner.takeAction");
@@ -3036,7 +3041,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
 
   it("checkpoints outside the breach after it is complete, while the run is still open (CR 10.3.6, 9.2.2c)", () => {
     let s = createInitialState();
-    s.corp.discardPile = [];
+    setZone(s, "corp:archives", []);
     s.activeSide = "runner";
     s.runner.clicks = 1;
     enterStep(s, "runner.takeAction");
@@ -3070,7 +3075,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
 
   it("checkpoints outside the success phase after the breach checkpoint closes, before Run Ends (CR 10.3.6, 9.2.2b)", () => {
     let s = createInitialState();
-    s.corp.discardPile = [];
+    setZone(s, "corp:archives", []);
     s.activeSide = "runner";
     s.runner.clicks = 1;
     enterStep(s, "runner.takeAction");
@@ -3599,7 +3604,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       );
       s.cards["jp-1"] = jackpot;
       s.cards["ag-1"] = agenda;
-      s.runner.installed = ["jp-1"];
+      setZone(s, "runner:installed", ["jp-1"]);
       s.servers.hq.root = ["ag-1"];
       s.runner.credits = 5;
       return s;

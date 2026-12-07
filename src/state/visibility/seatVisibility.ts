@@ -214,6 +214,16 @@ function cardVerdict(
     if (card.side === "runner" && gripOpen) return "open";
     return "secret";
   }
+  // Cards set aside from R&D for the other player to arrange: their owner
+  // may not look at them while they are arranged (CR 8.3.3a, Cataloguer).
+  if (
+    !card.faceup &&
+    card.lookedBy !== undefined &&
+    card.lookedBy !== viewer &&
+    state.turn.rdLookedCards.includes(card.id)
+  ) {
+    return "secret";
+  }
   // A player may look at facedown cards they control (CR 1.21.2a).
   if (card.side === viewer) return "open";
   if (card.faceup || card.rezzed) return "open";

@@ -13,7 +13,7 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
 import { trashRandomGripForPersonalityProfiles } from "../hostingAndTrash/runnerHandAndDeckTrashKinds.js";
 import { shuffleRunnerStack } from "../install/runnerInstall.js";
-import { enterSetAside } from "../../state/zones.js";
+import { enterSetAside, leaveZoneLists, moveCard } from "../../state/zones.js";
 import type { Effect } from "../ir/effect.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { type EvalResult, hostServerUnprotectedByIce } from "../eval.js";
@@ -167,11 +167,11 @@ export function offerBurnerMoves(
 export function returnRdLookedToDeckTop(state: GameState): void {
   const ids = state.turn.rdLookedCards;
   if (ids.length === 0) return;
-  for (const id of ids) {
-    state.cards[id].faceup = false;
-    state.cards[id].zone = "corp:rd";
+  // Back on top of R&D in the order they were taken, the first on top.
+  for (let i = ids.length - 1; i >= 0; i--) {
+    state.cards[ids[i]!]!.faceup = false;
+    moveCard(state, ids[i]!, "corp:rd", { index: 0 });
   }
-  state.corp.deck = [...ids, ...state.corp.deck];
   state.turn.rdLookedCards = [];
   state.turn.rdArrangePlaced = [];
 }
@@ -197,11 +197,15 @@ function hiddenCopy(state: GameState, oldId: string): string {
 }
 
 function finishRdArrange(state: GameState, sourceId: string): EvalResult {
-  const placed = state.turn.rdArrangePlaced.map((id) => hiddenCopy(state, id));
-  for (const id of placed) {
-    state.cards[id]!.zone = "corp:rd";
+  // The arranged cards return from the set-aside zone to the top of R&D as
+  // new objects, the first picked on top (CR 8.3.3).
+  const placed = state.turn.rdArrangePlaced.map((id) => {
+    leaveZoneLists(state, id);
+    return hiddenCopy(state, id);
+  });
+  for (let i = placed.length - 1; i >= 0; i--) {
+    moveCard(state, placed[i]!, "corp:rd", { index: 0 });
   }
-  state.corp.deck = [...placed, ...state.corp.deck];
   state.turn.rdArrangePlaced = [];
   state.turn.rdLookedCards = [];
   state.turn.rdLooker = undefined;

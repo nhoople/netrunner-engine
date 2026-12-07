@@ -41,9 +41,6 @@ beforeAll(() => {
 /** Runner cards start unrezzed in a fresh state; HQ gets two unrezzed Ice Walls. */
 function twoIceBoard(): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   putCard(s, "ice-wall", "server:hq:ice", { id: "outer" });
   putCard(s, "ice-wall", "server:hq:ice", { id: "inner" });
   return playToRunnerAction(s);
@@ -187,9 +184,6 @@ describe("the run procedure (CR 6.9)", () => {
 describe("forced encounters (CR 6.5.9a)", () => {
   it("an encounter Ganked! forces during the breach returns to the Success Phase, with no approach recorded (CR 6.5.9a, 6.9.5b)", () => {
     const s0 = createInitialState();
-    for (const card of Object.values(s0.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     putCard(s0, "karuna", "server:hq:ice", { id: "kar" });
     putCard(s0, "ganked", "server:hq:root", { id: "gk" });
     // Enough cards in the grip to survive Karunā's net damage.

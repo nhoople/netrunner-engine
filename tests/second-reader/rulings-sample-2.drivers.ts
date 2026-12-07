@@ -483,7 +483,14 @@ export const drivers: Record<string, Driver> = {
       r.fact("setAside(Ayla)", (at.runner.setAside ?? []).length, label);
       r.snap(label, at);
     };
-    // Set-up is over once the Runner is asked whether to mulligan.
+    // Before the starting hand, the Runner picks the 2 set-aside cards to
+    // shuffle back (CR 1.6.1a). Set-up is over once the Runner is asked
+    // whether to mulligan.
+    for (let pick = 0; pick < 2; pick++) {
+      const option = s.pendingChoice?.options[0];
+      if (!option) break;
+      s = raw(s, { type: "choose_option", optionId: option.id });
+    }
     s = raw(s, { type: "keep_starting_hand" });
     observe("setup", s);
     s = drive(raw(s, { type: "mulligan" }), atAction);

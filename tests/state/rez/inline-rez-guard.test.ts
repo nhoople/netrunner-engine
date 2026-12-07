@@ -19,14 +19,10 @@ import { describe, expect, it } from "vitest";
 const ROOT = process.cwd();
 
 /** Exceptions: file, how many writes it may keep, and why. */
+// None since area 16: the default board's Marjanah in the grip is no longer
+// marked rezzed (CR 8.1.4f).
 const EXCEPTIONS: ReadonlyArray<{ path: string; count: number; why: string }> =
-  [
-    {
-      path: "src/state/setupAndEnd/createGame.ts",
-      count: 1,
-      why: "an identity starts the game faceup and active; it is never rezzed (CR 1.8.3d)",
-    },
-  ];
+  [];
 
 const PATTERN = /\.rezzed\s*=\s*true\b|\brezzed\s*:\s*true\b/g;
 

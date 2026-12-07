@@ -68,10 +68,6 @@ function recording(fn: () => void): Set<string> {
 
 function corpToAct(cards: Record<string, string>): GameState {
   const s = structuredClone(createInitialState());
-  // The demo state marks a Runner program rezzed; Runner cards are never
-  // rezzed (CR 8.1.4f), and this test is not about that.
-  for (const card of Object.values(s.cards))
-    if (card.side === "runner") card.rezzed = false;
   for (const [id, defId] of Object.entries(cards)) {
     s.cards[id] = instantiateCard(defId, id, "corp:hq");
     s.corp.hand.push(id);

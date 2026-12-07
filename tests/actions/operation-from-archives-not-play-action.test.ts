@@ -29,7 +29,6 @@ beforeAll(() => {
 
 function corpTurn(): GameState {
   const s = createInitialState();
-  s.cards["runner-program-1"]!.rezzed = false;
   s.activeSide = "corp";
   s.corp.clicks = 3;
   s.corp.credits = 5;

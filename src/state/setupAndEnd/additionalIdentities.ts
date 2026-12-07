@@ -10,6 +10,7 @@ import { log } from "./createGame.js";
 import { applyIdentityFace } from "./identityFace.js";
 import { CR } from "../../timing/labels.js";
 import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
+import { moveCard } from "../zones.js";
 
 export const RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE =
   "runner:outside-game-identities" as const;
@@ -54,10 +55,11 @@ export function ensureAdditionalIdentities(state: GameState): string[] {
 }
 
 /**
- * Legal Fenris hosts: g-mod identities in the outside-game pile whose faction
- * mismatches the Runner's primary identity (when required).
+ * The identities in the outside-game pile that a card may host: g-mod
+ * identities, of a faction other than the Runner's identity when
+ * `requireFactionMismatch` (DJ Fenris; CR 1.5.4, 1.5.4a).
  */
-export function legalFenrisHostIds(
+export function outsideGameIdentitiesToHost(
   state: GameState,
   requireFactionMismatch: boolean,
 ): string[] {
@@ -106,27 +108,24 @@ function syncFenrisGainsTextFromHosted(
 }
 
 /**
- * Host a legal outside-game g-mod identity on Fenris and sync gains-text.
- * Removes the identity from the outside-game pile.
+ * Host an identity from the outside-game pile on `hostId` (DJ Fenris), and
+ * give the host the hosted identity's text when it gains it (CR 1.5.4,
+ * 1.5.4a). The identity leaves the pile.
  */
-export function hostFenrisIdentity(
+export function hostOutsideGameIdentity(
   state: GameState,
-  fenrisId: string,
+  hostId: string,
   identityId: string,
 ): void {
-  const fenris = state.cards[fenrisId]!;
+  const host = state.cards[hostId]!;
   const hosted = state.cards[identityId]!;
-  const pile = ensureAdditionalIdentities(state);
-  state.runner.additionalIdentities = pile.filter((id) => id !== identityId);
-  hostCard(state, hosted.id, fenrisId, { installed: true });
-  hosted.zone = `hosted:${fenrisId}`;
-  hosted.faceup = true;
-  if (fenris.gainsTextOfHostedIdentity) {
-    syncFenrisGainsTextFromHosted(fenris, hosted);
+  hostCard(state, hosted.id, hostId, { faceup: true });
+  if (host.gainsTextOfHostedIdentity) {
+    syncFenrisGainsTextFromHosted(host, hosted);
   }
   log(
     state,
-    `${fenris.title} hosts ${hosted.title} from outside-game (CR 1.5.4 / 1.5.4a).`,
+    `${host.title} hosts ${hosted.title} from outside-game (CR 1.5.4 / 1.5.4a).`,
   );
 }
 
@@ -142,30 +141,13 @@ export function returnHostedIdentityToOutsideGame(
   const identity = state.cards[identityId];
   if (!identity) return;
   unhostCard(state, identity.id);
-  identity.zone = RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE;
+  moveCard(state, identityId, RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE);
   identity.faceup = true;
-  const pile = ensureAdditionalIdentities(state);
-  if (!pile.includes(identityId)) pile.push(identityId);
-  if (host?.hostedCardIds) {
-    unhostCard(state, identityId);
-  }
   if (
     host?.gainsTextOfHostedIdentity ||
     host?.returnHostedIdentityToOutsideGameOnUninstall
   ) {
     clearFenrisGainedText(host);
-  }
-  // Ensure not left in heap / rig / RFG.
-  state.runner.discardPile = state.runner.discardPile.filter(
-    (id) => id !== identityId,
-  );
-  state.runner.installed = state.runner.installed.filter(
-    (id) => id !== identityId,
-  );
-  if (state.removedFromGame) {
-    state.removedFromGame = state.removedFromGame.filter(
-      (id) => id !== identityId,
-    );
   }
   log(
     state,
@@ -208,23 +190,19 @@ export function switchRunnerIdentity(
   const pile = ensureAdditionalIdentities(state);
   if (!pile.includes(newIdentityId)) return;
 
-  state.runner.additionalIdentities = pile.filter((id) => id !== newIdentityId);
-
   // CR 1.5.4b: identity leaving play returns to the outside-game pile.
-  old.zone = RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE;
+  moveCard(state, oldId, RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE);
   old.faceup = true;
-  if (!state.runner.additionalIdentities.includes(oldId)) {
-    state.runner.additionalIdentities.push(oldId);
-  }
 
   // CR 1.5.4d: new identity enters faceup (front face if double-sided).
   neu.identityFlipped = false;
   neu.chosenIdentityFaceId = undefined;
   neu.meliesChosenBackFace = undefined;
   applyIdentityFace(neu);
-  neu.zone = "runner:grip";
-  neu.faceup = true;
   unhostCard(state, neu.id);
+  // CR 1.6.1, 4.6.4a: the identity is in the play area.
+  moveCard(state, newIdentityId, "runner:identity");
+  neu.faceup = true;
   state.runner.identityId = newIdentityId;
   // Caller recomputes Runner link (avoid fenris ↔ trashHooks cycle).
   log(

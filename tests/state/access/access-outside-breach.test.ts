@@ -66,7 +66,6 @@ function pick(s: GameState, part: string): GameState {
 function runnerTurn(): GameState {
   events = [];
   const start = structuredClone(createInitialState());
-  start.cards["runner-program-1"]!.rezzed = false;
   const s = playToRunnerAction(start);
   // An empty grip: no card there offers "instead of breaching" abilities.
   for (const id of [...s.runner.hand]) moveCard(s, id, "runner:heap");

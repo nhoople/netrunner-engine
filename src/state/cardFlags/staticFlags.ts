@@ -437,7 +437,11 @@ export interface DeckEntry {
   zeroInfluenceIfCardsInDeckGte?: number;
   zeroInfluenceIfAssetsInDeckGte?: number;
   zeroInfluenceIfNonAllianceFactionCardsGte?: number;
-  zeroInfluenceIfCardCopiesGte?: number;
+  /**
+   * PAD Factory: 0 influence with at least `threshold` copies of `cardId`
+   * in the deck (CR 1.2.1). A bare number counts copies of this card.
+   */
+  zeroInfluenceIfCardCopiesGte?: number | { cardId: string; threshold: number };
 }
 
 /** Identity used only while building the deck (CR 1.4). It is not an entry. */
@@ -534,11 +538,13 @@ export function deckbuildingReport(
     ) {
       cost = 0;
     }
-    if (
-      entry.zeroInfluenceIfCardCopiesGte !== undefined &&
-      copies >= entry.zeroInfluenceIfCardCopiesGte
-    ) {
-      cost = 0;
+    const copiesRule = entry.zeroInfluenceIfCardCopiesGte;
+    if (copiesRule !== undefined) {
+      const { cardId, threshold } =
+        typeof copiesRule === "number"
+          ? { cardId: entry.defId, threshold: copiesRule }
+          : copiesRule;
+      if ((counts.get(cardId) ?? 0) >= threshold) cost = 0;
     }
     influence += cost * copies;
   }

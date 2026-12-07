@@ -82,121 +82,6 @@ export function agendaPointsFor(state: GameState, side: Side): number {
   }, 0);
 }
 
-export function checkWinConditions(state: GameState): void {
-  if (state.winner) {
-    state.done = true;
-    return;
-  }
-  const corpId = state.cards[state.corp.identityId];
-  const bothMod = corpId?.agendaPointsToWinModifierBoth ?? 0;
-  const baseNeed = Math.max(1, state.config.agendaPointsToWin + bothMod);
-  const reductionPer = corpId?.agendaPointsToWinReductionPerPowerCounter ?? 0;
-  const corpNeed = Math.max(
-    1,
-    baseNeed - reductionPer * (corpId?.powerCounters ?? 0),
-  );
-  const corpPts = agendaPointsFor(state, "corp");
-  const runnerPts = agendaPointsFor(state, "runner");
-  const blackFileBlocks = Object.values(state.cards).some(
-    (c) =>
-      c.corpCannotWinExceptFlatline &&
-      !abilitiesSuppressed(state, c.id) &&
-      c.zone.startsWith("runner:") &&
-      c.zone !== "runner:heap" &&
-      c.zone !== "runner:stack" &&
-      c.zone !== "removed-from-game",
-  );
-  const corpWouldWin = corpPts >= corpNeed && !blackFileBlocks;
-  const runnerNeed = Math.max(1, state.config.agendaPointsToWin + bothMod);
-  const runnerWouldWin = runnerPts >= runnerNeed;
-  if (corpWouldWin && runnerWouldWin) {
-    state.winner = "draw";
-    state.winReason = "draw";
-    state.done = true;
-    log(
-      state,
-      `The game is a draw — both players have the agenda-point total (CR ${CR.checkpointAgendaPoints.number}).`,
-    );
-    return;
-  }
-  if (corpPts >= corpNeed) {
-    if (blackFileBlocks) {
-      log(
-        state,
-        `Corp agenda win blocked — The Black File (cannot win except flatline).`,
-      );
-    } else {
-      state.winner = "corp";
-      state.winReason = "corp_agenda";
-      state.done = true;
-      log(
-        state,
-        `Corp wins with ${corpPts} agenda points (need ${corpNeed}) (CR ${CR.corpWinAgenda.number}).`,
-      );
-      return;
-    }
-  }
-  if (runnerWouldWin) {
-    state.winner = "runner";
-    state.winReason = "runner_agenda";
-    state.done = true;
-    log(
-      state,
-      `Runner wins with ${runnerPts} agenda points (need ${runnerNeed}) (CR ${CR.runnerWinAgenda.number}).`,
-    );
-    return;
-  }
-  // Superdeep Borehole: rezzed asset with winWhenBadPublicityCountersEmpty
-  // and 0 hosted BP → Corp alternate win (CR §1.13.3 / card text).
-  for (const card of Object.values(state.cards)) {
-    if (
-      !card.winWhenBadPublicityCountersEmpty ||
-      !card.rezzed ||
-      !card.zone.endsWith(":root")
-    ) {
-      continue;
-    }
-    if ((card.badPublicityCounters ?? 0) <= 0) {
-      state.winner = "corp";
-      state.winReason = "corp_alternate";
-      state.done = true;
-      log(
-        state,
-        `Corp wins — ${card.title} has no hosted bad publicity counters.`,
-      );
-      return;
-    }
-  }
-  // Jeitinho: ≥3 assassination agendas in Runner score → Runner alternate win.
-  {
-    const assassinationCount = state.runner.scoreArea.filter((id) =>
-      (state.cards[id]?.subtypes ?? []).includes("assassination"),
-    ).length;
-    if (assassinationCount >= 3) {
-      state.winner = "runner";
-      state.winReason = "runner_alternate";
-      state.done = true;
-      log(
-        state,
-        `Runner wins — ${assassinationCount} assassination agendas in the score area.`,
-      );
-      return;
-    }
-  }
-  // Flatline: brain damage >= max hand size, or meat/net emptied grip while
-  // still owing damage — handled in damage module by setting winReason.
-  if (
-    state.runner.coreDamage >=
-    state.runner.maxHandSize + state.runner.coreDamage
-  ) {
-    // maxHandSize already reduced by brain damage in applyBrainDamage
-  }
-  if (state.winReason === "flatline") {
-    state.winner = "corp";
-    state.done = true;
-  }
-}
-
 /**
  * Printed / dynamic advancement requirement for scoring, after agenda-local
  * and same-server region reductions (SanSan). Floor is 0.
@@ -344,7 +229,6 @@ export function scoreAgenda(state: GameState, cardId: string): void {
     `Corp scores ${card.title} for ${card.agendaPoints ?? 0} points (CR ${CR.scoringAgenda.number}).`,
   );
   trashCurrentsOnAgendaScored(state);
-  checkWinConditions(state);
 }
 
 export function stealAgenda(state: GameState, cardId: string): void {
@@ -392,7 +276,6 @@ export function stealAgenda(state: GameState, cardId: string): void {
   );
   trashCorpCurrentsOnAgendaStolen(state);
   fireOnAgendaAddedToRunnerScore(state);
-  checkWinConditions(state);
 }
 
 /**

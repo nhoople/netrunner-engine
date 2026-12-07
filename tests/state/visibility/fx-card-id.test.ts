@@ -271,10 +271,9 @@ describe("what a seat may still keep track of (CR 1.12.1, 4.6.1, 10.2.3b)", () =
     expect(trackableBy(card("own"), "runner")).toBe(false);
     expect(trackableBy(card("own"), "spectator")).toBe(false);
     expect(trackableBy(card("deep"), "corp")).toBe(false);
-    // Identities are in the play area, whatever zone they were dealt to
-    // (CR 4.6.1).
+    // Identities are faceup in the play area (CR 1.6.1, 4.6.4a).
     const corpId = s.cards[s.corp.identityId]!;
-    expect(corpId.zone).toBe("corp:hq");
+    expect(corpId.zone).toBe("corp:identity");
     expect(trackableBy(corpId, "runner")).toBe(true);
     expect(trackableBy(corpId, "spectator")).toBe(true);
     const own = refOf(s, "own", "corp");

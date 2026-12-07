@@ -10,6 +10,8 @@
  * CR 10.12.2: the Corp chooses the HQ cards a sabotage trashes.
  * Card text wins where it says more (CR 1.2.1).
  */
+import { moveCard } from "../../../src/state/zones.js";
+import { setZone } from "../../helpers/setup.js";
 import { putCard, newRemote } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -49,39 +51,46 @@ function must(state: GameState, action: Action): GameState {
 function put(s: GameState, defId: string, id: string, zone: ZoneId) {
   const card = instantiateCard(defId, id, zone);
   s.cards[id] = card;
+  // A card in the play area, a score area or a discard pile is in its list
+  // (CR 4.1.2b).
+  if (/^(corp|runner):(play-area|score|archives|heap)$/.test(zone)) {
+    moveCard(s, id, zone);
+  }
   return card;
 }
 
 function hq(s: GameState, cards: Array<[string, string]>): void {
-  s.corp.hand = [];
-  for (const [defId, id] of cards) {
-    put(s, defId, id, "corp:hq");
-    s.corp.hand.push(id);
-  }
+  for (const [defId, id] of cards) put(s, defId, id, "corp:hq");
+  setZone(
+    s,
+    "corp:hq",
+    cards.map(([, id]) => id),
+  );
 }
 
 function rd(s: GameState, cards: Array<[string, string]>): void {
-  s.corp.deck = [];
-  for (const [defId, id] of cards) {
-    put(s, defId, id, "corp:rd");
-    s.corp.deck.push(id);
-  }
+  for (const [defId, id] of cards) put(s, defId, id, "corp:rd");
+  setZone(
+    s,
+    "corp:rd",
+    cards.map(([, id]) => id),
+  );
 }
 
 function archives(s: GameState, cards: Array<[string, string, boolean]>): void {
-  s.corp.discardPile = [];
+  setZone(s, "corp:archives", []);
   for (const [defId, id, faceup] of cards) {
     put(s, defId, id, "corp:archives").faceup = faceup;
-    s.corp.discardPile.push(id);
   }
 }
 
 function grip(s: GameState, cards: Array<[string, string]>): void {
-  s.runner.hand = [];
-  for (const [defId, id] of cards) {
-    put(s, defId, id, "runner:grip");
-    s.runner.hand.push(id);
-  }
+  for (const [defId, id] of cards) put(s, defId, id, "runner:grip");
+  setZone(
+    s,
+    "runner:grip",
+    cards.map(([, id]) => id),
+  );
 }
 
 function installed(s: GameState, defId: string, id: string) {
@@ -111,7 +120,6 @@ function ice(
 function scored(s: GameState, defId: string, id: string) {
   const card = put(s, defId, id, "corp:score");
   card.faceup = true;
-  s.corp.scoreArea.push(id);
   return card;
 }
 
@@ -364,7 +372,7 @@ describe("costs: the payer picks (CR 1.16.1)", () => {
     ]);
     for (let i = 0; i < 5; i++)
       put(s, "sure-gamble", `stk-${i}`, "runner:stack");
-    s.runner.deck = ["stk-0", "stk-1", "stk-2", "stk-3", "stk-4"];
+    setZone(s, "runner:stack", ["stk-0", "stk-1", "stk-2", "stk-3", "stk-4"]);
     let t = must(s, { type: "play_event", cardId: "mosh-1" });
     expect(t.pendingCost?.count).toBe(3);
     expect(t.runner.hand).toContain("mosh-1");
@@ -587,7 +595,7 @@ describe("Meeting of Minds: reveal any number (card text; CR 1.21.3)", () => {
     b.subtypes = ["virtual"];
     b.title = "Second Virtual";
     s.runner.hand.push("g-3");
-    s.runner.deck = [];
+    setZone(s, "runner:stack", []);
     const credits = s.runner.credits;
     run(s, "mom-1", "reveal_gain", { subtype: "virtual" });
     expect(s.pendingChoice?.chooser).toBe("runner");
@@ -767,7 +775,7 @@ describe("other instructions where the player picks (CR 1.15.2)", () => {
       ["enigma", "r-3"],
     ]);
     hq(s, []);
-    s.corp.discardPile = [];
+    setZone(s, "corp:archives", []);
     run(s, "bp-1", "dtwn_bacterial_programming");
     let t = must(s, { type: "choose_option", optionId: "begin" });
     t = must(t, { type: "choose_option", optionId: "trash:r-0" });

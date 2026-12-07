@@ -29,8 +29,6 @@ function must(state: GameState, action: Action): GameState {
 function breachAwaiting(cardId: string, defId: string): GameState {
   let s = createInitialState();
   s = structuredClone(s);
-  // A Runner card is never rezzed (CR 8.1.4f).
-  s.cards["runner-program-1"]!.rezzed = false;
   const card = instantiateCard(defId, cardId, "server:remote-1:root");
   s.cards[cardId] = card;
   s.servers["remote-1"] = {

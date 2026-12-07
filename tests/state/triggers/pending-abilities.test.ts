@@ -2,6 +2,8 @@
  * Pending ability instances, checkpoint diffs, reaction windows, lingering
  * registry, and damage expected-effects (CR 9.6 / 9.9.2 / 9.10 / 10.3).
  */
+import { moveCard } from "../../../src/state/zones.js";
+import { setZone } from "../../helpers/setup.js";
 import { openAsChoice, identityZone } from "../../rulings/rulings-helpers.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -131,7 +133,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.cards[s.runner.identityId] = id;
     const conn = instantiateCard("aaron-marron", "conn-1", "runner:grip");
     s.cards["conn-1"] = conn;
-    s.runner.hand = ["conn-1"];
+    setZone(s, "runner:grip", ["conn-1"]);
     s.runner.credits = 10;
     s.runner.tags = 0;
     commitCheckpointSnapshot(s, "untagged");
@@ -300,7 +302,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     );
     truth.revealDrawnCards = true;
     s.cards["ftt-1"] = truth;
-    s.runner.installed = ["ftt-1"];
+    setZone(s, "runner:installed", ["ftt-1"]);
     const drawn = s.runner.deck[0]!;
     commitCheckpointSnapshot(s, "before-draw");
     s.runner.deck.shift();
@@ -340,9 +342,9 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const top = instantiateCard("sure-gamble", "sg-1", "runner:stack");
     s.cards["sb-1"] = blood;
     s.cards["sg-1"] = top;
-    s.runner.installed = ["sb-1"];
-    s.runner.deck = ["sg-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:installed", ["sb-1"]);
+    setZone(s, "runner:stack", ["sg-1"]);
+    setZone(s, "runner:grip", []);
     noteValDamageTrigger(s);
     expect(s.turn.valDamageTriggerCount).toBe(1);
     expect(s.turn.valDamageTriggerPendingCounts).toEqual([1]);
@@ -402,7 +404,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       "runner:installed",
     );
     s.cards["ac-1"] = chrono;
-    s.runner.installed = ["ac-1"];
+    setZone(s, "runner:installed", ["ac-1"]);
     s.runner.clicks = 0;
     noteValRunnerTrigger(s, "click_loss");
     expect(s.turn.valClickLossTriggerCount).toBe(1);
@@ -435,7 +437,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       "runner:installed",
     );
     s.cards["sv-1"] = visage;
-    s.runner.installed = ["sv-1"];
+    setZone(s, "runner:installed", ["sv-1"]);
     s.runner.credits = 0;
     noteValRunnerTrigger(s, "basic_click_draw");
     expect(s.turn.valBasicClickDrawTriggerCount).toBe(1);
@@ -462,7 +464,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const pad = instantiateCard("lilypad", "pad-1", "runner:installed");
     s.cards["pad-1"] = pad;
-    s.runner.installed = ["pad-1"];
+    setZone(s, "runner:installed", ["pad-1"]);
     noteFirstProgramInstall(s);
     expect(s.turn.firstProgramInstallMetPending).toBe(true);
     expect(s.turn.firstProgramInstallUsedThisTurn).toBe(false);
@@ -492,7 +494,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       "runner:installed",
     );
     s.cards["avg-1"] = avg;
-    s.runner.installed = ["avg-1"];
+    setZone(s, "runner:installed", ["avg-1"]);
     noteFirstVirusInstall(s);
     expect(s.turn.firstVirusInstallMetPending).toBe(true);
     occurCheckpoint(
@@ -575,7 +577,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const john = instantiateCard("john-masanori", "jm-1", "runner:installed");
     s.cards["jm-1"] = john;
-    s.runner.installed = ["jm-1"];
+    setZone(s, "runner:installed", ["jm-1"]);
     s.runner.tags = 0;
     noteFirstUnsuccessfulRun(s);
     expect(s.turn.firstUnsuccessfulRunMetPending).toBe(true);
@@ -601,7 +603,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const pw = instantiateCard("pan-weave", "pw-1", "runner:installed");
     s.cards["pw-1"] = pw;
-    s.runner.installed = ["pw-1"];
+    setZone(s, "runner:installed", ["pw-1"]);
     s.corp.credits = 5;
     s.runner.credits = 3;
     noteFirstSuccessfulHqRun(s);
@@ -629,7 +631,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const bak = instantiateCard("baklan-bochkin", "bak-1", "runner:installed");
     s.cards["bak-1"] = bak;
-    s.runner.installed = ["bak-1"];
+    setZone(s, "runner:installed", ["bak-1"]);
     s.run = {
       attackedServerId: "hq",
       phase: "encounter_ice",
@@ -669,7 +671,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const slip = instantiateCard("slipstream", "ss-1", "runner:installed");
     s.cards["ss-1"] = slip;
-    s.runner.installed = ["ss-1"];
+    setZone(s, "runner:installed", ["ss-1"]);
     notePassRezzedIce(s);
     expect(s.turn.passRezzedIceMetPending).toBe(true);
     occurCheckpoint(
@@ -721,7 +723,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const chisel = instantiateCard("chisel", "ch-1", "runner:installed");
     chisel.hostId = "ice-1";
     s.cards["ch-1"] = chisel;
-    s.runner.installed = ["ch-1"];
+    setZone(s, "runner:installed", ["ch-1"]);
     noteHostEncounter(s, "ice-1");
     expect(s.turn.hostEncounterPendingIceIds).toEqual(["ice-1"]);
     occurCheckpoint(
@@ -774,7 +776,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.servers.hq.ice = ["ice-1"];
     const capy = instantiateCard("capybara", "cap-1", "runner:installed");
     s.cards["cap-1"] = capy;
-    s.runner.installed = ["cap-1"];
+    setZone(s, "runner:installed", ["cap-1"]);
     noteBypassTriggers(s, "ice-1");
     expect(s.turn.bypassPendingSourceIds).toEqual(["cap-1"]);
     occurCheckpoint(
@@ -819,7 +821,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const mike = instantiateCard("psych-mike", "pm-1", "runner:installed");
     s.cards["pm-1"] = mike;
-    s.runner.installed = ["pm-1"];
+    setZone(s, "runner:installed", ["pm-1"]);
     noteFirstSuccessfulRunOnRdEnds(s);
     expect(s.turn.firstSuccessfulRdRunEndMetPending).toBe(true);
     occurCheckpoint(
@@ -846,7 +848,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const chakana = instantiateCard("chakana", "ch-1", "runner:installed");
     s.cards["ch-1"] = chakana;
-    s.runner.installed = ["ch-1"];
+    setZone(s, "runner:installed", ["ch-1"]);
     noteSuccessfulRunOnRd(s, "ch-1");
     expect(s.turn.successfulRunOnRdPendingIds).toEqual(["ch-1"]);
     occurCheckpoint(
@@ -870,7 +872,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const dop = instantiateCard("doppelganger", "dop-1", "runner:installed");
     s.cards["dop-1"] = dop;
-    s.runner.installed = ["dop-1"];
+    setZone(s, "runner:installed", ["dop-1"]);
     noteSuccessfulRunEndOncePerTurn(s, "dop-1");
     expect(s.turn.successfulRunEndOncePendingIds).toEqual(["dop-1"]);
     occurCheckpoint(
@@ -923,7 +925,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const dealer = instantiateCard("drug-dealer", "dd-1", "runner:installed");
     s.cards["dd-1"] = dealer;
-    s.runner.installed = ["dd-1"];
+    setZone(s, "runner:installed", ["dd-1"]);
     noteOnCorpTurnBegin(s, "dd-1");
     expect(s.turn.corpTurnBeginPending).toEqual([
       expect.objectContaining({
@@ -992,7 +994,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const ashes = instantiateCard("out-of-the-ashes", "ash-1", "runner:heap");
     s.cards["ash-1"] = ashes;
-    s.runner.discardPile = ["ash-1"];
+    moveCard(s, "ash-1", "runner:heap");
+    setZone(s, "runner:heap", ["ash-1"]);
     noteInlineConditional(s, {
       cardId: "ash-1",
       abilityKey: "heap-on-turn-begin-may-rfg-self-to-make-run",
@@ -1050,7 +1053,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const paper = instantiateCard("paperclip", "pc-1", "runner:heap");
     s.cards["pc-1"] = paper;
-    s.runner.discardPile = ["pc-1"];
+    moveCard(s, "pc-1", "runner:heap");
+    setZone(s, "runner:heap", ["pc-1"]);
     noteInlineConditional(s, {
       cardId: "pc-1",
       abilityKey: "paperclip-heap-install-on-encounter-barrier",
@@ -1113,7 +1117,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const alg = instantiateCard("algernon", "alg-1", "runner:installed");
     s.cards["alg-1"] = alg;
-    s.runner.installed = ["alg-1"];
+    setZone(s, "runner:installed", ["alg-1"]);
     noteInlineConditional(s, {
       cardId: "alg-1",
       abilityKey: "trash-at-turn-end-unless-successful-run",
@@ -1161,7 +1165,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     );
     s.cards["pad-1"] = pad;
     s.cards["pr-1"] = agenda;
-    s.corp.scoreArea = ["pr-1"];
+    moveCard(s, "pr-1", "corp:score");
+    setZone(s, "corp:score", ["pr-1"]);
     s.servers["remote-1"] = {
       id: "remote-1",
       kind: "remote",
@@ -1281,9 +1286,10 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     );
     s.cards["th-1"] = hat;
     s.cards["boom-1"] = boom;
+    moveCard(s, "boom-1", "runner:heap");
     s.cards["ae-1"] = aeneas;
-    s.runner.installed = ["th-1", "ae-1"];
-    s.runner.discardPile = ["boom-1"];
+    setZone(s, "runner:installed", ["th-1", "ae-1"]);
+    setZone(s, "runner:heap", ["boom-1"]);
 
     noteInlineConditional(s, {
       cardId: "th-1",
@@ -1363,7 +1369,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.cards["iw-1"] = ice;
     s.cards["saci-1"] = saci;
     s.servers.hq.ice = ["iw-1"];
-    s.runner.installed = ["saci-1"];
+    setZone(s, "runner:installed", ["saci-1"]);
     noteHostRezStateTriggers(s, "iw-1", "rez");
     expect(s.turn.iceRezAbilityPending).toEqual([
       expect.objectContaining({
@@ -1398,7 +1404,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.cards["iw-1"] = ice;
     s.cards["emp-1"] = emp;
     s.servers.hq.ice = ["iw-1"];
-    s.runner.installed = ["emp-1"];
+    setZone(s, "runner:installed", ["emp-1"]);
     noteOnAnyIceRez(s, "iw-1");
     expect(s.turn.iceRezAbilityPending).toEqual([
       expect.objectContaining({
@@ -1508,7 +1514,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const pancha = instantiateCard("panchatantra", "pan-1", "runner:installed");
     s.cards["pan-1"] = pancha;
-    s.runner.installed = ["pan-1"];
+    setZone(s, "runner:installed", ["pan-1"]);
     s.run = {
       attackedServerId: "hq",
       phase: "encounter_ice",
@@ -1553,6 +1559,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const compile = instantiateCard("compile", "cmp-1", "runner:play-area");
     s.cards["cmp-1"] = compile;
+    moveCard(s, "cmp-1", "runner:play-area");
     s.playedRunEventId = "cmp-1";
     s.run = {
       attackedServerId: "hq",
@@ -1630,7 +1637,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const cacophony = instantiateCard("cacophony", "cac-1", "runner:installed");
     s.cards["cac-1"] = cacophony;
-    s.runner.installed = ["cac-1"];
+    setZone(s, "runner:installed", ["cac-1"]);
     noteRunnerActionPhaseEnd(s);
     expect(s.turn.runnerActionPhaseEndPending).toEqual([
       expect.objectContaining({
@@ -1703,7 +1710,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const maya = instantiateCard("maya", "maya-1", "runner:installed");
     s.cards["maya-1"] = maya;
-    s.runner.installed = ["maya-1"];
+    setZone(s, "runner:installed", ["maya-1"]);
     s.run = {
       attackedServerId: "rd",
       phase: "success",
@@ -1870,7 +1877,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const agenda = instantiateCard("viral-weaponization", "vw-1", "corp:score");
     agenda.scoredThisTurn = true;
     s.cards["vw-1"] = agenda;
-    s.corp.scoreArea = ["vw-1"];
+    moveCard(s, "vw-1", "corp:score");
+    setZone(s, "corp:score", ["vw-1"]);
     noteOnScoreTurnEnd(s, "vw-1");
     expect(agenda.scoredThisTurn).toBe(false);
     expect(s.turn.scoreTurnEndPendingIds).toEqual(["vw-1"]);
@@ -1899,7 +1907,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       "runner:installed",
     );
     s.cards["aesop-1"] = aesop;
-    s.runner.installed = ["aesop-1"];
+    setZone(s, "runner:installed", ["aesop-1"]);
     noteRunnerRigTurnBegin(s, "aesop-1");
     expect(s.turn.runnerTurnBeginPending).toEqual([
       expect.objectContaining({
@@ -1928,7 +1936,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const crowd = instantiateCard("crowdfunding", "cf-1", "runner:heap");
     s.cards["cf-1"] = crowd;
-    s.runner.discardPile = ["cf-1"];
+    moveCard(s, "cf-1", "runner:heap");
+    setZone(s, "runner:heap", ["cf-1"]);
     noteOnRunnerTurnEnd(s, "cf-1");
     expect(s.turn.runnerTurnEndPendingIds).toEqual(["cf-1"]);
     occurCheckpoint(
@@ -1950,7 +1959,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const jumon = instantiateCard("jumon", "jum-1", "corp:score");
     s.cards["jum-1"] = jumon;
-    s.corp.scoreArea = ["jum-1"];
+    moveCard(s, "jum-1", "corp:score");
+    setZone(s, "corp:score", ["jum-1"]);
     noteOnCorpTurnEnd(s, "jum-1");
     expect(s.turn.corpTurnEndPendingIds).toEqual(["jum-1"]);
     occurCheckpoint(
@@ -1972,7 +1982,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const card = instantiateCard("methuselah", "meth-1", "runner:installed");
     s.cards["meth-1"] = card;
-    s.runner.installed = ["meth-1"];
+    setZone(s, "runner:installed", ["meth-1"]);
     noteOnRunBegin(s, "meth-1");
     expect(s.turn.runBeginPendingIds).toEqual(["meth-1"]);
     occurCheckpoint(
@@ -1994,7 +2004,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const card = instantiateCard("paragon", "pg-1", "runner:installed");
     s.cards["pg-1"] = card;
-    s.runner.installed = ["pg-1"];
+    setZone(s, "runner:installed", ["pg-1"]);
     noteOnSuccessfulRun(s, "pg-1");
     expect(s.turn.successfulRunPendingIds).toEqual(["pg-1"]);
     occurCheckpoint(
@@ -2050,7 +2060,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const sp = instantiateCard("sisyphus-protocol", "sp-1", "corp:score");
     s.cards["sp-1"] = sp;
-    s.corp.scoreArea = ["sp-1"];
+    moveCard(s, "sp-1", "corp:score");
+    setZone(s, "corp:score", ["sp-1"]);
     const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
     ice.rezzed = true;
     ice.subtypes = ["barrier", "code gate"];
@@ -2127,7 +2138,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const dd = instantiateCard("daredevil", "dd-1", "runner:installed");
     s.cards["dd-1"] = dd;
-    s.runner.installed = ["dd-1"];
+    setZone(s, "runner:installed", ["dd-1"]);
     for (let i = 0; i < 3; i++) {
       const id = `stk-dd-${i}`;
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:stack");
@@ -2178,7 +2189,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const sol = instantiateCard("order-of-sol", "sol-1", "runner:installed");
     s.cards["sol-1"] = sol;
-    s.runner.installed = ["sol-1"];
+    setZone(s, "runner:installed", ["sol-1"]);
     s.runner.credits = 0;
     noteFirstCreditPoolEmpty(s);
     expect(s.turn.firstCreditPoolEmptyMetPending).toBe(true);
@@ -2283,9 +2294,9 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const top = instantiateCard("sure-gamble", "sg-1", "runner:stack");
     s.cards["rv-1"] = reaver;
     s.cards["sg-1"] = top;
-    s.runner.installed = ["rv-1"];
-    s.runner.deck = ["sg-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:installed", ["rv-1"]);
+    setZone(s, "runner:stack", ["sg-1"]);
+    setZone(s, "runner:grip", []);
     noteFirstInstalledTrashForReaver(s);
     expect(s.turn.firstInstalledTrashMetPending).toBe(true);
     expect(s.turn.mlReaverDrawUsedThisTurn).toBe(false);
@@ -2319,9 +2330,11 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const b = instantiateCard("sure-gamble", "b-1", "runner:heap");
     s.cards["buf-1"] = buf;
     s.cards["a-1"] = a;
+    moveCard(s, "a-1", "runner:heap");
     s.cards["b-1"] = b;
-    s.runner.installed = ["buf-1"];
-    s.runner.discardPile = ["a-1", "b-1"];
+    moveCard(s, "b-1", "runner:heap");
+    setZone(s, "runner:installed", ["buf-1"]);
+    setZone(s, "runner:heap", ["a-1", "b-1"]);
     s.turn.pendingGripOrStackTrashBatchIds = ["a-1", "b-1"];
     s.turn.bufferDriveGripStackTrashMetPending = true;
     expect(s.turn.bufferDriveGripStackTrashUsedThisTurn).toBe(false);
@@ -2401,6 +2414,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const trash = instantiateCard("sure-gamble", "trash-1", "corp:archives");
     trash.faction = "anarch";
     s.cards["trash-1"] = trash;
+    moveCard(s, "trash-1", "corp:archives");
     noteTrashMatchingRunnerIdentityFaction(s, "trash-1");
     expect(s.turn.firstTrashMatchingRunnerIdentityFactionMetPending).toBe(true);
     expect(s.turn.firstTrashMatchingRunnerIdentityFactionUsedThisTurn).toBe(
@@ -2662,14 +2676,14 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       ice: ["tb-1"],
       root: [],
     };
-    s.corp.hand = ["pal-1"];
+    setZone(s, "corp:hq", ["pal-1"]);
     commitCheckpointSnapshot(s, "before-swap");
 
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     s.servers["remote-1"]!.ice = ["pal-1"];
     palisade.zone = "server:remote-1:ice";
     tatu.zone = "corp:hq";
-    s.corp.hand = ["tb-1"];
+    setZone(s, "corp:hq", ["tb-1"]);
 
     occurCheckpoint(s, "instruction", "Swap", [CR.swapBecomeInstalled], "tb-1");
     expect(s.log.join("\n")).toContain(
@@ -2702,7 +2716,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     const s = createInitialState();
     const pad = instantiateCard("pad-campaign", "pad-1", "corp:hq");
     s.cards["pad-1"] = pad;
-    s.corp.hand = ["pad-1"];
+    setZone(s, "corp:hq", ["pad-1"]);
     s.timing.structure = "breach";
     s.run = {
       attackedServerId: "hq",
@@ -2720,8 +2734,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     };
     commitCheckpointSnapshot(s, "before-root-entry");
 
-    s.corp.hand = [];
-    s.servers.hq.root.push("pad-1");
+    moveCard(s, "pad-1", "server:hq:root");
     pad.zone = "server:hq:root";
     pad.rezzed = false;
     pad.faceup = false;
@@ -2775,7 +2788,7 @@ describe("pending ability instances (CR 9.6.2 / 9.6.12)", () => {
     const s = createInitialState();
     const dealer = instantiateCard("drug-dealer", "dd-1", "runner:installed");
     s.cards["dd-1"] = dealer;
-    s.runner.installed = ["dd-1"];
+    setZone(s, "runner:installed", ["dd-1"]);
     const pending = createPendingAbilityInstance(s, {
       abilityKey: "on-turn-begin",
       sourceId: "dd-1",
@@ -2842,7 +2855,7 @@ describe("pending ability instances (CR 9.6.2 / 9.6.12)", () => {
     const s = createInitialState();
     const dealer = instantiateCard("drug-dealer", "dd-1", "runner:installed");
     s.cards["dd-1"] = dealer;
-    s.runner.installed = ["dd-1"];
+    setZone(s, "runner:installed", ["dd-1"]);
     const pending = createPendingAbilityInstance(s, {
       abilityKey: "on-turn-begin",
       sourceId: "dd-1",
@@ -3187,7 +3200,7 @@ describe("lingering effect registry (CR 9.10.1)", () => {
     let s = createInitialState();
     const res = instantiateCard("aesops-pawnshop", "res-1", "runner:installed");
     s.cards["res-1"] = res;
-    s.runner.installed = ["res-1"];
+    setZone(s, "runner:installed", ["res-1"]);
     blankAbilitiesUntilCorpTurnEnd(s, {
       createdBy: s.corp.identityId,
       cardId: "res-1",
@@ -3425,6 +3438,8 @@ describe("simultaneous trash multiplicity (CR 9.12.2a)", () => {
     warroid.faceup = true;
     const sing = instantiateCard("singularity", "sing-1", "runner:play-area");
     for (const card of [hi, warroid, sing]) s.cards[card.id] = card;
+    moveCard(s, "sing-1", "runner:play-area");
+    setZone(s, "runner:grip", []);
     s.runner.hand = ["grip-0", "grip-1"];
     for (const id of s.runner.hand) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -3514,11 +3529,6 @@ describe("interrupt expected effects (CR 9.9.2)", () => {
     const { beginExpose, preventPendingExpose } =
       await import("../../../src/state/visibility/expose.js");
     const s = createInitialState();
-    // The default board marks Marjanah in the grip rezzed, which no Runner
-    // card can be (CR 8.1.4f; area 16): undone here.
-    for (const c of Object.values(s.cards)) {
-      if (c.side === "runner") c.rezzed = false;
-    }
     s.servers["remote-1"] = {
       id: "remote-1",
       kind: "remote",
@@ -3591,7 +3601,7 @@ describe("storedTriggers pending bag (CR 9.6.2)", () => {
       ice: [],
       root: ["ag-1"],
     };
-    s.runner.installed = ["mar-1"];
+    setZone(s, "runner:installed", ["mar-1"]);
     s.activeSide = "corp";
     s.timingKey = "corp.actionPaw";
     const result = scoreAgendaAction(s, "ag-1");
@@ -3639,8 +3649,8 @@ describe("storedTriggers pending bag (CR 9.6.2)", () => {
       "runner:installed",
     );
     s.cards["resp-1"] = respiro;
-    s.runner.installed = ["resp-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:installed", ["resp-1"]);
+    setZone(s, "runner:grip", []);
     maybeFireFirstEmptyGripTriggers(s);
     expect(
       s.log.some(
@@ -3654,7 +3664,7 @@ describe("storedTriggers pending bag (CR 9.6.2)", () => {
     const s = createInitialState();
     const rolodex = instantiateCard("rolodex", "rolo-1", "runner:installed");
     s.cards["rolo-1"] = rolodex;
-    s.runner.installed = ["rolo-1"];
+    setZone(s, "runner:installed", ["rolo-1"]);
     trashCard(s, "rolo-1");
     expect(
       s.log.some(
@@ -3693,7 +3703,7 @@ describe("storedTriggers pending bag (CR 9.6.2)", () => {
     s.cards["asa-1"] = asa;
     s.cards["lago-1"] = lago;
     s.corp.identityId = "asa-1";
-    s.runner.installed = ["lago-1"];
+    setZone(s, "runner:installed", ["lago-1"]);
     s.corp.credits = 0;
     s.runner.credits = 0;
 
@@ -3770,8 +3780,9 @@ describe("storedTriggers pending bag (CR 9.6.2)", () => {
     const agenda = instantiateCard("hostile-takeover", "ht-1", "runner:score");
     s.cards["jp-1"] = jackpot;
     s.cards["ht-1"] = agenda;
-    s.runner.installed = ["jp-1"];
-    s.runner.scoreArea = ["ht-1"];
+    moveCard(s, "ht-1", "runner:score");
+    setZone(s, "runner:installed", ["jp-1"]);
+    setZone(s, "runner:score", ["ht-1"]);
     s.runner.credits = 0;
 
     fireOnAgendaAddedToRunnerScore(s);
@@ -3827,9 +3838,9 @@ describe("Bug on Corp draw pending (CR 8.4.1)", () => {
     const top = instantiateCard("hedge-fund", "hf-1", "corp:rd");
     s.cards["bug-1"] = bug;
     s.cards["hf-1"] = top;
-    s.runner.installed = ["bug-1"];
-    s.corp.deck = ["hf-1"];
-    s.corp.hand = [];
+    setZone(s, "runner:installed", ["bug-1"]);
+    setZone(s, "corp:rd", ["hf-1"]);
+    setZone(s, "corp:hq", []);
     s.runner.credits = 5;
 
     const drawn = evalEffect(
@@ -3909,12 +3920,12 @@ describe("Chum run-ends pending (CR 6.8.5)", () => {
     chum.rezzed = true;
     s.cards["chum-1"] = chum;
     s.servers.hq.ice = ["chum-1"];
-    s.runner.hand = [
+    setZone(s, "runner:grip", [
       "runner-program-1",
       "runner-fill-1",
       "runner-fill-2",
       "runner-fill-3",
-    ];
+    ]);
     createPendingAbilityInstance(s, {
       abilityKey: "chum:net-on-run-end",
       sourceId: "chum-1",
@@ -3956,12 +3967,12 @@ describe("Chum run-ends pending (CR 6.8.5)", () => {
     chum.rezzed = true;
     s.cards["chum-1"] = chum;
     s.servers.hq.ice = ["chum-1"];
-    s.runner.hand = [
+    setZone(s, "runner:grip", [
       "runner-program-1",
       "runner-fill-1",
       "runner-fill-2",
       "runner-fill-3",
-    ];
+    ]);
     const pending = createPendingAbilityInstance(s, {
       abilityKey: "chum:net-on-run-end",
       sourceId: "chum-1",
@@ -4012,9 +4023,9 @@ describe("Geist chain reaction pending (CR 9.1.2a)", () => {
     s.cards["decoy-1"] = decoy;
     s.cards["stack-1"] = top;
     s.runner.identityId = "geist-1";
-    s.runner.installed = ["decoy-1"];
-    s.runner.hand = [];
-    s.runner.deck = ["stack-1"];
+    setZone(s, "runner:installed", ["decoy-1"]);
+    setZone(s, "runner:grip", []);
+    setZone(s, "runner:stack", ["stack-1"]);
 
     resolveGeistAfterTrashCost(s, decoy, { trashSelf: true });
 
@@ -4053,12 +4064,13 @@ describe("search pending (CR 8.7.5)", () => {
     const gamble = instantiateCard("sure-gamble", "sg-1", "runner:grip");
     const breaker = instantiateCard("corroder", "co-1", "runner:stack");
     s.cards["pp-1"] = profiles;
+    moveCard(s, "pp-1", "corp:score");
     s.cards["so-1"] = ev;
     s.cards["sg-1"] = gamble;
     s.cards["co-1"] = breaker;
-    s.corp.scoreArea = ["pp-1"];
-    s.runner.hand = ["so-1", "sg-1"];
-    s.runner.deck = ["co-1"];
+    setZone(s, "corp:score", ["pp-1"]);
+    setZone(s, "runner:grip", ["so-1", "sg-1"]);
+    setZone(s, "runner:stack", ["co-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
     s.activeSide = "runner";
@@ -4122,7 +4134,7 @@ describe("card lifecycle conditionals pending (CR 9.6.2)", () => {
     s.cards["pad-1"] = asset;
     s.cards["cor-1"] = breaker;
     s.servers.hq.root = ["pad-1"];
-    s.runner.installed = ["cor-1"];
+    setZone(s, "runner:installed", ["cor-1"]);
     s.corp.credits = 0;
     s.runner.credits = 0;
 
@@ -4211,10 +4223,11 @@ describe("card lifecycle conditionals pending (CR 9.6.2)", () => {
       amount: 1,
     });
     s.cards["ht-1"] = agenda;
+    moveCard(s, "ht-1", "runner:score");
     s.cards["mm-1"] = maemi;
     s.cards["iw-1"] = ice;
-    s.runner.scoreArea = ["ht-1"];
-    s.runner.installed = ["mm-1"];
+    setZone(s, "runner:score", ["ht-1"]);
+    setZone(s, "runner:installed", ["mm-1"]);
     s.servers.hq.ice = ["iw-1"];
     s.corp.credits = 0;
     s.runner.credits = 0;
@@ -4315,7 +4328,7 @@ describe("inline flag conditionals pending (CR 9.6.2)", () => {
     s.cards["imp-1"] = caissa;
     s.corp.identityId = "bon-1";
     s.servers.hq.root = ["fc-1"];
-    s.runner.installed = ["imp-1"];
+    setZone(s, "runner:installed", ["imp-1"]);
 
     await markInlineAtCheckpoint(s, {
       sourceId: "fc-1",
@@ -4422,7 +4435,7 @@ describe("inline flag conditionals pending (CR 9.6.2)", () => {
     dd.drawOnFirstRunEachTurnIfServerIceGte = { ice: 2, draw: 2 };
     s.cards["alg-1"] = alg;
     s.cards["dd-1"] = dd;
-    s.runner.installed = ["alg-1", "dd-1"];
+    setZone(s, "runner:installed", ["alg-1", "dd-1"]);
 
     await markInlineAtCheckpoint(s, {
       sourceId: "alg-1",
@@ -4469,12 +4482,13 @@ describe("inline flag conditionals pending (CR 9.6.2)", () => {
     );
     aeneas.aeneasInformantRevealGainOnAccessWithoutTrash = true;
     s.cards["pc-1"] = paperclip;
+    moveCard(s, "pc-1", "runner:heap");
     s.cards["sifr-1"] = sifr;
     s.cards["nero-1"] = nero;
     s.cards["ae-1"] = aeneas;
     s.runner.identityId = "nero-1";
-    s.runner.discardPile = ["pc-1"];
-    s.runner.installed = ["sifr-1", "ae-1"];
+    setZone(s, "runner:heap", ["pc-1"]);
+    setZone(s, "runner:installed", ["sifr-1", "ae-1"]);
 
     await markInlineAtCheckpoint(s, {
       sourceId: "pc-1",
@@ -4590,9 +4604,11 @@ describe("inline flag conditionals pending (CR 9.6.2)", () => {
     s.cards["th-1"] = hat;
     s.cards["ad-1"] = ad;
     s.cards["pm-1"] = pm;
+    moveCard(s, "pm-1", "corp:score");
     s.cards["dnn-1"] = dnn;
-    s.runner.installed = ["th-1", "ad-1"];
-    s.corp.scoreArea = ["pm-1", "dnn-1"];
+    moveCard(s, "dnn-1", "corp:score");
+    setZone(s, "runner:installed", ["th-1", "ad-1"]);
+    setZone(s, "corp:score", ["pm-1", "dnn-1"]);
 
     await markInlineAtCheckpoint(s, {
       sourceId: "th-1",
@@ -4681,8 +4697,8 @@ describe("inline flag conditionals pending (CR 9.6.2)", () => {
     s.cards["pe-1"] = pe;
     s.cards["pan-1"] = panto;
     s.corp.identityId = "pe-1";
-    s.runner.installed = ["pan-1"];
-    s.runner.hand = [];
+    setZone(s, "runner:installed", ["pan-1"]);
+    setZone(s, "runner:grip", []);
 
     await markInlineAtCheckpoint(s, {
       sourceId: "pe-1",
@@ -4765,7 +4781,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     s.cards["hw-1"] = hw;
     s.corp.identityId = "seidr-1";
     s.servers.hq.root = ["of-1"];
-    s.runner.installed = ["hw-1"];
+    setZone(s, "runner:installed", ["hw-1"]);
     s.corp.credits = 0;
     s.runner.credits = 0;
     // HQ has no ice here: the run approaches the server (CR 6.9.4).
@@ -4864,7 +4880,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     s.cards["ed-1"] = editorial;
     s.cards["flint-1"] = flint;
     s.corp.identityId = "ed-1";
-    s.runner.installed = ["flint-1"];
+    setZone(s, "runner:installed", ["flint-1"]);
     s.corp.credits = 0;
     s.runner.credits = 0;
 
@@ -4928,7 +4944,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
       amount: 1,
     });
     s.cards["an-1"] = aniccam;
-    s.runner.installed = ["an-1"];
+    setZone(s, "runner:installed", ["an-1"]);
     s.runner.credits = 0;
 
     fireOnFirstEventTrashedThisTurn(s);
@@ -5015,7 +5031,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     s.cards["id-corp"] = foundry;
     s.cards["pad-1"] = archivesInstall;
     s.cards["ca-1"] = classAct;
-    s.runner.installed = ["d-1", "c-1", "ca-1"];
+    setZone(s, "runner:installed", ["d-1", "c-1", "ca-1"]);
     s.corp.identityId = "id-corp";
     s.corp.credits = 0;
     s.runner.credits = 0;
@@ -5101,7 +5117,7 @@ describe("run-timing conditionals pending (CR 9.6.2)", () => {
     s.cards["a-1"] = a;
     s.cards["b-1"] = b;
     s.cards["c-1"] = c;
-    s.runner.installed = ["a-1", "b-1", "c-1"];
+    setZone(s, "runner:installed", ["a-1", "b-1", "c-1"]);
     s.runner.credits = 0;
 
     fireOnFirstEncounterEachRun(s);

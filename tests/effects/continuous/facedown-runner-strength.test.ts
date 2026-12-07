@@ -28,9 +28,6 @@ beforeAll(() => {
 /** The default board with its Runner cards unrezzed, Corroder installed. */
 function withCorroder(faceup: boolean): GameState {
   const s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   const corroder = putCard(s, "corroder", "runner:installed", { id: "co-1" });
   corroder.faceup = faceup;
   return s;

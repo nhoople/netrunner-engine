@@ -1,3 +1,5 @@
+import { setZone } from "../../helpers/setup.js";
+import { moveCard } from "../../../src/state/zones.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -62,7 +64,7 @@ describe("Targeted Marketing (gain 10 when the Runner plays/installs the named c
   it("gains 10 credits when the Runner plays the named event", () => {
     const s = setupMarketing("sure-gamble");
     put(s, "sure-gamble", "sg-1", "runner:grip");
-    s.runner.hand = ["sg-1"];
+    setZone(s, "runner:grip", ["sg-1"]);
     const after = must(s, { type: "play_event", cardId: "sg-1" });
     expect(after.corp.credits).toBe(15);
   });
@@ -70,7 +72,7 @@ describe("Targeted Marketing (gain 10 when the Runner plays/installs the named c
   it("gains 10 credits when the Runner installs the named program", () => {
     const s = setupMarketing("corroder");
     put(s, "corroder", "cor-1", "runner:grip");
-    s.runner.hand = ["cor-1"];
+    setZone(s, "runner:grip", ["cor-1"]);
     const after = must(s, {
       type: "basic_install",
       cardId: "cor-1",
@@ -82,7 +84,7 @@ describe("Targeted Marketing (gain 10 when the Runner plays/installs the named c
   it("does not gain for a different card", () => {
     const s = setupMarketing("corroder");
     put(s, "dyson-mem-chip", "dm-1", "runner:grip");
-    s.runner.hand = ["dm-1"];
+    setZone(s, "runner:grip", ["dm-1"]);
     const after = must(s, {
       type: "basic_install",
       cardId: "dm-1",
@@ -94,10 +96,9 @@ describe("Targeted Marketing (gain 10 when the Runner plays/installs the named c
   it("does not gain once the current has left the play area", () => {
     const s = setupMarketing("corroder");
     // The current is trashed (e.g. another current played): no longer active.
-    s.corp.playArea = [];
-    s.cards["tm-1"]!.zone = "corp:archives";
+    moveCard(s, "tm-1", "corp:archives");
     put(s, "corroder", "cor-1", "runner:grip");
-    s.runner.hand = ["cor-1"];
+    setZone(s, "runner:grip", ["cor-1"]);
     const after = must(s, {
       type: "basic_install",
       cardId: "cor-1",

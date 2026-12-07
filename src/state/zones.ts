@@ -83,7 +83,9 @@ type ZoneListRef =
   | { kind: "server"; serverId: ServerId; key: "ice" | "root" }
   | { kind: "removed-from-game" }
   /** A hosted zone: its list is the host's `hostedCardIds`, which only `hostingAndTrash/host.ts` writes (CR 4.1.7c, 1.13). */
-  | { kind: "hosted" };
+  | { kind: "hosted" }
+  /** An identity's place in the play area: each player's `identityId`, no list (CR 4.6.4a). */
+  | { kind: "identity" };
 
 /** The list that holds `zone`'s cards, or null when the zone does not exist (a server that is gone, a host that is not a card). */
 function zoneListOf(state: GameState, zone: ZoneId): ZoneListRef | null {
@@ -92,6 +94,9 @@ function zoneListOf(state: GameState, zone: ZoneId): ZoneListRef | null {
     return { kind: "player", player: state[player[0]], key: player[1] };
   }
   if (zone === "removed-from-game") return { kind: "removed-from-game" };
+  if (zone === "corp:identity" || zone === "runner:identity") {
+    return { kind: "identity" };
+  }
   if (zone.startsWith("hosted:")) {
     return state.cards[zone.slice("hosted:".length)]
       ? { kind: "hosted" }
@@ -121,6 +126,11 @@ export function cardsInZone(state: GameState, zone: ZoneId): string[] {
       return [...(state.removedFromGame ?? [])];
     case "hosted":
       return [];
+    case "identity": {
+      const side = zone === "corp:identity" ? "corp" : "runner";
+      const id = state[side].identityId;
+      return state.cards[id]?.zone === zone ? [id] : [];
+    }
   }
 }
 
@@ -206,6 +216,7 @@ export function moveCard(
       insert((state.removedFromGame ??= []));
       break;
     case "hosted":
+    case "identity":
       break;
   }
   const from = objectZoneOf(state, fromZone);
@@ -340,6 +351,7 @@ export function zoneIdForScoreArea(side: Side): ZoneId {
 export function isPlayAreaZone(zone: ZoneId): boolean {
   if (zone === "runner:installed") return true;
   if (zone === "corp:play-area" || zone === "runner:play-area") return true;
+  if (zone === "corp:identity" || zone === "runner:identity") return true;
   if (zone.startsWith("hosted:")) return true;
   return zone.startsWith("server:");
 }

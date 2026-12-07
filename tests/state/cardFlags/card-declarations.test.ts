@@ -1,3 +1,4 @@
+import { setZone } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -17,7 +18,6 @@ import {
   onAccessed,
   onCardAdvanced,
   runnerHeapLocked,
-  startIdentitySetup,
 } from "../../../src/state/cardFlags/cardDeclarations.js";
 import { startTrace } from "../../../src/state/turnAndActions/trace.js";
 import { fx } from "../../../src/effects/ir/fx.js";
@@ -40,7 +40,7 @@ describe("remaining static declarations", () => {
     s.servers.hq.root = ["bl-1"];
     const heap = instantiateCard("sure-gamble", "heap-1", "runner:heap");
     s.cards["heap-1"] = heap;
-    s.runner.discardPile = ["heap-1"];
+    setZone(s, "runner:heap", ["heap-1"]);
     expect(runnerHeapLocked(s)).toBe(true);
     removeCardFromCurrentZone(s, "heap-1");
     expect(s.runner.discardPile).toContain("heap-1");
@@ -76,21 +76,9 @@ describe("remaining static declarations", () => {
     const s = createInitialState();
     s.cards[s.corp.identityId]!.revealGripWhileRunnerTagged = true;
     s.runner.tags = 1;
-    s.runner.hand = ["runner-program-1"];
+    setZone(s, "runner:grip", ["runner-program-1"]);
     const view = engineIdView(s, "corp");
     expect(view.opponent.revealedHand).toEqual(["runner-program-1"]);
-  });
-
-  it("installs Adam's directives from the stack before the first turn", () => {
-    const s = createInitialState();
-    s.cards[s.runner.identityId]!.startWithDirectiveCards = 1;
-    const directive = instantiateCard("sure-gamble", "dir-1", "runner:stack");
-    directive.subtypes = ["directive"];
-    s.cards["dir-1"] = directive;
-    s.runner.deck = ["dir-1", ...s.runner.deck];
-    startIdentitySetup(s);
-    expect(s.runner.installed).toContain("dir-1");
-    expect(directive.zone).toBe("runner:installed");
   });
 
   it("adds Quantum Predictive Model to the Corp score when the Runner is tagged", () => {
@@ -98,7 +86,7 @@ describe("remaining static declarations", () => {
     const agenda = instantiateCard("priority-requisition", "qpm-1", "corp:hq");
     agenda.addToCorpScoreOnAccessIfRunnerTagged = true;
     s.cards["qpm-1"] = agenda;
-    s.corp.hand = ["qpm-1"];
+    setZone(s, "corp:hq", ["qpm-1"]);
     s.runner.tags = 1;
     onAccessed(s, "qpm-1");
     expect(s.corp.scoreArea).toContain("qpm-1");
@@ -142,7 +130,7 @@ describe("remaining static declarations", () => {
     const s = createInitialState();
     const diwan = instantiateCard("diwan", "diwan-1", "runner:grip");
     s.cards["diwan-1"] = diwan;
-    s.runner.hand = ["diwan-1"];
+    setZone(s, "runner:grip", ["diwan-1"]);
     const installed = installRunner(s, "diwan-1");
     if (!installed.ok) throw new Error(installed.error);
     expect(installed.state.cards["diwan-1"]?.chosenServerId).toBeUndefined();
@@ -179,8 +167,8 @@ describe("remaining static declarations", () => {
     s.cards["bazaar-1"] = bazaar;
     s.cards["chip-1"] = first;
     s.cards["chip-2"] = second;
-    s.runner.installed = ["bazaar-1"];
-    s.runner.hand = ["chip-1", "chip-2"];
+    setZone(s, "runner:installed", ["bazaar-1"]);
+    setZone(s, "runner:grip", ["chip-1", "chip-2"]);
     const installed = installRunner(s, "chip-1");
     if (!installed.ok) throw new Error(installed.error);
     const option = installed.state.pendingChoice?.options.find((choice) =>
@@ -219,8 +207,8 @@ describe("remaining static declarations", () => {
     ];
     s.cards["deep-1"] = deep;
     s.cards["cais-1"] = caissa;
-    s.runner.installed = ["deep-1"];
-    s.runner.hand = ["cais-1"];
+    setZone(s, "runner:installed", ["deep-1"]);
+    setZone(s, "runner:grip", ["cais-1"]);
     s.runner.clicks = 3;
     const installed = installRunner(s, "cais-1");
     if (!installed.ok) throw new Error(installed.error);
@@ -239,7 +227,7 @@ describe("remaining static declarations", () => {
     const s = createInitialState();
     const bag = instantiateCard("bug-out-bag", "bag-1", "runner:grip");
     s.cards["bag-1"] = bag;
-    s.runner.hand = ["bag-1"];
+    setZone(s, "runner:grip", ["bag-1"]);
     const offered = installRunner(s, "bag-1");
     if (!offered.ok) throw new Error(offered.error);
     expect(offered.state.runner.installed).not.toContain("bag-1");
@@ -262,7 +250,7 @@ describe("remaining static declarations", () => {
     const s = createInitialState();
     const chameleon = instantiateCard("chameleon", "cham-1", "runner:grip");
     s.cards["cham-1"] = chameleon;
-    s.runner.hand = ["cham-1"];
+    setZone(s, "runner:grip", ["cham-1"]);
     const offered = installRunner(s, "cham-1");
     if (!offered.ok) throw new Error(offered.error);
     expect(
@@ -294,7 +282,7 @@ describe("remaining static declarations", () => {
     s.cards["femme-1"] = femme;
     s.servers.hq.ice = ["ice-shown"];
     s.servers.rd.ice = ["ice-hidden"];
-    s.runner.hand = ["femme-1"];
+    setZone(s, "runner:grip", ["femme-1"]);
     s.runner.credits = 9;
     const offered = installRunner(s, "femme-1");
     if (!offered.ok) throw new Error(offered.error);
@@ -327,7 +315,7 @@ describe("remaining static declarations", () => {
     s.cards["boom-1"] = boom;
     s.servers.hq.ice = ["ice-hq"];
     s.servers.rd.ice = ["ice-rd"];
-    s.runner.hand = ["boom-1"];
+    setZone(s, "runner:grip", ["boom-1"]);
     const offered = installRunner(s, "boom-1");
     if (!offered.ok) throw new Error(offered.error);
     const named = applyAction(offered.state, {

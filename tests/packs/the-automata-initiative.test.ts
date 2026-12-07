@@ -1,3 +1,4 @@
+import { setZone } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -404,7 +405,7 @@ describe("the-automata-initiative", () => {
         const card = instantiateCard("behold", "bh-1", "corp:hq");
         card.faceup = true;
         s.cards["bh-1"] = card;
-        s.corp.hand = ["bh-1"];
+        setZone(s, "corp:hq", ["bh-1"]);
         s.corp.credits = 5;
         s.runner.tags = 0;
         s.activeSide = "runner";
@@ -426,7 +427,7 @@ describe("the-automata-initiative", () => {
         const c2 = instantiateCard("behold", "bh-2", "corp:archives");
         c2.faceup = true;
         s2.cards["bh-2"] = c2;
-        s2.corp.discardPile = ["bh-2"];
+        setZone(s2, "corp:archives", ["bh-2"]);
         s2.corp.credits = 5;
         s2.runner.tags = 0;
         s2.activeSide = "runner";
@@ -448,6 +449,7 @@ describe("the-automata-initiative", () => {
       it("gains 1¢ per card in HQ", () => {
         let s = createInitialState();
         s = structuredClone(s);
+        setZone(s, "corp:hq", []);
         s.corp.hand = ["a", "b", "c"];
         s.corp.credits = 2;
         const op = instantiateCard(
@@ -589,7 +591,7 @@ describe("the-automata-initiative", () => {
         s.timingKey = "runner.takeAction";
         s.activeSide = "runner";
         s.servers.archives.ice = [];
-        s.corp.deck = [];
+        setZone(s, "corp:rd", []);
         const r = applyAction(s, { type: "basic_run", serverId: "archives" });
         expect(r.ok).toBe(true);
         expect(
@@ -617,6 +619,7 @@ describe("the-automata-initiative", () => {
       it("look_top_1_rd_choose_type_may_reveal_gain offers type choice", () => {
         const s = createInitialState();
         const asset = instantiateCard("hedge-fund", "bc", "corp:rd");
+        setZone(s, "corp:rd", []);
         s.corp.deck = [asset.id];
         s.cards[asset.id] = asset;
         const r = evalEffect(
@@ -635,6 +638,7 @@ describe("the-automata-initiative", () => {
         const s = createInitialState();
         const a = instantiateCard("hedge-fund", "a", "corp:rd");
         const b = instantiateCard("hedge-fund", "b", "corp:rd");
+        setZone(s, "corp:rd", []);
         s.corp.deck = [a.id, b.id];
         s.cards[a.id] = a;
         s.cards[b.id] = b;
@@ -649,6 +653,7 @@ describe("the-automata-initiative", () => {
         const s = createInitialState();
         const ag = instantiateCard("hedge-fund", "ag", "corp:hq");
         ag.type = "agenda";
+        setZone(s, "corp:hq", []);
         s.corp.hand = [ag.id];
         s.cards[ag.id] = ag;
         evalEffect(
@@ -818,7 +823,7 @@ describe("the-automata-initiative", () => {
         const ice = instantiateCard("enigma", "ice-hq", "corp:hq");
         s.cards["ag-1"] = ag;
         s.cards["ice-hq"] = ice;
-        s.corp.hand = ["ag-1", "ice-hq"];
+        setZone(s, "corp:hq", ["ag-1", "ice-hq"]);
         const src = instantiateCard(
           "ablative-barrier",
           "ab-1",
@@ -974,7 +979,7 @@ describe("the-automata-initiative", () => {
         s.cards["ag-1"] = ag;
         s.cards["ice-a"] = ice;
         s.cards["ice-b"] = ice2;
-        s.corp.discardPile = ["ag-1", "ice-a", "ice-b"];
+        setZone(s, "corp:archives", ["ag-1", "ice-a", "ice-b"]);
         s.corp.credits = 0;
         const src = instantiateCard(
           "armed-asset-protection",
@@ -1009,17 +1014,13 @@ describe("the-automata-initiative", () => {
       it("swap_ice_with_hq replaces ice and gains credits", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        // Runner cards are never rezzed (CR 8.1.4f); the demo marks one.
-        for (const card of Object.values(s.cards)) {
-          if (card.side === "runner") card.rezzed = false;
-        }
         const tatu = instantiateCard("tatu-bola", "tb-1", "server:hq:ice");
         tatu.rezzed = true;
         const fromHq = instantiateCard("enigma", "hq-ice", "corp:hq");
         s.cards["tb-1"] = tatu;
         s.cards["hq-ice"] = fromHq;
         s.servers.hq.ice = ["tb-1"];
-        s.corp.hand = ["hq-ice"];
+        setZone(s, "corp:hq", ["hq-ice"]);
         s.corp.credits = 0;
         const r = evalEffect(
           { state: s, sourceId: "tb-1" },
@@ -1140,7 +1141,7 @@ describe("the-automata-initiative", () => {
         op.playCost = 2;
         op.playRequiresRunnerStoleOrTrashedCorpCardLastTurn = true;
         s.cards["oppo-test"] = op;
-        s.corp.hand = ["oppo-test"];
+        setZone(s, "corp:hq", ["oppo-test"]);
         s.corp.credits = 10;
         s.corp.clicks = 3;
         s.activeSide = "corp";
@@ -1201,7 +1202,7 @@ describe("the-automata-initiative", () => {
         ice.rezCost = 1;
         s.cards["ag-1"] = agenda;
         s.cards["ice-1"] = ice;
-        s.corp.deck = ["ag-1", "ice-1"];
+        setZone(s, "corp:rd", ["ag-1", "ice-1"]);
         mustEval(
           evalEffect(
             { state: s, sourceId: "ag-1" },
@@ -1242,7 +1243,7 @@ describe("the-automata-initiative", () => {
         c2.type = "operation";
         s.cards["rd-a"] = c1;
         s.cards["rd-b"] = c2;
-        s.corp.deck = ["rd-a", "rd-b"];
+        setZone(s, "corp:rd", ["rd-a", "rd-b"]);
 
         mustEval(
           evalEffect(
@@ -1252,8 +1253,8 @@ describe("the-automata-initiative", () => {
         );
         expect(s.corp.hand.length).toBe(1);
 
-        s.corp.hand = [];
-        s.corp.deck = ["rd-a", "rd-b"];
+        setZone(s, "corp:hq", []);
+        setZone(s, "corp:rd", ["rd-a", "rd-b"]);
         mustEval(
           evalEffect(
             { state: s, sourceId: "fed-1" },
@@ -1867,7 +1868,7 @@ describe("the-automata-initiative", () => {
         const ag = instantiateCard("hostile-takeover", "ag-1", "corp:score");
         ag.agendaPoints = 4;
         s.cards["ag-1"] = ag;
-        s.corp.scoreArea = ["ag-1"];
+        setZone(s, "corp:score", ["ag-1"]);
         expect(agendaPointsFor(s, "corp")).toBe(4);
         const modsHi = modifiersFromStartsRun(
           s,
@@ -1960,7 +1961,7 @@ describe("the-automata-initiative", () => {
         const ag = instantiateCard("hostile-takeover", "ag-1", "corp:score");
         ag.agendaPoints = 4;
         s.cards["ag-1"] = ag;
-        s.corp.scoreArea = ["ag-1"];
+        setZone(s, "corp:score", ["ag-1"]);
         expect(agendaPointsFor(s, "corp")).toBe(4);
         const ice = instantiateCard("jaguarundi", "jag-1", "server:hq:ice");
         ice.onEncounter = getCardDef("jaguarundi").onEncounter;
@@ -2071,7 +2072,7 @@ describe("the-automata-initiative", () => {
         const ag = instantiateCard("hostile-takeover", "ag-1", "corp:score");
         ag.agendaPoints = 3;
         s.cards["ag-1"] = ag;
-        s.corp.scoreArea = ["ag-1"];
+        setZone(s, "corp:score", ["ag-1"]);
         expect(agendaPointsFor(s, "corp")).toBe(3);
         for (let i = 0; i < 3; i++) {
           const id = `g-${i}`;
@@ -2208,7 +2209,9 @@ describe("the-automata-initiative", () => {
     describe("Daniela add_random_grip_to_stack_bottom (v0 first N)", () => {
       it("moves first two grip cards to bottom of stack", () => {
         const s = createInitialState();
+        setZone(s, "runner:grip", []);
         s.runner.hand = ["h1", "h2", "h3"];
+        setZone(s, "runner:stack", []);
         s.runner.deck = ["d-top"];
         for (const id of ["h1", "h2", "h3"]) {
           s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -2325,7 +2328,7 @@ describe("the-automata-initiative", () => {
         s.nextRemoteNumber = 3;
         const ice = instantiateCard("ice-wall", "ice-new", "corp:hq");
         s.cards["ice-new"] = ice;
-        s.corp.hand = ["ice-new"];
+        setZone(s, "corp:hq", ["ice-new"]);
         s.corp.credits = 10;
         s.activeSide = "corp";
         s.timingKey = "corp.takeAction";
@@ -2343,10 +2346,12 @@ describe("the-automata-initiative", () => {
         const s = createInitialState();
         const steg = instantiateCard("stegodon-mk-iv", "steg", "corp:score");
         steg.whileScoredBreakerStrengthPenaltyIfIceDerezzedThisRun = 2;
+        setZone(s, "corp:score", []);
         s.corp.scoreArea = ["steg"];
         s.cards["steg"] = steg;
         const br = instantiateCard("corroder", "br-1", "runner:installed");
         br.breaker = { breaksSubtype: "barrier", strength: 2, breakCredits: 1 };
+        setZone(s, "runner:installed", []);
         s.runner.installed = ["br-1"];
         s.cards["br-1"] = br;
         s.run = {
@@ -2379,7 +2384,7 @@ describe("the-automata-initiative", () => {
         );
         abx.powerCounters = abx.powerCountersOnInstall ?? 3;
         s.cards["abx"] = abx;
-        s.runner.installed = ["abx"];
+        setZone(s, "runner:installed", ["abx"]);
         expect(abx.powerCounters).toBe(3);
         expect(
           abx.paidAbilities?.some((a) =>
@@ -2387,6 +2392,7 @@ describe("the-automata-initiative", () => {
           ),
         ).toBe(true);
 
+        setZone(s, "runner:grip", []);
         s.runner.hand = ["h1", "h2", "h3"];
         for (const id of ["h1", "h2", "h3"]) {
           s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -2457,6 +2463,7 @@ describe("the-automata-initiative", () => {
       it("applies net damage immediately when no interrupt ability is payable", () => {
         let s = createInitialState();
         s = structuredClone(s);
+        setZone(s, "runner:grip", []);
         s.runner.hand = ["h1", "h2"];
         for (const id of ["h1", "h2"]) {
           s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");

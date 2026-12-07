@@ -49,18 +49,9 @@ const ZONES: readonly ZoneId[] = [
   "removed-from-game",
 ];
 
-/**
- * The engine's default board, with its one known defect undone: it marks
- * Marjanah in the grip rezzed, which no Runner card can be (CR 8.1.4f; filed
- * under area 1, RUNNER_CARD_REZZED). Undone here so these tests add nothing
- * to the invariants baseline.
- */
+/** The engine's default board. */
 function board(): GameState {
-  const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
-  return s;
+  return createInitialState();
 }
 
 /** The zones whose list holds `id`. */

@@ -12,6 +12,8 @@
  * CR 8.7.1: the player searching a zone looks at all the cards in it.
  * CR 1.15.2: a player chooses the cards their instruction names.
  */
+import { moveCard } from "../../../src/state/zones.js";
+import { setZone } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { endLooksAndReveals } from "../../../src/state/visibility/reveal.js";
 import { readdirSync, readFileSync } from "node:fs";
@@ -58,6 +60,11 @@ const STACK = [
 function put(s: GameState, defId: string, id: string, zone: ZoneId) {
   const card = instantiateCard(defId, id, zone);
   s.cards[id] = card;
+  // A card in the play area, a score area or a discard pile is in its list
+  // (CR 4.1.2b).
+  if (/^(corp|runner):(play-area|score|archives|heap)$/.test(zone)) {
+    moveCard(s, id, zone);
+  }
   return card;
 }
 
@@ -73,10 +80,10 @@ function board(): GameState {
   s.corp.credits = 9;
   s.runner.credits = 9;
   s.priorityStack = [];
-  s.corp.hand = [];
-  s.corp.deck = [];
-  s.runner.deck = [];
-  s.runner.hand = [];
+  setZone(s, "corp:hq", []);
+  setZone(s, "corp:rd", []);
+  setZone(s, "runner:stack", []);
+  setZone(s, "runner:grip", []);
   RD.forEach((defId, i) => {
     put(s, defId, `rd-${i}`, "corp:rd").faceup = false;
     s.corp.deck.push(`rd-${i}`);
@@ -188,12 +195,24 @@ describe("looking at cards", () => {
     let s = board();
     doKind(s, "src-c", "look_top_n_rd_arrange", { n: 2 });
     s = choose(s, "rd-arrange:rd-1");
-    // Still arranging: the second choice is part of the same look.
+    // Still arranging: the second choice is part of the same look. The cards
+    // being arranged are set aside facedown, in a zone (CR 8.3.3, 4.8).
     expect(s.pendingChoice?.look).toBe(true);
+    expect(s.corp.corpSetAside).toEqual(["rd-0", "rd-1"]);
+    expect(s.cards["rd-0"]?.zone).toBe("corp:set-aside");
+    expect(s.cards["rd-0"]?.faceup).toBe(false);
     expect(seen(s, "runner")).not.toContain("Hedge Fund");
     s = choose(s, "rd-arrange:rd-0");
     expect(s.pendingChoice).toBeFalsy();
     expect(s.corp.deck).toHaveLength(6);
+    // Back on top in the chosen order, as new objects (CR 8.3.3, 1.12.3).
+    const top = s.corp.deck.slice(0, 2);
+    expect(top.map((id) => s.cards[id]!.title)).toEqual([
+      "Ice Wall",
+      "Hedge Fund",
+    ]);
+    expect(top.some((id) => id === "rd-0" || id === "rd-1")).toBe(false);
+    expect(s.corp.corpSetAside ?? []).toEqual([]);
     for (const card of Object.values(s.cards))
       expect(card.lookedBy).toBeUndefined();
     for (const id of s.corp.deck) expect(s.cards[id]?.faceup).toBe(false);
@@ -215,6 +234,12 @@ describe("looking at cards", () => {
       "PAD Campaign",
     ]);
     expect(engineIdView(s, "corp").looks).toEqual([]);
+    // Set aside while the Runner arranges them (Cataloguer), the Corp may
+    // not look at them (CR 8.3.3a): nothing the Corp is sent names them.
+    expect(s.cards["rd-0"]?.zone).toBe("corp:set-aside");
+    for (const title of ["Hedge Fund", "Ice Wall", "PAD Campaign"]) {
+      expect(seatSees(s, "corp")).not.toContain(title);
+    }
   });
 
   it("has the named player look when the source belongs to the other one", () => {
@@ -320,7 +345,7 @@ describe("looking at cards", () => {
     // Bug: the Runner pays before the drawn card is shown.
     const s = board();
     put(s, "hedge-fund", "drawn-1", "corp:hq").faceup = false;
-    s.corp.hand = ["drawn-1"];
+    setZone(s, "corp:hq", ["drawn-1"]);
     s.turn.pendingCorpDrawnCardId = "drawn-1";
     doKind(s, "src-r", "may_pay_reveal_top");
     expect(s.pendingChoice?.chooser).toBe("runner");
@@ -535,7 +560,7 @@ describe("revealing cards", () => {
     const grip = board();
     put(grip, "sure-gamble", "g-1", "runner:grip");
     put(grip, "diesel", "g-2", "runner:grip");
-    grip.runner.hand = ["g-1", "g-2"];
+    setZone(grip, "runner:grip", ["g-1", "g-2"]);
     doKind(grip, "src-c", "reveal_grip");
     expect(titles(grip.reveals)).toEqual(["Sure Gamble", "Diesel"]);
 
@@ -550,7 +575,7 @@ describe("revealing cards", () => {
     const s = board();
     s.corp.credits = 0;
     put(s, "pad-campaign", "pad-1", "corp:hq").faceup = false;
-    s.corp.hand = ["pad-1"];
+    setZone(s, "corp:hq", ["pad-1"]);
     // "Install and rez ... (paying all costs)" with 0 credits: PAD
     // Campaign is installed, cannot be rezzed, and is revealed (CR 8.5.13d).
     doKind(s, "src-c", "install_corp_card", {

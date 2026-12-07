@@ -34,11 +34,6 @@ function must(s: GameState, action: Action): GameState {
 /** The Runner uses Analog Dreamers with PAD Campaign facedown in a remote. */
 function analogDreamersChoice(): GameState {
   let s = createInitialState();
-  // The default board marks Marjanah in the grip rezzed, which no Runner
-  // card can be (CR 8.1.4f; area 16): undone here.
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   newRemote(s, "remote-1");
   putCard(s, "pad-campaign", "server:remote-1:root", { id: "pad-1" });
   putCard(s, "analog-dreamers", "runner:installed", { id: "ad-1" });

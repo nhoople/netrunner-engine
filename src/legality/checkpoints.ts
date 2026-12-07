@@ -469,6 +469,16 @@ function closeCheckpointReactionWindow(
     );
     return;
   }
+  // Once the game is over (CR 1.7.1), the abilities marked pending never
+  // resolve (Jinteki: Personal Evolution's net damage after
+  // the Runner's seventh point).
+  if (state.done) {
+    log(
+      state,
+      `Reaction window not opened: the game has ended (CR ${CR.gameEnds.number}).`,
+    );
+    return;
+  }
 
   const notes: string[] = [];
   const swapPending = pending.find(

@@ -76,15 +76,10 @@ function card(
 }
 
 /**
- * The Corp's turn on the engine's default board, with its one known defect
- * undone: it marks Marjanah in the grip rezzed, which no Runner card can be
- * (CR 8.1.4f; area 16, RUNNER_CARD_REZZED).
+ * The Corp's turn on the engine's default board.
  */
 function corpTurn(credits: number): GameState {
   const s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   s.activeSide = "corp";
   s.timingKey = "corp.takeAction";
   s.corp.clicks = 3;

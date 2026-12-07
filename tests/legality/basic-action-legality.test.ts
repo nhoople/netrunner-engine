@@ -1,3 +1,5 @@
+import { moveCard } from "../../src/state/zones.js";
+import { setZone } from "../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyIntent,
@@ -47,13 +49,7 @@ function ofType<T extends Action["type"]>(
 
 function hold(state: GameState, id: string): void {
   const card = state.cards[id];
-  const player = card.side === "corp" ? state.corp : state.runner;
-  for (const pile of [player.hand, player.deck, player.discardPile]) {
-    const index = pile.indexOf(id);
-    if (index >= 0) pile.splice(index, 1);
-  }
-  player.hand.push(id);
-  card.zone = card.side === "corp" ? "corp:hq" : "runner:grip";
+  moveCard(state, id, card.side === "corp" ? "corp:hq" : "runner:grip");
 }
 
 describe("basic action legality", () => {
@@ -62,7 +58,7 @@ describe("basic action legality", () => {
     expect(state.timingKey).toBe("corp.takeAction");
     state.corp.clicks = 3;
     state.corp.credits = 5;
-    state.corp.deck = ["corp-fill-2"];
+    setZone(state, "corp:rd", ["corp-fill-2"]);
 
     expect(ofType(state, "basic_gain_credit")).toHaveLength(1);
     state.corp.clicks = 0;
@@ -70,9 +66,9 @@ describe("basic action legality", () => {
     state.corp.clicks = 3;
 
     expect(ofType(state, "basic_draw")).toHaveLength(1);
-    state.corp.deck = [];
+    setZone(state, "corp:rd", []);
     expect(ofType(state, "basic_draw")).toHaveLength(0);
-    state.corp.deck = ["corp-fill-2"];
+    setZone(state, "corp:rd", ["corp-fill-2"]);
 
     expect(ofType(state, "basic_purge_virus")).toHaveLength(1);
     state.corp.clicks = 2;
@@ -115,7 +111,7 @@ describe("basic action legality", () => {
     resource.title = "Resource";
     resource.zone = "runner:installed";
     state.cards[resource.id] = resource;
-    state.runner.installed = [resource.id];
+    setZone(state, "runner:installed", [resource.id]);
     const program = state.cards["runner-program-1"];
     program.zone = "runner:installed";
     state.runner.installed.push(program.id);

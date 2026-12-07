@@ -27,9 +27,6 @@ function must(state: GameState, action: Action): GameState {
 /** The demo game marks a Runner program rezzed (CR 8.1.4f); clear that. */
 function newGame(): GameState {
   const state = createGame();
-  for (const card of Object.values(state.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   return state;
 }
 

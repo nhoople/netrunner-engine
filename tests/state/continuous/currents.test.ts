@@ -2,6 +2,7 @@
  * Currents end when another current is played, whichever side plays it
  * (CR 3.5.1b, CR 3.7.1b). Found by the ported jnet trash-currents scenarios.
  */
+import { setZone } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyIntent,
@@ -70,8 +71,8 @@ function board(): GameState {
     "scrubbed-1",
     "runner:grip",
   );
-  state.corp.hand = ["cerebral-1"];
-  state.runner.hand = ["scrubbed-1"];
+  setZone(state, "corp:hq", ["cerebral-1"]);
+  setZone(state, "runner:grip", ["scrubbed-1"]);
   state = toTakeAction(state, "corp");
   return state;
 }

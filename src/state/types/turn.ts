@@ -695,8 +695,13 @@ export interface TurnBookkeeping {
   playingEventId?: string;
   /** Clicks the Runner had before paying to play `playingEventId` (CR 9.12.2b.ex1). */
   clicksWhenEventPlayBegan?: number;
-  adamDirectivesInstalled?: boolean;
-  aylaSetAsideDone?: boolean;
+  /**
+   * Ayla "Bios" Rahim: how many of the cards she set aside before the
+   * starting hand the Runner has still to shuffle back (CR 1.6.1a).
+   */
+  setupShuffleBackLeft?: number;
+  /** NEXT Design's "before taking your first turn" ability has become pending (CR 1.6.7a). */
+  gameStartSetupFired?: boolean;
   /** Engolo, Laamb: cards whose once-per-turn subtype grant was used (CR 9.3.6g). */
   engoloUsedCardIds?: string[];
   mtiApproachFiredThisTurn?: boolean;
@@ -1059,6 +1064,15 @@ export interface TurnBookkeeping {
    * (CR 5.5.4c). Set when the choice finishes; the step then discards them.
    */
   chosenDiscardIds?: string[];
+  /**
+   * How far the discard step got before a choice paused it: "discarded"
+   * once the cards are discarded, "phaseEnd" once the "when your discard
+   * phase ends" abilities have fired (CR 5.6.3d, 5.7.2d, 5.1.4b), "flipBack"
+   * once flipped Méliès U's "when the Runner's discard phase ends" ability
+   * has fired. The step resumes past them when the choice ends, so each
+   * fires once.
+   */
+  discardStepDone?: "discarded" | "phaseEnd" | "flipBack";
   /** Petty Cash: current operation play originated outside HQ. */
   operationPlayedFromNonHq: boolean;
   /** Zwicky: first agenda/operation credit-gain draw offered this turn. */

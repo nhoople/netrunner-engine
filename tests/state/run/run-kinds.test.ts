@@ -77,9 +77,6 @@ function run(s: GameState, sourceId: string, action: Primitive) {
 /** The Runner's action phase with HQ protected by one Ice Wall. */
 function boardWithRezzedIce(rezzed = true): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   const wall = putCard(s, "ice-wall", "server:hq:ice", { id: "wall" });
   wall.rezzed = rezzed;
   wall.faceup = rezzed;
@@ -188,9 +185,6 @@ describe("jack_out: jacking out because an ability says so (CR 6.1.5)", () => {
 
   it("Black Level Clearance, after a successful run on its server: jacking out gains the Corp 5 credits, draws 1 card and trashes it, and the run stays successful (CR 6.1.5, 6.8.4a)", () => {
     const s0 = createInitialState();
-    for (const card of Object.values(s0.cards)) {
-      if (card.side === "runner") card.rezzed = false;
-    }
     const blc = putCard(s0, "black-level-clearance", "server:hq:root", {
       id: "blc",
     });

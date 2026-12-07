@@ -62,9 +62,6 @@ type Zone = Parameters<typeof instantiateCard>[2];
 /** The demo state, with its Runner program not marked rezzed (CR 8.1.4f). */
 function fresh(): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   return s;
 }
 

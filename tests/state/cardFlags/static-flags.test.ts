@@ -113,6 +113,25 @@ describe("static declarations", () => {
     expect(report.agendaOutOfRange).toBe(false);
   });
 
+  it("zeroes PAD Factory's influence by the copies of PAD Campaign in the deck, not its own copies (card text, CR 1.4.5)", () => {
+    const factory = {
+      defId: "pad-factory",
+      influence: 2,
+      zeroInfluenceIfCardCopiesGte: { cardId: "pad-campaign", threshold: 3 },
+    };
+    const campaign = { defId: "pad-campaign", influence: 0 };
+    const two = deckbuildingReport([factory, factory, campaign, campaign]);
+    expect(two.influence).toBe(4);
+    const three = deckbuildingReport([
+      factory,
+      factory,
+      campaign,
+      campaign,
+      campaign,
+    ]);
+    expect(three.influence).toBe(0);
+  });
+
   it("checks minimum deck size, influence, and the Corp agenda band (CR 1.4.3, 1.4.5, 1.4.6)", () => {
     const identity = {
       side: "corp" as const,

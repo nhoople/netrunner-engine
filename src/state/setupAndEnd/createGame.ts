@@ -35,7 +35,7 @@ function central(id: "hq" | "rd" | "archives"): Server {
   return { id, kind: "central", ice: [], root: [] };
 }
 
-export const DEFAULT_CONFIG: GameConfig = {
+const DEFAULT_CONFIG: GameConfig = {
   agendaPointsToWin: 7,
   stopAfterFirstCycle: true,
 };
@@ -53,12 +53,18 @@ export function createInitialState(
     cards[card.id] = card;
   };
 
-  put(instantiateCard("haas-bioroid-precision-design", "corp-id", "corp:hq"));
+  put(
+    instantiateCard(
+      "haas-bioroid-precision-design",
+      "corp-id",
+      "corp:identity",
+    ),
+  );
   put(
     instantiateCard(
       "the-catalyst-convention-breaker",
       "runner-id",
-      "runner:grip",
+      "runner:identity",
     ),
   );
 
@@ -109,21 +115,39 @@ export function createInitialState(
     side: "runner",
     installCost: 0,
     faceup: true,
-    rezzed: true,
+    rezzed: false,
     zone: "runner:grip",
   });
   applyBreakerDef(cards["runner-program-1"], "marjanah");
 
-  const corp = player("corp", "corp-id");
-  corp.deck = [...corpDeck];
-  corp.hand = [];
-  corp.credits = 5;
+  const state = emptyGameState(
+    {
+      agendaPointsToWin: config.agendaPointsToWin,
+      stopAfterFirstCycle: config.stopAfterFirstCycle,
+      ...(config.log === false ? { log: false } : {}),
+    },
+    "Game start — opening mulligan (CR 1.6.6a), then Corp turn 1.",
+  );
+  state.cards = cards;
+  state.corp.identityId = "corp-id";
+  state.corp.deck = [...corpDeck];
+  state.runner.identityId = "runner-id";
+  state.runner.deck = [...runnerDeck];
+  state.runner.hand = ["runner-program-1"];
+  if (config.seed !== undefined) seedRng(state, config.seed);
+  recomputeRunnerLink(state);
+  return state;
+}
 
-  const runner = player("runner", "runner-id");
-  runner.deck = [...runnerDeck];
-  runner.hand = ["runner-program-1"];
-  runner.credits = 5;
-
+/**
+ * A game with no cards yet: empty zones, 5 credits each (CR 1.6.4), the
+ * three central servers, at the Corp's mulligan. `setupGame` and the test
+ * fixtures fill it.
+ */
+export function emptyGameState(
+  config: Partial<GameConfig>,
+  firstLogLine: string,
+): GameState {
   const servers: Record<ServerId, Server> = {
     hq: central("hq"),
     rd: central("rd"),
@@ -136,9 +160,9 @@ export function createInitialState(
     turnNumber: 1,
     activeSide: "corp",
     turnPhase: start.turnPhase ?? "corp_draw",
-    corp,
-    runner,
-    cards,
+    corp: player("corp", ""),
+    runner: player("runner", ""),
+    cards: {},
     servers,
     nextRemoteNumber: 1,
     run: null,
@@ -200,26 +224,21 @@ export function createInitialState(
       ...(config.log === false ? { log: false } : {}),
     },
     rngState: DEFAULT_RNG_SEED,
-    log:
-      config.log === false
-        ? []
-        : ["Game start — opening mulligan (CR 1.6.6a), then Corp turn 1."],
+    log: config.log === false ? [] : [firstLogLine],
     done: false,
   };
-  if (config.seed !== undefined) seedRng(state, config.seed);
-  recomputeRunnerLink(state);
-  fireOnGameStartSetup(state);
   return state;
 }
 
 /**
- * NEXT Design: Guarding the Net — fire the Corp identity's `onGameStart`
- * setup effect. Host callers invoke this once, immediately after building
- * the initial GameState (before the first Corp turn / any actions).
+ * NEXT Design: Guarding the Net — the Corp identity's `onGameStart` ability
+ * ("Before taking your first turn", CR 1.6.7a) becomes pending. The
+ * `opening.beforeFirstTurn` step calls it, after the mulligans.
  */
 export function fireOnGameStartSetup(state: GameState): void {
   const idCard = state.cards[state.corp.identityId];
-  if (!idCard?.onGameStart) return;
+  if (!idCard?.onGameStart || state.turn.gameStartSetupFired) return;
+  state.turn.gameStartSetupFired = true;
   noteStoredConditionals(state, [
     {
       abilityKey: "on-game-start",

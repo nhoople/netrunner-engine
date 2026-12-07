@@ -1918,17 +1918,17 @@
         "runner:installed",
         "hosted:${hostId}",
         "server:${id}:root",
-        "server:${id}:ice"
+        "server:${id}:ice",
+        "corp:identity",
+        "runner:identity"
       ],
       "aliasesBanned": [
         "runner:rig",
         "PlayerState.rig",
         "corp:play",
-        "runner:play",
-        "corp:identity",
-        "runner:identity"
+        "runner:play"
       ],
-      "notes": "One CR 4.6 zone; partitions are indexes/views. Hosted cards are play area (4.6.5g/h). Public view exposes lingering playArea + hostedCards.",
+      "notes": "One CR 4.6 zone; partitions are indexes/views. Hosted cards are play area (4.6.5g/h). Each identity is in the play area (4.6.4a) as its own partition, corp:identity or runner:identity, held by identityId rather than a list. Public view exposes lingering playArea + hostedCards.",
       "cite": "4.6"
     },
     {

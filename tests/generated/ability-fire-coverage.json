@@ -6,10 +6,10 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 117,
-    "neverFired": 2186,
-    "neverFiredNoTest": 1131,
-    "neverRun": 140,
+    "firedInPlayouts": 133,
+    "neverFired": 2170,
+    "neverFiredNoTest": 1124,
+    "neverRun": 135,
     "byArea": {
       "area 1": {
         "neverFired": 283,
@@ -22,13 +22,13 @@
         "neverRun": 1
       },
       "area 3": {
-        "neverFired": 17,
-        "noTest": 3,
+        "neverFired": 16,
+        "noTest": 2,
         "neverRun": 0
       },
       "area 4": {
-        "neverFired": 73,
-        "noTest": 29,
+        "neverFired": 71,
+        "noTest": 28,
         "neverRun": 4
       },
       "area 5": {
@@ -37,7 +37,7 @@
         "neverRun": 6
       },
       "area 6": {
-        "neverFired": 33,
+        "neverFired": 32,
         "noTest": 7,
         "neverRun": 3
       },
@@ -52,39 +52,39 @@
         "neverRun": 2
       },
       "area 9": {
-        "neverFired": 161,
-        "noTest": 96,
-        "neverRun": 13
+        "neverFired": 162,
+        "noTest": 97,
+        "neverRun": 14
       },
       "area 11": {
-        "neverFired": 504,
-        "noTest": 267,
-        "neverRun": 21
+        "neverFired": 502,
+        "noTest": 265,
+        "neverRun": 20
       },
       "area 12": {
-        "neverFired": 190,
+        "neverFired": 188,
         "noTest": 113,
-        "neverRun": 21
+        "neverRun": 19
       },
       "area 13": {
-        "neverFired": 154,
+        "neverFired": 153,
         "noTest": 59,
         "neverRun": 11
       },
       "area 14": {
-        "neverFired": 193,
+        "neverFired": 190,
         "noTest": 137,
         "neverRun": 4
       },
       "area 15": {
-        "neverFired": 439,
-        "noTest": 247,
-        "neverRun": 38
+        "neverFired": 435,
+        "noTest": 244,
+        "neverRun": 36
       },
       "fidelity": {
-        "neverFired": 2,
-        "noTest": 1,
-        "neverRun": 1
+        "neverFired": 1,
+        "noTest": 0,
+        "neverRun": 0
       }
     }
   },
@@ -133,11 +133,14 @@
         2
       ],
       "fired": [
+        "analog-dreamers#0",
         "ayla-bios-rahim-simulant-specialist#2",
-        "brain-cage#2",
-        "isabel-mcguire#1",
-        "mass-commercialization#0",
-        "sso-industries-fueling-innovation#0"
+        "calvin-b4l3y#1",
+        "guard#1",
+        "katorga-breakout#1",
+        "power-nap#1",
+        "sso-industries-fueling-innovation#0",
+        "subliminal-messaging#0"
       ]
     },
     "learn_to_play_expanded": {
@@ -283,19 +286,31 @@
         "barry-baz-wong-tri-maf-veteran#1",
         "beta-build#0",
         "beta-build#2",
+        "botulus#1",
+        "botulus#2",
+        "cacophony#2",
         "conduit#1",
         "cultivate#0",
+        "ezam#0",
+        "ezam#1",
+        "ezam#2",
+        "fermenter#0",
+        "fermenter#1",
         "flyswatter#0",
         "flyswatter#1",
         "lie-low#1",
         "luana-campos#1",
-        "next-big-thing#0",
-        "next-big-thing#1",
         "paywall#0",
         "paywall#1",
+        "phat-gioan-baotixita#1",
         "pt-untaian-lifes-building-blocks#0",
         "side-hustle#0",
         "side-hustle#1",
+        "smartware-distributor#0",
+        "smartware-distributor#1",
+        "topan-ormas-leader#1",
+        "vertigo#0",
+        "vertigo#1",
         "vrcation#0"
       ]
     },
@@ -305,10 +320,21 @@
         2
       ],
       "fired": [
+        "byte#2",
+        "clean-getaway#1",
+        "flyswatter#0",
+        "flyswatter#1",
+        "jailbreak#1",
         "key-performance-indicators#0",
+        "lie-low#1",
         "melies-u-only-the-brightest#1",
+        "melies-u-only-the-brightest#3",
+        "melies-u-only-the-brightest#5",
+        "melies-u-only-the-brightest#6",
         "muslihat-multifarious-marketeer#1",
+        "predictive-planogram#0",
         "regolith-mining-license#1",
+        "the-red-room#2",
         "transfer-of-wealth#1",
         "wildcat-strike#0"
       ]
@@ -318,15 +344,15 @@
   "sweeps": {
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates play, rez, subroutines, and paid abilities without throwing": 1067,
     "tests/cards/card-executes.test.ts > each card's printed abilities execute > evaluates those trees on a hand, an install, a run, and a breach": 1067,
-    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 24,
+    "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 30,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
-    "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 20,
-    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
+    "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
+    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 39,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 321,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > skips an instruction with no card to act on, and continues once a card is there": 317,
-    "tests/timing/choice-timing.test.ts > conditional abilities resolve on their turn step > follows a choice opened when the turn, run, encounter, or success step resolves": 234,
+    "tests/timing/choice-timing.test.ts > conditional abilities resolve on their turn step > follows a choice opened when the turn, run, encounter, or success step resolves": 233,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > resolves the next unbroken subroutine on its encounter step": 299,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > uses an interrupt-only ability while that interrupt is open": 30,
     "tests/timing/choice-timing.test.ts > later turn steps > resolves turn end, approach, pass, breach, run end, and access": 95,
@@ -375,7 +401,7 @@
     "angel-arena#1": 2,
     "angel-arena#3": 1,
     "angelique-garza-correa#2": 2,
-    "aniccam#2": 4,
+    "aniccam#2": 5,
     "ankusa#1": 1,
     "anoetic-void#1": 4,
     "another-day-another-paycheck#2": 1,
@@ -500,6 +526,7 @@
     "bulwark#4": 2,
     "burke-bugs#0": 4,
     "by-any-means#1": 2,
+    "byte#2": 1,
     "cacophony#1": 1,
     "cacophony#2": 1,
     "caldera#0": 1,
@@ -539,6 +566,7 @@
     "city-surveillance#0": 3,
     "city-works-project#2": 1,
     "clan-vengeance#1": 1,
+    "clean-getaway#1": 1,
     "clone-chip#0": 6,
     "clone-retirement#1": 1,
     "clone-suffrage-movement#0": 1,
@@ -689,6 +717,8 @@
     "expo-grid#0": 1,
     "expose#1": 2,
     "express-delivery#0": 1,
+    "ezam#1": 1,
+    "ezam#2": 1,
     "faerie#2": 3,
     "fairchild-2-0#1": 2,
     "fairchild-2-0#2": 2,
@@ -720,8 +750,8 @@
     "flip-switch#0": 1,
     "flip-switch#1": 1,
     "flower-sermon#1": 1,
-    "flyswatter#0": 1,
-    "flyswatter#1": 1,
+    "flyswatter#0": 2,
+    "flyswatter#1": 2,
     "forged-activation-orders#0": 4,
     "frame-job#1": 1,
     "frantic-coding#0": 3,
@@ -758,7 +788,7 @@
     "guinea-pig#0": 2,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 1,
-    "haas-bioroid-precision-design#1": 26,
+    "haas-bioroid-precision-design#1": 25,
     "hades-fragment#2": 1,
     "hades-shard#3": 5,
     "hafrun#0": 2,
@@ -768,7 +798,7 @@
     "hakarl-1-0#3": 1,
     "hammer#1": 5,
     "hammer#3": 1,
-    "hansei-review#0": 5,
+    "hansei-review#0": 6,
     "harmony-ar-therapy#0": 1,
     "harvester#0": 1,
     "harvester#1": 1,
@@ -777,7 +807,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 1,
-    "hedge-fund#0": 25,
+    "hedge-fund#0": 26,
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 2,
@@ -845,7 +875,7 @@
     "jackpot#1": 3,
     "jaguarundi#0": 4,
     "jaguarundi#1": 3,
-    "jailbreak#1": 12,
+    "jailbreak#1": 13,
     "jak-sinclair#2": 1,
     "jarogniew-mercs#1": 2,
     "jinteki-biotech-life-imagined#3": 1,
@@ -900,7 +930,7 @@
     "liberated-account#2": 1,
     "liberated-chela#0": 1,
     "license-acquisition#0": 1,
-    "lie-low#1": 1,
+    "lie-low#1": 2,
     "light-the-fire#0": 15,
     "light-the-fire#1": 15,
     "lilypad#2": 2,
@@ -940,6 +970,7 @@
     "mamba#1": 1,
     "mamba#2": 1,
     "mammon#1": 1,
+    "mammon#2": 2,
     "mandatory-seed-replacement#0": 4,
     "marathon#1": 2,
     "marcus-batty#1": 1,
@@ -970,8 +1001,10 @@
     "mca-informant#1": 1,
     "measured-response#2": 4,
     "media-blitz#2": 1,
-    "melies-u-only-the-brightest#1": 1,
-    "melies-u-only-the-brightest#5": 1,
+    "melies-u-only-the-brightest#1": 2,
+    "melies-u-only-the-brightest#3": 1,
+    "melies-u-only-the-brightest#5": 2,
+    "melies-u-only-the-brightest#6": 1,
     "mercia-b4ll4rd#1": 3,
     "meridian#0": 2,
     "mestnichestvo#1": 6,
@@ -1009,6 +1042,7 @@
     "muse#0": 1,
     "museum-of-history#2": 1,
     "mushin-no-shin#1": 4,
+    "muslihat-multifarious-marketeer#1": 1,
     "mutate#0": 1,
     "mutual-favor#0": 4,
     "mycoweb#1": 1,
@@ -1025,7 +1059,7 @@
     "net-ready-eyes#1": 2,
     "net-ready-eyes#2": 1,
     "net-shield#0": 7,
-    "networking#0": 3,
+    "networking#0": 4,
     "neural-emp#1": 3,
     "neural-katana#0": 6,
     "neurospike#0": 4,
@@ -1089,7 +1123,7 @@
     "paywall#1": 3,
     "peer-review#0": 2,
     "pelangi#1": 2,
-    "pennyshaver#1": 2,
+    "pennyshaver#1": 3,
     "pennyshaver#3": 1,
     "perfect-recall#2": 1,
     "persephone#1": 3,
@@ -1097,7 +1131,7 @@
     "personal-workshop#2": 3,
     "personal-workshop#3": 3,
     "personalized-portal#0": 1,
-    "petty-cash#1": 5,
+    "petty-cash#1": 6,
     "petty-cash#2": 3,
     "phat-gioan-baotixita#1": 2,
     "philotic-entanglement#2": 1,
@@ -1366,6 +1400,7 @@
     "the-noble-path#0": 3,
     "the-price#0": 1,
     "the-price-of-freedom#0": 1,
+    "the-red-room#2": 1,
     "the-supplier#2": 3,
     "the-supplier#3": 5,
     "the-turning-wheel#2": 1,
@@ -1388,7 +1423,7 @@
     "tocsin#0": 1,
     "tollbooth#0": 16,
     "tollbooth#1": 8,
-    "topan-ormas-leader#1": 4,
+    "topan-ormas-leader#1": 5,
     "tori-hanzo#1": 4,
     "toshiyuki-sakai#2": 5,
     "touch-ups#1": 2,
@@ -1436,6 +1471,8 @@
     "vaporframe-fabricator#1": 1,
     "vasilisa#0": 1,
     "vera-ivanovna-shuyskaya#1": 3,
+    "vertigo#0": 1,
+    "vertigo#1": 1,
     "vicsek#0": 1,
     "vicsek#1": 1,
     "vigil#3": 2,
@@ -1540,7 +1577,7 @@
     "amelia-earhart#2": 1,
     "amped-up#0": 2,
     "an-offer-you-cant-refuse#0": 2,
-    "analog-dreamers#0": 5,
+    "analog-dreamers#0": 6,
     "anansi#1": 3,
     "anansi#2": 3,
     "anansi#3": 3,
@@ -1696,10 +1733,9 @@
     "boto#1": 4,
     "boto#2": 2,
     "boto#3": 2,
-    "botulus#1": 1,
-    "botulus#2": 1,
+    "botulus#1": 2,
+    "botulus#2": 2,
     "botulus#3": 6,
-    "brain-cage#2": 1,
     "brain-rewiring#0": 1,
     "braintrust#0": 1,
     "bran-1-0#0": 3,
@@ -1731,16 +1767,17 @@
     "business-as-usual#0": 2,
     "buzzsaw#1": 5,
     "by-any-means#1": 2,
-    "byte#2": 1,
+    "byte#2": 2,
     "c-i-fund#0": 1,
     "c-i-fund#1": 2,
     "cache#1": 5,
+    "cacophony#2": 1,
     "caduceus#0": 3,
     "caduceus#1": 2,
     "caldera#0": 3,
     "calibration-testing#1": 5,
     "calling-in-favors#0": 2,
-    "calvin-b4l3y#1": 5,
+    "calvin-b4l3y#1": 6,
     "capacitor#1": 3,
     "capacitor#2": 2,
     "capital-investors#0": 5,
@@ -1795,6 +1832,7 @@
     "city-works-project#2": 1,
     "clairvoyant-monitor#0": 3,
     "clan-vengeance#1": 5,
+    "clean-getaway#1": 1,
     "clearinghouse#0": 2,
     "cleaver#1": 5,
     "climactic-showdown#1": 1,
@@ -2072,9 +2110,9 @@
     "expose#1": 5,
     "express-delivery#0": 2,
     "extract#0": 2,
-    "ezam#0": 5,
-    "ezam#1": 3,
-    "ezam#2": 3,
+    "ezam#0": 6,
+    "ezam#1": 4,
+    "ezam#2": 4,
     "f2p#0": 6,
     "f2p#1": 3,
     "f2p#2": 3,
@@ -2112,8 +2150,8 @@
     "fenris#0": 2,
     "fenris#1": 4,
     "fenris#2": 2,
-    "fermenter#0": 2,
-    "fermenter#1": 2,
+    "fermenter#0": 3,
+    "fermenter#1": 3,
     "fermenter#2": 5,
     "fetal-ai#3": 1,
     "film-critic#2": 5,
@@ -2132,8 +2170,8 @@
     "flower-sermon#0": 1,
     "flower-sermon#1": 2,
     "fly-on-the-wall#0": 1,
-    "flyswatter#0": 3,
-    "flyswatter#1": 4,
+    "flyswatter#0": 4,
+    "flyswatter#1": 5,
     "flywheel#0": 3,
     "flywheel#1": 3,
     "focus-group#1": 2,
@@ -2214,7 +2252,7 @@
     "grubber#0": 2,
     "grubber#1": 3,
     "grubber#2": 3,
-    "guard#1": 3,
+    "guard#1": 4,
     "guinea-pig#0": 2,
     "gutenberg#1": 3,
     "gyri-labyrinth#0": 3,
@@ -2362,7 +2400,7 @@
     "iq#2": 3,
     "isaac-liberdade#2": 1,
     "isaac-liberdade#3": 1,
-    "isabel-mcguire#1": 6,
+    "isabel-mcguire#1": 5,
     "isolation#1": 2,
     "it-department#0": 5,
     "it-department#1": 5,
@@ -2377,7 +2415,7 @@
     "jaguarundi#0": 1,
     "jaguarundi#1": 4,
     "jaguarundi#2": 2,
-    "jailbreak#1": 1,
+    "jailbreak#1": 2,
     "jak-sinclair#2": 1,
     "janaina-jk-dumont-kindelan#1": 1,
     "janaina-jk-dumont-kindelan#2": 5,
@@ -2405,6 +2443,7 @@
     "karuna#1": 3,
     "kati-jones#2": 5,
     "kati-jones#3": 2,
+    "katorga-breakout#1": 1,
     "keegan-lane#1": 2,
     "kessleroid#1": 3,
     "kessleroid#2": 3,
@@ -2465,7 +2504,7 @@
     "liberated-account#2": 2,
     "liberated-chela#0": 2,
     "license-acquisition#0": 1,
-    "lie-low#1": 3,
+    "lie-low#1": 4,
     "light-the-fire#0": 2,
     "lightning-laboratory#0": 1,
     "lily-lockwell#1": 2,
@@ -2561,7 +2600,7 @@
     "mars-for-martians#1": 2,
     "maskirovka#0": 4,
     "maskirovka#1": 2,
-    "mass-commercialization#0": 3,
+    "mass-commercialization#0": 2,
     "mass-install#0": 2,
     "masterwork-v37#3": 1,
     "masvingo#1": 2,
@@ -2591,6 +2630,9 @@
     "melange-mining-corp#0": 5,
     "melies-city-luxury-line#1": 1,
     "melies-u-only-the-brightest#1": 1,
+    "melies-u-only-the-brightest#3": 1,
+    "melies-u-only-the-brightest#5": 1,
+    "melies-u-only-the-brightest#6": 1,
     "mental-health-clinic#0": 1,
     "mercia-b4ll4rd#1": 1,
     "meridian#0": 3,
@@ -2689,8 +2731,8 @@
     "new-angeles-city-hall#1": 3,
     "news-hound#1": 3,
     "news-team#1": 1,
-    "next-big-thing#0": 2,
-    "next-big-thing#1": 2,
+    "next-big-thing#0": 1,
+    "next-big-thing#1": 1,
     "next-big-thing#2": 2,
     "next-bronze#1": 3,
     "next-diamond#1": 4,
@@ -2827,7 +2869,7 @@
     "post-truth-dividend#0": 1,
     "posted-bounty#0": 1,
     "power-grid-overload#1": 2,
-    "power-nap#1": 2,
+    "power-nap#1": 3,
     "power-shutdown#1": 2,
     "power-to-the-people#1": 2,
     "prana-condenser#1": 3,
@@ -3087,8 +3129,8 @@
     "slot-machine#1": 4,
     "slot-machine#2": 2,
     "slot-machine#3": 2,
-    "smartware-distributor#0": 6,
-    "smartware-distributor#1": 2,
+    "smartware-distributor#0": 7,
+    "smartware-distributor#1": 3,
     "snare#1": 1,
     "snatch-and-grab#0": 2,
     "sneakdoor-beta#0": 2,
@@ -3150,7 +3192,7 @@
     "study-guide#2": 5,
     "sub-boost#0": 2,
     "subcontract#1": 2,
-    "subliminal-messaging#0": 2,
+    "subliminal-messaging#0": 3,
     "success#2": 2,
     "successful-demonstration#1": 2,
     "successful-field-test#0": 1,
@@ -3158,7 +3200,6 @@
     "sunset#0": 2,
     "superconducting-hub#1": 1,
     "supercorridor#3": 1,
-    "superdeep-borehole#2": 1,
     "superior-cyberwalls#1": 1,
     "sure-gamble#0": 4,
     "surfer#0": 2,
@@ -3220,6 +3261,7 @@
     "the-noble-path#0": 2,
     "the-price#0": 2,
     "the-price-of-freedom#0": 2,
+    "the-red-room#2": 1,
     "the-red-room#3": 5,
     "the-shadow-net#1": 2,
     "the-supplier#2": 5,
@@ -3258,7 +3300,7 @@
     "tomorrows-headline#1": 1,
     "too-big-to-fail#1": 2,
     "top-down-solutions#0": 2,
-    "topan-ormas-leader#1": 5,
+    "topan-ormas-leader#1": 6,
     "tori-hanzo#1": 3,
     "toshiyuki-sakai#2": 1,
     "touch-ups#1": 2,
@@ -3353,7 +3395,8 @@
     "veritas#0": 3,
     "veritas#1": 3,
     "veritas#2": 2,
-    "vertigo#1": 3,
+    "vertigo#0": 1,
+    "vertigo#1": 4,
     "veterans-program#0": 1,
     "vicsek#0": 3,
     "vicsek#1": 2,
@@ -4063,16 +4106,6 @@
         "sweeps": 2
       }
     ],
-    "analog-dreamers": [
-      {
-        "ability": "analog-dreamers#0",
-        "class": "paid",
-        "name": "analog-dreamers-run",
-        "area": "area 14",
-        "tests": 2,
-        "sweeps": 5
-      }
-    ],
     "anansi": [
       {
         "ability": "anansi#0",
@@ -4163,7 +4196,7 @@
         "ability": "aniccam#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 0
       }
     ],
@@ -5609,20 +5642,6 @@
     ],
     "botulus": [
       {
-        "ability": "botulus#1",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 9,
-        "sweeps": 1
-      },
-      {
-        "ability": "botulus#2",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 9,
-        "sweeps": 1
-      },
-      {
         "ability": "botulus#3",
         "class": "paid",
         "name": "break-host",
@@ -5638,6 +5657,15 @@
         "name": "Whenever an encounter ends, if you used this program to break a subroutine during that encounter, add 1 installed non-virus program to the top of your stack.",
         "area": "area 11",
         "tests": 2,
+        "sweeps": 0
+      }
+    ],
+    "brain-cage": [
+      {
+        "ability": "brain-cage#2",
+        "class": "conditional",
+        "area": "area 9",
+        "tests": 0,
         "sweeps": 0
       }
     ],
@@ -5978,15 +6006,6 @@
         "sweeps": 2
       }
     ],
-    "byte": [
-      {
-        "ability": "byte#2",
-        "class": "conditional",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 1
-      }
-    ],
     "c-i-fund": [
       {
         "ability": "c-i-fund#0",
@@ -6024,13 +6043,6 @@
     "cacophony": [
       {
         "ability": "cacophony#1",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 1,
-        "sweeps": 0
-      },
-      {
-        "ability": "cacophony#2",
         "class": "conditional",
         "area": "area 12",
         "tests": 1,
@@ -6085,14 +6097,6 @@
       }
     ],
     "calvin-b4l3y": [
-      {
-        "ability": "calvin-b4l3y#1",
-        "class": "paid",
-        "name": "calvin-b4l3y-draw",
-        "area": "area 13",
-        "tests": 2,
-        "sweeps": 5
-      },
       {
         "ability": "calvin-b4l3y#2",
         "class": "conditional",
@@ -6693,15 +6697,6 @@
         "area": "area 1",
         "tests": 1,
         "sweeps": 5
-      }
-    ],
-    "clean-getaway": [
-      {
-        "ability": "clean-getaway#1",
-        "class": "conditional",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 0
       }
     ],
     "cleaver": [
@@ -9456,32 +9451,6 @@
         "sweeps": 0
       }
     ],
-    "ezam": [
-      {
-        "ability": "ezam#0",
-        "class": "paid",
-        "name": "ezam-swap",
-        "area": "area 3",
-        "tests": 0,
-        "sweeps": 5
-      },
-      {
-        "ability": "ezam#1",
-        "class": "subroutine",
-        "name": "ezam-look",
-        "area": "area 4",
-        "tests": 0,
-        "sweeps": 3
-      },
-      {
-        "ability": "ezam#2",
-        "class": "subroutine",
-        "name": "ezam-fortify",
-        "area": "area 11",
-        "tests": 0,
-        "sweeps": 3
-      }
-    ],
     "f2p": [
       {
         "ability": "f2p#0",
@@ -10796,16 +10765,6 @@
         "sweeps": 3
       }
     ],
-    "guard": [
-      {
-        "ability": "guard#1",
-        "class": "subroutine",
-        "name": "guard-etr",
-        "area": "area 14",
-        "tests": 2,
-        "sweeps": 3
-      }
-    ],
     "guinea-pig": [
       {
         "ability": "guinea-pig#0",
@@ -10860,7 +10819,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 26,
+        "tests": 25,
         "sweeps": 1
       }
     ],
@@ -11062,7 +11021,7 @@
         "class": "play",
         "name": "Gain 10[credit]. If there are any cards in HQ, trash 1 of them.",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -12281,6 +12240,16 @@
         "sweeps": 1
       }
     ],
+    "isabel-mcguire": [
+      {
+        "ability": "isabel-mcguire#1",
+        "class": "paid",
+        "name": "isabel-to-hq",
+        "area": "area 11",
+        "tests": 0,
+        "sweeps": 5
+      }
+    ],
     "isolation": [
       {
         "ability": "isolation#1",
@@ -12708,15 +12677,6 @@
         "area": "area 1",
         "tests": 0,
         "sweeps": 2
-      }
-    ],
-    "katorga-breakout": [
-      {
-        "ability": "katorga-breakout#1",
-        "class": "conditional",
-        "area": "area 14",
-        "tests": 2,
-        "sweeps": 0
       }
     ],
     "keegan-lane": [
@@ -14107,7 +14067,7 @@
         "ability": "mammon#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 0
       },
       {
@@ -14310,6 +14270,15 @@
         "class": "subroutine",
         "name": "mask-etr",
         "area": "area 14",
+        "tests": 0,
+        "sweeps": 2
+      }
+    ],
+    "mass-commercialization": [
+      {
+        "ability": "mass-commercialization#0",
+        "class": "play",
+        "area": "area 15",
         "tests": 0,
         "sweeps": 2
       }
@@ -14570,30 +14539,6 @@
         "area": "area 11",
         "tests": 0,
         "sweeps": 1
-      }
-    ],
-    "melies-u-only-the-brightest": [
-      {
-        "ability": "melies-u-only-the-brightest#3",
-        "class": "conditional",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 0
-      },
-      {
-        "ability": "melies-u-only-the-brightest#5",
-        "class": "conditional",
-        "name": "Look at the top card of R&D. You may trash that card. If you do, add 1 card from Archives to HQ.",
-        "area": "area 4",
-        "tests": 1,
-        "sweeps": 0
-      },
-      {
-        "ability": "melies-u-only-the-brightest#6",
-        "class": "conditional",
-        "area": "fidelity",
-        "tests": 0,
-        "sweeps": 0
       }
     ],
     "mental-health-clinic": [
@@ -15512,7 +15457,7 @@
         "class": "play",
         "name": "Remove 1 tag. Then, you may pay 1[credit] to add this event to your grip.",
         "area": "area 15",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -15600,6 +15545,20 @@
       }
     ],
     "next-big-thing": [
+      {
+        "ability": "next-big-thing#0",
+        "class": "conditional",
+        "area": "area 12",
+        "tests": 0,
+        "sweeps": 1
+      },
+      {
+        "ability": "next-big-thing#1",
+        "class": "conditional",
+        "area": "area 12",
+        "tests": 0,
+        "sweeps": 1
+      },
       {
         "ability": "next-big-thing#2",
         "class": "paid",
@@ -16651,7 +16610,7 @@
         "ability": "petty-cash#1",
         "class": "play",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       },
       {
@@ -16949,15 +16908,6 @@
         "class": "play",
         "name": "Trace[2]. If successful, trash 1 installed piece of hardware with an install cost of X or less, where X is equal to the amount by which your trace strength exceeded the Runner's link strength.",
         "area": "area 11",
-        "tests": 1,
-        "sweeps": 2
-      }
-    ],
-    "power-nap": [
-      {
-        "ability": "power-nap#1",
-        "class": "play",
-        "area": "area 15",
         "tests": 1,
         "sweeps": 2
       }
@@ -20117,15 +20067,6 @@
         "sweeps": 2
       }
     ],
-    "subliminal-messaging": [
-      {
-        "ability": "subliminal-messaging#0",
-        "class": "play",
-        "area": "area 15",
-        "tests": 0,
-        "sweeps": 2
-      }
-    ],
     "success": [
       {
         "ability": "success#2",
@@ -20204,7 +20145,7 @@
         "class": "conditional",
         "area": "area 15",
         "tests": 4,
-        "sweeps": 1
+        "sweeps": 0
       }
     ],
     "superior-cyberwalls": [
@@ -20893,13 +20834,6 @@
     ],
     "the-red-room": [
       {
-        "ability": "the-red-room#2",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 0,
-        "sweeps": 0
-      },
-      {
         "ability": "the-red-room#3",
         "class": "paid",
         "name": "red-room-etr",
@@ -21299,16 +21233,6 @@
         "area": "area 13",
         "tests": 0,
         "sweeps": 2
-      }
-    ],
-    "topan-ormas-leader": [
-      {
-        "ability": "topan-ormas-leader#1",
-        "class": "paid",
-        "name": "topan-install",
-        "area": "area 6",
-        "tests": 4,
-        "sweeps": 5
       }
     ],
     "tori-hanzo": [
@@ -22245,23 +22169,6 @@
         "area": "area 11",
         "tests": 0,
         "sweeps": 2
-      }
-    ],
-    "vertigo": [
-      {
-        "ability": "vertigo#0",
-        "class": "conditional",
-        "area": "area 11",
-        "tests": 0,
-        "sweeps": 0
-      },
-      {
-        "ability": "vertigo#1",
-        "class": "subroutine",
-        "name": "vertigo-lose-click",
-        "area": "area 11",
-        "tests": 0,
-        "sweeps": 3
       }
     ],
     "veterans-program": [

@@ -291,8 +291,7 @@
     ],
     "verdict": "reader-wrong",
     "rule": "1.7.2b",
-    "note": "The reader expected the grip to keep its 4 cards because the Runner is flatlined at once. The CR does not say so: suffering damage is trashing cards, and 'immediately' means the game ends before I've Had Worse can resolve. The expectation on the grip was dropped.",
-    "area": "area 16"
+    "note": "The reader expected the grip to keep its 4 cards because the Runner is flatlined at once. The CR does not say so: suffering damage is trashing cards, and 'immediately' means the game ends before I've Had Worse can resolve. The expectation on the grip was dropped."
   },
   {
     "batch": "cr-examples-ch10",
@@ -721,36 +720,6 @@
   },
   {
     "batch": "rulings-sample-2",
-    "case": "ayla-bios-rahim-simulant-specialist#1",
-    "observations": [
-      {
-        "key": "setup::runner.stack",
-        "expected": 36,
-        "engine": 40
-      },
-      {
-        "key": "setup::setAside(Ayla)",
-        "expected": 4,
-        "engine": 0
-      },
-      {
-        "key": "mulligan::runner.stack",
-        "expected": 36,
-        "engine": 34
-      },
-      {
-        "key": "mulligan::setAside(Ayla)",
-        "expected": 4,
-        "engine": 6
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.6.1a",
-    "note": "Ayla's text sets aside the top 6 cards and shuffles 2 back before the starting hand is drawn, and the ruling says a mulligan does not touch them (CR 1.6.1a, 1.6.6, 1.2.1). The engine sets aside the top 6 only at opening.beforeFirstTurn (startIdentitySetup in src/state/cardFlags/cardDeclarations.ts), after the starting hands and mulligans, and never shuffles 2 back. Already filed.",
-    "area": "area 16"
-  },
-  {
-    "batch": "rulings-sample-2",
     "case": "azef-protocol#1",
     "observations": [
       {
@@ -949,21 +918,6 @@
     "rule": "9.6.14c",
     "note": "Same root as hyperloop-extension#1: 24/7 News Cycle uses whenScoredEffect too, so after Hostile Takeover is forfeited it finds no agenda to resolve and the Corp gains nothing.",
     "area": "area 11"
-  },
-  {
-    "batch": "rulings-sample-3",
-    "case": "jinteki-personal-evolution#1",
-    "observations": [
-      {
-        "key": "::winner",
-        "expected": "runner",
-        "engine": "corp"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.7.1",
-    "note": "The game ends when a player meets a win condition: the Runner reaches 7 agenda points at the checkpoint after the steal (10.3.1c), before Personal Evolution's pending damage could resolve. The engine logs the Runner's win, goes on resolving, and the net damage flatlines the empty grip, which overwrites the winner with the Corp. The same root as the skipped test in tests/rulings/rulings-identity.test.ts.",
-    "area": "area 16"
   },
   {
     "batch": "rulings-sample-3",

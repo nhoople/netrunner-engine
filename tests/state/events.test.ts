@@ -54,9 +54,6 @@ function must(state: GameState, action: Action): GameState {
  */
 function accessingPad(): GameState {
   let s = structuredClone(createInitialState());
-  // The fixture's Marjanah in the grip is marked rezzed; Runner cards never
-  // are (CR 8.1.4f).
-  s.cards["runner-program-1"]!.rezzed = false;
   s.corp.credits = 10;
   s.runner.credits = 10;
   s.runner.clicks = 4;

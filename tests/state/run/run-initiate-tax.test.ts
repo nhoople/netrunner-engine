@@ -33,9 +33,6 @@ beforeAll(() => {
 /** The Runner's action phase with 4 clicks and 5 credits. */
 function board(): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   const t = playToRunnerAction(s);
   t.runner.clicks = 4;
   t.runner.credits = 5;

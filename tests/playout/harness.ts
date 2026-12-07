@@ -31,21 +31,17 @@ import {
   agendaPointBand,
   applyAction,
   checkInvariants,
-  createInitialState,
   deckbuildingReport,
   instantiateCard as instantiateCardLean,
   loadCardCatalog,
   queryLegality,
-  seedRng,
-  startingHandSizeFor,
+  setupGame,
   type DeckEntry,
 } from "../../src/index.js";
 import { setApplyHook, type ApplyHook } from "../../src/debug/applyHook.js";
 import { passIdle } from "../../src/demo/passIdle.js";
-import { fireOnGameStartSetup } from "../../src/state/setupAndEnd/createGame.js";
 import { instantiateCardWithEmptyFields } from "../../src/cards/instantiateCard.js";
 import type { CardDef } from "../../src/cards/cardDef.js";
-import type { CardInstance } from "../../src/state/types/card.js";
 import type { GameState } from "../../src/state/types/game.js";
 import type { DeclaredCardDef } from "../cards/declared-card-def.js";
 
@@ -301,15 +297,6 @@ function pick<T>(items: readonly T[], random: () => number): T {
   return items[Math.floor(random() * items.length)]!;
 }
 
-function shuffle<T>(items: T[], random: () => number): void {
-  for (let i = items.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    const swap = items[i]!;
-    items[i] = items[j]!;
-    items[j] = swap;
-  }
-}
-
 // ---------------------------------------------------------------- decks
 
 export interface Deck {
@@ -555,7 +542,7 @@ function deckEntry(
     zeroInfluenceIfAssetsInDeckGte: def.zeroInfluenceIfAssetsInDeckGte,
     zeroInfluenceIfNonAllianceFactionCardsGte:
       def.zeroInfluenceIfNonAllianceFactionCardsGte?.threshold,
-    zeroInfluenceIfCardCopiesGte: def.zeroInfluenceIfCardCopiesGte?.threshold,
+    zeroInfluenceIfCardCopiesGte: def.zeroInfluenceIfCardCopiesGte,
   };
 }
 
@@ -887,72 +874,23 @@ export function dealDecks(
   const instantiateCard = emptyCardFields
     ? instantiateCardWithEmptyFields
     : instantiateCardLean;
-  const state = createInitialState({
+  const ids = (side: "corp" | "runner", deck: Deck) =>
+    deck.cards.map((defId, n) => ({ defId, id: `${side}:${defId}:${n}` }));
+  // The one setup (CR 1.6): identities in the play area, the decks shuffled
+  // by `seed`, identities that act before the starting hand, the starting
+  // hands, and the Corp's mulligan.
+  return setupGame({
+    corp: { identityId: decks.corp.identityId, cards: ids("corp", decks.corp) },
+    runner: {
+      identityId: decks.runner.identityId,
+      cards: ids("runner", decks.runner),
+    },
+    random: rng(seed),
     agendaPointsToWin,
-    stopAfterFirstCycle: false,
     log,
+    label,
+    instantiate: instantiateCard,
   });
-  const random = rng(seed);
-  const cards: Record<string, CardInstance> = {};
-  const put = (card: CardInstance) => {
-    cards[card.id] = card;
-  };
-  put(instantiateCard(decks.corp.identityId, "corp-id", "corp:hq"));
-  put(instantiateCard(decks.runner.identityId, "runner-id", "runner:grip"));
-  const pile = (side: "corp" | "runner", deck: Deck) => {
-    const ids = deck.cards.map((defId, n) => ({
-      defId,
-      id: `${side}:${defId}:${n}`,
-    }));
-    shuffle(ids, random);
-    return ids;
-  };
-  const corpPile = pile("corp", decks.corp);
-  const runnerPile = pile("runner", decks.runner);
-  seedRng(state, Math.floor(random() * 4294967296));
-  for (const card of corpPile)
-    put(instantiateCard(card.defId, card.id, "corp:rd"));
-  for (const card of runnerPile)
-    put(instantiateCard(card.defId, card.id, "runner:stack"));
-  const corpDeck = corpPile.map((card) => card.id);
-  const runnerDeck = runnerPile.map((card) => card.id);
-  const corpHand = corpDeck.splice(0, startingHandSizeFor(cards["corp-id"]));
-  const runnerHand = runnerDeck.splice(
-    0,
-    startingHandSizeFor(cards["runner-id"]),
-  );
-  for (const id of corpHand) cards[id]!.zone = "corp:hq";
-  for (const id of runnerHand) {
-    cards[id]!.zone = "runner:grip";
-    cards[id]!.faceup = true;
-  }
-  state.cards = cards;
-  for (const [player, identityId, deck, hand] of [
-    [state.corp, "corp-id", corpDeck, corpHand],
-    [state.runner, "runner-id", runnerDeck, runnerHand],
-  ] as const) {
-    player.identityId = identityId;
-    player.deck = deck;
-    player.hand = hand;
-    player.discardPile = [];
-    player.scoreArea = [];
-    player.installed = [];
-    player.playArea = [];
-    player.credits = 5;
-    player.clicks = 0;
-    player.tags = 0;
-  }
-  state.runner.link = cards["runner-id"]?.link ?? 0;
-  for (const server of Object.values(state.servers)) {
-    server.ice = [];
-    server.root = [];
-  }
-  state.done = false;
-  state.winner = null;
-  state.winReason = null;
-  state.log = log ? [label] : [];
-  fireOnGameStartSetup(state);
-  return state;
 }
 
 // ---------------------------------------------------------------- play

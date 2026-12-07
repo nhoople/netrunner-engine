@@ -39,8 +39,6 @@ function hostWithFacedownCards(
   hostedDefs: string[],
 ): GameState {
   const s = createInitialState();
-  // The default grip Marjanah is marked rezzed (CR 8.1.4f); clear it.
-  s.cards["runner-program-1"]!.rezzed = false;
   const host = instantiateCard(hostDef, "host-1", "runner:installed");
   s.cards["host-1"] = host;
   s.runner.installed.push("host-1");
@@ -236,7 +234,6 @@ describe("Apex: Invasive Predator turn-begin ability (CR 9.6.6)", () => {
     heap: string[] = [],
   ): GameState {
     const s = createInitialState();
-    s.cards["runner-program-1"]!.rezzed = false;
     s.cards["apex-1"] = instantiateCard(
       "apex-invasive-predator",
       "apex-1",

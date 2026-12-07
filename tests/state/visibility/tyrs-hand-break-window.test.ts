@@ -46,11 +46,6 @@ function step(state: GameState, action: Action): GameState {
  */
 function breakIchi(rootDefId: string | null): GameState {
   const s = createInitialState();
-  // The engine's default board marks Marjanah in the grip rezzed, which
-  // no Runner card can be (CR 8.1.4f; area 16): undone here.
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   const ichi = putCard(s, "ichi-1-0", "server:hq:ice", { id: "ichi" });
   ichi.rezzed = true;
   ichi.faceup = true;

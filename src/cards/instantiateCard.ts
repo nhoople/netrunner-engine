@@ -1057,7 +1057,9 @@ export function instantiateCardWithEmptyFields(
     influence: def.influence,
     unsupported: def.unsupported ? [...def.unsupported] : undefined,
     faceup: def.type === "identity" || def.side === "runner",
-    rezzed: def.type === "identity",
+    // A Corp identity is active like a rezzed card; a Runner card is never
+    // rezzed (CR 8.1.4f).
+    rezzed: def.type === "identity" && def.side === "corp",
     zone,
   };
   copyOptionalCardFields(card, def);

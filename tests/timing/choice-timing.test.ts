@@ -6,6 +6,7 @@
  * for that reason, and the encounter and card checks clear once the requirement is met.
  * Conditional abilities run from the turn step that fires them.
  */
+import { moveCard } from "../../src/state/zones.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -33,7 +34,8 @@ import type {
   PaidAbilityWindow,
 } from "../../src/state/types/abilities.js";
 import type { ServerId } from "../../src/state/types/servers.js";
-import { newRemote, putCard } from "../helpers/setup.js";
+import type { ZoneId } from "../../src/state/types/shared.js";
+import { newRemote, putCard, setZone } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -96,36 +98,33 @@ function prepare(def: CardDef): { state: GameState; cardId: string } {
   state.runner.clicks = 3;
   state.activeSide = def.side;
   if (state.corp.hand.length === 0) {
-    const id = state.corp.deck.pop();
+    const id = state.corp.deck.at(-1);
     if (id) {
-      state.corp.hand.push(id);
-      state.cards[id]!.zone = "corp:hq";
+      moveCard(state, id, "corp:hq");
       // A card in HQ is neither faceup nor facedown (CR 1.21.1a).
       state.cards[id]!.faceup = false;
     }
   }
-  const archived = state.corp.deck.pop();
+  const archived = state.corp.deck.at(-1);
   if (archived) {
-    state.corp.discardPile.push(archived);
-    state.cards[archived]!.zone = "corp:archives";
+    moveCard(state, archived, "corp:archives");
     state.cards[archived]!.faceup = true;
   }
-  const heaped = state.runner.deck.pop();
+  const heaped = state.runner.deck.at(-1);
   if (heaped) {
-    state.runner.discardPile.push(heaped);
-    state.cards[heaped]!.zone = "runner:heap";
+    moveCard(state, heaped, "runner:heap");
     state.cards[heaped]!.faceup = true;
   }
 
   if (def.type === "identity") {
+    // The side's identity, faceup in the play area (CR 1.6.1, 4.6.4a).
     const cardId =
       def.side === "corp" ? state.corp.identityId : state.runner.identityId;
     const card = instantiateCard(
       def.id,
       cardId,
-      def.side === "corp" ? "corp:hq" : "runner:grip",
+      def.side === "corp" ? "corp:identity" : "runner:identity",
     );
-    card.rezzed = true;
     card.faceup = true;
     state.cards[cardId] = card;
     return { state, cardId };
@@ -143,25 +142,15 @@ function prepare(def: CardDef): { state: GameState; cardId: string } {
           ? "server:remote-1:root"
           : "runner:installed";
   const card = instantiateCard(def.id, cardId, zone);
-  card.rezzed = true;
+  // A Corp card is rezzed; a Runner card never is (CR 8.1.4f).
+  card.rezzed = def.side === "corp";
   card.faceup = true;
   card.powerCounters = 2;
   card.virusCounters = 2;
   card.advancementCounters = 2;
   state.cards[cardId] = card;
-  if (zone === "server:hq:ice") state.servers.hq.ice.unshift(cardId);
-  else if (zone === "corp:score") state.corp.scoreArea.push(cardId);
-  else if (zone === "runner:score") state.runner.scoreArea.push(cardId);
-  else if (zone === "runner:installed") state.runner.installed.push(cardId);
-  else {
-    state.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: [cardId],
-    };
-    state.nextRemoteNumber = 2;
-  }
+  if (zone === "server:remote-1:root") newRemote(state, "remote-1");
+  moveCard(state, cardId, zone, zone === "server:hq:ice" ? { index: 0 } : {});
   return { state, cardId };
 }
 
@@ -191,9 +180,7 @@ function situation(
     state.servers.hq.ice.length === 0 &&
     state.cards["corp-ice-1"]
   ) {
-    state.corp.deck = state.corp.deck.filter((id) => id !== "corp-ice-1");
-    state.servers.hq.ice = ["corp-ice-1"];
-    state.cards["corp-ice-1"]!.zone = "server:hq:ice";
+    moveCard(state, "corp-ice-1", "server:hq:ice");
     state.cards["corp-ice-1"]!.rezzed = true;
     state.cards["corp-ice-1"]!.faceup = true;
   }
@@ -408,18 +395,18 @@ function zeroPools(state: GameState): void {
 
 function stripTargets(state: GameState, keep: Set<string>): void {
   const drop = (ids: string[]) => ids.filter((id) => keep.has(id));
-  state.corp.hand = [];
-  state.corp.deck = [];
-  state.corp.discardPile = [];
-  state.corp.scoreArea = drop(state.corp.scoreArea);
-  state.runner.hand = [];
-  state.runner.deck = [];
-  state.runner.discardPile = [];
-  state.runner.scoreArea = drop(state.runner.scoreArea);
-  state.runner.installed = drop(state.runner.installed);
-  for (const server of Object.values(state.servers)) {
-    server.ice = drop(server.ice);
-    server.root = drop(server.root);
+  setZone(state, "corp:hq", []);
+  setZone(state, "corp:rd", []);
+  setZone(state, "corp:archives", []);
+  setZone(state, "corp:score", drop(state.corp.scoreArea));
+  setZone(state, "runner:grip", []);
+  setZone(state, "runner:stack", []);
+  setZone(state, "runner:heap", []);
+  setZone(state, "runner:score", drop(state.runner.scoreArea));
+  setZone(state, "runner:installed", drop(state.runner.installed));
+  for (const [id, server] of Object.entries(state.servers)) {
+    setZone(state, `server:${id}:ice` as ZoneId, drop(server.ice));
+    setZone(state, `server:${id}:root` as ZoneId, drop(server.root));
   }
 }
 
@@ -782,13 +769,9 @@ describe("conditional abilities resolve on their turn step", () => {
             seated.state.servers.hq.ice.length === 0 &&
             seated.state.cards["corp-ice-1"]
           ) {
-            seated.state.corp.deck = seated.state.corp.deck.filter(
-              (id) => id !== "corp-ice-1",
-            );
-            seated.state.servers.hq.ice = ["corp-ice-1"];
+            moveCard(seated.state, "corp-ice-1", "server:hq:ice");
             seated.state.cards["corp-ice-1"]!.rezzed = true;
             seated.state.cards["corp-ice-1"]!.faceup = true;
-            seated.state.cards["corp-ice-1"]!.zone = "server:hq:ice";
           }
           const iceId = seated.state.servers.hq.ice[0] ?? null;
           openRun(
@@ -856,11 +839,9 @@ function armInterrupt(
   }
   if (ability.requireDuringRun && !state.run) {
     if (state.servers.hq.ice.length === 0 && state.cards["corp-ice-1"]) {
-      state.corp.deck = state.corp.deck.filter((id) => id !== "corp-ice-1");
-      state.servers.hq.ice = ["corp-ice-1"];
+      moveCard(state, "corp-ice-1", "server:hq:ice");
       state.cards["corp-ice-1"]!.rezzed = true;
       state.cards["corp-ice-1"]!.faceup = true;
-      state.cards["corp-ice-1"]!.zone = "server:hq:ice";
     }
     openRun(state, "hq", state.servers.hq.ice[0] ?? null);
   }
@@ -1039,23 +1020,19 @@ describe("interrupt windows and subroutine resolution", () => {
 describe("later turn steps", () => {
   function ensureIce(state: GameState): void {
     if (state.servers.hq.ice.length > 0 || !state.cards["corp-ice-1"]) return;
-    state.corp.deck = state.corp.deck.filter((id) => id !== "corp-ice-1");
-    state.servers.hq.ice = ["corp-ice-1"];
+    moveCard(state, "corp-ice-1", "server:hq:ice");
     const ice = state.cards["corp-ice-1"]!;
     ice.rezzed = true;
     ice.faceup = true;
-    ice.zone = "server:hq:ice";
   }
 
   function inHqRoot(state: GameState, cardId: string): void {
+    // An identity stays in the play area, where its abilities are active
+    // (CR 4.6.4a).
+    if (cardId === state.corp.identityId || cardId === state.runner.identityId)
+      return;
     const card = state.cards[cardId]!;
-    for (const server of Object.values(state.servers)) {
-      server.root = server.root.filter((id) => id !== cardId);
-      server.ice = server.ice.filter((id) => id !== cardId);
-    }
-    state.corp.scoreArea = state.corp.scoreArea.filter((id) => id !== cardId);
-    state.servers.hq.root.push(cardId);
-    card.zone = "server:hq:root";
+    moveCard(state, cardId, "server:hq:root");
     card.rezzed = true;
     card.faceup = true;
   }

@@ -23,9 +23,6 @@ import { answerBreachOnly } from "../../src/demo/passIdle.js";
 /** The default board with no Runner card marked rezzed (CR 8.1.4f). */
 export function fresh(): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   // Out of the grip and out of the game, so no card is left in no zone.
   for (const id of s.runner.hand) delete s.cards[id];
   s.runner.hand = [];
@@ -40,13 +37,9 @@ export function put(s: GameState, defId: string, id: string, zone: ZoneId) {
 }
 
 /**
- * The zone the engine gives a side's identity card: the one its current
- * identity was created in. There is no identity zone (`ZoneId`); the engine
- * builds a game with each identity in that side's hand zone
- * (`createInitialState`), and seat views show identities by card type.
- * CR 1.6.1 places identities faceup in the play area instead; that
- * difference is filed in the CR audit findings (setup and end), and tests
- * follow what the engine builds.
+ * The zone of a side's identity card: `corp:identity` or `runner:identity`,
+ * in the play area (CR 1.6.1, 4.6.4a). It has no list; the side's
+ * `identityId` names the card.
  */
 export function identityZone(s: GameState, side: "corp" | "runner"): ZoneId {
   return s.cards[s[side].identityId]!.zone;

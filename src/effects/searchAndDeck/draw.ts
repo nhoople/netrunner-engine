@@ -14,7 +14,7 @@ import { moveCard, zoneIdForHand } from "../../state/zones.js";
 import { type EffectCtx, type EvalResult } from "../eval.js";
 import { abilityCreditTally } from "../keywordsAndCredits/creditTally.js";
 import { fireCorpDrewCards } from "../../state/triggers/storedTriggers.js";
-import { runnerWinsOnEmptyRnd } from "../../state/setupAndEnd/emptyRnd.js";
+import { runnerWinsOnEmptyRnd } from "../../state/setupAndEnd/gameEnd.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import {
   geneticsPavilionDrawLimit,

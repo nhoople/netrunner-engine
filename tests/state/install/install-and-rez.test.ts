@@ -65,15 +65,10 @@ function card(
 }
 
 /**
- * The Corp's turn on the engine's default board (HQ starts empty), with
- * its one known defect undone: it marks Marjanah in the grip rezzed, which
- * no Runner card can be (CR 8.1.4f; area 16, RUNNER_CARD_REZZED).
+ * The Corp's turn on the engine's default board (HQ starts empty).
  */
 function corpTurn(credits: number): GameState {
   const s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   s.activeSide = "corp";
   s.timingKey = "corp.takeAction";
   s.corp.clicks = 3;
@@ -195,9 +190,6 @@ describe("Reanimation Protocol and an additional rez cost (CR 1.16.4c)", () => {
 describe("Bribery's additional cost is for the rez action only", () => {
   it("an ability that rezzes ice during a Bribery run pays only the rez cost", () => {
     const fresh = createInitialState();
-    for (const c of Object.values(fresh.cards)) {
-      if (c.side === "runner") c.rezzed = false;
-    }
     let s = playToRunnerAction(fresh);
     card(s, "ice-wall", "wall-1", "server:hq:ice");
     card(s, "bribery", "br-1", "runner:grip");

@@ -68,15 +68,10 @@ function card(
 }
 
 /**
- * The engine's default board (HQ starts empty), with its one known defect
- * undone: it marks Marjanah in the grip rezzed, which no Runner card can be
- * (CR 8.1.4f; area 16, RUNNER_CARD_REZZED).
+ * The engine's default board (HQ starts empty).
  */
 function fresh(): GameState {
   const s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   return s;
 }
 

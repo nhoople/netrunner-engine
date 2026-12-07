@@ -38,9 +38,6 @@ function must(state: GameState, action: Action): GameState {
  */
 function exposeArcher(): GameState {
   let s = createInitialState();
-  for (const c of Object.values(s.cards)) {
-    if (c.side === "runner") c.rezzed = false;
-  }
   putCard(s, "blackguard", "runner:installed", { id: "bg-1" });
   putCard(s, "satellite-uplink", "runner:grip", { id: "su-1" });
   putCard(s, "archer", "server:hq:ice", { id: "archer-1" });

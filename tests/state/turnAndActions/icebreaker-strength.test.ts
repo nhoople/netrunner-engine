@@ -65,9 +65,6 @@ function installRunner(s: GameState, defId: string, id: string) {
  */
 function encountering(iceDef: string, iceId = "ice-1"): GameState {
   const s = createInitialState();
-  for (const card of Object.values(s.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   s.activeSide = "runner";
   s.runner.clicks = 3;
   s.runner.credits = 10;

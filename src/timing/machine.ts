@@ -1,5 +1,5 @@
 import type { Action } from "../state/types/actions.js";
-import { flatlineAtDiscardStep } from "../state/damageAndPrevention/damage.js";
+import { flatlineAtDiscardStep } from "../state/setupAndEnd/gameEnd.js";
 import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import { maybeFireFirstEmptyGripTriggers } from "../state/damageAndPrevention/damage.js";

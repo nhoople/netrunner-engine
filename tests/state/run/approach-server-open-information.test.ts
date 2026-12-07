@@ -35,9 +35,6 @@ beforeAll(() => {
 /** A Runner turn with a facedown ice (or none) protecting R&D; the run is on HQ. */
 function runnerTurn(facedownIce: string | null): GameState {
   const s = structuredClone(createInitialState());
-  // The fixture's Marjanah in the grip is marked rezzed; Runner cards never
-  // are (CR 8.1.4f), and this test does not need it.
-  s.cards["runner-program-1"]!.rezzed = false;
   if (facedownIce) {
     const ice = instantiateCard(facedownIce, "rd-ice", "server:rd:ice");
     ice.rezzed = false;

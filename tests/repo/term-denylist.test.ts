@@ -200,8 +200,6 @@ describe("CR term denylist", () => {
       "corp:scored",
       "corp:discard",
       "hq:ice",
-      "corp:identity",
-      "runner:identity",
       "runner:hosted",
       "corp:hosted",
       "approach",

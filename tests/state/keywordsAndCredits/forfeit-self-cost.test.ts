@@ -52,9 +52,6 @@ function newGame(): GameState {
     stopAfterFirstCycle: false,
     agendaPointsToWin: 7,
   });
-  for (const card of Object.values(state.cards)) {
-    if (card.side === "runner") card.rezzed = false;
-  }
   return state;
 }
 

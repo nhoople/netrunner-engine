@@ -4,6 +4,7 @@
  * paid; otherwise the instruction resolves. Cards that have the Corp trash
  * cards from HQ let the Corp choose them (CR 1.15.2).
  */
+import { setZone } from "../../helpers/setup.js";
 import { newRemote, putCard } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
@@ -88,7 +89,7 @@ const ROWS: Row[] = [
       );
       agenda.agendaPoints = 4;
       s.cards["ag-threat"] = agenda;
-      s.corp.scoreArea = ["ag-threat"];
+      setZone(s, "corp:score", ["ag-threat"]);
     },
   },
   {
@@ -137,7 +138,6 @@ const ROWS: Row[] = [
     credits: 1,
     penalty: (s) => s.cards["src"].zone === "runner:heap",
     prepare: (s) => {
-      s.runner.installed.push("src");
       // The turn-end choice applies with 3 or more hosted credits.
       s.cards["src"].hostedCredits = 3;
     },
@@ -159,9 +159,11 @@ function table(row: Row, clicks: number, credits: number): GameState {
   const server = /^server:([^:]+):/.exec(row.zone)?.[1] as ServerId | undefined;
   if (server) {
     if (!s.servers[server]) newRemote(s, server);
-    putCard(s, row.id, row.zone, { id: "src" });
-  } else s.cards["src"] = instantiateCard(row.id, "src", row.zone);
-  s.cards["src"].rezzed = true;
+  }
+  putCard(s, row.id, row.zone, { id: "src" });
+  // A Runner card is never rezzed (CR 8.1.4f), nor is a card in HQ (CR 8.1.1).
+  s.cards["src"].rezzed =
+    s.cards["src"].side === "corp" && row.zone !== "corp:hq";
   s.cards["src"].faceup = true;
   row.prepare?.(s);
   s.runner.clicks = clicks;
@@ -229,7 +231,7 @@ describe("the Corp chooses which HQ cards a card trashes (CR 1.15.2)", () => {
   ): GameState {
     const s = structuredClone(createInitialState());
     s.cards["src"] = instantiateCard(sourceDef, "src", zone);
-    s.corp.hand = [];
+    setZone(s, "corp:hq", []);
     titles.forEach((defId, i) => {
       s.cards[`hq-${i}`] = instantiateCard(defId, `hq-${i}`, "corp:hq");
       s.corp.hand.push(`hq-${i}`);
@@ -309,7 +311,7 @@ describe("the Corp chooses which HQ cards a card trashes (CR 1.15.2)", () => {
       accessingCardId: null,
     };
     s.servers.hq.ice = ["src"];
-    s.runner.hand = [];
+    setZone(s, "runner:grip", []);
     for (let i = 0; i < 3; i++) {
       s.cards[`grip-${i}`] = instantiateCard(
         "sure-gamble",
