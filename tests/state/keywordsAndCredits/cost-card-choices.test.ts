@@ -176,11 +176,8 @@ describe("a cost that trashes from HQ asks the Corp which card (CR 1.16.1)", () 
   it("does not show the Runner which cards are in HQ", () => {
     const s = must(whampoa(), use);
     const seen = engineIdView(s, "runner").pendingChoice;
-    expect(seen?.options.map((o) => o.id)).toEqual([
-      "hidden:0",
-      "hidden:1",
-      "hidden:2",
-    ]);
+    // One hidden entry: the size of HQ is open elsewhere (CR 10.2.3a).
+    expect(seen?.options.map((o) => o.id)).toEqual(["hidden:0"]);
     expect(JSON.stringify(seen)).not.toContain("h-1");
     expect(JSON.stringify(seen)).not.toContain("Hedge Fund");
   });

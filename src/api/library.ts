@@ -23,6 +23,7 @@ import {
   shownTo,
   stringsIn,
   type HiddenCards,
+  idNames,
 } from "../state/visibility/seatVisibility.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds } from "../state/zones.js";
@@ -132,15 +133,6 @@ function hiddenDeckTitles(
       titles.add(card.title);
   }
   return [...titles];
-}
-
-function idNames(optionId: string, cardId: string): boolean {
-  if (optionId === cardId) return true;
-  return (
-    optionId.endsWith(`:${cardId}`) ||
-    optionId.startsWith(`${cardId}:`) ||
-    optionId.includes(`:${cardId}:`)
-  );
 }
 
 /** Label the other player reads for an option that names a hidden card. */

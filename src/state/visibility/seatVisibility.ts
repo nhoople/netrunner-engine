@@ -496,6 +496,16 @@ function installsOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
   return Object.values(record).some((v) => installsOneOf(v, secret));
 }
 
+/** Whether a choice option's id names `cardId` (`id`, `prefix:id`, `id:suffix` or `a:id:b`). */
+export function idNames(optionId: string, cardId: string): boolean {
+  if (optionId === cardId) return true;
+  return (
+    optionId.endsWith(`:${cardId}`) ||
+    optionId.startsWith(`${cardId}:`) ||
+    optionId.includes(`:${cardId}:`)
+  );
+}
+
 function namesOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
   if (typeof value === "string") return secret.has(value);
   if (Array.isArray(value)) return value.some((v) => namesOneOf(v, secret));
@@ -547,21 +557,21 @@ export function choiceCountHiddenFrom(
   ) {
     return true;
   }
-  // Any other choice over some, not all, of the hidden cards in a hand
-  // (Paule's Café hosts a program or hardware from the grip; a Corp effect
-  // picks among HQ cards of one kind): which cards qualify follows their
-  // faces, so how many options there are would tell how many do. A choice
-  // over every card in a hand shows only its size, which is open
-  // (CR 10.2.2a, 10.2.3a).
+  // Any other choice over hidden cards in a hand (Paule's Café hosts a
+  // program or hardware from the grip; Humanoid Resources plays an operation
+  // from HQ): which cards qualify follows their faces, so how many options
+  // there are would tell how many do, and a choice over every card would
+  // tell that all of them qualify. The hand's size stays open in the view
+  // (CR 10.2.2a, 10.2.2b, 10.2.3a).
   const named = (id: string) =>
     choice.options.some(
       (option) =>
-        namesOneOf(option.effect, new Set([id])) || option.id.includes(id),
+        namesOneOf(option.effect, new Set([id])) || idNames(option.id, id),
     );
   for (const hand of [state.runner.hand, state.corp.hand]) {
     const secret = hand.filter((id) => hidden.face.has(id));
     const offered = secret.filter(named);
-    if (offered.length > 0 && offered.length < secret.length) return true;
+    if (offered.length > 0) return true;
   }
   return false;
 }

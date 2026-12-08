@@ -24,6 +24,7 @@ import {
 } from "../../../src/state/visibility/seatRefs.js";
 import { openCardName } from "../../../src/state/visibility/seatVisibility.js";
 import { moveCard } from "../../../src/state/zones.js";
+import { chooseOption } from "../../../src/actions/chooseOption.js";
 import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
@@ -306,6 +307,34 @@ describe("the other seat cannot tell which hidden grip or HQ cards an effect can
     }
   });
 
+  it("Chatterjee University removes its power counter when no program is installed (CR 1.2.4)", () => {
+    const chatterjee = { kind: "install_chatterjee_program_discount" };
+    const counters = (s: GameState) =>
+      Object.values(s.cards).find((c) => c.defId === "chatterjee-university")!
+        .powerCounters;
+    const withCounters = (grip: string[]) => {
+      const s = asked(
+        "chatterjee-university",
+        { kind: "gain_credits", side: "runner", amount: 0 },
+        grip,
+      );
+      const card = Object.values(s.cards).find(
+        (c) => c.defId === "chatterjee-university",
+      )!;
+      card.powerCounters = 2;
+      run(s, card.id, doKind(chatterjee));
+      return s;
+    };
+    const none = withCounters(["sure-gamble"]);
+    expect(none.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "install-none",
+    ]);
+    const r = chooseOption(none, "install-none");
+    expect(r.ok).toBe(true);
+    expect(counters(r.ok ? r.state : none)).toBe(1);
+    expect(counters(withCounters([]))).toBe(1);
+  });
+
   it("Paule's Café with no, one or three programs and hardware in the grip: the Corp sees the same open choice", () => {
     const boards = [
       ["sure-gamble", "diesel", "easy-mark"],
@@ -322,7 +351,7 @@ describe("the other seat cannot tell which hidden grip or HQ cards an effect can
     }
   });
 
-  it("a Corp choice over some HQ cards shows the Runner one hidden entry however many it offers; over all of them, the hand size", () => {
+  it("a Corp choice over some HQ cards shows the Runner one hidden entry however many it offers, all of HQ included", () => {
     const offering = (n: number): GameState => {
       const s = createInitialState();
       for (const card of [...s.corp.hand]) moveCard(s, card, "corp:archives");
@@ -345,10 +374,9 @@ describe("the other seat cannot tell which hidden grip or HQ cards an effect can
     const two = engineIdView(offering(2), "runner").pendingChoice;
     expect(one?.options).toHaveLength(1);
     expect(two).toEqual(one);
-    // Every HQ card: the count is the size of HQ, which is open (CR 10.2.3a).
-    expect(
-      engineIdView(offering(3), "runner").pendingChoice?.options,
-    ).toHaveLength(3);
+    // Every HQ card looks the same too, or the Runner would learn that all
+    // of HQ qualifies (Humanoid Resources over an HQ of operations).
+    expect(engineIdView(offering(3), "runner").pendingChoice).toEqual(one);
   });
 });
 

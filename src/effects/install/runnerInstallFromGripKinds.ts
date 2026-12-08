@@ -522,12 +522,20 @@ export function applyRunnerInstallFromGripKinds(
             discount,
           }),
         })),
+        undefined,
+        // "Remove 1 hosted power counter" happens whether or not a program
+        // is installed (CR 1.2.4).
+        fx.removePowerCounter(1),
       );
       if (!asked) {
         log(
           state,
           `Chatterjee University — no program in grip can be installed.`,
         );
+        if ((source.powerCounters ?? 0) > 0) {
+          source.powerCounters = (source.powerCounters ?? 0) - 1;
+          log(state, `Chatterjee University — remove 1 power counter.`);
+        }
       }
       return { ok: true };
     }
@@ -686,13 +694,14 @@ function openGripInstallChoice(
   sourceId: string,
   options: Array<{ id: string; label: string; effect: Effect }>,
   logLine?: string,
+  none: Effect = fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
 ): boolean {
   if (options.length === 0 && state.runner.hand.length === 0) return false;
   if (options.length === 0) {
     options.push({
       id: "install-none",
       label: "No card can be installed",
-      effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
+      effect: none,
     });
   }
   openPendingChoose(state, {
