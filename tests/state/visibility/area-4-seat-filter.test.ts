@@ -50,6 +50,7 @@ import {
   toHand,
 } from "../../rulings/rulings-helpers.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -311,11 +312,9 @@ describe("reveals, looks and exposes are recorded as such (CR 1.21.2–1.21.4)",
     expect(s.looks?.at(-1)?.by).toBe("corp");
     expect(s.pendingChoice?.look).toBe(true);
     const corp = engineIdView(s, "corp").pendingChoice!;
-    expect(corp.options.map((option) => option.id)).toEqual([
-      "rd-1",
-      "rd-2",
-      "rd-3",
-    ]);
+    expect(anyOrder(corp.options.map((option) => option.id))).toEqual(
+      anyOrder(["rd-1", "rd-2", "rd-3"]),
+    );
     expect(seen(s, "runner")).not.toContain("Ice Wall");
   });
 

@@ -459,7 +459,8 @@ describe("ice leaving its position during a run (CR 6.2.4, 6.2.6, 6.2.7a, 8.5.10
 
   it("removing hosted ice the Runner is encountering from the game ends the encounter (CR 6.2.1a, 6.2.7c)", () => {
     const s = iceBoard();
-    put(s, "ice-wall", "hosted-ice", "server:hq:root");
+    // Ice is hosted from HQ: it is never in a root (CR 4.6.6e).
+    put(s, "ice-wall", "hosted-ice", "corp:hq");
     put(s, "awakening-center", "ac-1", "server:hq:root");
     s.servers.hq.root = ["ac-1"];
     hostCard(s, "hosted-ice", "ac-1");

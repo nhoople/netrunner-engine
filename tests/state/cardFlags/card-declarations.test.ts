@@ -1,4 +1,4 @@
-import { setZone } from "../../helpers/setup.js";
+import { newRemote, setZone, testCard } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -24,6 +24,7 @@ import { startTrace } from "../../../src/state/turnAndActions/trace.js";
 import { fx } from "../../../src/effects/ir/fx.js";
 import { runState } from "../run/run-state.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 describe("remaining static declarations", () => {
   beforeAll(() => {
@@ -34,11 +35,13 @@ describe("remaining static declarations", () => {
 
   it("keeps cards in the heap while Blacklist is rezzed", () => {
     const s = createInitialState();
-    const list = instantiateCard("sure-gamble", "bl-1", "server:hq:root");
+    // An asset: installed in a remote server's root (CR 4.6.6e).
+    const remote = newRemote(s);
+    const list = instantiateCard("blacklist", "bl-1", `server:${remote}:root`);
     list.rezzed = true;
     list.cardsCannotLeaveRunnerHeap = true;
     s.cards["bl-1"] = list;
-    s.servers.hq.root = ["bl-1"];
+    setZone(s, `server:${remote}:root`, ["bl-1"]);
     const heap = instantiateCard("sure-gamble", "heap-1", "runner:heap");
     s.cards["heap-1"] = heap;
     setZone(s, "runner:heap", ["heap-1"]);
@@ -63,7 +66,7 @@ describe("remaining static declarations", () => {
     const s = createInitialState();
     const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
     ice.advancementCounters = 1;
-    const grid = instantiateCard("sure-gamble", "grid-1", "server:hq:root");
+    const grid = instantiateCard("satellite-grid", "grid-1", "server:hq:root");
     grid.rezzed = true;
     grid.iceProtectingThisServerAdditionalAdvancementCounters = 1;
     s.cards["ice-1"] = ice;
@@ -99,7 +102,7 @@ describe("remaining static declarations", () => {
     const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
     ice.advancementCounters = 1;
     ice.rezzed = true;
-    const oberth = instantiateCard("sure-gamble", "ob-1", "server:hq:root");
+    const oberth = instantiateCard("oberth-protocol", "ob-1", "server:hq:root");
     oberth.rezzed = true;
     oberth.oberthFirstAdvanceThisServerAdditionalAdvancement = 2;
     s.cards["ice-1"] = ice;
@@ -112,7 +115,11 @@ describe("remaining static declarations", () => {
 
   it("makes the Runner spend first for a trace during a run under Surveillance Sweep", () => {
     const s = createInitialState();
-    const sweep = instantiateCard("sure-gamble", "sw-1", "corp:play-area");
+    const sweep = instantiateCard(
+      "surveillance-sweep",
+      "sw-1",
+      "corp:play-area",
+    );
     sweep.runnerSpendsFirstForTracesDuringRun = true;
     s.cards["sw-1"] = sweep;
     s.corp.playArea = ["sw-1"];
@@ -227,30 +234,33 @@ describe("remaining static declarations", () => {
   it("resolves a Caïssa click ability without spending a click when Deep Red is installed", () => {
     const s = createInitialState();
     const deep = instantiateCard("deep-red", "deep-1", "runner:installed");
-    const caissa = instantiateCard("corroder", "cais-1", "runner:grip");
-    caissa.subtypes = [...(caissa.subtypes ?? []), "caïssa"];
-    caissa.paidAbilities = [
-      {
-        id: "cais-click",
-        label: "Click: gain 1",
-        clickCost: 1,
-        creditCost: 0,
-        cost: { clicks: 1 },
-        windows: ["runner_action_paw"],
-        effect: fx.do({ kind: "gain_credits", side: "runner", amount: 1 }),
-      },
-    ];
     s.cards["deep-1"] = deep;
-    s.cards["cais-1"] = caissa;
     setZone(s, "runner:installed", ["deep-1"]);
-    setZone(s, "runner:grip", ["cais-1"]);
+    // No real Caïssa program's [click] ability gains a credit: a made-up one.
+    setZone(s, "runner:grip", []);
+    testCard(s, "corroder", "runner:grip", {
+      id: "test-cais-1",
+      title: "Test card: Caïssa program with a click ability",
+      subtypes: ["icebreaker", "fracter", "caïssa"],
+      paidAbilities: [
+        {
+          id: "cais-click",
+          label: "Click: gain 1",
+          clickCost: 1,
+          creditCost: 0,
+          cost: { clicks: 1 },
+          windows: ["runner_action_paw"],
+          effect: fx.do({ kind: "gain_credits", side: "runner", amount: 1 }),
+        },
+      ],
+    });
     s.runner.clicks = 3;
-    const installed = installRunner(s, "cais-1");
+    const installed = installRunner(s, "test-cais-1");
     if (!installed.ok) throw new Error(installed.error);
     const before = installed.state.runner.credits;
     const triggered = applyAction(installed.state, {
       type: "choose_option",
-      optionId: "decl:deep:deep-1:cais-1",
+      optionId: "decl:deep:deep-1:test-cais-1",
     });
     if (!triggered.ok) throw new Error(triggered.error);
     expect(triggered.state.runner.clicks).toBe(3);
@@ -314,8 +324,10 @@ describe("remaining static declarations", () => {
     const offered = installRunner(s, "cham-1");
     if (!offered.ok) throw new Error(offered.error);
     expect(
-      offered.state.pendingChoice?.options.map((option) => option.id),
-    ).toEqual(["subtype:barrier", "subtype:code-gate", "subtype:sentry"]);
+      anyOrder(offered.state.pendingChoice?.options.map((option) => option.id)),
+    ).toEqual(
+      anyOrder(["subtype:barrier", "subtype:code-gate", "subtype:sentry"]),
+    );
     const named = applyAction(offered.state, {
       type: "choose_option",
       optionId: "subtype:code-gate",

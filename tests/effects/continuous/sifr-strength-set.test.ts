@@ -19,6 +19,7 @@ import {
 import { iceStrength } from "../../../src/effects/continuous/iceStrength.js";
 import { addIceStrengthBoostThisEncounter } from "../../../src/state/continuous/lingeringEffects.js";
 import type { GameState, ServerId } from "../../../src/index.js";
+import { testCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -139,25 +140,27 @@ describe("Şifr encounter strength set (CR 9.12.1a)", () => {
   it("does not raise ice that is already below 0", () => {
     let s = createInitialState();
     s = structuredClone(s);
-    const wall = instantiateCard("ice-wall", "wall-1", "server:hq:ice");
+    // Printed below 0 (Parasite/Architect-class UFAQ: Şifr cannot raise). No
+    // real ice prints a strength below 0, so the ice is a made-up one.
+    const wall = testCard(s, "ice-wall", "server:hq:ice", {
+      id: "test-ice-below-zero",
+      title: "Test card: ice printed at -4 strength",
+      strength: -4,
+    });
     wall.rezzed = true;
-    // Printed below 0 (Parasite/Architect-class UFAQ: Şifr cannot raise).
-    wall.strength = -4;
-    s.cards["wall-1"] = wall;
-    s.servers.hq.ice = ["wall-1"];
     const sifr = instantiateCard("sifr", "sifr-1", "runner:installed");
     s.cards["sifr-1"] = sifr;
     s.runner.installed = ["sifr-1"];
     s.runner.maxHandSize = 5;
-    s.run = encounterState("wall-1");
+    s.run = encounterState(wall.id);
 
-    expect(effectiveIceStrength(s, "wall-1")).toBe(-4);
+    expect(effectiveIceStrength(s, wall.id)).toBe(-4);
     evalEffect(
       { state: s, sourceId: "sifr-1" },
       fx.do({ kind: "sifr_zero_encounter_ice_strength" }),
     );
     expect(s.run?.encounter?.strengthLoweredTo).toBe(0);
-    expect(effectiveIceStrength(s, "wall-1")).toBe(-4);
+    expect(effectiveIceStrength(s, wall.id)).toBe(-4);
     expect(s.runner.maxHandSize).toBe(4);
   });
 });

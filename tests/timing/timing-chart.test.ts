@@ -38,7 +38,7 @@ import {
   loadChartNodes,
   type ChartNode,
 } from "./timing-chart.js";
-import { newRemote } from "../helpers/setup.js";
+import { newRemote, putCard, testCard } from "../helpers/setup.js";
 
 interface Arm {
   from: string;
@@ -429,26 +429,40 @@ function foreignAbility(windows: PaidAbility["windows"]): PaidAbility {
   };
 }
 
-function plantAsset(state: GameState, rezzed: boolean): void {
-  const card = state.cards["corp-asset-1"];
-  state.corp.deck = state.corp.deck.filter((id) => id !== "corp-asset-1");
-  state.servers.hq.root = ["corp-asset-1"];
-  card.zone = "server:hq:root";
+/**
+ * An asset in a new remote's root: CPC Generator, which prints a rez cost
+ * of 0, or, given `abilities`, a made-up asset copied from it that has only
+ * those paid abilities. Returns its id.
+ */
+function plantAsset(
+  state: GameState,
+  rezzed: boolean,
+  abilities?: PaidAbility[],
+): string {
+  const zone = `server:${newRemote(state)}:root` as const;
+  const card = abilities
+    ? testCard(state, "cpc-generator", zone, {
+        id: "test-foreign-asset",
+        title: "Test card: asset with a paid ability in another window",
+        paidAbilities: abilities,
+      })
+    : putCard(state, "cpc-generator", zone, { id: "cpc-1" });
+  expect(card.rezCost).toBe(0);
   card.rezzed = rezzed;
   card.faceup = rezzed;
-  card.rezCost = 0;
-  card.type = "asset";
+  return card.id;
 }
+
+/** The made-up Runner program `plantRunnerAbility` installs. */
+const RUNNER_ABILITY = "test-runner-ability";
 
 /** A Runner non-click ability. On the Corp's turn this is the other player's option. */
 function plantRunnerAbility(state: GameState): void {
-  const card = state.cards["runner-program-1"];
-  state.runner.hand = state.runner.hand.filter(
-    (id) => id !== "runner-program-1",
-  );
-  state.runner.installed = ["runner-program-1"];
-  card.zone = "runner:installed";
-  card.paidAbilities = [foreignAbility(["runner_action_paw"])];
+  testCard(state, "corroder", "runner:installed", {
+    id: RUNNER_ABILITY,
+    title: "Test card: program with a Runner action-phase paid ability",
+    paidAbilities: [foreignAbility(["runner_action_paw"])],
+  });
 }
 
 function standOn(key: string): {
@@ -470,20 +484,19 @@ function standOn(key: string): {
     plantRunnerAbility(state);
     foreign = (action) =>
       action.type === "use_paid_ability" &&
-      action.cardId === "runner-program-1" &&
+      action.cardId === RUNNER_ABILITY &&
       action.abilityId === "foreign";
   } else if (corpMayRez(key)) {
-    plantAsset(state, false);
+    const assetId = plantAsset(state, false);
     foreign = (action) =>
-      action.type === "rez_asset" && action.cardId === "corp-asset-1";
+      action.type === "rez_asset" && action.cardId === assetId;
   } else {
-    plantAsset(state, true);
-    state.cards["corp-asset-1"].paidAbilities = [
+    const assetId = plantAsset(state, true, [
       foreignAbility(["corp_action_paw"]),
-    ];
+    ]);
     foreign = (action) =>
       action.type === "use_paid_ability" &&
-      action.cardId === "corp-asset-1" &&
+      action.cardId === assetId &&
       action.abilityId === "foreign";
   }
 
@@ -716,7 +729,7 @@ describe("pinned timing charts 11.2 through 11.6", () => {
         passing,
         (action) =>
           action.type === "use_paid_ability" &&
-          action.cardId === "runner-program-1",
+          action.cardId === RUNNER_ABILITY,
       ),
     ).toBe(true);
     expect(stop(passing)).toBe("11.4_4_c");
@@ -787,16 +800,22 @@ describe("pinned timing charts 11.2 through 11.6", () => {
     let state = park("run.initiatePaw", (current) => {
       newRemote(current, remoteId);
       current.run = blankRun(remoteId);
-      for (const id of ["corp-asset-1", "corp-fill-1"]) {
-        current.corp.deck = current.corp.deck.filter((cardId) => cardId !== id);
-        const card = current.cards[id];
-        card.type = "asset";
+      // No asset prints no trash cost and no abilities: two made-up ones,
+      // so each access completes with nothing to choose.
+      for (const id of ["test-asset-1", "test-asset-2"]) {
+        const card = testCard(
+          current,
+          "cpc-generator",
+          `server:${remoteId}:root`,
+          {
+            id,
+            title: "Test card: asset with no trash cost and no abilities",
+            trashCost: undefined,
+            paidAbilities: [],
+          },
+        );
         card.rezzed = true;
         card.faceup = true;
-        card.trashCost = undefined;
-        card.paidAbilities = [];
-        card.zone = `server:${remoteId}:root`;
-        current.servers[remoteId].root.push(id);
       }
     });
     state = closeWindow(state);
@@ -813,26 +832,26 @@ describe("pinned timing charts 11.2 through 11.6", () => {
     state = closeWindow(state);
     expect(state.timing.stepNumber).toBe("11.5_4_a");
     expect(state.run?.accessCandidates).toEqual([
-      "corp-asset-1",
-      "corp-fill-1",
+      "test-asset-1",
+      "test-asset-2",
     ]);
     expect(state.run?.randomAccessLimit).toBe(2);
 
     const first = applyAction(state, {
       type: "access_card",
-      cardId: "corp-asset-1",
+      cardId: "test-asset-1",
     });
     expect(first.ok).toBe(true);
     if (!first.ok) return;
     state = first.state;
     expect(state.timing.stepNumber).toBe("11.5_4_a");
-    expect(state.run?.accessCandidates).toEqual(["corp-fill-1"]);
+    expect(state.run?.accessCandidates).toEqual(["test-asset-2"]);
     expect(state.run?.randomAccessLimit).toBe(1);
     expect(state.log.some((line) => line.includes("11.6_4"))).toBe(true);
 
     const second = applyAction(state, {
       type: "access_card",
-      cardId: "corp-fill-1",
+      cardId: "test-asset-2",
     });
     expect(second.ok).toBe(true);
     if (!second.ok) return;
@@ -882,20 +901,40 @@ describe("pinned timing charts 11.2 through 11.6", () => {
   });
 
   it("follows each function next along the chart line", () => {
-    const go = (key: string, arrange?: (state: GameState) => void): string => {
+    const go = (
+      key: string,
+      arrange?: (state: GameState) => void,
+      serverId: RunState["attackedServerId"] = "hq",
+    ): string => {
       const step = STEPS[key];
-      const state = withRun();
+      const state = withRun(serverId);
       arrange?.(state);
       return typeof step.next === "string" ? step.next : step.next(state);
     };
-    const plantRoot = (state: GameState, type: "asset" | "upgrade"): void => {
-      const card = state.cards["corp-asset-1"];
-      state.corp.deck = state.corp.deck.filter((id) => id !== "corp-asset-1");
-      state.servers.hq.root = ["corp-asset-1"];
-      card.zone = "server:hq:root";
-      card.rezzed = false;
-      card.faceup = false;
-      card.type = type;
+    /**
+     * A facedown card in the root of the remote the run attacks: CPC
+     * Generator (an asset) or Ash 2X3ZB9CY (an upgrade), or, given
+     * `abilities`, a rezzed made-up upgrade copied from Ash with only those
+     * paid abilities.
+     */
+    const ROOT_REMOTE = "remote-1" as RunState["attackedServerId"];
+    const plantRoot = (
+      state: GameState,
+      type: "asset" | "upgrade",
+      abilities?: PaidAbility[],
+    ): void => {
+      const zone = `server:${newRemote(state, ROOT_REMOTE)}:root` as const;
+      const base = type === "asset" ? "cpc-generator" : "ash-2x3zb9cy";
+      const card = abilities
+        ? testCard(state, base, zone, {
+            id: "test-approach-upgrade",
+            title: "Test card: upgrade with an approach-server paid ability",
+            paidAbilities: abilities,
+          })
+        : putCard(state, base, zone);
+      expect(card.type).toBe(type);
+      card.rezzed = Boolean(abilities);
+      card.faceup = Boolean(abilities);
     };
 
     expect(STEPS["runner.turnComplete"].stepNumber).toBe("11.3_2_e");
@@ -912,21 +951,31 @@ describe("pinned timing charts 11.2 through 11.6", () => {
     expect(go("run.approachServer")).toBe("run.success");
     // 11.4_4_g is not a paid ability window: a facedown card in the root
     // does not stop the run there. Its rez window was 11.4_4_e.
-    expect(go("run.approachServer", (state) => plantRoot(state, "asset"))).toBe(
-      "run.success",
-    );
     expect(
-      go("run.approachServer", (state) => plantRoot(state, "upgrade")),
+      go(
+        "run.approachServer",
+        (state) => plantRoot(state, "asset"),
+        ROOT_REMOTE,
+      ),
+    ).toBe("run.success");
+    expect(
+      go(
+        "run.approachServer",
+        (state) => plantRoot(state, "upgrade"),
+        ROOT_REMOTE,
+      ),
     ).toBe("run.success");
     // An ability used when the Runner approaches the server does stop it.
     expect(
-      go("run.approachServer", (state) => {
-        plantRoot(state, "upgrade");
-        const card = state.cards["corp-asset-1"];
-        card.rezzed = true;
-        card.faceup = true;
-        card.paidAbilities = [foreignAbility(["approach_server_paw"])];
-      }),
+      go(
+        "run.approachServer",
+        (state) => {
+          plantRoot(state, "upgrade", [
+            foreignAbility(["approach_server_paw"]),
+          ]);
+        },
+        ROOT_REMOTE,
+      ),
     ).toBe("run.approachServerPaw");
 
     expect(STEPS["run.success"].stepNumber).toBe("11.4_5_a");

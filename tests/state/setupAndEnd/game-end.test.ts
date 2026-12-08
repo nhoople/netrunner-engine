@@ -41,15 +41,18 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.7");
 });
 
-/** Put agendas worth `points` (3 each, then 1s) in `side`'s score area. */
+/**
+ * Put agendas worth `points` in `side`'s score area: Priority Requisitions
+ * (3 each), then Hostile Takeovers (1 each).
+ */
 function score(s: GameState, side: "corp" | "runner", points: number): void {
   let n = 0;
   while (points > 0) {
     const id = `${side}-ag-${n++}`;
-    const card = instantiateCard("priority-requisition", id, `${side}:score`);
-    card.agendaPoints = Math.min(3, points);
+    const defId = points >= 3 ? "priority-requisition" : "hostile-takeover";
+    const card = instantiateCard(defId, id, `${side}:score`);
     card.faceup = true;
-    points -= card.agendaPoints;
+    points -= card.agendaPoints!;
     s.cards[id] = card;
     moveCard(s, id, `${side}:score`);
   }

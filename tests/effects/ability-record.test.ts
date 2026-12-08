@@ -2,7 +2,7 @@
  * CR 9.3 ability records: play, paid, and subroutine resolve from records;
  * other classes still materialize onto hooks the engine already evaluates.
  */
-import { setZone } from "../helpers/setup.js";
+import { setZone, testCard } from "../helpers/setup.js";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -262,34 +262,44 @@ describe("CR 9.3 ability records", () => {
     expect(crypsis.abilities?.some((a) => a.class === "paid")).toBe(true);
     const before = findPaidAbility(crypsis, "crypsis-virus");
     expect(before?.id).toBe("crypsis-virus");
-    delete crypsis.paidAbilities;
-    const restored = findPaidAbility(crypsis, "crypsis-virus");
+    // The engine's runtime list, not a printed card: made-up Crypsis copies.
+    const s = createInitialState();
+    const cleared = testCard(s, "crypsis", "runner:installed", {
+      id: "test-crypsis-cleared",
+      title: "Test card: Crypsis with its paid abilities cleared",
+      paidAbilities: undefined,
+    });
+    const restored = findPaidAbility(cleared, "crypsis-virus");
     expect(restored?.id).toBe("crypsis-virus");
     expect(
-      (crypsis.paidAbilities as CardInstance["paidAbilities"])?.some(
+      (cleared.paidAbilities as CardInstance["paidAbilities"])?.some(
         (a) => a.id === "crypsis-virus",
       ),
     ).toBe(true);
     // Engine extras are preserved across sync.
-    crypsis.paidAbilities = [
-      ...(crypsis.paidAbilities ?? []),
-      {
-        id: "runtime-extra",
-        label: "Extra",
-        clickCost: 0,
-        creditCost: 0,
-        windows: ["runner_action_paw"],
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "runner", amount: 1 },
+    const extra = testCard(s, "crypsis", "runner:installed", {
+      id: "test-crypsis-extra",
+      title: "Test card: Crypsis with an extra paid ability",
+      paidAbilities: [
+        ...(cleared.paidAbilities ?? []),
+        {
+          id: "runtime-extra",
+          label: "Extra",
+          clickCost: 0,
+          creditCost: 0,
+          windows: ["runner_action_paw"],
+          effect: {
+            op: "do",
+            action: { kind: "gain_credits", side: "runner", amount: 1 },
+          },
         },
-      },
-    ];
-    syncPaidAbilitiesFromRecords(crypsis);
-    expect(crypsis.paidAbilities?.some((a) => a.id === "runtime-extra")).toBe(
+      ],
+    });
+    syncPaidAbilitiesFromRecords(extra);
+    expect(extra.paidAbilities?.some((a) => a.id === "runtime-extra")).toBe(
       true,
     );
-    expect(crypsis.paidAbilities?.some((a) => a.id === "crypsis-virus")).toBe(
+    expect(extra.paidAbilities?.some((a) => a.id === "crypsis-virus")).toBe(
       true,
     );
   });
@@ -315,38 +325,56 @@ describe("CR 9.3 ability records", () => {
     const wall = instantiateCard("ice-wall", "iw-1", "server:hq:ice");
     expect(wall.abilities?.some((a) => a.class === "subroutine")).toBe(true);
     expect(wall.subroutines?.some((s) => s.id === "iw-etr")).toBe(true);
-    delete wall.subroutines;
-    syncSubroutinesFromRecords(wall);
+    // The engine's runtime list, not a printed card: made-up Ice Wall copies.
+    const s = createInitialState();
+    const unset = testCard(s, "ice-wall", "server:hq:ice", {
+      id: "test-wall-unset",
+      title: "Test card: Ice Wall with its subroutines unset",
+      subroutines: undefined,
+    });
+    syncSubroutinesFromRecords(unset);
     expect(
-      (wall.subroutines as CardInstance["subroutines"])?.map((s) => s.id),
+      (unset.subroutines as CardInstance["subroutines"])?.map((s) => s.id),
     ).toEqual(["iw-etr"]);
     // Runtime extras keep their positions across sync.
-    wall.subroutines = [
-      {
-        id: "runtime-extra",
-        text: "Extra",
-        effect: { op: "do", action: { kind: "end_the_run" } },
-      },
-      ...(wall.subroutines ?? []),
-    ];
-    syncSubroutinesFromRecords(wall);
-    expect(wall.subroutines?.map((s) => s.id)).toEqual([
+    const extraFirst = testCard(s, "ice-wall", "server:hq:ice", {
+      id: "test-wall-extra-first",
+      title: "Test card: Ice Wall with an extra subroutine before its own",
+      subroutines: [
+        {
+          id: "runtime-extra",
+          text: "Extra",
+          effect: { op: "do", action: { kind: "end_the_run" } },
+        },
+        ...(unset.subroutines ?? []),
+      ],
+    });
+    syncSubroutinesFromRecords(extraFirst);
+    expect(extraFirst.subroutines?.map((s) => s.id)).toEqual([
       "runtime-extra",
       "iw-etr",
     ]);
     // Explicit empty / trimmed lists stay as-is (Hive / nothing left to resolve).
-    wall.subroutines = [];
-    syncSubroutinesFromRecords(wall);
-    expect(wall.subroutines).toEqual([]);
-    wall.subroutines = [
-      {
-        id: "runtime-extra",
-        text: "Extra",
-        effect: { op: "do", action: { kind: "end_the_run" } },
-      },
-    ];
-    syncSubroutinesFromRecords(wall);
-    expect(wall.subroutines?.map((s) => s.id)).toEqual(["runtime-extra"]);
+    const empty = testCard(s, "ice-wall", "server:hq:ice", {
+      id: "test-wall-empty",
+      title: "Test card: Ice Wall with no subroutines",
+      subroutines: [],
+    });
+    syncSubroutinesFromRecords(empty);
+    expect(empty.subroutines).toEqual([]);
+    const trimmed = testCard(s, "ice-wall", "server:hq:ice", {
+      id: "test-wall-only-extra",
+      title: "Test card: Ice Wall with only an extra subroutine",
+      subroutines: [
+        {
+          id: "runtime-extra",
+          text: "Extra",
+          effect: { op: "do", action: { kind: "end_the_run" } },
+        },
+      ],
+    });
+    syncSubroutinesFromRecords(trimmed);
+    expect(trimmed.subroutines?.map((s) => s.id)).toEqual(["runtime-extra"]);
   });
 
   it("writes a hosted instruction back onto its declaration", () => {
@@ -503,14 +531,17 @@ describe("CR 9.3 ability records", () => {
   });
 
   it("keeps the printed subroutine when a same-id stub disagrees (CR 9.3.7e)", () => {
-    const wall = instantiateCard("ice-wall", "iw-1", "server:hq:ice");
-    wall.subroutines = [
-      {
-        id: "iw-etr",
-        text: "stub",
-        effect: { op: "do", action: { kind: "core_damage", amount: 1 } },
-      },
-    ];
+    const wall = testCard(createInitialState(), "ice-wall", "server:hq:ice", {
+      id: "test-wall-stub",
+      title: "Test card: Ice Wall with a same-id stub subroutine",
+      subroutines: [
+        {
+          id: "iw-etr",
+          text: "stub",
+          effect: { op: "do", action: { kind: "core_damage", amount: 1 } },
+        },
+      ],
+    });
     syncSubroutinesFromRecords(wall);
     expect(wall.subroutines?.[0]?.effect).toEqual({
       op: "do",

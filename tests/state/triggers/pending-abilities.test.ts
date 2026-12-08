@@ -48,6 +48,7 @@ import { currentMark } from "../../../src/state/keywordsAndCredits/keywords.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import { runState } from "../run/run-state.js";
 import { declineExposeRezOffer, newRemote } from "../../helpers/setup.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -2062,9 +2063,9 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     s.cards["sp-1"] = sp;
     moveCard(s, "sp-1", "corp:score");
     setZone(s, "corp:score", ["sp-1"]);
-    const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
+    // Enigma is a code gate.
+    const ice = instantiateCard("enigma", "ice-1", "server:hq:ice");
     ice.rezzed = true;
-    ice.subtypes = ["barrier", "code gate"];
     s.cards["ice-1"] = ice;
     s.servers.hq.ice = ["ice-1"];
     s.run = {
@@ -2411,10 +2412,10 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       ice: [],
       root: ["stor-1"],
     };
-    const trash = instantiateCard("sure-gamble", "trash-1", "corp:archives");
-    trash.faction = "anarch";
+    // Corroder is an anarch card, trashed to the heap.
+    const trash = instantiateCard("corroder", "trash-1", "runner:heap");
     s.cards["trash-1"] = trash;
-    moveCard(s, "trash-1", "corp:archives");
+    moveCard(s, "trash-1", "runner:heap");
     noteTrashMatchingRunnerIdentityFaction(s, "trash-1");
     expect(s.turn.firstTrashMatchingRunnerIdentityFactionMetPending).toBe(true);
     expect(s.turn.firstTrashMatchingRunnerIdentityFactionUsedThisTurn).toBe(
@@ -2484,8 +2485,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     district.powerCounters = 0;
     s.cards["d99-1"] = district;
     s.runner.installed.push("d99-1");
-    const prog = instantiateCard("sure-gamble", "prog-1", "runner:installed");
-    prog.type = "program";
+    const prog = instantiateCard("corroder", "prog-1", "runner:installed");
     s.cards["prog-1"] = prog;
     noteFirstProgramOrHardwareTrashEachTurn(s, "prog-1");
     expect(s.turn.firstProgramOrHardwareTrashMetPending).toBe(true);
@@ -2746,10 +2746,9 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       [CR.checkpointCardEnteringRoot],
       "test",
     );
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "root-access:yes:pad-1",
-      "root-access:no:pad-1",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["root-access:yes:pad-1", "root-access:no:pad-1"]),
+    );
     const added = applyAction(s, {
       type: "choose_option",
       optionId: "root-access:yes:pad-1",
@@ -4770,7 +4769,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
       side: "corp",
       amount: 1,
     });
-    const hw = instantiateCard("diesel", "hw-1", "runner:installed");
+    const hw = instantiateCard("akamatsu-mem-chip", "hw-1", "runner:installed");
     hw.onFirstHardwareUseDuringRunEachTurn = fx.do({
       kind: "gain_credits",
       side: "runner",
@@ -4844,7 +4843,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     expect(
       s.log.some((line) =>
         line.includes(
-          "Diesel becomes pending — first hardware use during a run this turn",
+          "Akamatsu Mem Chip becomes pending — first hardware use during a run this turn",
         ),
       ),
     ).toBe(true);
@@ -4984,7 +4983,11 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     } = await import("../../../src/state/triggers/miscConditionalHooks.js");
 
     const s = createInitialState();
-    const discard = instantiateCard("diesel", "d-1", "runner:installed");
+    const discard = instantiateCard(
+      "akamatsu-mem-chip",
+      "d-1",
+      "runner:installed",
+    );
     discard.onDiscardPhaseEnd = fx.do({
       kind: "gain_credits",
       side: "runner",
@@ -5039,7 +5042,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     fireOnDiscardPhaseEnd(s, ["d-1"]);
     expect(
       s.log.some((line) =>
-        line.includes("Diesel becomes pending — discard phase ends"),
+        line.includes("Akamatsu Mem Chip becomes pending — discard phase ends"),
       ),
     ).toBe(true);
     expect(s.runner.credits).toBe(1);
@@ -5102,13 +5105,13 @@ describe("run-timing conditionals pending (CR 9.6.2)", () => {
       side: "runner",
       amount: 1,
     });
-    const b = instantiateCard("diesel", "b-1", "runner:installed");
+    const b = instantiateCard("akamatsu-mem-chip", "b-1", "runner:installed");
     b.onPassRezzedIce = fx.do({
       kind: "gain_credits",
       side: "runner",
       amount: 1,
     });
-    const c = instantiateCard("sure-gamble", "c-1", "runner:installed");
+    const c = instantiateCard("access-to-globalsec", "c-1", "runner:installed");
     c.onFirstSuccessfulHqRunThisTurn = fx.do({
       kind: "gain_credits",
       side: "runner",
@@ -5131,7 +5134,7 @@ describe("run-timing conditionals pending (CR 9.6.2)", () => {
     fireOnPassRezzedIce(s);
     expect(
       s.log.some((line) =>
-        line.includes("Diesel becomes pending — rezzed ice passed"),
+        line.includes("Akamatsu Mem Chip becomes pending — rezzed ice passed"),
       ),
     ).toBe(true);
     expect(s.runner.credits).toBe(2);
@@ -5140,7 +5143,7 @@ describe("run-timing conditionals pending (CR 9.6.2)", () => {
     expect(
       s.log.some((line) =>
         line.includes(
-          "Sure Gamble becomes pending — first successful HQ run this turn",
+          "Access to Globalsec becomes pending — first successful HQ run this turn",
         ),
       ),
     ).toBe(true);

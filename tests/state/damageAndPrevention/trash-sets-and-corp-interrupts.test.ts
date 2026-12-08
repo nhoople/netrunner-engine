@@ -17,7 +17,7 @@ import {
 import type { GameState } from "../../../src/state/types/game.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import { eventsOf } from "../../helpers/events.js";
-import { installCorpOnHost, putCard } from "../../helpers/setup.js";
+import { installCorpOnHost, newRemote, putCard } from "../../helpers/setup.js";
 import {
   corpTurn,
   fresh,
@@ -178,9 +178,14 @@ describe("The Cleaners resolves when the Corp has priority in the damage window 
 describe("Apocalypse trashes every installed Corp card as one set (CR 9.12.2a, 10.3.1g)", () => {
   it("includes the Corp cards installed onto other Corp cards, trashed by the Runner with the rest", () => {
     const s = runnerTurn(createInitialState());
-    const center = putCard(s, "awakening-center", "server:hq:root", {
-      id: "ac-1",
-    });
+    const center = putCard(
+      s,
+      "awakening-center",
+      `server:${newRemote(s)}:root`,
+      {
+        id: "ac-1",
+      },
+    );
     center.rezzed = true;
     center.faceup = true;
     installCorpOnHost(s, "eli-1-0", "ac-1", { id: "eli-1" });
@@ -201,15 +206,11 @@ describe("Apocalypse trashes every installed Corp card as one set (CR 9.12.2a, 1
 describe("Hostile Infrastructure outside a set is pending at the checkpoint after the trash (CR 10.3.1a, 9.6.2, 9.2.8d)", () => {
   it("two copies make two instances in one reaction window, and the damage comes from them, one at a time", () => {
     const s = runnerTurn(createInitialState());
-    for (const [id, zone] of [
-      ["hi-1", "server:hq:root"],
-      ["hi-2", "server:rd:root"],
-      ["pad-1", "server:archives:root"],
-    ] as const) {
+    for (const id of ["hi-1", "hi-2", "pad-1"]) {
       const card = putCard(
         s,
         id === "pad-1" ? "pad-campaign" : "hostile-infrastructure",
-        zone,
+        `server:${newRemote(s)}:root`,
         { id },
       );
       card.rezzed = true;
@@ -237,11 +238,13 @@ describe("Hostile Infrastructure outside a set is pending at the checkpoint afte
 
   it("a trashed copy's own instance joins the other copy's in the same reaction window (CR 9.2.8a, 9.2.8d)", () => {
     const s = runnerTurn(createInitialState());
-    for (const [id, zone] of [
-      ["hi-1", "server:hq:root"],
-      ["hi-2", "server:rd:root"],
-    ] as const) {
-      const card = putCard(s, "hostile-infrastructure", zone, { id });
+    for (const id of ["hi-1", "hi-2"]) {
+      const card = putCard(
+        s,
+        "hostile-infrastructure",
+        `server:${newRemote(s)}:root`,
+        { id },
+      );
       card.rezzed = true;
       card.faceup = true;
     }
@@ -259,7 +262,9 @@ describe("Hostile Infrastructure outside a set is pending at the checkpoint afte
 describe("Marilyn Campaign when the Corp cannot be asked (CR 9.6.9c)", () => {
   it("goes to Archives, the default the optional replacement would change", () => {
     const s = corpTurn(createInitialState());
-    const mc = putCard(s, "marilyn-campaign", "server:hq:root", { id: "mc-1" });
+    const mc = putCard(s, "marilyn-campaign", `server:${newRemote(s)}:root`, {
+      id: "mc-1",
+    });
     mc.rezzed = true;
     mc.faceup = true;
     s.pendingChoice = {
@@ -275,7 +280,9 @@ describe("Marilyn Campaign when the Corp cannot be asked (CR 9.6.9c)", () => {
   it("a second Marilyn Campaign trashed while the first one's choice is open goes to Archives, and the first still resolves", () => {
     let s = corpTurn(fresh());
     for (const id of ["mc-1", "mc-2"]) {
-      const mc = putCard(s, "marilyn-campaign", "server:hq:root", { id });
+      const mc = putCard(s, "marilyn-campaign", `server:${newRemote(s)}:root`, {
+        id,
+      });
       mc.rezzed = true;
       mc.faceup = true;
     }

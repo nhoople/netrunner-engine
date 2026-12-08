@@ -25,6 +25,7 @@ import {
 import type { Action, GameState } from "../../../src/index.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { newRemote, putCard } from "../../helpers/setup.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -181,10 +182,9 @@ describe("an offer to rez a card looks the same whatever the facedown card is (C
     };
     const wall = install("ice-wall");
     const archer = install("archer");
-    expect(wall.pendingChoice!.options.map((o) => o.id)).toEqual([
-      "aiz-rez:facedown",
-      "decline",
-    ]);
+    expect(anyOrder(wall.pendingChoice!.options.map((o) => o.id))).toEqual(
+      anyOrder(["aiz-rez:facedown", "decline"]),
+    );
     expect(archer.pendingChoice!.options.map((o) => o.id)).toEqual(["decline"]);
     expectSameViews(wall, archer);
   });

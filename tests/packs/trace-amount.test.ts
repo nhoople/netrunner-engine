@@ -2,6 +2,7 @@
  * trace-amount play tests.
  */
 import { describe, expect, it, beforeAll } from "vitest";
+import { newRemote, putCard } from "../helpers/setup.js";
 import {
   applyAction,
   assertPinnedTag,
@@ -121,19 +122,8 @@ describe("trace-amount", () => {
         s = structuredClone(s);
         s.runner.credits = 5;
         s.run = emptyRun("hq");
-        const ice = instantiateCard("ice-wall", "iw-1", "server:hq:ice");
-        ice.subroutines = [
-          {
-            id: "a",
-            text: "End the run.",
-            effect: { op: "do", action: { kind: "end_the_run" } },
-          },
-          {
-            id: "b",
-            text: "End the run.",
-            effect: { op: "do", action: { kind: "end_the_run" } },
-          },
-        ];
+        // Hadrian's Wall prints two End the run subroutines.
+        const ice = instantiateCard("hadrians-wall", "iw-1", "server:hq:ice");
         s.cards["iw-1"] = ice;
         s.servers.hq.ice = ["iw-1"];
         s.run!.encounter = { iceId: "iw-1", broken: [true, false] };
@@ -202,12 +192,12 @@ describe("trace-amount", () => {
       it("raises runner trash cost while rezzed", () => {
         let s = createInitialState();
         s = structuredClone(s);
+        // Federal Fundraising prints trash cost 2.
         const asset = instantiateCard(
-          "pad-campaign",
+          "federal-fundraising",
           "pad-1",
           "server:remote-1:root",
         );
-        asset.trashCost = 2;
         asset.rezzed = true;
         s.cards["pad-1"] = asset;
         s.servers["remote-1"] = {
@@ -219,11 +209,15 @@ describe("trace-amount", () => {
         s.nextRemoteNumber = Math.max(s.nextRemoteNumber, 2);
         expect(runnerTrashCostForCard(s, "pad-1")).toBe(2);
 
-        const enc = instantiateCard("pad-campaign", "ep-1", "server:hq:root");
-        enc.installedCardsTrashCostBonus = 1;
+        // Encryption Protocol is an asset, so it is in a remote's root
+        // (CR 4.6.6e); it prints the +1 trash cost.
+        const enc = putCard(
+          s,
+          "encryption-protocol",
+          `server:${newRemote(s)}:root`,
+          { id: "ep-1" },
+        );
         enc.rezzed = true;
-        s.cards["ep-1"] = enc;
-        s.servers.hq.root = ["ep-1"];
         expect(runnerTrashCostForCard(s, "pad-1")).toBe(3);
       });
     });
@@ -248,12 +242,15 @@ describe("trace-amount", () => {
         s.runner.link = 0;
         s.corp.credits = 5;
         // Hardware with no link, so the Runner's link stays 0.
-        const hw = instantiateCard("the-toolbox", "hw-1", "runner:installed");
+        // DZMZ Optimizer prints install cost 2, The Toolbox 9.
+        const hw = instantiateCard(
+          "dzmz-optimizer",
+          "hw-1",
+          "runner:installed",
+        );
         hw.link = 0;
-        hw.installCost = 2;
         s.cards["hw-1"] = hw;
         const hw2 = instantiateCard("the-toolbox", "hw-2", "runner:installed");
-        hw2.installCost = 9;
         hw2.link = 0;
         s.cards["hw-2"] = hw2;
         s.runner.installed = ["hw-1", "hw-2"];

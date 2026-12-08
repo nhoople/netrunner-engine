@@ -24,7 +24,23 @@
  *   - `remote`: a server written whole into `servers` by hand
  *     (`s.servers["remote-1"] = { id, kind, ice, root }`). The engine creates
  *     a remote with `createRemoteServer` (CR 4.6.8b, 8.5.16e); a test makes
- *     one with `newRemote` and puts cards in it with `putCard` (cut B5).
+ *     one with `newRemote` and puts cards in it with `putCard` (cut B5);
+ *   - `card`: a card written into `cards` by hand (`s.cards[id] = card`,
+ *     `s.cards.x = …`), so it can be in a zone no list holds and skip
+ *     `putCard`'s check of the zone (TL-test-quality);
+ *   - `hostId`: a card's host written by hand (`card.hostId = …`), one end of
+ *     a hosting link the engine's `hostCard` writes both ends of (CR 1.13.4;
+ *     TL-test-quality);
+ *   - `cardStat`: a printed characteristic of a card written by hand
+ *     (`CARD_STATS`: its title, type, side, subtypes, subroutines, paid
+ *     abilities, costs, strength, memory cost, agenda points and advancement
+ *     requirement, with any assignment operator, `delete`, or through
+ *     `Object.assign`). It turns a real card into one that does not exist:
+ *     Sure Gamble made hardware, Tyr's Hand without its paid ability,
+ *     Cleaver retitled Tremolo. A test that needs a made-up card makes one
+ *     with `testCard`
+ *     (tests/helpers/setup.ts), clearly named; one that needs a real card
+ *     uses the card as printed (TL-test-quality).
  * Not counted, on purpose:
  *   - a list sorted as the value an assertion checks
  *     (`expect(s.corp.deck.sort()).toEqual(…)`): it reads the state the test
@@ -35,6 +51,8 @@
  *     variables were read, not written);
  *   - an object literal written whole with list keys anywhere but a server
  *     (`{ ice: 2, draw: 2 }`): the same keys name other things.
+ * The setup helpers in tests/helpers/ are the one place that may write a
+ * card into `cards` and a made-up card's characteristics (`HELPER_WRITES`).
  * The scan reads syntax only, so a `run`, `zone` or zone list field on any
  * object counts; a false hit can only add to the baseline, never hide a
  * write. The engine reaches a run only through its run start and steps, and
@@ -47,7 +65,16 @@ import ts from "typescript";
 
 export const ROOT = process.cwd();
 
-const KINDS = ["run", "runField", "zone", "zoneList", "remote"] as const;
+const KINDS = [
+  "run",
+  "runField",
+  "zone",
+  "zoneList",
+  "remote",
+  "card",
+  "hostId",
+  "cardStat",
+] as const;
 type HandBuiltKind = (typeof KINDS)[number];
 
 export type HandBuiltWrite = {
@@ -56,6 +83,17 @@ export type HandBuiltWrite = {
   kind: HandBuiltKind;
   text: string;
 };
+
+/**
+ * Kinds the setup helpers in tests/helpers/ write on purpose: `putCard`
+ * writes the new card into `cards` before `moveCard` places it, and
+ * `testCard` writes a made-up card's characteristics.
+ */
+const HELPER_WRITES: ReadonlySet<HandBuiltKind> = new Set([
+  "card",
+  "hostId",
+  "cardStat",
+]);
 
 /** Scanner samples, not test setup. */
 const SKIPPED_FOLDERS = ["tests/fixtures/"];
@@ -127,6 +165,49 @@ const ZONE_LISTS: ReadonlySet<string> = new Set([
   // CardInstance
   "hostedCardIds",
 ]);
+
+/** A card's printed characteristics (CardInstance fields from its definition). */
+const CARD_STATS: ReadonlySet<string> = new Set([
+  "title",
+  "type",
+  "side",
+  "subtypes",
+  "subroutines",
+  "paidAbilities",
+  "agendaPoints",
+  "advancementRequirement",
+  "rezCost",
+  "installCost",
+  "playCost",
+  "trashCost",
+  "memoryCost",
+  "strength",
+]);
+
+/**
+ * A write to a printed characteristic, `card.strength = …`, but not to a
+ * tally that only shares the name (`this.counts.checked.paidAbilities += 1`).
+ */
+function isCardStat(target: ts.Expression): boolean {
+  const name = propertyName(target);
+  if (name === null || !CARD_STATS.has(name) || isRunField(target)) {
+    return false;
+  }
+  const t = strip(target);
+  return !(
+    (ts.isPropertyAccessExpression(t) || ts.isElementAccessExpression(t)) &&
+    propertyName(t.expression) === "checked"
+  );
+}
+
+/** A card slot in `cards`: `x.cards[id]`, `x.cards.y`. */
+function isCardSlot(target: ts.Expression): boolean {
+  const t = strip(target);
+  if (ts.isElementAccessExpression(t) || ts.isPropertyAccessExpression(t)) {
+    return propertyName(t.expression) === "cards";
+  }
+  return false;
+}
 
 /** Array methods that change the array they are called on. */
 const MUTATING_METHODS = new Set([
@@ -220,6 +301,7 @@ function scanSource(file: string, text: string): HandBuiltWrite[] {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const out: HandBuiltWrite[] = [];
   const record = (node: ts.Node, kind: HandBuiltKind): void => {
+    if (HELPER_WRITES.has(kind) && file.startsWith("tests/helpers/")) return;
     const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
     out.push({
       file,
@@ -235,6 +317,7 @@ function scanSource(file: string, text: string): HandBuiltWrite[] {
   ): void => {
     if (name === "zone") record(node, "zone");
     else if (name === "run" && !endsRun(value)) record(node, "run");
+    else if (name === "hostId") record(node, "hostId");
   };
   /** A write to `target` that is not a whole run object or a `zone`. */
   const checkField = (node: ts.Node, target: ts.Expression): void => {
@@ -256,7 +339,13 @@ function scanSource(file: string, text: string): HandBuiltWrite[] {
         }
       }
       const name = propertyName(node.left);
-      if (name !== "run" && name !== "zone") checkField(node, node.left);
+      if (isCardStat(node.left)) {
+        record(node, "cardStat");
+      } else if (isCardSlot(node.left)) {
+        record(node, "card");
+      } else if (name !== "run" && name !== "zone" && name !== "hostId") {
+        checkField(node, node.left);
+      }
     } else if (
       (ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) &&
       (node.operator === ts.SyntaxKind.PlusPlusToken ||
@@ -264,7 +353,8 @@ function scanSource(file: string, text: string): HandBuiltWrite[] {
     ) {
       checkField(node, node.operand);
     } else if (ts.isDeleteExpression(node)) {
-      checkField(node, node.expression);
+      if (isCardStat(node.expression)) record(node, "cardStat");
+      else checkField(node, node.expression);
     } else if (ts.isCallExpression(node)) {
       const callee = strip(node.expression);
       if (
@@ -304,6 +394,7 @@ function scanSource(file: string, text: string): HandBuiltWrite[] {
             if (name === null || value === null) continue;
             if (underRun) record(prop, "runField");
             else if (ZONE_LISTS.has(name)) record(prop, "zoneList");
+            else if (CARD_STATS.has(name)) record(prop, "cardStat");
             else check(prop, name, value);
           }
         }
@@ -371,6 +462,12 @@ const MESSAGES: Record<HandBuiltKind, (now: number, was: number) => string> = {
     `direct zone list writes: ${now}, baseline ${was}. ${ZONE_HELPER}`,
   remote: (now, was) =>
     `remote servers built by hand: ${now}, baseline ${was}. Make the remote with newRemote in tests/helpers/setup.ts, which creates it with the engine's createRemoteServer (CR 4.6.8b), and put its cards there with putCard`,
+  card: (now, was) =>
+    `cards written into state.cards by hand: ${now}, baseline ${was}. ${ZONE_HELPER}; it refuses a zone the card can never be in`,
+  hostId: (now, was) =>
+    `hostIds written by hand: ${now}, baseline ${was}. Host the card with hostCard in tests/helpers/setup.ts, which hosts it with the engine's hostCard and writes both ends of the link (CR 1.13.4)`,
+  cardStat: (now, was) =>
+    `printed characteristics written by hand: ${now}, baseline ${was}. Use the card as printed, or make a clearly named made-up card with testCard in tests/helpers/setup.ts`,
 };
 
 /**

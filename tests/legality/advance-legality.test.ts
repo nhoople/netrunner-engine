@@ -9,7 +9,7 @@ import {
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
 import type { ServerId } from "../../src/state/types/servers.js";
-import { newRemote } from "../helpers/setup.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run `npm run fetch-cr` before tests.");
@@ -74,11 +74,11 @@ describe("basic advance targets (CR 1.18.3)", () => {
     state.corp.credits = 5;
     state.corp.clicks = 3;
 
-    const agenda = state.cards["corp-fill-1"];
-    agenda.type = "agenda";
-    agenda.advancementRequirement = 3;
-    agenda.agendaPoints = 1;
-    install(state, agenda.id, "remote-1", "root");
+    // Aggressive Trendsetting: an agenda, advancement requirement 3, 1 point.
+    newRemote(state, "remote-1");
+    putCard(state, "aggressive-trendsetting", "server:remote-1:root", {
+      id: "agenda-1",
+    });
 
     const asset = state.cards["corp-asset-1"];
     asset.canAdvance = false;
@@ -91,13 +91,10 @@ describe("basic advance targets (CR 1.18.3)", () => {
     state.cards[advanceable.id] = advanceable;
     install(state, advanceable.id, "remote-2", "root");
 
-    const upgrade = structuredClone(asset);
-    upgrade.id = "advanceable-upgrade";
-    upgrade.title = "Advanceable upgrade";
-    upgrade.type = "upgrade";
-    upgrade.canAdvance = true;
-    state.cards[upgrade.id] = upgrade;
-    install(state, upgrade.id, "remote-2", "root");
+    // Bio Vault prints "You can advance this upgrade."
+    putCard(state, "bio-vault", "server:remote-2:root", {
+      id: "advanceable-upgrade",
+    });
 
     const ice = state.cards["corp-ice-1"];
     ice.canAdvance = true;
@@ -129,7 +126,7 @@ describe("basic advance targets (CR 1.18.3)", () => {
     expect(targets).toEqual([
       "advanceable-asset",
       "advanceable-upgrade",
-      "corp-fill-1",
+      "agenda-1",
       "corp-ice-1",
     ]);
 

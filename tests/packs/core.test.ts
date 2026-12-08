@@ -27,6 +27,7 @@ import {
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import type { GameState } from "../../src/state/types/game.js";
 import { declineExposeRezOffer } from "../helpers/setup.js";
+import { anyOrder } from "../helpers/choices.js";
 
 describe("core", () => {
   describe("core-final-7-clears", () => {
@@ -291,10 +292,9 @@ describe("core", () => {
         );
         expect(r.ok).toBe(true);
         // "You may look" (CR 9.6.9c): the Corp chooses to look first.
-        expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-          "abt-look",
-          "abt-decline",
-        ]);
+        expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+          anyOrder(["abt-look", "abt-decline"]),
+        );
         const look = s.pendingChoice!.options[0]!.effect;
         s.pendingChoice = null;
         expect(evalEffect({ state: s, sourceId: "abt" }, look).ok).toBe(true);

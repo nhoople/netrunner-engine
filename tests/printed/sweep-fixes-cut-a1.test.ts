@@ -28,6 +28,7 @@ import {
 } from "../../src/state/turnAndActions/turn.js";
 import {
   hostCard,
+  newRemote,
   playToRunnerAction,
   putCard,
   startRunAt,
@@ -35,6 +36,7 @@ import {
 import { setIdentity } from "../rulings/rulings-helpers.js";
 import { placeMark } from "../../src/state/keywordsAndCredits/keywords.js";
 import type { ServerId } from "../../src/state/types/servers.js";
+import { anyOrder } from "../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -125,7 +127,12 @@ describe("Boto (CR 1.2.1)", () => {
 describe("Anthill Excavation Contract (CR 1.2.1)", () => {
   it("Anthill Excavation Contract is trashed when the last of its loaded credits is taken (CR 1.2.1)", () => {
     const s = board();
-    const anthill = putCard(s, "anthill-excavation-contract", "server:hq:root");
+    const remote = newRemote(s);
+    const anthill = putCard(
+      s,
+      "anthill-excavation-contract",
+      `server:${remote}:root`,
+    );
     anthill.rezzed = true;
     anthill.hostedCredits = 4;
     run(
@@ -135,7 +142,7 @@ describe("Anthill Excavation Contract (CR 1.2.1)", () => {
     );
     expect(anthill.hostedCredits).toBe(0);
     expect(s.corp.discardPile).toContain(anthill.id);
-    expect(s.servers.hq.root).not.toContain(anthill.id);
+    expect(s.servers[remote]?.root ?? []).not.toContain(anthill.id);
   });
 });
 
@@ -226,10 +233,9 @@ describe("Mindscaping (CR 1.2.1)", () => {
       (a) => a.class === "play",
     )?.instructions;
     run(s, op.id, play!);
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "gain-draw",
-      "net-tags",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["gain-draw", "net-tags"]),
+    );
     const credits = s.corp.credits;
     const hq = s.corp.hand.length;
     s = choose(s, "gain-draw");

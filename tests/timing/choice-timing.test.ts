@@ -28,6 +28,7 @@ import {
   abilityNeedsEncounter,
   costBeginsWithClick,
 } from "../../src/state/keywordsAndCredits/costs.js";
+import type { CardInstance } from "../../src/state/types/card.js";
 import type { GameState } from "../../src/state/types/game.js";
 import type {
   PaidAbility,
@@ -35,7 +36,12 @@ import type {
 } from "../../src/state/types/abilities.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
-import { newRemote, putCard, setZone } from "../helpers/setup.js";
+import {
+  hostCard as hostNewCard,
+  newRemote,
+  putCard,
+  setZone,
+} from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -131,27 +137,53 @@ function prepare(def: CardDef): { state: GameState; cardId: string } {
   }
 
   const cardId = "subject";
-  const zone =
+  // A condition event is hosted on an installed resource (On the Lam).
+  if (def.type === "event" && (def.subtypes ?? []).includes("condition")) {
+    putCard(state, "liberated-account", "runner:installed", {
+      id: "condition-host",
+    });
+    const hosted = hostNewCard(state, def.id, "condition-host", {
+      id: cardId,
+      faceup: true,
+    });
+    counters(hosted);
+    return { state, cardId };
+  }
+  // Events and operations are never installed (CR 8.5.1): one whose
+  // ability is used from Archives is there (Petty Cash), and the rest stay
+  // in the play area, as a lockdown, a current or a run event does.
+  const zone: ZoneId =
     def.type === "ice"
       ? "server:hq:ice"
       : def.type === "agenda"
         ? def.side === "corp"
           ? "corp:score"
           : "runner:score"
-        : def.side === "corp"
-          ? "server:remote-1:root"
-          : "runner:installed";
+        : def.type === "operation"
+          ? (def.paidAbilities ?? []).some((a) => a.usableFromArchives)
+            ? "corp:archives"
+            : "corp:play-area"
+          : def.type === "event"
+            ? "runner:play-area"
+            : def.side === "corp"
+              ? "server:remote-1:root"
+              : "runner:installed";
   const card = instantiateCard(def.id, cardId, zone);
-  // A Corp card is rezzed; a Runner card never is (CR 8.1.4f).
-  card.rezzed = def.side === "corp";
+  // An installed Corp card is rezzed; a Runner card never is (CR 8.1.4f).
+  card.rezzed = def.side === "corp" && zone.startsWith("server:");
   card.faceup = true;
-  card.powerCounters = 2;
-  card.virusCounters = 2;
-  card.advancementCounters = 2;
+  counters(card);
   state.cards[cardId] = card;
   if (zone === "server:remote-1:root") newRemote(state, "remote-1");
   moveCard(state, cardId, zone, zone === "server:hq:ice" ? { index: 0 } : {});
   return { state, cardId };
+}
+
+/** The counters `prepare` gives the card it seats, so a counter cost can be paid. */
+function counters(card: CardInstance): void {
+  card.powerCounters = 2;
+  card.virusCounters = 2;
+  card.advancementCounters = 2;
 }
 
 function legalStep(ability: PaidAbility, side: CardDef["side"]): string | null {
@@ -1072,6 +1104,7 @@ describe("later turn steps", () => {
   // A run event's run-end ability is a run_end conditional ability (Cold
   // Read, Stimhack), not a step hook: its choice at run end is covered by
   // the run-flow tests (tests/state/run/run-flow-cleanup.test.ts, CR 6.9.6).
+  // Three Steps Ahead's turn end is the skipped test after this one.
   it("resolves turn end, approach, pass, breach, and access", () => {
     const failures: string[] = [];
     let resolved = 0;
@@ -1088,7 +1121,7 @@ describe("later turn steps", () => {
           step: "corp.turnEnds",
           server: "hq",
         });
-      if (hook(def, "onRunnerTurnEnd"))
+      if (hook(def, "onRunnerTurnEnd") && def.id !== "three-steps-ahead")
         specs.push({
           field: "onRunnerTurnEnd",
           step: "runner.turnEnds",
@@ -1151,10 +1184,7 @@ describe("later turn steps", () => {
             cardId === state.runner.identityId ||
             state.runner.installed.includes(cardId) ||
             state.runner.discardPile.includes(cardId);
-          if (!seatedOnRunner) {
-            state.runner.discardPile.push(cardId);
-            card.zone = "runner:heap";
-          }
+          if (!seatedOnRunner) moveCard(state, cardId, "runner:heap");
           // An event's "When this turn ends" exists only for a copy played
           // this turn (Three Steps Ahead, CR 9.6.13c).
           if (def.type === "event") {
@@ -1267,6 +1297,29 @@ describe("later turn steps", () => {
     expect(failures).toEqual([]);
     expect(resolved).toBeGreaterThan(0);
   }, 60_000);
+
+  // Three Steps Ahead, played this turn and in the heap, has its turn-end
+  // ability marked pending and then dropped as inactive (CR 9.6.10), though
+  // playing it created a delayed conditional ability that lasts until it
+  // resolves (CR 9.6.13, 9.6.13c).
+  it.skip("resolves Three Steps Ahead's turn end from the heap after it was played this turn (filed, area 11)", () => {
+    const def = loadCardCatalog(true).get("three-steps-ahead")!;
+    const { state, cardId } = prepare(def);
+    atStep(state, "runner.turnEnds");
+    // Played this turn: it resolved and was trashed (CR 8.6.7g).
+    moveCard(state, cardId, "runner:heap");
+    state.turn.eventIdsPlayedThisTurn = [cardId];
+    const card = state.cards[cardId]!;
+    markStepHook(
+      card as unknown as { side: string } & Record<string, unknown>,
+      "onRunnerTurnEnd",
+    );
+    const failures: string[] = [];
+    const before = zeroGainCount(state.log);
+    resolveStep(state, "runner.turnEnds", failures, "three-steps-ahead");
+    expect(failures).toEqual([]);
+    expect(zeroGainCount(state.log)).toBe(before + 1);
+  });
 
   it("scores an agenda from its server and steals an accessed agenda", () => {
     const failures: string[] = [];

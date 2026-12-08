@@ -3,6 +3,7 @@
  * Each test plays that example's board.
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import { putCard, replaceIdentity } from "../helpers/setup.js";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
@@ -29,11 +30,17 @@ describe("CR examples, chapter 2", () => {
   it("starts the Runner at the identity's printed base link (CR 2.9.1)", () => {
     const s = createInitialState();
     expect(s.runner.link).toBe(s.cards["runner-id"]?.link ?? 0);
-    s.cards["runner-id"]!.link = 1;
-    const extra = instantiateCard("sure-gamble", "link-1", "runner:installed");
-    extra.link = 2;
-    s.cards["link-1"] = extra;
-    s.runner.installed = ["link-1"];
+    // Kate "Mac" McCaffrey prints 1 link and The Toolbox +2 link.
+    const kate = instantiateCard(
+      "kate-mac-mccaffrey-digital-tinker",
+      "kate-id",
+      "runner:identity",
+    );
+    kate.faceup = true;
+    s.cards["kate-id"] = kate;
+    replaceIdentity(s, "runner", "kate-id");
+    putCard(s, "the-toolbox", "runner:installed", { id: "link-1" });
+    expect([kate.link, s.cards["link-1"]?.link]).toEqual([1, 2]);
     recomputeRunnerLink(s);
     expect(s.runner.link).toBe(3);
   });

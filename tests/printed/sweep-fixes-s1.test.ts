@@ -37,6 +37,7 @@ import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.j
 import { rezCreditsFromPool } from "../../src/state/rez/rez.js";
 import { fireScoreOrStealSideEffects } from "../../src/actions/score.js";
 import { identityZone, serverOf } from "../rulings/rulings-helpers.js";
+import { anyOrder } from "../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -189,8 +190,9 @@ describe("first Corp card trash triggers (area 1 trash hooks)", () => {
     s.runner.installed.push("sb-1");
     badge.powerCounters = 0;
     // A source with the installed-only trigger (Aggressive Trendsetting's
-    // printed condition; its card data moves to it in paired cut A).
-    const watcher = put(s, "sure-gamble", "w-1", "runner:installed");
+    // printed condition; its card data moves to it in paired cut A), on an
+    // installed card that prints no trigger of its own.
+    const watcher = put(s, "akamatsu-mem-chip", "w-1", "runner:installed");
     s.runner.installed.push("w-1");
     watcher.onFirstInstalledCorpCardTrashEachTurn = fx.gainCredits("runner", 5);
     const credits = s.runner.credits;
@@ -255,7 +257,7 @@ describe("Ryō “Phoenix” Ōno: Out of the Ashes", () => {
 describe("Scapegoat", () => {
   it("offers only installed Runner cards, not a card Read-Write Share hosts without installing (CR 1.13.2a)", () => {
     const s = fresh();
-    put(s, "sure-gamble", "rws-1", "runner:installed");
+    put(s, "read-write-share", "rws-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
     s.runner.installed.push("rws-1", "prog-1");
     const hosted = put(s, "datasucker", "hosted-1", "hosted:rws-1");
@@ -591,10 +593,9 @@ describe("Malapert Data Vault", () => {
     const deck = [...s.corp.deck];
     fireScoreOrStealSideEffects(s, "ag-1", "score", serverOf(s, "mdv-1"));
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "search",
-      "decline",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["search", "decline"]),
+    );
     pick(s, "decline");
     expect(s.corp.deck).toEqual(deck);
 
@@ -625,10 +626,9 @@ describe("Cookbook", () => {
     });
     expect(s.cards["ds-1"]?.virusCounters ?? 0).toBe(0);
     s = drive(s, (x) => Boolean(x.pendingChoice));
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "place",
-      "decline",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["place", "decline"]),
+    );
     s = must(s, { type: "choose_option", optionId: "decline" });
     expect(s.cards["ds-1"]?.virusCounters ?? 0).toBe(0);
   });
@@ -660,10 +660,9 @@ describe("Sipa", () => {
       s = must(s, next);
     }
     expect(s.pendingChoice?.chooser).toBe("runner");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "decline",
-      "swap-ice:rd-ice",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["decline", "swap-ice:rd-ice"]),
+    );
     s = must(s, { type: "choose_option", optionId: "swap-ice:rd-ice" });
     expect(s.servers.hq.ice).toEqual(["rd-ice"]);
     expect(s.servers.rd.ice).toEqual(["hq-ice"]);

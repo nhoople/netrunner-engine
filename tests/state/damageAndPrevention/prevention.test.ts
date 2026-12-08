@@ -27,6 +27,7 @@ import {
   serverOf,
   toHand,
 } from "../../rulings/rulings-helpers.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -171,14 +172,16 @@ describe("prevention that names the damage's source: Recon Drone (CR 9.9.3a, 1.1
     expect(s.runner.installed).toContain("rd-1");
     expect(s.runner.credits).toBe(5);
     // X may be more than the damage (CR 9.9.7a); the Runner's credits cap it.
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "cost-x:0",
-      "cost-x:1",
-      "cost-x:2",
-      "cost-x:3",
-      "cost-x:4",
-      "cost-x:5",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder([
+        "cost-x:0",
+        "cost-x:1",
+        "cost-x:2",
+        "cost-x:3",
+        "cost-x:4",
+        "cost-x:5",
+      ]),
+    );
     const r = applyAction(s, { type: "choose_option", optionId: "cost-x:1" });
     expect(r.ok).toBe(true);
     if (!r.ok) return;

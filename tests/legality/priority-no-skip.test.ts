@@ -54,7 +54,7 @@ function offers(s: GameState, type: Action["type"]): boolean {
 
 describe("the Corp receives priority after the Runner passes (CR 9.2.7a)", () => {
   /** A Runner's turn with one facedown card in a remote root. */
-  function withFacedownRemote(defId: string, rezCost?: number): GameState {
+  function withFacedownRemote(defId: string): GameState {
     const s = runnerTurn();
     s.servers["remote-1"] = {
       id: "remote-1",
@@ -65,15 +65,15 @@ describe("the Corp receives priority after the Runner passes (CR 9.2.7a)", () =>
     const card = instantiateCard(defId, "hidden-1", "server:remote-1:root");
     card.rezzed = false;
     card.faceup = false;
-    if (rezCost !== undefined) card.rezCost = rezCost;
     s.cards["hidden-1"] = card;
     return s;
   }
 
   it("in the paid ability window after a Runner action (CR 5.7.1e), whether or not the facedown card can be rezzed (CR 9.2.7c, 10.2.2a)", () => {
     const variants = {
+      // Nico Campaign prints rez cost 2, The Root 6; the Corp has 5.
       affordableAsset: withFacedownRemote("nico-campaign"),
-      unaffordableAsset: withFacedownRemote("nico-campaign", 99),
+      unaffordableAsset: withFacedownRemote("the-root"),
       agenda: withFacedownRemote("offworld-office"),
     };
     const after = Object.fromEntries(
@@ -100,12 +100,11 @@ describe("the Corp receives priority after the Runner passes (CR 9.2.7a)", () =>
   });
 
   it("on approached ice, whether or not the Corp can pay to rez it (CR 9.2.7e, 10.2.2a)", () => {
-    const approach = (rezCost: number): GameState => {
+    const approach = (iceDef: string): GameState => {
       let s = runnerTurn();
-      const ice = instantiateCard("tithe", "hq-ice", "server:hq:ice");
+      const ice = instantiateCard(iceDef, "hq-ice", "server:hq:ice");
       ice.rezzed = false;
       ice.faceup = false;
-      ice.rezCost = rezCost;
       s.cards["hq-ice"] = ice;
       s.servers.hq.ice = ["hq-ice"];
       s = must(s, { type: "basic_run", serverId: "hq" });
@@ -117,8 +116,9 @@ describe("the Corp receives priority after the Runner passes (CR 9.2.7a)", () =>
       expect(seen(s)).toBe("run.approachPaw:runner");
       return must(s, { type: "pass_window" });
     };
-    const affordable = approach(1);
-    const unaffordable = approach(99);
+    // Tithe prints rez cost 1, Wotan 14; the Corp has 5.
+    const affordable = approach("tithe");
+    const unaffordable = approach("wotan");
     expect(seen(affordable)).toBe("run.approachPaw:corp");
     expect(seen(unaffordable)).toBe("run.approachPaw:corp");
     expect(offers(affordable, "rez_ice")).toBe(true);

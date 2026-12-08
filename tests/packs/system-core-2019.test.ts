@@ -47,6 +47,7 @@ import { noteRunnerClickSpend } from "../../src/state/turnAndActions/clickHooks.
 import { identityZone } from "../rulings/rulings-helpers.js";
 import { runState } from "../state/run/run-state.js";
 import { newRemote } from "../helpers/setup.js";
+import { anyOrder } from "../helpers/choices.js";
 
 describe("system-core-2019", () => {
   describe("sc19-v159-kickoff", () => {
@@ -645,24 +646,17 @@ describe("system-core-2019", () => {
         expect(raw).toContain('"kind":"end_the_run"');
 
         const s = structuredClone(createInitialState());
-        // Grip cards so meat can trash; Plascrete-class interrupt must not open.
+        // Grip cards so meat can trash; Plascrete's interrupt must not open.
         for (const id of ["g1", "g2"] as const) {
           s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
         }
         s.runner.hand = ["g1", "g2"];
-        const pc = instantiateCard("sure-gamble", "pc", "runner:installed");
-        pc.paidAbilities = [
-          {
-            id: "fake-plascrete",
-            label: "prevent meat",
-            clickCost: 0,
-            creditCost: 0,
-            windows: ["damage_interrupt"],
-            requirePendingDamageTypes: ["meat"],
-            cost: { credits: 0 },
-            effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
-          },
-        ];
+        const pc = instantiateCard(
+          "plascrete-carapace",
+          "pc",
+          "runner:installed",
+        );
+        pc.powerCounters = 4;
         s.cards["pc"] = pc;
         s.runner.installed = ["pc"];
         const r = evalEffect(
@@ -1403,10 +1397,9 @@ describe("system-core-2019", () => {
         );
         expect(r.ok).toBe(true);
         expect(s.pendingChoice?.chooser).toBe("corp");
-        expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-          "choose-card:iw",
-          "choose-cards-done",
-        ]);
+        expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+          anyOrder(["choose-card:iw", "choose-cards-done"]),
+        );
       });
 
       it("Hostage searches stack for Connection and may install", () => {

@@ -127,7 +127,7 @@ describe("Alexa Belsky (CR 1.2.1)", () => {
   it("the HQ cards the Runner pays to prevent stay in HQ and the rest are shuffled into R&D, none trashed (CR 1.2.1)", () => {
     const s = board();
     for (let i = 0; i < 4; i++) putCard(s, "hedge-fund", "corp:hq");
-    const alexa = rezzed(s, "alexa-belsky", "server:hq:root");
+    const alexa = rezzed(s, "alexa-belsky", `server:${remote(s)}:root`);
     s.runner.credits = 4;
     const archives = s.corp.discardPile.length;
     const deck = s.corp.deck.length;
@@ -148,7 +148,7 @@ describe("Alexa Belsky (CR 1.2.1)", () => {
 describe("Anson Rose (CR 1.2.1, 9.6.9)", () => {
   it("when ice is rezzed the Corp chooses how many of Anson Rose's advancement tokens move to that ice (CR 9.6.9)", () => {
     const s = board();
-    const anson = rezzed(s, "anson-rose", "server:hq:root");
+    const anson = rezzed(s, "anson-rose", `server:${remote(s)}:root`);
     anson.advancementCounters = 3;
     const ice = putCard(s, "ice-wall", "server:hq:ice");
     ice.rezzed = true;
@@ -400,11 +400,11 @@ describe("Rumor Mill (CR 1.8.4a, 3.7.1b)", () => {
 describe("NASX (CR 1.2.1)", () => {
   it("NASX's own credit gains offer no spend, and another card's gain offers a spend of up to 2 even when it gained 1 (CR 1.2.1)", () => {
     const s = board();
-    const nasx = rezzed(s, "nasx", "server:hq:root");
+    const nasx = rezzed(s, "nasx", `server:${remote(s)}:root`);
     s.corp.credits = 6;
     evalAs(s, nasx.id, fx.gainCredits("corp", 1));
     expect(s.pendingChoice).toBeNull();
-    const other = rezzed(s, "pad-campaign", "server:archives:root");
+    const other = rezzed(s, "pad-campaign", `server:${remote(s)}:root`);
     evalAs(s, other.id, fx.gainCredits("corp", 1));
     expect(optionIds(s)).toEqual(["decline", "nasx-power:1", "nasx-power:2"]);
     const next = choose(s, "nasx-power:2");
@@ -471,7 +471,7 @@ describe("Reaver (CR 1.14.5a, 9.3.2b)", () => {
     putCard(s, "daily-casts", "runner:installed", { id: "casts" });
     trashCard(s, "casts", { by: "corp" });
     expect(s.turn.firstInstalledTrashMetPending).toBeFalsy();
-    const pad = rezzed(s, "pad-campaign", "server:hq:root");
+    const pad = rezzed(s, "pad-campaign", `server:${remote(s)}:root`);
     trashCard(s, pad.id, { by: "runner" });
     expect(s.turn.firstInstalledTrashMetPending).toBe(true);
   });
@@ -620,7 +620,12 @@ describe("Hellion Beta Test (CR 1.2.1, 7.1.5)", () => {
     const r = remote(s0);
     putCard(s0, "pad-campaign", `server:${r}:root`, { id: "pad" });
     let s = runnerAction(s0);
-    const other = rezzed(s, "pad-campaign", "server:hq:root", "pad-2");
+    const other = rezzed(
+      s,
+      "pad-campaign",
+      `server:${remote(s)}:root`,
+      "pad-2",
+    );
     trashCard(s, other.id, { by: "runner" });
     expect(s.turn.runnerTrashedCorpCardThisTurn).toBe(true);
     expect(s.turn.runnerTrashedAccessedCardThisTurn).toBeFalsy();
@@ -657,7 +662,7 @@ describe("NBN: Controlling the Message (CR 9.3.2b)", () => {
     trashCard(s, inHq.id, { by: "runner" });
     expect(s.turn.firstCorpCardTrashMetPending).toBeFalsy();
     expect(s.turn.firstInstalledCorpCardTrashMetPending).toBeFalsy();
-    const pad = rezzed(s, "pad-campaign", "server:hq:root");
+    const pad = rezzed(s, "pad-campaign", `server:${remote(s)}:root`);
     trashCard(s, pad.id, { by: "runner" });
     expect(s.turn.firstInstalledCorpCardTrashMetPending).toBe(true);
   });
@@ -704,7 +709,7 @@ describe("Part fixes on Flashpoint cards filed under their areas", () => {
 
   it("Hyoubu Research Facility gains nothing from a psi game where the Corp only guessed (CR 10.14.5)", () => {
     const s = board();
-    rezzed(s, "hyoubu-research-facility", "server:hq:root");
+    rezzed(s, "hyoubu-research-facility", `server:${remote(s)}:root`);
     s.corp.credits = 5;
     s.runner.credits = 5;
     startPsiGame(
@@ -1115,7 +1120,7 @@ describe("Network Exchange (CR 1.8.4a)", () => {
 describe("Synth DNA Modification (CR 10.4.2a, 9.3.2b)", () => {
   it("the first subroutine broken on AP ice each turn does 1 net damage, not core damage, before the ice is fully broken (CR 10.4.2a)", () => {
     const s0 = board();
-    rezzed(s0, "synth-dna-modification", "server:rd:root", "synth");
+    rezzed(s0, "synth-dna-modification", `server:${remote(s0)}:root`, "synth");
     const ice = putCard(s0, "cobra", "server:hq:ice", { id: "cobra" });
     ice.rezzed = true;
     ice.faceup = true;

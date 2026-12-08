@@ -270,7 +270,7 @@ describe("stored conditional triggers", () => {
   it("offers Bug when the Corp draws a card", () => {
     const s = createInitialState();
     const bug = instantiateCard("bug", "bug-1", "runner:installed");
-    const top = instantiateCard("sure-gamble", "top-1", "corp:rd");
+    const top = instantiateCard("hedge-fund", "top-1", "corp:rd");
     s.cards["bug-1"] = bug;
     s.cards["top-1"] = top;
     setZone(s, "runner:installed", ["bug-1"]);
@@ -354,7 +354,7 @@ describe("stored conditional triggers", () => {
   it("offers Maya when an R&D access finishes", () => {
     const s = createInitialState();
     const maya = instantiateCard("maya", "maya-1", "runner:installed");
-    const card = instantiateCard("sure-gamble", "c-1", "corp:rd");
+    const card = instantiateCard("hedge-fund", "c-1", "corp:rd");
     s.cards["maya-1"] = maya;
     s.cards["c-1"] = card;
     setZone(s, "runner:installed", ["maya-1"]);

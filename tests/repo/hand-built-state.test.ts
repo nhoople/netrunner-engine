@@ -80,9 +80,9 @@ describe("hand-built state in tests (CR audit tool 1.21)", () => {
     expect(
       sample.filter((w) => w.kind === "zoneList").map((w) => w.line),
     ).toEqual([40, 41, 42, 43, 44, 45, 46, 47]);
-    expect(sample.filter((w) => w.line >= 50 && w.kind !== "remote")).toEqual(
-      [],
-    );
+    expect(
+      sample.filter((w) => w.line >= 50 && w.line < 63 && w.kind !== "remote"),
+    ).toEqual([]);
   });
 
   it("sees a remote server built whole by hand, by index or by name (cut B5)", () => {
@@ -92,7 +92,16 @@ describe("hand-built state in tests (CR audit tool 1.21)", () => {
     ).toEqual([56, 62]);
   });
 
-  it("a new hand-built run object, run field, zone, zone list write or remote server fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b)", () => {
+  it("sees a card written into state.cards by hand, a host written by hand, and a real card's printed characteristics rewritten, but not a read of them (TL-test-quality)", () => {
+    const sample = scanHandBuiltState(SAMPLE);
+    const lines = (kind: string) =>
+      sample.filter((w) => w.kind === kind).map((w) => w.line);
+    expect(lines("card")).toEqual([64, 65]);
+    expect(lines("hostId")).toEqual([67, 68]);
+    expect(lines("cardStat")).toEqual([72, 73, 74, 75, 76, 77]);
+  });
+
+  it("a new hand-built run object, run field, zone, zone list write, remote server, card, host or printed characteristic fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b, 1.13.4)", () => {
     const base = readBaseline().counts;
     const added = countHandBuilt(
       scanHandBuiltState(SAMPLE).map((w) => ({
@@ -116,6 +125,15 @@ describe("hand-built state in tests (CR audit tool 1.21)", () => {
       ),
       expect.stringMatching(
         /^tests\/state\/run\/new\.test\.ts: remote servers built by hand: 2, baseline 0\. Make the remote with newRemote/,
+      ),
+      expect.stringMatching(
+        /^tests\/state\/run\/new\.test\.ts: cards written into state\.cards by hand: 2, baseline 0\. Put the card with putCard/,
+      ),
+      expect.stringMatching(
+        /^tests\/state\/run\/new\.test\.ts: hostIds written by hand: 2, baseline 0\. Host the card with hostCard/,
+      ),
+      expect.stringMatching(
+        /^tests\/state\/run\/new\.test\.ts: printed characteristics written by hand: 6, baseline 0\. Use the card as printed, or make a clearly named made-up card with testCard/,
       ),
     ]);
   });

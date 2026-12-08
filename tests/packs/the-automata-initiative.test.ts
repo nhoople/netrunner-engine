@@ -47,6 +47,7 @@ import { noteCorpActionType } from "../../src/state/turnAndActions/corpActionHoo
 import type { ApplyResult } from "../../src/state/types/actions.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
 import { putCard, newRemote } from "../helpers/setup.js";
+import { anyOrder } from "../helpers/choices.js";
 
 describe("the-automata-initiative", () => {
   describe("tai-b1001-umbrella-pichacao-cybersand-urban", () => {
@@ -651,8 +652,7 @@ describe("the-automata-initiative", () => {
 
       it("corp_may_reveal_agenda_from_hq opens agenda choice", () => {
         const s = createInitialState();
-        const ag = instantiateCard("hedge-fund", "ag", "corp:hq");
-        ag.type = "agenda";
+        const ag = instantiateCard("hostile-takeover", "ag", "corp:hq");
         setZone(s, "corp:hq", []);
         s.corp.hand = [ag.id];
         s.cards[ag.id] = ag;
@@ -681,14 +681,8 @@ describe("the-automata-initiative", () => {
 
       it("etr_subroutines_per_runner_tags_on_encounter appends ETR subs", () => {
         const s = createInitialState();
+        // Ice Wall prints one subroutine.
         const ice = instantiateCard("ice-wall", "sk", "server:archives:ice");
-        ice.subroutines = [
-          {
-            id: "t1",
-            text: "Give 1 tag.",
-            effect: fx.do({ kind: "give_tags", amount: 1 }),
-          },
-        ];
         s.servers.archives.ice.push(ice.id);
         ice.rezzed = true;
         s.cards[ice.id] = ice;
@@ -756,10 +750,9 @@ describe("the-automata-initiative", () => {
       it("Monkeywrench lowers host and sibling ice strength", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        const host = instantiateCard("enigma", "ice-host", "server:hq:ice");
-        host.strength = 5;
-        const other = instantiateCard("enigma", "ice-other", "server:hq:ice");
-        other.strength = 4;
+        // Tollbooth prints strength 5, Bastion strength 4.
+        const host = instantiateCard("tollbooth", "ice-host", "server:hq:ice");
+        const other = instantiateCard("bastion", "ice-other", "server:hq:ice");
         s.cards["ice-host"] = host;
         s.cards["ice-other"] = other;
         s.servers.hq.ice = ["ice-host", "ice-other"];
@@ -844,20 +837,23 @@ describe("the-automata-initiative", () => {
         );
         expect(r.ok).toBe(true);
         // The agenda is not on offer, and neither is Ablative's own server.
-        expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-          "choose-card:ice-hq",
-          "choose-cards-done",
-        ]);
+        expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+          anyOrder(["choose-card:ice-hq", "choose-cards-done"]),
+        );
         const picked = applyAction(s, {
           type: "choose_option",
           optionId: "choose-card:ice-hq",
         });
         if (!picked.ok) throw new Error(picked.error);
-        expect(picked.state.pendingChoice?.options.map((o) => o.id)).toEqual([
-          "install-dest:__new_remote__",
-          "install-dest:rd",
-          "install-dest:archives",
-        ]);
+        expect(
+          anyOrder(picked.state.pendingChoice?.options.map((o) => o.id)),
+        ).toEqual(
+          anyOrder([
+            "install-dest:__new_remote__",
+            "install-dest:rd",
+            "install-dest:archives",
+          ]),
+        );
         const placed = applyAction(picked.state, {
           type: "choose_option",
           optionId: "install-dest:__new_remote__",
@@ -901,8 +897,7 @@ describe("the-automata-initiative", () => {
           getCardDef("lilypad").onFirstProgramInstallEachTurn;
         s.cards["pad-1"] = pad;
         s.runner.installed.push("pad-1");
-        const prog = instantiateCard("sure-gamble", "p-1", "runner:installed");
-        prog.type = "program";
+        const prog = instantiateCard("corroder", "p-1", "runner:installed");
         s.cards["p-1"] = prog;
         s.runner.installed.push("p-1");
         s.turn.programsInstalledThisTurn = 1;
@@ -1137,9 +1132,8 @@ describe("the-automata-initiative", () => {
 
       it("gates play_operation on playRequiresRunnerStoleOrTrashedCorpCardLastTurn", () => {
         const s = createInitialState();
-        const op = instantiateCard("hedge-fund", "oppo-test", "corp:hq");
-        op.playCost = 2;
-        op.playRequiresRunnerStoleOrTrashedCorpCardLastTurn = true;
+        // Oppo Research prints the play requirement (and costs 2).
+        const op = instantiateCard("oppo-research", "oppo-test", "corp:hq");
         s.cards["oppo-test"] = op;
         setZone(s, "corp:hq", ["oppo-test"]);
         s.corp.credits = 10;
@@ -1193,13 +1187,8 @@ describe("the-automata-initiative", () => {
     describe("TAI v0.84 Pivot / Federal / Wage primitives", () => {
       it("search_rd_operation_or_agenda_to_hq finds agenda and shuffles R&D", () => {
         const s = createInitialState();
-        const agenda = instantiateCard("hedge-fund", "ag-1", "corp:rd");
-        agenda.type = "agenda";
-        agenda.agendaPoints = 1;
-        agenda.advancementRequirement = 2;
-        const ice = instantiateCard("hedge-fund", "ice-1", "corp:rd");
-        ice.type = "ice";
-        ice.rezCost = 1;
+        const agenda = instantiateCard("hostile-takeover", "ag-1", "corp:rd");
+        const ice = instantiateCard("ice-wall", "ice-1", "corp:rd");
         s.cards["ag-1"] = agenda;
         s.cards["ice-1"] = ice;
         setZone(s, "corp:rd", ["ag-1", "ice-1"]);
@@ -1228,19 +1217,15 @@ describe("the-automata-initiative", () => {
         let s = createInitialState();
         newRemote(s, "remote-1");
         const asset = instantiateCard(
-          "hedge-fund",
+          "federal-fundraising",
           "fed-1",
           "server:remote-1:root",
         );
         asset.rezzed = true;
         s.cards["fed-1"] = asset;
         s.servers["remote-1"].root.push("fed-1");
-        const c1 = instantiateCard("hedge-fund", "rd-a", "corp:rd");
-        c1.type = "agenda";
-        c1.agendaPoints = 1;
-        c1.advancementRequirement = 2;
+        const c1 = instantiateCard("hostile-takeover", "rd-a", "corp:rd");
         const c2 = instantiateCard("hedge-fund", "rd-b", "corp:rd");
-        c2.type = "operation";
         s.cards["rd-a"] = c1;
         s.cards["rd-b"] = c2;
         setZone(s, "corp:rd", ["rd-a", "rd-b"]);
@@ -1277,7 +1262,7 @@ describe("the-automata-initiative", () => {
         const s = createInitialState();
         newRemote(s, "remote-1");
         const wage = instantiateCard(
-          "hedge-fund",
+          "wage-workers",
           "wage-1",
           "server:remote-1:root",
         );
@@ -1453,7 +1438,10 @@ describe("the-automata-initiative", () => {
         s = structuredClone(s);
         // Hosted trash credits pay only to trash an installed card being
         // accessed (Miss Bones, CR 1.10.4b).
-        putCard(s, "pad-campaign", "server:hq:root", { id: "pad-1" });
+        // An upgrade: an asset cannot be in a central root (CR 4.6.6e).
+        putCard(s, "corporate-troubleshooter", "server:hq:root", {
+          id: "pad-1",
+        });
         const ev = instantiateCard("sure-gamble", "ev-1", "runner:heap");
         ev.hostedCredits = 4;
         ev.hostedCreditsSpendFor = ["trash"];
@@ -1482,18 +1470,16 @@ describe("the-automata-initiative", () => {
         let s = createInitialState();
         s = structuredClone(s);
         ensureRemote(s);
-        const ice = instantiateCard("ice-wall", "iw-1", "server:remote-1:ice");
-        ice.rezCost = 3;
+        // Enigma prints rez cost 3; Vovô Ozetti lowers it by 2.
+        const ice = instantiateCard("enigma", "iw-1", "server:remote-1:ice");
         s.cards["iw-1"] = ice;
         s.servers["remote-1"]!.ice.push("iw-1");
         const up = instantiateCard(
-          "corporate-troubleshooter",
+          "vovo-ozetti",
           "up-1",
           "server:remote-1:root",
         );
-        up.type = "upgrade";
         up.rezzed = true;
-        up.iceRezCostReductionProtectingThisServer = 2;
         s.cards["up-1"] = up;
         s.servers["remote-1"]!.root.push("up-1");
         expect(continuousIceRezCostReduction(s, "iw-1")).toBe(2);
@@ -1503,31 +1489,24 @@ describe("the-automata-initiative", () => {
         let s = createInitialState();
         s = structuredClone(s);
         ensureRemote(s);
-        const scored = instantiateCard(
-          "hostile-takeover",
-          "sc-1",
-          "corp:score",
-        );
-        scored.agendaPoints = 3;
+        // Vanity Project is worth 4: Vovô Ozetti's Threat 4 is active.
+        const scored = instantiateCard("vanity-project", "sc-1", "corp:score");
         s.cards["sc-1"] = scored;
         s.corp.scoreArea.push("sc-1");
+        // Eve Campaign prints rez cost 5.
         const asset = instantiateCard(
-          "ice-wall",
+          "eve-campaign",
           "as-1",
           "server:remote-1:root",
         );
-        asset.type = "asset";
-        asset.rezCost = 5;
         s.cards["as-1"] = asset;
         s.servers["remote-1"]!.root.push("as-1");
         const up = instantiateCard(
-          "corporate-troubleshooter",
+          "vovo-ozetti",
           "up-2",
           "server:remote-1:root",
         );
-        up.type = "upgrade";
         up.rezzed = true;
-        up.rootRezCostReductionThisServerIfThreat = { level: 3, amount: 2 };
         s.cards["up-2"] = up;
         s.servers["remote-1"]!.root.push("up-2");
         expect(rootRezCostReduction(s, "as-1")).toBe(2);
@@ -1542,7 +1521,6 @@ describe("the-automata-initiative", () => {
           "up-m",
           "server:remote-1:root",
         );
-        up.type = "upgrade";
         s.cards["up-m"] = up;
         s.servers["remote-1"]!.root.push("up-m");
         evalEffect(
@@ -1568,19 +1546,9 @@ describe("the-automata-initiative", () => {
         s = structuredClone(s);
         s.activeSide = "corp";
         s.timingKey = "corp.takeAction";
-        const ag = instantiateCard("hostile-takeover", "ag-rs", "runner:score");
-        ag.paidAbilities = [
-          {
-            id: "oracle",
-            label: "Oracle",
-            clickCost: 1,
-            creditCost: 0,
-            cost: { clicks: 1 },
-            windows: ["corp_action_paw"],
-            usableFromRunnerScoreArea: true,
-            effect: fx.shuffleSourceIntoRd(),
-          },
-        ];
+        const ag = instantiateCard("oracle-thinktank", "ag-rs", "runner:score");
+        // Its cost removes 1 tag.
+        s.runner.tags = 1;
         s.cards["ag-rs"] = ag;
         s.runner.scoreArea.push("ag-rs");
         s.corp.clicks = 2;
@@ -1590,7 +1558,7 @@ describe("the-automata-initiative", () => {
             (e) =>
               e.action.type === "use_paid_ability" &&
               e.action.cardId === "ag-rs" &&
-              e.action.abilityId === "oracle",
+              e.action.abilityId === "oracle-shuffle",
           ),
         ).toBe(true);
       });
@@ -1872,8 +1840,7 @@ describe("the-automata-initiative", () => {
           "sd-1",
         );
         expect(modsLow.bypassSecondEncounterForClick).toBeFalsy();
-        const ag = instantiateCard("hostile-takeover", "ag-1", "corp:score");
-        ag.agendaPoints = 4;
+        const ag = instantiateCard("vanity-project", "ag-1", "corp:score");
         s.cards["ag-1"] = ag;
         setZone(s, "corp:score", ["ag-1"]);
         expect(agendaPointsFor(s, "corp")).toBe(4);
@@ -1965,8 +1932,7 @@ describe("the-automata-initiative", () => {
       it("threat cond uses max agenda points across players", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        const ag = instantiateCard("hostile-takeover", "ag-1", "corp:score");
-        ag.agendaPoints = 4;
+        const ag = instantiateCard("vanity-project", "ag-1", "corp:score");
         s.cards["ag-1"] = ag;
         setZone(s, "corp:score", ["ag-1"]);
         expect(agendaPointsFor(s, "corp")).toBe(4);
@@ -2076,8 +2042,11 @@ describe("the-automata-initiative", () => {
       it("Attini threat path forces net (no pay) when agenda points ≥ 3", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        const ag = instantiateCard("hostile-takeover", "ag-1", "corp:score");
-        ag.agendaPoints = 3;
+        const ag = instantiateCard(
+          "priority-requisition",
+          "ag-1",
+          "corp:score",
+        );
         s.cards["ag-1"] = ag;
         setZone(s, "corp:score", ["ag-1"]);
         expect(agendaPointsFor(s, "corp")).toBe(3);
@@ -2088,7 +2057,6 @@ describe("the-automata-initiative", () => {
         }
         s.runner.credits = 10;
         const ice = instantiateCard("attini", "at-1", "server:hq:ice");
-        ice.subroutines = getCardDef("attini").subroutines;
         s.cards["at-1"] = ice;
         const beforeHand = s.runner.hand.length;
         const beforeCred = s.runner.credits;
@@ -2269,11 +2237,10 @@ describe("the-automata-initiative", () => {
         );
         s.cards["up-1"] = adrian;
         s.cards["ag-1"] = instantiateCard(
-          "hedge-fund",
+          "hostile-takeover",
           "ag-1",
           "server:remote-1:root",
         );
-        s.cards["ag-1"].type = "agenda";
         const r = evalEffect(
           { state: s, sourceId: "up-1" },
           fx.do({

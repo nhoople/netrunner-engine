@@ -20,6 +20,7 @@ import { moveCard } from "../../../src/state/zones.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import { hostCard, putCard } from "../../helpers/setup.js";
+import { installRunnerCard } from "../../../src/state/install/installRunner.js";
 import {
   fresh,
   installRunner,
@@ -346,10 +347,20 @@ describe("what the Corp and a spectator see (6d)", () => {
 
   it("trashing a facedown installed card opens no interrupt window, whatever it is: it has no type or abilities, and the window would tell the Corp what it is (CR 8.1.4a, 10.2.2b)", () => {
     for (const defId of ["corroder", "sure-gamble", "harbinger"]) {
-      const s = runnerTurn(fresh(), 5);
+      let s = runnerTurn(fresh(), 5);
       installRunner(s, "sacrificial-construct", "sac-1");
-      installRunner(s, defId, "fd-1");
-      s.cards["fd-1"]!.faceup = false;
+      // Installed facedown as Apex installs, which any Runner card can be
+      // (CR 8.1.4).
+      toHand(s, "runner", defId, "fd-1");
+      const installed = installRunnerCard(
+        s,
+        "fd-1",
+        { kind: "installed" },
+        { facedown: true },
+      );
+      if (!installed.ok) throw new Error(installed.error);
+      s = installed.state;
+      expect(s.cards["fd-1"]!.faceup, defId).toBe(false);
       trashCard(s, "fd-1", { by: "corp" });
       expect(s.pendingTrashPrevent ?? null, defId).toBeNull();
       expect(s.cards["fd-1"]?.zone, defId).toBe("runner:heap");

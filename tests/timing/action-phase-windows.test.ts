@@ -16,6 +16,7 @@ import {
 } from "../../src/index.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
+import { replaceIdentity, testCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -111,33 +112,46 @@ describe("action-phase windows", () => {
       stopAfterFirstCycle: false,
       agendaPointsToWin: 7,
     });
-    const identity = state.cards[state.corp.identityId]!;
-    identity.paidAbilities = [
+    // No Corp identity prints both a click ability and a paid ability with
+    // no click usable in the action phase: a made-up one, copied from the
+    // game's identity.
+    const identity = testCard(
+      state,
+      state.cards[state.corp.identityId]!.defId!,
+      "corp:identity",
       {
-        id: "id-click",
-        label: "Click for a credit",
-        clickCost: 1,
-        creditCost: 0,
-        cost: { clicks: 1 },
-        windows: ["corp_action_paw"],
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: 1 },
-        },
+        id: "test-click-identity",
+        title: "Test card: Corp identity with a click and a paid ability",
+        paidAbilities: [
+          {
+            id: "id-click",
+            label: "Click for a credit",
+            clickCost: 1,
+            creditCost: 0,
+            cost: { clicks: 1 },
+            windows: ["corp_action_paw"],
+            effect: {
+              op: "do",
+              action: { kind: "gain_credits", side: "corp", amount: 1 },
+            },
+          },
+          {
+            id: "id-paid",
+            label: "Trash a credit for nothing",
+            clickCost: 0,
+            creditCost: 1,
+            cost: { credits: 1 },
+            windows: ["corp_action_paw"],
+            effect: {
+              op: "do",
+              action: { kind: "gain_credits", side: "corp", amount: 0 },
+            },
+          },
+        ],
       },
-      {
-        id: "id-paid",
-        label: "Trash a credit for nothing",
-        clickCost: 0,
-        creditCost: 1,
-        cost: { credits: 1 },
-        windows: ["corp_action_paw"],
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: 0 },
-        },
-      },
-    ];
+    );
+    replaceIdentity(state, "corp", identity.id);
+    identity.faceup = true;
     state.corp.clicks = 3;
     state.corp.credits = 5;
 

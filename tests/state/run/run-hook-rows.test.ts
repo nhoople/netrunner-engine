@@ -25,6 +25,7 @@ import {
 import { initiateRun } from "../../../src/state/run/run.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 import {
+  newRemote,
   playToRunnerAction,
   putCard,
   startRunAt,
@@ -141,7 +142,7 @@ describe("the run begins (CR 6.9.1c)", () => {
   const archives = "first Archives run each turn (Front Company)";
   it("Front Company's first Archives run each turn is noted on Archives (CR 6.9.1c)", () => {
     const s = begun(board(), "archives");
-    active(s, "front-company", "server:hq:root", "fc");
+    active(s, "front-company", `server:${newRemote(s)}:root`, "fc");
     const before = snapshot(s);
     note(s, archives);
     expectStateDelta(before, s, {
@@ -152,7 +153,7 @@ describe("the run begins (CR 6.9.1c)", () => {
 
   it("Front Company: a run on HQ is not an Archives run (CR 6.9.1c)", () => {
     const s = begun(board(), "hq");
-    active(s, "front-company", "server:hq:root", "fc");
+    active(s, "front-company", `server:${newRemote(s)}:root`, "fc");
     notesNothing(s, archives);
   });
 
@@ -455,7 +456,7 @@ describe("the run is successful (CR 6.9.5a)", () => {
 describe("the run ends (CR 6.9.6d)", () => {
   it("Dedicated Response Team: a successful run ends (CR 6.9.6d)", () => {
     const s = startRunAt(open(), "hq", "breach", null);
-    active(s, "dedicated-response-team", "server:rd:root", "drt");
+    active(s, "dedicated-response-team", `server:${newRemote(s)}:root`, "drt");
     const before = snapshot(s);
     note(s, "a successful run ends (Dedicated Response Team, Conduit)");
     expectStateDelta(before, s, {
@@ -578,15 +579,17 @@ describe("the run is successful, by the server (CR 6.9.5a)", () => {
   const other = "successful run on another server (Sacrifice Zone)";
   it("Sacrifice Zone Expansion in another server is noted once a turn, and not on its own server (CR 6.9.5a)", () => {
     const s = startRunAt(open(), "hq", "breach", null);
-    active(s, "sacrifice-zone-expansion", "server:rd:root", "sz");
+    active(s, "sacrifice-zone-expansion", `server:${newRemote(s)}:root`, "sz");
     const before = snapshot(s);
     note(s, other);
     expectStateDelta(before, s, {
       "turn.otherServerSuccessPendingIds": { to: ["sz"] },
       "turn.otherServerSuccessAbilityUsedIds": { to: ["sz"] },
     });
-    const own = startRunAt(open(), "rd", "breach", null);
-    active(own, "sacrifice-zone-expansion", "server:rd:root", "sz");
+    const start = open();
+    const server = newRemote(start);
+    active(start, "sacrifice-zone-expansion", `server:${server}:root`, "sz");
+    const own = startRunAt(start, server, "breach", null);
     notesNothing(own, other);
   });
 

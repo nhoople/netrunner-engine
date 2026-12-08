@@ -24,7 +24,7 @@ import {
 import type { Action, GameState } from "../../../src/index.js";
 import { passIdle } from "../../../src/demo/passIdle.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
-import { newRemote } from "../../helpers/setup.js";
+import { newRemote, testCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -87,21 +87,47 @@ function scoredNisei(s: GameState): void {
   s.corp.scoreArea.push("nisei-1");
 }
 
-/** A Runner program with a paid ability that is not an action. */
+/** A made-up Runner program with a paid ability that is not an action. */
 function runnerPaidProgram(s: GameState): void {
-  const card = instantiateCard("corroder", "paid-1", "runner:installed");
-  card.paidAbilities = [
-    {
-      id: "gain",
-      label: "1 credit: gain 1 credit",
-      clickCost: 0,
-      creditCost: 1,
-      windows: ["runner_action_paw"],
-      effect: fx.gainCredits("runner", 1),
-    },
-  ];
-  s.cards["paid-1"] = card;
-  s.runner.installed.push("paid-1");
+  testCard(s, "corroder", "runner:installed", {
+    id: "test-paid-1",
+    title: "Test card: program with a paid ability",
+    paidAbilities: [
+      {
+        id: "gain",
+        label: "1 credit: gain 1 credit",
+        clickCost: 0,
+        creditCost: 1,
+        windows: ["runner_action_paw"],
+        effect: fx.gainCredits("runner", 1),
+      },
+    ],
+  });
+}
+
+/** A made-up asset in `serverId`'s root with a paid ability that is not an action. */
+function corpPaidAsset(
+  s: GameState,
+  id: string,
+  serverId: ServerId,
+  rezzed: boolean,
+): void {
+  const card = testCard(s, "pad-campaign", `server:${serverId}:root`, {
+    id,
+    title: "Test card: asset with a paid ability",
+    paidAbilities: [
+      {
+        id: "gain",
+        label: "1 credit: gain 2 credits",
+        clickCost: 0,
+        creditCost: 1,
+        windows: ["corp_action_paw"],
+        effect: fx.gainCredits("corp", 2),
+      },
+    ],
+  });
+  card.rezzed = rezzed;
+  card.faceup = rezzed;
 }
 
 /** Pass until the run stands on the named step. */
@@ -156,7 +182,7 @@ describe("iceless run goes through the Movement Phase (CR 6.9.1f)", () => {
     expect(s.timingKey).toBe("run.initiatePaw");
     s = must(s, { type: "pass_window" });
     expect(s.timingKey).toBe("run.passIcePaw");
-    expect(offers(s, "use_paid_ability", "paid-1")).toBe(true);
+    expect(offers(s, "use_paid_ability", "test-paid-1")).toBe(true);
   });
 
   it("lets the Corp rez in the root at 6.9.4e after the Runner commits", () => {
@@ -260,7 +286,7 @@ describe("approaching the server is not a paid ability window (CR 6.9.4g)", () =
     // Nothing else is legal here: no rez, no other paid ability.
     expect(offers(s, "rez_asset")).toBe(false);
     expect(offers(s, "use_paid_ability", "nisei-1")).toBe(false);
-    expect(offers(s, "use_paid_ability", "paid-1")).toBe(false);
+    expect(offers(s, "use_paid_ability", "test-paid-1")).toBe(false);
     const rez = applyAction(s, { type: "rez_asset", cardId: "pad-1" });
     expect(rez.ok).toBe(false);
     const nisei = applyAction(s, {
@@ -352,17 +378,7 @@ describe("Corp paid abilities while the Runner approaches ice (CR 9.2.7b)", () =
     let s = runnerTurn();
     remote(s, "remote-1");
     ice(s, "ice-wall", "wall-1", "remote-1");
-    inRoot(s, "pad-campaign", "pad-1", "remote-1", true);
-    s.cards["pad-1"].paidAbilities = [
-      {
-        id: "gain",
-        label: "1 credit: gain 2 credits",
-        clickCost: 0,
-        creditCost: 1,
-        windows: ["corp_action_paw"],
-        effect: fx.gainCredits("corp", 2),
-      },
-    ];
+    corpPaidAsset(s, "test-pad-1", "remote-1", true);
     scoredNisei(s);
     s = must(s, { type: "basic_run", serverId: "remote-1" });
     while (s.timingKey !== "run.approachPaw")
@@ -371,10 +387,10 @@ describe("Corp paid abilities while the Runner approaches ice (CR 9.2.7b)", () =
       s = must(s, { type: "pass_window" });
     expect(s.timingKey).toBe("run.approachPaw");
     expect(offers(s, "use_paid_ability", "nisei-1")).toBe(true);
-    expect(offers(s, "use_paid_ability", "pad-1")).toBe(true);
+    expect(offers(s, "use_paid_ability", "test-pad-1")).toBe(true);
     s = must(s, {
       type: "use_paid_ability",
-      cardId: "pad-1",
+      cardId: "test-pad-1",
       abilityId: "gain",
     });
     expect(s.corp.credits).toBe(11);
@@ -385,26 +401,16 @@ describe("Corp paid abilities while the Runner approaches ice (CR 9.2.7b)", () =
     let s = runnerTurn();
     remote(s, "remote-1");
     ice(s, "ice-wall", "wall-1", "remote-1");
-    inRoot(s, "pad-campaign", "pad-1", "remote-1", false);
-    s.cards["pad-1"].paidAbilities = [
-      {
-        id: "gain",
-        label: "1 credit: gain 2 credits",
-        clickCost: 0,
-        creditCost: 1,
-        windows: ["corp_action_paw"],
-        effect: fx.gainCredits("corp", 2),
-      },
-    ];
+    corpPaidAsset(s, "test-pad-1", "remote-1", false);
     s = must(s, { type: "basic_run", serverId: "remote-1" });
     while (s.timingKey !== "run.approachPaw")
       s = must(s, { type: "pass_window" });
     if (queryLegality(s).priority !== "corp")
       s = must(s, { type: "pass_window" });
-    expect(offers(s, "use_paid_ability", "pad-1")).toBe(false);
+    expect(offers(s, "use_paid_ability", "test-pad-1")).toBe(false);
     const used = applyAction(s, {
       type: "use_paid_ability",
-      cardId: "pad-1",
+      cardId: "test-pad-1",
       abilityId: "gain",
     });
     expect(used.ok).toBe(false);

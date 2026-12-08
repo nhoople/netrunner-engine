@@ -1305,7 +1305,6 @@ describe("downfall", () => {
           "hw-1",
           "runner:installed",
         );
-        hw.installCost = 2;
         s.cards["hw-1"] = hw;
         s.runner.installed = ["hw-1"];
         fireRemainderOfTurnOnInstallPrintedCostGte(s, "hw-1");

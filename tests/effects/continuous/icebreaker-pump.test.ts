@@ -408,13 +408,13 @@ const DATA_DIFFERS = new Set<string>();
 const OWN_TEST = new Set(["dagger", "cyber-cypher"]);
 
 /**
- * Pump an installed breaker once in an encounter with a strength-99 ice and
- * report what it cost and what it gave. Strength 99 shows a pump is not an
- * interface ability (CR 3.9.5e): it is used below the ice's strength.
+ * Pump an installed breaker once in an encounter with Wotan (printed
+ * strength 10, above every breaker here even after one pump) and report what
+ * it cost and what it gave. The strength shows a pump is not an interface
+ * ability (CR 3.9.5e): it is used below the ice's strength.
  */
 function pumpOnce(defId: string) {
-  const s = encountering("wall-of-static");
-  s.cards["ice-1"]!.strength = 99;
+  const s = encountering("wotan");
   installRunner(s, defId, "brk-1");
   const before = effectiveBreakerStrength(s, "brk-1");
   const action = use("brk-1", `${defId}-pump`);
@@ -534,8 +534,7 @@ describe("pumps with a printed limit are not wider than printed (CR 1.2.1)", () 
   });
 
   it("Cyber-Cypher starts at strength 4 and pays 1 credit for +1 strength only during runs on its chosen server (CR 1.2.1, 3.9.5b)", () => {
-    let s = encountering("wall-of-static");
-    s.cards["ice-1"]!.strength = 99;
+    let s = encountering("wotan");
     const cc = installRunner(s, "cyber-cypher", "cc-1");
     expect(effectiveBreakerStrength(s, "cc-1")).toBe(4);
 

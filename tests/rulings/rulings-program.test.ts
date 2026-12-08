@@ -648,8 +648,7 @@ describe("Revolver", () => {
     const board = (abilityId: string): GameState => {
       let s = runnerTurn(fresh(), 10);
       s.servers.hq.ice = [];
-      installIce(s, "ichi-1-0", "ichi-1", "hq");
-      s.cards["ichi-1"]!.strength = 0;
+      installIce(s, "rototurret", "rt-1", "hq");
       installRunner(s, "revolver", "rv-1").powerCounters = 6;
       installRunner(s, "tech-trader", "tt-1");
       s = must(s, { type: "basic_run", serverId: "hq" });

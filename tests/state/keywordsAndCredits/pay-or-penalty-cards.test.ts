@@ -82,13 +82,12 @@ const ROWS: Row[] = [
     clicks: 1,
     penalty: tagged,
     prepare: (s) => {
-      const agenda = instantiateCard(
-        "hostile-takeover",
+      // Vanity Project is worth 4: Threat 4 is met.
+      s.cards["ag-threat"] = instantiateCard(
+        "vanity-project",
         "ag-threat",
         "corp:score",
       );
-      agenda.agendaPoints = 4;
-      s.cards["ag-threat"] = agenda;
       setZone(s, "corp:score", ["ag-threat"]);
     },
   },

@@ -34,6 +34,7 @@ import { identityZone } from "../rulings/rulings-helpers.js";
 import { eventsOf } from "../helpers/events.js";
 import { engineIdView } from "../helpers/seatView.js";
 import { newRemote, putCard } from "../helpers/setup.js";
+import { anyOrder } from "../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -279,8 +280,9 @@ describe("CR examples, chapter 8", () => {
     const s = runnerTurn(createInitialState(), 0, 2);
     const mass = instantiateCard("mass-install", "mi-1", "runner:play-area");
     const dheg = instantiateCard("dhegdheer", "dh-1", "runner:grip");
-    const prog = instantiateCard("corroder", "co-1", "runner:grip");
-    prog.installCost = 1;
+    // Datasucker prints an install cost of 1.
+    const prog = instantiateCard("datasucker", "co-1", "runner:grip");
+    expect(prog.installCost).toBe(1);
     s.cards["mi-1"] = mass;
     moveCard(s, "mi-1", "runner:play-area");
     s.cards["dh-1"] = dheg;
@@ -296,7 +298,7 @@ describe("CR examples, chapter 8", () => {
     );
     if (!started.ok) throw new Error(started.error);
     const first = must(s, { type: "choose_option", optionId: "monolith:dh-1" });
-    // With no credits, the rig cannot take Corroder (it costs 1) and
+    // With no credits, the rig cannot take Datasucker (it costs 1) and
     // Dhegdheer can, at 1 less: the one destination is used without a
     // choice (CR 8.5.16b, 8.5.14).
     const hosted = must(first, {
@@ -528,11 +530,11 @@ describe("CR examples, chapter 8", () => {
   it("offers Ad Blitz only the advertisements the Corp can rez (CR 8.5.13d.ex2)", () => {
     const s = createInitialState();
     const blitz = instantiateCard("ad-blitz", "blitz-1", "corp:play-area");
-    const cheap = instantiateCard("pad-campaign", "cheap-1", "corp:hq");
-    cheap.rezCost = 0;
+    // Two advertisements as printed: CPC Generator rezzes for 0, PAD
+    // Campaign for 2, which the Corp's 0 credits cannot pay.
+    const cheap = instantiateCard("cpc-generator", "cheap-1", "corp:hq");
     const steep = instantiateCard("pad-campaign", "steep-1", "corp:hq");
-    steep.rezCost = 3;
-    steep.title = "Steep Ad";
+    expect([cheap.rezCost, steep.rezCost]).toEqual([0, 2]);
     s.cards["blitz-1"] = blitz;
     moveCard(s, "blitz-1", "corp:play-area");
     s.cards["cheap-1"] = cheap;
@@ -730,9 +732,13 @@ describe("CR examples, chapter 8", () => {
     const colony = instantiateCard("artist-colony", "ac-1", "runner:installed");
     s.cards["ac-1"] = colony;
     setZone(s, "runner:installed", ["ac-1"]);
-    const agenda = instantiateCard("hostile-takeover", "ag-1", "runner:score");
+    const agenda = instantiateCard(
+      "accelerated-beta-test",
+      "ag-1",
+      "runner:score",
+    );
     agenda.faceup = true;
-    agenda.agendaPoints = 2;
+    expect(agenda.agendaPoints).toBe(2);
     s.cards["ag-1"] = agenda;
     moveCard(s, "ag-1", "runner:score");
     setZone(s, "runner:score", ["ag-1"]);
@@ -776,10 +782,9 @@ describe("CR examples, chapter 8", () => {
     );
     if (!found.ok) throw new Error(found.error);
     // Imp can be found: Patchwork pays for it (CR 8.7.2b).
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "stack-install:imp-1",
-      "find-nothing",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["stack-install:imp-1", "find-nothing"]),
+    );
     let after = must(s, {
       type: "choose_option",
       optionId: "stack-install:imp-1",

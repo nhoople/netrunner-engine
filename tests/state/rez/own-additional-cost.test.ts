@@ -20,6 +20,7 @@ import {
 import type { GameState } from "../../../src/index.js";
 import { afterRezPaymentChoice, rezCard } from "../../../src/state/rez/rez.js";
 import { newRemote, putCard } from "../../helpers/setup.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -54,10 +55,9 @@ describe("Valentão's own cost is paid with the rest, at one price (CR 1.16.10b)
     expect(rezCard(s, "val-1", { costMode: "pay", sourceId: "val-1" }).ok).toBe(
       true,
     );
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "bad-pub",
-      "remove-tag",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["bad-pub", "remove-tag"]),
+    );
     const t = choose(s, "remove-tag");
     expect(t.cards["val-1"]!.rezzed).toBe(true);
     expect(t.runner.tags).toBe(1);

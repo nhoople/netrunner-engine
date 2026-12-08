@@ -19,6 +19,7 @@ import { serverIdForCard } from "../../src/effects/counters/counterKinds.js";
 import { createRemoteServer } from "../../src/state/install/installCorp.js";
 import { moveCard } from "../../src/state/zones.js";
 import { answerBreachOnly } from "../../src/demo/passIdle.js";
+import { unreachableZone } from "../helpers/setup.js";
 
 /** The default board with no Runner card marked rezzed (CR 8.1.4f). */
 export function fresh(): GameState {
@@ -30,7 +31,14 @@ export function fresh(): GameState {
   return s;
 }
 
+/**
+ * Create a card with `zone` set, without listing it in the zone (callers
+ * that install list it themselves). Refuses a zone the card can never be in,
+ * as `putCard` does (`unreachableZone`, tests/helpers/setup.ts).
+ */
 export function put(s: GameState, defId: string, id: string, zone: ZoneId) {
+  const unreachable = unreachableZone(defId, zone);
+  if (unreachable) throw new Error(`put: ${unreachable}`);
   const card = instantiateCard(defId, id, zone);
   s.cards[id] = card;
   return card;

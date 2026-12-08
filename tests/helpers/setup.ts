@@ -8,8 +8,10 @@
  *
  * - `putCard` creates a card and places it with `moveCard`
  *   (`src/state/zones.ts`), the one writer of a card's zone and its list
- *   (CR 4.1.1c, 4.1.2b). `newRemote` creates an empty remote server for it
- *   with the engine's own `createRemoteServer` (CR 4.6.8b).
+ *   (CR 4.1.1c, 4.1.2b). It refuses a zone the card can never be in
+ *   (`unreachableZone`): the other player's zones, and an install zone its
+ *   type cannot be installed in. `newRemote` creates an empty remote server
+ *   for it with the engine's own `createRemoteServer` (CR 4.6.8b).
  * - `hostCard` hosts a new card with the engine's own `hostCard`
  *   (`src/state/hostingAndTrash/host.ts`, CR 1.13).
  * - `playToRunnerAction` and `startRunAt` play the game forward with legal
@@ -24,6 +26,8 @@
  * tests that still write `s.run` or `zone` by hand; each CR audit area
  * converts its own tests to these helpers.
  */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { instantiateCard } from "../../src/cards/instantiateCard.js";
 import { getCardDef } from "../../src/cards/load.js";
 import { applyAction, legalActions } from "../../src/index.js";
@@ -43,6 +47,8 @@ import {
   eligibleForRandomAccess,
 } from "../../src/state/access/candidateZones.js";
 import { setRng } from "../../src/state/rng.js";
+import { createInitialState } from "../../src/state/setupAndEnd/createGame.js";
+import { checkInvariants } from "../../src/debug/invariants.js";
 import { answerBreachOnly } from "../../src/demo/passIdle.js";
 
 export interface PutCardOptions {
@@ -62,13 +68,90 @@ function freshId(s: GameState, defId: string): string {
   }
 }
 
+const CENTRAL_SERVERS = new Set(["hq", "rd", "archives"]);
+
+/**
+ * Why a faceup card of `defId` can never be in `zone`, or null when it can
+ * (TL-test-quality). A test that puts a card where the game cannot put it
+ * checks a state no game reaches: Sure Gamble installed, a Corp card in the
+ * Runner's rig, Ice Wall in the stack. Refused:
+ * - a card in the other player's zone, by the state invariants' own
+ *   wrong-side check (`checkInvariants`, `WRONG_SIDE`, CR 1.14.1, 1.14.2):
+ *   only a score area holds the other player's cards;
+ * - an event, operation or identity installed, which is never done
+ *   (CR 8.5.1): in the Runner's rig or a server;
+ * - a card other than ice protecting a server, and ice in a root
+ *   (CR 4.6.6d, 4.6.6e, 4.6.9);
+ * - an asset or agenda in the root of a central server (CR 4.6.6e).
+ * A facedown install (Apex) puts any Runner card in the rig; `putCard` puts
+ * cards faceup, so a test of one installs the card the way the engine does.
+ */
+export function unreachableZone(
+  defId: string,
+  zone: ZoneId,
+  type: CardInstance["type"] = getCardDef(defId).type,
+): string | null {
+  const def = { ...getCardDef(defId), type };
+  const what = `${def.title} (${def.type})`;
+  const server = /^server:(.+):(root|ice)$/.exec(zone);
+  const installed = zone === "runner:installed" || server !== null;
+  if (
+    installed &&
+    (def.type === "event" ||
+      def.type === "operation" ||
+      def.type === "identity")
+  ) {
+    return `${what} cannot be in ${zone}: events, operations and identities are never installed (CR 8.5.1)`;
+  }
+  if (server?.[2] === "ice" && def.type !== "ice") {
+    return `${what} cannot be in ${zone}: only ice is installed protecting a server (CR 4.6.6d, 4.6.9)`;
+  }
+  if (server?.[2] === "root" && def.type === "ice") {
+    return `${what} cannot be in ${zone}: ice protects a server, it is not installed in its root (CR 4.6.6e)`;
+  }
+  if (
+    server?.[2] === "root" &&
+    CENTRAL_SERVERS.has(server[1]!) &&
+    (def.type === "asset" || def.type === "agenda")
+  ) {
+    return `${what} cannot be in ${zone}: assets and agendas cannot be installed in the root of a central server (CR 4.6.6e)`;
+  }
+  // The side: ask the invariants' wrong-side check about the card alone in
+  // that kind of zone on a new board (a remote stands in as HQ: the Corp
+  // owns every server).
+  const probeZone: ZoneId = server
+    ? (`server:hq:${server[2]}` as ZoneId)
+    : zone;
+  const key = `${defId}\n${probeZone}`;
+  let wrongSide = wrongSideSeen.get(key);
+  if (wrongSide === undefined) {
+    const probe = createInitialState({ log: false });
+    const id = "__zone-probe__";
+    probe.cards[id] = instantiateCard(defId, id, probeZone);
+    const problem = moveCard(probe, id, probeZone)
+      ? checkInvariants(probe).find(
+          (p) => p.code === "WRONG_SIDE" && p.id === id,
+        )
+      : undefined;
+    wrongSide = problem
+      ? `${def.title} cannot be in ${zone}: it is a ${def.side === "corp" ? "Corp" : "Runner"} card, and only a score area holds the other player's cards (CR ${problem.rules.join(", ")})`
+      : null;
+    wrongSideSeen.set(key, wrongSide);
+  }
+  return wrongSide;
+}
+
+/** `unreachableZone`'s side verdicts, by card and zone: the card data does not change during a run. */
+const wrongSideSeen = new Map<string, string | null>();
+
 /**
  * Create a card from its definition and put it in `zone` with `moveCard`,
  * so its `zone` and the zone's list agree (CR 4.1.1c, 4.1.2b). The card has
  * the face and rez state `instantiateCard` gives it: a Corp card facedown and
  * unrezzed, a Runner card faceup. A hosted zone is refused: use `hostCard`.
- * Throws when the zone does not exist (a remote server the engine has not
- * created: make one with `newRemote`) or the id is taken.
+ * Throws when the card can never be in the zone (`unreachableZone`), the
+ * zone does not exist (a remote server the engine has not created: make one
+ * with `newRemote`) or the id is taken.
  */
 export function putCard(
   s: GameState,
@@ -76,19 +159,145 @@ export function putCard(
   zone: ZoneId,
   options: PutCardOptions = {},
 ): CardInstance {
-  if (zone.startsWith("hosted:")) {
+  return placeNewCard(s, defId, zone, options, "putCard");
+}
+
+/** The printed characteristics a made-up card may have instead of its base card's. */
+type TestCardStats = Partial<
+  Pick<
+    CardInstance,
+    | "type"
+    | "subtypes"
+    | "subroutines"
+    | "paidAbilities"
+    | "agendaPoints"
+    | "advancementRequirement"
+    | "rezCost"
+    | "installCost"
+    | "playCost"
+    | "trashCost"
+    | "memoryCost"
+    | "strength"
+  >
+>;
+
+export interface TestCardOptions extends TestCardStats {
+  /** The card's id: it starts with `test-`. */
+  id: string;
+  /**
+   * The card's title, which the log and both seats' views show: it starts
+   * with `Test card: ` and says what the card is for.
+   */
+  title: string;
+  /** As for `putCard`. */
+  index?: number;
+}
+
+/**
+ * A made-up card, for a test of a rule that no real card shows on its own
+ * (TL-test-quality). It is built from `base`'s definition, so it keeps the
+ * abilities it does not replace, with the characteristics given instead of
+ * the printed ones, and put in `zone` as `putCard` puts a card (refusing a
+ * zone a card of its type and side can never be in).
+ *
+ * A test about a real card uses that card as printed. Rewriting a real
+ * card's characteristics (Sure Gamble made hardware, Tyr's Hand without its
+ * paid ability) checks a card that does not exist, under the real card's
+ * name; `tests/repo/hand-built-state.test.ts` fails such a write. A made-up
+ * card is named as one: its id starts with `test-` and its title with
+ * `Test card: `. Throws when either does not.
+ *
+ * Tests use real cards by default (Nathaniel, 2026-12-08): a made-up card
+ * is allowed only when no printed card exercises the rule, and its id must
+ * be on the allow list, tests/baselines/test-cards.json, with a reason and
+ * the area whose rules it tests. Throws when it is not, except in this
+ * helper's own tests (tests/helpers/setup.test.ts).
+ */
+export function testCard(
+  s: GameState,
+  base: string,
+  zone: ZoneId,
+  options: TestCardOptions,
+): CardInstance {
+  const { id, title, index, ...stats } = options;
+  if (!id.startsWith("test-")) {
     throw new Error(
-      `putCard: ${zone} is a hosted zone; host the card with hostCard (CR 1.13)`,
+      `testCard: a made-up card's id starts with "test-", not ${id}`,
     );
   }
+  if (!title.startsWith("Test card: ")) {
+    throw new Error(
+      `testCard: a made-up card's title starts with "Test card: ", not "${title}"`,
+    );
+  }
+  if (!allowedTestCardIds().has(id) && !calledFromHelpers()) {
+    throw new Error(
+      `testCard: made-up card ${id} is not on the allow list (tests/baselines/test-cards.json). Use a real card that prints what the test needs; a made-up card is allowed only when none does (Nathaniel, 2026-12-08)`,
+    );
+  }
+  return placeNewCard(s, base, zone, { id, index }, "testCard", {
+    ...stats,
+    title,
+  });
+}
+
+let allowedIds: Set<string> | undefined;
+
+/** The ids on tests/baselines/test-cards.json. */
+function allowedTestCardIds(): Set<string> {
+  allowedIds ??= new Set(
+    (
+      JSON.parse(
+        readFileSync(
+          fileURLToPath(
+            new URL("../baselines/test-cards.json", import.meta.url),
+          ),
+          "utf8",
+        ),
+      ) as { cards: { id: string }[] }
+    ).cards.map((c) => c.id),
+  );
+  return allowedIds;
+}
+
+/**
+ * Whether `testCard`'s caller is the helper's own tests
+ * (tests/helpers/setup.test.ts). Only they are exempt: another helper that
+ * makes a card for a test passes the test's id through, and that id must be
+ * on the list.
+ */
+function calledFromHelpers(): boolean {
+  const frames = (new Error().stack ?? "").split("\n").slice(1);
+  const caller = frames.find(
+    (f) => !f.includes("/tests/helpers/setup.ts") && f.includes("/tests/"),
+  );
+  return caller?.includes("/tests/helpers/setup.test.ts") ?? false;
+}
+
+function placeNewCard(
+  s: GameState,
+  defId: string,
+  zone: ZoneId,
+  options: PutCardOptions,
+  caller: string,
+  madeUp?: TestCardStats & { title: string },
+): CardInstance {
+  if (zone.startsWith("hosted:")) {
+    throw new Error(
+      `${caller}: ${zone} is a hosted zone; host the card with hostCard (CR 1.13)`,
+    );
+  }
+  const unreachable = unreachableZone(defId, zone, madeUp?.type);
+  if (unreachable) throw new Error(`${caller}: ${unreachable}`);
   const id = options.id ?? freshId(s, defId);
-  if (s.cards[id]) throw new Error(`putCard: card id ${id} is taken`);
+  if (s.cards[id]) throw new Error(`${caller}: card id ${id} is taken`);
   const card = instantiateCard(defId, id, zone);
+  if (madeUp) Object.assign(card, madeUp);
   s.cards[id] = card;
   if (!moveCard(s, id, zone, { index: options.index })) {
     delete s.cards[id];
     throw new Error(
-      `putCard: zone ${zone} does not exist; a remote server exists only once the engine creates it (newRemote, or install a card there)`,
+      `${caller}: zone ${zone} does not exist; a remote server exists only once the engine creates it (newRemote, or install a card there)`,
     );
   }
   return card;

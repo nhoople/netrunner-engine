@@ -1030,7 +1030,8 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     setIdentity(s, "corp", "ob-superheavy-logistics-extract-export-excel");
     put(s, "hostile-takeover", "ag-1", "corp:score");
     s.corp.scoreArea.push("ag-1");
-    installRoot(s, "funhouse", "fh-1");
+    // Funhouse is ice: it protects R&D.
+    installIce(s, "funhouse", "fh-1", "rd");
     stackRd(s, [["archer", "ar-1"]]);
     s = corpTrashes(s, "fh-1");
     s = pick(s, "ar-1");

@@ -532,6 +532,7 @@
     "8.2.2a": "If a movement is replaced or prevented entirely or otherwise cannot be carried out, that movement does not take place and conditions related to that type of movement are not met.",
     "8.2.5": "To forfeit an agenda is to move it from a player's score area to the removed-from-game zone. When a player forfeits an agenda, its agenda points no longer contribute to that player's score, and any objects hosted on it are trashed.",
     "8.2.10": "To steal an agenda is to move it from its current zone to the Runner's score area. The full rules for stealing are detailed in section 1.17.",
+    "8.2.12": "To trash a card is to move it from its current zone to its owner's discard pile. The full rules for trashing are detailed in section 1.19.",
     "8.3": "Arranging and Rearranging Cards",
     "8.3.1": "To arrange or rearrange an ordered set of 2 or more cards is to reposition them among their current locations. The words \"arrange\" and \"rearrange\" are synonymous.",
     "8.3.1a": "If a player is instructed to arrange 1 or fewer cards, instead that player does nothing.",

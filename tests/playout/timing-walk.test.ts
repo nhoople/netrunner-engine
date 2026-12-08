@@ -26,6 +26,7 @@ import { enterStep } from "../../src/timing/machine.js";
 import type { StepRecord } from "../../src/debug/stepHook.js";
 import { ROOT } from "../cr-citations/cr-citations.js";
 import { FORMATS } from "./harness.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 import {
   drive,
   fresh,
@@ -138,12 +139,6 @@ function parked(key: string, arrange: (state: GameState) => void): GameState {
   return state;
 }
 
-function installRoot(state: GameState, id: string): void {
-  state.corp.deck = state.corp.deck.filter((other) => other !== id);
-  state.servers.hq.root.push(id);
-  state.cards[id]!.zone = "server:hq:root";
-}
-
 describe("what the timing walk catches", () => {
   it("maps each chart line to the rule in chapters 5 to 7 it restates", () => {
     expect(bodyRule("11.2_2_b_ii")).toBe("5.6.2b");
@@ -246,43 +241,51 @@ describe("what the timing walk catches", () => {
 
   it("fails an asset the Corp can pay for but is not offered to rez at (R) (CR 9.2.7c)", () => {
     const state = parked("corp.actionPaw", (s) => {
-      installRoot(s, "corp-asset-1");
-      const card = s.cards["corp-asset-1"]!;
-      card.type = "asset";
-      card.rezzed = false;
-      card.rezCost = 1;
+      // Launch Campaign: an asset that prints a rez cost of 1.
+      const card = putCard(
+        s,
+        "launch-campaign",
+        `server:${newRemote(s)}:root`,
+        {
+          id: "asset-1",
+        },
+      );
+      expect(card.rezCost).toBe(1);
       s.corp.credits = 5;
     });
     const walker = new Walker(model);
     walker.observe(state, []);
     expect([...walker.failures.keys()]).toEqual([
-      `11.2_2_a rez of ${state.cards["corp-asset-1"]!.defId} not offered`,
+      `11.2_2_a rez of ${state.cards["asset-1"]!.defId} not offered`,
     ]);
     const fine = new Walker(model);
-    fine.observe(state, [
-      { action: { type: "rez_asset", cardId: "corp-asset-1" } },
-    ]);
+    fine.observe(state, [{ action: { type: "rez_asset", cardId: "asset-1" } }]);
     expect([...fine.failures.keys()]).toEqual([]);
   });
 
   it("fails an agenda with enough advancement counters that is not offered to score at (S), and a score offered without (S) (CR 9.2.7d)", () => {
     const arrange = (s: GameState) => {
-      installRoot(s, "corp-fill-1");
-      const card = s.cards["corp-fill-1"]!;
-      card.type = "agenda";
-      card.advancementRequirement = 3;
+      // Accelerated Beta Test: an agenda that prints an advancement
+      // requirement of 3.
+      const card = putCard(
+        s,
+        "accelerated-beta-test",
+        `server:${newRemote(s)}:root`,
+        { id: "agenda-1" },
+      );
+      expect(card.advancementRequirement).toBe(3);
       card.advancementCounters = 3;
     };
     const atS = parked("corp.actionPaw", arrange);
     const walker = new Walker(model);
     walker.observe(atS, []);
     expect([...walker.failures.keys()]).toEqual([
-      `11.2_2_a score of ${atS.cards["corp-fill-1"]!.defId} not offered`,
+      `11.2_2_a score of ${atS.cards["agenda-1"]!.defId} not offered`,
     ]);
     const notS = parked("corp.discardPaw", arrange);
     const other = new Walker(model);
     other.observe(notS, [
-      { action: { type: "score_agenda", cardId: "corp-fill-1" } },
+      { action: { type: "score_agenda", cardId: "agenda-1" } },
     ]);
     expect([...other.failures.keys()]).toEqual(["11.2_3_b score offered"]);
   });

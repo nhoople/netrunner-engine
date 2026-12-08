@@ -23,22 +23,21 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.7");
 });
 
-function scoreAgenda(
-  state: GameState,
-  id: string,
-  side: "corp" | "runner",
-  points: number,
-): void {
-  const card = putCard(state, "hostile-takeover", `${side}:score`, { id });
-  card.agendaPoints = points;
-  card.faceup = true;
+/** Vanity Project (4 points) and Priority Requisition (3): 7 in `side`'s score area. */
+function scoreSeven(state: GameState, side: "corp" | "runner"): void {
+  for (const defId of ["vanity-project", "priority-requisition"]) {
+    const card = putCard(state, defId, `${side}:score`, {
+      id: `${side}-${defId}`,
+    });
+    card.faceup = true;
+  }
 }
 
 describe("agenda-point draw (CR 10.3.1c)", () => {
   it("ends in a draw when both score areas are already at 7", () => {
     const s = createInitialState();
-    scoreAgenda(s, "c-ag", "corp", 7);
-    scoreAgenda(s, "r-ag", "runner", 7);
+    scoreSeven(s, "corp");
+    scoreSeven(s, "runner");
     eventsOf(s);
     occurCheckpoint(
       s,

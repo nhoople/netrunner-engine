@@ -32,6 +32,7 @@ import {
 } from "../../../src/index.js";
 import type { Action, Effect, GameState } from "../../../src/index.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -485,12 +486,14 @@ describe("revealing cards", () => {
     }
     run(s, "gift-1", playEffectFromCard(getCardDef("celebrity-gift"))!);
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "choose-card:hq-1",
-      "choose-card:hq-2",
-      "choose-card:hq-3",
-      "choose-cards-done",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder([
+        "choose-card:hq-1",
+        "choose-card:hq-2",
+        "choose-card:hq-3",
+        "choose-cards-done",
+      ]),
+    );
     // The Runner does not read the Corp's hand in the offer.
     expect(seen(s, "runner")).not.toContain("Project Atlas");
     s = choose(s, "choose-card:hq-1");

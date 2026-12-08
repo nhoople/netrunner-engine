@@ -1,0 +1,149 @@
+{
+  "_comment": "Made-up test cards (testCard in tests/helpers/setup.ts) allowed because no printed card exercises the rule (Nathaniel, 2026-12-08). Each names the open area whose rules it tests, so that area can swap in a real card where one exists. The list may only shrink: testCard refuses an id not on it, and tests/repo/test-cards.test.ts fails an entry no test names any more. A new entry needs Nathaniel's go.",
+  "cards": [
+    {
+      "id": "test-crypsis-cleared",
+      "file": "tests/effects/ability-record.test.ts",
+      "area": "area 10",
+      "reason": "How the engine rebuilds a card's paid abilities when they are cleared; no printed card has none after printing them"
+    },
+    {
+      "id": "test-crypsis-extra",
+      "file": "tests/effects/ability-record.test.ts",
+      "area": "area 10",
+      "reason": "Sync keeps a paid ability added at runtime beside the printed ones; no printed card prints the extra"
+    },
+    {
+      "id": "test-wall-unset",
+      "file": "tests/effects/ability-record.test.ts",
+      "area": "area 10",
+      "reason": "How the engine rebuilds subroutines when the list is unset; every printed ice has its list"
+    },
+    {
+      "id": "test-wall-extra-first",
+      "file": "tests/effects/ability-record.test.ts",
+      "area": "area 10",
+      "reason": "An added subroutine before the printed ones keeps its place; no printed ice lists it"
+    },
+    {
+      "id": "test-wall-empty",
+      "file": "tests/effects/ability-record.test.ts",
+      "area": "area 10",
+      "reason": "An emptied subroutine list stays empty (the Hive case) without Hive's other abilities"
+    },
+    {
+      "id": "test-wall-only-extra",
+      "file": "tests/effects/ability-record.test.ts",
+      "area": "area 10",
+      "reason": "A trimmed list with only an added subroutine stays as it is; no printed ice is like it"
+    },
+    {
+      "id": "test-wall-stub",
+      "file": "tests/effects/ability-record.test.ts",
+      "area": "area 10",
+      "reason": "A printed subroutine record beats a stub with the same id; no printed card carries a stub"
+    },
+    {
+      "id": "test-ice-below-zero",
+      "file": "tests/effects/continuous/sifr-strength-set.test.ts",
+      "area": "area 11",
+      "reason": "Şifr does not raise an ice whose strength is below 0; no ice prints a strength below 0"
+    },
+    {
+      "id": "test-chast-1",
+      "file": "tests/packs/midnight-sun.test.ts",
+      "area": "area 11",
+      "reason": "How the engine skips a breach for a run event that sabotages 2; no printed skip-breach event sabotages 2 (Chastushka sabotages 4)"
+    },
+    {
+      "id": "test-prog-1",
+      "file": "tests/packs/parhelion.test.ts",
+      "area": "area 15",
+      "reason": "Spark of Inspiration's 10-credit reduction against a program costing 12; no printed program costs 12"
+    },
+    {
+      "id": "test-ag-1",
+      "file": "tests/state/access/access-a-card.test.ts",
+      "area": "area 10",
+      "reason": "The basic trash action on an accessed agenda with a trash cost; no agenda prints a trash cost"
+    },
+    {
+      "id": "test-cais-1",
+      "file": "tests/state/cardFlags/card-declarations.test.ts",
+      "area": "area 10",
+      "reason": "A Caïssa program with a click ability that gains a credit; no printed Caïssa has one"
+    },
+    {
+      "id": "test-shell",
+      "file": "tests/state/cardFlags/static-flags.test.ts",
+      "area": "area 10",
+      "reason": "The engine reads a card's declaration, not its id: a copy of Verbal Plasticity with its declaration cleared"
+    },
+    {
+      "id": "test-abx",
+      "file": "tests/state/damageAndPrevention/damage-interrupt.test.ts",
+      "area": "area 10",
+      "reason": "A core-damage prevention ability spent with a power counter, by ability id; no printed card prevents core damage this way"
+    },
+    {
+      "id": "test-sv-1",
+      "file": "tests/state/keywordsAndCredits/lose-click-cost.test.ts",
+      "area": "area 15",
+      "reason": "Paid abilities with each kind of lose-a-click cost; no printed card has them all"
+    },
+    {
+      "id": "test-paid-1",
+      "file": "tests/state/run/run-movement-phase.test.ts",
+      "area": "area 11",
+      "reason": "A Runner paid ability that is not an action, usable in the movement phase; one ability id the test names"
+    },
+    {
+      "id": "test-pad-1",
+      "file": "tests/state/run/run-movement-phase.test.ts",
+      "area": "area 11",
+      "reason": "A Corp asset with a 1-credit paid ability that gains 2, used in a run's paid ability windows"
+    },
+    {
+      "id": "test-ice-1",
+      "file": "tests/state/turnAndActions/icebreaker-strength.test.ts",
+      "area": "area 11",
+      "reason": "Ice of strength 99 so that no breaker in the catalog loop can match it"
+    },
+    {
+      "id": "test-click-identity",
+      "file": "tests/timing/action-phase-windows.test.ts",
+      "area": "area 11",
+      "reason": "A Corp identity with both a click ability and a non-click one; no printed identity has both"
+    },
+    {
+      "id": "test-foreign-asset",
+      "file": "tests/timing/timing-chart.test.ts",
+      "area": "area 11",
+      "reason": "An asset whose paid ability is usable only in the Corp's action paw window (a foreign window for the chart test)"
+    },
+    {
+      "id": "test-runner-ability",
+      "file": "tests/timing/timing-chart.test.ts",
+      "area": "area 11",
+      "reason": "A Runner program whose paid ability is usable only in the Runner's action paw window"
+    },
+    {
+      "id": "test-asset-1",
+      "file": "tests/timing/timing-chart.test.ts",
+      "area": "area 11",
+      "reason": "An asset with no trash cost and no abilities, so each access completes with nothing to choose; every printed asset has a trash cost"
+    },
+    {
+      "id": "test-asset-2",
+      "file": "tests/timing/timing-chart.test.ts",
+      "area": "area 11",
+      "reason": "The second such asset in the same root"
+    },
+    {
+      "id": "test-approach-upgrade",
+      "file": "tests/timing/timing-chart.test.ts",
+      "area": "area 11",
+      "reason": "An upgrade whose paid ability is usable only when the Runner approaches the server"
+    }
+  ]
+}

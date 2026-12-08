@@ -23,10 +23,10 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | area 14 | 91 | 51 | 40 |
 | area 15 | 51 | 18 | 33 |
 | area 16 | 55 | 24 | 31 |
-| fidelity | 248 | 124 | 124 |
+| fidelity | 248 | 122 | 126 |
 | standardization | 47 | 27 | 20 |
 | reference | 280 | 46 | 234 |
-| **Total** | 1512 | 637 | 875 |
+| **Total** | 1512 | 635 | 877 |
 
 ## area 1
 
@@ -39,7 +39,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 1.13.2b | 1.13 | — |
 | 1.13.2c | 1.13 | — |
 | 1.13.3 | 1.13 | tests/cr-examples/cr-examples-ch1.test.ts › does not lose hosted credits when the credit pool is emptied (CR 1.13.3.ex1)<br>tests/cr-examples/cr-examples-ch1.test.ts › fills the bad publicity fund from the Corp's bad publicity, not hosted counters (CR 1.13.3.ex2)<br>tests/cr-examples/cr-examples-ch1.test.ts › removes Corp bad publicity and leaves hosted bad publicity counters (CR 1.13.3.ex3) |
-| 1.13.4 | 1.13 | tests/debug/invariants.test.ts › hostId with no entry in the host's list (CR 1.13.4): HOST_LINK_MISSING<br>tests/debug/invariants.test.ts › an entry in the host's list whose hostId differs (CR 1.13.4): HOSTED_BACKLINK_MISSING |
+| 1.13.4 | 1.13 | tests/debug/invariants.test.ts › hostId with no entry in the host's list (CR 1.13.4): HOST_LINK_MISSING<br>tests/debug/invariants.test.ts › an entry in the host's list whose hostId differs (CR 1.13.4): HOSTED_BACKLINK_MISSING<br>tests/repo/hand-built-state.test.ts › a new hand-built run object, run field, zone, zone list write, remote server, card, host or printed characteristic fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b, 1.13.4) |
 | 1.13.5 | 1.13 | tests/jnet-scenarios/jnet-interactions-rules.test.ts › Djinn can be hosted on Leprechaun, and Cyberdex Trial purges Imp hosted two levels down (CR 1.13.5, 10.1.2)<br>tests/state/install/runner-install-procedure.test.ts › Djinn can be installed on Leprechaun, which can host any 2 programs (CR 1.13.5, 1.2.1) |
 | 1.13.6 | 1.13 | — |
 | 1.13.6a | 1.13 | tests/cr-examples/cr-examples-ch1.test.ts › can install a connection hosted on Off-Campus Apartment (CR 1.13.6a.ex1)<br>tests/state/install/runner-install-6d.test.ts › an install onto a host the ability names keeps the host's limit: Dhegdheer hosts one program (CR 1.13.6a, 8.5.14)<br>tests/state/install/runner-install-procedure.test.ts › a program can be installed on Scheherazade, and is offered (CR 1.13.6a) |
@@ -241,7 +241,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 4.6.7d | 4.6 | — |
 | 4.6.8 | 4.6 | — |
 | 4.6.8a | 4.6 | tests/legality/basic-action-legality.test.ts › installs an asset or agenda into an existing remote, trashing the one there (CR 4.6.8a, 8.5.6a) |
-| 4.6.8b | 4.6 | tests/legality/basic-action-legality.test.ts › installing an upgrade in a new remote creates that server (CR 4.6.8b)<br>tests/repo/hand-built-state.test.ts › a new hand-built run object, run field, zone, zone list write or remote server fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b) |
+| 4.6.8b | 4.6 | tests/legality/basic-action-legality.test.ts › installing an upgrade in a new remote creates that server (CR 4.6.8b)<br>tests/repo/hand-built-state.test.ts › a new hand-built run object, run field, zone, zone list write, remote server, card, host or printed characteristic fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b, 1.13.4) |
 | 4.6.8c | 4.6 | — |
 | 4.6.8d | 4.6 | — |
 | 4.6.8f | 4.6 | tests/cr-examples/cr-examples-ch4.test.ts › refuses a second remote while Earth Station's limit is already met (CR 4.6.8f.ex1)<br>tests/legality/instruction-checkpoints.test.ts › lets the Corp choose which remote servers to keep (CR 4.6.8f) |
@@ -1239,12 +1239,12 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 9.9.6c | 9.9 | tests/cr-examples/cr-examples-ch9.test.ts › lets Patchwork modify a play cost (CR 9.9.6c.ex1) |
 | 9.9.6d | 9.9 | — |
 | 9.9.7 | 9.9 | — |
-| 9.9.7a | 9.9 | tests/cr-examples/cr-examples-ch9.test.ts › keeps meat damage imminent below zero so The Cleaners can raise it (CR 9.9.7a.ex1) |
+| 9.9.7a | 9.9 | — |
 | 9.9.7b | 9.9 | tests/cr-examples/cr-examples-ch9.test.ts › removes Net-Ready Eyes' install damage before The Cleaners can add to it (CR 9.9.7b.ex1) |
 | 9.9.7c | 9.9 | tests/legality/instruction-checkpoints.test.ts › sets net damage to 1 only when Bio-Modeled Network is relevant (CR 9.9.7c) |
 | 9.9.7d | 9.9 | tests/cr-examples/cr-examples-ch9.test.ts › skips Breached Dome's damage when prevention takes the amount below zero (CR 9.9.7d.ex1) |
 | 9.9.7e | 9.9 | tests/cr-examples/cr-examples-ch9.test.ts › keeps Flare's meat damage unpreventable after The Cleaners adds 1 (CR 9.9.7e.ex1) |
-| 9.9.7f | 9.9 | tests/cr-examples/cr-examples-ch9.test.ts › does not make Guru Davinder pay when the damage is already 0 (CR 9.9.7f.ex1) |
+| 9.9.7f | 9.9 | — |
 | 9.9.8 | 9.9 | tests/printed/sweep-fixes-s3cd.test.ts › instead of breaching HQ the Runner rearranges ice, with no option to breach, and can trade the ice of two single-ice servers, keeping each server's number of ice (CR 9.9.8, 8.3.1)<br>tests/state/visibility/fx-view.test.ts › adding the card skips the breach and puts it facedown on top of R&D (CR 9.9.8) |
 | 9.9.8a | 9.9 | — |
 | 9.9.8b | 9.9 | tests/jnet-scenarios/jnet-interactions-runs.test.ts › Security Testing's gain replaces the breach on the chosen server with no choice offered (CR 9.9.8b) |
@@ -1285,7 +1285,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 10.3.1h | 10.3 | tests/legality/instruction-checkpoints.test.ts › checks remote servers inside the checkpoint after the Corp gains a credit, and none cease to exist (CR 10.3.1h)<br>tests/legality/instruction-checkpoints.test.ts › removes an empty remote at the checkpoint (CR 10.3.1h) |
 | 10.3.1i | 10.3 | tests/legality/instruction-checkpoints.test.ts › checks vacant positions inside the checkpoint after the Corp gains a credit, and none cease to exist (CR 10.3.1i)<br>tests/state/move-card.test.ts › a ceased ice position, one no ice occupies, drops out of the server's ice list (CR 10.3.1i)<br>tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts › an emptied position on another server ceases to exist even at the Runner's index (CR 10.3.1i)<br>tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts › an emptied position the Runner is not in ceases to exist at the checkpoint, and the Runner keeps theirs (CR 6.2.4, 10.3.1i) |
 | 10.3.1j | 10.3 | tests/cr-examples/cr-examples-ch10.test.ts › lets the Runner add Drafter's installed card as a breach candidate (CR 10.3.1j.ex1)<br>tests/legality/instruction-checkpoints.test.ts › lets the Runner add a card Drafter installed in the breached root (CR 10.3.1j)<br>tests/legality/instruction-checkpoints.test.ts › leaves Drafter's install out of the breach when the Runner declines (CR 10.3.1j)<br>tests/legality/instruction-checkpoints.test.ts › checks cards entering a root during a breach inside the checkpoint after the Corp gains a credit, and the Runner declares no new candidate (CR 10.3.1j)<br>tests/state/access/breach-procedure.test.ts › a card installed in the root of the breached remote during the breach can be accessed (CR 7.4.6a, 10.3.1j; control)<br>tests/state/access/breach-procedure.test.ts › entering the root during the breach, onto a root card, makes the Runner declare it (CR 7.4.6a, 10.3.1j)<br>tests/state/access/candidates-leaving-server.test.ts › a candidate that moves from HQ into HQ's root mid-breach is a new object, accessed only if the Runner declares it a candidate (${decision}; CR 1.12.1, 7.4.6a, 10.3.1j)<br>tests/state/triggers/pending-abilities.test.ts › evaluates remote-install and breached-root predicates (CR 8.8.4b / 10.3.1j)<br>tests/state/triggers/pending-abilities.test.ts › offers root-access from zone diff when a card enters the breached root (CR 10.3.1j) |
-| 10.3.1k | 10.3 | tests/legality/instruction-checkpoints.test.ts › checks discard piles inside the checkpoint after the Corp gains a credit, and nothing returns to its printed characteristics (CR 10.3.1k)<br>tests/legality/instruction-checkpoints.test.ts › records a hosted condition counter and restores it in Archives (CR 10.1.4 / 10.3.1k)<br>tests/legality/instruction-checkpoints.test.ts › records a card scored as an agenda and restores it in Archives (CR 10.3.1k)<br>tests/legality/instruction-checkpoints.test.ts › restores a converted card in Archives to its printed characteristics (CR 10.3.1k) |
+| 10.3.1k | 10.3 | tests/legality/instruction-checkpoints.test.ts › checks discard piles inside the checkpoint after the Corp gains a credit, and nothing returns to its printed characteristics (CR 10.3.1k)<br>tests/legality/instruction-checkpoints.test.ts › records a hosted condition counter and restores it in Archives (CR 10.1.4 / 10.3.1k)<br>tests/legality/instruction-checkpoints.test.ts › records a card scored as an agenda and restores it in Archives (CR 10.3.1k) |
 | 10.3.1l | 10.3 | tests/legality/instruction-checkpoints.test.ts › checks counters in the discard piles inside the checkpoint after the Corp gains a credit, and none return to the bank (CR 10.3.1l)<br>tests/legality/instruction-checkpoints.test.ts › returns counters on a discarded card to the bank (CR 10.3.1l) |
 | 10.3.2 | 10.3 | tests/legality/instruction-checkpoints.test.ts › reveals a Find the Truth draw after the checkpoint and before the card enters hand (CR 10.3.2)<br>tests/legality/instruction-checkpoints.test.ts › offers Political Dealings in that window, before the agenda enters HQ (CR 10.3.2)<br>tests/legality/instruction-checkpoints.test.ts › leaves the reaction window closed after the checkpoint for the Corp's credit, because nothing was marked pending (CR 10.3.2)<br>tests/state/triggers/pending-abilities.test.ts › keeps leftover pending off a checkpoint that marks nothing (CR 10.3.2)<br>tests/state/triggers/pending-abilities.test.ts › opens a reaction window only for newly marked pending (CR 9.2.8a / 10.3.2)<br>tests/timing/timing-fixes-rf1b.test.ts › every Hostile Infrastructure instance resolves before Apocalypse turns the Runner's cards facedown, so Feedback Filter stays usable for each damage (CR 9.11.3, 10.3.2) |
 | 10.3.3 | 10.3 | tests/legality/instruction-checkpoints.test.ts › checkpoints before each player receives priority (CR 10.3.3, 9.2.4e) |
@@ -1497,7 +1497,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 4.1.1 | 4.1 | — |
 | 4.1.1a | 4.1 | — |
 | 4.1.1b | 4.1 | tests/debug/invariants.test.ts › a card hosted on the other side's card, set aside or removed from the game is legal (CR 1.13.12, 4.1.1b) |
-| 4.1.1c | 4.1 | tests/repo/hand-built-state.test.ts › a new hand-built run object, run field, zone, zone list write or remote server fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b)<br>tests/state/move-card.test.ts › a card listed in two zones by a stray write ends up in exactly the one it moves to (CR 4.1.1c)<br>tests/state/move-card.test.ts › a card leaving the outside-game pile is not left listed there; a card removed from the game does not leave (CR 4.1.1c, 4.9.5)<br>tests/state/procedure-write-guard.test.ts › a card's zone or zone list written outside zones.ts fails the guard, even in a helper module (CR 4.1.1c, 4.1.2b) |
+| 4.1.1c | 4.1 | tests/repo/hand-built-state.test.ts › a new hand-built run object, run field, zone, zone list write, remote server, card, host or printed characteristic fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b, 1.13.4)<br>tests/state/move-card.test.ts › a card listed in two zones by a stray write ends up in exactly the one it moves to (CR 4.1.1c)<br>tests/state/move-card.test.ts › a card leaving the outside-game pile is not left listed there; a card removed from the game does not leave (CR 4.1.1c, 4.9.5)<br>tests/state/procedure-write-guard.test.ts › a card's zone or zone list written outside zones.ts fails the guard, even in a helper module (CR 4.1.1c, 4.1.2b) |
 | 4.1.2 | 4.1 | — |
 | 4.1.2a | 4.1 | tests/cr-examples/cr-examples-ch4.test.ts › reveals facedown Fast Break before Clone Suffrage Movement adds it to HQ (CR 4.1.2a.ex1) |
 | 4.1.2b | 4.1 | tests/rulings/rulings-event.test.ts › Networking: added back to the grip it is never trashed, so Aniccam draws nothing (ruling 1; CR 8.6.7g, 4.1.2b)<br>tests/state/procedure-write-guard.test.ts › a card's zone or zone list written outside zones.ts fails the guard, even in a helper module (CR 4.1.1c, 4.1.2b) |

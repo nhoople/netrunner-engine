@@ -628,7 +628,7 @@
       "cr-examples-ch9.test.ts › lets Patchwork modify a play cost (CR 9.9.6c.ex1)"
     ],
     "9.9.7a.ex1": [
-      "cr-examples-ch9.test.ts › keeps meat damage imminent below zero so The Cleaners can raise it (CR 9.9.7a.ex1)"
+      "cr-examples-ch9.test.ts › keeps meat damage imminent below zero so The Cleaners can raise it (CR 9.9.7a.ex1) (filed, area 10)"
     ],
     "9.9.7b.ex1": [
       "cr-examples-ch9.test.ts › removes Net-Ready Eyes' install damage before The Cleaners can add to it (CR 9.9.7b.ex1)"
@@ -640,7 +640,7 @@
       "cr-examples-ch9.test.ts › keeps Flare's meat damage unpreventable after The Cleaners adds 1 (CR 9.9.7e.ex1)"
     ],
     "9.9.7f.ex1": [
-      "cr-examples-ch9.test.ts › does not make Guru Davinder pay when the damage is already 0 (CR 9.9.7f.ex1)"
+      "cr-examples-ch9.test.ts › does not make Guru Davinder pay when the damage is already 0 (CR 9.9.7f.ex1) (filed, area 10)"
     ],
     "9.9.9a.ex1": [
       "cr-examples-ch9.test.ts › ends Gebrselassie's replaced duration at the next checkpoint once it leaves the host (CR 9.9.9a.ex1)"
