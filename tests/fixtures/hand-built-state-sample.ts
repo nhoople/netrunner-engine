@@ -60,4 +60,20 @@ export function sampleSetup(state: GameState, saved: RunState): void {
     root: [],
   };
   (state.servers as Record<string, unknown>).hq = { id: "hq" };
+  // A card written into state.cards by hand, by index and by name.
+  state.cards["sample"] = state.cards["other"]!;
+  (state.cards as Record<string, unknown>).named = {};
+  // A host written by hand, directly and through Object.assign.
+  state.cards["sample"]!.hostId = "other";
+  Object.assign(state.cards["sample"]!, { hostId: "other" });
+  // A real card's printed characteristics written: its type, a cost, its
+  // subroutines, a paid ability deleted, its strength through Object.assign.
+  state.cards["sample"]!.type = "hardware";
+  state.cards["sample"]!.rezCost = 0;
+  state.cards["sample"]!.subroutines = [];
+  delete state.cards["sample"]!.paidAbilities;
+  Object.assign(state.cards["sample"]!, { strength: 9 });
+  // Not counted: reading them.
+  void (state.cards["sample"]!.type === "ice");
+  void state.cards["sample"]!.hostId;
 }

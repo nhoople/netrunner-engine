@@ -17,9 +17,12 @@ import {
   hostCard,
   installCorpOnHost,
   playToRunnerAction,
+  newRemote,
   putCard,
   startRunAt,
   accessFromHq,
+  testCard,
+  unreachableZone,
   type ReachableRunPhase,
 } from "./setup.js";
 import { answerBreachOnly } from "../../src/demo/passIdle.js";
@@ -64,7 +67,17 @@ describe("putCard places a card with moveCard", () => {
     "a card put in %s sits in that zone's list and nowhere else (CR 4.1.1c, 4.1.2b)",
     (zone) => {
       const s = board();
-      const defId = zone.startsWith("runner:") ? "sure-gamble" : "ice-wall";
+      // A card that can be in the zone: a program in the rig, an upgrade
+      // in a root, ice anywhere else of the Corp's, an event elsewhere of
+      // the Runner's.
+      const defId =
+        zone === "runner:installed"
+          ? "corroder"
+          : /^server:.+:root$/.test(zone)
+            ? "ash-2x3zb9cy"
+            : zone.startsWith("runner:")
+              ? "sure-gamble"
+              : "ice-wall";
       const card = putCard(s, defId, zone);
       expect(card.zone).toBe(zone);
       expect(s.cards[card.id]).toBe(card);
@@ -92,7 +105,7 @@ describe("putCard places a card with moveCard", () => {
   it("putCard refuses a server the engine has not created, a hosted zone, and a taken id, and leaves no card behind", () => {
     const s = board();
     const before = Object.keys(s.cards).length;
-    expect(() => putCard(s, "ice-wall", "server:remote-1:root")).toThrow(
+    expect(() => putCard(s, "ash-2x3zb9cy", "server:remote-1:root")).toThrow(
       /does not exist/,
     );
     expect(() => putCard(s, "ice-wall", "hosted:corp-ice-1")).toThrow(
@@ -102,6 +115,50 @@ describe("putCard places a card with moveCard", () => {
       putCard(s, "ice-wall", "corp:hq", { id: "corp-ice-1" }),
     ).toThrow(/taken/);
     expect(Object.keys(s.cards)).toHaveLength(before);
+  });
+
+  it.each([
+    ["sure-gamble", "runner:installed", /never installed \(CR 8\.5\.1\)/],
+    ["hedge-fund", "server:remote-1:root", /never installed \(CR 8\.5\.1\)/],
+    [
+      "the-catalyst-convention-breaker",
+      "runner:installed",
+      /never installed \(CR 8\.5\.1\)/,
+    ],
+    ["ice-wall", "runner:stack", /Corp card.*CR 1\.14\.1/],
+    ["clyde-van-rite", "runner:installed", /Corp card.*CR 1\.14\.1/],
+    ["sure-gamble", "corp:rd", /Runner card.*CR 1\.14\.1/],
+    ["neurospike", "runner:play-area", /Corp card.*CR 1\.14\.1/],
+    ["ice-wall", "server:hq:root", /not installed in its root \(CR 4\.6\.6e\)/],
+    ["pad-campaign", "server:hq:ice", /only ice is installed protecting/],
+    [
+      "pad-campaign",
+      "server:hq:root",
+      /root of a central server \(CR 4\.6\.6e\)/,
+    ],
+  ] as const)(
+    "putCard refuses %s in %s, a zone the game never puts it in, and leaves no card behind",
+    (defId, zone, reason) => {
+      const s = board();
+      if (zone === "server:remote-1:root") newRemote(s, "remote-1");
+      const before = Object.keys(s.cards).length;
+      expect(() => putCard(s, defId, zone)).toThrow(reason);
+      expect(Object.keys(s.cards)).toHaveLength(before);
+    },
+  );
+
+  it("putCard takes each of those cards where the game can put it: an event in the grip, an operation in HQ, an asset in a remote, ice protecting a server, an identity as the identity", () => {
+    const s = board();
+    putCard(s, "sure-gamble", "runner:grip");
+    putCard(s, "hedge-fund", "corp:hq");
+    putCard(s, "pad-campaign", `server:${newRemote(s)}:root`);
+    putCard(s, "ice-wall", "server:hq:ice");
+    putCard(s, "clyde-van-rite", "corp:hq");
+    putCard(s, "neurospike", "corp:play-area");
+    expect(
+      unreachableZone("the-catalyst-convention-breaker", "runner:identity"),
+    ).toBeNull();
+    expect(unreachableZone("ice-wall", "runner:score")).toBeNull();
   });
 });
 
@@ -158,7 +215,7 @@ describe("hostCard hosts a new card with the engine's hostCard", () => {
 
   it("hostCard will not install a Corp card onto a host, since the engine's Corp install sets that zone itself, nor install a Runner card onto one from outside the installed zone", () => {
     const s = board();
-    putCard(s, "ice-wall", "server:hq:root", { id: "host" });
+    putCard(s, "ash-2x3zb9cy", "server:hq:root", { id: "host" });
     expect(() => hostCard(s, "ice-wall", "host", { installed: true })).toThrow(
       /through the engine/,
     );
@@ -414,5 +471,49 @@ describe("startRunAt starts a run with the basic run action and walks its steps"
         after.log.slice(from).some((l) => l.startsWith(`Accessed ${title} `)),
       ).toBe(true);
     }
+  });
+});
+
+describe("testCard makes a clearly named made-up card (TL-test-quality)", () => {
+  it("a made-up card has the characteristics given, a title that says it is a test card, and the base card's other abilities", () => {
+    const s = board();
+    const card = testCard(s, "ice-wall", "server:hq:ice", {
+      id: "test-ice-1",
+      title: "Test card: ice with strength 5",
+      strength: 5,
+    });
+    expect(card.strength).toBe(5);
+    expect(card.title).toBe("Test card: ice with strength 5");
+    expect(card.subroutines).toEqual(s.cards["corp-ice-1"]!.subroutines);
+    expect(zonesHolding(s, "test-ice-1")).toEqual(["server:hq:ice"]);
+  });
+
+  it("testCard refuses a made-up card whose id or title does not say it is one, and a zone a card of its type can never be in", () => {
+    const s = board();
+    expect(() =>
+      testCard(s, "ice-wall", "server:hq:ice", {
+        id: "iw-1",
+        title: "Test card: x",
+      }),
+    ).toThrow(/starts with "test-"/);
+    expect(() =>
+      testCard(s, "ice-wall", "server:hq:ice", {
+        id: "test-iw-1",
+        title: "Ice Wall",
+      }),
+    ).toThrow(/starts with "Test card: "/);
+    expect(() =>
+      testCard(s, "sure-gamble", "runner:installed", {
+        id: "test-event-1",
+        title: "Test card: an event",
+      }),
+    ).toThrow(/never installed/);
+    expect(
+      testCard(s, "sure-gamble", "runner:installed", {
+        id: "test-hardware-1",
+        title: "Test card: hardware",
+        type: "hardware",
+      }).zone,
+    ).toBe("runner:installed");
   });
 });
