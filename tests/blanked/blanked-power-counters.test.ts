@@ -1,25 +1,34 @@
 /**
- * Blanked sources drop power-counter thresholds, place-on-install/rez
- * helpers, and Envelopment ETR-per-power rebuilds (CR 9.12.1d).
+ * Blanked Environmental Testing, Alix T4LB07, Working Prototype, Envelopment
+ * and Cybersand Harvester place no counters or credits and trigger nothing
+ * (CR 9.12.1d, 9.1.9a). Each test sets the game up by legal actions
+ * (tests/helpers/game.ts), fires the card's real trigger with the card as
+ * printed and then blanked (`unblankedThenBlanked`), and checks what a
+ * player sees: counters, credits, cards and zones.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
-  createInitialState,
   crDataPresent,
-  instantiateCard,
+  getPublicView,
+  legalActions,
 } from "../../src/index.js";
-import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
+import type { GameState } from "../../src/index.js";
 import {
-  fireHostedCreditsOnAnyIceRez,
-  firePowerCounterOnAnyCardRez,
-  firePowerCounterOnAnyCorpInstall,
-  maybeFirePowerCountersGte,
-  syncEtrPerPowerCounterSubs,
-} from "../../src/state/counters/powerCounters.js";
-import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
+  act,
+  corpInstall,
+  endTurn,
+  newGame,
+  rez,
+  runnerInstall,
+  serverOf,
+  startRun,
+  toRunnerAction,
+} from "../helpers/game.js";
+import { startRunAt } from "../helpers/setup.js";
+import { unblankedThenBlanked } from "./blanked-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -28,145 +37,153 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.7");
 });
 
+/**
+ * Play the run on passively, as `toRunnerAction` does, but steal an agenda
+ * the Runner accesses (CR 7.5.1): `toRunnerAction` stops at a steal.
+ */
+function stealingToRunnerAction(s: GameState): GameState {
+  for (let step = 0; step < 100; step++) {
+    if (!s.run && !s.pendingChoice) return toRunnerAction(s);
+    const legal = legalActions(s);
+    const next =
+      legal.find((a) => a.type === "steal_agenda") ??
+      legal.find((a) => a.type === "access_card") ??
+      legal.find((a) => a.type === "finish_access") ??
+      legal.find((a) => a.type === "finish_breach") ??
+      legal.find((a) => a.type === "continue_run") ??
+      legal.find((a) => a.type === "pass_window");
+    if (!next) throw new Error(`no passive step at ${s.timingKey}`);
+    s = act(s, next);
+  }
+  throw new Error("the run did not end");
+}
+
+/** Power counters on a card: open to both players (CR 1.9.5a, 10.2.3a). */
+const power = (s: GameState, id: string) => s.cards[id]!.powerCounters ?? 0;
+
 describe("blanked power counters (CR 9.12.1d)", () => {
-  it("drops Environmental Testing threshold while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const et = instantiateCard(
-      "environmental-testing",
-      "et-1",
-      "runner:installed",
+  it("Environmental Testing: the fourth program or hardware install trashes it and gains 9 credits, and nothing once it is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = endTurn(
+          newGame({
+            grip: [
+              "environmental-testing",
+              "spy-camera",
+              "spy-camera",
+              "spy-camera",
+            ],
+          }),
+        );
+        s = runnerInstall(s, "environmental-testing-1");
+        // Marjanah (the Runner's starting program) and Spy Camera cost 0.
+        s = runnerInstall(s, "runner-program-1");
+        s = runnerInstall(s, "spy-camera-1");
+        s = runnerInstall(s, "spy-camera-2");
+        expect(power(s, "environmental-testing-1")).toBe(3);
+        return toRunnerAction(endTurn(s));
+      },
+      "environmental-testing-1",
+      (s) => runnerInstall(s, "spy-camera-3"),
     );
-    et.powerCounters = 4;
-    s.cards["et-1"] = et;
-    s.runner.installed = ["et-1"];
-    s.runner.credits = 0;
-
-    maybeFirePowerCountersGte(s, "et-1");
-    expect(s.runner.credits).toBe(9);
-    expect(et.zone).toBe("runner:heap");
-
-    s = createInitialState();
-    s = structuredClone(s);
-    const et2 = instantiateCard(
-      "environmental-testing",
-      "et-2",
-      "runner:installed",
+    expect(unblanked.after.runner.discardPile).toContain(
+      "environmental-testing-1",
     );
-    et2.powerCounters = 4;
-    suppressAbilities(s, et2.id);
-    s.cards["et-2"] = et2;
-    s.runner.installed = ["et-2"];
-    s.runner.credits = 0;
-    expect(abilitiesSuppressed(s, "et-2")).toBe(true);
-    maybeFirePowerCountersGte(s, "et-2");
-    expect(s.runner.credits).toBe(0);
-    expect(et2.zone).toBe("runner:installed");
-    expect(et2.powerCounters).toBe(4);
+    expect(unblanked.after.runner.credits).toBe(
+      unblanked.before.runner.credits + 9,
+    );
+    expect(blanked.after.runner.installed).toContain("environmental-testing-1");
+    expect(power(blanked.after, "environmental-testing-1")).toBe(3);
+    expect(blanked.after.runner.credits).toBe(blanked.before.runner.credits);
   });
 
-  it("drops Alix place-on-Corp-install while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const alix = instantiateCard("alix-t4lb07", "alix-1", "server:hq:root");
-    alix.rezzed = true;
-    alix.powerCounters = 0;
-    s.cards["alix-1"] = alix;
-    s.servers.hq.root = ["alix-1"];
-    const pad = instantiateCard(
-      "pad-campaign",
-      "pad-1",
-      "server:remote-1:root",
+  it("Alix T4LB07: installing a card places 1 power counter on it, and nothing once Alix is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["alix-t4lb07", "pad-campaign"] });
+        s = corpInstall(s, "alix-t4lb07-1", "new");
+        s = rez(s, "alix-t4lb07-1");
+        expect(power(s, "alix-t4lb07-1")).toBe(0);
+        return s;
+      },
+      "alix-t4lb07-1",
+      (s) => corpInstall(s, "pad-campaign-1", "new"),
     );
-    s.cards["pad-1"] = pad;
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      root: ["pad-1"],
-      ice: [],
-    } as (typeof s.servers)["hq"];
-
-    firePowerCounterOnAnyCorpInstall(s, "pad-1");
-    expect(alix.powerCounters).toBe(1);
-
-    alix.powerCounters = 0;
-    suppressAbilities(s, alix.id);
-    expect(abilitiesSuppressed(s, "alix-1")).toBe(true);
-    firePowerCounterOnAnyCorpInstall(s, "pad-1");
-    expect(alix.powerCounters).toBe(0);
+    expect(power(unblanked.after, "alix-t4lb07-1")).toBe(1);
+    expect(power(blanked.after, "alix-t4lb07-1")).toBe(0);
   });
 
-  it("drops Working Prototype place-on-rez while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const wp = instantiateCard("working-prototype", "wp-1", "server:hq:root");
-    wp.rezzed = true;
-    wp.powerCounters = 0;
-    s.cards["wp-1"] = wp;
-    s.servers.hq.root = ["wp-1"];
-    const ice = instantiateCard("ice-wall", "iw-1", "server:hq:ice");
-    ice.rezzed = true;
-    s.cards["iw-1"] = ice;
-    s.servers.hq.ice = ["iw-1"];
-
-    firePowerCounterOnAnyCardRez(s, "iw-1");
-    expect(wp.powerCounters).toBe(1);
-
-    wp.powerCounters = 0;
-    suppressAbilities(s, wp.id);
-    expect(abilitiesSuppressed(s, "wp-1")).toBe(true);
-    firePowerCounterOnAnyCardRez(s, "iw-1");
-    expect(wp.powerCounters).toBe(0);
+  it("Working Prototype: rezzing a card places 1 power counter on it, and nothing once it is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["working-prototype", "pad-campaign"] });
+        s = corpInstall(s, "working-prototype-1", "new");
+        // "(including this asset)": its own rez places the first counter.
+        s = rez(s, "working-prototype-1");
+        expect(power(s, "working-prototype-1")).toBe(1);
+        return corpInstall(s, "pad-campaign-1", "new");
+      },
+      "working-prototype-1",
+      (s) => rez(s, "pad-campaign-1"),
+    );
+    for (const { after } of [unblanked, blanked]) {
+      expect(after.cards["pad-campaign-1"]!.rezzed).toBe(true);
+    }
+    expect(power(unblanked.after, "working-prototype-1")).toBe(2);
+    expect(power(blanked.after, "working-prototype-1")).toBe(1);
   });
 
-  it("drops Envelopment ETR-per-power while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const env = instantiateCard("envelopment", "env-1", "server:hq:ice");
-    env.rezzed = true;
-    env.powerCounters = 3;
-    env.baseSubroutines = env.subroutines
-      ? structuredClone(env.subroutines)
-      : [];
-    s.cards["env-1"] = env;
-    s.servers.hq.ice = ["env-1"];
-
-    syncEtrPerPowerCounterSubs(env, s);
-    const withPower = (env.subroutines ?? []).length;
-    expect(withPower).toBeGreaterThan((env.baseSubroutines ?? []).length);
-
-    suppressAbilities(s, env.id);
-    expect(abilitiesSuppressed(s, "env-1")).toBe(true);
-    syncEtrPerPowerCounterSubs(env, s);
-    expect((env.subroutines ?? []).length).toBe(
-      (env.baseSubroutines ?? []).length,
+  it("Envelopment: rezzing it places 4 power counters and it gains an End the run subroutine for each, and neither once it is blank (CR 9.12.1d, 9.1.9a)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["hostile-takeover", "envelopment"] });
+        s = corpInstall(s, "hostile-takeover-1", "new");
+        const remote = serverOf(s, "hostile-takeover-1");
+        s = corpInstall(s, "envelopment-1", { ice: remote });
+        // The Corp clicks for its third credit: 6, enough for the rez (5).
+        return toRunnerAction(endTurn(s));
+      },
+      "envelopment-1",
+      (s) => {
+        const remote = serverOf(s, "hostile-takeover-1");
+        s = startRunAt(s, remote, "encounter_ice", 0, {
+          rez: ["envelopment-1"],
+        });
+        // The Runner breaks nothing; the subroutines resolve, and an
+        // unended run goes on to the breach, where the Runner steals.
+        return stealingToRunnerAction(s);
+      },
     );
+    expect(power(unblanked.after, "envelopment-1")).toBe(4);
+    expect(power(blanked.after, "envelopment-1")).toBe(0);
+    // Its first subroutine is "End the run": the agenda is not reached.
+    expect(unblanked.after.runner.scoreArea).not.toContain(
+      "hostile-takeover-1",
+    );
+    // A blank Envelopment has no subroutines: the Runner steals.
+    expect(blanked.after.runner.scoreArea).toContain("hostile-takeover-1");
   });
 
-  it("drops Cybersand place-credits-on-ice-rez while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const cyber = instantiateCard(
-      "cybersand-harvester",
-      "cs-1",
-      "server:hq:root",
+  it("Cybersand Harvester: rezzing a piece of ice places 2 credits on it, and nothing once it is blank (CR 9.12.1d)", () => {
+    const hosted = (s: GameState) =>
+      getPublicView(s, "runner")
+        .servers.flatMap((sv) => sv.root)
+        .find((c) => c.title === "Cybersand Harvester")?.hostedCredits ?? 0;
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["cybersand-harvester", "ice-wall"] });
+        s = corpInstall(s, "cybersand-harvester-1", "new");
+        s = rez(s, "cybersand-harvester-1");
+        s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+        return toRunnerAction(endTurn(s));
+      },
+      "cybersand-harvester-1",
+      (s) => startRun(s, "hq", "encounter_ice", 0, { rez: ["ice-wall-1"] }),
     );
-    cyber.rezzed = true;
-    cyber.hostedCredits = 0;
-    s.cards["cs-1"] = cyber;
-    s.servers.hq.root = ["cs-1"];
-    const ice = instantiateCard("ice-wall", "iw-2", "server:rd:ice");
-    ice.rezzed = true;
-    s.cards["iw-2"] = ice;
-    s.servers.rd.ice = ["iw-2"];
-
-    fireHostedCreditsOnAnyIceRez(s, "iw-2");
-    expect((cyber.hostedCredits ?? 0) > 0).toBe(true);
-
-    const before = cyber.hostedCredits ?? 0;
-    suppressAbilities(s, cyber.id);
-    expect(abilitiesSuppressed(s, "cs-1")).toBe(true);
-    fireHostedCreditsOnAnyIceRez(s, "iw-2");
-    expect(cyber.hostedCredits).toBe(before);
+    for (const { after } of [unblanked, blanked]) {
+      expect(after.cards["ice-wall-1"]!.rezzed).toBe(true);
+    }
+    expect(hosted(unblanked.after)).toBe(2);
+    expect(hosted(blanked.after)).toBe(0);
   });
 });

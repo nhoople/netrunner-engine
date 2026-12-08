@@ -1,19 +1,26 @@
 /**
- * Blanked sources drop Heinlein Grid click-loss credit wipe (CR 9.12.1d).
+ * A blanked Heinlein Grid no longer takes the Runner's credits when they
+ * lose a click during a run on its server (CR 9.12.1d). The test sets the
+ * game up by legal actions (tests/helpers/game.ts), has the Runner lose a
+ * click to break a subroutine with Heinlein Grid as printed and then
+ * blanked (`unblankedThenBlanked`), and checks the Runner's credits.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
-  createInitialState,
   crDataPresent,
-  instantiateCard,
 } from "../../src/index.js";
-import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
-import { noteRunnerClickLose } from "../../src/state/turnAndActions/clickHooks.js";
-import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
-import { runState } from "../state/run/run-state.js";
+import {
+  act,
+  corpInstall,
+  endTurn,
+  newGame,
+  rez,
+  startRun,
+} from "../helpers/game.js";
+import { unblankedThenBlanked } from "./blanked-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -22,25 +29,26 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.7");
 });
 
-describe("blanked currents / click / phase (CR 9.12.1d)", () => {
-  it("drops Heinlein Grid credit wipe while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const hein = instantiateCard("heinlein-grid", "hg-1", "server:hq:root");
-    hein.rezzed = true;
-    s.cards["hg-1"] = hein;
-    s.servers.hq.root = ["hg-1"];
-    s.runner.credits = 8;
-    // HQ has no ice here: the run approaches the server (CR 6.9.4).
-    s.run = runState("hq", "movement");
-
-    noteRunnerClickLose(s);
-    expect(s.runner.credits).toBe(0);
-
-    s.runner.credits = 8;
-    suppressAbilities(s, hein.id);
-    expect(abilitiesSuppressed(s, "hg-1")).toBe(true);
-    noteRunnerClickLose(s);
-    expect(s.runner.credits).toBe(8);
+describe("blanked Heinlein Grid (CR 9.12.1d)", () => {
+  it("Heinlein Grid: when the Runner loses a click during a run on its server they lose all their credits, and nothing once Heinlein Grid is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["eli-1-0", "heinlein-grid"] });
+        s = corpInstall(s, "eli-1-0-1", { ice: "hq" });
+        s = corpInstall(s, "heinlein-grid-1", { root: "hq" });
+        s = rez(s, "heinlein-grid-1");
+        s = endTurn(s);
+        return startRun(s, "hq", "encounter_ice", 0, { rez: ["eli-1-0-1"] });
+      },
+      "heinlein-grid-1",
+      // Eli 1.0: "Lose [click]: Break 1 subroutine on this ice."
+      (s) => act(s, { type: "break_bioroid_subroutine", subIndex: 0 }),
+    );
+    for (const { before, after } of [unblanked, blanked]) {
+      expect(before.runner.credits).toBeGreaterThan(0);
+      expect(after.runner.clicks).toBe(before.runner.clicks - 1);
+    }
+    expect(unblanked.after.runner.credits).toBe(0);
+    expect(blanked.after.runner.credits).toBe(blanked.before.runner.credits);
   });
 });

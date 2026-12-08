@@ -1,21 +1,32 @@
 /**
- * Blanked sources drop Sentinel Defense / Respirocytes pending marks and
- * Side Hustle hosted-credit thresholds (CR 9.12.1d).
+ * Blanked Sentinel Defense Program, Respirocytes and Side Hustle do nothing
+ * (CR 9.12.1d). Each test sets the game up by legal actions
+ * (tests/helpers/game.ts), fires the card's real trigger (core damage, an
+ * empty grip, a run beginning) with the card as printed and then blanked
+ * (`unblankedThenBlanked`), and checks what a player sees: cards in the
+ * grip and heap, counters, and credits.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
-  createInitialState,
   crDataPresent,
-  instantiateCard,
-  resolveDamage,
 } from "../../src/index.js";
-import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
-import { maybeFireFirstEmptyGripTriggers } from "../../src/state/damageAndPrevention/damage.js";
-import { maybeFireHostedCreditsGte } from "../../src/state/keywordsAndCredits/hostedCredits.js";
-import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
+import type { GameState } from "../../src/index.js";
+import {
+  act,
+  corpInstall,
+  endTurn,
+  installAndScore,
+  newGame,
+  play,
+  runnerInstall,
+  startRun,
+  toRunnerAction,
+} from "../helpers/game.js";
+import { unblankedThenBlanked } from "./blanked-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -24,110 +35,131 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.7");
 });
 
-describe("blanked damage / hosted-credits threshold (CR 9.12.1d)", () => {
-  it("drops Sentinel Defense pending while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const sdp = instantiateCard(
-      "sentinel-defense-program",
-      "sdp-1",
-      "corp:score",
-    );
-    s.cards["sdp-1"] = sdp;
-    s.corp.scoreArea = ["sdp-1"];
-    // Grip fillers so core damage does not flatline.
-    for (let i = 0; i < 5; i++) {
-      const id = `grip-${i}`;
-      s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
-      s.runner.hand.push(id);
-    }
+/** Start a run on `server` with the basic run action, at the Runner's action. */
+function beginRun(s: GameState, server: "archives" | "hq"): GameState {
+  const result = applyAction(toRunnerAction(s), {
+    type: "basic_run",
+    serverId: server,
+  });
+  if (!result.ok) throw new Error(result.error);
+  return result.state;
+}
 
-    resolveDamage(s, "core", 1, s.corp.identityId);
-    expect(
-      s.log.some(
-        (line) =>
-          line.includes("Sentinel Defense Program") &&
-          line.includes("becomes pending"),
-      ),
-    ).toBe(true);
+/** A run on Archives, played to its end. */
+function runArchives(s: GameState): GameState {
+  return toRunnerAction(beginRun(s, "archives"));
+}
 
-    s = createInitialState();
-    s = structuredClone(s);
-    const sdp2 = instantiateCard(
-      "sentinel-defense-program",
-      "sdp-2",
-      "corp:score",
+describe("blanked damage and hosted-credit triggers (CR 9.12.1d)", () => {
+  it("Sentinel Defense Program: when the Runner suffers core damage the Corp does 1 net damage, and none once it is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({
+          hq: ["viktor-1-0", "sentinel-defense-program"],
+          grip: ["sure-gamble", "sure-gamble", "sure-gamble"],
+        });
+        // Advancing and rezzing cost credits; how the Corp got them is not
+        // what this test is about.
+        s.corp.credits = 20;
+        s = corpInstall(s, "viktor-1-0-1", { ice: "hq" });
+        s = installAndScore(s, "sentinel-defense-program-1");
+        if (s.pendingChoice?.options.some((o) => o.id === "decline")) {
+          s = act(s, { type: "choose_option", optionId: "decline" });
+        }
+        expect(s.corp.scoreArea).toContain("sentinel-defense-program-1");
+        return startRun(s, "hq", "encounter_ice", 0, {
+          rez: ["viktor-1-0-1"],
+        });
+      },
+      "sentinel-defense-program-1",
+      // The Runner breaks nothing: Viktor 1.0's "Do 1 core damage" resolves,
+      // then its "End the run".
+      (s) => toRunnerAction(s),
     );
-    suppressAbilities(s, sdp2.id);
-    s.cards["sdp-2"] = sdp2;
-    s.corp.scoreArea = ["sdp-2"];
-    for (let i = 0; i < 5; i++) {
-      const id = `grip2-${i}`;
-      s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
-      s.runner.hand.push(id);
-    }
-    expect(abilitiesSuppressed(s, "sdp-2")).toBe(true);
-    resolveDamage(s, "core", 1, s.corp.identityId);
-    expect(
-      s.log.some(
-        (line) =>
-          line.includes("Sentinel Defense Program") &&
-          line.includes("becomes pending"),
-      ),
-    ).toBe(false);
+    expect(unblanked.after.runner.hand.length).toBe(
+      unblanked.before.runner.hand.length - 2,
+    );
+    expect(unblanked.after.runner.discardPile.length).toBe(
+      unblanked.before.runner.discardPile.length + 2,
+    );
+    expect(blanked.after.runner.hand.length).toBe(
+      blanked.before.runner.hand.length - 1,
+    );
+    expect(blanked.after.runner.discardPile.length).toBe(
+      blanked.before.runner.discardPile.length + 1,
+    );
   });
 
-  it("drops Respirocytes empty-grip pending while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const resp = instantiateCard("respirocytes", "resp-1", "runner:installed");
-    s.cards["resp-1"] = resp;
-    s.runner.installed = ["resp-1"];
-    s.runner.hand = [];
-    maybeFireFirstEmptyGripTriggers(s);
-    expect(
-      s.log.some(
-        (line) =>
-          line.includes("Respirocytes") && line.includes("becomes pending"),
-      ),
-    ).toBe(true);
-
-    s = createInitialState();
-    s = structuredClone(s);
-    const resp2 = instantiateCard("respirocytes", "resp-2", "runner:installed");
-    suppressAbilities(s, resp2.id);
-    s.cards["resp-2"] = resp2;
-    s.runner.installed = ["resp-2"];
-    s.runner.hand = [];
-    expect(abilitiesSuppressed(s, "resp-2")).toBe(true);
-    maybeFireFirstEmptyGripTriggers(s);
-    expect(
-      s.log.some(
-        (line) =>
-          line.includes("Respirocytes") && line.includes("becomes pending"),
-      ),
-    ).toBe(false);
+  it("Respirocytes: the first time each turn the grip is empty the Runner draws 1 card and places 1 power counter on it, and nothing once it is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = endTurn(
+          newGame({
+            grip: ["respirocytes", "easy-mark", "easy-mark"],
+            stack: ["sure-gamble"],
+          }),
+        );
+        // "When you install this hardware, suffer 1 meat damage": one of the
+        // three other cards in the grip is trashed at random.
+        s = runnerInstall(s, "respirocytes-1");
+        expect(s.runner.hand.length).toBe(2);
+        return s;
+      },
+      "respirocytes-1",
+      // Empty the grip by playing or installing what is left in it.
+      (s) => {
+        for (const id of [...s.runner.hand]) {
+          s =
+            s.cards[id]!.type === "event" ? play(s, id) : runnerInstall(s, id);
+        }
+        return toRunnerAction(s);
+      },
+    );
+    expect(unblanked.after.cards["respirocytes-1"]!.powerCounters ?? 0).toBe(1);
+    expect(unblanked.after.runner.hand).toEqual(["sure-gamble-1"]);
+    expect(blanked.after.cards["respirocytes-1"]!.powerCounters ?? 0).toBe(0);
+    expect(blanked.after.runner.hand).toEqual([]);
   });
 
-  it("drops Side Hustle hosted-credits threshold while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const hustle = instantiateCard("side-hustle", "sh-1", "runner:installed");
-    hustle.hostedCredits = 6;
-    s.cards["sh-1"] = hustle;
-    s.runner.installed = ["sh-1"];
-    s.runner.credits = 0;
+  it("Side Hustle: whenever a run begins it places 1 credit on itself, and none once it is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        const s = endTurn(newGame({ grip: ["side-hustle"] }));
+        // "When you install this resource ... place 1[credit] on this resource."
+        return runnerInstall(s, "side-hustle-1");
+      },
+      "side-hustle-1",
+      (s) => beginRun(s, "archives"),
+    );
+    expect(unblanked.before.cards["side-hustle-1"]!.hostedCredits).toBe(1);
+    expect(unblanked.after.cards["side-hustle-1"]!.hostedCredits).toBe(2);
+    expect(blanked.after.cards["side-hustle-1"]!.hostedCredits).toBe(1);
+  });
 
-    maybeFireHostedCreditsGte(s, "sh-1");
-    expect(hustle.hostedCredits).toBe(0);
-    expect(s.runner.credits).toBe(6);
-
-    hustle.hostedCredits = 6;
-    suppressAbilities(s, hustle.id);
-    s.runner.credits = 0;
-    expect(abilitiesSuppressed(s, "sh-1")).toBe(true);
-    maybeFireHostedCreditsGte(s, "sh-1");
-    expect(hustle.hostedCredits).toBe(6);
-    expect(s.runner.credits).toBe(0);
+  it("Side Hustle: at 6 hosted credits the Runner takes them all, trashes it and draws 1 card, and nothing once it is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = endTurn(
+          newGame({ grip: ["side-hustle"], stack: ["easy-mark"] }),
+        );
+        s = runnerInstall(s, "side-hustle-1");
+        // Each run begun places 1 more credit: 1 + 4 runs = 5.
+        for (let run = 0; run < 4; run++) s = runArchives(s);
+        s = toRunnerAction(s);
+        expect(s.cards["side-hustle-1"]!.hostedCredits).toBe(5);
+        return s;
+      },
+      "side-hustle-1",
+      // A fifth run begins: the sixth credit.
+      (s) => runArchives(s),
+    );
+    expect(unblanked.after.runner.credits).toBe(
+      unblanked.before.runner.credits + 6,
+    );
+    expect(unblanked.after.runner.discardPile).toContain("side-hustle-1");
+    expect(unblanked.after.runner.hand).toContain("easy-mark-1");
+    expect(blanked.after.runner.credits).toBe(blanked.before.runner.credits);
+    expect(blanked.after.runner.discardPile).not.toContain("side-hustle-1");
+    expect(blanked.after.runner.hand).not.toContain("easy-mark-1");
   });
 });
