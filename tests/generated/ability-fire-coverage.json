@@ -548,7 +548,7 @@
     "charlotte-cacador#2": 1,
     "charm-offensive#1": 1,
     "chastushka#1": 15,
-    "chatterjee-university#2": 2,
+    "chatterjee-university#2": 3,
     "checkpoint#1": 2,
     "chekist-scion#1": 5,
     "chisel#2": 3,
@@ -614,7 +614,7 @@
     "data-ward#0": 3,
     "datasucker#0": 2,
     "datasucker#1": 2,
-    "davinci#1": 2,
+    "davinci#1": 3,
     "ddos#0": 2,
     "dean-lister#1": 1,
     "decoy#0": 16,
@@ -6494,7 +6494,7 @@
         "class": "paid",
         "name": "chatterjee-install",
         "area": "area 6",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 5
       }
     ],
@@ -7817,7 +7817,7 @@
         "class": "paid",
         "name": "davinci-install",
         "area": "area 6",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 5
       }
     ],
