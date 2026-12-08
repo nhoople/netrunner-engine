@@ -97,7 +97,7 @@ export function otherAccessCapReached(state: GameState): boolean {
  * upgrade. Caps randomAccessLimit and prunes non-self candidates once the
  * other-access budget is spent.
  */
-export function applyMaxAccessOtherThanSelf(state: GameState): void {
+function applyMaxAccessOtherThanSelf(state: GameState): void {
   const run = state.run;
   if (!run) return;
   const server = state.servers[run.attackedServerId];

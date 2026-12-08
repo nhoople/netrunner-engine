@@ -56,6 +56,8 @@ const TEST_CALLS = new Set(["it", "test"]);
 /** `it(...)`, `it.skip(...)`, `test.fails(...)`, …: the test's name, or null. */
 function testCallName(call: ts.CallExpression): string | null {
   let callee: ts.Expression = call.expression;
+  // `it.each(cases)(name, fn)`: the test is the outer call.
+  if (ts.isCallExpression(callee)) callee = callee.expression;
   if (ts.isPropertyAccessExpression(callee)) callee = callee.expression;
   if (!ts.isIdentifier(callee) || !TEST_CALLS.has(callee.text)) return null;
   const first = call.arguments[0];
@@ -80,10 +82,7 @@ function callsHelper(node: ts.Node): boolean {
   return found;
 }
 
-function scanBlankedSource(
-  file: string,
-  text: string,
-): BlankedProblem[] {
+function scanBlankedSource(file: string, text: string): BlankedProblem[] {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const out: BlankedProblem[] = [];
   const add = (node: ts.Node, kind: BlankedProblem["kind"], what: string) => {

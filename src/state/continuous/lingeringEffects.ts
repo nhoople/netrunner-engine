@@ -291,7 +291,7 @@ export function blankAbilitiesUntilCorpTurnEnd(
 }
 
 /**
- * Blank a card until `clearSuppressedAbilities`. Duration does not expire at
+ * Blank a card for good. Duration does not expire at
  * a turn or checkpoint, so tests and callers can suppress one card the way
  * the blanking collector already reads `ability_blank` lingerings.
  */
@@ -312,17 +312,6 @@ export function suppressAbilities(state: GameState, cardId: string): void {
   if (state.cards[cardId]) {
     cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
   }
-}
-
-/** Remove every ability_blank lingering on this card. */
-export function clearSuppressedAbilities(
-  state: GameState,
-  cardId: string,
-): void {
-  state.lingeringEffects = state.lingeringEffects.filter((e) => {
-    if (e.kind !== LINGERING_KIND_ABILITY_BLANK) return true;
-    return (e.payload as { cardId?: string } | undefined)?.cardId !== cardId;
-  });
 }
 
 /**

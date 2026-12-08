@@ -234,7 +234,7 @@ export function startRun(
 }
 
 /** Ancestral Imager-class: net damage amounts on jack out from scored agendas. */
-export function ancestralImagerJackOutDamage(
+function ancestralImagerJackOutDamage(
   state: GameState,
 ): Array<{ sourceId: string; amount: number }> {
   const out: Array<{ sourceId: string; amount: number }> = [];

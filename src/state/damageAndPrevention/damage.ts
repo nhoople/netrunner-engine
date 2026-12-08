@@ -57,7 +57,7 @@ function trashToHeap(state: GameState, cardId: string, sourceId: string): void {
 }
 
 /** Titanium Ribs-class: Runner chooses which grip cards damage trashes. */
-export function titaniumRibsChoosesGripTrash(state: GameState): boolean {
+function titaniumRibsChoosesGripTrash(state: GameState): boolean {
   return state.runner.installed.some(
     (id) =>
       !abilitiesSuppressed(state, id) &&

@@ -26,7 +26,7 @@ import type { SideRef } from "../ir/shared.js";
 import { fireOnWouldDrawOncePerTurn as markOnWouldDrawOncePerTurn } from "../../state/triggers/miscConditionalHooks.js";
 
 /** Class Act-class: installed unblanked would-draw interrupt source. */
-export function classActWouldDrawSource(state: GameState): string | null {
+function classActWouldDrawSource(state: GameState): string | null {
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     if (!state.cards[id]?.onWouldDrawOncePerTurn) continue;

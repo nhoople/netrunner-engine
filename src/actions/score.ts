@@ -54,9 +54,7 @@ function ok(state: GameState): ApplyResult {
 }
 
 /** Clot-class: forbids scoring an agenda installed this turn. */
-export function clotForbidsScoreAgendaInstalledThisTurn(
-  state: GameState,
-): boolean {
+function clotForbidsScoreAgendaInstalledThisTurn(state: GameState): boolean {
   return state.runner.installed.some(
     (id) =>
       !abilitiesSuppressed(state, id) &&

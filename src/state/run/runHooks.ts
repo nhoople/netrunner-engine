@@ -994,25 +994,6 @@ export function fireOnFirstEncounterEachRun(state: GameState): boolean {
   return noteAndCheckpointStored(state, items, "runTiming.stored");
 }
 
-export function fireOnPassUnrezzedIce(state: GameState): boolean {
-  const items: StoredConditionalMark[] = [];
-  for (const rid of [...state.runner.installed]) {
-    // CR 9.12.1d — blanked sources do not mark (fire path also suppresses).
-    if (abilitiesSuppressed(state, rid)) continue;
-    const card = state.cards[rid];
-    if (!card?.onPassUnrezzedIce) continue;
-    const m = mark(
-      state,
-      rid,
-      "onPassUnrezzedIce",
-      "on-pass-unrezzed-ice",
-      "unrezzed ice passed",
-    );
-    if (m) items.push(m);
-  }
-  return noteAndCheckpointStored(state, items, "runTiming.stored");
-}
-
 export function fireOnPassRezzedIce(state: GameState): boolean {
   const items: StoredConditionalMark[] = [];
   for (const rid of [...state.runner.installed]) {
@@ -1025,30 +1006,6 @@ export function fireOnPassRezzedIce(state: GameState): boolean {
       "onPassRezzedIce",
       "on-pass-rezzed-ice",
       "rezzed ice passed",
-    );
-    if (m) items.push(m);
-  }
-  return noteAndCheckpointStored(state, items, "runTiming.stored");
-}
-
-export function fireOnPassRezzedIceProtectingThisServer(
-  state: GameState,
-  serverId: string,
-): boolean {
-  const server = state.servers[serverId as keyof typeof state.servers];
-  const items: StoredConditionalMark[] = [];
-  for (const upId of server?.root ?? []) {
-    // CR 9.12.1d — blanked upgrades do not mark (fire path also suppresses).
-    if (abilitiesSuppressed(state, upId)) continue;
-    const up = state.cards[upId];
-    if (!up?.rezzed || !up.onPassRezzedIceProtectingThisServer) continue;
-    const m = mark(
-      state,
-      upId,
-      "onPassRezzedIceProtectingThisServer",
-      "on-pass-rezzed-ice-protecting-this-server",
-      "rezzed ice protecting this server passed",
-      "corp",
     );
     if (m) items.push(m);
   }
