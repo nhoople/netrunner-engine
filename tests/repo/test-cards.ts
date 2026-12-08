@@ -66,6 +66,8 @@ function literalId(node: ts.CallExpression): string | null {
 }
 
 function scanTestCardSource(file: string, text: string): TestCardUse[] {
+  // Most test files never call it: skip parsing them.
+  if (!text.includes("testCard")) return [];
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const out: TestCardUse[] = [];
   const visit = (node: ts.Node) => {
@@ -99,7 +101,12 @@ export type AllowedTestCard = {
   reason: string;
 };
 
-/** Whether `file` still names `id` as a string ("test-…"). */
+/**
+ * Whether `file` still names `id` as a string ("test-…"), anywhere in it.
+ * An id a local helper passes to `testCard` is written apart from the call
+ * (`const RUNNER_ABILITY = "test-runner-ability"`), so the entry stays while
+ * the file names it; drop the string with the card.
+ */
 function fileNames(file: string, id: string): boolean {
   try {
     return readFileSync(join(ROOT, file), "utf8").includes(`"${id}"`);

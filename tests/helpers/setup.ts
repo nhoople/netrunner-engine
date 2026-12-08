@@ -210,8 +210,8 @@ export interface TestCardOptions extends TestCardStats {
  * Tests use real cards by default (Nathaniel, 2026-12-08): a made-up card
  * is allowed only when no printed card exercises the rule, and its id must
  * be on the allow list, tests/baselines/test-cards.json, with a reason and
- * the area whose rules it tests. Throws when it is not, except for this
- * folder's own tests of the helper.
+ * the area whose rules it tests. Throws when it is not, except in this
+ * helper's own tests (tests/helpers/setup.test.ts).
  */
 export function testCard(
   s: GameState,
@@ -260,13 +260,18 @@ function allowedTestCardIds(): Set<string> {
   return allowedIds;
 }
 
-/** Whether `testCard`'s caller is in tests/helpers/ (the helper's own tests). */
+/**
+ * Whether `testCard`'s caller is the helper's own tests
+ * (tests/helpers/setup.test.ts). Only they are exempt: another helper that
+ * makes a card for a test passes the test's id through, and that id must be
+ * on the list.
+ */
 function calledFromHelpers(): boolean {
   const frames = (new Error().stack ?? "").split("\n").slice(1);
   const caller = frames.find(
     (f) => !f.includes("/tests/helpers/setup.ts") && f.includes("/tests/"),
   );
-  return caller?.includes("/tests/helpers/") ?? false;
+  return caller?.includes("/tests/helpers/setup.test.ts") ?? false;
 }
 
 function placeNewCard(
