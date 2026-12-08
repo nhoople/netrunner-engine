@@ -6,8 +6,8 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 128,
-    "neverFired": 2175,
+    "firedInPlayouts": 129,
+    "neverFired": 2174,
     "neverFiredNoTest": 1113,
     "neverRun": 137,
     "byArea": {
@@ -62,7 +62,7 @@
         "neverRun": 21
       },
       "area 12": {
-        "neverFired": 190,
+        "neverFired": 189,
         "noTest": 112,
         "neverRun": 19
       },
@@ -274,6 +274,7 @@
         "barry-baz-wong-tri-maf-veteran#1",
         "beta-build#0",
         "beta-build#2",
+        "cacophony#2",
         "charm-offensive#1",
         "conduit#1",
         "cultivate#0",
@@ -335,7 +336,7 @@
     "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 30,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
-    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
+    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 34,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 321,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -1117,7 +1118,7 @@
     "paragon#3": 1,
     "parasite#2": 1,
     "patch#0": 1,
-    "paules-cafe#1": 1,
+    "paules-cafe#1": 2,
     "paules-cafe#2": 2,
     "pawn#1": 1,
     "paywall#0": 3,
@@ -1774,6 +1775,7 @@
     "c-i-fund#0": 1,
     "c-i-fund#1": 2,
     "cache#1": 5,
+    "cacophony#2": 1,
     "caduceus#0": 3,
     "caduceus#1": 2,
     "caldera#0": 3,
@@ -6064,13 +6066,6 @@
     "cacophony": [
       {
         "ability": "cacophony#1",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 1,
-        "sweeps": 0
-      },
-      {
-        "ability": "cacophony#2",
         "class": "conditional",
         "area": "area 12",
         "tests": 1,
@@ -16598,7 +16593,7 @@
         "class": "paid",
         "name": "paules-cafe-host",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       },
       {

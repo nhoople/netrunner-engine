@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 1 | 1 |
-| 1.2 | Golden Rules | reference |  | 257 | 346 | 72 |
+| 1.2 | Golden Rules | reference |  | 258 | 347 | 72 |
 | 1.3 | Symbols | reference |  | 0 | 0 | 0 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 19 | 3 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 8 | 3 |
@@ -118,7 +118,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.4 | Drawing Cards | area 13 |  | 51 | 27 | 10 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 484 | 399 | 61 |
 | 8.6 | Playing Events and Operations | area 11 |  | 104 | 53 | 15 |
-| 8.7 | Searching for Cards | area 13 |  | 163 | 115 | 28 |
+| 8.7 | Searching for Cards | area 13 |  | 164 | 115 | 28 |
 | 8.8 | Swapping Cards | area 3 |  | 97 | 87 | 10 |
 | 9.1 | General | fidelity |  | 142 | 70 | 31 |
 | 9.2 | Timing and Priority | fidelity |  | 200 | 152 | 56 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 50 | 18 |
 | 9.12 | Other Rules and Terminology | standardization |  | 188 | 191 | 76 |
 | 10.1 | General | reference |  | 22 | 17 | 10 |
-| 10.2 | Information | area 4 |  | 263 | 393 | 70 |
+| 10.2 | Information | area 4 |  | 269 | 397 | 70 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 196 | 43 |
 | 10.4 | Damage | area 9 |  | 48 | 28 | 14 |
 | 10.5 | Tags | area 15 |  | 20 | 2 | 2 |
