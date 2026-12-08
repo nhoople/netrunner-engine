@@ -104,10 +104,11 @@ describe("Gateway partial closures", () => {
     s = must(s, { type: "play_operation", cardId: "sp-1" });
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.corp.hand).toEqual(["fill-0", "fill-1", "fill-2"]);
-    // The Runner is not shown which cards are in HQ.
+    // The Runner is not shown which cards are in HQ, nor how many are
+    // offered (CR 10.2.2b; the size of HQ is open, CR 10.2.3a).
     expect(
       engineIdView(s, "runner").pendingChoice?.options.map((o) => o.id),
-    ).toEqual(["hidden:0", "hidden:1", "hidden:2"]);
+    ).toEqual(["hidden:0"]);
     s = must(s, { type: "choose_option", optionId: "choose-card:fill-0" });
     s = must(s, { type: "choose_option", optionId: "choose-card:fill-2" });
     expect(s.corp.hand).toEqual(["fill-1"]);

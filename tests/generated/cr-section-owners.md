@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 1 | 1 |
-| 1.2 | Golden Rules | reference |  | 258 | 347 | 72 |
+| 1.2 | Golden Rules | reference |  | 259 | 348 | 73 |
 | 1.3 | Symbols | reference |  | 0 | 0 | 0 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 19 | 3 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 8 | 3 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 50 | 18 |
 | 9.12 | Other Rules and Terminology | standardization |  | 188 | 191 | 76 |
 | 10.1 | General | reference |  | 22 | 17 | 10 |
-| 10.2 | Information | area 4 |  | 268 | 397 | 70 |
+| 10.2 | Information | area 4 |  | 269 | 404 | 73 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 196 | 43 |
 | 10.4 | Damage | area 9 |  | 48 | 28 | 14 |
 | 10.5 | Tags | area 15 |  | 20 | 2 | 2 |
