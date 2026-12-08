@@ -2086,7 +2086,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
 
   it("Clyde Van Rite: with no credits, the Runner must trash the top of the stack", () => {
     const s = createInitialState();
-    put(s, "clyde-van-rite", "clyde-1", "runner:installed");
+    put(s, "clyde-van-rite", "clyde-1", "server:remote-1:root");
     put(s, "sure-gamble", "top-1", "runner:stack");
     setZone(s, "runner:stack", ["top-1"]);
     s.runner.credits = 0;
@@ -2777,9 +2777,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
 
   it("Self-Growth Program: the Corp returns up to 2 installed Runner cards to the grip", () => {
     const s = createInitialState();
-    put(s, "self-growth-program", "sgp-1", "runner:installed");
+    put(s, "self-growth-program", "sgp-1", "corp:play-area");
     put(s, "corroder", "inst-1", "runner:installed");
-    setZone(s, "runner:installed", ["sgp-1", "inst-1"]);
+    setZone(s, "runner:installed", ["inst-1"]);
     runKind(s, "sgp-1", "add_n_installed_runner_to_grip", { amount: 2 });
     const after = applyAction(s, {
       type: "choose_option",
