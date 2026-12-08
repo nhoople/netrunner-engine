@@ -12,6 +12,8 @@ import {
   PROBLEM_RULES,
 } from "../../src/index.js";
 import { loadIndex } from "../../src/cr/load.js";
+import { hostCard } from "../../src/state/hostingAndTrash/host.js";
+import { moveCard } from "../../src/state/zones.js";
 import type { ProblemCode } from "../../src/debug/invariants.js";
 import type { GameState } from "../../src/state/types/game.js";
 
@@ -126,6 +128,63 @@ describe("checkInvariants", () => {
       const state = board();
       state.corp.hand.push("corp-id");
       expect(codes(state)).toEqual(["IDENTITY_IN_ZONE_LIST"]);
+    });
+  });
+
+  describe("sides (CR 1.14.1, 1.14.2)", () => {
+    it("a Corp card in the Runner's heap (CR 1.19.1): WRONG_SIDE", () => {
+      const state = board();
+      moveCard(state, "corp-fill-1", "runner:heap");
+      expect(checkInvariants(state)).toEqual([
+        expect.objectContaining({
+          code: "WRONG_SIDE",
+          id: "corp-fill-1",
+          message: expect.stringMatching(/is a Corp card in runner:heap$/),
+        }),
+      ]);
+    });
+
+    it("a Runner card in R&D, HQ or a remote server's root: WRONG_SIDE", () => {
+      for (const zone of [
+        "corp:rd",
+        "corp:hq",
+        "server:remote-1:root",
+      ] as const) {
+        const state = board();
+        moveCard(state, "runner-fill-1", zone);
+        expect(codes(state), zone).toEqual(["WRONG_SIDE"]);
+      }
+    });
+
+    it("a Corp card installed in the Runner's rig: WRONG_SIDE", () => {
+      const state = board();
+      moveCard(state, "corp-fill-2", "runner:installed");
+      expect(codes(state)).toEqual(["WRONG_SIDE"]);
+    });
+
+    it("a Runner program installed onto Corp ice stays in the Runner's rig and is legal (CR 1.14.2a)", () => {
+      const state = board();
+      hostCard(state, "runner-program-1", "corp-ice-1", { installed: true });
+      expect(state.cards["runner-program-1"]!.zone).toBe("runner:installed");
+      expect(checkInvariants(state)).toEqual([]);
+    });
+
+    it("a Corp card in the Runner's score area, or a Runner card in the Corp's, is legal (CR 1.14.2b, 10.1.3)", () => {
+      const state = board();
+      // A stolen agenda; Word on the Street in the Corp's score area.
+      moveCard(state, "corp-asset-1", "runner:score");
+      moveCard(state, "runner-fill-2", "corp:score");
+      expect(checkInvariants(state)).toEqual([]);
+    });
+
+    it("a card hosted on the other side's card, set aside or removed from the game is legal (CR 1.13.12, 4.1.1b)", () => {
+      const state = board();
+      // A Corp card hosted on a Runner card (Film Critic, Detente).
+      host(state, "corp-fill-1", "runner-program-1");
+      moveCard(state, "corp-fill-2", "runner:set-aside");
+      moveCard(state, "runner-fill-3", "corp:set-aside");
+      moveCard(state, "corp-fill-3", "removed-from-game");
+      expect(checkInvariants(state)).toEqual([]);
     });
   });
 

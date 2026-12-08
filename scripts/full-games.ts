@@ -95,11 +95,16 @@ if (mergeArg !== undefined) {
     jobsArg === undefined ? defaultJobs(tasks.length) : Number(jobsArg);
   if (!Number.isInteger(jobs) || jobs < 1)
     throw new Error(`--jobs takes a whole number from 1; got ${jobsArg}`);
+  // The game's rule breaks, as the report lists them: code and step.
+  const breaks = (r: PlayoutResult) =>
+    r.failures.length === 0
+      ? ""
+      : `; ${r.failures.length} break(s): ${r.failures.map((f) => `${f.code}@${f.step}`).join(", ")}`;
   let done = 0;
   results = await playAll(tasks, jobs, (r) => {
     done++;
     console.error(
-      `${done}/${tasks.length} ${r.format} seed ${r.seed}: ${r.finished ? `${r.winReason} at` : "stopped at"} step ${r.steps}, ${((Date.now() - started) / 1000).toFixed(0)} s since start`,
+      `game ${done} of ${tasks.length}: ${r.format} seed ${r.seed}, ${r.finished ? `${r.winReason} at` : "stopped at"} step ${r.steps}, ${((Date.now() - started) / 1000).toFixed(0)} s since start${breaks(r)}`,
     );
   });
   console.error(

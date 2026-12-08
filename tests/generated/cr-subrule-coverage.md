@@ -17,7 +17,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | area 7 | 11 | 7 | 4 |
 | area 8 | 60 | 33 | 27 |
 | area 9 | 8 | 5 | 3 |
-| area 11 | 345 | 124 | 221 |
+| area 11 | 345 | 126 | 219 |
 | area 12 | 22 | 3 | 19 |
 | area 13 | 40 | 16 | 24 |
 | area 14 | 91 | 50 | 41 |
@@ -25,8 +25,8 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | area 16 | 55 | 24 | 31 |
 | fidelity | 248 | 124 | 124 |
 | standardization | 47 | 27 | 20 |
-| reference | 280 | 44 | 236 |
-| **Total** | 1512 | 616 | 896 |
+| reference | 280 | 46 | 234 |
+| **Total** | 1512 | 620 | 892 |
 
 ## area 1
 
@@ -55,10 +55,10 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 1.13.9 | 1.13 | tests/cr-examples/cr-examples-ch1.test.ts › does not discount a program hosted on Leprechaun for Dhegdheer's reduction (CR 1.13.9.ex1) |
 | 1.13.10 | 1.13 | — |
 | 1.13.11 | 1.13 | — |
-| 1.13.12 | 1.13 | tests/cr-examples/cr-examples-ch1.test.ts › moves Madani's chosen programs from the grip into the play area (CR 1.13.12.ex1)<br>tests/debug/invariants.test.ts › a card in the heap with a hostId (CR 1.13.12): OFF_BOARD_HOSTED<br>tests/state/hostingAndTrash/hosting-and-trash.test.ts › ends the hosted card's link when the card is trashed or discarded (CR 1.13.12)<br>tests/state/install/corp-install-procedure.test.ts › an asset installed onto Full Immersion RecStudio counts as installed, can be exposed, and can be uninstalled (CR 1.13.12, 1.21.4, 8.5.1b)<br>tests/state/move-card.test.ts › a hosted card moved to another zone by any path is no longer hosted (CR 1.13.12)<br>tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts › ends the card's own host link and keeps a Runner card's hand size bonus only while installed (CR 1.13.12)<br>tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts › removes a hosted card that is not installed from the game, ending its host link (CR 1.13.12, 4.9.2)<br>tests/state/visibility/fx-card-id.test.ts › a card hosted on a scored agenda is in the score area, so hosting it there is a new object (CR 1.13.12, 1.12.1)<br>tests/state/visibility/seat-filter-branches.test.ts › an installed card accessed this breach stays visible when it is hosted, the play area being one zone (CR 4.6.1, 1.13.12) |
+| 1.13.12 | 1.13 | tests/cr-examples/cr-examples-ch1.test.ts › moves Madani's chosen programs from the grip into the play area (CR 1.13.12.ex1)<br>tests/debug/invariants.test.ts › a card hosted on the other side's card, set aside or removed from the game is legal (CR 1.13.12, 4.1.1b)<br>tests/debug/invariants.test.ts › a card in the heap with a hostId (CR 1.13.12): OFF_BOARD_HOSTED<br>tests/state/hostingAndTrash/hosting-and-trash.test.ts › ends the hosted card's link when the card is trashed or discarded (CR 1.13.12)<br>tests/state/install/corp-install-procedure.test.ts › an asset installed onto Full Immersion RecStudio counts as installed, can be exposed, and can be uninstalled (CR 1.13.12, 1.21.4, 8.5.1b)<br>tests/state/move-card.test.ts › a hosted card moved to another zone by any path is no longer hosted (CR 1.13.12)<br>tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts › ends the card's own host link and keeps a Runner card's hand size bonus only while installed (CR 1.13.12)<br>tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts › removes a hosted card that is not installed from the game, ending its host link (CR 1.13.12, 4.9.2)<br>tests/state/visibility/fx-card-id.test.ts › a card hosted on a scored agenda is in the score area, so hosting it there is a new object (CR 1.13.12, 1.12.1)<br>tests/state/visibility/seat-filter-branches.test.ts › an installed card accessed this breach stays visible when it is hosted, the play area being one zone (CR 4.6.1, 1.13.12) |
 | 1.13.13 | 1.13 | tests/cr-examples/cr-examples-ch1.test.ts › trashes cards hosted on Detente when Rejig returns it to the grip (CR 1.13.13.ex1)<br>tests/cr-examples/cr-examples-ch1.test.ts › trashes Next Big Thing's agenda counter when IP Enforcement installs it (CR 1.13.13.ex2)<br>tests/cr-examples/cr-examples-ch1.test.ts › keeps Next Big Thing's agenda counter when Exchange of Information swaps it (CR 1.13.13.ex3)<br>tests/state/hostingAndTrash/hosting-and-trash.test.ts › a card the checkpoint trashes cannot be prevented (CR 1.13.13)<br>tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts › an installed card added to the grip loses its hosted cards at the next checkpoint (CR 10.3.1g, 1.13.13) |
 | 1.13.14 | 1.13 | — |
-| 1.19.1 | 1.19 | tests/effects/effect-ir.test.ts › resolves 10.4.1 / 10.4.2a / 10.5.1 / 1.19.1<br>tests/state/hostingAndTrash/hosting-and-trash.test.ts › the Corp may decline Marilyn Campaign's shuffle: it goes to Archives, trashed by the Runner (CR 9.6.9c, 1.19.1) |
+| 1.19.1 | 1.19 | tests/debug/invariants.test.ts › a Corp card in the Runner's heap (CR 1.19.1): WRONG_SIDE<br>tests/effects/effect-ir.test.ts › resolves 10.4.1 / 10.4.2a / 10.5.1 / 1.19.1<br>tests/state/hostingAndTrash/hosting-and-trash.test.ts › the Corp may decline Marilyn Campaign's shuffle: it goes to Archives, trashed by the Runner (CR 9.6.9c, 1.19.1) |
 | 1.19.2 | 1.19 | — |
 | 1.19.3 | 1.19 | tests/state/hostingAndTrash/hosting-and-trash.test.ts › discards without trashing: facedown from HQ, faceup from the grip (CR 1.19.3) |
 | 1.19.4 | 1.19 | tests/cr-examples/cr-examples-ch1.test.ts › trashes Fall Guy to gain 2 credits (CR 1.19.4.ex1) |
@@ -423,8 +423,8 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 1.14.1a | 1.14 | — |
 | 1.14.1b | 1.14 | — |
 | 1.14.2 | 1.14 | — |
-| 1.14.2a | 1.14 | — |
-| 1.14.2b | 1.14 | — |
+| 1.14.2a | 1.14 | tests/debug/invariants.test.ts › a Runner program installed onto Corp ice stays in the Runner's rig and is legal (CR 1.14.2a) |
+| 1.14.2b | 1.14 | tests/debug/invariants.test.ts › a Corp card in the Runner's score area, or a Runner card in the Corp's, is legal (CR 1.14.2b, 10.1.3) |
 | 1.14.2c | 1.14 | — |
 | 1.14.2d | 1.14 | — |
 | 1.14.2e | 1.14 | — |
@@ -1496,7 +1496,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 3.10.4 | 3.10 | — |
 | 4.1.1 | 4.1 | — |
 | 4.1.1a | 4.1 | — |
-| 4.1.1b | 4.1 | — |
+| 4.1.1b | 4.1 | tests/debug/invariants.test.ts › a card hosted on the other side's card, set aside or removed from the game is legal (CR 1.13.12, 4.1.1b) |
 | 4.1.1c | 4.1 | tests/repo/hand-built-state.test.ts › a new hand-built run object, run field, zone, zone list write or remote server fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b)<br>tests/state/move-card.test.ts › a card listed in two zones by a stray write ends up in exactly the one it moves to (CR 4.1.1c)<br>tests/state/move-card.test.ts › a card leaving the outside-game pile is not left listed there; a card removed from the game does not leave (CR 4.1.1c, 4.9.5)<br>tests/state/procedure-write-guard.test.ts › a card's zone or zone list written outside zones.ts fails the guard, even in a helper module (CR 4.1.1c, 4.1.2b) |
 | 4.1.2 | 4.1 | — |
 | 4.1.2a | 4.1 | tests/cr-examples/cr-examples-ch4.test.ts › reveals facedown Fast Break before Clone Suffrage Movement adds it to HQ (CR 4.1.2a.ex1) |
@@ -1529,7 +1529,7 @@ A title cites a rule when it names that exact number, with or without `CR `, or 
 | 8.2.12 | 8.2 | — |
 | 10.1.1 | 10.1 | — |
 | 10.1.2 | 10.1 | tests/jnet-scenarios/jnet-interactions-cards.test.ts › Cyberdex Virus Suite's purge on access clears Aumakua, which then gains 1 for a breach with no steal or trash; stealing Degree Mill in the next breach leaves it at 0 (CR 10.1.2, 1.16.10)<br>tests/jnet-scenarios/jnet-interactions-rules.test.ts › Cyberdex Trial purges the counters on Imp hosted on Djinn (CR 10.1.2)<br>tests/jnet-scenarios/jnet-interactions-rules.test.ts › Djinn can be hosted on Leprechaun, and Cyberdex Trial purges Imp hosted two levels down (CR 1.13.5, 10.1.2)<br>tests/jnet-scenarios/jnet-interactions-rules.test.ts › purging also removes virus counters on Corp cards (CR 10.1.2)<br>tests/printed/sweep-fixes-s3klm.test.ts › Reverse Infection purges through the purge procedure, so Clot is trashed, and mills 1 per 3 counters (CR 10.1.2) |
-| 10.1.3 | 10.1 | — |
+| 10.1.3 | 10.1 | tests/debug/invariants.test.ts › a Corp card in the Runner's score area, or a Runner card in the Corp's, is legal (CR 1.14.2b, 10.1.3) |
 | 10.1.4 | 10.1 | tests/legality/instruction-checkpoints.test.ts › records a hosted condition counter and restores it in Archives (CR 10.1.4 / 10.3.1k) |
 | 10.1.5 | 10.1 | tests/cr-examples/cr-examples-ch10.test.ts › trashes the Kitsune whose subroutine resolved, not another copy (CR 10.1.5.ex1) |
 | 10.1.6 | 10.1 | — |

@@ -28,6 +28,24 @@ export const OPEN_AREAS = [
 
 export type AreaTag = (typeof OPEN_AREAS)[number]["tag"];
 
+/**
+ * The plan's tooling slices still to run (the TL rows of its Slices table).
+ * They own what no CR audit area does: a flaky test's fix
+ * (tests/baselines/flaky-tests.json). When one is done, its session clears
+ * its entries and deletes its row here, as for OPEN_AREAS.
+ */
+const OPEN_TOOLING_SLICES = [
+  { tag: "TL-test-quality", name: "Tests that cannot fail" },
+  { tag: "TL-test-speed", name: "Mutation in CI and faster checks" },
+] as const;
+
+const TOOLING = new Set<string>(OPEN_TOOLING_SLICES.map((s) => s.tag));
+
+/** An open area, cut or tooling slice: an owner of a flaky test. */
+export function isOpenOwner(tag: string): boolean {
+  return TAGS.has(tag) || TOOLING.has(tag);
+}
+
 const TAGS = new Set<string>(OPEN_AREAS.map((a) => a.tag));
 
 export function isOpenArea(tag: string): tag is AreaTag {

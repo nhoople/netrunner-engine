@@ -56,7 +56,9 @@ export type ProblemCode =
   /** A click count is below 0 (CR 1.11.3b). */
   | "NEGATIVE_CLICKS"
   /** The winner and the win reason disagree (CR 1.7.1, 1.7.2). */
-  | "WIN_REASON";
+  | "WIN_REASON"
+  /** A card is in a zone of the player who does not own it, where no rule lets it be (CR 1.14.1, 1.14.2). */
+  | "WRONG_SIDE";
 
 export interface Problem {
   code: ProblemCode;
@@ -88,6 +90,7 @@ export const PROBLEM_RULES: Readonly<Record<ProblemCode, readonly string[]>> = {
   NEGATIVE_CREDITS: ["1.10.3b", "1.10.3c"],
   NEGATIVE_CLICKS: ["1.11.3b"],
   WIN_REASON: ["1.7.1", "1.7.2"],
+  WRONG_SIDE: ["1.14.1", "1.14.2a", "1.14.2b", "4.1.1b", "1.19.1", "8.2.1a"],
 };
 
 const WIN_REASONS = new Set([
@@ -193,6 +196,43 @@ function zoneLists(state: GameState): Map<string, string[]> {
   return found;
 }
 
+/**
+ * The player whose zone this is: the Corp's servers and the zones named
+ * `corp:`, the Runner's zones named `runner:`. Null for a zone no player
+ * owns: the set-aside zone and the removed-from-game zone, which both
+ * players share (CR 4.1.1b, 4.8.1, 4.9.1; the engine keeps one set-aside
+ * list per side), and a host's list (`hosted:<id>`), whose card is wherever
+ * its host is (CR 1.13.12), so a Corp card can be hosted on a Runner card
+ * (Film Critic, Detente) and the other way round (Political Graffiti).
+ */
+function zoneOwner(zone: string): "corp" | "runner" | null {
+  if (zone === "corp:set-aside" || zone === "runner:set-aside") return null;
+  if (zone.startsWith("corp:") || zone.startsWith("server:")) return "corp";
+  if (zone.startsWith("runner:")) return "runner";
+  return null;
+}
+
+/**
+ * The zones of one player that may hold the other player's cards: the score
+ * areas. The Runner's holds the Corp's agendas the Runner stole (CR 8.2.10).
+ * A card of either side can be added to a score area as an agenda
+ * (CR 1.17.3f, 10.1.3): Word on the Street puts a Runner card in the Corp's,
+ * and Exchange of Information can move such a card from one score area to
+ * the other. Each player controls the agendas in their own score area
+ * (CR 1.14.2b).
+ *
+ * Every other zone holds only its owner's cards. A deck, hand and discard
+ * pile are the owner's (CR 4.1.1b, 1.14.1), and a trashed or discarded card
+ * goes to its owner's discard pile (CR 1.19.1, 8.2.1a). The play area is
+ * shared (CR 4.1.1b); the engine splits it by side, and a card there is
+ * controlled by the player who installed or placed it (CR 1.14.2a). No card
+ * in the pinned pool lets a player install, place, or add to a hand or deck
+ * a card of the other side, so this part rests on the card pool, not on a
+ * CR rule: a new card that does must be added here. A Runner program hosted
+ * on ice stays in the Runner's rig, where the Runner installed it.
+ */
+const HOLDS_OTHER_SIDE = new Set(["runner:score", "corp:score"]);
+
 function iceServerOf(zone: string): string | null {
   const match = /^server:(.+):ice$/.exec(zone);
   return match ? match[1]! : null;
@@ -287,6 +327,24 @@ export function checkInvariants(state: GameState): Problem[] {
         "ZONE_MISMATCH",
         card.id,
         `${label} is listed in ${zones[0]} but zone is ${card.zone}`,
+      );
+    }
+
+    // CR 1.14.1, 1.14.2: a card is in its owner's zones, but where a rule
+    // lets the other player hold it. Only a card listed in the zone its field
+    // names is checked: anything else is a zone problem, reported above.
+    const owner = zoneOwner(card.zone);
+    if (
+      owner !== null &&
+      owner !== card.side &&
+      zones.length === 1 &&
+      zones[0] === card.zone &&
+      !HOLDS_OTHER_SIDE.has(card.zone)
+    ) {
+      report(
+        "WRONG_SIDE",
+        card.id,
+        `${label} is a ${card.side === "corp" ? "Corp" : "Runner"} card in ${card.zone}`,
       );
     }
 
