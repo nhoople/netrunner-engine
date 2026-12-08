@@ -10,7 +10,7 @@ Runs are local only, not in CI. Each Phase 3 area records its score here when it
 npm run mutate:swap
 ```
 
-There is one script per area: `mutate:hosting-trash`, `mutate:uninstall`, `mutate:swap`, `mutate:visibility`, `mutate:corp-install`, `mutate:runner-install`, `mutate:rez`, `mutate:access`, `mutate:damage`, `mutate:card-flags`, `mutate:run`, plus `mutate:timing` (RA-1 timing re-audit) and `mutate:continuous` (RA-2 continuous-effects re-audit).
+There is one script per area: `mutate:hosting-trash`, `mutate:uninstall`, `mutate:swap`, `mutate:visibility`, `mutate:corp-install`, `mutate:runner-install`, `mutate:rez`, `mutate:access`, `mutate:damage`, `mutate:card-flags`, `mutate:run`, `mutate:setup-and-end`, plus `mutate:timing` (RA-1 timing re-audit) and `mutate:continuous` (RA-2 continuous-effects re-audit).
 
 - `stryker/areas.mjs` sets each area's scope. `mutate` lists the helper files to change. The tests are the files that match the area's globs, plus any test whose text matches its `grep` pattern (CR cites, helper names, card titles).
 - `stryker/<area>.config.mjs` builds the Stryker config. Stryker uses the vitest runner with `stryker/vitest.config.mjs`, which narrows the suite to that area's tests and keeps the invariant hook.
@@ -40,6 +40,51 @@ A score is killed ÷ (killed + survived + no coverage). "Covered" leaves out the
 | 14. Run flow (close) | 2026-12-03 | area 14 PR 6 branch | 1849 | 1065 | 602 | 182 | 57.60% | 63.89% |
 | 9. Damage and prevention: hosting and trash (start) | 2026-12-06 | area 9 PR (#1188) first draft | 509 | 381 | 102 | 26 | 74.85% | 78.88% |
 | 9. Damage and prevention: hosting and trash (close) | 2026-12-06 | area 9 PR (#1188) | 511 | 394 | 92 | 25 | 77.10% | 81.07% |
+| 5. Corp install (TL-test-quality) | 2026-12-08 | master c5196f592 | 2202 | 1376 | 639 | 187 | 62.49% | 68.29% |
+| 6. Runner install (TL-test-quality) | 2026-12-08 | master c5196f592 | 1864 | 949 | 622 | 293 | 50.91% | 60.41% |
+| 7. Rez and derez (TL-test-quality) | 2026-12-08 | master c5196f592 | 1749 | 724 | 669 | 356 | 41.40% | 51.97% |
+| 8. Access (TL-test-quality) | 2026-12-08 | master c5196f592 | 2457 | 1211 | 904 | 342 | 49.29% | 57.26% |
+| 16. Game setup and end (TL-test-quality) | 2026-12-08 | master c5196f592 | 591 | 386 | 148 | 57 | 65.31% | 72.28% |
+
+## Areas 5, 6, 7, 8 and 16 (TL-test-quality, 2026-12-08)
+
+These areas closed without a score; TL-test-quality recorded one for each. Each was run on master at c5196f592 (after #1205), with each area's one procedure module added to its `mutate` list: `src/state/install/installRunner.ts` (6), `src/state/rez/rez.ts` (7) and `src/state/access/accessCard.ts` (8). Area 16 is new: `mutate:setup-and-end`, over `src/state/setupAndEnd/`. The ability fire tests are left out of every area: they read a recorder that only the main vitest config installs, so they failed Stryker's clean run. Killed counts include timeouts.
+
+Corp install's 187 no-coverage mutants include 50 in three functions nothing called (`corpGainsCreditsOnCreateServerTotal`, `corpLosesCreditsOnCreateServerTotal`, `amazonIndustrialZoneDiscount`), which TL-test-quality deleted after this run (#1206). Without them the score is 63.94%.
+
+| Area | File | Score | Covered | Killed | Survived | No coverage |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 5 | `src/actions/installCorp.ts` | 68.42% | 68.42% | 13 | 6 | 0 |
+| 5 | `src/effects/install/corpAbilityInstall.ts` | 71.87% | 75.28% | 682 | 224 | 43 |
+| 5 | `src/state/install/installCorp.ts` | 55.19% | 62.48% | 681 | 409 | 144 |
+| 6 | `src/actions/installRunner.ts` | 38.10% | 43.24% | 32 | 42 | 10 |
+| 6 | `src/effects/install/runnerInstall.ts` | 58.82% | 62.50% | 10 | 6 | 1 |
+| 6 | `src/state/install/installRunner.ts` | 58.47% | 67.80% | 777 | 369 | 183 |
+| 6 | `src/state/install/programHardwareInstall.ts` | 29.65% | 37.92% | 102 | 167 | 75 |
+| 6 | `src/state/install/virusInstall.ts` | 31.11% | 42.42% | 28 | 38 | 24 |
+| 7 | `src/actions/rez.ts` | 26.80% | 45.56% | 41 | 49 | 63 |
+| 7 | `src/state/rez/iceRezHooks.ts` | 11.64% | 21.78% | 22 | 79 | 88 |
+| 7 | `src/state/rez/rez.ts` | 46.98% | 54.99% | 661 | 541 | 205 |
+| 8 | `src/actions/access.ts` | 44.39% | 48.82% | 83 | 87 | 17 |
+| 8 | `src/state/access/access.ts` | 50.33% | 58.44% | 616 | 438 | 170 |
+| 8 | `src/state/access/accessCard.ts` | 50.18% | 56.63% | 423 | 324 | 96 |
+| 8 | `src/state/access/accessFilter.ts` | 43.84% | 61.81% | 89 | 55 | 59 |
+| 16 | `src/state/setupAndEnd/beforeFirstTurnHooks.ts` | 29.41% | 50.00% | 10 | 10 | 14 |
+| 16 | `src/state/setupAndEnd/createGame.ts` | 62.07% | 70.59% | 108 | 45 | 21 |
+| 16 | `src/state/setupAndEnd/gameEnd.ts` | 73.97% | 83.08% | 108 | 22 | 16 |
+| 16 | `src/state/setupAndEnd/identityFace.ts` | 82.86% | 82.86% | 29 | 6 | 0 |
+| 16 | `src/state/setupAndEnd/setupGame.ts` | 65.45% | 67.57% | 125 | 60 | 6 |
+| 16 | `src/state/setupAndEnd/startingHand.ts` | 54.55% | 54.55% | 6 | 5 | 0 |
+
+### What survives
+
+Survived and no-coverage mutants by the function they are in; the HTML reports list each one. In each area, between a sixth and a quarter are log and label strings that nothing reads.
+
+- **5. Corp install:** `installSteps` (168) and `planInstall` (105), the install procedure's steps and destination plan; the destination refusals (`corpInstallDestinationRefusal` 43, `corpHostRefusal` 31); `corpCreatedRemote` (29, Near-Earth Hub, Hijacked Router, Turtlebacks); in `corpAbilityInstall.ts`, a card ability's install (`afterInstall` 60, `chooseDestination` 57, `applyInstallCorpCard` 56).
+- **6. Runner install:** `planInstall` (85), `runnerHostRefusal` (84), `finishInstall` (55), `afterInstalled` (51) and `runnerInstallCost` (48); the install-count notes in `programHardwareInstall.ts` (`noteInstalledThisTurn` 94, `noteProgramOrHardwareInstalled` 40) and `virusInstall.ts` (`noteVirusProgramInstalled` 52), which few selected tests' cards read.
+- **7. Rez and derez:** `rezLogLine` (67) and `rezOptionLabel` (29), text; `turnIceFaceup` (68), `rezCard` (61), `afterRezPaymentChoice` (41), `loadRecurringCredits` (38) and `rezRefusal` (31); in `iceRezHooks.ts`, which scores lowest, the rez and bypass triggers (`noteJeitinhoHeapInstallOnBypass` 42, `noteHostRezStateTriggers` 39, `noteOnAnyIceRez` 38).
+- **8. Access:** `buildBreachCandidates` (154); the bonus-access offers (Medium 65, Mercury 59, Rotary 56, Pretty Mary 52); `fireAccessAbilities` (155), `stealAccessedAgenda` (63) and `advanceFromMidAccess` (62) in `accessCard.ts`; `applyMaxAccessOtherThanSelf` (68); and the steal costs in `src/actions/access.ts` (`stealAdditionalCreditsForAgenda` 32).
+- **16. Game setup and end:** `createInitialState` (24), `fireOnGameStartSetup` (19) and `emptyGameState` (17); the mulligan and setup steps (`setupGame` 16, `takeMulligan` 14, `startWithDirectives` 13); `checkAssassinationWin` (16) and `checkWinConditions` (12).
 
 ## 14. Run flow (start, 2026-12-03)
 
