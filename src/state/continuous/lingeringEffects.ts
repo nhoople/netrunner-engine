@@ -291,9 +291,9 @@ export function blankAbilitiesUntilCorpTurnEnd(
 }
 
 /**
- * Blank a card for good. Duration does not expire at
- * a turn or checkpoint, so tests and callers can suppress one card the way
- * the blanking collector already reads `ability_blank` lingerings.
+ * Blank a card for good. Duration does not expire at a turn or checkpoint,
+ * so tests and callers can suppress one card the way the blanking collector
+ * already reads `ability_blank` lingerings.
  */
 export function suppressAbilities(state: GameState, cardId: string): void {
   const already = state.lingeringEffects.some(

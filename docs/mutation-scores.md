@@ -71,7 +71,7 @@ Five tests were added after this run, for the gaps it showed: Lean and Mean's an
 
 ### What survives
 
-- **Hook functions no card reaches** (65): `fireOnPassUnrezzedIce` and `fireOnPassRezzedIceProtectingThisServer` have no caller in `src/` (only `tests/blanked/`), and no card in the pinned catalog has `onPassUnrezzedIce`, `onPassRezzedIceProtectingThisServer` or `onFirstUnsuccessfulRunThisTurn`, so `firstUnsuccessfulRunSourceIds` always finds nothing. `onRunDeclaredOnThisServerIfTagged` in `initiateRun` is the same.
+- **Hook functions no card reaches** (65): `fireOnPassUnrezzedIce` and `fireOnPassRezzedIceProtectingThisServer` had no caller in `src/` (only `tests/blanked/`; TL-test-quality deleted them), and no card in the pinned catalog has `onPassUnrezzedIce`, `onPassRezzedIceProtectingThisServer` or `onFirstUnsuccessfulRunThisTurn`, so `firstUnsuccessfulRunSourceIds` always finds nothing. `onRunDeclaredOnThisServerIfTagged` in `initiateRun` is the same.
 - **Guards a run always passes** (about 250, mostly `ConditionalExpression` and `OptionalChaining`): `if (!run) return` in a function only called during a run, `?.` and `?? []` on a server or card that always exists, and `> 0` checks before paying an amount where paying 0 changes nothing.
 - **Default fields of a new run** (about 70 `BooleanLiteral`, `ArrayDeclaration` and `?? false`): a `false` or `[]` that every reader treats like a missing field.
 - **The hook rows' marks** (about 150 in `pushMark`, `pushServerSuccessMark`, `noteHostEncounter` and the pass rows): the ability keys and labels a mark carries. The row tests check the card the row queues, not every field of its mark.
@@ -175,7 +175,7 @@ Files mutated: `src/state/continuous/continuousEffects.ts` (the 9.12 blanking so
 - **Blanking collectors** (`collectBlankingEffects`, 54): card-specific branches (Rumor Mill's unique, non-region, asset-or-upgrade filter; Malia's root check; Light the Fire's root; Direct Access while resolving) that no test reaches with a non-matching card. Several of these sit on paths the re-audit found wrong (Rumor Mill reads every zone), so RF's fixes will change them.
 - **Subtype layer** (`resolveIceSubtypeMap`, `collectSubtypeGrantEffects`, 48): the barrier-only Sub Boost grant, the encounter and `granted_subtypes` grants, and the morph swap's even-count branch.
 - **Lingering readers** (`lingeringIceStrengthBoost`, `lingeringBreakerStrengthBoost`, 15): the "only while a run / an encounter is open" gates. These gates are what let a stale encounter effect come back in a later run (the RF finding on encounter durations).
-- **Test-only helpers and log text** (`suppressAbilities`, `clearSuppressedAbilities`, `removeLingeringEffectsOfKind`, the expiry log line): not CR-cited.
+- **Test-only helpers and log text** (`suppressAbilities`, `removeLingeringEffectsOfKind`, the expiry log line; TL-test-quality deleted `clearSuppressedAbilities`): not CR-cited.
 
 ## 4. Visibility (FX-card-id, 2026-12-01)
 
