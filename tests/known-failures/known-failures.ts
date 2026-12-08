@@ -279,6 +279,12 @@ export const AREA_RULES: readonly {
     why: "a Runner install offered without its cost: the legal-move list is area 11's (area 6 is done)",
   },
   {
+    shape:
+      /^REFUSED play_operation at corp\.takeAction: No rezzed ice to trash for /,
+    area: "area 11",
+    why: "Mutate is offered as a legal play with no rezzed ice to trash for its additional cost (the same on v1.148.39): the legal-move list is area 11's (cut B5's full run, eternal 155)",
+  },
+  {
     shape: /^REFUSED choose_option at corp\.\w+: Corp cannot pay N¢\.$/,
     area: "area 15",
     why: "an \"unless the Corp pays\" choice offers Pay to a Corp that cannot pay it (419's expose, CR 1.16.11b): credits are area 15's (cut B5's full run, eternal 157)",

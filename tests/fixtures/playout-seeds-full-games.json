@@ -191,6 +191,15 @@
       "area": "area 13"
     },
     {
+      "format": "standard",
+      "deckSeed": 180,
+      "step": 412,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-08",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
       "format": "eternal",
       "deckSeed": 5,
       "step": 478,
@@ -207,6 +216,15 @@
       "recorded": "2026-12-07",
       "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
       "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 15,
+      "step": 731,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-08",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "eternal",
@@ -228,15 +246,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 89,
-      "step": 248,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 116,
       "step": 320,
       "code": "NEGATIVE_CREDITS",
@@ -251,6 +260,15 @@
       "code": "REFUSED",
       "recorded": "2026-12-07",
       "detail": "use_paid_ability at runner.actionPaw: That ability is only legal after a successful HQ run.",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 155,
+      "step": 285,
+      "code": "REFUSED",
+      "recorded": "2026-12-08",
+      "detail": "play_operation at corp.takeAction: No rezzed ice to trash for Mutate.",
       "area": "area 11"
     },
     {
@@ -283,10 +301,10 @@
     {
       "format": "standard_meta",
       "deckSeed": 24,
-      "step": 504,
+      "step": 561,
       "code": "NO_ZONE",
       "recorded": "2026-12-03",
-      "detail": "corp:cultivate:1 (Cultivate) is in corp:rd and in no zone list",
+      "detail": "corp:the-basalt-spire:43 (The Basalt Spire) is in corp:rd and in no zone list",
       "area": "area 13"
     },
     {
@@ -372,12 +390,12 @@
     },
     {
       "format": "standard_meta",
-      "deckSeed": 126,
-      "step": 370,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-12-07",
-      "detail": "runner has -1 credits",
-      "area": "area 15"
+      "deckSeed": 124,
+      "step": 307,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-08",
+      "detail": "corp:hansei-review:9 (Hansei Review) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard_meta",
