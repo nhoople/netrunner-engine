@@ -1,26 +1,36 @@
 /**
- * Blanked sources do not apply ice break locks, scored continuous
- * modifiers, or Genetics Pavilion draw caps (CR 9.12.1d).
+ * Blanked Turing, Hortum, Semak-samun, The Cleaners, Net Quarantine,
+ * Genetics Pavilion and Power Tap do nothing (CR 9.12.1d). Each test sets
+ * the game up by legal actions (tests/helpers/game.ts), fires the card's
+ * real trigger with the card as printed and then blanked
+ * (`unblankedThenBlanked`), and checks what a player sees: whether a break
+ * is legal, cards trashed by damage, tags, credits, cards drawn.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
-  createInitialState,
   crDataPresent,
-  iceBlocksAiBreak,
-  iceBreakExceptSubtype,
-  instantiateCard,
+  legalActions,
 } from "../../src/index.js";
-import { scoredAgendaMeatDamageIncrease } from "../../src/state/continuous/breakerMods.js";
-import { geneticsPavilionDrawLimit } from "../../src/state/cardFlags/staticFlags.js";
-import { startTrace, spendLink } from "../../src/state/turnAndActions/trace.js";
-import { fx } from "../../src/effects/ir/fx.js";
+import type { GameState } from "../../src/index.js";
 import {
-  clearSuppressedAbilities,
-  suppressAbilities,
-} from "../../src/state/continuous/lingeringEffects.js";
+  act,
+  advance,
+  corpInstall,
+  endTurn,
+  installAndScore,
+  newGame,
+  play,
+  rez,
+  runnerInstall,
+  startRun,
+  toCorpAction,
+  toRunnerAction,
+} from "../helpers/game.js";
+import { unblankedThenBlanked } from "./blanked-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -29,165 +39,255 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.7");
 });
 
-describe("blanked ice break / scored / pavilion (CR 9.12.1d)", () => {
-  it("drops Turing AI break lock while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const ice = instantiateCard("turing", "tu-1", "server:hq:ice");
-    ice.rezzed = true;
-    s.cards["tu-1"] = ice;
-    s.servers.hq.ice = ["tu-1"];
+/** Crypsis: "1[credit]: +1 strength." */
+const pumpCrypsis = {
+  type: "use_paid_ability",
+  cardId: "crypsis-1",
+  abilityId: "crypsis-pump",
+} as const;
 
-    expect(iceBlocksAiBreak(s, "tu-1")).toBe(true);
-    suppressAbilities(s, ice.id);
-    expect(iceBlocksAiBreak(s, "tu-1")).toBe(false);
-  });
+/** Pump Crypsis `times` times during the encounter. */
+function pump(s: GameState, times: number): GameState {
+  for (let i = 0; i < times; i++) s = act(s, pumpCrypsis);
+  return s;
+}
 
-  it("drops Hortum AI-at-advancements lock while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const ice = instantiateCard("hortum", "ho-1", "server:hq:ice");
-    ice.rezzed = true;
-    ice.advancementCounters = 3;
-    s.cards["ho-1"] = ice;
-    s.servers.hq.ice = ["ho-1"];
+/** Crypsis (an AI icebreaker: "1[credit]: Break 1 subroutine.") may break a subroutine now. */
+const crypsisMayBreak = (s: GameState) =>
+  legalActions(s).some(
+    (a) => a.type === "break_subroutine" && a.breakerId === "crypsis-1",
+  );
 
-    expect(iceBlocksAiBreak(s, "ho-1")).toBe(true);
-    suppressAbilities(s, ice.id);
-    expect(iceBlocksAiBreak(s, "ho-1")).toBe(false);
-  });
+/** Both players pass the encounter: the ice's subroutines resolve (CR 6.9.3). */
+function passEncounter(s: GameState): GameState {
+  for (let i = 0; i < 10 && s.run?.phase === "encounter_ice"; i++) {
+    const result = applyAction(s, { type: "pass_window" });
+    if (!result.ok) throw new Error(result.error);
+    s = result.state;
+  }
+  return s;
+}
 
-  it("drops Semak subtype-only break restriction while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const ice = instantiateCard("semak-samun", "ss-1", "server:hq:ice");
-    ice.rezzed = true;
-    s.cards["ss-1"] = ice;
-    s.servers.hq.ice = ["ss-1"];
+/**
+ * The Runner encounters `iceId` on HQ with Crypsis installed. Crypsis costs
+ * 5; the credits each player has are not what these tests are about, so
+ * both are set.
+ */
+function encounterWithCrypsis(s: GameState, iceId: string): () => GameState {
+  return () => {
+    let x = structuredClone(s);
+    x = runnerInstall(x, "crypsis-1");
+    x.runner.credits = 10;
+    x.corp.credits = 10;
+    return startRun(x, "hq", "encounter_ice", 0, { rez: [iceId] });
+  };
+}
 
-    expect(iceBreakExceptSubtype(s, "ss-1")).toBeTruthy();
-    suppressAbilities(s, ice.id);
-    expect(iceBreakExceptSubtype(s, "ss-1")).toBeUndefined();
-  });
-
-  it("drops The Cleaners meat-damage increase while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const cleaners = instantiateCard("the-cleaners", "tc-1", "corp:score");
-    s.cards["tc-1"] = cleaners;
-    s.corp.scoreArea = ["tc-1"];
-
-    expect(scoredAgendaMeatDamageIncrease(s)).toBeGreaterThan(0);
-    suppressAbilities(s, cleaners.id);
-    expect(scoredAgendaMeatDamageIncrease(s)).toBe(0);
-  });
-
-  it("drops Net Quarantine link-as-0 and link-spend credits while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const nq = instantiateCard("net-quarantine", "nq-1", "corp:score");
-    s.cards["nq-1"] = nq;
-    s.corp.scoreArea = ["nq-1"];
-    s.runner.link = 2;
-    s.runner.credits = 10;
-    s.corp.credits = 0;
-
-    startTrace(
-      s,
-      "nq-1",
-      0,
-      fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
+describe("blanked ice break restrictions (CR 9.12.1d)", () => {
+  it("Turing: the Runner cannot use an AI program to break its subroutine, and can once Turing is blank (CR 9.12.1d)", () => {
+    let s = newGame({ hq: ["turing"], grip: ["crypsis"] });
+    s = corpInstall(s, "turing-1", { ice: "hq" });
+    s = endTurn(s);
+    const { unblanked, blanked } = unblankedThenBlanked(
+      encounterWithCrypsis(s, "turing-1"),
+      "turing-1",
+      // Turing has strength 2 protecting HQ.
+      (x) => pump(x, 2),
     );
-    expect(s.trace?.netQuarantineLinkZero).toBe(true);
-
-    const blanked = structuredClone(createInitialState());
-    const nq2 = instantiateCard("net-quarantine", "nq-1", "corp:score");
-    suppressAbilities(blanked, nq2.id);
-    blanked.cards["nq-1"] = nq2;
-    blanked.corp.scoreArea = ["nq-1"];
-    blanked.runner.link = 2;
-    blanked.runner.credits = 10;
-    blanked.corp.credits = 0;
-    blanked.turn.netQuarantineFirstTraceUsedThisTurn = false;
-    startTrace(
-      blanked,
-      "nq-1",
-      0,
-      fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
-    );
-    expect(blanked.trace?.netQuarantineLinkZero).toBeFalsy();
-
-    // Link-spend Corp gain.
-    s.trace = {
-      id: "t1",
-      sourceId: "nq-1",
-      baseStrength: 0,
-      corpSpent: 0,
-      runnerLinkSpent: 0,
-      onSuccess: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
-    };
-    clearSuppressedAbilities(s, nq.id);
-    const before = s.corp.credits;
-    spendLink(s, 4);
-    expect(s.corp.credits).toBe(before + 2);
-
-    suppressAbilities(s, nq.id);
-    s.corp.credits = before;
-    s.runner.credits = 10;
-    s.trace.runnerLinkSpent = 0;
-    spendLink(s, 4);
-    expect(s.corp.credits).toBe(before);
+    expect(crypsisMayBreak(unblanked.after)).toBe(false);
+    expect(crypsisMayBreak(blanked.after)).toBe(true);
   });
 
-  it("drops Genetics Pavilion draw cap while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const gp = instantiateCard(
-      "genetics-pavilion",
-      "gp-1",
-      "server:remote-1:root",
+  it("Hortum: with 3 hosted advancement counters the Runner cannot break its subroutines with an AI program, and can once Hortum is blank (CR 9.12.1d)", () => {
+    let s = newGame({ hq: ["hortum"], grip: ["crypsis"] });
+    s = corpInstall(s, "hortum-1", { ice: "hq" });
+    // "You can advance this ice."
+    s = advance(s, "hortum-1");
+    s = advance(s, "hortum-1");
+    s = toCorpAction(endTurn(s));
+    s = advance(s, "hortum-1");
+    expect(s.cards["hortum-1"]!.advancementCounters).toBe(3);
+    s = endTurn(s);
+    const { unblanked, blanked } = unblankedThenBlanked(
+      encounterWithCrypsis(s, "hortum-1"),
+      "hortum-1",
+      // Hortum has strength 4.
+      (x) => pump(x, 4),
     );
-    gp.rezzed = true;
-    s.cards["gp-1"] = gp;
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      root: ["gp-1"],
-      ice: [],
-    };
-
-    expect(geneticsPavilionDrawLimit(s)).toBeGreaterThan(0);
-    suppressAbilities(s, gp.id);
-    expect(geneticsPavilionDrawLimit(s)).toBeUndefined();
+    expect(crypsisMayBreak(unblanked.after)).toBe(false);
+    expect(crypsisMayBreak(blanked.after)).toBe(true);
   });
 
-  it("drops Power Tap trace-init credits while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const tap = instantiateCard("power-tap", "pt-1", "runner:installed");
-    s.cards["pt-1"] = tap;
-    s.runner.installed = ["pt-1"];
-    const before = s.runner.credits;
-    startTrace(
-      s,
-      "corp",
-      0,
-      fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
+  it("Semak-samun: the Runner cannot break its subroutine except with a fracter, and can with an AI program once Semak-samun is blank (CR 9.12.1d)", () => {
+    let s = newGame({ hq: ["semak-samun"], grip: ["crypsis"] });
+    s = corpInstall(s, "semak-samun-1", { ice: "hq" });
+    s = endTurn(s);
+    const { unblanked, blanked } = unblankedThenBlanked(
+      encounterWithCrypsis(s, "semak-samun-1"),
+      "semak-samun-1",
+      // Semak-samun has strength 3; Crypsis is not a fracter.
+      (x) => pump(x, 3),
     );
-    expect(s.runner.credits).toBeGreaterThan(before);
+    expect(crypsisMayBreak(unblanked.after)).toBe(false);
+    expect(crypsisMayBreak(blanked.after)).toBe(true);
+  });
+});
 
-    const blanked = structuredClone(createInitialState());
-    const tap2 = instantiateCard("power-tap", "pt-1", "runner:installed");
-    suppressAbilities(blanked, tap2.id);
-    blanked.cards["pt-1"] = tap2;
-    blanked.runner.installed = ["pt-1"];
-    const beforeBlank = blanked.runner.credits;
-    startTrace(
-      blanked,
-      "corp",
-      0,
-      fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
+describe("blanked scored agendas (CR 9.12.1d)", () => {
+  it("The Cleaners: the Corp's meat damage is increased by 1, and not once The Cleaners is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({
+          hq: ["the-cleaners", "scorched-earth"],
+          grip: ["sure-gamble", "sure-gamble", "sure-gamble", "sure-gamble"],
+        });
+        // The Corp's credits are not what this test is about.
+        s.corp.credits = 20;
+        s = installAndScore(s, "the-cleaners-1");
+        // Haas-Bioroid: Precision Design offers a card from Archives on a
+        // score; the Corp declines.
+        s = act(s, { type: "choose_option", optionId: "decline" });
+        s = toCorpAction(endTurn(s));
+        // Scorched Earth: "Play only if the Runner is tagged." How the
+        // Runner got the tag is not what this test is about.
+        s.runner.tags = 1;
+        expect(s.runner.hand).toHaveLength(5);
+        return s;
+      },
+      "the-cleaners-1",
+      // Scorched Earth: "Do 4 meat damage."
+      (s) => play(s, "scorched-earth-1"),
     );
-    expect(blanked.runner.credits).toBe(beforeBlank);
+    // Each point of meat damage trashes a card from the grip (CR 10.4.2a).
+    const trashed = ({
+      before,
+      after,
+    }: {
+      before: GameState;
+      after: GameState;
+    }) => after.runner.discardPile.length - before.runner.discardPile.length;
+    expect(trashed(unblanked)).toBe(5);
+    expect(unblanked.after.runner.hand).toHaveLength(0);
+    expect(trashed(blanked)).toBe(4);
+    expect(blanked.after.runner.hand).toHaveLength(1);
+  });
+
+  /**
+   * The Runner has 2 link (Security Nexus and Access to Globalsec) and
+   * encounters Ice Wall on HQ after the Corp scored Net Quarantine. Security
+   * Nexus: "When you encounter a piece of ice, you may have the Corp
+   * trace[5]. If successful, they give you 1 tag and end the run. If
+   * unsuccesful, bypass the encountered ice." Install costs are not what
+   * these tests are about, so the Corp's and the Runner's credits are set.
+   */
+  function nexusEncounterAfterNetQuarantine(): GameState {
+    let s = newGame({
+      hq: ["net-quarantine", "ice-wall"],
+      grip: ["security-nexus", "access-to-globalsec"],
+    });
+    s.corp.credits = 20;
+    s = installAndScore(s, "net-quarantine-1");
+    s = act(s, { type: "choose_option", optionId: "decline" });
+    s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+    s = endTurn(s);
+    s.runner.credits = 20;
+    s = runnerInstall(s, "security-nexus-1");
+    s = runnerInstall(s, "access-to-globalsec-1");
+    expect(s.runner.link).toBe(2);
+    return startRun(s, "hq", "encounter_ice", 0, { rez: ["ice-wall-1"] });
+  }
+
+  /** The first trace this turn: the Corp spends 0, the Runner 4 (CR 10.8.2, 10.8.3). */
+  function traceSpendingFour(s: GameState): GameState {
+    s = act(s, { type: "choose_option", optionId: "nexus-trace" });
+    s = act(s, { type: "boost_trace", credits: 0 });
+    s = act(s, { type: "spend_link", amount: 4 });
+    return act(s, { type: "resolve_trace" });
+  }
+
+  it("Net Quarantine: the Runner's link counts as 0 for the first trace each turn, and counts once Net Quarantine is blank (CR 9.12.1d, 10.8.4)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      nexusEncounterAfterNetQuarantine,
+      "net-quarantine-1",
+      traceSpendingFour,
+    );
+    // Link 0 + 4 against trace strength 5: successful, 1 tag, the run ends.
+    expect(unblanked.after.runner.tags).toBe(unblanked.before.runner.tags + 1);
+    expect(unblanked.after.run).toBeNull();
+    // Link 2 + 4 against 5: unsuccessful, the Runner bypasses Ice Wall.
+    expect(blanked.after.runner.tags).toBe(blanked.before.runner.tags);
+    expect(blanked.after.run).not.toBeNull();
+  });
+
+  it("Net Quarantine: the Corp gains 1 credit for every 2 the Runner spends on link, and nothing once Net Quarantine is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      nexusEncounterAfterNetQuarantine,
+      "net-quarantine-1",
+      traceSpendingFour,
+    );
+    for (const { before, after } of [unblanked, blanked]) {
+      expect(after.runner.credits).toBe(before.runner.credits - 4);
+    }
+    expect(unblanked.after.corp.credits).toBe(
+      unblanked.before.corp.credits + 2,
+    );
+    expect(blanked.after.corp.credits).toBe(blanked.before.corp.credits);
+  });
+});
+
+describe("blanked draw cap and trace credits (CR 9.12.1d)", () => {
+  it("Genetics Pavilion: the Runner cannot draw more than 2 cards in their turn, and can once Genetics Pavilion is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({
+          hq: ["genetics-pavilion"],
+          stack: ["sure-gamble", "sure-gamble", "sure-gamble", "sure-gamble"],
+        });
+        s = corpInstall(s, "genetics-pavilion-1", "new");
+        s = rez(s, "genetics-pavilion-1");
+        return endTurn(s);
+      },
+      "genetics-pavilion-1",
+      // The Runner takes the basic draw action three times, when legal.
+      (s) => {
+        for (let i = 0; i < 3; i++) {
+          s = toRunnerAction(s);
+          const result = applyAction(s, { type: "basic_draw" });
+          if (result.ok) s = result.state;
+        }
+        return s;
+      },
+    );
+    const drawn = ({
+      before,
+      after,
+    }: {
+      before: GameState;
+      after: GameState;
+    }) => after.runner.hand.length - before.runner.hand.length;
+    expect(drawn(unblanked)).toBe(2);
+    expect(drawn(blanked)).toBe(3);
+  });
+
+  it("Power Tap: the Runner gains 1 credit when a trace is initiated, and nothing once Power Tap is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["hunter"], grip: ["power-tap"] });
+        s = corpInstall(s, "hunter-1", { ice: "hq" });
+        s = endTurn(s);
+        s = runnerInstall(s, "power-tap-1");
+        return startRun(s, "hq", "encounter_ice", 0, { rez: ["hunter-1"] });
+      },
+      "power-tap-1",
+      // Hunter: "[subroutine] Trace[3]. If successful, give the Runner 1 tag."
+      passEncounter,
+    );
+    for (const { before, after } of [unblanked, blanked]) {
+      expect(after.runner.tags).toBe(before.runner.tags + 1);
+    }
+    expect(unblanked.after.runner.credits).toBe(
+      unblanked.before.runner.credits + 1,
+    );
+    expect(blanked.after.runner.credits).toBe(blanked.before.runner.credits);
   });
 });

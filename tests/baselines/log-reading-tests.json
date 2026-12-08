@@ -2,12 +2,6 @@
   "about": "Test files that read the text log (state.log), each tagged with the CR audit area that converts it to check the state or the events (TL-events). A file no area owns is tagged cut C. This list only shrinks: remove a file once it no longer reads the log. Checked by tests/known-failures/log-reading-tests.test.ts.",
   "files": {
     "tests/api/short-game.test.ts": "cut C",
-    "tests/blanked/blanked-bonus-access.test.ts": "cut C",
-    "tests/blanked/blanked-damage-hosted-gte.test.ts": "cut C",
-    "tests/blanked/blanked-ice-rez-bypass.test.ts": "cut C",
-    "tests/blanked/blanked-khumalo-maw-hippo.test.ts": "cut C",
-    "tests/blanked/blanked-wage-workers-pass.test.ts": "cut C",
-    "tests/blanked/blanking-mayfly.test.ts": "cut C",
     "tests/confidence/confidence-cross-pack-stress.test.ts": "cut C",
     "tests/confidence/confidence-interaction-smoke.test.ts": "cut C",
     "tests/confidence/confidence-regression-goldens.test.ts": "cut C",

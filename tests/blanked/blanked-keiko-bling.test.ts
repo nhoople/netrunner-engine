@@ -1,20 +1,34 @@
 /**
- * Blanked sources do not apply Keiko / Bling / Wasteland / Mark Yale /
- * Cyberdelia / Keros / Rime continuous helpers (CR 9.12.1d).
+ * Blanked Keiko, Bling, Wasteland, Mark Yale, Cyberdelia, Keros McIntyre and
+ * Rime do nothing (CR 9.12.1d). Each test sets the game up by legal actions
+ * (tests/helpers/game.ts), fires the card's real trigger with the card as
+ * printed and then blanked (`unblankedThenBlanked`), and checks what a
+ * player sees: credits, or whether an action is legal.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
+  applyAction,
   cardsDataPresent,
-  createInitialState,
   crDataPresent,
-  instantiateCard,
+  legalActions,
 } from "../../src/index.js";
-import { hostedPlayableAsGrip } from "../../src/state/install/installRunner.js";
-import { maybeFireCompanionInstallOrSpendCredits } from "../../src/state/triggers/companionHooks.js";
-import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
-import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
+import type { GameState } from "../../src/index.js";
+import {
+  act,
+  corpInstall,
+  endTurn,
+  installAndScore,
+  newGame,
+  play,
+  rez,
+  runnerInstall,
+  startRun,
+  toCorpAction,
+  toRunnerAction,
+} from "../helpers/game.js";
+import { unblankedThenBlanked } from "./blanked-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -23,151 +37,226 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.7");
 });
 
-describe("blanked Keiko / Bling / credit triggers (CR 9.12.1d)", () => {
-  it("drops Bling hosted-playable-as-grip while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const bling = instantiateCard("bling", "bling-1", "runner:installed");
-    s.cards["bling-1"] = bling;
-    s.runner.installed = ["bling-1"];
-    const hosted = instantiateCard("sure-gamble", "sg-1", "runner:installed");
-    hosted.hostId = "bling-1";
-    s.cards["sg-1"] = hosted;
-    bling.hostedCardIds = ["sg-1"];
+/** The Runner's first action of their first turn. */
+function runnerTurn1(cards: Parameters<typeof newGame>[0]): GameState {
+  return endTurn(newGame(cards));
+}
 
-    expect(hostedPlayableAsGrip(s, "sg-1")).toBe("bling-1");
-    suppressAbilities(s, bling.id);
-    expect(hostedPlayableAsGrip(s, "sg-1")).toBeNull();
-  });
+/** Click for credits for the rest of the Runner's turn and play to their next one. */
+function nextRunnerTurn(s: GameState): GameState {
+  return toRunnerAction(endTurn(s));
+}
 
-  it("drops Keiko companion credits while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    s.runner.credits = 0;
-    const keiko = instantiateCard("keiko", "keiko-1", "runner:installed");
-    s.cards["keiko-1"] = keiko;
-    s.runner.installed = ["keiko-1"];
-
-    maybeFireCompanionInstallOrSpendCredits(s);
-    expect(s.runner.credits).toBeGreaterThan(0);
-
-    const blanked = structuredClone(createInitialState());
-    blanked.runner.credits = 0;
-    const keiko2 = instantiateCard("keiko", "keiko-1", "runner:installed");
-    suppressAbilities(blanked, keiko2.id);
-    blanked.cards["keiko-1"] = keiko2;
-    blanked.runner.installed = ["keiko-1"];
-    maybeFireCompanionInstallOrSpendCredits(blanked);
-    expect(blanked.runner.credits).toBe(0);
-  });
-
-  it("drops Wasteland first-trash credits while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const w = instantiateCard("wasteland", "w-1", "runner:installed");
-    s.cards["w-1"] = w;
-    s.runner.installed = ["w-1"];
-
-    const active = s.runner.installed.some(
-      (id) =>
-        !abilitiesSuppressed(s, id) &&
-        (s.cards[id]?.gainCreditsOnFirstOwnInstalledTrashEachTurn ?? 0) > 0,
+describe("blanked Runner credit and play triggers (CR 9.12.1d)", () => {
+  it("Bling: a card hosted on Bling can be played as if from the grip, and not once Bling is blank", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = runnerTurn1({
+          grip: ["bling", "inti"],
+          stack: ["easy-mark"],
+        });
+        s = runnerInstall(s, "bling-1");
+        // Inti costs 0: installing it without spending credits meets Bling's
+        // trigger, which hosts the top card of the stack, Easy Mark.
+        s = runnerInstall(s, "inti-1");
+        s = act(s, { type: "choose_option", optionId: "host" });
+        expect(s.cards["easy-mark-1"]!.hostId).toBe("bling-1");
+        return s;
+      },
+      "bling-1",
+      // Easy Mark: "Gain 3[credit]." It costs 0.
+      (s) => {
+        const result = applyAction(toRunnerAction(s), {
+          type: "play_event",
+          cardId: "easy-mark-1",
+        });
+        return result.ok ? result.state : s;
+      },
     );
-    expect(active).toBe(true);
-    suppressAbilities(s, w.id);
-    expect(
-      s.runner.installed.some(
-        (id) =>
-          !abilitiesSuppressed(s, id) &&
-          (s.cards[id]?.gainCreditsOnFirstOwnInstalledTrashEachTurn ?? 0) > 0,
-      ),
-    ).toBe(false);
-  });
-
-  it("drops Mark Yale agenda-counter credits while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const my = instantiateCard("mark-yale", "my-1", "server:hq:root");
-    my.rezzed = true;
-    s.cards["my-1"] = my;
-    s.servers.hq.root = ["my-1"];
-
-    const active = Object.values(s.cards).some(
-      (c) =>
-        c.rezzed &&
-        c.side === "corp" &&
-        !abilitiesSuppressed(s, c.id) &&
-        (c.gainCreditsOnSpendAgendaCounter ?? 0) > 0,
+    expect(unblanked.after.runner.credits).toBe(
+      unblanked.before.runner.credits + 3,
     );
-    expect(active).toBe(true);
-    suppressAbilities(s, my.id);
-    expect(
-      Object.values(s.cards).some(
-        (c) =>
-          c.rezzed &&
-          c.side === "corp" &&
-          !abilitiesSuppressed(s, c.id) &&
-          (c.gainCreditsOnSpendAgendaCounter ?? 0) > 0,
-      ),
-    ).toBe(false);
-  });
-
-  it("drops Cyberdelia first-full-break credits while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const cy = instantiateCard("cyberdelia", "cy-1", "runner:installed");
-    s.cards["cy-1"] = cy;
-    s.runner.installed = ["cy-1"];
-
-    const active = s.runner.installed.some(
-      (id) =>
-        !abilitiesSuppressed(s, id) &&
-        (s.cards[id]?.gainCreditsOnFirstFullyBreakEachTurn ?? 0) > 0,
+    expect(unblanked.after.cards["easy-mark-1"]!.zone).not.toBe(
+      "hosted:bling-1",
     );
-    expect(active).toBe(true);
-    suppressAbilities(s, cy.id);
-    expect(
-      s.runner.installed.some(
-        (id) =>
-          !abilitiesSuppressed(s, id) &&
-          (s.cards[id]?.gainCreditsOnFirstFullyBreakEachTurn ?? 0) > 0,
-      ),
-    ).toBe(false);
+    expect(blanked.after.runner.credits).toBe(blanked.before.runner.credits);
+    expect(blanked.after.cards["easy-mark-1"]!.zone).toBe("hosted:bling-1");
   });
 
-  it("drops Keros McIntyre first-derez credits while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const k = instantiateCard("keros-mcintyre", "k-1", "runner:installed");
-    s.cards["k-1"] = k;
-    s.runner.installed = ["k-1"];
-
-    const active = s.runner.installed.some(
-      (id) =>
-        !abilitiesSuppressed(s, id) &&
-        (s.cards[id]?.gainCreditsOnFirstDerezIceEachTurn ?? 0) > 0,
+  it("Keiko: installing a companion gains 1 credit beyond its cost, and nothing once Keiko is blank", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      // Keiko is a companion too: installing it is this turn's first
+      // companion install, so Mystic Maemi is installed on the next turn.
+      () =>
+        nextRunnerTurn(
+          runnerInstall(
+            runnerTurn1({ grip: ["keiko", "mystic-maemi"] }),
+            "keiko-1",
+          ),
+        ),
+      "keiko-1",
+      (s) => runnerInstall(s, "mystic-maemi-1"),
     );
-    expect(active).toBe(true);
-    suppressAbilities(s, k.id);
-    expect(
-      s.runner.installed.some(
-        (id) =>
-          !abilitiesSuppressed(s, id) &&
-          (s.cards[id]?.gainCreditsOnFirstDerezIceEachTurn ?? 0) > 0,
-      ),
-    ).toBe(false);
+    // Mystic Maemi costs 1; Keiko gives 1 back.
+    expect(unblanked.after.runner.credits).toBe(
+      unblanked.before.runner.credits,
+    );
+    expect(blanked.after.runner.credits).toBe(
+      blanked.before.runner.credits - 1,
+    );
   });
 
-  it("drops Rime rez-as-non-ice while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const rime = instantiateCard("rime", "rime-1", "server:hq:ice");
-    s.cards["rime-1"] = rime;
-    s.servers.hq.ice = ["rime-1"];
+  it("Wasteland: trashing an installed card with its own [trash] cost gains 1 credit, and nothing once Wasteland is blank (CR 1.14.5a)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = runnerTurn1({ grip: ["wasteland", "sports-hopper"] });
+        s = runnerInstall(s, "wasteland-1");
+        return runnerInstall(s, "sports-hopper-1");
+      },
+      "wasteland-1",
+      // Sports Hopper: "[trash]: Draw 3 cards."
+      (s) =>
+        act(s, {
+          type: "use_paid_ability",
+          cardId: "sports-hopper-1",
+          abilityId: s.cards["sports-hopper-1"]!.paidAbilities![0]!.id,
+        }),
+    );
+    for (const { after } of [unblanked, blanked]) {
+      expect(after.runner.discardPile).toContain("sports-hopper-1");
+    }
+    expect(unblanked.after.runner.credits).toBe(
+      unblanked.before.runner.credits + 1,
+    );
+    expect(blanked.after.runner.credits).toBe(blanked.before.runner.credits);
+  });
 
-    expect(rime.rezAsNonIceDuringRunsOnServer).toBe(true);
-    expect(abilitiesSuppressed(s, "rime-1")).toBe(false);
-    suppressAbilities(s, rime.id);
-    expect(abilitiesSuppressed(s, "rime-1")).toBe(true);
+  it("Cyberdelia: fully breaking a piece of ice gains 1 credit, and nothing once Cyberdelia is blank", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["ice-wall"], grip: ["cyberdelia", "corroder"] });
+        s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+        s = endTurn(s);
+        s = runnerInstall(s, "cyberdelia-1");
+        s = runnerInstall(s, "corroder-1");
+        s = nextRunnerTurn(s);
+        return startRun(s, "hq", "encounter_ice", 0, { rez: ["ice-wall-1"] });
+      },
+      "cyberdelia-1",
+      // Corroder breaks Ice Wall's one subroutine for 1 credit.
+      (s) =>
+        act(s, {
+          type: "break_subroutine",
+          breakerId: "corroder-1",
+          subIndex: 0,
+        }),
+    );
+    expect(unblanked.after.runner.credits).toBe(
+      unblanked.before.runner.credits,
+    );
+    expect(blanked.after.runner.credits).toBe(
+      blanked.before.runner.credits - 1,
+    );
+  });
+
+  it("Keros McIntyre: derezzing a piece of ice gains 2 credits, and nothing once Keros is blank", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({
+          hq: ["ice-wall"],
+          grip: ["keros-mcintyre", "emergency-shutdown"],
+        });
+        s = corpInstall(s, "ice-wall-1", { ice: "rd" });
+        s = endTurn(s);
+        s = runnerInstall(s, "keros-mcintyre-1");
+        // The Corp rezzes Ice Wall as the Runner approaches it, and its
+        // subroutine ends the run.
+        s = startRun(s, "rd", "encounter_ice", 0, { rez: ["ice-wall-1"] });
+        s = toRunnerAction(s);
+        expect(s.cards["ice-wall-1"]!.rezzed).toBe(true);
+        // A successful run on HQ lets the Runner play Emergency Shutdown.
+        s = startRun(s, "hq", "breach", null);
+        return toRunnerAction(s);
+      },
+      "keros-mcintyre-1",
+      (s) => {
+        s = play(s, "emergency-shutdown-1");
+        const target = s.pendingChoice?.options.find((o) =>
+          o.id.includes("ice-wall-1"),
+        );
+        if (target) s = act(s, { type: "choose_option", optionId: target.id });
+        expect(s.cards["ice-wall-1"]!.rezzed).toBe(false);
+        return s;
+      },
+    );
+    // Emergency Shutdown costs 0.
+    expect(unblanked.after.runner.credits).toBe(
+      unblanked.before.runner.credits + 2,
+    );
+    expect(blanked.after.runner.credits).toBe(blanked.before.runner.credits);
+  });
+});
+
+describe("blanked Corp credit and rez triggers (CR 9.12.1d)", () => {
+  it("Mark Yale: spending an agenda counter gains 1 credit, and nothing once Mark Yale is blank", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["mark-yale", "efficiency-committee"] });
+        s = corpInstall(s, "mark-yale-1", "new");
+        s = rez(s, "mark-yale-1");
+        // Scoring Efficiency Committee places 3 agenda counters on it.
+        s = installAndScore(s, "efficiency-committee-1");
+        // Haas-Bioroid: Precision Design offers a card from Archives on a
+        // score; the Corp declines.
+        s = act(s, { type: "choose_option", optionId: "decline" });
+        // The ability costs a click: on to the Corp's next turn.
+        s = toCorpAction(endTurn(s));
+        expect(s.cards["efficiency-committee-1"]!.agendaCounters).toBe(3);
+        return s;
+      },
+      "mark-yale-1",
+      // Efficiency Committee: "[click], hosted agenda counter: Gain [click][click]."
+      (s) =>
+        act(s, {
+          type: "use_paid_ability",
+          cardId: "efficiency-committee-1",
+          abilityId: s.cards["efficiency-committee-1"]!.paidAbilities![0]!.id,
+        }),
+    );
+    for (const { after } of [unblanked, blanked]) {
+      expect(after.cards["efficiency-committee-1"]!.agendaCounters).toBe(2);
+    }
+    expect(unblanked.after.corp.credits).toBe(
+      unblanked.before.corp.credits + 1,
+    );
+    expect(blanked.after.corp.credits).toBe(blanked.before.corp.credits);
+  });
+
+  it("Rime: during a run on its server the Corp may rez Rime when it could rez a non-ice card, and not once Rime is blank", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["rime", "ice-wall"] });
+        s = corpInstall(s, "rime-1", { ice: "hq" });
+        s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+        s = endTurn(s);
+        // The Runner approaches Ice Wall, the outermost ice; Rime is not
+        // approached.
+        return startRun(s, "hq", "approach_ice", 0);
+      },
+      "rime-1",
+      // The Runner passes priority in the approach window; the Corp may act.
+      (s) => {
+        const result = applyAction(s, { type: "pass_window" });
+        if (!result.ok) throw new Error(result.error);
+        return result.state;
+      },
+    );
+    const rezzesRime = (s: GameState) =>
+      legalActions(s).some(
+        (a) => a.type === "rez_ice" && a.cardId === "rime-1",
+      );
+    expect(unblanked.after.servers.hq.ice[0]).toBe("ice-wall-1");
+    expect(rezzesRime(unblanked.after)).toBe(true);
+    expect(rezzesRime(blanked.after)).toBe(false);
   });
 });

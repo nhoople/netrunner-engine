@@ -1,23 +1,37 @@
 /**
- * Blanked sources do not apply Underway Grid / Guard bypass-expose locks,
- * Tour Guide ETR-per-asset, or SYNC remove-tag tax (CR 9.12.1d).
+ * Blanked Underway Grid and Guard no longer stop a bypass, a blanked
+ * Underway Grid no longer stops an expose, a blanked Tour Guide gains no
+ * subroutine, and a blanked SYNC: Everything, Everywhere adds nothing to
+ * the cost of removing a tag (CR 9.12.1d). Each test sets the game up by
+ * legal actions (tests/helpers/game.ts), fires the card's situation with
+ * the card as printed and then blanked (`unblankedThenBlanked`), and checks
+ * what a player sees: agendas stolen, a bypass, the cards an expose offers,
+ * credits.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
-  createInitialState,
   crDataPresent,
-  instantiateCard,
+  legalActions,
 } from "../../src/index.js";
-import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
-import { basicRemoveTagCreditCost } from "../../src/state/keywordsAndCredits/costs.js";
-import { exposeLegalTargets } from "../../src/state/visibility/expose.js";
-import type { GameState, ServerId } from "../../src/index.js";
-import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
-import { syncAllTourGuideSubs } from "../../src/effects/rez/rezKinds.js";
-import { identityZone } from "../rulings/rulings-helpers.js";
+import type { Action, GameState } from "../../src/index.js";
+import type { GameEvent } from "../../src/state/types/events.js";
+import {
+  act,
+  corpInstall,
+  endTurn,
+  newGame,
+  passRun,
+  play,
+  rez,
+  startRun,
+  toCorpAction,
+  toRunnerAction,
+} from "../helpers/game.js";
+import { unblankedThenBlanked } from "./blanked-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -26,116 +40,230 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.7");
 });
 
-/** Mirror of graph iceBypassBlockedByServerUpgrade for unit checks. */
-function bypassBlocked(state: GameState, iceId: string): boolean {
-  const ice = state.cards[iceId];
-  if (ice?.cannotBeBypassed && !abilitiesSuppressed(state, iceId)) return true;
-  for (const server of Object.values(state.servers)) {
-    if (!server.ice.includes(iceId)) continue;
-    return [...server.root, ...server.ice].some((id) => {
-      if (abilitiesSuppressed(state, id)) return false;
-      const card = state.cards[id];
-      return Boolean(card?.rezzed && card.iceCannotBeBypassedThisServer);
-    });
+/**
+ * `passRun` (tests/helpers/game.ts), recording each step's events in
+ * `events`: every window passed, no subroutine broken, each agenda accessed
+ * stolen (CR 7.2.3), until the run ends. `game.ts` returns no events, and
+ * the Guard test needs the bypass, which both players see.
+ */
+function passRunRecording(s: GameState, events: GameEvent[]): GameState {
+  for (let step = 0; step < 100 && s.run; step++) {
+    const legal = legalActions(s);
+    const of = (type: Action["type"]) => legal.find((a) => a.type === type);
+    // The question after a successful run whose only answer is "Breach"
+    // (CR 6.9.5): the Runner breaches.
+    const breach = legal.find(
+      (a) => a.type === "choose_option" && a.optionId === "breach",
+    );
+    if (s.pendingChoice && !breach) {
+      throw new Error(`passRunRecording: a choice opened at ${s.timingKey}`);
+    }
+    const next =
+      breach ??
+      of("steal_agenda") ??
+      of("access_card") ??
+      of("finish_access") ??
+      of("finish_breach") ??
+      of("continue_run") ??
+      of("pass_window");
+    if (!next) throw new Error(`passRunRecording: no step at ${s.timingKey}`);
+    const result = applyAction(s, next);
+    if (!result.ok) throw new Error(`${next.type}: ${result.error}`);
+    events.push(...result.events);
+    s = result.state;
   }
-  return false;
+  if (s.run) throw new Error("passRunRecording: the run did not end");
+  return s;
 }
 
-describe("blanked Underway / Tour Guide / SYNC (CR 9.12.1d)", () => {
-  it("drops Underway Grid bypass lock while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const ice = instantiateCard("ice-wall", "iw-1", "server:hq:ice");
-    ice.rezzed = true;
-    s.cards["iw-1"] = ice;
-    s.servers.hq.ice = ["iw-1"];
-    const ug = instantiateCard("underway-grid", "ug-1", "server:hq:root");
-    ug.rezzed = true;
-    s.cards["ug-1"] = ug;
-    s.servers.hq.root = ["ug-1"];
+/**
+ * R&D: the Corp draws the Hedge Fund dealt on top on its first turn, so the
+ * Runner's first access there is Hostile Takeover (1 agenda point).
+ */
+const RD = ["hedge-fund", "hostile-takeover"] as const;
 
-    expect(bypassBlocked(s, "iw-1")).toBe(true);
-    suppressAbilities(s, ug.id);
-    expect(bypassBlocked(s, "iw-1")).toBe(false);
-  });
+const stolen = (s: GameState) => s.runner.scoreArea.length;
 
-  it("drops Guard self-bypass lock while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const guard = instantiateCard("guard", "g-1", "server:hq:ice");
-    guard.rezzed = true;
-    s.cards["g-1"] = guard;
-    s.servers.hq.ice = ["g-1"];
-
-    expect(bypassBlocked(s, "g-1")).toBe(true);
-    suppressAbilities(s, guard.id);
-    expect(bypassBlocked(s, "g-1")).toBe(false);
-  });
-
-  it("drops Underway Grid expose lock while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const ice = instantiateCard("ice-wall", "iw-1", "server:hq:ice");
-    // unrezzed ice is an expose target
-    s.cards["iw-1"] = ice;
-    s.servers.hq.ice = ["iw-1"];
-    const ug = instantiateCard("underway-grid", "ug-1", "server:hq:root");
-    ug.rezzed = true;
-    s.cards["ug-1"] = ug;
-    s.servers.hq.root = ["ug-1"];
-
-    expect(exposeLegalTargets(s)).not.toContain("iw-1");
-    suppressAbilities(s, ug.id);
-    expect(exposeLegalTargets(s)).toContain("iw-1");
-  });
-
-  it("drops Tour Guide ETR-per-asset while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const tg = instantiateCard("tour-guide", "tg-1", "server:hq:ice");
-    tg.rezzed = true;
-    s.cards["tg-1"] = tg;
-    s.servers.hq.ice = ["tg-1"];
-    const asset = instantiateCard(
-      "pad-campaign",
-      "pc-1",
-      "server:remote-1:root",
+describe("blanked bypass locks (CR 9.12.1d)", () => {
+  it("Underway Grid: ice protecting its server cannot be bypassed, and it can once Underway Grid is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({
+          hq: ["underway-grid", "ice-wall"],
+          rd: [...RD],
+          grip: ["inside-job"],
+        });
+        s = corpInstall(s, "underway-grid-1", { root: "rd" });
+        s = rez(s, "underway-grid-1");
+        s = corpInstall(s, "ice-wall-1", { ice: "rd" });
+        s = endTurn(s);
+        // A first run, on which the Corp rezzes Ice Wall and its subroutine
+        // ends the run.
+        s = startRun(s, "rd", "encounter_ice", 0, { rez: ["ice-wall-1"] });
+        return toRunnerAction(s);
+      },
+      "underway-grid-1",
+      // Inside Job: "Run any server. The first time you encounter a piece
+      // of ice during that run, bypass it."
+      (s) =>
+        passRun(
+          act(s, {
+            type: "play_event",
+            cardId: "inside-job-1",
+            serverId: "rd",
+          }),
+        ),
     );
-    asset.rezzed = true;
-    s.cards["pc-1"] = asset;
-    s.servers["remote-1"] = {
-      id: "remote-1" as ServerId,
-      kind: "remote",
-      root: ["pc-1"],
-      ice: [],
-    };
-
-    syncAllTourGuideSubs(s);
-    const withAssets = (tg.subroutines ?? []).length;
-    expect(withAssets).toBeGreaterThan((tg.baseSubroutines ?? []).length || 0);
-
-    suppressAbilities(s, tg.id);
-    syncAllTourGuideSubs(s);
-    expect((tg.subroutines ?? []).length).toBe(
-      (tg.baseSubroutines ?? []).length,
-    );
+    // Ice Wall is encountered and ends the run: nothing is accessed.
+    expect(stolen(unblanked.after)).toBe(0);
+    expect(unblanked.after.cards["ice-wall-1"]!.rezzed).toBe(true);
+    expect(stolen(blanked.after)).toBe(1);
   });
 
-  it("drops SYNC remove-tag surcharge while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    // Replace Corp identity with SYNC (or fixture the field).
-    const sync = instantiateCard(
-      "sync-everything-everywhere",
-      "sync-1",
-      identityZone(s, "corp"),
+  it("Guard: Guard cannot be bypassed, and it can once Guard is blank (CR 9.12.1d)", () => {
+    // Each half's events: the bypass is announced to both players.
+    const halves: GameEvent[][] = [];
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["guard"], rd: [...RD], grip: ["inside-job"] });
+        s = corpInstall(s, "guard-1", { ice: "rd" });
+        s = endTurn(s);
+        // A first run, on which the Corp rezzes Guard and its subroutine
+        // ends the run.
+        s = startRun(s, "rd", "encounter_ice", 0, { rez: ["guard-1"] });
+        return toRunnerAction(s);
+      },
+      "guard-1",
+      // Inside Job: "Run any server. The first time you encounter a piece
+      // of ice during that run, bypass it."
+      (s) => {
+        const played = applyAction(s, {
+          type: "play_event",
+          cardId: "inside-job-1",
+          serverId: "rd",
+        });
+        if (!played.ok) throw new Error(played.error);
+        const events = [...played.events];
+        halves.push(events);
+        return passRunRecording(played.state, events);
+      },
     );
-    s.cards["sync-1"] = sync;
-    s.corp.identityId = "sync-1";
-    sync.identityFlipped = false;
+    const bypassedGuard = (events: readonly GameEvent[]) =>
+      events.some((e) => e.kind === "bypass_ice");
+    // Guard is encountered and ends the run: nothing is accessed.
+    expect(bypassedGuard(halves[0]!)).toBe(false);
+    expect(stolen(unblanked.after)).toBe(0);
+    // A blank Guard has no subroutine either, so the bypass itself is the
+    // difference the test checks.
+    expect(bypassedGuard(halves[1]!)).toBe(true);
+    expect(stolen(blanked.after)).toBe(1);
+  });
+});
 
-    expect(basicRemoveTagCreditCost(s)).toBeGreaterThan(2);
-    suppressAbilities(s, sync.id);
-    expect(basicRemoveTagCreditCost(s)).toBe(2);
+describe("blanked expose lock (CR 9.12.1d)", () => {
+  it("Underway Grid: cards protecting its server cannot be exposed, and they can once Underway Grid is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({
+          hq: ["underway-grid", "ice-wall", "pad-campaign", "ice-wall"],
+          grip: ["infiltration"],
+        });
+        s = corpInstall(s, "underway-grid-1", { root: "hq" });
+        s = rez(s, "underway-grid-1");
+        s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+        // Two cards outside Underway Grid's server, which can be exposed, so
+        // the Runner is asked which card to expose in both halves.
+        s = corpInstall(s, "pad-campaign-1", "new");
+        s = toCorpAction(endTurn(s));
+        s = corpInstall(s, "ice-wall-2", { ice: "rd" });
+        return endTurn(s);
+      },
+      "underway-grid-1",
+      // Infiltration: "Gain 2[credit] or expose 1 card."
+      (s) =>
+        act(play(s, "infiltration-1"), {
+          type: "choose_option",
+          optionId: "expose",
+        }),
+    );
+    const offered = (s: GameState) =>
+      (s.pendingChoice?.options ?? []).map((o) => o.id).join(" ");
+    for (const { after } of [unblanked, blanked]) {
+      expect(offered(after)).toContain("pad-campaign-1");
+      expect(offered(after)).toContain("ice-wall-2");
+    }
+    expect(offered(unblanked.after)).not.toContain("ice-wall-1");
+    expect(offered(blanked.after)).toContain("ice-wall-1");
+  });
+});
+
+describe("blanked Tour Guide (CR 9.12.1d)", () => {
+  /**
+   * Tour Guide protecting R&D and a rezzed PAD Campaign, at the Runner's
+   * first action. The Runner breaks nothing, so Tour Guide's subroutines
+   * resolve when it is encountered.
+   */
+  const build = () => {
+    let s = newGame({ hq: ["tour-guide", "pad-campaign"], rd: [...RD] });
+    s = corpInstall(s, "tour-guide-1", { ice: "rd" });
+    s = corpInstall(s, "pad-campaign-1", "new");
+    s = rez(s, "pad-campaign-1");
+    return endTurn(s);
+  };
+
+  it("Tour Guide: it gains an End the run subroutine for each rezzed asset, and none once Tour Guide is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      build,
+      "tour-guide-1",
+      (s) =>
+        passRun(
+          startRun(s, "rd", "encounter_ice", 0, { rez: ["tour-guide-1"] }),
+        ),
+    );
+    expect(stolen(unblanked.after)).toBe(0);
+    expect(stolen(blanked.after)).toBe(1);
+  });
+
+  // Found while writing the test above: blanked once the Runner encounters
+  // it, Tour Guide keeps the subroutine it gained when it was rezzed, and
+  // it ends the run (stolen: expected 0 to be 1).
+  it.skip("Tour Guide: blanked during the encounter, it loses the subroutines it gained, and the run goes on (CR 9.12.1d) (filed, area 10)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () =>
+        startRun(build(), "rd", "encounter_ice", 0, { rez: ["tour-guide-1"] }),
+      "tour-guide-1",
+      passRun,
+    );
+    expect(stolen(unblanked.after)).toBe(0);
+    expect(stolen(blanked.after)).toBe(1);
+  });
+});
+
+describe("blanked SYNC: Everything, Everywhere (CR 9.12.1d)", () => {
+  it("SYNC: Everything, Everywhere: the Runner pays 1 credit more to remove a tag with a click, and nothing more once SYNC is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        // The Corp's identity is SYNC from the start of the game (CR 1.6.1).
+        const s = endTurn(
+          newGame({ corpIdentity: "sync-everything-everywhere" }),
+        );
+        // Set directly: how the Runner came to have a tag is not what the
+        // test is about.
+        s.runner.tags = 1;
+        return s;
+      },
+      "sync-everything-everywhere-1",
+      // The basic action: [click], 2[credit]: remove 1 tag.
+      (s) => act(s, { type: "basic_remove_tag" }),
+    );
+    for (const { after } of [unblanked, blanked]) {
+      expect(after.runner.tags).toBe(0);
+    }
+    expect(unblanked.after.runner.credits).toBe(
+      unblanked.before.runner.credits - 3,
+    );
+    expect(blanked.after.runner.credits).toBe(
+      blanked.before.runner.credits - 2,
+    );
   });
 });

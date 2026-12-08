@@ -1,19 +1,19 @@
 /**
- * Blanked sources drop Grimoire virus placement on virus-program install
- * (CR 9.12.1d).
+ * Blanked Grimoire places no virus counter on an installed virus program
+ * (CR 9.12.1d). The test sets the game up by legal actions
+ * (tests/helpers/game.ts), installs a virus program with Grimoire as
+ * printed and then blanked (`unblankedThenBlanked`), and checks the virus
+ * counters on it.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
-  createInitialState,
   crDataPresent,
-  instantiateCard,
 } from "../../src/index.js";
-import { abilitiesSuppressed } from "../../src/state/continuous/abilities.js";
-import { noteVirusProgramInstalled } from "../../src/state/install/virusInstall.js";
-import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
+import { endTurn, newGame, runnerInstall } from "../helpers/game.js";
+import { unblankedThenBlanked } from "./blanked-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -23,25 +23,17 @@ beforeAll(() => {
 });
 
 describe("blanked Grimoire virus install (CR 9.12.1d)", () => {
-  it("drops Grimoire virus placement while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const grim = instantiateCard("grimoire", "gr-1", "runner:installed");
-    const virus = instantiateCard("datasucker", "ds-1", "runner:installed");
-    s.cards["gr-1"] = grim;
-    s.cards["ds-1"] = virus;
-    s.runner.installed = ["gr-1", "ds-1"];
-    s.runner.identityId = "gr-1";
-
-    noteVirusProgramInstalled(s, "ds-1");
-    expect(virus.virusCounters ?? 0).toBeGreaterThan(0);
-
-    virus.virusCounters = 0;
-    s.turn.virusProgramsInstalledThisTurn = 0;
-    s.turn.programsWithVirusPlacedThisTurn = [];
-    suppressAbilities(s, grim.id);
-    expect(abilitiesSuppressed(s, "gr-1")).toBe(true);
-    noteVirusProgramInstalled(s, "ds-1");
-    expect(virus.virusCounters ?? 0).toBe(0);
+  it("Grimoire: installing a virus program places 1 virus counter on it, and nothing once Grimoire is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        const s = endTurn(newGame({ grip: ["grimoire", "datasucker"] }));
+        return runnerInstall(s, "grimoire-1");
+      },
+      "grimoire-1",
+      // Datasucker is a virus program with no install trigger of its own.
+      (s) => runnerInstall(s, "datasucker-1"),
+    );
+    expect(unblanked.after.cards["datasucker-1"]!.virusCounters ?? 0).toBe(1);
+    expect(blanked.after.cards["datasucker-1"]!.virusCounters ?? 0).toBe(0);
   });
 });

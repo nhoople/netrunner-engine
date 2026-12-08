@@ -75,10 +75,7 @@ import { CR } from "../../timing/labels.js";
 import { allActiveCurrentIds } from "../continuous/currents.js";
 
 /** Hernando Cortez-class: ice rez +subroutine-count when Corp credits ≥ threshold. */
-export function hernandoIceRezSurcharge(
-  state: GameState,
-  cardId: string,
-): number {
+function hernandoIceRezSurcharge(state: GameState, cardId: string): number {
   const ice = state.cards[cardId];
   if (!ice || ice.type !== "ice") return 0;
   const subs = ice.subroutines?.length ?? 0;
@@ -95,7 +92,7 @@ export function hernandoIceRezSurcharge(
 }
 
 /** Watchdog-class: first ice rez this turn −tags while rezzed. */
-export function watchdogFirstIceRezReduction(state: GameState): number {
+function watchdogFirstIceRezReduction(state: GameState): number {
   if (state.turn.iceRezzedThisTurn > 0) return 0;
   let red = 0;
   for (const server of Object.values(state.servers)) {
@@ -185,7 +182,7 @@ export function quoteRezCost(
  * Runner's turn. Only a current in a play area is active (CR 1.8.3a); a
  * copy in a deck, hand or heap is inactive (CR 1.8.4a).
  */
-export function interdictionBlocksNonIceRez(state: GameState): boolean {
+function interdictionBlocksNonIceRez(state: GameState): boolean {
   return allActiveCurrentIds(state).some((id) => {
     const c = state.cards[id];
     return (
@@ -590,7 +587,7 @@ function affordableRezPayments(
  * pay only rez costs (CR 1.10.4b), then the Corp's pool. Returns the
  * credits paid from the pool. The caller has checked it can pay.
  */
-export function payRezCost(
+function payRezCost(
   state: GameState,
   cardId: string,
   cost: number,
