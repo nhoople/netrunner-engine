@@ -86,6 +86,8 @@ export const areas = {
       "src/effects/install/runnerInstall.ts",
       "src/state/install/programHardwareInstall.ts",
       "src/state/install/virusInstall.ts",
+      // Area 6's one Runner install procedure (6a, CR 8.5.16).
+      "src/state/install/installRunner.ts",
     ],
     tests: [
       "tests/state/install/program-install-memory.test.ts",
@@ -95,7 +97,12 @@ export const areas = {
   },
   rez: {
     title: "7. Rez and derez",
-    mutate: ["src/actions/rez.ts", "src/state/rez/iceRezHooks.ts"],
+    mutate: [
+      "src/actions/rez.ts",
+      "src/state/rez/iceRezHooks.ts",
+      // Area 7's one rez and derez procedure (7a, 7c, CR 8.1).
+      "src/state/rez/rez.ts",
+    ],
     tests: ["tests/**/*rez*.test.ts"],
     grep: /\brez_card\b|\bderez_card\b|Surat|Sensor Net|Worlds Plaza|Keros|Brasília/,
   },
@@ -105,6 +112,8 @@ export const areas = {
       "src/actions/access.ts",
       "src/state/access/access.ts",
       "src/state/access/accessFilter.ts",
+      // Area 8's one access procedure (CR 7.4).
+      "src/state/access/accessCard.ts",
     ],
     tests: ["tests/**/*access*.test.ts"],
     grep: /\baccess_card\b|\b7\.[1-5]\.|Khusyuk|Deep Dive|Detente/,
@@ -164,6 +173,23 @@ export const areas = {
       "tests/cr-examples/cr-examples-ch9.test.ts",
     ],
     grep: /\b(9\.4\.\d|9\.10\.\d|9\.12\.1[a-e]?|9\.12\.5[a-d]?)\b|lingering|addLingeringEffect|resolveIceSubtypes|openPendingChoose|Mother Goddess|Klevetnik/,
+  },
+  "setup-and-end": {
+    title: "16. Game setup and end",
+    mutate: [
+      "src/state/setupAndEnd/setupGame.ts",
+      "src/state/setupAndEnd/createGame.ts",
+      "src/state/setupAndEnd/startingHand.ts",
+      "src/state/setupAndEnd/beforeFirstTurnHooks.ts",
+      "src/state/setupAndEnd/identityFace.ts",
+      "src/state/setupAndEnd/gameEnd.ts",
+    ],
+    tests: [
+      "tests/state/setupAndEnd/*.test.ts",
+      "tests/**/*mulligan*.test.ts",
+      "tests/**/*game-end*.test.ts",
+    ],
+    grep: /\b1\.[67]\.\d|checkWinConditions|flatlineRunner|runnerWinsOnEmptyRnd|setupGame|createGame\(/,
   },
   run: {
     title: "14. Run flow",
@@ -231,6 +257,10 @@ export function testFilesFor(name) {
   const picked = new Set();
   for (const rel of testFiles()) {
     if (sourceScanTests.has(rel)) continue;
+    // The ability fire tests read the recorder that vitest.config.ts's plugin
+    // installs (CR audit tool 1.18); stryker/vitest.config.mjs does not load
+    // it, so they fail Stryker's clean run and can kill no mutant.
+    if (rel.startsWith("tests/ability-fire/")) continue;
     if (globs.some((g) => g.test(rel))) {
       picked.add(rel);
       continue;

@@ -35,7 +35,6 @@ export type AreaTag = (typeof OPEN_AREAS)[number]["tag"];
  * its entries and deletes its row here, as for OPEN_AREAS.
  */
 const OPEN_TOOLING_SLICES = [
-  { tag: "TL-test-quality", name: "Tests that cannot fail" },
   { tag: "TL-test-speed", name: "Mutation in CI and faster checks" },
 ] as const;
 
