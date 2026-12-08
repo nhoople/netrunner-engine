@@ -13,6 +13,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { createInitialState } from "../../src/index.js";
+import { testCard } from "../helpers/setup.js";
 import { isOpenArea } from "../known-failures/areas.js";
 import {
   ROOT,
@@ -37,6 +39,18 @@ describe("made-up test cards (Nathaniel, 2026-12-08)", () => {
     expect(testCardProblems(scanTestCards(), allowList(), isOpenArea)).toEqual(
       [],
     );
+  });
+
+  it("testCard refuses a made-up card that is not on the allow list when a test makes it, an id passed along by a helper included", () => {
+    // Passed through a variable, so the scan above cannot read it: the
+    // runtime check in testCard is what catches it.
+    const id = "test-not-listed";
+    expect(() =>
+      testCard(createInitialState(), "hedge-fund", "corp:hq", {
+        id,
+        title: "Test card: not on the list",
+      }),
+    ).toThrow(/test-not-listed is not on the allow list/);
   });
 
   it("a made-up card not on the list and an entry no test names each fail the check; an id a helper passes along is checked by testCard when the test runs", () => {
