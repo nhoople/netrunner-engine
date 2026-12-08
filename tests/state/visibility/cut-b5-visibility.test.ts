@@ -351,6 +351,91 @@ describe("the other seat cannot tell which hidden grip or HQ cards an effect can
     }
   });
 
+  it("Humanoid Resources and Sudden Commandment with an operation in HQ or none: the Runner and a spectator see the same open choice", () => {
+    const corpAsked = (kind: string, hq: string[]): GameState => {
+      const s = createInitialState();
+      for (const card of [...s.corp.hand]) moveCard(s, card, "corp:archives");
+      const source = putCard(s, "hedge-fund", "corp:play-area").id;
+      hq.forEach((defId, i) => putCard(s, defId, "corp:hq", { id: `hq-${i}` }));
+      run(s, source, doKind({ kind }));
+      return s;
+    };
+    for (const kind of [
+      "may_play_operation_from_hq",
+      "may_play_nonterminal_operation_from_hq",
+    ]) {
+      const can = corpAsked(kind, ["hedge-fund", "ice-wall"]);
+      const cannot = corpAsked(kind, ["pad-campaign", "ice-wall"]);
+      expect(can.pendingChoice?.options.map((o) => o.id)).toEqual([
+        "play:hq-0",
+        "decline",
+      ]);
+      expect(cannot.pendingChoice?.options.map((o) => o.id)).toEqual([
+        "decline",
+      ]);
+      for (const viewer of ["runner", "spectator"] as const) {
+        expect(engineIdView(can, viewer).pendingChoice, kind).toEqual(
+          engineIdView(cannot, viewer).pendingChoice,
+        );
+      }
+      // An empty HQ is open (CR 10.2.3a): nothing is asked.
+      expect(corpAsked(kind, []).pendingChoice ?? null).toBeNull();
+    }
+  });
+
+  it("Kingmaking with an agenda in HQ or none: the Runner sees the same open choice", () => {
+    const corpAsked = (hq: string[]): GameState => {
+      const s = createInitialState();
+      for (const card of [...s.corp.hand]) moveCard(s, card, "corp:archives");
+      const source = putCard(s, "hedge-fund", "corp:play-area").id;
+      hq.forEach((defId, i) => putCard(s, defId, "corp:hq", { id: `hq-${i}` }));
+      run(
+        s,
+        source,
+        doKind({
+          kind: "may_add_hq_agenda_ap_lte_to_score",
+          maxAgendaPoints: 2,
+        }),
+      );
+      return s;
+    };
+    const can = corpAsked(["hostile-takeover", "ice-wall"]);
+    const cannot = corpAsked(["pad-campaign", "ice-wall"]);
+    expect(can.pendingChoice?.options).toHaveLength(2);
+    expect(cannot.pendingChoice?.options.map((o) => o.id)).toEqual(["decline"]);
+    for (const viewer of ["runner", "spectator"] as const) {
+      expect(engineIdView(can, viewer).pendingChoice).toEqual(
+        engineIdView(cannot, viewer).pendingChoice,
+      );
+    }
+  });
+
+  it("Methuselah and Personal Workshop with hardware or a program in the grip or none: the Corp sees the same open choice", () => {
+    for (const [source, action] of [
+      [
+        "methuselah",
+        {
+          kind: "may_trash_hardware_from_grip_place_hosted_credits",
+          amount: 2,
+        },
+      ],
+      [
+        "personal-workshop",
+        { kind: "host_grip_program_or_hardware_with_power_equal_install_cost" },
+      ],
+    ] as const) {
+      const can = asked(source, action, ["t400-memory-diamond", "sure-gamble"]);
+      const cannot = asked(source, action, ["sure-gamble", "diesel"]);
+      expect(can.pendingChoice, source).toBeTruthy();
+      expect(cannot.pendingChoice, source).toBeTruthy();
+      for (const viewer of ["corp", "spectator"] as const) {
+        expect(engineIdView(can, viewer).pendingChoice, source).toEqual(
+          engineIdView(cannot, viewer).pendingChoice,
+        );
+      }
+    }
+  });
+
   it("a Corp choice over some HQ cards shows the Runner one hidden entry however many it offers, all of HQ included", () => {
     const offering = (n: number): GameState => {
       const s = createInitialState();

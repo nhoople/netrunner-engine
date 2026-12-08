@@ -37,6 +37,7 @@ import type { RuleCite } from "../../state/types/restrictions.js";
 import type { GameState } from "../../state/types/game.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import { offerSiStackTrashOrArrange } from "../searchAndDeck/deckOrderKinds.js";
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -394,7 +395,10 @@ export function applyRunnerHandAndDeckTrashKinds(
       const hardware = state.runner.hand.filter(
         (id) => state.cards[id]?.type === "hardware",
       );
-      if (hardware.length === 0) {
+      // Asked whenever the grip holds a card, with the count hidden: whether
+      // one is hardware is hidden from the Corp unless the grip is revealed
+      // (CR 10.2.2a, 10.2.2b). An empty grip is open (CR 10.2.3a).
+      if (state.runner.hand.length === 0) {
         log(
           state,
           `${source.title} — may trash hardware from grip (none in grip).`,
@@ -405,6 +409,7 @@ export function applyRunnerHandAndDeckTrashKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: !gripRevealed(state),
         options: [
           ...hardware.map((id) => ({
             id: `trash-hw-grip:${id}`,

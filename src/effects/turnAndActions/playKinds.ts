@@ -281,13 +281,17 @@ export function applyPlayKinds(
       const ops = state.corp.hand.filter(
         (id) => state.cards[id]?.type === "operation",
       );
-      if (ops.length === 0) {
-        log(state, `May play operation from HQ — none in HQ.`);
+      // Asked whenever HQ holds a card, with the count hidden: whether an
+      // operation there qualifies is hidden from the Runner (CR 10.2.2a,
+      // 10.2.2b). An empty HQ is open (CR 10.2.3a).
+      if (state.corp.hand.length === 0) {
+        log(state, `May play operation from HQ — HQ is empty.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        optionCountHidden: true,
         options: [
           ...ops.map((id) => {
             const c = state.cards[id]!;
@@ -330,13 +334,17 @@ export function applyPlayKinds(
           !c.endsActionPhase
         );
       });
-      if (ops.length === 0) {
-        log(state, `May play non-terminal operation — none in HQ.`);
+      // Asked whenever HQ holds a card, with the count hidden: whether an
+      // operation there qualifies is hidden from the Runner (CR 10.2.2a,
+      // 10.2.2b). An empty HQ is open (CR 10.2.3a).
+      if (state.corp.hand.length === 0) {
+        log(state, `May play non-terminal operation — HQ is empty.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        optionCountHidden: true,
         options: [
           ...ops.map((id) => {
             const c = state.cards[id]!;
