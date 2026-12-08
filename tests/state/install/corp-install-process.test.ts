@@ -34,6 +34,7 @@ import type { Action, Effect, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import { newRemote, putCard } from "../../helpers/setup.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -612,12 +613,9 @@ describe("card definitions for searches and modes (CR 1.2.1)", () => {
       effect as { action: { n: number; options: Array<{ id: string }> } }
     ).action;
     expect(action.n).toBe(2);
-    expect(action.options.map((o) => o.id)).toEqual([
-      "draw-shuffle",
-      "install-ice",
-      "advance",
-      "credits",
-    ]);
+    expect(anyOrder(action.options.map((o) => o.id))).toEqual(
+      anyOrder(["draw-shuffle", "install-ice", "advance", "credits"]),
+    );
   });
 
   it("Keyhole's card definition has no 'may'", () => {

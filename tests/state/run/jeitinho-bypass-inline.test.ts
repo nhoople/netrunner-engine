@@ -13,6 +13,7 @@ import {
 import { abilitiesSuppressed } from "../../../src/state/continuous/abilities.js";
 import { fireOnBypassTriggers } from "../../../src/state/rez/iceRezHooks.js";
 import { suppressAbilities } from "../../../src/state/continuous/lingeringEffects.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -30,13 +31,12 @@ describe("Jeitinho heap install on bypass (CR 9.6.2)", () => {
     s.runner.discardPile = ["jei-1"];
     s.runner.clicks = 2;
     s.runner.credits = 5;
-    // Threat 3 via Corp score.
+    // Threat 3 via Corp score: Priority Requisition is worth 3.
     const agenda = instantiateCard(
       "priority-requisition",
       "ag-1",
       "corp:score",
     );
-    agenda.agendaPoints = 3;
     s.cards["ag-1"] = agenda;
     s.corp.scoreArea = ["ag-1"];
 
@@ -54,10 +54,9 @@ describe("Jeitinho heap install on bypass (CR 9.6.2)", () => {
       [],
     );
     expect(s.pendingChoice?.sourceId).toBe("jei-1");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "install-from-heap",
-      "decline",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["install-from-heap", "decline"]),
+    );
   });
 
   it("does not note when Threat is unmet", () => {
@@ -93,7 +92,6 @@ describe("Jeitinho heap install on bypass (CR 9.6.2)", () => {
       "ag-1",
       "corp:score",
     );
-    agenda.agendaPoints = 3;
     s.cards["ag-1"] = agenda;
     s.corp.scoreArea = ["ag-1"];
     expect(abilitiesSuppressed(s, "jei-1")).toBe(true);

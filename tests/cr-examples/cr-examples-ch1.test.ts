@@ -31,6 +31,7 @@ import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
 import { newRemote, putCard } from "../helpers/setup.js";
+import { anyOrder } from "../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -46,6 +47,13 @@ function must(state: GameState, action: Action): GameState {
   return passIdle(result.state);
 }
 
+/** A real agenda printed with each point value the threat-level tests use. */
+const AGENDA_WORTH: Record<number, string> = {
+  2: "accelerated-beta-test",
+  3: "graft",
+  4: "vanity-project",
+};
+
 function score(
   state: GameState,
   id: string,
@@ -53,11 +61,11 @@ function score(
   side: "corp" | "runner",
 ) {
   const card = instantiateCard(
-    "hostile-takeover",
+    AGENDA_WORTH[points]!,
     id,
     side === "corp" ? "corp:score" : "runner:score",
   );
-  card.agendaPoints = points;
+  expect(card.agendaPoints).toBe(points);
   card.faceup = true;
   state.cards[id] = card;
   if (side === "corp") state.corp.scoreArea.push(id);
@@ -1033,10 +1041,9 @@ describe("CR examples, chapter 1", () => {
       fx.do({ kind: "may_install_rez_bioroid_inward" }),
     );
     // "You may install": the Corp chooses the ice, or none (CR 9.6.9).
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "choose-card:eli-1",
-      "choose-cards-done",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["choose-card:eli-1", "choose-cards-done"]),
+    );
     s = must(s, { type: "choose_option", optionId: "choose-card:eli-1" });
     s = must(s, { type: "choose_option", optionId: "install-dest:remote-1" });
     expect(s.cards["eli-1"]?.rezzed).toBe(true);

@@ -98,7 +98,7 @@ describe("hand-built state in tests (CR audit tool 1.21)", () => {
       sample.filter((w) => w.kind === kind).map((w) => w.line);
     expect(lines("card")).toEqual([64, 65]);
     expect(lines("hostId")).toEqual([67, 68]);
-    expect(lines("cardStat")).toEqual([71, 72, 73, 74, 75]);
+    expect(lines("cardStat")).toEqual([72, 73, 74, 75, 76, 77]);
   });
 
   it("a new hand-built run object, run field, zone, zone list write, remote server, card, host or printed characteristic fails the check and names the helper to use (CR 6.9, 4.1.1c, 4.6.8b, 1.13.4)", () => {
@@ -133,7 +133,7 @@ describe("hand-built state in tests (CR audit tool 1.21)", () => {
         /^tests\/state\/run\/new\.test\.ts: hostIds written by hand: 2, baseline 0\. Host the card with hostCard/,
       ),
       expect.stringMatching(
-        /^tests\/state\/run\/new\.test\.ts: printed characteristics written by hand: 5, baseline 0\. Use the card as printed, or make a clearly named made-up card with testCard/,
+        /^tests\/state\/run\/new\.test\.ts: printed characteristics written by hand: 6, baseline 0\. Use the card as printed, or make a clearly named made-up card with testCard/,
       ),
     ]);
   });

@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { testCard } from "../../helpers/setup.js";
 import {
   applyAction,
   assertCardsPinnedTag,
@@ -75,10 +76,8 @@ describe("static declarations", () => {
 
   it("counts agenda points toward memory and hand size when those declarations are set", () => {
     const s = createInitialState();
-    const chip = instantiateCard("sure-gamble", "chip-1", "runner:installed");
-    chip.type = "hardware";
-    chip.muEqualsAgendaPoints = true;
-    chip.handSizeEqualsAgendaPoints = true;
+    // Brain Chip prints both declarations.
+    const chip = instantiateCard("brain-chip", "chip-1", "runner:installed");
     s.cards["chip-1"] = chip;
     s.runner.installed = ["chip-1"];
     s.runner.scoreArea = [];
@@ -197,10 +196,7 @@ describe("static declarations", () => {
 
   it("draws one extra card on the first basic draw from the declaration", () => {
     let s = createInitialState();
-    const card = instantiateCard("sure-gamble", "vp", "runner:installed");
-    card.additionalCardsOnFirstBasicDrawEachTurn = 1;
-    card.title = "Verbal Plasticity";
-    card.defId = "sure-gamble";
+    const card = instantiateCard("verbal-plasticity", "vp", "runner:installed");
     s.cards["vp"] = card;
     s.runner.installed = ["vp"];
     s.activeSide = "runner";
@@ -216,11 +212,13 @@ describe("static declarations", () => {
     ).toBe(true);
 
     const named = createInitialState();
-    const shell = instantiateCard("sure-gamble", "shell", "runner:installed");
-    shell.defId = "verbal-plasticity";
+    // A card of Verbal Plasticity's id without its declaration: the engine
+    // reads the declaration, not the id.
+    const shell = testCard(named, "verbal-plasticity", "runner:installed", {
+      id: "test-shell",
+      title: "Test card: Verbal Plasticity without its declaration",
+    });
     shell.additionalCardsOnFirstBasicDrawEachTurn = undefined;
-    named.cards["shell"] = shell;
-    named.runner.installed = ["shell"];
     named.activeSide = "runner";
     named.timingKey = "runner.takeAction";
     named.runner.clicks = 1;

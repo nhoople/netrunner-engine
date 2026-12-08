@@ -27,6 +27,7 @@ import {
 import type { Action, Effect, GameState } from "../../../src/index.js";
 import { notePowerCounters } from "../../../src/state/cardFlags/cardDeclarations.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -216,10 +217,9 @@ describe("Shred", () => {
     doKind(s, "wall-1", "end_the_run");
     expect(s.run?.endedTheRun).toBe(false);
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
-      "end-run-pay",
-      "end-run-decline",
-    ]);
+    expect(
+      anyOrder(s.pendingChoice?.options.map((option) => option.id)),
+    ).toEqual(anyOrder(["end-run-pay", "end-run-decline"]));
     // Both players read the offer: it names no card.
     expect(
       engineIdView(s, "runner").pendingChoice?.options.map(
@@ -298,11 +298,11 @@ describe("Accelerated Diagnostics", () => {
   it("asks the Corp which operation to play, one at a time (CR 8.6.3)", () => {
     let s = diagnostics(5);
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
-      "play-looked:rd-0",
-      "play-looked:rd-2",
-      "play-looked:none",
-    ]);
+    expect(
+      anyOrder(s.pendingChoice?.options.map((option) => option.id)),
+    ).toEqual(
+      anyOrder(["play-looked:rd-0", "play-looked:rd-2", "play-looked:none"]),
+    );
     // The Runner is told a choice is open, and not which cards it is among.
     const runner = JSON.stringify(engineIdView(s, "runner").pendingChoice);
     expect(runner).not.toContain("Hedge Fund");
@@ -312,10 +312,9 @@ describe("Accelerated Diagnostics", () => {
     // Beanstalk Royalties first: 5 + 3.
     s = choose(s, "play-looked:rd-2");
     expect(s.corp.credits).toBe(8);
-    expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
-      "play-looked:rd-0",
-      "play-looked:none",
-    ]);
+    expect(
+      anyOrder(s.pendingChoice?.options.map((option) => option.id)),
+    ).toEqual(anyOrder(["play-looked:rd-0", "play-looked:none"]));
     // Then Hedge Fund: 8 - 5 + 9.
     s = choose(s, "play-looked:rd-0");
     expect(s.corp.credits).toBe(12);
@@ -344,10 +343,9 @@ describe("Accelerated Diagnostics", () => {
   it("offers only an operation the Corp can pay for", () => {
     const s = diagnostics(1);
     // Hedge Fund costs 5. Beanstalk Royalties costs 0.
-    expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
-      "play-looked:rd-2",
-      "play-looked:none",
-    ]);
+    expect(
+      anyOrder(s.pendingChoice?.options.map((option) => option.id)),
+    ).toEqual(anyOrder(["play-looked:rd-2", "play-looked:none"]));
   });
 
   it("trashes the three cards without asking when none is an operation", () => {

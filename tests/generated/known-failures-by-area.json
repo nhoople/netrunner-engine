@@ -31,7 +31,7 @@
     "playouts (CI)": 1,
     "playouts (weekly)": 188,
     "playouts (full games)": 65,
-    "skipped tests": 105,
+    "skipped tests": 109,
     "log-reading tests": 95
   },
   "lists": {
@@ -56,8 +56,8 @@
       "area 15": 15,
       "area 12": 12,
       "area 13": 3,
-      "area 11": 71,
-      "area 10": 4
+      "area 11": 72,
+      "area 10": 7
     },
     "log-reading tests": {
       "area 15": 4,

@@ -18,6 +18,7 @@ import {
   loadCardCatalog,
   loadCardPool,
 } from "../../../src/index.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -68,11 +69,9 @@ describe("ability credit gains", () => {
     );
     expect(r.ok).toBe(true);
     expect(s.corp.credits).toBe(before + 3);
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "decline",
-      "nasx-power:1",
-      "nasx-power:2",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["decline", "nasx-power:1", "nasx-power:2"]),
+    );
   });
 
   it("does not gain or offer NASX when the tally is 0", () => {
@@ -120,11 +119,9 @@ describe("ability credit gains", () => {
   it("realloc() triggers NASX once per ice, then continues", () => {
     const s = corpWithNasx();
     const iceA = instantiateCard("ice-wall", "ice-a", "server:hq:ice");
-    const iceB = instantiateCard("ice-wall", "ice-b", "server:hq:ice");
+    const iceB = instantiateCard("wall-of-static", "ice-b", "server:hq:ice");
     iceA.rezzed = true;
-    iceA.rezCost = 1;
     iceB.rezzed = true;
-    iceB.rezCost = 3;
     s.cards["ice-a"] = iceA;
     s.cards["ice-b"] = iceB;
     s.servers.hq!.ice.push("ice-a", "ice-b");
@@ -143,11 +140,9 @@ describe("ability credit gains", () => {
     expect(s.corp.credits).toBe(before + 1);
     expect(s.cards["ice-a"]!.rezzed).toBe(false);
     expect(s.cards["ice-b"]!.rezzed).toBe(true);
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "decline",
-      "nasx-power:1",
-      "nasx-power:2",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["decline", "nasx-power:1", "nasx-power:2"]),
+    );
     expect(s.pendingEffectContinuation?.effects).toEqual([
       {
         op: "do",

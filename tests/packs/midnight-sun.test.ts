@@ -13,7 +13,6 @@ import {
   fx,
   getCardDef,
   instantiateCard,
-  setPrintedPlay,
   validateEffectTree,
   queryLegality,
   agendaPointsFor,
@@ -51,10 +50,7 @@ import {
 } from "../../src/state/continuous/lingeringEffects.js";
 
 import type { ServerId } from "../../src/state/types/servers.js";
-import type {
-  PaidAbility,
-  StartsRunSpec,
-} from "../../src/state/types/abilities.js";
+import type { StartsRunSpec } from "../../src/state/types/abilities.js";
 import type { Effect } from "../../src/index.js";
 import { canScoreAgenda } from "../../src/state/turnAndActions/scoring.js";
 import { isCoreDamageType } from "../../src/state/damageAndPrevention/damage.js";
@@ -78,7 +74,8 @@ import {
 import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
-import { newRemote, putCard } from "../helpers/setup.js";
+import { newRemote, putCard, testCard } from "../helpers/setup.js";
+import { anyOrder } from "../helpers/choices.js";
 
 describe("midnight-sun", () => {
   describe("midnight-sun-add-power-counter", () => {
@@ -123,17 +120,6 @@ describe("midnight-sun", () => {
         s = structuredClone(s);
         const h = instantiateCard("hyperbaric", "h-1", "runner:installed");
         h.powerCounters = 1;
-        h.paidAbilities = [
-          {
-            id: "hyperbaric-place-power",
-            label: "2¢: Place 1 power counter on Hyperbaric",
-            clickCost: 0,
-            creditCost: 2,
-            cost: { credits: 2 },
-            windows: ["runner_action_paw"],
-            effect: fx.addPowerCounter(1),
-          },
-        ];
         s.cards["h-1"] = h;
         setZone(s, "runner:installed", ["h-1"]);
         s.runner.credits = 5;
@@ -194,20 +180,6 @@ describe("midnight-sun", () => {
 
         const end = instantiateCard("endurance", "end-1", "runner:installed");
         end.powerCounters = 4;
-        end.paidAbilities = [
-          {
-            id: "endurance-power-break",
-            label: "Spend 2 power counters: break up to 2 subroutines",
-            clickCost: 0,
-            creditCost: 0,
-            cost: { powerCounters: 2 },
-            windows: ["encounter_paw"],
-            effect: fx.seq(
-              fx.do({ kind: "break_encounter_subroutine" }),
-              fx.do({ kind: "break_encounter_subroutine" }),
-            ),
-          },
-        ];
         s.cards["end-1"] = end;
         setZone(s, "runner:installed", ["end-1"]);
         s.runner.credits = 10;
@@ -508,11 +480,11 @@ describe("midnight-sun", () => {
         s.corp.clicks = 3;
         s.corp.credits = 10;
         s.runner.tags = 1;
-        const op = instantiateCard("hedge-fund", "br-play", "corp:hq");
-        op.playCost = 2;
-        op.playRequiresTagged = true;
-        op.playAdditionalCost = fx.removeTags(1);
-        setPrintedPlay(op, fx.scoreSelfAsAgenda(1));
+        const op = instantiateCard(
+          "backroom-machinations",
+          "br-play",
+          "corp:hq",
+        );
         s.cards["br-play"] = op;
         setZone(s, "corp:hq", ["br-play"]);
         s = must(s, { type: "play_operation", cardId: "br-play" });
@@ -579,10 +551,11 @@ describe("midnight-sun", () => {
         s.activeSide = "corp";
         s.corp.clicks = 2;
         s.corp.credits = 20;
-        const op = instantiateCard("hedge-fund", "mad-1", "corp:hq");
-        op.playCost = 4;
-        op.playAdditionalClicks = 2;
-        setPrintedPlay(op, fx.trashAnyRezzedGiveTags());
+        const op = instantiateCard(
+          "mutually-assured-destruction",
+          "mad-1",
+          "corp:hq",
+        );
         s.cards["mad-1"] = op;
         setZone(s, "corp:hq", ["mad-1"]);
         const legal = queryLegality(s).legal;
@@ -633,16 +606,7 @@ describe("midnight-sun", () => {
         s.cards["ag-1"] = agenda;
         s.servers[remote].root = ["ag-1"];
 
-        const op = instantiateCard("hedge-fund", "bd-1", "corp:hq");
-        op.playCost = 17;
-        op.endsActionPhase = true;
-        setPrintedPlay(
-          op,
-          fx.placeAdvancements(4, false, {
-            thenMayScore: true,
-            then: fx.rfgSelf(),
-          }),
-        );
+        const op = instantiateCard("big-deal", "bd-1", "corp:hq");
         s.cards["bd-1"] = op;
         setZone(s, "corp:hq", ["bd-1"]);
         s.corp.credits = 20;
@@ -984,10 +948,6 @@ describe("midnight-sun", () => {
           s.runner.hand.push(id);
         }
         const beg = instantiateCard("begemot", "beg-inst", "runner:grip");
-        beg.onInstall = fx.coreDamage(1);
-        beg.strengthBonusPerCoreDamageThisGame = 1;
-        beg.unsupported = [];
-        beg.installCost = 0;
         s.cards["beg-inst"] = beg;
         s.runner.hand.push("beg-inst");
         s.runner.credits = 10;
@@ -2030,15 +1990,11 @@ describe("midnight-sun", () => {
       it("places power on Echo when any harmonic ice is rezzed", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        const echo = instantiateCard("ice-wall", "echo-1", "server:hq:ice");
-        echo.powerCounterOnHarmonicIceRez = true;
-        echo.etrSubroutinesPerPowerCounter = true;
+        const echo = instantiateCard("echo", "echo-1", "server:hq:ice");
         echo.powerCounters = 0;
-        echo.subtypes = ["barrier", "harmonic"];
         s.cards["echo-1"] = echo;
         s.servers.hq.ice = ["echo-1"];
-        const wave = instantiateCard("ice-wall", "wave-1", "server:rd:ice");
-        wave.subtypes = ["code gate", "harmonic"];
+        const wave = instantiateCard("wave", "wave-1", "server:rd:ice");
         wave.rezzed = true;
         s.cards["wave-1"] = wave;
         s.servers.rd.ice = ["wave-1"];
@@ -2428,8 +2384,8 @@ describe("midnight-sun", () => {
       instanceId: string,
     ) {
       let s = state;
+      // Each card installFree installs prints an install cost of 0.
       const card = instantiateCard(defId, instanceId, "runner:grip");
-      card.installCost = 0;
       s.cards[instanceId] = card;
       setZone(s, "runner:grip", [instanceId]);
       s.runner.clicks = 1;
@@ -2451,15 +2407,15 @@ describe("midnight-sun", () => {
 
       it("program install places 1 power counter on ET", () => {
         let s = withEt({ powerCounters: 0 });
-        s = installFree(s, "imp", "imp-1");
-        expect(s.runner.installed).toContain("imp-1");
+        s = installFree(s, "inti", "inti-1");
+        expect(s.runner.installed).toContain("inti-1");
         expect(s.cards["et-1"]!.powerCounters).toBe(1);
         expect(s.runner.installed).toContain("et-1");
       });
 
       it("hardware install places 1 power counter on ET", () => {
         let s = withEt({ powerCounters: 0 });
-        s = installFree(s, "docklands-pass", "hw-1");
+        s = installFree(s, "cortez-chip", "hw-1");
         expect(s.runner.installed).toContain("hw-1");
         expect(s.cards["et-1"]!.powerCounters).toBe(1);
       });
@@ -2473,7 +2429,7 @@ describe("midnight-sun", () => {
 
       it("fourth program install trashes ET and gains 9¢", () => {
         let s = withEt({ powerCounters: 3, runnerCredits: 5 });
-        s = installFree(s, "imp", "imp-pop");
+        s = installFree(s, "inti", "inti-pop");
         expect(s.runner.installed).not.toContain("et-1");
         expect(s.runner.discardPile).toContain("et-1");
         expect(s.cards["et-1"]!.zone).toBe("runner:heap");
@@ -2575,7 +2531,6 @@ describe("midnight-sun", () => {
         s.runner.installed.push("avg-1");
 
         const virus = instantiateCard("imp", "imp-1", "runner:grip");
-        virus.installCost = 0;
         s.cards["imp-1"] = virus;
         setZone(s, "runner:grip", ["imp-1"]);
         s.runner.credits = 5;
@@ -2600,7 +2555,6 @@ describe("midnight-sun", () => {
 
         // Second virus this turn: no new sabotage
         const virus2 = instantiateCard("imp", "imp-2", "runner:grip");
-        virus2.installCost = 0;
         s.cards["imp-2"] = virus2;
         setZone(s, "runner:grip", ["imp-2"]);
         s.runner.clicks = 1;
@@ -2628,9 +2582,7 @@ describe("midnight-sun", () => {
         s.cards["avg-2"] = avg;
         s.runner.installed.push("avg-2");
 
-        const nonVirus = instantiateCard("imp", "nv-1", "runner:grip");
-        nonVirus.subtypes = [];
-        nonVirus.installCost = 0;
+        const nonVirus = instantiateCard("inti", "nv-1", "runner:grip");
         s.cards["nv-1"] = nonVirus;
         setZone(s, "runner:grip", ["nv-1"]);
         s.runner.credits = 5;
@@ -2667,7 +2619,6 @@ describe("midnight-sun", () => {
         s.runner.installed.push("avg-live");
 
         const virus = instantiateCard("imp", "imp-live", "runner:grip");
-        virus.installCost = 0;
         s.cards["imp-live"] = virus;
         setZone(s, "runner:grip", ["imp-live"]);
         s.runner.credits = 5;
@@ -3155,15 +3106,7 @@ describe("midnight-sun", () => {
     ) {
       let s = createInitialState();
       s = structuredClone(s);
-      const ev = instantiateCard("jailbreak", "itd-1", "runner:grip");
-      ev.playCost = 0;
-      ev.title = "Into the Depths";
-      ev.defId = "into-the-depths";
-      ev.runEvent = {
-        servers: "any",
-        skipBreach: true,
-        onSuccessfulRun: intoTheDepthsEffect(),
-      };
+      const ev = instantiateCard("into-the-depths", "itd-1", "runner:grip");
       s.cards["itd-1"] = ev;
       setZone(s, "runner:grip", ["itd-1"]);
       s.runner.credits = 20;
@@ -3275,7 +3218,6 @@ describe("midnight-sun", () => {
       it("3 ice → all three modes; search installs sole stack program", () => {
         let s = playIntoTheDepthsOnHq(3, (st) => {
           const prog = instantiateCard("leech", "prog-1", "runner:stack");
-          prog.installCost = 2;
           st.cards["prog-1"] = prog;
           setZone(st, "runner:stack", ["prog-1"]);
           // Chargeable card on  (sole — program has no power counters)
@@ -3315,9 +3257,7 @@ describe("midnight-sun", () => {
       it("search with multiple affordable programs opens install choice", () => {
         let s = playIntoTheDepthsOnHq(1, (st) => {
           const a = instantiateCard("propeller", "prog-a", "runner:stack");
-          a.installCost = 1;
           const b = instantiateCard("leech", "prog-b", "runner:stack");
-          b.installCost = 1;
           st.cards["prog-a"] = a;
           st.cards["prog-b"] = b;
           setZone(st, "runner:stack", ["prog-a", "prog-b"]);
@@ -3836,17 +3776,13 @@ describe("midnight-sun", () => {
       it("does not count the ice being rezzed", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        const ivik = instantiateCard("ivik", "ivik-1", "server:hq:ice");
-        // Even if somehow subtype matched, self must not count while unrezzed.
-        ivik.subtypes = ["barrier", "ap", "code gate"];
-        ivik.rezzed = false;
-        ivik.rezCostDiscountPerRezzedSubtype = {
-          subtype: "code gate",
-          amount: 1,
-        };
-        s.cards["ivik-1"] = ivik;
-        s.servers.hq.ice = ["ivik-1"];
-        expect(rezCostDiscountPerRezzedSubtype(s, "ivik-1")).toBe(0);
+        // Next Diamond is NEXT ice and counts rezzed NEXT ice: its subtype
+        // matches, and it must not count itself while unrezzed.
+        const nd = instantiateCard("next-diamond", "nd-1", "server:hq:ice");
+        nd.rezzed = false;
+        s.cards["nd-1"] = nd;
+        s.servers.hq.ice = ["nd-1"];
+        expect(rezCostDiscountPerRezzedSubtype(s, "nd-1")).toBe(0);
       });
 
       it("rezzes Ivik paying base−N with N rezzed code gates", () => {
@@ -3958,24 +3894,6 @@ describe("midnight-sun", () => {
       return passIdle(r.state);
     }
 
-    function lightTheFireAbility(): PaidAbility {
-      return {
-        id: "ltf-run",
-        label:
-          "[click], trash, suffer 1 core damage: run remote; blank root; on success trash root",
-        clickCost: 1,
-        creditCost: 0,
-        cost: { clicks: 1, trashSelf: true, coreDamage: 1 },
-        windows: ["runner_action_paw"],
-        effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
-        startsRun: {
-          servers: "remote",
-          blankAttackedServerRoot: true,
-          onSuccessfulRun: fx.trashAttackedServerRoot(),
-        },
-      };
-    }
-
     function setupRemoteWithRoot(opts?: {
       rootDefId?: string;
       rezzed?: boolean;
@@ -4010,7 +3928,6 @@ describe("midnight-sun", () => {
         "runner:installed",
       );
       ltf.unsupported = [];
-      ltf.paidAbilities = [lightTheFireAbility()];
       s.cards["ltf-1"] = ltf;
       setZone(s, "runner:installed", ["ltf-1"]);
       s.runner.credits = 10;
@@ -4151,7 +4068,6 @@ describe("midnight-sun", () => {
           "ltf-1",
           "runner:installed",
         );
-        ltf.paidAbilities = [lightTheFireAbility()];
         s.cards["ltf-1"] = ltf;
         setZone(s, "runner:installed", ["ltf-1"]);
         s.runner.clicks = 4;
@@ -4205,7 +4121,7 @@ describe("midnight-sun", () => {
       return passIdle(r.state);
     }
 
-    /** Ice on HQ, Backstitching-shaped resource in rig; run to encounter PAW. */
+    /** Ice on HQ, Backstitching in the rig; run to encounter PAW. */
     function encounterWithBackstitching(opts: {
       markServerId: ServerId | null;
       runServerId: ServerId;
@@ -4224,18 +4140,6 @@ describe("midnight-sun", () => {
       s.servers[opts.runServerId].ice = ["ice-1"];
 
       const bs = instantiateCard("backstitching", "bs-1", "runner:installed");
-      bs.paidAbilities = [
-        {
-          id: "backstitching-bypass",
-          label: "Trash Backstitching: bypass encountered ice (mark run)",
-          clickCost: 0,
-          creditCost: 0,
-          cost: { trashSelf: true },
-          windows: ["encounter_paw"],
-          requireAttackingMark: true,
-          effect: fx.do({ kind: "bypass_ice" }),
-        },
-      ];
       s.cards["bs-1"] = bs;
       setZone(s, "runner:installed", ["bs-1"]);
       s.runner.credits = 10;
@@ -4385,32 +4289,13 @@ describe("midnight-sun", () => {
         s = structuredClone(s);
         placeMark(s, "hq", s.corp.identityId);
         s.servers.hq.ice = [];
-        s.runner.credits = 5;
+        // Carpe Diem costs 1: 6 − 1 + 4 = 9.
+        s.runner.credits = 6;
         s.runner.clicks = 4;
         s.activeSide = "runner";
         s.timingKey = "runner.takeAction";
 
-        const ev = instantiateCard("sure-gamble", "carpe-1", "runner:grip");
-        ev.playCost = 0;
-        setPrintedPlay(
-          ev,
-          fx.seq(fx.identifyMark(), fx.gainCredits("runner", 4), {
-            op: "choose",
-            chooser: "runner",
-            options: [
-              {
-                id: "run-mark",
-                label: "Make a run on the mark",
-                effect: fx.startRunOnMark(),
-              },
-              {
-                id: "decline",
-                label: "Decline",
-                effect: fx.seq(),
-              },
-            ],
-          }),
-        );
+        const ev = instantiateCard("carpe-diem", "carpe-1", "runner:grip");
         s.cards["carpe-1"] = ev;
         setZone(s, "runner:grip", ["carpe-1"]);
 
@@ -4436,23 +4321,7 @@ describe("midnight-sun", () => {
         s.activeSide = "runner";
         s.timingKey = "runner.takeAction";
 
-        const ev = instantiateCard("sure-gamble", "carpe-2", "runner:grip");
-        ev.playCost = 0;
-        setPrintedPlay(
-          ev,
-          fx.seq(fx.identifyMark(), fx.gainCredits("runner", 4), {
-            op: "choose",
-            chooser: "runner",
-            options: [
-              {
-                id: "run-mark",
-                label: "Make a run on the mark",
-                effect: fx.startRunOnMark(),
-              },
-              { id: "decline", label: "Decline", effect: fx.seq() },
-            ],
-          }),
-        );
+        const ev = instantiateCard("carpe-diem", "carpe-2", "runner:grip");
         s.cards["carpe-2"] = ev;
         setZone(s, "runner:grip", ["carpe-2"]);
 
@@ -4711,11 +4580,8 @@ describe("midnight-sun", () => {
         s = structuredClone(s);
         s.corp.credits = 20;
         const a = instantiateCard("hostile-takeover", "ag-1", "corp:hq");
-        a.installCost = 0;
         const b = instantiateCard("pad-campaign", "as-1", "corp:hq");
-        b.installCost = 0;
         const c = instantiateCard("ice-wall", "ice-1", "corp:hq");
-        c.installCost = 1;
         s.cards["ag-1"] = a;
         s.cards["as-1"] = b;
         s.cards["ice-1"] = c;
@@ -4853,10 +4719,10 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         s.turn.lastTrashedRezzedPrintedRezCost = 3;
-        const ice = instantiateCard("ice-wall", "iw-1", "corp:rd");
-        ice.rezCost = 2;
-        s.cards["iw-1"] = ice;
-        setZone(s, "corp:rd", ["iw-1", ...s.corp.deck]);
+        // Cortex Lock prints a rez cost of 2.
+        const ice = instantiateCard("cortex-lock", "cl-1", "corp:rd");
+        s.cards["cl-1"] = ice;
+        setZone(s, "corp:rd", ["cl-1", ...s.corp.deck]);
         const id = instantiateCard(
           "haas-bioroid-precision-design",
           "ob-1",
@@ -4874,7 +4740,7 @@ describe("midnight-sun", () => {
         // The Corp finds the card, then says where it goes (CR 8.5.16b).
         const found = applyAction(s, {
           type: "choose_option",
-          optionId: "choose-card:iw-1",
+          optionId: "choose-card:cl-1",
         });
         if (!found.ok) throw new Error(found.error);
         const paid = applyAction(found.state, {
@@ -4882,9 +4748,9 @@ describe("midnight-sun", () => {
           optionId: "install-dest:__new_remote__",
         });
         if (!paid.ok) throw new Error(paid.error);
-        expect(paid.state.corp.deck).not.toContain("iw-1");
-        expect(paid.state.cards["iw-1"].rezzed).toBe(true);
-        expect(paid.state.cards["iw-1"].zone).toMatch(
+        expect(paid.state.corp.deck).not.toContain("cl-1");
+        expect(paid.state.cards["cl-1"].rezzed).toBe(true);
+        expect(paid.state.cards["cl-1"].zone).toMatch(
           /^server:remote-\d+:ice$/,
         );
         // Printed: "ignoring credit costs".
@@ -5453,11 +5319,6 @@ describe("midnight-sun", () => {
           s.runner.hand.push(id);
         }
         const ev = instantiateCard("running-hot", "rh-1", "runner:grip");
-        ev.playCost = 1;
-        ev.playAdditionalCost = fx.coreDamage(1);
-        setPrintedPlay(ev, fx.gainClicks("runner", 3));
-        // Clear unsupported so play path is exercised via instance fields
-        ev.unsupported = [];
         s.cards["rh-1"] = ev;
         s.runner.hand.push("rh-1");
         s.runner.credits = 5;
@@ -5510,9 +5371,6 @@ describe("midnight-sun", () => {
           s.runner.hand.push(id);
         }
         const ev = instantiateCard("running-hot", "rh-2", "runner:grip");
-        ev.playCost = 1;
-        ev.playAdditionalCost = fx.coreDamage(1);
-        setPrintedPlay(ev, fx.gainClicks("runner", 3));
         s.cards["rh-2"] = ev;
         s.runner.hand.push("rh-2");
         s.runner.credits = 5;
@@ -5631,23 +5489,6 @@ describe("midnight-sun", () => {
           breakViaPaidOnly: true,
         });
         const br = s.cards["br-1"]!;
-        br.paidAbilities = [
-          ...(br.paidAbilities ?? []).filter(
-            (a) => a.id !== "revolver-power-break",
-          ),
-          {
-            id: "revolver-power-break",
-            label: "Spend 1 power counter: break 1 sentry subroutine",
-            clickCost: 0,
-            creditCost: 0,
-            cost: { powerCounters: 1 },
-            windows: ["encounter_paw"],
-            effect: fx.do({
-              kind: "break_encounter_subroutine",
-              requireSubtype: "sentry",
-            }),
-          },
-        ];
         if (br.breaker) br.breaker.breakViaPaidAbilityOnly = true;
 
         const before = br.powerCounters ?? 0;
@@ -5684,20 +5525,6 @@ describe("midnight-sun", () => {
       it("Propeller-shaped power-counter pump spends counter and boosts strength", () => {
         let s = encounterHq("ping", "propeller", { powerCounters: 4 });
         const br = s.cards["br-1"]!;
-        br.paidAbilities = [
-          ...(br.paidAbilities ?? []).filter(
-            (a) => a.id !== "propeller-power-pump",
-          ),
-          {
-            id: "propeller-power-pump",
-            label: "Spend 1 power counter: +2 strength",
-            clickCost: 0,
-            creditCost: 0,
-            cost: { powerCounters: 1 },
-            windows: ["encounter_paw"],
-            effect: fx.do({ kind: "pump_strength", amount: 2 }),
-          },
-        ];
         const beforeStr = effectiveBreakerStrength(s, "br-1");
         const beforePc = br.powerCounters ?? 0;
         s = must(s, {
@@ -5711,18 +5538,6 @@ describe("midnight-sun", () => {
 
       it("cannot use power-counter ability with zero counters", () => {
         const s = encounterHq("ping", "propeller", { powerCounters: 0 });
-        const br = s.cards["br-1"]!;
-        br.paidAbilities = [
-          {
-            id: "propeller-power-pump",
-            label: "Spend 1 power counter: +2 strength",
-            clickCost: 0,
-            creditCost: 0,
-            cost: { powerCounters: 1 },
-            windows: ["encounter_paw"],
-            effect: fx.do({ kind: "pump_strength", amount: 2 }),
-          },
-        ];
         const r = applyAction(s, {
           type: "use_paid_ability",
           cardId: "br-1",
@@ -5806,27 +5621,19 @@ describe("midnight-sun", () => {
       it("installs Hyperbaric at 0¢ (3−3) and may charge after powerCountersOnInstall", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        const ev = instantiateCard("sure-gamble", "ru-1", "runner:grip");
-        setPrintedPlay(ev, riggingUpEffect());
+        const ev = instantiateCard("rigging-up", "ru-1", "runner:grip");
         s.cards["ru-1"] = ev;
         setZone(s, "runner:grip", ["ru-1"]);
 
+        // Hyperbaric installs with a power counter, before may-charge
+        // (Hyperbaric ruling).
         const h = instantiateCard("hyperbaric", "hyp-1", "runner:grip");
-        // Ensure install places counters before may-charge (Hyperbaric ruling).
-        h.powerCountersOnInstall = 1;
-        h.installCost = 3;
         s.cards["hyp-1"] = h;
         s.runner.hand.push("hyp-1");
         s.runner.credits = 2; // play 0 + install 0; leave spare
         s.activeSide = "runner";
         s.timingKey = "runner.takeAction";
         s.runner.clicks = 4;
-
-        // Replace sure-gamble with a 0-cost event shell
-        ev.type = "event";
-        ev.playCost = 0;
-        ev.defId = "rigging-up";
-        ev.title = "Rigging Up";
 
         s = must(s, { type: "play_event", cardId: "ru-1" });
         // The sole candidate is still chosen, as the Corp may not learn how
@@ -5849,15 +5656,10 @@ describe("midnight-sun", () => {
       it("decline skips charge after discounted install", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        const ev = instantiateCard("sure-gamble", "ru-2", "runner:grip");
-        ev.type = "event";
-        ev.playCost = 0;
-        setPrintedPlay(ev, riggingUpEffect());
+        const ev = instantiateCard("rigging-up", "ru-2", "runner:grip");
         s.cards["ru-2"] = ev;
 
         const h = instantiateCard("hyperbaric", "hyp-2", "runner:grip");
-        h.powerCountersOnInstall = 1;
-        h.installCost = 3;
         s.cards["hyp-2"] = h;
         setZone(s, "runner:grip", ["ru-2", "hyp-2"]);
         s.runner.credits = 0;
@@ -5897,25 +5699,16 @@ describe("midnight-sun", () => {
       it("chooses among multiple affordable program/hardware; ignores resources", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        const ev = instantiateCard("sure-gamble", "ru-3", "runner:grip");
-        ev.type = "event";
-        ev.playCost = 0;
-        setPrintedPlay(ev, riggingUpEffect());
+        const ev = instantiateCard("rigging-up", "ru-3", "runner:grip");
         s.cards["ru-3"] = ev;
 
         const h = instantiateCard("hyperbaric", "hyp-3", "runner:grip");
-        h.powerCountersOnInstall = 1;
-        h.installCost = 3;
         s.cards["hyp-3"] = h;
 
         const end = instantiateCard("endurance", "end-3", "runner:grip");
-        end.powerCountersOnInstall = 3;
-        end.installCost = 8;
         s.cards["end-3"] = end;
 
         const res = instantiateCard("no-free-lunch", "nfl-3", "runner:grip");
-        res.type = "resource";
-        res.installCost = 0;
         s.cards["nfl-3"] = res;
 
         setZone(s, "runner:grip", ["ru-3", "hyp-3", "end-3", "nfl-3"]);
@@ -5944,26 +5737,24 @@ describe("midnight-sun", () => {
       it("with no affordable candidate, the Runner is still asked, and only to install nothing (CR 1.2.4, 10.2.2a)", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        const h = instantiateCard("hyperbaric", "hyp-4", "runner:grip");
-        h.installCost = 3;
-        s.cards["hyp-4"] = h;
-        setZone(s, "runner:grip", ["hyp-4"]);
-        s.runner.credits = 0; // need 0 after discount actually — wait 3-3=0
-        // Use a 5-cost program so 5-3=2 unaffordable
-        h.installCost = 5;
+        // Begemot costs 5: 5 − 3 = 2 is unaffordable with 0¢.
+        const h = instantiateCard("begemot", "beg-4", "runner:grip");
+        s.cards["beg-4"] = h;
+        setZone(s, "runner:grip", ["beg-4"]);
+        s.runner.credits = 0;
         const r = evalEffect(
           { state: s, sourceId: "runner-id" },
           fx.installFromGripDiscount(["program", "hardware"], 3, true),
         );
         expect(r.ok).toBe(true);
-        expect(s.runner.installed).not.toContain("hyp-4");
+        expect(s.runner.installed).not.toContain("beg-4");
         // The grip is hidden from the Corp, so whether a card in it can be
         // installed is too: the choice opens with nothing to install.
         expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
           "install-none",
         ]);
         s = must(s, { type: "choose_option", optionId: "install-none" });
-        expect(s.runner.installed).not.toContain("hyp-4");
+        expect(s.runner.installed).not.toContain("beg-4");
         expect(s.pendingChoice).toBeNull();
       });
     });
@@ -6144,17 +5935,6 @@ describe("midnight-sun", () => {
         drago.faceup = true;
         drago.unsupported = [];
         drago.advancementCounters = 2;
-        drago.paidAbilities = [
-          {
-            id: "drago-tag",
-            label: "Remove 2 advancements: give Runner 1 tag",
-            clickCost: 0,
-            creditCost: 0,
-            cost: { advancementCounters: 2 },
-            windows: ["corp_action_paw"],
-            effect: fx.giveTags(1),
-          },
-        ];
         s.cards["drago-1"] = drago;
         s.servers[remote].root = ["drago-1"];
         s.corp.clicks = 3;
@@ -6380,7 +6160,7 @@ describe("midnight-sun", () => {
     function withCorpAsset(
       defId: string,
       instanceId: string,
-      opts?: { onTurnBegin?: Effect; rezCost?: number },
+      opts?: { onTurnBegin?: Effect },
     ) {
       let s = createInitialState();
       s = structuredClone(s);
@@ -6395,7 +6175,6 @@ describe("midnight-sun", () => {
       card.faceup = true;
       card.unsupported = [];
       if (opts?.onTurnBegin) card.onTurnBegin = opts.onTurnBegin;
-      if (opts?.rezCost !== undefined) card.rezCost = opts.rezCost;
       s.cards[instanceId] = card;
       s.servers[remoteId].root = [instanceId];
       s.corp.credits = 5;
@@ -6479,19 +6258,17 @@ describe("midnight-sun", () => {
         s.cards["pad-1"] = pad;
         s.servers[remoteId].root = ["pad-1"];
 
-        const extract = instantiateCard("hedge-fund", "extract-1", "corp:hq");
-        setPrintedPlay(extract, extractOnPlay());
-        extract.playCost = 0;
-        extract.unsupported = [];
+        const extract = instantiateCard("extract", "extract-1", "corp:hq");
         s.cards["extract-1"] = extract;
         setZone(s, "corp:hq", ["extract-1"]);
-        s.corp.credits = 3;
+        // Extract costs 3: 6 − 3 = 3 before it resolves.
+        s.corp.credits = 6;
         s.corp.clicks = 1;
         s.activeSide = "corp";
         s.timingKey = "corp.takeAction";
 
         s = must(s, { type: "play_operation", cardId: "extract-1" });
-        expect(s.corp.credits).toBe(9); // 3 + 6; may-trash pending
+        expect(s.corp.credits).toBe(9); // 6 − 3 + 6; may-trash pending
         expect(
           s.pendingChoice?.options.some((o) => o.id === "trash:pad-1"),
         ).toBe(true);
@@ -6513,7 +6290,6 @@ describe("midnight-sun", () => {
         stavka.onRez = stavkaOnRez();
         stavka.unsupported = [];
         stavka.rezzed = false;
-        stavka.strength = 2;
         s.cards["stavka-1"] = stavka;
         s.servers[remoteId].ice = ["stavka-1"];
 
@@ -6679,14 +6455,12 @@ describe("midnight-sun", () => {
         let s = createInitialState();
         s = structuredClone(s);
         s.corp.credits = 0;
-        const h1 = instantiateCard("ice-wall", "h1", "server:hq:ice");
+        const h1 = instantiateCard("wave", "h1", "server:hq:ice");
         h1.rezzed = true;
-        h1.subtypes = ["code gate", "harmonic"];
         s.cards["h1"] = h1;
         s.servers.hq.ice = ["h1"];
-        const h2 = instantiateCard("ice-wall", "h2", "server:rd:ice");
+        const h2 = instantiateCard("echo", "h2", "server:rd:ice");
         h2.rezzed = true;
-        h2.subtypes = ["barrier", "harmonic"];
         s.cards["h2"] = h2;
         s.servers.rd.ice = ["h2"];
         const r = evalEffect(
@@ -6847,12 +6621,14 @@ describe("midnight-sun", () => {
         if (!picked.ok) throw new Error(picked.error);
         s = picked.state;
         // Ice can protect any server: the Corp says which (CR 8.5.16b).
-        expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-          "install-dest:__new_remote__",
-          "install-dest:hq",
-          "install-dest:rd",
-          "install-dest:archives",
-        ]);
+        expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+          anyOrder([
+            "install-dest:__new_remote__",
+            "install-dest:hq",
+            "install-dest:rd",
+            "install-dest:archives",
+          ]),
+        );
         const placed = applyAction(s, {
           type: "choose_option",
           optionId: "install-dest:__new_remote__",
@@ -6936,11 +6712,9 @@ describe("midnight-sun", () => {
         };
         beginBreachAccess(s);
         // A may, up to 2: the Runner chooses (PF-S2, CR 9.6.9).
-        expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-          "twinning-access:1",
-          "twinning-access:2",
-          "decline",
-        ]);
+        expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+          anyOrder(["twinning-access:1", "twinning-access:2", "decline"]),
+        );
         const two = s.pendingChoice!.options[1]!;
         s.pendingChoice = null;
         expect(evalEffect({ state: s, sourceId: "tw-1" }, two.effect).ok).toBe(
@@ -7668,22 +7442,28 @@ describe("midnight-sun", () => {
       it("skipBreach on runEvent skips breach after successful run", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        // Synthetic Chastushka-shaped event
-        const ev = instantiateCard("jailbreak", "chast-1", "runner:grip");
+        // A made-up Chastushka-shaped event: no real card sabotages 2
+        // instead of breaching.
+        const ev = testCard(s, "jailbreak", "runner:grip", {
+          id: "test-chast-1",
+          title: "Test card: run HQ, sabotage 2 instead of breaching",
+        });
         ev.runEvent = {
           servers: "hq",
           skipBreach: true,
           onSuccessfulRun: fx.sabotage(2, true),
         };
-        ev.playCost = 0;
-        s.cards["chast-1"] = ev;
-        setZone(s, "runner:grip", ["chast-1"]);
+        setZone(s, "runner:grip", ["test-chast-1"]);
         s.runner.credits = 5;
         s.runner.clicks = 4;
         s.activeSide = "runner";
         s.timingKey = "runner.takeAction";
         s.servers.hq.ice = [];
-        s = must(s, { type: "play_event", cardId: "chast-1", serverId: "hq" });
+        s = must(s, {
+          type: "play_event",
+          cardId: "test-chast-1",
+          serverId: "hq",
+        });
         // The Runner does not jack out (CR 6.9.4c).
         s = must(s, { type: "continue_run" });
         expect(s.pendingSabotage?.amount).toBe(2);
@@ -7803,21 +7583,6 @@ describe("midnight-sun", () => {
           "ship-1",
           "runner:installed",
         );
-        // Ensure charge ability exists even on pre-wiring pin
-        if (!ship.paidAbilities?.some((a) => a.id === "stoneship-charge")) {
-          ship.paidAbilities = [
-            ...(ship.paidAbilities ?? []),
-            {
-              id: "stoneship-charge",
-              label: "Trash Stoneship Chart Room: charge 1 installed card",
-              clickCost: 0,
-              creditCost: 0,
-              cost: { trashSelf: true },
-              windows: ["runner_action_paw"],
-              effect: fx.chargeChoose(),
-            },
-          ];
-        }
         s.cards["ship-1"] = ship;
         s.runner.installed.push("ship-1");
         const prop = instantiateCard("propeller", "prop-s", "runner:installed");

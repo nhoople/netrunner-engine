@@ -11,9 +11,13 @@ import {
   legalActions,
   BREACH_STEPS,
 } from "../../../src/index.js";
-import { instantiateCard } from "../../../src/cards/instantiateCard.js";
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
+import {
+  putCard,
+  testCard,
+  type TestCardOptions,
+} from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -26,17 +30,29 @@ function must(state: GameState, action: Action): GameState {
   return r.state;
 }
 
-function breachAwaiting(cardId: string, defId: string): GameState {
+/**
+ * A breach of remote-1 waiting for the Runner to access `cardId`, alone in
+ * its root. With `madeUp`, the card is a made-up one built from `defId`
+ * (`testCard`).
+ */
+function breachAwaiting(
+  cardId: string,
+  defId: string,
+  madeUp?: Omit<TestCardOptions, "id">,
+): GameState {
   let s = createInitialState();
   s = structuredClone(s);
-  const card = instantiateCard(defId, cardId, "server:remote-1:root");
-  s.cards[cardId] = card;
   s.servers["remote-1"] = {
     id: "remote-1",
     kind: "remote",
     ice: [],
-    root: [cardId],
+    root: [],
   };
+  if (madeUp) {
+    testCard(s, defId, "server:remote-1:root", { id: cardId, ...madeUp });
+  } else {
+    putCard(s, defId, "server:remote-1:root", { id: cardId });
+  }
   s.runner.credits = 10;
   s.runner.clicks = 4;
   s.activeSide = "runner";
@@ -88,9 +104,9 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
 
   it("a faceup non-agenda without mid-access options walks 11.6 then completes", () => {
     let s = breachAwaiting("pad-1", "pad-campaign");
-    // Ensure no trashCost so mid-access auto-passes. Every seat sees a
-    // faceup card, so the access needs no stop to look the same.
-    delete s.cards["pad-1"].trashCost;
+    // The Runner cannot pay its trash cost, so mid-access auto-passes. Every
+    // seat sees a faceup card, so the access needs no stop to look the same.
+    s.runner.credits = 0;
     s.cards["pad-1"].faceup = true;
     s.cards["pad-1"].rezzed = true;
     const r = applyAction(s, { type: "access_card", cardId: "pad-1" });
@@ -106,7 +122,8 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
 
   it("a facedown card with nothing to do still stops at mid-access, so the stop tells no seat about it (CR 7.1.4, 10.2.2b)", () => {
     let s = breachAwaiting("pad-1", "pad-campaign");
-    delete s.cards["pad-1"].trashCost;
+    // The Runner cannot pay its trash cost: nothing to do mid-access.
+    s.runner.credits = 0;
     s = must(s, { type: "access_card", cardId: "pad-1" });
     expect(s.timingKey).toBe("access.midAccess");
     expect(legalActions(s)).toEqual([{ type: "finish_access" }]);
@@ -115,11 +132,14 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
   });
 
   it("a faceup agenda: steal illegal during mid-access; legal on 11.6_3", () => {
-    let s = breachAwaiting("ag-1", "hostile-takeover");
-    s.cards["ag-1"].faceup = true;
-    // Force a park on 11.6_2 via trash opportunity.
-    s.cards["ag-1"].trashCost = 1;
-    s = must(s, { type: "access_card", cardId: "ag-1" });
+    // Force a park on 11.6_2 via trash opportunity: no agenda prints a
+    // trash cost, so a made-up one.
+    let s = breachAwaiting("test-ag-1", "hostile-takeover", {
+      title: "Test card: agenda with a trash cost",
+      trashCost: 1,
+    });
+    s.cards["test-ag-1"].faceup = true;
+    s = must(s, { type: "access_card", cardId: "test-ag-1" });
     expect(s.timingKey).toBe("access.midAccess");
     expect(s.timing.stepNumber).toBe("11.6_2");
     let legal = legalActions(s);
@@ -129,7 +149,7 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
 
     const stealEarly = applyAction(s, {
       type: "steal_agenda",
-      cardId: "ag-1",
+      cardId: "test-ag-1",
     });
     expect(stealEarly.ok).toBe(false);
 
@@ -140,15 +160,17 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
     expect(legal.some((a) => a.type === "steal_agenda")).toBe(true);
     expect(legal.some((a) => a.type === "finish_access")).toBe(false);
 
-    s = must(s, { type: "steal_agenda", cardId: "ag-1" });
-    expect(s.runner.scoreArea).toContain("ag-1");
+    s = must(s, { type: "steal_agenda", cardId: "test-ag-1" });
+    expect(s.runner.scoreArea).toContain("test-ag-1");
     expect(s.run?.accessingCardId ?? null).toBeNull();
   });
 
   it("a facedown agenda's steal comes at the one mid-access stop, after its trash option and in place of passing (CR 7.1.4, 7.1.6, 10.2.2b)", () => {
-    let s = breachAwaiting("ag-1", "hostile-takeover");
-    s.cards["ag-1"].trashCost = 1;
-    s = must(s, { type: "access_card", cardId: "ag-1" });
+    let s = breachAwaiting("test-ag-1", "hostile-takeover", {
+      title: "Test card: agenda with a trash cost",
+      trashCost: 1,
+    });
+    s = must(s, { type: "access_card", cardId: "test-ag-1" });
     expect(s.timingKey).toBe("access.midAccess");
     const legal = legalActions(s);
     expect(legal.some((a) => a.type === "trash_accessed")).toBe(true);
@@ -156,15 +178,14 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
     // The steal is mandatory (CR 7.1.6): passing is not offered, and refused.
     expect(legal.some((a) => a.type === "finish_access")).toBe(false);
     expect(applyAction(s, { type: "finish_access" }).ok).toBe(false);
-    s = must(s, { type: "steal_agenda", cardId: "ag-1" });
-    expect(s.runner.scoreArea).toContain("ag-1");
+    s = must(s, { type: "steal_agenda", cardId: "test-ag-1" });
+    expect(s.runner.scoreArea).toContain("test-ag-1");
     expect(s.run?.accessingCardId ?? null).toBeNull();
   });
 
   it("a faceup agenda without mid-access options auto-advances to steal step", () => {
     let s = breachAwaiting("ag-2", "hostile-takeover");
     s.cards["ag-2"].faceup = true;
-    delete s.cards["ag-2"].trashCost;
     s = must(s, { type: "access_card", cardId: "ag-2" });
     expect(s.timingKey).toBe("access.stealAgenda");
     s = must(s, { type: "steal_agenda", cardId: "ag-2" });
@@ -173,7 +194,6 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
 
   it("a facedown agenda without mid-access options stops at mid-access like any facedown card, offering the steal (CR 7.1.6, 10.2.2b)", () => {
     let s = breachAwaiting("ag-2", "hostile-takeover");
-    delete s.cards["ag-2"].trashCost;
     s = must(s, { type: "access_card", cardId: "ag-2" });
     expect(s.timingKey).toBe("access.midAccess");
     expect(legalActions(s)).toEqual([{ type: "steal_agenda", cardId: "ag-2" }]);

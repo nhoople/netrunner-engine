@@ -107,7 +107,8 @@ function newServers(before: GameState, after: GameState): ServerId[] {
 describe("installs from Archives go through the procedure (CR 8.5.16)", () => {
   it("Architect can install a card from Archives into an existing server and does not rez it (CR 8.5.2a, 8.5.16)", () => {
     let s = corpPlays(5);
-    installRoot(s, "architect", "arch");
+    // Architect is ice: it protects R&D.
+    installIce(s, "architect", "arch", "rd");
     installRoot(s, "mumbad-city-grid", "up", false);
     const remote = serverOf(s, "up");
     toArchives(s, "pad-campaign", "pad");
@@ -337,7 +338,8 @@ describe("ice already protecting the server may be trashed first (CR 8.5.6b)", (
 describe("installs from R&D and the Runner's score area (CR 8.5.16a)", () => {
   it("Architect installs a card from the top of R&D ignoring the install cost, in an existing server, unrezzed (CR 1.16.5a, 8.5.2a)", () => {
     let s = corpPlays(0);
-    installRoot(s, "architect", "arch");
+    // Architect is ice: it protects R&D.
+    installIce(s, "architect", "arch", "rd");
     installIce(s, "ice-wall", "iw", "hq");
     stackRd(s, [
       ["hedge-fund", "rd-hf"],

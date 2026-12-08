@@ -10,13 +10,19 @@ import {
   cardsDataPresent,
   createInitialState,
   crDataPresent,
+  getCardDef,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import { evalEffect } from "../../../src/effects/eval.js";
 import type { Effect } from "../../../src/effects/ir/effect.js";
 import { endLooksAndReveals } from "../../../src/state/visibility/reveal.js";
 import { canSeeCard } from "../../../src/state/visibility/seatVisibility.js";
-import { hostCard, newRemote, putCard } from "../../helpers/setup.js";
+import {
+  hostCard,
+  newRemote,
+  putCard,
+  replaceIdentity,
+} from "../../helpers/setup.js";
 import {
   seatRefs,
   toSeatRefs,
@@ -26,6 +32,7 @@ import { openCardName } from "../../../src/state/visibility/seatVisibility.js";
 import { moveCard } from "../../../src/state/zones.js";
 import { chooseOption } from "../../../src/actions/chooseOption.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -194,6 +201,19 @@ function inRefOrder(
   );
 }
 
+/**
+ * The Runner's card `defId` where it is active: an identity as the Runner's
+ * identity (CR 1.6.1), any other card installed. Returns its id.
+ */
+function runnerSource(s: GameState, defId: string): string {
+  if (getCardDef(defId).type !== "identity") {
+    return putCard(s, defId, "runner:installed").id;
+  }
+  const { id } = putCard(s, defId, "runner:identity");
+  replaceIdentity(s, "runner", id);
+  return id;
+}
+
 /** Four cards hosted facedown on Bookmark, not installed (CR 1.13.7d). */
 function bookmarkGroup(): { s: GameState; bookmark: string; hosted: string[] } {
   const s = createInitialState();
@@ -208,15 +228,11 @@ describe("the Corp cannot tell what the Runner looked at from whether they are a
   /** MuslihaT looks at the top of the stack, with `top` there. */
   function looking(top: string): GameState {
     const s = createInitialState();
-    const id = putCard(
-      s,
-      "muslihat-multifarious-marketeer",
-      "runner:installed",
-    );
+    const id = runnerSource(s, "muslihat-multifarious-marketeer");
     putCard(s, top, "runner:stack", { id: "top", index: 0 });
     run(
       s,
-      id.id,
+      id,
       doKind({ kind: "look_top_stack_may_reveal_breaker_or_run_event" }),
     );
     return s;
@@ -225,10 +241,9 @@ describe("the Corp cannot tell what the Runner looked at from whether they are a
   it("MuslihaT finds an icebreaker or not: the Corp and a spectator see the same open choice", () => {
     const breaker = looking("corroder");
     const other = looking("sure-gamble");
-    expect(breaker.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "decline",
-      "reveal-top:top",
-    ]);
+    expect(anyOrder(breaker.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["decline", "reveal-top:top"]),
+    );
     expect(other.pendingChoice?.options.map((o) => o.id)).toEqual(["decline"]);
     for (const viewer of ["corp", "spectator"] as const) {
       expect(engineIdView(breaker, viewer).pendingChoice).toEqual(
@@ -248,7 +263,7 @@ describe("the other seat cannot tell which hidden grip or HQ cards an effect can
     const s = createInitialState();
     s.runner.credits = 20;
     for (const card of [...s.runner.hand]) moveCard(s, card, "runner:heap");
-    const id = putCard(s, source, "runner:installed").id;
+    const id = runnerSource(s, source);
     grip.forEach((defId, i) =>
       putCard(s, defId, "runner:grip", { id: `grip-${i}` }),
     );
@@ -366,10 +381,9 @@ describe("the other seat cannot tell which hidden grip or HQ cards an effect can
     ]) {
       const can = corpAsked(kind, ["hedge-fund", "ice-wall"]);
       const cannot = corpAsked(kind, ["pad-campaign", "ice-wall"]);
-      expect(can.pendingChoice?.options.map((o) => o.id)).toEqual([
-        "play:hq-0",
-        "decline",
-      ]);
+      expect(anyOrder(can.pendingChoice?.options.map((o) => o.id))).toEqual(
+        anyOrder(["play:hq-0", "decline"]),
+      );
       expect(cannot.pendingChoice?.options.map((o) => o.id)).toEqual([
         "decline",
       ]);

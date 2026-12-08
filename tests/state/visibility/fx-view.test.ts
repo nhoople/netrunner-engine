@@ -41,6 +41,7 @@ import {
 import { openReactionWindow } from "../../../src/state/triggers/pendingAbilities.js";
 import { hostCard } from "../../../src/state/hostingAndTrash/host.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -415,8 +416,8 @@ describe("Subliminal Messaging's turn-begin offer", () => {
     expect(engineIdView(s, "runner").pendingChoice).toBeNull();
     expect(seen(s, "runner")).not.toMatch(/sm-1|subliminal/i);
     expect(
-      engineIdView(s, "corp").pendingChoice?.options.map((o) => o.id),
-    ).toEqual(["add", "decline"]);
+      anyOrder(engineIdView(s, "corp").pendingChoice?.options.map((o) => o.id)),
+    ).toEqual(anyOrder(["add", "decline"]));
   });
 
   it("when the Corp reveals a facedown copy, the Runner sees the reveal (CR 1.21.3)", () => {

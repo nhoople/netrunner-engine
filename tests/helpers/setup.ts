@@ -26,6 +26,8 @@
  * tests that still write `s.run` or `zone` by hand; each CR audit area
  * converts its own tests to these helpers.
  */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { instantiateCard } from "../../src/cards/instantiateCard.js";
 import { getCardDef } from "../../src/cards/load.js";
 import { applyAction, legalActions } from "../../src/index.js";
@@ -161,7 +163,7 @@ export function putCard(
 }
 
 /** The printed characteristics a made-up card may have instead of its base card's. */
-export type TestCardStats = Partial<
+type TestCardStats = Partial<
   Pick<
     CardInstance,
     | "type"
@@ -204,6 +206,12 @@ export interface TestCardOptions extends TestCardStats {
  * name; `tests/repo/hand-built-state.test.ts` fails such a write. A made-up
  * card is named as one: its id starts with `test-` and its title with
  * `Test card: `. Throws when either does not.
+ *
+ * Tests use real cards by default (Nathaniel, 2026-12-08): a made-up card
+ * is allowed only when no printed card exercises the rule, and its id must
+ * be on the allow list, tests/baselines/test-cards.json, with a reason and
+ * the area whose rules it tests. Throws when it is not, except for this
+ * folder's own tests of the helper.
  */
 export function testCard(
   s: GameState,
@@ -222,10 +230,43 @@ export function testCard(
       `testCard: a made-up card's title starts with "Test card: ", not "${title}"`,
     );
   }
+  if (!allowedTestCardIds().has(id) && !calledFromHelpers()) {
+    throw new Error(
+      `testCard: made-up card ${id} is not on the allow list (tests/baselines/test-cards.json). Use a real card that prints what the test needs; a made-up card is allowed only when none does (Nathaniel, 2026-12-08)`,
+    );
+  }
   return placeNewCard(s, base, zone, { id, index }, "testCard", {
     ...stats,
     title,
   });
+}
+
+let allowedIds: Set<string> | undefined;
+
+/** The ids on tests/baselines/test-cards.json. */
+function allowedTestCardIds(): Set<string> {
+  allowedIds ??= new Set(
+    (
+      JSON.parse(
+        readFileSync(
+          fileURLToPath(
+            new URL("../baselines/test-cards.json", import.meta.url),
+          ),
+          "utf8",
+        ),
+      ) as { cards: { id: string }[] }
+    ).cards.map((c) => c.id),
+  );
+  return allowedIds;
+}
+
+/** Whether `testCard`'s caller is in tests/helpers/ (the helper's own tests). */
+function calledFromHelpers(): boolean {
+  const frames = (new Error().stack ?? "").split("\n").slice(1);
+  const caller = frames.find(
+    (f) => !f.includes("/tests/helpers/setup.ts") && f.includes("/tests/"),
+  );
+  return caller?.includes("/tests/helpers/") ?? false;
 }
 
 function placeNewCard(

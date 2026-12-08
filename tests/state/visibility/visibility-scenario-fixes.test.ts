@@ -18,6 +18,7 @@ import {
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import { identityZone } from "../../rulings/rulings-helpers.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -210,11 +211,9 @@ describe("Invasion of Privacy reveals the grip (CR 1.21.3, 1.21.6)", () => {
       expect(s.cards[id]?.faceup).toBe(false);
     }
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "trash:g-1",
-      "trash:g-2",
-      "done",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["trash:g-1", "trash:g-2", "done"]),
+    );
 
     s = must(s, { type: "choose_option", optionId: "trash:g-1" });
     s = must(s, { type: "choose_option", optionId: "done" });

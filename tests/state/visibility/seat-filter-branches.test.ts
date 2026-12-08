@@ -291,10 +291,11 @@ describe("pending abilities and choices in a seat's view (CR 9.2.8d, 10.2.2a)", 
   /** A facedown Runner card the Corp may not see, and a Corp HQ card the Runner may not. */
   function withHidden(): GameState {
     const s = corpTurn(fresh());
-    putCard(s, "sure-gamble", "runner:installed", { id: "rfd" });
+    putCard(s, "corroder", "runner:installed", { id: "rfd" });
     s.cards["rfd"]!.faceup = false;
     putCard(s, "hedge-fund", "corp:hq", { id: "hq-only" });
-    putCard(s, "pad-campaign", "server:hq:root", { id: "root-down" });
+    // An upgrade: a central server's root holds no asset (CR 4.6.6e).
+    putCard(s, "mumbad-city-grid", "server:hq:root", { id: "root-down" });
     return s;
   }
 

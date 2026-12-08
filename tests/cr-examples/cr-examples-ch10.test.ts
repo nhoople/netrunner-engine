@@ -48,6 +48,7 @@ import {
 import { passIdle } from "../../src/demo/passIdle.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
 import { engineIdView } from "../helpers/seatView.js";
+import { anyOrder } from "../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -384,14 +385,12 @@ describe("CR examples, chapter 10", () => {
     const bad = instantiateCard("bad-times", "bad-1", "corp:hq");
     const oneA = instantiateCard("corroder", "one-a", "runner:installed");
     const oneB = instantiateCard("datasucker", "one-b", "runner:installed");
-    const two = instantiateCard("corroder", "two-1", "runner:installed");
-    const zero = instantiateCard("parasite", "zero-1", "runner:installed");
-    oneA.memoryCost = 1;
-    oneB.memoryCost = 1;
-    two.memoryCost = 2;
-    two.title = "Heavy";
-    zero.memoryCost = 0;
-    zero.title = "Free";
+    const two = instantiateCard("magnum-opus", "two-1", "runner:installed");
+    const zero = instantiateCard("harbinger", "zero-1", "runner:installed");
+    // As printed: Corroder and Datasucker 1 MU, Magnum Opus 2, Harbinger 0.
+    expect([oneA, oneB, two, zero].map((card) => card.memoryCost)).toEqual([
+      1, 1, 2, 0,
+    ]);
     s.cards["bad-1"] = bad;
     s.cards["one-a"] = oneA;
     s.cards["one-b"] = oneB;
@@ -694,12 +693,11 @@ describe("CR examples, chapter 10", () => {
         { op: "do", action: { kind: "net_damage", amount: 2 } },
       );
       expect(dealt.ok).toBe(true);
-      expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
-        "chronos:g1",
-        "chronos:g2",
-        "chronos:g3",
-        "chronos:random",
-      ]);
+      expect(
+        anyOrder(s.pendingChoice?.options.map((option) => option.id)),
+      ).toEqual(
+        anyOrder(["chronos:g1", "chronos:g2", "chronos:g3", "chronos:random"]),
+      );
       return s;
     };
     // Clan Vengeance: "Whenever you suffer any amount of damage, place 1

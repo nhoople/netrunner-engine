@@ -490,8 +490,7 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
     expect(validateEffectTree(effect)).toBeNull();
     const s = structuredClone(createInitialState());
     for (const id of ["d1", "d2"]) {
-      const card = instantiateCard("sure-gamble", id, "runner:heap");
-      card.subtypes = ["double"];
+      const card = instantiateCard("eureka", id, "runner:heap");
       s.cards[id] = card;
       s.runner.discardPile.push(id);
     }

@@ -377,7 +377,6 @@ describe("trash triggers of other cards on a checkpoint trash (CR 10.3.1a)", () 
     s.runner.installed = ["qc-1"];
     for (const id of ["p-1", "p-2", "p-3", "p-4", "p-5", "p-6"]) {
       const program = instantiateCard("corroder", id, "runner:installed");
-      program.memoryCost = 1;
       s.cards[id] = program;
       s.runner.installed.push(id);
     }

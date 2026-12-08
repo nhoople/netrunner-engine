@@ -32,12 +32,13 @@
  *     a hosting link the engine's `hostCard` writes both ends of (CR 1.13.4;
  *     TL-test-quality);
  *   - `cardStat`: a printed characteristic of a card written by hand
- *     (`CARD_STATS`: its type, side, subtypes, subroutines, paid abilities,
- *     costs, strength, memory cost, agenda points and advancement
+ *     (`CARD_STATS`: its title, type, side, subtypes, subroutines, paid
+ *     abilities, costs, strength, memory cost, agenda points and advancement
  *     requirement, with any assignment operator, `delete`, or through
  *     `Object.assign`). It turns a real card into one that does not exist:
- *     Sure Gamble made hardware, Tyr's Hand without its paid ability. A test
- *     that needs a made-up card makes one with `testCard`
+ *     Sure Gamble made hardware, Tyr's Hand without its paid ability,
+ *     Cleaver retitled Tremolo. A test that needs a made-up card makes one
+ *     with `testCard`
  *     (tests/helpers/setup.ts), clearly named; one that needs a real card
  *     uses the card as printed (TL-test-quality).
  * Not counted, on purpose:
@@ -167,6 +168,7 @@ const ZONE_LISTS: ReadonlySet<string> = new Set([
 
 /** A card's printed characteristics (CardInstance fields from its definition). */
 const CARD_STATS: ReadonlySet<string> = new Set([
+  "title",
   "type",
   "side",
   "subtypes",
@@ -181,6 +183,22 @@ const CARD_STATS: ReadonlySet<string> = new Set([
   "memoryCost",
   "strength",
 ]);
+
+/**
+ * A write to a printed characteristic, `card.strength = …`, but not to a
+ * tally that only shares the name (`this.counts.checked.paidAbilities += 1`).
+ */
+function isCardStat(target: ts.Expression): boolean {
+  const name = propertyName(target);
+  if (name === null || !CARD_STATS.has(name) || isRunField(target)) {
+    return false;
+  }
+  const t = strip(target);
+  return !(
+    (ts.isPropertyAccessExpression(t) || ts.isElementAccessExpression(t)) &&
+    propertyName(t.expression) === "checked"
+  );
+}
 
 /** A card slot in `cards`: `x.cards[id]`, `x.cards.y`. */
 function isCardSlot(target: ts.Expression): boolean {
@@ -321,7 +339,7 @@ function scanSource(file: string, text: string): HandBuiltWrite[] {
         }
       }
       const name = propertyName(node.left);
-      if (name !== null && CARD_STATS.has(name) && !isRunField(node.left)) {
+      if (isCardStat(node.left)) {
         record(node, "cardStat");
       } else if (isCardSlot(node.left)) {
         record(node, "card");
@@ -335,8 +353,7 @@ function scanSource(file: string, text: string): HandBuiltWrite[] {
     ) {
       checkField(node, node.operand);
     } else if (ts.isDeleteExpression(node)) {
-      const name = propertyName(node.expression);
-      if (name !== null && CARD_STATS.has(name)) record(node, "cardStat");
+      if (isCardStat(node.expression)) record(node, "cardStat");
       else checkField(node, node.expression);
     } else if (ts.isCallExpression(node)) {
       const callee = strip(node.expression);

@@ -557,9 +557,13 @@ describe("Adonis Campaign, Eve Campaign and Private Contracts", () => {
 });
 
 describe("Cortez Chip, The Helpful AI and Data Raven", () => {
-  const windowsOf = (defId: string): GameState["cards"][string] => {
+  /** The card installed: a Runner card in the rig, ice protecting HQ. */
+  const windowsOf = (
+    defId: string,
+    zone: "runner:installed" | "server:hq:ice" = "runner:installed",
+  ): GameState["cards"][string] => {
     const s = fresh();
-    return put(s, defId, "x-1", "runner:installed");
+    return put(s, defId, "x-1", zone);
   };
 
   it("Cortez Chip and The Helpful AI can be used in every paid ability window, the Corp's turn included (CR 9.2.7b)", () => {
@@ -579,7 +583,7 @@ describe("Cortez Chip, The Helpful AI and Data Raven", () => {
   });
 
   it("Data Raven's hosted power counter can be spent in the Runner's turn outside a run (CR 9.2.7b)", () => {
-    const ability = windowsOf("data-raven").paidAbilities![0]!;
+    const ability = windowsOf("data-raven", "server:hq:ice").paidAbilities![0]!;
     for (const paw of [
       "runner_action_paw",
       "corp_action_paw",

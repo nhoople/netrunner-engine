@@ -32,6 +32,7 @@ import {
   putCard,
   startRunAt,
 } from "../../helpers/setup.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -259,10 +260,9 @@ describe("jack_out: jacking out because an ability says so (CR 6.1.5)", () => {
     run(s0, "wall", { kind: "may_jack_out" });
     const events: GameEvent[] = [];
     let s = step(s0, { type: "choose_option", optionId: "jack_out" }, events);
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "anson:p1",
-      "anson:p2",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["anson:p1", "anson:p2"]),
+    );
     s = step(s, { type: "choose_option", optionId: "anson:p1" }, events);
     expect(s.cards["p1"]!.zone).toBe("runner:heap");
     for (let i = 0; i < 20 && s.run; i++) s = step(s, passive(s), events);

@@ -985,7 +985,6 @@ describe("uprising", () => {
         );
         const ice = instantiateCard("ice-wall", "iw-next", "server:hq:ice");
         ice.rezzed = true;
-        ice.strength = 1;
         s.cards["next-1"] = next;
         s.cards["iw-next"] = ice;
         s.servers.hq.ice = ["iw-next"];
@@ -1204,11 +1203,8 @@ describe("uprising", () => {
           "cafe-1",
           "runner:installed",
         );
-        const prog = instantiateCard("sure-gamble", "prog-1", "runner:grip");
-        // Use a real program if available; otherwise force type.
-        prog.type = "program";
-        prog.installCost = 2;
-        prog.memoryCost = 1;
+        // Corroder prints install cost 2 and memory cost 1.
+        const prog = instantiateCard("corroder", "prog-1", "runner:grip");
         s.cards["cafe-1"] = cafe;
         s.cards["prog-1"] = prog;
         setZone(s, "runner:installed", ["cafe-1"]);

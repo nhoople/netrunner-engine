@@ -415,10 +415,9 @@ describe("costs: the payer picks (CR 1.16.1)", () => {
   it("Bloop: the Corp names the harmonic ice to derez", () => {
     const s = approach(runnerTurn());
     ice(s, "bloop", "bloop-1", "hq", false);
-    const a = ice(s, "ice-wall", "harm-1", "rd", true);
-    const b = ice(s, "enigma", "harm-2", "archives", true);
-    a.subtypes = [...(a.subtypes ?? []), "harmonic"];
-    b.subtypes = [...(b.subtypes ?? []), "harmonic"];
+    // Pulse and Reverb print harmonic.
+    ice(s, "pulse", "harm-1", "rd", true);
+    ice(s, "reverb", "harm-2", "archives", true);
     let t = must(s, { type: "rez_ice", cardId: "bloop-1" });
     expect(optionIds(t).sort()).toEqual([
       "cost-card:harm-1",
@@ -585,14 +584,13 @@ describe("Meeting of Minds: reveal any number (card text; CR 1.21.3)", () => {
   it("the Runner says which matching cards are revealed", () => {
     const s = runnerTurn();
     put(s, "meeting-of-minds", "mom-1", "runner:play-area");
+    // DDoS and Ice Analyzer print virtual; Sure Gamble does not.
     grip(s, [
-      ["daily-casts", "g-1"],
+      ["ddos", "g-1"],
       ["sure-gamble", "g-2"],
     ]);
     const a = s.cards["g-1"];
-    a.subtypes = ["virtual"];
-    const b = put(s, "daily-casts", "g-3", "runner:grip");
-    b.subtypes = ["virtual"];
+    const b = put(s, "ice-analyzer", "g-3", "runner:grip");
     b.title = "Second Virtual";
     s.runner.hand.push("g-3");
     setZone(s, "runner:stack", []);

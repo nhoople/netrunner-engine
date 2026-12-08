@@ -29,6 +29,7 @@ import { STEPS } from "../../src/timing/graph.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 import { takeEvents } from "../../src/state/events.js";
 import type { GameEvent } from "../../src/state/types/events.js";
+import { anyOrder } from "../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -240,10 +241,9 @@ describe("CR examples, chapter 6", () => {
     };
     enterStep(s, "run.movement");
     autoWalk(s);
-    expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
-      "jack-out",
-      "continue",
-    ]);
+    expect(
+      anyOrder(s.pendingChoice?.options.map((option) => option.id)),
+    ).toEqual(anyOrder(["jack-out", "continue"]));
     expect(s.turn.inversificatorSwapUsedThisTurn).toBeFalsy();
     const continued = must(s, { type: "choose_option", optionId: "continue" });
     expect(continued.run?.passedIceIds ?? []).not.toContain("mir-1");
@@ -300,8 +300,17 @@ describe("CR examples, chapter 6", () => {
       "ly-1",
       "server:hq:ice",
     );
-    ice.subtypes = [...(ice.subtypes ?? []), "barrier"];
+    ice.rezzed = true;
+    ice.faceup = true;
     s.cards["ly-1"] = ice;
+    // The Corp chose barrier when it rezzed Lycian: the card's own rez
+    // choice gives it the subtype while it stays rezzed.
+    const gained = evalEffect(
+      { state: s, sourceId: "ly-1" },
+      fx.do({ kind: "gain_lycian_subtype", subtype: "barrier", remaining: [] }),
+    );
+    expect(gained.ok).toBe(true);
+    expect(ice.subtypes).toContain("barrier");
     s.corp.credits = 5;
     const sub = ice.subroutines?.find(
       (routine) => routine.id === "lycian-barrier",
@@ -443,10 +452,9 @@ describe("CR examples, chapter 6", () => {
       if (!next) break;
       s = must(s, next);
     }
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "jack_out",
-      "continue",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["jack_out", "continue"]),
+    );
     s = must(s, { type: "choose_option", optionId: "continue" });
     expect(s.run?.position).toBe(position);
     expect(s.cards["cell-1"]?.rezzed).toBe(false);

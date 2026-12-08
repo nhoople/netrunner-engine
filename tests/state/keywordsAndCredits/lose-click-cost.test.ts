@@ -22,6 +22,7 @@ import {
 import type { GameState } from "../../../src/state/types/game.js";
 import type { PaidAbility } from "../../../src/state/types/abilities.js";
 import { identityZone } from "../../rulings/rulings-helpers.js";
+import { testCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -44,7 +45,7 @@ function ability(cost: PaidAbility["cost"]): PaidAbility {
   } as PaidAbility;
 }
 
-/** MirrorMorph Corp with a rezzed asset carrying one test ability. */
+/** MirrorMorph Corp with a rezzed made-up asset carrying one test ability. */
 function corpWithAbility(cost: PaidAbility["cost"]): GameState {
   const s = createInitialState();
   const id = s.corp.identityId;
@@ -53,17 +54,19 @@ function corpWithAbility(cost: PaidAbility["cost"]): GameState {
     id,
     identityZone(s, "corp"),
   );
-  const card = instantiateCard("sealed-vault", "sv-1", "server:remote-1:root");
-  card.rezzed = true;
-  card.faceup = true;
-  card.paidAbilities = [ability(cost)];
-  s.cards["sv-1"] = card;
   s.servers["remote-1"] = {
     id: "remote-1",
     kind: "remote",
     ice: [],
-    root: ["sv-1"],
+    root: [],
   };
+  const card = testCard(s, "sealed-vault", "server:remote-1:root", {
+    id: "test-sv-1",
+    title: "Test card: asset with one paid ability",
+    paidAbilities: [ability(cost)],
+  });
+  card.rezzed = true;
+  card.faceup = true;
   s.nextRemoteNumber = 2;
   s.activeSide = "corp";
   s.corp.clicks = 3;
@@ -94,7 +97,7 @@ describe("Lose [click] costs", () => {
     s.timingKey = "corp.actionPaw";
     const used = applyIntent(s, {
       type: "use_paid_ability",
-      cardId: "sv-1",
+      cardId: "test-sv-1",
       abilityId: "test-ability",
     });
     if (!used.ok) throw new Error(used.error);
@@ -109,13 +112,13 @@ describe("Lose [click] costs", () => {
     s.timingKey = "corp.takeAction";
     const used = applyIntent(s, {
       type: "use_paid_ability",
-      cardId: "sv-1",
+      cardId: "test-sv-1",
       abilityId: "test-ability",
     });
     if (!used.ok) throw new Error(used.error);
     expect(used.state.corp.clicks).toBe(2);
     expect(used.state.turn.corpActionSequenceThisTurn).toEqual([
-      "use_paid_ability:sv-1:test-ability",
+      "use_paid_ability:test-sv-1:test-ability",
     ]);
   });
 
@@ -125,7 +128,7 @@ describe("Lose [click] costs", () => {
     s.timingKey = "corp.actionPaw";
     const used = applyIntent(s, {
       type: "use_paid_ability",
-      cardId: "sv-1",
+      cardId: "test-sv-1",
       abilityId: "test-ability",
     });
     expect(used.ok).toBe(false);

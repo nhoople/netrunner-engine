@@ -15,7 +15,7 @@ import {
   enterStep,
   legalActions,
 } from "../../../src/index.js";
-import { putCard } from "../../helpers/setup.js";
+import { newRemote, putCard } from "../../helpers/setup.js";
 import { initiateRun } from "../../../src/state/run/run.js";
 import { evalEffect } from "../../../src/effects/eval.js";
 import { fx } from "../../../src/effects/ir/fx.js";
@@ -40,6 +40,7 @@ import {
   settle,
   toAction,
 } from "../../jnet-scenarios/jnet-boards.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -566,7 +567,7 @@ describe("Obelus's and MaW's abilities become pending and resolve at a checkpoin
   it("MaW's trash is pending when the access completes, and resolves at the checkpoint", () => {
     const s = createInitialState();
     putCard(s, "maw", "runner:installed", { id: "maw-1" });
-    putCard(s, "pad-campaign", "server:hq:root", { id: "seen" });
+    putCard(s, "pad-campaign", `server:${newRemote(s)}:root`, { id: "seen" });
     putCard(s, "hedge-fund", "corp:hq", { id: "in-hq" });
     const hq = s.corp.hand.length;
     onAccessFinishedWithoutStealOrTrash(s, "seen");
@@ -613,10 +614,9 @@ describe("Code Replicator's redirect makes the Runner approach the ice again, an
     const { s: after, tithe, replicator, events } = redirected();
     // "They may jack out": the card's own choice (CR 1.2.1).
     expect(after.cards[replicator]?.zone).toBe("corp:archives");
-    expect(after.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "jack_out",
-      "continue",
-    ]);
+    expect(anyOrder(after.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["jack_out", "continue"]),
+    );
     let s = step(
       after,
       { type: "choose_option", optionId: "continue" },

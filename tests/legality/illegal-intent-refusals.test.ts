@@ -12,6 +12,7 @@ import {
 } from "../../src/index.js";
 import type { Action, ApplyResult } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run `npm run fetch-cr` before tests.");
@@ -60,24 +61,15 @@ function refused(result: ApplyResult): { error: string; cites: string[] } {
   return { error: result.error, cites: result.cites.map((c) => c.number) };
 }
 
-/** An agenda (advancement requirement 3) alone in the root of remote-1. */
+/**
+ * An agenda (advancement requirement 3) alone in the root of remote-1:
+ * Project Atlas, which prints 3 and 2 points.
+ */
 function installAgendaInRemote(state: GameState): GameState["cards"][string] {
-  const agenda = state.cards["corp-asset-1"];
-  state.corp.hand = state.corp.hand.filter((id) => id !== agenda.id);
-  state.corp.deck = state.corp.deck.filter((id) => id !== agenda.id);
-  agenda.type = "agenda";
-  agenda.title = "Test Agenda";
-  agenda.advancementRequirement = 3;
-  agenda.agendaPoints = 2;
-  agenda.zone = "server:remote-1:root";
-  state.servers["remote-1"] = {
-    id: "remote-1",
-    kind: "remote",
-    ice: [],
-    root: [agenda.id],
-  };
-  state.nextRemoteNumber = 2;
-  return agenda;
+  newRemote(state, "remote-1");
+  return putCard(state, "project-atlas", "server:remote-1:root", {
+    id: "agenda-1",
+  });
 }
 
 describe("illegal intents are refused with the specific reason", () => {
@@ -240,14 +232,12 @@ describe("illegal intents are refused with the specific reason", () => {
     expect(out.error).toBe("Ice is already rezzed.");
     expect(out.cites).toContain("8.1.2");
 
-    const asset = state.cards["corp-asset-1"];
-    state.corp.hand = state.corp.hand.filter((id) => id !== asset.id);
-    state.corp.deck = state.corp.deck.filter((id) => id !== asset.id);
-    asset.zone = "server:hq:root";
-    asset.type = "upgrade";
+    // An upgrade can be in a central server's root; Ben Musashi is one.
+    const asset = putCard(state, "ben-musashi", "server:hq:root", {
+      id: "upgrade-1",
+    });
     asset.rezzed = true;
     asset.faceup = true;
-    state.servers.hq.root.push(asset.id);
     out = refused(applyIntent(state, { type: "rez_asset", cardId: asset.id }));
     expect(out.error).toBe("Already rezzed.");
     expect(out.cites).toContain("8.1.2");

@@ -44,8 +44,8 @@ describe("getPublicView open locations", () => {
     const state = createGame({ setup: () => createShortGameState() });
     state.badPublicityFund = 3;
 
-    const lockdown = instantiateCard("hedge-fund", "ld-1", "corp:hq");
-    lockdown.subtypes = ["lockdown"];
+    // NAPD Cordon is a lockdown.
+    const lockdown = instantiateCard("napd-cordon", "ld-1", "corp:hq");
     lockdown.lingerUntilCorpNextTurnBegins = true;
     state.cards[lockdown.id] = lockdown;
     enterLingeringPlayArea(state, lockdown.id, "corp");

@@ -146,9 +146,9 @@ describe("magnum-opus", () => {
         for (const id of ids) {
           s.cards[id] = instantiateCard("sure-gamble", id, "runner:stack");
         }
-        // ice-wall as type ice for shared-type variety
-        s.cards["c2"] = instantiateCard("ice-wall", "c2", "runner:stack");
-        s.cards["c3"] = instantiateCard("ice-wall", "c3", "runner:stack");
+        // two programs for a shared type among the revealed cards
+        s.cards["c2"] = instantiateCard("corroder", "c2", "runner:stack");
+        s.cards["c3"] = instantiateCard("corroder", "c3", "runner:stack");
         s.runner.deck = ["c1", "c2", "c3", "c4"];
         const r = evalEffect(
           { state: s, sourceId: s.corp.identityId },
@@ -158,7 +158,7 @@ describe("magnum-opus", () => {
         // top (c1) moved to bottom
         expect(s.runner.deck[s.runner.deck.length - 1]).toBe("c1");
         expect(s.runner.deck.slice(0, 3)).toEqual(["c2", "c3", "c4"]);
-        // c2+c3 ice → shared type max at least 2
+        // c2+c3 programs → shared type max at least 2
         expect(s.run!.encounterSlotMachineSharedTypeMax).toBeGreaterThanOrEqual(
           2,
         );
@@ -322,7 +322,6 @@ describe("magnum-opus", () => {
           "ag-1",
           "runner:score",
         );
-        ag.agendaPoints = 3;
         s.cards["ag-1"] = ag;
         s.runner.scoreArea = ["ag-1"];
         s.activeSide = "runner";

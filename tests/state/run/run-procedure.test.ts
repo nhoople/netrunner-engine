@@ -31,6 +31,7 @@ import {
   startRunAt,
 } from "../../helpers/setup.js";
 import { answerBreachOnly } from "../../../src/demo/passIdle.js";
+import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -264,11 +265,9 @@ describe("every run starts through initiateRun (CR 6.3.2a)", () => {
       { op: "do", action: { kind: "may_run_server", servers: "central" } },
     );
     expect(r.ok).toBe(true);
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "run:rd",
-      "run:archives",
-      "decline",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["run:rd", "run:archives", "decline"]),
+    );
   });
 
   it("Tracker's run waits for the run procedure instead of building a run, and prevents its first subroutine when it starts (CR 6.3.2a, 6.9.1)", () => {

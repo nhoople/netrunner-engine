@@ -123,9 +123,9 @@ describe("an install from the grip by an ability (CR 8.5.16)", () => {
     let s = runnerTurn(fresh(), 5);
     s.runner.memoryLimit = 3;
     installRunner(s, "corroder", "cor-1");
-    installRunner(s, "gordian-blade", "big-1").memoryCost = 2;
-    toHand(s, "runner", "gordian-blade", "gb-1");
-    s.cards["gb-1"]!.memoryCost = 2;
+    // Battering Ram and Magnum Opus each use 2 memory.
+    installRunner(s, "battering-ram", "big-1");
+    toHand(s, "runner", "magnum-opus", "gb-1");
     toHand(s, "runner", "rigging-up", "ru-1");
     s = chooseCard(
       must(s, { type: "play_event", cardId: "ru-1" }),

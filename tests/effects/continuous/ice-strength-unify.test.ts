@@ -27,7 +27,6 @@ describe("ice strength unify (CR 9.12.1a)", () => {
     s = structuredClone(s);
     const ice = instantiateCard("ice-wall", "ice-1", "server:hq:ice");
     ice.rezzed = true;
-    ice.strength = 1;
     s.cards["ice-1"] = ice;
     s.servers.hq.ice = ["ice-1"];
     const carver = instantiateCard("ice-carver", "ic-1", "runner:installed");

@@ -35,6 +35,11 @@ import type { Action } from "../../../src/state/types/actions.js";
 import type { PaidAbility } from "../../../src/state/types/abilities.js";
 import { hostCard } from "../../../src/state/hostingAndTrash/host.js";
 import {
+  putCard,
+  testCard,
+  type TestCardOptions,
+} from "../../helpers/setup.js";
+import {
   breakActionCost,
   paidAbilityBreakBlock,
 } from "../../../src/state/turnAndActions/break.js";
@@ -63,13 +68,19 @@ function installRunner(s: GameState, defId: string, id: string) {
  * The Runner's turn, encountering rezzed `iceDef` protecting HQ, in the
  * encounter's paid ability window (CR 6.9.3b).
  */
-function encountering(iceDef: string, iceId = "ice-1"): GameState {
+function encountering(
+  iceDef: string,
+  iceId = "ice-1",
+  madeUp?: Omit<TestCardOptions, "id">,
+): GameState {
   const s = createInitialState();
   s.activeSide = "runner";
   s.runner.clicks = 3;
   s.runner.credits = 10;
   s.priorityStack = [];
-  const ice = put(s, iceDef, iceId, "server:hq:ice");
+  const ice = madeUp
+    ? testCard(s, iceDef, "server:hq:ice", { id: iceId, ...madeUp })
+    : put(s, iceDef, iceId, "server:hq:ice");
   ice.rezzed = true;
   ice.faceup = true;
   s.servers.hq.ice = [iceId];
@@ -175,9 +186,13 @@ describe("paid-ability breaks check strength (CR 3.9.5g, 9.3.6c)", () => {
     installRunner(s, "banner", "ban-1");
     // Banner is strength 5; Wall of Static is 3, so it can be used.
     expect(offered(s, "ban-1", "banner-suppress-etr")).toBe(true);
-    s.cards["ice-1"]!.strength = 6;
-    expect(offered(s, "ban-1", "banner-suppress-etr")).toBe(false);
-    expect(applyAction(s, use("ban-1", "banner-suppress-etr")).ok).toBe(false);
+    // Bran 1.0 is a strength-6 barrier.
+    const strong = encountering("bran-1-0");
+    installRunner(strong, "banner", "ban-1");
+    expect(offered(strong, "ban-1", "banner-suppress-etr")).toBe(false);
+    expect(applyAction(strong, use("ban-1", "banner-suppress-etr")).ok).toBe(
+      false,
+    );
   });
 
   it("Wyrm's interface ability that gives the ice -1 strength cannot be used below the ice's strength, while Corsair's non-interface -3 can (CR 3.9.5g)", () => {
@@ -223,9 +238,11 @@ describe("every installed breaker can still pump (a pump is not an interface abi
     for (const def of catalog.values()) {
       if (def.type !== "program") continue;
       if (!(def.subtypes ?? []).includes("icebreaker")) continue;
-      const s = encountering("wall-of-static");
       // Strength 99: no breaker in the corpus reaches it unpumped.
-      s.cards["ice-1"]!.strength = 99;
+      const s = encountering("wall-of-static", "test-ice-1", {
+        title: "Test card: barrier of strength 99",
+        strength: 99,
+      });
       const card = installRunner(s, def.id, "brk-1");
       for (const ab of (card.paidAbilities ?? []) as PaidAbility[]) {
         const json = JSON.stringify(ab.effect);
@@ -260,8 +277,8 @@ describe("every installed breaker can still pump (a pump is not an interface abi
 
   it("Curupira's pump is used for real below strength and raises its strength (CR 3.9.5b)", () => {
     let s = encountering("wall-of-static");
+    // Curupira is strength 1; Wall of Static is 3.
     installRunner(s, "curupira", "cur-1");
-    s.cards["ice-1"]!.strength = 9;
     s = must(s, use("cur-1", "curupira-pump"));
     expect(effectiveBreakerStrength(s, "cur-1")).toBe(2);
   });
@@ -311,16 +328,24 @@ describe("break limits on the paid path", () => {
 
   it("Hammer: a subroutine it gained is not printed and does not count toward its limit (card text, CR 1.2.1)", () => {
     const s = hammer();
-    const ice = s.cards["ham-1"]!;
-    ice.subroutines = [
-      ...(ice.subroutines ?? []),
+    // Project Kusanagi gives Hammer "[subroutine] Do 1 net damage." after
+    // its printed ones.
+    putCard(s, "project-kusanagi", "corp:score", { id: "pk-1" });
+    const granted = evalEffect(
+      { state: s, sourceId: "pk-1" },
       {
-        id: "gained-etr",
-        text: "End the run.",
-        effect: { op: "do", action: { kind: "end_the_run" } },
+        op: "do",
+        action: { kind: "grant_kusanagi_net_subroutine_this_run" },
       },
-    ];
-    s.run!.encounter!.broken.push(false);
+    );
+    expect(granted.ok).toBe(true);
+    const pick = s.pendingChoice!.options.find(
+      (o) => o.id === "kusanagi:ham-1",
+    )!;
+    s.pendingChoice = null;
+    expect(evalEffect({ state: s, sourceId: "pk-1" }, pick.effect).ok).toBe(
+      true,
+    );
     installRunner(s, "audrey-v2", "aud-1");
     breakWith(s, "aud-1", 2);
     // One printed subroutine and the gained one.
@@ -345,9 +370,21 @@ describe("break limits on the paid path", () => {
 
   it("Hammer: Audrey v2 used for real at full strength breaks only 1 of Hammer's printed subroutines (card text, CR 1.2.1)", () => {
     let s = hammer();
-    s.cards["ham-1"]!.strength = 0;
     const audrey = installRunner(s, "audrey-v2", "aud-1");
     audrey.virusCounters = 2;
+    // Audrey v2 is strength 0 and Hammer 4: two pumps, a grip card each.
+    for (const id of ["g-1", "g-2"])
+      putCard(s, "sure-gamble", "runner:grip", { id });
+    for (let i = 0; i < 2; i++) {
+      s = must(s, use("aud-1", "audrey-pump"));
+      if (s.pendingChoice) {
+        s = must(s, {
+          type: "choose_option",
+          optionId: s.pendingChoice.options[0]!.id,
+        } as Action);
+      }
+    }
+    expect(effectiveBreakerStrength(s, "aud-1")).toBeGreaterThanOrEqual(4);
     s = must(s, use("aud-1", "audrey-break"));
     expect(s.run!.encounter!.broken.filter(Boolean)).toHaveLength(1);
   });
@@ -368,9 +405,13 @@ describe("break limits on the paid path", () => {
   });
 
   it("Hammer: Matryoshka is offered only as many breaks as Hammer allows, so it does not pay for breaks that cannot happen (card text, CR 1.2.1)", () => {
-    const s = hammer();
-    s.cards["ham-1"]!.strength = 0;
-    const mat = installRunner(s, "matryoshka", "mat-1");
+    let s = hammer();
+    installRunner(s, "matryoshka", "mat-1");
+    // Matryoshka is strength 2 and Hammer 4: two pumps, then 10 credits again.
+    for (let i = 0; i < 2; i++) s = must(s, use("mat-1", "matryoshka-pump"));
+    expect(effectiveBreakerStrength(s, "mat-1")).toBe(4);
+    s.runner.credits = 10;
+    const mat = s.cards["mat-1"]!;
     put(s, "matryoshka", "mat-2", "hosted:mat-1");
     s.cards["mat-2"]!.faceup = true;
     hostCard(s, "mat-2", "mat-1", { faceup: true });
@@ -398,8 +439,8 @@ describe("the basic break action uses the same check", () => {
 
   it("a declared breaker below the ice's strength is not offered the break action and is refused (CR 3.9.5g)", () => {
     const s = encountering("wall-of-static");
+    // Corroder is strength 2; Wall of Static is 3.
     installRunner(s, "corroder", "cor-1");
-    s.cards["ice-1"]!.strength = 5;
     expect(
       legalActions(s).some(
         (a) => a.type === "break_subroutine" && a.breakerId === "cor-1",

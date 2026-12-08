@@ -67,13 +67,15 @@ export function sampleSetup(state: GameState, saved: RunState): void {
   state.cards["sample"]!.hostId = "other";
   Object.assign(state.cards["sample"]!, { hostId: "other" });
   // A real card's printed characteristics written: its type, a cost, its
-  // subroutines, a paid ability deleted, its strength through Object.assign.
+  // subroutines, a paid ability deleted, its strength through Object.assign,
+  // its title.
   state.cards["sample"]!.type = "hardware";
   state.cards["sample"]!.rezCost = 0;
   state.cards["sample"]!.subroutines = [];
   delete state.cards["sample"]!.paidAbilities;
   Object.assign(state.cards["sample"]!, { strength: 9 });
+  state.cards["sample"]!.title = "Tremolo";
   // Not counted: reading them.
-  void (state.cards["sample"]!.type === "ice");
+  void state.cards["other"]!.type;
   void state.cards["sample"]!.hostId;
 }

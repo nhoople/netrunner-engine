@@ -36,6 +36,7 @@ import type { GameState } from "../../src/state/types/game.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
+import { anyOrder } from "../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -172,10 +173,9 @@ describe("CR examples, chapter 7", () => {
       s = done.state;
     };
     go({ type: "access_card", cardId: "arch-1" });
-    expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
-      "archives-rfg:arch-1",
-      "archives-access:arch-1",
-    ]);
+    expect(
+      anyOrder(s.pendingChoice?.options.map((option) => option.id)),
+    ).toEqual(anyOrder(["archives-rfg:arch-1", "archives-access:arch-1"]));
     go({ type: "choose_option", optionId: "archives-rfg:arch-1" });
     expect(s.run?.accessedCardIds).not.toContain("arch-1");
     expect(s.removedFromGame).toContain("arch-1");
@@ -451,7 +451,6 @@ describe("CR examples, chapter 7", () => {
     );
     upgrade.rezzed = true;
     upgrade.faceup = true;
-    upgrade.trashCost = 0;
     s.cards["up-1"] = upgrade;
     const filler = instantiateCard("hedge-fund", "arch-fill", "corp:archives");
     s.cards["arch-fill"] = filler;

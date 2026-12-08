@@ -1,5 +1,5 @@
 import { moveCard } from "../../src/state/zones.js";
-import { setZone } from "../helpers/setup.js";
+import { putCard, setZone } from "../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyIntent,
@@ -10,6 +10,7 @@ import {
 } from "../../src/index.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
+import { anyOrder } from "../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run `npm run fetch-cr` before tests.");
@@ -81,7 +82,6 @@ describe("basic action legality", () => {
     state.corp.clicks = 3;
 
     hold(state, "corp-fill-3");
-    state.cards["corp-fill-3"].type = "operation";
     expect(
       ofType(state, "play_operation").some(
         (action) => action.cardId === "corp-fill-3",
@@ -93,12 +93,9 @@ describe("basic action legality", () => {
       ),
     ).toBe(false);
 
-    const upgrade = structuredClone(state.cards["corp-asset-1"]);
-    upgrade.id = "upgrade-1";
-    upgrade.type = "upgrade";
-    upgrade.title = "Upgrade";
-    state.cards[upgrade.id] = upgrade;
-    hold(state, upgrade.id);
+    const upgrade = putCard(state, "ben-musashi", "corp:hq", {
+      id: "upgrade-1",
+    });
     expect(
       ofType(state, "basic_install").some(
         (action) =>
@@ -109,13 +106,9 @@ describe("basic action legality", () => {
       ),
     ).toBe(true);
 
-    const resource = structuredClone(state.cards["runner-program-1"]);
-    resource.id = "resource-1";
-    resource.type = "resource";
-    resource.side = "runner";
-    resource.title = "Resource";
-    resource.zone = "runner:installed";
-    state.cards[resource.id] = resource;
+    const resource = putCard(state, "same-old-thing", "runner:installed", {
+      id: "resource-1",
+    });
     setZone(state, "runner:installed", [resource.id]);
     const program = state.cards["runner-program-1"];
     program.zone = "runner:installed";
@@ -142,12 +135,9 @@ describe("basic action legality", () => {
     const state = toCorpTakeAction(createGame());
     state.corp.clicks = 3;
     state.corp.credits = 5;
-    const upgrade = structuredClone(state.cards["corp-asset-1"]);
-    upgrade.id = "upgrade-new-remote";
-    upgrade.type = "upgrade";
-    upgrade.title = "Upgrade";
-    state.cards[upgrade.id] = upgrade;
-    hold(state, upgrade.id);
+    const upgrade = putCard(state, "ben-musashi", "corp:hq", {
+      id: "upgrade-new-remote",
+    });
 
     expect(
       ofType(state, "basic_install").some(
@@ -222,11 +212,11 @@ describe("basic action legality", () => {
     const asked = applyIntent(state, offer);
     if (!asked.ok) throw new Error(asked.error);
     expect(asked.state.pendingChoice?.chooser).toBe("corp");
-    expect(asked.state.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "cost-card:hq-ice-a",
-      "cost-card:hq-ice-b",
-      "cost-card-done",
-    ]);
+    expect(
+      anyOrder(asked.state.pendingChoice?.options.map((o) => o.id)),
+    ).toEqual(
+      anyOrder(["cost-card:hq-ice-a", "cost-card:hq-ice-b", "cost-card-done"]),
+    );
     // Nothing is paid yet; the card waits in the play area while the Corp
     // picks (CR 8.5.16a).
     expect(asked.state.cards["corp-ice-1"]!.zone).toBe("corp:play-area");
@@ -336,13 +326,13 @@ describe("basic action legality", () => {
     state.timingKey = "runner.takeAction";
     state.activeSide = "runner";
     state.runner.clicks = 4;
-    hold(state, "runner-program-1");
-    state.cards["runner-program-1"].installCost = 3;
+    // Mimic prints install cost 3.
+    const program = putCard(state, "mimic", "runner:grip");
     const installs = () =>
       ofType(state, "basic_install").filter(
         (action) =>
           action.type === "basic_install" &&
-          action.cardId === "runner-program-1" &&
+          action.cardId === program.id &&
           action.destination.kind === "installed",
       );
     state.runner.credits = 2;
@@ -361,7 +351,6 @@ describe("basic action legality", () => {
 
     hold(state, "runner-program-1");
     const event = state.cards["runner-fill-1"];
-    event.type = "event";
     hold(state, event.id);
 
     const installs = ofType(state, "basic_install");

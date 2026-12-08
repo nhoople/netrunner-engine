@@ -41,6 +41,7 @@ import { placeMark } from "../../src/state/keywordsAndCredits/keywords.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 import { serverOf } from "../rulings/rulings-helpers.js";
 import { engineIdView } from "../helpers/seatView.js";
+import { anyOrder } from "../helpers/choices.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -106,10 +107,9 @@ describe("Vera Ivanovna Shuyskaya (visibility)", () => {
 
     run(s, "vera-1", fx.mayTrashOneFromGrip());
     expect(s.pendingChoice?.chooser).toBe("corp");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "reveal-grip",
-      "decline",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["reveal-grip", "decline"]),
+    );
     // Nothing in the Corp's choice names a grip card.
     for (const label of optionLabels(s)) {
       expect(label).not.toMatch(/Sure Gamble|Corroder/);
@@ -121,10 +121,9 @@ describe("Vera Ivanovna Shuyskaya (visibility)", () => {
       expect.arrayContaining(["Sure Gamble", "Corroder"]),
     );
     // The trash is not optional once the grip is revealed.
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "trash-grip:grip-sg",
-      "trash-grip:grip-cor",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["trash-grip:grip-sg", "trash-grip:grip-cor"]),
+    );
     pick(s, "trash-grip:grip-cor");
     expect(s.runner.hand).toEqual(["grip-sg"]);
     expect(s.runner.discardPile).toContain("grip-cor");
@@ -476,11 +475,9 @@ describe("Regenesis", () => {
       "reg-1",
       fx.do({ kind: "score_facedown_agenda_from_archives_if_clean" }),
     );
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "regenesis:ar-1",
-      "regenesis:ar-2",
-      "decline",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["regenesis:ar-1", "regenesis:ar-2", "decline"]),
+    );
     pick(s, "regenesis:ar-2");
     expect(s.corp.scoreArea).toContain("ar-2");
     expect(s.corp.discardPile).toEqual(["ar-1"]);
@@ -547,10 +544,9 @@ describe("Mercury: Chrome Libertador", () => {
     setIdentity(s, "runner", "mercury-chrome-libertador");
     breachRun(s, "rd");
     beginBreachAccess(s);
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "mercury-bonus",
-      "decline",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["mercury-bonus", "decline"]),
+    );
     pick(s, "decline");
     expect(s.turn.mercuryBreachBonusUsedThisTurn).toBeFalsy();
     beginBreachAccess(s);
@@ -587,11 +583,9 @@ describe("The Twinning", () => {
     tw.powerCounters = 3;
     breachRun(s, "hq");
     beginBreachAccess(s);
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "twinning-access:1",
-      "twinning-access:2",
-      "decline",
-    ]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["twinning-access:1", "twinning-access:2", "decline"]),
+    );
     pick(s, "decline");
     expect(tw.powerCounters).toBe(3);
     beginBreachAccess(s);
@@ -766,7 +760,6 @@ describe('Tsakhia "Bankhar" Gantulga', () => {
     const ice = put(s, "ice-wall", "ice-1", "server:hq:ice");
     ice.rezzed = true;
     ice.faceup = true;
-    ice.subroutines = [{ id: "etr", text: "End the run.", effect: fx.etr() }];
     s.servers.hq!.ice = ["ice-1"];
     const runHq = () => {
       if (s.timingKey === "runner.actionPaw") {

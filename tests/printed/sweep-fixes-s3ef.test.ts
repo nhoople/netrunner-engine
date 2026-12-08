@@ -146,7 +146,8 @@ function pickProgram(s: GameState): GameState {
 
 /** An active current in its side's play area (CR 3.7.1b). */
 function current(s: GameState, defId: string, id: string): void {
-  const card = put(s, defId, id, "runner:play-area");
+  const side = getCardDef(defId).side;
+  const card = put(s, defId, id, `${side}:play-area`);
   enterLingeringPlayArea(s, id, card.side);
 }
 
@@ -193,7 +194,7 @@ describe("Heartbeat", () => {
   it("can trash itself to prevent 1 damage, since it is one of the Runner's installed cards (CR 1.2.1)", () => {
     const s = runnerTurn(fresh());
     installRunner(s, "heartbeat", "hb-1");
-    installRunner(s, "sure-gamble", "x");
+    installRunner(s, "akamatsu-mem-chip", "x");
     evalAs(
       s,
       "hb-1",
@@ -384,7 +385,7 @@ describe("Patch and Sub Boost", () => {
     const s = fresh();
     const server = remote(s);
     installIce(s, "enigma", "down-1", server, false);
-    put(s, "eavesdrop", "ed-1", "runner:play-area");
+    put(s, "eavesdrop", "ed-1", "corp:play-area");
     evalAs(
       s,
       "ed-1",
@@ -411,9 +412,14 @@ describe("The Board", () => {
 
   it("in the Runner's score area as a 2-point agenda it is worth 2 (CR 1.8.4a)", () => {
     const s = fresh();
-    const board = put(s, "the-board", "tb-1", "runner:score");
-    board.agendaPoints = 2;
-    s.runner.scoreArea.push("tb-1");
+    // Trashed while accessed, it adds itself to the Runner's score area.
+    installRoot(s, "the-board", "tb-1", true);
+    evalAs(
+      s,
+      "tb-1",
+      instructions("the-board", (a) => a.class === "conditional"),
+    );
+    expect(s.runner.scoreArea).toEqual(["tb-1"]);
     expect(agendaPointsFor(s, "runner")).toBe(2);
   });
 });
@@ -643,7 +649,7 @@ describe("Independent Thinking", () => {
   it("the Runner chooses up to 5 installed cards, they are trashed together, then the Runner draws 2 per card through the draw procedure since one is a directive (CR 9.12.2a, 8.4.5)", () => {
     const s = runnerTurn(fresh());
     installRunner(s, "safety-first", "dir-1");
-    installRunner(s, "sure-gamble", "x-1");
+    installRunner(s, "akamatsu-mem-chip", "x-1");
     installRunner(s, "daily-casts", "x-2");
     for (let i = 0; i < 6; i++)
       put(s, "sure-gamble", `st-${i}`, "runner:stack");
@@ -1038,7 +1044,7 @@ describe("Wasteland", () => {
   it("gains 1 credit the first time each turn the Runner trashes one of their installed cards, by a [trash] cost or any other way (CR 1.14.5a)", () => {
     const s = runnerTurn(fresh(), 0);
     installRunner(s, "wasteland", "wl-1");
-    installRunner(s, "sure-gamble", "x-1");
+    installRunner(s, "akamatsu-mem-chip", "x-1");
     installRunner(s, "daily-casts", "x-2");
     trashCard(s, "x-1", { by: "runner", cause: "cost" });
     expect(s.runner.credits).toBe(1);
@@ -1047,7 +1053,7 @@ describe("Wasteland", () => {
 
     const corp = runnerTurn(fresh(), 0);
     installRunner(corp, "wasteland", "wl-1");
-    installRunner(corp, "sure-gamble", "x-1");
+    installRunner(corp, "akamatsu-mem-chip", "x-1");
     trashCard(corp, "x-1", { by: "corp" });
     expect(corp.runner.credits).toBe(0);
   });
@@ -1319,7 +1325,7 @@ describe("What the other seat sees in these choices", () => {
     const s = runnerTurn(fresh());
     const down = installRunner(s, "femme-fatale", "fd-1");
     down.faceup = false;
-    installRunner(s, "sure-gamble", "x-1");
+    installRunner(s, "akamatsu-mem-chip", "x-1");
     put(s, "independent-thinking", "it-1", "runner:play-area");
     evalAs(
       s,
