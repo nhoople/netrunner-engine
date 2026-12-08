@@ -81,6 +81,20 @@ describe("Broken on purpose in the PR body", () => {
     );
   });
 
+  it("the pr-body workflow reads today's body from the API, so a re-run after a body fix checks the fixed body", () => {
+    // The event holds the body as it was when the run started; a re-run of
+    // an old failed run checked that old text (TL-slice-check).
+    const workflow = readFileSync(".github/workflows/pr-body.yml", "utf8");
+    expect(workflow).toMatch(
+      /gh api "repos\/\$GITHUB_REPOSITORY\/pulls\/\$PR" --jq '\.body \/\/ ""' > "\$RUNNER_TEMP\/body-raw\.md"/,
+    );
+    expect(workflow).toMatch(/< "\$RUNNER_TEMP\/body-raw\.md"/);
+    expect(workflow).toMatch(
+      /BODY="\$\(cat "\$RUNNER_TEMP\/body-raw\.md"\)" node base\/scripts/,
+    );
+    expect(workflow).not.toMatch(/github\.event\.pull_request\.body/);
+  });
+
   it("every check tool it names exists, so a renamed tool is not left unguarded", () => {
     expect(CHECK_TOOLS.filter((path) => !existsSync(path))).toEqual([]);
   });

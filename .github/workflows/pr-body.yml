@@ -7,6 +7,10 @@ name: PR body
 # or coverage test: scripts/check-broken-on-purpose.mjs lists them) also has
 # a "Broken on purpose:" line under Proof.
 # See https://github.com/nhoople/netrunner/blob/main/docs/how-we-work.md
+#
+# It reads the PR's body from the API when it runs, so re-running a failed
+# run after fixing the body checks the fixed body. The meta repo's
+# .claude/scripts/slice-check.mjs runs these same steps on a finished slice's PRs.
 
 on:
   # The base branch's copy of this file runs, not the PR's (pull_request
@@ -34,11 +38,20 @@ jobs:
           path: base
           sparse-checkout: scripts/check-broken-on-purpose.mjs
           sparse-checkout-cone-mode: false
-      - name: Check the Proof, Review, and Found, not fixed headings
+      # The body comes from the API, not the event: the event holds the body
+      # as it was when the run started, so re-running an old failed run
+      # checked the old text (TL-slice-check). Now a re-run checks today's.
+      - name: Read the PR's body and files as they are now
         env:
-          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
-          printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' > body.md
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/body-raw.md"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed-files.txt"
+      - name: Check the Proof, Review, and Found, not fixed headings
+        run: |
+          tr -d '\r' < "$RUNNER_TEMP/body-raw.md" | perl -0pe 's/<!--.*?-->//gs' > body.md
           missing=()
           for heading in "Proof" "Review" "Found, not fixed"; do
             text=$(awk -v h="## $heading" '
@@ -59,11 +72,4 @@ jobs:
           fi
           echo "Proof, Review, and Found, not fixed are filled."
       - name: Check the Broken on purpose line when a check tool changed
-        env:
-          BODY: ${{ github.event.pull_request.body }}
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
-            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed-files.txt"
-          node base/scripts/check-broken-on-purpose.mjs "$RUNNER_TEMP/changed-files.txt"
+        run: BODY="$(cat "$RUNNER_TEMP/body-raw.md")" node base/scripts/check-broken-on-purpose.mjs "$RUNNER_TEMP/changed-files.txt"
