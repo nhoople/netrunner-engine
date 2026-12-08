@@ -25,7 +25,6 @@ import {
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
-import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -60,36 +59,6 @@ import {
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
-
-/** Zamba-class: may gain credits when a Corp card is exposed. */
-export function maybeOfferGainCreditsOnExpose(state: EffectCtx["state"]): void {
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const c = state.cards[id];
-    const n = c?.mayGainCreditsOnCorpCardExposed;
-    if (!c || typeof n !== "number" || n <= 0) continue;
-    // If a choice is already pending, skip (expose continues).
-    if (state.pendingChoice) return;
-    openPendingChoose(state, {
-      sourceId: id,
-      chooser: "runner",
-      options: [
-        {
-          id: "accept",
-          label: `Gain ${n}¢`,
-          effect: fx.do({ kind: "gain_credits", side: "runner", amount: n }),
-        },
-        {
-          id: "decline",
-          label: "Decline",
-          effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
-        },
-      ],
-      logLine: `${c.title} — may gain ${n}¢ (Corp card exposed).`,
-    });
-    return;
-  }
-}
 
 /**
  * Wari: "Expose a piece of ice, then add it to HQ if it has the named

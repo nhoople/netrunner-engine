@@ -3164,10 +3164,6 @@
         {
           "site": "src/state/install/installCorp.ts#corpCreatedRemote",
           "kinds": []
-        },
-        {
-          "site": "src/state/install/installCorp.ts#corpLosesCreditsOnCreateServerTotal",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -4821,10 +4817,6 @@
       "readers": [
         {
           "site": "src/state/install/installCorp.ts#corpCreatedRemote",
-          "kinds": []
-        },
-        {
-          "site": "src/state/install/installCorp.ts#corpGainsCreditsOnCreateServerTotal",
           "kinds": []
         }
       ],
@@ -8126,10 +8118,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/visibility/visibilityKinds.ts#maybeOfferGainCreditsOnExpose",
-          "kinds": []
-        },
-        {
           "site": "src/state/visibility/expose.ts#completeExpose",
           "kinds": []
         }
@@ -8171,10 +8159,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/state/install/installCorp.ts#amazonIndustrialZoneDiscount",
-          "kinds": []
-        },
         {
           "site": "src/state/install/installCorp.ts#offerAmazonIndustrialZoneRez",
           "kinds": []
@@ -12058,10 +12042,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/run/runHooks.ts#fireOnPassRezzedIceProtectingThisServer",
-          "kinds": []
-        },
-        {
           "site": "src/state/run/runHooks.ts#notePassRezzedIceProtectingServer",
           "kinds": []
         }
@@ -12080,10 +12060,6 @@
       "readers": [
         {
           "site": "src/legality/checkpointRunMarks.ts#markPassUnrezzedIce",
-          "kinds": []
-        },
-        {
-          "site": "src/state/run/runHooks.ts#fireOnPassUnrezzedIce",
           "kinds": []
         },
         {
@@ -21189,10 +21165,6 @@
         },
         {
           "site": "src/effects/visibility/visibilityKinds.ts#fireTdatd419OnFirstCorpInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/visibility/visibilityKinds.ts#maybeOfferGainCreditsOnExpose",
           "kinds": []
         },
         {

@@ -1,20 +1,35 @@
 /**
- * Blanked sources do not apply continuous rez/trash cost modifiers (CR 9.12.1d).
+ * Blanked Xanadu, Cat's Cradle, Vovô Ozetti, Braintrust and Demolisher do
+ * not change rez or trash costs (CR 9.12.1d). Each test sets the game up by
+ * legal actions (tests/helpers/game.ts), rezzes or trashes a card with the
+ * card as printed and then blanked (`unblankedThenBlanked`), and checks
+ * what a player sees: the credits the rez cost, or whether the Runner can
+ * afford the trash.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
-  continuousIceRezCostIncrease,
-  continuousIceRezCostReduction,
-  createInitialState,
   crDataPresent,
-  iceRezCostReductionFromScoredAgendaCounters,
-  instantiateCard,
-  runnerTrashCostForCard,
+  legalActions,
 } from "../../src/index.js";
-import { suppressAbilities } from "../../src/state/continuous/lingeringEffects.js";
+import type { Action, GameState } from "../../src/index.js";
+import {
+  act,
+  advance,
+  corpInstall,
+  endTurn,
+  newGame,
+  runnerInstall,
+  score,
+  serverOf,
+  startRun,
+  toCorpAction,
+  toRunnerAction,
+} from "../helpers/game.js";
+import { unblankedThenBlanked } from "./blanked-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -23,99 +38,153 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.7");
 });
 
-describe("blanked continuous rez/trash costs (CR 9.12.1d)", () => {
-  it("drops Xanadu ice rez cost increase while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const wall = instantiateCard("ice-wall", "wall-1", "server:hq:ice");
-    s.cards["wall-1"] = wall;
-    s.servers.hq.ice = ["wall-1"];
-    const xanadu = instantiateCard("xanadu", "xan-1", "runner:installed");
-    s.cards["xan-1"] = xanadu;
-    s.runner.installed = ["xan-1"];
+function must(s: GameState, action: Action): GameState {
+  const result = applyAction(s, action);
+  if (!result.ok) throw new Error(`${action.type}: ${result.error}`);
+  return result.state;
+}
 
-    expect(continuousIceRezCostIncrease(s, "wall-1")).toBe(1);
-    suppressAbilities(s, xanadu.id);
-    expect(continuousIceRezCostIncrease(s, "wall-1")).toBe(0);
-  });
+/** The credits the Corp paid between `before` and `after`. */
+const corpPaid = ({ before, after }: { before: GameState; after: GameState }) =>
+  before.corp.credits - after.corp.credits;
 
-  it("drops Cat's Cradle subtype rez increase while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const enigma = instantiateCard("enigma", "en-1", "server:hq:ice");
-    s.cards["en-1"] = enigma;
-    s.servers.hq.ice = ["en-1"];
-    const cradle = instantiateCard("cats-cradle", "cc-1", "runner:installed");
-    s.cards["cc-1"] = cradle;
-    s.runner.installed = ["cc-1"];
+/** The Runner's run on HQ, where the Corp rezzes `iceId` as the Runner approaches it. */
+const runRezzing = (iceId: string) => (s: GameState) =>
+  startRun(s, "hq", "encounter_ice", 0, { rez: [iceId] });
 
-    expect(continuousIceRezCostIncrease(s, "en-1")).toBeGreaterThan(0);
-    suppressAbilities(s, cradle.id);
-    expect(continuousIceRezCostIncrease(s, "en-1")).toBe(0);
-  });
-
-  it("drops Vovô Ozetti ice rez reduction while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const wall = instantiateCard("ice-wall", "wall-1", "server:remote-1:ice");
-    wall.rezzed = false;
-    s.cards["wall-1"] = wall;
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: ["wall-1"],
-      root: ["vovo-1"],
-    };
-    const vovo = instantiateCard(
-      "vovo-ozetti",
-      "vovo-1",
-      "server:remote-1:root",
+describe("blanked Runner rez cost increases (CR 9.12.1d)", () => {
+  it("Xanadu: the rez cost of each piece of ice is increased by 1, and not once Xanadu is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["ice-wall"], grip: ["xanadu"] });
+        s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+        s = endTurn(s);
+        return runnerInstall(s, "xanadu-1");
+      },
+      "xanadu-1",
+      // Ice Wall's rez cost is 1.
+      runRezzing("ice-wall-1"),
     );
-    vovo.rezzed = true;
-    s.cards["vovo-1"] = vovo;
-
-    const before = continuousIceRezCostReduction(s, "wall-1");
-    expect(before).toBeGreaterThan(0);
-    suppressAbilities(s, vovo.id);
-    expect(continuousIceRezCostReduction(s, "wall-1")).toBe(0);
+    for (const { after } of [unblanked, blanked]) {
+      expect(after.cards["ice-wall-1"]!.rezzed).toBe(true);
+    }
+    expect(corpPaid(unblanked)).toBe(2);
+    expect(corpPaid(blanked)).toBe(1);
   });
 
-  it("drops Braintrust ice rez reduction while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const bt = instantiateCard("braintrust", "bt-1", "corp:score");
-    bt.agendaCounters = 2;
-    s.cards["bt-1"] = bt;
-    s.corp.scoreArea = ["bt-1"];
-
-    expect(iceRezCostReductionFromScoredAgendaCounters(s)).toBeGreaterThan(0);
-    suppressAbilities(s, bt.id);
-    expect(iceRezCostReductionFromScoredAgendaCounters(s)).toBe(0);
-  });
-
-  it("drops Demolisher trash-cost reduction while blanked", () => {
-    let s = createInitialState();
-    s = structuredClone(s);
-    const pad = instantiateCard(
-      "pad-campaign",
-      "pad-1",
-      "server:remote-1:root",
+  it("Cat's Cradle: the rez cost of each code gate is increased by 1, and not once Cat's Cradle is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["enigma"], grip: ["cats-cradle"] });
+        s = corpInstall(s, "enigma-1", { ice: "hq" });
+        s = endTurn(s);
+        return runnerInstall(s, "cats-cradle-1");
+      },
+      "cats-cradle-1",
+      // Enigma, a code gate, has rez cost 3.
+      runRezzing("enigma-1"),
     );
-    pad.rezzed = true;
-    s.cards["pad-1"] = pad;
-    s.servers["remote-1"] = {
-      id: "remote-1",
-      kind: "remote",
-      ice: [],
-      root: ["pad-1"],
-    };
-    const demo = instantiateCard("demolisher", "demo-1", "runner:installed");
-    s.cards["demo-1"] = demo;
-    s.runner.installed = ["demo-1"];
+    for (const { after } of [unblanked, blanked]) {
+      expect(after.cards["enigma-1"]!.rezzed).toBe(true);
+    }
+    expect(corpPaid(unblanked)).toBe(4);
+    expect(corpPaid(blanked)).toBe(3);
+  });
+});
 
-    const printed = pad.trashCost ?? 0;
-    expect(runnerTrashCostForCard(s, "pad-1")).toBeLessThan(printed);
-    suppressAbilities(s, demo.id);
-    expect(runnerTrashCostForCard(s, "pad-1")).toBe(printed);
+describe("blanked Corp rez cost reductions (CR 9.12.1d)", () => {
+  it("Vovô Ozetti: the rez cost of each piece of ice protecting its server is lowered by 2, and not once Vovô is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      // Vovô is rezzed during the Runner's run, not on the Corp's turn: its
+      // "when your turn ends, you may move this upgrade" offer reopens after
+      // the Corp declines it (reported with this test).
+      () => {
+        let s = newGame({ hq: ["vovo-ozetti", "enigma"] });
+        s = corpInstall(s, "vovo-ozetti-1", "new");
+        s = corpInstall(s, "enigma-1", { ice: serverOf(s, "vovo-ozetti-1") });
+        return toRunnerAction(endTurn(s));
+      },
+      "vovo-ozetti-1",
+      // The Runner approaches Enigma (rez cost 3) and passes priority; the
+      // Corp rezzes Vovô (rez cost 1), then Enigma.
+      (s) => {
+        s = startRun(s, serverOf(s, "vovo-ozetti-1"), "approach_ice", 0);
+        s = must(s, { type: "pass_window" });
+        s = must(s, { type: "rez_asset", cardId: "vovo-ozetti-1" });
+        return must(s, { type: "rez_ice", cardId: "enigma-1" });
+      },
+    );
+    for (const { after } of [unblanked, blanked]) {
+      expect(after.cards["vovo-ozetti-1"]!.rezzed).toBe(true);
+      expect(after.cards["enigma-1"]!.rezzed).toBe(true);
+    }
+    expect(corpPaid(unblanked)).toBe(1 + 1);
+    expect(corpPaid(blanked)).toBe(1 + 3);
+  });
+
+  it("Braintrust: the rez cost of all ice is lowered by 1 for each agenda counter on it, and not once Braintrust is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["braintrust", "enigma"] });
+        // Advancing costs credits; they are not what this test is about.
+        s.corp.credits = 20;
+        s = corpInstall(s, "braintrust-1", "new");
+        s = advance(s, "braintrust-1");
+        s = advance(s, "braintrust-1");
+        s = toCorpAction(endTurn(s));
+        s = advance(s, "braintrust-1");
+        s = advance(s, "braintrust-1");
+        s = advance(s, "braintrust-1");
+        // "When you score Braintrust, place 1 agenda counter on it for
+        // every 2 advancement tokens on it over 3": 5 tokens, 1 counter.
+        s = score(s, "braintrust-1");
+        // Haas-Bioroid: Precision Design offers a card from Archives on a
+        // score; the Corp declines.
+        s = act(s, { type: "choose_option", optionId: "decline" });
+        expect(s.cards["braintrust-1"]!.agendaCounters).toBe(1);
+        s = toCorpAction(endTurn(s));
+        s = corpInstall(s, "enigma-1", { ice: "hq" });
+        return toRunnerAction(endTurn(s));
+      },
+      "braintrust-1",
+      // Enigma's rez cost is 3.
+      runRezzing("enigma-1"),
+    );
+    for (const { after } of [unblanked, blanked]) {
+      expect(after.cards["enigma-1"]!.rezzed).toBe(true);
+    }
+    expect(corpPaid(unblanked)).toBe(2);
+    expect(corpPaid(blanked)).toBe(3);
+  });
+});
+
+describe("blanked Runner trash cost reductions (CR 9.12.1d)", () => {
+  it("Demolisher: the trash cost of each Corp card is lowered by 1, and not once Demolisher is blank (CR 9.12.1d)", () => {
+    const { unblanked, blanked } = unblankedThenBlanked(
+      () => {
+        let s = newGame({ hq: ["pad-campaign"], grip: ["demolisher"] });
+        s = corpInstall(s, "pad-campaign-1", "new");
+        s = endTurn(s);
+        s = runnerInstall(s, "demolisher-1");
+        s = toRunnerAction(endTurn(s));
+        // PAD Campaign's trash cost is 4: with 3 credits the Runner can pay
+        // it only if it is lowered. How the Runner has 3 is not what this
+        // test is about.
+        s.runner.credits = 3;
+        return s;
+      },
+      "demolisher-1",
+      // The Runner runs PAD Campaign's server and accesses it.
+      (s) => {
+        s = startRun(s, serverOf(s, "pad-campaign-1"), "breach", null);
+        return act(s, { type: "access_card", cardId: "pad-campaign-1" });
+      },
+    );
+    const mayTrash = (s: GameState) =>
+      legalActions(s).some(
+        (a) => a.type === "trash_accessed" && a.cardId === "pad-campaign-1",
+      );
+    expect(mayTrash(unblanked.after)).toBe(true);
+    expect(mayTrash(blanked.after)).toBe(false);
   });
 });

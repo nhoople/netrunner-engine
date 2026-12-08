@@ -733,7 +733,7 @@ export function declaredBreakBlock(
 }
 
 /** Midway Station Grid class: +¢ to icebreaker abilities on this server. */
-export function midwayStationBreakTax(state: GameState): number {
+function midwayStationBreakTax(state: GameState): number {
   const attacked = state.run?.attackedServerId;
   if (!attacked) return 0;
   const server = state.servers[attacked];

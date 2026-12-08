@@ -298,53 +298,6 @@ export function moveCardToRoot(
   return moveCard(state, cardId, `server:${serverId}:root`);
 }
 
-/** Amazon Industrial Zone-class: rezzed unblanked immediate-rez discount. */
-export function amazonIndustrialZoneDiscount(
-  state: GameState,
-  serverId: ServerId,
-): number | null {
-  const server = state.servers[serverId];
-  if (!server) return null;
-  for (const rid of server.root) {
-    if (abilitiesSuppressed(state, rid)) continue;
-    const up = state.cards[rid];
-    const discount =
-      up?.mayImmediatelyRezIceOnInstallProtectingThisServerDiscount;
-    if (up?.rezzed && typeof discount === "number") return discount;
-  }
-  return null;
-}
-
-/** Hijacked Router-class: Corp credit loss when creating a server. */
-export function corpLosesCreditsOnCreateServerTotal(state: GameState): number {
-  let total = 0;
-  for (const rid of state.runner.installed) {
-    if (abilitiesSuppressed(state, rid)) continue;
-    const n = state.cards[rid]?.corpLosesCreditsOnCreateServer;
-    if (typeof n === "number" && n > 0) total += n;
-  }
-  return total;
-}
-
-/** Turtlebacks-class: Corp credit gain when creating a server. */
-export function corpGainsCreditsOnCreateServerTotal(state: GameState): number {
-  let total = 0;
-  for (const serverObj of Object.values(state.servers)) {
-    // A card installed onto a root card counts too (CR 8.5.1a).
-    for (const rid of withCorpCardsInstalledOnThem(state, [
-      ...serverObj.root,
-      ...serverObj.ice,
-    ])) {
-      if (abilitiesSuppressed(state, rid)) continue;
-      const card = state.cards[rid];
-      if (!card?.rezzed) continue;
-      const n = card.gainCreditsOnCreateServer;
-      if (typeof n === "number" && n > 0) total += n;
-    }
-  }
-  return total;
-}
-
 /**
  * The abilities met when the Corp creates a remote server by installing a
  * card (CR 8.5.16e): Near-Earth Hub's draw, Hijacked Router's credit loss,

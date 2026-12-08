@@ -40,10 +40,7 @@ export function replicatingPerfectionBlocksRemote(
 }
 
 /** Off the Grid-class: rezzed root upgrade blocks runs on its server. */
-export function offTheGridBlocksServer(
-  state: GameState,
-  serverId: ServerId,
-): boolean {
+function offTheGridBlocksServer(state: GameState, serverId: ServerId): boolean {
   const server = state.servers[serverId];
   if (!server) return false;
   for (const id of server.root) {
