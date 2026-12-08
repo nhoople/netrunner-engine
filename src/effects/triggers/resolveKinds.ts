@@ -753,7 +753,6 @@ export function applyResolveKinds(
       // The cards are revealed at random.
       const revealed = pickRandomSubset(state, [...state.corp.hand], revealN);
       for (const id of revealed) {
-        state.cards[id]!.faceup = true;
         revealCards(state, [id], sourceId);
         log(state, `Reveal ${state.cards[id]!.title} from HQ.`);
       }

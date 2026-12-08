@@ -1230,7 +1230,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     expect(s.log[aside]).not.toContain("Corroder");
     expect(s.log[revealed]).toContain(CR.revealForSearch.number);
     expect(s.cards["co-1"]?.zone).toBe("runner:grip");
-    expect(s.cards["co-1"]?.faceup).toBe(true);
+    // Revealed, not turned faceup, so it is not left faceup (CR 1.21.3a).
+    expect(s.cards["co-1"]?.faceup).toBe(false);
     expect(s.cards["so-1"]?.zone).toBe("runner:heap");
     expect(s.checkpoints).toHaveLength(0);
   });

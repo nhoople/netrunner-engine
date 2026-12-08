@@ -146,6 +146,10 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
         // (CR 6.5.9a); otherwise this is the Movement Phase (CR 6.9.4).
         setRunPhase(s, runState.forcedEncounterReturnPhase ?? "movement");
         runState.forcedEncounterReturnPhase = undefined;
+        // Charlatan's bypass is for the encounter after the approach it was
+        // paid on (CR 6.9.3a). That approach is over: if its ice was not
+        // encountered (derezzed or trashed first), the bypass lapses.
+        runState.bypassNextEncounterIceId = undefined;
         // A forced encounter with ice hosted on a root card began in this
         // step, after the pass. The step is not started again: the game
         // returns to where the encounter was caused (CR 6.5.9a).

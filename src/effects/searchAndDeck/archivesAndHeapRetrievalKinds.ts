@@ -23,6 +23,7 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { shuffleRunnerStack } from "../install/runnerInstall.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
+import { moveCard } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import { offerSiStackArrangeChoice } from "./deckOrderKinds.js";
 import { shuffleInPlace, pickRandomSubset } from "../../state/rng.js";
@@ -166,7 +167,6 @@ export function applyArchivesAndHeapRetrievalKinds(
       );
       state.runner.hand.push(action.cardId);
       card.zone = "runner:grip";
-      card.faceup = true;
       shuffleRunnerStack(state);
       revealCards(state, [card.id], sourceId);
       log(state, `Meeting of Minds — reveal ${card.title} and add to grip.`);
@@ -548,11 +548,15 @@ export function applyArchivesAndHeapRetrievalKinds(
         (id) => state.cards[id]?.defId === action.defId,
       );
       const take = copies.slice(0, Math.max(0, action.amount ?? 0));
+      // "Reveal them, and add them to HQ": shown to both players, not
+      // turned faceup (CR 1.21.3, 1.21.3a); once a card moves to HQ it is
+      // no longer shown (CR 1.21.6).
+      if (take.length > 0) revealCards(state, take, sourceId);
       for (const id of take) {
-        state.corp.discardPile = state.corp.discardPile.filter((x) => x !== id);
-        state.corp.hand.push(id);
-        state.cards[id]!.zone = "corp:hq";
-        state.cards[id]!.faceup = true; // revealed
+        moveCard(state, id, "corp:hq");
+        const card = state.cards[id]!;
+        card.faceup = false;
+        delete card.revealing;
       }
       log(
         state,

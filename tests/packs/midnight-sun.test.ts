@@ -648,6 +648,9 @@ describe("midnight-sun", () => {
         s.corp.credits = 20;
 
         s = must(s, { type: "play_operation", cardId: "bd-1" });
+        // A facedown card is in play, so the Corp picks the card even from
+        // one, and the Runner cannot count them (CR 10.2.2a).
+        s = must(s, { type: "choose_option", optionId: "adv:ag-1" });
         expect(s.cards["ag-1"].advancementCounters).toBe(4);
         expect(s.pendingChoice).not.toBeNull();
         expect(s.corp.clicks).toBe(1);
@@ -686,6 +689,9 @@ describe("midnight-sun", () => {
           }),
         );
         expect(r.ok).toBe(true);
+        // A facedown card is in play, so the Corp picks the card even from
+        // one, and the Runner cannot count them (CR 10.2.2a).
+        s = must(s, { type: "choose_option", optionId: "adv:ag-2" });
         expect(s.pendingChoice).not.toBeNull();
         s = must(s, { type: "choose_option", optionId: "decline" });
         expect(s.corp.scoreArea).not.toContain("ag-2");
@@ -5935,7 +5941,7 @@ describe("midnight-sun", () => {
         expect(s.cards["end-3"]!.powerCounters).toBe(4);
       });
 
-      it("no-ops when no affordable candidates", () => {
+      it("with no affordable candidate, the Runner is still asked, and only to install nothing (CR 1.2.4, 10.2.2a)", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const h = instantiateCard("hyperbaric", "hyp-4", "runner:grip");
@@ -5950,6 +5956,13 @@ describe("midnight-sun", () => {
           fx.installFromGripDiscount(["program", "hardware"], 3, true),
         );
         expect(r.ok).toBe(true);
+        expect(s.runner.installed).not.toContain("hyp-4");
+        // The grip is hidden from the Corp, so whether a card in it can be
+        // installed is too: the choice opens with nothing to install.
+        expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+          "install-none",
+        ]);
+        s = must(s, { type: "choose_option", optionId: "install-none" });
         expect(s.runner.installed).not.toContain("hyp-4");
         expect(s.pendingChoice).toBeNull();
       });
@@ -7064,6 +7077,9 @@ describe("midnight-sun", () => {
           fx.placeAdvancements(1),
         );
         expect(r.ok).toBe(true);
+        // A facedown card is in play, so the Corp picks the card even from
+        // one, and the Runner cannot count them (CR 10.2.2a).
+        s = must(s, { type: "choose_option", optionId: "adv:ag-1" });
         expect(s.cards["ag-1"].advancementCounters).toBe(1);
         expect(s.cards["ice-1"].advancementCounters ?? 0).toBe(0);
       });
@@ -7099,14 +7115,20 @@ describe("midnight-sun", () => {
           fx.placeAdvancements(2),
         );
         expect(r.ok).toBe(true);
+        // A facedown card is in play, so the Corp picks the card even from
+        // one, and the Runner cannot count them (CR 10.2.2a).
+        s = must(s, { type: "choose_option", optionId: "adv:adv-1" });
         expect(s.cards["adv-1"].advancementCounters).toBe(2);
         expect(s.cards["plain-1"].advancementCounters ?? 0).toBe(0);
       });
 
-      it("no-ops when only non-advanceable cards are installed", () => {
+      it("no-ops when only non-advanceable cards are installed, all of them faceup", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const ice = instantiateCard("enigma", "ice-1", "server:hq:ice");
+        // Rezzed: a facedown card would open the Corp's choice (CR 10.2.2a).
+        ice.rezzed = true;
+        ice.faceup = true;
         s.cards["ice-1"] = ice;
         s.servers.hq.ice = ["ice-1"];
         const r = evalEffect(
@@ -7167,6 +7189,9 @@ describe("midnight-sun", () => {
         const before = s.corp.credits;
         s = must(s, { type: "choose_option", optionId: "pay-adv" });
         expect(s.corp.credits).toBe(before - 1);
+        // A facedown card is in play, so the Corp picks the card even from
+        // one, and the Runner cannot count them (CR 10.2.2a).
+        s = must(s, { type: "choose_option", optionId: "adv:ag-1" });
         expect(s.cards["ag-1"].advancementCounters).toBe(1);
       });
     });
@@ -7484,6 +7509,10 @@ describe("midnight-sun", () => {
 
         const r = evalEffect({ state: s, sourceId: "vlad-1" }, vladPlace());
         expect(r.ok).toBe(true);
+        // A facedown card is in play, so the Corp picks the card even from
+        // one, and the Runner cannot count them (CR 10.2.2a).
+        expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["adv:ag-1"]);
+        s = must(s, { type: "choose_option", optionId: "adv:ag-1" });
         expect(s.cards["ag-1"].advancementCounters).toBe(2);
         expect(s.cards["ag-2"].advancementCounters).toBe(0);
         expect(s.cards["vlad-1"].advancementCounters).toBe(2); // cost not paid here
@@ -7560,6 +7589,7 @@ describe("midnight-sun", () => {
         s.timingKey = "corp.actionPaw";
         expect(vladOffered(s)).toBe(true);
         s = must(s, useVlad);
+        s = must(s, { type: "choose_option", optionId: "adv:ag-1" });
         expect(s.cards["vlad-1"].advancementCounters).toBe(0);
         expect(s.cards["ag-1"].advancementCounters).toBe(3);
         expect(s.corp.clicks).toBe(3);
@@ -7572,6 +7602,7 @@ describe("midnight-sun", () => {
         s.activeSide = "runner";
         s.timingKey = "runner.actionPaw";
         s = must(s, useVlad);
+        s = must(s, { type: "choose_option", optionId: "adv:ag-1" });
         expect(s.cards["vlad-1"].advancementCounters).toBe(0);
         expect(s.cards["ag-1"].advancementCounters).toBe(3);
         expect(s.corp.clicks).toBe(0);
@@ -7593,6 +7624,7 @@ describe("midnight-sun", () => {
         s.activeSide = "corp";
         s.timingKey = "corp.actionPaw";
         s = must(s, useVlad);
+        s = must(s, { type: "choose_option", optionId: "adv:ag-1" });
         expect(s.cards["vlad-1"].advancementCounters).toBe(2);
         expect(vladOffered(s)).toBe(false);
         const again = applyAction(s, useVlad);

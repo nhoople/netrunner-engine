@@ -364,7 +364,15 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           fireOnBypassTriggers(s, iceId);
           noteEncounterEndIfRezzed(s, iceId);
         }
+        // Feint: "bypass the first 2 pieces of ice you encounter". A blocked
+        // bypass is spent on that encounter all the same (CR 6.9.3a).
         if (
+          !bypassedByName &&
+          (runState.bypassEncountersRemaining ?? 0) > 0 &&
+          iceBypassBlockedByServerUpgrade(s, iceId)
+        ) {
+          runState.bypassEncountersRemaining! -= 1;
+        } else if (
           !bypassedByName &&
           (runState.bypassEncountersRemaining ?? 0) > 0 &&
           !iceBypassBlockedByServerUpgrade(s, iceId)
@@ -386,7 +394,17 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           fireOnBypassTriggers(s, iceId);
           noteEncounterEndIfRezzed(s, iceId);
         }
-        // Inside Job / S-Dobrado: bypass first encounter
+        // Inside Job / S-Dobrado: bypass the first encounter. An encounter
+        // whose bypass is blocked (a server upgrade, ice that cannot be
+        // bypassed) still began, so it is the first and the bypass is spent
+        // on it (CR 6.9.3a, 1.2.4).
+        if (
+          !bypassedByName &&
+          runState.bypassFirstEncounter &&
+          iceBypassBlockedByServerUpgrade(s, iceId)
+        ) {
+          runState.bypassFirstEncounter = false;
+        }
         if (
           !bypassedByName &&
           runState.bypassFirstEncounter &&

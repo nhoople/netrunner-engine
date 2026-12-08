@@ -373,7 +373,8 @@ describe("what a seat may still keep track of (CR 1.12.1, 4.6.1, 10.2.3b)", () =
     s = must(s, { type: "basic_gain_credit" });
     expect(refOf(s, "own", "runner")).not.toBe(before);
     expect(seatRefs(s, "runner").byRef.get(before)).toBeUndefined();
-    const reading = seatRefs(s, "runner", { recentActions: 3 });
+    // The host passes the epoch of the last snapshot it sent the seat.
+    const reading = seatRefs(s, "runner", { pastEpochs: [0] });
     expect(reading.byRef.get(before)).toBe("own");
     expect(reading.byId.get("own")).toBe(refOf(s, "own", "runner"));
     // Only cards the viewer cannot track get older refs, one per action back.
@@ -384,6 +385,27 @@ describe("what a seat may still keep track of (CR 1.12.1, 4.6.1, 10.2.3b)", () =
     expect(s.viewEpoch).toBe(1);
     expect(reading.byRef.size).toBe(reading.byId.size + untracked);
     for (const id of reading.byRef.values()) expect(s.cards[id]).toBeDefined();
+  });
+
+  it("only the epochs the host names resolve, so a seat holding a newer ref for a card cannot have an older one confirmed (CR 10.2.2b)", () => {
+    let s = corpTurn(fresh());
+    putCard(s, "hedge-fund", "corp:hq", { id: "own" });
+    const first = refOf(s, "own", "runner");
+    s = must(s, { type: "basic_gain_credit" });
+    const second = refOf(s, "own", "runner");
+    const sent = s.viewEpoch!;
+    s = must(s, legalActions(s)[0]!);
+    const now = s.viewEpoch!;
+    expect(now).toBeGreaterThan(sent);
+    // The seat was last sent the snapshot with `second`: its first ref is
+    // older than one it holds, so it no longer resolves.
+    const reading = seatRefs(s, "runner", { pastEpochs: [sent] });
+    expect(reading.byRef.get(second)).toBe("own");
+    expect(reading.byRef.get(first)).toBeUndefined();
+    // An epoch from the future or the present adds nothing.
+    expect(
+      seatRefs(s, "runner", { pastEpochs: [now, now + 5] }).byRef.size,
+    ).toBe(seatRefs(s, "runner").byRef.size);
   });
 
   it("a record keyed by card ids says nothing by its order: entries come in ref order, other keys first (CR 1.12.1, 10.2.2b)", () => {

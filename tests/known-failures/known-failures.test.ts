@@ -70,7 +70,7 @@ describe("known failures by area", () => {
     expect(
       titleAreas("Crisium Grid (ruling 1; filed, area 14: no breach)"),
     ).toEqual(["area 14"]);
-    expect(titleAreas("Labor Rights (filed, cut B)")).toEqual(["cut B"]);
+    expect(titleAreas("Labor Rights (filed, cut C)")).toEqual(["cut C"]);
     expect(titleAreas("moved from area 2 to the run")).toEqual([]);
   });
 

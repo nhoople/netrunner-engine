@@ -2274,6 +2274,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds.advanceable",
+          "kinds": []
+        },
+        {
           "site": "src/state/counters/advanceable.ts#printsCanBeAdvanced",
           "kinds": [],
           "mirrors": [
@@ -23477,6 +23481,10 @@
         },
         {
           "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds.advanceable",
           "kinds": []
         },
         {

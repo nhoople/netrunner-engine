@@ -23,6 +23,7 @@ import {
   shownTo,
   stringsIn,
   type HiddenCards,
+  idNames,
 } from "../state/visibility/seatVisibility.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds } from "../state/zones.js";
@@ -134,15 +135,6 @@ function hiddenDeckTitles(
   return [...titles];
 }
 
-function idNames(optionId: string, cardId: string): boolean {
-  if (optionId === cardId) return true;
-  return (
-    optionId.endsWith(`:${cardId}`) ||
-    optionId.startsWith(`${cardId}:`) ||
-    optionId.includes(`:${cardId}:`)
-  );
-}
-
 /** Label the other player reads for an option that names a hidden card. */
 function hiddenOptionLabel(optionId: string): string {
   if (optionId.startsWith("dbs-bottom:"))
@@ -233,7 +225,13 @@ function publicPendingChoice(
       [...named].some((value) => hiddenSet.has(value)) ||
       hiddenIds.some((id) => idNames(option.id, id)) ||
       lookedTitles.some((title) => option.label.includes(title));
-    if (!hidden) return { ...option, effect: noEffect };
+    const { openLabel, ...shown } = option;
+    if (!hidden) return { ...shown, effect: noEffect };
+    // The choice offers cards by open information only: the viewer sees
+    // where each is, not its face (CR 4.6.2, 10.2.3a, 10.2.3b).
+    if (openLabel !== undefined && !choice.hiddenFromOpponent) {
+      return { id: option.id, label: openLabel, effect: noEffect };
+    }
     return {
       id: `hidden:${index}`,
       label: choice.hiddenFromOpponent

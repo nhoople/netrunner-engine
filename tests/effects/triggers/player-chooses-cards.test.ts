@@ -181,7 +181,8 @@ describe("discard step (CR 5.5.4c)", () => {
     expect(s.pendingChoice?.hiddenFromOpponent).toBe(true);
 
     const runnerSees = engineIdView(s, "runner").pendingChoice;
-    expect(runnerSees?.options).toHaveLength(6);
+    // One hidden entry; the size of HQ is open elsewhere (CR 10.2.3a).
+    expect(runnerSees?.options).toHaveLength(1);
     expect(JSON.stringify(runnerSees)).not.toContain("h-2");
     expect(JSON.stringify(runnerSees)).not.toContain("Hostile Takeover");
     const corpSees = engineIdView(s, "corp").pendingChoice;
@@ -486,11 +487,13 @@ describe("the other player does not read hidden cards off an open choice (CR 1.2
     ]);
   });
 
-  it("shows the Runner only that three options are open", () => {
+  it("shows the Runner only that the Corp is choosing an HQ card", () => {
     const s = hemorrhage();
     const choice = engineIdView(s, "runner").pendingChoice;
     expect(choice?.chooser).toBe("corp");
-    expect(choice?.options).toHaveLength(3);
+    // One hidden entry, however many HQ cards are offered: the size of HQ
+    // is open elsewhere (CR 10.2.2b, 10.2.3a).
+    expect(choice?.options).toHaveLength(1);
     const wire = JSON.stringify(choice?.options);
     for (const leak of [
       "hq-0",

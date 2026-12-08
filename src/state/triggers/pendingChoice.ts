@@ -12,6 +12,13 @@ export type PendingChoiceOption = {
   id: string;
   label: string;
   effect: Effect;
+  /**
+   * The label as a seat that cannot see the card it names reads it: where
+   * the card is, which is open (CR 4.6.2, 10.2.3a). Set only where the
+   * choice offers cards by open information alone, so a seat may see which
+   * cards are on offer. Such a seat is shown this label, not "Hidden".
+   */
+  openLabel?: string;
 };
 
 /**
@@ -83,6 +90,7 @@ export function openPendingChoose(
       id: o.id,
       label: o.label,
       effect: o.effect,
+      ...(o.openLabel !== undefined ? { openLabel: o.openLabel } : {}),
     })),
     ...(args.loopCount ? { loopCount: true } : {}),
     ...(args.prompt ? { prompt: args.prompt } : {}),

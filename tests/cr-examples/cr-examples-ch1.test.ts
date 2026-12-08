@@ -1381,10 +1381,12 @@ describe("CR examples, chapter 1", () => {
     ]);
     // X is part of the play cost (CR 8.6.2a): 2 credits are paid before
     // the effect, and the effect charges nothing more.
-    const done = must(played, {
+    const paid = must(played, {
       type: "choose_option",
       optionId: "play-cost-x:2",
     });
+    // The agenda is facedown: the Corp picks it (CR 10.2.2a).
+    const done = must(paid, { type: "choose_option", optionId: "adv:ht-1" });
     expect(done.corp.credits).toBe(3);
     expect(done.cards["ht-1"]?.advancementCounters).toBe(2);
   });

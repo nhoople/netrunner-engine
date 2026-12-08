@@ -435,6 +435,22 @@ export function openCardName(
     const facedown = (host.hostedCardIds ?? []).filter((id) =>
       hidden.face.has(id),
     );
+    // A group hosted facedown without being installed is not ordered
+    // (CR 1.13.7d): a seat that cannot tell its cards apart numbers them in
+    // the order of their refs, which change every action, not in the order
+    // they were hosted.
+    if (facedown.length > 1) {
+      const refs = seatRefs(state, viewer);
+      const slots = facedown.flatMap((id, i) =>
+        refs.unordered.has(id) ? [i] : [],
+      );
+      const byRef = slots
+        .map((i) => facedown[i]!)
+        .sort((a, b) => (refs.byId.get(a)! < refs.byId.get(b)! ? -1 : 1));
+      slots.forEach((i, k) => {
+        facedown[i] = byRef[k]!;
+      });
+    }
     const on = `hosted on ${openCardName(state, host.id, viewer, hidden)}`;
     return facedown.length > 1
       ? `facedown card ${facedown.indexOf(cardId) + 1} ${on}`
@@ -480,6 +496,25 @@ function installsOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
   return Object.values(record).some((v) => installsOneOf(v, secret));
 }
 
+/** Whether a choice option's id names `cardId` (`id`, `prefix:id`, `id:suffix` or `a:id:b`). */
+export function idNames(optionId: string, cardId: string): boolean {
+  if (optionId === cardId) return true;
+  return (
+    optionId.endsWith(`:${cardId}`) ||
+    optionId.startsWith(`${cardId}:`) ||
+    optionId.includes(`:${cardId}:`)
+  );
+}
+
+function namesOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
+  if (typeof value === "string") return secret.has(value);
+  if (Array.isArray(value)) return value.some((v) => namesOneOf(v, secret));
+  if (!value || typeof value !== "object") return false;
+  return Object.values(value as Record<string, unknown>).some((v) =>
+    namesOneOf(v, secret),
+  );
+}
+
 /**
  * True when the open choice is shown to this viewer as the chooser's
  * opponent (Chronos Protocol: the Corp looks at the grip). Only the other
@@ -494,11 +529,11 @@ export function shownTo(
 }
 
 /**
- * True when the other player's open choice offers to install cards in the
- * grip or the stack the viewer may not see (Rigging Up, Topan): how
- * many options there are would tell how many of those cards can be
- * installed (CR 10.2.2a). The viewer is shown that a choice is open, not
- * its options.
+ * True when the other player's open choice offers cards in a hand or deck
+ * the viewer may not see (Rigging Up and Topan install from the grip,
+ * Paule's Café hosts from it, a Corp choice over HQ): how many options
+ * there are would tell how many of those cards qualify (CR 10.2.2a). The
+ * viewer is shown that a choice is open, not its options.
  */
 export function choiceCountHiddenFrom(
   state: GameState,
@@ -510,13 +545,35 @@ export function choiceCountHiddenFrom(
     return false;
   }
   if (choice.optionCountHidden) return true;
-  // The cards the viewer may not see in the Runner's grip and stack.
-  const secret = new Set(
+  // An install from the grip or the stack the viewer may not see: which
+  // cards can be installed follows their faces (CR 8.7.2e, 10.2.2a).
+  const runnerSecret = new Set(
     [...state.runner.hand, ...state.runner.deck].filter((id) =>
       hidden.face.has(id),
     ),
   );
-  return choice.options.some((option) => installsOneOf(option.effect, secret));
+  if (
+    choice.options.some((option) => installsOneOf(option.effect, runnerSecret))
+  ) {
+    return true;
+  }
+  // Any other choice over hidden cards in a hand (Paule's Café hosts a
+  // program or hardware from the grip; Humanoid Resources plays an operation
+  // from HQ): which cards qualify follows their faces, so how many options
+  // there are would tell how many do, and a choice over every card would
+  // tell that all of them qualify. The hand's size stays open in the view
+  // (CR 10.2.2a, 10.2.2b, 10.2.3a).
+  const named = (id: string) =>
+    choice.options.some(
+      (option) =>
+        namesOneOf(option.effect, new Set([id])) || idNames(option.id, id),
+    );
+  for (const hand of [state.runner.hand, state.corp.hand]) {
+    const secret = hand.filter((id) => hidden.face.has(id));
+    const offered = secret.filter(named);
+    if (offered.length > 0) return true;
+  }
+  return false;
 }
 
 /**

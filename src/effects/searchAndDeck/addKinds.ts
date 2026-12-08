@@ -189,7 +189,10 @@ export function applyAddKinds(
         const c = state.cards[id];
         return c?.type === "agenda" && (c.agendaPoints ?? 0) <= maxAp;
       });
-      if (candidates.length === 0) {
+      // Asked whenever HQ holds a card, with the count hidden: whether an
+      // agenda there qualifies is hidden from the Runner (CR 10.2.2a,
+      // 10.2.2b). An empty HQ is open (CR 10.2.3a).
+      if (state.corp.hand.length === 0) {
         log(
           state,
           `${source.title} — no HQ agenda with ≤${maxAp} AP to add to score.`,
@@ -199,6 +202,7 @@ export function applyAddKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        optionCountHidden: true,
         options: [
           {
             id: "decline",

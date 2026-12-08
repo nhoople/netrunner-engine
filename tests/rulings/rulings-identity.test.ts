@@ -94,6 +94,8 @@ describe("Weyland Consortium: Built to Last", () => {
     toHand(s, "corp", "seamless-launch", "sl-1");
     const before = snapshot(s);
     s = must(s, { type: "play_operation", cardId: "sl-1" });
+    // The agenda is facedown: the Corp picks it (CR 10.2.2a).
+    s = must(s, { type: "choose_option", optionId: "adv:ht-1" });
     // Seamless Launch costs 1; placing counters is not advancing (CR 1.18.2).
     expectStateDelta(before, s, {
       "corp.credits": -1,

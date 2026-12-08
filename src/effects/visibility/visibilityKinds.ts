@@ -1467,7 +1467,6 @@ export function applyVisibilityKinds(
       subtractRunnerCreditPool(state, 2);
       const id = state.turn.pendingCorpDrawnCardId;
       if (id && state.cards[id]) {
-        state.cards[id]!.faceup = true;
         revealCards(state, [id], sourceId);
         log(state, `Bug — reveal ${state.cards[id]!.title}.`);
       } else {
@@ -1478,7 +1477,6 @@ export function applyVisibilityKinds(
     case "reveal_oracle_top_match": {
       const top = state.runner.deck[0]; // deck top is index 0 (commitDraw shifts)
       if (!top) return { ok: true };
-      state.cards[top]!.faceup = true;
       const match = state.cards[top]!.type === action.cardType;
       revealCards(state, [top], sourceId);
       log(
@@ -1688,7 +1686,6 @@ export function applyVisibilityKinds(
       const cardId = action.cardId;
       const card = cardId ? state.cards[cardId] : null;
       if (card) {
-        card.faceup = true;
         revealCards(state, [card.id], sourceId);
         log(state, `Aeneas Informant — reveal ${card.title}.`);
       }

@@ -183,13 +183,18 @@ export function applyHostKinds(
         const t = state.cards[id]?.type;
         return t === "program" || t === "hardware";
       });
-      if (grip.length === 0) {
+      // Which grip cards are programs or hardware is hidden from the Corp,
+      // so with any card in the grip the Runner is asked, and the Corp sees
+      // neither how many are on offer nor whether any is (CR 10.2.2a,
+      // 10.2.2b). With an empty grip the Corp knows already.
+      if (state.runner.hand.length === 0) {
         log(state, `${source.title} — no program/hardware in grip to host.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: !gripRevealed(state),
         options: [
           ...grip.map((cardId) => ({
             id: `host-grip-faceup:${cardId}`,
@@ -537,24 +542,46 @@ export function applyHostKinds(
         const t = state.cards[id]?.type;
         return t === "program" || t === "hardware";
       });
-      if (grip.length === 0) {
+      // Asked whenever the grip holds a card: whether one is a program or
+      // hardware is hidden from the Corp (CR 10.2.2a, 10.2.2b). An empty grip
+      // is open (CR 10.2.3a).
+      if (state.runner.hand.length === 0) {
         log(state, `${source.title} — no program/hardware in grip to host.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: grip.map((cardId) => ({
-          id: `pw-host:${cardId}`,
-          label: `Host ${state.cards[cardId]!.title} (power = install cost)`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "host_grip_pw_card_with_power_equal_install_cost" as const,
-              cardId,
+        options: [
+          ...grip.map((cardId) => ({
+            id: `pw-host:${cardId}`,
+            label: `Host ${state.cards[cardId]!.title} (power = install cost)`,
+            effect: {
+              op: "do" as const,
+              action: {
+                kind: "host_grip_pw_card_with_power_equal_install_cost" as const,
+                cardId,
+              },
             },
-          },
-        })),
+          })),
+          // CR 1.2.4: nothing to host, nothing happens.
+          ...(grip.length === 0
+            ? [
+                {
+                  id: "host-none",
+                  label: "No card can be hosted",
+                  effect: {
+                    op: "do" as const,
+                    action: {
+                      kind: "gain_credits" as const,
+                      side: "runner" as const,
+                      amount: 0,
+                    },
+                  },
+                },
+              ]
+            : []),
+        ],
         // How many programs and hardware the grip holds is hidden from the
         // Corp unless the grip is revealed (CR 10.2.2a, 10.2.3b).
         optionCountHidden: !gripRevealed(state),

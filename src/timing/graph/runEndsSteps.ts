@@ -336,6 +336,8 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
                   action: {
                     kind: "may_shuffle_title_from_heap_into_stack",
                     title,
+                    // "1 copy of Boomerang from your heap" (CR 10.1.5).
+                    fromHeap: true,
                   },
                 },
                 logLine: `${s.cards[src]?.title ?? title} becomes pending — successful run end (may shuffle from heap).`,

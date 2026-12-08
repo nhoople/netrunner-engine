@@ -6,6 +6,7 @@
  * a card is offered exactly when it can be installed.
  */
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
+import type { GameState } from "../../state/types/game.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
@@ -141,19 +142,18 @@ export function applyRunnerInstallFromGripKinds(
         discount: action.discount,
       };
       const matches = gripCardsToInstall(state, spec, { types: ["resource"] });
-      if (matches.length === 0) {
-        log(state, `Install resource discounted — none can be installed.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const asked = openGripInstallChoice(
+        state,
         sourceId,
-        chooser: "runner",
-        options: matches.map((id) => ({
+        matches.map((id) => ({
           id: `career-fair:${id}`,
           label: installLabel(state, id, spec),
           effect: installRunnerCardEffect(id, spec),
         })),
-      });
+      );
+      if (!asked) {
+        log(state, `Install resource discounted — none can be installed.`);
+      }
       return { ok: true };
     }
 
@@ -165,7 +165,8 @@ export function applyRunnerInstallFromGripKinds(
       const candidates = gripCardsToInstall(state, spec, {
         types: action.types,
       });
-      if (candidates.length === 0) {
+      // With an empty grip nothing is asked (`openGripInstallChoice`).
+      if (candidates.length === 0 && state.runner.hand.length === 0) {
         log(
           state,
           `Install from grip discounted — no ${action.types.join("/")} can be installed.`,
@@ -188,16 +189,16 @@ export function applyRunnerInstallFromGripKinds(
       };
       // Asked even with one card the Runner can install: installing it at
       // once would tell the Corp no other grip card qualifies (CR 10.2.2a).
-      openPendingChoose(state, {
+      openGripInstallChoice(
+        state,
         sourceId,
-        chooser: "runner",
-        options: candidates.map((id) => ({
+        candidates.map((id) => ({
           id: `install-${id}`,
           label: installLabel(state, id, spec),
           effect: buildEffect(id),
         })),
-        logLine: `Install from grip — choose a card (${action.discount}¢ discount).`,
-      });
+        `Install from grip — choose a card (${action.discount}¢ discount).`,
+      );
       return { ok: true };
     }
 
@@ -331,7 +332,7 @@ export function applyRunnerInstallFromGripKinds(
     case "install_program_from_grip_paying_cost": {
       const spec: RunnerEffectInstall = { from: "grip" };
       const programs = gripCardsToInstall(state, spec, { types: ["program"] });
-      if (programs.length === 0) {
+      if (programs.length === 0 && state.runner.hand.length === 0) {
         log(state, `Install program from grip — no program can be installed.`);
         return { ok: true };
       }
@@ -348,11 +349,11 @@ export function applyRunnerInstallFromGripKinds(
       if (action.cardId && programs.includes(action.cardId)) {
         return finish(action.cardId);
       }
-      // Asked even with one program, as the count is hidden (CR 10.2.2a).
-      openPendingChoose(state, {
+      // Asked even with one program or none, as the count is hidden.
+      openGripInstallChoice(
+        state,
         sourceId,
-        chooser: "runner",
-        options: programs.map((id) => ({
+        programs.map((id) => ({
           id: `arissana-install:${id}`,
           label: installLabel(state, id, spec),
           effect: {
@@ -364,9 +365,8 @@ export function applyRunnerInstallFromGripKinds(
             },
           },
         })),
-        optionCountHidden: !gripRevealed(state),
-        logLine: `Choose program from grip to install.`,
-      });
+        `Choose program from grip to install.`,
+      );
       return { ok: true };
     }
 
@@ -510,17 +510,10 @@ export function applyRunnerInstallFromGripKinds(
       const discount = source.powerCounters ?? 0;
       const spec: RunnerEffectInstall = { from: "grip", discount };
       const programs = gripCardsToInstall(state, spec, { types: ["program"] });
-      if (programs.length === 0) {
-        log(
-          state,
-          `Chatterjee University — no program in grip can be installed.`,
-        );
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const asked = openGripInstallChoice(
+        state,
         sourceId,
-        chooser: "runner",
-        options: programs.map((id) => ({
+        programs.map((id) => ({
           id: `chatterjee-install:${id}`,
           label: installLabel(state, id, spec),
           effect: fx.do({
@@ -529,7 +522,21 @@ export function applyRunnerInstallFromGripKinds(
             discount,
           }),
         })),
-      });
+        undefined,
+        // "Remove 1 hosted power counter" happens whether or not a program
+        // is installed (CR 1.2.4).
+        fx.removePowerCounter(1),
+      );
+      if (!asked) {
+        log(
+          state,
+          `Chatterjee University — no program in grip can be installed.`,
+        );
+        if ((source.powerCounters ?? 0) > 0) {
+          source.powerCounters = (source.powerCounters ?? 0) - 1;
+          log(state, `Chatterjee University — remove 1 power counter.`);
+        }
+      }
       return { ok: true };
     }
 
@@ -595,14 +602,10 @@ export function applyRunnerInstallFromGripKinds(
     case "install_program_from_grip": {
       const spec: RunnerEffectInstall = { from: "grip" };
       const programs = gripCardsToInstall(state, spec, { types: ["program"] });
-      if (programs.length === 0) {
-        log(state, `Savoir-faire — no program in grip can be installed.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const asked = openGripInstallChoice(
+        state,
         sourceId,
-        chooser: "runner",
-        options: programs.map((id) => ({
+        programs.map((id) => ({
           id: `savoir-faire:${id}`,
           label: installLabel(state, id, spec),
           effect: fx.do({
@@ -610,8 +613,11 @@ export function applyRunnerInstallFromGripKinds(
             cardId: id,
           }),
         })),
-        logLine: `Savoir-faire — install a program from grip (pay install cost).`,
-      });
+        `Savoir-faire — install a program from grip (pay install cost).`,
+      );
+      if (!asked) {
+        log(state, `Savoir-faire — no program in grip can be installed.`);
+      }
       return { ok: true };
     }
     default:
@@ -639,14 +645,10 @@ export function applyRunnerInstallFromGripKindsWhenSourceExists(
       const candidates = gripCardsToInstall(state, spec).filter(
         (id) => (state.cards[id]?.installCost ?? 0) <= counters,
       );
-      if (candidates.length === 0) {
-        log(state, `DaVinci — no grip card can be installed (≤ ${counters}).`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const asked = openGripInstallChoice(
+        state,
         sourceId,
-        chooser: "runner",
-        options: candidates.map((cardId) => ({
+        candidates.map((cardId) => ({
           id: `davinci:${cardId}`,
           label: installLabel(state, cardId, spec),
           effect: {
@@ -657,8 +659,11 @@ export function applyRunnerInstallFromGripKindsWhenSourceExists(
             },
           },
         })),
-        logLine: `DaVinci — choose grip card to install (≤ ${counters}).`,
-      });
+        `DaVinci — choose grip card to install (≤ ${counters}).`,
+      );
+      if (!asked) {
+        log(state, `DaVinci — no grip card can be installed (≤ ${counters}).`);
+      }
       return { ok: true };
     }
 
@@ -673,4 +678,38 @@ export function applyRunnerInstallFromGripKindsWhenSourceExists(
     default:
       return null;
   }
+}
+
+/**
+ * Asks the Runner to pick one of `options`, grip cards an effect may install.
+ * Which grip cards qualify follows their faces, which the Corp may not see,
+ * so with any card in the grip the Runner is asked even with none to
+ * install, and the Corp sees neither how many are on offer nor whether any
+ * is (CR 10.2.2a, 10.2.2b). With none, as much as can be done is nothing
+ * (CR 1.2.4). Returns false when the grip is empty: the Corp knows already,
+ * and nothing is asked.
+ */
+function openGripInstallChoice(
+  state: GameState,
+  sourceId: string,
+  options: Array<{ id: string; label: string; effect: Effect }>,
+  logLine?: string,
+  none: Effect = fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
+): boolean {
+  if (options.length === 0 && state.runner.hand.length === 0) return false;
+  if (options.length === 0) {
+    options.push({
+      id: "install-none",
+      label: "No card can be installed",
+      effect: none,
+    });
+  }
+  openPendingChoose(state, {
+    sourceId,
+    chooser: "runner",
+    options,
+    optionCountHidden: !gripRevealed(state),
+    ...(logLine ? { logLine } : {}),
+  });
+  return true;
 }

@@ -74,7 +74,32 @@ export function trackableBy(card: CardInstance, viewer: Viewer): boolean {
   ) {
     return viewer === card.side;
   }
+  // So are cards set aside facedown, in their group (CR 4.8.7).
+  if (facedownSetAside(card)) return viewer === card.side;
   return true;
+}
+
+function facedownSetAside(card: CardInstance): boolean {
+  return (
+    (card.zone === "corp:set-aside" || card.zone === "runner:set-aside") &&
+    !card.faceup
+  );
+}
+
+/**
+ * True for a card in a group that is not ordered and that `viewer` cannot
+ * tell apart: a facedown card in Archives (CR 4.4.2, 4.4.6c), a card hosted
+ * facedown without being installed (CR 1.13.7d), or one set aside facedown
+ * (CR 4.8.7), seen by a seat that is not its controller. Where such cards
+ * are listed, their order says nothing (`toSeatRefs`).
+ */
+function inUnorderedGroupFor(card: CardInstance, viewer: Viewer): boolean {
+  if (trackableBy(card, viewer)) return false;
+  return (
+    (card.zone === "corp:archives" && !card.faceup) ||
+    card.zone.startsWith("hosted:") ||
+    facedownSetAside(card)
+  );
 }
 
 /** A ref: 64 bits of the HMAC-SHA-256 of `text` under `key`. */
@@ -88,16 +113,26 @@ export interface SeatRefs {
   readonly byId: ReadonlyMap<string, string>;
   /** Ref → engine id. */
   readonly byRef: ReadonlyMap<string, string>;
+  /**
+   * The cards the viewer cannot tell apart in a group that is not ordered
+   * (`inUnorderedGroupFor`): where a list holds several, they are listed in
+   * the order of their refs, which change every action, so their place in
+   * the list does not follow a card (CR 4.4.2, 1.13.7d, 4.8.7, 10.2.2a).
+   */
+  readonly unordered: ReadonlySet<string>;
 }
 
 export interface SeatRefsOptions {
   /**
    * For reading an intent: also turn back the refs a card the viewer cannot
-   * track had in the last `recentActions` actions, so an intent built just
-   * before the other seat acted still names its card. Only `byRef` grows;
-   * a view never carries these refs.
+   * track had at these earlier actions (`viewEpoch` values, such as the one
+   * of the last snapshot the host sent this seat), so an intent built just
+   * before the other seat acted still names its card. Only `byRef` grows; a
+   * view never carries these refs. A host passes only epochs whose refs the
+   * seat holds no newer refs for, or whether its intent is accepted could
+   * tell the seat that two refs name the same card (CR 10.2.2b).
    */
-  readonly recentActions?: number;
+  readonly pastEpochs?: readonly number[];
 }
 
 /**
@@ -121,6 +156,7 @@ export function seatRefs(
     return ref;
   };
   const untracked: Array<[string, string]> = [];
+  const unordered = new Set<string>();
   for (const card of Object.values(state.cards)) {
     const object = `${card.id}|${card.objectNumber ?? 0}|${objectZoneOf(state, card.zone)}|`;
     const trackable = trackableBy(card, viewer);
@@ -128,14 +164,17 @@ export function seatRefs(
     byId.set(card.id, ref);
     byRef.set(ref, card.id);
     if (!trackable) untracked.push([card.id, object]);
+    if (inUnorderedGroupFor(card, viewer)) unordered.add(card.id);
   }
-  const recent = Math.min(options.recentActions ?? 0, epoch);
-  for (let back = 1; back <= recent; back++) {
+  const past = new Set(
+    (options.pastEpochs ?? []).filter((e) => e >= 0 && e < epoch),
+  );
+  for (const back of past) {
     for (const [id, object] of untracked) {
-      byRef.set(name(`${object}${viewer}|${epoch - back}`), id);
+      byRef.set(name(`${object}${viewer}|${back}`), id);
     }
   }
-  return { byId, byRef };
+  return { byId, byRef, unordered };
 }
 
 /** A pattern that finds any of `tokens` as a whole token inside a string. */
@@ -191,7 +230,62 @@ function renamed<T>(value: T, names: ReadonlyMap<string, string>): T {
  * one ref to the next (CR 1.12.1, 10.2.2b).
  */
 export function toSeatRefs<T>(value: T, refs: SeatRefs): T {
-  return renamed(value, refs.byId);
+  return renamed(unorderedByRef(value, refs), refs.byId);
+}
+
+/**
+ * `value` with every list that holds two or more of `refs.unordered`
+ * listing them in the order of their refs, in the places they held, the
+ * other items staying where they are. An item is one of them when it is the
+ * card: its id, a row whose `id` or `cardId` is that id (a hosted-card or
+ * set-aside view), or a legal intent (`action` or `intent`) whose `cardId`
+ * is (CR 4.4.2, 1.13.7d, 4.8.7, 10.2.2a).
+ */
+function unorderedByRef<T>(value: T, refs: SeatRefs): T {
+  if (refs.unordered.size === 0) return value;
+  const card = (v: unknown): string | null =>
+    typeof v === "string" && refs.unordered.has(v) ? v : null;
+  const field = (v: unknown, key: string): unknown =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? (v as Record<string, unknown>)[key]
+      : undefined;
+  const named = (item: unknown): string | null =>
+    card(item) ??
+    card(field(item, "id")) ??
+    card(field(item, "cardId")) ??
+    card(field(field(item, "action"), "cardId")) ??
+    card(field(field(item, "intent"), "cardId"));
+  const walk = (item: unknown): unknown => {
+    if (Array.isArray(item)) {
+      const out = item.map(walk);
+      const at: number[] = [];
+      const ids: string[] = [];
+      out.forEach((entry, i) => {
+        const id = named(entry);
+        if (id !== null) {
+          at.push(i);
+          ids.push(id);
+        }
+      });
+      if (at.length < 2) return out;
+      const rows = at.map((i, k) => ({
+        row: out[i],
+        ref: refs.byId.get(ids[k]!) ?? "",
+      }));
+      rows.sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+      at.forEach((i, k) => {
+        out[i] = rows[k]!.row;
+      });
+      return out;
+    }
+    if (item && typeof item === "object") {
+      const out: Record<string, unknown> = {};
+      for (const [k, inner] of Object.entries(item)) out[k] = walk(inner);
+      return out;
+    }
+    return item;
+  };
+  return walk(value) as T;
 }
 
 /**

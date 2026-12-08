@@ -5,16 +5,20 @@
       "zoneList": 1
     },
     "tests/actions/click-action-window.test.ts": {
+      "remote": 1,
       "zoneList": 2
     },
     "tests/actions/operation-from-archives-not-play-action.test.ts": {
+      "remote": 1,
       "zoneList": 5
     },
     "tests/api/short-game.test.ts": {
+      "remote": 1,
       "zone": 1,
       "zoneList": 2
     },
     "tests/blanked/blanked-aesop-oberth-anson.test.ts": {
+      "remote": 1,
       "zoneList": 7
     },
     "tests/blanked/blanked-aiz-lampades.test.ts": {
@@ -36,10 +40,12 @@
       "zoneList": 8
     },
     "tests/blanked/blanked-comet-gpi-engolo.test.ts": {
+      "remote": 1,
       "run": 3,
       "zoneList": 8
     },
     "tests/blanked/blanked-continuous-numerics.test.ts": {
+      "remote": 4,
       "zoneList": 9
     },
     "tests/blanked/blanked-currents-click-phase.test.ts": {
@@ -53,6 +59,7 @@
       "zoneList": 9
     },
     "tests/blanked/blanked-draw-trace-access.test.ts": {
+      "remote": 1,
       "run": 2,
       "zoneList": 3
     },
@@ -70,6 +77,7 @@
       "zoneList": 4
     },
     "tests/blanked/blanked-ice-break-scored.test.ts": {
+      "remote": 1,
       "zoneList": 8
     },
     "tests/blanked/blanked-ice-rez-bypass.test.ts": {
@@ -109,6 +117,7 @@
       "zoneList": 7
     },
     "tests/blanked/blanked-power-counters.test.ts": {
+      "remote": 1,
       "zoneList": 8
     },
     "tests/blanked/blanked-psi-tag-starlight.test.ts": {
@@ -116,6 +125,7 @@
       "zoneList": 3
     },
     "tests/blanked/blanked-recurring-server-locks.test.ts": {
+      "remote": 1,
       "zoneList": 5
     },
     "tests/blanked/blanked-recurring-spend.test.ts": {
@@ -123,9 +133,11 @@
       "zoneList": 5
     },
     "tests/blanked/blanked-rez-cost-continuous.test.ts": {
+      "remote": 2,
       "zoneList": 6
     },
     "tests/blanked/blanked-run-tax-advancement.test.ts": {
+      "remote": 2,
       "zoneList": 5
     },
     "tests/blanked/blanked-static-locks.test.ts": {
@@ -133,9 +145,11 @@
       "zoneList": 6
     },
     "tests/blanked/blanked-steal-play-costs.test.ts": {
+      "remote": 3,
       "zoneList": 2
     },
     "tests/blanked/blanked-steal-score-locks.test.ts": {
+      "remote": 1,
       "zoneList": 2
     },
     "tests/blanked/blanked-sundew-awakening-llds.test.ts": {
@@ -148,6 +162,7 @@
       "zoneList": 3
     },
     "tests/blanked/blanked-underway-tour-sync.test.ts": {
+      "remote": 1,
       "zoneList": 6
     },
     "tests/blanked/blanked-wage-workers-pass.test.ts": {
@@ -161,16 +176,19 @@
       "zoneList": 1
     },
     "tests/cards/card-executes.test.ts": {
+      "remote": 1,
       "run": 1,
       "runField": 3,
       "zone": 6,
       "zoneList": 23
     },
     "tests/confidence/confidence-cannot-legality-sweep.test.ts": {
+      "remote": 2,
       "run": 1,
       "zoneList": 2
     },
     "tests/confidence/confidence-cross-pack-stress.test.ts": {
+      "remote": 1,
       "run": 3,
       "zoneList": 5
     },
@@ -185,10 +203,12 @@
       "zoneList": 2
     },
     "tests/cr-examples/cr-examples-ch1.test.ts": {
+      "remote": 13,
       "run": 16,
       "zoneList": 27
     },
     "tests/cr-examples/cr-examples-ch10.test.ts": {
+      "remote": 3,
       "run": 10,
       "runField": 1,
       "zoneList": 16
@@ -201,6 +221,7 @@
       "zoneList": 6
     },
     "tests/cr-examples/cr-examples-ch4.test.ts": {
+      "remote": 1,
       "run": 2,
       "zoneList": 11
     },
@@ -210,25 +231,30 @@
       "zoneList": 5
     },
     "tests/cr-examples/cr-examples-ch6.test.ts": {
+      "remote": 1,
       "run": 17,
       "runField": 4,
       "zoneList": 32
     },
     "tests/cr-examples/cr-examples-ch7.test.ts": {
+      "remote": 2,
       "run": 1,
       "runField": 6,
       "zoneList": 10
     },
     "tests/cr-examples/cr-examples-ch8.test.ts": {
+      "remote": 6,
       "zoneList": 3
     },
     "tests/cr-examples/cr-examples-ch9.test.ts": {
+      "remote": 16,
       "run": 48,
       "runField": 4,
       "zone": 7,
       "zoneList": 78
     },
     "tests/debug/invariants.test.ts": {
+      "remote": 1,
       "run": 1,
       "runField": 10,
       "zone": 11,
@@ -267,6 +293,7 @@
       "zoneList": 14
     },
     "tests/effects/one-off-kind-outcomes.test.ts": {
+      "remote": 66,
       "run": 98,
       "runField": 2,
       "zoneList": 141
@@ -281,6 +308,7 @@
       "zoneList": 1
     },
     "tests/effects/triggers/player-chooses-cards.test.ts": {
+      "remote": 1,
       "zoneList": 3
     },
     "tests/effects/triggers/player-chooses-effect-cards.test.ts": {
@@ -288,6 +316,7 @@
       "zoneList": 3
     },
     "tests/effects/visibility/looks-and-reveals.test.ts": {
+      "remote": 1,
       "zoneList": 5
     },
     "tests/jnet-scenarios/jnet-boards.ts": {
@@ -305,14 +334,17 @@
       "zoneList": 2
     },
     "tests/legality/basic-action-legality.test.ts": {
+      "remote": 1,
       "zone": 6,
       "zoneList": 4
     },
     "tests/legality/illegal-intent-refusals.test.ts": {
+      "remote": 2,
       "zone": 5,
       "zoneList": 11
     },
     "tests/legality/instruction-checkpoints.test.ts": {
+      "remote": 8,
       "run": 12,
       "zone": 6,
       "zoneList": 28
@@ -321,13 +353,16 @@
       "zoneList": 3
     },
     "tests/legality/priority-no-skip.test.ts": {
+      "remote": 1,
       "zoneList": 1
     },
     "tests/legality/uniqueness-and-archives-facing.test.ts": {
+      "remote": 1,
       "run": 1,
       "zoneList": 10
     },
     "tests/packs/core.test.ts": {
+      "remote": 4,
       "run": 3,
       "zoneList": 9
     },
@@ -336,13 +371,16 @@
       "zoneList": 8
     },
     "tests/packs/downfall.test.ts": {
+      "remote": 4,
       "run": 9,
       "zoneList": 29
     },
     "tests/packs/elevation.test.ts": {
+      "remote": 2,
       "zoneList": 4
     },
     "tests/packs/future-proof.test.ts": {
+      "remote": 1,
       "zoneList": 1
     },
     "tests/packs/gateway-closures.test.ts": {
@@ -352,21 +390,25 @@
       "zoneList": 1
     },
     "tests/packs/harden-unsupported.test.ts": {
+      "remote": 1,
       "run": 1,
       "zoneList": 4
     },
     "tests/packs/magnum-opus.test.ts": {
+      "remote": 2,
       "run": 2,
       "runField": 1,
       "zoneList": 9
     },
     "tests/packs/midnight-sun.test.ts": {
+      "remote": 16,
       "run": 10,
       "runField": 6,
       "zone": 1,
       "zoneList": 154
     },
     "tests/packs/parhelion.test.ts": {
+      "remote": 15,
       "run": 13,
       "runField": 2,
       "zoneList": 55
@@ -380,15 +422,18 @@
       "zoneList": 7
     },
     "tests/packs/su21-closures.test.ts": {
+      "remote": 1,
       "run": 1,
       "zoneList": 2
     },
     "tests/packs/system-core-2019.test.ts": {
+      "remote": 6,
       "run": 8,
       "runField": 2,
       "zoneList": 30
     },
     "tests/packs/system-gateway.test.ts": {
+      "remote": 1,
       "zoneList": 2
     },
     "tests/packs/system-update-2021.test.ts": {
@@ -396,10 +441,12 @@
       "zoneList": 2
     },
     "tests/packs/the-automata-initiative.test.ts": {
+      "remote": 2,
       "run": 12,
       "zoneList": 49
     },
     "tests/packs/trace-amount.test.ts": {
+      "remote": 1,
       "run": 4,
       "runField": 1,
       "zoneList": 10
@@ -408,9 +455,13 @@
       "zoneList": 1
     },
     "tests/packs/uprising.test.ts": {
+      "remote": 3,
       "run": 7,
       "zone": 2,
       "zoneList": 10
+    },
+    "tests/packs/wave2-cards.test.ts": {
+      "remote": 1
     },
     "tests/packs/what-lies-ahead.test.ts": {
       "run": 1,
@@ -427,11 +478,13 @@
       "zoneList": 3
     },
     "tests/printed/sweep-fixes-s1.test.ts": {
+      "remote": 1,
       "run": 4,
       "runField": 4,
       "zoneList": 38
     },
     "tests/printed/sweep-fixes-s2.test.ts": {
+      "remote": 1,
       "run": 4,
       "zoneList": 27
     },
@@ -440,19 +493,28 @@
       "zoneList": 5
     },
     "tests/printed/sweep-fixes-s3cd.test.ts": {
+      "remote": 1,
       "run": 1,
       "runField": 2,
       "zoneList": 19
     },
     "tests/printed/sweep-fixes-s3ef.test.ts": {
+      "remote": 1,
       "run": 1,
       "runField": 15,
       "zone": 1,
       "zoneList": 31
     },
     "tests/printed/sweep-fixes-s3gh.test.ts": {
+      "remote": 1,
       "run": 1,
       "zoneList": 11
+    },
+    "tests/printed/sweep-fixes-s3ij.test.ts": {
+      "remote": 1
+    },
+    "tests/printed/sweep-fixes-s3klm.test.ts": {
+      "remote": 1
     },
     "tests/rulings/rulings-agenda.test.ts": {
       "zoneList": 6
@@ -513,9 +575,11 @@
       "zoneList": 1
     },
     "tests/state/access/access-a-card.test.ts": {
+      "remote": 1,
       "run": 1
     },
     "tests/state/access/basic-trash-in-archives.test.ts": {
+      "remote": 1,
       "run": 1,
       "zoneList": 6
     },
@@ -530,6 +594,7 @@
       "zoneList": 8
     },
     "tests/state/access/fx-salem.test.ts": {
+      "remote": 1,
       "zoneList": 6
     },
     "tests/state/cardFlags/card-declarations.test.ts": {
@@ -543,14 +608,17 @@
       "zoneList": 5
     },
     "tests/state/continuous/continuous-costs-layer.test.ts": {
+      "remote": 1,
       "zoneList": 2
     },
     "tests/state/continuous/continuous-effects-reaudit.test.ts": {
+      "remote": 1,
       "run": 3,
       "zone": 1,
       "zoneList": 9
     },
     "tests/state/continuous/continuous-effects-rf2.test.ts": {
+      "remote": 1,
       "run": 1,
       "runField": 2,
       "zoneList": 7
@@ -571,6 +639,9 @@
     "tests/state/continuous/targeted-marketing.test.ts": {
       "zoneList": 1
     },
+    "tests/state/counters/dividends.test.ts": {
+      "remote": 2
+    },
     "tests/state/counters/placed-counters-grip-costs-search.test.ts": {
       "zoneList": 11
     },
@@ -590,13 +661,20 @@
       "run": 3,
       "zoneList": 45
     },
+    "tests/state/hostingAndTrash/nico-trash-rezzed.test.ts": {
+      "remote": 1
+    },
     "tests/state/hostingAndTrash/unregistered-s-w-35.test.ts": {
       "zoneList": 3
     },
     "tests/state/hostingAndTrash/who-trashes.test.ts": {
+      "remote": 3,
       "run": 1,
       "runField": 1,
       "zoneList": 11
+    },
+    "tests/state/install/corp-install-procedure.test.ts": {
+      "remote": 1
     },
     "tests/state/install/corp-install-process.test.ts": {
       "run": 2,
@@ -615,6 +693,7 @@
       "zoneList": 3
     },
     "tests/state/keywordsAndCredits/forfeit-self-cost.test.ts": {
+      "remote": 1,
       "zoneList": 4
     },
     "tests/state/keywordsAndCredits/funhouse-nested-cost.test.ts": {
@@ -625,6 +704,7 @@
       "zoneList": 1
     },
     "tests/state/keywordsAndCredits/lose-click-cost.test.ts": {
+      "remote": 1,
       "run": 1,
       "zoneList": 1
     },
@@ -641,6 +721,7 @@
       "zoneList": 3
     },
     "tests/state/move-card.test.ts": {
+      "remote": 1,
       "run": 1,
       "zoneList": 10
     },
@@ -710,12 +791,17 @@
       "zoneList": 1
     },
     "tests/state/triggers/pending-abilities.test.ts": {
+      "remote": 15,
       "run": 18,
       "zone": 6,
       "zoneList": 37
     },
     "tests/state/triggers/reaction-window-order.test.ts": {
+      "remote": 1,
       "zoneList": 1
+    },
+    "tests/state/triggers/replacement-layer-9.9.9.test.ts": {
+      "remote": 1
     },
     "tests/state/triggers/stored-triggers.test.ts": {
       "run": 1,
@@ -732,8 +818,12 @@
       "zoneList": 2
     },
     "tests/state/turnAndActions/mirrormorph-extra-action.test.ts": {
+      "remote": 1,
       "zone": 1,
       "zoneList": 3
+    },
+    "tests/state/turnAndActions/mirrormorph-first-three.test.ts": {
+      "remote": 1
     },
     "tests/state/turnAndActions/runner-break-on-corp-ice.test.ts": {
       "run": 1,
@@ -743,6 +833,7 @@
       "zoneList": 1
     },
     "tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts": {
+      "remote": 2,
       "run": 25,
       "runField": 8,
       "zone": 2,
@@ -759,10 +850,14 @@
     "tests/state/visibility/play-area-public-view.test.ts": {
       "zoneList": 6
     },
+    "tests/state/visibility/public-view-advancement.test.ts": {
+      "remote": 1
+    },
     "tests/state/visibility/visibility-scenario-fixes.test.ts": {
       "zoneList": 10
     },
     "tests/timing/action-phase-windows.test.ts": {
+      "remote": 1,
       "zoneList": 1
     },
     "tests/timing/choice-timing.test.ts": {
@@ -772,6 +867,7 @@
       "zoneList": 9
     },
     "tests/timing/paid-ability-windows.test.ts": {
+      "remote": 2,
       "run": 1,
       "zoneList": 5
     },
@@ -785,6 +881,7 @@
       "zoneList": 24
     },
     "tests/timing/timing-fixes-rf1.test.ts": {
+      "remote": 6,
       "run": 4,
       "zoneList": 16
     },
@@ -793,6 +890,7 @@
       "zoneList": 4
     },
     "tests/timing/timing-reaudit.test.ts": {
+      "remote": 2,
       "run": 3,
       "runField": 3,
       "zoneList": 16

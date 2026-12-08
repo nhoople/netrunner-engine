@@ -169,10 +169,9 @@ describe("Runner installs from the stack (6c)", () => {
       "patchwork-grip:sg-1",
       "patchwork-grip:em-1",
     ]);
-    expect(shownToOthers(s)).toEqual([
-      ["Hidden", "Hidden", "Hidden"],
-      ["Hidden", "Hidden", "Hidden"],
-    ]);
+    // One hidden entry: how many grip cards are offered is not shown, though
+    // here it is the whole grip, whose size is open (CR 10.2.2b, 10.2.3a).
+    expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
     s = pick(s, "patchwork-grip:em-1");
     expect(s.runner.installed).toContain("cr-1");
     expect(s.cards["em-1"]?.zone).toBe("runner:heap");

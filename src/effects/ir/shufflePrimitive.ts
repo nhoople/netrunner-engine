@@ -52,8 +52,16 @@ export type ShufflePrimitive =
       kind: "may_shuffle_register_title_from_heap_on_successful_run_end";
       title: string;
     }
-  /** Internal / run-end: offer may shuffle one heap card with this title. */
-  | { kind: "may_shuffle_title_from_heap_into_stack"; title: string }
+  /**
+   * Run end: the Runner may shuffle a card with this title into the stack.
+   * Without `fromHeap`, only the resolving run event itself, from the play
+   * area (Direct Access). With it, 1 copy from the heap (Boomerang).
+   */
+  | {
+      kind: "may_shuffle_title_from_heap_into_stack";
+      title: string;
+      fromHeap?: boolean;
+    }
   /** Leaf: shuffle a specific heap card into stack. */
   | { kind: "shuffle_heap_card_into_stack"; cardId: string }
   /** Internal: iterative pick of set-aside cards to shuffle. */

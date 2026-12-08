@@ -24,6 +24,7 @@ import { pickRandomSubset, shuffleInPlace } from "../../state/rng.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { unhostAllFrom, unhostCard } from "../../state/hostingAndTrash/host.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
+import { moveCard } from "../../state/zones.js";
 
 export function applyShuffleKinds(
   ctx: EffectCtx,
@@ -705,11 +706,29 @@ export function applyShuffleKinds(
     }
 
     case "may_shuffle_title_from_heap_into_stack": {
-      const matches = state.runner.discardPile.filter(
-        (id) => state.cards[id]?.title === action.title,
-      );
+      // "Shuffle this event into your stack" (Direct Access): a run event
+      // stays in the play area until its run ends and the abilities that
+      // trigger then have resolved (CR 8.6.5), so at its run-end ability
+      // the event is still there; it is not trashed once it has left
+      // (CR 8.6.6a). Only this event: once it has left the play area it is
+      // a new object (CR 1.12.1), and another copy is not "this event"
+      // (CR 1.2.1). "1 copy of Boomerang from your heap" (`fromHeap`)
+      // is any copy there (CR 10.1.5).
+      const source = state.cards[sourceId];
+      const matches = action.fromHeap
+        ? state.runner.discardPile.filter(
+            (id) => state.cards[id]?.title === action.title,
+          )
+        : source?.title === action.title && source.zone === "runner:play-area"
+          ? [sourceId]
+          : [];
       if (matches.length === 0) {
-        log(state, `May shuffle ${action.title} from heap — none in heap.`);
+        log(
+          state,
+          action.fromHeap
+            ? `May shuffle ${action.title} from heap — none in heap.`
+            : `May shuffle ${action.title} — it is no longer in play.`,
+        );
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -726,7 +745,7 @@ export function applyShuffleKinds(
           },
           {
             id: `shuffle-heap:${matches[0]!}`,
-            label: `Shuffle ${action.title} from heap into stack`,
+            label: `Shuffle ${action.title} into stack`,
             effect: {
               op: "do" as const,
               action: {
@@ -736,25 +755,24 @@ export function applyShuffleKinds(
             },
           },
         ],
-        logLine: `May shuffle 1 copy of ${action.title} from heap into stack.`,
+        logLine: `May shuffle ${action.title} into stack.`,
       });
       return { ok: true };
     }
 
     case "shuffle_heap_card_into_stack": {
       const id = action.cardId;
-      if (!state.runner.discardPile.includes(id)) {
+      // From the heap, or the resolving run event itself from the play
+      // area (CR 8.6.5).
+      const zone = state.cards[id]?.zone;
+      if (zone !== "runner:heap" && zone !== "runner:play-area") {
         log(state, `Shuffle heap card — not in heap.`);
         return { ok: true };
       }
-      state.runner.discardPile = state.runner.discardPile.filter(
-        (x) => x !== id,
-      );
-      state.runner.deck.push(id);
-      state.cards[id]!.zone = "runner:stack";
+      moveCard(state, id, "runner:stack");
       state.cards[id]!.faceup = false;
       shuffleRunnerStack(state);
-      log(state, `Shuffle ${state.cards[id]!.title} from heap into stack.`);
+      log(state, `Shuffle ${state.cards[id]!.title} into stack.`);
       return { ok: true };
     }
     default:
