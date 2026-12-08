@@ -33,7 +33,7 @@ import {
 import { moveCard, settleObjects } from "../../../src/state/zones.js";
 import { seedRng } from "../../../src/state/rng.js";
 import { hostCard } from "../../../src/state/hostingAndTrash/host.js";
-import { accessFromHq, putCard } from "../../helpers/setup.js";
+import { accessFromHq, newRemote, putCard } from "../../helpers/setup.js";
 import {
   corpTurn,
   fresh,
@@ -265,7 +265,7 @@ describe("what a seat may still keep track of (CR 1.12.1, 4.6.1, 10.2.3b)", () =
   it("cards hosted facedown without being installed keep a stable ref only for their controller (CR 1.13.7d)", () => {
     let s = corpTurn(fresh());
     seedRng(s, 23);
-    putCard(s, "glenn-station", "server:hq:root", { id: "glenn" });
+    putCard(s, "glenn-station", `server:${newRemote(s)}:root`, { id: "glenn" });
     putCard(s, "hedge-fund", "corp:hq", { id: "kept" });
     expect(hostCard(s, "kept", "glenn", { faceup: false })).toBe(true);
     const kept = s.cards["kept"]!;

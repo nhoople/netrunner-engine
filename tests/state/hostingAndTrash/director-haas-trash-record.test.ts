@@ -9,6 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import {
+  newRemote,
   playToRunnerAction,
   putCard,
   startRunAt,
@@ -18,9 +19,10 @@ import { fresh, must } from "../../rulings/rulings-helpers.js";
 describe("Director Haas's pending record (CR 9.6.12)", () => {
   it("is the Corp's, mandatory and independent of its source, and pending in the checkpoint after the trash", () => {
     let s = fresh();
-    putCard(s, "director-haas", "server:hq:root", { id: "dh-1" });
-    // The Runner runs HQ and accesses Haas in the root (CR 7.4.1a).
-    s = startRunAt(playToRunnerAction(s), "hq", "breach", null);
+    const server = newRemote(s);
+    putCard(s, "director-haas", `server:${server}:root`, { id: "dh-1" });
+    // The Runner runs Haas's server and accesses Haas in the root (CR 7.4.1a).
+    s = startRunAt(playToRunnerAction(s), server, "breach", null);
     s = must(s, { type: "access_card", cardId: "dh-1" });
     expect(s.run?.accessingCardId).toBe("dh-1");
     // Calvin B4L3Y was trashed by the Runner in the same instruction: its
@@ -59,9 +61,10 @@ describe("Director Haas's pending record (CR 9.6.12)", () => {
 
   it("notes no record when Haas is trashed while the Runner is not accessing it, and it goes to Archives", () => {
     let s = fresh();
-    putCard(s, "director-haas", "server:hq:root", { id: "dh-1" });
-    putCard(s, "pad-campaign", "server:hq:root", { id: "pad-1" });
-    s = startRunAt(playToRunnerAction(s), "hq", "breach", null);
+    putCard(s, "director-haas", `server:${newRemote(s)}:root`, { id: "dh-1" });
+    const server = newRemote(s);
+    putCard(s, "pad-campaign", `server:${server}:root`, { id: "pad-1" });
+    s = startRunAt(playToRunnerAction(s), server, "breach", null);
     s = must(s, { type: "access_card", cardId: "pad-1" });
     // The Runner is accessing another card (CR 7.1.5): Haas's ability is
     // only "while being accessed", so it is not met.

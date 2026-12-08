@@ -20,7 +20,7 @@ import { initiateRun } from "../../../src/state/run/run.js";
 import { modifiersFromStartsRun } from "../../../src/state/run/runStart.js";
 import { breakerStrength } from "../../../src/effects/continuous/iceStrength.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
-import { playToRunnerAction, putCard } from "../../helpers/setup.js";
+import { newRemote, playToRunnerAction, putCard } from "../../helpers/setup.js";
 import { moveCard } from "../../../src/state/zones.js";
 import { setIdentity } from "../../rulings/rulings-helpers.js";
 
@@ -183,10 +183,11 @@ describe("what a run's initiation records (CR 6.9.1)", () => {
 
   it("Sundew: a run begun on its server during the Runner's click action makes the Corp pay (CR 6.9.1)", () => {
     const s = board();
-    rezzed(s, "sundew", "server:hq:root", "sun");
+    const server = newRemote(s);
+    rezzed(s, "sundew", `server:${server}:root`, "sun");
     s.corp.credits = 5;
-    s.turn.sundewRefundServerIdsThisAction = ["hq"];
-    expect(start(s, "hq").ok).toBe(true);
+    s.turn.sundewRefundServerIdsThisAction = [server];
+    expect(start(s, server).ok).toBe(true);
     expect(s.corp.credits).toBe(3);
     expect(s.turn.sundewRefundServerIdsThisAction).toEqual([]);
   });

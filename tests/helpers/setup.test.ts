@@ -118,23 +118,23 @@ describe("putCard places a card with moveCard", () => {
   });
 
   it.each([
-    ["sure-gamble", "runner:installed", /never installed \(CR 8\.5\.1\)/],
-    ["hedge-fund", "server:remote-1:root", /never installed \(CR 8\.5\.1\)/],
+    ["sure-gamble", "runner:installed", /never installed \(CR 8.5.1\)/],
+    ["hedge-fund", "server:remote-1:root", /never installed \(CR 8.5.1\)/],
     [
       "the-catalyst-convention-breaker",
       "runner:installed",
-      /never installed \(CR 8\.5\.1\)/,
+      /never installed \(CR 8.5.1\)/,
     ],
-    ["ice-wall", "runner:stack", /Corp card.*CR 1\.14\.1/],
-    ["clyde-van-rite", "runner:installed", /Corp card.*CR 1\.14\.1/],
-    ["sure-gamble", "corp:rd", /Runner card.*CR 1\.14\.1/],
-    ["neurospike", "runner:play-area", /Corp card.*CR 1\.14\.1/],
-    ["ice-wall", "server:hq:root", /not installed in its root \(CR 4\.6\.6e\)/],
+    ["ice-wall", "runner:stack", /Corp card.*CR 1.14.1/],
+    ["clyde-van-rite", "runner:installed", /Corp card.*CR 1.14.1/],
+    ["sure-gamble", "corp:rd", /Runner card.*CR 1.14.1/],
+    ["neurospike", "runner:play-area", /Corp card.*CR 1.14.1/],
+    ["ice-wall", "server:hq:root", /not installed in its root \(CR 4.6.6e\)/],
     ["pad-campaign", "server:hq:ice", /only ice is installed protecting/],
     [
       "pad-campaign",
       "server:hq:root",
-      /root of a central server \(CR 4\.6\.6e\)/,
+      /root of a central server \(CR 4.6.6e\)/,
     ],
   ] as const)(
     "putCard refuses %s in %s, a zone the game never puts it in, and leaves no card behind",

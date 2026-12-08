@@ -1122,6 +1122,18 @@ describe("a Corp card installed onto a root card is in the root for every breach
     return studio.id;
   }
 
+  /**
+   * A rezzed Experiential Data in the root of the central `server`: only an
+   * upgrade is installed in a central root (CR 4.6.6e), and no printed
+   * upgrade hosts a Corp card, so the engine's host step puts one on it.
+   */
+  function upgradeIn(s: GameState, server: ServerId): string {
+    const upgrade = putCard(s, "experiential-data", `server:${server}:root`);
+    upgrade.rezzed = true;
+    upgrade.faceup = true;
+    return upgrade.id;
+  }
+
   it("is a candidate when the server is breached (CR 7.4.1a; control)", () => {
     let s = runnerTurn();
     const server = newRemote(s);
@@ -1137,8 +1149,10 @@ describe("a Corp card installed onto a root card is in the root for every breach
 
   it("is left out with the root when the Runner cannot access cards in the root (Hades Shard; control)", () => {
     let s = runnerTurn();
-    const studio = studioIn(s, "archives");
-    const pad = installCorpOnHost(s, "pad-campaign", studio);
+    const root = upgradeIn(s, "archives");
+    const pad = putCard(s, "pad-campaign", "corp:hq");
+    installOnHost(s, pad.id, root);
+    expect(pad.hostId).toBe(root);
     const hedge = putCard(s, "hedge-fund", "corp:archives");
     const shard = putCard(s, "hades-shard", "runner:installed");
     const server = newRemote(s);
@@ -1155,7 +1169,7 @@ describe("a Corp card installed onto a root card is in the root for every breach
     playOn(used.state, accessed);
     expect(accessed).toContain(hedge.id);
     expect(accessed).not.toContain(pad.id);
-    expect(accessed).not.toContain(studio);
+    expect(accessed).not.toContain(root);
   });
 
   it("costs Gagarin Deep Space's credit to access, as a card in the root of a remote server", () => {
@@ -1178,11 +1192,11 @@ describe("a Corp card installed onto a root card is in the root for every breach
 
   it("gives its root-upgrade access bonus: Mwanza City Grid installed onto a card in HQ's root", () => {
     let s = runnerTurn();
-    // No printed host takes an upgrade; the engine's host step builds the
+    // No printed card hosts an upgrade; the engine's host step builds the
     // case so the root check is read the same way.
-    const studio = studioIn(s, "hq");
+    const root = upgradeIn(s, "hq");
     const mwanza = putCard(s, "mwanza-city-grid", "corp:hq");
-    installOnHost(s, mwanza.id, studio, { faceup: true });
+    installOnHost(s, mwanza.id, root, { faceup: true });
     mwanza.rezzed = true;
     const hand = [0, 1, 2, 3, 4].map(
       () => putCard(s, "hedge-fund", "corp:hq").id,

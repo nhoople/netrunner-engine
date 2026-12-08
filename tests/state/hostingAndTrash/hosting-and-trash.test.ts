@@ -49,7 +49,7 @@ import {
   snapshot,
 } from "../../effects/kind-coverage.js";
 import { identityZone } from "../../rulings/rulings-helpers.js";
-import { putCard } from "../../helpers/setup.js";
+import { newRemote, putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -401,7 +401,9 @@ describe("what leaves play with a trashed card", () => {
 
   it("the Corp may decline Marilyn Campaign's shuffle: it goes to Archives, trashed by the Runner (CR 9.6.9c, 1.19.1)", () => {
     const s = createInitialState();
-    putCard(s, "marilyn-campaign", "server:hq:root", { id: "mc-1" });
+    putCard(s, "marilyn-campaign", `server:${newRemote(s)}:root`, {
+      id: "mc-1",
+    });
     s.cards["mc-1"]!.rezzed = true;
     trashCard(s, "mc-1", { by: "runner" });
     resolveMarilynTrash(s, "marilyn-archives:mc-1");

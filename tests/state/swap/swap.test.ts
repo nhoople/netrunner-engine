@@ -521,7 +521,7 @@ describe("two cards swapped between other zones (CR 8.8.4, 8.8.4c)", () => {
 
   it("Raman Rai: the Corp loses a click, reveals both cards and swaps the drawn card with the Archives card (CR 8.8.4, 8.8.4a)", () => {
     const s = board();
-    putCard(s, "raman-rai", "server:hq:root", { id: "raman-1" });
+    newRemote(s, "raman-rai", "raman-1");
     rez(s, "raman-1");
     putCard(s, "hedge-fund", "corp:hq", { id: "drawn-1" });
     putCard(s, "beanstalk-royalties", "corp:archives", { id: "arch-1" });
@@ -549,7 +549,7 @@ describe("two cards swapped between other zones (CR 8.8.4, 8.8.4c)", () => {
 
   it("Allele Repression swaps once per advancement token, one HQ card for one Archives card each time (CR 8.8.4, 1.2.1)", () => {
     const s = board();
-    putCard(s, "allele-repression", "server:hq:root", { id: "ar-1" });
+    newRemote(s, "allele-repression", "ar-1");
     putCard(s, "hedge-fund", "corp:hq", { id: "hq-1" });
     putCard(s, "beanstalk-royalties", "corp:hq", { id: "hq-2" });
     putCard(s, "ice-wall", "corp:archives", { id: "arch-1" });
