@@ -44,7 +44,7 @@ function encounterIceWallWithMayfly(): GameState {
 }
 
 describe("Mayfly trashes itself at the end of a run in which it broke (CR 6.9.6d)", () => {
-  it("Mayfly: breaking Ice Wall's subroutine trashes Mayfly when the run ends", () => {
+  it("Mayfly: breaking Ice Wall's subroutine trashes Mayfly when the run ends (11.4_6_d)", () => {
     let s = encounterIceWallWithMayfly();
     // Mayfly (strength 1) breaks Ice Wall's (strength 1) one subroutine for 1[credit].
     s = act(s, {
