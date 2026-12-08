@@ -10,7 +10,8 @@
  * `unblankedThenBlanked` (tests/blanked/blanked-helpers.ts), and checks what
  * a player sees.
  *
- * In each file in tests/blanked/ except the helper, this reports:
+ * In each file under tests/blanked/ (subfolders too) except the helper, this
+ * reports:
  *   - `predicate`: a name of the blanking machinery used at all, imported,
  *     called or read: `abilitiesSuppressed`, `resolveBlankedCardIds`,
  *     `collectBlankingEffects`, `orderBlankingEffects`,
@@ -25,7 +26,7 @@
  *     trigger.
  * It reads syntax only, so the name counts wherever it appears.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 
@@ -110,13 +111,20 @@ function scanBlankedSource(file: string, text: string): BlankedProblem[] {
   return out;
 }
 
+/** Every .ts file under `dir`, subfolders included. */
+function tsFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return tsFiles(path);
+    return name.endsWith(".ts") ? [path] : [];
+  });
+}
+
 /** Scan tests/blanked/ (or one sample file) for blanked tests that check the predicate. */
 export function scanBlankedTests(samplePath?: string): BlankedProblem[] {
   const files = samplePath
     ? [join(ROOT, samplePath)]
-    : readdirSync(join(ROOT, BLANKED))
-        .filter((f) => f.endsWith(".ts"))
-        .map((f) => join(ROOT, BLANKED, f))
+    : tsFiles(join(ROOT, BLANKED))
         .filter((f) => relative(ROOT, f) !== HELPER)
         .sort();
   return files.flatMap((path) =>

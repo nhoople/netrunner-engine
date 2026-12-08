@@ -16,8 +16,9 @@
  *   passively: each remaining click takes a credit (CR 5.6.1, 5.7.1), every
  *   window is passed, a run in progress goes on without jacking out and
  *   the Runner accesses what the breach offers (CR 6.9, 7.4) and steals an
- *   accessed agenda, paying any cost to steal it (CR 7.2.3, 1.17.3d), and a discard to hand size discards the
- *   cards last added to the hand (the player's choice, CR 5.5.4c).
+ *   accessed agenda, paying any cost to steal it (CR 7.2.3, 1.17.3d), and a
+ *   discard to hand size discards the cards last added to the hand (the
+ *   player's choice, CR 5.5.4c).
  *
  * Every helper throws when a choice opens on the way it did not make (a
  * turn-begin ability, a trigger asking a question): that choice is the
