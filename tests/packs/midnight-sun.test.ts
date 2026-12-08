@@ -5941,7 +5941,7 @@ describe("midnight-sun", () => {
         expect(s.cards["end-3"]!.powerCounters).toBe(4);
       });
 
-      it("no-ops when no affordable candidates", () => {
+      it("with no affordable candidate, the Runner is still asked, and only to install nothing (CR 1.2.4, 10.2.2a)", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const h = instantiateCard("hyperbaric", "hyp-4", "runner:grip");
@@ -5956,6 +5956,13 @@ describe("midnight-sun", () => {
           fx.installFromGripDiscount(["program", "hardware"], 3, true),
         );
         expect(r.ok).toBe(true);
+        expect(s.runner.installed).not.toContain("hyp-4");
+        // The grip is hidden from the Corp, so whether a card in it can be
+        // installed is too: the choice opens with nothing to install.
+        expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+          "install-none",
+        ]);
+        s = must(s, { type: "choose_option", optionId: "install-none" });
         expect(s.runner.installed).not.toContain("hyp-4");
         expect(s.pendingChoice).toBeNull();
       });

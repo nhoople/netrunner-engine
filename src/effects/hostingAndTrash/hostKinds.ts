@@ -183,13 +183,18 @@ export function applyHostKinds(
         const t = state.cards[id]?.type;
         return t === "program" || t === "hardware";
       });
-      if (grip.length === 0) {
+      // Which grip cards are programs or hardware is hidden from the Corp,
+      // so with any card in the grip the Runner is asked, and the Corp sees
+      // neither how many are on offer nor whether any is (CR 10.2.2a,
+      // 10.2.2b). With an empty grip the Corp knows already.
+      if (state.runner.hand.length === 0) {
         log(state, `${source.title} — no program/hardware in grip to host.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: !gripRevealed(state),
         options: [
           ...grip.map((cardId) => ({
             id: `host-grip-faceup:${cardId}`,

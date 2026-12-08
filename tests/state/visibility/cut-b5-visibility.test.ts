@@ -237,6 +237,95 @@ describe("the Corp cannot tell what the Runner looked at from whether they are a
   });
 });
 
+describe("the other seat cannot tell which hidden grip or HQ cards an effect can use (CR 10.2.2a, 10.2.2b)", () => {
+  /** The Runner resolves `source`'s `action` with `grip` in the grip. */
+  function asked(
+    source: string,
+    action: Record<string, unknown>,
+    grip: string[],
+  ): GameState {
+    const s = createInitialState();
+    s.runner.credits = 20;
+    for (const card of [...s.runner.hand]) moveCard(s, card, "runner:heap");
+    const id = putCard(s, source, "runner:installed").id;
+    grip.forEach((defId, i) =>
+      putCard(s, defId, "runner:grip", { id: `grip-${i}` }),
+    );
+    run(s, id, doKind(action));
+    return s;
+  }
+  const topan = {
+    kind: "install_from_grip_discount",
+    types: ["program", "hardware", "resource"],
+    discount: 2,
+  };
+  const paules = { kind: "may_host_one_program_or_hardware_from_grip_faceup" };
+
+  it("Topan with a card it can install or with none: the Corp and a spectator see the same open choice", () => {
+    const can = asked("topan-ormas-leader", topan, ["corroder", "sure-gamble"]);
+    const cannot = asked("topan-ormas-leader", topan, [
+      "sure-gamble",
+      "diesel",
+    ]);
+    expect(can.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "install-grip-0",
+    ]);
+    expect(cannot.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "install-none",
+    ]);
+    for (const viewer of ["corp", "spectator"] as const) {
+      expect(engineIdView(can, viewer).pendingChoice).toEqual(
+        engineIdView(cannot, viewer).pendingChoice,
+      );
+    }
+  });
+
+  it("Paule's Café with no, one or three programs and hardware in the grip: the Corp sees the same open choice", () => {
+    const boards = [
+      ["sure-gamble", "diesel", "easy-mark"],
+      ["corroder", "diesel", "easy-mark"],
+      ["corroder", "gordian-blade", "t400-memory-diamond"],
+    ].map((grip) => asked("paules-cafe", paules, grip));
+    expect(boards.map((b) => b.pendingChoice?.options.length)).toEqual([
+      1, 2, 4,
+    ]);
+    for (const viewer of ["corp", "spectator"] as const) {
+      const views = boards.map((b) => engineIdView(b, viewer).pendingChoice);
+      expect(views[1]).toEqual(views[0]);
+      expect(views[2]).toEqual(views[0]);
+    }
+  });
+
+  it("a Corp choice over some HQ cards shows the Runner one hidden entry however many it offers; over all of them, the hand size", () => {
+    const offering = (n: number): GameState => {
+      const s = createInitialState();
+      for (const card of [...s.corp.hand]) moveCard(s, card, "corp:archives");
+      const source = putCard(s, "hedge-fund", "corp:play-area").id;
+      const hq = ["ice-wall", "enigma", "pad-campaign"].map(
+        (defId, i) => putCard(s, defId, "corp:hq", { id: `hq-${i}` }).id,
+      );
+      run(s, source, {
+        op: "choose",
+        chooser: "corp",
+        options: hq.slice(0, n).map((id) => ({
+          id: `pick:${id}`,
+          label: `Trash ${s.cards[id]!.title}`,
+          effect: doKind({ kind: "trash_card", cardId: id }),
+        })),
+      } as Effect);
+      return s;
+    };
+    const one = engineIdView(offering(1), "runner").pendingChoice;
+    const two = engineIdView(offering(2), "runner").pendingChoice;
+    expect(one?.options).toHaveLength(1);
+    expect(two).toEqual(one);
+    // Every HQ card: the count is the size of HQ, which is open (CR 10.2.3a).
+    expect(
+      engineIdView(offering(3), "runner").pendingChoice?.options,
+    ).toHaveLength(3);
+  });
+});
+
 describe("cards hosted facedown without being installed are listed in no order a seat can follow (CR 1.13.7d, 10.2.2a)", () => {
   it("the Runner's view lists Glenn Station's facedown cards in the order of their refs, not the order they were hosted", () => {
     const s = createInitialState();

@@ -165,7 +165,11 @@ export function applyRunnerInstallFromGripKinds(
       const candidates = gripCardsToInstall(state, spec, {
         types: action.types,
       });
-      if (candidates.length === 0) {
+      // Whether a grip card can be installed is hidden from the Corp, so
+      // with any card in the grip the Runner is asked, and the Corp sees
+      // neither how many cards are on offer nor whether any is
+      // (CR 10.2.2a, 10.2.2b). With an empty grip the Corp knows already.
+      if (candidates.length === 0 && state.runner.hand.length === 0) {
         log(
           state,
           `Install from grip discounted — no ${action.types.join("/")} can be installed.`,
@@ -188,14 +192,25 @@ export function applyRunnerInstallFromGripKinds(
       };
       // Asked even with one card the Runner can install: installing it at
       // once would tell the Corp no other grip card qualifies (CR 10.2.2a).
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: candidates.map((id) => ({
+      const options: Array<{ id: string; label: string; effect: Effect }> =
+        candidates.map((id) => ({
           id: `install-${id}`,
           label: installLabel(state, id, spec),
           effect: buildEffect(id),
-        })),
+        }));
+      if (options.length === 0) {
+        // As much as can be done is nothing (CR 1.2.4).
+        options.push({
+          id: "install-none",
+          label: "No card can be installed",
+          effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
+        });
+      }
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        options,
+        optionCountHidden: !gripRevealed(state),
         logLine: `Install from grip — choose a card (${action.discount}¢ discount).`,
       });
       return { ok: true };

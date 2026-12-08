@@ -496,6 +496,15 @@ function installsOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
   return Object.values(record).some((v) => installsOneOf(v, secret));
 }
 
+function namesOneOf(value: unknown, secret: ReadonlySet<string>): boolean {
+  if (typeof value === "string") return secret.has(value);
+  if (Array.isArray(value)) return value.some((v) => namesOneOf(v, secret));
+  if (!value || typeof value !== "object") return false;
+  return Object.values(value as Record<string, unknown>).some((v) =>
+    namesOneOf(v, secret),
+  );
+}
+
 /**
  * True when the open choice is shown to this viewer as the chooser's
  * opponent (Chronos Protocol: the Corp looks at the grip). Only the other
@@ -510,11 +519,11 @@ export function shownTo(
 }
 
 /**
- * True when the other player's open choice offers to install cards in the
- * grip or the stack the viewer may not see (Rigging Up, Topan): how
- * many options there are would tell how many of those cards can be
- * installed (CR 10.2.2a). The viewer is shown that a choice is open, not
- * its options.
+ * True when the other player's open choice offers cards in a hand or deck
+ * the viewer may not see (Rigging Up and Topan install from the grip,
+ * Paule's Café hosts from it, a Corp choice over HQ): how many options
+ * there are would tell how many of those cards qualify (CR 10.2.2a). The
+ * viewer is shown that a choice is open, not its options.
  */
 export function choiceCountHiddenFrom(
   state: GameState,
@@ -526,13 +535,35 @@ export function choiceCountHiddenFrom(
     return false;
   }
   if (choice.optionCountHidden) return true;
-  // The cards the viewer may not see in the Runner's grip and stack.
-  const secret = new Set(
+  // An install from the grip or the stack the viewer may not see: which
+  // cards can be installed follows their faces (CR 8.7.2e, 10.2.2a).
+  const runnerSecret = new Set(
     [...state.runner.hand, ...state.runner.deck].filter((id) =>
       hidden.face.has(id),
     ),
   );
-  return choice.options.some((option) => installsOneOf(option.effect, secret));
+  if (
+    choice.options.some((option) => installsOneOf(option.effect, runnerSecret))
+  ) {
+    return true;
+  }
+  // Any other choice over some, not all, of the hidden cards in a hand
+  // (Paule's Café hosts a program or hardware from the grip; a Corp effect
+  // picks among HQ cards of one kind): which cards qualify follows their
+  // faces, so how many options there are would tell how many do. A choice
+  // over every card in a hand shows only its size, which is open
+  // (CR 10.2.2a, 10.2.3a).
+  const named = (id: string) =>
+    choice.options.some(
+      (option) =>
+        namesOneOf(option.effect, new Set([id])) || option.id.includes(id),
+    );
+  for (const hand of [state.runner.hand, state.corp.hand]) {
+    const secret = hand.filter((id) => hidden.face.has(id));
+    const offered = secret.filter(named);
+    if (offered.length > 0 && offered.length < secret.length) return true;
+  }
+  return false;
 }
 
 /**
