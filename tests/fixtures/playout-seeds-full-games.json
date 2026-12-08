@@ -3,6 +3,15 @@
   "entries": [
     {
       "format": "startup",
+      "deckSeed": 3,
+      "step": 245,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-08",
+      "detail": "corp:synchrocyclotron:29 (Synchrocyclotron) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup",
       "deckSeed": 18,
       "step": 547,
       "code": "REFUSED",
