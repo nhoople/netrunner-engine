@@ -1013,7 +1013,7 @@
     "mestnichestvo#3": 2,
     "metamorph#0": 2,
     "meteor-mining#0": 2,
-    "methuselah#3": 1,
+    "methuselah#3": 2,
     "midnight-3-arcology#0": 4,
     "midori#2": 5,
     "mind-game#0": 4,
@@ -1129,7 +1129,7 @@
     "pennyshaver#3": 2,
     "perfect-recall#2": 1,
     "persephone#1": 3,
-    "personal-workshop#1": 2,
+    "personal-workshop#1": 3,
     "personal-workshop#2": 3,
     "personal-workshop#3": 3,
     "personalized-portal#0": 1,
@@ -14784,7 +14784,7 @@
         "class": "conditional",
         "name": "Whenever a run begins, you may trash 1 piece of hardware from your grip to place 2[credit] on this hardware.",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       }
     ],
@@ -16750,7 +16750,7 @@
         "class": "paid",
         "name": "personal-workshop-host",
         "area": "area 1",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 5
       },
       {
