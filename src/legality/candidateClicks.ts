@@ -121,6 +121,16 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
     if (state.runner.credits >= card.playRequiresRunnerCreditsLt) return false;
   }
   if (card.playRequiresTagged && !runnerIsTagged(state)) return false;
+  // An additional cost that removes tags cannot be paid without that many
+  // tags, so the card cannot be played (CR 1.16.10b; End of the Line).
+  const extra = card.playAdditionalCost;
+  if (
+    extra?.op === "do" &&
+    extra.action.kind === "remove_tags" &&
+    effectiveRunnerTags(state) < Number(extra.action.amount ?? 1)
+  ) {
+    return false;
+  }
   if (
     card.playRequiresInstalledResource &&
     !state.runner.installed.some((id) => state.cards[id]?.type === "resource")
