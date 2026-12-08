@@ -280,6 +280,32 @@ describe("the other seat cannot tell which hidden grip or HQ cards an effect can
     }
   });
 
+  it("Arissana and DaVinci with a card they can install or with none: the Corp sees the same open choice", () => {
+    const arissana = { kind: "install_program_from_grip_paying_cost" };
+    const davinci = { kind: "install_from_grip_ignore_cost" };
+    for (const [source, action] of [
+      ["arissana-rocha-nahu-street-artist", arissana],
+      ["davinci", davinci],
+    ] as const) {
+      const can = asked(source, action, ["corroder", "sure-gamble"]);
+      if (source === "davinci") {
+        // DaVinci installs a card costing up to its power counters.
+        expect(can.pendingChoice?.options.map((o) => o.id)).toEqual([
+          "install-none",
+        ]);
+      }
+      const cannot = asked(source, action, ["sure-gamble", "diesel"]);
+      expect(cannot.pendingChoice?.options.map((o) => o.id)).toEqual([
+        "install-none",
+      ]);
+      for (const viewer of ["corp", "spectator"] as const) {
+        expect(engineIdView(can, viewer).pendingChoice, source).toEqual(
+          engineIdView(cannot, viewer).pendingChoice,
+        );
+      }
+    }
+  });
+
   it("Paule's Café with no, one or three programs and hardware in the grip: the Corp sees the same open choice", () => {
     const boards = [
       ["sure-gamble", "diesel", "easy-mark"],
