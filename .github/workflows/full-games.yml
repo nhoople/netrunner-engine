@@ -94,6 +94,9 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      # The coverage summary counts against the pinned card pool.
+      - name: Prepare pinned data
+        run: npm run prepare-data
       - uses: actions/download-artifact@v8
         with:
           pattern: full-games-*
