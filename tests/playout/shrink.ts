@@ -1,0 +1,267 @@
+/**
+ * The shrinker (TL-test-speed): cuts a full game that breaks a rule down to
+ * the fewest actions that still break it the same way, and saves those as a
+ * fixture tagged with the CR audit area that owns the break
+ * (tests/fixtures/shrunk-games/, `npm run shrink-game`).
+ *
+ * A game is replayed from its seed's deal, applying a saved list of actions
+ * in place of the seed's random picks. Each action must be legal where it
+ * is applied, so a shrunk game is a game the rules allow. It still breaks
+ * when the replay reports a failure with the same code (`NO_ZONE`,
+ * `REFUSED` and the rest of `Failure`): the shrunk game may break on
+ * another card than the full game did, and its fixture says which.
+ *
+ * The cut is delta debugging (Zeller and Hildebrandt's ddmin): drop a
+ * block of actions, keep the drop if the rest still breaks, and halve the
+ * blocks until no single action can go.
+ */
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  FULL_GAME_SEEDS_PATH,
+  playout,
+  type Failure,
+  type Format,
+  type LegalMoves,
+  type PlayoutResult,
+  seedPicks,
+} from "./harness.js";
+import type { GameState } from "../../src/state/types/game.js";
+
+type Action = LegalMoves[number]["action"];
+
+/** One fixture in tests/fixtures/shrunk-games/. */
+export interface ShrunkGame {
+  format: Format;
+  seed: number;
+  /** The failure code the actions still break with. */
+  code: string;
+  /** The CR audit area that owns the break (tests/known-failures/areas.ts). */
+  area: string;
+  /** First time this fixture was written (YYYY-MM-DD). */
+  recorded: string;
+  /** The step the full game broke at, before the cut. */
+  fullGameStep: number;
+  /** The failure the shrunk game ends on. */
+  detail: string;
+  /** The actions, in order, from the seed's deal. */
+  actions: Action[];
+}
+
+const SHRUNK_GAMES_DIR = join(FULL_GAME_SEEDS_PATH, "../shrunk-games");
+
+/** Every fixture in tests/fixtures/shrunk-games/, by file name. */
+export function readShrunkGames(): Map<string, ShrunkGame> {
+  const out = new Map<string, ShrunkGame>();
+  for (const file of readdirSync(SHRUNK_GAMES_DIR).sort())
+    if (file.endsWith(".json"))
+      out.set(
+        file,
+        JSON.parse(
+          readFileSync(join(SHRUNK_GAMES_DIR, file), "utf8"),
+        ) as ShrunkGame,
+      );
+  return out;
+}
+
+/** `startup-seed36-NEGATIVE_CREDITS.json` */
+export function shrunkGameFile(game: {
+  format: string;
+  seed: number;
+  code: string;
+}): string {
+  return `${game.format}-seed${game.seed}-${game.code}.json`;
+}
+
+export function writeShrunkGame(game: ShrunkGame): string {
+  const path = join(SHRUNK_GAMES_DIR, shrunkGameFile(game));
+  writeFileSync(path, `${JSON.stringify(game, null, 2)}\n`);
+  return path;
+}
+
+/** JSON with sorted keys, so two copies of one action compare equal. */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v as Record<string, unknown>).sort(([a], [b]) =>
+            a < b ? -1 : a > b ? 1 : 0,
+          ),
+        )
+      : v,
+  );
+}
+
+/** A playout of the seed's own random game, with the actions it picked. */
+export function recordActions(
+  format: Format,
+  seed: number,
+  steps: number,
+): { result: PlayoutResult; actions: Action[] } {
+  const actions: Action[] = [];
+  const picks = seedPicks(seed);
+  const result = playout(format, seed, steps, undefined, undefined, {
+    choose: (legal, step) => {
+      const action = picks(legal, step);
+      if (action) actions.push(action);
+      return action;
+    },
+  });
+  return { result, actions };
+}
+
+/** What a replay of `actions` did. */
+export interface Replay {
+  /** Its steps and failures count from the seed's deal. */
+  result: PlayoutResult;
+  /** Index of the first action that was not legal where it came, if any. */
+  illegalAt: number | null;
+  /** `positions[i]`: the game just before action `i`, for each `i` it reached. */
+  positions: GameState[];
+}
+
+/**
+ * Replays `actions` through the playout's own checks, from the seed's deal
+ * or from `from`: the game just before action `from.step`, which an earlier
+ * replay of the same first actions reached. It stops at the first action
+ * that is not legal where it comes, at the first failure, after `steps`
+ * actions, or when the actions run out.
+ */
+export function replayGame(
+  format: Format,
+  seed: number,
+  actions: readonly Action[],
+  {
+    from,
+    steps = actions.length,
+  }: { from?: { step: number; state: GameState }; steps?: number } = {},
+): Replay {
+  const offset = from?.step ?? 0;
+  const positions: GameState[] = [];
+  let illegalAt: number | null = null;
+  const result = playout(
+    format,
+    seed,
+    Math.min(steps, actions.length) - offset,
+    (state, step) => {
+      positions[offset + step] = state;
+    },
+    undefined,
+    {
+      start: from?.state,
+      choose: (legal, step) => {
+        const want = canonical(actions[offset + step]);
+        const move = legal.find((m) => canonical(m.action) === want);
+        if (move) return move.action;
+        illegalAt = offset + step;
+        return null;
+      },
+    },
+  );
+  return {
+    result: {
+      ...result,
+      steps: result.steps + offset,
+      failures: result.failures.map((f) => ({ ...f, step: f.step + offset })),
+    },
+    illegalAt,
+    positions,
+  };
+}
+
+export interface ShrinkResult {
+  actions: Action[];
+  failure: Failure;
+  /** Replays tried. */
+  tries: number;
+  /** False when the time limit stopped the cut before no action could go. */
+  minimal: boolean;
+}
+
+/**
+ * Cuts `actions` to the fewest that still break with `code` (ddmin), within
+ * `limitMs`. Throws if the actions as given do not break that way.
+ *
+ * Each try drops one block of the shortest list so far, and replays from
+ * the position just before the block: the actions before it are the same,
+ * and so is the game there.
+ */
+export function shrink(
+  format: Format,
+  seed: number,
+  actions: readonly Action[],
+  code: string,
+  limitMs = 10 * 60_000,
+): ShrinkResult {
+  const deadline = Date.now() + limitMs;
+  let tries = 0;
+  interface Best {
+    /** The actions up to and including the one the break happened at. */
+    list: Action[];
+    failure: Failure;
+    positions: GameState[];
+  }
+  // `list` from action `from` on, or null when it does not break with `code`.
+  const attempt = (
+    list: readonly Action[],
+    from: number,
+    before?: Best,
+  ): Best | null => {
+    tries++;
+    const replay = replayGame(format, seed, list, {
+      from:
+        before && from > 0
+          ? { step: from, state: before.positions[from]! }
+          : undefined,
+      // A replay that is no shorter than the best so far is no use.
+      steps: before ? before.list.length - 1 : list.length,
+    });
+    const failure = replay.result.failures.find((f) => f.code === code);
+    if (!failure) return null;
+    const positions = replay.positions;
+    for (let i = 0; i < from; i++) positions[i] = before!.positions[i]!;
+    return {
+      list: list.slice(0, Math.max(failure.step + 1, 0)),
+      failure,
+      positions,
+    };
+  };
+  const first = attempt(actions, 0);
+  if (!first)
+    throw new Error(
+      `${format} seed ${seed}: these ${actions.length} actions do not break with ${code}`,
+    );
+  let best = first;
+  let blocks = 2;
+  let minimal = false;
+  for (;;) {
+    if (best.list.length === 0) {
+      minimal = true;
+      break;
+    }
+    if (Date.now() > deadline) break;
+    const size = Math.ceil(best.list.length / blocks);
+    let cut = false;
+    for (let at = 0; at < best.list.length && !cut; at += size) {
+      if (Date.now() > deadline) break;
+      const next = attempt(
+        [...best.list.slice(0, at), ...best.list.slice(at + size)],
+        at,
+        best,
+      );
+      if (next) {
+        best = next;
+        blocks = Math.max(blocks - 1, 2);
+        cut = true;
+      }
+    }
+    if (cut) continue;
+    if (Date.now() > deadline) break;
+    if (size === 1) {
+      minimal = true;
+      break;
+    }
+    blocks = Math.min(blocks * 2, best.list.length);
+  }
+  return { actions: best.list, failure: best.failure, tries, minimal };
+}

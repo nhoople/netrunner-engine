@@ -10,6 +10,7 @@
     "scripts/mutation-scope.ts",
     "scripts/playout-worker.ts",
     "scripts/playouts.ts",
+    "scripts/shrink-game.ts",
     "scripts/update-ability-fire.ts",
     "vitest.config.ts",
     "vitest.jnet.config.ts"
