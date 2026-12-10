@@ -24,5 +24,8 @@ export default {
   ...strykerConfig("pr", scope.mutate),
   // A change that only touches comments or types has no mutants.
   allowEmpty: existsSync(scopeFile),
+  // The first run is every engine test with coverage per test, in one
+  // process; Stryker's default limit for it is 5 minutes.
+  dryRunTimeoutMinutes: 60,
   thresholds: { high: 100, low: 100, break: 100 },
 };
