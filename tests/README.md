@@ -60,6 +60,7 @@ Run one folder with `npm test -- tests/<folder>/`, or one file with `npm test --
 | `tests/fixtures/` | Fixtures the tests read: playout seeds, the direct-writes, log access and event access samples, the term check samples and the hand-built state sample |
 | `tests/fixtures/game-exports/` | Matches exported from the game's debug page, replayed by `tests/game-export/` |
 | `tests/fixtures/goldens/` | Regression transcripts for `tests/confidence/confidence-regression-goldens.test.ts` |
+| `tests/fixtures/shrunk-games/` | Breaking full games cut to the fewest actions that still break (`scripts/shrink-game.ts`), each tagged to its area and replayed by `tests/playout/shrink.test.ts` |
 | `tests/game-export/` | Replays the game exports in `tests/fixtures/game-exports/`; `loader.ts` reads them |
 | `tests/generated/` | Tables the checks write and compare (coverage tables, owner and review lists). Do not edit by hand |
 | `tests/helpers/` | The test setup helpers (CR audit tool 1.21), `setup.ts`, and their own tests: `putCard` puts a card in a zone with `moveCard`, `hostCard` hosts one with the engine's `hostCard`, `playToRunnerAction` and `startRunAt` play to the Runner's action and walk a run to a phase and position, and `accessFromHq` takes the random card from HQ with the draw falling on a named card (CR 7.3.4a). `events.ts` reads the events recorded on a state (`eventsOf`) and counts what a card left pending (`pendingFrom`). A test sets up a card's zone and a run with these, not by writing `zone` or `s.run = { … }` |
