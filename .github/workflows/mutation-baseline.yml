@@ -25,6 +25,11 @@ on:
 
 permissions: {}
 
+# One run at a time, so the 12-job limit holds across runs too.
+concurrency:
+  group: mutation-baseline
+  cancel-in-progress: false
+
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -114,6 +119,7 @@ jobs:
           if [ "$MUTATE" != success ]; then
             echo "**A chunk's job did not finish ($MUTATE): the report leaves its files out. Its log says why.**" >> "$GITHUB_STEP_SUMMARY"
           fi
+          mkdir -p chunks
           npx tsx scripts/mutation-baseline.ts chunks --report report.md --survivors survivors.md --expect "$CHUNKS"
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7

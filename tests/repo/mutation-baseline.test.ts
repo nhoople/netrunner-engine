@@ -50,6 +50,9 @@ describe("mutation baseline workflow", () => {
   it("runs at most 12 chunks at once, never stopping the others on a failure", () => {
     expect(workflow).toMatch(/^\s+max-parallel: 12$/m);
     expect(workflow).toMatch(/^\s+fail-fast: false$/m);
+    expect(workflow).toMatch(
+      /^concurrency:\n {2}group: mutation-baseline\n {2}cancel-in-progress: false$/m,
+    );
   });
 
   it("runs each chunk the plan job lists, with the baseline config", () => {
