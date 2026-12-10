@@ -13,8 +13,9 @@
  *              helper names, card titles), so card tests in other files that
  *              exercise the area are included too.
  *
- * Mutation runs are local only: `npm run mutate:<area>`. Scores go in
- * docs/mutation-scores.md.
+ * Area runs are local: `npm run mutate:<area>`. Scores go in
+ * docs/mutation-scores.md. CI's `mutation` job mutates a pull request's
+ * changed lines instead, against prTestFiles() (stryker/pr.config.mjs).
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -247,6 +248,24 @@ function testFiles() {
     .filter(
       (rel) => rel.endsWith(".test.ts") && !rel.startsWith("tests/jnet/"),
     );
+}
+
+/**
+ * Every test file a pull request's mutation run uses, relative to the repo
+ * root, sorted: each test that runs the engine, without the ability fire
+ * tests (they need the recorder stryker/vitest.config.mjs does not load) or
+ * the repository checks (they read files, such as src/ sizes, that Stryker's
+ * instrumented sandbox changes).
+ */
+export function prTestFiles() {
+  return testFiles()
+    .filter(
+      (rel) =>
+        !sourceScanTests.has(rel) &&
+        !rel.startsWith("tests/ability-fire/") &&
+        !rel.startsWith("tests/repo/"),
+    )
+    .sort();
 }
 
 /** Test files for an area, relative to the repo root, sorted. */

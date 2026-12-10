@@ -5,7 +5,6 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-// @ts-expect-error -- plain ESM config module without type declarations
 import { areas, sourceScanTests, testFilesFor } from "../../stryker/areas.mjs";
 
 type Area = { mutate: string[] };
@@ -26,11 +25,9 @@ describe("mutation areas", () => {
   for (const [name, area] of Object.entries(areaMap)) {
     it(`${name}: mutates files that exist, picks tests, and has a config and script`, () => {
       expect(area.mutate.filter((f) => !existsSync(f))).toEqual([]);
-      const tests = (testFilesFor as (n: string) => string[])(name);
+      const tests = testFilesFor(name);
       expect(tests.length).toBeGreaterThan(0);
-      expect(
-        tests.filter((t) => (sourceScanTests as Set<string>).has(t)),
-      ).toEqual([]);
+      expect(tests.filter((t) => sourceScanTests.has(t))).toEqual([]);
       expect(existsSync(`stryker/${name}.config.mjs`)).toBe(true);
       expect(pkg.scripts[`mutate:${name}`]).toBe(
         `stryker run stryker/${name}.config.mjs`,

@@ -170,15 +170,21 @@ describe("effect IR names", () => {
     }
   });
 
-  it("every kind src/ builds as an action is registered (so the name rules see it)", () => {
-    const built = engineBuiltKinds();
-    expect(built.size).toBeGreaterThan(500);
-    expect(
-      [...built]
-        .filter(([k]) => !KNOWN_PRIMITIVE_KINDS.has(k))
-        .map(([k, f]) => `${f}: ${k}`),
-    ).toEqual([]);
-  });
+  // It reads all of src/ (1.4 to 2.6 s on an idle machine, 2026-12-10), so a
+  // loaded machine can pass vitest's 5 s default (TL-test-speed).
+  it(
+    "every kind src/ builds as an action is registered (so the name rules see it)",
+    { timeout: 30_000 },
+    () => {
+      const built = engineBuiltKinds();
+      expect(built.size).toBeGreaterThan(500);
+      expect(
+        [...built]
+          .filter(([k]) => !KNOWN_PRIMITIVE_KINDS.has(k))
+          .map(([k, f]) => `${f}: ${k}`),
+      ).toEqual([]);
+    },
+  );
 
   it("sees engine-built kinds that carry a card title", () => {
     const titled = titledEngineKinds();

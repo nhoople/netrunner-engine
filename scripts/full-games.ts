@@ -1,8 +1,8 @@
 /**
  * Playouts played to the end, weekly (TL-full-games; tests/playout/full-games.ts).
  *
- *   npm run playouts:full -- [--seeds N] [--from S] [--steps 2000] [--formats a,b] [--jobs J] [--json FILE] [--report FILE] [--write-known]
- *   npm run playouts:full -- --merge a.json,b.json [--steps 2000] [--report FILE] [--write-known]
+ *   npm run playouts:full -- [--seeds N] [--from S] [--steps 2000] [--formats a,b] [--jobs J] [--coverage] [--json FILE] [--report FILE] [--coverage-lists FILE] [--write-known]
+ *   npm run playouts:full -- --merge a.json,b.json [--steps 2000] [--report FILE] [--coverage-lists FILE] [--write-known]
  *
  * Plays seeds S .. S+N-1 (default 1 .. 200, the seeds the weekly 200-step run plays) in every format until each game
  * ends or reaches the safety cap (default `FULL_GAME_STEPS`), on worker
@@ -14,6 +14,12 @@
  * file.
  * `--merge` plays nothing and reports on earlier runs' `--json` files (the
  * workflow plays one format per job).
+ *
+ * `--coverage` also records each game's card coverage
+ * (tests/playout/card-coverage.ts): when every game has it, the report adds
+ * a table, by area, of the cards dealt but never installed or rezzed and
+ * the abilities that never fired, and `--coverage-lists` writes every one
+ * of them to a file.
  *
  * It reports and never fails on what the games find. `--write-known` is the
  * known list's only writer (TL-full-games-known): for each seed played, it
@@ -34,6 +40,11 @@ import {
   type Format,
   type PlayoutResult,
 } from "../tests/playout/harness.js";
+import {
+  coverageLists,
+  coverageSummary,
+  coverageTable,
+} from "../tests/playout/card-coverage.js";
 import {
   FULL_GAME_STEPS,
   fullGameReport,
@@ -72,6 +83,7 @@ if (writeKnown && steps !== readFullGameSeeds().steps)
     `--write-known records ${readFullGameSeeds().steps}-step full games only (the list's cap); got --steps ${steps}`,
   );
 
+const coverage = process.argv.includes("--coverage");
 const mergeArg = arg("merge");
 const started = Date.now();
 let results: PlayoutResult[];
@@ -88,6 +100,7 @@ if (mergeArg !== undefined) {
       format,
       seed: from + i,
       steps,
+      coverage,
     })),
   );
   const jobsArg = arg("jobs") ?? process.env.PLAYOUT_JOBS;
@@ -112,7 +125,15 @@ if (mergeArg !== undefined) {
   );
 }
 
-const report = fullGameReport(results, steps);
+let report = fullGameReport(results, steps);
+const covered = results.filter((r) => r.coverage).length;
+const listsOut = arg("coverage-lists");
+if (covered > 0 || listsOut) {
+  // coverageSummary throws when only some games have coverage.
+  const summary = coverageSummary(results);
+  report += `\n${coverageTable(summary)}`;
+  if (listsOut) writeFileSync(listsOut, coverageLists(summary));
+}
 console.log(report);
 const jsonOut = arg("json");
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(results, null, 2));

@@ -1,0 +1,215 @@
+/**
+ * Merges the whole-engine mutation baseline's chunk reports
+ * (stryker/baseline.mjs; the `report` job of
+ * .github/workflows/mutation-baseline.yml) into one report by owning area:
+ *
+ *   npx tsx scripts/mutation-baseline.ts <folder of baseline-*.json> [--report FILE] [--survivors FILE] [--expect JSON]
+ *
+ * `--report` gets a table per owning area and file: mutants, killed,
+ * survived, no coverage and the score. `--survivors` gets every mutant that
+ * survived or that no test ran, by area and file, for the coordinator to file
+ * under each area's "Found, not fixed". A file's area is the Phase 3 area
+ * whose stryker/areas.mjs list names it, or else its folder under src/.
+ * `--expect` takes the run's chunk numbers as a JSON array, and the report
+ * names each one that sent no report.
+ */
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { areas } from "../stryker/areas.mjs";
+
+/** One mutant, as Stryker's JSON report (mutation-testing-report-schema) has it. */
+interface Mutant {
+  mutatorName: string;
+  replacement?: string;
+  status: string;
+  location: { start: { line: number; column: number } };
+}
+
+interface Report {
+  files: Record<string, { mutants: Mutant[] }>;
+}
+
+export interface FileScore {
+  file: string;
+  area: string;
+  mutants: number;
+  killed: number;
+  survived: number;
+  noCoverage: number;
+  /** Survived and no-coverage mutants. */
+  open: Mutant[];
+}
+
+/** The owning area of a file in src/. */
+export function ownerOf(file: string): string {
+  for (const area of Object.values(areas))
+    if (area.mutate.includes(file)) return area.title;
+  return file.slice(0, file.lastIndexOf("/") + 1);
+}
+
+/** Killed ÷ (killed + survived + no coverage), as docs/mutation-scores.md counts it; timeouts count as killed. */
+export function score(
+  s: Pick<FileScore, "killed" | "survived" | "noCoverage">,
+): number {
+  const total = s.killed + s.survived + s.noCoverage;
+  return total === 0 ? 100 : (100 * s.killed) / total;
+}
+
+/** Each file's counts, from the chunks' reports, by file. */
+export function fileScores(reports: Report[]): FileScore[] {
+  const out: FileScore[] = [];
+  for (const report of reports)
+    for (const [rawFile, { mutants }] of Object.entries(report.files)) {
+      const file = rawFile
+        .split("\\")
+        .join("/")
+        .replace(/^.*?(?=src\/)/, "");
+      const s: FileScore = {
+        file,
+        area: ownerOf(file),
+        mutants: mutants.length,
+        killed: 0,
+        survived: 0,
+        noCoverage: 0,
+        open: [],
+      };
+      for (const m of mutants) {
+        if (m.status === "Killed" || m.status === "Timeout") s.killed++;
+        else if (m.status === "Survived") s.survived++;
+        else if (m.status === "NoCoverage") s.noCoverage++;
+        if (m.status === "Survived" || m.status === "NoCoverage")
+          s.open.push(m);
+      }
+      s.open.sort(
+        (a, b) =>
+          a.location.start.line - b.location.start.line ||
+          a.location.start.column - b.location.start.column,
+      );
+      out.push(s);
+    }
+  return out.sort((a, b) =>
+    a.area === b.area ? (a.file < b.file ? -1 : 1) : a.area < b.area ? -1 : 1,
+  );
+}
+
+function byArea(scores: FileScore[]): Map<string, FileScore[]> {
+  const out = new Map<string, FileScore[]>();
+  for (const s of scores) out.set(s.area, [...(out.get(s.area) ?? []), s]);
+  return out;
+}
+
+function sum(
+  scores: FileScore[],
+): Pick<FileScore, "mutants" | "killed" | "survived" | "noCoverage"> {
+  return scores.reduce(
+    (t, s) => ({
+      mutants: t.mutants + s.mutants,
+      killed: t.killed + s.killed,
+      survived: t.survived + s.survived,
+      noCoverage: t.noCoverage + s.noCoverage,
+    }),
+    { mutants: 0, killed: 0, survived: 0, noCoverage: 0 },
+  );
+}
+
+const row = (name: string, t: ReturnType<typeof sum>) =>
+  `| ${name} | ${t.mutants} | ${t.killed} | ${t.survived} | ${t.noCoverage} | ${score(t).toFixed(1)}% |`;
+
+/** The report: the whole engine, then each area and its files. */
+export function baselineReport(
+  scores: FileScore[],
+  chunks: number,
+  /** Chunks the run covered that sent no report: a job that failed or ran out of time. */
+  missing: readonly number[] = [],
+): string {
+  const head =
+    "| | Mutants | Killed | Survived | No coverage | Score |\n|---|---|---|---|---|---|";
+  const lines = [
+    "## Whole-engine mutation baseline",
+    "",
+    `${chunks} chunk report(s), ${scores.length} file(s) with mutants. A score is killed ÷ (killed + survived + no coverage); a timeout counts as killed.`,
+    "",
+    ...(missing.length > 0
+      ? [
+          `**No report from chunk(s) ${missing.join(", ")}: their files are left out. Each job's log says why.**`,
+          "",
+        ]
+      : []),
+    head,
+    row("**Whole engine**", sum(scores)),
+  ];
+  const areaRows = [...byArea(scores)].map(([area, files]) => ({
+    area,
+    files,
+    t: sum(files),
+  }));
+  for (const { area, t } of [...areaRows].sort(
+    (a, b) => score(a.t) - score(b.t),
+  ))
+    lines.push(row(area, t));
+  for (const { area, files } of areaRows) {
+    lines.push("", `### ${area}`, "", head);
+    for (const f of files) lines.push(row(`\`${f.file}\``, f));
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+/** Every survived and no-coverage mutant, by area and file. */
+export function survivorList(scores: FileScore[]): string {
+  const lines = ["# Mutation baseline: survived and no-coverage mutants", ""];
+  for (const [area, files] of byArea(scores)) {
+    const open = files.filter((f) => f.open.length > 0);
+    if (open.length === 0) continue;
+    lines.push(`## ${area}`, "");
+    for (const f of open) {
+      lines.push(`### \`${f.file}\``, "");
+      for (const m of f.open) {
+        const replacement = (m.replacement ?? "")
+          .replace(/\s+/g, " ")
+          .slice(0, 80);
+        lines.push(
+          `- line ${m.location.start.line}: ${m.mutatorName} ${m.status === "NoCoverage" ? "(no test runs it)" : "survived"}${replacement ? `: \`${replacement.replace(/`/g, "'")}\`` : ""}`,
+        );
+      }
+      lines.push("");
+    }
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+function arg(name: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
+  const dir = process.argv[2];
+  if (!dir || dir.startsWith("--")) {
+    console.error(
+      "usage: npx tsx scripts/mutation-baseline.ts <folder of baseline-*.json> [--report FILE] [--survivors FILE] [--expect JSON]",
+    );
+    process.exit(1);
+  }
+  const files = readdirSync(dir, { recursive: true })
+    .map(String)
+    .filter((f) => /(^|\/)baseline-\d+\.json$/.test(f));
+  const reports = files.map(
+    (f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Report,
+  );
+  const scores = fileScores(reports);
+  const sent = new Set(
+    files.map((f) => Number(/baseline-(\d+)\.json$/.exec(f)![1])),
+  );
+  // The workflow passes "" when its plan job failed.
+  const expected = JSON.parse(arg("expect") || "[]") as number[];
+  const report = baselineReport(
+    scores,
+    files.length,
+    expected.filter((chunk) => !sent.has(chunk)),
+  );
+  const reportOut = arg("report");
+  if (reportOut) writeFileSync(reportOut, report);
+  else process.stdout.write(report);
+  const survivorsOut = arg("survivors");
+  if (survivorsOut) writeFileSync(survivorsOut, survivorList(scores));
+}

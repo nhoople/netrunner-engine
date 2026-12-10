@@ -1,0 +1,865 @@
+{
+  "format": "startup",
+  "seed": 36,
+  "code": "NEGATIVE_CREDITS",
+  "area": "area 15",
+  "recorded": "2026-12-10",
+  "fullGameStep": 251,
+  "detail": "runner has -1 credits",
+  "actions": [
+    {
+      "type": "keep_starting_hand"
+    },
+    {
+      "type": "mulligan"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:vicsek:42",
+      "destination": {
+        "kind": "new_remote"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:flyswatter:11",
+      "destination": {
+        "kind": "new_remote"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:witch-hunt:44",
+      "destination": {
+        "kind": "remote_root",
+        "serverId": "remote-1"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "runner:tranquilizer:36",
+      "destination": {
+        "kind": "host_ice",
+        "iceId": "corp:vicsek:42"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "runner:sang-kancil:27",
+      "destination": {
+        "kind": "installed"
+      },
+      "trashFirst": true
+    },
+    {
+      "type": "choose_option",
+      "optionId": "cost-card:runner:tranquilizer:36"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "play_event",
+      "cardId": "runner:charm-offensive:5",
+      "serverId": "archives"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-1"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "rez_ice",
+      "cardId": "corp:vicsek:42"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "continue_run"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:witch-hunt:44"
+    },
+    {
+      "type": "steal_agenda",
+      "cardId": "corp:witch-hunt:44"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "choose-cards-done"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:paywall:27",
+      "destination": {
+        "kind": "protect",
+        "serverId": "rd"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:vicsek:40",
+      "destination": {
+        "kind": "protect",
+        "serverId": "rd"
+      },
+      "trashFirst": true
+    },
+    {
+      "type": "choose_option",
+      "optionId": "cost-card-done"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:magistrate-revontulet:20",
+      "destination": {
+        "kind": "remote_root",
+        "serverId": "remote-2"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "rez_asset",
+      "cardId": "corp:magistrate-revontulet:20"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_gain_credit"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "runner:mayfly:18",
+      "destination": {
+        "kind": "installed"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-2"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:magistrate-revontulet:20"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "archives"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:vicsek:42"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "play_operation",
+      "cardId": "corp:bigger-picture:5"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "remove"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "remove-1"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:public-access-plaza:29",
+      "destination": {
+        "kind": "remote_root",
+        "serverId": "remote-2"
+      },
+      "trashFirst": true
+    },
+    {
+      "type": "choose_option",
+      "optionId": "cost-card:corp:magistrate-revontulet:20"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_gain_credit"
+    },
+    {
+      "type": "rez_asset",
+      "cardId": "corp:public-access-plaza:29"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "runner:borrowed-goods:3",
+      "destination": {
+        "kind": "installed"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "rd"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "jack_out"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "rd"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:bigger-picture:4"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_gain_credit"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_gain_credit"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_draw"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "play_operation",
+      "cardId": "corp:bigger-picture:4"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "tag"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-2"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "rez_ice",
+      "cardId": "corp:flyswatter:11"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "use_paid_ability",
+      "cardId": "runner:mayfly:18",
+      "abilityId": "mayfly-pump"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_draw"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_draw"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "archives"
+    },
+    {
+      "type": "jack_out"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:hype-machine:12",
+      "destination": {
+        "kind": "remote_root",
+        "serverId": "remote-2"
+      },
+      "trashFirst": true
+    },
+    {
+      "type": "choose_option",
+      "optionId": "cost-card-done"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_draw"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_gain_credit"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_draw"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "hq"
+    },
+    {
+      "type": "jack_out"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "archives"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:bigger-picture:4"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:vicsek:42"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:bigger-picture:5"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:magistrate-revontulet:20"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "runner:marjanah:16",
+      "destination": {
+        "kind": "installed"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_purge_virus"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "hq"
+    },
+    {
+      "type": "continue_run"
+    },
+    {
+      "type": "access_card",
+      "cardId": "hq:random-card"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-2"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_draw"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_draw"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:doomscroll:6",
+      "destination": {
+        "kind": "protect",
+        "serverId": "rd"
+      },
+      "trashFirst": true
+    },
+    {
+      "type": "choose_option",
+      "optionId": "cost-card:corp:paywall:27"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "cost-card:corp:vicsek:40"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_gain_credit"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:public-access-plaza:30",
+      "destination": {
+        "kind": "new_remote"
+      }
+    },
+    {
+      "type": "rez_asset",
+      "cardId": "corp:public-access-plaza:30"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "rd"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "rez_ice",
+      "cardId": "corp:doomscroll:6"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "use_paid_ability",
+      "cardId": "runner:marjanah:16",
+      "abilityId": "marjanah-pump"
+    }
+  ]
+}

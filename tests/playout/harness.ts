@@ -43,6 +43,7 @@ import { passIdle } from "../../src/demo/passIdle.js";
 import { instantiateCardWithEmptyFields } from "../../src/cards/instantiateCard.js";
 import type { CardDef } from "../../src/cards/cardDef.js";
 import type { GameState } from "../../src/state/types/game.js";
+import type { GameCoverage } from "./card-coverage.js";
 import type { DeclaredCardDef } from "../cards/declared-card-def.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -908,6 +909,11 @@ export interface PlayoutResult {
    */
   winReason: GameState["winReason"];
   failures: Failure[];
+  /**
+   * What the game dealt, installed, rezzed and fired, when it was played
+   * with `--coverage` (tests/playout/card-coverage.ts).
+   */
+  coverage?: GameCoverage;
 }
 
 function message(error: unknown): string {
@@ -948,10 +954,37 @@ export function playout(
   }
 }
 
+/** The moves legal at a position, as `queryLegality` lists them. */
+export type LegalMoves = ReturnType<typeof queryLegality>["legal"];
+
+/**
+ * Picks the next action from the moves legal at step `step`, or returns
+ * null to stop the game there. The shrinker (tests/playout/shrink.ts)
+ * replays a saved list of actions with one.
+ */
+export type Choose = (
+  legal: LegalMoves,
+  step: number,
+) => LegalMoves[number]["action"] | null;
+
+/** The seed's own random picks: the game `playout` plays by default. */
+export function seedPicks(seed: number): Choose {
+  const random = rng(seed * 2654435761);
+  return (legal) => pick(legal, random).action;
+}
+
 /** How `playout` deals, and a look at the state it ends on. */
 export interface PlayoutOptions extends DealOptions {
   /** Called with the last state the playout reached. */
   end?: (state: GameState) => void;
+  /** Picks each action in place of the seed's random picks. */
+  choose?: Choose;
+  /**
+   * Plays on from this position of the seed's game in place of its deal
+   * (the shrinker, which replays from where two action lists part). Steps
+   * then count from it.
+   */
+  start?: GameState;
 }
 
 function play(
@@ -984,9 +1017,9 @@ function play(
     }
     return true;
   };
-  let state = dealMatch(format, seed, options);
+  let state = options.start ?? dealMatch(format, seed, options);
   const checked = noteInvariants(state, -1);
-  const random = rng(seed * 2654435761);
+  const choose = options.choose ?? seedPicks(seed);
   let step = 0;
   for (; checked && step < steps && !state.winner && !state.done; step++) {
     let legal: ReturnType<typeof queryLegality>["legal"];
@@ -1009,7 +1042,8 @@ function play(
       });
       break;
     }
-    const action = pick(legal, random).action;
+    const action = choose(legal, step);
+    if (action === null) break;
     let result: ReturnType<typeof applyAction>;
     try {
       result = applyAction(state, action);

@@ -27,6 +27,7 @@
     "playouts": "tsx scripts/playouts.ts",
     "playouts:nightly": "tsx scripts/playouts.ts --seeds 200",
     "playouts:full": "tsx scripts/full-games.ts",
+    "shrink-game": "tsx scripts/shrink-game.ts",
     "playout-decklists": "tsx scripts/playout-decklists.ts",
     "cli": "tsx src/cli.ts",
     "cli:help": "tsx src/cli.ts --help",
@@ -54,7 +55,8 @@
     "mutate:timing": "stryker run stryker/timing.config.mjs",
     "mutate:continuous": "stryker run stryker/continuous.config.mjs",
     "mutate:run": "stryker run stryker/run.config.mjs",
-    "mutate:setup-and-end": "stryker run stryker/setup-and-end.config.mjs"
+    "mutate:setup-and-end": "stryker run stryker/setup-and-end.config.mjs",
+    "mutate:pr": "stryker run stryker/pr.config.mjs"
   },
   "engines": {
     "node": ">=26"

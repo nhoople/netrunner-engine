@@ -61,6 +61,9 @@ export function describePlayouts(formats: readonly Format[]): void {
         }, 60_000);
       }
       it("fires the abilities tests/generated/ability-fire-coverage.json lists for it", () => {
+        // Stryker runs the engine without the ability fire hooks
+        // (stryker/vitest.config.mjs), so nothing is recorded to compare.
+        if (process.env.STRYKER_AREA) return;
         const outDir = process.env.ABILITY_FIRE_OUT;
         if (outDir) {
           writePlayoutRecord(outDir, format, list, fired);

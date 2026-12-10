@@ -1,0 +1,131 @@
+name: Mutation baseline
+
+# The whole-engine mutation baseline (TL-test-speed): Stryker over every file
+# in src/, split into 60 chunks of about the same size (stryker/baseline.mjs),
+# one job each, at most 12 at once, overnight on Saturdays. Each chunk runs
+# every test that runs the engine (stryker/baseline.config.mjs). The `report`
+# job merges the chunks by owning area (scripts/mutation-baseline.ts) into
+# the run's summary and two artifacts: the report, and every mutant that
+# survived or that no test runs, by area and file, which the coordinator
+# files under each area. It reports and fails on nothing it finds.
+#
+# If a whole run takes over a day, set the repository variable
+# MUTATION_BASELINE_ROTATE to true: each Saturday then runs one quarter of
+# the chunks (chunk % 4), turning by week (Nathaniel, 2026-12-10). By hand,
+# `quarter` picks one.
+
+on:
+  schedule:
+    - cron: "0 1 * * 6" # Saturdays 01:00 UTC
+  workflow_dispatch:
+    inputs:
+      quarter:
+        description: all, or 0 to 3 for one quarter of the chunks
+        default: all
+
+permissions: {}
+
+# One run at a time, so the 12-job limit holds across runs too.
+concurrency:
+  group: mutation-baseline
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      chunks: ${{ steps.chunks.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+      - name: Chunks this run covers
+        id: chunks
+        env:
+          INPUT: ${{ inputs.quarter }}
+          ROTATE: ${{ vars.MUTATION_BASELINE_ROTATE }}
+        run: |
+          quarter="${INPUT:-all}"
+          if [ -z "$INPUT" ] && [ "$ROTATE" = true ]; then
+            quarter=$(( $(date -u +%V) % 4 ))
+          fi
+          echo "Quarter: $quarter"
+          echo "chunks=$(QUARTER="$quarter" node --input-type=module -e 'const m = await import("./stryker/baseline.mjs"); console.log(JSON.stringify(m.baselineRunChunks(process.env.QUARTER)))')" >> "$GITHUB_OUTPUT"
+
+  mutate:
+    name: chunk ${{ matrix.chunk }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    # GitHub's limit for one job.
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Prepare pinned data
+        run: npm run prepare-data
+      - name: Mutate chunk ${{ matrix.chunk }}
+        env:
+          MUTATION_CHUNK: ${{ matrix.chunk }}
+        run: npx stryker run stryker/baseline.config.mjs
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: mutation-baseline-${{ matrix.chunk }}
+          path: reports/mutation/baseline-${{ matrix.chunk }}.json
+          if-no-files-found: warn
+          retention-days: 90
+
+  report:
+    needs: [plan, mutate]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: mutation-baseline-*
+          path: chunks
+          merge-multiple: true
+      - name: Merge the chunks by owning area
+        env:
+          MUTATE: ${{ needs.mutate.result }}
+          CHUNKS: ${{ needs.plan.outputs.chunks }}
+        run: |
+          if [ "$MUTATE" != success ]; then
+            echo "**A chunk's job did not finish ($MUTATE): the report leaves its files out. Its log says why.**" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          mkdir -p chunks
+          npx tsx scripts/mutation-baseline.ts chunks --report report.md --survivors survivors.md --expect "$CHUNKS"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mutation-baseline-report
+          path: |
+            report.md
+            survivors.md
+          retention-days: 90
