@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 1065,
-    "neverRun": 129,
+    "neverFiredNoTest": 1061,
+    "neverRun": 128,
     "byArea": {
       "area 1": {
         "neverFired": 283,
-        "noTest": 127,
+        "noTest": 125,
         "neverRun": 10
       },
       "area 2": {
@@ -58,8 +58,8 @@
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 251,
-        "neverRun": 19
+        "noTest": 249,
+        "neverRun": 18
       },
       "area 12": {
         "neverFired": 189,
@@ -382,7 +382,7 @@
     "always-have-a-backup-plan#1": 3,
     "amani-senai#1": 2,
     "amanuensis#3": 2,
-    "amped-up#0": 3,
+    "amped-up#0": 4,
     "an-offer-you-cant-refuse#0": 1,
     "analog-dreamers#0": 2,
     "anansi#1": 1,
@@ -405,7 +405,7 @@
     "anvil#1": 1,
     "anvil#2": 1,
     "apex-invasive-predator#2": 12,
-    "apocalypse#1": 15,
+    "apocalypse#1": 16,
     "archangel#2": 15,
     "archangel#3": 8,
     "architect#1": 5,
@@ -509,7 +509,7 @@
     "bran-1-0#1": 1,
     "bran-1-0#2": 1,
     "bravado#1": 1,
-    "breached-dome#1": 2,
+    "breached-dome#1": 4,
     "bring-them-home#2": 2,
     "broadcast-square#1": 2,
     "brute-force-hack#2": 1,
@@ -528,7 +528,7 @@
     "bulwark#4": 2,
     "burke-bugs#0": 4,
     "by-any-means#1": 4,
-    "cacophony#1": 1,
+    "cacophony#1": 4,
     "cacophony#2": 1,
     "caduceus#0": 1,
     "caduceus#1": 1,
@@ -610,7 +610,7 @@
     "cyber-threat#1": 4,
     "cyberdex-trial#0": 5,
     "cyberdex-virus-suite#1": 6,
-    "cyberdex-virus-suite#2": 5,
+    "cyberdex-virus-suite#2": 6,
     "daeg-first-net-cat#1": 1,
     "daily-casts#2": 2,
     "daily-quest#1": 2,
@@ -654,7 +654,7 @@
     "divert-power#0": 7,
     "divested-trust#0": 1,
     "divide-and-conquer#1": 4,
-    "diviner#0": 8,
+    "diviner#0": 15,
     "dj-fenris#2": 5,
     "djinn#3": 2,
     "dna-tracker#0": 1,
@@ -683,7 +683,7 @@
     "easy-mark#0": 4,
     "eavesdrop#0": 1,
     "eden-shard#2": 1,
-    "edge-of-world#1": 1,
+    "edge-of-world#1": 6,
     "editorial-division-ad-nihilum#0": 5,
     "efficiency-committee#0": 1,
     "efficiency-committee#1": 2,
@@ -740,7 +740,7 @@
     "fairchild-2-0#1": 2,
     "fairchild-2-0#2": 2,
     "fairchild-2-0#3": 1,
-    "fall-guy#0": 4,
+    "fall-guy#0": 5,
     "fall-guy#1": 2,
     "false-echo#0": 5,
     "false-flag#1": 1,
@@ -751,7 +751,7 @@
     "fawkes#1": 1,
     "fear-the-masses#2": 1,
     "federal-fundraising#0": 2,
-    "feedback-filter#0": 5,
+    "feedback-filter#0": 12,
     "fencer-fueno#1": 2,
     "fencer-fueno#2": 2,
     "fencer-fueno#4": 3,
@@ -845,7 +845,7 @@
     "hortum#3": 2,
     "hoshiko-shiro-untold-protagonist#2": 2,
     "hostage#1": 2,
-    "hostile-infrastructure#1": 20,
+    "hostile-infrastructure#1": 26,
     "hostile-takeover#0": 39,
     "houdini#2": 2,
     "howler#0": 3,
@@ -871,7 +871,7 @@
     "imp#0": 10,
     "inazuma#0": 1,
     "inazuma#1": 1,
-    "independent-thinking#0": 3,
+    "independent-thinking#0": 4,
     "indexing#1": 1,
     "infiltration#0": 14,
     "info-bounty#1": 4,
@@ -967,6 +967,8 @@
     "living-mural#3": 1,
     "living-mural#4": 1,
     "liza-talking-thunder-prominent-legislator#1": 2,
+    "llds-energy-regulator#0": 2,
+    "llds-energy-regulator#1": 2,
     "localized-product-line#0": 2,
     "lockdown#0": 3,
     "logic-bomb#0": 3,
@@ -1003,7 +1005,7 @@
     "mandatory-seed-replacement#0": 4,
     "marathon#1": 2,
     "marcus-batty#1": 1,
-    "marilyn-campaign#0": 6,
+    "marilyn-campaign#0": 8,
     "marjanah#1": 5,
     "mark-yale#3": 1,
     "marker#0": 4,
@@ -1069,7 +1071,7 @@
     "muertos-gang-member#1": 3,
     "mumbad-city-hall#0": 2,
     "mumbad-construction-co#1": 1,
-    "muresh-bodysuit#0": 2,
+    "muresh-bodysuit#0": 4,
     "muse#0": 1,
     "museum-of-history#2": 1,
     "mushin-no-shin#1": 4,
@@ -1086,15 +1088,16 @@
     "nasir-meidan-cyber-explorer#0": 6,
     "nasx#1": 2,
     "nathaniel-gnat-hall-one-of-a-kind#1": 1,
+    "nbn-controlling-the-message#0": 1,
     "nbn-reality-plus#0": 10,
     "negotiator#0": 1,
     "neotokyo-grid#0": 2,
     "net-ready-eyes#1": 2,
     "net-ready-eyes#2": 1,
-    "net-shield#0": 7,
+    "net-shield#0": 12,
     "networking#0": 4,
-    "neural-emp#1": 3,
-    "neural-katana#0": 6,
+    "neural-emp#1": 10,
+    "neural-katana#0": 7,
     "neurospike#0": 4,
     "neurostasis#1": 1,
     "new-angeles-sol-your-news#0": 1,
@@ -1117,7 +1120,8 @@
     "nisei-division-the-next-generation#0": 2,
     "nisei-mk-ii#0": 1,
     "nisei-mk-ii#1": 3,
-    "no-one-home#0": 1,
+    "no-one-home#0": 2,
+    "no-one-home#1": 2,
     "null-whistleblower#1": 3,
     "nuvem-sa-law-of-the-land#0": 1,
     "nyusha-sable-sintashta-symphonic-prodigy#1": 5,
@@ -1224,7 +1228,7 @@
     "public-trail#0": 15,
     "puffer#2": 3,
     "pulse#0": 1,
-    "punitive-counterstrike#0": 3,
+    "punitive-counterstrike#0": 5,
     "push-your-luck#0": 1,
     "qianju-pt#0": 1,
     "quarantine-system#0": 2,
@@ -1245,7 +1249,7 @@
     "rebirth#2": 1,
     "reclaim#0": 1,
     "reclamation-order#1": 1,
-    "recon-drone#0": 2,
+    "recon-drone#0": 3,
     "reconstruction-contract#1": 5,
     "record-reconstructor#0": 6,
     "recruiting-trip#1": 3,
@@ -1267,7 +1271,7 @@
     "respirocytes#1": 2,
     "restore#0": 7,
     "restoring-face#0": 1,
-    "retribution#0": 1,
+    "retribution#0": 6,
     "retrieval-run#1": 4,
     "reuse#0": 1,
     "reverse-infection#0": 2,
@@ -1361,7 +1365,7 @@
     "slipstream#0": 4,
     "smartware-distributor#0": 2,
     "smartware-distributor#1": 2,
-    "snare#1": 7,
+    "snare#1": 11,
     "snatch-and-grab#0": 1,
     "sneakdoor-beta#0": 16,
     "snoop#1": 1,
@@ -4141,7 +4145,7 @@
         "class": "play",
         "name": "Gain [click][click][click] and suffer 1 core damage. This damage cannot be prevented.",
         "area": "area 11",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -4347,7 +4351,7 @@
         "class": "play",
         "name": "Trash all installed Corp cards. Turn all installed Runner cards facedown.",
         "area": "area 1",
-        "tests": 15,
+        "tests": 16,
         "sweeps": 2
       }
     ],
@@ -5787,7 +5791,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset, do 1 meat damage and trash the top card of the stack.",
         "area": "area 9",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 1
       }
     ],
@@ -6118,7 +6122,7 @@
         "ability": "cacophony#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 0
       }
     ],
@@ -7579,7 +7583,7 @@
         "class": "paid",
         "name": "cvs-purge",
         "area": "area 12",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 6
       }
     ],
@@ -8642,7 +8646,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset while it is installed, you may pay 3[credit]. If you do, do 1 core damage for each piece of ice protecting this server.",
         "area": "area 15",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -9738,7 +9742,7 @@
         "class": "paid",
         "name": "fall-guy-prevent",
         "area": "area 1",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       },
       {
@@ -9868,7 +9872,7 @@
         "class": "paid",
         "name": "ff-net",
         "area": "area 9",
-        "tests": 5,
+        "tests": 12,
         "sweeps": 3
       },
       {
@@ -11685,7 +11689,7 @@
         "class": "conditional",
         "name": "Whenever the Runner trashes a Corp card (including Hostile Infrastructure), do 1 net damage.",
         "area": "area 9",
-        "tests": 20,
+        "tests": 26,
         "sweeps": 0
       }
     ],
@@ -12192,7 +12196,7 @@
         "class": "play",
         "name": "Trash up to 5 of your installed cards. Draw 1 card for each card trashed (or 2 cards for each card trashed if you trashed at least 1 directive).",
         "area": "area 1",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -13673,7 +13677,7 @@
         "class": "paid",
         "name": "llds-prevent-credits",
         "area": "area 1",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -13681,7 +13685,7 @@
         "class": "paid",
         "name": "llds-prevent-trash",
         "area": "area 1",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -14318,7 +14322,7 @@
         "ability": "marilyn-campaign#0",
         "class": "conditional",
         "area": "area 1",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 2
       },
       {
@@ -15234,7 +15238,7 @@
         "class": "paid",
         "name": "muresh-bodysuit-prevent",
         "area": "area 9",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -15525,7 +15529,7 @@
         "class": "conditional",
         "name": "The first time the Runner trashes an installed Corp card each turn, you may trace[4]. If successful, give the Runner 1 tag (cannot be avoided).",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 0
       }
     ],
@@ -15658,7 +15662,7 @@
         "class": "paid",
         "name": "net-shield-prevent",
         "area": "area 9",
-        "tests": 7,
+        "tests": 12,
         "sweeps": 3
       }
     ],
@@ -15678,7 +15682,7 @@
         "class": "play",
         "name": "Do 1 net damage.",
         "area": "area 9",
-        "tests": 3,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -15688,7 +15692,7 @@
         "class": "subroutine",
         "name": "neural-katana-net",
         "area": "area 9",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 4
       }
     ],
@@ -16040,7 +16044,7 @@
         "class": "paid",
         "name": "no-one-home-tags",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -16048,7 +16052,7 @@
         "class": "paid",
         "name": "no-one-home-net",
         "area": "area 11",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -17665,7 +17669,7 @@
         "class": "play",
         "name": "Trace[5].",
         "area": "area 11",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -17974,7 +17978,7 @@
         "class": "paid",
         "name": "recon-drone-prevent",
         "area": "area 9",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -18267,7 +18271,7 @@
         "class": "play",
         "name": "Trash 1 installed program or piece of hardware.",
         "area": "area 1",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -19752,7 +19756,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset anywhere except in Archives, you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.",
         "area": "area 15",
-        "tests": 7,
+        "tests": 11,
         "sweeps": 1
       }
     ],
