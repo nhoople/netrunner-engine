@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { flakyProblems, readFlakyTests } from "./flaky-tests.js";
+import { OPEN_AREAS } from "./areas.js";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -24,7 +25,7 @@ describe("flaky tests", () => {
     file,
     test: "times out",
     why: "times out at 5 s",
-    owner: "TL-test-speed",
+    owner: OPEN_AREAS[0].tag,
     deadline: "2026-12-21",
   };
   const check = (e: object, on = "2026-12-08") =>

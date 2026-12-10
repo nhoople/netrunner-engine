@@ -1,47 +1,4 @@
 {
   "about": "Tests that sometimes fail and pass on a rerun, each with the slice that owns the fix and a deadline (TL-run-checks). Checked by tests/known-failures/flaky-tests.test.ts: every entry names a test that exists and runs, an owner that is still to run (tests/known-failures/areas.ts), a reason, and a deadline that has not passed. Remove an entry once its test is fixed.",
-  "tests": [
-    {
-      "file": "tests/effects/kind-liveness.test.ts",
-      "test": "(b) no choice has only no-op options",
-      "why": "times out at vitest's 5 s default on a loaded machine and passes on a rerun: it scans all of src/ (3.9 s on an idle machine, 2026-12-08)",
-      "owner": "TL-test-speed",
-      "deadline": "2026-12-21"
-    },
-    {
-      "file": "tests/effects/kind-liveness.test.ts",
-      "test": "(c) no card flag's consumer builds a no-op kind",
-      "why": "times out at vitest's 5 s default on a loaded machine and passes on a rerun: it scans all of src/ (2.8 s on an idle machine, 2026-12-08)",
-      "owner": "TL-test-speed",
-      "deadline": "2026-12-21"
-    },
-    {
-      "file": "tests/effects/effect-ir-names.test.ts",
-      "test": "every kind src/ builds as an action is registered (so the name rules see it)",
-      "why": "times out at vitest's 5 s default on a loaded machine and passes on a rerun: it scans all of src/ (3.6 s on an idle machine, 2026-12-08)",
-      "owner": "TL-test-speed",
-      "deadline": "2026-12-21"
-    },
-    {
-      "file": "tests/state/procedure-write-guard.test.ts",
-      "test": "sees assignments through casts, compound assignment, mutators and reassignment",
-      "why": "times out at vitest's 5 s default on a loaded machine and passes on a rerun: the first test of the file builds the scanner's program (3.1 s on an idle machine, 2026-12-08)",
-      "owner": "TL-test-speed",
-      "deadline": "2026-12-21"
-    },
-    {
-      "file": "tests/state/log-guard.test.ts",
-      "test": "the scanner sees each way of writing or reading the log",
-      "why": "times out at vitest's 5 s default on a loaded machine and passes on a rerun (1.7 s on an idle machine, 2026-12-08)",
-      "owner": "TL-test-speed",
-      "deadline": "2026-12-21"
-    },
-    {
-      "file": "tests/cr-citations/cr-section-owners.test.ts",
-      "test": "the generated section table is current, owners and citation counts alike",
-      "why": "times out at vitest's 5 s default on a loaded machine and passes on a rerun: it counts citations across every test file (1.8 s on an idle machine, 2026-12-08)",
-      "owner": "TL-test-speed",
-      "deadline": "2026-12-21"
-    }
-  ]
+  "tests": []
 }

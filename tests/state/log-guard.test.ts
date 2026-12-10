@@ -45,18 +45,24 @@ describe("the text log (TL-log-off)", () => {
     ).toEqual([]);
   });
 
-  it("the scanner sees each way of writing or reading the log", () => {
-    const sample = "tests/fixtures/log-access-sample.ts";
-    const marked = readFileSync(join(ROOT, sample), "utf8")
-      .split("\n")
-      .flatMap((text, i) => {
-        const kind = /\/\/ (write|read)$/.exec(text)?.[1];
-        return kind ? [`${i + 1} ${kind}`] : [];
-      });
-    expect(marked.length).toBeGreaterThan(0);
-    expect(
-      scanLogAccess({ path: sample }).map((a) => `${a.line} ${a.kind}`),
-      `${sample} marks each line with what it does`,
-    ).toEqual(marked);
-  });
+  // It reads all of src/ (1.4 to 2.6 s on an idle machine, 2026-12-10), so a
+  // loaded machine can pass vitest's 5 s default (TL-test-speed).
+  it(
+    "the scanner sees each way of writing or reading the log",
+    { timeout: 30_000 },
+    () => {
+      const sample = "tests/fixtures/log-access-sample.ts";
+      const marked = readFileSync(join(ROOT, sample), "utf8")
+        .split("\n")
+        .flatMap((text, i) => {
+          const kind = /\/\/ (write|read)$/.exec(text)?.[1];
+          return kind ? [`${i + 1} ${kind}`] : [];
+        });
+      expect(marked.length).toBeGreaterThan(0);
+      expect(
+        scanLogAccess({ path: sample }).map((a) => `${a.line} ${a.kind}`),
+        `${sample} marks each line with what it does`,
+      ).toEqual(marked);
+    },
+  );
 });

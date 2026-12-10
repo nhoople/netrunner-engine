@@ -481,7 +481,9 @@ describe("kind liveness (CR audit 1.2)", () => {
     shrinkOnly(deadKinds(), readBaseline().deadKinds, "dead kind(s)");
   });
 
-  it("(b) no choice has only no-op options", () => {
+  // It reads all of src/ (1.4 to 2.6 s on an idle machine, 2026-12-10), so a
+  // loaded machine can pass vitest's 5 s default (TL-test-speed).
+  it("(b) no choice has only no-op options", { timeout: 30_000 }, () => {
     const builders = noOpChoiceBuilders();
     // The root-entry offer is resolved by option id, so its options are
     // no-ops in the IR. Keep the sweep honest. (Tāo Salonga's swap_two_ice
@@ -508,16 +510,22 @@ describe("kind liveness (CR audit 1.2)", () => {
     );
   });
 
-  it("(c) no card flag's consumer builds a no-op kind", () => {
-    const found = noOpFlags(noOpChoiceBuilders());
-    // A flag read inside a no-op choice function. Tāo Salonga's flag no
-    // longer builds a no-op kind (area 3).
-    expect(found).toContain(
-      "flag:trashAfterBreakingThisRun -> src/timing/graph/stepHelpers.ts#offerDelayedRunEndOrder",
-    );
-    expect(found).not.toContain(
-      "flag:maySwapIceOnAgendaScoredOrStolen -> kind swap_two_ice",
-    );
-    shrinkOnly(found, readBaseline().noOpFlags, "no-op flag consumer(s)");
-  });
+  // It reads all of src/ (1.4 to 2.6 s on an idle machine, 2026-12-10), so a
+  // loaded machine can pass vitest's 5 s default (TL-test-speed).
+  it(
+    "(c) no card flag's consumer builds a no-op kind",
+    { timeout: 30_000 },
+    () => {
+      const found = noOpFlags(noOpChoiceBuilders());
+      // A flag read inside a no-op choice function. Tāo Salonga's flag no
+      // longer builds a no-op kind (area 3).
+      expect(found).toContain(
+        "flag:trashAfterBreakingThisRun -> src/timing/graph/stepHelpers.ts#offerDelayedRunEndOrder",
+      );
+      expect(found).not.toContain(
+        "flag:maySwapIceOnAgendaScoredOrStolen -> kind swap_two_ice",
+      );
+      shrinkOnly(found, readBaseline().noOpFlags, "no-op flag consumer(s)");
+    },
+  );
 });

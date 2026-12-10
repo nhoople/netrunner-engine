@@ -34,9 +34,7 @@ export type AreaTag = (typeof OPEN_AREAS)[number]["tag"];
  * (tests/baselines/flaky-tests.json). When one is done, its session clears
  * its entries and deletes its row here, as for OPEN_AREAS.
  */
-const OPEN_TOOLING_SLICES = [
-  { tag: "TL-test-speed", name: "Mutation in CI and faster checks" },
-] as const;
+const OPEN_TOOLING_SLICES: readonly { tag: string; name: string }[] = [];
 
 const TOOLING = new Set<string>(OPEN_TOOLING_SLICES.map((s) => s.tag));
 

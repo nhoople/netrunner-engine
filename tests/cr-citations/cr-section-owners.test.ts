@@ -246,18 +246,24 @@ describe("CR section owners (CR audit 1.13)", () => {
     ).toEqual([]);
   });
 
-  it("the generated section table is current, owners and citation counts alike", () => {
-    const want = render(computeRows(sections, table), table.crTag);
-    if (process.env.UPDATE_CR_SECTION_OWNERS) {
-      mkdirSync(dirname(GENERATED_PATH), { recursive: true });
-      writeFileSync(GENERATED_PATH, want);
-    }
-    // The whole table, counts included: a check on the owners alone passed
-    // while the counts were stale (findings, Tooling, layout E-tests).
-    expect(
-      readFileSync(GENERATED_PATH, "utf8"),
-      "tests/generated/cr-section-owners.md is stale; regenerate with " +
-        "UPDATE_CR_SECTION_OWNERS=1 npx vitest run tests/cr-citations/cr-section-owners.test.ts",
-    ).toBe(want);
-  });
+  // It reads all of src/ (1.4 to 2.6 s on an idle machine, 2026-12-10), so a
+  // loaded machine can pass vitest's 5 s default (TL-test-speed).
+  it(
+    "the generated section table is current, owners and citation counts alike",
+    { timeout: 30_000 },
+    () => {
+      const want = render(computeRows(sections, table), table.crTag);
+      if (process.env.UPDATE_CR_SECTION_OWNERS) {
+        mkdirSync(dirname(GENERATED_PATH), { recursive: true });
+        writeFileSync(GENERATED_PATH, want);
+      }
+      // The whole table, counts included: a check on the owners alone passed
+      // while the counts were stale (findings, Tooling, layout E-tests).
+      expect(
+        readFileSync(GENERATED_PATH, "utf8"),
+        "tests/generated/cr-section-owners.md is stale; regenerate with " +
+          "UPDATE_CR_SECTION_OWNERS=1 npx vitest run tests/cr-citations/cr-section-owners.test.ts",
+      ).toBe(want);
+    },
+  );
 });

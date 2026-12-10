@@ -193,30 +193,41 @@ if (process.env.UPDATE_DIRECT_WRITES) {
 }
 
 describe("procedure write guard (CR audit Phase 2)", () => {
-  it("sees assignments through casts, compound assignment, mutators and reassignment", () => {
-    const at = (file: string, property: string, text: RegExp): boolean =>
-      writes.some(
-        (w) => w.file === file && w.property === property && text.test(w.text),
-      );
-    // No src/ file writes through a cast since area 2 (Mind Game's −1 was
-    // the last), so a fixture checks it.
-    const sample = scanDirectWrites(SAMPLE);
-    const inSample = (property: string, text: RegExp): boolean =>
-      sample.some((w) => w.property === property && text.test(w.text));
-    expect(inSample("position", /as \{ position/)).toBe(true);
-    expect(inSample("position", /-=/)).toBe(true);
-    expect(inSample("attackedServerId", /!\.attackedServerId/)).toBe(true);
-    expect(sample.every((w) => w.property !== "label")).toBe(true);
-    expect(
-      at("src/state/uninstallAndPosition/runPosition.ts", "position", /\+= 1/),
-    ).toBe(true);
-    expect(
-      writes.some((w) => w.kind === "mutate" && w.property === "discardPile"),
-    ).toBe(true);
-    expect(
-      writes.some((w) => w.kind === "assign" && /\.filter\(/.test(w.text)),
-    ).toBe(true);
-  });
+  // It reads all of src/ (1.4 to 2.6 s on an idle machine, 2026-12-10), so a
+  // loaded machine can pass vitest's 5 s default (TL-test-speed).
+  it(
+    "sees assignments through casts, compound assignment, mutators and reassignment",
+    { timeout: 30_000 },
+    () => {
+      const at = (file: string, property: string, text: RegExp): boolean =>
+        writes.some(
+          (w) =>
+            w.file === file && w.property === property && text.test(w.text),
+        );
+      // No src/ file writes through a cast since area 2 (Mind Game's −1 was
+      // the last), so a fixture checks it.
+      const sample = scanDirectWrites(SAMPLE);
+      const inSample = (property: string, text: RegExp): boolean =>
+        sample.some((w) => w.property === property && text.test(w.text));
+      expect(inSample("position", /as \{ position/)).toBe(true);
+      expect(inSample("position", /-=/)).toBe(true);
+      expect(inSample("attackedServerId", /!\.attackedServerId/)).toBe(true);
+      expect(sample.every((w) => w.property !== "label")).toBe(true);
+      expect(
+        at(
+          "src/state/uninstallAndPosition/runPosition.ts",
+          "position",
+          /\+= 1/,
+        ),
+      ).toBe(true);
+      expect(
+        writes.some((w) => w.kind === "mutate" && w.property === "discardPile"),
+      ).toBe(true);
+      expect(
+        writes.some((w) => w.kind === "assign" && /\.filter\(/.test(w.text)),
+      ).toBe(true);
+    },
+  );
 
   it("a card's zone or zone list written outside zones.ts fails the guard, even in a helper module (CR 4.1.1c, 4.1.2b)", () => {
     const sample = scanDirectWrites(SAMPLE);
