@@ -70,7 +70,7 @@ function runAllCentrals(s: GameState): GameState {
 }
 
 describe("Apocalypse trashes every installed Corp card together, and Hostile Infrastructure does 1 net damage for each (CR 9.12.2a, 1.14.5a, 9.1.8g)", () => {
-  it.skip("Hostile Infrastructure hosted on Worlds Plaza: Apocalypse trashes Worlds Plaza, Hostile Infrastructure and a PAD Campaign, and the Runner takes 3 net damage (CR 9.12.2a, 10.3.1g, 9.6.2) (filed: findings area 9, Apocalypse's set and hosted cards row; no damage at all)", () => {
+  it.skip("Hostile Infrastructure hosted on Worlds Plaza: Apocalypse trashes Worlds Plaza, Hostile Infrastructure and a PAD Campaign, and the Runner takes 3 net damage (CR 9.12.2a, 10.3.1g, 9.6.2) (filed, cut C: from the findings area 9, Apocalypse's set and hosted cards row; no damage at all)", () => {
     let s = newGame({
       hq: ["worlds-plaza", "hostile-infrastructure", "pad-campaign"],
       grip: ["apocalypse", ...SPARE_GRIP],

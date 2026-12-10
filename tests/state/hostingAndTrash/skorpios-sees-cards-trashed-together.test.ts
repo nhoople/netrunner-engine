@@ -122,7 +122,7 @@ describe("Skorpios Defense Systems sees all the Runner cards trashed together, i
     expect(s.runner.hand).toHaveLength(2);
   });
 
-  it.skip("Sacrificial Clone's effect trashes installed hardware, a non-virtual resource and the grip: the Corp gets one choice among all of them (CR 9.12.2a, 9.2.9a) (filed: findings area 9, Skorpios cards trashed together row; the Corp's choice waits behind the pending damage)", () => {
+  it.skip("Sacrificial Clone's effect trashes installed hardware, a non-virtual resource and the grip: the Corp gets one choice among all of them (CR 9.12.2a, 9.2.9a) (filed, area 11: from the findings area 9 Skorpios cards trashed together row; the Corp's choice waits behind the pending damage)", () => {
     const opened = accessSnare(
       [
         "sacrificial-clone",

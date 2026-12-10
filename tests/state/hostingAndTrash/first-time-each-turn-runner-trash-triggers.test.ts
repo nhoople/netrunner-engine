@@ -136,7 +136,7 @@ describe("The Corp trashing its own card does not use up a Runner's first trash 
     expect(powerCounters(s, CACOPHONY)).toBe(1);
   });
 
-  it.skip("Epiphany Analytica: no counter when the Corp trashes Cyberdex Virus Suite, then 1 when the Runner trashes a PAD Campaign later that turn (CR 1.14.5a) (filed: findings area 1, first Corp card trash each turn row; Epiphany Analytica gets no counter)", () => {
+  it.skip("Epiphany Analytica: no counter when the Corp trashes Cyberdex Virus Suite, then 1 when the Runner trashes a PAD Campaign later that turn (CR 1.14.5a) (filed, cut C: from the findings area 1, first Corp card trash each turn row; Epiphany Analytica gets no counter)", () => {
     let s = corpTrashesOwnCardInRun("epiphany-analytica-nations-undivided");
     const epiphany = s.corp.identityId;
     expect(powerCounters(s, epiphany)).toBe(0);
@@ -212,7 +212,7 @@ describe("Only a trash of an installed Corp card is the first time for NBN: Cont
     expect(s.runner.tags).toBe(1);
   });
 
-  it.skip("Aggressive Trendsetting: the Runner's trash of a card accessed in HQ does not trigger it; their later trash of an installed PAD Campaign does, and on no click spent the Corp has 4 clicks next turn (CR 9.6.5c) (filed: findings area 1, first Corp card trash each turn row; offered for a card trashed from HQ)", () => {
+  it.skip("Aggressive Trendsetting: the Runner's trash of a card accessed in HQ does not trigger it; their later trash of an installed PAD Campaign does, and on no click spent the Corp has 4 clicks next turn (CR 9.6.5c) (filed, cut C: from the findings area 1, first Corp card trash each turn row; offered for a card trashed from HQ)", () => {
     let s = newGame({
       hq: ["aggressive-trendsetting", "pad-campaign", "pad-campaign"],
     });

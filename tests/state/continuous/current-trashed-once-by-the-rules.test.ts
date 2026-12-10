@@ -188,7 +188,7 @@ describe("A Corp current trashed by the rules is not trashed by the Runner (CR 1
     expect(s.cards[CACOPHONY]!.powerCounters ?? 0).toBe(1);
   });
 
-  it.skip("control: the Runner trashes an accessed PAD Campaign: Epiphany Analytica gets 1 power counter (CR 1.14.5a) (filed: findings area 1, first Corp card trash each turn row; Epiphany Analytica gets no counter)", () => {
+  it.skip("control: the Runner trashes an accessed PAD Campaign: Epiphany Analytica gets 1 power counter (CR 1.14.5a) (filed, cut C: from the findings area 1, first Corp card trash each turn row; Epiphany Analytica gets no counter)", () => {
     const game = board();
     const padServer = game.padServer;
     let s = game.s;

@@ -101,7 +101,7 @@ function corpTurnWithTwoNeuralEmps(): GameState {
 }
 
 describe("No One Home prevents all of the first tags or net damage each turn on an unsuccessful trace (CR 9.9.4d, 9.9.5a, 10.8.4)", () => {
-  it.skip("on Neural Katana's 3 net damage, the first of the turn, trashing No One Home and winning the trace[0] prevents all of it (CR 9.2.9e) (filed: findings area 9, Muresh Bodysuit and No One Home row; the trace waits behind the pending damage)", () => {
+  it.skip("on Neural Katana's 3 net damage, the first of the turn, trashing No One Home and winning the trace[0] prevents all of it (CR 9.2.9e) (filed, area 11: from the findings area 9 Muresh Bodysuit and No One Home row; the trace waits behind the pending damage)", () => {
     let s = newGame({
       hq: ["neural-katana"],
       grip: ["no-one-home", "sure-gamble", "sure-gamble", "sure-gamble"],
