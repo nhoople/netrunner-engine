@@ -174,13 +174,13 @@ export interface ShrinkResult {
   failure: Failure;
   /** Replays tried. */
   tries: number;
-  /** False when the time limit stopped the cut before no action could go. */
+  /** False when a limit stopped the cut before no action could go. */
   minimal: boolean;
 }
 
 /**
  * Cuts `actions` to the fewest that still break with `code` (ddmin), within
- * `limitMs`. Throws if the actions as given do not break that way.
+ * `limitMs` and `maxTries` replays. Throws if the actions as given do not break that way.
  *
  * Each try drops one block of the shortest list so far, and replays from
  * the position just before the block: the actions before it are the same,
@@ -191,9 +191,13 @@ export function shrink(
   seed: number,
   actions: readonly Action[],
   code: string,
-  limitMs = 10 * 60_000,
+  {
+    limitMs = 10 * 60_000,
+    maxTries = Infinity,
+  }: { limitMs?: number; maxTries?: number } = {},
 ): ShrinkResult {
   const deadline = Date.now() + limitMs;
+  const outOfTime = () => Date.now() > deadline || tries >= maxTries;
   let tries = 0;
   interface Best {
     /** The actions up to and including the one the break happened at. */
@@ -239,11 +243,11 @@ export function shrink(
       minimal = true;
       break;
     }
-    if (Date.now() > deadline) break;
+    if (outOfTime()) break;
     const size = Math.ceil(best.list.length / blocks);
     let cut = false;
     for (let at = 0; at < best.list.length && !cut; at += size) {
-      if (Date.now() > deadline) break;
+      if (outOfTime()) break;
       const next = attempt(
         [...best.list.slice(0, at), ...best.list.slice(at + size)],
         at,
@@ -256,7 +260,7 @@ export function shrink(
       }
     }
     if (cut) continue;
-    if (Date.now() > deadline) break;
+    if (outOfTime()) break;
     if (size === 1) {
       minimal = true;
       break;

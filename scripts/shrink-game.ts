@@ -61,7 +61,7 @@ if (!broke)
     `${format} seed ${seed} does not break with ${code} in ${result.steps} steps ` +
       `(it found: ${result.failures.map((f) => `${f.code}@${f.step}`).join(", ") || "nothing"})`,
   );
-const cut = shrink(format, seed, actions, code, minutes * 60_000);
+const cut = shrink(format, seed, actions, code, { limitMs: minutes * 60_000 });
 const seconds = ((Date.now() - started) / 1000).toFixed(1);
 console.log(
   `${format} seed ${seed}: ${code} at step ${broke.step} of the full game; ` +

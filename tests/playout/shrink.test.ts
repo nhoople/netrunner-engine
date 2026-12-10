@@ -2,7 +2,7 @@
  * The shrinker (tests/playout/shrink.ts, `npm run shrink-game`) and the
  * shrunk games it saved in tests/fixtures/shrunk-games/.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { playout, readFullGameSeeds } from "./harness.js";
 import {
   readShrunkGames,
@@ -13,6 +13,10 @@ import {
 } from "./shrink.js";
 
 const games = [...readShrunkGames()];
+
+// Each test replays a game of up to a few hundred actions: about 2 s on an
+// idle machine, so a loaded one passes vitest's 5 s default.
+vi.setConfig({ testTimeout: 60_000 });
 
 describe("the shrinker's replay", () => {
   it("replays a recorded game to the same result as the seed's own playout", () => {
@@ -56,16 +60,18 @@ describe("shrink", () => {
   it("returns a game that still breaks when replayed from the deal", () => {
     expect(games.length).toBeGreaterThan(0);
     const [, game] = games[0]!;
-    // Long enough for some cuts from saved positions, short of a full cut.
-    const cut = shrink(game.format, game.seed, game.actions, game.code, 3000);
-    expect(cut.tries).toBeGreaterThan(1);
+    // Enough tries for some replays from saved positions, short of a full cut.
+    const cut = shrink(game.format, game.seed, game.actions, game.code, {
+      maxTries: 12,
+    });
+    expect(cut.tries).toBe(12);
     expect(cut.actions.length).toBeLessThanOrEqual(game.actions.length);
     const replay = replayGame(game.format, game.seed, cut.actions);
     expect(replay.illegalAt).toBeNull();
     expect(replay.result.failures.find((f) => f.code === game.code)).toEqual(
       cut.failure,
     );
-  }, 30_000);
+  });
 });
 
 describe.each(games)("shrunk game %s", (file, game) => {
