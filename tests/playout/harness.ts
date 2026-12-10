@@ -43,6 +43,7 @@ import { passIdle } from "../../src/demo/passIdle.js";
 import { instantiateCardWithEmptyFields } from "../../src/cards/instantiateCard.js";
 import type { CardDef } from "../../src/cards/cardDef.js";
 import type { GameState } from "../../src/state/types/game.js";
+import type { GameCoverage } from "./card-coverage.js";
 import type { DeclaredCardDef } from "../cards/declared-card-def.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -908,6 +909,11 @@ export interface PlayoutResult {
    */
   winReason: GameState["winReason"];
   failures: Failure[];
+  /**
+   * What the game dealt, installed, rezzed and fired, when it was played
+   * with `--coverage` (tests/playout/card-coverage.ts).
+   */
+  coverage?: GameCoverage;
 }
 
 function message(error: unknown): string {

@@ -7,6 +7,7 @@
  * job count. `jobs` 1 plays in this process, as the script always did.
  */
 import { availableParallelism } from "node:os";
+import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 import { setApplyHook } from "../src/debug/applyHook.js";
 import {
@@ -20,6 +21,12 @@ export interface PlayoutTask {
   format: Format;
   seed: number;
   steps: number;
+  /**
+   * Record the game's card coverage (tests/playout/card-coverage.ts). The
+   * pool then plays every task on a worker that hooks the engine for the
+   * ability fire recorder (scripts/ability-fire-register.ts), one job too.
+   */
+  coverage?: boolean;
 }
 
 /** One less than the machine's cores, at least 1, at most `tasks`. */
@@ -40,7 +47,8 @@ export async function playAll(
 ): Promise<PlayoutResult[]> {
   const results: PlayoutResult[] = [];
   const workers = Math.max(1, Math.min(jobs, tasks.length));
-  if (workers === 1) {
+  const coverage = tasks.some((t) => t.coverage);
+  if (workers === 1 && !coverage) {
     setApplyHook(null);
     for (const t of tasks) {
       const result = playout(t.format, t.seed, t.steps);
@@ -56,7 +64,19 @@ export async function playAll(
       const worker = new Worker(
         new URL("./playout-worker.ts", import.meta.url),
         {
-          execArgv: [...process.execArgv, "--import", "tsx"],
+          execArgv: [
+            ...process.execArgv,
+            "--import",
+            "tsx",
+            ...(coverage
+              ? [
+                  "--import",
+                  fileURLToPath(
+                    new URL("./ability-fire-register.ts", import.meta.url),
+                  ),
+                ]
+              : []),
+          ],
         },
       );
       const send = () => {

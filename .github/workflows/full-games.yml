@@ -11,6 +11,10 @@ name: Full-game playouts
 # breaks after step 200 by CR audit area, split against the full-game known
 # list (tests/fixtures/playout-seeds-full-games.json, TL-full-games-known):
 # new this week, already known, and known but no longer happening.
+# Each game also records its card coverage (`--coverage`,
+# tests/playout/card-coverage.ts): the report adds a table, by area, of the
+# cards dealt but never installed or rezzed and the abilities never fired,
+# and the `full-games-coverage` artifact lists each one.
 #
 # It reports and does not fail on what the games find, and writes no
 # fixture: the CR audit files each new break, then adds it to the known list
@@ -66,7 +70,7 @@ jobs:
       - name: Prepare pinned data
         run: npm run prepare-data
       - name: Full-game playouts (${{ matrix.format }})
-        run: npm run playouts:full -- --formats ${{ matrix.format }} --seeds "$SEEDS" --json full-games-${{ matrix.format }}.json
+        run: npm run playouts:full -- --formats ${{ matrix.format }} --seeds "$SEEDS" --coverage --json full-games-${{ matrix.format }}.json
       - uses: actions/upload-artifact@v7
         with:
           name: full-games-${{ matrix.format }}
@@ -96,13 +100,19 @@ jobs:
           merge-multiple: true
       - name: Merge every format into one report
         run: |
-          npm run playouts:full -- --merge "$(ls full-games-*.json | paste -sd, -)" --report report.md
+          npm run playouts:full -- --merge "$(ls full-games-*.json | paste -sd, -)" --report report.md --coverage-lists coverage.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: ${{ hashFiles('report.md') != '' }}
         with:
           name: full-games-report
           path: report.md
+          retention-days: 90
+      - uses: actions/upload-artifact@v7
+        if: ${{ hashFiles('coverage.md') != '' }}
+        with:
+          name: full-games-coverage
+          path: coverage.md
           retention-days: 90
       # Runs when the merge failed too (every format's job failed), so a
       # broken scheduled run is still reported.
