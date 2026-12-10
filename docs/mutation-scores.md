@@ -12,6 +12,16 @@ CI's `mutation` job (TL-test-speed) mutates what a pull request changes: the `sr
 npx tsx scripts/mutation-scope.ts && npm run mutate:pr
 ```
 
+## The whole engine, weekly
+
+The `Mutation baseline` workflow (TL-test-speed) mutates every file in `src/`, overnight on Saturdays and by hand. `stryker/baseline.mjs` splits the files into 60 chunks of about the same size; each chunk is one job (`stryker/baseline.config.mjs`), at most 12 at once, and runs every test that runs the engine. It fails on nothing it finds. The `report` job merges the chunks by owning area (`scripts/mutation-baseline.ts`): a file belongs to the area whose `stryker/areas.mjs` list names it, or else to its folder. The run's summary has the scores; its `mutation-baseline-report` artifact has them and `survivors.md`, every mutant that survived or that no test runs, which the coordinator files under each area. If a whole run takes over a day, set the repository variable `MUTATION_BASELINE_ROTATE` to `true`: each Saturday then runs one quarter of the chunks, turning by week.
+
+One chunk by hand (a chunk runs for hours; run it in CI):
+
+```bash
+MUTATION_CHUNK=7 npx stryker run stryker/baseline.config.mjs
+```
+
 ## Running an area
 
 ```bash
