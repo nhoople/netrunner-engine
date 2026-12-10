@@ -8,8 +8,8 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 1073,
-    "neverRun": 130,
+    "neverFiredNoTest": 1069,
+    "neverRun": 129,
     "byArea": {
       "area 1": {
         "neverFired": 283,
@@ -43,7 +43,7 @@
       },
       "area 7": {
         "neverFired": 39,
-        "noTest": 9,
+        "noTest": 8,
         "neverRun": 1
       },
       "area 8": {
@@ -58,8 +58,8 @@
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 254,
-        "neverRun": 20
+        "noTest": 251,
+        "neverRun": 19
       },
       "area 12": {
         "neverFired": 189,
@@ -382,6 +382,7 @@
     "always-have-a-backup-plan#1": 3,
     "amani-senai#1": 2,
     "amanuensis#3": 2,
+    "amped-up#0": 3,
     "an-offer-you-cant-refuse#0": 1,
     "analog-dreamers#0": 2,
     "anansi#1": 1,
@@ -405,8 +406,8 @@
     "anvil#2": 1,
     "apex-invasive-predator#2": 7,
     "apocalypse#1": 15,
-    "archangel#2": 11,
-    "archangel#3": 6,
+    "archangel#2": 15,
+    "archangel#3": 8,
     "architect#1": 5,
     "architect#2": 3,
     "architect-deployment-test#0": 3,
@@ -526,7 +527,7 @@
     "bulwark#3": 2,
     "bulwark#4": 2,
     "burke-bugs#0": 4,
-    "by-any-means#1": 2,
+    "by-any-means#1": 4,
     "cacophony#1": 1,
     "cacophony#2": 1,
     "caduceus#0": 1,
@@ -569,7 +570,7 @@
     "city-surveillance#0": 3,
     "city-works-project#2": 1,
     "clan-vengeance#1": 1,
-    "clone-chip#0": 7,
+    "clone-chip#0": 9,
     "clone-retirement#1": 1,
     "clone-suffrage-movement#0": 1,
     "clyde-van-rite#1": 1,
@@ -594,6 +595,7 @@
     "corporate-town#1": 3,
     "corporate-troubleshooter#0": 2,
     "corroder#1": 33,
+    "cortez-chip#0": 4,
     "counter-surveillance#0": 5,
     "creative-commission#0": 4,
     "crowdfunding#3": 3,
@@ -649,7 +651,7 @@
     "distributed-tracing#2": 1,
     "district-99#1": 5,
     "diversion-of-funds#2": 3,
-    "divert-power#0": 6,
+    "divert-power#0": 7,
     "divested-trust#0": 1,
     "divide-and-conquer#1": 4,
     "diviner#0": 8,
@@ -689,7 +691,7 @@
     "eli-1-0#0": 2,
     "eli-1-0#1": 2,
     "elivagar-bifurcation#0": 5,
-    "elizas-toybox#1": 5,
+    "elizas-toybox#1": 7,
     "embedded-reporting#0": 3,
     "embezzle#1": 1,
     "emergency-shutdown#1": 6,
@@ -720,7 +722,7 @@
     "eve-campaign#0": 2,
     "eve-campaign#1": 1,
     "exchange-of-information#1": 3,
-    "executive-boot-camp#0": 10,
+    "executive-boot-camp#0": 14,
     "executive-wiretaps#1": 3,
     "exer#0": 2,
     "exile-streethawk#1": 3,
@@ -777,7 +779,7 @@
     "gachapon#0": 2,
     "game-day#1": 2,
     "gamenet-where-dreams-are-real#0": 3,
-    "gang-sign#0": 6,
+    "gang-sign#0": 8,
     "ganked#1": 30,
     "gatekeeper#1": 1,
     "gbahali#0": 3,
@@ -802,7 +804,7 @@
     "guinea-pig#0": 2,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 1,
-    "haas-bioroid-precision-design#1": 41,
+    "haas-bioroid-precision-design#1": 45,
     "hades-fragment#2": 1,
     "hades-shard#3": 5,
     "hafrun#0": 2,
@@ -841,7 +843,7 @@
     "hoshiko-shiro-untold-protagonist#2": 2,
     "hostage#1": 2,
     "hostile-infrastructure#1": 20,
-    "hostile-takeover#0": 21,
+    "hostile-takeover#0": 33,
     "houdini#2": 2,
     "howler#0": 3,
     "hudson-1-0#1": 3,
@@ -858,7 +860,7 @@
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 54,
+    "ice-wall#2": 56,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 4,
@@ -1077,7 +1079,7 @@
     "mystic-maemi#2": 2,
     "n-pot#0": 1,
     "nanisivik-grid#0": 8,
-    "nasir-meidan-cyber-explorer#0": 3,
+    "nasir-meidan-cyber-explorer#0": 6,
     "nasx#1": 2,
     "nathaniel-gnat-hall-one-of-a-kind#1": 1,
     "nbn-reality-plus#0": 10,
@@ -1517,6 +1519,8 @@
     "vaporframe-fabricator#1": 1,
     "vasilisa#0": 1,
     "vera-ivanovna-shuyskaya#1": 3,
+    "vertigo#0": 2,
+    "vertigo#1": 2,
     "vicsek#0": 3,
     "vicsek#1": 3,
     "vigil#3": 2,
@@ -1559,7 +1563,7 @@
     "witch-hunt#1": 2,
     "woman-in-the-red-dress#1": 2,
     "world-tree#1": 3,
-    "worlds-plaza#3": 6,
+    "worlds-plaza#3": 8,
     "wormhole#2": 2,
     "wotan#3": 2,
     "your-digital-life#0": 1,
@@ -4133,7 +4137,7 @@
         "class": "play",
         "name": "Gain [click][click][click] and suffer 1 core damage. This damage cannot be prevented.",
         "area": "area 11",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -4359,7 +4363,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this ice anywhere except in Archives, you may pay 3[credit]. If you do, they encounter it.",
         "area": "area 15",
-        "tests": 11,
+        "tests": 15,
         "sweeps": 1
       },
       {
@@ -4367,7 +4371,7 @@
         "class": "subroutine",
         "name": "archangel-trace",
         "area": "area 11",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -6057,7 +6061,7 @@
         "class": "play",
         "name": "For the remainder of the turn, whenever you access a card not in Archives, trash it and suffer 1 meat damage.",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -6801,7 +6805,7 @@
         "class": "paid",
         "name": "clone-chip-install",
         "area": "area 6",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 5
       }
     ],
@@ -7282,7 +7286,7 @@
         "class": "paid",
         "name": "cortez-chip-rez",
         "area": "area 7",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 5
       }
     ],
@@ -8240,7 +8244,7 @@
         "class": "play",
         "name": "Derez any number of cards. You may rez a card, lowering its rez cost by 3 for each card that you derezzed this way.",
         "area": "area 7",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -8768,7 +8772,7 @@
         "class": "paid",
         "name": "eliza-rez",
         "area": "area 7",
-        "tests": 5,
+        "tests": 7,
         "sweeps": 5
       }
     ],
@@ -9384,7 +9388,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may rez a card, lowering the rez cost by 1[credit].",
         "area": "area 7",
-        "tests": 10,
+        "tests": 14,
         "sweeps": 1
       },
       {
@@ -10459,7 +10463,7 @@
         "class": "conditional",
         "name": "Whenever the Corp scores an agenda, breach HQ. You cannot access cards in the root of HQ during this breach.",
         "area": "area 8",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -10968,7 +10972,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 41,
+        "tests": 45,
         "sweeps": 1
       }
     ],
@@ -11686,7 +11690,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 21,
+        "tests": 33,
         "sweeps": 1
       }
     ],
@@ -11998,7 +12002,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 54,
+        "tests": 56,
         "sweeps": 3
       }
     ],
@@ -15481,7 +15485,7 @@
         "ability": "nasir-meidan-cyber-explorer#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 3,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -22505,7 +22509,7 @@
         "ability": "vertigo#0",
         "class": "conditional",
         "area": "area 11",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 0
       },
       {
@@ -22513,7 +22517,7 @@
         "class": "subroutine",
         "name": "vertigo-lose-click",
         "area": "area 11",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -23139,7 +23143,7 @@
         "class": "paid",
         "name": "worlds-plaza-install",
         "area": "area 5",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 5
       }
     ],
