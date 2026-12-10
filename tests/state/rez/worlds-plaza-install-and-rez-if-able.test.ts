@@ -91,8 +91,9 @@ describe("Worlds Plaza: install an asset on it and rez it 2 cheaper, if able (CR
   // Fails on the engine: with an asset it can rez also in HQ, the Corp is
   // offered Server Diagnostics and installs it unrezzed. Filed by
   // TL-backfill-sample against area 7 row "Worlds Plaza checks the rez
-  // cost" (engine #1168), CR 1.2.3, 8.5.13d example 2.
-  it.skip("with 0 credits and Sundew (2 lowered to 0) also in HQ, the Corp still cannot install Server Diagnostics with Worlds Plaza: it stays in HQ (CR 1.2.3, 8.5.13d) (filed, area 7)", () => {
+  // cost" (engine #1168), CR 1.2.3, 8.5.13d example 2. Area 7 is done, so
+  // it waits for the next paired cut's cleanup (tests/known-failures/areas.ts).
+  it.skip("with 0 credits and Sundew (2 lowered to 0) also in HQ, the Corp still cannot install Server Diagnostics with Worlds Plaza: it stays in HQ (CR 1.2.3, 8.5.13d) (filed, cut C)", () => {
     let s = plazaWithDiagnosticsInHq(0, true);
     s = usePlaza(s);
     expect(s.corp.hand).toContain(DIAGNOSTICS);
