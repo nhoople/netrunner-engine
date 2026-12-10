@@ -7,6 +7,15 @@ import { areas } from "./areas.mjs";
 export function areaConfig(name) {
   const area = areas[name];
   if (!area) throw new Error(`Unknown mutation area "${name}"`);
+  return strykerConfig(name, area.mutate);
+}
+
+/**
+ * The Stryker config for one run named `name`, which stryker/vitest.config.mjs
+ * reads to pick its tests: an area's name, or "pr" for a pull request's
+ * changed lines (stryker/pr.config.mjs).
+ */
+export function strykerConfig(name, mutate) {
   // Read by stryker/vitest.config.mjs in each test-runner worker, which
   // inherits this process's environment.
   process.env.STRYKER_AREA = name;
@@ -19,7 +28,7 @@ export function areaConfig(name) {
       related: false,
     },
     plugins: ["@stryker-mutator/vitest-runner"],
-    mutate: area.mutate,
+    mutate,
     coverageAnalysis: "perTest",
     // The engine is type-checked in CI; skip a per-mutant tsc pass.
     checkers: [],

@@ -2,7 +2,15 @@
 
 Mutation testing (CR audit tool 1.9) shows whether the tests check the engine's outcome or only the shape of its code. Stryker changes one piece of a helper at a time, such as flipping a condition or dropping a call, and runs that area's tests. A mutant that survives is a change no test noticed.
 
-Runs are local only, not in CI. Each Phase 3 area records its score here when it starts (the per-area recipe, step 2) and again when it closes. An area's exit criteria ask for no surviving mutants in the helper's CR-cited branches.
+Area runs are local. Each Phase 3 area records its score here when it starts (the per-area recipe, step 2) and again when it closes. An area's exit criteria ask for no surviving mutants in the helper's CR-cited branches.
+
+## On every pull request
+
+CI's `mutation` job (TL-test-speed) mutates what a pull request changes: the `src/` lines it changes, and each statement in `src/` that calls a function it changed. `scripts/mutation-scope.ts` finds them and writes `reports/mutation/pr-scope.json`; `npm run mutate:pr` (`stryker/pr.config.mjs`) runs every test that runs the engine against them. A mutant that survives, or that no test runs, fails the PR. Callers of a function called from more than 20 statements are left out, and the job's log names it. A mutant that cannot change behaviour is turned off where it sits, with the reason: `// Stryker disable next-line <mutator>: <why>`. The report is the run's `mutation-report` artifact.
+
+```bash
+npx tsx scripts/mutation-scope.ts && npm run mutate:pr
+```
 
 ## Running an area
 

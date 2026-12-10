@@ -91,15 +91,31 @@ jobs:
           merge-multiple: true
       - name: Regenerate ability fire coverage from the test run
         run: npx tsx scripts/update-ability-fire.ts --from "$RUNNER_TEMP/ability-fire"
-      - name: Fail on any diff
+      # The fix is a patch, not a bot commit: a commit pushed with the
+      # workflow's token starts no CI, so the PR would never get its required
+      # checks (TL-test-speed, Nathaniel 2026-12-10: keep the check, add a patch).
+      - name: Fail on any diff, with the fix as a patch
+        id: diff
         run: |
-          if ! git diff --exit-code -- tests/generated tests/baselines; then
+          git add --intent-to-add -- tests/generated tests/baselines
+          git diff --binary -- tests/generated tests/baselines > "$RUNNER_TEMP/ability-fire.patch"
+          if [ -s "$RUNNER_TEMP/ability-fire.patch" ]; then
+            git diff --stat -- tests/generated tests/baselines
             echo
-            echo "The generated ability fire coverage is stale. Regenerate it with"
+            echo "The generated ability fire coverage is stale. This run's artifact"
+            echo "ability-fire-patch holds the fix. From the PR branch:"
+            echo "  gh run download $GITHUB_RUN_ID -R $GITHUB_REPOSITORY -n ability-fire-patch -D /tmp/ability-fire && git apply /tmp/ability-fire/ability-fire.patch"
+            echo "or regenerate it with"
             echo "  npx tsx scripts/update-ability-fire.ts"
             echo "and commit the result."
+            echo "stale=true" >> "$GITHUB_OUTPUT"
             exit 1
           fi
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() && steps.diff.outputs.stale == 'true' }}
+        with:
+          name: ability-fire-patch
+          path: ${{ runner.temp }}/ability-fire.patch
 
   # Every v* tag points at a commit master contains (scripts/check-release-tags.mjs).
   release-tags:
@@ -114,11 +130,56 @@ jobs:
           git fetch --quiet origin master
           node scripts/check-release-tags.mjs --branch origin/master
 
+  # Mutation testing on what a pull request changes (TL-test-speed): the src/
+  # lines it changes and the statements that call a function it changed
+  # (scripts/mutation-scope.ts), against every test that runs the engine. A
+  # mutant that survives, or that no test runs, fails the PR.
+  mutation:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Prepare pinned data
+        run: npm run prepare-data
+      - name: Lines to mutate
+        id: scope
+        run: |
+          git fetch --quiet origin "$GITHUB_BASE_REF"
+          npx tsx scripts/mutation-scope.ts --base "origin/$GITHUB_BASE_REF"
+          echo "count=$(node -p 'require("./reports/mutation/pr-scope.json").mutate.length')" >> "$GITHUB_OUTPUT"
+      - name: Mutate them
+        if: ${{ steps.scope.outputs.count != '0' }}
+        run: |
+          if ! npm run mutate:pr; then
+            echo
+            echo "A mutant survived, or no test ran it: the report above lists each one."
+            echo "Add a test that fails on it. If it cannot change behaviour, turn it off"
+            echo "where it sits, with the reason:"
+            echo "  // Stryker disable next-line <mutator>: <why>"
+            echo "The full report is this run's artifact mutation-report."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() && steps.scope.outputs.count != '0' }}
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          retention-days: 14
+
   # The required `test` check: passes only when `checks`, every test shard,
-  # `generated` and `release-tags` passed, so branch protection keeps one
-  # check name.
+  # `generated`, `release-tags` and, on a pull request, `mutation` passed, so
+  # branch protection keeps one check name.
   test:
-    needs: [checks, tests, generated, release-tags]
+    needs: [checks, tests, generated, release-tags, mutation]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     steps:
@@ -128,10 +189,14 @@ jobs:
           TESTS: ${{ needs.tests.result }}
           GENERATED: ${{ needs.generated.result }}
           TAGS: ${{ needs.release-tags.result }}
+          MUTATION: ${{ needs.mutation.result }}
+          # The mutation job runs on pull requests only.
+          PR: ${{ github.event_name == 'pull_request' }}
         run: |
-          echo "checks: $CHECKS, tests: $TESTS, generated: $GENERATED, release-tags: $TAGS"
+          echo "checks: $CHECKS, tests: $TESTS, generated: $GENERATED, release-tags: $TAGS, mutation: $MUTATION"
           [ "$CHECKS" = success ] && [ "$TESTS" = success ] &&
-            [ "$GENERATED" = success ] && [ "$TAGS" = success ]
+            [ "$GENERATED" = success ] && [ "$TAGS" = success ] &&
+            { [ "$MUTATION" = success ] || { [ "$PR" = false ] && [ "$MUTATION" = skipped ]; }; }
 
   # Ported jinteki.net scenarios (tests/jnet/). Informational only: the job
   # may fail without failing the workflow, and it is not the required `test`

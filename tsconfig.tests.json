@@ -5,6 +5,7 @@
   "include": [
     "src/**/*",
     "tests/**/*.ts",
+    "scripts/mutation-scope.ts",
     "scripts/playouts.ts",
     "scripts/update-ability-fire.ts",
     "vitest.config.ts",
