@@ -130,6 +130,9 @@ describe("card coverage of the full-game run", () => {
   // (scripts/ability-fire-register.ts): what they record matches what the
   // vitest-hooked engine records for the same game.
   it("records the same coverage on a --coverage worker as under vitest", async () => {
+    // Stryker runs the engine without the ability fire hooks
+    // (stryker/vitest.config.mjs), so this side records no abilities.
+    if (process.env.STRYKER_AREA) return;
     const record = recordGame();
     playout("startup", 3, 60, undefined, record.applied, { end: record.end });
     const here = record.done();
