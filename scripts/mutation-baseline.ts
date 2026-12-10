@@ -200,7 +200,8 @@ if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
   const sent = new Set(
     files.map((f) => Number(/baseline-(\d+)\.json$/.exec(f)![1])),
   );
-  const expected = JSON.parse(arg("expect") ?? "[]") as number[];
+  // The workflow passes "" when its plan job failed.
+  const expected = JSON.parse(arg("expect") || "[]") as number[];
   const report = baselineReport(
     scores,
     files.length,
