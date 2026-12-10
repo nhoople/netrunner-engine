@@ -163,7 +163,7 @@ export function hiddenCards(state: GameState, viewer: Viewer): HiddenCards {
         break;
       default: {
         const unknown: never = verdict;
-        throw new Error(`unknown seat verdict ${String(unknown)}`);
+        throw new Error(`unknown verdict ${String(unknown)}`);
       }
     }
   }
