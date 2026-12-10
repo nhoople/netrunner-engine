@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 1069,
+    "neverFiredNoTest": 1065,
     "neverRun": 129,
     "byArea": {
       "area 1": {
         "neverFired": 283,
-        "noTest": 128,
+        "noTest": 127,
         "neverRun": 10
       },
       "area 2": {
@@ -43,7 +43,7 @@
       },
       "area 7": {
         "neverFired": 39,
-        "noTest": 8,
+        "noTest": 7,
         "neverRun": 1
       },
       "area 8": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 239,
+        "noTest": 237,
         "neverRun": 36
       },
       "fidelity": {
@@ -359,10 +359,10 @@
     "accelerated-beta-test#0": 3,
     "accelerated-diagnostics#0": 1,
     "account-siphon#1": 15,
-    "ad-blitz#2": 6,
+    "ad-blitz#2": 9,
     "adept#2": 1,
     "adjusted-chronotype#1": 1,
-    "adonis-campaign#0": 2,
+    "adonis-campaign#0": 3,
     "adonis-campaign#2": 1,
     "adrian-seis#1": 5,
     "advanced-assembly-lines#1": 4,
@@ -404,7 +404,7 @@
     "anvil#0": 5,
     "anvil#1": 1,
     "anvil#2": 1,
-    "apex-invasive-predator#2": 7,
+    "apex-invasive-predator#2": 12,
     "apocalypse#1": 15,
     "archangel#2": 15,
     "archangel#3": 8,
@@ -533,7 +533,7 @@
     "caduceus#0": 1,
     "caduceus#1": 1,
     "caldera#0": 1,
-    "calibration-testing#1": 6,
+    "calibration-testing#1": 7,
     "calvin-b4l3y#1": 2,
     "calvin-b4l3y#2": 3,
     "capacitor#1": 1,
@@ -542,7 +542,7 @@
     "captain-padma-isbister-intrepid-explorer#1": 3,
     "capybara#1": 2,
     "career-fair#0": 1,
-    "careful-planning#1": 5,
+    "careful-planning#1": 8,
     "carpe-diem#0": 12,
     "casting-call#0": 4,
     "cbi-raid#1": 1,
@@ -583,7 +583,7 @@
     "compile#1": 6,
     "compile#2": 3,
     "complete-image#3": 2,
-    "compromised-employee#2": 3,
+    "compromised-employee#2": 5,
     "concerto#0": 2,
     "conduit#0": 4,
     "conduit#1": 7,
@@ -607,7 +607,7 @@
     "curupira#4": 2,
     "customized-secretary#0": 1,
     "customized-secretary#1": 2,
-    "cyber-threat#1": 2,
+    "cyber-threat#1": 4,
     "cyberdex-trial#0": 5,
     "cyberdex-virus-suite#1": 6,
     "cyberdex-virus-suite#2": 5,
@@ -626,7 +626,7 @@
     "datasucker#0": 2,
     "datasucker#1": 2,
     "davinci#1": 3,
-    "ddos#0": 2,
+    "ddos#0": 4,
     "dean-lister#1": 1,
     "debbie-downtown-moreira#2": 1,
     "decoy#0": 16,
@@ -694,11 +694,11 @@
     "elizas-toybox#1": 7,
     "embedded-reporting#0": 3,
     "embezzle#1": 1,
-    "emergency-shutdown#1": 6,
+    "emergency-shutdown#1": 7,
     "emergent-creativity#1": 1,
     "eminent-domain#0": 2,
     "eminent-domain#1": 1,
-    "emp-device#0": 3,
+    "emp-device#0": 6,
     "en-passant#1": 2,
     "encore#2": 1,
     "encrypted-portals#1": 1,
@@ -722,7 +722,7 @@
     "eve-campaign#0": 2,
     "eve-campaign#1": 1,
     "exchange-of-information#1": 3,
-    "executive-boot-camp#0": 14,
+    "executive-boot-camp#0": 16,
     "executive-wiretaps#1": 3,
     "exer#0": 2,
     "exile-streethawk#1": 3,
@@ -735,6 +735,8 @@
     "express-delivery#0": 1,
     "extract#0": 1,
     "faerie#2": 3,
+    "fairchild-1-0#1": 6,
+    "fairchild-1-0#2": 6,
     "fairchild-2-0#1": 2,
     "fairchild-2-0#2": 2,
     "fairchild-2-0#3": 1,
@@ -768,7 +770,8 @@
     "flower-sermon#1": 1,
     "flyswatter#0": 3,
     "flyswatter#1": 3,
-    "forged-activation-orders#0": 4,
+    "forged-activation-orders#0": 6,
+    "formicary#0": 8,
     "frame-job#1": 1,
     "frantic-coding#0": 3,
     "friday-chip#1": 1,
@@ -804,7 +807,7 @@
     "guinea-pig#0": 2,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 1,
-    "haas-bioroid-precision-design#1": 45,
+    "haas-bioroid-precision-design#1": 48,
     "hades-fragment#2": 1,
     "hades-shard#3": 5,
     "hafrun#0": 2,
@@ -843,7 +846,7 @@
     "hoshiko-shiro-untold-protagonist#2": 2,
     "hostage#1": 2,
     "hostile-infrastructure#1": 20,
-    "hostile-takeover#0": 33,
+    "hostile-takeover#0": 39,
     "houdini#2": 2,
     "howler#0": 3,
     "hudson-1-0#1": 3,
@@ -860,7 +863,7 @@
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 56,
+    "ice-wall#2": 57,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 4,
@@ -870,7 +873,7 @@
     "inazuma#1": 1,
     "independent-thinking#0": 3,
     "indexing#1": 1,
-    "infiltration#0": 7,
+    "infiltration#0": 14,
     "info-bounty#1": 4,
     "information-overload#0": 1,
     "information-overload#1": 1,
@@ -1000,6 +1003,7 @@
     "mandatory-seed-replacement#0": 4,
     "marathon#1": 2,
     "marcus-batty#1": 1,
+    "marilyn-campaign#0": 6,
     "marjanah#1": 5,
     "mark-yale#3": 1,
     "marker#0": 4,
@@ -1047,7 +1051,7 @@
     "mindscaping#0": 2,
     "minelayer#0": 2,
     "mining-accident#1": 1,
-    "miraju#0": 3,
+    "miraju#0": 5,
     "miraju#1": 2,
     "mirrormorph-endless-iteration#0": 10,
     "misdirection#0": 1,
@@ -1094,7 +1098,7 @@
     "neurospike#0": 4,
     "neurostasis#1": 1,
     "new-angeles-sol-your-news#0": 1,
-    "new-construction#1": 4,
+    "new-construction#1": 6,
     "next-big-thing#0": 1,
     "next-big-thing#1": 1,
     "next-gold#0": 1,
@@ -1119,7 +1123,7 @@
     "nyusha-sable-sintashta-symphonic-prodigy#1": 5,
     "nyusha-sable-sintashta-symphonic-prodigy#2": 4,
     "o2-shortage#0": 2,
-    "ob-superheavy-logistics-extract-export-excel#0": 48,
+    "ob-superheavy-logistics-extract-export-excel#0": 49,
     "oduduwa#1": 1,
     "officer-frank#1": 1,
     "offworld-office#0": 4,
@@ -1254,14 +1258,14 @@
     "regolith-mining-license#1": 5,
     "regolith-mining-license#2": 10,
     "rejig#1": 3,
-    "remote-enforcement#0": 2,
+    "remote-enforcement#0": 3,
     "replanting#1": 3,
     "reprise#1": 1,
     "research-grant#0": 1,
     "reshape#0": 2,
     "respirocytes#0": 1,
     "respirocytes#1": 2,
-    "restore#0": 5,
+    "restore#0": 7,
     "restoring-face#0": 1,
     "retribution#0": 1,
     "retrieval-run#1": 4,
@@ -1498,7 +1502,7 @@
     "tucana#2": 8,
     "turing#2": 2,
     "turntable#3": 1,
-    "tyrs-hand#1": 3,
+    "tyrs-hand#1": 4,
     "tyson-observatory#1": 1,
     "ubiquitous-vig#1": 3,
     "umbrella#2": 1,
@@ -1569,8 +1573,8 @@
     "your-digital-life#0": 1,
     "zaibatsu-loyalty#1": 2,
     "zaibatsu-loyalty#2": 2,
-    "zed-1-0#0": 1,
-    "zed-1-0#1": 1,
+    "zed-1-0#0": 3,
+    "zed-1-0#1": 3,
     "zed-2-0#3": 1,
     "zenit-chip-jz-2mj#2": 1,
     "zer0#1": 2,
@@ -3685,7 +3689,7 @@
         "class": "play",
         "name": "Install and rez (paying all costs) X advertisements from Archives and/or HQ, if able.",
         "area": "area 5",
-        "tests": 6,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -3724,7 +3728,7 @@
         "class": "conditional",
         "name": "Put 12[credit] from the bank on Adonis Campaign when rezzed.",
         "area": "area 1",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       },
       {
@@ -4324,7 +4328,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 7,
+        "tests": 12,
         "sweeps": 1
       }
     ],
@@ -6152,7 +6156,7 @@
         "class": "paid",
         "name": "calibration-adv",
         "area": "area 12",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 5
       }
     ],
@@ -6256,7 +6260,7 @@
         "class": "play",
         "name": "Choose 1 card installed in the root of or protecting a remote server. That card cannot be rezzed this turn.",
         "area": "area 7",
-        "tests": 5,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -7049,7 +7053,7 @@
         "ability": "compromised-employee#2",
         "class": "conditional",
         "area": "area 15",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 0
       }
     ],
@@ -7533,7 +7537,7 @@
         "class": "play",
         "name": "Choose a server. The Corp may rez 1 piece of ice protecting that server. If they do not, run that server. The Corp cannot rez ice during that run.",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -7882,7 +7886,7 @@
         "class": "paid",
         "name": "ddos-trash",
         "area": "area 7",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 5
       }
     ],
@@ -8826,7 +8830,7 @@
         "class": "play",
         "name": "Derez 1 installed piece of ice.",
         "area": "area 7",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -8863,7 +8867,7 @@
         "class": "paid",
         "name": "emp-device-limit-rez",
         "area": "area 7",
-        "tests": 3,
+        "tests": 6,
         "sweeps": 5
       }
     ],
@@ -9388,7 +9392,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may rez a card, lowering the rez cost by 1[credit].",
         "area": "area 7",
-        "tests": 14,
+        "tests": 16,
         "sweeps": 1
       },
       {
@@ -9664,7 +9668,7 @@
         "class": "subroutine",
         "name": "fairchild-1-0-pay-or-trash-1",
         "area": "area 15",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -9672,7 +9676,7 @@
         "class": "subroutine",
         "name": "fairchild-1-0-pay-or-trash-2",
         "area": "area 15",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -10149,7 +10153,7 @@
         "class": "play",
         "name": "Choose 1 unrezzed piece of ice. The Corp may rez that ice. If they do not, they trash it.",
         "area": "area 11",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -10177,7 +10181,7 @@
         "class": "paid",
         "name": "formicary-approach",
         "area": "area 7",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 2
       },
       {
@@ -10972,7 +10976,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 45,
+        "tests": 48,
         "sweeps": 1
       }
     ],
@@ -11690,7 +11694,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 33,
+        "tests": 39,
         "sweeps": 1
       }
     ],
@@ -12002,7 +12006,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 56,
+        "tests": 57,
         "sweeps": 3
       }
     ],
@@ -12208,7 +12212,7 @@
         "class": "play",
         "name": "Gain 2[credit] or expose 1 card.",
         "area": "area 15",
-        "tests": 7,
+        "tests": 14,
         "sweeps": 2
       }
     ],
@@ -14314,7 +14318,7 @@
         "ability": "marilyn-campaign#0",
         "class": "conditional",
         "area": "area 1",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 2
       },
       {
@@ -14935,7 +14939,7 @@
         "class": "conditional",
         "name": "Whenever an encounter with this ice ends, if the Runner broke its printed subroutine, the Runner moves to the outermost position of Archives instead of passing this ice. They may jack out. Derez this ice.",
         "area": "area 14",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 0
       },
       {
@@ -15730,7 +15734,7 @@
         "class": "conditional",
         "name": "Whenever you advance this agenda, you may install 1 card from HQ in the root of a new server. If there are 5 or more hosted advancement counters, rez that card, ignoring all costs.",
         "area": "area 5",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -16126,7 +16130,7 @@
         "ability": "ob-superheavy-logistics-extract-export-excel#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 48,
+        "tests": 49,
         "sweeps": 0
       }
     ],
@@ -18119,7 +18123,7 @@
         "class": "conditional",
         "name": "When you score Remote Enforcement, you may search R&D for a piece of ice, install it protecting a remote server (paying its install cost), and rez it, ignoring its rez cost, then shuffle R&D.",
         "area": "area 15",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 1
       }
     ],
@@ -18214,7 +18218,7 @@
         "class": "play",
         "name": "Install and rez 1 card from Archives (paying all costs). Remove all other copies of that card in Archives from the game.",
         "area": "area 5",
-        "tests": 5,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -22028,7 +22032,7 @@
         "class": "paid",
         "name": "tyrs-hand-prevent",
         "area": "area 11",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -23315,7 +23319,7 @@
         "class": "subroutine",
         "name": "zed-1-0-core-1",
         "area": "area 9",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 3
       },
       {
@@ -23323,7 +23327,7 @@
         "class": "subroutine",
         "name": "zed-1-0-core-2",
         "area": "area 9",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 3
       }
     ],
