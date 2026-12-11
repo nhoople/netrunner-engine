@@ -414,6 +414,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
   const pending = seatPendingView(state, viewer, hidden);
   // The step this viewer is shown (CR 10.2.2a).
   const shownTiming = seatTiming(state, viewer, hidden);
+  const shownChoice = publicPendingChoice(state, viewer, hidden);
   const counted = (card: GameState["cards"][string]) => ({
     // Counters on an installed card are open even when the face is hidden
     // (CR 1.9.5a, 4.6.3, 10.2.3a).
@@ -555,7 +556,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
     looks: structuredClone(
       (state.looks ?? []).filter((event) => event.by === viewer),
     ),
-    pendingChoice: publicPendingChoice(state, viewer, hidden),
+    pendingChoice: shownChoice,
     pendingExclusiveChoices: state.pendingExclusiveChoices
       ? structuredClone(state.pendingExclusiveChoices)
       : null,
