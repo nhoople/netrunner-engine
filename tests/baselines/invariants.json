@@ -23,10 +23,18 @@
     },
     "one-off kind outcomes (batch A: immediate effects) > Sadaka: Corp may arrange or shuffle the looked-at top of R&D": {
       "NO_ZONE": "area 13"
+    },
+    "one-off kind outcomes (batch A: immediate effects) > deck orientation: Accelerated Diagnostics looks at the top 3 of R&D": {
+      "NO_ZONE": "area 13"
     }
   },
   "tests/effects/triggers/player-chooses-effect-cards.test.ts": {
     "other instructions where the player picks (CR 1.15.2) > Bacterial Programming: trashed cards are facedown and the rest are arranged by the Corp": {
+      "NO_ZONE": "area 13"
+    }
+  },
+  "tests/effects/visibility/looks-and-reveals.test.ts": {
+    "looks whose kind is not named for looking > shows the top 3 cards of R&D to the Corp alone for Accelerated Diagnostics (CR 1.21.2, CR 4.4.6b)": {
       "NO_ZONE": "area 13"
     }
   },
@@ -84,6 +92,133 @@
     },
     "the Corp chooses which HQ cards a card trashes (CR 1.15.2) > Longevity Serum lets the Corp trash any number, including none": {
       "NO_ZONE": "area 11"
+    }
+  },
+  "tests/state/visibility/corp-rd-look-seat-view.test.ts": {
+    "Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and may play the operations among them (CR 10.2.2a, 10.2.2b, 1.21.2) > control: the Corp, who looked, may play a looked-at operation, gaining its credits (CR 1.21.2)": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and may play the operations among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp plays the top operation, the runner sees the same next step whether the other looked-at cards are operations or not (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and may play the operations among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp plays the top operation, the spectator sees the same next step whether the other looked-at cards are operations or not (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and may play the operations among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the Runner still sees that the Corp is making a choice (CR 10.2.3a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and may play the operations among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game after the play whether none or all of the looked-at cards are operations (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and may play the operations among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game after the play whether one or all of the looked-at cards are operations (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and may play the operations among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game after the play whether none or all of the looked-at cards are operations (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and may play the operations among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game after the play whether one or all of the looked-at cards are operations (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect (first subroutine): the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > control: the Corp, who looked, may install a looked-at card when one qualifies and not when none does (CR 1.21.2)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect (first subroutine): the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp picks the top card, the runner sees the same next step whatever type of card it picked (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect (first subroutine): the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp picks the top card, the spectator sees the same next step whatever type of card it picked (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect (first subroutine): the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the Runner still sees that the Corp is making a choice (CR 10.2.3a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect (first subroutine): the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game up to the Corp's choice whether none or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect (first subroutine): the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game up to the Corp's choice whether one or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect (first subroutine): the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game up to the Corp's choice whether none or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect (first subroutine): the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game up to the Corp's choice whether one or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > control: the Corp, who looked, may install a looked-at card when one qualifies and not when none does (CR 1.21.2)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp picks the top card, the runner sees the same next step whatever type of card it picked (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp picks the top card, the spectator sees the same next step whatever type of card it picked (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the Runner still sees that the Corp is making a choice (CR 10.2.3a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game up to the Corp's choice whether none or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game up to the Corp's choice whether one or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game up to the Corp's choice whether none or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game up to the Corp's choice whether one or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: All the Rage: the Corp looks at the top 3 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > control: the Corp, who looked, may install a looked-at card when one qualifies and not when none does (CR 1.21.2)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: All the Rage: the Corp looks at the top 3 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp picks the top card, the runner sees the same next step whatever type of card it picked (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: All the Rage: the Corp looks at the top 3 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp picks the top card, the spectator sees the same next step whatever type of card it picked (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: All the Rage: the Corp looks at the top 3 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the Runner still sees that the Corp is making a choice (CR 10.2.3a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: All the Rage: the Corp looks at the top 3 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game up to the Corp's choice whether none or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: All the Rage: the Corp looks at the top 3 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game up to the Corp's choice whether one or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: All the Rage: the Corp looks at the top 3 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game up to the Corp's choice whether none or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: All the Rage: the Corp looks at the top 3 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game up to the Corp's choice whether one or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Psychokinesis: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > control: the Corp, who looked, may install a looked-at card when one qualifies and not when none does (CR 1.21.2)": {
+      "NO_ZONE": "area 13"
+    },
+    "Psychokinesis: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp picks the top card, the runner sees the same next step whatever type of card it picked (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Psychokinesis: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > once the Corp picks the top card, the spectator sees the same next step whatever type of card it picked (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Psychokinesis: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the Runner still sees that the Corp is making a choice (CR 10.2.3a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Psychokinesis: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game up to the Corp's choice whether none or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Psychokinesis: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the runner sees the same game up to the Corp's choice whether one or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Psychokinesis: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game up to the Corp's choice whether none or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Psychokinesis: the Corp looks at the top 5 cards of R&D and chooses among them (CR 10.2.2a, 10.2.2b, 1.21.2) > the spectator sees the same game up to the Corp's choice whether one or all of the looked-at cards could be installed (CR 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    }
+  },
+  "tests/state/visibility/install-pick-runner-view.test.ts": {
+    "the Runner's view while the Corp picks a card to install does not show which hidden cards qualify (CR 10.2.2a, 10.2.2b) > Psychokinesis, the top 5 of R&D holding PAD Campaign or no agenda, asset or upgrade: the Runner sees the same game (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
     }
   },
   "tests/timing/choice-timing.test.ts": {
