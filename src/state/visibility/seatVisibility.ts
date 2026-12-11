@@ -222,7 +222,7 @@ function cardVerdict(
     !card.faceup &&
     card.lookedBy !== undefined &&
     card.lookedBy !== viewer &&
-    // Stryker disable next-line ConditionalExpression: survivor: needs a Corp-looked card installed facedown mid-run; no test reaches it yet; see TL-coverage row in engine FX-move-arrange PR (test on claude/architect-mid-run-view-test)
+    // Stryker disable next-line ConditionalExpression: survivor: needs a Corp-looked card installed facedown mid-run; no test reaches it yet; see TL-coverage row in engine #1231 (test on claude/architect-mid-run-view-test)
     (state.turn.rdLookedCards.includes(card.id) ||
       state.turn.rdArrangePlaced.includes(card.id))
   ) {
