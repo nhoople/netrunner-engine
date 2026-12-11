@@ -8,8 +8,8 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 1023,
-    "neverRun": 121,
+    "neverFiredNoTest": 1020,
+    "neverRun": 120,
     "byArea": {
       "area 1": {
         "neverFired": 283,
@@ -58,13 +58,13 @@
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 248,
+        "noTest": 247,
         "neverRun": 18
       },
       "area 12": {
         "neverFired": 189,
-        "noTest": 97,
-        "neverRun": 17
+        "noTest": 96,
+        "neverRun": 16
       },
       "area 13": {
         "neverFired": 153,
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 231,
+        "noTest": 230,
         "neverRun": 35
       },
       "fidelity": {
@@ -540,7 +540,7 @@
     "caduceus#0": 1,
     "caduceus#1": 1,
     "caldera#0": 1,
-    "calibration-testing#1": 7,
+    "calibration-testing#1": 13,
     "calvin-b4l3y#1": 2,
     "calvin-b4l3y#2": 3,
     "capacitor#1": 1,
@@ -707,7 +707,7 @@
     "embezzle#1": 1,
     "emergency-shutdown#1": 7,
     "emergent-creativity#1": 4,
-    "eminent-domain#0": 4,
+    "eminent-domain#0": 5,
     "eminent-domain#1": 3,
     "emp-device#0": 6,
     "en-passant#1": 2,
@@ -814,7 +814,7 @@
     "government-subsidy#0": 1,
     "graft#0": 1,
     "grappling-hook#0": 3,
-    "greasing-the-palm#0": 7,
+    "greasing-the-palm#0": 9,
     "greenmail#1": 1,
     "grubber#0": 1,
     "guard#1": 4,
@@ -903,7 +903,7 @@
     "into-the-depths#1": 30,
     "ip-block#0": 1,
     "ip-block#1": 1,
-    "ip-enforcement#2": 5,
+    "ip-enforcement#2": 9,
     "ipo#1": 1,
     "it-department#1": 1,
     "its-a-trap#0": 1,
@@ -1091,7 +1091,7 @@
     "mti-mwekundu-life-improved#1": 7,
     "muertos-gang-member#0": 3,
     "muertos-gang-member#1": 3,
-    "mumbad-city-hall#0": 2,
+    "mumbad-city-hall#0": 4,
     "mumbad-construction-co#1": 1,
     "muresh-bodysuit#0": 4,
     "muse#0": 12,
@@ -1150,9 +1150,11 @@
     "nyusha-sable-sintashta-symphonic-prodigy#1": 5,
     "nyusha-sable-sintashta-symphonic-prodigy#2": 4,
     "o2-shortage#0": 2,
-    "ob-superheavy-logistics-extract-export-excel#0": 49,
+    "ob-superheavy-logistics-extract-export-excel#0": 50,
     "observe-and-destroy#1": 7,
     "oduduwa#1": 1,
+    "off-the-books#0": 3,
+    "off-the-books#1": 3,
     "officer-frank#1": 1,
     "offworld-office#0": 4,
     "omar-keung-conspiracy-theorist#1": 4,
@@ -1167,7 +1169,7 @@
     "order-of-sol#1": 5,
     "otoroshi#0": 10,
     "otto-campaign#0": 1,
-    "pad-campaign#1": 8,
+    "pad-campaign#1": 9,
     "pad-factory#1": 1,
     "paige-piper#1": 1,
     "paintbrush#0": 2,
@@ -1360,7 +1362,7 @@
     "searchlight#1": 1,
     "searchlight#2": 1,
     "sebastiao-souza-pessoa-activist-organizer#1": 1,
-    "secure-and-protect#1": 2,
+    "secure-and-protect#1": 5,
     "security-chip#0": 2,
     "security-nexus#3": 10,
     "seidr-laboratories-destiny-defined#0": 3,
@@ -1412,7 +1414,7 @@
     "spin-doctor#2": 12,
     "spoilers#0": 1,
     "sports-hopper#1": 3,
-    "spot-the-prey#0": 2,
+    "spot-the-prey#0": 4,
     "spree#2": 1,
     "sprint#0": 3,
     "spy-camera#1": 1,
@@ -1470,7 +1472,7 @@
     "telework-contract#2": 3,
     "temple-of-the-liberated-mind#2": 1,
     "tempus#2": 1,
-    "tenma-line#0": 5,
+    "tenma-line#0": 7,
     "tennin-institute-the-secrets-within#0": 4,
     "test-ground#1": 1,
     "test-run#0": 17,
@@ -1484,7 +1486,8 @@
     "the-foundry-refining-the-process#0": 10,
     "the-future-is-now#0": 2,
     "the-future-perfect#0": 7,
-    "the-holo-man#2": 1,
+    "the-holo-man#1": 4,
+    "the-holo-man#2": 2,
     "the-nihilist#2": 1,
     "the-noble-path#0": 4,
     "the-personal-touch#1": 4,
@@ -6199,7 +6202,7 @@
         "class": "paid",
         "name": "calibration-adv",
         "area": "area 12",
-        "tests": 7,
+        "tests": 13,
         "sweeps": 5
       }
     ],
@@ -8893,7 +8896,7 @@
         "class": "paid",
         "name": "eminent-expend",
         "area": "area 5",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 5
       },
       {
@@ -10865,7 +10868,7 @@
         "class": "play",
         "name": "Gain 5[credit]. You may install 1 card from HQ. You may remove 1 tag to place 1 advancement counter on that card.",
         "area": "area 15",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -15250,7 +15253,7 @@
         "class": "paid",
         "name": "mumbad-city-hall-alliance",
         "area": "area 13",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 5
       }
     ],
@@ -16173,7 +16176,7 @@
         "ability": "ob-superheavy-logistics-extract-export-excel#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 49,
+        "tests": 50,
         "sweeps": 0
       }
     ],
@@ -16243,14 +16246,14 @@
         "ability": "off-the-books#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 1
       },
       {
         "ability": "off-the-books#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -16499,7 +16502,7 @@
         "ability": "pad-campaign#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 1
       }
     ],
@@ -19097,7 +19100,7 @@
         "ability": "secure-and-protect#1",
         "class": "play",
         "area": "area 13",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -20053,7 +20056,7 @@
         "class": "play",
         "name": "Expose 1 non-ice card, then make a run.",
         "area": "area 4",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -20907,7 +20910,7 @@
         "class": "paid",
         "name": "tenma-swap",
         "area": "area 3",
-        "tests": 5,
+        "tests": 7,
         "sweeps": 5
       }
     ],
@@ -21097,7 +21100,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may move this upgrade to the root of another server.",
         "area": "area 11",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 1
       },
       {
@@ -21105,7 +21108,7 @@
         "class": "paid",
         "name": "holo-advance",
         "area": "area 12",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       }
     ],
