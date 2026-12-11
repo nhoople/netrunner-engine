@@ -10,6 +10,7 @@ import {
   moveRunnerToOutermost,
 } from "../../state/uninstallAndPosition/runPosition.js";
 import type { Primitive } from "../ir/primitive.js";
+import type { Effect } from "../ir/effect.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
@@ -83,29 +84,60 @@ export function applyMoveKinds(
             id !== toId && (state.cards[id]?.advancementCounters ?? 0) > 0,
         );
       if (!action.toId) {
-        const dests = all.filter((id) => {
-          const c = state.cards[id];
-          return (
-            c &&
-            (c.type === "agenda" || printsCanBeAdvanced(c)) &&
-            sourcesFor(id).length > 0
-          );
-        });
-        if (dests.length === 0) {
+        // With no advancement counter on any installed card, nothing can
+        // move, and that is open.
+        if (
+          !all.some((id) => (state.cards[id]!.advancementCounters ?? 0) > 0)
+        ) {
+          // Stryker disable next-line StringLiteral,CallExpression: log text only
           log(state, `Move advancements — no valid source/dest.`);
           return { ok: true };
         }
-        openPendingChoose(state, {
-          sourceId,
-          chooser: "corp",
-          options: dests.map((id) => ({
+        // Any installed card the Corp can advance may be chosen, the one the
+        // counters would come from included: then nothing moves (CR 1.2.4,
+        // 1.18.3). Whether a facedown card can be advanced is hidden from
+        // the Runner, so once one goes through that test, how many cards are
+        // on offer is hidden too, and the choice opens even when none is
+        // (CR 10.2.2a, 10.2.2b).
+        let filteredHidden = false;
+        const dests = all.filter((id) => {
+          const c = state.cards[id]!;
+          // Stryker disable next-line LogicalOperator: rezzing turns a card faceup and derezzing turns it facedown, so the two flags agree on an installed card
+          if (!c.rezzed && !c.faceup) filteredHidden = true;
+          return c.type === "agenda" || printsCanBeAdvanced(c);
+        });
+        if (dests.length === 0 && !filteredHidden) {
+          log(state, `Move advancements — no valid source/dest.`);
+          return { ok: true };
+        }
+        const options: Array<{ id: string; label: string; effect: Effect }> =
+          dests.map((id) => ({
             id: `move-adv-to:${id}`,
             label: `Move counters to ${state.cards[id]!.title}`,
             effect: {
               op: "do" as const,
               action: { ...action, toId: id },
             },
-          })),
+          }));
+        if (options.length === 0) {
+          // No card can take them: as much as can be done is nothing
+          // (CR 1.2.4).
+          options.push({
+            // Stryker disable next-line StringLiteral: the only option of its choice, picked by the id the choice lists
+            id: "move-adv-none",
+            label: "No card can take them",
+            effect: {
+              op: "do",
+              // Stryker disable next-line StringLiteral: gaining 0 credits changes nothing whichever side gains them
+              action: { kind: "gain_credits", side: "corp", amount: 0 },
+            },
+          });
+        }
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "corp",
+          options,
+          ...(filteredHidden ? { optionCountHidden: true } : {}),
           logLine: `${source.title} — choose the card that gets the counters.`,
         });
         return { ok: true };

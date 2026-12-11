@@ -290,7 +290,16 @@ describe("Shiro: while the Corp arranges the top 3 cards of R&D, the Runner and 
     expect(a.end.activeSide).toBe("runner");
   });
 
-  // The same-views test for the whole arrangement is held out of the repo: it
-  // fails as a confirmed leak (CR 8.3.3a, 10.2.2a), fix-now, and goes back in
-  // with the owner tag the coordinator names.
+  it("the Runner and a spectator get the same views at every stop, during the arrangement and after it to the Runner's next action, whatever order the Corp picks (CR 8.3.3, 8.3.3a, 10.2.2a)", () => {
+    const a = walkRun(["ice-wall-1", "enigma-1", "pad-campaign-1"], viewers);
+    const b = walkRun(["pad-campaign-1", "ice-wall-1", "enigma-1"], viewers);
+    for (const viewer of viewers) {
+      const x = a.views.get(viewer)!;
+      const y = b.views.get(viewer)!;
+      expect(stops(x), `${viewer}: the stops`).toEqual(stops(y));
+      x.forEach((view, i) => {
+        expect(view, `${viewer}: the view at stop ${i}`).toEqual(y[i]);
+      });
+    }
+  });
 });

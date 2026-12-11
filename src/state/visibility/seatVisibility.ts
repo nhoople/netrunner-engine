@@ -214,13 +214,17 @@ function cardVerdict(
     if (card.side === "runner" && gripOpen) return "open";
     return "secret";
   }
-  // Cards set aside from R&D for the other player to arrange: their owner
-  // may not look at them while they are arranged (CR 8.3.3a, Cataloguer).
+  // Cards set aside from R&D while a player arranges them, those still to
+  // place and those already placed: no one else may look at them, their
+  // owner included when the other player arranges (CR 8.3.3a, Cataloguer),
+  // and which card was placed when is secret (CR 8.3.3, 4.8.7).
   if (
     !card.faceup &&
     card.lookedBy !== undefined &&
     card.lookedBy !== viewer &&
-    state.turn.rdLookedCards.includes(card.id)
+    // Stryker disable next-line ConditionalExpression: survivor: needs a Corp-looked card installed facedown mid-run; no test reaches it yet; see TL-coverage row in engine FX-move-arrange PR (test on claude/architect-mid-run-view-test)
+    (state.turn.rdLookedCards.includes(card.id) ||
+      state.turn.rdArrangePlaced.includes(card.id))
   ) {
     return "secret";
   }

@@ -305,10 +305,6 @@ describe("Placing advancement counters on a card the Corp chooses: the Runner an
       expect(end.cards[REQ]?.advancementCounters).toBe(placed);
     });
 
-    // Trick of Light's same-views test is held out of the repo: it fails as a
-    // confirmed leak (CR 10.2.2a), fix-now, and goes back in with the owner tag
-    // the coordinator names.
-    if (op === "trick-of-light") continue;
     it(`${title}: the Runner and a spectator get the same views at every stop, from playing it to the next action, whether the third facedown card is Hostile Takeover (an agenda) or PAD Campaign (an asset that cannot be advanced) (CR 10.2.2a)`, () => {
       const agenda = walk(build(op, "hostile-takeover"), viewers, answer);
       const asset = walk(build(op, "pad-campaign"), viewers, answer);

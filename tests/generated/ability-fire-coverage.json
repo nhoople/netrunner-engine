@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 985,
+    "neverFiredNoTest": 983,
     "neverRun": 117,
     "byArea": {
       "area 1": {
@@ -63,7 +63,7 @@
       },
       "area 12": {
         "neverFired": 189,
-        "noTest": 90,
+        "noTest": 88,
         "neverRun": 16
       },
       "area 13": {
@@ -356,7 +356,7 @@
     "abagnale#2": 2,
     "ablative-barrier#0": 1,
     "acacia#0": 1,
-    "accelerated-beta-test#0": 13,
+    "accelerated-beta-test#0": 14,
     "accelerated-diagnostics#0": 10,
     "account-siphon#1": 16,
     "active-policing#2": 4,
@@ -556,6 +556,7 @@
     "careful-planning#1": 8,
     "carpe-diem#0": 12,
     "casting-call#0": 8,
+    "cataloguer#2": 3,
     "cbi-raid#1": 1,
     "celebrity-gift#1": 1,
     "cell-portal#0": 9,
@@ -851,7 +852,7 @@
     "hatchet-job#1": 1,
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
-    "hearts-and-minds#0": 1,
+    "hearts-and-minds#0": 5,
     "hedge-fund#0": 41,
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
@@ -892,7 +893,7 @@
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 106,
+    "ice-wall#2": 108,
     "ichi-2-0#1": 2,
     "ichi-2-0#2": 2,
     "ichi-2-0#3": 1,
@@ -1116,6 +1117,7 @@
     "muertos-gang-member#0": 3,
     "muertos-gang-member#1": 3,
     "mumbad-city-hall#0": 4,
+    "mumbad-construction-co#0": 2,
     "mumbad-construction-co#1": 1,
     "muresh-bodysuit#0": 5,
     "muse#0": 12,
@@ -1416,8 +1418,8 @@
     "shipment-from-mirrormorph#0": 2,
     "shipment-from-sansan#1": 2,
     "shipment-from-vladisibirsk#1": 1,
-    "shiro#0": 23,
-    "shiro#1": 23,
+    "shiro#0": 24,
+    "shiro#1": 24,
     "shock#1": 2,
     "shoot-the-moon#1": 1,
     "side-hustle#0": 3,
@@ -1563,7 +1565,7 @@
     "transport-monopoly#1": 1,
     "tree-line#2": 2,
     "tri-maf-contact#2": 1,
-    "trick-of-light#0": 2,
+    "trick-of-light#0": 10,
     "trickster-taka#1": 3,
     "trickster-taka#2": 3,
     "trickster-taka#4": 1,
@@ -3714,7 +3716,7 @@
         "class": "conditional",
         "name": "When you score Accelerated Beta Test, you may look at the top 3 cards of R&D. If any of those cards are ice, you may install and rez them, ignoring all costs. Trash the rest of the cards you looked at.",
         "area": "area 11",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 1
       }
     ],
@@ -6381,7 +6383,7 @@
         "class": "conditional",
         "name": "Whenever you make a successful run on R&D, instead of breaching R&D, you may remove 1 hosted power counter to look at the top 4 cards of R&D and arrange them in any order.",
         "area": "area 12",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 1
       },
       {
@@ -11376,7 +11378,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may move 1 advancement counter from an installed card to an installed card you can advance. If this server is not protected by ice, you may also place 1 advancement counter on an installed card you can advance.",
         "area": "area 12",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 1
       }
     ],
@@ -12087,7 +12089,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 106,
+        "tests": 108,
         "sweeps": 3
       }
     ],
@@ -15297,7 +15299,7 @@
         "ability": "mumbad-construction-co#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 1
       },
       {
@@ -19606,7 +19608,7 @@
         "class": "subroutine",
         "name": "shiro-arrange",
         "area": "area 4",
-        "tests": 23,
+        "tests": 24,
         "sweeps": 3
       },
       {
@@ -19614,7 +19616,7 @@
         "class": "subroutine",
         "name": "shiro-pay",
         "area": "area 15",
-        "tests": 23,
+        "tests": 24,
         "sweeps": 3
       }
     ],
@@ -21879,7 +21881,7 @@
         "class": "play",
         "name": "Choose 1 installed card you can advance. Move up to 2 advancement counters from 1 other card to the chosen card.",
         "area": "area 12",
-        "tests": 2,
+        "tests": 10,
         "sweeps": 2
       }
     ],
