@@ -111,7 +111,7 @@ function hostStep(s: GameState, action: Action): GameState {
  */
 type Fire = (looked: readonly string[]) => GameState[];
 
-/** Play Psychokinesis from HQ (CR 5.6.1, 8.4). */
+/** Play Psychokinesis from HQ (CR 8.6). */
 const psychokinesis: Fire = (looked) => {
   const s = newGame({ hq: ["psychokinesis"] });
   dealRd(s, looked);

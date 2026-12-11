@@ -115,12 +115,11 @@ describe("the Runner's view while the Corp picks a card to install does not show
     expect(runnerViewDiff(asset, operation)).toEqual([]);
   });
 
-  // Skipped as a fix-now finding (a leak): "expected [ 'pendingChoice' ] to
-  // deeply equal []". The Runner's copy of the Psychokinesis choice has one
-  // masked option per agenda, asset or upgrade among the top 5, so the Runner
-  // learns how many qualify (CR 10.2.2a, 10.2.2b; the Corp looks without
-  // showing, CR 1.21.2).
-  it.skip("Psychokinesis, the top 5 of R&D holding PAD Campaign or no agenda, asset or upgrade: the Runner sees the same game (CR 10.2.2a, 10.2.2b; filed, area 13)", () => {
+  // The Runner's copy of the Psychokinesis choice once had one masked
+  // option per agenda, asset or upgrade among the top 5, so the Runner
+  // learned how many qualify (CR 10.2.2a, 10.2.2b; the Corp looks without
+  // showing, CR 1.21.2). Fixed by FX-look-leak.
+  it("Psychokinesis, the top 5 of R&D holding PAD Campaign or no agenda, asset or upgrade: the Runner sees the same game (CR 10.2.2a, 10.2.2b)", () => {
     const play = (third: string) => {
       const s = newGame({ hq: ["psychokinesis"] });
       rdOf(s, sixWith(third));
