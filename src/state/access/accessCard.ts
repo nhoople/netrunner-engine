@@ -270,12 +270,21 @@ function fireAccessAbilities(state: GameState, cardId: string): ApplyResult {
   if (card.mustRevealWhenAccessedFromRd && card.zone === "corp:rd") {
     revealCards(state, [card.id], card.id, CR.ambushText, "runner");
   }
-  // RNG Key: reveal next access this run; match named number → gain/draw.
+  // RNG Key: "reveal the next card that you access this run": the Runner
+  // shows it to all players, from R&D as from anywhere (CR 1.21.3,
+  // 10.2.3b). A match with the named number → gain or draw.
   if (run.dtwnRngKeyPendingReveal) {
     run.dtwnRngKeyPendingReveal = false;
-    log(state, `RNG Key — reveal accessed ${card.title}.`);
     const named = run.dtwnRngKeyNamedNumber;
     const sourceId = run.dtwnRngKeySourceId;
+    revealCards(
+      state,
+      [card.id],
+      sourceId ?? card.id,
+      CR.reveal,
+      "runner",
+      "RNG Key",
+    );
     const match =
       typeof named === "number" &&
       (card.rezCost === named ||

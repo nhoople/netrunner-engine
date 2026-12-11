@@ -872,12 +872,11 @@ export function applySwapKinds(
           canSwapCards(state, sourceId, id)
         );
       });
-      if (hqAgendaAsset.length === 0) {
-        log(state, `Toshiyuki Sakai — no agenda/asset in HQ to swap.`);
-        return { ok: true };
-      }
       // Printed "you may": the Corp may decline (CR 9.6.9). The new card
-      // keeps Sakai's advancement tokens (CR 1.2.1).
+      // keeps Sakai's advancement tokens (CR 1.2.1). The choice opens even
+      // when HQ holds no agenda or asset, with only the decline, so whether
+      // the Corp is asked does not tell the Runner what HQ holds
+      // (CR 10.2.2a, 10.2.2b).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
