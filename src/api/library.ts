@@ -146,8 +146,10 @@ function titlesLookedAt(
     if (event.sourceTitle !== sourceTitle) continue;
     for (const card of event.cards) lookedHere.add(card.title);
   }
-  // A card the chooser is still looking at (CR 1.21.6): a look by the
-  // other player, or one that has ended, leaves it out.
+  // A card still marked as looked at by the chooser: a look by the other
+  // player, or one whose ability has finished (CR 1.21.6), leaves it out.
+  // The mark stays on a looked card that has moved, which can only mask
+  // more labels that name a hidden card.
   const titles = new Set<string>();
   for (const id of hiddenIds) {
     const card = state.cards[id];
@@ -192,7 +194,7 @@ export function pendingOptionHiddenFromOpponent(
     [...named].some((value) => hiddenSet.has(value)) ||
     hiddenIds.some((id) => idNames(option.id, id)) ||
     (choice.look === true &&
-      // Stryker disable next-line MethodExpression,ArrowFunction: every look option names its card by id (choose-card:, search-find:, stack-install:), which the checks above find; this is a backstop
+      // Stryker disable next-line MethodExpression,ArrowFunction: log text only (chooseOption's "Chose" line); tests check the state, not the log (log-reading baseline)
       titlesLookedAt(state, hiddenIds, choice).some((title) =>
         option.label.includes(title),
       ))
