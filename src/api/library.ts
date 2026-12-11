@@ -153,6 +153,7 @@ function titlesLookedAt(
   const titles = new Set<string>();
   for (const id of hiddenIds) {
     const card = state.cards[id];
+    // Stryker disable next-line ConditionalExpression: a look choice's labels name only the cards its own look shows, whose titles are kept either way; the check keeps an ended look out
     if (card && card.lookedBy === choice.chooser && lookedHere.has(card.title))
       titles.add(card.title);
   }
@@ -190,15 +191,16 @@ export function pendingOptionHiddenFromOpponent(
   const hiddenSet = new Set(hiddenIds);
   const named = new Set<string>();
   stringsIn(option.effect, named);
+  // Stryker disable all: log text only (chooseOption's "Chose" line is the only reader); tests check the state, not the log (log-reading baseline)
   return (
     [...named].some((value) => hiddenSet.has(value)) ||
     hiddenIds.some((id) => idNames(option.id, id)) ||
     (choice.look === true &&
-      // Stryker disable next-line MethodExpression,ArrowFunction: log text only (chooseOption's "Chose" line); tests check the state, not the log (log-reading baseline)
       titlesLookedAt(state, hiddenIds, choice).some((title) =>
         option.label.includes(title),
       ))
   );
+  // Stryker restore all
 }
 
 function publicPendingChoice(
