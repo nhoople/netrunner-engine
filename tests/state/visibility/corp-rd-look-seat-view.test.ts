@@ -520,6 +520,18 @@ describe("Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and 
     expect(runner.opponent.deckCount).toBe(AD.all.length + BELOW);
   });
 
+  it("with R&D empty the Corp looks at nothing, so no choice opens and nothing is hidden (CR 1.21.2, 10.2.3a)", () => {
+    const s = newGame({ hq: ["accelerated-diagnostics"] });
+    setZone(s, "corp:rd", []);
+    const played = hostStep(s, {
+      type: "play_operation",
+      cardId: "accelerated-diagnostics-1",
+    });
+    expect(played.pendingChoice?.sourceId).not.toBe(
+      "accelerated-diagnostics-1",
+    );
+  });
+
   it("control: the Corp, who looked, may play a looked-at operation, gaining its credits (CR 1.21.2)", () => {
     const s = lastOf(acceleratedDiagnostics(AD.all));
     const before = corpCredits(s);

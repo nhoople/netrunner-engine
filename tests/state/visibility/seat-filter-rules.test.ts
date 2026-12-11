@@ -350,16 +350,25 @@ describe("whose choices and windows a viewer sees (CR 9.2.8d, 10.2.2a)", () => {
 });
 
 describe("a choice while the Corp looks at R&D: the count is hidden only when it follows the looked-at cards (CR 1.21.2, 10.2.2a, 10.2.3a)", () => {
-  /** The Corp looks at the top card of R&D; `options` is the Corp's choice. */
-  function looking(options: Array<{ id: string; label: string }>): GameState {
+  /**
+   * The Corp looks at the top card of R&D (`rd-1`); `options` is the Corp's
+   * choice. PAD Campaign `pad-1` is rezzed and `pad-2` facedown in roots.
+   * `lookedAt: false` leaves R&D unlooked; `look: false` is a choice made
+   * after the look is over.
+   */
+  function looking(
+    options: Array<{ id: string; label: string }>,
+    { lookedAt = true, look = true } = {},
+  ): GameState {
     const s = fresh();
     stackRd(s, [["hedge-fund", "rd-1"]]);
     installRoot(s, "pad-campaign", "pad-1");
-    lookAtCards(s, ["rd-1"], s.corp.identityId, "corp");
+    installRoot(s, "pad-campaign", "pad-2", false);
+    if (lookedAt) lookAtCards(s, ["rd-1"], s.corp.identityId, "corp");
     s.pendingChoice = {
       sourceId: s.corp.identityId,
       chooser: "corp",
-      look: true,
+      ...(look ? { look: true } : {}),
       options: options.map(({ id, label }) => ({
         id,
         label,
@@ -403,5 +412,42 @@ describe("a choice while the Corp looks at R&D: the count is hidden only when it
         ]),
       ),
     ).toEqual(["Leave it", "Trash it"]);
+  });
+
+  it("with nothing looked at, a lone decline stays in view (CR 10.2.3a)", () => {
+    expect(
+      runnerOptions(
+        looking([{ id: "decline", label: "Decline" }], { lookedAt: false }),
+      ),
+    ).toEqual(["Decline"]);
+  });
+
+  it("a pick over a facedown card on the table beside a decline stays in view: only looked-at cards count (CR 4.6.3, 10.2.3a)", () => {
+    expect(
+      runnerOptions(
+        looking([
+          { id: "place:pad-2", label: "Place a counter on it" },
+          { id: "decline", label: "Decline" },
+        ]),
+      ),
+      // Both options stay; the one over a card the Runner may not see is
+      // labelled "Hidden", as any such option is (CR 10.2.2a).
+    ).toEqual(["Hidden", "Decline"]);
+  });
+
+  it("once the look is over, a choice naming a card the Corp looked at stays in view (CR 1.21.6, 10.2.3a)", () => {
+    expect(
+      runnerOptions(
+        looking(
+          [
+            { id: "trash-top:rd-1", label: "Trash the top card" },
+            { id: "decline", label: "Decline" },
+          ],
+          { look: false },
+        ),
+      ),
+      // Both options stay; the one over a card the Runner may not see is
+      // labelled "Hidden", as any such option is (CR 10.2.2a).
+    ).toEqual(["Hidden", "Decline"]);
   });
 });

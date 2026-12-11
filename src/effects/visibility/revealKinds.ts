@@ -98,6 +98,7 @@ export function applyRevealKinds(
           { op: "do", action: { kind: "reveal_top_of_rd" } },
           {
             op: "do",
+            // Stryker disable next-line StringLiteral: an empty side falls back to the source card's side, the Corp's (resolveSide)
             action: { kind: "gain_credits", side: "corp", amount: credits },
           },
         ],
@@ -128,6 +129,7 @@ export function applyRevealKinds(
         })
       )
         return { ok: true };
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       log(state, `The Corp looked at the top card of R&D.`);
       return { ok: true };
     }

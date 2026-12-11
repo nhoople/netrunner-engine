@@ -564,7 +564,7 @@ export function choiceCountHiddenFrom(
   // (CR 10.2.3a, 10.2.3b).
   if (choice.look) {
     const looked = [...hidden.face].filter(
-      (id) => state.cards[id]?.lookedBy === choice.chooser,
+      (id) => state.cards[id].lookedBy === choice.chooser,
     );
     const namesLooked = choice.options.map((option) =>
       looked.some((id) => idNames(option.id, id)),
