@@ -196,7 +196,7 @@ describe("Cordyceps is used once per turn (CR 9.3.6g, 9.1.6b, 9.6.9d)", () => {
     expect(swapOffered(s)).toBe(true);
   });
 
-  it.skip("declining does not use it: a second successful run on HQ the same turn offers the swap again (filed, TL-rulings: its open CR 8.8 row lists Cordyceps' refused uses; a declined swap is counted as the once-per-turn use, CR 9.1.6b, 9.6.9d)", () => {
+  it.skip("declining does not use it: a second successful run on HQ the same turn offers the swap again (filed, cut C: TL-rulings' open CR 8.8 row lists Cordyceps' refused uses; a declined swap is counted as the once-per-turn use, CR 9.1.6b, 9.6.9d)", () => {
     let s = runPassively(board(), "hq");
     s = act(s, { type: "choose_option", optionId: "decline" });
     s = runPassively(toRunnerAction(s), "hq");
