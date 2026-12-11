@@ -71,7 +71,7 @@ describe("Install and rez by a card ability, ignoring all costs (CR 8.5.15, 1.16
   // corp:rd and in no zone list". While Architect Deployment Test's look is
   // open, the 5 looked-at cards leave R&D's card list though their zone
   // stays R&D; looked-at cards stay where they are (CR 1.21.6).
-  it.skip("Architect Deployment Test installs and rezzes Hadrian's Wall protecting HQ behind Ice Wall, paying neither the install cost of 1 nor the rez cost of 10 (filed, area 13)", () => {
+  it.skip("Architect Deployment Test installs and rezzes Hadrian's Wall protecting HQ behind Ice Wall, paying neither the install cost of 1 nor the rez cost of 10 (CR 1.16.5c, 1.21.6; filed, area 13)", () => {
     let s = architectScored();
     const credits = s.corp.credits;
     s = choose(s, "rd-look-install-rez:hadrians-wall-1");

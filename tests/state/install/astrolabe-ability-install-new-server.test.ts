@@ -123,7 +123,7 @@ describe("An install by a card ability into a new remote creates a server, and A
   // corp:rd and in no zone list". While Architect Deployment Test's look is
   // open, the 5 looked-at cards leave R&D's card list though their zone
   // stays R&D; looked-at cards stay where they are (CR 1.21.6).
-  it.skip("Architect Deployment Test installing a card from R&D into a new remote makes the Runner draw 1 (filed, area 13)", () => {
+  it.skip("Architect Deployment Test installing a card from R&D into a new remote makes the Runner draw 1 (CR 8.5.16e, 1.21.6; filed, area 13)", () => {
     let s = withAstrolabe(
       {
         hq: ["architect-deployment-test"],

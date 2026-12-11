@@ -59,7 +59,7 @@ describe("While the Corp looks at the top of R&D to install and rez, the Runner 
   // information (CR 4.2.4, 10.2.3a), and looked-at cards stay in R&D
   // (CR 1.21.6). Same cause as the NO_ZONE finding in
   // install-and-rez-ignoring-all-costs.test.ts.
-  it.skip("Architect Deployment Test's look at the top 5 leaves the R&D count the Runner sees unchanged (filed, area 13)", () => {
+  it.skip("Architect Deployment Test's look at the top 5 leaves the R&D count the Runner sees unchanged (CR 4.2.4, 1.21.6; filed, area 13)", () => {
     let s = readyToScore("architect-deployment-test");
     const count = runnerSeesRd(s);
     expect(count).toBeGreaterThan(5);
