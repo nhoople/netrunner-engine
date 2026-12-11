@@ -98,7 +98,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.5 | Discard Phase | area 11 |  | 24 | 36 | 22 |
 | 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 55 | 36 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 4 | 21 | 15 |
-| 6.1 | General | area 14 |  | 82 | 95 | 36 |
+| 6.1 | General | area 14 |  | 82 | 101 | 37 |
 | 6.2 | Position | area 2 |  | 158 | 165 | 26 |
 | 6.3 | Initiation | area 14 |  | 20 | 11 | 6 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 1 | 1 |
@@ -106,7 +106,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.6 | Movement | area 14 |  | 9 | 8 | 4 |
 | 6.7 | Success | area 14 |  | 72 | 67 | 27 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 33 | 17 |
-| 6.9 | Steps of a Run | area 14 |  | 155 | 346 | 101 |
+| 6.9 | Steps of a Run | area 14 |  | 155 | 348 | 102 |
 | 7.1 | Accessing Cards | area 8 |  | 165 | 240 | 60 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 58 | 26 |
 | 7.3 | Breaching Servers | area 8 |  | 144 | 223 | 54 |
@@ -133,9 +133,9 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 56 | 19 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 411 | 81 |
 | 10.1 | General | reference |  | 23 | 19 | 11 |
-| 10.2 | Information | area 4 |  | 295 | 800 | 141 |
+| 10.2 | Information | area 4 |  | 295 | 803 | 142 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 233 | 51 |
-| 10.4 | Damage | area 9 |  | 48 | 47 | 23 |
+| 10.4 | Damage | area 9 |  | 48 | 48 | 24 |
 | 10.5 | Tags | area 15 |  | 20 | 3 | 3 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 4 | 1 |
 | 10.7 | Link | area 15 |  | 0 | 2 | 1 |

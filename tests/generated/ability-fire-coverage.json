@@ -938,8 +938,8 @@
     "kakurenbo#1": 4,
     "kala-ghoda-real-tv#0": 1,
     "kamali-1-0#1": 2,
-    "karuna#0": 4,
-    "karuna#1": 3,
+    "karuna#0": 7,
+    "karuna#1": 5,
     "kati-jones#2": 2,
     "katorga-breakout#1": 2,
     "kessleroid#1": 1,
@@ -12900,7 +12900,7 @@
         "class": "subroutine",
         "name": "karuna-2",
         "area": "area 9",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 3
       }
     ],
