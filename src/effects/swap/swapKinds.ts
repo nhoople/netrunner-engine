@@ -570,9 +570,9 @@ export function applySwapKinds(
           state.cards[id]?.type === "ice" &&
           canSwapCards(state, approachedId, id),
       );
-      // The choice opens even when HQ and Archives hold no ice that can
-      // swap, with only the decline, so whether the Corp is asked does not
-      // tell the Runner whether HQ holds ice (CR 10.2.2a, 10.2.2b).
+      // The choice opens even when HQ and Archives hold no eligible ice,
+      // with only the decline, so whether the Corp is asked does not tell
+      // the Runner whether HQ holds ice (CR 10.2.2a, 10.2.2b).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
