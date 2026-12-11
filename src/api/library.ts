@@ -123,36 +123,35 @@ function lingeringPlayAreaViews(
 }
 
 /**
- * Titles of the cards in or taken from a deck that the viewer may not see
- * and that the choice's own source has the chooser looking at. A label can
- * name only a card that this look shows the chooser: a deck card nobody is
- * looking at, or one another ability looked at (Accelerated Beta Test's
- * cards while The Foundry offers to search), is not what it names, and
- * masking a label for it would tell the viewer what the deck holds
- * (CR 1.21.2, 8.7.1a, 10.2.2b).
+ * Titles of the cards the viewer may not see that the choice's own source
+ * has the chooser looking at. A label can name only a card that this look
+ * shows the chooser: a deck card nobody is looking at, one another ability
+ * looked at (Accelerated Beta Test's cards while The Foundry offers to
+ * search), or one an earlier, finished look showed, is not what it names,
+ * and masking a label for it would tell the viewer what the deck holds
+ * (CR 1.21.2, 1.21.6, 8.7.1a, 10.2.2b).
  */
-function lookedDeckTitles(
+function titlesLookedAt(
   state: GameState,
   hiddenIds: readonly string[],
   choice: { chooser: Side; sourceId: string },
 ): string[] {
-  // As the look event names its source (lookAtCards).
+  // As the look event names its source (lookAtCards). Every look choice
+  // comes from a card, so the fallback only matches lookAtCards'.
+  // Stryker disable next-line OptionalChaining: a look choice's source is always a card in state.cards
   const sourceTitle = state.cards[choice.sourceId]?.title ?? choice.sourceId;
   const lookedHere = new Set<string>();
+  // Stryker disable next-line ArrayDeclaration: Stryker's placeholder string has no sourceTitle, so it adds no title
   for (const event of state.looks ?? []) {
-    if (event.by !== choice.chooser || event.sourceTitle !== sourceTitle)
-      continue;
+    if (event.sourceTitle !== sourceTitle) continue;
     for (const card of event.cards) lookedHere.add(card.title);
   }
+  // A card the chooser is still looking at (CR 1.21.6): a look by the
+  // other player, or one that has ended, leaves it out.
   const titles = new Set<string>();
   for (const id of hiddenIds) {
     const card = state.cards[id];
-    if (
-      card &&
-      card.lookedBy === choice.chooser &&
-      (card.zone === "corp:rd" || card.zone === "runner:stack") &&
-      lookedHere.has(card.title)
-    )
+    if (card && card.lookedBy === choice.chooser && lookedHere.has(card.title))
       titles.add(card.title);
   }
   return [...titles];
@@ -193,7 +192,8 @@ export function pendingOptionHiddenFromOpponent(
     [...named].some((value) => hiddenSet.has(value)) ||
     hiddenIds.some((id) => idNames(option.id, id)) ||
     (choice.look === true &&
-      lookedDeckTitles(state, hiddenIds, choice).some((title) =>
+      // Stryker disable next-line MethodExpression,ArrowFunction: every look option names its card by id (choose-card:, search-find:, stack-install:), which the checks above find; this is a backstop
+      titlesLookedAt(state, hiddenIds, choice).some((title) =>
         option.label.includes(title),
       ))
   );
@@ -240,8 +240,9 @@ function publicPendingChoice(
   // CR 1.21.2, CR 8.7.1: the chooser is looking at cards this viewer may not
   // see, so a label that names one is not shown either.
   const lookedTitles = choice.look
-    ? lookedDeckTitles(state, hiddenIds, choice)
-    : [];
+    ? titlesLookedAt(state, hiddenIds, choice)
+    : // Stryker disable next-line ArrayDeclaration: no option label holds Stryker's placeholder text
+      [];
   copy.options = copy.options.map((option, index) => {
     const named = new Set<string>();
     stringsIn(option.effect, named);
@@ -374,7 +375,8 @@ function publicRun(run: NonNullable<GameState["run"]>): PublicRunState {
  * at "the card is accessed", where any other facedown card goes straight on
  * to its mid-access step. A viewer the choice is hidden from sees that next
  * step instead, so the stop does not tell them the card has an access
- * ability (CR 7.1.2, 10.2.2a, 10.2.2b).
+ * ability (CR 7.1.2, 10.2.2a, 10.2.2b). Any choice hidden from the viewer
+ * that holds the access there is shown the same way.
  */
 function seatTiming(
   state: GameState,
@@ -383,8 +385,6 @@ function seatTiming(
 ): Pick<PublicView, "timingKey" | "timing"> {
   if (
     state.timingKey === "access.cardAccessed" &&
-    state.pendingChoice !== null &&
-    state.run?.accessingCardId === state.pendingChoice.sourceId &&
     choiceHiddenFrom(state, viewer, hidden)
   ) {
     const key = "access.midAccess";

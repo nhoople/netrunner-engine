@@ -661,6 +661,7 @@ export function choiceHiddenFrom(
   const source = state.cards[choice.sourceId];
   if (
     hidden.face.has(choice.sourceId) &&
+    // Stryker disable next-line ConditionalExpression: a card whose face is hidden is in state.cards; the check narrows the type
     source !== undefined &&
     inPlayLocation(state, source) &&
     runnerSeesAccessedCard(state, choice.sourceId)
