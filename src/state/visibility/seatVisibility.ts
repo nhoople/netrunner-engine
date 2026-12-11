@@ -551,20 +551,26 @@ export function choiceCountHiddenFrom(
   // R&D), or the step that follows it: which cards qualify follows their
   // faces, so how many options there are, or that only "decline" is
   // offered, would tell the viewer about them (CR 1.21.2, 10.2.2a, 10.2.2b).
-  // A pick offers declining: an option whose id names none of the
-  // looked-at cards ("decline", "play-looked:none"). A choice whose every
-  // option is one looked-at card, such as arranging them, has as many
-  // options as the open R&D count and the printed text say, so it stays in
-  // view (CR 10.2.3a, 10.2.3b).
+  // Such a pick offers the qualifying looked-at cards beside a way to
+  // decline ("decline", "play-looked:none"), or only the decline when none
+  // qualifies; either way the viewer sees one hidden option. A choice whose
+  // options follow the printed text alone stays in view: arranging every
+  // looked-at card, "leave it or trash it", naming a card type, or a later
+  // choice of the same ability over cards on the table (CR 10.2.3a,
+  // 10.2.3b).
   if (choice.look) {
     const looked = [...hidden.face].filter(
       (id) => state.cards[id]?.lookedBy === choice.chooser,
     );
+    const namesLooked = choice.options.map((option) =>
+      looked.some((id) => idNames(option.id, id)),
+    );
+    const offersLooked = namesLooked.some(Boolean);
+    const offersDecline = namesLooked.some((names) => !names);
     if (
       looked.length > 0 &&
-      choice.options.some(
-        (option) => !looked.some((id) => idNames(option.id, id)),
-      )
+      offersDecline &&
+      (offersLooked || choice.options.length === 1)
     ) {
       return true;
     }
