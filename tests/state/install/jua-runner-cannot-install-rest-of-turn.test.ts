@@ -105,6 +105,7 @@ function afterRunPastJua(encounter: boolean): GameState {
 /** Play Modded and take the install it offers, if any. */
 function playModded(s: GameState): GameState {
   const played = applyAction(s, { type: "play_event", cardId: MODDED });
+  expect(played.ok, "Modded is played").toBe(true);
   if (!played.ok) return s;
   s = played.state;
   for (let i = 0; i < 5 && s.pendingChoice; i++) {
