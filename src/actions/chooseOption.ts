@@ -305,7 +305,10 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   }
   const sourceId = pending.sourceId;
   state.pendingChoice = null;
-  if (state.run) state.run.pendingJackOutOffer = false;
+  // Only an answered jack-out offer clears its flag: any other choice leaves
+  // the run as it was, so a choice hidden from a viewer leaves no trace in
+  // the run they see (CR 10.2.2b).
+  if (state.run?.pendingJackOutOffer) delete state.run.pendingJackOutOffer;
   if (optionId === "st-decline" || optionId.startsWith("st-server:")) {
     const card = state.cards[sourceId];
     if (card?.securityTesting) {

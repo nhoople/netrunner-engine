@@ -27,6 +27,7 @@ import {
 } from "../state/visibility/seatVisibility.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds } from "../state/zones.js";
+import { STEPS, cursorFrom } from "../timing/graph.js";
 import { breakInterruptPriorityHolder } from "../legality/priority.js";
 import type { Action, Intent, StepResult } from "../state/types/actions.js";
 import type { GameConfig, GameState } from "../state/types/game.js";
@@ -121,15 +122,37 @@ function lingeringPlayAreaViews(
   return out;
 }
 
-/** Titles of the cards in or taken from a deck that the viewer may not see. */
-function hiddenDeckTitles(
+/**
+ * Titles of the cards in or taken from a deck that the viewer may not see
+ * and that the choice's own source has the chooser looking at. A label can
+ * name only a card that this look shows the chooser: a deck card nobody is
+ * looking at, or one another ability looked at (Accelerated Beta Test's
+ * cards while The Foundry offers to search), is not what it names, and
+ * masking a label for it would tell the viewer what the deck holds
+ * (CR 1.21.2, 8.7.1a, 10.2.2b).
+ */
+function lookedDeckTitles(
   state: GameState,
   hiddenIds: readonly string[],
+  choice: { chooser: Side; sourceId: string },
 ): string[] {
+  // As the look event names its source (lookAtCards).
+  const sourceTitle = state.cards[choice.sourceId]?.title ?? choice.sourceId;
+  const lookedHere = new Set<string>();
+  for (const event of state.looks ?? []) {
+    if (event.by !== choice.chooser || event.sourceTitle !== sourceTitle)
+      continue;
+    for (const card of event.cards) lookedHere.add(card.title);
+  }
   const titles = new Set<string>();
   for (const id of hiddenIds) {
     const card = state.cards[id];
-    if (card && (card.zone === "corp:rd" || card.zone === "runner:stack"))
+    if (
+      card &&
+      card.lookedBy === choice.chooser &&
+      (card.zone === "corp:rd" || card.zone === "runner:stack") &&
+      lookedHere.has(card.title)
+    )
       titles.add(card.title);
   }
   return [...titles];
@@ -170,7 +193,7 @@ export function pendingOptionHiddenFromOpponent(
     [...named].some((value) => hiddenSet.has(value)) ||
     hiddenIds.some((id) => idNames(option.id, id)) ||
     (choice.look === true &&
-      hiddenDeckTitles(state, hiddenIds).some((title) =>
+      lookedDeckTitles(state, hiddenIds, choice).some((title) =>
         option.label.includes(title),
       ))
   );
@@ -216,7 +239,9 @@ function publicPendingChoice(
   const hiddenSet = new Set(hiddenIds);
   // CR 1.21.2, CR 8.7.1: the chooser is looking at cards this viewer may not
   // see, so a label that names one is not shown either.
-  const lookedTitles = choice.look ? hiddenDeckTitles(state, hiddenIds) : [];
+  const lookedTitles = choice.look
+    ? lookedDeckTitles(state, hiddenIds, choice)
+    : [];
   copy.options = copy.options.map((option, index) => {
     const named = new Set<string>();
     stringsIn(option.effect, named);
@@ -344,6 +369,31 @@ function publicRun(run: NonNullable<GameState["run"]>): PublicRunState {
 }
 
 /**
+ * The step the viewer is shown. The Corp's choice from a facedown card the
+ * Runner is accessing (an ambush such as Snare! or Ganked!) holds the access
+ * at "the card is accessed", where any other facedown card goes straight on
+ * to its mid-access step. A viewer the choice is hidden from sees that next
+ * step instead, so the stop does not tell them the card has an access
+ * ability (CR 7.1.2, 10.2.2a, 10.2.2b).
+ */
+function seatTiming(
+  state: GameState,
+  viewer: Viewer,
+  hidden: ReturnType<typeof hiddenCards>,
+): Pick<PublicView, "timingKey" | "timing"> {
+  if (
+    state.timingKey === "access.cardAccessed" &&
+    state.pendingChoice !== null &&
+    state.run?.accessingCardId === state.pendingChoice.sourceId &&
+    choiceHiddenFrom(state, viewer, hidden)
+  ) {
+    const key = "access.midAccess";
+    return { timingKey: key, timing: cursorFrom(STEPS[key]!) };
+  }
+  return { timingKey: state.timingKey, timing: { ...state.timing } };
+}
+
+/**
  * What `viewer` may know of the game: the Corp's or the Runner's seat, or
  * a spectator, who sees open information only (CR 10.2.3a). Every payload
  * goes through the one seat filter (`src/state/visibility/seatVisibility.ts`):
@@ -373,8 +423,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
     viewer,
     turnNumber: state.turnNumber,
     activeSide: state.activeSide,
-    timingKey: state.timingKey,
-    timing: { ...state.timing },
+    ...seatTiming(state, viewer, hidden),
     done: state.done,
     winner: state.winner,
     winReason: state.winReason,

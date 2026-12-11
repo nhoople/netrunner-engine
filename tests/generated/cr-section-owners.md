@@ -38,7 +38,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.3 | Symbols | reference |  | 0 | 0 | 0 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 19 | 3 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 8 | 3 |
-| 1.6 | Starting the Game | area 16 |  | 60 | 35 | 15 |
+| 1.6 | Starting the Game | area 16 |  | 60 | 36 | 16 |
 | 1.7 | Ending the Game | area 16 |  | 35 | 40 | 16 |
 | 1.8 | Cards | reference |  | 47 | 44 | 14 |
 | 1.9 | Counters and Tokens | area 12 |  | 8 | 12 | 5 |
@@ -53,7 +53,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.18 | Advancing Cards | area 12 |  | 28 | 34 | 16 |
 | 1.19 | Trashing | area 1 |  | 134 | 13 | 10 |
 | 1.20 | Memory | area 6 |  | 1 | 8 | 6 |
-| 1.21 | Card Visibility | area 4 |  | 182 | 337 | 90 |
+| 1.21 | Card Visibility | area 4 |  | 183 | 345 | 91 |
 | 2.1 | Name | reference |  | 0 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 0 | 0 |
@@ -106,8 +106,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.6 | Movement | area 14 |  | 9 | 8 | 4 |
 | 6.7 | Success | area 14 |  | 72 | 67 | 27 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 33 | 17 |
-| 6.9 | Steps of a Run | area 14 |  | 155 | 344 | 99 |
-| 7.1 | Accessing Cards | area 8 |  | 163 | 227 | 55 |
+| 6.9 | Steps of a Run | area 14 |  | 155 | 345 | 100 |
+| 7.1 | Accessing Cards | area 8 |  | 165 | 231 | 56 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 42 | 23 |
 | 7.3 | Breaching Servers | area 8 |  | 144 | 223 | 54 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 121 | 26 |
@@ -118,7 +118,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.4 | Drawing Cards | area 13 |  | 51 | 27 | 10 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1382 | 170 |
 | 8.6 | Playing Events and Operations | area 11 |  | 104 | 63 | 19 |
-| 8.7 | Searching for Cards | area 13 |  | 164 | 198 | 42 |
+| 8.7 | Searching for Cards | area 13 |  | 165 | 201 | 42 |
 | 8.8 | Swapping Cards | area 3 |  | 97 | 135 | 18 |
 | 9.1 | General | fidelity |  | 142 | 93 | 40 |
 | 9.2 | Timing and Priority | fidelity |  | 200 | 201 | 73 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 56 | 19 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 411 | 81 |
 | 10.1 | General | reference |  | 23 | 19 | 11 |
-| 10.2 | Information | area 4 |  | 289 | 745 | 134 |
+| 10.2 | Information | area 4 |  | 294 | 764 | 136 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 233 | 51 |
 | 10.4 | Damage | area 9 |  | 48 | 47 | 23 |
 | 10.5 | Tags | area 15 |  | 20 | 3 | 3 |
