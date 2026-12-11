@@ -81,6 +81,8 @@ interface Plan {
   makersEye?: boolean;
   /** The second card of R&D (default Beanstalk Royalties). */
   second?: "beanstalk-royalties" | "snare";
+  /** The first card accessed (default Hedge Fund). */
+  first?: "hedge-fund" | "ice-wall" | "priority-requisition";
 }
 
 interface Played {
@@ -119,7 +121,8 @@ function option(
  * and the named number (or the decline) is chosen; on a match the Runner
  * gains 3 credits. The HQ access falls on Hedge Fund (`accessFromHq`). The
  * Corp declines every later "you may" (Snare!'s payment). Nothing is
- * trashed or stolen; the run goes on without jacking out.
+ * trashed; an agenda accessed is stolen. The run goes on without jacking
+ * out.
  */
 function play(plan: Plan): Played {
   let s = newGame({
@@ -132,13 +135,13 @@ function play(plan: Plan): Played {
     ],
   });
   if (plan.where === "rd") {
-    putCard(s, "hedge-fund", "corp:rd", { id: X, index: 0 });
+    putCard(s, plan.first ?? "hedge-fund", "corp:rd", { id: X, index: 0 });
     putCard(s, plan.second ?? "beanstalk-royalties", "corp:rd", {
       id: Y,
       index: 1,
     });
   } else {
-    putCard(s, "hedge-fund", "corp:hq", { id: X });
+    putCard(s, plan.first ?? "hedge-fund", "corp:hq", { id: X });
   }
   s = toRunnerAction(s);
   s = toRunnerAction(runnerInstall(s, "rng-key-1"));
@@ -182,6 +185,7 @@ function play(plan: Plan): Played {
       option(s, legal, (o) => o.id === "breach") ??
       option(s, legal, (o) => o.id === "decline") ??
       legal.find((a) => a.type === "choose_option") ??
+      legal.find((a) => a.type === "steal_agenda") ??
       access ??
       legal.find((a) => a.type === "finish_access") ??
       legal.find((a) => a.type === "finish_breach") ??
@@ -376,6 +380,39 @@ describe('control: the setup reaches RNG Key\'s named access, whose match pays o
       expectStateDelta(before, stops[stops.length - 1]!, {
         "runner.credits": 3,
       });
+    });
+  }
+});
+
+describe('control: RNG Key matches a rez cost or an advancement requirement as well as a play cost (RNG Key: "If it has a rez cost, play cost, or advancement requirement equal to the named number")', () => {
+  const cases = [
+    { first: "ice-wall", what: "the rez cost of Ice Wall", name: 1 },
+    {
+      first: "priority-requisition",
+      what: "the advancement requirement of Priority Requisition",
+      name: 5,
+    },
+  ] as const;
+  for (const c of cases) {
+    it(`control: naming ${c.what}, accessed from R&D, gains the Runner 3 credits`, () => {
+      const { before, stops } = play({
+        where: "rd",
+        first: c.first,
+        name: c.name,
+      });
+      expectStateDelta(before, stops[stops.length - 1]!, {
+        "runner.credits": 3,
+      });
+    });
+    it(`control: naming another number than ${c.what} gains nothing`, () => {
+      const { before, stops } = play({
+        where: "rd",
+        first: c.first,
+        name: c.name + 1,
+      });
+      expect(stops[stops.length - 1]!.runner.credits).toBe(
+        before.runner.credits,
+      );
     });
   }
 });

@@ -837,6 +837,16 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.servers["rd"].ice).toEqual(["iw-1"]);
   });
 
+  it("Metamorph: 2 installed non-ice cards already chosen trade places (CR 8.8.2)", () => {
+    const s = createInitialState();
+    put(s, "metamorph", "meta-1", "server:hq:ice");
+    put(s, "pad-campaign", "pad-1", "server:remote-1:root");
+    put(s, "akitaro-watanabe", "aki-1", "server:remote-2:root");
+    runKind(s, "meta-1", "swap_2_non_ice", { cardIds: ["pad-1", "aki-1"] });
+    expect(s.servers["remote-1"]!.root).toEqual(["aki-1"]);
+    expect(s.servers["remote-2"]!.root).toEqual(["pad-1"]);
+  });
+
   it("Recon Drone: the X paid with its cost is the damage it prevents (CR 9.1.6a)", () => {
     const s = createInitialState();
     put(s, "recon-drone", "rd-1", "runner:installed");

@@ -277,15 +277,11 @@ function fireAccessAbilities(state: GameState, cardId: string): ApplyResult {
     run.dtwnRngKeyPendingReveal = false;
     const named = run.dtwnRngKeyNamedNumber;
     const sourceId = run.dtwnRngKeySourceId;
-    revealCards(
-      state,
-      [card.id],
-      sourceId ?? card.id,
-      CR.reveal,
-      "runner",
-      "RNG Key",
-    );
+    // The source is the RNG Key, a Runner card: the reveal carries its title
+    // and is the Runner's (the source id is set with the pending reveal).
+    revealCards(state, [card.id], sourceId ?? card.id);
     const match =
+      // Stryker disable next-line ConditionalExpression: the named number is set with the pending reveal (dtwn_rng_key_set_number), so it is always a number here
       typeof named === "number" &&
       (card.rezCost === named ||
         card.playCost === named ||
