@@ -1137,7 +1137,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "play-looked:top-op",
     });
     if (!played.ok) throw new Error(played.error);
-    s = played.state;
+    // The Corp plays no more: the choice still opens (CR 10.2.2a).
+    const done = applyAction(played.state, {
+      type: "choose_option",
+      optionId: "play-looked:none",
+    });
+    if (!done.ok) throw new Error(done.error);
+    s = done.state;
     expect(s.corp.credits).toBeGreaterThan(10);
     expect(s.corp.discardPile).toEqual(
       expect.arrayContaining(["top-2", "top-3"]),

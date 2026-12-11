@@ -531,8 +531,9 @@ export function shownTo(
 /**
  * True when the other player's open choice offers cards in a hand or deck
  * the viewer may not see (Rigging Up and Topan install from the grip,
- * Paule's Café hosts from it, a Corp choice over HQ): how many options
- * there are would tell how many of those cards qualify (CR 10.2.2a). The
+ * Paule's Café hosts from it, a Corp choice over HQ), or a pick among
+ * cards the chooser is looking at (a look at R&D): how many options there
+ * are would tell how many of those cards qualify (CR 10.2.2a). The
  * viewer is shown that a choice is open, not its options.
  */
 export function choiceCountHiddenFrom(
@@ -545,6 +546,29 @@ export function choiceCountHiddenFrom(
     return false;
   }
   if (choice.optionCountHidden) return true;
+  // A pick among cards the chooser is looking at and the viewer may not see
+  // (Psychokinesis, Poétrï, Architect, Accelerated Diagnostics at the top of
+  // R&D), or the step that follows it: which cards qualify follows their
+  // faces, so how many options there are, or that only "decline" is
+  // offered, would tell the viewer about them (CR 1.21.2, 10.2.2a, 10.2.2b).
+  // A pick offers declining: an option whose id names none of the
+  // looked-at cards ("decline", "play-looked:none"). A choice whose every
+  // option is one looked-at card, such as arranging them, has as many
+  // options as the open R&D count and the printed text say, so it stays in
+  // view (CR 10.2.3a, 10.2.3b).
+  if (choice.look) {
+    const looked = [...hidden.face].filter(
+      (id) => state.cards[id]?.lookedBy === choice.chooser,
+    );
+    if (
+      looked.length > 0 &&
+      choice.options.some(
+        (option) => !looked.some((id) => idNames(option.id, id)),
+      )
+    ) {
+      return true;
+    }
+  }
   // An install from the grip or the stack the viewer may not see: which
   // cards can be installed follows their faces (CR 8.7.2e, 10.2.2a).
   const runnerSecret = new Set(

@@ -256,7 +256,11 @@ export function applyTurnAndActionKinds(
           state.corp.credits >= (card.playCost ?? 0)
         );
       });
-      if (playable.length === 0 || action.done) {
+      // The choice opens while any looked-at card is left, with only "play no
+      // more" when none is a playable operation: whether it opens would tell
+      // the Runner what the hidden cards are (CR 10.2.2a; the FX-hidden-picks
+      // pattern).
+      if (looked.length === 0 || action.done) {
         // A card the Corp did not play was never seen by the Runner, so it
         // goes to Archives facedown (CR 4.4.6b).
         for (const id of looked) trashCard(state, id, { by: "corp" });

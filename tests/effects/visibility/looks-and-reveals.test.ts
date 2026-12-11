@@ -401,9 +401,11 @@ describe("looks whose kind is not named for looking", () => {
     expect(engineIdView(s, "runner").looks).toEqual([]);
     expect(seen(s, "corp")).toContain("Play Hedge Fund");
     expect(seen(s, "runner")).not.toContain("Hedge Fund");
-    // The Corp plays Hedge Fund. The two it did not play are trashed
-    // facedown, and nothing the Runner is sent names them.
+    // The Corp plays Hedge Fund, then plays no more (the choice still opens,
+    // CR 10.2.2a). The two it did not play are trashed facedown, and
+    // nothing the Runner is sent names them.
     s = choose(s, "play-looked:rd-0");
+    s = choose(s, "play-looked:none");
     for (const id of ["rd-1", "rd-2"]) {
       expect(s.cards[id]?.zone, id).toBe("corp:archives");
       expect(s.cards[id]?.faceup, id).toBe(false);
