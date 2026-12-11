@@ -727,14 +727,9 @@ export function applySwapKinds(
       );
       // The choice opens even for one deva, so whether the Runner is asked
       // does not tell the Corp how many devas the grip holds (CR 10.2.2a,
-      // 10.2.2b).
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options,
-        // How many cards the grip offers is hidden (CR 10.2.2a).
-        optionCountHidden: true,
-      });
+      // 10.2.2b). Its options name hidden grip cards, so the seat view
+      // hides how many there are (choiceCountHiddenFrom).
+      openPendingChoose(state, { sourceId, chooser: "runner", options });
       return { ok: true };
     }
 
