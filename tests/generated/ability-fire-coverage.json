@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 1041,
+    "neverFiredNoTest": 1028,
     "neverRun": 123,
     "byArea": {
       "area 1": {
         "neverFired": 283,
-        "noTest": 124,
+        "noTest": 121,
         "neverRun": 10
       },
       "area 2": {
@@ -33,12 +33,12 @@
       },
       "area 5": {
         "neverFired": 55,
-        "noTest": 16,
+        "noTest": 11,
         "neverRun": 6
       },
       "area 6": {
         "neverFired": 31,
-        "noTest": 3,
+        "noTest": 2,
         "neverRun": 1
       },
       "area 7": {
@@ -63,22 +63,22 @@
       },
       "area 12": {
         "neverFired": 189,
-        "noTest": 98,
+        "noTest": 97,
         "neverRun": 17
       },
       "area 13": {
         "neverFired": 153,
-        "noTest": 54,
+        "noTest": 53,
         "neverRun": 9
       },
       "area 14": {
         "neverFired": 186,
-        "noTest": 128,
+        "noTest": 127,
         "neverRun": 5
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 232,
+        "noTest": 231,
         "neverRun": 35
       },
       "fidelity": {
@@ -351,7 +351,7 @@
   "handBuiltTests": {
     "15-minutes#2": 1,
     "24-7-news-cycle#1": 10,
-    "a-teia-ip-recovery#1": 5,
+    "a-teia-ip-recovery#1": 8,
     "abagnale#1": 1,
     "abagnale#2": 2,
     "ablative-barrier#0": 1,
@@ -359,13 +359,15 @@
     "accelerated-beta-test#0": 3,
     "accelerated-diagnostics#0": 1,
     "account-siphon#1": 16,
+    "active-policing#2": 4,
     "ad-blitz#2": 9,
     "adept#2": 1,
     "adjusted-chronotype#1": 1,
     "adonis-campaign#0": 3,
     "adonis-campaign#2": 1,
     "adrian-seis#1": 5,
-    "advanced-assembly-lines#1": 4,
+    "advanced-assembly-lines#0": 6,
+    "advanced-assembly-lines#1": 8,
     "aesops-pawnshop#3": 8,
     "aggressive-secretary#1": 3,
     "aggressive-trendsetting#0": 3,
@@ -409,7 +411,7 @@
     "archangel#2": 17,
     "archangel#3": 9,
     "architect#1": 5,
-    "architect#2": 3,
+    "architect#2": 8,
     "architect-deployment-test#0": 3,
     "argus-crackdown#2": 4,
     "argus-security-protection-guaranteed#0": 2,
@@ -427,7 +429,7 @@
     "asmund-pudlat#1": 2,
     "asmund-pudlat#2": 2,
     "assimilator#0": 3,
-    "astrolabe#3": 2,
+    "astrolabe#3": 7,
     "astroscript-pilot-program#0": 1,
     "attini#1": 4,
     "attini#2": 4,
@@ -486,7 +488,8 @@
     "bling#3": 2,
     "blockade-runner#0": 1,
     "bloodletter#0": 1,
-    "bloom#1": 3,
+    "bloom#0": 2,
+    "bloom#1": 5,
     "blue-level-clearance#1": 2,
     "blue-sun-powering-the-future#0": 1,
     "bookmark#0": 2,
@@ -506,7 +509,7 @@
     "brahman#1": 2,
     "brain-rewiring#0": 1,
     "braintrust#0": 1,
-    "bran-1-0#0": 12,
+    "bran-1-0#0": 18,
     "bran-1-0#1": 1,
     "bran-1-0#2": 1,
     "bravado#1": 1,
@@ -602,6 +605,7 @@
     "cortez-chip#0": 4,
     "counter-surveillance#0": 9,
     "creative-commission#0": 4,
+    "crick#1": 7,
     "crowdfunding#3": 3,
     "crypsis#2": 4,
     "crypt#1": 3,
@@ -646,7 +650,7 @@
     "detente#3": 5,
     "deuces-wild#0": 1,
     "devil-charm#1": 2,
-    "digital-rights-management#1": 1,
+    "digital-rights-management#1": 5,
     "direct-access#2": 5,
     "director-haas#2": 4,
     "dirty-laundry#1": 3,
@@ -750,7 +754,7 @@
     "false-flag#1": 1,
     "false-lead#0": 2,
     "falsified-credentials#0": 1,
-    "fast-break#0": 2,
+    "fast-break#0": 4,
     "faust#2": 2,
     "fawkes#1": 1,
     "fear-the-masses#2": 1,
@@ -780,7 +784,7 @@
     "frame-job#1": 1,
     "frantic-coding#0": 9,
     "friday-chip#1": 1,
-    "friends-in-high-places#1": 1,
+    "friends-in-high-places#1": 3,
     "front-company#3": 1,
     "funhouse#0": 10,
     "funhouse#1": 1,
@@ -807,14 +811,14 @@
     "government-subsidy#0": 1,
     "graft#0": 1,
     "grappling-hook#0": 3,
-    "greasing-the-palm#0": 2,
+    "greasing-the-palm#0": 7,
     "greenmail#1": 1,
     "grubber#0": 1,
     "guard#1": 4,
     "guinea-pig#0": 2,
     "gyri-labyrinth#0": 2,
-    "haas-bioroid-engineering-the-future#0": 1,
-    "haas-bioroid-precision-design#1": 58,
+    "haas-bioroid-engineering-the-future#0": 7,
+    "haas-bioroid-precision-design#1": 65,
     "hades-fragment#2": 1,
     "hades-shard#3": 6,
     "hafrun#0": 2,
@@ -856,11 +860,11 @@
     "hostile-infrastructure#1": 26,
     "hostile-takeover#0": 45,
     "houdini#2": 2,
-    "howler#0": 3,
+    "howler#0": 9,
     "hudson-1-0#1": 6,
     "hudson-1-0#2": 6,
     "human-first#1": 1,
-    "humanoid-resources#0": 1,
+    "humanoid-resources#0": 6,
     "hunter#0": 2,
     "hunter-seeker#2": 1,
     "hunting-grounds#0": 1,
@@ -909,17 +913,20 @@
     "jaguarundi#1": 3,
     "jailbreak#1": 12,
     "jak-sinclair#2": 1,
+    "janaina-jk-dumont-kindelan#1": 4,
+    "janaina-jk-dumont-kindelan#2": 4,
     "jarogniew-mercs#1": 2,
     "jinteki-biotech-life-imagined#3": 1,
     "john-masanori#1": 1,
     "john-masanori#2": 2,
     "joshua-b#1": 2,
-    "jua#0": 2,
-    "jua#1": 4,
+    "jua#0": 5,
+    "jua#1": 7,
     "juli-moreira-lee#3": 1,
     "jumon#0": 1,
     "k-p-lynn#1": 2,
     "kabonesa-wu-netspace-thrillseeker#1": 5,
+    "kakurenbo#1": 4,
     "kala-ghoda-real-tv#0": 1,
     "kamali-1-0#1": 2,
     "karuna#0": 4,
@@ -928,6 +935,7 @@
     "katorga-breakout#1": 2,
     "kessleroid#1": 1,
     "kessleroid#2": 1,
+    "key-performance-indicators#0": 4,
     "keyhole#1": 1,
     "khan-savvy-skiptracer#1": 1,
     "kimberlite-field#0": 1,
@@ -1048,7 +1056,7 @@
     "melies-u-only-the-brightest#3": 1,
     "melies-u-only-the-brightest#5": 2,
     "melies-u-only-the-brightest#6": 1,
-    "mercia-b4ll4rd#1": 3,
+    "mercia-b4ll4rd#1": 9,
     "meridian#0": 2,
     "mestnichestvo#1": 6,
     "mestnichestvo#2": 5,
@@ -1067,16 +1075,17 @@
     "miraju#1": 2,
     "mirrormorph-endless-iteration#0": 10,
     "misdirection#0": 1,
-    "mitosis#1": 5,
+    "mitosis#1": 11,
     "mitra-aman#1": 3,
     "mkultra#2": 1,
     "mobius#1": 1,
+    "modded#0": 2,
     "monolith#3": 1,
     "moon-pool#0": 10,
     "moshing#1": 1,
     "mother-goddess#2": 1,
     "mr-hendrik#0": 4,
-    "mti-mwekundu-life-improved#1": 2,
+    "mti-mwekundu-life-improved#1": 7,
     "muertos-gang-member#0": 3,
     "muertos-gang-member#1": 3,
     "mumbad-city-hall#0": 2,
@@ -1111,7 +1120,7 @@
     "neurospike#0": 4,
     "neurostasis#1": 1,
     "new-angeles-sol-your-news#0": 1,
-    "new-construction#1": 6,
+    "new-construction#1": 10,
     "next-big-thing#0": 1,
     "next-big-thing#1": 1,
     "next-gold#0": 1,
@@ -1172,7 +1181,7 @@
     "pawn#1": 1,
     "paywall#0": 3,
     "paywall#1": 3,
-    "peer-review#0": 2,
+    "peer-review#0": 7,
     "pelangi#1": 2,
     "pennyshaver#1": 3,
     "pennyshaver#3": 2,
@@ -1190,11 +1199,11 @@
     "ping#0": 11,
     "ping#1": 4,
     "pinhole-threading#1": 14,
-    "pivot#1": 2,
+    "pivot#1": 6,
     "plan-b#1": 3,
     "planned-assault#1": 1,
     "plascrete-carapace#2": 4,
-    "poetri-luxury-brands-all-the-rage#1": 9,
+    "poetri-luxury-brands-all-the-rage#1": 14,
     "poison-vial#2": 1,
     "political-graffiti#3": 1,
     "political-operative#1": 9,
@@ -1220,8 +1229,8 @@
     "project-ares#0": 1,
     "project-atlas#1": 2,
     "project-beale#0": 1,
-    "project-ingatan#0": 3,
-    "project-ingatan#1": 1,
+    "project-ingatan#0": 7,
+    "project-ingatan#1": 5,
     "project-junebug#1": 2,
     "project-kusanagi#1": 2,
     "project-vacheron#2": 1,
@@ -1267,7 +1276,7 @@
     "reconstruction-contract#1": 5,
     "record-reconstructor#0": 6,
     "recruiting-trip#1": 3,
-    "red-level-clearance#0": 1,
+    "red-level-clearance#0": 5,
     "red-planet-couriers#1": 1,
     "red-team#2": 2,
     "red-team#3": 2,
@@ -1283,8 +1292,9 @@
     "reshape#0": 5,
     "respirocytes#0": 1,
     "respirocytes#1": 2,
-    "restore#0": 7,
+    "restore#0": 9,
     "restoring-face#0": 1,
+    "retirement-plan#1": 7,
     "retribution#0": 6,
     "retrieval-run#1": 10,
     "reuse#0": 1,
@@ -1332,6 +1342,8 @@
     "savant#2": 2,
     "savoir-faire#1": 4,
     "scapegoat#0": 1,
+    "scatter-field#1": 4,
+    "scatter-field#2": 2,
     "scavenge#0": 1,
     "scorched-earth#1": 1,
     "scrounge#1": 2,
@@ -1372,7 +1384,7 @@
     "shoot-the-moon#1": 1,
     "side-hustle#0": 3,
     "side-hustle#1": 3,
-    "signal-jamming#0": 7,
+    "signal-jamming#0": 10,
     "simulation-reset#0": 2,
     "simulchip#0": 5,
     "singularity#2": 12,
@@ -1434,8 +1446,8 @@
     "sweeps-week#0": 1,
     "symmetrical-visage#1": 2,
     "syn-attack#1": 1,
-    "synapse-global-faster-than-thought#0": 9,
-    "synapse-global-faster-than-thought#1": 7,
+    "synapse-global-faster-than-thought#0": 14,
+    "synapse-global-faster-than-thought#1": 12,
     "sync-bre#0": 1,
     "sync-bre#1": 8,
     "sync-rerouting#2": 4,
@@ -1487,7 +1499,8 @@
     "thunder-art-gallery#1": 3,
     "tiered-subscription#0": 1,
     "time-bomb#3": 3,
-    "timely-public-release#1": 1,
+    "timely-public-release#0": 3,
+    "timely-public-release#1": 4,
     "tinkering#0": 8,
     "titan-transnational-investing-in-your-future#0": 1,
     "tithe#0": 16,
@@ -1496,6 +1509,7 @@
     "tocsin#0": 1,
     "tollbooth#0": 16,
     "tollbooth#1": 8,
+    "top-down-solutions#0": 8,
     "topan-ormas-leader#1": 8,
     "tori-hanzo#1": 4,
     "toshiyuki-sakai#2": 11,
@@ -1543,8 +1557,8 @@
     "valley-grid#0": 1,
     "vamadeva#2": 2,
     "vanilla#0": 4,
-    "vaporframe-fabricator#0": 4,
-    "vaporframe-fabricator#1": 1,
+    "vaporframe-fabricator#0": 7,
+    "vaporframe-fabricator#1": 4,
     "vasilisa#0": 1,
     "vera-ivanovna-shuyskaya#1": 3,
     "vertigo#0": 2,
@@ -1573,7 +1587,7 @@
     "wall-of-static#0": 4,
     "wanton-destruction#1": 2,
     "wari#1": 1,
-    "warm-reception#0": 1,
+    "warm-reception#0": 5,
     "warroid-tracker#0": 4,
     "wave#0": 2,
     "wendigo#2": 2,
@@ -3574,7 +3588,7 @@
         "class": "conditional",
         "name": "The first time each turn you install a card in the root of or protecting a remote server, you may install 1 card from HQ in the root of or protecting another remote server, ignoring all costs. You cannot score the second card this turn.",
         "area": "area 5",
-        "tests": 5,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -3686,7 +3700,7 @@
         "class": "play",
         "name": "You may install 1 card from HQ. The Runner gets −1 allotted [click] for their next turn. Threat 3 → You may pay 2[credit]. If you do, the Runner gets −1 allotted [click] for their next turn. (This ability is active if any player has 3 or more agenda points.)",
         "area": "area 5",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -3786,7 +3800,7 @@
         "ability": "advanced-assembly-lines#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 2
       },
       {
@@ -3794,7 +3808,7 @@
         "class": "paid",
         "name": "aal-install",
         "area": "area 5",
-        "tests": 4,
+        "tests": 8,
         "sweeps": 5
       }
     ],
@@ -4451,7 +4465,7 @@
         "class": "subroutine",
         "name": "architect-hq-arch",
         "area": "area 5",
-        "tests": 3,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -4697,7 +4711,7 @@
         "ability": "astrolabe#3",
         "class": "conditional",
         "area": "area 13",
-        "tests": 2,
+        "tests": 7,
         "sweeps": 0
       }
     ],
@@ -5548,7 +5562,7 @@
         "class": "subroutine",
         "name": "bloom-other-server",
         "area": "area 5",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -5556,7 +5570,7 @@
         "class": "subroutine",
         "name": "bloom-inward",
         "area": "area 5",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -7374,7 +7388,7 @@
         "class": "subroutine",
         "name": "crick-install",
         "area": "area 5",
-        "tests": 0,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -8150,7 +8164,7 @@
         "class": "play",
         "name": "Search R&D for 1 agenda and reveal it. (Shuffle R&D after searching it.) Add that agenda to HQ. You may install 1 card from HQ in the root of a remote server. You cannot score agendas for the remainder of the turn.",
         "area": "area 13",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -9835,7 +9849,7 @@
         "ability": "fast-break#0",
         "class": "play",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -10344,7 +10358,7 @@
         "class": "play",
         "name": "Install up to 2 cards from Archives (paying all install costs).",
         "area": "area 5",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -10846,7 +10860,7 @@
         "class": "play",
         "name": "Gain 5[credit]. You may install 1 card from HQ. You may remove 1 tag to place 1 advancement counter on that card.",
         "area": "area 15",
-        "tests": 2,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -10991,7 +11005,7 @@
         "ability": "haas-bioroid-engineering-the-future#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 0
       }
     ],
@@ -11000,7 +11014,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 58,
+        "tests": 65,
         "sweeps": 1
       }
     ],
@@ -11799,7 +11813,7 @@
         "class": "subroutine",
         "name": "howler-install",
         "area": "area 5",
-        "tests": 3,
+        "tests": 9,
         "sweeps": 3
       }
     ],
@@ -11844,7 +11858,7 @@
         "class": "paid",
         "name": "humanoid-resources-main",
         "area": "area 15",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 5
       }
     ],
@@ -12611,7 +12625,7 @@
         "ability": "janaina-jk-dumont-kindelan#1",
         "class": "conditional",
         "area": "area 1",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 1
       },
       {
@@ -12619,7 +12633,7 @@
         "class": "paid",
         "name": "janaina-take",
         "area": "area 1",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 5
       }
     ],
@@ -12735,7 +12749,7 @@
         "ability": "jua#0",
         "class": "conditional",
         "area": "area 5",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 1
       },
       {
@@ -12743,7 +12757,7 @@
         "class": "subroutine",
         "name": "jua-bounce",
         "area": "area 11",
-        "tests": 4,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -12808,7 +12822,7 @@
         "class": "play",
         "name": "Trash any number of cards from HQ. Turn all cards in Archives facedown. You may install 1 card from Archives in the root of a remote server and place 2 advancement counters on it. Remove this operation from the game.",
         "area": "area 1",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -15000,7 +15014,7 @@
         "class": "play",
         "name": "Install up to 2 cards from HQ, creating a new remote server each time. Place 2 advancement counters on each of those cards. You cannot score or rez either of those cards this turn.",
         "area": "area 5",
-        "tests": 5,
+        "tests": 11,
         "sweeps": 2
       }
     ],
@@ -15066,7 +15080,7 @@
         "class": "play",
         "name": "Install a program or piece of hardware, lowering the install cost by 3.",
         "area": "area 6",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -15154,7 +15168,7 @@
         "class": "conditional",
         "name": "Once per turn → When the Runner approaches a server, you may install 1 piece of ice from HQ in the innermost position protecting that server, ignoring all costs. The Runner moves to that ice and approaches it. If this is not the first time they have approached ice this run, they may jack out.",
         "area": "area 5",
-        "tests": 2,
+        "tests": 7,
         "sweeps": 1
       }
     ],
@@ -15758,7 +15772,7 @@
         "class": "conditional",
         "name": "Whenever you advance this agenda, you may install 1 card from HQ in the root of a new server. If there are 5 or more hosted advancement counters, rez that card, ignoring all costs.",
         "area": "area 5",
-        "tests": 6,
+        "tests": 10,
         "sweeps": 0
       }
     ],
@@ -16741,7 +16755,7 @@
         "class": "play",
         "name": "Reveal all but 1 card in HQ. Gain 7[credit]. You may install 1 card from HQ in the root of a remote server.",
         "area": "area 11",
-        "tests": 2,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -17021,7 +17035,7 @@
         "ability": "pivot#1",
         "class": "play",
         "area": "area 13",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -17093,7 +17107,7 @@
         "class": "conditional",
         "name": "Whenever an agenda is stolen, you may install 1 non-agenda card from HQ.",
         "area": "area 5",
-        "tests": 9,
+        "tests": 14,
         "sweeps": 0
       }
     ],
@@ -17447,7 +17461,7 @@
         "ability": "project-ingatan#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 1
       },
       {
@@ -17455,7 +17469,7 @@
         "class": "conditional",
         "name": "When your discard phase ends, you may remove 1 hosted agenda counter to install 1 card from Archives, ignoring all costs.",
         "area": "area 12",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 0
       }
     ],
@@ -18037,7 +18051,7 @@
         "class": "play",
         "name": "Resolve 2 of the following in any order: Draw 2 cards. Gain 2[credit]. Install 1 non-agenda card from HQ. Gain [click].",
         "area": "area 13",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -18242,7 +18256,7 @@
         "class": "play",
         "name": "Install and rez 1 card from Archives (paying all costs). Remove all other copies of that card in Archives from the game.",
         "area": "area 5",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -18281,7 +18295,7 @@
         "class": "play",
         "name": "Install 1 agenda, asset, or piece of ice from Archives.",
         "area": "area 5",
-        "tests": 0,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -18957,7 +18971,7 @@
         "class": "subroutine",
         "name": "scatter-field-install",
         "area": "area 5",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 3
       },
       {
@@ -18965,7 +18979,7 @@
         "class": "subroutine",
         "name": "scatter-field-etr",
         "area": "area 14",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -19607,7 +19621,7 @@
         "class": "paid",
         "name": "signal-jamming-forbid",
         "area": "area 14",
-        "tests": 7,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -21393,7 +21407,7 @@
         "ability": "timely-public-release#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 1
       },
       {
@@ -21401,7 +21415,7 @@
         "class": "paid",
         "name": "timely-install-ice",
         "area": "area 5",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -21571,7 +21585,7 @@
         "class": "play",
         "name": "Draw 2 cards. Install up to 2 cards from HQ (one at a time).",
         "area": "area 13",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -22466,7 +22480,7 @@
         "class": "paid",
         "name": "vaporframe-click-install",
         "area": "area 5",
-        "tests": 4,
+        "tests": 7,
         "sweeps": 5
       },
       {
@@ -22474,7 +22488,7 @@
         "class": "conditional",
         "name": "When the Runner trashes this asset, you may install 1 card from HQ, ignoring all costs. You cannot install that card in the root of this server.",
         "area": "area 5",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 0
       }
     ],
@@ -22919,7 +22933,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from HQ. You cannot score that card this turn. If this server is not protected by ice, you may derez this asset to derez another installed card.",
         "area": "area 5",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 1
       }
     ],
