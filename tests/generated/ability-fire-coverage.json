@@ -8,8 +8,8 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 1047,
-    "neverRun": 125,
+    "neverFiredNoTest": 1041,
+    "neverRun": 123,
     "byArea": {
       "area 1": {
         "neverFired": 283,
@@ -23,7 +23,7 @@
       },
       "area 3": {
         "neverFired": 17,
-        "noTest": 3,
+        "noTest": 1,
         "neverRun": 0
       },
       "area 4": {
@@ -38,8 +38,8 @@
       },
       "area 6": {
         "neverFired": 31,
-        "noTest": 4,
-        "neverRun": 2
+        "noTest": 3,
+        "neverRun": 1
       },
       "area 7": {
         "neverFired": 39,
@@ -63,8 +63,8 @@
       },
       "area 12": {
         "neverFired": 189,
-        "noTest": 100,
-        "neverRun": 18
+        "noTest": 98,
+        "neverRun": 17
       },
       "area 13": {
         "neverFired": 153,
@@ -73,7 +73,7 @@
       },
       "area 14": {
         "neverFired": 186,
-        "noTest": 129,
+        "noTest": 128,
         "neverRun": 5
       },
       "area 15": {
@@ -369,7 +369,7 @@
     "aesops-pawnshop#3": 8,
     "aggressive-secretary#1": 3,
     "aggressive-trendsetting#0": 3,
-    "aghora#2": 2,
+    "aghora#2": 6,
     "aginfusion-new-miracles-for-a-new-world#0": 2,
     "airbladex-jsrf-ed#3": 3,
     "airbladex-jsrf-ed#4": 1,
@@ -465,8 +465,8 @@
     "begemot#2": 1,
     "behold#2": 1,
     "best-defense#0": 1,
-    "beta-build#0": 4,
-    "beta-build#2": 4,
+    "beta-build#0": 11,
+    "beta-build#2": 7,
     "beth-kilrain-chang#1": 1,
     "bifrost-array#0": 3,
     "big-deal#1": 4,
@@ -572,18 +572,18 @@
     "city-surveillance#0": 3,
     "city-works-project#2": 1,
     "clan-vengeance#1": 1,
-    "clone-chip#0": 9,
+    "clone-chip#0": 12,
     "clone-retirement#1": 2,
     "clone-suffrage-movement#0": 1,
     "clyde-van-rite#1": 1,
     "coalescence#1": 1,
     "code-replicator#0": 3,
-    "code-siphon#1": 1,
+    "code-siphon#1": 10,
     "cold-read#1": 2,
     "cold-site-server#0": 1,
     "cold-site-server#2": 1,
-    "compile#1": 6,
-    "compile#2": 3,
+    "compile#1": 8,
+    "compile#2": 4,
     "complete-image#3": 2,
     "compromised-employee#2": 5,
     "concerto#0": 2,
@@ -593,6 +593,8 @@
     "consulting-visit#2": 1,
     "contaminate#0": 1,
     "copycat#0": 1,
+    "cordyceps#0": 8,
+    "cordyceps#2": 8,
     "corporate-shuffle#1": 2,
     "corporate-town#1": 3,
     "corporate-troubleshooter#0": 2,
@@ -625,7 +627,7 @@
     "data-raven#0": 7,
     "data-raven#1": 6,
     "data-ward#0": 3,
-    "datasucker#0": 2,
+    "datasucker#0": 5,
     "datasucker#1": 2,
     "davinci#1": 3,
     "ddos#0": 4,
@@ -639,7 +641,7 @@
     "defense-construct#1": 1,
     "deja-vu#0": 1,
     "demolisher#3": 2,
-    "desperado#2": 6,
+    "desperado#2": 8,
     "detente#2": 9,
     "detente#3": 5,
     "deuces-wild#0": 1,
@@ -697,7 +699,7 @@
     "embedded-reporting#0": 3,
     "embezzle#1": 1,
     "emergency-shutdown#1": 7,
-    "emergent-creativity#1": 1,
+    "emergent-creativity#1": 4,
     "eminent-domain#0": 2,
     "eminent-domain#1": 1,
     "emp-device#0": 6,
@@ -720,7 +722,7 @@
     "esca#1": 3,
     "escher#1": 1,
     "estelle-moon#2": 1,
-    "eureka#1": 2,
+    "eureka#1": 9,
     "eve-campaign#0": 2,
     "eve-campaign#1": 1,
     "exchange-of-information#1": 3,
@@ -776,13 +778,13 @@
     "forged-activation-orders#0": 6,
     "formicary#0": 8,
     "frame-job#1": 1,
-    "frantic-coding#0": 3,
+    "frantic-coding#0": 9,
     "friday-chip#1": 1,
     "friends-in-high-places#1": 1,
     "front-company#3": 1,
     "funhouse#0": 10,
     "funhouse#1": 1,
-    "gachapon#0": 2,
+    "gachapon#0": 6,
     "game-day#1": 2,
     "gamenet-where-dreams-are-real#0": 3,
     "gang-sign#0": 11,
@@ -850,7 +852,7 @@
     "hortum#2": 3,
     "hortum#3": 2,
     "hoshiko-shiro-untold-protagonist#2": 2,
-    "hostage#1": 2,
+    "hostage#1": 4,
     "hostile-infrastructure#1": 26,
     "hostile-takeover#0": 45,
     "houdini#2": 2,
@@ -862,21 +864,21 @@
     "hunter#0": 2,
     "hunter-seeker#2": 1,
     "hunting-grounds#0": 1,
-    "hunting-grounds#1": 11,
+    "hunting-grounds#1": 12,
     "hush#2": 4,
     "hyoubu-institute-absolute-clarity#0": 4,
     "hyoubu-precog-manifold#2": 1,
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 65,
+    "ice-wall#2": 86,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 4,
     "ika#1": 3,
     "illegal-arms-factory#0": 1,
     "illumination#1": 6,
-    "imp#0": 27,
+    "imp#0": 31,
     "inazuma#0": 1,
     "inazuma#1": 1,
     "independent-thinking#0": 4,
@@ -891,7 +893,7 @@
     "insight#1": 1,
     "intake#2": 1,
     "interns#1": 3,
-    "into-the-depths#1": 26,
+    "into-the-depths#1": 30,
     "ip-block#0": 1,
     "ip-block#1": 1,
     "ip-enforcement#2": 5,
@@ -917,7 +919,7 @@
     "juli-moreira-lee#3": 1,
     "jumon#0": 1,
     "k-p-lynn#1": 2,
-    "kabonesa-wu-netspace-thrillseeker#1": 1,
+    "kabonesa-wu-netspace-thrillseeker#1": 5,
     "kala-ghoda-real-tv#0": 1,
     "kamali-1-0#1": 2,
     "karuna#0": 4,
@@ -1051,7 +1053,7 @@
     "mestnichestvo#1": 6,
     "mestnichestvo#2": 5,
     "mestnichestvo#3": 2,
-    "metamorph#0": 2,
+    "metamorph#0": 6,
     "meteor-mining#0": 2,
     "methuselah#3": 2,
     "midnight-3-arcology#0": 4,
@@ -1080,12 +1082,12 @@
     "mumbad-city-hall#0": 2,
     "mumbad-construction-co#1": 1,
     "muresh-bodysuit#0": 4,
-    "muse#0": 1,
+    "muse#0": 12,
     "museum-of-history#2": 1,
     "mushin-no-shin#1": 4,
     "muslihat-multifarious-marketeer#1": 2,
     "mutate#0": 1,
-    "mutual-favor#0": 4,
+    "mutual-favor#0": 11,
     "mutually-assured-destruction#1": 1,
     "mycoweb#0": 1,
     "mycoweb#1": 1,
@@ -1165,8 +1167,8 @@
     "paragon#3": 1,
     "parasite#2": 1,
     "patch#0": 1,
-    "paules-cafe#1": 2,
-    "paules-cafe#2": 2,
+    "paules-cafe#1": 5,
+    "paules-cafe#2": 5,
     "pawn#1": 1,
     "paywall#0": 3,
     "paywall#1": 3,
@@ -1176,9 +1178,9 @@
     "pennyshaver#3": 2,
     "perfect-recall#2": 1,
     "persephone#1": 3,
-    "personal-workshop#1": 4,
-    "personal-workshop#2": 3,
-    "personal-workshop#3": 3,
+    "personal-workshop#1": 8,
+    "personal-workshop#2": 7,
+    "personal-workshop#3": 7,
     "personalized-portal#0": 1,
     "petty-cash#1": 6,
     "petty-cash#2": 3,
@@ -1258,6 +1260,7 @@
     "reanimation-protocol#0": 5,
     "reaper-function#0": 2,
     "rebirth#2": 1,
+    "reboot#2": 2,
     "reclaim#0": 2,
     "reclamation-order#1": 1,
     "recon-drone#0": 3,
@@ -1277,13 +1280,13 @@
     "replanting#1": 3,
     "reprise#1": 1,
     "research-grant#0": 1,
-    "reshape#0": 2,
+    "reshape#0": 5,
     "respirocytes#0": 1,
     "respirocytes#1": 2,
     "restore#0": 7,
     "restoring-face#0": 1,
     "retribution#0": 6,
-    "retrieval-run#1": 4,
+    "retrieval-run#1": 10,
     "reuse#0": 1,
     "reverse-infection#0": 2,
     "reversed-accounts#1": 3,
@@ -1300,7 +1303,7 @@
     "rolodex#1": 2,
     "ronin#1": 2,
     "rook#1": 3,
-    "rosetta-2-0#0": 3,
+    "rosetta-2-0#0": 6,
     "rototurret#0": 6,
     "rototurret#1": 7,
     "rover-algorithm#0": 1,
@@ -1317,6 +1320,7 @@
     "sacrificial-construct#0": 5,
     "sadaka#0": 1,
     "sadaka#1": 1,
+    "sadyojata#2": 2,
     "sage#2": 1,
     "sagittarius#0": 2,
     "saker#1": 2,
@@ -1345,7 +1349,7 @@
     "seidr-laboratories-destiny-defined#0": 3,
     "self-destruct#1": 2,
     "self-growth-program#1": 1,
-    "self-modifying-code#0": 20,
+    "self-modifying-code#0": 25,
     "sensei#0": 1,
     "sensie-actors-union#0": 1,
     "sensor-net-activation#1": 3,
@@ -1384,7 +1388,7 @@
     "social-engineering#1": 1,
     "solidarity-badge#1": 3,
     "space-camp#1": 1,
-    "spark-of-inspiration#0": 4,
+    "spark-of-inspiration#0": 8,
     "special-order#0": 8,
     "special-report#0": 1,
     "spin-doctor#1": 7,
@@ -1413,8 +1417,8 @@
     "stoneship-chart-room#1": 3,
     "storgotic-resonator#1": 1,
     "stowaway#1": 1,
-    "street-peddler#0": 11,
-    "street-peddler#1": 14,
+    "street-peddler#0": 13,
+    "street-peddler#1": 16,
     "strike-fund#1": 1,
     "sub-boost#0": 4,
     "subcontract#1": 3,
@@ -1422,7 +1426,7 @@
     "successful-field-test#0": 2,
     "sunset#0": 2,
     "superdeep-borehole#2": 4,
-    "sure-gamble#0": 31,
+    "sure-gamble#0": 35,
     "surfer#0": 1,
     "surveyor#1": 4,
     "susanoo-no-mikoto#1": 9,
@@ -1441,17 +1445,18 @@
     "tallie-perrault#2": 1,
     "tapwrm#2": 1,
     "targeted-marketing#3": 1,
-    "tatu-bola#0": 6,
+    "tatu-bola#0": 11,
+    "tatu-bola#1": 3,
     "taurus#0": 2,
     "team-sponsorship#0": 1,
     "tech-startup#0": 6,
     "telework-contract#2": 3,
     "temple-of-the-liberated-mind#2": 1,
     "tempus#2": 1,
-    "tenma-line#0": 2,
+    "tenma-line#0": 5,
     "tennin-institute-the-secrets-within#0": 4,
     "test-ground#1": 1,
-    "test-run#0": 9,
+    "test-run#0": 17,
     "the-all-seeing-i#1": 1,
     "the-artist#2": 10,
     "the-back#1": 2,
@@ -1465,12 +1470,12 @@
     "the-holo-man#2": 1,
     "the-nihilist#2": 1,
     "the-noble-path#0": 4,
-    "the-personal-touch#1": 2,
+    "the-personal-touch#1": 4,
     "the-price#0": 5,
     "the-price-of-freedom#0": 1,
     "the-source#3": 2,
-    "the-supplier#2": 3,
-    "the-supplier#3": 5,
+    "the-supplier#2": 5,
+    "the-supplier#3": 7,
     "the-turning-wheel#2": 1,
     "the-twins#1": 4,
     "thimblerig#0": 5,
@@ -1493,12 +1498,12 @@
     "tollbooth#1": 8,
     "topan-ormas-leader#1": 8,
     "tori-hanzo#1": 4,
-    "toshiyuki-sakai#2": 7,
+    "toshiyuki-sakai#2": 11,
     "touch-ups#1": 2,
     "tracker#1": 3,
     "trade-in#0": 2,
-    "tranquilizer#2": 15,
-    "tranquilizer#3": 15,
+    "tranquilizer#2": 26,
+    "tranquilizer#3": 26,
     "transparency-initiative#0": 1,
     "transparency-initiative#1": 1,
     "transport-monopoly#1": 1,
@@ -1536,6 +1541,7 @@
     "urtica-cipher#0": 10,
     "utopia-shard#3": 2,
     "valley-grid#0": 1,
+    "vamadeva#2": 2,
     "vanilla#0": 4,
     "vaporframe-fabricator#0": 4,
     "vaporframe-fabricator#1": 1,
@@ -1584,7 +1590,7 @@
     "window-of-opportunity#0": 5,
     "witch-hunt#1": 2,
     "woman-in-the-red-dress#1": 2,
-    "world-tree#1": 3,
+    "world-tree#1": 7,
     "worlds-plaza#3": 11,
     "wormhole#2": 2,
     "wotan#3": 2,
@@ -3896,7 +3902,7 @@
         "class": "paid",
         "name": "aghora-swap",
         "area": "area 3",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 5
       }
     ],
@@ -6827,7 +6833,7 @@
         "class": "paid",
         "name": "clone-chip-install",
         "area": "area 6",
-        "tests": 9,
+        "tests": 12,
         "sweeps": 5
       }
     ],
@@ -6961,7 +6967,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching R&D, you may search your stack for 1 program. Install it, paying 3[credit] less for each piece of ice protecting R&D, and then take 1 tag.",
         "area": "area 8",
-        "tests": 1,
+        "tests": 10,
         "sweeps": 0
       }
     ],
@@ -7044,7 +7050,7 @@
         "class": "conditional",
         "name": "The first time you encounter a piece of ice during this run, you may search your stack or heap for a program and install it, ignoring all costs.",
         "area": "area 6",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 0
       },
       {
@@ -7052,7 +7058,7 @@
         "class": "conditional",
         "name": "When the run ends, add that program to the bottom of your stack if it is still installed.",
         "area": "area 14",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 0
       }
     ],
@@ -7190,7 +7196,7 @@
         "ability": "cordyceps#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 0
       },
       {
@@ -7198,7 +7204,7 @@
         "class": "conditional",
         "name": "Once per turn → When you make a successful run on a central server, you may remove 1 hosted virus counter to swap 1 piece of ice protecting that server with another installed piece of ice.",
         "area": "area 12",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 1
       }
     ],
@@ -7860,7 +7866,7 @@
         "ability": "datasucker#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 1
       },
       {
@@ -8068,7 +8074,7 @@
         "ability": "desperado#2",
         "class": "conditional",
         "area": "area 15",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 1
       }
     ],
@@ -8858,7 +8864,7 @@
         "class": "play",
         "name": "Trash any number of programs and/or pieces of hardware from your grip. Search your stack for 1 program or piece of hardware. Install it, paying X[credit] less. X is equal to the total install cost of the trashed cards.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -9329,7 +9335,7 @@
         "class": "play",
         "name": "Reveal the top card of your stack. You may install that card, lowering the install cost by 10[credit], if able; otherwise, trash it.",
         "area": "area 4",
-        "tests": 2,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -10246,7 +10252,7 @@
         "class": "play",
         "name": "Look at the top 10 cards of your stack. If any of those cards are programs, you may install one of them, lowering the install cost by 5. Trash the rest of those cards.",
         "area": "area 4",
-        "tests": 3,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -11693,7 +11699,7 @@
         "ability": "hostage#1",
         "class": "play",
         "area": "area 13",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -11876,7 +11882,7 @@
         "class": "paid",
         "name": "hunting-grounds-install",
         "area": "area 6",
-        "tests": 11,
+        "tests": 12,
         "sweeps": 5
       }
     ],
@@ -12024,7 +12030,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 65,
+        "tests": 86,
         "sweeps": 3
       }
     ],
@@ -12139,7 +12145,7 @@
         "ability": "imp#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 27,
+        "tests": 31,
         "sweeps": 0
       }
     ],
@@ -12355,7 +12361,7 @@
         "class": "conditional",
         "name": "If successful, for each time you passed ice this run, resolve 1 of the following that you have not yet resolved this run: Gain 4[credit]. Search your stack for a program. Install it. (Shuffle your stack after searching it.) Charge 1 of your installed cards. (Add 1 power counter to a card that already has one.)",
         "area": "area 15",
-        "tests": 26,
+        "tests": 30,
         "sweeps": 0
       }
     ],
@@ -12774,7 +12780,7 @@
         "class": "paid",
         "name": "kabonesa-search",
         "area": "area 13",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 5
       }
     ],
@@ -14833,7 +14839,7 @@
         "class": "subroutine",
         "name": "metamorph-swap",
         "area": "area 3",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -15286,7 +15292,7 @@
         "ability": "muse#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 1,
+        "tests": 12,
         "sweeps": 0
       }
     ],
@@ -16661,7 +16667,7 @@
         "class": "paid",
         "name": "paules-cafe-host",
         "area": "area 1",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 5
       },
       {
@@ -16669,7 +16675,7 @@
         "class": "paid",
         "name": "paules-cafe-install",
         "area": "area 5",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 5
       }
     ],
@@ -16818,7 +16824,7 @@
         "class": "paid",
         "name": "personal-workshop-host",
         "area": "area 1",
-        "tests": 4,
+        "tests": 8,
         "sweeps": 5
       },
       {
@@ -16826,14 +16832,14 @@
         "class": "paid",
         "name": "personal-workshop-remove",
         "area": "area 1",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 6
       },
       {
         "ability": "personal-workshop#3",
         "class": "conditional",
         "area": "area 1",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 6
       }
     ],
@@ -17963,7 +17969,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching Archives, install up to 5 cards from your heap facedown.",
         "area": "area 6",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -18199,7 +18205,7 @@
         "class": "play",
         "name": "Swap 2 pieces of unrezzed ice.",
         "area": "area 3",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -18295,7 +18301,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching Archives, you may install 1 program from your heap, ignoring all costs.",
         "area": "area 6",
-        "tests": 4,
+        "tests": 10,
         "sweeps": 0
       }
     ],
@@ -18518,7 +18524,7 @@
         "class": "paid",
         "name": "rosetta-2-0-search",
         "area": "area 13",
-        "tests": 3,
+        "tests": 6,
         "sweeps": 5
       }
     ],
@@ -18706,7 +18712,7 @@
         "class": "paid",
         "name": "sadyojata-swap",
         "area": "area 3",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 5
       }
     ],
@@ -19171,7 +19177,7 @@
         "class": "paid",
         "name": "smc-search",
         "area": "area 13",
-        "tests": 20,
+        "tests": 25,
         "sweeps": 5
       }
     ],
@@ -19905,7 +19911,7 @@
         "ability": "spark-of-inspiration#0",
         "class": "play",
         "area": "area 11",
-        "tests": 4,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -20320,7 +20326,7 @@
         "class": "conditional",
         "name": "When you install Street Peddler, host the top 3 cards of your stack facedown on Street Peddler (you may look at these cards at any time).",
         "area": "area 1",
-        "tests": 11,
+        "tests": 13,
         "sweeps": 0
       },
       {
@@ -20328,7 +20334,7 @@
         "class": "paid",
         "name": "street-peddler-install",
         "area": "area 5",
-        "tests": 14,
+        "tests": 16,
         "sweeps": 5
       }
     ],
@@ -20780,7 +20786,7 @@
         "class": "conditional",
         "name": "When the Runner passes this ice, you may swap it with a piece of ice from HQ. If you do, gain 4[credit]. (The new ice is installed unrezzed. You do not pay an install cost.)",
         "area": "area 3",
-        "tests": 6,
+        "tests": 11,
         "sweeps": 0
       },
       {
@@ -20788,7 +20794,7 @@
         "class": "subroutine",
         "name": "tatu-bola-etr",
         "area": "area 14",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -20882,7 +20888,7 @@
         "class": "paid",
         "name": "tenma-swap",
         "area": "area 3",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 5
       }
     ],
@@ -20911,7 +20917,7 @@
         "class": "play",
         "name": "Search either your stack or your heap for 1 program. (Shuffle your stack after searching it.) Install that program, ignoring all costs. When your turn ends, if that program has not been uninstalled, add it to the top of your stack.",
         "area": "area 6",
-        "tests": 9,
+        "tests": 17,
         "sweeps": 2
       }
     ],
@@ -21116,7 +21122,7 @@
         "class": "conditional",
         "name": "Install The Personal Touch only on an icebreaker.",
         "area": "area 1",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 0
       }
     ],
@@ -21193,7 +21199,7 @@
         "class": "paid",
         "name": "supplier-host",
         "area": "area 1",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 5
       },
       {
@@ -21201,7 +21207,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install a hosted card, lowering the install cost by 2.",
         "area": "area 5",
-        "tests": 5,
+        "tests": 7,
         "sweeps": 1
       }
     ],
@@ -21585,7 +21591,7 @@
         "class": "conditional",
         "name": "If Toshiyuki Sakai is accessed while installed, you may swap him with an agenda or asset from HQ. The new agenda or asset is installed unrezzed, and keeps all advancement tokens on Toshiyuki Sakai. The Runner can choose not to access the new card.",
         "area": "area 3",
-        "tests": 7,
+        "tests": 11,
         "sweeps": 1
       }
     ],
@@ -22396,7 +22402,7 @@
         "class": "paid",
         "name": "vamadeva-swap",
         "area": "area 3",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 5
       }
     ],
@@ -23155,7 +23161,7 @@
         "class": "conditional",
         "name": "The first time each turn you make a successful run, you may trash 1 of your other installed cards to search your stack for 1 card of the same type. (Shuffle your stack after searching it.) Install the card you found, paying 3[credit] less.",
         "area": "area 1",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 1
       }
     ],
