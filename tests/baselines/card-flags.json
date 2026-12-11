@@ -20529,7 +20529,7 @@
           "kinds": []
         },
         {
-          "site": "src/api/library.ts#hiddenDeckTitles",
+          "site": "src/api/library.ts#titlesLookedAt",
           "kinds": []
         },
         {

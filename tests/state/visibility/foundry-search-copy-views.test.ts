@@ -35,7 +35,15 @@ import {
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { Viewer } from "../../../src/state/types/publicView.js";
-import { corpInstall, newGame, toRunnerAction } from "../../helpers/game.js";
+import {
+  advance,
+  corpInstall,
+  endTurn,
+  newGame,
+  score,
+  toCorpAction,
+  toRunnerAction,
+} from "../../helpers/game.js";
 import { putCard, startRunAt } from "../../helpers/setup.js";
 
 beforeAll(() => {
@@ -98,9 +106,18 @@ const deckCount = (s: GameState) =>
   getPublicView(s, "runner").opponent.deckCount;
 
 describe("The Foundry: whether R&D holds another copy of the rezzed ice is hidden from the Runner until a copy is found and revealed (CR 8.7.1a, 10.2.2b)", () => {
-  // The offer-to-search case is left out until its owner is named: the
-  // Runner's view of the offer differs with R&D's contents (TL-backfill-5,
-  // CR 10.2.2a).
+  it("when the offer to search opens, the Runner's and the spectator's views are the same whether R&D holds another copy or not (CR 10.2.2b)", () => {
+    const a = rezEnigma(true);
+    const b = rezEnigma(false);
+    expect(a.pendingChoice?.chooser).toBe("corp");
+    expect(b.pendingChoice?.chooser).toBe("corp");
+    expect(b.timingKey).toBe(a.timingKey);
+    for (const viewer of VIEWERS) {
+      expect(getPublicView(b, viewer), viewer).toEqual(
+        getPublicView(a, viewer),
+      );
+    }
+  });
 
   it("while the Corp searches, the Runner's and the spectator's views are the same whether R&D holds another copy or not (CR 8.7.1a, 10.2.2b)", () => {
     const a = search(rezEnigma(true));
@@ -154,5 +171,62 @@ describe("The Foundry: whether R&D holds another copy of the rezzed ice is hidde
     expect(after.length).toBe(before.length + 1);
     expect(after.at(-1)?.cards.map((c) => c.title)).toEqual(["Enigma"]);
     expect(deckCount(found!)).toBe(deckCount(searching) - 1);
+  });
+});
+
+/**
+ * Accelerated Beta Test: "When you score Accelerated Beta Test, you may look
+ * at the top 3 cards of R&D. If any of those cards are ice, you may install
+ * and rez them, ignoring all costs. Trash the rest of the cards you looked
+ * at." The Foundry is the Corp's identity. R&D's top 3 at the score are
+ * Ice Wall, then `second` (another Ice Wall, or an Enigma), then Hedge
+ * Fund; the two games differ only in `second`, which the Corp alone looked
+ * at (CR 1.21.2). Turn 1: the Corp installs the agenda in a new remote and
+ * advances it twice; turn 2 (after its draw, `rd-draw`) it advances it once
+ * more and scores it, accepts the look, and installs and rezzes the first
+ * Ice Wall protecting HQ: its first ice rez this turn, so The Foundry's
+ * offer opens. Returns the state at that rez.
+ */
+function abtRezIceWall(second: "ice-wall" | "enigma"): GameState {
+  let s = newGame({
+    corpIdentity: "the-foundry-refining-the-process",
+    hq: ["accelerated-beta-test"],
+  });
+  // R&D is a zone the Corp starts the game with cards in (CR 1.6.4); the
+  // same ids in both games, so only the looked-at card's title differs.
+  putCard(s, "hedge-fund", "corp:rd", { id: "rd-draw", index: 0 });
+  putCard(s, "ice-wall", "corp:rd", { id: "look-1", index: 1 });
+  putCard(s, second, "corp:rd", { id: "look-2", index: 2 });
+  putCard(s, "hedge-fund", "corp:rd", { id: "look-3", index: 3 });
+  s = corpInstall(s, "accelerated-beta-test-1", "new");
+  s = advance(s, "accelerated-beta-test-1");
+  s = advance(s, "accelerated-beta-test-1");
+  s = toCorpAction(endTurn(s));
+  s = advance(s, "accelerated-beta-test-1");
+  s = score(s, "accelerated-beta-test-1");
+  s = hostStep(s, { type: "choose_option", optionId: "abt-look" });
+  s = hostStep(s, { type: "choose_option", optionId: "abt-install:look-1" });
+  return hostStep(s, { type: "choose_option", optionId: "install-dest:hq" });
+}
+
+describe("The Foundry after Accelerated Beta Test: whether another card the Corp looked at is a copy of the rezzed ice is hidden from the Runner (CR 1.21.2, 8.7.1a, 10.2.2a, 10.2.2b)", () => {
+  it("control: in both games The Foundry's offer to search is open, with the Corp choosing (CR 8.7.1a)", () => {
+    for (const s of [abtRezIceWall("ice-wall"), abtRezIceWall("enigma")]) {
+      expect(s.pendingChoice?.chooser).toBe("corp");
+      expect(
+        options(s).map((a) => a.type === "choose_option" && a.optionId),
+      ).toContain("search");
+    }
+  });
+
+  it("when The Foundry's offer opens, the Runner's and the spectator's views are the same whether the other looked-at card is another Ice Wall or an Enigma (CR 1.21.2, 8.7.1a, 10.2.2a, 10.2.2b)", () => {
+    const copy = abtRezIceWall("ice-wall");
+    const other = abtRezIceWall("enigma");
+    expect(other.timingKey).toBe(copy.timingKey);
+    for (const viewer of VIEWERS) {
+      expect(getPublicView(other, viewer), viewer).toEqual(
+        getPublicView(copy, viewer),
+      );
+    }
   });
 });

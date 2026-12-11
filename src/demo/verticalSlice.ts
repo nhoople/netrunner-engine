@@ -482,7 +482,11 @@ export function runLibraryApiSlice(): {
   );
   if (!gain) throw new Error("Expected basic_gain_credit among legal intents");
   state = must(state, gain.action);
+  // This fixed demo reads only open numbers that every seat sees alike, so
+  // the viewer cannot change what it returns.
+  // Stryker disable next-line StringLiteral: the Corp's credits are open to every seat
   const runnerView = getPublicView(state, "runner");
+  // Stryker disable next-line StringLiteral: hand sizes are open to every seat, and both hands hold one card here
   const corpView = getPublicView(state, "corp");
   return {
     state,

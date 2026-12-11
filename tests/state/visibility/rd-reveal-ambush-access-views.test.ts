@@ -370,30 +370,27 @@ describe("an ambush card accessed outside R&D is not revealed: a spectator never
       }
     });
 
-    // Ganked!'s case is left out until its owner is named: the spectator
-    // sees its title in the Corp's choice (TL-backfill-5, CR 10.2.2a).
-    if (defId !== "ganked")
-      it(`${title} installed facedown in a remote and accessed there: no spectator view shows its face`, () => {
-        const stops = walk(inRemote(defId));
-        expect(accessingStops(stops).length).toBeGreaterThan(0);
-        for (const s of stops) {
-          const view = engineIdView(s, "spectator");
-          const root = view.servers
-            .flatMap((sv) => sv.root)
-            .find((c) => c.id === X);
-          expect({ at: s.timingKey, face: root?.title ?? null }).toEqual({
-            at: s.timingKey,
-            face: null,
-          });
-          expect({
-            at: s.timingKey,
-            ...spectatorMentions(s, title),
-          }).toMatchObject({
-            at: s.timingKey,
-            title: false,
-          });
-        }
-      });
+    it(`${title} installed facedown in a remote and accessed there: no spectator view shows its face`, () => {
+      const stops = walk(inRemote(defId));
+      expect(accessingStops(stops).length).toBeGreaterThan(0);
+      for (const s of stops) {
+        const view = engineIdView(s, "spectator");
+        const root = view.servers
+          .flatMap((sv) => sv.root)
+          .find((c) => c.id === X);
+        expect({ at: s.timingKey, face: root?.title ?? null }).toEqual({
+          at: s.timingKey,
+          face: null,
+        });
+        expect({
+          at: s.timingKey,
+          ...spectatorMentions(s, title),
+        }).toMatchObject({
+          at: s.timingKey,
+          title: false,
+        });
+      }
+    });
 
     it(`control: ${title} installed in a remote is seen by the Runner while they access it (CR 7.1.2)`, () => {
       const during = accessingStops(walk(inRemote(defId)));

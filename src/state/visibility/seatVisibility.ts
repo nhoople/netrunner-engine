@@ -617,14 +617,15 @@ export function choiceCountHiddenFrom(
 /**
  * True when the open choice is the other player's and may not be shown to
  * the viewer at all: its source is facedown in Archives (a facedown
- * Subliminal Messaging's offer, decided 2026-11-21), or it orders pending
+ * Subliminal Messaging's offer, decided 2026-11-21) or in a hand, or is a
+ * facedown installed card accessed this breach, or it orders pending
  * abilities and one comes from a card the viewer may not see (CR 9.2.8d).
  * Seeing that the other player is asked would tell the viewer the card is
  * there (CR 10.2.2a, 10.2.2b). Other choices stay in view: open information
  * cannot be hidden from an opponent (CR 10.2.3a, 10.2.3b). They include one
- * from an installed card, such as its rez cost, and one from a card being
- * played or installed from HQ or the grip, such as which program to trash
- * for memory.
+ * from an installed card outside an access, such as its rez cost, and one
+ * from a card being played or installed from HQ or the grip, such as which
+ * program to trash for memory.
  */
 export function choiceHiddenFrom(
   state: GameState,
@@ -647,6 +648,23 @@ export function choiceHiddenFrom(
     hidden.face.has(choice.sourceId) &&
     (state.runner.hand.includes(choice.sourceId) ||
       state.corp.hand.includes(choice.sourceId))
+  ) {
+    return true;
+  }
+  // A facedown installed card the Runner is accessing, or accessed earlier
+  // in this breach, whose face the viewer may not see (an ambush such as
+  // Ganked! or Snare! accessed in a remote): a choice from it, whoever makes
+  // it, names or identifies the card. Only the Runner and the Corp may look
+  // at an accessed card, and the Runner sees it while accessing (CR 7.1.2,
+  // 1.21.2, 10.2.2a). A choice from a facedown installed card outside an
+  // access, such as paying its rez cost, stays in view (CR 10.2.3a).
+  const source = state.cards[choice.sourceId];
+  if (
+    hidden.face.has(choice.sourceId) &&
+    // Stryker disable next-line ConditionalExpression: a card whose face is hidden is in state.cards; the check narrows the type
+    source !== undefined &&
+    inPlayLocation(state, source) &&
+    runnerSeesAccessedCard(state, choice.sourceId)
   ) {
     return true;
   }
