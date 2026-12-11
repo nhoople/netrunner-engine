@@ -10,6 +10,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  getPublicView,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
@@ -108,7 +109,30 @@ describe("Reshape swaps 2 pieces of unrezzed ice (CR 8.8.2, 8.8.3)", () => {
 
   it("the Runner's options name the unrezzed ice by place, not by title (CR 10.2.2a)", () => {
     const s = play(board(), "reshape-1");
-    const runnerView = JSON.stringify(engineIdView(s, "runner").pendingChoice);
-    expect(runnerView).not.toMatch(/Enigma|Ice Wall/);
+    // Control: Reshape's choice is open with an option for each unrezzed ice.
+    expect(s.pendingChoice?.sourceId).toBe("reshape-1");
+    expect(offers(s, "ice-wall-1")).toBe(true);
+    expect(offers(s, "enigma-1")).toBe(true);
+    expect(offers(s, "ice-wall-2")).toBe(true);
+    // The Runner's own seat view (seat refs, not engine ids) has the same
+    // choice open, with an option naming the ice the Runner sees at each
+    // place.
+    const runnerView = getPublicView(s, "runner");
+    const choice = runnerView.pendingChoice;
+    expect(choice?.options.length).toBe(s.pendingChoice?.options.length);
+    for (const [server, index] of [
+      ["hq", 0],
+      ["rd", 0],
+      ["archives", 0],
+    ] as const) {
+      const ref = runnerView.servers.find((x) => x.id === server)?.ice[index]
+        ?.id;
+      expect(ref).toBeTruthy();
+      expect(choice?.options.some((o) => o.id.includes(String(ref)))).toBe(
+        true,
+      );
+    }
+    // Neither the title nor the engine id of an unrezzed ice reaches it.
+    expect(JSON.stringify(choice)).not.toMatch(/enigma|ice[- ]wall/i);
   });
 });

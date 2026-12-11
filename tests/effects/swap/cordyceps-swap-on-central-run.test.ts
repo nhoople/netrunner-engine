@@ -14,6 +14,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  getPublicView,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
@@ -148,8 +149,28 @@ describe("Cordyceps swaps the ice protecting the central server it ran (CR 8.8.3
   it("the Runner's options name the unrezzed ice protecting HQ by its place, not its title (CR 10.2.2a)", () => {
     let s = runPassively(board(), "hq");
     s = act(s, { type: "choose_option", optionId: "swap" });
-    const runnerView = JSON.stringify(engineIdView(s, "runner").pendingChoice);
-    expect(runnerView).not.toMatch(/Enigma/);
+    // Control: the choice is open, and one of its options is the unrezzed
+    // Enigma protecting HQ.
+    expect(s.pendingChoice?.sourceId).toBe("cordyceps-1");
+    expect(
+      s.pendingChoice?.options.some((o) => o.id.includes("enigma-1")),
+    ).toBe(true);
+    // Control: the Corp's view names the card.
+    expect(JSON.stringify(engineIdView(s, "corp").pendingChoice)).toMatch(
+      /enigma-1/,
+    );
+    // The Runner's own seat view (seat refs, not engine ids) has the same
+    // choice open, with an option naming the ice the Runner sees at HQ.
+    const runnerView = getPublicView(s, "runner");
+    const choice = runnerView.pendingChoice;
+    expect(choice?.options.length).toBe(s.pendingChoice?.options.length);
+    const hqIceRef = runnerView.servers.find((x) => x.id === "hq")?.ice[0]?.id;
+    expect(hqIceRef).toBeTruthy();
+    expect(choice?.options.some((o) => o.id.includes(String(hqIceRef)))).toBe(
+      true,
+    );
+    // Neither the title nor the engine id of the unrezzed ice reaches it.
+    expect(JSON.stringify(choice)).not.toMatch(/enigma/i);
   });
 });
 
