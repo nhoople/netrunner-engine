@@ -53,7 +53,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.18 | Advancing Cards | area 12 |  | 28 | 34 | 16 |
 | 1.19 | Trashing | area 1 |  | 134 | 13 | 10 |
 | 1.20 | Memory | area 6 |  | 1 | 8 | 6 |
-| 1.21 | Card Visibility | area 4 |  | 181 | 279 | 75 |
+| 1.21 | Card Visibility | area 4 |  | 182 | 284 | 75 |
 | 2.1 | Name | reference |  | 0 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 0 | 0 |
@@ -96,8 +96,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.3 | Draw Phase | area 11 |  | 2 | 2 | 2 |
 | 5.4 | Action Phase | area 11 |  | 16 | 1 | 1 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 36 | 22 |
-| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 44 | 33 |
-| 5.7 | Steps of the Runner's Turn | area 11 |  | 4 | 20 | 14 |
+| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 46 | 33 |
+| 5.7 | Steps of the Runner's Turn | area 11 |  | 4 | 21 | 15 |
 | 6.1 | General | area 14 |  | 82 | 95 | 36 |
 | 6.2 | Position | area 2 |  | 158 | 165 | 26 |
 | 6.3 | Initiation | area 14 |  | 20 | 11 | 6 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 56 | 19 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 411 | 81 |
 | 10.1 | General | reference |  | 23 | 19 | 11 |
-| 10.2 | Information | area 4 |  | 285 | 613 | 114 |
+| 10.2 | Information | area 4 |  | 289 | 625 | 114 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 233 | 51 |
 | 10.4 | Damage | area 9 |  | 48 | 47 | 23 |
 | 10.5 | Tags | area 15 |  | 20 | 3 | 3 |

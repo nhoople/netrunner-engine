@@ -21,6 +21,9 @@
  * cards are operations, you may play them (paying their play cost),
  * ignoring any additional costs. Trash the rest of the unplayed cards you
  * looked at."
+ * Balanced Coverage: "When your turn begins, you may choose a card type to
+ * look at the top card of R&D. If that card has the chosen type, you may
+ * reveal it and gain 2[credit]."
  *
  * Cards in R&D are hidden information (CR 10.2.2a), which the Runner may
  * not learn without a game effect, rule or the Corp telling them
@@ -60,6 +63,7 @@ import {
   serverOf,
   startRun,
   passRun,
+  rez,
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
@@ -520,5 +524,108 @@ describe("Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and 
     const s = lastOf(acceleratedDiagnostics(AD.all));
     const before = corpCredits(s);
     expect(canReach(s, (x) => corpCredits(x) === before + 3, 1)).toBe(true);
+  });
+});
+
+// --- Balanced Coverage: one card looked at, against a type the Corp names --
+
+/** The type the Corp names in every Balanced Coverage game. */
+const NAMED = /asset/i;
+/** A top card of the named type (an asset), and one not of it (an operation). */
+const BC = { match: "pad-campaign", miss: "hedge-fund" } as const;
+
+/** The Corp answers its open choice with the option whose label, as the Corp sees it, matches `label`. */
+function answerLabelled(s: GameState, label: RegExp): GameState {
+  const option = engineIdView(s, "corp").pendingChoice?.options.find((o) =>
+    label.test(o.label),
+  );
+  if (!option) {
+    throw new Error(`setup: the Corp has no answer labelled ${String(label)}`);
+  }
+  return hostStep(s, { type: "choose_option", optionId: option.id });
+}
+
+/**
+ * Balanced Coverage installed and rezzed on turn 1, with `top` on top of
+ * R&D. The Runner's turn 1 is played passively (each click takes a credit,
+ * CR 5.7.1), on to the Corp's turn 2, where the turn begins (CR 5.6.1d)
+ * before the mandatory draw (CR 5.6.1e), so `top` is still the top card.
+ * Returns the state where the Corp's turn-begin choice is open.
+ */
+function balancedCoverageAtTurnBegin(top: string): GameState {
+  let s = newGame({ hq: ["balanced-coverage"] });
+  dealRd(s, [top]);
+  s = corpInstall(s, "balanced-coverage-1", "new");
+  s = rez(s, "balanced-coverage-1");
+  s = toRunnerAction(s);
+  for (let step = 0; step < 100 && !s.pendingChoice; step++) {
+    const legal = legalActions(s);
+    const next =
+      legal.find((a) => a.type === "basic_gain_credit") ??
+      // The Runner is within hand size: the discard step discards nothing.
+      legal.find((a) => a.type === "discard_to_hand_size") ??
+      legal.find((a) => a.type === "pass_window");
+    if (!next) break;
+    s = hostStep(s, next);
+  }
+  if (s.activeSide !== "corp" || s.pendingChoice?.chooser !== "corp") {
+    throw new Error(
+      `setup: no Corp choice opened at the Corp's turn begin (${s.timingKey})`,
+    );
+  }
+  return s;
+}
+
+/**
+ * The Corp uses Balanced Coverage, names asset and looks at the top card
+ * (`top`). Returns the state after it agrees to look and the state after it
+ * names the type: from there it has looked at the card.
+ */
+function balancedCoverageLook(top: string): GameState[] {
+  const s = balancedCoverageAtTurnBegin(top);
+  const agreed = answerLabelled(s, /look/i);
+  return [agreed, answerLabelled(agreed, NAMED)];
+}
+
+describe("Balanced Coverage: the Corp names a card type and looks at the top card of R&D (CR 10.2.2a, 10.2.2b, 1.21.2)", () => {
+  for (const viewer of VIEWERS) {
+    it(`the ${viewer} sees the same game once the Corp has looked, whether or not the top card has the named type (CR 10.2.2a, 10.2.2b, 1.21.2)`, () => {
+      expect(views(balancedCoverageLook(BC.miss), viewer)).toEqual(
+        views(balancedCoverageLook(BC.match), viewer),
+      );
+    });
+
+    it(`when the Corp declines to reveal a card of the named type, the ${viewer} sees the same game at the Corp's next action as when the card is not of that type (CR 10.2.2a, 1.21.2)`, () => {
+      const declined = toCorpAction(
+        answerLabelled(lastOf(balancedCoverageLook(BC.match)), /decline/i),
+      );
+      const missed = lastOf(balancedCoverageLook(BC.miss));
+      // Not of the named type, the card cannot be revealed: answer whatever
+      // the Corp is still asked by declining, then play on.
+      const missedOn = toCorpAction(
+        missed.pendingChoice ? answerLabelled(missed, /decline/i) : missed,
+      );
+      expect(getPublicView(missedOn, viewer)).toEqual(
+        getPublicView(declined, viewer),
+      );
+    });
+  }
+
+  it("the Runner still sees the number of cards in R&D while the Corp looks (CR 10.2.3a)", () => {
+    // R&D: the looked-at card and BELOW fillers; the turn 2 draw is still to come.
+    for (const top of [BC.match, BC.miss]) {
+      const runner = engineIdView(lastOf(balancedCoverageLook(top)), "runner");
+      expect(runner.opponent.deckCount).toBe(1 + BELOW);
+    }
+  });
+
+  it("control: the Corp, who looked, may reveal a top card of the named type and gain 2 credits, and cannot gain them when the card is not of that type (CR 1.21.2)", () => {
+    const match = lastOf(balancedCoverageLook(BC.match));
+    const before = corpCredits(match);
+    expect(corpCredits(answerLabelled(match, /reveal/i))).toBe(before + 2);
+
+    const miss = lastOf(balancedCoverageLook(BC.miss));
+    const gains = (x: GameState) => corpCredits(x) === corpCredits(miss) + 2;
+    expect(canReach(miss, gains, 2)).toBe(false);
   });
 });

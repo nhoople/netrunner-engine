@@ -348,3 +348,60 @@ describe("whose choices and windows a viewer sees (CR 9.2.8d, 10.2.2a)", () => {
     expect(seatPendingView(s, "corp").reactionStack).toHaveLength(2);
   });
 });
+
+describe("a choice while the Corp looks at R&D: the count is hidden only when it follows the looked-at cards (CR 1.21.2, 10.2.2a, 10.2.3a)", () => {
+  /** The Corp looks at the top card of R&D; `options` is the Corp's choice. */
+  function looking(options: Array<{ id: string; label: string }>): GameState {
+    const s = fresh();
+    stackRd(s, [["hedge-fund", "rd-1"]]);
+    installRoot(s, "pad-campaign", "pad-1");
+    lookAtCards(s, ["rd-1"], s.corp.identityId, "corp");
+    s.pendingChoice = {
+      sourceId: s.corp.identityId,
+      chooser: "corp",
+      look: true,
+      options: options.map(({ id, label }) => ({
+        id,
+        label,
+        effect: {
+          op: "do",
+          action: { kind: "gain_credits", side: "corp", amount: 0 },
+        },
+      })),
+    };
+    return s;
+  }
+  const runnerOptions = (s: GameState) =>
+    engineIdView(s, "runner").pendingChoice?.options.map((o) => o.label);
+
+  it("a lone decline is one hidden option, as a pick beside it would be (CR 10.2.2a)", () => {
+    expect(
+      runnerOptions(looking([{ id: "decline", label: "Decline" }])),
+    ).toEqual(["Hidden"]);
+    expect(
+      runnerOptions(
+        looking([
+          { id: "pick:rd-1", label: "Pick it" },
+          { id: "decline", label: "Decline" },
+        ]),
+      ),
+    ).toEqual(["Hidden"]);
+  });
+
+  it("a lone option over a card on the table stays in view (CR 10.2.3a)", () => {
+    expect(
+      runnerOptions(looking([{ id: "rez:pad-1", label: "Rez PAD Campaign" }])),
+    ).toEqual(["Rez PAD Campaign"]);
+  });
+
+  it("two fixed options that name no looked-at card stay in view (CR 10.2.3a, 10.2.3b)", () => {
+    expect(
+      runnerOptions(
+        looking([
+          { id: "leave-top", label: "Leave it" },
+          { id: "trash-top", label: "Trash it" },
+        ]),
+      ),
+    ).toEqual(["Leave it", "Trash it"]);
+  });
+});

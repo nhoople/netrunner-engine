@@ -553,11 +553,15 @@ export function choiceCountHiddenFrom(
   // offered, would tell the viewer about them (CR 1.21.2, 10.2.2a, 10.2.2b).
   // Such a pick offers the qualifying looked-at cards beside a way to
   // decline ("decline", "play-looked:none"), or only the decline when none
-  // qualifies; either way the viewer sees one hidden option. A choice whose
-  // options follow the printed text alone stays in view: arranging every
-  // looked-at card, "leave it or trash it", naming a card type, or a later
-  // choice of the same ability over cards on the table (CR 10.2.3a,
-  // 10.2.3b).
+  // qualifies; either way the viewer sees one hidden option. A look that
+  // offers every looked-at card beside "leave it" (Blueberry!™ Diesel and
+  // Paragon at the top of the stack) is collapsed too: its count follows
+  // the printed number, so the viewer loses nothing, and showing it only
+  // when every card is offered would tell them every card qualified. A
+  // choice with no decline beside the looked-at cards stays in view:
+  // arranging every looked-at card, "leave it or trash it", naming a card
+  // type, or a later choice of the same ability over cards on the table
+  // (CR 10.2.3a, 10.2.3b).
   if (choice.look) {
     const looked = [...hidden.face].filter(
       (id) => state.cards[id]?.lookedBy === choice.chooser,
@@ -567,11 +571,15 @@ export function choiceCountHiddenFrom(
     );
     const offersLooked = namesLooked.some(Boolean);
     const offersDecline = namesLooked.some((names) => !names);
-    if (
-      looked.length > 0 &&
-      offersDecline &&
-      (offersLooked || choice.options.length === 1)
-    ) {
+    // A lone option is the decline only when it names no card at all: a
+    // later step of the same ability over one card on the table stays in
+    // view (CR 10.2.3a).
+    const onlyDecline =
+      choice.options.length === 1 &&
+      !Object.keys(state.cards).some((id) =>
+        idNames(choice.options[0]!.id, id),
+      );
+    if (looked.length > 0 && offersDecline && (offersLooked || onlyDecline)) {
       return true;
     }
   }

@@ -85,33 +85,37 @@ export function applyRevealKinds(
       const top = state.cards[topId];
       lookAtCards(state, [topId], sourceId);
       log(state, `Look R&D top; chosen type ${chosen}.`);
-      if (top.type !== chosen) {
-        log(state, `Type does not match — leave card on top of R&D.`);
-        return { ok: true };
-      }
+      // The choice opens whether or not the card has the chosen type, with
+      // only "decline" when it does not: whether a choice opens would tell
+      // the Runner the type of a card in R&D (CR 10.2.2a, 10.2.2b, 1.21.2),
+      // as FX-hidden-picks settled for the other looks at R&D. The reveal's
+      // id names the card, so the seat filter shows the Runner one hidden
+      // option either way (choiceCountHiddenFrom).
+      const matches = top.type === chosen;
+      const revealAndGain: Effect = {
+        op: "seq",
+        effects: [
+          { op: "do", action: { kind: "reveal_top_of_rd" } },
+          {
+            op: "do",
+            action: { kind: "gain_credits", side: "corp", amount: credits },
+          },
+        ],
+      };
       if (
         !openPendingChoose(state, {
           sourceId,
           chooser: "corp",
           options: [
-            {
-              id: "reveal-gain",
-              label: `Reveal ${top.title} and gain ${credits}¢`,
-              effect: {
-                op: "seq",
-                effects: [
-                  { op: "do", action: { kind: "reveal_top_of_rd" } },
+            ...(matches
+              ? [
                   {
-                    op: "do",
-                    action: {
-                      kind: "gain_credits",
-                      side: "corp",
-                      amount: credits,
-                    },
+                    id: `reveal-gain:${topId}`,
+                    label: `Reveal ${top.title} and gain ${credits}¢`,
+                    effect: revealAndGain,
                   },
-                ],
-              },
-            },
+                ]
+              : []),
             {
               id: "decline",
               label: "Decline to reveal",
@@ -124,7 +128,7 @@ export function applyRevealKinds(
         })
       )
         return { ok: true };
-      log(state, `The Corp may reveal the card and gain ${credits}¢.`);
+      log(state, `The Corp looked at the top card of R&D.`);
       return { ok: true };
     }
 
