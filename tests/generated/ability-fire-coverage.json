@@ -357,7 +357,7 @@
     "ablative-barrier#0": 1,
     "acacia#0": 1,
     "accelerated-beta-test#0": 6,
-    "accelerated-diagnostics#0": 9,
+    "accelerated-diagnostics#0": 10,
     "account-siphon#1": 16,
     "active-policing#2": 4,
     "ad-blitz#2": 9,
@@ -3690,7 +3690,7 @@
         "ability": "accelerated-diagnostics#0",
         "class": "play",
         "area": "area 11",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 2
       }
     ],
