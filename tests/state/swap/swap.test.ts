@@ -267,13 +267,17 @@ describe("one card installed: it is uninstalled and the other installed in its p
       fx.do({ kind: "swap_with_grip_subtype", subtype: "deva" }),
     );
     coversKind("swap_with_grip_subtype");
-    expectStateDelta(before, s, {
+    // The Runner is asked even for one deva, so the Corp cannot count the
+    // grip's devas by whether they are asked (CR 10.2.2a).
+    expect(optionIds(s)).toEqual(["swap:va-1"]);
+    const t = choose(s, "swap:va-1");
+    expectStateDelta(before, t, {
       "cards.ag-1.zone": { from: "runner:installed", to: "runner:grip" },
       "cards.ag-1.virusCounters": { from: 1, to: undefined },
       "cards.va-1.zone": { from: "runner:grip", to: "runner:installed" },
     });
-    expect(s.runner.installed).toContain("va-1");
-    expect(s.runner.hand).toContain("ag-1");
+    expect(t.runner.installed).toContain("va-1");
+    expect(t.runner.hand).toContain("ag-1");
   });
 
   it("a swap choice whose card has moved since does nothing: Aghora is not swapped with a deva that left the grip (CR 8.8.1)", () => {

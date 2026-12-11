@@ -570,10 +570,9 @@ export function applySwapKinds(
           state.cards[id]?.type === "ice" &&
           canSwapCards(state, approachedId, id),
       );
-      if (candidates.length === 0) {
-        log(state, `Mitra Aman — no ice in HQ or Archives to swap.`);
-        return { ok: true };
-      }
+      // The choice opens even when HQ and Archives hold no ice that can
+      // swap, with only the decline, so whether the Corp is asked does not
+      // tell the Runner whether HQ holds ice (CR 10.2.2a, 10.2.2b).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
@@ -726,8 +725,16 @@ export function applySwapKinds(
           cardId,
         ),
       );
-      if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
-      openPendingChoose(state, { sourceId, chooser: "runner", options });
+      // The choice opens even for one deva, so whether the Runner is asked
+      // does not tell the Corp how many devas the grip holds (CR 10.2.2a,
+      // 10.2.2b).
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        options,
+        // How many cards the grip offers is hidden (CR 10.2.2a).
+        optionCountHidden: true,
+      });
       return { ok: true };
     }
 
