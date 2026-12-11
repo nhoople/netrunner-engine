@@ -570,10 +570,9 @@ export function applySwapKinds(
           state.cards[id]?.type === "ice" &&
           canSwapCards(state, approachedId, id),
       );
-      if (candidates.length === 0) {
-        log(state, `Mitra Aman — no ice in HQ or Archives to swap.`);
-        return { ok: true };
-      }
+      // The choice opens even when HQ and Archives hold no eligible ice,
+      // with only the decline, so whether the Corp is asked does not tell
+      // the Runner whether HQ holds ice (CR 10.2.2a, 10.2.2b).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
@@ -726,7 +725,10 @@ export function applySwapKinds(
           cardId,
         ),
       );
-      if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
+      // The choice opens even for one deva, so whether the Runner is asked
+      // does not tell the Corp how many devas the grip holds (CR 10.2.2a,
+      // 10.2.2b). Its options name hidden grip cards, so the seat view
+      // hides how many there are (choiceCountHiddenFrom).
       openPendingChoose(state, { sourceId, chooser: "runner", options });
       return { ok: true };
     }
@@ -872,12 +874,11 @@ export function applySwapKinds(
           canSwapCards(state, sourceId, id)
         );
       });
-      if (hqAgendaAsset.length === 0) {
-        log(state, `Toshiyuki Sakai — no agenda/asset in HQ to swap.`);
-        return { ok: true };
-      }
       // Printed "you may": the Corp may decline (CR 9.6.9). The new card
-      // keeps Sakai's advancement tokens (CR 1.2.1).
+      // keeps Sakai's advancement tokens (CR 1.2.1). The choice opens even
+      // when HQ holds no agenda or asset, with only the decline, so whether
+      // the Corp is asked does not tell the Runner what HQ holds
+      // (CR 10.2.2a, 10.2.2b).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",

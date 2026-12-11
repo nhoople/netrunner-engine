@@ -270,13 +270,18 @@ function fireAccessAbilities(state: GameState, cardId: string): ApplyResult {
   if (card.mustRevealWhenAccessedFromRd && card.zone === "corp:rd") {
     revealCards(state, [card.id], card.id, CR.ambushText, "runner");
   }
-  // RNG Key: reveal next access this run; match named number → gain/draw.
+  // RNG Key: "reveal the next card that you access this run": the Runner
+  // shows it to all players, from R&D as from anywhere (CR 1.21.3,
+  // 10.2.3b). A match with the named number → gain or draw.
   if (run.dtwnRngKeyPendingReveal) {
     run.dtwnRngKeyPendingReveal = false;
-    log(state, `RNG Key — reveal accessed ${card.title}.`);
     const named = run.dtwnRngKeyNamedNumber;
     const sourceId = run.dtwnRngKeySourceId;
+    // The source is the RNG Key, a Runner card: the reveal carries its title
+    // and is the Runner's (the source id is set with the pending reveal).
+    revealCards(state, [card.id], sourceId ?? card.id);
     const match =
+      // Stryker disable next-line ConditionalExpression: the named number is set with the pending reveal (dtwn_rng_key_set_number), so it is always a number here
       typeof named === "number" &&
       (card.rezCost === named ||
         card.playCost === named ||
