@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 1018,
+    "neverFiredNoTest": 1016,
     "neverRun": 119,
     "byArea": {
       "area 1": {
@@ -58,7 +58,7 @@
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 247,
+        "noTest": 246,
         "neverRun": 18
       },
       "area 12": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 230,
+        "noTest": 229,
         "neverRun": 35
       },
       "fidelity": {
@@ -356,7 +356,7 @@
     "abagnale#2": 2,
     "ablative-barrier#0": 1,
     "acacia#0": 1,
-    "accelerated-beta-test#0": 6,
+    "accelerated-beta-test#0": 11,
     "accelerated-diagnostics#0": 10,
     "account-siphon#1": 16,
     "active-policing#2": 4,
@@ -407,7 +407,7 @@
     "anvil#1": 1,
     "anvil#2": 1,
     "apex-invasive-predator#2": 15,
-    "apocalypse#1": 16,
+    "apocalypse#1": 19,
     "archangel#2": 17,
     "archangel#3": 9,
     "architect#1": 13,
@@ -436,7 +436,7 @@
     "attini#2": 4,
     "attini#3": 4,
     "attitude-adjustment#0": 1,
-    "au-co-the-gold-standard-in-clones#1": 4,
+    "au-co-the-gold-standard-in-clones#1": 8,
     "audacity#1": 1,
     "audrey-v2#1": 1,
     "audrey-v2#2": 5,
@@ -464,10 +464,10 @@
     "bank-job#1": 1,
     "bankroll#1": 1,
     "barry-baz-wong-tri-maf-veteran#1": 9,
-    "beanstalk-royalties#0": 5,
+    "beanstalk-royalties#0": 6,
     "because-i-can#1": 3,
     "begemot#2": 1,
-    "behold#2": 1,
+    "behold#2": 9,
     "best-defense#0": 1,
     "beta-build#0": 11,
     "beta-build#2": 7,
@@ -515,7 +515,7 @@
     "bran-1-0#1": 1,
     "bran-1-0#2": 1,
     "bravado#1": 1,
-    "breached-dome#1": 4,
+    "breached-dome#1": 12,
     "bring-them-home#2": 2,
     "broadcast-square#1": 2,
     "brute-force-hack#2": 1,
@@ -665,7 +665,7 @@
     "diversion-of-funds#2": 3,
     "divert-power#0": 7,
     "divested-trust#0": 1,
-    "divide-and-conquer#1": 4,
+    "divide-and-conquer#1": 13,
     "diviner#0": 15,
     "dj-fenris#2": 5,
     "djinn#3": 2,
@@ -719,7 +719,7 @@
     "endurance#5": 1,
     "enforcer-1-0#4": 1,
     "enforcing-loyalty#1": 1,
-    "enhanced-vision#1": 2,
+    "enhanced-vision#1": 3,
     "enigma#0": 4,
     "enigma#1": 7,
     "envelopment#1": 1,
@@ -783,7 +783,7 @@
     "flower-sermon#1": 1,
     "flyswatter#0": 3,
     "flyswatter#1": 3,
-    "forged-activation-orders#0": 6,
+    "forged-activation-orders#0": 11,
     "formicary#0": 8,
     "frame-job#1": 1,
     "frantic-coding#0": 9,
@@ -796,7 +796,7 @@
     "game-day#1": 2,
     "gamenet-where-dreams-are-real#0": 3,
     "gang-sign#0": 11,
-    "ganked#1": 44,
+    "ganked#1": 51,
     "gatekeeper#1": 1,
     "gbahali#0": 3,
     "gebrselassie#1": 4,
@@ -815,7 +815,7 @@
     "government-subsidy#0": 1,
     "graft#0": 1,
     "grappling-hook#0": 3,
-    "greasing-the-palm#0": 9,
+    "greasing-the-palm#0": 30,
     "greenmail#1": 1,
     "grubber#0": 1,
     "guard#1": 4,
@@ -833,7 +833,7 @@
     "hammer#1": 5,
     "hammer#3": 1,
     "hangeki#2": 2,
-    "hansei-review#0": 5,
+    "hansei-review#0": 9,
     "harmony-ar-therapy#0": 1,
     "harvester#0": 1,
     "harvester#1": 1,
@@ -842,7 +842,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 1,
-    "hedge-fund#0": 34,
+    "hedge-fund#0": 38,
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 2,
@@ -862,7 +862,7 @@
     "hoshiko-shiro-untold-protagonist#2": 2,
     "hostage#1": 4,
     "hostile-infrastructure#1": 26,
-    "hostile-takeover#0": 56,
+    "hostile-takeover#0": 62,
     "houdini#2": 2,
     "howler#0": 9,
     "hudson-1-0#1": 6,
@@ -874,12 +874,12 @@
     "hunting-grounds#0": 1,
     "hunting-grounds#1": 12,
     "hush#2": 4,
-    "hyoubu-institute-absolute-clarity#0": 4,
+    "hyoubu-institute-absolute-clarity#0": 9,
     "hyoubu-precog-manifold#2": 1,
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 86,
+    "ice-wall#2": 91,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 4,
@@ -889,9 +889,10 @@
     "imp#0": 31,
     "inazuma#0": 1,
     "inazuma#1": 1,
+    "increased-drop-rates#1": 8,
     "independent-thinking#0": 4,
     "indexing#1": 1,
-    "infiltration#0": 14,
+    "infiltration#0": 17,
     "info-bounty#1": 4,
     "information-overload#0": 1,
     "information-overload#1": 1,
@@ -902,6 +903,7 @@
     "intake#2": 1,
     "interns#1": 3,
     "into-the-depths#1": 30,
+    "invasion-of-privacy#1": 2,
     "ip-block#0": 1,
     "ip-block#1": 1,
     "ip-enforcement#2": 9,
@@ -943,7 +945,7 @@
     "keyhole#1": 1,
     "khan-savvy-skiptracer#1": 1,
     "kimberlite-field#0": 1,
-    "kitsune#0": 8,
+    "kitsune#0": 13,
     "klevetnik#0": 2,
     "knickknack-obrian#1": 1,
     "knight#1": 1,
@@ -1282,7 +1284,7 @@
     "reclamation-order#1": 1,
     "recon-drone#0": 3,
     "reconstruction-contract#1": 5,
-    "record-reconstructor#0": 6,
+    "record-reconstructor#0": 10,
     "recruiting-trip#1": 3,
     "red-level-clearance#0": 5,
     "red-planet-couriers#1": 1,
@@ -1387,8 +1389,8 @@
     "shinobi#3": 1,
     "shipment-from-mirrormorph#0": 2,
     "shipment-from-vladisibirsk#1": 1,
-    "shiro#0": 16,
-    "shiro#1": 17,
+    "shiro#0": 20,
+    "shiro#1": 21,
     "shock#1": 2,
     "shoot-the-moon#1": 1,
     "side-hustle#0": 3,
@@ -1398,11 +1400,11 @@
     "simulchip#0": 5,
     "singularity#2": 12,
     "sisyphus-protocol#0": 2,
-    "slash-and-burn-agriculture#0": 2,
+    "slash-and-burn-agriculture#0": 4,
     "slipstream#0": 4,
     "smartware-distributor#0": 2,
     "smartware-distributor#1": 2,
-    "snare#1": 11,
+    "snare#1": 18,
     "snatch-and-grab#0": 1,
     "sneakdoor-beta#0": 18,
     "snoop#1": 1,
@@ -1469,7 +1471,7 @@
     "tatu-bola#0": 11,
     "tatu-bola#1": 3,
     "taurus#0": 2,
-    "team-sponsorship#0": 7,
+    "team-sponsorship#0": 13,
     "tech-startup#0": 6,
     "telework-contract#2": 3,
     "temple-of-the-liberated-mind#2": 1,
@@ -1485,8 +1487,8 @@
     "the-board#2": 1,
     "the-class-act#1": 3,
     "the-class-act#2": 6,
-    "the-foundry-refining-the-process#0": 10,
-    "the-future-is-now#0": 2,
+    "the-foundry-refining-the-process#0": 14,
+    "the-future-is-now#0": 5,
     "the-future-perfect#0": 7,
     "the-holo-man#1": 4,
     "the-holo-man#2": 2,
@@ -1516,7 +1518,7 @@
     "tithe#0": 16,
     "tithe#1": 17,
     "tl-dr#0": 3,
-    "tocsin#0": 1,
+    "tocsin#0": 2,
     "tollbooth#0": 16,
     "tollbooth#1": 8,
     "top-down-solutions#0": 8,
@@ -1567,7 +1569,7 @@
     "valley-grid#0": 1,
     "vamadeva#2": 2,
     "vanilla#0": 4,
-    "vaporframe-fabricator#0": 7,
+    "vaporframe-fabricator#0": 10,
     "vaporframe-fabricator#1": 4,
     "vasilisa#0": 1,
     "vera-ivanovna-shuyskaya#1": 3,
@@ -3681,7 +3683,7 @@
         "class": "conditional",
         "name": "When you score Accelerated Beta Test, you may look at the top 3 cards of R&D. If any of those cards are ice, you may install and rez them, ignoring all costs. Trash the rest of the cards you looked at.",
         "area": "area 11",
-        "tests": 6,
+        "tests": 11,
         "sweeps": 1
       }
     ],
@@ -4395,7 +4397,7 @@
         "class": "play",
         "name": "Trash all installed Corp cards. Turn all installed Runner cards facedown.",
         "area": "area 1",
-        "tests": 16,
+        "tests": 19,
         "sweeps": 2
       }
     ],
@@ -5172,7 +5174,7 @@
         "ability": "beanstalk-royalties#0",
         "class": "play",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -5211,7 +5213,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset anywhere except in Archives, you may pay 4[credit] to give them 2 tags.",
         "area": "area 15",
-        "tests": 1,
+        "tests": 9,
         "sweeps": 1
       }
     ],
@@ -5835,7 +5837,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset, do 1 meat damage and trash the top card of the stack.",
         "area": "area 9",
-        "tests": 4,
+        "tests": 12,
         "sweeps": 1
       }
     ],
@@ -8315,7 +8317,7 @@
         "class": "conditional",
         "name": "If successful, after breaching Archives, breach HQ, then breach R&D. You cannot access cards in the root of HQ or R&D during these breaches.",
         "area": "area 14",
-        "tests": 4,
+        "tests": 13,
         "sweeps": 0
       }
     ],
@@ -9144,7 +9146,7 @@
         "class": "conditional",
         "name": "The first time you make a successful run each turn, the Corp reveals 1 card at random from HQ.",
         "area": "area 4",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -10201,7 +10203,7 @@
         "class": "play",
         "name": "Choose 1 unrezzed piece of ice. The Corp may rez that ice. If they do not, they trash it.",
         "area": "area 11",
-        "tests": 6,
+        "tests": 11,
         "sweeps": 2
       }
     ],
@@ -10870,7 +10872,7 @@
         "class": "play",
         "name": "Gain 5[credit]. You may install 1 card from HQ. You may remove 1 tag to place 1 advancement counter on that card.",
         "area": "area 15",
-        "tests": 9,
+        "tests": 30,
         "sweeps": 2
       }
     ],
@@ -11228,7 +11230,7 @@
         "class": "play",
         "name": "Gain 10[credit]. If there are any cards in HQ, trash 1 of them.",
         "area": "area 15",
-        "tests": 5,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -11742,7 +11744,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 56,
+        "tests": 62,
         "sweeps": 1
       }
     ],
@@ -11951,7 +11953,7 @@
         "ability": "hyoubu-institute-absolute-clarity#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 4,
+        "tests": 9,
         "sweeps": 0
       },
       {
@@ -12054,7 +12056,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 86,
+        "tests": 91,
         "sweeps": 3
       }
     ],
@@ -12213,7 +12215,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this upgrade, remove 1 bad publicity unless they take 1 tag.",
         "area": "area 15",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 1
       }
     ],
@@ -12260,7 +12262,7 @@
         "class": "play",
         "name": "Gain 2[credit] or expose 1 card.",
         "area": "area 15",
-        "tests": 14,
+        "tests": 17,
         "sweeps": 2
       }
     ],
@@ -12395,7 +12397,7 @@
         "class": "play",
         "name": "Trace[2]. If successful, reveal the grip. Trash up to X resources and/or events revealed this way, where X is equal to the amount by which your trace strength exceeded the Runner's link strength. If unsuccessful, take 1 bad publicity.",
         "area": "area 11",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -12999,7 +13001,7 @@
         "class": "subroutine",
         "name": "kitsune-breach",
         "area": "area 8",
-        "tests": 8,
+        "tests": 13,
         "sweeps": 3
       }
     ],
@@ -18042,7 +18044,7 @@
         "class": "conditional",
         "name": "Whenever you make a successful run on Archives, instead of breaching Archives, you may add 1 faceup card from Archives to the top of R&D.",
         "area": "area 8",
-        "tests": 6,
+        "tests": 10,
         "sweeps": 1
       }
     ],
@@ -19573,7 +19575,7 @@
         "class": "subroutine",
         "name": "shiro-arrange",
         "area": "area 4",
-        "tests": 16,
+        "tests": 20,
         "sweeps": 3
       },
       {
@@ -19581,7 +19583,7 @@
         "class": "subroutine",
         "name": "shiro-pay",
         "area": "area 15",
-        "tests": 17,
+        "tests": 21,
         "sweeps": 3
       }
     ],
@@ -19720,7 +19722,7 @@
         "class": "paid",
         "name": "sab-expend",
         "area": "area 12",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 5
       }
     ],
@@ -19800,7 +19802,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset anywhere except in Archives, you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.",
         "area": "area 15",
-        "tests": 11,
+        "tests": 18,
         "sweeps": 1
       }
     ],
@@ -20838,7 +20840,7 @@
         "class": "conditional",
         "name": "Whenever you score an agenda, you may install a card from Archives or HQ, ignoring the install cost.",
         "area": "area 5",
-        "tests": 7,
+        "tests": 13,
         "sweeps": 0
       }
     ],
@@ -21064,7 +21066,7 @@
         "ability": "the-foundry-refining-the-process#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 10,
+        "tests": 14,
         "sweeps": 0
       }
     ],
@@ -21073,7 +21075,7 @@
         "ability": "the-future-is-now#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 1
       }
     ],
@@ -21517,7 +21519,7 @@
         "class": "paid",
         "name": "tocsin-search",
         "area": "area 13",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       },
       {
@@ -22490,7 +22492,7 @@
         "class": "paid",
         "name": "vaporframe-click-install",
         "area": "area 5",
-        "tests": 7,
+        "tests": 10,
         "sweeps": 5
       },
       {
