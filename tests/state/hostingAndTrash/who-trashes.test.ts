@@ -318,6 +318,12 @@ describe("Accelerated Diagnostics", () => {
     // Then Hedge Fund: 8 - 5 + 9.
     s = choose(s, "play-looked:rd-0");
     expect(s.corp.credits).toBe(12);
+    // Ice Wall is left: the choice still opens, with only "play no more", so
+    // whether it opens tells the Runner nothing (CR 10.2.2a).
+    expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
+      "play-looked:none",
+    ]);
+    s = choose(s, "play-looked:none");
     expect(s.pendingChoice).toBeFalsy();
     // Ice Wall is trashed unseen (CR 4.4.6b). PAD Campaign was never looked at.
     expect(s.cards["rd-1"]?.zone).toBe("corp:archives");
@@ -348,7 +354,7 @@ describe("Accelerated Diagnostics", () => {
     ).toEqual(anyOrder(["play-looked:rd-2", "play-looked:none"]));
   });
 
-  it("trashes the three cards without asking when none is an operation", () => {
+  it("offers only 'play no more' when none is an operation, then trashes the three cards (CR 10.2.2a)", () => {
     const s = board("corp");
     setZone(s, "corp:rd", []);
     ["ice-wall", "pad-campaign", "enigma"].forEach((defId, i) => {
@@ -356,8 +362,12 @@ describe("Accelerated Diagnostics", () => {
       s.corp.deck.push(`rd-${i}`);
     });
     doKind(s, "src-c", "accelerated_diagnostics");
-    expect(s.pendingChoice).toBeFalsy();
-    expect(s.corp.discardPile).toEqual(["rd-0", "rd-1", "rd-2"]);
+    expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
+      "play-looked:none",
+    ]);
+    const next = choose(s, "play-looked:none");
+    expect(next.pendingChoice).toBeFalsy();
+    expect(next.corp.discardPile).toEqual(["rd-0", "rd-1", "rd-2"]);
   });
 });
 

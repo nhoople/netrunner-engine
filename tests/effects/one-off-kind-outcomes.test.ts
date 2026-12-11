@@ -1137,7 +1137,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "play-looked:top-op",
     });
     if (!played.ok) throw new Error(played.error);
-    s = played.state;
+    // The Corp plays no more: the choice still opens (CR 10.2.2a).
+    const done = applyAction(played.state, {
+      type: "choose_option",
+      optionId: "play-looked:none",
+    });
+    if (!done.ok) throw new Error(done.error);
+    s = done.state;
     expect(s.corp.credits).toBeGreaterThan(10);
     expect(s.corp.discardPile).toEqual(
       expect.arrayContaining(["top-2", "top-3"]),
@@ -5001,6 +5007,16 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       "Hedge Fund",
     ]);
     expect(s.cards["hf-1"]?.faceup).toBe(false);
+  });
+
+  it("White Hat: the older kind name trace_white_hat opens the same trace", () => {
+    const s = createInitialState();
+    put(s, "white-hat", "wh-1", "runner:play-area");
+    put(s, "hedge-fund", "hf-1", "corp:hq");
+    setZone(s, "corp:hq", ["hf-1"]);
+    runKind(s, "wh-1", "trace_white_hat");
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["do-trace"]);
   });
 
   it("Jemison Astronautics: forfeiting places X+1 advancements on an advanceable card", () => {

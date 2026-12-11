@@ -8,8 +8,8 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 1020,
-    "neverRun": 120,
+    "neverFiredNoTest": 1018,
+    "neverRun": 119,
     "byArea": {
       "area 1": {
         "neverFired": 283,
@@ -28,8 +28,8 @@
       },
       "area 4": {
         "neverFired": 71,
-        "noTest": 27,
-        "neverRun": 5
+        "noTest": 25,
+        "neverRun": 4
       },
       "area 5": {
         "neverFired": 55,
@@ -357,7 +357,7 @@
     "ablative-barrier#0": 1,
     "acacia#0": 1,
     "accelerated-beta-test#0": 6,
-    "accelerated-diagnostics#0": 1,
+    "accelerated-diagnostics#0": 10,
     "account-siphon#1": 16,
     "active-policing#2": 4,
     "ad-blitz#2": 9,
@@ -410,9 +410,9 @@
     "apocalypse#1": 16,
     "archangel#2": 17,
     "archangel#3": 9,
-    "architect#1": 5,
-    "architect#2": 8,
-    "architect-deployment-test#0": 3,
+    "architect#1": 13,
+    "architect#2": 11,
+    "architect-deployment-test#0": 11,
     "arella-salvatore#1": 3,
     "argus-crackdown#2": 4,
     "argus-security-protection-guaranteed#0": 2,
@@ -456,6 +456,7 @@
     "bahia-bands#1": 6,
     "baker#0": 1,
     "baklan-bochkin#1": 1,
+    "balanced-coverage#0": 6,
     "ballista#0": 5,
     "bamboo-dome#1": 1,
     "bandwidth#0": 3,
@@ -463,7 +464,7 @@
     "bank-job#1": 1,
     "bankroll#1": 1,
     "barry-baz-wong-tri-maf-veteran#1": 9,
-    "beanstalk-royalties#0": 2,
+    "beanstalk-royalties#0": 5,
     "because-i-can#1": 3,
     "begemot#2": 1,
     "behold#2": 1,
@@ -861,7 +862,7 @@
     "hoshiko-shiro-untold-protagonist#2": 2,
     "hostage#1": 4,
     "hostile-infrastructure#1": 26,
-    "hostile-takeover#0": 48,
+    "hostile-takeover#0": 56,
     "houdini#2": 2,
     "howler#0": 9,
     "hudson-1-0#1": 6,
@@ -1209,6 +1210,7 @@
     "plan-b#1": 3,
     "planned-assault#1": 1,
     "plascrete-carapace#2": 4,
+    "poetri-luxury-brands-all-the-rage#0": 8,
     "poetri-luxury-brands-all-the-rage#1": 14,
     "poison-vial#2": 1,
     "political-graffiti#3": 1,
@@ -1248,7 +1250,7 @@
     "psychic-field#0": 2,
     "psychic-field#1": 2,
     "psychographics#2": 7,
-    "psychokinesis#1": 3,
+    "psychokinesis#1": 12,
     "pt-untaian-lifes-building-blocks#0": 4,
     "public-access-plaza#0": 2,
     "public-health-portal#0": 1,
@@ -3688,7 +3690,7 @@
         "ability": "accelerated-diagnostics#0",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -4465,7 +4467,7 @@
         "class": "subroutine",
         "name": "architect-rd",
         "area": "area 4",
-        "tests": 5,
+        "tests": 13,
         "sweeps": 3
       },
       {
@@ -4473,7 +4475,7 @@
         "class": "subroutine",
         "name": "architect-hq-arch",
         "area": "area 5",
-        "tests": 8,
+        "tests": 11,
         "sweeps": 3
       }
     ],
@@ -4483,7 +4485,7 @@
         "class": "conditional",
         "name": "When you score this agenda, look at the top 5 cards of R&D. You may install and rez 1 of those cards, ignoring all costs.",
         "area": "area 4",
-        "tests": 3,
+        "tests": 11,
         "sweeps": 1
       }
     ],
@@ -5007,7 +5009,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may choose a card type to look at the top card of R&D. If that card has the chosen type, you may reveal it and gain 2[credit].",
         "area": "area 4",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -5170,7 +5172,7 @@
         "ability": "beanstalk-royalties#0",
         "class": "play",
         "area": "area 15",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -11740,7 +11742,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 48,
+        "tests": 56,
         "sweeps": 1
       }
     ],
@@ -17107,7 +17109,7 @@
         "class": "conditional",
         "name": "Whenever you score an agenda, look at the top 3 cards of R&D. You may install 1 non-agenda card from among them.",
         "area": "area 4",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 0
       },
       {
@@ -17637,7 +17639,7 @@
         "class": "play",
         "name": "Look at the top 5 cards of R&D. If any of those cards are agendas, assets, or upgrades, you may install 1 of those cards in a remote server.",
         "area": "area 4",
-        "tests": 3,
+        "tests": 12,
         "sweeps": 2
       }
     ],

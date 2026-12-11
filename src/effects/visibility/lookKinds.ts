@@ -184,8 +184,9 @@ export function applyLookKinds(
           }),
         ],
         // How many looked cards are offered would tell the Runner how many
-        // are operations (CR 10.2.2a).
-        optionCountHidden: true,
+        // are operations: the seat filter hides the count of a look choice
+        // that offers looked-at cards beside "decline", or "decline" alone
+        // (choiceCountHiddenFrom; CR 10.2.2a). Keep the decline option.
         logLine: rez
           ? `May install and rez one looked R&D card ignoring all costs.`
           : `May install one looked R&D card ignoring the install cost.`,

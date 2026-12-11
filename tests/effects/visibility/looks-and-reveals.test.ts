@@ -192,6 +192,17 @@ describe("looking at cards", () => {
     expect(seatSees(s, "runner")).not.toContain("Hedge Fund");
   });
 
+  it("shows the Runner both options of the Corp's look that may trash the top of R&D, whatever the card is (CR 10.2.3a, 10.2.3b, 1.21.2)", () => {
+    const s = board();
+    doKind(s, "src-c", "look_top_rd_may_trash", {});
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    // Two options whatever the card is: their number follows the printed
+    // text, so it stays in view. Their labels name the card, so they hide.
+    const options = engineIdView(s, "runner").pendingChoice?.options ?? [];
+    expect(options).toHaveLength(2);
+    expect(seatSees(s, "runner")).not.toContain("Hedge Fund");
+  });
+
   it("stops the look when the ability has finished (CR 1.21.6)", () => {
     let s = board();
     doKind(s, "src-c", "look_top_n_rd_arrange", { n: 2 });
@@ -401,9 +412,11 @@ describe("looks whose kind is not named for looking", () => {
     expect(engineIdView(s, "runner").looks).toEqual([]);
     expect(seen(s, "corp")).toContain("Play Hedge Fund");
     expect(seen(s, "runner")).not.toContain("Hedge Fund");
-    // The Corp plays Hedge Fund. The two it did not play are trashed
-    // facedown, and nothing the Runner is sent names them.
+    // The Corp plays Hedge Fund, then plays no more (the choice still opens,
+    // CR 10.2.2a). The two it did not play are trashed facedown, and
+    // nothing the Runner is sent names them.
     s = choose(s, "play-looked:rd-0");
+    s = choose(s, "play-looked:none");
     for (const id of ["rd-1", "rd-2"]) {
       expect(s.cards[id]?.zone, id).toBe("corp:archives");
       expect(s.cards[id]?.faceup, id).toBe(false);

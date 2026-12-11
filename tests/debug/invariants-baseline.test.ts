@@ -20,6 +20,23 @@ const baseline = JSON.parse(
 /** Ignore quoting and escapes when looking for a test name in its source. */
 const plain = (text: string) => text.replace(/[\\"'`]/g, "");
 
+/**
+ * Template-literal titles in `source` (a test named in a loop, such as
+ * `the ${viewer} sees ...`), each as a pattern where `${...}` stands for any
+ * text, so a baseline entry for each name the loop makes is still found.
+ */
+function titleTemplates(source: string): RegExp[] {
+  return [...source.matchAll(/`((?:[^`\\]|\\.)*\$\{(?:[^`\\]|\\.)*)`/g)].map(
+    ([, body]) =>
+      new RegExp(
+        `^${plain(body!)
+          .split(/\$\{[^}]*\}/)
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+          .join(".+")}$`,
+      ),
+  );
+}
+
 describe("invariants baseline", () => {
   it("names only test files that exist", () => {
     const missing = Object.keys(baseline).filter((file) => !existsSync(file));
@@ -30,11 +47,15 @@ describe("invariants baseline", () => {
     const missing: string[] = [];
     for (const [file, tests] of Object.entries(baseline)) {
       if (!existsSync(file)) continue;
-      const source = plain(readFileSync(file, "utf8"));
+      const raw = readFileSync(file, "utf8");
+      const source = plain(raw);
+      const templates = titleTemplates(raw);
       for (const name of Object.keys(tests)) {
         if (name === "(outside a test)") continue;
-        const last = name.split(" > ").pop()!;
-        if (!source.includes(plain(last))) missing.push(`${file} > ${name}`);
+        const last = plain(name.split(" > ").pop()!);
+        if (source.includes(last)) continue;
+        if (templates.some((title) => title.test(last))) continue;
+        missing.push(`${file} > ${name}`);
       }
     }
     expect(missing).toEqual([]);
