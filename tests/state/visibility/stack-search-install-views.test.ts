@@ -151,6 +151,46 @@ function intoTheDepthsSteps(stack: StackName): GameState[] {
 
 const lastOf = (steps: GameState[]) => steps[steps.length - 1]!;
 
+/** The programs of each stack, by id: those the search may find (CR 8.7.2a). */
+const PROGRAMS_IN: Record<StackName, string[]> = {
+  "no program": [],
+  "one program": ["stack-card-1"],
+  "three programs": ["stack-card-1", "stack-card-2", "stack-card-3"],
+};
+
+/** Whether every stack card is still in the stack. */
+const allInStack = (s: GameState) =>
+  STACK_IDS.every((id) => s.cards[id]?.zone === "runner:stack");
+
+/** The stack cards that some answer to the Runner's open question installs, as the Runner sees the rig. */
+function installableFrom(paused: GameState): string[] {
+  const answers = legalActions(paused).filter(
+    (a) => a.type === "choose_option",
+  );
+  return STACK_IDS.filter((id) =>
+    answers.some((answer) =>
+      engineIdView(hostStep(paused, answer), "runner").self.installed.includes(
+        id,
+      ),
+    ),
+  );
+}
+
+/**
+ * Whether a Runner question is still open from which some chain of up to
+ * `depth` answers takes a stack card out of the stack: the search, or a
+ * follow-up to it (paying, making room), is not over.
+ */
+function canStillTakeStackCard(s: GameState, depth: number): boolean {
+  if (s.pendingChoice?.chooser !== "runner" || depth === 0) return false;
+  return legalActions(s)
+    .filter((a) => a.type === "choose_option")
+    .some((answer) => {
+      const after = hostStep(s, answer);
+      return !allInStack(after) || canStillTakeStackCard(after, depth - 1);
+    });
+}
+
 const SEARCHES = [
   ["Self-modifying Code", smcSteps],
   ["Into the Depths", intoTheDepthsSteps],
@@ -159,10 +199,22 @@ const SEARCHES = [
 for (const [card, stepsOf] of SEARCHES) {
   describe(`${card}: searching the stack for a program to install (CR 8.7.2e, 8.7.2c, 10.2.2a, 10.2.2b)`, () => {
     for (const stack of STACK_NAMES) {
-      it(`the Runner is asked what to find when the stack holds ${stack} (CR 8.7.2e)`, () => {
+      it(`the Runner is asked the search's question when the stack holds ${stack}: each program in the stack, and only those, can be found and installed (CR 8.7.2a, 8.7.2b, 8.7.2e)`, () => {
         const paused = lastOf(stepsOf(stack));
         expect(paused.pendingChoice?.chooser).toBe("runner");
         expect(engineIdView(paused, "runner").self.deckCount).toBe(3);
+        expect(installableFrom(paused)).toEqual(PROGRAMS_IN[stack]);
+        if (stack === "no program") {
+          // With nothing to find, the question is still the search: the
+          // Runner sees the same question as when Corroder can be found.
+          const question = (s: GameState) => {
+            const choice = engineIdView(s, "runner").pendingChoice;
+            return { sourceId: choice?.sourceId, prompt: choice?.prompt };
+          };
+          expect(question(paused)).toEqual(
+            question(lastOf(stepsOf("one program"))),
+          );
+        }
       });
     }
 
@@ -185,16 +237,16 @@ for (const [card, stepsOf] of SEARCHES) {
       expect(legal("three programs")).toEqual(legal("no program"));
     });
 
-    it("the Runner may find nothing though the stack holds programs: some answer installs none of them (CR 8.7.2e)", () => {
+    it("the Runner may find nothing though the stack holds programs: some answer ends the search with every stack card still in the stack (CR 8.7.2e)", () => {
       const paused = lastOf(stepsOf("three programs"));
       const answers = legalActions(paused).filter(
         (a) => a.type === "choose_option",
       );
-      const installsNone = answers.some((answer) => {
-        const after = engineIdView(hostStep(paused, answer), "runner");
-        return STACK_IDS.every((id) => !after.self.installed.includes(id));
+      const findsNothing = answers.some((answer) => {
+        const after = hostStep(paused, answer);
+        return allInStack(after) && !canStillTakeStackCard(after, 3);
       });
-      expect(installsNone).toBe(true);
+      expect(findsNothing).toBe(true);
     });
 
     it("control: the Runner may find and install a program the stack holds (CR 8.7.2b)", () => {

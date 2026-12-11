@@ -143,6 +143,15 @@ function withoutHeap(view: PublicView): unknown {
   };
 }
 
+/** Whether the Runner may use Sacrificial Construct's ability now. */
+const constructOffered = (s: GameState) =>
+  queryLegality(s).legal.some(
+    (e) =>
+      e.actor === "runner" &&
+      e.action.type === "use_paid_ability" &&
+      e.action.cardId === CONSTRUCT,
+  );
+
 const legalByActor = (s: GameState) =>
   queryLegality(s).legal.map((e) => ({ actor: e.actor, action: e.action }));
 
@@ -172,8 +181,23 @@ describe("trashing a facedown installed Runner card (CR 8.1.4a, 10.2.2a, 10.2.2b
     expect(legalByActor(program)).toEqual(legalByActor(event));
   });
 
-  it("Sacrificial Construct cannot prevent the trash of a facedown card that is a program underneath: it goes to the heap and the Construct stays (CR 8.1.4a, Sacrificial Construct)", () => {
-    const { after } = trashHidden(build("corroder"));
+  it("Sacrificial Construct is not offered against the trash of a facedown card that is a program underneath, at any step, and the card goes to the heap (CR 8.1.4a, Sacrificial Construct)", () => {
+    // The same steps as the control: the Corp plays Observe and Destroy and
+    // chooses the card; the Runner may not use the Construct there.
+    let s = build("corroder");
+    s = hostStep(s, {
+      type: "play_operation",
+      cardId: "observe-and-destroy-1",
+    });
+    expect(constructOffered(s)).toBe(false);
+    s = hostStep(s, { type: "choose_trash_program", cardId: HIDDEN });
+    expect(constructOffered(s)).toBe(false);
+
+    // Nor at any step while the card is installed, nor once it is gone.
+    const { installed, after } = trashHidden(build("corroder"));
+    for (const state of [...installed, after]) {
+      expect(constructOffered(state)).toBe(false);
+    }
     const runner = engineIdView(after, "runner");
     expect(runner.self.discardPile).toContain(HIDDEN);
     expect(runner.self.installed).toContain(CONSTRUCT);
@@ -188,13 +212,6 @@ describe("trashing a facedown installed Runner card (CR 8.1.4a, 10.2.2a, 10.2.2b
     });
     s = hostStep(s, { type: "choose_trash_program", cardId: HIDDEN });
     expect(s.cards[HIDDEN]?.zone).toBe("runner:installed");
-    expect(
-      queryLegality(s).legal.some(
-        (e) =>
-          e.actor === "runner" &&
-          e.action.type === "use_paid_ability" &&
-          e.action.cardId === CONSTRUCT,
-      ),
-    ).toBe(true);
+    expect(constructOffered(s)).toBe(true);
   });
 });
