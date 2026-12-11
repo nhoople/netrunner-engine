@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 1053,
-    "neverRun": 127,
+    "neverFiredNoTest": 1047,
+    "neverRun": 125,
     "byArea": {
       "area 1": {
         "neverFired": 283,
-        "noTest": 125,
+        "noTest": 124,
         "neverRun": 10
       },
       "area 2": {
@@ -38,8 +38,8 @@
       },
       "area 6": {
         "neverFired": 31,
-        "noTest": 7,
-        "neverRun": 3
+        "noTest": 4,
+        "neverRun": 2
       },
       "area 7": {
         "neverFired": 39,
@@ -73,13 +73,13 @@
       },
       "area 14": {
         "neverFired": 186,
-        "noTest": 130,
+        "noTest": 129,
         "neverRun": 5
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 233,
-        "neverRun": 36
+        "noTest": 232,
+        "neverRun": 35
       },
       "fidelity": {
         "neverFired": 1,
@@ -404,7 +404,7 @@
     "anvil#0": 5,
     "anvil#1": 1,
     "anvil#2": 1,
-    "apex-invasive-predator#2": 12,
+    "apex-invasive-predator#2": 15,
     "apocalypse#1": 16,
     "archangel#2": 17,
     "archangel#3": 9,
@@ -413,6 +413,7 @@
     "architect-deployment-test#0": 3,
     "argus-crackdown#2": 4,
     "argus-security-protection-guaranteed#0": 2,
+    "arissana-rocha-nahu-street-artist#1": 9,
     "ark-lockdown#0": 1,
     "armed-asset-protection#0": 1,
     "armored-servers#1": 2,
@@ -448,8 +449,8 @@
     "backstitching#1": 4,
     "bacterial-programming#0": 5,
     "bacterial-programming#1": 5,
-    "bad-times#1": 4,
-    "bahia-bands#1": 2,
+    "bad-times#1": 7,
+    "bahia-bands#1": 6,
     "baker#0": 1,
     "baklan-bochkin#1": 1,
     "ballista#0": 5,
@@ -528,7 +529,7 @@
     "bulwark#4": 2,
     "burke-bugs#0": 4,
     "by-any-means#1": 4,
-    "cache#0": 1,
+    "cache#0": 7,
     "cacophony#1": 4,
     "cacophony#2": 1,
     "caduceus#0": 1,
@@ -842,7 +843,7 @@
     "high-risk-investment#1": 1,
     "high-stakes-job#1": 1,
     "hippocampic-mechanocytes#3": 1,
-    "hivemind#1": 4,
+    "hivemind#1": 7,
     "hokusai-grid#0": 3,
     "holmegaard#0": 3,
     "holmegaard#1": 2,
@@ -861,19 +862,20 @@
     "hunter#0": 2,
     "hunter-seeker#2": 1,
     "hunting-grounds#0": 1,
-    "hunting-grounds#1": 5,
+    "hunting-grounds#1": 11,
     "hush#2": 4,
     "hyoubu-institute-absolute-clarity#0": 4,
     "hyoubu-precog-manifold#2": 1,
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 57,
+    "ice-wall#2": 65,
     "ichi-2-0#1": 1,
     "ichi-2-0#2": 1,
     "idiosyncresis#1": 4,
-    "ika#1": 2,
+    "ika#1": 3,
     "illegal-arms-factory#0": 1,
+    "illumination#1": 6,
     "imp#0": 27,
     "inazuma#0": 1,
     "inazuma#1": 1,
@@ -889,7 +891,7 @@
     "insight#1": 1,
     "intake#2": 1,
     "interns#1": 3,
-    "into-the-depths#1": 16,
+    "into-the-depths#1": 26,
     "ip-block#0": 1,
     "ip-block#1": 1,
     "ip-enforcement#2": 5,
@@ -997,7 +999,7 @@
     "mad-dash#1": 1,
     "madani#1": 2,
     "madani#2": 2,
-    "magdalene-keino-chemutai-cryptarchitect#1": 1,
+    "magdalene-keino-chemutai-cryptarchitect#1": 3,
     "maglectric-rapid-748-mod#1": 4,
     "magnet#2": 2,
     "magnum-opus#0": 1,
@@ -1021,8 +1023,8 @@
     "mars-for-martians#1": 2,
     "maskirovka#0": 1,
     "mass-install#0": 2,
-    "masterwork-v37#2": 5,
-    "masterwork-v37#3": 4,
+    "masterwork-v37#2": 6,
+    "masterwork-v37#3": 5,
     "masvingo#1": 1,
     "matryoshka#2": 2,
     "matryoshka#3": 2,
@@ -1134,6 +1136,7 @@
     "nyusha-sable-sintashta-symphonic-prodigy#2": 4,
     "o2-shortage#0": 2,
     "ob-superheavy-logistics-extract-export-excel#0": 49,
+    "observe-and-destroy#1": 7,
     "oduduwa#1": 1,
     "officer-frank#1": 1,
     "offworld-office#0": 4,
@@ -1207,6 +1210,7 @@
     "priority-construction#1": 2,
     "priority-requisition#0": 1,
     "private-contracts#1": 1,
+    "privileged-access#2": 2,
     "process-automation#0": 4,
     "product-recall#1": 1,
     "professional-contacts#0": 5,
@@ -1254,7 +1258,7 @@
     "reanimation-protocol#0": 5,
     "reaper-function#0": 2,
     "rebirth#2": 1,
-    "reclaim#0": 1,
+    "reclaim#0": 2,
     "reclamation-order#1": 1,
     "recon-drone#0": 3,
     "reconstruction-contract#1": 5,
@@ -1268,7 +1272,7 @@
     "regenesis#0": 7,
     "regolith-mining-license#1": 5,
     "regolith-mining-license#2": 10,
-    "rejig#1": 3,
+    "rejig#1": 7,
     "remote-enforcement#0": 3,
     "replanting#1": 3,
     "reprise#1": 1,
@@ -1289,14 +1293,14 @@
     "rex-campaign#3": 1,
     "rezeki#0": 1,
     "rigged-results#0": 2,
-    "rigging-up#0": 18,
+    "rigging-up#0": 25,
     "ritual#0": 3,
     "rng-key#1": 3,
     "rolodex#0": 1,
     "rolodex#1": 2,
     "ronin#1": 2,
     "rook#1": 3,
-    "rosetta-2-0#0": 1,
+    "rosetta-2-0#0": 3,
     "rototurret#0": 6,
     "rototurret#1": 7,
     "rover-algorithm#0": 1,
@@ -1310,7 +1314,7 @@
     "sacrifice#1": 1,
     "sacrifice-zone-expansion#2": 1,
     "sacrificial-clone#0": 1,
-    "sacrificial-construct#0": 4,
+    "sacrificial-construct#0": 5,
     "sadaka#0": 1,
     "sadaka#1": 1,
     "sage#2": 1,
@@ -1326,6 +1330,7 @@
     "scapegoat#0": 1,
     "scavenge#0": 1,
     "scorched-earth#1": 1,
+    "scrounge#1": 2,
     "sea-source#1": 2,
     "sealed-vault#0": 2,
     "sealed-vault#1": 1,
@@ -1340,7 +1345,7 @@
     "seidr-laboratories-destiny-defined#0": 3,
     "self-destruct#1": 2,
     "self-growth-program#1": 1,
-    "self-modifying-code#0": 10,
+    "self-modifying-code#0": 20,
     "sensei#0": 1,
     "sensie-actors-union#0": 1,
     "sensor-net-activation#1": 3,
@@ -1363,9 +1368,9 @@
     "shoot-the-moon#1": 1,
     "side-hustle#0": 3,
     "side-hustle#1": 3,
-    "signal-jamming#0": 4,
+    "signal-jamming#0": 7,
     "simulation-reset#0": 2,
-    "simulchip#0": 3,
+    "simulchip#0": 5,
     "singularity#2": 12,
     "sisyphus-protocol#0": 2,
     "slash-and-burn-agriculture#0": 2,
@@ -1408,8 +1413,8 @@
     "stoneship-chart-room#1": 3,
     "storgotic-resonator#1": 1,
     "stowaway#1": 1,
-    "street-peddler#0": 2,
-    "street-peddler#1": 5,
+    "street-peddler#0": 11,
+    "street-peddler#1": 14,
     "strike-fund#1": 1,
     "sub-boost#0": 4,
     "subcontract#1": 3,
@@ -1448,7 +1453,7 @@
     "test-ground#1": 1,
     "test-run#0": 9,
     "the-all-seeing-i#1": 1,
-    "the-artist#2": 1,
+    "the-artist#2": 10,
     "the-back#1": 2,
     "the-back#2": 1,
     "the-board#2": 1,
@@ -1461,7 +1466,7 @@
     "the-nihilist#2": 1,
     "the-noble-path#0": 4,
     "the-personal-touch#1": 2,
-    "the-price#0": 1,
+    "the-price#0": 5,
     "the-price-of-freedom#0": 1,
     "the-source#3": 2,
     "the-supplier#2": 3,
@@ -1486,7 +1491,7 @@
     "tocsin#0": 1,
     "tollbooth#0": 16,
     "tollbooth#1": 8,
-    "topan-ormas-leader#1": 4,
+    "topan-ormas-leader#1": 8,
     "tori-hanzo#1": 4,
     "toshiyuki-sakai#2": 7,
     "touch-ups#1": 2,
@@ -1531,6 +1536,7 @@
     "urtica-cipher#0": 10,
     "utopia-shard#3": 2,
     "valley-grid#0": 1,
+    "vanilla#0": 4,
     "vaporframe-fabricator#0": 4,
     "vaporframe-fabricator#1": 1,
     "vasilisa#0": 1,
@@ -1575,7 +1581,7 @@
     "will-o-the-wisp#0": 4,
     "windfall#0": 1,
     "window#0": 1,
-    "window-of-opportunity#0": 1,
+    "window-of-opportunity#0": 5,
     "witch-hunt#1": 2,
     "woman-in-the-red-dress#1": 2,
     "world-tree#1": 3,
@@ -4340,7 +4346,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 12,
+        "tests": 15,
         "sweeps": 1
       }
     ],
@@ -4498,7 +4504,7 @@
         "class": "paid",
         "name": "arissana-install-program",
         "area": "area 6",
-        "tests": 0,
+        "tests": 9,
         "sweeps": 5
       }
     ],
@@ -4926,7 +4932,7 @@
         "ability": "bad-times#1",
         "class": "play",
         "area": "area 11",
-        "tests": 4,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -4936,7 +4942,7 @@
         "class": "conditional",
         "name": "If successful, resolve 2 of the following in any order: Draw 2 cards. Install 1 card from your grip, paying 1[credit] less. Remove 1 tag. Place 4[credit] on this event. You can spend hosted credits to pay trash costs for the remainder of this run.",
         "area": "area 13",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -6113,7 +6119,7 @@
         "ability": "cache#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 0
       },
       {
@@ -11604,7 +11610,7 @@
         "ability": "hivemind#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 4,
+        "tests": 7,
         "sweeps": 0
       }
     ],
@@ -11870,7 +11876,7 @@
         "class": "paid",
         "name": "hunting-grounds-install",
         "area": "area 6",
-        "tests": 5,
+        "tests": 11,
         "sweeps": 5
       }
     ],
@@ -12018,7 +12024,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 57,
+        "tests": 65,
         "sweeps": 3
       }
     ],
@@ -12080,7 +12086,7 @@
         "class": "paid",
         "name": "ika-host",
         "area": "area 1",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 5
       },
       {
@@ -12124,7 +12130,7 @@
         "class": "conditional",
         "name": "If successful, install up to 3 cards from your grip (one at a time), paying 1[credit] less for each.",
         "area": "area 6",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -12349,7 +12355,7 @@
         "class": "conditional",
         "name": "If successful, for each time you passed ice this run, resolve 1 of the following that you have not yet resolved this run: Gain 4[credit]. Search your stack for a program. Install it. (Shuffle your stack after searching it.) Charge 1 of your installed cards. (Add 1 power counter to a card that already has one.)",
         "area": "area 15",
-        "tests": 16,
+        "tests": 26,
         "sweeps": 0
       }
     ],
@@ -14499,7 +14505,7 @@
         "ability": "masterwork-v37#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 0
       },
       {
@@ -14507,7 +14513,7 @@
         "class": "conditional",
         "name": "Whenever a run begins, you may install 1 piece of hardware from your grip, paying 1[credit] more.",
         "area": "area 6",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 1
       }
     ],
@@ -16152,7 +16158,7 @@
         "class": "play",
         "name": "As an additional cost to play this operation, remove 1 tag. Trash 1 installed card.",
         "area": "area 1",
-        "tests": 0,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -17326,7 +17332,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching Archives, take 1 tag. When you take a tag with this event, you may install 1 resource from your heap, paying 2[credit] less. Threat 3 → When you take a tag with this event, you may install 1 program from your heap.",
         "area": "area 15",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -17967,7 +17973,7 @@
         "class": "paid",
         "name": "reclaim",
         "area": "area 6",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 4
       }
     ],
@@ -18108,7 +18114,7 @@
         "class": "play",
         "name": "Install 1 program or piece of hardware from your grip, paying X[credit] less. X is equal to the printed install cost of the card you added to your grip.",
         "area": "area 5",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -18415,7 +18421,7 @@
         "class": "play",
         "name": "Install 1 program or piece of hardware from your grip, paying 3[credit] less. You may charge that card if able. (If it has a power counter on it, add another.)",
         "area": "area 6",
-        "tests": 18,
+        "tests": 25,
         "sweeps": 2
       }
     ],
@@ -18512,7 +18518,7 @@
         "class": "paid",
         "name": "rosetta-2-0-search",
         "area": "area 13",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 5
       }
     ],
@@ -18672,7 +18678,7 @@
         "class": "paid",
         "name": "sacrificial-prevent-trash",
         "area": "area 1",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -18983,7 +18989,7 @@
         "class": "play",
         "name": "Install 1 program from your heap. You may add 1 program from your heap to the bottom of your stack.",
         "area": "area 6",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -19165,7 +19171,7 @@
         "class": "paid",
         "name": "smc-search",
         "area": "area 13",
-        "tests": 10,
+        "tests": 20,
         "sweeps": 5
       }
     ],
@@ -19595,7 +19601,7 @@
         "class": "paid",
         "name": "signal-jamming-forbid",
         "area": "area 14",
-        "tests": 4,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -19624,7 +19630,7 @@
         "class": "paid",
         "name": "simulchip-install",
         "area": "area 6",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -20314,7 +20320,7 @@
         "class": "conditional",
         "name": "When you install Street Peddler, host the top 3 cards of your stack facedown on Street Peddler (you may look at these cards at any time).",
         "area": "area 1",
-        "tests": 2,
+        "tests": 11,
         "sweeps": 0
       },
       {
@@ -20322,7 +20328,7 @@
         "class": "paid",
         "name": "street-peddler-install",
         "area": "area 5",
-        "tests": 5,
+        "tests": 14,
         "sweeps": 5
       }
     ],
@@ -20943,7 +20949,7 @@
         "class": "paid",
         "name": "the-artist-install",
         "area": "area 6",
-        "tests": 1,
+        "tests": 10,
         "sweeps": 5
       }
     ],
@@ -21130,7 +21136,7 @@
         "class": "play",
         "name": "Trash the top 4 cards of your stack. You may install 1 of those cards, paying 3[credit] less.",
         "area": "area 1",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -22444,7 +22450,7 @@
         "class": "subroutine",
         "name": "vanilla-etr",
         "area": "area 14",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 3
       }
     ],
