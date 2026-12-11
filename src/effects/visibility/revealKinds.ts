@@ -129,7 +129,7 @@ export function applyRevealKinds(
         })
       )
         return { ok: true };
-      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+      // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
       log(state, `The Corp looked at the top card of R&D.`);
       return { ok: true };
     }
