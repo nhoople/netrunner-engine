@@ -26,7 +26,7 @@ export function advanceTargetTest(): AdvanceTargetTest {
   let countHidden = false;
   return {
     canTake(card): card is CardInstance {
-      // Stryker disable next-line ConditionalExpression: every id in a server's root or ice is a card in state.cards; the check narrows the type
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral: every id in a server's root or ice is a card in state.cards; the check narrows the type
       if (!card) return false;
       // Stryker disable next-line LogicalOperator: rezzing turns a card faceup and derezzing turns it facedown, so the two flags agree on an installed card
       if (!card.rezzed && !card.faceup) countHidden = true;
@@ -85,12 +85,12 @@ export function openAdvanceTargetChoice(
   },
 ): void {
   if (opts.targets.length === 0 && !opts.countHidden) {
-    // Stryker disable StringLiteral,OptionalChaining,LogicalOperator: log text only; tests check the state, not the log (log-reading baseline)
+    // Stryker disable StringLiteral,OptionalChaining,LogicalOperator,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
     log(
       state,
       `${state.cards[opts.sourceId]?.title ?? "Advancement"} — no card can take the advancement counters.`,
     );
-    // Stryker restore StringLiteral,OptionalChaining,LogicalOperator
+    // Stryker restore StringLiteral,OptionalChaining,LogicalOperator,CallExpression
     return;
   }
   const options = [

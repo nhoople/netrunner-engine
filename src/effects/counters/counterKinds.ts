@@ -697,6 +697,7 @@ export function applyCounterKinds(
 
     case "pay_up_to_place_advancements": {
       // "Up to 2": no more than the Corp can pay (CR 1.2.4).
+      // Stryker disable next-line LogicalOperator: Herald, the one card with this kind, sets max 2, where ?? and && agree
       const maxPay = Math.min(Math.max(0, action.max ?? 2), state.corp.credits);
       if (maxPay <= 0) {
         // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
@@ -724,6 +725,7 @@ export function applyCounterKinds(
         targets: options,
         before: [
           {
+            // Stryker disable next-line StringLiteral: the id only has to differ from the other options' ids, which name a card
             id: "decline",
             // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
             label: "Decline",

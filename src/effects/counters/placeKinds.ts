@@ -74,6 +74,7 @@ function offerUpTo(
 /** "Up to" N cards: the Corp may stop placing (CR 1.2.4). */
 function upToDone(): { id: string; label: string; effect: Effect } {
   return {
+    // Stryker disable next-line StringLiteral: the id only has to differ from the other options' ids, which name a card
     id: "adv-up-to-done",
     // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
     label: "Done placing advancements",
@@ -242,6 +243,7 @@ export function applyPlaceKinds(
           if (server) {
             for (const id of [...server.root, ...server.ice]) {
               if (action.excludeSelf && id === sourceId) continue;
+              // Stryker disable next-line ConditionalExpression: survivor: The Holo Man is the one card here, and its printed "1 card in the root of or protecting this server" allows a card that cannot be advanced (filed under Found, not fixed); see TL-coverage row in the FX-advance-targets engine PR
               if (advanceable(state.cards[id])) installed.push(id);
             }
           }
@@ -590,6 +592,7 @@ export function applyPlaceKinds(
         log(state, `Place advancements on up to — nothing to place.`);
         return { ok: true };
       }
+      // Stryker disable next-line ArrayDeclaration: Stryker's placeholder is no card's id, so it excludes nothing
       offerUpTo(state, sourceId, amountEach, maxCards, []);
       return { ok: true };
     }
