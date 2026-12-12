@@ -12,6 +12,11 @@ name: Mutation baseline
 # each area. It reports and fails on nothing it finds. After a complete run,
 # refresh the costs from its chunk reports (stryker/baseline-costs.mjs).
 #
+# By hand, `mutate` runs only the files or line ranges it lists, packed the
+# same way (`budget` sets a smaller chunk): give it the entries of an earlier run's chunks that did not
+# report, then merge both runs' chunk reports (scripts/mutation-baseline.ts
+# reads every baseline-*.json under one folder).
+#
 # If a whole run takes over a day, set the repository variable
 # MUTATION_BASELINE_ROTATE to true: each Saturday then runs one quarter of
 # the chunks (chunk % 4), turning by week (Nathaniel, 2026-12-10). By hand,
@@ -27,6 +32,12 @@ on:
       quarter:
         description: all, or 0 to 3 for one quarter of the chunks
         default: all
+      mutate:
+        description: Only these src files or file:from-to ranges (space-separated), such as an earlier run's chunks that did not report; empty for all of src/
+        default: ""
+      budget:
+        description: A chunk's most minutes of mutation testing; empty for the default (stryker/baseline.mjs)
+        default: ""
 
 permissions: {}
 
@@ -52,6 +63,8 @@ jobs:
         id: chunks
         env:
           INPUT: ${{ inputs.quarter }}
+          MUTATION_FILES: ${{ inputs.mutate }}
+          MUTATION_BUDGET: ${{ inputs.budget }}
           ROTATE: ${{ vars.MUTATION_BASELINE_ROTATE }}
         run: |
           quarter="${INPUT:-all}"
@@ -87,6 +100,8 @@ jobs:
       - name: Mutate chunk ${{ matrix.chunk }}
         env:
           MUTATION_CHUNK: ${{ matrix.chunk }}
+          MUTATION_FILES: ${{ inputs.mutate }}
+          MUTATION_BUDGET: ${{ inputs.budget }}
         run: npx stryker run stryker/baseline.config.mjs
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}

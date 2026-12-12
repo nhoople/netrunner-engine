@@ -19,6 +19,8 @@ export interface BaselineCosts {
 export declare const BASELINE_BUDGET_MINUTES: number;
 export declare const BASELINE_QUARTERS: number;
 export declare function baselineFiles(): string[];
+export declare function baselineBudget(chosen?: string): number;
+export declare function baselineTargets(chosen?: string): string[];
 export declare function baselineCosts(): BaselineCosts;
 export declare function baselineChunks(
   files?: string[],

@@ -14,19 +14,25 @@
  * names each one that sent no report. A file cut into pieces
  * (stryker/baseline-costs.json) comes from several chunks; its pieces are
  * added up, and the report counts the mutants that cross a cut, which no
- * piece mutates.
+ * piece mutates. To merge two runs (a run of chosen entries after one whose
+ * chunks did not all report), put each run's reports in a folder of its
+ * own under `<folder>`, the later run's named to sort last.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { areas } from "../stryker/areas.mjs";
 import { baselineCosts } from "../stryker/baseline.mjs";
+import { reportOrder } from "../stryker/baseline-costs.mjs";
 
 /** One mutant, as Stryker's JSON report (mutation-testing-report-schema) has it. */
 interface Mutant {
   mutatorName: string;
   replacement?: string;
   status: string;
-  location: { start: { line: number; column: number } };
+  location: {
+    start: { line: number; column: number };
+    end?: { line: number; column: number };
+  };
 }
 
 interface Report {
@@ -59,38 +65,47 @@ export function score(
   return total === 0 ? 100 : (100 * s.killed) / total;
 }
 
-/** Each file's counts, from the chunks' reports, by file: the pieces of a cut file add up. */
+/**
+ * Each file's counts, from the chunks' reports, by file: the pieces of a cut
+ * file add up. A mutant two reports both have (a run of chosen entries that
+ * overlap an earlier run's) counts once, as the later report has it.
+ */
 export function fileScores(reports: Report[]): FileScore[] {
-  const byFile = new Map<string, FileScore>();
+  const byFile = new Map<string, Map<string, Mutant>>();
   for (const report of reports)
     for (const [rawFile, { mutants }] of Object.entries(report.files)) {
       const file = rawFile
         .split("\\")
         .join("/")
         .replace(/^.*?(?=src\/)/, "");
-      let s = byFile.get(file);
-      if (!s) {
-        s = {
-          file,
-          area: ownerOf(file),
-          mutants: 0,
-          killed: 0,
-          survived: 0,
-          noCoverage: 0,
-          open: [],
-        };
-        byFile.set(file, s);
-      }
-      s.mutants += mutants.length;
+      const seen = byFile.get(file) ?? new Map<string, Mutant>();
+      byFile.set(file, seen);
       for (const m of mutants) {
-        if (m.status === "Killed" || m.status === "Timeout") s.killed++;
-        else if (m.status === "Survived") s.survived++;
-        else if (m.status === "NoCoverage") s.noCoverage++;
-        if (m.status === "Survived" || m.status === "NoCoverage")
-          s.open.push(m);
+        const { start, end } = m.location;
+        seen.set(
+          `${start.line}:${start.column}-${end?.line}:${end?.column} ${m.mutatorName} ${m.replacement ?? ""}`,
+          m,
+        );
       }
     }
-  const out = [...byFile.values()];
+  const out = [...byFile].map(([file, seen]): FileScore => {
+    const s: FileScore = {
+      file,
+      area: ownerOf(file),
+      mutants: seen.size,
+      killed: 0,
+      survived: 0,
+      noCoverage: 0,
+      open: [],
+    };
+    for (const m of seen.values()) {
+      if (m.status === "Killed" || m.status === "Timeout") s.killed++;
+      else if (m.status === "Survived") s.survived++;
+      else if (m.status === "NoCoverage") s.noCoverage++;
+      if (m.status === "Survived" || m.status === "NoCoverage") s.open.push(m);
+    }
+    return s;
+  });
   for (const s of out)
     s.open.sort(
       (a, b) =>
@@ -208,9 +223,11 @@ if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
     );
     process.exit(1);
   }
+  // Sorted, so a later run's folder (named to sort last) wins a mutant both have.
   const files = readdirSync(dir, { recursive: true })
     .map(String)
-    .filter((f) => /(^|\/)baseline-\d+\.json$/.test(f));
+    .filter((f) => /(^|\/)baseline-\d+\.json$/.test(f))
+    .sort(reportOrder);
   const reports = files.map(
     (f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Report,
   );
