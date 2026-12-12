@@ -16,7 +16,7 @@ import { moveCard } from "../../../src/state/zones.js";
 import { setZone } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { endLooksAndReveals } from "../../../src/state/visibility/reveal.js";
-import { readdirSync, readFileSync } from "node:fs";
+import { KNOWN_PRIMITIVE_KINDS } from "../../../src/effects/ir/knownKinds.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -431,18 +431,12 @@ describe("looks whose kind is not named for looking", () => {
 });
 
 describe("every look and search kind", () => {
-  const kinds = [
-    ...new Set(
-      [
-        ...readdirSync("src/effects/ir")
-          .filter((f) => f.endsWith(".ts"))
-          .map((f) => `src/effects/ir/${f}`)
-          .map((f) => readFileSync(f, "utf8"))
-          .join("\n")
-          .matchAll(/"((?:look|search)_[a-z0-9_]+)"/g),
-      ].map((match) => match[1]!),
-    ),
-  ];
+  // Every registered look_ and search_ kind (the effects that show a player
+  // cards). Taken from the registry, not by reading src/ as text, so the file
+  // stays in Stryker's runs (stryker/areas.mjs, strykerSkipsTest).
+  const kinds = [...KNOWN_PRIMITIVE_KINDS].filter((kind) =>
+    /^(?:look|search)_[a-z0-9_]+$/.test(kind),
+  );
 
   it("lists the kinds", () => {
     expect(kinds.length).toBeGreaterThan(40);

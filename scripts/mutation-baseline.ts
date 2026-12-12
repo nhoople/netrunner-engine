@@ -11,11 +11,15 @@
  * under each area's "Found, not fixed". A file's area is the Phase 3 area
  * whose stryker/areas.mjs list names it, or else its folder under src/.
  * `--expect` takes the run's chunk numbers as a JSON array, and the report
- * names each one that sent no report.
+ * names each one that sent no report. A file cut into pieces
+ * (stryker/baseline-costs.json) comes from several chunks; its pieces are
+ * added up, and the report counts the mutants that cross a cut, which no
+ * piece mutates.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { areas } from "../stryker/areas.mjs";
+import { baselineCosts } from "../stryker/baseline.mjs";
 
 /** One mutant, as Stryker's JSON report (mutation-testing-report-schema) has it. */
 interface Mutant {
@@ -55,24 +59,29 @@ export function score(
   return total === 0 ? 100 : (100 * s.killed) / total;
 }
 
-/** Each file's counts, from the chunks' reports, by file. */
+/** Each file's counts, from the chunks' reports, by file: the pieces of a cut file add up. */
 export function fileScores(reports: Report[]): FileScore[] {
-  const out: FileScore[] = [];
+  const byFile = new Map<string, FileScore>();
   for (const report of reports)
     for (const [rawFile, { mutants }] of Object.entries(report.files)) {
       const file = rawFile
         .split("\\")
         .join("/")
         .replace(/^.*?(?=src\/)/, "");
-      const s: FileScore = {
-        file,
-        area: ownerOf(file),
-        mutants: mutants.length,
-        killed: 0,
-        survived: 0,
-        noCoverage: 0,
-        open: [],
-      };
+      let s = byFile.get(file);
+      if (!s) {
+        s = {
+          file,
+          area: ownerOf(file),
+          mutants: 0,
+          killed: 0,
+          survived: 0,
+          noCoverage: 0,
+          open: [],
+        };
+        byFile.set(file, s);
+      }
+      s.mutants += mutants.length;
       for (const m of mutants) {
         if (m.status === "Killed" || m.status === "Timeout") s.killed++;
         else if (m.status === "Survived") s.survived++;
@@ -80,13 +89,14 @@ export function fileScores(reports: Report[]): FileScore[] {
         if (m.status === "Survived" || m.status === "NoCoverage")
           s.open.push(m);
       }
-      s.open.sort(
-        (a, b) =>
-          a.location.start.line - b.location.start.line ||
-          a.location.start.column - b.location.start.column,
-      );
-      out.push(s);
     }
+  const out = [...byFile.values()];
+  for (const s of out)
+    s.open.sort(
+      (a, b) =>
+        a.location.start.line - b.location.start.line ||
+        a.location.start.column - b.location.start.column,
+    );
   return out.sort((a, b) =>
     a.area === b.area ? (a.file < b.file ? -1 : 1) : a.area < b.area ? -1 : 1,
   );
@@ -121,6 +131,8 @@ export function baselineReport(
   chunks: number,
   /** Chunks the run covered that sent no report: a job that failed or ran out of time. */
   missing: readonly number[] = [],
+  /** Mutants that cross a cut between a file's pieces, so no chunk mutates them. */
+  crossing = 0,
 ): string {
   const head =
     "| | Mutants | Killed | Survived | No coverage | Score |\n|---|---|---|---|---|---|";
@@ -129,6 +141,12 @@ export function baselineReport(
     "",
     `${chunks} chunk report(s), ${scores.length} file(s) with mutants. A score is killed ÷ (killed + survived + no coverage); a timeout counts as killed.`,
     "",
+    ...(crossing > 0
+      ? [
+          `${crossing} mutant(s) span a line where a heavy file is cut into pieces, so no chunk mutates them: the total in \`stryker/baseline-costs.json\` (\`crossing\`, by file) as it stands, across every chunk.`,
+          "",
+        ]
+      : []),
     ...(missing.length > 0
       ? [
           `**No report from chunk(s) ${missing.join(", ")}: their files are left out. Each job's log says why.**`,
@@ -206,6 +224,10 @@ if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
     scores,
     files.length,
     expected.filter((chunk) => !sent.has(chunk)),
+    Object.values(baselineCosts().files).reduce(
+      (t, f) => t + (f.crossing ?? 0),
+      0,
+    ),
   );
   const reportOut = arg("report");
   if (reportOut) writeFileSync(reportOut, report);

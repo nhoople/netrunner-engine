@@ -6,11 +6,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  BASELINE_CHUNKS,
+  BASELINE_BUDGET_MINUTES,
   baselineChunks,
+  baselineCosts,
   baselineFiles,
   baselineRunChunks,
+  type BaselineCosts,
 } from "../../stryker/baseline.mjs";
+import { cutFile } from "../../stryker/baseline-costs.mjs";
 import {
   baselineReport,
   fileScores,
@@ -23,17 +26,84 @@ const workflow = readFileSync(
   "utf8",
 );
 
+/** A chunk entry's file and line range: a whole file runs from 1 to Infinity. */
+function entry(mutate: string): { file: string; from: number; to: number } {
+  const m = /^(.*):(\d+)-(\d+)$/.exec(mutate);
+  return m
+    ? { file: m[1]!, from: Number(m[2]), to: Number(m[3]) }
+    : { file: mutate, from: 1, to: Infinity };
+}
+
 describe("mutation baseline chunks", () => {
   const chunks = baselineChunks();
 
-  it("puts every src/ file in exactly one of the chunks", () => {
-    expect(chunks).toHaveLength(BASELINE_CHUNKS);
-    expect(chunks.flat().sort()).toEqual(baselineFiles());
-    expect(chunks.every((c) => c.length > 0)).toBe(true);
+  it("mutates every line of every src/ file in exactly one chunk", () => {
+    const ranges = new Map<string, { from: number; to: number }[]>();
+    for (const e of chunks.flat().map(entry))
+      ranges.set(e.file, [...(ranges.get(e.file) ?? []), e]);
+    expect([...ranges.keys()].sort()).toEqual(baselineFiles());
+    for (const [file, pieces] of ranges) {
+      pieces.sort((a, b) => a.from - b.from);
+      expect(pieces[0]!.from, file).toBe(1);
+      expect(pieces.at(-1)!.to >= 99999, file).toBe(true);
+      for (let i = 1; i < pieces.length; i++)
+        expect(pieces[i]!.from, file).toBe(pieces[i - 1]!.to + 1);
+    }
+  });
+
+  it("never gives one chunk two pieces of a file, which Stryker cannot take", () => {
+    for (const chunk of chunks) {
+      const files = chunk.map((m) => entry(m).file);
+      expect(new Set(files).size).toBe(files.length);
+    }
   });
 
   it("gives the same chunks each time", () => {
     expect(baselineChunks()).toEqual(chunks);
+  });
+
+  it("keeps a chunk with its setup well inside GitHub's 6-hour job limit", () => {
+    // About 15 minutes a job go to installing, fetching data and Stryker's
+    // first run of every test before any mutant.
+    expect(BASELINE_BUDGET_MINUTES + 15).toBeLessThanOrEqual(180);
+    const costs = baselineCosts();
+    for (const [file, cost] of Object.entries(costs.files))
+      for (const [, minutes] of cost.pieces ?? [[1, cost.minutes]])
+        expect(minutes, file).toBeLessThanOrEqual(BASELINE_BUDGET_MINUTES);
+  });
+
+  it("packs by cost: cut files go in as pieces, new files at the mean rate", () => {
+    const files = [
+      "src/index.ts",
+      "src/state/rez/rez.ts",
+      "src/state/zones.ts",
+    ];
+    const costs: BaselineCosts = {
+      source: "test",
+      pieceMinutes: 60,
+      files: {
+        "src/index.ts": { minutes: 10 },
+        "src/state/rez/rez.ts": {
+          minutes: 150,
+          pieces: [
+            [1, 50],
+            [40, 50],
+            [90, 50],
+          ],
+          crossing: 2,
+        },
+      },
+    };
+    const packed = baselineChunks(files, costs, 100);
+    expect(packed.flat().sort()).toEqual([
+      "src/index.ts",
+      "src/state/rez/rez.ts:1-39",
+      "src/state/rez/rez.ts:40-89",
+      "src/state/rez/rez.ts:90-99999",
+      "src/state/zones.ts",
+    ]);
+    // Three pieces of one file need three chunks.
+    expect(packed).toHaveLength(3);
   });
 
   it("splits a run into four quarters that cover every chunk once", () => {
@@ -41,8 +111,34 @@ describe("mutation baseline chunks", () => {
     expect(quarters.flat().sort((a, b) => a - b)).toEqual(
       baselineRunChunks("all"),
     );
-    expect(quarters.every((q) => q.length === BASELINE_CHUNKS / 4)).toBe(true);
+    const sizes = quarters.map((q) => q.length);
+    expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
     expect(() => baselineRunChunks("4")).toThrow(/quarter must be/);
+  });
+});
+
+describe("cutting a heavy file", () => {
+  it("cuts where the fewest mutants cross, and counts those it leaves out", () => {
+    // One mutant spans lines 1-20 (a whole function); the rest are one line.
+    const spans: [number, number][] = [
+      [1, 20],
+      ...Array.from({ length: 19 }, (_, i): [number, number] => [i + 2, i + 2]),
+      ...Array.from({ length: 20 }, (_, i): [number, number] => [
+        i + 30,
+        i + 30,
+      ]),
+    ];
+    const { pieces, crossing } = cutFile(spans, 100, 60);
+    expect(pieces.map(([from]) => from)).toEqual([1, 30]);
+    expect(crossing).toBe(0);
+    expect(pieces.reduce((t, [, m]) => t + m, 0)).toBeCloseTo(100, 0);
+  });
+
+  it("leaves a light file whole", () => {
+    expect(cutFile([[1, 2]], 30, 60)).toEqual({
+      pieces: [[1, 30]],
+      crossing: 0,
+    });
   });
 });
 
@@ -59,6 +155,10 @@ describe("mutation baseline workflow", () => {
     expect(workflow).toContain("fromJSON(needs.plan.outputs.chunks)");
     expect(workflow).toContain("MUTATION_CHUNK: ${{ matrix.chunk }}");
     expect(workflow).toContain("stryker/baseline.config.mjs");
+  });
+
+  it("runs on Saturdays off the hour, where GitHub queues scheduled runs least", () => {
+    expect(workflow).toMatch(/^\s+- cron: "([1-9]|[1-5]\d) \d+ \* \* 6"/m);
   });
 });
 
@@ -117,5 +217,32 @@ describe("mutation baseline report", () => {
     expect(baselineReport(scores, 2, [5, 9])).toContain(
       "**No report from chunk(s) 5, 9: their files are left out.",
     );
+    expect(report).not.toContain("span a line");
+    expect(baselineReport(scores, 2, [], 7)).toContain(
+      "7 mutant(s) span a line where a heavy file is cut into pieces",
+    );
+  });
+
+  it("adds up the pieces of a cut file from different chunks", () => {
+    const pieces = fileScores([
+      {
+        files: {
+          "src/state/rez/rez.ts": { mutants: [mutant("Survived", 50)] },
+        },
+      },
+      {
+        files: {
+          "src/state/rez/rez.ts": {
+            mutants: [mutant("Killed", 3), mutant("NoCoverage", 2)],
+          },
+        },
+      },
+    ]);
+    expect(pieces).toHaveLength(1);
+    const [rez] = pieces;
+    expect([rez!.mutants, rez!.killed, rez!.survived, rez!.noCoverage]).toEqual(
+      [3, 1, 1, 1],
+    );
+    expect(rez!.open.map((m) => m.location.start.line)).toEqual([2, 50]);
   });
 });

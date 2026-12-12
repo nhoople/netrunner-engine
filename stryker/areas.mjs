@@ -205,9 +205,11 @@ export const areas = {
 };
 
 /**
- * Tests that scan source text rather than run the engine. Stryker rewrites
+ * Tests that read src/ as text rather than run the engine. Stryker rewrites
  * the mutated files (mutation switching), so these fail in its dry run and
- * can never kill a behavioural mutant. They stay out of every area.
+ * can never kill a behavioural mutant. They stay out of every Stryker run and
+ * in `npm test`. tests/setup/source-reads.ts fails a test file that reads
+ * src/ and is not listed here, under tests/repo/, or under tests/ability-fire/.
  */
 export const sourceScanTests = new Set([
   "tests/effects/ability-hooks.test.ts",
@@ -228,7 +230,35 @@ export const sourceScanTests = new Set([
   "tests/state/rng-determinism.test.ts",
   "tests/cr-citations/rule-cite-map.test.ts",
   "tests/repo/term-denylist.test.ts",
+  "tests/cards/lean-cards.test.ts",
+  "tests/known-failures/log-reading-tests.test.ts",
+  "tests/state/access/access-procedure-guard.test.ts",
+  "tests/state/counters/advance-target-test-guard.test.ts",
+  "tests/state/events-guard.test.ts",
+  "tests/state/log-guard.test.ts",
+  "tests/state/rez/inline-derez-guard.test.ts",
+  "tests/state/rez/inline-rez-guard.test.ts",
+  "tests/state/types/state-types-layout.test.ts",
+  "tests/timing/timing-graph-layout.test.ts",
 ]);
+
+/**
+ * Whether Stryker leaves out a test file (relative to the repo root): the
+ * tests that read src/ as text (sourceScanTests), the repository checks
+ * (they read files, such as src/ sizes, that Stryker's instrumented sandbox
+ * changes), the ability fire tests (they read the recorder that
+ * vitest.config.ts's plugin installs, CR audit tool 1.18, which
+ * stryker/vitest.config.mjs does not load, so they fail Stryker's clean run),
+ * and the quarantined jnet ports.
+ */
+export function strykerSkipsTest(rel) {
+  return (
+    sourceScanTests.has(rel) ||
+    rel.startsWith("tests/repo/") ||
+    rel.startsWith("tests/ability-fire/") ||
+    rel.startsWith("tests/jnet/")
+  );
+}
 
 // A single star matches within one folder; a double star and slash match any
 // number of folders.
@@ -251,20 +281,13 @@ function testFiles() {
 }
 
 /**
- * Every test file a pull request's mutation run uses, relative to the repo
- * root, sorted: each test that runs the engine, without the ability fire
- * tests (they need the recorder stryker/vitest.config.mjs does not load) or
- * the repository checks (they read files, such as src/ sizes, that Stryker's
- * instrumented sandbox changes).
+ * Every test file a pull request's mutation run and each baseline chunk use,
+ * relative to the repo root, sorted: each test that runs the engine
+ * (strykerSkipsTest leaves out the rest).
  */
 export function prTestFiles() {
   return testFiles()
-    .filter(
-      (rel) =>
-        !sourceScanTests.has(rel) &&
-        !rel.startsWith("tests/ability-fire/") &&
-        !rel.startsWith("tests/repo/"),
-    )
+    .filter((rel) => !strykerSkipsTest(rel))
     .sort();
 }
 
@@ -275,11 +298,7 @@ export function testFilesFor(name) {
   const globs = area.tests.map(globToRegExp);
   const picked = new Set();
   for (const rel of testFiles()) {
-    if (sourceScanTests.has(rel)) continue;
-    // The ability fire tests read the recorder that vitest.config.ts's plugin
-    // installs (CR audit tool 1.18); stryker/vitest.config.mjs does not load
-    // it, so they fail Stryker's clean run and can kill no mutant.
-    if (rel.startsWith("tests/ability-fire/")) continue;
+    if (strykerSkipsTest(rel)) continue;
     if (globs.some((g) => g.test(rel))) {
       picked.add(rel);
       continue;

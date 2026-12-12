@@ -1,13 +1,16 @@
 name: Mutation baseline
 
 # The whole-engine mutation baseline (TL-test-speed): Stryker over every file
-# in src/, split into 60 chunks of about the same size (stryker/baseline.mjs),
-# one job each, at most 12 at once, overnight on Saturdays. Each chunk runs
-# every test that runs the engine (stryker/baseline.config.mjs). The `report`
-# job merges the chunks by owning area (scripts/mutation-baseline.ts) into
-# the run's summary and two artifacts: the report, and every mutant that
-# survived or that no test runs, by area and file, which the coordinator
-# files under each area. It reports and fails on nothing it finds.
+# in src/, packed into chunks of at most two hours of mutation testing each by
+# the times a baseline run measured (stryker/baseline.mjs,
+# stryker/baseline-costs.json; a heavy file is cut by line into pieces), one
+# job each, at most 12 at once, overnight on Saturdays. Each chunk runs every
+# test that runs the engine (stryker/baseline.config.mjs). The `report` job
+# merges the chunks by owning area (scripts/mutation-baseline.ts) into the
+# run's summary and two artifacts: the report, and every mutant that survived
+# or that no test runs, by area and file, which the coordinator files under
+# each area. It reports and fails on nothing it finds. After a complete run,
+# refresh the costs from its chunk reports (stryker/baseline-costs.mjs).
 #
 # If a whole run takes over a day, set the repository variable
 # MUTATION_BASELINE_ROTATE to true: each Saturday then runs one quarter of
@@ -16,7 +19,9 @@ name: Mutation baseline
 
 on:
   schedule:
-    - cron: "0 1 * * 6" # Saturdays 01:00 UTC
+    # Off the hour: GitHub queues scheduled runs at :00 longest, and this
+    # repository's have started 11 to 14 hours late.
+    - cron: "17 1 * * 6" # Saturdays 01:17 UTC
   workflow_dispatch:
     inputs:
       quarter:
