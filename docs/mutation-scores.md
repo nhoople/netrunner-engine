@@ -14,9 +14,17 @@ npx tsx scripts/mutation-scope.ts && npm run mutate:pr
 
 ## The whole engine, weekly
 
-The `Mutation baseline` workflow (TL-test-speed) mutates every file in `src/`, overnight on Saturdays and by hand. `stryker/baseline.mjs` splits the files into 60 chunks of about the same size; each chunk is one job (`stryker/baseline.config.mjs`), at most 12 at once, and runs every test that runs the engine. It fails on nothing it finds. The `report` job merges the chunks by owning area (`scripts/mutation-baseline.ts`): a file belongs to the area whose `stryker/areas.mjs` list names it, or else to its folder. The run's summary has the scores; its `mutation-baseline-report` artifact has them and `survivors.md`, every mutant that survived or that no test runs, which the coordinator files under each area. If a whole run takes over a day, set the repository variable `MUTATION_BASELINE_ROTATE` to `true`: each Saturday then runs one quarter of the chunks, turning by week.
+The `Mutation baseline` workflow (TL-test-speed) mutates every file in `src/`, overnight on Saturdays (01:17 UTC, off the hour, where GitHub queues scheduled runs least) and by hand. `stryker/baseline.mjs` packs the files into chunks of at most two hours of mutation testing each, by the minutes a baseline run measured per file (`stryker/baseline-costs.json`); a file new since then counts at the table's mean minutes per line. A heavy file is cut by line into pieces of about an hour (`src/x.ts:1-120`), one piece per chunk. Stryker mutates only code that lies wholly inside a piece, so a mutant whose code crosses a cut (a whole function body, a large object) is in no piece: each cut goes where the fewest cross, and the table and the report count them (`crossing`). Each chunk is one job (`stryker/baseline.config.mjs`), at most 12 at once, and runs every test that runs the engine. It fails on nothing it finds. The `report` job merges the chunks by owning area (`scripts/mutation-baseline.ts`), adding up a cut file's pieces: a file belongs to the area whose `stryker/areas.mjs` list names it, or else to its folder. The run's summary has the scores; its `mutation-baseline-report` artifact has them and `survivors.md`, every mutant that survived or that no test runs, which the coordinator files under each area. If a whole run takes over a day, set the repository variable `MUTATION_BASELINE_ROTATE` to `true`: each Saturday then runs one quarter of the chunks, turning by week.
 
-One chunk by hand (a chunk runs for hours; run it in CI):
+After a complete run, refresh the costs from its chunk reports (download its `mutation-baseline-*` artifacts first):
+
+```bash
+node stryker/baseline-costs.mjs <folder of baseline-*.json> <run id>
+```
+
+A test that reads `src/` as text fails every Stryker run, because Stryker rewrites the files it mutates. Such a test goes in `sourceScanTests` in `stryker/areas.mjs`, which keeps it in `npm test` and out of Stryker; `tests/setup/source-reads.ts` fails `npm test` for one that is not listed (or under `tests/repo/` or `tests/ability-fire/`, which Stryker also leaves out).
+
+One chunk by hand (a chunk runs for up to two hours; run it in CI):
 
 ```bash
 MUTATION_CHUNK=7 npx stryker run stryker/baseline.config.mjs

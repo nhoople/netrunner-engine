@@ -20,6 +20,9 @@ export default defineConfig({
       "tests/setup/invariants.ts",
       // Off unless LEGALITY_AGREEMENT_OUT is set (scripts/legality-agreement.mjs).
       "tests/setup/legality-agreement.ts",
+      // Fails a test file that reads src/ as text and that Stryker does not
+      // leave out (stryker/areas.mjs, strykerSkipsTest).
+      "tests/setup/source-reads.ts",
     ],
   },
 });
