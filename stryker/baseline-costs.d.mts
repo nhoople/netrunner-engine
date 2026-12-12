@@ -2,7 +2,7 @@
 
 export declare const PIECE_MINUTES: number;
 export declare function cutFile(
-  spans: [number, number][],
+  spans: ([number, number] | [number, number, number])[],
   minutes: number,
   pieceMinutes?: number,
 ): { pieces: [number, number][]; crossing: number };
