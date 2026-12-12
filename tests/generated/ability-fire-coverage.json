@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 983,
+    "neverFiredNoTest": 978,
     "neverRun": 117,
     "byArea": {
       "area 1": {
@@ -58,12 +58,12 @@
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 237,
+        "noTest": 236,
         "neverRun": 18
       },
       "area 12": {
         "neverFired": 189,
-        "noTest": 88,
+        "noTest": 85,
         "neverRun": 16
       },
       "area 13": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 224,
+        "noTest": 223,
         "neverRun": 34
       },
       "fidelity": {
@@ -439,13 +439,13 @@
     "attini#3": 4,
     "attitude-adjustment#0": 1,
     "au-co-the-gold-standard-in-clones#1": 8,
-    "audacity#1": 1,
+    "audacity#1": 6,
     "audrey-v2#1": 1,
     "audrey-v2#2": 5,
     "audrey-v2#3": 1,
     "autoscripter#1": 6,
     "avgustina-ivanovskaya#1": 5,
-    "award-bait#1": 2,
+    "award-bait#1": 5,
     "ayla-bios-rahim-simulant-specialist#2": 1,
     "azef-protocol#0": 7,
     "azmari-edtech-shaping-the-future#0": 2,
@@ -528,8 +528,8 @@
     "bug-out-bag#1": 4,
     "build-script#0": 1,
     "builder#0": 1,
-    "builder#1": 1,
-    "builder#2": 1,
+    "builder#1": 3,
+    "builder#2": 3,
     "building-blocks#0": 5,
     "bullfrog#0": 7,
     "bulwark#1": 2,
@@ -537,6 +537,7 @@
     "bulwark#3": 2,
     "bulwark#4": 2,
     "burke-bugs#0": 4,
+    "business-as-usual#0": 7,
     "by-any-means#1": 4,
     "cache#0": 7,
     "cacophony#1": 4,
@@ -603,7 +604,7 @@
     "concerto#0": 2,
     "conduit#0": 6,
     "conduit#1": 9,
-    "constellation-protocol#0": 1,
+    "constellation-protocol#0": 6,
     "consulting-visit#2": 1,
     "contaminate#0": 1,
     "copycat#0": 1,
@@ -698,7 +699,7 @@
     "drug-dealer#1": 1,
     "dummy-box#0": 2,
     "early-bird#1": 1,
-    "early-premiere#0": 1,
+    "early-premiere#0": 3,
     "earth-station-sea-headquarters#3": 2,
     "earth-station-sea-headquarters#5": 2,
     "easy-mark#0": 4,
@@ -789,6 +790,7 @@
     "flashbang#0": 1,
     "flip-switch#0": 4,
     "flip-switch#1": 2,
+    "flood-the-market#1": 7,
     "flower-sermon#1": 1,
     "flyswatter#0": 3,
     "flyswatter#1": 3,
@@ -833,7 +835,7 @@
     "guinea-pig#0": 4,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 17,
-    "haas-bioroid-precision-design#1": 81,
+    "haas-bioroid-precision-design#1": 90,
     "hades-fragment#2": 1,
     "hades-shard#3": 7,
     "hafrun#0": 2,
@@ -859,7 +861,8 @@
     "helium-3-deposit#0": 2,
     "hellion-beta-test#1": 1,
     "hemorrhage#1": 5,
-    "herald#4": 1,
+    "herald#3": 3,
+    "herald#4": 7,
     "hermes#2": 7,
     "high-risk-investment#1": 1,
     "high-stakes-job#1": 1,
@@ -873,7 +876,7 @@
     "hoshiko-shiro-untold-protagonist#2": 2,
     "hostage#1": 4,
     "hostile-infrastructure#1": 26,
-    "hostile-takeover#0": 63,
+    "hostile-takeover#0": 67,
     "houdini#2": 2,
     "hourglass#0": 3,
     "hourglass#1": 3,
@@ -893,7 +896,7 @@
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 1,
-    "ice-wall#2": 108,
+    "ice-wall#2": 115,
     "ichi-2-0#1": 2,
     "ichi-2-0#2": 2,
     "ichi-2-0#3": 1,
@@ -1197,8 +1200,8 @@
     "order-of-sol#1": 5,
     "otoroshi#0": 10,
     "otto-campaign#0": 1,
-    "pad-campaign#1": 10,
-    "pad-factory#1": 1,
+    "pad-campaign#1": 11,
+    "pad-factory#1": 2,
     "paige-piper#1": 1,
     "paintbrush#0": 2,
     "palisade#1": 3,
@@ -1310,11 +1313,11 @@
     "reclaim#0": 2,
     "reclamation-order#1": 1,
     "recon-drone#0": 4,
-    "reconstruction-contract#1": 5,
+    "reconstruction-contract#1": 8,
     "record-reconstructor#0": 10,
     "recruiting-trip#1": 3,
     "red-level-clearance#0": 5,
-    "red-planet-couriers#1": 1,
+    "red-planet-couriers#1": 3,
     "red-team#2": 2,
     "red-team#3": 2,
     "reeducation#0": 1,
@@ -1340,6 +1343,7 @@
     "revolver#1": 2,
     "revolver#2": 4,
     "revolver#3": 4,
+    "rex-campaign#2": 1,
     "rex-campaign#3": 1,
     "rezeki#0": 1,
     "rigged-results#0": 4,
@@ -1361,7 +1365,7 @@
     "ryo-phoenix-ono-out-of-the-ashes#1": 1,
     "saci#1": 1,
     "saci#2": 1,
-    "sacrifice#1": 1,
+    "sacrifice#1": 2,
     "sacrifice-zone-expansion#2": 1,
     "sacrificial-clone#0": 1,
     "sacrificial-construct#0": 5,
@@ -1384,7 +1388,7 @@
     "scatter-field#1": 4,
     "scatter-field#2": 2,
     "scavenge#0": 1,
-    "scorched-earth#1": 1,
+    "scorched-earth#1": 4,
     "scrounge#1": 2,
     "sea-source#1": 2,
     "sealed-vault#0": 2,
@@ -1415,6 +1419,7 @@
     "sherlock-2-0#2": 1,
     "shi-kyu#0": 2,
     "shinobi#3": 1,
+    "shipment-from-kaguya#0": 9,
     "shipment-from-mirrormorph#0": 2,
     "shipment-from-sansan#1": 2,
     "shipment-from-vladisibirsk#1": 1,
@@ -1439,7 +1444,7 @@
     "snoop#1": 1,
     "social-engineering#1": 1,
     "solidarity-badge#1": 3,
-    "space-camp#1": 1,
+    "space-camp#1": 6,
     "spark-of-inspiration#0": 8,
     "special-order#0": 8,
     "special-report#0": 1,
@@ -1474,7 +1479,7 @@
     "strike-fund#1": 1,
     "sub-boost#0": 4,
     "subcontract#1": 3,
-    "success#2": 3,
+    "success#2": 6,
     "successful-field-test#0": 2,
     "sunset#0": 2,
     "superdeep-borehole#2": 4,
@@ -4819,7 +4824,7 @@
         "class": "play",
         "name": "Trash all cards from HQ. Place a total of 2 advancement counters on installed cards you can advance.",
         "area": "area 1",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -4907,7 +4912,7 @@
         "ability": "award-bait#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 1
       }
     ],
@@ -5996,7 +6001,7 @@
         "class": "subroutine",
         "name": "builder-adv-1",
         "area": "area 12",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 3
       },
       {
@@ -6004,7 +6009,7 @@
         "class": "subroutine",
         "name": "builder-adv-2",
         "area": "area 12",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -6128,7 +6133,7 @@
         "ability": "business-as-usual#0",
         "class": "play",
         "area": "area 12",
-        "tests": 0,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -7172,7 +7177,7 @@
         "ability": "constellation-protocol#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -8639,7 +8644,7 @@
         "ability": "early-premiere#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 1
       }
     ],
@@ -10151,7 +10156,7 @@
         "ability": "flood-the-market#1",
         "class": "play",
         "area": "area 12",
-        "tests": 0,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -11059,7 +11064,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 81,
+        "tests": 90,
         "sweeps": 1
       }
     ],
@@ -11513,7 +11518,7 @@
         "class": "subroutine",
         "name": "herald-gain",
         "area": "area 15",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 4
       },
       {
@@ -11521,7 +11526,7 @@
         "class": "subroutine",
         "name": "herald-advance",
         "area": "area 12",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -11777,7 +11782,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 63,
+        "tests": 67,
         "sweeps": 1
       }
     ],
@@ -12089,7 +12094,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 108,
+        "tests": 115,
         "sweeps": 3
       }
     ],
@@ -16539,7 +16544,7 @@
         "ability": "pad-campaign#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 1
       }
     ],
@@ -16549,7 +16554,7 @@
         "class": "paid",
         "name": "pad-factory-advance",
         "area": "area 12",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       }
     ],
@@ -18067,7 +18072,7 @@
         "class": "paid",
         "name": "reconstruction-move",
         "area": "area 12",
-        "tests": 5,
+        "tests": 8,
         "sweeps": 5
       }
     ],
@@ -18105,7 +18110,7 @@
         "ability": "red-planet-couriers#1",
         "class": "play",
         "area": "area 12",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -18451,7 +18456,7 @@
         "ability": "rex-campaign#2",
         "class": "conditional",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       },
       {
@@ -18723,7 +18728,7 @@
         "ability": "sacrifice#1",
         "class": "play",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -19044,7 +19049,7 @@
         "class": "play",
         "name": "Do 4 meat damage.",
         "area": "area 9",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -19561,7 +19566,7 @@
         "ability": "shipment-from-kaguya#0",
         "class": "play",
         "area": "area 12",
-        "tests": 0,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -19961,7 +19966,7 @@
         "ability": "space-camp#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -20447,7 +20452,7 @@
         "ability": "success#2",
         "class": "play",
         "area": "area 12",
-        "tests": 3,
+        "tests": 6,
         "sweeps": 2
       }
     ],
