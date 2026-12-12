@@ -22,6 +22,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { areas } from "../stryker/areas.mjs";
 import { baselineCosts } from "../stryker/baseline.mjs";
+import { reportOrder } from "../stryker/baseline-costs.mjs";
 
 /** One mutant, as Stryker's JSON report (mutation-testing-report-schema) has it. */
 interface Mutant {
@@ -226,7 +227,7 @@ if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
   const files = readdirSync(dir, { recursive: true })
     .map(String)
     .filter((f) => /(^|\/)baseline-\d+\.json$/.test(f))
-    .sort();
+    .sort(reportOrder);
   const reports = files.map(
     (f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Report,
   );

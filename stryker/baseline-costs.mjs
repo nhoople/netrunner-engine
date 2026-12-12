@@ -213,16 +213,28 @@ export function measuredMinutes(reports) {
   return out;
 }
 
-/** Every baseline-<n>.json under `dir`, in chunk order. */
+/** Every baseline-<n>.json under `dir`, in reportOrder. */
 function readReports(dir) {
   return readdirSync(dir, { recursive: true })
     .map(String)
     .filter((f) => /(^|\/)baseline-\d+\.json$/.test(f))
-    .sort(
-      (a, b) =>
-        Number(/(\d+)\.json$/.exec(a)[1]) - Number(/(\d+)\.json$/.exec(b)[1]),
-    )
+    .sort(reportOrder)
     .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
+}
+
+/**
+ * The order chunk reports are read in, the same here and in
+ * scripts/mutation-baseline.ts: by folder, then by chunk number. Where two
+ * reports have the same mutant, the later one wins.
+ */
+export function reportOrder(a, b) {
+  const folder = (f) => f.slice(0, f.lastIndexOf("/") + 1);
+  const chunk = (f) => Number(/(\d+)\.json$/.exec(f)[1]);
+  return folder(a) < folder(b)
+    ? -1
+    : folder(a) > folder(b)
+      ? 1
+      : chunk(a) - chunk(b);
 }
 
 if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {

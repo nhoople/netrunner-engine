@@ -71,6 +71,7 @@ export function baselineTargets(chosen = process.env.MUTATION_FILES) {
   const files = baselineFiles();
   if (!chosen?.trim()) return files;
   const known = new Set(files);
+  const taken = [];
   return chosen
     .trim()
     .split(/[\s,]+/)
@@ -80,6 +81,10 @@ export function baselineTargets(chosen = process.env.MUTATION_FILES) {
         throw new Error(
           `"${entry}" is not a file in src/ or a file:from-to range of one`,
         );
+      const [from, to] = m[2] ? [Number(m[2]), Number(m[3])] : [1, Infinity];
+      if (taken.some((t) => t.rel === m[1] && t.from <= to && from <= t.to))
+        throw new Error(`"${entry}" overlaps another entry of ${m[1]}`);
+      taken.push({ rel: m[1], from, to });
       return entry;
     });
 }

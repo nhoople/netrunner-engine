@@ -18,6 +18,7 @@ import {
 import {
   cutFile,
   measuredMinutes,
+  reportOrder,
   mutantKey,
 } from "../../stryker/baseline-costs.mjs";
 import {
@@ -119,6 +120,12 @@ describe("mutation baseline chunks", () => {
     );
     expect(() => baselineTargets("src/nope.ts")).toThrow(/not a file in src/);
     expect(() => baselineTargets("src/index.ts:9-3")).toThrow(/not a file/);
+    expect(() =>
+      baselineTargets("src/index.ts:1-20 src/index.ts:15-30"),
+    ).toThrow(/overlaps/);
+    expect(() => baselineTargets("src/index.ts src/index.ts")).toThrow(
+      /overlaps/,
+    );
     expect(baselineBudget("")).toBe(BASELINE_BUDGET_MINUTES);
     expect(baselineBudget("45")).toBe(45);
     expect(() => baselineBudget("0")).toThrow(/budget must be/);
@@ -256,6 +263,22 @@ describe("mutation baseline costs", () => {
     expect(a.get(mutantKey(mutant("Timeout", 1)))).toBeCloseTo(3.79, 2);
     expect(a.get(mutantKey(mutant("Killed", 2)))).toBeCloseTo(1.15, 2);
     expect(a.get(mutantKey(mutant("NoCoverage", 3)))).toBe(0);
+  });
+});
+
+describe("mutation baseline report order", () => {
+  it("reads by folder, then by chunk number, so the later run wins", () => {
+    expect(
+      [
+        "b-run2/baseline-2.json",
+        "a-run1/baseline-10.json",
+        "a-run1/baseline-9.json",
+      ].sort(reportOrder),
+    ).toEqual([
+      "a-run1/baseline-9.json",
+      "a-run1/baseline-10.json",
+      "b-run2/baseline-2.json",
+    ]);
   });
 });
 

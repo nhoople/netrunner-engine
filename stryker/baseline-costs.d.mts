@@ -6,3 +6,17 @@ export declare function cutFile(
   minutes: number,
   pieceMinutes?: number,
 ): { pieces: [number, number][]; crossing: number };
+export declare function reportOrder(a: string, b: string): number;
+export declare function mutantKey(m: {
+  mutatorName: string;
+  replacement?: string;
+  location: {
+    start: { line: number; column: number };
+    end: { line: number; column: number };
+  };
+}): string;
+export declare function measuredMinutes(
+  reports: {
+    files: Record<string, { mutants: object[] }>;
+  }[],
+): Record<string, Map<string, number>>;
