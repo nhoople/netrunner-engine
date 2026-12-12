@@ -3,14 +3,16 @@
  * The effect switch in eval.ts dispatches here.
  */
 import { moveCardToRoot } from "../../state/install/installCorp.js";
-import { printsCanBeAdvanced } from "../../state/counters/advanceable.js";
+import {
+  installedCardsCorpCanAdvance,
+  openAdvanceTargetChoice,
+} from "../../state/counters/advanceTargets.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import {
   moveRunnerToIce,
   moveRunnerToOutermost,
 } from "../../state/uninstallAndPosition/runPosition.js";
 import type { Primitive } from "../ir/primitive.js";
-import type { Effect } from "../ir/effect.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
@@ -99,47 +101,25 @@ export function applyMoveKinds(
         // the Runner, so once one goes through that test, how many cards are
         // on offer is hidden too, and the choice opens even when none is
         // (CR 10.2.2a, 10.2.2b).
-        let filteredHidden = false;
-        const dests = all.filter((id) => {
-          const c = state.cards[id]!;
-          // Stryker disable next-line LogicalOperator: rezzing turns a card faceup and derezzing turns it facedown, so the two flags agree on an installed card
-          if (!c.rezzed && !c.faceup) filteredHidden = true;
-          return c.type === "agenda" || printsCanBeAdvanced(c);
-        });
-        if (dests.length === 0 && !filteredHidden) {
-          log(state, `Move advancements — no valid source/dest.`);
-          return { ok: true };
-        }
-        const options: Array<{ id: string; label: string; effect: Effect }> =
-          dests.map((id) => ({
+        const { ids: dests, countHidden } = installedCardsCorpCanAdvance(
+          state,
+          all,
+        );
+        const opened = openAdvanceTargetChoice(state, {
+          sourceId,
+          countHidden,
+          targets: dests.map((id) => ({
             id: `move-adv-to:${id}`,
             label: `Move counters to ${state.cards[id]!.title}`,
             effect: {
               op: "do" as const,
               action: { ...action, toId: id },
             },
-          }));
-        if (options.length === 0) {
-          // No card can take them: as much as can be done is nothing
-          // (CR 1.2.4).
-          options.push({
-            // Stryker disable next-line StringLiteral: the only option of its choice, picked by the id the choice lists
-            id: "move-adv-none",
-            label: "No card can take them",
-            effect: {
-              op: "do",
-              // Stryker disable next-line StringLiteral: gaining 0 credits changes nothing whichever side gains them
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          });
-        }
-        openPendingChoose(state, {
-          sourceId,
-          chooser: "corp",
-          options,
-          ...(filteredHidden ? { optionCountHidden: true } : {}),
+          })),
           logLine: `${source.title} — choose the card that gets the counters.`,
         });
+        // Stryker disable next-line StringLiteral,CallExpression: log text only
+        if (!opened) log(state, `Move advancements — no valid source/dest.`);
         return { ok: true };
       }
       const toId = action.toId;

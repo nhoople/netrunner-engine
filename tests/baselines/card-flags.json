@@ -2258,26 +2258,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterKinds.ts#advanceableInstalled",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/counters/counterKinds.ts#applyCounterKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/counters/counterKinds.ts#canAdvance",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds.advanceable",
-          "kinds": []
-        },
-        {
           "site": "src/state/counters/advanceable.ts#printsCanBeAdvanced",
           "kinds": [],
           "mirrors": [
@@ -6541,10 +6521,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/counters/counterKinds.ts#canAdvance",
-          "kinds": []
-        },
-        {
           "site": "src/effects/damageAndPrevention/damageAndPreventionKinds.ts#applyDamageAndPreventionKinds",
           "kinds": []
         },
@@ -6598,10 +6574,6 @@
         },
         {
           "site": "src/effects/turnAndActions/scoreAndForfeitKinds.ts#applyScoreAndForfeitKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/turnAndActions/scoreAndForfeitKinds.ts#canAdvance",
           "kinds": []
         },
         {
@@ -17787,15 +17759,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/counters/counterKinds.ts#advanceableInstalled",
-          "kinds": []
-        },
-        {
           "site": "src/effects/counters/counterKinds.ts#applyCounterKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/counters/counterKinds.ts#applyCounterKindsWhenSourceExists",
           "kinds": []
         },
         {
@@ -23432,14 +23396,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/counters/counterKinds.ts#applyCounterKindsWhenSourceExists",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/counters/counterKinds.ts#canAdvance",
-          "kinds": []
-        },
-        {
           "site": "src/effects/counters/counterKinds.ts#faceupAgendaPoints",
           "kinds": []
         },
@@ -23453,10 +23409,6 @@
         },
         {
           "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds.advanceable",
           "kinds": []
         },
         {
@@ -23749,10 +23701,6 @@
         },
         {
           "site": "src/effects/turnAndActions/scoreAndForfeitKinds.ts#applyScoreAndForfeitKindsWhenSourceExists",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/turnAndActions/scoreAndForfeitKinds.ts#canAdvance",
           "kinds": []
         },
         {

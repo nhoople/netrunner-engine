@@ -24,6 +24,24 @@ import {
   applyPrimitive,
 } from "../eval.js";
 import { random } from "../../state/rng.js";
+import {
+  advanceTargetTest,
+  installedCardsCorpCanAdvance,
+  installedCorpCardIds,
+  openAdvanceTargetChoice,
+} from "../../state/counters/advanceTargets.js";
+
+/** "Up to" N cards: the Corp may stop placing (CR 1.2.4). */
+function upToDone(): { id: string; label: string; effect: Effect } {
+  return {
+    id: "adv-up-to-done",
+    label: "Done placing advancements",
+    effect: {
+      op: "do",
+      action: { kind: "gain_credits", side: "corp", amount: 0 },
+    },
+  };
+}
 
 export function applyPlaceKinds(
   ctx: EffectCtx,
@@ -116,11 +134,9 @@ export function applyPlaceKinds(
       // Whether a facedown card was looked at: whether it can be advanced is
       // hidden from the Runner, so how many cards are on offer, or whether
       // any is, follows hidden information (CR 10.2.2a).
-      let filteredHidden = false;
-      const advanceable = (c: CardInstance): boolean => {
-        if (!c.rezzed && !c.faceup) filteredHidden = true;
-        return c.type === "agenda" || Boolean(c.canAdvance);
-      };
+      const test = advanceTargetTest();
+      const advanceable = (c: CardInstance | undefined): boolean =>
+        test.canTake(c);
       if (action.anyInstalledIce) {
         for (const server of Object.values(state.servers)) {
           for (const id of server.ice) {
@@ -226,6 +242,7 @@ export function applyPlaceKinds(
           }
         }
       }
+      let filteredHidden = test.countHidden;
       let candidates = installed;
       if (action.preferNotInstalledThisTurn) {
         const filtered = installed.filter(
@@ -268,32 +285,18 @@ export function applyPlaceKinds(
       // chooses, even from one card or none, and the Runner is not shown
       // how many options there are (CR 10.2.2a, 10.2.2b).
       if (candidates.length > 1 || filteredHidden) {
-        const options: Array<{ id: string; label: string; effect: Effect }> =
-          candidates.map((id) => ({
+        openAdvanceTargetChoice(state, {
+          sourceId,
+          countHidden: filteredHidden,
+          targets: candidates.map((id) => ({
             id: `adv:${id}`,
             label: `Place on ${state.cards[id]!.title}`,
             effect: {
               op: "do",
               action: { ...structuredClone(action), targetId: id },
             },
-          }));
-        if (options.length === 0) {
-          // No card can take them: as much as can be done is nothing
-          // (CR 1.2.4).
-          options.push({
-            id: "adv-none",
-            label: "No card can take them",
-            effect: action.then ?? {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          });
-        }
-        openPendingChoose(state, {
-          sourceId,
-          chooser: "corp",
-          options,
-          ...(filteredHidden ? { optionCountHidden: true } : {}),
+          })),
+          ...(action.then ? { none: action.then } : {}),
           logLine: `${source.title} — choose card for advancements (CR ${CR.announceTargets.number}).`,
         });
         return { ok: true };
@@ -449,23 +452,11 @@ export function applyPlaceKinds(
         if (server.kind !== "remote") continue;
         if (server.root.length > 0 && server.ice.length > 0) amount += 1;
       }
-      const advanceable: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          if (c && (c.type === "agenda" || c.canAdvance)) {
-            advanceable.push(id);
-          }
-        }
-      }
-      if (advanceable.length === 0) {
-        log(
-          state,
-          `${source.title} — no advanceable installed card (0 iced rooted remotes counted: ${amount}).`,
-        );
-        return { ok: true };
-      }
-      if (advanceable.length === 1) {
+      const { ids: advanceable, countHidden } =
+        installedCardsCorpCanAdvance(state);
+      // With the count following a facedown card, the Corp always chooses,
+      // even from one card (CR 10.2.2a, 10.2.2b).
+      if (advanceable.length === 1 && !countHidden) {
         return evalEffect(ctx, {
           op: "do",
           action: {
@@ -475,10 +466,10 @@ export function applyPlaceKinds(
           },
         });
       }
-      openPendingChoose(state, {
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: advanceable.map((id) => ({
+        countHidden,
+        targets: advanceable.map((id) => ({
           id: `adv-iced-remote:${id}`,
           label: `Place ${amount} advancement(s) on ${state.cards[id]!.title}`,
           effect: {
@@ -492,6 +483,12 @@ export function applyPlaceKinds(
         })),
         logLine: `${source.title} — choose advanceable card (${amount} iced rooted remote(s)).`,
       });
+      if (!opened) {
+        log(
+          state,
+          `${source.title} — no advanceable installed card (0 iced rooted remotes counted: ${amount}).`,
+        );
+      }
       return { ok: true };
     }
 
@@ -560,51 +557,34 @@ export function applyPlaceKinds(
         log(state, `Place advancements on up to — nothing to place.`);
         return { ok: true };
       }
-      const candidates: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          if (c && (c.type === "agenda" || c.canAdvance)) {
-            candidates.push(id);
-          }
-        }
-      }
-      if (candidates.length === 0) {
+      const { ids: candidates, countHidden } =
+        installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
+        sourceId,
+        countHidden,
+        before: [upToDone()],
+        targets: candidates.map((id) => ({
+          id: `adv-up-to:${id}`,
+          label: `Place ${amountEach} advancement(s) on ${state.cards[id]!.title}`,
+          effect: {
+            op: "do" as const,
+            action: {
+              kind: "place_advancements_on_up_to_continue" as const,
+              cardId: id,
+              amountEach,
+              remainingAfter: maxCards - 1,
+              exclude: [id],
+            },
+          },
+        })),
+        logLine: `Place ${amountEach} advancement(s) on each of up to ${maxCards} card(s).`,
+      });
+      if (!opened) {
         log(
           state,
           `Place advancements on up to ${maxCards} — no eligible cards.`,
         );
-        return { ok: true };
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          {
-            id: "adv-up-to-done",
-            label: "Done placing advancements",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
-          ...candidates.map((id) => ({
-            id: `adv-up-to:${id}`,
-            label: `Place ${amountEach} advancement(s) on ${state.cards[id]!.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "place_advancements_on_up_to_continue" as const,
-                cardId: id,
-                amountEach,
-                remainingAfter: maxCards - 1,
-                exclude: [id],
-              },
-            },
-          })),
-        ],
-        logLine: `Place ${amountEach} advancement(s) on each of up to ${maxCards} card(s).`,
-      });
       return { ok: true };
     }
 
@@ -621,42 +601,31 @@ export function applyPlaceKinds(
         );
       }
       if (action.remainingAfter <= 0) return { ok: true };
-      const candidates: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          if (action.exclude.includes(id)) continue;
-          const c = state.cards[id];
-          if (c && (c.type === "agenda" || c.canAdvance)) candidates.push(id);
-        }
-      }
-      if (candidates.length === 0) return { ok: true };
-      openPendingChoose(state, {
+      // "Different" cards: one already chosen is not offered again.
+      const { ids: candidates, countHidden } = installedCardsCorpCanAdvance(
+        state,
+        installedCorpCardIds(state).filter(
+          (id) => !action.exclude.includes(id),
+        ),
+      );
+      openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: [
-          {
-            id: "adv-up-to-done",
-            label: "Done placing advancements",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
+        countHidden,
+        before: [upToDone()],
+        targets: candidates.map((id) => ({
+          id: `adv-up-to:${id}`,
+          label: `Place ${action.amountEach} advancement(s) on ${state.cards[id]!.title}`,
+          effect: {
+            op: "do" as const,
+            action: {
+              kind: "place_advancements_on_up_to_continue" as const,
+              cardId: id,
+              amountEach: action.amountEach,
+              remainingAfter: action.remainingAfter - 1,
+              exclude: [...action.exclude, id],
             },
           },
-          ...candidates.map((id) => ({
-            id: `adv-up-to:${id}`,
-            label: `Place ${action.amountEach} advancement(s) on ${state.cards[id]!.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "place_advancements_on_up_to_continue" as const,
-                cardId: id,
-                amountEach: action.amountEach,
-                remainingAfter: action.remainingAfter - 1,
-                exclude: [...action.exclude, id],
-              },
-            },
-          })),
-        ],
+        })),
       });
       return { ok: true };
     }

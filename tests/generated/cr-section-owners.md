@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 1 | 1 |
-| 1.2 | Golden Rules | reference |  | 262 | 450 | 114 |
+| 1.2 | Golden Rules | reference |  | 262 | 461 | 116 |
 | 1.3 | Symbols | reference |  | 0 | 0 | 0 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 22 | 4 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 11 | 5 |
@@ -47,10 +47,10 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.12 | Objects | area 2 |  | 60 | 89 | 35 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 164 | 222 | 52 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 117 | 37 |
-| 1.15 | Targets | area 11 |  | 73 | 77 | 32 |
+| 1.15 | Targets | area 11 |  | 74 | 81 | 35 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 353 | 525 | 141 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 34 | 19 |
-| 1.18 | Advancing Cards | area 12 |  | 28 | 45 | 20 |
+| 1.18 | Advancing Cards | area 12 |  | 29 | 62 | 24 |
 | 1.19 | Trashing | area 1 |  | 134 | 16 | 11 |
 | 1.20 | Memory | area 6 |  | 1 | 11 | 7 |
 | 1.21 | Card Visibility | area 4 |  | 186 | 364 | 98 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 63 | 21 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 415 | 82 |
 | 10.1 | General | reference |  | 23 | 21 | 12 |
-| 10.2 | Information | area 4 |  | 302 | 894 | 154 |
+| 10.2 | Information | area 4 |  | 309 | 925 | 157 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 241 | 54 |
 | 10.4 | Damage | area 9 |  | 48 | 54 | 28 |
 | 10.5 | Tags | area 15 |  | 20 | 3 | 3 |

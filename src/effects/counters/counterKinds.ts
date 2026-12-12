@@ -9,9 +9,10 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
-  printsCanBeAdvanced,
-  mayAdvanceInstalledCard,
-} from "../../state/counters/advanceable.js";
+  installedCardsCorpCanAdvance,
+  installedCorpCardIds,
+  openAdvanceTargetChoice,
+} from "../../state/counters/advanceTargets.js";
 import { CR } from "../../timing/labels.js";
 import { chargeCard } from "../../state/keywordsAndCredits/keywords.js";
 import {
@@ -24,7 +25,6 @@ import { dealDamage } from "../../state/damageAndPrevention/damage.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { purgeVirusCounters } from "../../state/hostingAndTrash/trashHooks.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
-import { getCardDef } from "../../cards/load.js";
 
 export function serverIdForCard(
   state: EffectCtx["state"],
@@ -40,17 +40,6 @@ function installedIceIds(state: EffectCtx["state"]): string[] {
   const out: string[] = [];
   for (const server of Object.values(state.servers)) {
     for (const id of server.ice) out.push(id);
-  }
-  return out;
-}
-
-function advanceableInstalled(state: EffectCtx["state"]): string[] {
-  const out: string[] = [];
-  for (const server of Object.values(state.servers)) {
-    for (const id of [...server.root, ...server.ice]) {
-      const c = state.cards[id];
-      if (c?.side === "corp" && c.canAdvance) out.push(id);
-    }
   }
   return out;
 }
@@ -96,25 +85,6 @@ function installedRunnerCardsWithNoVirus(state: EffectCtx["state"]): string[] {
     if (!c) return false;
     return (c.virusCounters ?? 0) === 0;
   });
-}
-
-export function installedCorpCards(state: EffectCtx["state"]): string[] {
-  const out: string[] = [];
-  for (const server of Object.values(state.servers)) {
-    for (const id of [...server.root, ...server.ice]) {
-      if (state.cards[id]) out.push(id);
-    }
-  }
-  return out;
-}
-
-export function canAdvance(state: EffectCtx["state"], cardId: string): boolean {
-  const c = state.cards[cardId];
-  if (!c) return false;
-  if (c.type === "agenda") return true;
-  if (c.canAdvance) return true;
-  const def = c.defId ? getCardDef(c.defId) : undefined;
-  return Boolean(def?.canAdvance);
 }
 
 export function applyCounterKinds(
@@ -216,26 +186,11 @@ export function applyCounterKinds(
         );
         return { ok: true };
       }
-      const dests: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          if (id === sourceId) continue;
-          const c = state.cards[id];
-          if (!c) continue;
-          // Printed: "a card that can be advanced" — agendas, plus cards
-          // whose text makes them advanceable (instance canAdvance).
-          if (c.type === "agenda" || printsCanBeAdvanced(c)) {
-            dests.push(id);
-          }
-        }
-      }
-      if (dests.length === 0) {
-        log(
-          state,
-          `${source?.title ?? "Reconstruction Contract"} — no advanceable cards.`,
-        );
-        return { ok: true };
-      }
+      // Printed: "a card that can be advanced" (CR 1.18.3).
+      const { ids: dests, countHidden } = installedCardsCorpCanAdvance(
+        state,
+        installedCorpCardIds(state).filter((id) => id !== sourceId),
+      );
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (const destId of dests) {
         for (let n = 1; n <= have; n++) {
@@ -250,7 +205,18 @@ export function applyCounterKinds(
           });
         }
       }
-      openPendingChoose(state, { sourceId, chooser: "corp", options });
+      if (
+        !openAdvanceTargetChoice(state, {
+          sourceId,
+          countHidden,
+          targets: options,
+        })
+      ) {
+        log(
+          state,
+          `${source?.title ?? "Reconstruction Contract"} — no advanceable cards.`,
+        );
+      }
       return { ok: true };
     }
 
@@ -487,44 +453,34 @@ export function applyCounterKinds(
       const ap = action.agendaPoints ?? state.lastForfeitedAgendaPoints ?? 0;
       const x = ap + 1;
       if (x <= 0) return { ok: true };
-      const targets = Object.values(state.cards).filter((c) => {
-        if (c.side !== "corp") return false;
-        // Installed Corp cards live at server:<id>:ice|root (see corpInstall);
-        // Jemison places the counters on a card that can be advanced (CR 1.18.3).
-        if (!c.zone.startsWith("server:")) return false;
-        return mayAdvanceInstalledCard(c);
-      });
-      if (targets.length === 0) {
-        log(state, `Jemison — no installed card for advancements.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      // Jemison places the counters on a card that can be advanced
+      // (CR 1.18.3).
+      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: targets.map((c) => ({
-          id: `adv:${c.id}`,
-          label: `Place ${x} advancement(s) on ${c.title}`,
+        countHidden,
+        targets: ids.map((id) => ({
+          id: `adv:${id}`,
+          label: `Place ${x} advancement(s) on ${state.cards[id]!.title}`,
           effect: fx.do({
             kind: "place_advancements_on",
-            cardId: c.id,
+            cardId: id,
             amount: x,
           }),
         })),
       });
+      if (!opened) log(state, `Jemison — no installed card for advancements.`);
       return { ok: true };
     }
     case "firmware_place_advancement_on_advanceable_ice": {
-      const cands = installedIceIds(state).filter(
-        (id) => state.cards[id]?.canAdvance,
+      const { ids, countHidden } = installedCardsCorpCanAdvance(
+        state,
+        installedIceIds(state),
       );
-      if (cands.length === 0) {
-        log(state, `Firmware Updates — no advanceable ice.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: cands.map((id) => ({
+        countHidden,
+        targets: ids.map((id) => ({
           id: `fw:${id}`,
           label: `Place 1 advancement on ${state.cards[id]!.title}`,
           effect: fx.do({
@@ -534,17 +490,25 @@ export function applyCounterKinds(
           }),
         })),
       });
+      if (!opened) log(state, `Firmware Updates — no advanceable ice.`);
       return { ok: true };
     }
 
     case "move_constellation_advancement_between_ice": {
+      // Which ice holds counters is open information; which ice can be
+      // advanced is not while it is facedown (CR 10.2.2a).
       const from = installedIceIds(state).filter(
         (id) => (state.cards[id]?.advancementCounters ?? 0) > 0,
       );
-      const to = installedIceIds(state).filter(
-        (id) => state.cards[id]?.canAdvance,
+      if (from.length === 0) {
+        log(state, `Constellation Protocol — no valid ice.`);
+        return { ok: true };
+      }
+      const { ids: to, countHidden } = installedCardsCorpCanAdvance(
+        state,
+        installedIceIds(state),
       );
-      if (from.length === 0 || to.length === 0) {
+      if (to.length === 0 && !countHidden) {
         log(state, `Constellation Protocol — no valid ice.`);
         return { ok: true };
       }
@@ -563,11 +527,15 @@ export function applyCounterKinds(
           });
         }
       }
-      if (opts.length === 0) {
+      if (
+        !openAdvanceTargetChoice(state, {
+          sourceId,
+          countHidden,
+          targets: opts,
+        })
+      ) {
         log(state, `Constellation Protocol — no distinct targets.`);
-        return { ok: true };
       }
-      openPendingChoose(state, { sourceId, chooser: "corp", options: opts });
       return { ok: true };
     }
 
@@ -589,15 +557,11 @@ export function applyCounterKinds(
     }
 
     case "place_advancement_on_advanceable_installed": {
-      const cands = advanceableInstalled(state);
-      if (cands.length === 0) {
-        log(state, `Space Camp — no advanceable installed card.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: cands.map((id) => ({
+        countHidden,
+        targets: ids.map((id) => ({
           id: `sc:${id}`,
           label: `Place 1 advancement on ${state.cards[id]!.title}`,
           effect: fx.do({
@@ -607,23 +571,21 @@ export function applyCounterKinds(
           }),
         })),
       });
+      if (!opened) log(state, `Space Camp — no advanceable installed card.`);
       return { ok: true };
     }
 
     case "place_advancement_on_advanceable_ice_protecting_this_server": {
       const sid = serverIdForCard(state, sourceId);
       if (!sid) return { ok: true };
-      const cands = (state.servers[sid]?.ice ?? []).filter(
-        (id) => state.cards[id]?.canAdvance,
+      const { ids, countHidden } = installedCardsCorpCanAdvance(
+        state,
+        state.servers[sid]?.ice ?? [],
       );
-      if (cands.length === 0) {
-        log(state, `Builder — no advanceable ice on this server.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: cands.map((id) => ({
+        countHidden,
+        targets: ids.map((id) => ({
           id: `badv:${id}`,
           label: `Place 1 advancement on ${state.cards[id]!.title}`,
           effect: fx.do({
@@ -633,6 +595,7 @@ export function applyCounterKinds(
           }),
         })),
       });
+      if (!opened) log(state, `Builder — no advanceable ice on this server.`);
       return { ok: true };
     }
 
@@ -754,25 +717,12 @@ export function applyCounterKinds(
     case "pay_up_to_place_advancements": {
       const max = Math.max(0, action.max ?? 2);
       const credits = state.corp.credits;
-      const options: { id: string; label: string; effect: Effect }[] = [
-        {
-          id: "decline",
-          label: "Decline",
-          effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
-        },
-      ];
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          if (!c) continue;
-          if (c.type === "agenda" || printsCanBeAdvanced(c)) targets.push(id);
-        }
-      }
-      if (targets.length === 0 || credits <= 0 || max <= 0) {
+      if (credits <= 0 || max <= 0) {
         log(state, `Herald — nothing to advance.`);
         return { ok: true };
       }
+      const { ids: targets, countHidden } = installedCardsCorpCanAdvance(state);
+      const options: { id: string; label: string; effect: Effect }[] = [];
       const maxPay = Math.min(max, credits);
       for (let n = 1; n <= maxPay; n++) {
         for (const cardId of targets) {
@@ -787,7 +737,19 @@ export function applyCounterKinds(
           });
         }
       }
-      openPendingChoose(state, { sourceId, chooser: "corp", options });
+      const opened = openAdvanceTargetChoice(state, {
+        sourceId,
+        countHidden,
+        targets: options,
+        before: [
+          {
+            id: "decline",
+            label: "Decline",
+            effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
+          },
+        ],
+      });
+      if (!opened) log(state, `Herald — nothing to advance.`);
       return { ok: true };
     }
 
@@ -1132,21 +1094,11 @@ export function applyCounterKinds(
     }
 
     case "place_advancement_cannot_score_until_next_turn": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          if (c && (c.type === "agenda" || c.canAdvance)) targets.push(id);
-        }
-      }
-      if (targets.length === 0) {
-        log(state, `PAD Factory — no advanceable card.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: targets.map((id) => ({
+        countHidden,
+        targets: ids.map((id) => ({
           id: `pad-adv:${id}`,
           label: `Advance ${state.cards[id]!.title}`,
           effect: fx.do({
@@ -1155,6 +1107,7 @@ export function applyCounterKinds(
           }),
         })),
       });
+      if (!opened) log(state, `PAD Factory — no advanceable card.`);
       return { ok: true };
     }
 
@@ -1178,23 +1131,11 @@ export function applyCounterKinds(
     }
 
     case "jinteki_biotech_place_4_advancement": {
-      const cands: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          // Agendas can always be advanced (CR 1.18.3); other cards only
-          // when they say so — defs do not set canAdvance on agendas.
-          if (c?.side === "corp" && mayAdvanceInstalledCard(c)) cands.push(id);
-        }
-      }
-      if (cands.length === 0) {
-        log(state, `Jinteki Biotech (Warehouse) — no advanceable card.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: cands.map((id) => ({
+        countHidden,
+        targets: ids.map((id) => ({
           id: `jb-adv:${id}`,
           label: `Place 4 advancement on ${state.cards[id]!.title}`,
           effect: fx.do({
@@ -1204,6 +1145,9 @@ export function applyCounterKinds(
           }),
         })),
       });
+      if (!opened) {
+        log(state, `Jinteki Biotech (Warehouse) — no advanceable card.`);
+      }
       return { ok: true };
     }
 
@@ -1286,33 +1230,19 @@ export function applyCounterKinds(
     }
 
     case "tlm_puppet_master_place_advancement": {
-      const targets: string[] = [];
-      for (const sid of Object.keys(state.servers) as ServerId[]) {
-        const server = state.servers[sid];
-        for (const id of [...server.root, ...server.ice]) {
-          const card = state.cards[id];
-          if (!card) continue;
-          if (card.side === "corp" && printsCanBeAdvanced(card)) {
-            targets.push(id);
-          }
-        }
-      }
-      if (targets.length === 0) {
-        log(state, `Puppet Master — no card that can be advanced.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: [
-          ...targets.map((cardId) => ({
-            id: `adv:${cardId}`,
-            label: `Place 1 advancement on ${state.cards[cardId]!.title}`,
-            effect: fx.do({
-              kind: "resolve_puppet_master_place",
-              cardId,
-            }),
-          })),
+        countHidden,
+        targets: ids.map((cardId) => ({
+          id: `adv:${cardId}`,
+          label: `Place 1 advancement on ${state.cards[cardId]!.title}`,
+          effect: fx.do({
+            kind: "resolve_puppet_master_place",
+            cardId,
+          }),
+        })),
+        after: [
           {
             id: "decline",
             label: "Decline",
@@ -1320,6 +1250,7 @@ export function applyCounterKinds(
           },
         ],
       });
+      if (!opened) log(state, `Puppet Master — no card that can be advanced.`);
       return { ok: true };
     }
 
@@ -1344,13 +1275,11 @@ export function applyCounterKinds(
           `Audacity — place 1 advancement on ${state.cards[first]!.title}.`,
         );
       }
-      const advanceable = installedCorpCards(state).filter((id) =>
-        canAdvance(state, id),
-      );
-      openPendingChoose(state, {
+      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: advanceable.map((id) => ({
+        countHidden,
+        targets: ids.map((id) => ({
           id: `adv:${id}`,
           label: `Place 1 advancement on ${state.cards[id]!.title}`,
           effect: fx.do({
@@ -1360,11 +1289,12 @@ export function applyCounterKinds(
           }),
         })),
       });
+      if (!opened) log(state, `Audacity — no advanceable installed card.`);
       return { ok: true };
     }
 
     case "move_all_advancements": {
-      const withAdv = installedCorpCards(state).filter(
+      const withAdv = installedCorpCardIds(state).filter(
         (id) => (state.cards[id]?.advancementCounters ?? 0) > 0,
       );
       let total = 0;
@@ -1376,20 +1306,11 @@ export function applyCounterKinds(
         log(state, `Red Planet Couriers — no advancement counters.`);
         return { ok: true };
       }
-      const targets = installedCorpCards(state).filter((id) =>
-        canAdvance(state, id),
-      );
-      if (targets.length === 0) {
-        log(
-          state,
-          `Red Planet Couriers — no advanceable target; counters lost.`,
-        );
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: targets.map((id) => ({
+        countHidden,
+        targets: ids.map((id) => ({
           id: `move:${id}`,
           label: `Move ${total} advancements onto ${state.cards[id]!.title}`,
           effect: fx.do({
@@ -1399,6 +1320,12 @@ export function applyCounterKinds(
           }),
         })),
       });
+      if (!opened) {
+        log(
+          state,
+          `Red Planet Couriers — no advanceable target; counters lost.`,
+        );
+      }
       return { ok: true };
     }
     default:
@@ -1416,39 +1343,28 @@ export function applyCounterKindsWhenSourceExists(
   switch (action.kind) {
     case "place_up_to_n_advancements_on_advanceable_installed": {
       const max = action.max ?? 2;
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          if (!c || c.side !== "corp") continue;
-          if (c.type === "agenda" || printsCanBeAdvanced(c)) targets.push(id);
-        }
-      }
-      if (targets.length === 0) {
-        log(state, `${source.title} — no advanceable installed card.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids: targets, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: [
-          ...targets.flatMap((cardId) =>
-            Array.from({ length: max }, (_, i) => {
-              const amount = i + 1;
-              return {
-                id: `oh-adv:${cardId}:${amount}`,
-                label: `Place ${amount} advancement(s) on ${state.cards[cardId]!.title}`,
-                effect: {
-                  op: "do" as const,
-                  action: {
-                    kind: "oh_place_advancements_on" as const,
-                    cardId,
-                    amount,
-                  },
+        countHidden,
+        targets: targets.flatMap((cardId) =>
+          Array.from({ length: max }, (_, i) => {
+            const amount = i + 1;
+            return {
+              id: `oh-adv:${cardId}:${amount}`,
+              label: `Place ${amount} advancement(s) on ${state.cards[cardId]!.title}`,
+              effect: {
+                op: "do" as const,
+                action: {
+                  kind: "oh_place_advancements_on" as const,
+                  cardId,
+                  amount,
                 },
-              };
-            }),
-          ),
+              },
+            };
+          }),
+        ),
+        after: [
           {
             id: "oh-adv-decline",
             label: "Decline",
@@ -1463,6 +1379,9 @@ export function applyCounterKindsWhenSourceExists(
           },
         ],
       });
+      if (!opened) {
+        log(state, `${source.title} — no advanceable installed card.`);
+      }
       return { ok: true };
     }
 
@@ -1483,23 +1402,19 @@ export function applyCounterKindsWhenSourceExists(
         log(state, `Early Premiere — insufficient credits.`);
         return { ok: true };
       }
-      const targets: string[] = [];
+      const remoteRoots: string[] = [];
       for (const [sid, server] of Object.entries(state.servers)) {
         if (sid === "hq" || sid === "rd" || sid === "archives") continue;
-        for (const id of server.root) {
-          const c = state.cards[id];
-          if (!c) continue;
-          if (c.type === "agenda" || printsCanBeAdvanced(c)) targets.push(id);
-        }
+        remoteRoots.push(...server.root);
       }
-      if (targets.length === 0) {
-        log(state, `Early Premiere — no advanceable remote root card.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids: targets, countHidden } = installedCardsCorpCanAdvance(
+        state,
+        remoteRoots,
+      );
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: targets.map((cardId) => ({
+        countHidden,
+        targets: targets.map((cardId) => ({
           id: `early-prem:${cardId}`,
           label: `Pay 1¢: advance ${state.cards[cardId]!.title}`,
           effect: {
@@ -1511,6 +1426,9 @@ export function applyCounterKindsWhenSourceExists(
           },
         })),
       });
+      if (!opened) {
+        log(state, `Early Premiere — no advanceable remote root card.`);
+      }
       return { ok: true };
     }
 
@@ -1529,35 +1447,26 @@ export function applyCounterKindsWhenSourceExists(
 
     case "place_advancement_on_another_on_advance": {
       const amount = action.amount;
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          if (id === sourceId) continue;
-          const c = state.cards[id];
-          if (!c || c.side !== "corp") continue;
-          if (c.type === "agenda" || printsCanBeAdvanced(c)) targets.push(id);
-        }
-      }
-      if (targets.length === 0) {
-        log(state, `Hollywood Renovation — no other advanceable card.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids: targets, countHidden } = installedCardsCorpCanAdvance(
+        state,
+        installedCorpCardIds(state).filter((id) => id !== sourceId),
+      );
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: [
-          ...targets.map((cardId) => ({
-            id: `hr-adv:${cardId}`,
-            label: `Place ${amount} advancement(s) on ${state.cards[cardId]!.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "oh_place_advancements_on" as const,
-                cardId,
-                amount,
-              },
+        countHidden,
+        targets: targets.map((cardId) => ({
+          id: `hr-adv:${cardId}`,
+          label: `Place ${amount} advancement(s) on ${state.cards[cardId]!.title}`,
+          effect: {
+            op: "do" as const,
+            action: {
+              kind: "oh_place_advancements_on" as const,
+              cardId,
+              amount,
             },
-          })),
+          },
+        })),
+        after: [
           {
             id: "hr-decline",
             label: "Decline",
@@ -1572,6 +1481,9 @@ export function applyCounterKindsWhenSourceExists(
           },
         ],
       });
+      if (!opened) {
+        log(state, `Hollywood Renovation — no other advanceable card.`);
+      }
       return { ok: true };
     }
     default:

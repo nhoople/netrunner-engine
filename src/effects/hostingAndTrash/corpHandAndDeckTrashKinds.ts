@@ -26,7 +26,10 @@ import { type Primitive } from "../ir/primitive.js";
 import { iceAtRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import { syncCorpHandSizeSubroutines } from "../../state/continuous/handSizeSubroutines.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
-import { installedCorpCards, canAdvance } from "../counters/counterKinds.js";
+import {
+  installedCardsCorpCanAdvance,
+  openAdvanceTargetChoice,
+} from "../../state/counters/advanceTargets.js";
 import { applySearchAndShuffleKinds } from "../searchAndDeck/searchAndShuffleKinds.js";
 
 type PrimResult =
@@ -759,17 +762,11 @@ export function applyCorpHandAndDeckTrashKinds(
         trashCard(state, id, { by: controllerOf(state, sourceId) });
       }
       log(state, `Audacity — trash all cards from HQ (${hq.length}).`);
-      const advanceable = installedCorpCards(state).filter((id) =>
-        canAdvance(state, id),
-      );
-      if (advanceable.length === 0) {
-        log(state, `Audacity — no advanceable installed cards.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: advanceable.flatMap((id) => {
+        countHidden,
+        targets: ids.flatMap((id) => {
           const title = state.cards[id]!.title;
           return [
             {
@@ -792,6 +789,7 @@ export function applyCorpHandAndDeckTrashKinds(
           ];
         }),
       });
+      if (!opened) log(state, `Audacity — no advanceable installed cards.`);
       return { ok: true };
     }
     default:

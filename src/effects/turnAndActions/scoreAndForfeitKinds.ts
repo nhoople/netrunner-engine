@@ -27,8 +27,10 @@ import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import { rfgCard } from "../run/runKinds.js";
 import { fireOnAgendaAddedToRunnerScore } from "../../state/hostingAndTrash/trashHooks.js";
 import { unhostCard } from "../../state/hostingAndTrash/host.js";
-import { printsCanBeAdvanced } from "../../state/counters/advanceable.js";
-import { getCardDef } from "../../cards/load.js";
+import {
+  installedCardsCorpCanAdvance,
+  openAdvanceTargetChoice,
+} from "../../state/counters/advanceTargets.js";
 
 export function installedCorpCards(state: EffectCtx["state"]): string[] {
   const out: string[] = [];
@@ -38,15 +40,6 @@ export function installedCorpCards(state: EffectCtx["state"]): string[] {
     }
   }
   return out;
-}
-
-function canAdvance(state: EffectCtx["state"], cardId: string): boolean {
-  const c = state.cards[cardId];
-  if (!c) return false;
-  if (c.type === "agenda") return true;
-  if (printsCanBeAdvanced(c)) return true;
-  const def = c.defId ? getCardDef(c.defId) : undefined;
-  return def ? printsCanBeAdvanced({ ...def, rezzed: c.rezzed }) : false;
 }
 
 export function applyScoreAndForfeitKinds(
@@ -359,17 +352,11 @@ export function applyScoreAndForfeitKinds(
         );
         return { ok: true };
       }
-      const candidates = installedCorpCards(state).filter((id) =>
-        canAdvance(state, id),
-      );
-      if (candidates.length === 0) {
-        log(state, `Success — no advanceable card.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      const opened = openAdvanceTargetChoice(state, {
         sourceId,
-        chooser: "corp",
-        options: candidates.map((id) => ({
+        countHidden,
+        targets: ids.map((id) => ({
           id: `adv:${id}`,
           label: `Advance ${state.cards[id]!.title} ${x} time(s)`,
           effect: fx.do({
@@ -380,6 +367,7 @@ export function applyScoreAndForfeitKinds(
           }),
         })),
       });
+      if (!opened) log(state, `Success — no advanceable card.`);
       return { ok: true };
     }
 
