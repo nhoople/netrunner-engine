@@ -186,11 +186,9 @@ export function applyCounterKinds(
         );
         return { ok: true };
       }
-      // Printed: "a card that can be advanced" (CR 1.18.3).
-      const { ids: dests, countHidden } = installedCardsCorpCanAdvance(
-        state,
-        installedCorpCardIds(state).filter((id) => id !== sourceId),
-      );
+      // Printed: "a card that can be advanced" (CR 1.18.3). Reconstruction
+      // Contract is trashed to pay for this, so it is not among them.
+      const { ids: dests, countHidden } = installedCardsCorpCanAdvance(state);
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (const destId of dests) {
         for (let n = 1; n <= have; n++) {
@@ -205,18 +203,11 @@ export function applyCounterKinds(
           });
         }
       }
-      if (
-        !openAdvanceTargetChoice(state, {
-          sourceId,
-          countHidden,
-          targets: options,
-        })
-      ) {
-        log(
-          state,
-          `${source?.title ?? "Reconstruction Contract"} — no advanceable cards.`,
-        );
-      }
+      openAdvanceTargetChoice(state, {
+        sourceId,
+        countHidden,
+        targets: options,
+      });
       return { ok: true };
     }
 
@@ -456,11 +447,12 @@ export function applyCounterKinds(
       // Jemison places the counters on a card that can be advanced
       // (CR 1.18.3).
       const { ids, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((id) => ({
           id: `adv:${id}`,
+          // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
           label: `Place ${x} advancement(s) on ${state.cards[id]!.title}`,
           effect: fx.do({
             kind: "place_advancements_on",
@@ -469,7 +461,6 @@ export function applyCounterKinds(
           }),
         })),
       });
-      if (!opened) log(state, `Jemison — no installed card for advancements.`);
       return { ok: true };
     }
     case "firmware_place_advancement_on_advanceable_ice": {
@@ -477,7 +468,7 @@ export function applyCounterKinds(
         state,
         installedIceIds(state),
       );
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((id) => ({
@@ -490,7 +481,6 @@ export function applyCounterKinds(
           }),
         })),
       });
-      if (!opened) log(state, `Firmware Updates — no advanceable ice.`);
       return { ok: true };
     }
 
@@ -508,10 +498,6 @@ export function applyCounterKinds(
         state,
         installedIceIds(state),
       );
-      if (to.length === 0 && !countHidden) {
-        log(state, `Constellation Protocol — no valid ice.`);
-        return { ok: true };
-      }
       const opts: { id: string; label: string; effect: Effect }[] = [];
       for (const a of from) {
         for (const b of to) {
@@ -527,15 +513,11 @@ export function applyCounterKinds(
           });
         }
       }
-      if (
-        !openAdvanceTargetChoice(state, {
-          sourceId,
-          countHidden,
-          targets: opts,
-        })
-      ) {
-        log(state, `Constellation Protocol — no distinct targets.`);
-      }
+      openAdvanceTargetChoice(state, {
+        sourceId,
+        countHidden,
+        targets: opts,
+      });
       return { ok: true };
     }
 
@@ -558,7 +540,7 @@ export function applyCounterKinds(
 
     case "place_advancement_on_advanceable_installed": {
       const { ids, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((id) => ({
@@ -571,7 +553,6 @@ export function applyCounterKinds(
           }),
         })),
       });
-      if (!opened) log(state, `Space Camp — no advanceable installed card.`);
       return { ok: true };
     }
 
@@ -580,9 +561,10 @@ export function applyCounterKinds(
       if (!sid) return { ok: true };
       const { ids, countHidden } = installedCardsCorpCanAdvance(
         state,
+        // Stryker disable next-line OptionalChaining,ArrayDeclaration: serverIdForCard returns a key of state.servers
         state.servers[sid]?.ice ?? [],
       );
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((id) => ({
@@ -595,7 +577,6 @@ export function applyCounterKinds(
           }),
         })),
       });
-      if (!opened) log(state, `Builder — no advanceable ice on this server.`);
       return { ok: true };
     }
 
@@ -715,15 +696,15 @@ export function applyCounterKinds(
     }
 
     case "pay_up_to_place_advancements": {
-      const max = Math.max(0, action.max ?? 2);
-      const credits = state.corp.credits;
-      if (credits <= 0 || max <= 0) {
+      // "Up to 2": no more than the Corp can pay (CR 1.2.4).
+      const maxPay = Math.min(Math.max(0, action.max ?? 2), state.corp.credits);
+      if (maxPay <= 0) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Herald — nothing to advance.`);
         return { ok: true };
       }
       const { ids: targets, countHidden } = installedCardsCorpCanAdvance(state);
       const options: { id: string; label: string; effect: Effect }[] = [];
-      const maxPay = Math.min(max, credits);
       for (let n = 1; n <= maxPay; n++) {
         for (const cardId of targets) {
           options.push({
@@ -737,19 +718,20 @@ export function applyCounterKinds(
           });
         }
       }
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: options,
         before: [
           {
             id: "decline",
+            // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
             label: "Decline",
+            // Stryker disable next-line StringLiteral: gaining 0 credits changes nothing for either side
             effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
           },
         ],
       });
-      if (!opened) log(state, `Herald — nothing to advance.`);
       return { ok: true };
     }
 
@@ -1095,7 +1077,7 @@ export function applyCounterKinds(
 
     case "place_advancement_cannot_score_until_next_turn": {
       const { ids, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((id) => ({
@@ -1107,7 +1089,6 @@ export function applyCounterKinds(
           }),
         })),
       });
-      if (!opened) log(state, `PAD Factory — no advanceable card.`);
       return { ok: true };
     }
 
@@ -1132,7 +1113,7 @@ export function applyCounterKinds(
 
     case "jinteki_biotech_place_4_advancement": {
       const { ids, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((id) => ({
@@ -1145,9 +1126,6 @@ export function applyCounterKinds(
           }),
         })),
       });
-      if (!opened) {
-        log(state, `Jinteki Biotech (Warehouse) — no advanceable card.`);
-      }
       return { ok: true };
     }
 
@@ -1231,11 +1209,12 @@ export function applyCounterKinds(
 
     case "tlm_puppet_master_place_advancement": {
       const { ids, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((cardId) => ({
           id: `adv:${cardId}`,
+          // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
           label: `Place 1 advancement on ${state.cards[cardId]!.title}`,
           effect: fx.do({
             kind: "resolve_puppet_master_place",
@@ -1250,7 +1229,6 @@ export function applyCounterKinds(
           },
         ],
       });
-      if (!opened) log(state, `Puppet Master — no card that can be advanced.`);
       return { ok: true };
     }
 
@@ -1276,7 +1254,7 @@ export function applyCounterKinds(
         );
       }
       const { ids, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((id) => ({
@@ -1289,14 +1267,15 @@ export function applyCounterKinds(
           }),
         })),
       });
-      if (!opened) log(state, `Audacity — no advanceable installed card.`);
       return { ok: true };
     }
 
     case "move_all_advancements": {
+      // Stryker disable MethodExpression,ConditionalExpression,EqualityOperator,OptionalChaining: a card with no counters adds 0 to the total and is left with 0
       const withAdv = installedCorpCardIds(state).filter(
         (id) => (state.cards[id]?.advancementCounters ?? 0) > 0,
       );
+      // Stryker restore MethodExpression,ConditionalExpression,EqualityOperator,OptionalChaining
       let total = 0;
       for (const id of withAdv) {
         total += state.cards[id]!.advancementCounters ?? 0;
@@ -1307,7 +1286,7 @@ export function applyCounterKinds(
         return { ok: true };
       }
       const { ids, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((id) => ({
@@ -1320,12 +1299,6 @@ export function applyCounterKinds(
           }),
         })),
       });
-      if (!opened) {
-        log(
-          state,
-          `Red Planet Couriers — no advanceable target; counters lost.`,
-        );
-      }
       return { ok: true };
     }
     default:
@@ -1344,7 +1317,7 @@ export function applyCounterKindsWhenSourceExists(
     case "place_up_to_n_advancements_on_advanceable_installed": {
       const max = action.max ?? 2;
       const { ids: targets, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: targets.flatMap((cardId) =>
@@ -1352,6 +1325,7 @@ export function applyCounterKindsWhenSourceExists(
             const amount = i + 1;
             return {
               id: `oh-adv:${cardId}:${amount}`,
+              // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
               label: `Place ${amount} advancement(s) on ${state.cards[cardId]!.title}`,
               effect: {
                 op: "do" as const,
@@ -1379,9 +1353,6 @@ export function applyCounterKindsWhenSourceExists(
           },
         ],
       });
-      if (!opened) {
-        log(state, `${source.title} — no advanceable installed card.`);
-      }
       return { ok: true };
     }
 
@@ -1402,6 +1373,7 @@ export function applyCounterKindsWhenSourceExists(
         log(state, `Early Premiere — insufficient credits.`);
         return { ok: true };
       }
+      // Stryker disable next-line ArrayDeclaration: Stryker's placeholder is no card's id, so the advanceable test skips it
       const remoteRoots: string[] = [];
       for (const [sid, server] of Object.entries(state.servers)) {
         if (sid === "hq" || sid === "rd" || sid === "archives") continue;
@@ -1411,7 +1383,7 @@ export function applyCounterKindsWhenSourceExists(
         state,
         remoteRoots,
       );
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: targets.map((cardId) => ({
@@ -1426,9 +1398,6 @@ export function applyCounterKindsWhenSourceExists(
           },
         })),
       });
-      if (!opened) {
-        log(state, `Early Premiere — no advanceable remote root card.`);
-      }
       return { ok: true };
     }
 
@@ -1451,11 +1420,12 @@ export function applyCounterKindsWhenSourceExists(
         state,
         installedCorpCardIds(state).filter((id) => id !== sourceId),
       );
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: targets.map((cardId) => ({
           id: `hr-adv:${cardId}`,
+          // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
           label: `Place ${amount} advancement(s) on ${state.cards[cardId]!.title}`,
           effect: {
             op: "do" as const,
@@ -1481,9 +1451,6 @@ export function applyCounterKindsWhenSourceExists(
           },
         ],
       });
-      if (!opened) {
-        log(state, `Hollywood Renovation — no other advanceable card.`);
-      }
       return { ok: true };
     }
     default:

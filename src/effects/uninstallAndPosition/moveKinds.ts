@@ -105,7 +105,7 @@ export function applyMoveKinds(
           state,
           all,
         );
-        const opened = openAdvanceTargetChoice(state, {
+        openAdvanceTargetChoice(state, {
           sourceId,
           countHidden,
           targets: dests.map((id) => ({
@@ -118,8 +118,6 @@ export function applyMoveKinds(
           })),
           logLine: `${source.title} — choose the card that gets the counters.`,
         });
-        // Stryker disable next-line StringLiteral,CallExpression: log text only
-        if (!opened) log(state, `Move advancements — no valid source/dest.`);
         return { ok: true };
       }
       const toId = action.toId;

@@ -13,6 +13,7 @@ import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import type { CardInstance } from "../../state/types/card.js";
+import type { GameState } from "../../state/types/game.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
@@ -31,13 +32,54 @@ import {
   openAdvanceTargetChoice,
 } from "../../state/counters/advanceTargets.js";
 
+/**
+ * The next pick of "place N advancement counters on each of up to M
+ * different installed cards you can advance" (Business As Usual, Shipment
+ * from Kaguya): `left` more cards may still take counters, none of
+ * `chosen` again, and the Corp may stop at any pick (CR 1.2.4).
+ */
+function offerUpTo(
+  state: GameState,
+  sourceId: string,
+  amountEach: number,
+  left: number,
+  chosen: readonly string[],
+): void {
+  const { ids, countHidden } = installedCardsCorpCanAdvance(
+    state,
+    installedCorpCardIds(state).filter((id) => !chosen.includes(id)),
+  );
+  openAdvanceTargetChoice(state, {
+    sourceId,
+    countHidden,
+    before: [upToDone()],
+    targets: ids.map((id) => ({
+      id: `adv-up-to:${id}`,
+      // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
+      label: `Place ${amountEach} advancement(s) on ${state.cards[id]!.title}`,
+      effect: {
+        op: "do",
+        action: {
+          kind: "place_advancements_on_up_to_continue",
+          cardId: id,
+          amountEach,
+          remainingAfter: left - 1,
+          exclude: [...chosen, id],
+        },
+      },
+    })),
+  });
+}
+
 /** "Up to" N cards: the Corp may stop placing (CR 1.2.4). */
 function upToDone(): { id: string; label: string; effect: Effect } {
   return {
     id: "adv-up-to-done",
+    // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
     label: "Done placing advancements",
     effect: {
       op: "do",
+      // Stryker disable next-line StringLiteral: gaining 0 credits changes nothing for either side
       action: { kind: "gain_credits", side: "corp", amount: 0 },
     },
   };
@@ -200,10 +242,7 @@ export function applyPlaceKinds(
           if (server) {
             for (const id of [...server.root, ...server.ice]) {
               if (action.excludeSelf && id === sourceId) continue;
-              const c = state.cards[id];
-              if (c && advanceable(c)) {
-                installed.push(id);
-              }
+              if (advanceable(state.cards[id])) installed.push(id);
             }
           }
         }
@@ -296,7 +335,7 @@ export function applyPlaceKinds(
               action: { ...structuredClone(action), targetId: id },
             },
           })),
-          ...(action.then ? { none: action.then } : {}),
+          none: action.then,
           logLine: `${source.title} — choose card for advancements (CR ${CR.announceTargets.number}).`,
         });
         return { ok: true };
@@ -466,7 +505,7 @@ export function applyPlaceKinds(
           },
         });
       }
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: advanceable.map((id) => ({
@@ -483,12 +522,6 @@ export function applyPlaceKinds(
         })),
         logLine: `${source.title} — choose advanceable card (${amount} iced rooted remote(s)).`,
       });
-      if (!opened) {
-        log(
-          state,
-          `${source.title} — no advanceable installed card (0 iced rooted remotes counted: ${amount}).`,
-        );
-      }
       return { ok: true };
     }
 
@@ -557,34 +590,7 @@ export function applyPlaceKinds(
         log(state, `Place advancements on up to — nothing to place.`);
         return { ok: true };
       }
-      const { ids: candidates, countHidden } =
-        installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
-        sourceId,
-        countHidden,
-        before: [upToDone()],
-        targets: candidates.map((id) => ({
-          id: `adv-up-to:${id}`,
-          label: `Place ${amountEach} advancement(s) on ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "place_advancements_on_up_to_continue" as const,
-              cardId: id,
-              amountEach,
-              remainingAfter: maxCards - 1,
-              exclude: [id],
-            },
-          },
-        })),
-        logLine: `Place ${amountEach} advancement(s) on each of up to ${maxCards} card(s).`,
-      });
-      if (!opened) {
-        log(
-          state,
-          `Place advancements on up to ${maxCards} — no eligible cards.`,
-        );
-      }
+      offerUpTo(state, sourceId, amountEach, maxCards, []);
       return { ok: true };
     }
 
@@ -601,32 +607,13 @@ export function applyPlaceKinds(
         );
       }
       if (action.remainingAfter <= 0) return { ok: true };
-      // "Different" cards: one already chosen is not offered again.
-      const { ids: candidates, countHidden } = installedCardsCorpCanAdvance(
+      offerUpTo(
         state,
-        installedCorpCardIds(state).filter(
-          (id) => !action.exclude.includes(id),
-        ),
-      );
-      openAdvanceTargetChoice(state, {
         sourceId,
-        countHidden,
-        before: [upToDone()],
-        targets: candidates.map((id) => ({
-          id: `adv-up-to:${id}`,
-          label: `Place ${action.amountEach} advancement(s) on ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "place_advancements_on_up_to_continue" as const,
-              cardId: id,
-              amountEach: action.amountEach,
-              remainingAfter: action.remainingAfter - 1,
-              exclude: [...action.exclude, id],
-            },
-          },
-        })),
-      });
+        action.amountEach,
+        action.remainingAfter,
+        action.exclude,
+      );
       return { ok: true };
     }
 

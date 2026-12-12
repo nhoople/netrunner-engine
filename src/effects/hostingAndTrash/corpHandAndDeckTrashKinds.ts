@@ -763,7 +763,7 @@ export function applyCorpHandAndDeckTrashKinds(
       }
       log(state, `Audacity — trash all cards from HQ (${hq.length}).`);
       const { ids, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.flatMap((id) => {
@@ -789,7 +789,6 @@ export function applyCorpHandAndDeckTrashKinds(
           ];
         }),
       });
-      if (!opened) log(state, `Audacity — no advanceable installed cards.`);
       return { ok: true };
     }
     default:

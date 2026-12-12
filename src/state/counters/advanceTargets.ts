@@ -5,6 +5,7 @@ import {
   openPendingChoose,
   type PendingChoiceOption,
 } from "../triggers/pendingChoice.js";
+import { log } from "../setupAndEnd/createGame.js";
 import { mayAdvanceInstalledCard } from "./advanceable.js";
 
 /**
@@ -25,6 +26,7 @@ export function advanceTargetTest(): AdvanceTargetTest {
   let countHidden = false;
   return {
     canTake(card): card is CardInstance {
+      // Stryker disable next-line ConditionalExpression: every id in a server's root or ice is a card in state.cards; the check narrows the type
       if (!card) return false;
       // Stryker disable next-line LogicalOperator: rezzing turns a card faceup and derezzing turns it facedown, so the two flags agree on an installed card
       if (!card.rezzed && !card.faceup) countHidden = true;
@@ -38,6 +40,7 @@ export function advanceTargetTest(): AdvanceTargetTest {
 
 /** Every installed Corp card: each server's root, then its ice. */
 export function installedCorpCardIds(state: GameState): string[] {
+  // Stryker disable next-line ArrayDeclaration: Stryker's placeholder is no card's id, and every caller looks each id up and skips a missing card
   const ids: string[] = [];
   for (const server of Object.values(state.servers)) {
     ids.push(...server.root, ...server.ice);
@@ -62,13 +65,11 @@ export function installedCardsCorpCanAdvance(
  * Open the Corp's choice of where advancement counters go (CR 1.15.2).
  * `targets` are the options that name a card; `before` and `after` (a
  * decline, "Done") go around them. With no target and no facedown card
- * tested, the list follows open information only, so nothing opens and
- * this returns false: the caller logs that no card can take them and goes
- * on. Otherwise the choice opens, with a "No card can take them" option
- * when nothing else is on offer (CR 1.2.4), and the Runner is not shown the
- * option count when it follows a facedown card (CR 10.2.2a, 10.2.2b). It
- * then returns true, even if another choice was already pending and this
- * one could not open: the caller's "no card" line would be wrong then.
+ * tested, the list follows open information only, so nothing opens: the
+ * log says no card can take them and the effect goes on. Otherwise the
+ * choice opens, with a "No card can take them" option when nothing else is
+ * on offer (CR 1.2.4, 1.15.2e), and the Runner is not shown the option
+ * count when it follows a facedown card (CR 10.2.2a, 10.2.2b).
  */
 export function openAdvanceTargetChoice(
   state: GameState,
@@ -79,12 +80,19 @@ export function openAdvanceTargetChoice(
     before?: PendingChoiceOption[];
     after?: PendingChoiceOption[];
     /** What "No card can take them" does; by default nothing. */
-    none?: Effect;
+    none?: Effect | undefined;
     logLine?: string;
-    prompt?: string;
   },
-): boolean {
-  if (opts.targets.length === 0 && !opts.countHidden) return false;
+): void {
+  if (opts.targets.length === 0 && !opts.countHidden) {
+    // Stryker disable StringLiteral,OptionalChaining,LogicalOperator: log text only; tests check the state, not the log (log-reading baseline)
+    log(
+      state,
+      `${state.cards[opts.sourceId]?.title ?? "Advancement"} — no card can take the advancement counters.`,
+    );
+    // Stryker restore StringLiteral,OptionalChaining,LogicalOperator
+    return;
+  }
   const options = [
     ...(opts.before ?? []),
     ...opts.targets,
@@ -93,10 +101,16 @@ export function openAdvanceTargetChoice(
   if (options.length === 0) {
     options.push({
       id: "adv-none",
+      // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
       label: "No card can take them",
       effect: opts.none ?? {
         op: "do",
-        action: { kind: "gain_credits", side: "corp", amount: 0 },
+        action: {
+          kind: "gain_credits",
+          // Stryker disable next-line StringLiteral: gaining 0 credits changes nothing for either side
+          side: "corp",
+          amount: 0,
+        },
       },
     });
   }
@@ -104,9 +118,7 @@ export function openAdvanceTargetChoice(
     sourceId: opts.sourceId,
     chooser: "corp",
     options,
-    ...(opts.countHidden ? { optionCountHidden: true } : {}),
-    ...(opts.logLine !== undefined ? { logLine: opts.logLine } : {}),
-    ...(opts.prompt !== undefined ? { prompt: opts.prompt } : {}),
+    optionCountHidden: opts.countHidden,
+    logLine: opts.logLine,
   });
-  return true;
 }

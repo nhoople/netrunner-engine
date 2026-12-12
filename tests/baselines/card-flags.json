@@ -20568,6 +20568,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/counters/placeKinds.ts#offerUpTo",
+          "kinds": []
+        },
+        {
           "site": "src/effects/counters/removeKinds.ts#applyRemoveKinds",
           "kinds": []
         },
@@ -21689,6 +21693,10 @@
         },
         {
           "site": "src/state/continuous/lockdowns.ts#trashActiveLockdownsAtCorpTurnBegin",
+          "kinds": []
+        },
+        {
+          "site": "src/state/counters/advanceTargets.ts#openAdvanceTargetChoice",
           "kinds": []
         },
         {

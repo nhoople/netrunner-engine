@@ -353,7 +353,7 @@ export function applyScoreAndForfeitKinds(
         return { ok: true };
       }
       const { ids, countHidden } = installedCardsCorpCanAdvance(state);
-      const opened = openAdvanceTargetChoice(state, {
+      openAdvanceTargetChoice(state, {
         sourceId,
         countHidden,
         targets: ids.map((id) => ({
@@ -367,7 +367,6 @@ export function applyScoreAndForfeitKinds(
           }),
         })),
       });
-      if (!opened) log(state, `Success — no advanceable card.`);
       return { ok: true };
     }
 
@@ -604,9 +603,8 @@ export function applyScoreAndForfeitKinds(
         (id) => state.cards[id]?.type === "agenda",
       );
       if (agendas.length === 0) {
-        return applyScoreAndForfeitKinds(ctx, {
-          kind: "score_self",
-        });
+        // Stryker disable next-line ObjectLiteral,StringLiteral: unreachable: Liberated Chela offers this only while the Corp has an agenda in its score area, and nothing removes it before the Corp chooses
+        return applyScoreAndForfeitKinds(ctx, { kind: "score_self" });
       }
       if (agendas.length === 1) {
         return applyScoreAndForfeitKinds(ctx, {
