@@ -7,13 +7,19 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   BASELINE_BUDGET_MINUTES,
+  baselineBudget,
   baselineChunks,
   baselineCosts,
   baselineFiles,
   baselineRunChunks,
+  baselineTargets,
   type BaselineCosts,
 } from "../../stryker/baseline.mjs";
-import { cutFile } from "../../stryker/baseline-costs.mjs";
+import {
+  cutFile,
+  measuredMinutes,
+  mutantKey,
+} from "../../stryker/baseline-costs.mjs";
 import {
   baselineReport,
   fileScores,
@@ -106,6 +112,47 @@ describe("mutation baseline chunks", () => {
     expect(packed).toHaveLength(3);
   });
 
+  it("takes chosen files and ranges, and refuses what is not in src/", () => {
+    expect(baselineTargets("")).toEqual(baselineFiles());
+    expect(baselineTargets("src/index.ts, src/state/rez/rez.ts:40-89")).toEqual(
+      ["src/index.ts", "src/state/rez/rez.ts:40-89"],
+    );
+    expect(() => baselineTargets("src/nope.ts")).toThrow(/not a file in src/);
+    expect(() => baselineTargets("src/index.ts:9-3")).toThrow(/not a file/);
+    expect(baselineBudget("")).toBe(BASELINE_BUDGET_MINUTES);
+    expect(baselineBudget("45")).toBe(45);
+    expect(() => baselineBudget("0")).toThrow(/budget must be/);
+  });
+
+  it("prices a chosen range by the table and cuts it only over the budget", () => {
+    const lines = readFileSync("src/state/rez/rez.ts", "utf8").split(
+      "\n",
+    ).length;
+    expect(lines).toBeGreaterThan(90);
+    const costs: BaselineCosts = {
+      source: "test",
+      pieceMinutes: 60,
+      files: {
+        "src/state/rez/rez.ts": {
+          minutes: 150,
+          pieces: [
+            [1, 50],
+            [41, 50],
+            [81, 50],
+          ],
+        },
+      },
+    };
+    // Lines 21-60: half of each of the first two pieces, 50 minutes in all.
+    expect(baselineChunks(["src/state/rez/rez.ts:21-60"], costs, 60)).toEqual([
+      ["src/state/rez/rez.ts:21-60"],
+    ]);
+    // Over a 40-minute budget it is cut where the table cuts the file.
+    expect(
+      baselineChunks(["src/state/rez/rez.ts:21-60"], costs, 40).flat().sort(),
+    ).toEqual(["src/state/rez/rez.ts:21-40", "src/state/rez/rez.ts:41-60"]);
+  });
+
   it("splits a run into four quarters that cover every chunk once", () => {
     const quarters = [0, 1, 2, 3].map((q) => baselineRunChunks(String(q)));
     expect(quarters.flat().sort((a, b) => a - b)).toEqual(
@@ -134,11 +181,92 @@ describe("cutting a heavy file", () => {
     expect(pieces.reduce((t, [, m]) => t + m, 0)).toBeCloseTo(100, 0);
   });
 
+  it("cuts by cost, so a cluster of slow mutants gets its own piece", () => {
+    // 30 fast mutants on lines 1-30, then 10 timeouts on lines 31-40 that
+    // cost as much as all the rest.
+    const spans: [number, number, number][] = [
+      ...Array.from({ length: 30 }, (_, i): [number, number, number] => [
+        i + 1,
+        i + 1,
+        1,
+      ]),
+      ...Array.from({ length: 10 }, (_, i): [number, number, number] => [
+        i + 31,
+        i + 31,
+        3,
+      ]),
+    ];
+    const { pieces } = cutFile(spans, 120, 60);
+    expect(pieces).toEqual([
+      [1, 60],
+      [31, 60],
+    ]);
+  });
+
+  it("still cuts when one mutant outweighs a piece's slack", () => {
+    const spans: [number, number, number][] = [
+      [1, 1, 1],
+      [2, 2, 100],
+      [3, 3, 1],
+    ];
+    // Line 2 alone would be the whole aim's slack and more; the cut still
+    // falls next to it, at the nearest line.
+    expect(cutFile(spans, 102, 60).pieces).toHaveLength(2);
+  });
+
   it("leaves a light file whole", () => {
     expect(cutFile([[1, 2]], 30, 60)).toEqual({
       pieces: [[1, 30]],
       crossing: 0,
     });
+  });
+});
+
+describe("mutation baseline costs", () => {
+  const mutant = (status: string, line: number, duration?: number) => ({
+    mutatorName: "StringLiteral",
+    replacement: '""',
+    status,
+    location: { start: { line, column: 1 }, end: { line, column: 9 } },
+    ...(duration === undefined ? {} : { duration }),
+  });
+
+  it("prices each mutant by its test time, a timeout by the time Stryker waited, the later report's first", () => {
+    const minutes = measuredMinutes([
+      {
+        files: {
+          "/home/runner/work/x/src/a.ts": {
+            mutants: [
+              mutant("Timeout", 1, 790_000),
+              mutant("Killed", 2, 60_000),
+            ],
+          },
+        },
+      },
+      {
+        files: {
+          "src/a.ts": {
+            mutants: [mutant("Killed", 2, 240_000), mutant("NoCoverage", 3)],
+          },
+        },
+      },
+    ]);
+    const a = minutes["src/a.ts"]!;
+    // ms ÷ 60000 ÷ 4 workers × 1.15.
+    expect(a.get(mutantKey(mutant("Timeout", 1)))).toBeCloseTo(3.79, 2);
+    expect(a.get(mutantKey(mutant("Killed", 2)))).toBeCloseTo(1.15, 2);
+    expect(a.get(mutantKey(mutant("NoCoverage", 3)))).toBe(0);
+  });
+});
+
+describe("mutation baseline config", () => {
+  it("gives a mutant less than Stryker's 30 seconds over its own slack", async () => {
+    const before = process.env.STRYKER_AREA;
+    const { default: config } =
+      await import("../../stryker/baseline.config.mjs");
+    if (before === undefined) delete process.env.STRYKER_AREA;
+    else process.env.STRYKER_AREA = before;
+    expect(config.timeoutMS).toBeLessThan(30_000);
   });
 });
 
@@ -155,6 +283,13 @@ describe("mutation baseline workflow", () => {
     expect(workflow).toContain("fromJSON(needs.plan.outputs.chunks)");
     expect(workflow).toContain("MUTATION_CHUNK: ${{ matrix.chunk }}");
     expect(workflow).toContain("stryker/baseline.config.mjs");
+  });
+
+  it("gives the plan and every chunk the same chosen files and budget", () => {
+    for (const name of ["MUTATION_FILES", "MUTATION_BUDGET"])
+      expect(workflow.match(new RegExp(`^ +${name}: `, "gm"))).toHaveLength(2);
+    expect(workflow).toContain("MUTATION_FILES: ${{ inputs.mutate }}");
+    expect(workflow).toContain("MUTATION_BUDGET: ${{ inputs.budget }}");
   });
 
   it("runs on Saturdays off the hour, where GitHub queues scheduled runs least", () => {
@@ -203,6 +338,24 @@ describe("mutation baseline report", () => {
     ]);
     expect(rez.open.map((m) => m.location.start.line)).toEqual([2, 9]);
     expect(scores.map((s) => s.file)).toContain("src/effects/misc/thing.ts");
+  });
+
+  it("counts a mutant two runs both report once, as the later run has it", () => {
+    const [merged] = fileScores([
+      {
+        files: { "src/state/rez/rez.ts": { mutants: [mutant("Survived", 9)] } },
+      },
+      {
+        files: {
+          "src/state/rez/rez.ts": {
+            mutants: [mutant("Killed", 9), mutant("Killed", 10)],
+          },
+        },
+      },
+    ]);
+    expect([merged!.mutants, merged!.killed, merged!.survived]).toEqual([
+      2, 2, 0,
+    ]);
   });
 
   it("reports the whole engine and each area, and lists each open mutant", () => {

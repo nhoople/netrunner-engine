@@ -23,5 +23,10 @@ export default {
   // The first run is every engine test with coverage per test, in one
   // process; Stryker's default limit for it is 5 minutes.
   dryRunTimeoutMinutes: 60,
+  // Stryker waits for a mutant 1.5 × its tests' time + timeoutMS + the
+  // first test run's overhead (about 3 minutes on CI) before it calls it a
+  // timeout, so the overhead is the slack and 30 seconds more is waste: in
+  // run 48935712626 timeouts were over half of the slowest chunks' time.
+  timeoutMS: 5000,
   thresholds: { high: 90, low: 70, break: null },
 };
