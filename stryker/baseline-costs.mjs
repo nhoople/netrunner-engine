@@ -213,13 +213,16 @@ export function measuredMinutes(reports) {
   return out;
 }
 
-/** Every baseline-<n>.json under `dir`, in reportOrder. */
-function readReports(dir) {
-  return readdirSync(dir, { recursive: true })
+/**
+ * Every baseline-<n>.json under `dir`, in reportOrder, parsed one at a time: a
+ * whole run's reports are gigabytes, more than node's heap holds at once.
+ */
+export function* readReports(dir) {
+  const files = readdirSync(dir, { recursive: true })
     .map(String)
     .filter((f) => /(^|\/)baseline-\d+\.json$/.test(f))
-    .sort(reportOrder)
-    .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
+    .sort(reportOrder);
+  for (const f of files) yield JSON.parse(readFileSync(join(dir, f), "utf8"));
 }
 
 /**
@@ -247,7 +250,7 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   }
   const out = join(root, "stryker/baseline-costs.json");
   const table = await costTable(
-    measuredMinutes(dirs.flatMap(readReports)),
+    measuredMinutes(dirs.values().flatMap(readReports)),
     `baseline run(s) ${runs}: each mutant's test time ÷ ${CONCURRENCY} × ${OVERHEAD}, the latest run's where several ran it; a file no report covered keeps its minutes from the table before`,
     JSON.parse(readFileSync(out, "utf8")),
   );
