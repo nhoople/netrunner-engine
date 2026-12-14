@@ -19,7 +19,8 @@ import {
   baselineChunks,
   baselineCosts,
   baselineFiles,
-  baselineRunChunks,
+  BASELINE_NIGHTS,
+  baselineNights,
   baselineTargets,
   type BaselineCosts,
 } from "../../stryker/baseline.mjs";
@@ -33,6 +34,9 @@ import {
 import {
   baselineReport,
   fileScores,
+  NIGHTS_END,
+  NIGHTS_START,
+  nightsTable,
   ownerOf,
   survivorList,
 } from "../../scripts/mutation-baseline.js";
@@ -168,15 +172,144 @@ describe("mutation baseline chunks", () => {
       baselineChunks(["src/state/rez/rez.ts:21-60"], costs, 40).flat().sort(),
     ).toEqual(["src/state/rez/rez.ts:21-40", "src/state/rez/rez.ts:41-60"]);
   });
+});
 
-  it("splits a run into four quarters that cover every chunk once", () => {
-    const quarters = [0, 1, 2, 3].map((q) => baselineRunChunks(String(q)));
-    expect(quarters.flat().sort((a, b) => a - b)).toEqual(
-      baselineRunChunks("all"),
+describe("mutation baseline nights", () => {
+  const nights = baselineNights();
+  const costs = baselineCosts();
+  const minutes = (files: string[]) =>
+    files.reduce((t, rel) => t + (costs.files[rel]?.minutes ?? 0), 0);
+
+  it("puts every src/ file on exactly one of seven nights", () => {
+    expect(nights).toHaveLength(BASELINE_NIGHTS);
+    expect(BASELINE_NIGHTS).toBe(7);
+    expect(nights.flat().sort()).toEqual(baselineFiles());
+  });
+
+  it("gives the nights about the same minutes", () => {
+    const each = nights.map(minutes);
+    expect(Math.max(...each) / Math.min(...each)).toBeLessThan(1.05);
+  });
+
+  it("keeps an owner's files on one night unless they come to more than a night's share", () => {
+    const share = minutes(baselineFiles()) / BASELINE_NIGHTS;
+    const owners = new Map<string, { nights: Set<number>; files: string[] }>();
+    nights.forEach((files, n) => {
+      for (const rel of files) {
+        const o = owners.get(ownerOf(rel)) ?? { nights: new Set(), files: [] };
+        o.nights.add(n);
+        o.files.push(rel);
+        owners.set(ownerOf(rel), o);
+      }
+    });
+    for (const [owner, o] of owners)
+      if (o.nights.size > 1)
+        expect(minutes(o.files), owner).toBeGreaterThan(share);
+    // Every numbered area fits in a night.
+    for (const [owner, o] of owners)
+      if (/^\d+\. /.test(owner)) expect(o.nights.size, owner).toBe(1);
+  });
+
+  it("splits only an owner over a night's share, by file, heaviest first", () => {
+    const fake: BaselineCosts = {
+      source: "test",
+      pieceMinutes: 60,
+      files: {
+        "src/big/a.ts": { minutes: 50 },
+        "src/big/b.ts": { minutes: 40 },
+        "src/big/c.ts": { minutes: 30 },
+        "src/one/x.ts": { minutes: 20 },
+        "src/one/y.ts": { minutes: 10 },
+        "src/two/z.ts": { minutes: 30 },
+      },
+    };
+    // 180 minutes over three nights: a share of 60. src/big/ (120) goes file
+    // by file; src/one/ (30) stays whole. Each goes to the emptiest night:
+    // a 50, b 40, c 30, then src/one/ to c's night and src/two/ to b's.
+    expect(baselineNights(Object.keys(fake.files), fake, 3)).toEqual([
+      ["src/big/a.ts"],
+      ["src/big/b.ts", "src/two/z.ts"],
+      ["src/big/c.ts", "src/one/x.ts", "src/one/y.ts"],
+    ]);
+  });
+
+  it("gives a run one night's files, or every file, or the chosen ones", () => {
+    expect(baselineTargets("", "3")).toEqual(nights[3]);
+    expect(baselineTargets("", "all")).toEqual(baselineFiles());
+    expect(baselineTargets("", "")).toEqual(baselineFiles());
+    expect(baselineTargets("src/state/rez/rez.ts", "3")).toEqual([
+      "src/state/rez/rez.ts",
+    ]);
+    expect(() => baselineTargets("", "7")).toThrow(/night must be/);
+    expect(() => baselineTargets("", "Monday")).toThrow(/night must be/);
+  });
+
+  it("lists the nights in docs/mutation-scores.md as the planner makes them", () => {
+    const doc = readFileSync("docs/mutation-scores.md", "utf8");
+    const from = doc.indexOf(NIGHTS_START);
+    const to = doc.indexOf(NIGHTS_END);
+    expect(from).toBeGreaterThan(0);
+    expect(to).toBeGreaterThan(from);
+    // Everything but the last runs, which come from GitHub.
+    const rows = (table: string) =>
+      table
+        .split("\n")
+        .filter((l) => l.startsWith("| "))
+        .map((l) => l.split(" | ").slice(0, 3).join(" | "));
+    expect(rows(doc.slice(from, to))).toEqual(
+      rows(nightsTable(nights, [], costs)),
     );
-    const sizes = quarters.map((q) => q.length);
-    expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
-    expect(() => baselineRunChunks("4")).toThrow(/quarter must be/);
+  });
+
+  it("names the files of an owner spread over several nights", () => {
+    const table = nightsTable(
+      [
+        ["src/actions/rez.ts", "src/effects/ir/fx.ts"],
+        ["src/effects/ir/eval.ts", "src/state/rez/rez.ts"],
+      ],
+      [],
+      costs,
+    );
+    // A folder by the rest of the path; an area, whose title is no path, by the whole path.
+    expect(table).toContain(
+      "| 0 Sunday | 7. Rez and derez (src/actions/rez.ts); src/effects/ir/ (fx.ts) |",
+    );
+    expect(table).toContain(
+      "| 1 Monday | 7. Rez and derez (src/state/rez/rez.ts); src/effects/ir/ (eval.ts) |",
+    );
+  });
+
+  it("dates each night's last scheduled run by the UTC day it was queued", () => {
+    const table = nightsTable(
+      nights,
+      [
+        // A Tuesday, then a later Tuesday; a dispatch on a Wednesday.
+        {
+          databaseId: 1,
+          createdAt: "2026-12-15T01:20:00Z",
+          event: "schedule",
+          conclusion: "success",
+        },
+        {
+          databaseId: 2,
+          createdAt: "2026-12-22T14:00:00Z",
+          event: "schedule",
+          conclusion: "",
+        },
+        {
+          databaseId: 3,
+          createdAt: "2026-12-16T01:20:00Z",
+          event: "workflow_dispatch",
+          conclusion: "success",
+        },
+      ],
+      costs,
+    );
+    const row = (n: number) => table.split("\n")[2 + n]!;
+    expect(row(2)).toMatch(
+      /\| 2026-12-22, \[running\]\(https:\/\/github\.com\/nhoople\/netrunner-engine\/actions\/runs\/2\) \|$/,
+    );
+    expect(row(3)).toMatch(/\| not yet \|$/);
   });
 });
 
@@ -330,8 +463,8 @@ describe("mutation baseline config", () => {
 });
 
 describe("mutation baseline workflow", () => {
-  it("runs at most 12 chunks at once, never stopping the others on a failure", () => {
-    expect(workflow).toMatch(/^\s+max-parallel: 12$/m);
+  it("runs at most 8 chunks at once, so pull requests keep runners, never stopping the others on a failure", () => {
+    expect(workflow).toMatch(/^\s+max-parallel: 8$/m);
     expect(workflow).toMatch(/^\s+fail-fast: false$/m);
     expect(workflow).toMatch(
       /^concurrency:\n {2}group: mutation-baseline\n {2}cancel-in-progress: false$/m,
@@ -351,8 +484,16 @@ describe("mutation baseline workflow", () => {
     expect(workflow).toContain("MUTATION_BUDGET: ${{ inputs.budget }}");
   });
 
-  it("runs on Saturdays off the hour, where GitHub queues scheduled runs least", () => {
-    expect(workflow).toMatch(/^\s+- cron: "([1-9]|[1-5]\d) \d+ \* \* 6"/m);
+  it("gives every chunk the night the plan packed, not the day it starts on", () => {
+    expect(workflow).toContain("night: ${{ steps.chunks.outputs.night }}");
+    expect(workflow).toContain(
+      "MUTATION_NIGHT: ${{ needs.plan.outputs.night }}",
+    );
+    expect(workflow).toContain('night="${INPUT:-$(date -u +%w)}"');
+  });
+
+  it("runs every night off the hour, where GitHub queues scheduled runs least", () => {
+    expect(workflow).toMatch(/^\s+- cron: "([1-9]|[1-5]\d) \d+ \* \* \*"/m);
   });
 });
 

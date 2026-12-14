@@ -12,3 +12,4 @@ export declare const sourceScanTests: ReadonlySet<string>;
 export declare function prTestFiles(): string[];
 export declare function testFilesFor(name: string): string[];
 export declare function strykerSkipsTest(rel: string): boolean;
+export declare function ownerOf(file: string): string;

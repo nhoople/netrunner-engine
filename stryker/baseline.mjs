@@ -17,18 +17,22 @@
  * same table (and the `budget` input, MUTATION_BUDGET, sets a smaller
  * chunk).
  *
- * If a whole run takes over a day, the weekly run covers one quarter of the
- * chunks (chunk % 4) instead, turning by week (Nathaniel, 2026-12-10).
+ * A whole run takes more than a day, so the scheduled run is nightly and
+ * each night mutates a seventh of src/ (baselineNights: MUTATION_NIGHT, 0 for
+ * Sunday to 6 for Saturday), so every file runs once a week (Nathaniel,
+ * 2026-12-14).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ownerOf } from "./areas.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** A chunk's most minutes of mutation testing, about a third of GitHub's 6-hour job limit. */
 export const BASELINE_BUDGET_MINUTES = 120;
-export const BASELINE_QUARTERS = 4;
+/** The nightly rotation's nights: every file runs once in this many. */
+export const BASELINE_NIGHTS = 7;
 /** Past the last line of any file: a piece's range runs to the file's end. */
 const LAST_LINE = 99999;
 
@@ -65,11 +69,23 @@ export function baselineCosts() {
 
 /**
  * What a run mutates: MUTATION_FILES's entries (space- or comma-separated
- * src files, each whole or as `file:from-to`), or every file in src/.
+ * src files, each whole or as `file:from-to`); else one night's files
+ * (MUTATION_NIGHT, baselineNights); else every file in src/.
  */
-export function baselineTargets(chosen = process.env.MUTATION_FILES) {
+export function baselineTargets(
+  chosen = process.env.MUTATION_FILES,
+  night = process.env.MUTATION_NIGHT,
+) {
   const files = baselineFiles();
-  if (!chosen?.trim()) return files;
+  if (!chosen?.trim()) {
+    if (!night?.trim() || night === "all") return files;
+    const n = Number(night);
+    if (!Number.isInteger(n) || n < 0 || n >= BASELINE_NIGHTS)
+      throw new Error(
+        `night must be "all" or 0 to ${BASELINE_NIGHTS - 1}, not "${night}"`,
+      );
+    return baselineNights(files)[n];
+  }
   const known = new Set(files);
   const taken = [];
   return chosen
@@ -101,6 +117,19 @@ export function baselineBudget(chosen = process.env.MUTATION_BUDGET) {
   if (!(budget > 0))
     throw new Error(`budget must be minutes above 0, not "${chosen}"`);
   return budget;
+}
+
+/** The table's mean minutes per weighed line, for a file it has no time for. */
+function meanRate(costs) {
+  const known = Object.keys(costs.files).filter((rel) =>
+    existsSync(join(root, rel)),
+  );
+  const knownWeight = known.reduce((t, rel) => t + weight(rel), 0);
+  const knownMinutes = known.reduce(
+    (t, rel) => t + costs.files[rel].minutes,
+    0,
+  );
+  return knownWeight > 0 ? knownMinutes / knownWeight : 0;
 }
 
 /**
@@ -159,15 +188,7 @@ export function baselineChunks(
   costs = baselineCosts(),
   budget = baselineBudget(),
 ) {
-  const known = Object.keys(costs.files).filter((rel) =>
-    existsSync(join(root, rel)),
-  );
-  const knownWeight = known.reduce((t, rel) => t + weight(rel), 0);
-  const knownMinutes = known.reduce(
-    (t, rel) => t + costs.files[rel].minutes,
-    0,
-  );
-  const rate = knownWeight > 0 ? knownMinutes / knownWeight : 0;
+  const rate = meanRate(costs);
   const pieces = files.flatMap((entry) =>
     entryPieces(entry, costs, rate, budget),
   );
@@ -191,19 +212,47 @@ export function baselineChunks(
 }
 
 /**
- * The chunk numbers a run covers: every chunk for "all", or one quarter's
- * (chunk % 4 === quarter).
+ * The files of each night of the week (0 for Sunday to `nights` - 1), so
+ * the nightly run mutates every file once a week. An owner's files (its area,
+ * or its folder: ownerOf in stryker/areas.mjs) stay on one night unless they
+ * come to more than a night's share of the minutes; such an owner's files go
+ * one by one. The heaviest go first, each to the night with the fewest
+ * minutes so far, so the nights come out about even. The same files and
+ * costs give the same nights; a cost table refresh can move an owner to
+ * another night. Each night's files are sorted.
  */
-export function baselineRunChunks(
-  quarter = "all",
-  count = baselineChunks().length,
+export function baselineNights(
+  files = baselineFiles(),
+  costs = baselineCosts(),
+  nights = BASELINE_NIGHTS,
 ) {
-  const all = Array.from({ length: count }, (_, i) => i);
-  if (quarter === "all") return all;
-  const q = Number(quarter);
-  if (!Number.isInteger(q) || q < 0 || q >= BASELINE_QUARTERS)
-    throw new Error(
-      `quarter must be "all" or 0 to ${BASELINE_QUARTERS - 1}, not "${quarter}"`,
-    );
-  return all.filter((i) => i % BASELINE_QUARTERS === q);
+  const rate = meanRate(costs);
+  const minutesOf = (rel) =>
+    tablePieces(rel, costs.files[rel], rate).reduce((t, p) => t + p[2], 0);
+  const owners = new Map();
+  for (const rel of files) {
+    const owner = owners.get(ownerOf(rel)) ?? { files: [], minutes: 0 };
+    owner.files.push(rel);
+    owner.minutes += minutesOf(rel);
+    owners.set(ownerOf(rel), owner);
+  }
+  const share =
+    [...owners.values()].reduce((t, o) => t + o.minutes, 0) / nights;
+  const items = [...owners].flatMap(([name, o]) =>
+    o.minutes <= share
+      ? [{ name, files: o.files, minutes: o.minutes }]
+      : o.files.map((rel) => ({
+          name: rel,
+          files: [rel],
+          minutes: minutesOf(rel),
+        })),
+  );
+  items.sort((a, b) => b.minutes - a.minutes || (a.name < b.name ? -1 : 1));
+  const out = Array.from({ length: nights }, () => ({ files: [], minutes: 0 }));
+  for (const item of items) {
+    const night = out.reduce((low, n) => (n.minutes < low.minutes ? n : low));
+    night.files.push(...item.files);
+    night.minutes += item.minutes;
+  }
+  return out.map((n) => n.files.sort());
 }

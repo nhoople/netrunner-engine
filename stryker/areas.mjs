@@ -205,6 +205,16 @@ export const areas = {
 };
 
 /**
+ * The owner of a file in src/, whose scores and survivors it goes under: the
+ * area whose `mutate` list names it, or else its folder (`src/effects/ir/`).
+ */
+export function ownerOf(file) {
+  for (const area of Object.values(areas))
+    if (area.mutate.includes(file)) return area.title;
+  return file.slice(0, file.lastIndexOf("/") + 1);
+}
+
+/**
  * Tests that read src/ as text rather than run the engine. Stryker rewrites
  * the mutated files (mutation switching), so these fail in its dry run and
  * can never kill a behavioural mutant. They stay out of every Stryker run and
