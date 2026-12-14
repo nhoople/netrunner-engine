@@ -16,7 +16,10 @@ export declare function mutantKey(m: {
   };
 }): string;
 export declare function measuredMinutes(
-  reports: {
+  reports: Iterable<{
     files: Record<string, { mutants: object[] }>;
-  }[],
+  }>,
 ): Record<string, Map<string, number>>;
+export declare function readReports(dir: string): Generator<{
+  files: Record<string, { mutants: object[] }>;
+}>;

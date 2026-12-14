@@ -18,11 +18,11 @@
  * chunks did not all report), put each run's reports in a folder of its
  * own under `<folder>`, the later run's named to sort last.
  */
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { readdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { areas } from "../stryker/areas.mjs";
 import { baselineCosts } from "../stryker/baseline.mjs";
-import { reportOrder } from "../stryker/baseline-costs.mjs";
+import { readReports, reportOrder } from "../stryker/baseline-costs.mjs";
 
 /** One mutant, as Stryker's JSON report (mutation-testing-report-schema) has it. */
 interface Mutant {
@@ -70,7 +70,7 @@ export function score(
  * file add up. A mutant two reports both have (a run of chosen entries that
  * overlap an earlier run's) counts once, as the later report has it.
  */
-export function fileScores(reports: Report[]): FileScore[] {
+export function fileScores(reports: Iterable<Report>): FileScore[] {
   const byFile = new Map<string, Map<string, Mutant>>();
   for (const report of reports)
     for (const [rawFile, { mutants }] of Object.entries(report.files)) {
@@ -80,11 +80,12 @@ export function fileScores(reports: Report[]): FileScore[] {
         .replace(/^.*?(?=src\/)/, "");
       const seen = byFile.get(file) ?? new Map<string, Mutant>();
       byFile.set(file, seen);
-      for (const m of mutants) {
-        const { start, end } = m.location;
+      for (const { mutatorName, replacement, status, location } of mutants) {
+        const { start, end } = location;
+        // Only the fields the scores use: a whole run's reports are gigabytes.
         seen.set(
-          `${start.line}:${start.column}-${end?.line}:${end?.column} ${m.mutatorName} ${m.replacement ?? ""}`,
-          m,
+          `${start.line}:${start.column}-${end?.line}:${end?.column} ${mutatorName} ${replacement ?? ""}`,
+          { mutatorName, replacement, status, location },
         );
       }
     }
@@ -223,15 +224,13 @@ if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
     );
     process.exit(1);
   }
-  // Sorted, so a later run's folder (named to sort last) wins a mutant both have.
+  // Sorted, so a later run's folder (named to sort last) wins a mutant both
+  // have; read one at a time, since a whole run's reports are gigabytes.
   const files = readdirSync(dir, { recursive: true })
     .map(String)
     .filter((f) => /(^|\/)baseline-\d+\.json$/.test(f))
     .sort(reportOrder);
-  const reports = files.map(
-    (f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Report,
-  );
-  const scores = fileScores(reports);
+  const scores = fileScores(readReports(dir) as Iterable<Report>);
   const sent = new Set(
     files.map((f) => Number(/baseline-(\d+)\.json$/.exec(f)![1])),
   );

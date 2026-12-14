@@ -3,7 +3,15 @@
  * (stryker/baseline.mjs), its workflow (.github/workflows/mutation-baseline.yml)
  * and the merge of its chunk reports (scripts/mutation-baseline.ts).
  */
-import { readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   BASELINE_BUDGET_MINUTES,
@@ -18,6 +26,7 @@ import {
 import {
   cutFile,
   measuredMinutes,
+  readReports,
   reportOrder,
   mutantKey,
 } from "../../stryker/baseline-costs.mjs";
@@ -238,6 +247,33 @@ describe("mutation baseline costs", () => {
     ...(duration === undefined ? {} : { duration }),
   });
 
+  it("reads a run's reports one at a time, so its gigabytes need not fit in memory together", () => {
+    const dir = mkdtempSync(join(tmpdir(), "baseline-reports-"));
+    try {
+      for (const [folder, n] of [
+        ["a", 2],
+        ["a", 10],
+        ["b", 1],
+      ] as const) {
+        mkdirSync(join(dir, folder), { recursive: true });
+        writeFileSync(
+          join(dir, folder, `baseline-${n}.json`),
+          JSON.stringify({
+            files: { [`src/${folder}${n}.ts`]: { mutants: [] } },
+          }),
+        );
+      }
+      const reports = readReports(dir);
+      expect(Object.keys(reports.next().value!.files)).toEqual(["src/a2.ts"]);
+      // A report not read yet is not parsed yet: breaking it now does no harm.
+      writeFileSync(join(dir, "b", "baseline-1.json"), "{ not json");
+      expect(Object.keys(reports.next().value!.files)).toEqual(["src/a10.ts"]);
+      expect(() => reports.next()).toThrow(SyntaxError);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("prices each mutant by its test time, a timeout by the time Stryker waited, the later report's first", () => {
     const minutes = measuredMinutes([
       {
@@ -378,6 +414,30 @@ describe("mutation baseline report", () => {
     ]);
     expect([merged!.mutants, merged!.killed, merged!.survived]).toEqual([
       2, 2, 0,
+    ]);
+  });
+
+  it("keeps only the fields the scores use from each mutant, not its test lists", () => {
+    const [kept] = fileScores([
+      {
+        files: {
+          "src/state/rez/rez.ts": {
+            mutants: [
+              {
+                ...mutant("Survived", 9),
+                coveredBy: ["t1", "t2"],
+                killedBy: [],
+              } as ReturnType<typeof mutant>,
+            ],
+          },
+        },
+      },
+    ]);
+    expect(Object.keys(kept!.open[0]!).sort()).toEqual([
+      "location",
+      "mutatorName",
+      "replacement",
+      "status",
     ]);
   });
 
