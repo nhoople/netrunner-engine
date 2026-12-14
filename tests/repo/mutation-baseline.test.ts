@@ -417,6 +417,30 @@ describe("mutation baseline report", () => {
     ]);
   });
 
+  it("keeps only the fields the scores use from each mutant, not its test lists", () => {
+    const [kept] = fileScores([
+      {
+        files: {
+          "src/state/rez/rez.ts": {
+            mutants: [
+              {
+                ...mutant("Survived", 9),
+                coveredBy: ["t1", "t2"],
+                killedBy: [],
+              } as ReturnType<typeof mutant>,
+            ],
+          },
+        },
+      },
+    ]);
+    expect(Object.keys(kept!.open[0]!).sort()).toEqual([
+      "location",
+      "mutatorName",
+      "replacement",
+      "status",
+    ]);
+  });
+
   it("reports the whole engine and each area, and lists each open mutant", () => {
     const report = baselineReport(scores, 2);
     expect(report).toContain("| **Whole engine** | 5 | 3 | 1 | 1 | 60.0% |");
