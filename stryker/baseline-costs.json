@@ -882,7 +882,14 @@
       ],
       "crossing": 1
     },
-    "src/state/continuous/continuousSubs.ts": { "minutes": 16 },
+    "src/state/continuous/continuousSubs.ts": {
+      "minutes": 113.9,
+      "pieces": [
+        [1, 57.9],
+        [241, 56]
+      ],
+      "crossing": 0
+    },
     "src/state/continuous/currents.ts": {
       "minutes": 172.5,
       "pieces": [
@@ -1042,7 +1049,7 @@
       "crossing": 1
     },
     "src/state/rng.ts": { "minutes": 24.3 },
-    "src/state/run/encounterEnd.ts": { "minutes": 35.9 },
+    "src/state/run/encounterEnd.ts": { "minutes": 52.2 },
     "src/state/run/endTheRun.ts": { "minutes": 10.9 },
     "src/state/run/jackOutCosts.ts": { "minutes": 26.9 },
     "src/state/run/onEncounter.ts": { "minutes": 17 },
@@ -1144,11 +1151,12 @@
     "src/state/triggers/replacements.ts": { "minutes": 10.9 },
     "src/state/triggers/storedConditionalHooks.ts": { "minutes": 6.6 },
     "src/state/triggers/storedTriggers.ts": {
-      "minutes": 292.4,
+      "minutes": 319,
       "pieces": [
         [1, 56.8],
-        [126, 62.3],
-        [263, 65.9],
+        [126, 39.2],
+        [203, 65.5],
+        [294, 50.2],
         [342, 49.7],
         [440, 57.7]
       ],
