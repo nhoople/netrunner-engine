@@ -17,17 +17,21 @@ export interface BaselineCosts {
 }
 
 export declare const BASELINE_BUDGET_MINUTES: number;
-export declare const BASELINE_QUARTERS: number;
+export declare const BASELINE_NIGHTS: number;
 export declare function baselineFiles(): string[];
 export declare function baselineBudget(chosen?: string): number;
-export declare function baselineTargets(chosen?: string): string[];
+export declare function baselineTargets(
+  chosen?: string,
+  night?: string,
+): string[];
 export declare function baselineCosts(): BaselineCosts;
 export declare function baselineChunks(
   files?: string[],
   costs?: BaselineCosts,
   budget?: number,
 ): string[][];
-export declare function baselineRunChunks(
-  quarter?: string,
-  count?: number,
-): number[];
+export declare function baselineNights(
+  files?: string[],
+  costs?: BaselineCosts,
+  nights?: number,
+): string[][];

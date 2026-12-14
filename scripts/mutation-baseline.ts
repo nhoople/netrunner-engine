@@ -18,11 +18,14 @@
  * chunks did not all report), put each run's reports in a folder of its
  * own under `<folder>`, the later run's named to sort last.
  */
-import { readdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { areas } from "../stryker/areas.mjs";
-import { baselineCosts } from "../stryker/baseline.mjs";
+import { ownerOf } from "../stryker/areas.mjs";
+import { baselineCosts, baselineNights } from "../stryker/baseline.mjs";
 import { readReports, reportOrder } from "../stryker/baseline-costs.mjs";
+
+export { ownerOf };
 
 /** One mutant, as Stryker's JSON report (mutation-testing-report-schema) has it. */
 interface Mutant {
@@ -48,13 +51,6 @@ export interface FileScore {
   noCoverage: number;
   /** Survived and no-coverage mutants. */
   open: Mutant[];
-}
-
-/** The owning area of a file in src/. */
-export function ownerOf(file: string): string {
-  for (const area of Object.values(areas))
-    if (area.mutate.includes(file)) return area.title;
-  return file.slice(0, file.lastIndexOf("/") + 1);
 }
 
 /** Killed ÷ (killed + survived + no coverage), as docs/mutation-scores.md counts it; timeouts count as killed. */
@@ -211,16 +207,130 @@ export function survivorList(scores: FileScore[]): string {
   return `${lines.join("\n")}\n`;
 }
 
+/** A run of the workflow, as `gh run list --json databaseId,createdAt,event,conclusion` gives it. */
+export interface WorkflowRun {
+  databaseId: number;
+  createdAt: string;
+  event: string;
+  conclusion: string;
+}
+
+const DAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+/** Where docs/mutation-scores.md keeps the nightly rotation's table. */
+export const NIGHTS_START =
+  "<!-- nights: npx tsx scripts/mutation-baseline.ts nights --write docs/mutation-scores.md -->";
+export const NIGHTS_END = "<!-- /nights -->";
+
+/**
+ * The nightly rotation as a table for docs/mutation-scores.md: each night
+ * (stryker/baseline.mjs baselineNights), its owners (an area, or a folder;
+ * one whose files are spread over several nights names this night's), the
+ * minutes the cost table gives them, and the night's last scheduled run in
+ * `runs` (a run is the night of the UTC day it was queued).
+ */
+export function nightsTable(
+  nights: string[][],
+  runs: WorkflowRun[],
+  costs = baselineCosts(),
+): string {
+  const nightsOf = new Map<string, Set<number>>();
+  nights.forEach((files, n) => {
+    for (const rel of files) {
+      const owner = ownerOf(rel);
+      nightsOf.set(owner, (nightsOf.get(owner) ?? new Set()).add(n));
+    }
+  });
+  const rows = nights.map((files, n) => {
+    const owners = new Map<string, string[]>();
+    for (const rel of files)
+      owners.set(ownerOf(rel), [...(owners.get(ownerOf(rel)) ?? []), rel]);
+    const names = [...owners]
+      .sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))
+      .map(([owner, rels]) =>
+        nightsOf.get(owner)!.size > 1
+          ? `${owner} (${rels.map((r) => (r.startsWith(owner) ? r.slice(owner.length) : r)).join(", ")})`
+          : owner,
+      );
+    const minutes = files.reduce(
+      (t, rel) => t + (costs.files[rel]?.minutes ?? 0),
+      0,
+    );
+    const last = runs
+      .filter(
+        (r) =>
+          r.event === "schedule" && new Date(r.createdAt).getUTCDay() === n,
+      )
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))[0];
+    const lastRun = last
+      ? `${last.createdAt.slice(0, 10)}, [${last.conclusion || "running"}](https://github.com/nhoople/netrunner-engine/actions/runs/${last.databaseId})`
+      : "not yet";
+    return `| ${n} ${DAYS[n]} | ${names.join("; ")} | ${Math.round(minutes)} | ${lastRun} |`;
+  });
+  return [
+    "| Night | Areas and folders | Minutes | Last run |",
+    "|---|---|---|---|",
+    ...rows,
+  ].join("\n");
+}
+
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
 
-if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
+if (
+  resolve(process.argv[1] ?? "") === resolve(import.meta.filename) &&
+  process.argv[2] === "nights"
+) {
+  // The scheduled runs, for each night's last run.
+  const runs = JSON.parse(
+    execFileSync(
+      "gh",
+      [
+        "run",
+        "list",
+        "--repo",
+        "nhoople/netrunner-engine",
+        "--workflow",
+        "mutation-baseline.yml",
+        "--event",
+        "schedule",
+        "--limit",
+        "50",
+        "--json",
+        "databaseId,createdAt,event,conclusion",
+      ],
+      { encoding: "utf8" },
+    ),
+  ) as WorkflowRun[];
+  const table = nightsTable(baselineNights(), runs);
+  const out = arg("write");
+  if (!out) console.log(table);
+  else {
+    const doc = readFileSync(out, "utf8");
+    const from = doc.indexOf(NIGHTS_START);
+    const to = doc.indexOf(NIGHTS_END);
+    if (from < 0 || to < from)
+      throw new Error(`${out} has no ${NIGHTS_START} … ${NIGHTS_END}`);
+    writeFileSync(
+      out,
+      `${doc.slice(0, from + NIGHTS_START.length)}\n\n${table}\n\n${doc.slice(to)}`,
+    );
+  }
+} else if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
   const dir = process.argv[2];
   if (!dir || dir.startsWith("--")) {
     console.error(
-      "usage: npx tsx scripts/mutation-baseline.ts <folder of baseline-*.json> [--report FILE] [--survivors FILE] [--expect JSON]",
+      "usage: npx tsx scripts/mutation-baseline.ts <folder of baseline-*.json> [--report FILE] [--survivors FILE] [--expect JSON]\n       npx tsx scripts/mutation-baseline.ts nights [--write docs/mutation-scores.md]",
     );
     process.exit(1);
   }

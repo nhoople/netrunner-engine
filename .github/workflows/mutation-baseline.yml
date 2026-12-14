@@ -4,7 +4,7 @@ name: Mutation baseline
 # in src/, packed into chunks of at most two hours of mutation testing each by
 # the times a baseline run measured (stryker/baseline.mjs,
 # stryker/baseline-costs.json; a heavy file is cut by line into pieces), one
-# job each, at most 12 at once, overnight on Saturdays. Each chunk runs every
+# job each, at most 8 at once so pull requests keep runners. Each chunk runs every
 # test that runs the engine (stryker/baseline.config.mjs). The `report` job
 # merges the chunks by owning area (scripts/mutation-baseline.ts) into the
 # run's summary and two artifacts: the report, and every mutant that survived
@@ -17,20 +17,22 @@ name: Mutation baseline
 # report, then merge both runs' chunk reports (scripts/mutation-baseline.ts
 # reads every baseline-*.json under one folder).
 #
-# If a whole run takes over a day, set the repository variable
-# MUTATION_BASELINE_ROTATE to true: each Saturday then runs one quarter of
-# the chunks (chunk % 4), turning by week (Nathaniel, 2026-12-10). By hand,
-# `quarter` picks one.
+# A whole run takes more than a day, so the scheduled run is nightly: each
+# night mutates the files stryker/baseline.mjs puts on that day of the week
+# (baselineNights; 0 is Sunday), so every file runs once a week (Nathaniel,
+# 2026-12-14). Each area's files stay on one night where sizes allow;
+# docs/mutation-scores.md lists the nights. By hand, `night` picks one, or
+# "all" for every file.
 
 on:
   schedule:
     # Off the hour: GitHub queues scheduled runs at :00 longest, and this
     # repository's have started 11 to 14 hours late.
-    - cron: "17 1 * * 6" # Saturdays 01:17 UTC
+    - cron: "17 1 * * *" # nightly, 01:17 UTC
   workflow_dispatch:
     inputs:
-      quarter:
-        description: all, or 0 to 3 for one quarter of the chunks
+      night:
+        description: all, or 0 (Sunday) to 6 (Saturday) for one night of the rotation; with `mutate`, all
         default: all
       mutate:
         description: Only these src files or file:from-to ranges (space-separated), such as an earlier run's chunks that did not report; empty for all of src/
@@ -41,7 +43,7 @@ on:
 
 permissions: {}
 
-# One run at a time, so the 12-job limit holds across runs too.
+# One run at a time, so the 8-job limit holds across runs too.
 concurrency:
   group: mutation-baseline
   cancel-in-progress: false
@@ -54,6 +56,7 @@ jobs:
       contents: read
     outputs:
       chunks: ${{ steps.chunks.outputs.chunks }}
+      night: ${{ steps.chunks.outputs.night }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -62,17 +65,19 @@ jobs:
       - name: Chunks this run covers
         id: chunks
         env:
-          INPUT: ${{ inputs.quarter }}
+          INPUT: ${{ inputs.night }}
           MUTATION_FILES: ${{ inputs.mutate }}
           MUTATION_BUDGET: ${{ inputs.budget }}
-          ROTATE: ${{ vars.MUTATION_BASELINE_ROTATE }}
         run: |
-          quarter="${INPUT:-all}"
-          if [ -z "$INPUT" ] && [ "$ROTATE" = true ]; then
-            quarter=$(( $(date -u +%V) % 4 ))
+          # A scheduled run has no inputs: it takes today's night (UTC).
+          if [ -n "$MUTATION_FILES" ]; then
+            night=all
+          else
+            night="${INPUT:-$(date -u +%w)}"
           fi
-          echo "Quarter: $quarter"
-          echo "chunks=$(QUARTER="$quarter" node --input-type=module -e 'const m = await import("./stryker/baseline.mjs"); console.log(JSON.stringify(m.baselineRunChunks(process.env.QUARTER)))')" >> "$GITHUB_OUTPUT"
+          echo "Night: $night"
+          echo "night=$night" >> "$GITHUB_OUTPUT"
+          echo "chunks=$(MUTATION_NIGHT="$night" node --input-type=module -e 'const m = await import("./stryker/baseline.mjs"); console.log(JSON.stringify(m.baselineChunks().map((_, i) => i)))')" >> "$GITHUB_OUTPUT"
 
   mutate:
     name: chunk ${{ matrix.chunk }}
@@ -84,7 +89,7 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 8
       matrix:
         chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
     steps:
@@ -102,6 +107,9 @@ jobs:
           MUTATION_CHUNK: ${{ matrix.chunk }}
           MUTATION_FILES: ${{ inputs.mutate }}
           MUTATION_BUDGET: ${{ inputs.budget }}
+          # The plan's night, so a chunk mutates what the plan packed even if
+          # it starts after midnight.
+          MUTATION_NIGHT: ${{ needs.plan.outputs.night }}
         run: npx stryker run stryker/baseline.config.mjs
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}
@@ -135,7 +143,9 @@ jobs:
         env:
           MUTATE: ${{ needs.mutate.result }}
           CHUNKS: ${{ needs.plan.outputs.chunks }}
+          NIGHT: ${{ needs.plan.outputs.night }}
         run: |
+          echo "Night: $NIGHT (0 is Sunday; docs/mutation-scores.md lists each night's areas)" >> "$GITHUB_STEP_SUMMARY"
           if [ "$MUTATE" != success ]; then
             echo "**A chunk's job did not finish ($MUTATE): the report leaves its files out. Its log says why.**" >> "$GITHUB_STEP_SUMMARY"
           fi

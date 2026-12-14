@@ -12,14 +12,38 @@ CI's `mutation` job (TL-test-speed) mutates what a pull request changes: the `sr
 npx tsx scripts/mutation-scope.ts && npm run mutate:pr
 ```
 
-## The whole engine, weekly
+## The whole engine, nightly
 
-The `Mutation baseline` workflow (TL-test-speed) mutates every file in `src/`, overnight on Saturdays (01:17 UTC, off the hour, where GitHub queues scheduled runs least) and by hand. `stryker/baseline.mjs` packs the files into chunks of at most two hours of mutation testing each, by the minutes a baseline run measured per file (`stryker/baseline-costs.json`); a file new since then counts at the table's mean minutes per line. A heavy file is cut by line into pieces of about an hour (`src/x.ts:1-120`), one piece per chunk. Stryker mutates only code that lies wholly inside a piece, so a mutant whose code crosses a cut (a whole function body, a large object) is in no piece: each cut goes where the fewest cross, and the table and the report count them (`crossing`). Each chunk is one job (`stryker/baseline.config.mjs`), at most 12 at once, and runs every test that runs the engine. It fails on nothing it finds. The `report` job merges the chunks by owning area (`scripts/mutation-baseline.ts`), adding up a cut file's pieces: a file belongs to the area whose `stryker/areas.mjs` list names it, or else to its folder. The run's summary has the scores; its `mutation-baseline-report` artifact has them and `survivors.md`, every mutant that survived or that no test runs, which the coordinator files under each area. If a whole run takes over a day, set the repository variable `MUTATION_BASELINE_ROTATE` to `true`: each Saturday then runs one quarter of the chunks, turning by week.
+The `Mutation baseline` workflow (TL-test-speed) mutates every file in `src/` once a week: each night (01:17 UTC, off the hour, where GitHub queues scheduled runs least) it mutates a seventh of them, and it also runs by hand. A whole run would take more than a day, so `baselineNights` in `stryker/baseline.mjs` splits `src/` into seven nights of about equal minutes. An area's files, or a folder's for a file no area lists, stay on one night unless they come to more than a night's share; then its files go one by one. The heaviest go first, each to the night with the fewest minutes so far. The table below lists the nights. A cost table refresh can move an owner to another night. `stryker/baseline.mjs` packs the files into chunks of at most two hours of mutation testing each, by the minutes a baseline run measured per file (`stryker/baseline-costs.json`); a file new since then counts at the table's mean minutes per line. A heavy file is cut by line into pieces of about an hour (`src/x.ts:1-120`), one piece per chunk. Stryker mutates only code that lies wholly inside a piece, so a mutant whose code crosses a cut (a whole function body, a large object) is in no piece: each cut goes where the fewest cross, and the table and the report count them (`crossing`). Each chunk is one job (`stryker/baseline.config.mjs`), at most 8 at once so pull requests keep runners, and runs every test that runs the engine. It fails on nothing it finds. The `report` job merges the chunks by owning area (`scripts/mutation-baseline.ts`), adding up a cut file's pieces: a file belongs to the area whose `stryker/areas.mjs` list names it, or else to its folder. The run's summary has the scores; its `mutation-baseline-report` artifact has them and `survivors.md`, every mutant that survived or that no test runs, which the coordinator files under each area.
 
-After a complete run, refresh the costs from its chunk reports (download its `mutation-baseline-*` artifacts first):
+### Nights
+
+Night 0 is Sunday, as `date -u +%w` counts. The minutes are the cost table's for the night's files. The last run is the night's last scheduled run, by the UTC day it was queued. After the costs change, or to bring the last runs up to date, rewrite the table:
 
 ```bash
-node stryker/baseline-costs.mjs <folder of baseline-*.json> <run id>
+npx tsx scripts/mutation-baseline.ts nights --write docs/mutation-scores.md
+```
+
+<!-- nights: npx tsx scripts/mutation-baseline.ts nights --write docs/mutation-scores.md -->
+
+| Night | Areas and folders | Minutes | Last run |
+|---|---|---|---|
+| 0 Sunday | src/demo/; src/effects/continuous/; src/effects/damageAndPrevention/; src/effects/install/; src/effects/triggers/; src/legality/ | 5239 | not yet |
+| 1 Monday | 16. Game setup and end; RA-2. Continuous effects (re-audit of CR 9.4, 9.10, 9.12); src/effects/ir/ (validate.ts); src/state/; src/state/counters/; src/state/damageAndPrevention/; src/state/install/ | 5248 | not yet |
+| 2 Tuesday | 1. Hosting and trash; 9. Damage; src/cards/; src/effects/ir/ (cond.ts); src/effects/keywordsAndCredits/; src/state/continuous/; src/state/hostingAndTrash/; src/state/setupAndEnd/ | 5240 | not yet |
+| 3 Wednesday | 3. Swap; 6. Runner install; 10. Card flags and declarations; src/effects/; src/effects/searchAndDeck/; src/effects/visibility/; src/state/visibility/; src/timing/graph/ | 5238 | not yet |
+| 4 Thursday | 7. Rez and derez; src/actions/; src/debug/; src/effects/counters/; src/effects/ir/ (fx.ts); src/effects/rez/; src/effects/uninstallAndPosition/; src/state/rez/; src/timing/ | 5237 | not yet |
+| 5 Friday | 4. Visibility; 8. Access; RA-1. Timing re-audit (9.1–9.3, 9.6, 9.9, 9.11, 10.3); src/cr/; src/effects/access/; src/effects/hostingAndTrash/; src/effects/ir/ (knownKinds.ts); src/effects/setupAndEnd/; src/state/run/; src/state/triggers/ | 5248 | not yet |
+| 6 Saturday | 2. Uninstall, ice removal, run position, rearrange; 5. Corp install; 14. Run flow; src/; src/effects/ir/ (addPrimitive.ts, breachPrimitive.ts, choosePrimitive.ts, derezPrimitive.ts, effect.ts, forbidPrimitive.ts, gainPrimitive.ts, hostPrimitive.ts, installPrimitive.ts, lookPrimitive.ts, movePrimitive.ts, otherPrimitive.ts, payPrimitive.ts, placePrimitive.ts, playPrimitive.ts, primitive.ts, removePrimitive.ts, resolvePrimitive.ts, returnPrimitive.ts, revealPrimitive.ts, rezPrimitive.ts, searchPrimitive.ts, setPrimitive.ts, shared.ts, shufflePrimitive.ts, swapPrimitive.ts, trashPrimitive.ts); src/effects/run/; src/effects/turnAndActions/; src/state/access/; src/state/cardFlags/; src/state/keywordsAndCredits/; src/state/searchAndDeck/; src/state/turnAndActions/; src/state/types/ | 5237 | not yet |
+
+<!-- /nights -->
+
+By hand, the workflow's `night` input runs one night, or `all` for every file. `mutate` runs only the files or line ranges it lists (the entries of an earlier run's chunks that did not report); `budget` sets a smaller chunk.
+
+After a week of nights, or a complete run by hand, refresh the costs from their chunk reports. Download each run's `mutation-baseline-*` artifacts into a folder of its own first:
+
+```bash
+node stryker/baseline-costs.mjs "<run ids>" <folder of one run's baseline-*.json>...
 ```
 
 A test that reads `src/` as text fails every Stryker run, because Stryker rewrites the files it mutates. Such a test goes in `sourceScanTests` in `stryker/areas.mjs`, which keeps it in `npm test` and out of Stryker; `tests/setup/source-reads.ts` fails `npm test` for one that is not listed (or under `tests/repo/` or `tests/ability-fire/`, which Stryker also leaves out).
