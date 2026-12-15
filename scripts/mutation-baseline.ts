@@ -235,7 +235,9 @@ export const NIGHTS_END = "<!-- /nights -->";
  * (stryker/baseline.mjs baselineNights), its owners (an area, or a folder;
  * one whose files are spread over several nights names this night's), the
  * minutes the cost table gives them, and the night's last scheduled run in
- * `runs` (a run is the night of the UTC day it was queued).
+ * `runs` (a run is the night of the UTC day it was queued). Only the first
+ * scheduled run queued on a day that was not cancelled counts: a later one
+ * that day is the backup time, and the workflow runs nothing for it.
  */
 export function nightsTable(
   nights: string[][],
@@ -249,6 +251,14 @@ export function nightsTable(
       nightsOf.set(owner, (nightsOf.get(owner) ?? new Set()).add(n));
     }
   });
+  const firstOfDay = new Map<string, WorkflowRun>();
+  for (const r of runs) {
+    // As the workflow counts them: a cancelled run leaves the day to the next.
+    if (r.event !== "schedule" || r.conclusion === "cancelled") continue;
+    const day = r.createdAt.slice(0, 10);
+    const first = firstOfDay.get(day);
+    if (!first || r.createdAt < first.createdAt) firstOfDay.set(day, r);
+  }
   const rows = nights.map((files, n) => {
     const owners = new Map<string, string[]>();
     for (const rel of files)
@@ -264,11 +274,8 @@ export function nightsTable(
       (t, rel) => t + (costs.files[rel]?.minutes ?? 0),
       0,
     );
-    const last = runs
-      .filter(
-        (r) =>
-          r.event === "schedule" && new Date(r.createdAt).getUTCDay() === n,
-      )
+    const last = [...firstOfDay.values()]
+      .filter((r) => new Date(r.createdAt).getUTCDay() === n)
       .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))[0];
     const lastRun = last
       ? `${last.createdAt.slice(0, 10)}, [${last.conclusion || "running"}](https://github.com/nhoople/netrunner-engine/actions/runs/${last.databaseId})`

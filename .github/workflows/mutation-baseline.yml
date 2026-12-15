@@ -27,8 +27,12 @@ name: Mutation baseline
 on:
   schedule:
     # Off the hour: GitHub queues scheduled runs at :00 longest, and this
-    # repository's have started 11 to 14 hours late.
+    # repository's have started 11 to 17 hours late. GitHub can also drop a
+    # scheduled event and leave no record (the 2026-12-12 and 2026-12-15
+    # nights never ran), so a second time backs the first up: the plan job
+    # runs only the first scheduled run queued on a UTC day.
     - cron: "17 1 * * *" # nightly, 01:17 UTC
+    - cron: "43 13 * * *" # backup, 13:43 UTC
   workflow_dispatch:
     inputs:
       night:
@@ -54,9 +58,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      actions: read
     outputs:
       chunks: ${{ steps.chunks.outputs.chunks }}
       night: ${{ steps.chunks.outputs.night }}
+      skip: ${{ steps.chunks.outputs.skip }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -68,9 +74,26 @@ jobs:
           INPUT: ${{ inputs.night }}
           MUTATION_FILES: ${{ inputs.mutate }}
           MUTATION_BUDGET: ${{ inputs.budget }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          # A scheduled run has no inputs: it takes today's night (UTC).
-          if [ -n "$MUTATION_FILES" ]; then
+          # A scheduled run has no inputs: it takes the night of the UTC day
+          # it was queued, and runs nothing if an earlier scheduled run was
+          # queued that day (the backup time, after the first time ran).
+          if [ "$EVENT" = schedule ]; then
+            queued=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .created_at)
+            earlier=$(gh api "repos/$REPO/actions/workflows/mutation-baseline.yml/runs?event=schedule&created=${queued:0:10}&per_page=100" \
+              --jq "[.workflow_runs[] | select(.created_at < \"$queued\" and .conclusion != \"cancelled\")] | length")
+            if [ "$earlier" != 0 ]; then
+              echo "An earlier scheduled run was queued on ${queued:0:10}: this one runs nothing."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "chunks=[]" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            night=$(date -u -d "$queued" +%w)
+          elif [ -n "$MUTATION_FILES" ]; then
             night=all
           else
             night="${INPUT:-$(date -u +%w)}"
@@ -82,6 +105,7 @@ jobs:
   mutate:
     name: chunk ${{ matrix.chunk }}
     needs: plan
+    if: ${{ needs.plan.outputs.skip != 'true' }}
     runs-on: ubuntu-24.04
     # GitHub's limit for one job.
     timeout-minutes: 360
@@ -121,7 +145,7 @@ jobs:
 
   report:
     needs: [plan, mutate]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.plan.outputs.skip != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
