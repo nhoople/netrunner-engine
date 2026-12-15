@@ -114,10 +114,10 @@
       "zone": 11
     },
     "src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts": {
-      "deck": 3,
+      "deck": 2,
       "discardPile": 4,
-      "hand": 9,
-      "zone": 9
+      "hand": 8,
+      "zone": 8
     },
     "src/effects/searchAndDeck/deckOrderKinds.ts": {
       "deck": 39,
@@ -137,16 +137,16 @@
       "zone": 2
     },
     "src/effects/searchAndDeck/searchAndShuffleKinds.ts": {
-      "deck": 21,
+      "deck": 20,
       "discardPile": 7,
-      "hand": 8,
+      "hand": 7,
       "root": 1,
-      "zone": 17
+      "zone": 16
     },
     "src/effects/searchAndDeck/searchKinds.ts": {
-      "deck": 11,
-      "hand": 9,
-      "zone": 10
+      "deck": 10,
+      "hand": 8,
+      "zone": 9
     },
     "src/effects/searchAndDeck/shuffleKinds.ts": {
       "deck": 11,
