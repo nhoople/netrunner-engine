@@ -1420,7 +1420,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     });
     const after = applyAction(s, {
       type: "choose_option",
-      optionId: "stack-type:hw-1",
+      optionId: "choose-card:hw-1",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.hand).toEqual(["hw-1"]);
@@ -2361,7 +2361,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     runKind(s, "esf-1", "search_rd_for_any_subtype_to_hq", {
       subtypes: ["transaction"],
     });
-    expect(s.corp.hand).toContain("match-1");
+    const after = applyAction(s, {
+      type: "choose_option",
+      optionId: "choose-card:match-1",
+    });
+    if (!after.ok) throw new Error(after.error);
+    expect(after.state.corp.hand).toContain("match-1");
   });
 
   it("Chatterjee University: installs a grip program at a discount equal to its power counters", () => {
