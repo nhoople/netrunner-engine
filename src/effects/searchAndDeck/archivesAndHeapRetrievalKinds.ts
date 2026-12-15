@@ -156,10 +156,12 @@ export function applyArchivesAndHeapRetrievalKinds(
     case "meeting_of_minds_fetch": {
       const id = action.cardIds.find((cid) => state.runner.deck.includes(cid));
       const card = id ? state.cards[id] : undefined;
+      // Stryker disable next-line LogicalOperator: equivalent: an id found in the stack is always a card in state.cards
       if (!id || !card) {
         // Found nothing: the stack is still shuffled (CR 8.7.2e, 8.7.3),
         // and a search trigger still becomes pending (CR 8.7.5).
         shuffleRunnerStack(state);
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Meeting of Minds — no resource found.`);
         noteSearchConditionalAbilities(state);
         return applyPrimitive(ctx, {

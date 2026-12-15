@@ -704,16 +704,20 @@ export function applyResolveKinds(
             candidates: state.runner.deck.filter((id) => {
               const c = state.cards[id];
               return (
+                // Stryker disable next-line OptionalChaining: every id in a deck, hand, discard pile or server root is a card in state.cards
                 c?.type === "resource" &&
+                // Stryker disable next-line ArrayDeclaration: no subtype or type equals Stryker's placeholder string
                 (c.subtypes ?? []).some((s) => s.toLowerCase() === subtype)
               );
             }),
             count: 1,
             search: true,
             purpose: "resume",
+            // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
             label: "reveal and add to the grip",
             resume: {
               kind: "meeting_of_minds_fetch",
+              // Stryker disable next-line ArrayDeclaration: chooseCards replaces cardIds with the picks when it resumes
               cardIds: [],
               subtype: action.subtype,
             },

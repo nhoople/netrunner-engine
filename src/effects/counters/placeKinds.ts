@@ -472,8 +472,10 @@ export function applyPlaceKinds(
       log(
         state,
         toHq
-          ? `Add ${card.title} to HQ.`
-          : `Add ${card.title} to the bottom of R&D.`,
+          ? // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+            `Add ${card.title} to HQ.`
+          : // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+            `Add ${card.title} to the bottom of R&D.`,
       );
       return { ok: true };
     }

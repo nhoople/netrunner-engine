@@ -854,11 +854,13 @@ export function applyTurnAndActionKinds(
             chooser: "runner",
             candidates: state.runner.deck.filter((id) => {
               const c = state.cards[id];
+              // Stryker disable next-line OptionalChaining,ArrayDeclaration: no subtype or type equals Stryker's placeholder string; every id there is a card in state.cards
               return c?.type === "event" && (c.subtypes ?? []).includes("run");
             }),
             count: 1,
             search: true,
             purpose: "resume",
+            // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
             label: "play",
             resume: { kind: "play_run_event_from_stack" },
           }),
@@ -869,6 +871,7 @@ export function applyTurnAndActionKinds(
         // Found nothing: "Shuffle your stack" (CR 8.7.2e, 8.7.3); a search
         // trigger still becomes pending (CR 8.7.5).
         shuffleRunnerStack(state);
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Planned Assault — no run event found; shuffle stack.`);
         noteSearchConditionalAbilities(state);
         return { ok: true };
@@ -893,6 +896,7 @@ export function applyTurnAndActionKinds(
       if (state.runner.credits < cost) {
         // The stack was searched, so it is still shuffled (CR 8.7.3).
         shuffleRunnerStack(state);
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Cannot afford ${card.title} (${cost}¢); shuffle stack.`);
         noteSearchConditionalAbilities(state);
         return { ok: true };

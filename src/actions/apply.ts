@@ -597,6 +597,7 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
       );
       openInstallTrashChoice(
         asking,
+        // Stryker disable next-line BooleanLiteral: equivalent: the resumed action carries trashFirstIds, which keeps it out of this step either way
         { ...action, trashFirst: true },
         pick.candidates,
         {

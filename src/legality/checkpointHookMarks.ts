@@ -155,6 +155,7 @@ export function markDrawConditionals(
         card.rezzed &&
         card.onDrawMayLoseClickRevealSwapArchivesSameTypeOncePerTurn,
     );
+    // Stryker disable next-line ConditionalExpression: equivalent: ramanRaiMayAskOnDraw already found a rezzed Raman Rai
     if (raman) {
       createPendingAbilityInstance(state, {
         abilityKey: "raman-rai:may-swap-drawn",

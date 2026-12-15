@@ -348,6 +348,7 @@ export function applyChooseCards(
     // A search looks at the whole deck whatever it finds, so the flag does
     // not tell the other player whether any card matched (CR 8.7.1a,
     // 10.2.2b).
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: a look with no looked-at cards and no search shows nothing more
     ...(looking.length > 0 || search ? { look: true } : {}),
     ...(action.open ? { shownToOpponent: true } : {}),
     // With the count following a hidden card, the prompt does not say it.
