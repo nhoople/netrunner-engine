@@ -269,6 +269,7 @@
     "4.6.3": "Whether or not a card itself and its attributes are open information while in the play area is determined by the card's status. Cards that are faceup are open information and can be examined by any player at any time. Cards that are facedown are secret information and can only be examined by the player who controls the card. See section 10.2.",
     "4.6.4a": "Identities start the game in the play area and are always active.",
     "4.6.4c": "Generally, Runner hardware, programs, and resources are installed into the play area faceup and active. See section 8.5.",
+    "4.6.4e": "Operations and events are played into the play area faceup and are active for the duration of their resolution before being trashed. See section 8.6.",
     "4.6.5": "Some objects in the play area are organized into specific orientations and/or locations.",
     "4.6.5a": "Corp cards are arranged into distinct servers. Agendas and assets are installed in the roots of remote servers, upgrades are installed in the roots of any servers, and pieces of ice are installed horizontally protecting servers. See section 4.6.6 and section 4.6.9.",
     "4.6.5g": "Some cards can act as install locations for other cards while in the play area, such that cards of a specific type can be hosted directly onto them during the installation process. In this type of host relationship, both the host card and the hosted card are in the play area, but the host relationship can affect certain aspects of either the card or the installation process. See section 1.13.",

@@ -895,7 +895,7 @@ export function applyTurnAndActionKinds(
       subtractRunnerCreditPool(state, cost);
       state.runner.deck.splice(idx, 1);
       shuffleRunnerStack(state);
-      // The event is in the play area while it resolves (CR 4.1.2b).
+      // The event is in the play area while it resolves (CR 8.6.1, 4.6.4e).
       enterLingeringPlayArea(state, cardId, "runner");
       log(
         state,

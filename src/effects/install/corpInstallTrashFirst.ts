@@ -84,6 +84,7 @@ export function trashStepHidden(
   }
   const root = state.servers[serverId as ServerId]?.root ?? [];
   if (root.length === 0) return false;
+  // Stryker disable next-line StringLiteral: any viewer but "corp" or "runner" sees what a spectator sees, so "" hides the same cards.
   const { face } = hiddenCards(state, "spectator");
   return root.some((id) => face.has(id));
 }
