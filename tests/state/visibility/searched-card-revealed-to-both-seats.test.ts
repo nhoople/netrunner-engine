@@ -340,6 +340,36 @@ describe.each(REVEAL_CASES)(
   },
 );
 
+describe.each(
+  REVEAL_CASES.filter(
+    (c) => c.card === "Meeting of Minds" || c.card === "Replicator",
+  ),
+)(
+  "$card: the reveal of the found card names the card that searched (CR 1.21.3)",
+  (c) => {
+    it(`when the Runner finds ${c.found.title} with ${c.card}, the Corp's view and a spectator's name ${c.card} as the source of its reveal, with ${c.found.title} in it`, () => {
+      const before = c.before();
+      const s = c.find(before);
+      expect(c.took(s), `${c.found.title} is where the text puts it`).toBe(
+        true,
+      );
+      for (const viewer of ["corp", "spectator"] as const) {
+        // The first new reveal showing the found card is the search's
+        // reveal; Meeting of Minds' later reveal from the grip comes after.
+        const reveal = newReveals(before, s, viewer).find((r) =>
+          r.cards.some((card) => card.defId === c.found.defId),
+        );
+        expect(reveal, `${viewer}: a reveal of ${c.found.title}`).toBeDefined();
+        expect(reveal!.sourceTitle, viewer).toBe(c.card);
+        expect(
+          reveal!.cards.map((card) => card.title),
+          viewer,
+        ).toContain(c.found.title);
+      }
+    });
+  },
+);
+
 /**
  * From the current point, play on passively (each click takes a credit,
  * the discard step is taken, each window is passed) and stop at the Corp's

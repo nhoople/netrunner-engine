@@ -171,6 +171,7 @@ export function applyArchivesAndHeapRetrievalKinds(
       addFoundStackCardAfterSearch(state, id);
       // "reveal it" (CR 1.21.3).
       revealCards(state, [card.id], sourceId);
+      log(state, `Meeting of Minds — reveal ${card.title} and add to grip.`);
       return applyPrimitive(ctx, {
         kind: "reveal_gain",
         subtype: action.subtype,

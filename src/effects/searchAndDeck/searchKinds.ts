@@ -141,6 +141,10 @@ export function applySearchKinds(
       addFoundStackCardAfterSearch(state, id);
       // "reveal it" (CR 1.21.3).
       revealCards(state, [id], sourceId);
+      log(
+        state,
+        `${source.title} — reveal ${state.cards[id]!.title} and add it to the grip.`,
+      );
       return { ok: true };
     }
 

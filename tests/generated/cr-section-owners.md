@@ -53,7 +53,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.18 | Advancing Cards | area 12 |  | 29 | 84 | 29 |
 | 1.19 | Trashing | area 1 |  | 134 | 16 | 11 |
 | 1.20 | Memory | area 6 |  | 1 | 11 | 7 |
-| 1.21 | Card Visibility | area 4 |  | 191 | 372 | 101 |
+| 1.21 | Card Visibility | area 4 |  | 193 | 373 | 101 |
 | 2.1 | Name | reference |  | 0 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 0 | 0 |
@@ -93,10 +93,10 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.9 | Remove from the Game | area 2 |  | 17 | 22 | 9 |
 | 5.1 | General | area 11 |  | 18 | 7 | 3 |
 | 5.2 | Actions | area 11 |  | 222 | 51 | 23 |
-| 5.3 | Draw Phase | area 11 |  | 5 | 4 | 3 |
+| 5.3 | Draw Phase | area 11 |  | 5 | 5 | 4 |
 | 5.4 | Action Phase | area 11 |  | 16 | 1 | 1 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 45 | 26 |
-| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 79 | 46 |
+| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 82 | 47 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 4 | 24 | 17 |
 | 6.1 | General | area 14 |  | 82 | 131 | 41 |
 | 6.2 | Position | area 2 |  | 158 | 200 | 35 |
@@ -118,14 +118,14 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.4 | Drawing Cards | area 13 |  | 51 | 27 | 10 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1414 | 178 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 71 | 21 |
-| 8.7 | Searching for Cards | area 13 |  | 216 | 253 | 51 |
+| 8.7 | Searching for Cards | area 13 |  | 222 | 265 | 51 |
 | 8.8 | Swapping Cards | area 3 |  | 97 | 155 | 24 |
 | 9.1 | General | fidelity |  | 142 | 110 | 42 |
 | 9.2 | Timing and Priority | fidelity |  | 200 | 214 | 76 |
 | 9.3 | Interpreting Card Text | fidelity |  | 94 | 80 | 31 |
 | 9.4 | Static Abilities | standardization |  | 8 | 16 | 5 |
 | 9.5 | Paid Abilities | area 11 |  | 134 | 29 | 13 |
-| 9.6 | Conditional Abilities | fidelity |  | 261 | 262 | 65 |
+| 9.6 | Conditional Abilities | fidelity |  | 266 | 268 | 66 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 1 | 1 |
 | 9.8 | Subroutines | area 11 |  | 45 | 23 | 7 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 169 | 40 |
