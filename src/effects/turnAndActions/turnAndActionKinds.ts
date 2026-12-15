@@ -27,6 +27,7 @@ import { effectiveIceStrength } from "../../cards/stubs.js";
 import { enterLingeringPlayArea } from "../../state/zones.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { shuffleRunnerStack } from "../install/runnerInstall.js";
+import { noteSearchConditionalAbilities } from "../searchAndDeck/searchAndArrange.js";
 import {
   fireOnPlay,
   noteCorpOperationPlayed,
@@ -865,9 +866,11 @@ export function applyTurnAndActionKinds(
       }
       const pick = action.cardIds.find((id) => state.runner.deck.includes(id));
       if (!pick) {
-        // Found nothing: "Shuffle your stack" (CR 8.7.2e, 8.7.3).
+        // Found nothing: "Shuffle your stack" (CR 8.7.2e, 8.7.3); a search
+        // trigger still becomes pending (CR 8.7.5).
         shuffleRunnerStack(state);
         log(state, `Planned Assault — no run event found; shuffle stack.`);
+        noteSearchConditionalAbilities(state);
         return { ok: true };
       }
       return applyTurnAndActionKinds(ctx, {
@@ -883,6 +886,7 @@ export function applyTurnAndActionKinds(
       const idx = state.runner.deck.indexOf(cardId);
       if (!card || idx < 0) {
         shuffleRunnerStack(state);
+        noteSearchConditionalAbilities(state);
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
@@ -890,11 +894,15 @@ export function applyTurnAndActionKinds(
         // The stack was searched, so it is still shuffled (CR 8.7.3).
         shuffleRunnerStack(state);
         log(state, `Cannot afford ${card.title} (${cost}¢); shuffle stack.`);
+        noteSearchConditionalAbilities(state);
         return { ok: true };
       }
       subtractRunnerCreditPool(state, cost);
       state.runner.deck.splice(idx, 1);
       shuffleRunnerStack(state);
+      // A search trigger becomes pending after the shuffle, before the
+      // event found is played (CR 8.7.5).
+      noteSearchConditionalAbilities(state);
       // The event is in the play area while it resolves (CR 8.6.1, 4.6.4e).
       enterLingeringPlayArea(state, cardId, "runner");
       log(

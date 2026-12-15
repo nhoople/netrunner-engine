@@ -130,20 +130,17 @@ export function applySearchKinds(
           state.runner.deck.includes(cid) && state.cards[cid]?.title === title,
       );
       if (!id) {
-        // Found nothing: "Shuffle your stack" (CR 8.7.2e, 8.7.3).
+        // Found nothing: "Shuffle your stack" (CR 8.7.2e, 8.7.3); a search
+        // trigger still becomes pending (CR 8.7.5).
         shuffleRunnerStack(state);
         log(state, `Search stack for ${title} — none found.`);
+        noteSearchConditionalAbilities(state);
         return { ok: true };
       }
-      state.runner.deck = state.runner.deck.filter((x) => x !== id);
-      state.runner.hand.push(id);
-      state.cards[id]!.zone = "runner:grip";
-      shuffleRunnerStack(state);
+      // Set aside, shuffle, search triggers, then to the grip (CR 8.7.5).
+      addFoundStackCardAfterSearch(state, id);
+      // "reveal it" (CR 1.21.3).
       revealCards(state, [id], sourceId);
-      log(
-        state,
-        `Search stack — reveal ${state.cards[id]!.title} and add to grip.`,
-      );
       return { ok: true };
     }
 

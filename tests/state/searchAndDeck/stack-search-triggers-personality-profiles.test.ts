@@ -49,6 +49,7 @@ import {
   endTurn,
   installAndScore,
   newGame,
+  play,
   runnerInstall,
   toRunnerAction,
 } from "../../helpers/game.js";
@@ -77,16 +78,16 @@ function hostStep(s: GameState, action: Action): GameState {
 }
 
 /**
- * Personality Profiles scored by the Corp, then the Runner's action with
- * `searcher` installed. The grip is `searcher` and `grip` (as `grip-0` and
- * on); the stack is `stack` (as `stack-0` and on), top first.
+ * Personality Profiles scored by the Corp, then the Runner's first action.
+ * The grip is `first` and `grip` (as `grip-0` and on); the stack is `stack`
+ * (as `stack-0` and on), top first.
  */
-function build(
-  searcher: "tyson-observatory" | "djinn",
+function deal(
+  first: string,
   grip: readonly string[],
   stack: readonly string[],
 ): GameState {
-  let s = newGame({ hq: ["personality-profiles"], grip: [searcher] });
+  let s = newGame({ hq: ["personality-profiles"], grip: [first] });
   const stackIds = stack.map(
     (def, i) => putCard(s, def, "runner:stack", { id: `stack-${i}` }).id,
   );
@@ -94,16 +95,24 @@ function build(
   const gripIds = grip.map(
     (def, i) => putCard(s, def, "runner:grip", { id: `grip-${i}` }).id,
   );
-  setZone(s, "runner:grip", [`${searcher}-1`, ...gripIds]);
+  setZone(s, "runner:grip", [`${first}-1`, ...gripIds]);
   s = installAndScore(s, "personality-profiles-1");
   // The default Corp identity may add a card from Archives to HQ when an
   // agenda is scored: decline it.
   if (s.pendingChoice?.options.some((o) => o.id === "decline")) {
     s = act(s, { type: "choose_option", optionId: "decline" });
   }
-  s = toRunnerAction(endTurn(s));
-  s = runnerInstall(s, `${searcher}-1`);
-  return toRunnerAction(s);
+  return toRunnerAction(endTurn(s));
+}
+
+/** As `deal`, with `searcher` installed by the Runner's first action. */
+function build(
+  searcher: "tyson-observatory" | "djinn",
+  grip: readonly string[],
+  stack: readonly string[],
+): GameState {
+  const s = deal(searcher, grip, stack);
+  return toRunnerAction(runnerInstall(s, `${searcher}-1`));
 }
 
 /** Use the searching card's paid ability: the search opens. */
@@ -126,6 +135,43 @@ function pickOption(
   return option
     ? hostStep(s, { type: "choose_option", optionId: option.id })
     : undefined;
+}
+
+/**
+ * Answer the Runner's open question with the option whose label matches
+ * `label`, and fail the setup if none does.
+ */
+function answer(s: GameState, label: RegExp): GameState {
+  const next = pickOption(s, (l) => label.test(l));
+  if (!next) {
+    throw new Error(
+      `no option ${label} in ${JSON.stringify(s.pendingChoice?.options.map((o) => o.label))}`,
+    );
+  }
+  return next;
+}
+
+/**
+ * Play on to the Runner's next action. Any further question the Runner is
+ * asked (Meeting of Minds' reveal, a search with nothing to find) is
+ * answered with the option that takes nothing: "None" or "Done" when
+ * offered, otherwise the first.
+ */
+function finish(s: GameState): GameState {
+  for (let i = 0; i < 10 && s.pendingChoice?.chooser === "runner"; i++) {
+    const options = s.pendingChoice.options;
+    const none =
+      options.find((o) => o.id === "choose-cards-done") ??
+      options.find((o) => /^(none|done)$/i.test(o.label)) ??
+      options[0]!;
+    s = hostStep(s, { type: "choose_option", optionId: none.id });
+  }
+  return toRunnerAction(s);
+}
+
+/** The heap, sorted: no rule orders it for these checks. */
+function heap(s: GameState): string[] {
+  return [...s.runner.discardPile].sort();
 }
 
 /** Play on passively to the Runner's next action. */
@@ -227,5 +273,107 @@ describe("control: Personality Profiles and Djinn's search of the stack", () => 
     const end = settle(picked!);
     expect(end.runner.hand, "the grip").toEqual(["stack-1"]);
     expect(end.runner.discardPile, "the heap").toEqual([]);
+  });
+});
+
+describe("Personality Profiles and Replicator's search of the stack (CR 8.7.5)", () => {
+  it("when the Runner installs Replicator and finds another copy, the one other card in the grip is trashed and the copy found is not (CR 8.7.5)", () => {
+    let s = deal(
+      "replicator",
+      ["sure-gamble"],
+      ["diesel", "replicator", "daily-casts"],
+    );
+    s = runnerInstall(s, "replicator-1");
+    s = answer(s, /^Search/);
+    s = answer(s, /^Replicator$/);
+    const end = finish(s);
+    expect(heap(end), "the heap").toEqual(["grip-0"]);
+    expect(end.runner.hand, "the grip").toEqual(["stack-1"]);
+  });
+
+  it("when the Runner chooses to search with Replicator and the stack holds no copy, one card is still trashed from the grip (CR 8.7.3, 8.7.5)", () => {
+    let s = deal(
+      "replicator",
+      ["sure-gamble"],
+      ["diesel", "sure-gamble", "daily-casts"],
+    );
+    s = runnerInstall(s, "replicator-1");
+    s = answer(s, /^Search/);
+    const end = finish(s);
+    expect(heap(end), "the heap").toEqual(["grip-0"]);
+    expect(end.runner.hand, "the grip").toEqual([]);
+  });
+
+  it("control: when the Runner declines Replicator's search, nothing is trashed: declining is not a search", () => {
+    let s = deal(
+      "replicator",
+      ["sure-gamble"],
+      ["diesel", "replicator", "daily-casts"],
+    );
+    s = runnerInstall(s, "replicator-1");
+    s = answer(s, /^Decline/);
+    const end = finish(s);
+    expect(heap(end), "the heap").toEqual([]);
+    expect(end.runner.hand, "the grip").toEqual(["grip-0"]);
+  });
+});
+
+describe("Personality Profiles and Meeting of Minds' search of the stack (CR 8.7.5)", () => {
+  /** Play Meeting of Minds and choose connection. */
+  function played(stack: readonly string[]): GameState {
+    let s = deal("meeting-of-minds", ["sure-gamble"], stack);
+    s = play(s, "meeting-of-minds-1");
+    return answer(s, /connection/i);
+  }
+
+  it("when the Runner finds a connection resource, the one other card in the grip is trashed and the card found is not (CR 8.7.5)", () => {
+    let s = played(["diesel", "kati-jones", "daily-casts"]);
+    s = answer(s, /^Search/);
+    s = answer(s, /^Kati Jones$/);
+    const end = finish(s);
+    expect(heap(end), "the heap").toEqual(["grip-0", "meeting-of-minds-1"]);
+    expect(end.runner.hand, "the grip").toEqual(["stack-1"]);
+  });
+
+  it("when the Runner chooses to search and the stack holds no connection resource, one card is still trashed from the grip (CR 8.7.3, 8.7.5)", () => {
+    let s = played(["diesel", "sure-gamble", "daily-casts"]);
+    s = answer(s, /^Search/);
+    const end = finish(s);
+    expect(heap(end), "the heap").toEqual(["grip-0", "meeting-of-minds-1"]);
+    expect(end.runner.hand, "the grip").toEqual([]);
+  });
+
+  it("control: when the Runner declines Meeting of Minds' search, nothing is trashed: declining is not a search", () => {
+    let s = played(["diesel", "kati-jones", "daily-casts"]);
+    s = answer(s, /^Decline/);
+    const end = finish(s);
+    expect(heap(end), "the heap").toEqual(["meeting-of-minds-1"]);
+    expect(end.runner.hand, "the grip").toEqual(["grip-0"]);
+  });
+});
+
+describe("Personality Profiles and Planned Assault's search of the stack (CR 8.7.5)", () => {
+  it("when the Runner finds a run event and plays it, the one other card in the grip is trashed (CR 8.7.5)", () => {
+    let s = deal(
+      "planned-assault",
+      ["sure-gamble"],
+      ["diesel", "dirty-laundry", "daily-casts"],
+    );
+    s = play(s, "planned-assault-1");
+    s = answer(s, /^Dirty Laundry$/);
+    const end = finish(s);
+    expect(end.runner.discardPile, "the heap").toContain("grip-0");
+    expect(end.runner.hand, "the grip").toEqual([]);
+  });
+
+  it("when the stack holds no run event and the Runner finds nothing, one card is still trashed from the grip (CR 8.7.3, 8.7.5)", () => {
+    const s = deal(
+      "planned-assault",
+      ["sure-gamble"],
+      ["diesel", "sure-gamble", "daily-casts"],
+    );
+    const end = finish(play(s, "planned-assault-1"));
+    expect(heap(end), "the heap").toEqual(["grip-0", "planned-assault-1"]);
+    expect(end.runner.hand, "the grip").toEqual([]);
   });
 });

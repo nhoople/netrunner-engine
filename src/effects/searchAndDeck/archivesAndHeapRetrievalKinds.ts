@@ -157,20 +157,20 @@ export function applyArchivesAndHeapRetrievalKinds(
       const id = action.cardIds.find((cid) => state.runner.deck.includes(cid));
       const card = id ? state.cards[id] : undefined;
       if (!id || !card) {
-        // Found nothing: the stack is still shuffled (CR 8.7.2e, 8.7.3).
+        // Found nothing: the stack is still shuffled (CR 8.7.2e, 8.7.3),
+        // and a search trigger still becomes pending (CR 8.7.5).
         shuffleRunnerStack(state);
         log(state, `Meeting of Minds — no resource found.`);
+        noteSearchConditionalAbilities(state);
         return applyPrimitive(ctx, {
           kind: "reveal_gain",
           subtype: action.subtype,
         });
       }
-      state.runner.deck = state.runner.deck.filter((x) => x !== id);
-      state.runner.hand.push(id);
-      card.zone = "runner:grip";
-      shuffleRunnerStack(state);
+      // Set aside, shuffle, search triggers, then to the grip (CR 8.7.5).
+      addFoundStackCardAfterSearch(state, id);
+      // "reveal it" (CR 1.21.3).
       revealCards(state, [card.id], sourceId);
-      log(state, `Meeting of Minds — reveal ${card.title} and add to grip.`);
       return applyPrimitive(ctx, {
         kind: "reveal_gain",
         subtype: action.subtype,

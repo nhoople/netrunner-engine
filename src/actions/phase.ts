@@ -143,15 +143,28 @@ export function passWindow(state: GameState): ApplyResult {
         `Corp mandatory draw (CR ${CR.mandatoryDraw.number} / appendix ${step.stepNumber}).`,
       );
     }
-    // Open Forum: after mandatory draw, while rezzed.
-    for (const server of Object.values(state.servers)) {
-      for (const id of server.root) {
-        if (state.pendingChoice) break;
-        if (abilitiesSuppressed(state, id)) continue;
-        const card = state.cards[id];
-        if (!card?.rezzed || !card.afterMandatoryDraw) continue;
-        fireAfterMandatoryDraw(state, id);
-      }
+    // Open Forum: after mandatory draw, while rezzed. The cards active at
+    // the draw each get one pending instance (CR 9.6.6, 9.6.5b); a choice
+    // one opens stops this step, and passing it again resolves the rest.
+    if (!alreadyDrawn) {
+      state.turn.afterMandatoryDrawPendingIds = Object.values(state.servers)
+        .flatMap((server) => server.root)
+        .filter(
+          (id) =>
+            state.cards[id]?.rezzed === true &&
+            state.cards[id]?.afterMandatoryDraw !== undefined &&
+            !abilitiesSuppressed(state, id),
+        );
+    }
+    const pendingIds = state.turn.afterMandatoryDrawPendingIds ?? [];
+    while (pendingIds.length > 0 && !state.pendingChoice) {
+      const id = pendingIds.shift()!;
+      // An instance whose card stopped being active does not resolve
+      // (CR 9.6.10).
+      if (abilitiesSuppressed(state, id)) continue;
+      const card = state.cards[id];
+      if (!card?.rezzed || !card.afterMandatoryDraw) continue;
+      fireAfterMandatoryDraw(state, id);
     }
     if (state.pendingChoice) return ok(state);
     const next = typeof step.next === "function" ? step.next(state) : step.next;

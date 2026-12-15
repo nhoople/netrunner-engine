@@ -320,6 +320,7 @@ export function beginCorpTurnFlags(state: GameState): void {
     corpTurnBegan: false,
     // Nor has its mandatory draw (CR 5.3.2).
     corpMandatoryDrawDone: false,
+    afterMandatoryDrawPendingIds: [],
     // Runner's just-ended turn success becomes "last turn" for Corp ops (Public Trail).
     successfulRunLastTurn: state.turn.successfulRunThisTurn,
     // The agenda points the Runner stole in the turn that just ended are
