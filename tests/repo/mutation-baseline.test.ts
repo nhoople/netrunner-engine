@@ -311,6 +311,37 @@ describe("mutation baseline nights", () => {
     );
     expect(row(3)).toMatch(/\| not yet \|$/);
   });
+
+  it("names the day's first scheduled run not cancelled, not the backup time's run after it", () => {
+    const table = nightsTable(
+      nights,
+      [
+        // Tuesday: a cancelled run, the first time, then the backup time.
+        {
+          databaseId: 4,
+          createdAt: "2026-12-15T02:00:00Z",
+          event: "schedule",
+          conclusion: "cancelled",
+        },
+        {
+          databaseId: 1,
+          createdAt: "2026-12-15T13:50:00Z",
+          event: "schedule",
+          conclusion: "",
+        },
+        {
+          databaseId: 2,
+          createdAt: "2026-12-15T23:10:00Z",
+          event: "schedule",
+          conclusion: "success",
+        },
+      ],
+      costs,
+    );
+    expect(table.split("\n")[4]).toMatch(
+      /\| 2026-12-15, \[running\]\(https:\/\/github\.com\/nhoople\/netrunner-engine\/actions\/runs\/1\) \|$/,
+    );
+  });
 });
 
 describe("cutting a heavy file", () => {
@@ -493,7 +524,27 @@ describe("mutation baseline workflow", () => {
   });
 
   it("runs every night off the hour, where GitHub queues scheduled runs least", () => {
-    expect(workflow).toMatch(/^\s+- cron: "([1-9]|[1-5]\d) \d+ \* \* \*"/m);
+    const crons = [...workflow.matchAll(/^\s+- cron: "([^"]+)"/gm)].map(
+      (m) => m[1]!,
+    );
+    for (const cron of crons)
+      expect(cron).toMatch(/^([1-9]|[1-5]\d) \d+ \* \* \*$/);
+  });
+
+  it("backs the nightly time up with a second, and runs only the first scheduled run queued on a day", () => {
+    const hours = [...workflow.matchAll(/^\s+- cron: "\d+ (\d+) /gm)].map((m) =>
+      Number(m[1]),
+    );
+    expect(hours).toHaveLength(2);
+    expect(Math.abs(hours[0]! - hours[1]!)).toBeGreaterThanOrEqual(8);
+    expect(workflow).toContain(
+      'select(.created_at < \\"$queued\\" and .conclusion != \\"cancelled\\")',
+    );
+    expect(workflow).toContain('night=$(date -u -d "$queued" +%w)');
+    expect(workflow).toContain("if: ${{ needs.plan.outputs.skip != 'true' }}");
+    expect(workflow).toContain(
+      "if: ${{ !cancelled() && needs.plan.outputs.skip != 'true' }}",
+    );
   });
 });
 
