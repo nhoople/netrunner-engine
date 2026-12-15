@@ -38,6 +38,10 @@ import type {
 import { corpInstall, newGame, rez, serverOf } from "../../helpers/game.js";
 import { putCard } from "../../helpers/setup.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
+import {
+  installHiddenFromRunner,
+  trashStepHidden,
+} from "../../../src/effects/install/corpInstallTrashFirst.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -168,4 +172,45 @@ describe("installing an asset over a facedown card looks the same to the Runner 
       }
     });
   }
+});
+
+describe("installing an asset the Runner can see over a facedown card keeps the trash step hidden, whether that card is an asset or an upgrade (CR 8.5.6a, 10.2.2a)", () => {
+  /**
+   * The board of `build(defId)`, with PAD Campaign faceup in Archives (an
+   * ability that installs from Archives installs a card the Runner has seen)
+   * and, when `rezzed`, the card beside Ben Musashi rezzed too.
+   */
+  function openAssetOver(defId: string, rezzed: boolean) {
+    let s = newGame({ hq: ["ben-musashi", "pad-campaign"] });
+    putCard(s, defId, "corp:hq", { id: "facedown-card" });
+    s = corpInstall(s, "facedown-card", "new");
+    s = corpInstall(s, "ben-musashi-1", {
+      root: serverOf(s, "facedown-card"),
+    });
+    // Credits for the rezzes; how the Corp came by them is not what the
+    // test is about.
+    s.corp.credits = 10;
+    s = rez(s, "ben-musashi-1");
+    if (rezzed) s = rez(s, "facedown-card");
+    putCard(s, "pad-campaign", "corp:archives", { id: "open-asset" });
+    s.cards["open-asset"]!.faceup = true;
+    const serverId = serverOf(s, "facedown-card");
+    const hidden = installHiddenFromRunner(s, "open-asset");
+    return {
+      hidden,
+      stepHidden: trashStepHidden(s, "open-asset", serverId, hidden),
+    };
+  }
+
+  for (const { name, defId } of FACEDOWN) {
+    it(`over ${name} beside a rezzed upgrade: the Runner sees the asset, but not which cards must go`, () => {
+      const { hidden, stepHidden } = openAssetOver(defId, false);
+      expect(hidden, "the asset is hidden from the Runner").toBe(false);
+      expect(stepHidden, "the trash step is hidden").toBe(true);
+    });
+  }
+
+  it("control: with every card in the root rezzed, the trash step shows which cards must go", () => {
+    expect(openAssetOver("pad-campaign", true).stepHidden).toBe(false);
+  });
 });

@@ -179,7 +179,7 @@
       "discardPile": 1,
       "hand": 1,
       "removedFromGame": 2,
-      "zone": 3
+      "zone": 2
     },
     "src/effects/uninstallAndPosition/returnKinds.ts": {
       "discardPile": 1,

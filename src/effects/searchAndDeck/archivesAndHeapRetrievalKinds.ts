@@ -154,18 +154,19 @@ export function applyArchivesAndHeapRetrievalKinds(
     }
 
     case "meeting_of_minds_fetch": {
-      const card = state.cards[action.cardId];
-      if (!card || !state.runner.deck.includes(action.cardId)) {
+      const id = action.cardIds.find((cid) => state.runner.deck.includes(cid));
+      const card = id ? state.cards[id] : undefined;
+      if (!id || !card) {
+        // Found nothing: the stack is still shuffled (CR 8.7.2e, 8.7.3).
         shuffleRunnerStack(state);
+        log(state, `Meeting of Minds — no resource found.`);
         return applyPrimitive(ctx, {
           kind: "reveal_gain",
           subtype: action.subtype,
         });
       }
-      state.runner.deck = state.runner.deck.filter(
-        (id) => id !== action.cardId,
-      );
-      state.runner.hand.push(action.cardId);
+      state.runner.deck = state.runner.deck.filter((x) => x !== id);
+      state.runner.hand.push(id);
       card.zone = "runner:grip";
       shuffleRunnerStack(state);
       revealCards(state, [card.id], sourceId);

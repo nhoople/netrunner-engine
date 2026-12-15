@@ -65,38 +65,11 @@ export function applySearchKinds(
         log(state, `${source.title} — no hardware install to copy.`);
         return { ok: true };
       }
+      // Replicator: "you may search your stack for another copy of that
+      // hardware". The Runner is asked the same question whatever the
+      // stack holds (CR 9.6.9, 10.2.2b); the search may find none
+      // (CR 8.7.2e).
       const title = last.title;
-      const matches = state.runner.deck.filter(
-        (id) => state.cards[id]?.title === title,
-      );
-      if (matches.length === 0) {
-        openPendingChoose(state, {
-          sourceId,
-          chooser: "runner",
-          options: [
-            {
-              id: "decline-search",
-              label: "Decline search",
-              effect: {
-                op: "do" as const,
-                action: { kind: "gain_credits", side: "runner", amount: 0 },
-              },
-            },
-            {
-              id: "search-none",
-              label: `Search stack for another ${title} (none)`,
-              effect: {
-                op: "do" as const,
-                action: {
-                  kind: "search_stack_copy_of_last_installed_hardware_add_to_grip" as const,
-                },
-              },
-            },
-          ],
-          logLine: `${source.title} — may search stack for another ${title}.`,
-        });
-        return { ok: true };
-      }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -110,7 +83,7 @@ export function applySearchKinds(
             },
           },
           {
-            id: "search-copy",
+            id: "search",
             label: `Search stack for another ${title}`,
             effect: {
               op: "do" as const,
@@ -134,15 +107,34 @@ export function applySearchKinds(
         return { ok: true };
       }
       const title = last.title;
-      const matches = state.runner.deck.filter(
-        (id) => state.cards[id]?.title === title,
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: state.runner.deck.filter(
+              (id) => state.cards[id]?.title === title,
+            ),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "reveal and add to the grip",
+            resume: {
+              kind: "search_stack_copy_of_last_installed_hardware_add_to_grip",
+            },
+          }),
+        );
+      }
+      const id = action.cardIds.find(
+        (cid) =>
+          state.runner.deck.includes(cid) && state.cards[cid]?.title === title,
       );
-      if (matches.length === 0) {
+      if (!id) {
+        // Found nothing: "Shuffle your stack" (CR 8.7.2e, 8.7.3).
         shuffleRunnerStack(state);
         log(state, `Search stack for ${title} — none found.`);
         return { ok: true };
       }
-      const id = matches[0]!;
       state.runner.deck = state.runner.deck.filter((x) => x !== id);
       state.runner.hand.push(id);
       state.cards[id]!.zone = "runner:grip";
@@ -281,14 +273,36 @@ export function applySearchKinds(
     }
 
     case "search_rd_operation_to_top_rd": {
-      const ops = state.corp.deck.filter(
-        (cid) => state.cards[cid]?.type === "operation",
+      if (!action.cardIds) {
+        // Embedded Reporting, Lily Lockwell: "Search R&D for an operation,
+        // reveal it". The Corp picks the operation and may find none; the
+        // Runner does not learn how many match (CR 8.7.2e, 10.2.2b).
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: state.corp.deck.filter(
+              (cid) => state.cards[cid]?.type === "operation",
+            ),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "reveal and add to the top of R&D",
+            resume: { kind: "search_rd_operation_to_top_rd" },
+          }),
+        );
+      }
+      const pick = action.cardIds.find(
+        (cid) =>
+          state.cards[cid]?.type === "operation" &&
+          state.corp.deck.includes(cid),
       );
-      if (ops.length === 0) {
+      if (!pick) {
+        // Found nothing: R&D is still shuffled (CR 8.7.2e, 8.7.3).
+        shuffleCorpRdAfterSearch(state);
         log(state, `Search R&D for operation — none found.`);
         return { ok: true };
       }
-      const pick = ops[0]!;
       state.corp.deck = state.corp.deck.filter((x) => x !== pick);
       revealCards(state, [pick], sourceId);
       log(state, `Search R&D — reveal ${state.cards[pick].title}.`);
@@ -1095,48 +1109,47 @@ export function applySearchKinds(
       });
 
     case "search_stack_subtype_add_to_grip": {
-      const want = action.subtype.toLowerCase();
-      const wantType = action.type;
-      const matches = state.runner.deck.filter((id) => {
-        const c = state.cards[id];
-        if (!c) return false;
-        if (wantType && c.type !== wantType) return false;
-        return (c.subtypes ?? []).some((s) => s.toLowerCase() === want);
-      });
-      if (matches.length === 0) {
-        shuffleRunnerStack(state);
-        log(
-          state,
-          `Search stack for ${wantType ?? "card"} (${action.subtype}) — none found.`,
-        );
-        return { ok: true };
-      }
-      const id = matches.length === 1 ? matches[0]! : matches[0]!; // first match; choice UX optional
-      if (matches.length > 1) {
-        openPendingChoose(state, {
-          sourceId,
-          chooser: "runner",
-          options: matches.map((mid) => ({
-            id: `stack-grip:${mid}`,
-            label: `Reveal ${state.cards[mid]!.title}`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "search_stack_subtype_add_to_grip_pick" as const,
-                cardId: mid,
-              },
+      // Djinn: "Search your stack for a virus program, reveal it, and add it
+      // to your grip. Shuffle your stack." The Runner picks the card and may
+      // find none, and the Corp does not learn how many match (CR 8.7.1,
+      // 8.7.2e, 10.2.2b).
+      if (!action.cardIds) {
+        const want = action.subtype.toLowerCase();
+        const wantType = action.type;
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: state.runner.deck.filter((id) => {
+              const c = state.cards[id];
+              if (!c) return false;
+              if (wantType && c.type !== wantType) return false;
+              return (c.subtypes ?? []).some((s) => s.toLowerCase() === want);
+            }),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "add to the grip",
+            resume: {
+              kind: "search_stack_subtype_add_to_grip",
+              subtype: action.subtype,
+              ...(wantType ? { type: wantType } : {}),
             },
-          })),
-          logLine: `Search stack — choose ${action.subtype} ${wantType ?? "card"} to reveal.`,
-        });
+          }),
+        );
+      }
+      const id = action.cardIds.find((cid) => state.runner.deck.includes(cid));
+      if (id) {
+        addFoundStackCardAfterSearch(state, id);
         return { ok: true };
       }
-      addFoundStackCardAfterSearch(state, id);
-      return { ok: true };
-    }
-
-    case "search_stack_subtype_add_to_grip_pick": {
-      addFoundStackCardAfterSearch(state, action.cardId);
+      // Found nothing: the stack is still shuffled (CR 8.7.2e, 8.7.3).
+      shuffleRunnerStack(state);
+      noteSearchConditionalAbilities(state);
+      log(
+        state,
+        `Search stack for ${action.type ?? "card"} (${action.subtype}) — none found.`,
+      );
       return { ok: true };
     }
 
@@ -1187,66 +1200,49 @@ export function applySearchKinds(
 
     case "search_rd_ice_install_central_discount": {
       const discount = Math.max(0, action.discount ?? 0);
-      // "Install that ice": the Corp may find only ice it can install
-      // there (CR 8.7.2b).
-      const iceIds = state.corp.deck.filter(
-        (id) =>
-          state.cards[id]?.type === "ice" &&
-          corpCanInstallByAbility(state, id, {
-            serverKind: "central",
-            ...(discount > 0 ? { discount } : {}),
+      const install = {
+        serverKind: "central" as const,
+        ...(discount > 0 ? { discount } : {}),
+      };
+      if (!action.cardIds) {
+        // Secure and Protect: "Search R&D for 1 piece of ice and reveal
+        // it." The Corp may find only ice it can install there (CR 8.7.2b),
+        // and may find none; the Runner does not learn how many match
+        // (CR 8.7.2e, 10.2.2b).
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: state.corp.deck.filter(
+              (id) =>
+                state.cards[id]?.type === "ice" &&
+                corpCanInstallByAbility(state, id, install),
+            ),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "reveal and install",
+            resume: {
+              kind: "search_rd_ice_install_central_discount",
+              discount,
+            },
           }),
+        );
+      }
+      const cardId = action.cardIds.find(
+        (id) => state.cards[id]?.type === "ice" && state.corp.deck.includes(id),
       );
-      if (iceIds.length === 0) {
+      if (!cardId) {
+        // Found nothing: R&D is still shuffled (CR 8.7.2e, 8.7.3).
+        shuffleCorpRdAfterSearch(state);
         log(state, `Search R&D for ice — none found.`);
         return { ok: true };
       }
-      // Secure and Protect: "Install that ice protecting a central
-      // server, paying 3¢ less."
-      const offerInstall = (cardId: string): EvalResult =>
-        evalEffect(
-          ctx,
-          installFoundCorpCard(ctx, cardId, {
-            serverKind: "central",
-            ...(discount > 0 ? { discount } : {}),
-            required: true,
-            ifNotInstalled: "shuffle_into_rd",
-          }),
-        );
-      if (iceIds.length === 1) return offerInstall(iceIds[0]!);
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: iceIds.map((id) => ({
-          id: `sap-search:${id}`,
-          label: `Reveal ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "search_rd_ice_install_central_discount_pick" as const,
-              cardId: id,
-              discount,
-            },
-          },
-        })),
-        logLine: `Search R&D — choose ice to reveal and install.`,
-      });
-      return { ok: true };
-    }
-
-    case "search_rd_ice_install_central_discount_pick": {
-      const cardId = action.cardId;
-      const discount = Math.max(0, action.discount ?? 0);
-      const card = state.cards[cardId];
-      if (!card || card.type !== "ice" || !state.corp.deck.includes(cardId)) {
-        log(state, `Secure and Protect pick — invalid ice.`);
-        return { ok: true };
-      }
+      // "Install that ice protecting a central server, paying 3¢ less."
       return evalEffect(
         ctx,
         installFoundCorpCard(ctx, cardId, {
-          serverKind: "central",
-          ...(discount > 0 ? { discount } : {}),
+          ...install,
           required: true,
           ifNotInstalled: "shuffle_into_rd",
         }),

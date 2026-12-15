@@ -108,6 +108,12 @@ export interface TurnBookkeeping {
   siJeevesGainClickUsedThisTurn?: boolean;
   /** Raman Rai: already used once-per-turn draw swap. */
   siRamanRaiUsedThisTurn?: boolean;
+  /**
+   * The Corp's mandatory draw this turn is done (CR 5.3.2). A reaction
+   * choice it opens (Raman Rai) leaves the draw step waiting; passing it
+   * again must not draw a second card.
+   */
+  corpMandatoryDrawDone?: boolean;
   /** Daily Business Show still has to bottom one card from this paused draw. */
   dbsBottomOneDrawn?: boolean;
   /** Making an Entrance look/trash/arrange scratch. */

@@ -3808,10 +3808,15 @@ describe("CR examples, chapter 9", () => {
     setZone(s, "corp:score", ["pp-1"]);
     s.activeSide = "runner";
     s.timingKey = "runner.takeAction";
-    const searched = must(s, {
+    const used = must(s, {
       type: "use_paid_ability",
       cardId: "djinn-1",
       abilityId: "djinn-search-virus",
+    });
+    // The Runner searches the stack and picks Datasucker (CR 8.7.1a).
+    const searched = must(used, {
+      type: "choose_option",
+      optionId: "choose-card:ds-1",
     });
     const text = searched.log.join("\n");
     const aside = text.indexOf("Datasucker found and set aside");

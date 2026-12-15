@@ -36,5 +36,9 @@ export type PlayPrimitive =
   | { kind: "play_archives_transaction" }
   | { kind: "play_archives_transaction_resolve"; cardId: string }
   | { kind: "play_event_from_heap" }
-  | { kind: "play_run_event_from_stack" }
+  | {
+      kind: "play_run_event_from_stack";
+      /** The search is complete: the run event found, or none (CR 8.7.2e). */
+      cardIds?: string[];
+    }
   | { kind: "play_heap_event_ignore_cost"; cardId: string };

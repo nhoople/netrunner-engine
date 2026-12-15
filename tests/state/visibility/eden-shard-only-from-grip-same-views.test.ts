@@ -32,6 +32,7 @@ import {
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
+  createInitialState,
   crDataPresent,
   getPublicView,
   legalActions,
@@ -48,6 +49,8 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { putCard } from "../../helpers/setup.js";
+import { evalEffect } from "../../../src/effects/eval.js";
+import type { Effect } from "../../../src/effects/ir/effect.js";
 import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
@@ -285,4 +288,42 @@ describe("Eden Shard's question looks the same to the Corp and a spectator wheth
       }
     }
   });
+});
+
+describe("Eden Shard's ability, resolving once the Shard is out of the grip, asks nothing and names no card (CR 9.1.8b, 10.2.2a)", () => {
+  /**
+   * The Shard's "instead of breaching" ability resolving during a successful
+   * run on R&D, with the Shard in `zone`. A game reaches the ability only
+   * while the Shard is in the grip; this asks what it does once the Shard is
+   * not, as when it left the grip before the ability resolved.
+   */
+  function resolveFrom(
+    zone: "runner:grip" | "runner:installed" | "runner:heap",
+  ) {
+    const s = createInitialState();
+    putCard(s, "eden-shard", zone, { id: "shard" });
+    s.run = {
+      attackedServerId: "rd",
+      position: null,
+      phase: "success",
+    } as GameState["run"];
+    const r = evalEffect({ state: s, sourceId: "shard" }, {
+      op: "do",
+      action: { kind: "may_install_instead_of_breach" },
+    } as unknown as Effect);
+    if (!r.ok) throw new Error(r.error);
+    return s;
+  }
+
+  it("control: with the Shard in the grip, the Runner is asked whether to install it instead of breaching", () => {
+    expect(resolveFrom("runner:grip").pendingChoice?.sourceId).toBe("shard");
+  });
+
+  for (const zone of ["runner:installed", "runner:heap"] as const) {
+    it(`with the Shard ${zone === "runner:heap" ? "in the heap" : "installed"}, no question opens and the Runner breaches as usual`, () => {
+      const s = resolveFrom(zone);
+      expect(s.pendingChoice ?? null, "the open choice").toBeNull();
+      expect(s.run?.skipBreach, "the breach is replaced").toBeFalsy();
+    });
+  }
 });

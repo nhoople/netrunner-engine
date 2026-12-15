@@ -384,41 +384,83 @@ export function applySearchAndShuffleKinds(
     }
 
     case "search_rd_or_archives_agenda_to_bottom_rd": {
-      const fromRd = state.corp.deck.filter(
-        (id) => state.cards[id]?.type === "agenda",
-      );
-      const fromArch = state.corp.discardPile.filter(
-        (id) => state.cards[id]?.type === "agenda",
-      );
-      const opts: { id: string; label: string; effect: Effect }[] = [];
-      for (const id of fromRd) {
-        opts.push({
-          id: `shannon-rd:${id}`,
-          label: `R&D: ${state.cards[id]!.title}`,
-          effect: fx.do({
-            kind: "move_agenda_to_bottom_rd",
-            cardId: id,
-            shuffledRd: true,
-          }),
+      // Shannon Claire: "Search R&D or Archives for an agenda and reveal
+      // it. Shuffle the rest of R&D if you searched it. Add the agenda to
+      // the bottom of R&D." The Corp names the zone, then searches it; it
+      // is asked the same questions whatever either zone holds, and may
+      // find none (CR 8.7.2e, 10.2.2b).
+      const title = source?.title ?? "Shannon Claire";
+      if (!action.zone) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "corp",
+          options: (["rd", "archives"] as const).map((zone) => ({
+            id: `search-zone:${zone}`,
+            label: zone === "rd" ? "Search R&D" : "Search Archives",
+            effect: fx.do({
+              kind: "search_rd_or_archives_agenda_to_bottom_rd",
+              zone,
+            }),
+          })),
+          logLine: `${title} — search R&D or Archives for an agenda.`,
         });
-      }
-      for (const id of fromArch) {
-        opts.push({
-          id: `shannon-arch:${id}`,
-          label: `Archives: ${state.cards[id]!.title}`,
-          effect: fx.do({
-            kind: "move_agenda_to_bottom_rd",
-            cardId: id,
-            shuffledRd: false,
-          }),
-        });
-      }
-      if (opts.length === 0) {
-        log(state, `${source?.title ?? "Shannon Claire"} — no agenda found.`);
         return { ok: true };
       }
-      openPendingChoose(state, { sourceId, chooser: "corp", options: opts });
-      return { ok: true };
+      const zone = action.zone;
+      const pool = zone === "rd" ? state.corp.deck : state.corp.discardPile;
+      if (!action.cardIds) {
+        const candidates = pool.filter(
+          (id) => state.cards[id]?.type === "agenda",
+        );
+        const resume = {
+          kind: "search_rd_or_archives_agenda_to_bottom_rd" as const,
+          zone,
+        };
+        return evalEffect(
+          ctx,
+          zone === "rd"
+            ? chooseCards({
+                chooser: "corp",
+                candidates,
+                count: 1,
+                search: true,
+                purpose: "resume",
+                label: "reveal and add to the bottom of R&D",
+                resume,
+              })
+            : // Facedown cards in Archives are hidden from the Runner
+              // (CR 10.2.2a), so how many agendas are on offer is too.
+              chooseCards({
+                chooser: "corp",
+                candidates,
+                count: 1,
+                upTo: true,
+                countHiddenIn: ["archives"],
+                purpose: "resume",
+                label: "reveal and add to the bottom of R&D",
+                resume,
+              }),
+        );
+      }
+      const id = action.cardIds.find(
+        (cid) => pool.includes(cid) && state.cards[cid]?.type === "agenda",
+      );
+      if (!id) {
+        // Found nothing: R&D is still shuffled if searched (CR 8.7.3).
+        if (zone === "rd") shuffleCorpRdAfterSearch(state);
+        log(state, `${title} — no agenda found.`);
+        return { ok: true };
+      }
+      // "reveal it" (CR 1.21.3, 10.2.3b).
+      revealCards(state, [id], sourceId);
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "move_agenda_to_bottom_rd",
+          cardId: id,
+          shuffledRd: zone === "rd",
+        }),
+      );
     }
 
     case "shuffle_trash_top_gain_install_cost": {
@@ -1060,35 +1102,39 @@ export function applySearchAndShuffleKinds(
     }
 
     case "search_rd_play_operation": {
-      const ops = state.corp.deck.filter(
-        (id) => state.cards[id]?.type === "operation",
+      // Consulting Visit: "Search R&D for an operation and play it". The
+      // Corp may find none, and the Runner does not learn how many match
+      // (CR 8.7.2e, 10.2.2b).
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: state.corp.deck.filter(
+              (id) => state.cards[id]?.type === "operation",
+            ),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "play",
+            resume: { kind: "search_rd_play_operation" },
+          }),
+        );
+      }
+      const pick = action.cardIds.find(
+        (id) =>
+          state.cards[id]?.type === "operation" && state.corp.deck.includes(id),
       );
-      if (ops.length === 0) {
-        for (let i = state.corp.deck.length - 1; i > 0; i--) {
-          const j = Math.floor(random(state) * (i + 1));
-          const tmp = state.corp.deck[i]!;
-          state.corp.deck[i] = state.corp.deck[j]!;
-          state.corp.deck[j] = tmp;
-        }
-        log(state, `Consulting Visit — no operation in R&D.`);
+      if (!pick) {
+        // Found nothing: "Shuffle R&D" (CR 8.7.2e, 8.7.3).
+        shuffleCorpRdAfterSearch(state);
+        log(state, `Consulting Visit — no operation found.`);
         return { ok: true };
       }
-      if (ops.length === 1) {
-        return applyTurnAndActionKinds(ctx, {
-          kind: "play_resolve",
-          cardId: ops[0]!,
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: ops.map((cardId) => ({
-          id: `cv:${cardId}`,
-          label: `Play ${state.cards[cardId]!.title}`,
-          effect: fx.do({ kind: "play_resolve", cardId }),
-        })),
+      return applyTurnAndActionKinds(ctx, {
+        kind: "play_resolve",
+        cardId: pick,
       });
-      return { ok: true };
     }
     case "search_rosetta_rfg_program_install_non_virus": {
       const programs = state.runner.installed.filter(

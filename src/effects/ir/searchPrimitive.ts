@@ -8,6 +8,8 @@ export type SearchPrimitive =
   | { kind: "may_search_stack_copy_of_last_installed_hardware_add_to_grip" }
   | {
       kind: "search_stack_copy_of_last_installed_hardware_add_to_grip";
+      /** The search is complete: the copy found, or none (CR 8.7.2e). */
+      cardIds?: string[];
     }
   /**
    * Muse onInstall: choose stack/heap/grip → non-daemon program →
@@ -108,7 +110,11 @@ export type SearchPrimitive =
   | { kind: "may_search_rd_install_rez_ignore_costs" }
   | { kind: "search_rd_pick_install_rez_ignore_costs"; cardId: string }
   /** Embedded Reporting: search R&D for operation, shuffle, put on top. */
-  | { kind: "search_rd_operation_to_top_rd" }
+  | {
+      kind: "search_rd_operation_to_top_rd";
+      /** The search is complete: the operation found, or none (CR 8.7.2e). */
+      cardIds?: string[];
+    }
   /** Off the Books: search R&D, reveal, then install or HQ. */
   | { kind: "search_rd_reveal_may_install_ignore_costs_else_hq" }
   /** Leaf: reveal R&D pick then install or leave in HQ. */
@@ -145,8 +151,9 @@ export type SearchPrimitive =
       kind: "search_stack_subtype_add_to_grip";
       subtype: string;
       type?: string;
+      /** The search is complete: the card found, or none (CR 8.7.2e). */
+      cardIds?: string[];
     }
-  | { kind: "search_stack_subtype_add_to_grip_pick"; cardId: string }
   | {
       kind: "search_foundry_copy_to_hq";
       /** The Corp answered whether to search ("you may"; CR 9.6.9c). */
@@ -179,7 +186,13 @@ export type SearchPrimitive =
       /** The search is complete: the cards found (CR 8.7.2e). */
       cardIds?: string[];
     }
-  | { kind: "search_rd_or_archives_agenda_to_bottom_rd" }
+  | {
+      kind: "search_rd_or_archives_agenda_to_bottom_rd";
+      /** The zone the Corp chose to search. */
+      zone?: "rd" | "archives";
+      /** The search is complete: the agenda found, or none (CR 8.7.2e). */
+      cardIds?: string[];
+    }
   | { kind: "search_stack_install" }
   | {
       kind: "search_alliance_play_or_install";
@@ -193,7 +206,11 @@ export type SearchPrimitive =
       /** The search is complete: the copies found (CR 8.7.2e). */
       cardIds?: string[];
     }
-  | { kind: "search_rd_play_operation" }
+  | {
+      kind: "search_rd_play_operation";
+      /** The search is complete: the operation found, or none (CR 8.7.2e). */
+      cardIds?: string[];
+    }
   | { kind: "search_rosetta_rfg_program_install_non_virus" }
   | { kind: "search_rosetta_rfg_then"; cardId: string }
   | { kind: "search_kabonesa_install" }
@@ -222,12 +239,11 @@ export type SearchPrimitive =
    * Secure and Protect: search R&D for ice, reveal, shuffle, install
    * protecting a central paying `discount`¢ less.
    */
-  | { kind: "search_rd_ice_install_central_discount"; discount: number }
-  /** Leaf: after choosing which R&D ice, reveal and offer central install. */
   | {
-      kind: "search_rd_ice_install_central_discount_pick";
-      cardId: string;
+      kind: "search_rd_ice_install_central_discount";
       discount: number;
+      /** The search is complete: the ice found, or none (CR 8.7.2e). */
+      cardIds?: string[];
     }
   /**
    * Search stack for a card of `cardType` and install paying `discount`¢ less.

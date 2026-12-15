@@ -446,6 +446,60 @@ describe("Daruma: the Corp's question on approach looks the same to the Runner a
   });
 });
 
+describe("Daruma: with no card in HQ to offer, how many roots the facedown card beside Daruma may swap with is hidden from the Runner and a spectator (CR 10.2.2a, 10.2.2b, 8.8.2)", () => {
+  /**
+   * A run on Daruma's server, just started: Daruma rezzed with `root`
+   * facedown beside it, PAD Campaign facedown in another remote, Ben Musashi
+   * facedown in the root of HQ, and HQ holding only operations. A facedown
+   * upgrade beside Daruma may swap with either card; an asset only with PAD
+   * Campaign, as an asset cannot be in the root of HQ (CR 8.8.2). So the
+   * Corp has two swaps or one, and none offers a card in HQ.
+   */
+  function build(root: string): GameState {
+    let s = newGame({ hq: ["daruma", "ben-musashi"] });
+    putCard(s, root, "corp:hq", { id: "root-card" });
+    putCard(s, "pad-campaign", "corp:hq", { id: "other-root" });
+    s = corpInstall(s, "daruma-1", "new");
+    const server = serverOf(s, "daruma-1");
+    s = corpInstall(s, "root-card", { root: server });
+    s = corpInstall(s, "other-root", "new");
+    s = toCorpAction(endTurn(s));
+    s = corpInstall(s, "ben-musashi-1", { root: "hq" });
+    // Credits for Daruma's rez cost; how the Corp came by them is not what
+    // the test is about.
+    s.corp.credits = 10;
+    s = rez(s, "daruma-1");
+    s = toRunnerAction(s);
+    putCard(s, "hedge-fund", "corp:hq", { id: "hq-op" });
+    setZone(s, "corp:hq", ["hq-op"]);
+    return step(s, { type: "basic_run", serverId: server });
+  }
+
+  it("when the Corp trashes Daruma, the Runner and a spectator see the same stops and views up to and including the Corp's pick, with two legal swaps or one", () => {
+    let corpChoices = 0;
+    const atPick = (s: GameState) => {
+      if (s.pendingChoice?.chooser !== "corp") return false;
+      corpChoices++;
+      return corpChoices === 2;
+    };
+    const games = [
+      { name: "two legal swaps (upgrade beside Daruma)", root: "ben-musashi" },
+      { name: "one legal swap (asset beside Daruma)", root: "pad-campaign" },
+    ].map((x) => {
+      corpChoices = 0;
+      return {
+        name: x.name,
+        ...walk(build(x.root), prefer("trash-swap"), atPick),
+      };
+    });
+    expect(
+      games.map((g) => g.end.pendingChoice?.options.length),
+      "the Corp's swaps in each game",
+    ).toEqual([2, 1]);
+    expectSameViews(games);
+  });
+});
+
 describe("Metamorph: the Corp's choice of swap looks the same to the Runner and a spectator whatever the types of its facedown installed cards (CR 10.2.2a, 10.2.2b, 8.8.2)", () => {
   /**
    * A run on HQ, just started: Metamorph protecting HQ unrezzed, Ice Wall

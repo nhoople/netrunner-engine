@@ -569,8 +569,31 @@ describe("Shannon Claire: the agenda found is revealed", () => {
     const c = CASES[4]!;
     const before = c.before(c.decks.several);
     const s = hostStep(before, c.start);
-    const found = endings(c, s).filter((end) => c.placed(end));
+    // The endings where the Corp picked an agenda by its title (the Corp
+    // sees what it searches, CR 8.7.1a). Finding nothing shuffles R&D, which
+    // may leave an agenda at the bottom by chance, so the deck order alone
+    // does not say an agenda was found.
+    const titles = matchIds(c, before).map((id) => before.cards[id]!.title);
+    const pickedAgenda = (from: GameState, depth = 0): GameState[] => {
+      const choice = from.pendingChoice;
+      if (!choice || choice.chooser !== c.searcher || depth >= 4) return [];
+      const out: GameState[] = [];
+      for (const a of legalActions(from)) {
+        if (a.type !== "choose_option") continue;
+        const option = choice.options.find((o) => o.id === a.optionId);
+        const r = applyAction(from, a);
+        if (!r.ok) continue;
+        if (option && titles.some((t) => option.label.includes(t))) {
+          out.push(...endings(c, r.state));
+        } else {
+          out.push(...pickedAgenda(r.state, depth + 1));
+        }
+      }
+      return out;
+    };
+    const found = pickedAgenda(s);
     expect(found.length).toBeGreaterThan(0);
+    for (const end of found) expect(c.placed(end)).toBe(true);
     for (const end of found) {
       expect(foundOne(c, before, end), "a reveal names the agenda").toBe(true);
       expect(

@@ -75,7 +75,12 @@ export type ResolvePrimitive =
     }
   /** Deep Dive's last step: shuffle the set-aside cards into R&D. */
   | { kind: "shuffle_set_aside_into_rd" }
-  | { kind: "resolve_meeting_of_minds"; subtype: string }
+  | {
+      kind: "resolve_meeting_of_minds";
+      subtype: string;
+      /** The Runner chose to search ("you may"; CR 9.6.9). */
+      search?: boolean;
+    }
   /** Gachapon: set aside top 6; may install program/virtual −2; shuffle 3; RFG rest. */
   | { kind: "resolve_gachapon" }
   /** Leaf: gain rez cost and derez one ice, then the rest. */

@@ -117,7 +117,13 @@ export function passWindow(state: GameState): ApplyResult {
     // Daily Business Show: first draw +1 then put 1 drawn on bottom of R&D.
     const dbsId = dailyBusinessShowSource(state);
     const dbs = dbsId ? state.cards[dbsId] : undefined;
-    if (dbs) {
+    // The Corp draws once (CR 5.3.2). A choice the draw opened stops this
+    // step; when the step is passed again after it, the draw is done.
+    const alreadyDrawn = state.turn.corpMandatoryDrawDone === true;
+    state.turn.corpMandatoryDrawDone = true;
+    if (alreadyDrawn) {
+      // Nothing to draw again.
+    } else if (dbs) {
       const drawn = commitDraw(state, "corp", 2);
       if (state.done) return ok(state);
       if (state.pendingDrawSetAside) {

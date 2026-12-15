@@ -388,7 +388,11 @@ export type OtherPrimitive =
    */
   | { kind: "grant_approached_rezzed_bioroid_etr_subroutine_this_run" }
   | { kind: "fortify_all_ice"; amount: number }
-  | { kind: "meeting_of_minds_fetch"; cardId: string; subtype: string }
+  /**
+   * Meeting of Minds: after the stack search, add the card found to the
+   * grip and reveal it; none found is allowed (CR 8.7.2e).
+   */
+  | { kind: "meeting_of_minds_fetch"; cardIds: string[]; subtype: string }
   /** Leaf: move top of R&D to bottom. */
   | { kind: "rd_top_to_bottom" }
   | {

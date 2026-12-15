@@ -27,7 +27,7 @@ import {
   PREDICATE_RUNNER_TURN_BEGIN,
 } from "../state/triggers/triggerPredicates.js";
 import { createPendingAbilityInstance } from "../state/triggers/pendingAbilities.js";
-import { ramanRaiCanOfferSwap } from "../effects/swap/swapKinds.js";
+import { ramanRaiMayAskOnDraw } from "../effects/swap/swapKinds.js";
 import { CR } from "../timing/labels.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { log } from "../state/setupAndEnd/createGame.js";
@@ -149,7 +149,7 @@ export function markDrawConditionals(
     }
   }
 
-  if (ramanRaiCanOfferSwap(state, cardIds)) {
+  if (ramanRaiMayAskOnDraw(state, cardIds)) {
     const raman = Object.values(state.cards).find(
       (card) =>
         card.rezzed &&

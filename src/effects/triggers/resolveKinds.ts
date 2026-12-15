@@ -29,10 +29,7 @@ import { grantAbilityCredits } from "../keywordsAndCredits/abilityCreditGain.js"
 import { evalEffect, applyPrimitive } from "../eval.js";
 import { fx } from "../ir/fx.js";
 import { chooseCards } from "./chooseCards.js";
-import {
-  shuffleRunnerSetAsideIntoStack,
-  shuffleRunnerStack,
-} from "../install/runnerInstall.js";
+import { shuffleRunnerSetAsideIntoStack } from "../install/runnerInstall.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import { installLabel } from "../install/runnerInstallFromGripKinds.js";
 
@@ -694,23 +691,34 @@ export function applyResolveKinds(
     }
 
     case "resolve_meeting_of_minds": {
+      // "You may search your stack for 1 resource with the chosen subtype
+      // and reveal it." The Runner is asked the same question whatever the
+      // stack holds (CR 9.6.9, 10.2.2b), and the search may find none
+      // (CR 8.7.2e).
       const subtype = action.subtype.toLowerCase();
-      const matches = state.runner.deck.filter((id) => {
-        const c = state.cards[id];
-        return (
-          c?.type === "resource" &&
-          (c.subtypes ?? []).some((s) => s.toLowerCase() === subtype)
+      if (action.search) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: state.runner.deck.filter((id) => {
+              const c = state.cards[id];
+              return (
+                c?.type === "resource" &&
+                (c.subtypes ?? []).some((s) => s.toLowerCase() === subtype)
+              );
+            }),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "reveal and add to the grip",
+            resume: {
+              kind: "meeting_of_minds_fetch",
+              cardIds: [],
+              subtype: action.subtype,
+            },
+          }),
         );
-      });
-      const afterRevealGain = (): EvalResult =>
-        evalEffect(ctx, {
-          op: "do",
-          action: { kind: "reveal_gain", subtype: action.subtype },
-        });
-      if (matches.length === 0) {
-        shuffleRunnerStack(state);
-        log(state, `Meeting of Minds — no ${subtype} resource in stack.`);
-        return afterRevealGain();
       }
       openPendingChoose(state, {
         sourceId,
@@ -727,18 +735,18 @@ export function applyResolveKinds(
               },
             },
           },
-          ...matches.map((id) => ({
-            id: `mom-fetch:${id}`,
-            label: `Reveal ${state.cards[id]!.title} and add to grip`,
+          {
+            id: "search",
+            label: `Search stack for a ${subtype} resource`,
             effect: {
-              op: "do" as const,
+              op: "do",
               action: {
-                kind: "meeting_of_minds_fetch" as const,
-                cardId: id,
+                kind: "resolve_meeting_of_minds",
                 subtype: action.subtype,
+                search: true,
               },
             },
-          })),
+          },
         ],
         logLine: `Meeting of Minds — may search stack for a ${subtype} resource.`,
       });

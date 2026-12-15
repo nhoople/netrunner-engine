@@ -139,11 +139,15 @@ describe("a card revealed by a search or a look is shown, not turned faceup (CR 
     putCard(s, "ice-wall", "corp:rd", { index: 0 });
     const op = putCard(s, "beanstalk-royalties", "corp:rd", { index: 1 });
     run(s, source.id, doKind({ kind: "search_rd_operation_to_top_rd" }));
-    expect(s.corp.deck[0]).toBe(op.id);
-    expect(s.cards[op.id]!.faceup).toBe(false);
-    expect(canSeeCard(s, op.id, "runner")).toBe(true);
-    endLooksAndReveals(s);
-    expect(canSeeCard(s, op.id, "runner")).toBe(false);
+    // The Corp searches R&D and picks the operation (CR 8.7.1a).
+    const r = chooseOption(s, `choose-card:${op.id}`);
+    if (!r.ok) throw new Error(r.error);
+    const after = r.state;
+    expect(after.corp.deck[0]).toBe(op.id);
+    expect(after.cards[op.id]!.faceup).toBe(false);
+    expect(canSeeCard(after, op.id, "runner")).toBe(true);
+    endLooksAndReveals(after);
+    expect(canSeeCard(after, op.id, "runner")).toBe(false);
   });
 });
 

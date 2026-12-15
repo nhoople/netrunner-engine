@@ -345,7 +345,10 @@ export function applyChooseCards(
     ...((search && !action.open) || countHidden
       ? { optionCountHidden: true }
       : {}),
-    ...(looking.length > 0 ? { look: true } : {}),
+    // A search looks at the whole deck whatever it finds, so the flag does
+    // not tell the other player whether any card matched (CR 8.7.1a,
+    // 10.2.2b).
+    ...(looking.length > 0 || search ? { look: true } : {}),
     ...(action.open ? { shownToOpponent: true } : {}),
     // With the count following a hidden card, the prompt does not say it.
     prompt: action.optionCountHidden
