@@ -47,16 +47,6 @@ const ALLOWLIST: Array<Site & { why: string }> = [
   },
   {
     path: "src/effects/searchAndDeck/searchAndShuffleKinds.ts",
-    site: "search_rd_for_any_subtype_to_hq",
-    why: "Executive Search Firm: leaks the match count; Found, not fixed (fix-now)",
-  },
-  {
-    path: "src/effects/searchAndDeck/searchAndShuffleKinds.ts",
-    site: "search_stack_type_add_to_grip",
-    why: "Tyson Observatory: leaks the match count; Found, not fixed (fix-now)",
-  },
-  {
-    path: "src/effects/searchAndDeck/searchAndShuffleKinds.ts",
     site: "search_stack_take_to_grip",
     why: "Logos: any card, so the count follows the public stack size",
   },
@@ -77,11 +67,6 @@ const ALLOWLIST: Array<Site & { why: string }> = [
   },
   {
     path: "src/effects/searchAndDeck/searchKinds.ts",
-    site: "search_zone_agenda_to_hq_or_rd_bottom",
-    why: "Let Them Dream: leaks the agenda count; Found, not fixed (fix-now)",
-  },
-  {
-    path: "src/effects/searchAndDeck/searchKinds.ts",
     site: "may_search_rd_install_rez_ignore_costs",
     why: "Eminent Domain: always opens, offers find nothing, hides the count",
   },
@@ -92,7 +77,7 @@ const ALLOWLIST: Array<Site & { why: string }> = [
   },
 ];
 
-/** The eight searches this slice moved onto the shared search. */
+/** The eleven searches this slice moved onto the shared search. */
 const SHARED_SEARCHES: Site[] = [
   {
     path: "src/effects/triggers/resolveKinds.ts",
@@ -125,6 +110,18 @@ const SHARED_SEARCHES: Site[] = [
   {
     path: "src/effects/searchAndDeck/searchKinds.ts",
     site: "search_rd_operation_to_top_rd",
+  },
+  {
+    path: "src/effects/searchAndDeck/searchAndShuffleKinds.ts",
+    site: "search_rd_for_any_subtype_to_hq",
+  },
+  {
+    path: "src/effects/searchAndDeck/searchAndShuffleKinds.ts",
+    site: "search_stack_type_add_to_grip",
+  },
+  {
+    path: "src/effects/searchAndDeck/searchKinds.ts",
+    site: "search_zone_agenda_to_hq_or_rd_bottom",
   },
 ];
 
@@ -193,7 +190,7 @@ describe("deck search guard", () => {
     expect(handBuiltDeckChoiceSites()).toEqual([]);
   });
 
-  it("each of the eight searches this slice fixed goes through the shared search with search: true", () => {
+  it("each of the eleven searches this slice fixed goes through the shared search with search: true", () => {
     for (const site of SHARED_SEARCHES) {
       const text = blockOf(site);
       expect(text, `${site.path} ${site.site}`).toBeDefined();

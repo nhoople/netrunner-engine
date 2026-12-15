@@ -8,7 +8,6 @@ import {
 } from "../../state/uninstallAndPosition/uninstall.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { moveCard } from "../../state/zones.js";
-import { revealCards } from "../../state/visibility/reveal.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -24,7 +23,6 @@ import {
   evalEffect,
   applyPrimitive,
 } from "../eval.js";
-import { random } from "../../state/rng.js";
 import {
   advanceTargetTest,
   installedCardsCorpCanAdvance,
@@ -468,22 +466,15 @@ export function applyPlaceKinds(
         removeCardFromCurrentZone(state, id);
         moveCard(state, id, toHq ? "corp:hq" : "corp:rd");
       }
-      if (toHq) {
-        card.faceup = false;
-        revealCards(state, [card.id], sourceId);
-        log(state, `Reveal ${card.title} — add to HQ.`);
-      } else {
-        card.faceup = false;
-        revealCards(state, [card.id], sourceId);
-        log(state, `Reveal ${card.title} — bottom of R&D.`);
-      }
-      // shuffle R&D after searching it (always safe)
-      for (let i = state.corp.deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random(state) * (i + 1));
-        const tmp = state.corp.deck[i]!;
-        state.corp.deck[i] = state.corp.deck[j]!;
-        state.corp.deck[j] = tmp;
-      }
+      // The search revealed it and shuffled R&D if it searched R&D, so
+      // the agenda stays at the bottom (CR 8.7.3).
+      card.faceup = false;
+      log(
+        state,
+        toHq
+          ? `Add ${card.title} to HQ.`
+          : `Add ${card.title} to the bottom of R&D.`,
+      );
       return { ok: true };
     }
 

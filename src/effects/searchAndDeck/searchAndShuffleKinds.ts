@@ -29,6 +29,7 @@ import type { RuleCite } from "../../state/types/restrictions.js";
 import { applyTurnAndActionKinds } from "../turnAndActions/turnAndActionKinds.js";
 import { searchStackToInstall } from "../install/runnerStackSearchInstall.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
+import { shuffleRunnerStack } from "../install/runnerInstall.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -232,60 +233,54 @@ export function applySearchAndShuffleKinds(
     }
 
     case "search_rd_for_any_subtype_to_hq": {
+      // Executive Search Firm: "Search R&D for an executive, sysop, or
+      // character, reveal it, and add it to HQ. Shuffle R&D." The Corp is
+      // asked the same question whatever R&D holds, and may find none
+      // (CR 8.7.2e, 10.2.2a).
+      const title = source?.title ?? "Executive Search Firm";
       const want = (action.subtypes ?? []).map((s) => s.toLowerCase());
-      const matches = state.corp.deck.filter((id) => {
-        const c = state.cards[id];
-        if (!c) return false;
-        return (c.subtypes ?? []).some((s) => want.includes(s.toLowerCase()));
-      });
-      if (matches.length === 0) {
-        shuffleInPlace(state, state.corp.deck);
-        log(
-          state,
-          `${source?.title ?? "Executive Search Firm"} — no matching card in R&D; shuffle.`,
+      const matches = (id: string) =>
+        (state.cards[id]?.subtypes ?? []).some((s) =>
+          want.includes(s.toLowerCase()),
         );
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: state.corp.deck.filter(matches),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "reveal and add to HQ",
+            resume: {
+              kind: "search_rd_for_any_subtype_to_hq",
+              subtypes: action.subtypes,
+            },
+          }),
+        );
+      }
+      const id = action.cardIds.find(
+        (cid) => state.corp.deck.includes(cid) && matches(cid),
+      );
+      if (!id) {
+        // Found nothing: R&D is still shuffled (CR 8.7.3).
+        shuffleCorpRdAfterSearch(state);
+        log(state, `${title} — no card found; shuffle R&D.`);
         return { ok: true };
       }
-      if (matches.length === 1) {
-        return applySearchAndShuffleKinds(ctx, {
-          kind: "search_rd_subtype_to_hq_resolve",
-          cardId: matches[0]!,
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: matches.map((cardId) => ({
-          id: `esf:${cardId}`,
-          label: `Add ${state.cards[cardId]!.title} to HQ`,
-          effect: fx.do({
-            kind: "search_rd_subtype_to_hq_resolve",
-            cardId,
-          }),
-        })),
-      });
+      const card = state.cards[id]!;
+      state.corp.deck = state.corp.deck.filter((x) => x !== id);
+      state.corp.hand.push(id);
+      card.zone = "corp:hq";
+      card.faceup = false;
+      shuffleCorpRdAfterSearch(state);
+      // "reveal it" (CR 1.21.3, 10.2.3b).
+      revealCards(state, [id], sourceId);
+      log(state, `${title} — reveal ${card.title}, add to HQ; shuffle R&D.`);
       return { ok: true };
     }
 
-    case "search_rd_subtype_to_hq_resolve": {
-      const cardId = action.cardId;
-      if (!state.corp.deck.includes(cardId)) {
-        shuffleInPlace(state, state.corp.deck);
-        return { ok: true };
-      }
-      const card = state.cards[cardId]!;
-      state.corp.deck = state.corp.deck.filter((id) => id !== cardId);
-      state.corp.hand.push(cardId);
-      card.zone = "corp:hq";
-      card.faceup = false;
-      shuffleInPlace(state, state.corp.deck);
-      revealCards(state, [card.id], sourceId);
-      log(
-        state,
-        `${source?.title ?? "Executive Search Firm"} — reveal ${card.title}, add to HQ; shuffle R&D.`,
-      );
-      return { ok: true };
-    }
     case "search_crypt_install":
       // Crypt: "Search your stack for a virus program and install it (paying
       // its install cost), then shuffle your stack."
@@ -429,7 +424,9 @@ export function applySearchAndShuffleKinds(
                 resume,
               })
             : // Facedown cards in Archives are hidden from the Runner
-              // (CR 10.2.2a), so how many agendas are on offer is too.
+              // (CR 8.7.1a, 10.2.2a), so how many agendas are on offer is too.
+              // The Corp "may find" a match (CR 8.7.2), so it may find none
+              // here; CR 8.7.2e names only decks (decided 2026-12-15).
               chooseCards({
                 chooser: "corp",
                 candidates,
@@ -487,48 +484,42 @@ export function applySearchAndShuffleKinds(
     }
 
     case "search_stack_type_add_to_grip": {
+      // Tyson Observatory: "Search your stack for a piece of hardware,
+      // reveal it, and add it to your grip. Shuffle your stack." The Runner
+      // is asked the same question whatever the stack holds, and may find
+      // none (CR 8.7.2e, 10.2.2a).
       const typ = action.cardType;
-      const matches = state.runner.deck.filter(
-        (id) => state.cards[id]?.type === typ,
+      const matches = (id: string) => state.cards[id]?.type === typ;
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: state.runner.deck.filter(matches),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "reveal and add to your grip",
+            resume: { kind: "search_stack_type_add_to_grip", cardType: typ },
+          }),
+        );
+      }
+      const id = action.cardIds.find(
+        (cid) => state.runner.deck.includes(cid) && matches(cid),
       );
-      if (matches.length === 0) {
-        shuffleInPlace(state, state.runner.deck);
+      if (!id) {
+        // Found nothing: the stack is still shuffled (CR 8.7.3).
+        shuffleRunnerStack(state);
         log(state, `Search stack for ${typ} — none found; shuffle.`);
         return { ok: true };
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: matches.map((id) => ({
-          id: `stack-type:${id}`,
-          label: `Add ${state.cards[id]!.title} to grip`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "search_stack_type_add_to_grip_pick" as const,
-              cardId: id,
-            },
-          },
-        })),
-      });
-      return { ok: true };
-    }
-
-    case "search_stack_type_add_to_grip_pick": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || !state.runner.deck.includes(cardId)) {
-        return {
-          ok: false,
-          error: "Search stack — card not in stack.",
-          cites: [],
-        };
-      }
-      state.runner.deck = state.runner.deck.filter((id) => id !== cardId);
-      state.runner.hand.push(cardId);
+      const card = state.cards[id]!;
+      state.runner.deck = state.runner.deck.filter((x) => x !== id);
+      state.runner.hand.push(id);
       card.zone = "runner:grip";
-      shuffleInPlace(state, state.runner.deck);
-      revealCards(state, [card.id], sourceId);
+      shuffleRunnerStack(state);
+      // "reveal it" (CR 1.21.3, 10.2.3b).
+      revealCards(state, [id], sourceId);
       log(state, `Reveal ${card.title}; add to grip; shuffle stack.`);
       return { ok: true };
     }

@@ -791,54 +791,82 @@ export function applySearchKinds(
     }
 
     case "search_zone_agenda_to_hq_or_rd_bottom": {
+      // Let Them Dream: "you may search HQ, R&D, or Archives for 1 agenda
+      // and reveal it. (Shuffle R&D after searching it.) Add that agenda to
+      // HQ or the bottom of R&D." The Corp is asked the same question
+      // whatever the zone holds, and may find none (CR 8.7.2e, 10.2.2a).
       const zone = action.zone;
-      const pool: string[] =
+      const pool =
         zone === "hq"
-          ? [...state.corp.hand]
+          ? state.corp.hand
           : zone === "rd"
-            ? [...state.corp.deck]
-            : [...state.corp.discardPile];
-      const agendas = pool.filter((id) => state.cards[id]?.type === "agenda");
-      if (zone === "rd") {
-        // shuffle after searching regardless
+            ? state.corp.deck
+            : state.corp.discardPile;
+      const isAgenda = (id: string) => state.cards[id]?.type === "agenda";
+      if (!action.cardIds) {
+        const candidates = pool.filter(isAgenda);
+        const resume = {
+          kind: "search_zone_agenda_to_hq_or_rd_bottom" as const,
+          zone,
+        };
+        const label = "reveal";
+        return evalEffect(
+          ctx,
+          zone === "rd"
+            ? chooseCards({
+                chooser: "corp",
+                candidates,
+                count: 1,
+                search: true,
+                purpose: "resume",
+                label,
+                resume,
+              })
+            : // HQ and facedown cards in Archives are hidden from the Runner
+              // (CR 8.7.1a, 10.2.2a), so how many agendas are on offer is too.
+              // The Corp "may find" a match (CR 8.7.2), so it may find none
+              // here; CR 8.7.2e names only decks (decided 2026-12-15).
+              chooseCards({
+                chooser: "corp",
+                candidates,
+                count: 1,
+                upTo: true,
+                countHiddenIn: [zone],
+                purpose: "resume",
+                label,
+                resume,
+              }),
+        );
       }
-      if (agendas.length === 0) {
-        if (zone === "rd") {
-          // shuffle noop
-        }
-        log(state, `${source.title} — no agenda in ${zone}.`);
+      const id = action.cardIds.find(
+        (cid) => pool.includes(cid) && isAgenda(cid),
+      );
+      // "Shuffle R&D after searching it" (CR 8.7.3), before the agenda may
+      // go to its bottom.
+      if (zone === "rd") shuffleCorpRdAfterSearch(state);
+      if (!id) {
+        log(state, `${source.title} — no agenda found.`);
         return { ok: true };
       }
+      // "reveal it" (CR 1.21.3, 10.2.3b).
+      revealCards(state, [id], sourceId);
+      const title = state.cards[id]!.title;
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: agendas.flatMap((id) => [
-          {
-            id: `agenda-hq:${id}`,
-            label: `Reveal ${state.cards[id]!.title}; add to HQ`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "place_agenda_hq_or_rd_bottom" as const,
-                cardId: id,
-                destination: "hq" as const,
-              },
-            },
-          },
-          {
-            id: `agenda-bottom:${id}`,
-            label: `Reveal ${state.cards[id]!.title}; bottom of R&D`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "place_agenda_hq_or_rd_bottom" as const,
-                cardId: id,
-                destination: "rd_bottom" as const,
-              },
-            },
-          },
-        ]),
-        logLine: `${source.title} — choose agenda from ${zone}.`,
+        options: (["hq", "rd_bottom"] as const).map((destination) => ({
+          id: `agenda-${destination === "hq" ? "hq" : "bottom"}:${id}`,
+          label:
+            destination === "hq"
+              ? `Add ${title} to HQ`
+              : `Add ${title} to the bottom of R&D`,
+          effect: fx.do({
+            kind: "place_agenda_hq_or_rd_bottom",
+            cardId: id,
+            destination,
+          }),
+        })),
+        logLine: `${source.title} — add ${title} to HQ or the bottom of R&D.`,
       });
       return { ok: true };
     }
@@ -1141,6 +1169,8 @@ export function applySearchKinds(
       const id = action.cardIds.find((cid) => state.runner.deck.includes(cid));
       if (id) {
         addFoundStackCardAfterSearch(state, id);
+        // "reveal it" (CR 1.21.3, 10.2.3b).
+        revealCards(state, [id], sourceId);
         return { ok: true };
       }
       // Found nothing: the stack is still shuffled (CR 8.7.2e, 8.7.3).

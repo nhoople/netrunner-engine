@@ -19743,10 +19743,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/searchAndDeck/searchAndShuffleKinds.ts#applySearchAndShuffleKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/searchAndDeck/searchAndShuffleKinds.ts#applySearchAndShuffleKinds.matches",
           "kinds": []
         },
@@ -23649,6 +23645,10 @@
         },
         {
           "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.isAgenda",
           "kinds": []
         },
         {

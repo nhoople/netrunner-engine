@@ -128,6 +128,8 @@ export type SearchPrimitive =
   | {
       kind: "search_zone_agenda_to_hq_or_rd_bottom";
       zone: "hq" | "rd" | "archives";
+      /** The search is complete: the agenda found, or none (CR 8.7.2e). */
+      cardIds?: string[];
     }
   /**
    * Editorial: may search R&D for 1 non-agenda with any listed subtype;
@@ -178,8 +180,9 @@ export type SearchPrimitive =
   | {
       kind: "search_stack_type_add_to_grip";
       cardType: "program" | "hardware" | "resource";
+      /** The search is complete: the card found, or none (CR 8.7.2e). */
+      cardIds?: string[];
     }
-  | { kind: "search_stack_type_add_to_grip_pick"; cardId: string }
   | {
       kind: "search_rd_up_to_x_subtype_to_hq";
       subtype: string;
@@ -199,8 +202,12 @@ export type SearchPrimitive =
       /** The search is complete: the card found, or none (CR 8.7.2e). */
       cardIds?: string[];
     }
-  | { kind: "search_rd_for_any_subtype_to_hq"; subtypes: string[] }
-  | { kind: "search_rd_subtype_to_hq_resolve"; cardId: string }
+  | {
+      kind: "search_rd_for_any_subtype_to_hq";
+      subtypes: string[];
+      /** The search is complete: the card found, or none (CR 8.7.2e). */
+      cardIds?: string[];
+    }
   | {
       kind: "search_rd_copies_to_hq";
       /** The search is complete: the copies found (CR 8.7.2e). */
