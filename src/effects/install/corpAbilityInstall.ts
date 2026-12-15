@@ -501,8 +501,10 @@ export function applyInstallCorpCard(
           count: Math.max(1, candidates.length),
           upTo: true,
           min,
+          // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: chooseCards drops an empty mustPick
           ...(must.length > 0 ? { mustPick: must } : {}),
           purpose: "resume",
+          // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
           label: "trash before installing",
           resume: { ...action },
           // Whether the Corp may stop short follows the types of the card

@@ -154,20 +154,24 @@ export function applyArchivesAndHeapRetrievalKinds(
     }
 
     case "meeting_of_minds_fetch": {
-      const card = state.cards[action.cardId];
-      if (!card || !state.runner.deck.includes(action.cardId)) {
+      const id = action.cardIds.find((cid) => state.runner.deck.includes(cid));
+      const card = id ? state.cards[id] : undefined;
+      // Stryker disable next-line LogicalOperator: equivalent: an id found in the stack is always a card in state.cards
+      if (!id || !card) {
+        // Found nothing: the stack is still shuffled (CR 8.7.2e, 8.7.3),
+        // and a search trigger still becomes pending (CR 8.7.5).
         shuffleRunnerStack(state);
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(state, `Meeting of Minds — no resource found.`);
+        noteSearchConditionalAbilities(state);
         return applyPrimitive(ctx, {
           kind: "reveal_gain",
           subtype: action.subtype,
         });
       }
-      state.runner.deck = state.runner.deck.filter(
-        (id) => id !== action.cardId,
-      );
-      state.runner.hand.push(action.cardId);
-      card.zone = "runner:grip";
-      shuffleRunnerStack(state);
+      // Set aside, shuffle, search triggers, then to the grip (CR 8.7.5).
+      addFoundStackCardAfterSearch(state, id);
+      // "reveal it" (CR 1.21.3).
       revealCards(state, [card.id], sourceId);
       log(state, `Meeting of Minds — reveal ${card.title} and add to grip.`);
       return applyPrimitive(ctx, {

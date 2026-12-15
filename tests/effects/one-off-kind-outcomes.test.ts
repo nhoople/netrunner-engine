@@ -673,9 +673,16 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "rd-1", "corp:rd");
     setZone(s, "corp:rd", ["ht-1", "rd-1"]);
     runKind(s, "sh-1", "search_rd_or_archives_agenda_to_bottom_rd");
-    const after = applyAction(s, {
+    // The Corp searches R&D first, then picks the agenda (CR 8.7.1a).
+    const zone = applyAction(s, {
       type: "choose_option",
-      optionId: "shannon-rd:ht-1",
+      optionId:
+        s.pendingChoice?.options.find((o) => /R&D/.test(o.label))?.id ?? "",
+    });
+    if (!zone.ok) throw new Error(zone.error);
+    const after = applyAction(zone.state, {
+      type: "choose_option",
+      optionId: "choose-card:ht-1",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.corp.deck[after.state.corp.deck.length - 1]).toBe(
@@ -1413,7 +1420,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     });
     const after = applyAction(s, {
       type: "choose_option",
-      optionId: "stack-type:hw-1",
+      optionId: "choose-card:hw-1",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.hand).toEqual(["hw-1"]);
@@ -2354,7 +2361,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     runKind(s, "esf-1", "search_rd_for_any_subtype_to_hq", {
       subtypes: ["transaction"],
     });
-    expect(s.corp.hand).toContain("match-1");
+    const after = applyAction(s, {
+      type: "choose_option",
+      optionId: "choose-card:match-1",
+    });
+    if (!after.ok) throw new Error(after.error);
+    expect(after.state.corp.hand).toContain("match-1");
   });
 
   it("Chatterjee University: installs a grip program at a discount equal to its power counters", () => {
@@ -6501,10 +6513,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     setZone(s, "runner:stack", ["as-1", "sg-1"]);
     s.runner.credits = 5;
     runKind(s, "pa-1", "play_run_event_from_stack");
-    expect(s.pendingChoice?.options.some((o) => o.id === "pa:as-1")).toBe(true);
+    expect(
+      s.pendingChoice?.options.some((o) => o.id === "choose-card:as-1"),
+    ).toBe(true);
     const after = applyAction(s, {
       type: "choose_option",
-      optionId: "pa:as-1",
+      optionId: "choose-card:as-1",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.deck).not.toContain("as-1");

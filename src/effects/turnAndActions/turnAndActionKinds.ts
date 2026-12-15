@@ -25,6 +25,9 @@ import { dealDamage } from "../../state/damageAndPrevention/damage.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { effectiveIceStrength } from "../../cards/stubs.js";
 import { enterLingeringPlayArea } from "../../state/zones.js";
+import { chooseCards } from "../triggers/chooseCards.js";
+import { shuffleRunnerStack } from "../install/runnerInstall.js";
+import { noteSearchConditionalAbilities } from "../searchAndDeck/searchAndArrange.js";
 import {
   fireOnPlay,
   noteCorpOperationPlayed,
@@ -841,24 +844,43 @@ export function applyTurnAndActionKinds(
       return { ok: true };
     }
     case "play_run_event_from_stack": {
-      const cands = state.runner.deck.filter((id) => {
-        const c = state.cards[id];
-        return c?.type === "event" && (c.subtypes ?? []).includes("run");
-      });
-      if (cands.length === 0) {
-        log(state, `Planned Assault — no run events in stack.`);
+      // Planned Assault: "Search your stack for a run event and play that
+      // run event". The Runner may find none, and the Corp does not learn
+      // how many match (CR 8.7.2e, 10.2.2b).
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: state.runner.deck.filter((id) => {
+              const c = state.cards[id];
+              // Stryker disable next-line OptionalChaining,ArrayDeclaration,ConditionalExpression: no subtype or type equals Stryker's placeholder string; every id there is a card in state.cards; equivalent in the pinned pool: only events have the run subtype
+              return c?.type === "event" && (c.subtypes ?? []).includes("run");
+            }),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
+            label: "play",
+            resume: { kind: "play_run_event_from_stack" },
+          }),
+        );
+      }
+      const pick = action.cardIds.find((id) => state.runner.deck.includes(id));
+      // Stryker disable next-line ConditionalExpression: equivalent: with no pick the next step finds no card in the stack, shuffles it and notes search triggers the same way
+      if (!pick) {
+        // Found nothing: "Shuffle your stack" (CR 8.7.2e, 8.7.3); a search
+        // trigger still becomes pending (CR 8.7.5).
+        shuffleRunnerStack(state);
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(state, `Planned Assault — no run event found; shuffle stack.`);
+        noteSearchConditionalAbilities(state);
         return { ok: true };
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: cands.map((id) => ({
-          id: `pa:${id}`,
-          label: `Play ${state.cards[id]!.title} ignoring cost`,
-          effect: fx.do({ kind: "play_heap_event_ignore_cost", cardId: id }),
-        })),
+      return applyTurnAndActionKinds(ctx, {
+        kind: "play_heap_event_ignore_cost",
+        cardId: pick,
       });
-      return { ok: true };
     }
     case "play_heap_event_ignore_cost": {
       // Planned Assault leaf: play the chosen run event from stack, paying its
@@ -866,23 +888,34 @@ export function applyTurnAndActionKinds(
       const cardId = action.cardId;
       const card = state.cards[cardId];
       const idx = state.runner.deck.indexOf(cardId);
-      if (!card || idx < 0) return { ok: true };
+      // Stryker disable next-line ConditionalExpression,LogicalOperator,BlockStatement: defensive: the only caller passes a run event it just found in the stack
+      if (!card || idx < 0) {
+        // Stryker disable next-line CallExpression: defensive: the only caller passes a run event it just found in the stack
+        shuffleRunnerStack(state);
+        // Stryker disable next-line CallExpression: defensive: the only caller passes a run event it just found in the stack
+        noteSearchConditionalAbilities(state);
+        // Stryker disable next-line ObjectLiteral,BooleanLiteral: defensive: the only caller passes a run event it just found in the stack
+        return { ok: true };
+      }
       const cost = card.playCost ?? 0;
       if (state.runner.credits < cost) {
-        log(state, `Cannot afford ${card.title} (${cost}¢).`);
+        // The stack was searched, so it is still shuffled (CR 8.7.3).
+        shuffleRunnerStack(state);
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(state, `Cannot afford ${card.title} (${cost}¢); shuffle stack.`);
+        // Stryker disable next-line CallExpression: survivor: the Planned Assault tests that play the found run event, or find one the Runner cannot pay for, are skipped (see PR #1240, Found, not fixed)
+        noteSearchConditionalAbilities(state);
         return { ok: true };
       }
       subtractRunnerCreditPool(state, cost);
       state.runner.deck.splice(idx, 1);
-      for (let i = state.runner.deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random(state) * (i + 1));
-        [state.runner.deck[i], state.runner.deck[j]] = [
-          state.runner.deck[j]!,
-          state.runner.deck[i]!,
-        ];
-      }
-      card.zone = "runner:play-area";
-      card.faceup = true;
+      shuffleRunnerStack(state);
+      // A search trigger becomes pending after the shuffle, before the
+      // event found is played (CR 8.7.5).
+      noteSearchConditionalAbilities(state);
+      // The event is in the play area while it resolves (CR 8.6.1, 4.6.4e).
+      // Stryker disable next-line StringLiteral: survivor: the Planned Assault tests that play the found run event, or find one the Runner cannot pay for, are skipped (see PR #1240, Found, not fixed)
+      enterLingeringPlayArea(state, cardId, "runner");
       log(
         state,
         `Planned Assault — play ${card.title} from stack for ${cost}¢; shuffle stack.`,

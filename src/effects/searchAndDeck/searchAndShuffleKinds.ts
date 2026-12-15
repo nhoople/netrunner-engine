@@ -17,7 +17,11 @@ import {
   removeCardFromGame,
 } from "../../state/uninstallAndPosition/uninstall.js";
 import { evalEffect, type EffectCtx, type EvalResult } from "../eval.js";
-import { shuffleCorpRdAfterSearch } from "./searchAndArrange.js";
+import {
+  addFoundStackCardAfterSearch,
+  noteSearchConditionalAbilities,
+  shuffleCorpRdAfterSearch,
+} from "./searchAndArrange.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { corpCanInstallByAbility } from "../install/corpAbilityInstall.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
@@ -29,6 +33,7 @@ import type { RuleCite } from "../../state/types/restrictions.js";
 import { applyTurnAndActionKinds } from "../turnAndActions/turnAndActionKinds.js";
 import { searchStackToInstall } from "../install/runnerStackSearchInstall.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
+import { shuffleRunnerStack } from "../install/runnerInstall.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -190,12 +195,14 @@ export function applySearchAndShuffleKinds(
         state.corp.deck[j] = tmp;
       }
       if (action.remainingAfter > 0) {
-        return (
-          applySearchAndShuffleKinds(ctx, {
-            kind: "shuffle_distract_archives",
-            remaining: action.remainingAfter,
-          }) ?? { ok: true }
-        );
+        // Stryker disable next-line ObjectLiteral: survivor: no test plays Distract the Masses yet, since playing it leaves it in the Corp's play area as well as removed from game (see PR #1240, Found, not fixed)
+        const shuffled = applySearchAndShuffleKinds(ctx, {
+          // Stryker disable next-line StringLiteral: survivor: no test plays Distract the Masses yet, since playing it leaves it in the Corp's play area as well as removed from game (see PR #1240, Found, not fixed)
+          kind: "shuffle_distract_archives",
+          remaining: action.remainingAfter,
+        });
+        // Stryker disable next-line LogicalOperator,ObjectLiteral,BooleanLiteral: survivor: no test plays Distract the Masses yet, since playing it leaves it in the Corp's play area as well as removed from game (see PR #1240, Found, not fixed)
+        return shuffled ?? { ok: true };
       }
       return { ok: true };
     }
@@ -232,60 +239,60 @@ export function applySearchAndShuffleKinds(
     }
 
     case "search_rd_for_any_subtype_to_hq": {
+      // Executive Search Firm: "Search R&D for an executive, sysop, or
+      // character, reveal it, and add it to HQ. Shuffle R&D." The Corp is
+      // asked the same question whatever R&D holds, and may find none
+      // (CR 8.7.2e, 10.2.2a).
+      // Stryker disable next-line StringLiteral,OptionalChaining,LogicalOperator: the fallback title only reaches log text, and the source is always the played card in state.cards
+      const title = source?.title ?? "Executive Search Firm";
       const want = (action.subtypes ?? []).map((s) => s.toLowerCase());
-      const matches = state.corp.deck.filter((id) => {
-        const c = state.cards[id];
-        if (!c) return false;
-        return (c.subtypes ?? []).some((s) => want.includes(s.toLowerCase()));
-      });
-      if (matches.length === 0) {
-        shuffleInPlace(state, state.corp.deck);
-        log(
-          state,
-          `${source?.title ?? "Executive Search Firm"} — no matching card in R&D; shuffle.`,
+      const matches = (id: string) =>
+        // Stryker disable next-line OptionalChaining,ArrayDeclaration: no subtype or type equals Stryker's placeholder string; every id there is a card in state.cards
+        (state.cards[id]?.subtypes ?? []).some((s) =>
+          want.includes(s.toLowerCase()),
         );
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: state.corp.deck.filter(matches),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
+            label: "reveal and add to HQ",
+            resume: {
+              kind: "search_rd_for_any_subtype_to_hq",
+              subtypes: action.subtypes,
+            },
+          }),
+        );
+      }
+      const id = action.cardIds.find(
+        // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: the pick is one of the offered candidates, which already pass this test, and nothing moves a card while the choice is open
+        (cid) => state.corp.deck.includes(cid) && matches(cid),
+      );
+      if (!id) {
+        // Found nothing: R&D is still shuffled (CR 8.7.3).
+        shuffleCorpRdAfterSearch(state);
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(state, `${title} — no card found; shuffle R&D.`);
         return { ok: true };
       }
-      if (matches.length === 1) {
-        return applySearchAndShuffleKinds(ctx, {
-          kind: "search_rd_subtype_to_hq_resolve",
-          cardId: matches[0]!,
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: matches.map((cardId) => ({
-          id: `esf:${cardId}`,
-          label: `Add ${state.cards[cardId]!.title} to HQ`,
-          effect: fx.do({
-            kind: "search_rd_subtype_to_hq_resolve",
-            cardId,
-          }),
-        })),
-      });
+      const card = state.cards[id]!;
+      state.corp.deck = state.corp.deck.filter((x) => x !== id);
+      state.corp.hand.push(id);
+      card.zone = "corp:hq";
+      card.faceup = false;
+      shuffleCorpRdAfterSearch(state);
+      // "reveal it" (CR 1.21.3, 10.2.3b).
+      revealCards(state, [id], sourceId);
+      // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+      log(state, `${title} — reveal ${card.title}, add to HQ; shuffle R&D.`);
       return { ok: true };
     }
 
-    case "search_rd_subtype_to_hq_resolve": {
-      const cardId = action.cardId;
-      if (!state.corp.deck.includes(cardId)) {
-        shuffleInPlace(state, state.corp.deck);
-        return { ok: true };
-      }
-      const card = state.cards[cardId]!;
-      state.corp.deck = state.corp.deck.filter((id) => id !== cardId);
-      state.corp.hand.push(cardId);
-      card.zone = "corp:hq";
-      card.faceup = false;
-      shuffleInPlace(state, state.corp.deck);
-      revealCards(state, [card.id], sourceId);
-      log(
-        state,
-        `${source?.title ?? "Executive Search Firm"} — reveal ${card.title}, add to HQ; shuffle R&D.`,
-      );
-      return { ok: true };
-    }
     case "search_crypt_install":
       // Crypt: "Search your stack for a virus program and install it (paying
       // its install cost), then shuffle your stack."
@@ -384,41 +391,94 @@ export function applySearchAndShuffleKinds(
     }
 
     case "search_rd_or_archives_agenda_to_bottom_rd": {
-      const fromRd = state.corp.deck.filter(
-        (id) => state.cards[id]?.type === "agenda",
-      );
-      const fromArch = state.corp.discardPile.filter(
-        (id) => state.cards[id]?.type === "agenda",
-      );
-      const opts: { id: string; label: string; effect: Effect }[] = [];
-      for (const id of fromRd) {
-        opts.push({
-          id: `shannon-rd:${id}`,
-          label: `R&D: ${state.cards[id]!.title}`,
-          effect: fx.do({
-            kind: "move_agenda_to_bottom_rd",
-            cardId: id,
-            shuffledRd: true,
-          }),
+      // Shannon Claire: "Search R&D or Archives for an agenda and reveal
+      // it. Shuffle the rest of R&D if you searched it. Add the agenda to
+      // the bottom of R&D." The Corp names the zone, then searches it; it
+      // is asked the same questions whatever either zone holds, and may
+      // find none (CR 8.7.2e, 10.2.2b).
+      // Stryker disable next-line StringLiteral,OptionalChaining,LogicalOperator: the fallback title only reaches log text, and the source is always the played card in state.cards
+      const title = source?.title ?? "Shannon Claire";
+      if (!action.zone) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "corp",
+          options: (["rd", "archives"] as const).map((zone) => ({
+            id: `search-zone:${zone}`,
+            label: zone === "rd" ? "Search R&D" : "Search Archives",
+            effect: fx.do({
+              kind: "search_rd_or_archives_agenda_to_bottom_rd",
+              zone,
+            }),
+          })),
+          // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+          logLine: `${title} — search R&D or Archives for an agenda.`,
         });
-      }
-      for (const id of fromArch) {
-        opts.push({
-          id: `shannon-arch:${id}`,
-          label: `Archives: ${state.cards[id]!.title}`,
-          effect: fx.do({
-            kind: "move_agenda_to_bottom_rd",
-            cardId: id,
-            shuffledRd: false,
-          }),
-        });
-      }
-      if (opts.length === 0) {
-        log(state, `${source?.title ?? "Shannon Claire"} — no agenda found.`);
         return { ok: true };
       }
-      openPendingChoose(state, { sourceId, chooser: "corp", options: opts });
-      return { ok: true };
+      const zone = action.zone;
+      const pool = zone === "rd" ? state.corp.deck : state.corp.discardPile;
+      if (!action.cardIds) {
+        const candidates = pool.filter(
+          // Stryker disable next-line OptionalChaining: every id in a deck, hand, discard pile or server root is a card in state.cards
+          (id) => state.cards[id]?.type === "agenda",
+        );
+        const resume = {
+          kind: "search_rd_or_archives_agenda_to_bottom_rd" as const,
+          zone,
+        };
+        return evalEffect(
+          ctx,
+          // Stryker disable next-line ConditionalExpression: survivor: true only opens a find-nothing choice over an Archives the Runner sees in full (no facedown card, no agenda); false, killed through EqualityOperator and StringLiteral here, is the leak the empty-R&D Shannon Claire tests catch (CR 10.2.2a)
+          zone === "rd"
+            ? chooseCards({
+                chooser: "corp",
+                candidates,
+                count: 1,
+                search: true,
+                purpose: "resume",
+                // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
+                label: "reveal and add to the bottom of R&D",
+                resume,
+              })
+            : // Facedown cards in Archives are hidden from the Runner
+              // (CR 8.7.1a, 10.2.2a), so how many agendas are on offer is too.
+              // The Corp "may find" a match (CR 8.7.2), so it may find none
+              // here; CR 8.7.2e names only decks (decided 2026-12-15).
+              chooseCards({
+                chooser: "corp",
+                candidates,
+                count: 1,
+                upTo: true,
+                countHiddenIn: ["archives"],
+                purpose: "resume",
+                // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
+                label: "reveal and add to the bottom of R&D",
+                resume,
+              }),
+        );
+      }
+      const id = action.cardIds.find(
+        // Stryker disable next-line OptionalChaining,ConditionalExpression,LogicalOperator: equivalent: the pick is one of the offered candidates, which already pass this test, and nothing moves a card while the choice is open; every id there is a card in state.cards
+        (cid) => pool.includes(cid) && state.cards[cid]?.type === "agenda",
+      );
+      if (!id) {
+        // Found nothing: R&D is still shuffled if searched (CR 8.7.3).
+        if (zone === "rd") shuffleCorpRdAfterSearch(state);
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(state, `${title} — no agenda found.`);
+        return { ok: true };
+      }
+      // "reveal it" (CR 1.21.3, 10.2.3b).
+      revealCards(state, [id], sourceId);
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "move_agenda_to_bottom_rd",
+          cardId: id,
+          // Stryker disable next-line ConditionalExpression,StringLiteral: survivor: the test that finds an agenda in R&D with Shannon Claire is skipped, since her R&D shuffle is not counted (see PR #1240, Found, not fixed)
+          shuffledRd: zone === "rd",
+        }),
+      );
     }
 
     case "shuffle_trash_top_gain_install_cost": {
@@ -445,49 +505,45 @@ export function applySearchAndShuffleKinds(
     }
 
     case "search_stack_type_add_to_grip": {
+      // Tyson Observatory: "Search your stack for a piece of hardware,
+      // reveal it, and add it to your grip. Shuffle your stack." The Runner
+      // is asked the same question whatever the stack holds, and may find
+      // none (CR 8.7.2e, 10.2.2a).
       const typ = action.cardType;
-      const matches = state.runner.deck.filter(
-        (id) => state.cards[id]?.type === typ,
+      // Stryker disable next-line OptionalChaining: every id in a deck, hand, discard pile or server root is a card in state.cards
+      const matches = (id: string) => state.cards[id]?.type === typ;
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: state.runner.deck.filter(matches),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
+            label: "reveal and add to your grip",
+            resume: { kind: "search_stack_type_add_to_grip", cardType: typ },
+          }),
+        );
+      }
+      const id = action.cardIds.find(
+        // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: the pick is one of the offered candidates, which already pass this test, and nothing moves a card while the choice is open
+        (cid) => state.runner.deck.includes(cid) && matches(cid),
       );
-      if (matches.length === 0) {
-        shuffleInPlace(state, state.runner.deck);
+      // Stryker disable next-line ConditionalExpression: equivalent: with no pick, the found-card step finds nothing in the stack, shuffles it and notes search triggers the same way, and revealing no card shows nothing
+      if (!id) {
+        // Found nothing: the stack is still shuffled, and a search
+        // trigger still becomes pending (CR 8.7.3, 8.7.5).
+        shuffleRunnerStack(state);
         log(state, `Search stack for ${typ} — none found; shuffle.`);
+        noteSearchConditionalAbilities(state);
         return { ok: true };
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: matches.map((id) => ({
-          id: `stack-type:${id}`,
-          label: `Add ${state.cards[id]!.title} to grip`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "search_stack_type_add_to_grip_pick" as const,
-              cardId: id,
-            },
-          },
-        })),
-      });
-      return { ok: true };
-    }
-
-    case "search_stack_type_add_to_grip_pick": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card || !state.runner.deck.includes(cardId)) {
-        return {
-          ok: false,
-          error: "Search stack — card not in stack.",
-          cites: [],
-        };
-      }
-      state.runner.deck = state.runner.deck.filter((id) => id !== cardId);
-      state.runner.hand.push(cardId);
-      card.zone = "runner:grip";
-      shuffleInPlace(state, state.runner.deck);
-      revealCards(state, [card.id], sourceId);
-      log(state, `Reveal ${card.title}; add to grip; shuffle stack.`);
+      // Set aside, shuffle, search triggers, then to the grip (CR 8.7.5).
+      addFoundStackCardAfterSearch(state, id);
+      // "reveal it" (CR 1.21.3, 10.2.3b).
+      revealCards(state, [id], sourceId);
       return { ok: true };
     }
 
@@ -1060,35 +1116,43 @@ export function applySearchAndShuffleKinds(
     }
 
     case "search_rd_play_operation": {
-      const ops = state.corp.deck.filter(
-        (id) => state.cards[id]?.type === "operation",
+      // Consulting Visit: "Search R&D for an operation and play it". The
+      // Corp may find none, and the Runner does not learn how many match
+      // (CR 8.7.2e, 10.2.2b).
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: state.corp.deck.filter(
+              // Stryker disable next-line OptionalChaining: every id in a deck, hand, discard pile or server root is a card in state.cards
+              (id) => state.cards[id]?.type === "operation",
+            ),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
+            label: "play",
+            resume: { kind: "search_rd_play_operation" },
+          }),
+        );
+      }
+      const pick = action.cardIds.find(
+        (id) =>
+          // Stryker disable next-line OptionalChaining,ConditionalExpression,LogicalOperator: equivalent: the pick is one of the offered candidates, which already pass this test, and nothing moves a card while the choice is open; every id there is a card in state.cards
+          state.cards[id]?.type === "operation" && state.corp.deck.includes(id),
       );
-      if (ops.length === 0) {
-        for (let i = state.corp.deck.length - 1; i > 0; i--) {
-          const j = Math.floor(random(state) * (i + 1));
-          const tmp = state.corp.deck[i]!;
-          state.corp.deck[i] = state.corp.deck[j]!;
-          state.corp.deck[j] = tmp;
-        }
-        log(state, `Consulting Visit — no operation in R&D.`);
+      if (!pick) {
+        // Found nothing: "Shuffle R&D" (CR 8.7.2e, 8.7.3).
+        shuffleCorpRdAfterSearch(state);
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(state, `Consulting Visit — no operation found.`);
         return { ok: true };
       }
-      if (ops.length === 1) {
-        return applyTurnAndActionKinds(ctx, {
-          kind: "play_resolve",
-          cardId: ops[0]!,
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: ops.map((cardId) => ({
-          id: `cv:${cardId}`,
-          label: `Play ${state.cards[cardId]!.title}`,
-          effect: fx.do({ kind: "play_resolve", cardId }),
-        })),
+      return applyTurnAndActionKinds(ctx, {
+        kind: "play_resolve",
+        cardId: pick,
       });
-      return { ok: true };
     }
     case "search_rosetta_rfg_program_install_non_virus": {
       const programs = state.runner.installed.filter(

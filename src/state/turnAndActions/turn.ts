@@ -318,6 +318,10 @@ export function beginCorpTurnFlags(state: GameState): void {
     ...state.turn,
     // The Corp's turn has not begun yet (11.2_1_d comes after this step).
     corpTurnBegan: false,
+    // Nor has its mandatory draw (CR 5.3.2).
+    corpMandatoryDrawDone: false,
+    // Stryker disable next-line ArrayDeclaration: the next mandatory draw sets the list before it is read
+    afterMandatoryDrawPendingIds: [],
     // Runner's just-ended turn success becomes "last turn" for Corp ops (Public Trail).
     successfulRunLastTurn: state.turn.successfulRunThisTurn,
     // The agenda points the Runner stole in the turn that just ended are

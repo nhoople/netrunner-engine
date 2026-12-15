@@ -586,11 +586,6 @@ export function validateEffectTree(
           return `${path}.action.subtype: required string`;
         }
       }
-      if (action.kind === "search_stack_subtype_add_to_grip_pick") {
-        if (typeof action.cardId !== "string") {
-          return `${path}.action.cardId: required string`;
-        }
-      }
       if (action.kind === "trash_hq_card") {
         if (typeof action.cardId !== "string") {
           return `${path}.action.cardId: required string`;

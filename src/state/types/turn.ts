@@ -108,6 +108,20 @@ export interface TurnBookkeeping {
   siJeevesGainClickUsedThisTurn?: boolean;
   /** Raman Rai: already used once-per-turn draw swap. */
   siRamanRaiUsedThisTurn?: boolean;
+  /**
+   * The Corp's mandatory draw this turn is done (CR 5.3.2). A reaction
+   * choice it opens (Raman Rai) leaves the draw step waiting; passing it
+   * again must not draw a second card.
+   */
+  corpMandatoryDrawDone?: boolean;
+  /**
+   * Cards whose "after your mandatory draw" ability (Open Forum) became
+   * pending at this turn's draw and has not resolved yet. Each fires once
+   * for the one draw (CR 9.6.6), however often the draw step is passed
+   * again after a choice it opened; a card not active at the draw does
+   * not become pending later (CR 9.6.5b).
+   */
+  afterMandatoryDrawPendingIds?: string[];
   /** Daily Business Show still has to bottom one card from this paused draw. */
   dbsBottomOneDrawn?: boolean;
   /** Making an Entrance look/trash/arrange scratch. */

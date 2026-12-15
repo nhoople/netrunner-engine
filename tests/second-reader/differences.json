@@ -140,30 +140,6 @@
     "area": "area 11"
   },
   {
-    "batch": "cr-examples-ch4",
-    "case": "4.8.7.ex1",
-    "observations": [
-      {
-        "key": "::corp.hq",
-        "expected": 1,
-        "engine": 5
-      },
-      {
-        "key": "::zone(Hedge Fund)",
-        "expected": "rd",
-        "engine": "hq"
-      },
-      {
-        "key": "::rdBottom",
-        "expected": "Hedge Fund"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "5.6.1e",
-    "note": "The Corp makes one mandatory draw. With Daily Business Show's choice open the engine stays at the mandatory-draw step and draws again on every pass, and it does not hold Daily Business Show to the first draw of the turn.",
-    "area": "area 11"
-  },
-  {
     "batch": "cr-examples-ch6",
     "case": "6.5.9a.ex1",
     "observations": [
@@ -221,30 +197,6 @@
     "verdict": "engine-wrong",
     "rule": "6.8.2c",
     "note": "A reaction window open when the run is ended is completed normally, so Formicary can still be rezzed and moved. The engine models Formicary as a paid ability and never offers it once the run has ended. Moved from area 14: Formicary's paid ability becomes a conditional ability in the card data. Cut B3 left it: the fix needs a cards release, which cut B3 does not make (area 11).",
-    "area": "area 11"
-  },
-  {
-    "batch": "cr-examples-ch8",
-    "case": "8.4.3b.ex1",
-    "observations": [
-      {
-        "key": "::zone(Tollbooth)",
-        "expected": "rd",
-        "engine": "hq"
-      },
-      {
-        "key": "::rdBottom",
-        "expected": "Tollbooth"
-      },
-      {
-        "key": "::corp.hq",
-        "expected": 1,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "5.6.1e",
-    "note": "The Corp makes one mandatory draw. After the Raman Rai and Daily Business Show sequence of the example the engine is still at the mandatory-draw step and draws again on every pass until R&D is empty.",
     "area": "area 11"
   },
   {

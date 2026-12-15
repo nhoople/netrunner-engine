@@ -396,6 +396,28 @@
         "cardDefFlags": 603
       },
       "reason": "shrink"
+    },
+    {
+      "date": "2026-12-15",
+      "engine": "v1.148.46",
+      "cards": "v1.148.7",
+      "counts": {
+        "knownPrimitiveKinds": 1421,
+        "oneCardKinds": 729,
+        "cardDefFlags": 603
+      },
+      "reason": "shrink"
+    },
+    {
+      "date": "2026-12-15",
+      "engine": "v1.148.46",
+      "cards": "v1.148.7",
+      "counts": {
+        "knownPrimitiveKinds": 1419,
+        "oneCardKinds": 729,
+        "cardDefFlags": 603
+      },
+      "reason": "shrink"
     }
   ]
 }

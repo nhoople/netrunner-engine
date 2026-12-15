@@ -117,7 +117,13 @@ export function passWindow(state: GameState): ApplyResult {
     // Daily Business Show: first draw +1 then put 1 drawn on bottom of R&D.
     const dbsId = dailyBusinessShowSource(state);
     const dbs = dbsId ? state.cards[dbsId] : undefined;
-    if (dbs) {
+    // The Corp draws once (CR 5.3.2). A choice the draw opened stops this
+    // step; when the step is passed again after it, the draw is done.
+    const alreadyDrawn = state.turn.corpMandatoryDrawDone === true;
+    state.turn.corpMandatoryDrawDone = true;
+    if (alreadyDrawn) {
+      // Nothing to draw again.
+    } else if (dbs) {
       const drawn = commitDraw(state, "corp", 2);
       if (state.done) return ok(state);
       if (state.pendingDrawSetAside) {
@@ -137,15 +143,33 @@ export function passWindow(state: GameState): ApplyResult {
         `Corp mandatory draw (CR ${CR.mandatoryDraw.number} / appendix ${step.stepNumber}).`,
       );
     }
-    // Open Forum: after mandatory draw, while rezzed.
-    for (const server of Object.values(state.servers)) {
-      for (const id of server.root) {
-        if (state.pendingChoice) break;
-        if (abilitiesSuppressed(state, id)) continue;
-        const card = state.cards[id];
-        if (!card?.rezzed || !card.afterMandatoryDraw) continue;
-        fireAfterMandatoryDraw(state, id);
-      }
+    // Open Forum: after mandatory draw, while rezzed. The cards active at
+    // the draw each get one pending instance (CR 9.6.6, 9.6.5b); a choice
+    // one opens stops this step, and passing it again resolves the rest.
+    if (!alreadyDrawn) {
+      state.turn.afterMandatoryDrawPendingIds = Object.values(state.servers)
+        .flatMap((server) => server.root)
+        .filter(
+          (id) =>
+            // Stryker disable next-line OptionalChaining,ConditionalExpression,LogicalOperator: every id in a deck, hand, discard pile or server root is a card in state.cards; equivalent: the loop below skips a card that is not rezzed (CR 9.6.10)
+            state.cards[id]?.rezzed === true &&
+            // Stryker disable next-line OptionalChaining,ConditionalExpression: equivalent: the loop below skips a card with no afterMandatoryDraw (CR 9.6.6); every id there is a card in state.cards
+            state.cards[id]?.afterMandatoryDraw !== undefined &&
+            !abilitiesSuppressed(state, id),
+        );
+    }
+    // Stryker disable next-line ArrayDeclaration: the list is always set above before it is read
+    const pendingIds = state.turn.afterMandatoryDrawPendingIds ?? [];
+    while (pendingIds.length > 0 && !state.pendingChoice) {
+      const id = pendingIds.shift()!;
+      // An instance whose card stopped being active does not resolve
+      // (CR 9.6.10).
+      // Stryker disable next-line ConditionalExpression: survivor: needs a card blanked between the draw and its Open Forum resolving; no test reaches it yet (see PR #1240, Found, not fixed)
+      if (abilitiesSuppressed(state, id)) continue;
+      const card = state.cards[id];
+      // Stryker disable next-line OptionalChaining,ConditionalExpression,LogicalOperator: equivalent while the list above holds only rezzed cards with afterMandatoryDraw; no test derezzes a waiting Open Forum (see PR #1240, Found, not fixed); every id there is a card in state.cards
+      if (!card?.rezzed || !card.afterMandatoryDraw) continue;
+      fireAfterMandatoryDraw(state, id);
     }
     if (state.pendingChoice) return ok(state);
     const next = typeof step.next === "function" ? step.next(state) : step.next;

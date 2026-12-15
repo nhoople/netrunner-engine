@@ -91,7 +91,7 @@ export type SwapPrimitive =
    * Raman Rai: lose [click], reveal a drawn card and a same-type Archives
    * card, and swap them (CR 8.4.3b, 8.8.4d).
    */
-  | { kind: "swap_drawn_card"; drawnId: string; archivesId: string }
+  | { kind: "swap_drawn_card"; drawnId: string; archivesId?: string }
   | { kind: "swap_scored_agendas" }
   | { kind: "may_swap_passed_ice"; iceId?: string }
   | { kind: "swap_2_other_ice_or_2_non_ice" }

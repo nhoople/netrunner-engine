@@ -597,6 +597,7 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
       );
       openInstallTrashChoice(
         asking,
+        // Stryker disable next-line BooleanLiteral: equivalent: the resumed action carries trashFirstIds, which keeps it out of this step either way
         { ...action, trashFirst: true },
         pick.candidates,
         {
@@ -604,6 +605,7 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
           // The ice on offer protect the declared server and are open
           // (CR 8.5.16b), so only a root's pick hides its count.
           optionCountHidden:
+            // Stryker disable next-line OptionalChaining: every id in a deck, hand, discard pile or server root is a card in state.cards
             state.cards[cardId]?.type !== "ice" &&
             trashStepHidden(state, cardId, serverId, hidden),
         },

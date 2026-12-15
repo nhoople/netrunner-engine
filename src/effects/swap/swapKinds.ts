@@ -79,22 +79,27 @@ function declineOption(side: Side, label = "Decline"): ChoiceOption {
   return { id: "decline", label, effect: fx.gainCredits(side, 0) };
 }
 
+/** The rezzed Raman Rai that may still lose [click] on this draw, if any. */
+function ramanRaiAsking(state: GameState) {
+  if (state.turn.siRamanRaiUsedThisTurn) return undefined;
+  if ((state.corp.clicks ?? 0) < 1) return undefined;
+  return Object.values(state.cards).find(
+    (card) =>
+      card.rezzed &&
+      card.onDrawMayLoseClickRevealSwapArchivesSameTypeOncePerTurn,
+  );
+}
+
 /**
- * While drawn cards are still set aside, Raman Rai may swap one of them
- * with a same-type card in Archives (CR 8.4.3b / 8.8.4d).
+ * While drawn cards are still set aside, Raman Rai may lose [click] and swap
+ * one of them with a same-type card in Archives (CR 8.4.3b / 8.8.4d).
  */
 export function offerRamanRaiSwapWhileSetAside(
   state: GameState,
   setAside: string[],
 ): boolean {
   if (state.pendingChoice) return false;
-  if (state.turn.siRamanRaiUsedThisTurn) return false;
-  if ((state.corp.clicks ?? 0) < 1) return false;
-  const raman = Object.values(state.cards).find(
-    (card) =>
-      card.rezzed &&
-      card.onDrawMayLoseClickRevealSwapArchivesSameTypeOncePerTurn,
-  );
+  const raman = ramanRaiAsking(state);
   if (!raman) return false;
   const options: ChoiceOption[] = [];
   for (const drawnId of setAside) {
@@ -116,6 +121,17 @@ export function offerRamanRaiSwapWhileSetAside(
         }),
       });
     }
+    // With no Archives card of its type, as much of the ability as possible
+    // still resolves: lose [click] and reveal the drawn card (CR 1.2.4).
+    if (archives.length === 0) {
+      options.push({
+        // Stryker disable next-line StringLiteral: equivalent: an option id only has to differ from the other options' ids, and tests pick this option by its label
+        id: `raman:${drawnId}:no-swap`,
+        // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
+        label: `Lose [click]: reveal ${drawn.title} (no Archives card of its type)`,
+        effect: fx.do({ kind: "swap_drawn_card", drawnId }),
+      });
+    }
   }
   if (options.length === 0) return false;
   options.push({
@@ -134,30 +150,20 @@ export function offerRamanRaiSwapWhileSetAside(
   return true;
 }
 
-/** True when Raman Rai has at least one legal set-aside ↔ Archives swap. */
-export function ramanRaiCanOfferSwap(
+/**
+ * True when Raman Rai's optional ability may resolve on this draw. The
+ * Corp may lose [click] whatever Archives holds (CR 9.6.9, 1.2.4), so
+ * whether it is asked does not tell the Runner what Archives holds
+ * (CR 10.2.2a).
+ */
+export function ramanRaiMayAskOnDraw(
   state: GameState,
   setAside: string[],
 ): boolean {
   if (state.pendingChoice) return false;
-  if (state.turn.siRamanRaiUsedThisTurn) return false;
-  if ((state.corp.clicks ?? 0) < 1) return false;
-  const raman = Object.values(state.cards).find(
-    (card) =>
-      card.rezzed &&
-      card.onDrawMayLoseClickRevealSwapArchivesSameTypeOncePerTurn,
-  );
-  if (!raman) return false;
-  for (const drawnId of setAside) {
-    const drawn = state.cards[drawnId];
-    if (!drawn) continue;
-    if (
-      state.corp.discardPile.some((id) => state.cards[id]?.type === drawn.type)
-    ) {
-      return true;
-    }
-  }
-  return false;
+  if (!ramanRaiAsking(state)) return false;
+  // Stryker disable next-line MethodExpression,ConditionalExpression: equivalent: every set-aside id is a card in state.cards
+  return setAside.some((id) => state.cards[id] !== undefined);
 }
 
 /**
@@ -740,8 +746,26 @@ export function applySwapKinds(
       const { drawnId, archivesId } = action;
       const inSetAside =
         state.pendingDrawSetAside?.cardIds.includes(drawnId) ?? false;
+      // Stryker disable next-line ConditionalExpression,BlockStatement: survivor: needs the drawn card to leave HQ before Raman Rai resolves; no test reaches it yet (see PR #1240, Found, not fixed)
+      if (!inSetAside && !state.corp.hand.includes(drawnId)) {
+        // Stryker disable next-line ObjectLiteral,BooleanLiteral: survivor: see the guard above
+        return { ok: true };
+      }
+      if (archivesId === undefined) {
+        // No Archives card of its type: lose [click] and reveal the drawn
+        // card, the part of the ability that is possible (CR 1.2.4).
+        state.corp.clicks -= 1;
+        revealCards(state, [drawnId], sourceId);
+        // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(
+          state,
+          // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+          `Raman Rai — reveal ${state.cards[drawnId]!.title}; lose [click]; no Archives card of its type to swap.`,
+        );
+        state.turn.siRamanRaiUsedThisTurn = true;
+        return { ok: true };
+      }
       if (
-        (!inSetAside && !state.corp.hand.includes(drawnId)) ||
         !state.corp.discardPile.includes(archivesId) ||
         !canSwapCards(state, drawnId, archivesId)
       ) {

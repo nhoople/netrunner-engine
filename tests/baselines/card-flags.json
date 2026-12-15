@@ -10139,11 +10139,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/swap/swapKinds.ts#offerRamanRaiSwapWhileSetAside",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/swap/swapKinds.ts#ramanRaiCanOfferSwap",
+          "site": "src/effects/swap/swapKinds.ts#ramanRaiAsking",
           "kinds": []
         },
         {
@@ -19747,10 +19743,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/searchAndDeck/searchAndShuffleKinds.ts#applySearchAndShuffleKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/searchAndDeck/searchAndShuffleKinds.ts#applySearchAndShuffleKinds.matches",
           "kinds": []
         },
@@ -23656,6 +23648,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.isAgenda",
+          "kinds": []
+        },
+        {
           "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.matches",
           "kinds": []
         },
@@ -23677,10 +23673,6 @@
         },
         {
           "site": "src/effects/swap/swapKinds.ts#offerRamanRaiSwapWhileSetAside",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/swap/swapKinds.ts#ramanRaiCanOfferSwap",
           "kinds": []
         },
         {
