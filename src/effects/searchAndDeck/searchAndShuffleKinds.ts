@@ -17,7 +17,11 @@ import {
   removeCardFromGame,
 } from "../../state/uninstallAndPosition/uninstall.js";
 import { evalEffect, type EffectCtx, type EvalResult } from "../eval.js";
-import { shuffleCorpRdAfterSearch } from "./searchAndArrange.js";
+import {
+  addFoundStackCardAfterSearch,
+  noteSearchConditionalAbilities,
+  shuffleCorpRdAfterSearch,
+} from "./searchAndArrange.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { corpCanInstallByAbility } from "../install/corpAbilityInstall.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
@@ -508,19 +512,17 @@ export function applySearchAndShuffleKinds(
         (cid) => state.runner.deck.includes(cid) && matches(cid),
       );
       if (!id) {
-        // Found nothing: the stack is still shuffled (CR 8.7.3).
+        // Found nothing: the stack is still shuffled, and a search
+        // trigger still becomes pending (CR 8.7.3, 8.7.5).
         shuffleRunnerStack(state);
         log(state, `Search stack for ${typ} — none found; shuffle.`);
+        noteSearchConditionalAbilities(state);
         return { ok: true };
       }
-      const card = state.cards[id]!;
-      state.runner.deck = state.runner.deck.filter((x) => x !== id);
-      state.runner.hand.push(id);
-      card.zone = "runner:grip";
-      shuffleRunnerStack(state);
+      // Set aside, shuffle, search triggers, then to the grip (CR 8.7.5).
+      addFoundStackCardAfterSearch(state, id);
       // "reveal it" (CR 1.21.3, 10.2.3b).
       revealCards(state, [id], sourceId);
-      log(state, `Reveal ${card.title}; add to grip; shuffle stack.`);
       return { ok: true };
     }
 
