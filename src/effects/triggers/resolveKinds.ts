@@ -704,7 +704,7 @@ export function applyResolveKinds(
             candidates: state.runner.deck.filter((id) => {
               const c = state.cards[id];
               return (
-                // Stryker disable next-line OptionalChaining: every id in a deck, hand, discard pile or server root is a card in state.cards
+                // Stryker disable next-line OptionalChaining,ConditionalExpression: every id in a deck, hand, discard pile or server root is a card in state.cards; equivalent in the pinned pool: only resources have the connection or virtual subtype
                 c?.type === "resource" &&
                 // Stryker disable next-line ArrayDeclaration: no subtype or type equals Stryker's placeholder string
                 (c.subtypes ?? []).some((s) => s.toLowerCase() === subtype)
@@ -740,6 +740,7 @@ export function applyResolveKinds(
             },
           },
           {
+            // Stryker disable next-line StringLiteral: equivalent: an option id only has to differ from the other options' ids, and tests pick this option by its label
             id: "search",
             label: `Search stack for a ${subtype} resource`,
             effect: {

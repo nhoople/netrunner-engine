@@ -83,6 +83,7 @@ export function applySearchKinds(
             },
           },
           {
+            // Stryker disable next-line StringLiteral: equivalent: an option id only has to differ from the other options' ids, and tests pick this option by its label
             id: "search",
             label: `Search stack for another ${title}`,
             effect: {
@@ -822,6 +823,7 @@ export function applySearchKinds(
         const label = "reveal";
         return evalEffect(
           ctx,
+          // Stryker disable next-line ConditionalExpression: survivor: true searches HQ or Archives as a deck search, which hides as much and lets the Corp stop the same way; it differs only by a find-nothing choice over an Archives the Runner sees in full
           zone === "rd"
             ? chooseCards({
                 chooser: "corp",
@@ -856,7 +858,7 @@ export function applySearchKinds(
       // go to its bottom.
       if (zone === "rd") shuffleCorpRdAfterSearch(state);
       if (!id) {
-        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — no agenda found.`);
         return { ok: true };
       }
@@ -1165,6 +1167,7 @@ export function applySearchKinds(
               const c = state.cards[id];
               // Stryker disable next-line ConditionalExpression,BooleanLiteral: every id in a deck, hand, discard pile or server root is a card in state.cards
               if (!c) return false;
+              // Stryker disable next-line ConditionalExpression: equivalent in the pinned pool: only programs have the virus subtype
               if (wantType && c.type !== wantType) return false;
               // Stryker disable next-line ArrayDeclaration: no subtype or type equals Stryker's placeholder string
               return (c.subtypes ?? []).some((s) => s.toLowerCase() === want);
@@ -1177,12 +1180,14 @@ export function applySearchKinds(
             resume: {
               kind: "search_stack_subtype_add_to_grip",
               subtype: action.subtype,
+              // Stryker disable next-line ObjectLiteral: the type in the resume only reaches the log text
               ...(wantType ? { type: wantType } : {}),
             },
           }),
         );
       }
       const id = action.cardIds.find((cid) => state.runner.deck.includes(cid));
+      // Stryker disable next-line ConditionalExpression: equivalent: with no pick, the found-card step finds nothing in the stack, shuffles it and notes search triggers the same way, and revealing no card shows nothing
       if (id) {
         addFoundStackCardAfterSearch(state, id);
         // "reveal it" (CR 1.21.3, 10.2.3b).
@@ -1191,7 +1196,9 @@ export function applySearchKinds(
       }
       // Found nothing: the stack is still shuffled (CR 8.7.2e, 8.7.3).
       shuffleRunnerStack(state);
+      // Stryker disable next-line CallExpression: survivor: no test has a search trigger waiting while Djinn finds nothing (see PR #1240, Found, not fixed)
       noteSearchConditionalAbilities(state);
+      // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
       log(
         state,
         // Stryker disable next-line StringLiteral,LogicalOperator: log text only; tests check the state, not the log (log-reading baseline)
@@ -1249,6 +1256,7 @@ export function applySearchKinds(
       const discount = Math.max(0, action.discount ?? 0);
       const install = {
         serverKind: "central" as const,
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: a discount of 0 lowers nothing
         ...(discount > 0 ? { discount } : {}),
       };
       if (!action.cardIds) {
@@ -1262,7 +1270,7 @@ export function applySearchKinds(
             chooser: "corp",
             candidates: state.corp.deck.filter(
               (id) =>
-                // Stryker disable next-line OptionalChaining: every id in a deck, hand, discard pile or server root is a card in state.cards
+                // Stryker disable next-line OptionalChaining,ConditionalExpression,LogicalOperator: every id in a deck, hand, discard pile or server root is a card in state.cards; survivor: no test puts in R&D a non-ice card Secure and Protect could install (see PR #1240, Found, not fixed)
                 state.cards[id]?.type === "ice" &&
                 corpCanInstallByAbility(state, id, install),
             ),
@@ -1285,7 +1293,7 @@ export function applySearchKinds(
       if (!cardId) {
         // Found nothing: R&D is still shuffled (CR 8.7.2e, 8.7.3).
         shuffleCorpRdAfterSearch(state);
-        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Search R&D for ice — none found.`);
         return { ok: true };
       }

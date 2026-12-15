@@ -468,7 +468,9 @@ export function applyPlaceKinds(
       }
       // The search revealed it and shuffled R&D if it searched R&D, so
       // the agenda stays at the bottom (CR 8.7.3).
+      // Stryker disable next-line BooleanLiteral: equivalent: faceup has no meaning in HQ or R&D (CR 1.21.1a), nothing reads it there, and endLooksAndReveals clears it once no choice is open
       card.faceup = false;
+      // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
       log(
         state,
         toHq

@@ -125,6 +125,7 @@ export function offerRamanRaiSwapWhileSetAside(
     // still resolves: lose [click] and reveal the drawn card (CR 1.2.4).
     if (archives.length === 0) {
       options.push({
+        // Stryker disable next-line StringLiteral: equivalent: an option id only has to differ from the other options' ids, and tests pick this option by its label
         id: `raman:${drawnId}:no-swap`,
         // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id
         label: `Lose [click]: reveal ${drawn.title} (no Archives card of its type)`,
@@ -755,6 +756,7 @@ export function applySwapKinds(
         // card, the part of the ability that is possible (CR 1.2.4).
         state.corp.clicks -= 1;
         revealCards(state, [drawnId], sourceId);
+        // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(
           state,
           // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)

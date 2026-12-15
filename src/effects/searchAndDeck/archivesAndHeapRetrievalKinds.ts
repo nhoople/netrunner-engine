@@ -161,7 +161,7 @@ export function applyArchivesAndHeapRetrievalKinds(
         // Found nothing: the stack is still shuffled (CR 8.7.2e, 8.7.3),
         // and a search trigger still becomes pending (CR 8.7.5).
         shuffleRunnerStack(state);
-        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Meeting of Minds — no resource found.`);
         noteSearchConditionalAbilities(state);
         return applyPrimitive(ctx, {

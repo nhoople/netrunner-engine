@@ -46,6 +46,7 @@
     "1.7.2a": "Either player can win by collecting agenda points in their score area (usually done by scoring or stealing agendas; see section 1.17). A player with a score of 7 or more wins the game.",
     "1.7.2b": "The Corp wins if the Runner is flatlined. The Runner is flatlined immediately if they suffer more damage than they have cards in their grip. See section 10.4 for information about damage. The Runner is also flatlined if, at the beginning of their discard step, their maximum hand size is less than 0. See section 5.5 for information about maximum hand size and the discard step.",
     "1.7.2c": "The Runner wins if the Corp is required to draw a card from R&D but cannot because R&D is empty.",
+    "1.8": "Cards",
     "1.8.3": "Cards that are active are able to affect the game through their abilities.",
     "1.8.3a": "Runner cards that are installed and faceup in the play area, Corp cards that are installed and rezzed, events and operations in the play area, agendas in the Corp's score area, and both players' identities are active.",
     "1.8.3c": "Unless otherwise stated, Corp cards other than operations are installed unrezzed, and thus inactive, into the play area. Assets, ice, and upgrades become active when they are rezzed; agendas become active when they are scored. Operations become active as part of the process of playing them.",

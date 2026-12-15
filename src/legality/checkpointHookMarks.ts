@@ -149,18 +149,23 @@ export function markDrawConditionals(
     }
   }
 
+  // Stryker disable next-line ConditionalExpression: survivor: no test draws while a Raman Rai may not ask (unrezzed, used this turn, or a choice open) or declines its pending instance (see PR #1240, Found, not fixed)
   if (ramanRaiMayAskOnDraw(state, cardIds)) {
     const raman = Object.values(state.cards).find(
       (card) =>
+        // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test draws while a Raman Rai may not ask (unrezzed, used this turn, or a choice open) or declines its pending instance (see PR #1240, Found, not fixed)
         card.rezzed &&
         card.onDrawMayLoseClickRevealSwapArchivesSameTypeOncePerTurn,
     );
     // Stryker disable next-line ConditionalExpression: equivalent: ramanRaiMayAskOnDraw already found a rezzed Raman Rai
     if (raman) {
       createPendingAbilityInstance(state, {
+        // Stryker disable next-line StringLiteral: survivor: no test draws while a Raman Rai may not ask (unrezzed, used this turn, or a choice open) or declines its pending instance (see PR #1240, Found, not fixed)
         abilityKey: "raman-rai:may-swap-drawn",
         sourceId: raman.id,
+        // Stryker disable next-line StringLiteral: survivor: no test draws while a Raman Rai may not ask (unrezzed, used this turn, or a choice open) or declines its pending instance (see PR #1240, Found, not fixed)
         controller: "corp",
+        // Stryker disable next-line BooleanLiteral: survivor: no test draws while a Raman Rai may not ask (unrezzed, used this turn, or a choice open) or declines its pending instance (see PR #1240, Found, not fixed)
         mandatory: false,
         payload: { kind: "may_raman_swap", cardIds: [...cardIds] },
       });

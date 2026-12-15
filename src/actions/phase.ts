@@ -151,7 +151,7 @@ export function passWindow(state: GameState): ApplyResult {
         .flatMap((server) => server.root)
         .filter(
           (id) =>
-            // Stryker disable next-line OptionalChaining: every id in a deck, hand, discard pile or server root is a card in state.cards
+            // Stryker disable next-line OptionalChaining,ConditionalExpression,LogicalOperator: every id in a deck, hand, discard pile or server root is a card in state.cards; equivalent: the loop below skips a card that is not rezzed (CR 9.6.10)
             state.cards[id]?.rezzed === true &&
             // Stryker disable next-line OptionalChaining,ConditionalExpression: equivalent: the loop below skips a card with no afterMandatoryDraw (CR 9.6.6); every id there is a card in state.cards
             state.cards[id]?.afterMandatoryDraw !== undefined &&

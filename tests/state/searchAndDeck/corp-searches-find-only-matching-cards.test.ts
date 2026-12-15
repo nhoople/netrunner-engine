@@ -259,6 +259,110 @@ describe("Shannon Claire finds only an agenda, in R&D or Archives, and shuffles 
   });
 });
 
+/**
+ * Shannon Claire installed and rezzed, R&D holding exactly `rd` (top
+ * first); the Corp trashes her to search. Archives then holds only
+ * Shannon Claire herself, faceup. Returns the state with the choice of
+ * zone open, before R&D is picked.
+ */
+function shannonTrashedWithRd(rd: readonly string[]) {
+  let s = newGame({ hq: ["shannon-claire"] });
+  s = corpInstall(s, "shannon-claire-1", "new");
+  s = rez(s, "shannon-claire-1");
+  rdHolds(s, rd);
+  const before = structuredClone(s);
+  s = act(s, {
+    type: "use_paid_ability",
+    cardId: "shannon-claire-1",
+    abilityId: "shannon-search",
+  });
+  return { s, before };
+}
+
+const NO_AGENDA_RD = ["hedge-fund", "ice-wall", "pad-campaign", "enigma"];
+const TWO_AGENDA_RD = [
+  "hostile-takeover",
+  "hedge-fund",
+  "priority-requisition",
+  "ice-wall",
+];
+
+/**
+ * What the Runner's seat is told about the open choice: whether one is
+ * open, who makes it, how many options it shows, and whether they are
+ * hidden. Card ids in option ids and labels are left out, since cards
+ * differ between setups only by which object they are.
+ */
+function runnerSeesOfChoice(s: GameState) {
+  const choice = getPublicView(s, "runner").pendingChoice;
+  if (!choice) return null;
+  return {
+    chooser: choice.chooser,
+    optionCount: choice.options.length,
+    optionCountHidden: choice.optionCountHidden ?? false,
+    hiddenFromOpponent: choice.hiddenFromOpponent ?? false,
+    look: choice.look ?? false,
+    prompt: choice.prompt,
+    optionIds: choice.options.map((o) =>
+      o.id.startsWith("choose-card:") ? "choose-card:<card>" : o.id,
+    ),
+    optionLabels: choice.options.map((o) =>
+      o.id.startsWith("choose-card:") ? "<card>" : o.label,
+    ),
+  };
+}
+
+describe("Shannon Claire searches R&D even when R&D holds no agenda, and the Runner cannot tell (CR 8.7.2e, 8.7.3, 10.2.2a)", () => {
+  it("searching an R&D that holds no agenda still opens the search, with finding nothing offered (CR 8.7.2e, 10.2.2a)", () => {
+    const { s: zoneOpen } = shannonTrashedWithRd(NO_AGENDA_RD);
+    expect(zoneOpen.pendingChoice?.options.map((o) => o.id)).toContain(
+      "search-zone:rd",
+    );
+    const s = choose(zoneOpen, "search-zone:rd");
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toContain(FIND_NOTHING);
+    expect(offeredCards(s)).toEqual([]);
+  });
+
+  it("control: searching an R&D that holds two agendas opens the search, with finding nothing offered (CR 8.7.2e)", () => {
+    const { s: zoneOpen } = shannonTrashedWithRd(TWO_AGENDA_RD);
+    expect(zoneOpen.pendingChoice?.options.map((o) => o.id)).toContain(
+      "search-zone:rd",
+    );
+    const s = choose(zoneOpen, "search-zone:rd");
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toContain(FIND_NOTHING);
+    expect(offeredCards(s)).toHaveLength(2);
+  });
+
+  it("the Runner's view of the zone choice and of the R&D search is the same whether R&D holds no agenda or two (CR 10.2.2a, 8.7.2e)", () => {
+    const { s: zoneNone } = shannonTrashedWithRd(NO_AGENDA_RD);
+    const { s: zoneTwo } = shannonTrashedWithRd(TWO_AGENDA_RD);
+    expect(runnerSeesOfChoice(zoneNone)).toEqual(runnerSeesOfChoice(zoneTwo));
+    expect(zoneNone.pendingChoice?.options.map((o) => o.id)).toContain(
+      "search-zone:rd",
+    );
+    const searchNone = choose(zoneNone, "search-zone:rd");
+    const searchTwo = choose(zoneTwo, "search-zone:rd");
+    const seesTwo = runnerSeesOfChoice(searchTwo);
+    expect(seesTwo).not.toBeNull();
+    expect(runnerSeesOfChoice(searchNone)).toEqual(seesTwo);
+  });
+
+  it("searching an R&D that holds no agenda and finding nothing moves no card in R&D and shuffles R&D once (CR 8.7.2e, 8.7.3)", () => {
+    const { s: zoneOpen, before } = shannonTrashedWithRd(NO_AGENDA_RD);
+    expect(zoneOpen.pendingChoice?.options.map((o) => o.id)).toContain(
+      "search-zone:rd",
+    );
+    let s = choose(zoneOpen, "search-zone:rd");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toContain(FIND_NOTHING);
+    s = choose(s, FIND_NOTHING);
+    expect(sorted(s.corp.deck)).toEqual(sorted(before.corp.deck));
+    expect(s.corp.hand).toEqual(before.corp.hand);
+    expect(shuffles(s) - shuffles(before)).toBe(1);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // Consulting Visit
 // ---------------------------------------------------------------------------

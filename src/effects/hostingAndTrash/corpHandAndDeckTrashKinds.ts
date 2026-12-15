@@ -564,15 +564,14 @@ export function applyCorpHandAndDeckTrashKinds(
         openPendingChoose(state, { sourceId, chooser: "corp", options });
         return { ok: true };
       }
-      return (
-        // Stryker disable next-line LogicalOperator,ObjectLiteral: survivor: no test plays Distract the Masses yet, since playing it leaves it in the Corp's play area as well as removed from game (see PR #1240, Found, not fixed)
-        applySearchAndShuffleKinds(ctx, {
-          // Stryker disable next-line StringLiteral: survivor: no test plays Distract the Masses yet, since playing it leaves it in the Corp's play area as well as removed from game (see PR #1240, Found, not fixed)
-          kind: "shuffle_distract_archives",
-          remaining: 2,
-          // Stryker disable next-line ObjectLiteral,BooleanLiteral: survivor: no test plays Distract the Masses yet, since playing it leaves it in the Corp's play area as well as removed from game (see PR #1240, Found, not fixed)
-        }) ?? { ok: true }
-      );
+      // Stryker disable next-line ObjectLiteral: survivor: no test plays Distract the Masses yet, since playing it leaves it in the Corp's play area as well as removed from game (see PR #1240, Found, not fixed)
+      const shuffled = applySearchAndShuffleKinds(ctx, {
+        // Stryker disable next-line StringLiteral: survivor: no test plays Distract the Masses yet, since playing it leaves it in the Corp's play area as well as removed from game (see PR #1240, Found, not fixed)
+        kind: "shuffle_distract_archives",
+        remaining: 2,
+      });
+      // Stryker disable next-line LogicalOperator,ObjectLiteral,BooleanLiteral: survivor: no test plays Distract the Masses yet, since playing it leaves it in the Corp's play area as well as removed from game (see PR #1240, Found, not fixed)
+      return shuffled ?? { ok: true };
     }
 
     case "trash_twins_hq_copy_reencounter": {
