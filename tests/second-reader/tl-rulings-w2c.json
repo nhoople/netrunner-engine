@@ -1446,7 +1446,7 @@
       "position": "Taken as given, though with Haas-Bioroid: Precision Design's printed '+1 maximum hand size' a hand of 6 would not be discarded from; the driver must put Ice Wall in Archives facedown however it can. Corp turn 1: HQ starts with Anoetic Void, Nanisivik Grid and 5 Hedge Fund, and the Corp draws Ice Wall from the top of R&D. The Corp installs Anoetic Void in a new remote server and rezzes it (0), installs Nanisivik Grid in the root of that remote and rezzes it (2), and takes 1 credit with its last click (4 credits). At the end of the turn Ice Wall goes to Archives facedown, and HQ holds the 5 Hedge Fund. The remote has no ice. Runner turn 1: the Runner has 5 credits.",
       "steps": [
         {
-          "label": "approach",
+          "label": "approach_server",
           "do": "The Runner runs the remote and approaches the server. Anoetic Void and Nanisivik Grid both look for this approach."
         },
         {
