@@ -1180,11 +1180,38 @@ export type Choose = (
   step: number,
 ) => LegalMoves[number]["action"] | null;
 
-/** The seed's own random picks: the game `playout` plays by default. */
-export function seedPicks(seed: number): Choose {
+/**
+ * The seed's own random picks: the game `playout` plays by default. In the
+ * coverage format, half the picks are made among the moves that draw or
+ * use a card (draw, install, rez, play, advance, score, a card's ability),
+ * when there is one: picking among every legal move, a bot mostly takes
+ * credits and passes, so the cards its decks hold for coverage are rarely
+ * drawn, installed or rezzed. Of the mixes tried on 200 games (TL-coverage),
+ * this one fired the most abilities; favoring runs as well fired fewer.
+ */
+export function seedPicks(seed: number, format?: Format): Choose {
   const random = rng(seed * 2654435761);
-  return (legal) => pick(legal, random).action;
+  if (format !== "coverage") return (legal) => pick(legal, random).action;
+  return (legal) => {
+    const usesCard = legal.filter((m) => CARD_USES.has(m.action.type));
+    const from = usesCard.length > 0 && random() < 0.5 ? usesCard : legal;
+    return pick(from, random).action;
+  };
 }
+
+/** The move types the coverage format's picks favor (`seedPicks`). */
+const CARD_USES: ReadonlySet<string> = new Set([
+  "basic_draw",
+  "basic_install",
+  "rez_ice",
+  "rez_asset",
+  "play_event",
+  "play_operation",
+  "use_paid_ability",
+  "use_identity_ability",
+  "advance",
+  "score_agenda",
+]);
 
 /** How `playout` deals, and a look at the state it ends on. */
 export interface PlayoutOptions extends DealOptions {
@@ -1232,7 +1259,7 @@ function play(
   };
   let state = options.start ?? dealMatch(format, seed, options);
   const checked = noteInvariants(state, -1);
-  const choose = options.choose ?? seedPicks(seed);
+  const choose = options.choose ?? seedPicks(seed, format);
   let step = 0;
   for (; checked && step < steps && !state.winner && !state.done; step++) {
     let legal: ReturnType<typeof queryLegality>["legal"];
@@ -1317,11 +1344,11 @@ export function replayTo(
   const previousHook = setApplyHook(null);
   try {
     let state = dealMatch(format, seed, { log: true });
-    const random = rng(seed * 2654435761);
+    const picks = seedPicks(seed, format);
     for (let step = 0; step < steps && !state.winner && !state.done; step++) {
       const legal = queryLegality(state).legal;
       if (legal.length === 0) break;
-      const result = applyAction(state, pick(legal, random).action);
+      const result = applyAction(state, picks(legal, step)!);
       if (!result.ok) break;
       state = passIdle(result.state);
     }

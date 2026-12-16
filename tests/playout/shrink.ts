@@ -13,7 +13,14 @@
  *
  * The cut is delta debugging (Zeller and Hildebrandt's ddmin): drop a
  * block of actions, keep the drop if the rest still breaks, and halve the
- * blocks until no single action can go.
+ * blocks until no single action can go. A drop changes the game after it,
+ * so a later saved action may no longer be legal where it comes (a choice
+ * names options the new game does not offer). The cut replays leniently
+ * (`replayLenient`): it skips such an action, or takes the legal move most
+ * like it, and keeps the moves it really played. Then it swaps choices: at
+ * each step it tries the other legal moves in place of the saved one, and
+ * keeps a swap that breaks the game sooner. Cuts and swaps take turns until
+ * neither shortens the game.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -99,7 +106,7 @@ export function recordActions(
   steps: number,
 ): { result: PlayoutResult; actions: Action[] } {
   const actions: Action[] = [];
-  const picks = seedPicks(seed);
+  const picks = seedPicks(seed, format);
   const result = playout(format, seed, steps, undefined, undefined, {
     choose: (legal, step) => {
       const action = picks(legal, step);
@@ -169,6 +176,116 @@ export function replayGame(
   };
 }
 
+/** What a lenient replay did: the moves it played, in place of the list. */
+export interface LenientReplay {
+  result: PlayoutResult;
+  /** The moves played, each legal where it came. */
+  played: Action[];
+  /** `positions[i]`: the game just before `played[i]`. */
+  positions: GameState[];
+  /** `legal[i]`: the moves legal before `played[i]`. */
+  legal: Action[][];
+}
+
+/** How far ahead a lenient replay looks for a saved action that is legal. */
+const LOOKAHEAD = 3;
+
+/**
+ * The legal move most like `want`, an action that is not legal here: one of
+ * the same type that shares the most fields with it, else a pass, else the
+ * first legal move.
+ */
+function nearest(want: Action, legal: LegalMoves): Action {
+  const fields = Object.entries(want as Record<string, unknown>).map(
+    ([k, v]) => `${k}=${canonical(v)}`,
+  );
+  let best: Action | undefined;
+  let score = -1;
+  for (const move of legal) {
+    if (move.action.type !== want.type) continue;
+    const has = new Set(
+      Object.entries(move.action as Record<string, unknown>).map(
+        ([k, v]) => `${k}=${canonical(v)}`,
+      ),
+    );
+    const shared = fields.filter((f) => has.has(f)).length;
+    if (shared > score) {
+      best = move.action;
+      score = shared;
+    }
+  }
+  return (
+    best ??
+    legal.find((m) => m.action.type === "pass_window")?.action ??
+    legal[0]!.action
+  );
+}
+
+/**
+ * Replays `actions` from the seed's deal, or from `from`: the game just
+ * before `played[from.step]` of an earlier lenient replay whose first
+ * `from.step` moves were `actions`' first `from.step`. Where the next saved
+ * action is not legal it skips up to `LOOKAHEAD` saved actions to one that
+ * is, else plays the legal move `nearest` it. It stops at the first
+ * failure, after `steps` moves, or when the actions run out.
+ */
+export function replayLenient(
+  format: Format,
+  seed: number,
+  actions: readonly Action[],
+  {
+    from,
+    steps = Infinity,
+  }: { from?: { step: number; state: GameState }; steps?: number } = {},
+): LenientReplay {
+  const offset = from?.step ?? 0;
+  const played: Action[] = actions.slice(0, offset);
+  const positions: GameState[] = [];
+  const legalAt: Action[][] = [];
+  let cursor = offset;
+  const result = playout(
+    format,
+    seed,
+    Math.min(steps, Number.MAX_SAFE_INTEGER) - offset,
+    (state, step) => {
+      positions[offset + step] = state;
+    },
+    undefined,
+    {
+      start: from?.state,
+      choose: (legal, step) => {
+        if (cursor >= actions.length) return null;
+        legalAt[offset + step] = legal.map((m) => m.action);
+        const keys = new Map(legal.map((m) => [canonical(m.action), m]));
+        let move: Action | undefined;
+        for (let ahead = 0; ahead <= LOOKAHEAD; ahead++) {
+          const saved = actions[cursor + ahead];
+          if (saved === undefined) break;
+          const found = keys.get(canonical(saved));
+          if (found) {
+            move = found.action;
+            cursor += ahead + 1;
+            break;
+          }
+        }
+        if (!move) move = nearest(actions[cursor++]!, legal);
+        played.push(move);
+        return move;
+      },
+    },
+  );
+  return {
+    result: {
+      ...result,
+      steps: result.steps + offset,
+      failures: result.failures.map((f) => ({ ...f, step: f.step + offset })),
+    },
+    played,
+    positions,
+    legal: legalAt,
+  };
+}
+
 export interface ShrinkResult {
   actions: Action[];
   failure: Failure;
@@ -179,12 +296,15 @@ export interface ShrinkResult {
 }
 
 /**
- * Cuts `actions` to the fewest that still break with `code` (ddmin), within
- * `limitMs` and `maxTries` replays. Throws if the actions as given do not break that way.
+ * Cuts `actions` to the fewest that still break with `code`, within
+ * `limitMs` and `maxTries` replays: ddmin cuts, then choice swaps, in turn,
+ * until neither shortens the game (see the top of this file). Throws if the
+ * actions as given do not break that way.
  *
- * Each try drops one block of the shortest list so far, and replays from
- * the position just before the block: the actions before it are the same,
- * and so is the game there.
+ * Each try changes the shortest game so far from one step on, and replays
+ * from the position just before that step: the moves before it are the
+ * same, and so is the game there. The result replays strictly
+ * (`replayGame`): every move in it was legal where it came.
  */
 export function shrink(
   format: Format,
@@ -194,25 +314,28 @@ export function shrink(
   {
     limitMs = 10 * 60_000,
     maxTries = Infinity,
-  }: { limitMs?: number; maxTries?: number } = {},
+    swaps = true,
+  }: { limitMs?: number; maxTries?: number; swaps?: boolean } = {},
 ): ShrinkResult {
   const deadline = Date.now() + limitMs;
   const outOfTime = () => Date.now() > deadline || tries >= maxTries;
   let tries = 0;
   interface Best {
-    /** The actions up to and including the one the break happened at. */
+    /** The moves up to and including the one the break happened at. */
     list: Action[];
     failure: Failure;
     positions: GameState[];
+    legal: Action[][];
   }
-  // `list` from action `from` on, or null when it does not break with `code`.
+  // `list` from move `from` on, or null when it does not break with `code`
+  // sooner than `before` does.
   const attempt = (
     list: readonly Action[],
     from: number,
     before?: Best,
   ): Best | null => {
     tries++;
-    const replay = replayGame(format, seed, list, {
+    const replay = replayLenient(format, seed, list, {
       from:
         before && from > 0
           ? { step: from, state: before.positions[from]! }
@@ -223,11 +346,17 @@ export function shrink(
     const failure = replay.result.failures.find((f) => f.code === code);
     if (!failure) return null;
     const positions = replay.positions;
-    for (let i = 0; i < from; i++) positions[i] = before!.positions[i]!;
+    const legal = replay.legal;
+    for (let i = 0; i < from; i++) {
+      positions[i] = before!.positions[i]!;
+      legal[i] = before!.legal[i]!;
+    }
+    const end = Math.max(failure.step + 1, 0);
     return {
-      list: list.slice(0, Math.max(failure.step + 1, 0)),
+      list: replay.played.slice(0, end),
       failure,
-      positions,
+      positions: positions.slice(0, end),
+      legal: legal.slice(0, end),
     };
   };
   const first = attempt(actions, 0);
@@ -236,36 +365,60 @@ export function shrink(
       `${format} seed ${seed}: these ${actions.length} actions do not break with ${code}`,
     );
   let best = first;
-  let blocks = 2;
-  let minimal = false;
-  for (;;) {
-    if (best.list.length === 0) {
-      minimal = true;
-      break;
+  // ddmin: true when no single move can go.
+  const cut = (): boolean => {
+    let blocks = 2;
+    for (;;) {
+      if (best.list.length === 0) return true;
+      if (outOfTime()) return false;
+      const size = Math.ceil(best.list.length / blocks);
+      let dropped = false;
+      for (let at = 0; at < best.list.length && !dropped; at += size) {
+        if (outOfTime()) return false;
+        const next = attempt(
+          [...best.list.slice(0, at), ...best.list.slice(at + size)],
+          at,
+          best,
+        );
+        if (next) {
+          best = next;
+          blocks = Math.max(blocks - 1, 2);
+          dropped = true;
+        }
+      }
+      if (dropped) continue;
+      if (size === 1) return true;
+      blocks = Math.min(blocks * 2, best.list.length);
     }
-    if (outOfTime()) break;
-    const size = Math.ceil(best.list.length / blocks);
-    let cut = false;
-    for (let at = 0; at < best.list.length && !cut; at += size) {
-      if (outOfTime()) break;
-      const next = attempt(
-        [...best.list.slice(0, at), ...best.list.slice(at + size)],
-        at,
-        best,
-      );
-      if (next) {
-        best = next;
-        blocks = Math.max(blocks - 1, 2);
-        cut = true;
+  };
+  // One pass of choice swaps, last step first; true when one shortened it.
+  const swap = (): boolean => {
+    let shortened = false;
+    for (let at = best.list.length - 1; at >= 0; at--) {
+      if (at >= best.list.length) continue;
+      const here = canonical(best.list[at]);
+      for (const other of best.legal[at] ?? []) {
+        if (outOfTime()) return shortened;
+        if (canonical(other) === here) continue;
+        const next = attempt(
+          [...best.list.slice(0, at), other, ...best.list.slice(at + 1)],
+          at,
+          best,
+        );
+        if (next) {
+          best = next;
+          shortened = true;
+          break;
+        }
       }
     }
-    if (cut) continue;
-    if (outOfTime()) break;
-    if (size === 1) {
-      minimal = true;
-      break;
-    }
-    blocks = Math.min(blocks * 2, best.list.length);
+    return shortened;
+  };
+  let minimal = cut();
+  while (swaps && minimal && !outOfTime()) {
+    if (!swap()) break;
+    minimal = cut();
   }
+  if (swaps && outOfTime()) minimal = false;
   return { actions: best.list, failure: best.failure, tries, minimal };
 }

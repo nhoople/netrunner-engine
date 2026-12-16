@@ -585,6 +585,285 @@
       "recorded": "2026-12-07",
       "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
       "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 9,
+      "step": 675,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "basic_install at corp.takeAction: Insufficient credits for install cost.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 14,
+      "step": 240,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "basic_trash_resource at corp.takeAction: Cannot trash this resource while another resource is installed.",
+      "area": "area 15"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 16,
+      "step": 534,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "runner:cacophony:0 (Cacophony) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 23,
+      "step": 204,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "corp:ultraviolet-clearance:15 (Ultraviolet Clearance) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 31,
+      "step": 417,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "runner:fall-guy:36 (Fall Guy) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 33,
+      "step": 213,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "play_event at runner.takeAction: Play requires a successful central run this turn.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 44,
+      "step": 575,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "use_paid_ability at runner.takeAction: The first click must be spent to make a run or play a run event.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 47,
+      "step": 328,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 51,
+      "step": 241,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 51,
+      "step": 209,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "runner:saker:6 (Saker) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 65,
+      "step": 212,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 77,
+      "step": 296,
+      "code": "MULTIPLE_ZONES",
+      "recorded": "2026-12-16",
+      "detail": "runner:marathon:14 (Marathon) is in runner:grip, runner:play-area",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 80,
+      "step": 506,
+      "code": "CRASH",
+      "recorded": "2026-12-16",
+      "detail": "pass for an idle seat at run.initiatePaw: Cannot read properties of undefined (reading 'ice')",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 82,
+      "step": 227,
+      "code": "MULTIPLE_ZONES",
+      "recorded": "2026-12-16",
+      "detail": "corp:distract-the-masses:7 (Distract the Masses) is in corp:play-area, removed-from-game",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 86,
+      "step": 405,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 100,
+      "step": 456,
+      "code": "NO_LEGAL_ACTION",
+      "recorded": "2026-12-16",
+      "detail": "at runner.takeAction",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 101,
+      "step": 294,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "use_paid_ability at corp.takeAction: Need a rezzed piece of ice.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 104,
+      "step": 586,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 104,
+      "step": 278,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "runner:the-twinning:48 (The Twinning) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 115,
+      "step": 568,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "play_operation at corp.takeAction: Play requires the Runner to have installed a resource during their last turn.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 123,
+      "step": 600,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "play_operation at corp.takeAction: Cannot spend [click] for Reuse.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 125,
+      "step": 348,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "runner:enhanced-vision:10 (Enhanced Vision) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 131,
+      "step": 253,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "corp:anoetic-void:13 (Anoetic Void) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 134,
+      "step": 293,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 135,
+      "step": 473,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "runner:rubicon-switch:34 (Rubicon Switch) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 138,
+      "step": 290,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "basic_draw at runner.takeAction: Deck is empty.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 147,
+      "step": 685,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "corp:replanting:19 (Replanting) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 171,
+      "step": 456,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 182,
+      "step": 791,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 188,
+      "step": 222,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 200,
+      "step": 227,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "corp:merger:40 (Merger) is in corp:rd and in no zone list",
+      "area": "area 13"
     }
   ]
 }
