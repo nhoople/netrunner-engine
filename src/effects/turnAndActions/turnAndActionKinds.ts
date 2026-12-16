@@ -625,6 +625,7 @@ export function applyTurnAndActionKinds(
         state.corp.discardPile,
       );
       if (txs.length === 0 && !countHidden) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Bryan Stinson — no transaction in Archives.`);
         return { ok: true };
       }
@@ -638,11 +639,7 @@ export function applyTurnAndActionKinds(
                 {
                   id: "none",
                   label: "No transaction in Archives",
-                  effect: fx.do({
-                    kind: "gain_credits",
-                    side: "corp",
-                    amount: 0,
-                  }),
+                  effect: fx.seq(),
                 },
               ]
             : txs.map((id) => ({

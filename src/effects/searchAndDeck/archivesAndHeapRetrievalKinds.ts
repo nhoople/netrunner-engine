@@ -266,6 +266,7 @@ export function applyArchivesAndHeapRetrievalKinds(
         state.corp.discardPile,
       );
       if (ops.length === 0 && !countHidden) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Clone Suffrage Movement — no operation in Archives.`);
         return { ok: true };
       }
@@ -287,11 +288,7 @@ export function applyArchivesAndHeapRetrievalKinds(
                 {
                   id: "none",
                   label: "No operation in Archives",
-                  effect: fx.do({
-                    kind: "gain_credits",
-                    side: "corp",
-                    amount: 0,
-                  }),
+                  effect: fx.seq(),
                 },
               ]
             : ops.map((cardId) => ({

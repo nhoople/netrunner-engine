@@ -160,7 +160,10 @@ export function applyScoreAndForfeitKinds(
         state,
         state.corp.discardPile,
       );
-      if (facedownIds.length === 0 && !countHidden) {
+      // A facedown agenda is itself a hidden card, so with nothing hidden
+      // there is none to score.
+      if (!countHidden) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Regenesis — no facedown agenda in Archives.`);
         return { ok: true };
       }

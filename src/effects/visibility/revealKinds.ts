@@ -9,6 +9,7 @@ import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
+import { fx } from "../ir/fx.js";
 import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -658,9 +659,10 @@ export function applyRevealKinds(
       // (CR 4.4.6c, 10.2.2a, 10.2.2b).
       if (
         max <= 0 ||
-        (agendasInHqOrArchives(state, []).length === 0 &&
+        (agendasInHqOrArchives(state).length === 0 &&
           !hqOrArchivesHidden(state))
       ) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Reveal/shuffle agendas into R&D — none available.`);
         return { ok: true };
       }
@@ -730,6 +732,7 @@ export function applyRevealKinds(
       // agenda is there.
       const countHidden = hqOrArchivesHidden(state);
       if (agendas.length === 0 && !countHidden) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — no agenda in HQ or Archives to reveal.`);
         return { ok: true };
       }
@@ -765,14 +768,7 @@ export function applyRevealKinds(
                 {
                   id: "none",
                   label: "No agenda in HQ or Archives",
-                  effect: {
-                    op: "do" as const,
-                    action: {
-                      kind: "gain_credits" as const,
-                      side: "corp" as const,
-                      amount: 0,
-                    },
-                  },
+                  effect: fx.seq(),
                 },
               ]
             : agendas.map((id) => ({
@@ -789,6 +785,7 @@ export function applyRevealKinds(
                   },
                 },
               })),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — choose an agenda in HQ or Archives to reveal.`,
       });
       return { ok: true };
@@ -922,7 +919,11 @@ export function applyRevealKinds(
 }
 
 /** Agendas in HQ and Archives not yet chosen (Attitude Adjustment and the rest). */
-function agendasInHqOrArchives(state: GameState, exclude: string[]): string[] {
+function agendasInHqOrArchives(
+  state: GameState,
+  // Stryker disable next-line ArrayDeclaration: Stryker's placeholder string is no card id, so it excludes nothing
+  exclude: readonly string[] = [],
+): string[] {
   return [...state.corp.hand, ...state.corp.discardPile].filter(
     (id) => !exclude.includes(id) && state.cards[id]?.type === "agenda",
   );
@@ -981,6 +982,7 @@ function offerAgendaReveal(
         },
       })),
     ],
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     logLine: `Reveal up to ${remaining} agenda(s) in HQ/Archives and shuffle into R&D.`,
   });
 }

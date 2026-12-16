@@ -47,13 +47,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.12 | Objects | area 2 |  | 60 | 109 | 41 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 164 | 250 | 57 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 120 | 38 |
-| 1.15 | Targets | area 11 |  | 75 | 89 | 40 |
+| 1.15 | Targets | area 11 |  | 75 | 92 | 41 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 353 | 581 | 155 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 36 | 20 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 85 | 30 |
 | 1.19 | Trashing | area 1 |  | 134 | 29 | 13 |
 | 1.20 | Memory | area 6 |  | 1 | 37 | 8 |
-| 1.21 | Card Visibility | area 4 |  | 194 | 432 | 113 |
+| 1.21 | Card Visibility | area 4 |  | 194 | 434 | 114 |
 | 2.1 | Name | reference |  | 0 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 0 | 0 |
@@ -85,7 +85,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.1 | General | reference |  | 59 | 135 | 50 |
 | 4.2 | Deck | area 13 |  | 2 | 14 | 5 |
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 21 | 11 |
-| 4.4 | Discard Pile | area 1 |  | 67 | 131 | 35 |
+| 4.4 | Discard Pile | area 1 |  | 67 | 134 | 36 |
 | 4.5 | Score Area | area 11 |  | 0 | 1 | 1 |
 | 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 86 | 164 | 67 |
 | 4.7 | Bank | reference |  | 0 | 0 | 0 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 66 | 22 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 455 | 88 |
 | 10.1 | General | reference |  | 23 | 21 | 12 |
-| 10.2 | Information | area 4 |  | 346 | 1103 | 189 |
+| 10.2 | Information | area 4 |  | 346 | 1115 | 190 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 269 | 61 |
 | 10.4 | Damage | area 9 |  | 48 | 75 | 31 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |

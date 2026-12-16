@@ -177,6 +177,7 @@ export function applyPlayKinds(
         state.corp.discardPile,
       );
       if (ops.length === 0 && !countHidden) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Plutus — no transaction operations in Archives.`);
         return { ok: true };
       }

@@ -380,7 +380,10 @@ export function applyRunKinds(
         state,
         state.corp.discardPile,
       );
-      if (facedownIce.length === 0 && !countHidden) {
+      // A facedown ice is itself a hidden card, so with nothing hidden
+      // there is none to flip.
+      if (!countHidden) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — no facedown ice in Archives.`);
         return { ok: true };
       }

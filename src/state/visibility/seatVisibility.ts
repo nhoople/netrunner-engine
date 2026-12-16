@@ -545,7 +545,6 @@ export function corpCardsHiddenFromOpponent(
   state: GameState,
   cardIds: readonly string[],
 ): boolean {
-  if (cardIds.length === 0) return false;
   return (["runner", "spectator"] as const).some((viewer) => {
     const hidden = hiddenCards(state, viewer);
     return cardIds.some((id) => hidden.face.has(id));
@@ -631,12 +630,12 @@ export function choiceCountHiddenFrom(
         namesOneOf(option.effect, new Set([id])) || idNames(option.id, id),
     );
   // The facedown cards in Archives are seen by the Corp only (CR 4.4.6c), so
-  // a Corp choice over them (Regenesis, Plutus, Clone Suffrage Movement) is
+  // a choice over them (Regenesis, Plutus, Clone Suffrage Movement) is
   // counted the same way.
   for (const hand of [
     state.runner.hand,
     state.corp.hand,
-    ...(choice.chooser === "corp" ? [state.corp.discardPile] : []),
+    state.corp.discardPile,
   ]) {
     const secret = hand.filter((id) => hidden.face.has(id));
     const offered = secret.filter(named);
