@@ -677,7 +677,13 @@ describe("G4-9: Bryan Stinson's click ability with one or two facedown transacti
   // TL-rulings finding: the Corp's choice of transaction shows the Runner one
   // option per facedown transaction in Archives (1 or 2), so the Runner learns
   // how many there are; owner cut C (area 4 is done), CR 10.2.2b.
-  it("one or two transactions among the facedown cards: the Runner and a spectator see the same open choice, its number of options included (CR 10.2.2b)", () => {
+  it("none, one or two transactions among the facedown cards: the Runner and a spectator see the same open choice, its number of options included (CR 10.2.2b)", () => {
+    const none = walk(
+      build(["ice-wall", "enigma"]),
+      RUNNER_AND_SPECTATOR,
+      untilCorpAnswers,
+      useStinson,
+    );
     const one = walk(
       build(["hedge-fund", "ice-wall"]),
       RUNNER_AND_SPECTATOR,
@@ -691,6 +697,7 @@ describe("G4-9: Bryan Stinson's click ability with one or two facedown transacti
       useStinson,
     );
     expectSameViews(one.views, two.views, RUNNER_AND_SPECTATOR, "two");
+    expectSameViews(one.views, none.views, RUNNER_AND_SPECTATOR, "none");
   });
 });
 
