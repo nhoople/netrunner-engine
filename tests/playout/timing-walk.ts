@@ -283,7 +283,7 @@ interface Frame {
 /** The text a card prints, for the paid ability window check. */
 const printed = new Map<string, string>();
 const PRINTED_DIR = join(ROOT, "vendor/cards-data/print/printed");
-function printedText(defId: string | undefined): string {
+export function printedText(defId: string | undefined): string {
   if (!defId) return "";
   let text = printed.get(defId);
   if (text === undefined) {
