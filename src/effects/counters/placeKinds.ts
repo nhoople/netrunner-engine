@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is place.
  * The effect switch in eval.ts dispatches here.
  */
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 import {
   isInstalled,
   uninstallCard,
@@ -387,7 +388,9 @@ export function applyPlaceKinds(
         },
       ];
       for (const cardId of targets) {
-        const title = state.cards[cardId]!.title;
+        // The Runner chooses, so a facedown card the Runner may not see is
+        // named by where it is, not by its title (CR 10.2.2a).
+        const title = openCardName(state, cardId, "runner");
         for (let n = 1; n <= max; n++) {
           options.push({
             id: `qg:${cardId}:${n}`,

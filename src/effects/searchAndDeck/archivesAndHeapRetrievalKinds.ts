@@ -22,6 +22,7 @@ import { type Primitive } from "../ir/primitive.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { shuffleRunnerStack } from "../install/runnerInstall.js";
 import { revealCards } from "../../state/visibility/reveal.js";
+import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { moveCard } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
@@ -255,11 +256,22 @@ export function applyArchivesAndHeapRetrievalKinds(
       const ops = state.corp.discardPile.filter(
         (id) => state.cards[id]?.type === "operation",
       );
-      if (ops.length === 0) {
+      // Asked whenever an operation is in Archives or Archives holds a
+      // facedown card, with the count hidden in the second case: which
+      // facedown cards are operations is hidden from the Runner
+      // (CR 4.4.6c, 10.2.2a, 10.2.2b). The Corp already chose to add one,
+      // so "none" is offered only when no operation is there.
+      const countHidden = corpCardsHiddenFromOpponent(
+        state,
+        state.corp.discardPile,
+      );
+      if (ops.length === 0 && !countHidden) {
         log(state, `Clone Suffrage Movement — no operation in Archives.`);
         return { ok: true };
       }
-      if (ops.length === 1) {
+      // With nothing in Archives hidden, the one operation is open
+      // information (CR 10.2.3a), so it is added without a pick.
+      if (ops.length === 1 && !countHidden) {
         return applyArchivesAndHeapRetrievalKinds(ctx, {
           kind: "add_operation_from_archives_to_hq_resolve",
           cardId: ops[0]!,
@@ -268,14 +280,28 @@ export function applyArchivesAndHeapRetrievalKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: ops.map((cardId) => ({
-          id: `csm:${cardId}`,
-          label: `Add ${state.cards[cardId]!.title} to HQ`,
-          effect: fx.do({
-            kind: "add_operation_from_archives_to_hq_resolve",
-            cardId,
-          }),
-        })),
+        ...(countHidden ? { optionCountHidden: true } : {}),
+        options:
+          ops.length === 0
+            ? [
+                {
+                  id: "none",
+                  label: "No operation in Archives",
+                  effect: fx.do({
+                    kind: "gain_credits",
+                    side: "corp",
+                    amount: 0,
+                  }),
+                },
+              ]
+            : ops.map((cardId) => ({
+                id: `csm:${cardId}`,
+                label: `Add ${state.cards[cardId]!.title} to HQ`,
+                effect: fx.do({
+                  kind: "add_operation_from_archives_to_hq_resolve",
+                  cardId,
+                }),
+              })),
       });
       return { ok: true };
     }

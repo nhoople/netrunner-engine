@@ -10,6 +10,7 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
 import { beginExtraDifferentAction } from "../../state/turnAndActions/corpActionHooks.js";
 import { lookAtCards } from "../../state/visibility/reveal.js";
+import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import {
   applyPrimitive,
   evalEffect,
@@ -614,21 +615,44 @@ export function applyTurnAndActionKinds(
           c?.type === "operation" && (c.subtypes ?? []).includes("transaction")
         );
       });
-      if (txs.length === 0) {
+      // Asked whenever a transaction is in Archives or Archives holds a
+      // facedown card, with the count hidden in the second case: which
+      // facedown cards are transactions is hidden from the Runner
+      // (CR 4.4.6c, 10.2.2a, 10.2.2b). The play is not optional, so "none"
+      // is offered only when no transaction is there.
+      const countHidden = corpCardsHiddenFromOpponent(
+        state,
+        state.corp.discardPile,
+      );
+      if (txs.length === 0 && !countHidden) {
         log(state, `Bryan Stinson — no transaction in Archives.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: txs.map((id) => ({
-          id: `bryan-tx:${id}`,
-          label: `Play ${state.cards[id]!.title} ignoring costs (RFG)`,
-          effect: fx.do({
-            kind: "play_archives_transaction_resolve",
-            cardId: id,
-          }),
-        })),
+        ...(countHidden ? { optionCountHidden: true } : {}),
+        options:
+          txs.length === 0
+            ? [
+                {
+                  id: "none",
+                  label: "No transaction in Archives",
+                  effect: fx.do({
+                    kind: "gain_credits",
+                    side: "corp",
+                    amount: 0,
+                  }),
+                },
+              ]
+            : txs.map((id) => ({
+                id: `bryan-tx:${id}`,
+                label: `Play ${state.cards[id]!.title} ignoring costs (RFG)`,
+                effect: fx.do({
+                  kind: "play_archives_transaction_resolve",
+                  cardId: id,
+                }),
+              })),
       });
       return { ok: true };
     }

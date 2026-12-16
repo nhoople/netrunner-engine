@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is play.
  * The effect switch in eval.ts dispatches here.
  */
+import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Primitive } from "../ir/primitive.js";
 import { corpCanInstallByAbility } from "../install/corpAbilityInstall.js";
@@ -167,13 +168,22 @@ export function applyPlayKinds(
           c?.type === "operation" && (c.subtypes ?? []).includes("transaction")
         );
       });
-      if (ops.length === 0) {
+      // Asked whenever a transaction is in Archives or Archives holds a
+      // facedown card, with the count hidden in the second case: which
+      // facedown cards are transactions is hidden from the Runner
+      // (CR 4.4.6c, 10.2.2a, 10.2.2b).
+      const countHidden = corpCardsHiddenFromOpponent(
+        state,
+        state.corp.discardPile,
+      );
+      if (ops.length === 0 && !countHidden) {
         log(state, `Plutus — no transaction operations in Archives.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        ...(countHidden ? { optionCountHidden: true } : {}),
         options: [
           {
             id: "decline",

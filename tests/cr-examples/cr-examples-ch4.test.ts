@@ -55,15 +55,25 @@ describe("CR examples, chapter 4", () => {
       { op: "do", action: { kind: "may_add_operation_from_archives_to_hq" } },
     );
     expect(moved.ok).toBe(true);
-    const reveal = s.log.findIndex((line) =>
+    // The Corp picks the operation: which facedown Archives card is an
+    // operation is hidden, so the pick is asked (CR 4.4.6c, 10.2.2a).
+    const chosen = applyAction(s, {
+      type: "choose_option",
+      optionId: "csm:fb-1",
+    });
+    if (!chosen.ok) throw new Error(chosen.error);
+    const after = chosen.state;
+    const reveal = after.log.findIndex((line) =>
       line.includes("Reveal Fast Break"),
     );
-    const added = s.log.findIndex((line) => line.includes("add Fast Break"));
+    const added = after.log.findIndex((line) =>
+      line.includes("add Fast Break"),
+    );
     expect(reveal).toBeGreaterThan(-1);
     expect(added).toBeGreaterThan(reveal);
-    expect(s.log[reveal]).toContain("4.1.2a");
-    expect(s.corp.hand).toContain("fb-1");
-    expect(s.corp.discardPile).not.toContain("fb-1");
+    expect(after.log[reveal]).toContain("4.1.2a");
+    expect(after.corp.hand).toContain("fb-1");
+    expect(after.corp.discardPile).not.toContain("fb-1");
   });
 
   it("does not trace when Warroid Tracker is the card the Runner trashed (CR 4.6.6i.ex1)", () => {

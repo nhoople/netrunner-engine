@@ -533,6 +533,26 @@ export function shownTo(
 }
 
 /**
+ * True when the Runner or a spectator may not see the face of one of the
+ * Corp's `cardIds` (HQ, or the facedown cards in Archives: CR 4.4.6c,
+ * 10.2.2a). A Corp choice over such cards opens whenever this holds, with
+ * its option count hidden (`optionCountHidden`) and a "none" option when
+ * no card qualifies: whether the choice opens, and how many options it
+ * offers, would otherwise tell which of them qualify (CR 10.2.2b). When it
+ * does not hold, every candidate is open information (CR 10.2.3a).
+ */
+export function corpCardsHiddenFromOpponent(
+  state: GameState,
+  cardIds: readonly string[],
+): boolean {
+  if (cardIds.length === 0) return false;
+  return (["runner", "spectator"] as const).some((viewer) => {
+    const hidden = hiddenCards(state, viewer);
+    return cardIds.some((id) => hidden.face.has(id));
+  });
+}
+
+/**
  * True when the other player's open choice offers cards in a hand or deck
  * the viewer may not see (Rigging Up and Topan install from the grip,
  * Paule's Café hosts from it, a Corp choice over HQ), or a pick among
@@ -610,7 +630,14 @@ export function choiceCountHiddenFrom(
       (option) =>
         namesOneOf(option.effect, new Set([id])) || idNames(option.id, id),
     );
-  for (const hand of [state.runner.hand, state.corp.hand]) {
+  // The facedown cards in Archives are seen by the Corp only (CR 4.4.6c), so
+  // a Corp choice over them (Regenesis, Plutus, Clone Suffrage Movement) is
+  // counted the same way.
+  for (const hand of [
+    state.runner.hand,
+    state.corp.hand,
+    ...(choice.chooser === "corp" ? [state.corp.discardPile] : []),
+  ]) {
     const secret = hand.filter((id) => hidden.face.has(id));
     const offered = secret.filter(named);
     if (offered.length > 0) return true;
