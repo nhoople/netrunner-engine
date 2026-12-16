@@ -1011,7 +1011,7 @@ describe("G4-11c: Drudge Work with Project Atlas in HQ and Hostile Takeover or H
   /** Walks Drudge Work's ability until the Corp is asked or it is done. */
   function run(defId: string) {
     let used = false;
-    const pick: Pick = (s, legal) => {
+    const pick: Pick = (_s, legal) => {
       if (used) return undefined;
       const use = legal.find(
         (a) => a.type === "use_paid_ability" && a.cardId === "drudge-work-1",
