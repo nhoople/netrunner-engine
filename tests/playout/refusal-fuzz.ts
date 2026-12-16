@@ -251,6 +251,9 @@ export function forbiddenPlays(
         "5.2.6f",
         "the agenda is in HQ, not installed",
       );
+    // A card in play that lets other cards be advanced would make this
+    // probe wrong; none in the seeded games does. If one does, its key
+    // shows here as ACCEPTED and the probe needs that card left out.
     for (const c of inPlay(state)) {
       if (c.side !== "corp" || !c.zone.startsWith("server:")) continue;
       if (
@@ -394,11 +397,16 @@ export function forbiddenPlays(
   return out;
 }
 
-/** The fields of `probe` match `listed` (the list may add a target or a cost). */
+/**
+ * The fields of `probe` match `listed` (the list may add a target or a
+ * cost). An install's destination is left out: a listed install of the
+ * same card anywhere is the finding.
+ */
 function sameShape(probe: Action, listed: Action): boolean {
   if (probe.type !== listed.type) return false;
   const l = listed as unknown as Record<string, unknown>;
   for (const [key, value] of Object.entries(probe)) {
+    if (key === "destination") continue;
     if (JSON.stringify(l[key]) !== JSON.stringify(value)) return false;
   }
   return true;
