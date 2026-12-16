@@ -662,7 +662,7 @@ export function applyRevealKinds(
         (agendasInHqOrArchives(state).length === 0 &&
           !hqOrArchivesHidden(state))
       ) {
-        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+        // Stryker disable next-line StringLiteral,CallExpression: log only; tests check the state, not the log (log-reading baseline)
         log(state, `Reveal/shuffle agendas into R&D — none available.`);
         return { ok: true };
       }
