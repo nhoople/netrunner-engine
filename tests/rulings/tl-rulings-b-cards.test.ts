@@ -632,7 +632,7 @@ describe("Account Siphon and Security Testing on one HQ run: one replacement app
   // declines its optional siphon, the engine breaches HQ; the breach is still
   // expected, so Security Testing's mandatory replacement must apply (gain 2,
   // no breach), CR 9.9.11a, 6.7.4c.
-  it.skip("applying Account Siphon first and declining it: the breach is still expected, so Security Testing replaces it (gain 2, no breach; filed, cut C)", () => {
+  it.skip("applying Account Siphon first and declining it: the breach is still expected, so Security Testing replaces it (gain 2, no breach; CR 9.9.11a, 6.7.4c; filed, cut C)", () => {
     const { before, after, accessed } = siphonRun("run-event", "breach");
     expectStateDelta(before, after, { "runner.credits": 2 });
     expect(after.runner.tags).toBe(before.runner.tags);
@@ -686,7 +686,7 @@ describe("Holmegaard: the Runner may spend credits on link before its trace reso
   // TL-rulings finding: Holmegaard's trace resolves during the encounter
   // with no step for the Runner to spend credits on link; the Runner with 10
   // credits cannot make the trace fail, CR 10.8.3.
-  it.skip("with 10 credits the Runner spends 4 on link, the trace fails and the Runner breaches HQ (filed, area 11)", () => {
+  it.skip("with 10 credits the Runner spends 4 on link, the trace fails and the Runner breaches HQ (CR 10.8.3, 10.8.4; filed, area 11)", () => {
     const { before, after, accessed, linkOffered } = runIntoHolmegaard(10);
     expect(linkOffered).toBe(true);
     expectStateDelta(before, after, { "runner.credits": -4 });

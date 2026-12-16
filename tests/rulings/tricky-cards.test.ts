@@ -2,8 +2,8 @@
  * Known tricky cards (TL-rulings): for each open CR audit area
  * (tests/known-failures/areas.ts), the cards with the most official rulings
  * and FAQ entries (vendor/cards-data/rulings/rulings/<card>.json) whose
- * rulings or printed text touch that area's subject. An area session tests
- * its list first.
+ * rulings touch that area's subject (the ruling's question and answer; the
+ * card's printed text is not read). An area session tests its list first.
  *
  * A ruling touches an area when its question or answer uses one of the
  * area's words (`AREA_WORDS`, taken from the titles of the CR sections the
@@ -14,6 +14,9 @@
  * The lists are generated to tests/generated/tricky-cards-by-area.json and
  * checked fresh here; regenerate with
  * `UPDATE_TRICKY_CARDS=1 npx vitest run tests/rulings/tricky-cards.test.ts`.
+ * The `filed` counts read tests/generated/rulings-coverage.json, so after a
+ * ruling test is filed or unskipped regenerate that first
+ * (`UPDATE_RULINGS_COVERAGE=1`), then this list.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -39,9 +42,9 @@ const AREA_WORDS: Record<string, RegExp> = {
     /\b(credits?|recurring|tags?|tagged|bad publicity|link|load(ed|s)?|empty|charge|mark|sabotage|dividends?)\b/i,
   "area 12": /\b(counters?|tokens?|advance(d|ment|s)?)\b/i,
   "area 13":
-    /\b(draws?|drawn|search(es|ed)?|shuffle[sd]?|set aside|top (\d+ )?cards? of (R&D|the stack|your stack)|arrange)\b/i,
+    /\b(draws?|drawing|drawn|search(es|ed|ing)?|shuffl(e[sd]?|ing)|set aside|top (\d+ )?cards? of (R&D|the stack|your stack)|arrange[sd]?|arranging)\b/i,
   "area 11":
-    /\b(clicks?|\[click\]|score[sd]?|steal[s]?|stolen|costs?|targets?|break[s]?|broken|subroutines?|trace|psi|bid|action phase|discard phase|when (your|the) turn begins)\b/i,
+    /\b(clicks?|\[click\]|scor(e[sd]?|ing)|steal(s|ing)?|stolen|costs?|targets?|break(s|ing)?|broken|subroutines?|trace|psi|bid|action phase|discard phase|when (your|the) turn begins)\b/i,
   "area 10":
     /\b(once per turn|unique|limit \d|install only|play only|use (this|these) .* only|cannot|can only|can.t|is considered|treated as|counts as|gains? (the )?\w+ subtype|subtypes?|loses? (all )?abilit\w*|blank(ed|s)?|persistent|lingering|constant abilit\w*|static abilit\w*|while (it is |this is )?(installed|rezzed|active))\b/i,
 };
@@ -87,8 +90,9 @@ function trickyCards(): Record<string, Entry[]> {
   const cards = loadCards();
   const out: Record<string, Entry[]> = {};
   for (const { tag } of OPEN_AREAS) {
+    if (tag === "cut C") continue; // no subject of its own
     const words = AREA_WORDS[tag];
-    if (!words) continue;
+    if (!words) throw new Error(`${tag}: an open area with no AREA_WORDS`);
     const entries: Entry[] = [];
     for (const card of cards) {
       const touching = card.rulings.filter((r) =>

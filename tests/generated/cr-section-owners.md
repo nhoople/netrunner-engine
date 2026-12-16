@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 1 | 1 |
-| 1.2 | Golden Rules | reference |  | 267 | 489 | 122 |
+| 1.2 | Golden Rules | reference |  | 267 | 504 | 128 |
 | 1.3 | Symbols | reference |  | 0 | 0 | 0 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 22 | 4 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 11 | 5 |
@@ -44,16 +44,16 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.9 | Counters and Tokens | area 12 |  | 8 | 12 | 5 |
 | 1.10 | Credits | area 15 |  | 37 | 50 | 21 |
 | 1.11 | Clicks | area 11 |  | 31 | 8 | 5 |
-| 1.12 | Objects | area 2 |  | 60 | 98 | 39 |
-| 1.13 | Host, Hosted, and Hosting | area 1 |  | 164 | 222 | 52 |
+| 1.12 | Objects | area 2 |  | 60 | 99 | 40 |
+| 1.13 | Host, Hosted, and Hosting | area 1 |  | 164 | 228 | 53 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 117 | 37 |
-| 1.15 | Targets | area 11 |  | 75 | 87 | 38 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 353 | 525 | 141 |
+| 1.15 | Targets | area 11 |  | 75 | 88 | 39 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 353 | 557 | 147 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 34 | 19 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 84 | 29 |
 | 1.19 | Trashing | area 1 |  | 134 | 16 | 11 |
 | 1.20 | Memory | area 6 |  | 1 | 11 | 7 |
-| 1.21 | Card Visibility | area 4 |  | 194 | 381 | 102 |
+| 1.21 | Card Visibility | area 4 |  | 194 | 399 | 106 |
 | 2.1 | Name | reference |  | 0 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 0 | 0 |
@@ -80,70 +80,70 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 3.6 | Upgrades | reference | 3.6.5 → area 5 | 3 | 9 | 4 |
 | 3.7 | Events | reference |  | 6 | 11 | 5 |
 | 3.8 | Hardware | reference | 3.8.5 → area 6 | 1 | 9 | 3 |
-| 3.9 | Programs | reference | 3.9.3 → area 6; 3.9.5 → area 11 | 60 | 180 | 33 |
+| 3.9 | Programs | reference | 3.9.3 → area 6; 3.9.5 → area 11 | 60 | 183 | 35 |
 | 3.10 | Resources | reference |  | 0 | 0 | 0 |
-| 4.1 | General | reference |  | 59 | 120 | 44 |
+| 4.1 | General | reference |  | 59 | 128 | 47 |
 | 4.2 | Deck | area 13 |  | 2 | 14 | 5 |
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 10 | 8 |
-| 4.4 | Discard Pile | area 1 |  | 58 | 64 | 23 |
+| 4.4 | Discard Pile | area 1 |  | 58 | 84 | 26 |
 | 4.5 | Score Area | area 11 |  | 0 | 1 | 1 |
-| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 86 | 143 | 63 |
+| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 86 | 148 | 64 |
 | 4.7 | Bank | reference |  | 0 | 0 | 0 |
 | 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 28 | 10 | 9 |
-| 4.9 | Remove from the Game | area 2 |  | 17 | 26 | 10 |
+| 4.9 | Remove from the Game | area 2 |  | 17 | 29 | 11 |
 | 5.1 | General | area 11 |  | 18 | 7 | 3 |
 | 5.2 | Actions | area 11 |  | 222 | 53 | 24 |
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
 | 5.4 | Action Phase | area 11 |  | 16 | 1 | 1 |
-| 5.5 | Discard Phase | area 11 |  | 24 | 45 | 26 |
-| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 82 | 47 |
+| 5.5 | Discard Phase | area 11 |  | 24 | 63 | 30 |
+| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 96 | 49 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 4 | 24 | 17 |
-| 6.1 | General | area 14 |  | 82 | 131 | 41 |
-| 6.2 | Position | area 2 |  | 158 | 200 | 35 |
+| 6.1 | General | area 14 |  | 82 | 138 | 43 |
+| 6.2 | Position | area 2 |  | 158 | 204 | 37 |
 | 6.3 | Initiation | area 14 |  | 20 | 17 | 7 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 1 | 1 |
-| 6.5 | Encounter Ice | area 11 |  | 137 | 86 | 26 |
+| 6.5 | Encounter Ice | area 11 |  | 137 | 98 | 27 |
 | 6.6 | Movement | area 14 |  | 9 | 10 | 5 |
-| 6.7 | Success | area 14 |  | 72 | 76 | 28 |
+| 6.7 | Success | area 14 |  | 72 | 82 | 30 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 45 | 20 |
-| 6.9 | Steps of a Run | area 14 |  | 155 | 448 | 119 |
-| 7.1 | Accessing Cards | area 8 |  | 165 | 248 | 63 |
-| 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 61 | 29 |
-| 7.3 | Breaching Servers | area 8 |  | 144 | 228 | 55 |
-| 7.4 | Determining Candidates | area 8 |  | 91 | 121 | 26 |
+| 6.9 | Steps of a Run | area 14 |  | 155 | 457 | 122 |
+| 7.1 | Accessing Cards | area 8 |  | 165 | 260 | 66 |
+| 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 62 | 30 |
+| 7.3 | Breaching Servers | area 8 |  | 144 | 235 | 57 |
+| 7.4 | Determining Candidates | area 8 |  | 91 | 126 | 28 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 2 | 2 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 158 | 216 | 82 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 158 | 219 | 84 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 21 | 13 |
-| 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 40 | 12 |
-| 8.4 | Drawing Cards | area 13 |  | 51 | 28 | 11 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1423 | 180 |
-| 8.6 | Playing Events and Operations | area 11 |  | 105 | 82 | 23 |
-| 8.7 | Searching for Cards | area 13 |  | 222 | 387 | 53 |
+| 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 44 | 13 |
+| 8.4 | Drawing Cards | area 13 |  | 51 | 32 | 12 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1451 | 185 |
+| 8.6 | Playing Events and Operations | area 11 |  | 105 | 96 | 25 |
+| 8.7 | Searching for Cards | area 13 |  | 222 | 389 | 54 |
 | 8.8 | Swapping Cards | area 3 |  | 97 | 155 | 24 |
-| 9.1 | General | fidelity |  | 142 | 110 | 42 |
-| 9.2 | Timing and Priority | fidelity |  | 200 | 214 | 76 |
-| 9.3 | Interpreting Card Text | fidelity |  | 94 | 80 | 31 |
+| 9.1 | General | fidelity |  | 142 | 111 | 43 |
+| 9.2 | Timing and Priority | fidelity |  | 200 | 222 | 80 |
+| 9.3 | Interpreting Card Text | fidelity |  | 94 | 87 | 34 |
 | 9.4 | Static Abilities | standardization |  | 8 | 16 | 5 |
-| 9.5 | Paid Abilities | area 11 |  | 134 | 29 | 13 |
-| 9.6 | Conditional Abilities | fidelity |  | 268 | 286 | 68 |
+| 9.5 | Paid Abilities | area 11 |  | 134 | 42 | 19 |
+| 9.6 | Conditional Abilities | fidelity |  | 268 | 288 | 69 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 1 | 1 |
-| 9.8 | Subroutines | area 11 |  | 45 | 23 | 7 |
-| 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 169 | 40 |
+| 9.8 | Subroutines | area 11 |  | 45 | 29 | 8 |
+| 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 193 | 43 |
 | 9.10 | Lingering Effects | standardization |  | 92 | 62 | 17 |
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 63 | 21 |
-| 9.12 | Other Rules and Terminology | standardization |  | 186 | 417 | 83 |
+| 9.12 | Other Rules and Terminology | standardization |  | 186 | 418 | 84 |
 | 10.1 | General | reference |  | 23 | 21 | 12 |
-| 10.2 | Information | area 4 |  | 328 | 1008 | 173 |
+| 10.2 | Information | area 4 |  | 328 | 1043 | 181 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 241 | 54 |
-| 10.4 | Damage | area 9 |  | 48 | 54 | 28 |
+| 10.4 | Damage | area 9 |  | 48 | 55 | 29 |
 | 10.5 | Tags | area 15 |  | 20 | 3 | 3 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 4 | 1 |
 | 10.7 | Link | area 15 |  | 0 | 2 | 1 |
-| 10.8 | Traces | area 11 |  | 42 | 39 | 19 |
+| 10.8 | Traces | area 11 |  | 42 | 75 | 23 |
 | 10.9 | Load and Empty | area 15 |  | 0 | 1 | 1 |
 | 10.10 | Charge | area 15 |  | 8 | 0 | 0 |
 | 10.11 | Mark | area 15 |  | 11 | 8 | 4 |
-| 10.12 | Sabotage | area 15 |  | 30 | 20 | 7 |
+| 10.12 | Sabotage | area 15 |  | 30 | 23 | 8 |
 | 10.13 | Dividends | area 15 |  | 11 | 5 | 2 |
 | 10.14 | Bidding | area 11 |  | 15 | 12 | 5 |
 | 11.1 | Overview | reference |  | 0 | 0 | 0 |
