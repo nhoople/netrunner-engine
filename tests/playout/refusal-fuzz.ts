@@ -35,7 +35,7 @@ import {
 import { printedText } from "./timing-walk.js";
 
 /** A play the rules forbid in a position, and the rule that forbids it. */
-export interface ForbiddenPlay {
+interface ForbiddenPlay {
   action: Action;
   /** The CR rule number. */
   rule: string;
@@ -55,7 +55,7 @@ type RefusalCode =
   /** `applyAction` threw instead of refusing. */
   | "THREW";
 
-export interface RefusalFinding {
+interface RefusalFinding {
   code: RefusalCode;
   play: ForbiddenPlay;
   timingKey: string;
@@ -67,7 +67,7 @@ export interface RefusalFinding {
  * failures: the area of its CR section (tests/cr-citations/cr-section-owners.json),
  * or, for a section whose area is done, where its leftovers move.
  */
-export function refusalArea(rule: string): string {
+function refusalArea(rule: string): string {
   if (rule.startsWith("1.18")) return "area 12";
   // CR 9.3.6g, an ability flag (fidelity's section): card flags.
   if (rule.startsWith("9.3")) return "area 10";
@@ -77,7 +77,7 @@ export function refusalArea(rule: string): string {
   return "area 11";
 }
 
-export function refusalKey(f: RefusalFinding): string {
+function refusalKey(f: RefusalFinding): string {
   return [
     f.code,
     `CR ${f.play.rule}`,
@@ -134,7 +134,8 @@ function printedTagged(state: GameState): boolean {
 
 function isActionPhase(state: GameState): boolean {
   return (
-    state.turnPhase === (state.activeSide === "corp" ? "corp_action" : "runner_action")
+    state.turnPhase ===
+    (state.activeSide === "corp" ? "corp_action" : "runner_action")
   );
 }
 
@@ -161,7 +162,7 @@ function oncePerTurn(card: CardInstance, abilityId: string): boolean {
  * Records each once-per-turn ability the playout uses, for the second-use
  * probe. Returns the apply hook to pass to `playout` and the uses.
  */
-export function onceTracker(): { hook: ApplyHook; uses: Use[] } {
+function onceTracker(): { hook: ApplyHook; uses: Use[] } {
   const uses: Use[] = [];
   const hook: ApplyHook = (_state, action, _events, before) => {
     let cardId: string | undefined;
@@ -192,7 +193,7 @@ export function onceTracker(): { hook: ApplyHook; uses: Use[] } {
 }
 
 /** Every play the rules forbid in `state` that the fuzz tries. */
-export function forbiddenPlays(
+function forbiddenPlays(
   state: GameState,
   uses: readonly Use[] = [],
 ): ForbiddenPlay[] {
@@ -211,10 +212,18 @@ export function forbiddenPlays(
   // CR 5.2.4: actions only in your action phase, and not inside a run.
   if (!isActionPhase(state)) {
     for (const a of clickActions)
-      add(a, "5.2.4", `${side} is in ${state.turnPhase}, not their action phase`);
+      add(
+        a,
+        "5.2.4",
+        `${side} is in ${state.turnPhase}, not their action phase`,
+      );
   } else if (state.run) {
     for (const a of clickActions)
-      add(a, "5.2.4", "a run is in progress: the Runner's action has not ended");
+      add(
+        a,
+        "5.2.4",
+        "a run is in progress: the Runner's action has not ended",
+      );
   } else if (player.clicks === 0) {
     // CR 1.16.1: a click action's cost is a click.
     for (const a of clickActions)
@@ -238,13 +247,19 @@ export function forbiddenPlays(
         "5.2.6g",
         "the Runner is not tagged",
       );
-    else if (resource && player.clicks > 0 && spendableCredits(state, "corp") < 2)
+    else if (
+      resource &&
+      player.clicks > 0 &&
+      spendableCredits(state, "corp") < 2
+    )
       add(
         { type: "basic_trash_resource", cardId: resource },
         "1.16.1",
         "the Corp cannot pay 2 credits",
       );
-    const inHq = state.corp.hand.find((id) => state.cards[id]?.type === "agenda");
+    const inHq = state.corp.hand.find(
+      (id) => state.cards[id]?.type === "agenda",
+    );
     if (inHq)
       add(
         { type: "advance", cardId: inHq },
@@ -321,7 +336,8 @@ export function forbiddenPlays(
         "1.16.1",
         "the Runner cannot pay 2 credits",
       );
-    const missing = `remote-${Object.keys(state.servers).length + 1000}` as const;
+    const missing =
+      `remote-${Object.keys(state.servers).length + 1000}` as const;
     if (!(missing in state.servers))
       add(
         { type: "basic_run", serverId: missing },
@@ -430,7 +446,7 @@ export type Apply = (
  * Tries each forbidden play in `state` against apply and the list. `state`
  * is not changed; the apply hook is paused while probing.
  */
-export function refusalFindings(
+function refusalFindings(
   state: GameState,
   legal: LegalMoves,
   uses: readonly Use[] = [],

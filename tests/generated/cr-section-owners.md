@@ -92,7 +92,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 28 | 10 | 9 |
 | 4.9 | Remove from the Game | area 2 |  | 17 | 26 | 10 |
 | 5.1 | General | area 11 |  | 18 | 7 | 3 |
-| 5.2 | Actions | area 11 |  | 222 | 51 | 23 |
+| 5.2 | Actions | area 11 |  | 222 | 53 | 24 |
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
 | 5.4 | Action Phase | area 11 |  | 16 | 1 | 1 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 45 | 26 |

@@ -60,13 +60,10 @@ describe("refusal fuzz", () => {
       const recorded = readBaseline().formats[format] ?? {};
       const errors: string[] = [];
       for (const [key, f] of Object.entries(got))
-        if (!recorded[key])
-          errors.push(`new: ${key} (${f.area}) ${f.example}`);
+        if (!recorded[key]) errors.push(`new: ${key} (${f.area}) ${f.example}`);
       for (const key of Object.keys(recorded))
         if (!got[key])
-          errors.push(
-            `no longer happens (remove it from ${BASELINE}): ${key}`,
-          );
+          errors.push(`no longer happens (remove it from ${BASELINE}): ${key}`);
       expect(errors).toEqual([]);
     }, 300_000);
   }
