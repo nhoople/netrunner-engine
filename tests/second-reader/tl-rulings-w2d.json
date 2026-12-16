@@ -1,0 +1,1169 @@
+{
+  "batch": "tl-rulings-w2d",
+  "reader": {
+    "model": "claude-fable-5-2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "cases": [
+    {
+      "id": "tlr-g10-mwanza-mary-used",
+      "confidence": "derived",
+      "rules": [
+        "7.3.5",
+        "7.3.5a",
+        "7.3.5b",
+        "7.4.4",
+        "7.4.7",
+        "7.5.1",
+        "7.5.3",
+        "9.2.8b",
+        "9.2.8e",
+        "9.6.5d"
+      ],
+      "cards": [
+        "Mwanza City Grid",
+        "\"Pretty\" Mary da Silva",
+        "PAD Campaign",
+        "Ice Wall",
+        "Enigma",
+        "Archer",
+        "Hedge Fund",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, the Runner's action phase: 4 clicks, 5 credits, 0 tags. Corp identity Haas-Bioroid: Precision Design; Runner identity The Catalyst: Convention Breaker. Corp: 7 credits, 0 clicks; HQ holds 1 card (Hedge Fund). Mwanza City Grid is installed and rezzed in the root of R&D; no ice anywhere; no other installed Corp cards. R&D has 9 cards, top to bottom: PAD Campaign, Ice Wall, Enigma, Archer, a blank asset, a second Ice Wall, 3 blank operations. Archives empty. Runner grip: Marjanah and \"Pretty\" Mary da Silva; stack: 3 blank events; heap empty; nothing installed. Both score areas empty.",
+      "steps": [
+        {
+          "label": "install-mary",
+          "do": "The Runner installs \"Pretty\" Mary da Silva (Runner now 4 credits, 3 clicks)."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs R&D (no ice); the run is successful and the Runner breaches R&D."
+        },
+        {
+          "label": "mary",
+          "do": "When offered Pretty Mary's ability (\"access 1 additional card\"), the Runner uses it."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses R&D cards one at a time, as many as the breach allows, leaving Mwanza City Grid aside, finishing each access without trashing or stealing anything."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "rdCardsAccessed",
+          "equals": 4,
+          "why": "Custom key: the number of cards accessed from R&D itself (the Corp's deck) in this breach, not counting cards in R&D's root. Both abilities meet their condition when the breach begins (7.5.1) and are pending in one reaction window. It is the Runner's turn, so the Runner has priority first (9.2.8b: 'starting with the active player'). Pretty Mary's 'if you are allowed to access 2 or more cards in R&D during this breach' is checked as her ability resolves (9.6.5d); at that moment only the default limit of 1 applies (7.3.5a), because Mwanza City Grid's 'they access 3 additional cards' is the Corp's and has not resolved, so she adds nothing. The Runner cannot wait: once the Runner passes, the Corp gets priority and the window closes when the Corp passes (9.2.8b), and an optional ability left pending is lost (9.2.8e). Mwanza then adds 3 (7.3.5b). Limit 1 + 3 = 4, fixed for the breach (7.3.5, 7.5.3). Rejected reading: Mary counts Mwanza's still-pending 3 cards and the limit is 5."
+        },
+        {
+          "at": "access",
+          "observe": "accessedFromRd",
+          "equals": [
+            "PAD Campaign",
+            "Ice Wall",
+            "Enigma",
+            "Archer"
+          ],
+          "why": "Custom key: titles of the cards accessed from the Corp's deck in this breach, in order. R&D candidates are presented one at a time 'working down from the top of the deck' until the limit is reached (7.4.7), and the limit is 4 (see rdCardsAccessed), so the fifth card (the blank asset) is never a candidate (7.4.4)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g10-mwanza-mary-passed",
+      "confidence": "derived",
+      "rules": [
+        "7.3.5",
+        "7.3.5a",
+        "7.3.5b",
+        "7.4.4",
+        "7.4.7",
+        "7.5.3",
+        "9.2.8b",
+        "9.2.8e"
+      ],
+      "cards": [
+        "Mwanza City Grid",
+        "\"Pretty\" Mary da Silva",
+        "PAD Campaign",
+        "Ice Wall",
+        "Enigma",
+        "Archer",
+        "Hedge Fund",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Same board as tlr-g10-mwanza-mary-used. Runner's turn 1, action phase: 4 clicks, 5 credits, 0 tags. Corp (Haas-Bioroid: Precision Design): 7 credits, 0 clicks, HQ holds Hedge Fund. Mwanza City Grid is rezzed in the root of R&D; no ice anywhere. R&D (9 cards, top first): PAD Campaign, Ice Wall, Enigma, Archer, a blank asset, a second Ice Wall, 3 blank operations. Archives empty. Runner (The Catalyst: Convention Breaker): grip Marjanah and \"Pretty\" Mary da Silva; stack 3 blank events; heap empty. Score areas empty.",
+      "steps": [
+        {
+          "label": "install-mary",
+          "do": "The Runner installs \"Pretty\" Mary da Silva (Runner now 4 credits, 3 clicks)."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs R&D (no ice); the run is successful and the Runner breaches R&D."
+        },
+        {
+          "label": "mary",
+          "do": "When offered Pretty Mary's ability, the Runner declines it."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses R&D cards one at a time, as many as the breach allows, leaving Mwanza City Grid aside, finishing each access without trashing or stealing anything."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "rdCardsAccessed",
+          "equals": 4,
+          "why": "Custom key: the number of cards accessed from R&D itself (the Corp's deck) in this breach, not counting cards in R&D's root. The Runner passes with Pretty Mary's optional ability pending, so it loses its pending status (9.2.8e). The Corp then resolves Mwanza City Grid: 'Whenever the Runner breaches this server, they access 3 additional cards', which raises the random access limit (7.3.5b) from the default 1 (7.3.5a) to 4."
+        },
+        {
+          "at": "access",
+          "observe": "accessedFromRd",
+          "equals": [
+            "PAD Campaign",
+            "Ice Wall",
+            "Enigma",
+            "Archer"
+          ],
+          "why": "Custom key: titles of the cards accessed from the Corp's deck in this breach, in order. Candidates from R&D are presented one at a time working down from the top (7.4.7) until the limit of 4 is reached (7.4.4)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g10-mwanza-trashed",
+      "confidence": "inferred",
+      "rules": [
+        "7.1.5",
+        "7.3.5",
+        "7.3.6",
+        "7.5.7",
+        "9.1.1",
+        "9.6.5b",
+        "9.6.13",
+        "9.6.13c",
+        "9.10.1",
+        "9.10.2"
+      ],
+      "cards": [
+        "Mwanza City Grid",
+        "PAD Campaign",
+        "Ice Wall",
+        "Enigma",
+        "Archer",
+        "Hedge Fund",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, action phase: 4 clicks, 5 credits, 0 tags. Corp (Haas-Bioroid: Precision Design): 7 credits, 0 clicks, HQ holds Hedge Fund. Mwanza City Grid (trash cost 5) is installed and rezzed in the root of R&D; no ice anywhere. R&D (9 cards, top first): PAD Campaign, Ice Wall, Enigma, Archer, a blank asset, a second Ice Wall, 3 blank operations. Archives empty. Runner (The Catalyst: Convention Breaker): grip Marjanah; stack 3 blank events; heap empty; nothing installed. Score areas empty.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D (no ice); the run is successful and the Runner breaches R&D."
+        },
+        {
+          "label": "access-pad",
+          "do": "The Runner accesses the top card of R&D (PAD Campaign) and does not trash it."
+        },
+        {
+          "label": "trash-mwanza",
+          "do": "The Runner accesses Mwanza City Grid in the root and pays 5 to trash it (Runner now 0 credits)."
+        },
+        {
+          "label": "access-rest",
+          "do": "The Runner accesses the next 3 cards of R&D (Ice Wall, Enigma, Archer), one at a time, trashing nothing."
+        },
+        {
+          "label": "breach-ends",
+          "do": "The breach ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "breach-ends",
+          "observe": "corp.credits",
+          "equals": 17,
+          "why": "Mwanza City Grid prints one ability in one paragraph: 'Whenever the Runner breaches this server, they access 3 additional cards. When the breach ends, gain 2[credit] for each time the Runner accessed a card during that breach.' Its second sentence has its own trigger inside the first ability's instructions and refers back to 'the breach', so resolving the ability at the start of the breach creates a delayed conditional ability (9.6.13), which 'exists independently of its source even if the source becomes inactive' (9.10.1) 'until the next time it resolves' (9.6.13c). Trashing Mwanza in mid-breach therefore does not stop it. When the breach ends (7.5.7) it counts the accesses actually performed (7.3.6): PAD Campaign, Mwanza City Grid, Ice Wall, Enigma, Archer = 5, so the Corp gains 10: 7 + 10 = 17. Rejected reading: 'When the breach ends' is a separate conditional ability of the card, which is no longer active when the breach ends (9.6.5b), so the Corp gains nothing and stays at 7."
+        },
+        {
+          "at": "breach-ends",
+          "observe": "zone(Mwanza City Grid)",
+          "equals": "archives",
+          "why": "The Runner paid its trash cost of 5 while accessing it (7.1.5); the credits above are gained although it is in Archives."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-bam-snare",
+      "confidence": "derived",
+      "rules": [
+        "4.4.6b",
+        "7.1.2",
+        "7.1.7",
+        "7.2.1",
+        "8.6.7g",
+        "9.2.2d",
+        "9.2.8b",
+        "9.2.8e",
+        "9.2.8f",
+        "9.6.11",
+        "10.4.2a"
+      ],
+      "cards": [
+        "By Any Means",
+        "Snare!",
+        "Sure Gamble",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1. Corp identity Haas-Bioroid: Precision Design; Runner identity The Catalyst: Convention Breaker. Corp: 7 credits, 0 clicks; HQ holds 1 blank asset; R&D 4 cards (a blank Ice Wall and 3 blank operations); Archives empty. Snare! is installed unrezzed alone in the root of remote server 1, with no ice. Runner at the start of the turn: 5 credits, 4 clicks, 0 tags, grip of 5 (Marjanah, By Any Means, 3 Sure Gamble), stack 3 blank events, heap empty, nothing installed. Score areas empty.",
+      "steps": [
+        {
+          "label": "play-bam",
+          "do": "As the first click, the Runner plays By Any Means (pays 2; Runner now 3 credits; grip Marjanah and 3 Sure Gamble)."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs remote server 1; there is no ice, the run is successful, and the Runner breaches it (Runner 2 clicks left)."
+        },
+        {
+          "label": "access-snare",
+          "do": "The Runner accesses Snare!. The Runner, as active player, resolves By Any Means' ability first. The Corp takes every option its cards give it (it would pay 4 for Snare! if asked)."
+        },
+        {
+          "label": "run-ends",
+          "do": "The run plays out to its end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access-snare",
+          "observe": "offered(Snare!)",
+          "equals": false,
+          "why": "Custom key: whether the Corp is given Snare!'s 'you may pay 4[credit]' choice on this access. Both abilities become pending when the card is accessed (7.2.1); the Runner is the active player and must resolve the mandatory By Any Means first (9.2.8b, 9.2.8e): 'whenever you access a card not in Archives, trash it and suffer 1 meat damage'. Snare! moves to Archives, so 'the access ends immediately' (7.1.7). Accessing a card is a timing structure (9.2.2d), and the reaction window that opened because it began 'immediately closes. All remaining abilities associated with the window lose their pending status without being triggered' (9.2.8f, 9.6.11). Snare! is never triggered."
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(Snare!)",
+          "equals": "archives",
+          "why": "By Any Means: 'trash it'."
+        },
+        {
+          "at": "run-ends",
+          "observe": "faceup(Snare!)",
+          "equals": true,
+          "why": "'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup' (4.4.6b); the Runner may look at a card being accessed (7.1.2)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "The Corp never gets to pay Snare!'s 4 (9.2.8f), and nothing else changes its pool."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Snare!'s 'give the Runner 1 tag' never resolves (9.2.8f)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "4 cards after playing By Any Means, less 1 random card for its 1 meat damage (10.4.2a). Snare!'s 3 net damage never happens."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "By Any Means itself, trashed after resolving (8.6.7g), and the 1 card trashed by its meat damage (10.4.2a)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "5 less the play cost of 2; nothing else is paid or gained."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-bam-ganked",
+      "confidence": "derived",
+      "rules": [
+        "4.4.6b",
+        "6.9.3a",
+        "7.1.2",
+        "7.1.7",
+        "7.2.1",
+        "9.2.2d",
+        "9.2.8b",
+        "9.2.8e",
+        "9.2.8f",
+        "9.6.11",
+        "10.4.2a"
+      ],
+      "cards": [
+        "By Any Means",
+        "Ganked!",
+        "Pop-up Window",
+        "Sure Gamble",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1. Corp identity Haas-Bioroid: Precision Design; Runner identity The Catalyst: Convention Breaker. Corp: 6 credits, 0 clicks; HQ holds 1 blank asset; R&D 4 cards (a blank Ice Wall and 3 blank operations); Archives empty. Remote server 1: Ganked! unrezzed in the root; Pop-up Window (rez cost 0) unrezzed as its only ice. Runner at the start of the turn: 5 credits, 4 clicks, 0 tags, grip of 5 (Marjanah, By Any Means, 3 Sure Gamble), stack 3 blank events, heap empty, nothing installed. Score areas empty.",
+      "steps": [
+        {
+          "label": "play-bam",
+          "do": "As the first click, the Runner plays By Any Means (pays 2; Runner now 3 credits, 3 clicks; grip Marjanah and 3 Sure Gamble)."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs remote server 1. As the Runner approaches Pop-up Window, the Corp rezzes it."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner encounters Pop-up Window; its encounter ability resolves; on its subroutine the Runner pays 1 to keep the run going. The Runner passes the ice, the run is successful, and the Runner breaches the server."
+        },
+        {
+          "label": "access-ganked",
+          "do": "The Runner accesses Ganked!. The Runner, as active player, resolves By Any Means' ability first. The Corp takes every option its cards give it (it would trash Ganked! to choose Pop-up Window if asked); each time the Runner faces Pop-up Window's subroutine, the Runner pays 1."
+        },
+        {
+          "label": "run-ends",
+          "do": "The run plays out to its end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access-ganked",
+          "observe": "offered(Ganked!)",
+          "equals": false,
+          "why": "Custom key: whether the Corp is given Ganked!'s 'you may trash it to choose a rezzed piece of ice' choice on this access. Both abilities become pending when the card is accessed (7.2.1); the Runner is the active player and must resolve the mandatory By Any Means first (9.2.8b, 9.2.8e), which trashes Ganked!. 'If a card moves to another location while it is being accessed, the access ends immediately' (7.1.7), and the reaction window that opened as the access (a timing structure, 9.2.2d) began closes with Ganked!'s ability losing its pending status (9.2.8f, 9.6.11). Its cost, trashing Ganked! from the server, could no longer be paid in any case."
+        },
+        {
+          "at": "run-ends",
+          "observe": "encounters(Pop-up Window)",
+          "equals": 1,
+          "why": "Custom key: how many times the Runner encountered Pop-up Window during this run (6.9.3a). Once, on the way in. Ganked!'s 'The Runner encounters that ice' never resolves (9.2.8f)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(Ganked!)",
+          "equals": "archives",
+          "why": "By Any Means: 'trash it'."
+        },
+        {
+          "at": "run-ends",
+          "observe": "faceup(Ganked!)",
+          "equals": true,
+          "why": "It was visible to the Runner, who was accessing it (7.1.2), when it was trashed, so it is put in Archives faceup (4.4.6b)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "6, rez cost 0, plus Pop-up Window's 'When the Runner encounters this ice, gain 1[credit]' for the single encounter."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "5 less 2 for By Any Means, less 1 paid once for Pop-up Window's 'End the run unless the Runner pays 1[credit]'."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "4 cards after playing By Any Means, less 1 random card for its 1 meat damage (10.4.2a)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase before the breach; no second encounter can end it."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-whistleblower-fetal",
+      "confidence": "derived",
+      "rules": [
+        "1.16.5c",
+        "1.17.4",
+        "7.1.7",
+        "7.2.1",
+        "9.2.2d",
+        "9.2.8b",
+        "9.2.8e",
+        "9.2.8f",
+        "9.6.11"
+      ],
+      "cards": [
+        "Whistleblower",
+        "Fetal AI",
+        "Red Herrings",
+        "Sure Gamble",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, action phase, 3 clicks left. Corp identity Haas-Bioroid: Precision Design; Runner identity The Catalyst: Convention Breaker. Corp: 5 credits, 0 clicks; HQ holds 1 blank asset; R&D 4 blank cards; Archives empty. Remote server 1, no ice: Fetal AI (unadvanced, unrezzed agenda) and Red Herrings, rezzed, in its root. Runner: 0 credits (set directly), 0 tags; Whistleblower installed; grip of 4 (Marjanah, 3 Sure Gamble); stack 3 blank events; heap empty. Score areas empty.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs remote server 1; there is no ice and the run is successful."
+        },
+        {
+          "label": "whistleblower",
+          "do": "On the successful run the Runner uses Whistleblower: trashes it and names Fetal AI."
+        },
+        {
+          "label": "access-fetal",
+          "do": "The Runner breaches the server and accesses Fetal AI."
+        },
+        {
+          "label": "run-ends",
+          "do": "Each choice that opens afterwards is answered with its first option, and the run plays out to its end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-ends",
+          "observe": "zone(Fetal AI)",
+          "equals": "runner-score",
+          "why": "Whistleblower: 'The next time this run you access an agenda with the chosen name, steal it, ignoring all costs.' That ability is the Runner's and mandatory, and the Runner is the active player, so it resolves before Fetal AI's (9.2.8b, 9.2.8e). 'Ignoring all costs' removes the additional costs to steal, 2 from Fetal AI and 5 from Red Herrings, 'so that the total cost becomes 0' (1.16.5c)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "Fetal AI is worth 2 agenda points."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The steal cost nothing (1.16.5c) and the Runner had 0 credits; with 0 credits Red Herrings (trash cost 1) cannot be trashed either."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "Fetal AI's 'do 2 net damage' never resolves. The steal moves Fetal AI to the Runner's score area, so 'the access ends immediately' (7.1.7; the card says '(You are no longer accessing it.)'), and the reaction window that opened as the access (a timing structure, 9.2.2d) began closes: 'All remaining abilities associated with the window lose their pending status without being triggered, even if they are mandatory abilities' (9.2.8f, 9.6.11)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only Whistleblower, trashed as the cost of its own ability. No card is trashed by net damage."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-sifting-order",
+      "confidence": "derived",
+      "rules": [
+        "1.7.1",
+        "1.7.2a",
+        "1.17.2",
+        "1.17.3d",
+        "7.1.6",
+        "7.1.9",
+        "9.1.2",
+        "9.11.4b",
+        "10.3.1c"
+      ],
+      "cards": [
+        "Information Sifting",
+        "Snare!",
+        "Project Beale",
+        "Hedge Fund",
+        "Priority Requisition",
+        "Sure Gamble",
+        "Marjanah",
+        "Kate \"Mac\" McCaffrey: Digital Tinker",
+        "Haas-Bioroid: Precision Design"
+      ],
+      "position": "Runner's turn 1, action phase, 2 clicks left (the Runner's first 2 clicks were runs on R&D that stole both Priority Requisitions). Corp identity Haas-Bioroid: Precision Design; Runner identity Kate \"Mac\" McCaffrey: Digital Tinker. Corp: 8 credits, 0 clicks; HQ holds exactly 3 cards: Snare!, Project Beale (2 points, no counters), Hedge Fund; R&D 5 blank cards; Archives empty; nothing installed; no ice anywhere; Corp score area empty. Runner: 5 credits, 0 tags; score area 2 Priority Requisition (6 points); grip of 5 (Marjanah, Information Sifting, 3 Sure Gamble); stack 3 blank events; heap empty; nothing installed. 7 points win.",
+      "steps": [
+        {
+          "label": "play-sifting",
+          "do": "The Runner plays Information Sifting (cost 1), running HQ; the run is successful."
+        },
+        {
+          "label": "split",
+          "do": "The Corp separates HQ into pile A (Snare! and Project Beale) and pile B (Hedge Fund), facedown."
+        },
+        {
+          "label": "choose-pile",
+          "do": "The Runner chooses pile A."
+        },
+        {
+          "label": "access-order",
+          "do": "The Runner wants to access Project Beale first and steal it; the Corp would pay 4 for Snare! if asked."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access-order",
+          "observe": "chooser(access-order)",
+          "equals": "runner",
+          "why": "7.1.9: Information Sifting establishes a set of cards to access and 'The Runner accesses those cards one at a time in the order of their choice.'"
+        },
+        {
+          "at": "access-order",
+          "observe": "legal(access-order)",
+          "equals": true,
+          "why": "The Runner may pick Project Beale as the first card of the chosen pile to access (7.1.9)."
+        },
+        {
+          "at": "access-order",
+          "observe": "accessed",
+          "equals": [
+            "Project Beale"
+          ],
+          "why": "Here the key lists the cards accessed from the chosen pile, in order (there is no breach: 'instead of breaching HQ'). 'Each access is performed as a separate instruction' (7.1.9, 9.11.4b) with a checkpoint between instructions (9.1.2); the game is over at the checkpoint after Project Beale is stolen, so Snare! is never accessed."
+        },
+        {
+          "at": "access-order",
+          "observe": "zone(Project Beale)",
+          "equals": "runner-score",
+          "why": "An accessed agenda must be stolen (7.1.6, 1.17.3d); nothing adds a cost."
+        },
+        {
+          "at": "access-order",
+          "observe": "runner.score",
+          "equals": 8,
+          "why": "6 from the two Priority Requisitions plus 2 for Project Beale."
+        },
+        {
+          "at": "access-order",
+          "observe": "game.winner",
+          "equals": "runner",
+          "why": "Custom key: the player who has won the game, or null while it is still going. 'If at any time a player's score is greater than or equal to 7, they win the game at the next checkpoint' (1.17.2, 10.3.1c), and the game ends then (1.7.1). That checkpoint comes straight after the steal, before the access of Snare! could begin."
+        },
+        {
+          "at": "access-order",
+          "observe": "zone(Snare!)",
+          "equals": "hq",
+          "why": "It was never accessed and nothing moved it."
+        },
+        {
+          "at": "access-order",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Snare! was never accessed, so the Corp was never asked to pay its 4."
+        },
+        {
+          "at": "access-order",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Snare! never resolved."
+        },
+        {
+          "at": "access-order",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "5 less Information Sifting, which was played; no net damage was done."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-pttp-kill-switch-trace",
+      "confidence": "derived",
+      "rules": [
+        "7.1.4",
+        "7.2.1",
+        "9.2.8b",
+        "9.2.8d",
+        "9.2.8e",
+        "10.4.2b",
+        "10.8.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c",
+        "10.8.6d"
+      ],
+      "cards": [
+        "Power to the People",
+        "Kill Switch",
+        "Project Beale",
+        "Hedge Fund",
+        "Sure Gamble",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, action phase, 4 clicks. Corp identity Haas-Bioroid: Precision Design; Runner identity The Catalyst: Convention Breaker (link 0). Corp: 6 credits, 0 clicks; Kill Switch is active (a current the Corp played on its turn 1); HQ holds Hedge Fund; R&D 6 cards with Project Beale (agenda, 2 points) on top, then 5 blank cards; Archives empty; nothing installed, no ice anywhere. Runner: 0 credits (set directly), link 0, 0 tags, 0 core damage; grip of 5 (Marjanah, Power to the People, 3 Sure Gamble); stack 3 blank events; heap empty; nothing installed. Score areas empty.",
+      "steps": [
+        {
+          "label": "play-pttp",
+          "do": "As the first click, the Runner plays Power to the People (cost 0)."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs R&D; there is no ice, the run is successful, and the Runner breaches R&D (2 clicks left)."
+        },
+        {
+          "label": "access-beale",
+          "do": "The Runner accesses Project Beale. Power to the People's and Kill Switch's abilities both meet their conditions."
+        },
+        {
+          "label": "trace",
+          "do": "If the Corp may spend credits to boost the trace, it spends 0; if the Runner may spend credits on link, the Runner spends 4. Play goes on until the Runner may decide whether to steal Project Beale."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trace",
+          "observe": "resolutionOrder",
+          "equals": [
+            "Power to the People",
+            "Kill Switch"
+          ],
+          "why": "Custom key: the sources of the abilities resolved on this access, in the order they resolved. Both are pending in the reaction window at the start of the access (7.2.1). 'Reaction windows give both players priority, starting with the active player' (9.2.8b). The Runner is the active player and cannot pass with the mandatory Power to the People pending (9.2.8e), so it resolves first; only then does the Corp get priority and trigger Kill Switch."
+        },
+        {
+          "at": "trace",
+          "observe": "trace.corpMaySpend",
+          "equals": true,
+          "why": "Custom key: whether the Corp is given the chance to spend credits on the trace. 'The Corp may spend credits to increase the trace strength' (10.8.6c): any number from its pool of 6 (10.8.2). It spends 0, so the trace strength is the base 3 (10.8.1)."
+        },
+        {
+          "at": "trace",
+          "observe": "trace.runnerMaySpend",
+          "equals": true,
+          "why": "Custom key: whether the Runner is given the chance to spend credits on link strength. 'The Runner may spend credits to increase their link strength' (10.8.6d, 10.8.3). Because Power to the People resolved first, the Runner has 7 credits to spend from, not 0."
+        },
+        {
+          "at": "trace",
+          "observe": "legal(trace)",
+          "equals": true,
+          "why": "Spending 4 is affordable: Power to the People's 'gain 7[credit]' resolved before the trace began (9.2.8b)."
+        },
+        {
+          "at": "trace",
+          "observe": "trace.successful",
+          "equals": false,
+          "why": "Custom key: the result of Kill Switch's trace. Link strength is link 0 plus 4 spent = 4 (10.8.3); trace strength is 3. 'If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful' (10.8.4)."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "0 + 7 from Power to the People, less 4 spent on link strength."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.coreDamage",
+          "equals": 0,
+          "why": "Custom key: the Runner's core damage counters (10.4.2b). Kill Switch: 'If successful, do 1 core damage', and the trace was unsuccessful."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "5 less Power to the People, which was played; no damage was suffered."
+        },
+        {
+          "at": "trace",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "The Corp spent 0 on the trace."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-kill-switch-reveal",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "1.21.3",
+        "1.21.7",
+        "7.1.2"
+      ],
+      "cards": [
+        "Kill Switch",
+        "Power to the People",
+        "Project Beale",
+        "Hedge Fund",
+        "Sure Gamble",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Same board as tlr-g9-pttp-kill-switch-trace. Runner's turn 1, action phase, 4 clicks. Corp (Haas-Bioroid: Precision Design): 6 credits, 0 clicks; Kill Switch active (current); HQ holds Hedge Fund; R&D 6 cards with Project Beale on top; Archives empty; nothing installed. Runner (The Catalyst: Convention Breaker): 0 credits (set directly), 0 tags; grip Marjanah, Power to the People, 3 Sure Gamble; stack 3 blank events; heap empty.",
+      "steps": [
+        {
+          "label": "play-pttp",
+          "do": "As the first click, the Runner plays Power to the People."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs R&D; no ice; the run is successful and the Runner breaches R&D."
+        },
+        {
+          "label": "access-beale",
+          "do": "The Runner accesses Project Beale from the top of R&D."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access-beale",
+          "observe": "seatSees(runner,Project Beale)",
+          "equals": true,
+          "why": "Custom key: whether that seat's view of the game shows the front face (the title) of the card being accessed. 'While the Runner is accessing a card, the Runner is allowed to look at that card' (7.1.2)."
+        },
+        {
+          "at": "access-beale",
+          "observe": "seatSees(corp,Project Beale)",
+          "equals": true,
+          "why": "Custom key, as above, for the Corp's seat. By 7.1.2 alone the Corp may not look at a card accessed from R&D, but Kill Switch says 'While the Runner is accessing an agenda in R&D, they must reveal it', and 'To reveal a card is to show its front face to all players' (1.21.3). That static ability 'applies for the entire duration of the access' (1.21.7), so the Corp's seat is shown that the accessed card is Project Beale from the moment the access begins. Card text wins over 7.1.2 (1.2.1)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-ohg-trashed",
+      "confidence": "derived",
+      "rules": [
+        "7.1.5",
+        "7.1.5a",
+        "7.1.6",
+        "9.1.8i",
+        "9.12.5a",
+        "9.12.5b",
+        "9.12.5c"
+      ],
+      "cards": [
+        "Old Hollywood Grid",
+        "Project Beale",
+        "Sure Gamble",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1. Corp identity Haas-Bioroid: Precision Design; Runner identity The Catalyst: Convention Breaker. Corp: 1 credit, 0 clicks; HQ holds a second Project Beale and 1 blank asset; R&D 4 blank cards; Archives empty. Remote server 1, no ice: Project Beale (no advancement counters) and Old Hollywood Grid, rezzed, in its root. Runner: 5 credits, 0 tags, grip of 3 (Marjanah, 2 Sure Gamble), stack 3 blank events, heap empty, nothing installed. Both score areas empty (no copy of Project Beale in the Runner's).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs remote server 1 (3 clicks left after the run click); no ice; the run is successful and the Runner breaches it."
+        },
+        {
+          "label": "trash-ohg",
+          "do": "The Runner accesses Old Hollywood Grid first and pays 4 to trash it (Runner now 1 credit)."
+        },
+        {
+          "label": "access-beale",
+          "do": "In the same breach the Runner accesses Project Beale."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access-beale",
+          "observe": "canSteal(Project Beale)",
+          "equals": false,
+          "why": "Custom key: whether the engine lets the Runner steal the agenda on this access. Old Hollywood Grid: 'Persistent → The Runner cannot steal agendas from this server or its root ... (If the Runner trashes this card while accessing it, this ability still applies for the remainder of this run.)' The Runner trashed it, rezzed, while accessing it, so the ability persists until just after this run ends (9.12.5a, 9.12.5c) and 'never becomes inactive' (9.12.5b). Its exception does not apply: the Runner has no copy of Project Beale in their score area (the Corp's second copy is in HQ). An agenda has no trash cost (7.1.5a), so the Runner can do nothing with it and the access just ends."
+        },
+        {
+          "at": "access-beale",
+          "observe": "zone(Project Beale)",
+          "equals": "root:remote",
+          "why": "It cannot be stolen (Old Hollywood Grid, 9.12.5a) and nothing else moves it."
+        },
+        {
+          "at": "access-beale",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "No agenda was stolen."
+        },
+        {
+          "at": "access-beale",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "5 less Old Hollywood Grid's trash cost of 4; the access of Project Beale costs nothing."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-red-herrings-6",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10",
+        "1.16.10b",
+        "7.1.6",
+        "7.1.6a",
+        "9.12.5a",
+        "9.12.5b",
+        "9.12.5c"
+      ],
+      "cards": [
+        "Red Herrings",
+        "Project Beale",
+        "Sure Gamble",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, action phase, 4 clicks. Corp identity Haas-Bioroid: Precision Design; Runner identity The Catalyst: Convention Breaker. Corp: 5 credits, 0 clicks; HQ holds 1 blank asset; R&D 4 blank cards; Archives empty. Remote server 1, no ice: Project Beale (no counters) and Red Herrings, rezzed, in its root. Runner: 6 credits (set directly), 0 tags, grip of 3 (Marjanah, 2 Sure Gamble), stack 3 blank events, heap empty, nothing installed. Score areas empty.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs remote server 1; no ice; the run is successful and the Runner breaches it."
+        },
+        {
+          "label": "trash-herrings",
+          "do": "The Runner accesses Red Herrings and pays 1 to trash it (Runner now 5 credits)."
+        },
+        {
+          "label": "steal-beale",
+          "do": "The Runner accesses Project Beale and chooses to steal it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal-beale",
+          "observe": "stealCost(Project Beale)",
+          "equals": 5,
+          "why": "Custom key: the credits the Runner pays to steal the agenda. Red Herrings: 'Persistent → As an additional cost to steal an agenda from this server or its root, the Runner must pay 5[credit]. (If the Runner trashes this card while accessing it, this ability still applies for the remainder of this run.)' It was trashed, rezzed, while being accessed, so the ability persists for the rest of this run (9.12.5a, 9.12.5b, 9.12.5c)."
+        },
+        {
+          "at": "steal-beale",
+          "observe": "legal(steal-beale)",
+          "equals": true,
+          "why": "The Runner holds exactly the 5 credits the additional cost needs (1.16.10b)."
+        },
+        {
+          "at": "steal-beale",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "6, less 1 to trash Red Herrings, less 5 to steal."
+        },
+        {
+          "at": "steal-beale",
+          "observe": "zone(Project Beale)",
+          "equals": "runner-score",
+          "why": "The additional cost was paid, so the steal happens (1.16.10, 7.1.6)."
+        },
+        {
+          "at": "steal-beale",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "Project Beale is worth 2 agenda points with no agenda counters."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-red-herrings-5",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10b",
+        "1.17.3d",
+        "7.1.5a",
+        "7.1.6a",
+        "9.12.5a",
+        "9.12.5b",
+        "9.12.5c"
+      ],
+      "cards": [
+        "Red Herrings",
+        "Project Beale",
+        "Sure Gamble",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "As tlr-g9-red-herrings-6, but the Runner has 5 credits (set directly) at the start of the action phase. Runner's turn 1, 4 clicks. Corp (Haas-Bioroid: Precision Design): 5 credits, 0 clicks; HQ 1 blank asset; R&D 4 blank cards; Archives empty. Remote server 1, no ice: Project Beale (no counters) and Red Herrings, rezzed, in its root. Runner (The Catalyst: Convention Breaker): 0 tags, grip Marjanah and 2 Sure Gamble, stack 3 blank events, heap empty, nothing installed. Score areas empty.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs remote server 1; no ice; the run is successful and the Runner breaches it."
+        },
+        {
+          "label": "trash-herrings",
+          "do": "The Runner accesses Red Herrings and pays 1 to trash it (Runner now 4 credits)."
+        },
+        {
+          "label": "access-beale",
+          "do": "The Runner accesses Project Beale."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access-beale",
+          "observe": "canSteal(Project Beale)",
+          "equals": false,
+          "why": "Custom key: whether the engine lets the Runner steal the agenda on this access. Red Herrings' persistent additional cost of 5 credits still applies for the rest of this run (9.12.5a, 9.12.5c; its reminder text says so). The Runner holds 4. 'If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur' (1.16.10b). An agenda has no trash cost (7.1.5a), so the access ends with nothing done."
+        },
+        {
+          "at": "access-beale",
+          "observe": "zone(Project Beale)",
+          "equals": "root:remote",
+          "why": "It was not stolen (1.16.10b, 1.17.3d) and nothing else moves it."
+        },
+        {
+          "at": "access-beale",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "5 less 1 to trash Red Herrings; no part of the steal cost is paid (1.16.10b)."
+        },
+        {
+          "at": "access-beale",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "No agenda was stolen."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g9-overseer-matrix",
+      "confidence": "derived",
+      "rules": [
+        "1.16.11a",
+        "9.1.8g",
+        "9.1.8i",
+        "9.6.5b",
+        "9.12.5a",
+        "9.12.5b",
+        "9.12.5c"
+      ],
+      "cards": [
+        "Overseer Matrix",
+        "PAD Campaign",
+        "Red Herrings",
+        "Sure Gamble",
+        "Marjanah",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1. Corp identity Haas-Bioroid: Precision Design; Runner identity The Catalyst: Convention Breaker. Corp: 4 credits, 0 clicks; HQ holds 1 blank asset; R&D 4 blank cards; Archives empty. Remote server 1, no ice; in its root: PAD Campaign (unrezzed), Overseer Matrix (rezzed), Red Herrings (unrezzed). Runner: started the turn with 5 credits and clicked twice for credits (7 credits), 0 tags, grip of 3 (Marjanah, 2 Sure Gamble), stack 3 blank events, heap empty, nothing installed. Score areas empty.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs remote server 1 with the last click; no ice; the run is successful and the Runner breaches it."
+        },
+        {
+          "label": "trash-matrix",
+          "do": "The Runner accesses Overseer Matrix and pays 2 to trash it. Each time the Corp is offered to pay 1 to give a tag, it pays."
+        },
+        {
+          "label": "trash-pad",
+          "do": "The Runner accesses PAD Campaign and pays 4 to trash it. Again, each time the Corp is offered to pay 1 to give a tag, it pays."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash-matrix",
+          "observe": "tagOffers",
+          "equals": 1,
+          "why": "Custom key: how many times so far in this run the Corp has been offered Overseer Matrix's 'you may pay 1[credit] to give the Runner 1 tag'. Overseer Matrix: 'Persistent → Whenever the Runner trashes a card from this server or its root ...'. Overseer Matrix is itself a card trashed from that root. Its ability 'begins to persist simultaneously with the trashing of its source card' and 'never becomes inactive' (9.12.5b), so it is active when the checkpoint processes the trash (9.6.5b) and one instance becomes pending. The CR treats a card seeing its own trashing the same way in 9.1.8g's example (Hostile Infrastructure, trashed together with 2 upgrades, becomes pending 3 times). Rejected reading: the persisting ability only sees trashes after its own, so there is no offer here."
+        },
+        {
+          "at": "trash-matrix",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "The Corp pays the nested cost of 1, so 'give the Runner 1 tag' resolves (1.16.11a)."
+        },
+        {
+          "at": "trash-matrix",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "4 less the 1 paid for the tag."
+        },
+        {
+          "at": "trash-matrix",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "7 less Overseer Matrix's trash cost of 2."
+        },
+        {
+          "at": "trash-pad",
+          "observe": "tagOffers",
+          "equals": 2,
+          "why": "Custom key, as above. The ability persists 'for the remainder of this run' (printed reminder text; 9.12.5a, 9.12.5c), and PAD Campaign is a card the Runner trashes from that server's root, so the Corp is offered once more: one offer per card trashed."
+        },
+        {
+          "at": "trash-pad",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "The Corp pays 1 again and gives a second tag."
+        },
+        {
+          "at": "trash-pad",
+          "observe": "corp.credits",
+          "equals": 2,
+          "why": "4 less 1 for each of the two tags. The unrezzed Red Herrings and PAD Campaign give the Corp nothing."
+        },
+        {
+          "at": "trash-pad",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "7 less 2 for Overseer Matrix, less 4 for PAD Campaign."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g10-adrian-decline",
+      "confidence": "derived",
+      "rules": [
+        "5.6.3d",
+        "5.6.3e",
+        "5.7.1a",
+        "5.7.1f",
+        "9.2.8a",
+        "9.2.8e",
+        "9.6.6",
+        "9.6.9a"
+      ],
+      "cards": [
+        "Adrian Seis",
+        "Hedge Fund",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Corp's turn 1, its turn is ending (all 3 clicks spent: one to install Adrian Seis, two to gain credits). Corp identity Haas-Bioroid: Precision Design; Runner identity The Catalyst: Convention Breaker. Corp: 7 credits, 0 clicks; HQ holds 3 cards (2 Hedge Fund, 1 blank asset); R&D 4 blank cards; Archives empty. Adrian Seis is installed and rezzed alone in the root of remote server 1; no ice anywhere. Runner: 5 credits, 0 tags, grip Marjanah, stack 3 blank events, nothing installed. Score areas empty. Adrian Seis's turn-end ability is pending, offering: decline, or move it to the root of HQ, R&D or Archives.",
+      "steps": [
+        {
+          "label": "decline",
+          "do": "The Corp declines to move Adrian Seis."
+        },
+        {
+          "label": "pass",
+          "do": "Play goes on passively to the Runner's next action, if it comes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pass",
+          "observe": "furtherOffers(Adrian Seis)",
+          "equals": 0,
+          "why": "Custom key: how many more times, after the step 'decline', the Corp is offered Adrian Seis's move before the next player action. 'When your turn ends, you may move this upgrade' is optional (9.6.9a); when the Corp passes with it pending it 'lose[s] [its] pending status without being triggered' (9.2.8e). The turn ends once (5.6.3d), so the trigger is met once (9.6.6) and no new instance appears."
+        },
+        {
+          "at": "pass",
+          "observe": "zone(Adrian Seis)",
+          "equals": "root:remote",
+          "why": "The move was declined; nothing else moves it."
+        },
+        {
+          "at": "pass",
+          "observe": "rezzed(Adrian Seis)",
+          "equals": true,
+          "why": "Declining changes nothing about the card."
+        },
+        {
+          "at": "pass",
+          "observe": "actionWith",
+          "equals": "runner",
+          "why": "Custom key: the player whose action it is when play next stops for an action. After the reaction window closes, 'The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn' (5.6.3e), and the Runner takes an action (5.7.1f)."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "'The Runner gains allotted clicks (default 4)' (5.7.1a); none is spent yet."
+        },
+        {
+          "at": "pass",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Declining costs nothing and nothing else pays or gains."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g10-adrian-move",
+      "confidence": "derived",
+      "rules": [
+        "1.12.4",
+        "5.6.3d",
+        "5.6.3e",
+        "5.7.1a",
+        "5.7.1f",
+        "9.2.8a",
+        "9.2.8e",
+        "9.6.6",
+        "9.6.9d",
+        "10.3.1h"
+      ],
+      "cards": [
+        "Adrian Seis",
+        "Hedge Fund",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Same board as tlr-g10-adrian-decline. Corp's turn 1 is ending; Corp 7 credits, 0 clicks; HQ 2 Hedge Fund and 1 blank asset; R&D 4 blank cards; Archives empty. Adrian Seis rezzed alone in the root of remote server 1; no ice. Runner 5 credits, 0 tags, grip Marjanah, nothing installed. Adrian Seis's turn-end ability is pending, offering: decline, or move it to the root of HQ, R&D or Archives.",
+      "steps": [
+        {
+          "label": "move",
+          "do": "The Corp moves Adrian Seis to the root of HQ."
+        },
+        {
+          "label": "pass",
+          "do": "Play goes on passively to the Runner's next action, if it comes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "move",
+          "observe": "legal(move)",
+          "equals": true,
+          "why": "Adrian Seis: 'When your turn ends, you may move this upgrade to the root of another server.' HQ is another server, and Adrian Seis prints no restriction on where it may sit."
+        },
+        {
+          "at": "pass",
+          "observe": "zone(Adrian Seis)",
+          "equals": "root:HQ",
+          "why": "The printed move, carried out."
+        },
+        {
+          "at": "pass",
+          "observe": "installed(Adrian Seis)",
+          "equals": true,
+          "why": "It moved from one installed location to another within the play area: 'A card or counter that moves to a known location in the same zone is still the same object' (1.12.4)."
+        },
+        {
+          "at": "pass",
+          "observe": "rezzed(Adrian Seis)",
+          "equals": true,
+          "why": "Same object (1.12.4), so it keeps its rezzed state; the card does not say to derez it."
+        },
+        {
+          "at": "pass",
+          "observe": "furtherOffers(Adrian Seis)",
+          "equals": 0,
+          "why": "Custom key: how many more times, after the step 'move', the Corp is offered Adrian Seis's move before the next player action. The reaction window holds 'the fixed set of conditional abilities that met their conditions just before the window opened' (9.2.8a): one instance, now used (9.6.9d). The turn ended once (5.6.3d), and moving the card is not a new 'turn ends' (9.6.6), so the ability does not become pending again in its new server."
+        },
+        {
+          "at": "pass",
+          "observe": "remoteServers",
+          "equals": 0,
+          "why": "Custom key: the number of remote servers that exist. 'Any remote server with no cards protecting it, in its root, or in the process of being installed ... ceases to exist' (10.3.1h); Adrian Seis was the only card of remote server 1."
+        },
+        {
+          "at": "pass",
+          "observe": "actionWith",
+          "equals": "runner",
+          "why": "Custom key: the player whose action it is when play next stops for an action. 'Play proceeds to the Runner's turn' (5.6.3e), and the Runner takes an action (5.7.1f)."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "'The Runner gains allotted clicks (default 4)' (5.7.1a); none is spent yet."
+        }
+      ]
+    }
+  ]
+}
