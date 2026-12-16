@@ -69,8 +69,9 @@ export function abilityFireRecords(): AbilityFireRecord[] {
         class: record.class as AbilityFireRecord["class"],
         name: record.id ?? record.label ?? record.text,
         trigger: record.trigger,
-        instructions: record.instructions,
-        condition: record.condition,
+        // Copies, so a caller cannot change the card definitions.
+        instructions: structuredClone(record.instructions),
+        condition: structuredClone(record.condition),
       });
     });
   }
@@ -154,7 +155,11 @@ function buildIndex(): Map<string, CardIndex> {
   return byCard;
 }
 
-/** Receives the key of each ability that resolves while it is open. */
+/**
+ * Receives the key of each ability that resolves while it is open. It runs
+ * in the middle of the engine's step and must not throw: an error would
+ * leave the step half done.
+ */
 export type AbilityFireSink = (key: string) => void;
 
 let sink: AbilityFireSink | null = null;

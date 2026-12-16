@@ -104,15 +104,15 @@ export function walk(
     const legal = legalActions(s);
     let next: Action | undefined;
     if (s.pendingChoice) {
+      // The one-option "Breach" question, as the game builder answers it.
+      const breached = answerBreachOnly(s);
+      if (breached !== s) {
+        s = breached;
+        record?.(s);
+        continue;
+      }
       const id = answer?.(s, answers++);
       if (id === undefined) {
-        // The one-option "Breach" question, as the game builder answers it.
-        const breached = answerBreachOnly(s);
-        if (breached !== s) {
-          s = breached;
-          record?.(s);
-          continue;
-        }
         throw new Error(
           `a choice opened at ${s.timingKey} (${optionIds(s).join(", ")}): answer it`,
         );
