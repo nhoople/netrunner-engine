@@ -1,0 +1,1629 @@
+{
+  "batch": "tl-rulings-w2e",
+  "reader": {
+    "model": "claude-fable-5-2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "cases": [
+    {
+      "id": "tlr-g88-mumbad-then-tatu",
+      "confidence": "derived",
+      "rules": [
+        "6.2.7e",
+        "6.9.2c",
+        "6.9.4a",
+        "6.9.4d",
+        "6.9.4f",
+        "8.8.3",
+        "8.8.4a",
+        "8.8.4b",
+        "9.2.8a",
+        "9.2.8d",
+        "9.6.10",
+        "8.8.4",
+        "9.2.8e"
+      ],
+      "cards": [
+        "Mumbad City Grid",
+        "Tatu-Bola",
+        "Ice Wall",
+        "Enigma",
+        "Corroder",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, mid-run on a remote server. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. The remote holds Mumbad City Grid (rezzed) in its root and 2 pieces of ice: Tatu-Bola (rezzed, outermost) and Ice Wall (unrezzed, innermost). Corp has 4 credits; HQ holds Enigma and one filler asset (2 cards). Runner has 7 credits, 2 clicks left, Corroder installed. The Runner has encountered Tatu-Bola, broken its only subroutine with Corroder, and is passing Tatu-Bola.",
+      "steps": [
+        {
+          "label": "pass",
+          "do": "The Runner passes Tatu-Bola; Mumbad City Grid's and Tatu-Bola's pass abilities both become pending."
+        },
+        {
+          "label": "mumbad",
+          "do": "The Corp resolves Mumbad City Grid's ability first and swaps Tatu-Bola with Ice Wall."
+        },
+        {
+          "label": "tatu",
+          "do": "The Corp then triggers Tatu-Bola's ability and swaps Tatu-Bola with Enigma from HQ."
+        },
+        {
+          "label": "move",
+          "do": "Neither player uses a paid ability and the Runner does not jack out; play continues until the Runner approaches a piece of ice or the server."
+        }
+      ],
+      "expect": [
+        {
+          "at": "mumbad",
+          "observe": "iceOrder(remote)",
+          "equals": [
+            "Ice Wall",
+            "Tatu-Bola"
+          ],
+          "why": "Not a README key: the titles of the ice protecting the remote, outermost first. CR 8.8.3: 'If two installed cards are swapped, each card moves to the other's location simultaneously.' Tatu-Bola is now innermost, Ice Wall outermost."
+        },
+        {
+          "at": "mumbad",
+          "observe": "rezzed(Tatu-Bola)",
+          "equals": true,
+          "why": "CR 8.8.3: 'The two cards remain installed throughout the process of swapping, and do not otherwise affect any other part of the game state.' The swap does not derez Tatu-Bola."
+        },
+        {
+          "at": "mumbad",
+          "observe": "legal(tatu)",
+          "equals": true,
+          "why": "The Corp may still trigger Tatu-Bola's ability (or pass and let it lapse, since 'you may' makes it optional, CR 9.2.8e). CR 9.2.8a: the reaction window is associated with 'the fixed set of conditional abilities that met their conditions just before the window opened', and CR 9.2.8d lets the Corp 'trigger their pending abilities in any order'. CR 9.6.10 removes a pending instance only when 'the conditional ability itself becomes inactive'; Tatu-Bola stays installed and rezzed through the swap (CR 8.8.3), so its ability is still pending."
+        },
+        {
+          "at": "tatu",
+          "observe": "iceOrder(remote)",
+          "equals": [
+            "Ice Wall",
+            "Enigma"
+          ],
+          "why": "Not a README key: ice protecting the remote, outermost first. CR 8.8.4b: 'The other card becomes installed in the exact position the first card occupied, maintaining any specific location (such as server, ice position, or host).' Tatu-Bola was innermost when its ability resolved, so Enigma is innermost."
+        },
+        {
+          "at": "tatu",
+          "observe": "zone(Enigma)",
+          "equals": "ice:remote",
+          "why": "CR 8.8.4b: the card from HQ 'becomes installed in the exact position the first card occupied'."
+        },
+        {
+          "at": "tatu",
+          "observe": "rezzed(Enigma)",
+          "equals": false,
+          "why": "Tatu-Bola: '(The new ice is installed unrezzed. You do not pay an install cost.)' CR 8.8.4a: 'a Corp card swapped into the play area enters unrezzed'."
+        },
+        {
+          "at": "tatu",
+          "observe": "zone(Tatu-Bola)",
+          "equals": "hq",
+          "why": "Tatu-Bola: 'you may swap it with a piece of ice from HQ.' CR 8.8.4: 'each card moves to the zone the other is in simultaneously.'"
+        },
+        {
+          "at": "tatu",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "HQ held Enigma and the filler asset. Enigma left and Tatu-Bola arrived (CR 8.8.4), so HQ holds Tatu-Bola and the filler asset."
+        },
+        {
+          "at": "tatu",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Tatu-Bola: 'If you do, gain 4[credit].' 4 + 4 = 8. Mumbad City Grid's swap costs and pays nothing, and no install cost is paid (CR 8.8.4b)."
+        },
+        {
+          "at": "move",
+          "observe": "run.approaching",
+          "equals": "Enigma",
+          "why": "Not a README key: the title of the ice the Runner is approaching. CR 6.2.7e: when the ice in the Runner's position is swapped during the Movement Phase 'the Runner is not moved and the current timing step of the run does not change'; its second example says the Runner 'has still passed their position ... and will proceed to the next position in step 6.9.4d. They will not approach or encounter the new ice.' The Runner passed the outermost position, so does not approach Ice Wall now there, moves to the innermost position (CR 6.9.4d) and approaches the ice in it (CR 6.9.4f), which is Enigma."
+        },
+        {
+          "at": "move",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.9.4f: 'If the Runner moved to a new position, return to step 6.9.2, Approach Ice Phase'. The run continues with the approach of Enigma."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g88-mumbad-declined",
+      "confidence": "derived",
+      "rules": [
+        "8.8.4",
+        "8.8.4a",
+        "8.8.4b",
+        "9.2.8a",
+        "9.2.8d",
+        "9.2.8e",
+        "9.6.9c"
+      ],
+      "cards": [
+        "Mumbad City Grid",
+        "Tatu-Bola",
+        "Ice Wall",
+        "Enigma",
+        "Corroder",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, mid-run on a remote server. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. The remote holds Mumbad City Grid (rezzed) in its root and 2 pieces of ice: Tatu-Bola (rezzed, outermost) and Ice Wall (unrezzed, innermost). Corp has 4 credits; HQ holds Enigma and one filler asset (2 cards). Runner has 7 credits, 2 clicks left, Corroder installed. The Runner has broken Tatu-Bola's only subroutine with Corroder and is passing Tatu-Bola.",
+      "steps": [
+        {
+          "label": "pass",
+          "do": "The Runner passes Tatu-Bola; Mumbad City Grid's and Tatu-Bola's pass abilities both become pending."
+        },
+        {
+          "label": "mumbad-decline",
+          "do": "The Corp resolves Mumbad City Grid's ability first and declines to swap."
+        },
+        {
+          "label": "tatu",
+          "do": "The Corp then triggers Tatu-Bola's ability and swaps Tatu-Bola with Enigma from HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "mumbad-decline",
+          "observe": "legal(tatu)",
+          "equals": true,
+          "why": "The Corp may still trigger Tatu-Bola's ability, or pass and let it lapse (CR 9.2.8e: 'They may pass with optional conditional abilities still pending'). CR 9.2.8a: both abilities belong to the same reaction window's fixed set; CR 9.2.8d: the Corp 'may trigger their pending abilities in any order until they decide to pass'. Declining Mumbad City Grid's 'you may swap' changes nothing about Tatu-Bola's pending ability."
+        },
+        {
+          "at": "tatu",
+          "observe": "iceOrder(remote)",
+          "equals": [
+            "Enigma",
+            "Ice Wall"
+          ],
+          "why": "Not a README key: ice protecting the remote, outermost first. No Mumbad City Grid swap happened, so Tatu-Bola is still outermost. CR 8.8.4b: Enigma 'becomes installed in the exact position the first card occupied'."
+        },
+        {
+          "at": "tatu",
+          "observe": "zone(Enigma)",
+          "equals": "ice:remote",
+          "why": "CR 8.8.4b: the card from HQ becomes installed in Tatu-Bola's position."
+        },
+        {
+          "at": "tatu",
+          "observe": "rezzed(Enigma)",
+          "equals": false,
+          "why": "Tatu-Bola: '(The new ice is installed unrezzed. You do not pay an install cost.)' CR 8.8.4a."
+        },
+        {
+          "at": "tatu",
+          "observe": "zone(Tatu-Bola)",
+          "equals": "hq",
+          "why": "Tatu-Bola: 'you may swap it with a piece of ice from HQ.' CR 8.8.4."
+        },
+        {
+          "at": "tatu",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Enigma left HQ and Tatu-Bola entered it (CR 8.8.4): HQ holds Tatu-Bola and the filler asset."
+        },
+        {
+          "at": "tatu",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Tatu-Bola: 'If you do, gain 4[credit].' 4 + 4 = 8."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g88-tatu-first",
+      "confidence": "derived",
+      "rules": [
+        "8.8.3",
+        "9.2.8a",
+        "9.2.8d",
+        "9.6.9c",
+        "9.6.10",
+        "6.9.4a"
+      ],
+      "cards": [
+        "Mumbad City Grid",
+        "Tatu-Bola",
+        "Ice Wall",
+        "Enigma",
+        "Corroder",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, mid-run on a remote server. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. The remote holds Mumbad City Grid (rezzed) in its root and 2 pieces of ice: Tatu-Bola (rezzed, outermost) and Ice Wall (unrezzed, innermost). Corp has 4 credits; HQ holds Enigma and one filler asset (2 cards). Runner has 7 credits, 2 clicks left, Corroder installed. The Runner has broken Tatu-Bola's only subroutine with Corroder and is passing Tatu-Bola.",
+      "steps": [
+        {
+          "label": "pass",
+          "do": "The Runner passes Tatu-Bola; Mumbad City Grid's and Tatu-Bola's pass abilities both become pending."
+        },
+        {
+          "label": "tatu-first",
+          "do": "The Corp chooses to resolve Tatu-Bola's ability first and declines its swap."
+        },
+        {
+          "label": "mumbad",
+          "do": "The Corp then resolves Mumbad City Grid's ability and swaps Tatu-Bola with Ice Wall."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pass",
+          "observe": "corp.pendingAbilities",
+          "equals": [
+            "Mumbad City Grid",
+            "Tatu-Bola"
+          ],
+          "why": "Not a README key: the source titles of the pending abilities the Corp is offered to trigger, sorted by title. Both 'Whenever the Runner passes a piece of ice protecting this server' (Mumbad City Grid) and 'When the Runner passes this ice' (Tatu-Bola) met their condition at CR 6.9.4a and are in the same reaction window (CR 9.2.8a). CR 9.2.8d: the Corp 'may trigger their pending abilities in any order', so either may be chosen first."
+        },
+        {
+          "at": "pass",
+          "observe": "chooser(tatu-first)",
+          "equals": "corp",
+          "why": "The Corp controls both pending abilities, and CR 9.2.8d gives the order to 'the player with priority' who controls them."
+        },
+        {
+          "at": "pass",
+          "observe": "legal(tatu-first)",
+          "equals": true,
+          "why": "CR 9.2.8d: 'The player with priority during a reaction window may trigger their pending abilities in any order until they decide to pass'. Nothing makes the Corp resolve Mumbad City Grid before Tatu-Bola."
+        },
+        {
+          "at": "tatu-first",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "Tatu-Bola: 'you may swap it with a piece of ice from HQ. If you do, gain 4[credit].' The swap was declined, so no credits are gained."
+        },
+        {
+          "at": "tatu-first",
+          "observe": "legal(mumbad)",
+          "equals": true,
+          "why": "Mumbad City Grid's ability is still pending in the same reaction window (CR 9.2.8a, 9.2.8d). 'Each ability they trigger must be fully resolved before another is chosen', and Tatu-Bola's is now fully resolved. Mumbad City Grid is still rezzed, so CR 9.6.10 does not apply."
+        },
+        {
+          "at": "mumbad",
+          "observe": "iceOrder(remote)",
+          "equals": [
+            "Ice Wall",
+            "Tatu-Bola"
+          ],
+          "why": "Not a README key: ice protecting the remote, outermost first. Mumbad City Grid: 'you may swap that ice with another piece of ice protecting this server.' CR 8.8.3: each card moves to the other's location."
+        },
+        {
+          "at": "mumbad",
+          "observe": "rezzed(Tatu-Bola)",
+          "equals": true,
+          "why": "CR 8.8.3: the swapped cards 'remain installed ... and do not otherwise affect any other part of the game state.'"
+        },
+        {
+          "at": "mumbad",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "Tatu-Bola's swap was declined (no 4 credits) and Mumbad City Grid's swap gives no credits."
+        },
+        {
+          "at": "mumbad",
+          "observe": "zone(Enigma)",
+          "equals": "hq",
+          "why": "Tatu-Bola's swap with HQ was declined, so Enigma never left HQ."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-wheel-rd-on-hq",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "7.3.5",
+        "7.3.5a",
+        "7.3.5b",
+        "7.4.4",
+        "7.3.4a"
+      ],
+      "cards": [
+        "The Turning Wheel",
+        "Hedge Fund",
+        "PAD Campaign",
+        "Ice Wall",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. HQ holds 5 cards: 2 Hedge Fund, PAD Campaign, Ice Wall, one filler asset (no agendas). The Corp has nothing installed; no ice protects HQ. Corp has 8 credits. The Runner has The Turning Wheel installed with 2 power counters (from 2 earlier runs on HQ this turn that stole nothing), 3 credits and 1 click left.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ with the last click."
+        },
+        {
+          "label": "wheel",
+          "do": "At the first point it may, the Runner uses The Turning Wheel's paid ability, removing its 2 power counters, and chooses R&D."
+        },
+        {
+          "label": "breach",
+          "do": "The run is successful; the Runner breaches HQ and accesses every card the breach allows, trashing nothing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "breach",
+          "observe": "accessedCount(HQ)",
+          "equals": 1,
+          "why": "Not a README key: the number of cards the Runner accessed from HQ in this breach (the titles are random, CR 7.3.4a, so the count is read instead of `accessed`). The Turning Wheel: 'Choose HQ or R&D. For the remainder of this run, access 1 additional card whenever you breach that server.' The chosen server is R&D and the breached server is HQ, so the ability adds nothing to this breach. CR 7.3.5a: 'By default, the random access limit is 1.' CR 7.3.5b raises the limit only for an ability that applies to the breach, and the printed text limits this one to the chosen server (CR 1.2.1)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-bacterial-archives",
+      "confidence": "derived",
+      "rules": [
+        "4.4.6b",
+        "4.4.6c",
+        "7.1.2",
+        "7.3.1a",
+        "7.3.2",
+        "7.3.2a",
+        "7.3.4",
+        "7.4.1d",
+        "7.4.3",
+        "7.4.6d",
+        "1.21.2",
+        "4.4.1"
+      ],
+      "cards": [
+        "Bacterial Programming",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, start of turn: 4 clicks, 5 credits. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. The Corp has just ended its turn 1 (8 credits) and discarded 2 cards facedown to Archives: Archer and Bacterial Programming. Archives holds only those 2 facedown cards. HQ holds 5 cards: Enigma, Beanstalk Royalties, PAD Campaign, Hedge Fund, Ice Wall. R&D from the top: Rototurret, Wraparound, Quandary, Vanilla, Spiderweb, Tollbooth, Chum, then 5 filler cards. No ice and nothing installed anywhere.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs Archives; the run is successful and the Runner breaches Archives."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner accesses Bacterial Programming and steals it."
+        },
+        {
+          "label": "trash",
+          "do": "The Corp uses Bacterial Programming: looks at the top 7 cards of R&D, adds none to HQ, trashes Quandary and Vanilla, and leaves the other 5 on top of R&D in the same order. Read once the access of Bacterial Programming is over and the Runner is presented with the candidates again."
+        },
+        {
+          "label": "access-quandary",
+          "do": "Continuing the same breach, the Runner chooses Quandary's card in Archives and accesses it. Read while Quandary is being accessed."
+        },
+        {
+          "label": "access-vanilla",
+          "do": "Quandary's access ends and the Runner accesses Vanilla. Read while Vanilla is being accessed."
+        },
+        {
+          "label": "after-vanilla",
+          "do": "Vanilla's access ends. Read before the Runner accesses anything else, with the breach still in progress."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Quandary)",
+          "equals": "archives",
+          "why": "Bacterial Programming: 'look at the top 7 cards of R&D, add any number of them to HQ, trash any number of them'. A trashed Corp card goes to Archives (CR 4.4.1)."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Vanilla)",
+          "equals": "archives",
+          "why": "As for Quandary: trashed by Bacterial Programming, so it is in Archives."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(Quandary)",
+          "equals": false,
+          "why": "CR 4.4.6b: 'If a Corp card is not visible to the Runner when it is trashed or discarded, then it is put in Archives facedown.' Only the Corp looked at the top 7 cards (CR 1.21.2). CR 7.3.2a: a card 'added to Archives facedown after this step ... remains facedown for the remainder of the breach'."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(Vanilla)",
+          "equals": false,
+          "why": "CR 4.4.6b and 7.3.2a, as for Quandary."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(Archer)",
+          "equals": true,
+          "why": "CR 7.3.2: 'When the Runner breaches Archives, all the facedown cards in the Corp's discard pile are turned faceup before the Runner accesses any cards.' Archer was in Archives when the breach began."
+        },
+        {
+          "at": "trash",
+          "observe": "breach.candidates",
+          "equals": [
+            "Archer",
+            "Quandary",
+            "Vanilla"
+          ],
+          "why": "Not a README key: the titles of the cards the Runner may still choose to access in this breach, sorted by title. CR 7.4.1d: each card in the discard pile was a candidate, so Archer is one and has not been chosen. CR 7.4.6d: 'If a card enters the Corp's discard pile during a breach of Archives, that card becomes a candidate', so Quandary and Vanilla are added. Bacterial Programming was chosen (CR 7.4.3) and has left Archives."
+        },
+        {
+          "at": "trash",
+          "observe": "view(runner).identifies(Quandary)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner seat's view of the game shows which card this Archives card is (its title or face). CR 4.4.6c: 'The facedown cards in Archives are visible only to the Corp ... the Runner cannot look at them.' CR 7.3.2a: 'The Runner can only look at a facedown card in Archives once they have accessed it.' It has not been accessed yet."
+        },
+        {
+          "at": "trash",
+          "observe": "view(runner).identifies(Vanilla)",
+          "equals": false,
+          "why": "Same key and rules as for Quandary (CR 4.4.6c, 7.3.2a): facedown and not yet accessed."
+        },
+        {
+          "at": "trash",
+          "observe": "view(corp).identifies(Quandary)",
+          "equals": true,
+          "why": "Same key, read from the Corp seat. CR 4.4.6c: 'The Corp may look through the facedown cards in Archives at any time'."
+        },
+        {
+          "at": "trash",
+          "observe": "view(corp).identifies(Vanilla)",
+          "equals": true,
+          "why": "CR 4.4.6c, as for Quandary."
+        },
+        {
+          "at": "access-quandary",
+          "observe": "legal(access-quandary)",
+          "equals": true,
+          "why": "CR 7.4.6d makes Quandary a candidate and CR 7.3.4 lets the Runner choose any current candidate and access it."
+        },
+        {
+          "at": "access-quandary",
+          "observe": "faceup(Quandary)",
+          "equals": false,
+          "why": "CR 7.3.2a: the card 'remains facedown for the remainder of the breach, even after it is accessed.' Being accessed does not turn it faceup."
+        },
+        {
+          "at": "access-quandary",
+          "observe": "view(runner).identifies(Quandary)",
+          "equals": true,
+          "why": "CR 7.1.2: 'While the Runner is accessing a card, the Runner is allowed to look at that card, even if it would normally not be visible to them.'"
+        },
+        {
+          "at": "access-quandary",
+          "observe": "view(runner).identifies(Vanilla)",
+          "equals": false,
+          "why": "Vanilla is facedown in Archives and has not been accessed (CR 4.4.6c, 7.3.2a)."
+        },
+        {
+          "at": "access-vanilla",
+          "observe": "faceup(Quandary)",
+          "equals": false,
+          "why": "CR 7.3.2a: 'remains facedown for the remainder of the breach, even after it is accessed.'"
+        },
+        {
+          "at": "access-vanilla",
+          "observe": "view(runner).identifies(Quandary)",
+          "equals": true,
+          "why": "CR 7.3.1a: 'After the Runner accesses a card during a breach, that object remains visible to the Runner for the remainder of the breach.' CR 7.3.2a: the Runner can look at a facedown card in Archives 'once they have accessed it'."
+        },
+        {
+          "at": "access-vanilla",
+          "observe": "faceup(Vanilla)",
+          "equals": false,
+          "why": "CR 7.3.2a, as for Quandary."
+        },
+        {
+          "at": "access-vanilla",
+          "observe": "view(runner).identifies(Vanilla)",
+          "equals": true,
+          "why": "CR 7.1.2: the Runner may look at the card being accessed."
+        },
+        {
+          "at": "after-vanilla",
+          "observe": "faceup(Quandary)",
+          "equals": false,
+          "why": "CR 7.3.2a: 'remains facedown for the remainder of the breach, even after it is accessed.'"
+        },
+        {
+          "at": "after-vanilla",
+          "observe": "faceup(Vanilla)",
+          "equals": false,
+          "why": "CR 7.3.2a."
+        },
+        {
+          "at": "after-vanilla",
+          "observe": "view(runner).identifies(Quandary)",
+          "equals": true,
+          "why": "The breach is still in progress (Archer is still a candidate, CR 7.3.4). CR 7.3.1a: an accessed object 'remains visible to the Runner for the remainder of the breach.'"
+        },
+        {
+          "at": "after-vanilla",
+          "observe": "view(runner).identifies(Vanilla)",
+          "equals": true,
+          "why": "CR 7.3.1a, as for Quandary."
+        },
+        {
+          "at": "after-vanilla",
+          "observe": "accessed",
+          "equals": [
+            "Bacterial Programming",
+            "Quandary",
+            "Vanilla"
+          ],
+          "why": "The steps access these three in this order; CR 7.4.6d is what allows the last two."
+        },
+        {
+          "at": "after-vanilla",
+          "observe": "breach.candidates",
+          "equals": [
+            "Archer"
+          ],
+          "why": "Same key as above. CR 7.4.3: 'Once the Runner chooses a candidate for access, it ceases to be a candidate for the remainder of that breach.' Only Archer has not been chosen."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-wheel-raymond",
+      "confidence": "derived",
+      "rules": [
+        "6.9.5b",
+        "6.9.5c",
+        "7.1.5",
+        "7.3.5",
+        "7.3.5a",
+        "7.3.5b",
+        "7.3.8",
+        "7.4.4",
+        "6.9.5a",
+        "7.3.4a"
+      ],
+      "cards": [
+        "The Turning Wheel",
+        "Raymond Flint",
+        "Illegal Arms Factory",
+        "Hedge Fund",
+        "PAD Campaign",
+        "Ice Wall",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 2, start of turn: 4 clicks, 6 credits. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. The Runner has The Turning Wheel installed with 2 power counters and Raymond Flint installed. The Corp has Illegal Arms Factory (trash cost 6) rezzed alone in a remote server with no ice; no ice protects any server and nothing is in the root of HQ. Corp has 0 bad publicity. HQ holds at least 5 cards, none of them an agenda.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the Illegal Arms Factory remote."
+        },
+        {
+          "label": "wheel",
+          "do": "At the first point it may, the Runner uses The Turning Wheel's paid ability, removing its 2 power counters, and chooses HQ."
+        },
+        {
+          "label": "trash",
+          "do": "The run is successful; the Runner breaches the remote, accesses Illegal Arms Factory, and pays 6 credits to trash it. Read once the Corp's bad publicity from it has resolved."
+        },
+        {
+          "label": "finish",
+          "do": "Play continues, the Runner accessing every card it is allowed to and trashing nothing more, until the run is over."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Illegal Arms Factory)",
+          "equals": "archives",
+          "why": "CR 7.1.5: 'Access -> Pay the trash cost of the accessed card: Trash it.' The Runner paid its trash cost of 6."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "6 credits at the start of the turn, the run costs only a click, and the trash cost of Illegal Arms Factory is 6: 6 - 6 = 0."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Illegal Arms Factory: 'When the Runner trashes this asset (while it is rezzed), take 1 bad publicity.' It was rezzed when the Runner trashed it."
+        },
+        {
+          "at": "finish",
+          "observe": "breaches",
+          "equals": [
+            "remote",
+            "HQ"
+          ],
+          "why": "Not a README key: the servers breached during this run, in order. Raymond Flint: 'Whenever the Corp takes bad publicity, breach HQ.' CR 7.3.8: 'If a server would be breached while a breach is already in progress, instead the new breach takes place when the current breach ends.' The remote breach ends first, then HQ is breached, still inside this run (the breach is step 6.9.5b and the run only ends after 6.9.5c)."
+        },
+        {
+          "at": "finish",
+          "observe": "accessedCount(HQ)",
+          "equals": 2,
+          "why": "Not a README key: the number of cards the Runner accessed from HQ during this run (the titles are random, CR 7.3.4a). The Turning Wheel: 'For the remainder of this run, access 1 additional card whenever you breach that server.' HQ was chosen and Raymond Flint's breach of HQ happens during the same run, so CR 7.3.5b raises the random access limit from 1 (CR 7.3.5a) to 2. HQ holds at least 5 cards and Raymond Flint's 'You cannot access cards in the root of HQ during this breach' removes nothing, as the root of HQ is empty."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The step says the run on the remote was successful (CR 6.9.5a); the extra breach does not change that."
+        },
+        {
+          "at": "finish",
+          "observe": "run.active",
+          "equals": false,
+          "why": "After both breaches the Success Phase is complete and the run ends (CR 6.9.5c)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-tmi-employee",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4b",
+        "6.9.2b",
+        "6.9.2c",
+        "6.9.4a",
+        "6.9.5b",
+        "7.3.5a",
+        "8.1.2e",
+        "8.1.3c",
+        "9.2.1",
+        "9.2.8a",
+        "9.2.8b",
+        "9.2.8e",
+        "10.7.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "6.9.5"
+      ],
+      "cards": [
+        "TMI",
+        "Compromised Employee",
+        "Gabriel Santiago: Consummate Professional",
+        "Haas-Bioroid: Precision Design"
+      ],
+      "position": "Runner's turn 1, 3 clicks left. Runner is Gabriel Santiago: Consummate Professional (link 0), Corp is Haas-Bioroid: Precision Design. TMI (rez cost 3, strength 5) is installed unrezzed as the only ice protecting R&D. The Runner has Compromised Employee installed with its 1 recurring credit on it, and 0 credits in the credit pool. The Corp has exactly 3 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D."
+        },
+        {
+          "label": "rez",
+          "do": "When the Runner approaches TMI, the Corp rezzes it, paying 3. Read when the trace from TMI has been initiated and the Corp has set its trace strength, before the Runner spends on link."
+        },
+        {
+          "label": "trace",
+          "do": "The Runner spends every credit it is allowed to spend on increasing its link strength, from the credit pool and from Compromised Employee; the trace is then determined and its result resolved."
+        },
+        {
+          "label": "finish",
+          "do": "Play continues with no jack out, the Runner accessing any card it may and trashing nothing, until the run is over."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The position gives 0 credits and making a run costs only a click."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "CR 8.1.2e: 'the Corp pays its rez cost'. 3 - 3 = 0, and with 0 credits the Corp cannot add to the trace (CR 10.8.2)."
+        },
+        {
+          "at": "rez",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "Rezzing TMI makes two abilities pending in one reaction window (CR 9.2.8a): Compromised Employee's 'Gain 1[credit] whenever the Corp rezzes a piece of ice' and TMI's 'When you rez TMI, Trace[2].' CR 9.2.8b: 'Reaction windows give both players priority, starting with the active player.' It is the Runner's turn (CR 9.2.1), and the Runner cannot pass with a mandatory ability pending (CR 9.2.8e), so the Runner gains 1 before the Corp can trigger the trace: 0 + 1 = 1."
+        },
+        {
+          "at": "rez",
+          "observe": "trace.strength",
+          "equals": 2,
+          "why": "Not a README key: the Corp's trace strength for the current trace. CR 10.8.2: 'the base trace strength plus the number of credits spent'. Trace[2] and 0 credits spent."
+        },
+        {
+          "at": "trace",
+          "observe": "trace.linkStrength",
+          "equals": 2,
+          "why": "Not a README key: the Runner's link strength established for this trace. CR 10.8.3: 'their link value plus the number of credits spent.' Link value is 0 (CR 10.7.1: Gabriel Santiago has base link 0 and no installed card produces link). The Runner spends the 1 credit in the pool and Compromised Employee's recurring credit ('Use this credit during traces', CR 1.10.4b): 0 + 2 = 2."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The 1 credit gained from Compromised Employee is spent on link strength. A failed trace on TMI gives the Runner nothing."
+        },
+        {
+          "at": "trace",
+          "observe": "counters(Compromised Employee,credit)",
+          "equals": 0,
+          "why": "Its 1 recurring credit was spent during the trace ('Use this credit during traces')."
+        },
+        {
+          "at": "trace",
+          "observe": "rezzed(TMI)",
+          "equals": false,
+          "why": "CR 10.8.4: 'If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful'. 2 against 2 is unsuccessful, and TMI says 'If unsuccessful, derez TMI.' CR 8.1.3c: derezzing is instantaneous."
+        },
+        {
+          "at": "finish",
+          "observe": "rezzed(TMI)",
+          "equals": false,
+          "why": "The Corp has 0 credits, so it cannot rez TMI again in the rest of the window at CR 6.9.2b."
+        },
+        {
+          "at": "finish",
+          "observe": "encounteredIce",
+          "equals": [],
+          "why": "Not a README key: the titles of the ice the Runner encountered in this run. CR 6.9.2c: 'If the approached piece of ice is rezzed, continue to step 6.9.3, Encounter Ice Phase. Otherwise, proceed to step 6.9.4, Movement Phase.' TMI is unrezzed when the Approach Ice Phase completes, so its 'End the run' subroutine never resolves."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The Runner passes TMI (CR 6.9.4a), no other ice protects R&D, and the run reaches the Success Phase (CR 6.9.5)."
+        },
+        {
+          "at": "finish",
+          "observe": "accessedCount(R&D)",
+          "equals": 1,
+          "why": "Not a README key: the number of cards accessed from R&D in this run (the position does not name the top card). CR 6.9.5b: the Runner breaches R&D. CR 7.3.5a: 'By default, the random access limit is 1', so the Runner accesses the top card of R&D."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-tmi-control",
+      "confidence": "derived",
+      "rules": [
+        "6.9.2b",
+        "6.9.2c",
+        "6.9.5b",
+        "7.3.5a",
+        "8.1.2e",
+        "8.1.3c",
+        "10.7.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "6.9.5"
+      ],
+      "cards": [
+        "TMI",
+        "Gabriel Santiago: Consummate Professional",
+        "Haas-Bioroid: Precision Design"
+      ],
+      "position": "Runner's turn 1, 4 clicks. Runner is Gabriel Santiago: Consummate Professional (link 0), Corp is Haas-Bioroid: Precision Design. TMI (rez cost 3, strength 5) is installed unrezzed as the only ice protecting R&D. The Runner has nothing installed and 2 credits. The Corp has exactly 3 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D."
+        },
+        {
+          "label": "rez",
+          "do": "When the Runner approaches TMI, the Corp rezzes it, paying 3. Read when the trace from TMI has been initiated and the Corp has set its trace strength, before the Runner spends on link."
+        },
+        {
+          "label": "trace",
+          "do": "The Runner spends every credit it is allowed to spend (its whole credit pool) on increasing its link strength; the trace is then determined and its result resolved."
+        },
+        {
+          "label": "finish",
+          "do": "Play continues with no jack out, the Runner accessing any card it may and trashing nothing, until the run is over."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "CR 8.1.2e: the Corp pays the rez cost. 3 - 3 = 0."
+        },
+        {
+          "at": "rez",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Nothing the Runner controls triggers on the rez, so the Runner still has 2 credits when the trace begins."
+        },
+        {
+          "at": "rez",
+          "observe": "trace.strength",
+          "equals": 2,
+          "why": "Not a README key: the Corp's trace strength for the current trace. CR 10.8.2: base trace strength 2 plus 0 credits spent, as the Corp has 0 credits."
+        },
+        {
+          "at": "trace",
+          "observe": "trace.linkStrength",
+          "equals": 2,
+          "why": "Not a README key: the Runner's link strength established for this trace. CR 10.8.3: 'their link value plus the number of credits spent.' Link value 0 (CR 10.7.1) plus 2 credits spent."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "2 - 2 = 0: both credits were spent on link strength."
+        },
+        {
+          "at": "trace",
+          "observe": "rezzed(TMI)",
+          "equals": false,
+          "why": "CR 10.8.4: 'If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful'. 2 against 2 is unsuccessful; TMI: 'If unsuccessful, derez TMI.'"
+        },
+        {
+          "at": "finish",
+          "observe": "encounteredIce",
+          "equals": [],
+          "why": "Not a README key: the titles of the ice the Runner encountered in this run. CR 6.9.2c: an approached piece of ice that is not rezzed when the Approach Ice Phase completes is not encountered; play proceeds to the Movement Phase. The Corp has 0 credits and cannot rez TMI again."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "TMI is unrezzed and is passed; no other ice protects R&D, so the run reaches the Success Phase (CR 6.9.5)."
+        },
+        {
+          "at": "finish",
+          "observe": "accessedCount(R&D)",
+          "equals": 1,
+          "why": "Not a README key: the number of cards accessed from R&D in this run. CR 6.9.5b and 7.3.5a: the Runner breaches R&D with the default random access limit of 1 and accesses its top card."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-klevetnik-employee",
+      "confidence": "derived",
+      "rules": [
+        "8.1.2e",
+        "9.2.1",
+        "9.2.8a",
+        "9.2.8b",
+        "9.2.8e",
+        "9.6.12"
+      ],
+      "cards": [
+        "Klevetnik",
+        "Compromised Employee",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, 3 clicks left, 3 credits. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. Klevetnik (rez cost 3) is installed unrezzed as the only ice protecting R&D. The Runner has Compromised Employee installed. The Corp has 7 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D."
+        },
+        {
+          "label": "rez",
+          "do": "When the Runner approaches Klevetnik, the Corp rezzes it, paying 3. Read when the Corp is given Klevetnik's choice of whether to have the Runner gain 2 credits."
+        },
+        {
+          "label": "klevetnik",
+          "do": "The Corp has the Runner gain 2 credits and chooses Compromised Employee as the resource."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "CR 8.1.2e: the Corp pays Klevetnik's rez cost. 7 - 3 = 4."
+        },
+        {
+          "at": "rez",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "The rez makes Klevetnik's 'When you rez this ice during a run against this server' and Compromised Employee's 'Gain 1[credit] whenever the Corp rezzes a piece of ice' pending in one reaction window (CR 9.2.8a). CR 9.2.8b: priority starts 'with the active player', who is the Runner on the Runner's turn (CR 9.2.1), and the Runner must trigger its mandatory ability before passing (CR 9.2.8e). So Compromised Employee has already resolved when the Corp gets Klevetnik's choice: 3 + 1 = 4."
+        },
+        {
+          "at": "klevetnik",
+          "observe": "resolutionOrder",
+          "equals": [
+            "Compromised Employee",
+            "Klevetnik"
+          ],
+          "why": "Not a README key: the source titles of the abilities triggered by the rez, in the order they resolved. CR 9.2.8b: the active player (the Runner) has priority first, and 'When the active player passes, the inactive player receives priority.'"
+        },
+        {
+          "at": "klevetnik",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "Klevetnik: 'you may have the Runner gain 2[credit].' 4 + 2 = 6. The Runner gains 3 in all from the rez: 1 from Compromised Employee, which resolved before it lost its abilities, and 2 from Klevetnik."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-councilman-nico",
+      "confidence": "derived",
+      "rules": [
+        "1.8.3a",
+        "1.8.4a",
+        "1.8.6",
+        "8.1.2e",
+        "8.1.3",
+        "8.1.3c",
+        "9.2.1",
+        "9.2.8a",
+        "9.2.8b",
+        "9.6.10",
+        "10.9.2"
+      ],
+      "cards": [
+        "Councilman",
+        "Nico Campaign",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. Nico Campaign (rez cost 2) is installed unrezzed alone in a remote server. The Runner has Councilman installed. The Corp has 7 credits. The Runner has just clicked for a credit and now has 6 credits and 2 clicks left (as the brief gives it: '2 clicks left, 6 credits', with step 1 being 'the click just taken').",
+      "steps": [
+        {
+          "label": "click",
+          "do": "The Runner takes the basic action to gain 1 credit, ending on 6 credits with 2 clicks left."
+        },
+        {
+          "label": "rez",
+          "do": "In the paid ability window after that action, the Corp rezzes Nico Campaign, paying 2. Read when the Runner is given Councilman's choice."
+        },
+        {
+          "label": "councilman",
+          "do": "The Runner pays 2 credits and trashes Councilman. Read once nothing from the rez is left to resolve."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "chooser(councilman)",
+          "equals": "runner",
+          "why": "Councilman: 'you may pay credits equal to its rez cost and trash Councilman.' The Runner controls it."
+        },
+        {
+          "at": "rez",
+          "observe": "counters(Nico Campaign,credit)",
+          "equals": 0,
+          "why": "The rez makes Nico Campaign's 'When you rez this asset, load 9[credit] onto it' and Councilman's 'Whenever the Corp rezzes an asset or upgrade' pending in one reaction window (CR 9.2.8a). CR 9.2.8b: priority starts 'with the active player', the Runner on the Runner's turn (CR 9.2.1). The Runner is given Councilman's choice before the Corp can trigger the load, so no credits are on Nico Campaign yet."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "CR 8.1.2e: the Corp pays the rez cost. 7 - 2 = 5."
+        },
+        {
+          "at": "councilman",
+          "observe": "zone(Councilman)",
+          "equals": "heap",
+          "why": "Councilman: 'pay credits equal to its rez cost and trash Councilman.'"
+        },
+        {
+          "at": "councilman",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Nico Campaign's rez cost is 2: 6 - 2 = 4."
+        },
+        {
+          "at": "councilman",
+          "observe": "rezzed(Nico Campaign)",
+          "equals": false,
+          "why": "Councilman: 'If you do, derez that asset or upgrade.' CR 8.1.3: 'To derez a rezzed card is to turn it facedown.'"
+        },
+        {
+          "at": "councilman",
+          "observe": "installed(Nico Campaign)",
+          "equals": true,
+          "why": "Derezzing only turns the card facedown (CR 8.1.3). Its 'When it is empty, trash it' cannot apply: the card is inactive while unrezzed (CR 1.8.4a) and was never loaded (CR 10.9.2)."
+        },
+        {
+          "at": "councilman",
+          "observe": "counters(Nico Campaign,credit)",
+          "equals": 0,
+          "why": "CR 9.6.10: 'If any instances of a conditional ability are pending and the conditional ability itself becomes inactive, those instances lose their pending status and will not resolve.' Nico Campaign is facedown after the derez, so it is inactive (CR 1.8.4a: 'Facedown cards in the play area are also inactive') and so is its ability (CR 1.8.6). The pending 'load 9[credit]' never resolves. This is the Aesop's Pawnshop and Drug Dealer example of CR 9.6.10 with the Runner acting first."
+        },
+        {
+          "at": "councilman",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The 2 credits paid to rez are not returned by the derez, and nothing else changes the Corp's credit pool."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-queens-gambit-oaktown",
+      "confidence": "derived",
+      "rules": [
+        "1.21.1",
+        "3.2.3a",
+        "4.1.4",
+        "8.1.1"
+      ],
+      "cards": [
+        "Queen's Gambit",
+        "Oaktown Renovation",
+        "PAD Campaign",
+        "Hermes",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, start of turn: 4 clicks, 5 credits; grip holds Queen's Gambit, Hermes and one other event. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. The Corp has 2 remote servers, no ice: one holds Oaktown Renovation installed faceup with 0 advancement counters; the other holds PAD Campaign installed facedown and unrezzed.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Queen's Gambit (one click to play it plus one click as its additional cost). Read when the Runner is asked to choose the card to place advancement counters on."
+        },
+        {
+          "label": "choose-oaktown",
+          "do": "The Runner tries to choose Oaktown Renovation as the card for Queen's Gambit."
+        },
+        {
+          "label": "choose-pad",
+          "do": "The Runner chooses the facedown card in the other remote (PAD Campaign) instead."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "choice.candidates",
+          "equals": [
+            "PAD Campaign"
+          ],
+          "why": "Not a README key: the cards the engine offers for Queen's Gambit's choice, by their true titles, sorted. Queen's Gambit: 'Place up to 3 advancement counters on 1 unrezzed card in the root of a remote server.' CR 8.1.1: 'An agenda, asset, upgrade, or piece of ice is unrezzed if it is installed and facedown ... faceup agendas ... are neither rezzed nor unrezzed.' PAD Campaign is installed facedown, so it is unrezzed. Oaktown Renovation is installed faceup ('Install only faceup. (This agenda is neither rezzed nor unrezzed.)'), so it is not."
+        },
+        {
+          "at": "play",
+          "observe": "legal(choose-oaktown)",
+          "equals": false,
+          "why": "CR 8.1.1 and CR 3.2.3a: 'Faceup agendas are neither rezzed nor unrezzed.' Oaktown Renovation is not an 'unrezzed card', so it cannot be chosen; the attempt is refused and the choice stays open."
+        },
+        {
+          "at": "play",
+          "observe": "legal(choose-pad)",
+          "equals": true,
+          "why": "PAD Campaign is installed and facedown in the root of a remote server, so it is an 'unrezzed card in the root of a remote server' (CR 8.1.1)."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choice.namesCandidate(PAD Campaign)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner seat's view of this choice shows the title (or any other printed information) of the facedown candidate. CR 1.21.1: 'Facedown cards are oriented so that the face containing the card's information is not visible.' The Runner's view must offer it only as the facedown card in that remote's root."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).identifies(Oaktown Renovation)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner seat's view of the board shows which card this is. CR 1.21.1: 'Faceup cards are freely visible to all players.' Oaktown Renovation is faceup in the play area (a public zone, CR 4.1.4), so the Runner sees it by name, though it is not a candidate."
+        },
+        {
+          "at": "choose-oaktown",
+          "observe": "counters(Oaktown Renovation,advancement)",
+          "equals": 0,
+          "why": "The illegal choice is not carried out, so no advancement counters are placed on Oaktown Renovation."
+        },
+        {
+          "at": "choose-oaktown",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Queen's Gambit costs 0 credits to play and 'Gain 2[credit] for each counter placed this way' has placed no counter."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-assimilator-daily-casts",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "8.1.4d",
+        "8.1.4e",
+        "10.9.1",
+        "10.9.2"
+      ],
+      "cards": [
+        "Assimilator",
+        "Daily Casts",
+        "Sure Gamble",
+        "Apex: Invasive Predator",
+        "Haas-Bioroid: Precision Design"
+      ],
+      "position": "Runner's turn 1. Runner is Apex: Invasive Predator, Corp is Haas-Bioroid: Precision Design. At the start of this turn Apex installed Daily Casts facedown from the grip. The Runner then has 4 clicks and 5 credits; grip holds Assimilator, Sure Gamble and one other event.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Assimilator, paying 5 (0 credits and 3 clicks left)."
+        },
+        {
+          "label": "faceup",
+          "do": "The Runner uses Assimilator (2 clicks) to turn Daily Casts faceup. Read once nothing is left to resolve."
+        },
+        {
+          "label": "end-turn",
+          "do": "The Runner takes 1 credit with the last click and ends the turn; the Corp takes its turn doing nothing that touches the Runner."
+        },
+        {
+          "label": "turn-2",
+          "do": "The Runner's turn 2 begins; the Runner declines Apex's install. Read once the start-of-turn abilities have resolved, before the first action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "faceup",
+          "observe": "faceup(Daily Casts)",
+          "equals": true,
+          "why": "Assimilator: 'Turn one of your facedown installed cards faceup. If that card is an event, trash it.' Daily Casts is a resource, so it is not trashed by Assimilator."
+        },
+        {
+          "at": "faceup",
+          "observe": "counters(Daily Casts,credit)",
+          "equals": 0,
+          "why": "CR 8.1.4e: 'Turning an installed facedown Runner card faceup does not meet the trigger conditions of \"when installed\" abilities.' Daily Casts' 'When you install this resource, load 8[credit] onto it' never triggered: not when installed facedown (its abilities were not active, CR 8.1.4a), and not now."
+        },
+        {
+          "at": "faceup",
+          "observe": "zone(Daily Casts)",
+          "equals": "rig",
+          "why": "Daily Casts: 'When it is empty, trash it.' CR 10.9.1: 'A card is empty when it is no longer hosting any counters of a type that were previously loaded onto it.' CR 10.9.2: an empty ability 'is always linked to a preceding ability on that same card that loaded it with counters', and its example says the ability 'does not meet its trigger condition because the card has not yet been loaded.' Daily Casts was never loaded, so it is not empty in this sense and stays installed."
+        },
+        {
+          "at": "turn-2",
+          "observe": "zone(Daily Casts)",
+          "equals": "rig",
+          "why": "CR 10.9.1 and 10.9.2: it was never loaded, so 'When it is empty, trash it' still does not meet its condition after 'take 2[credit] from this resource' finds no credits."
+        },
+        {
+          "at": "turn-2",
+          "observe": "counters(Daily Casts,credit)",
+          "equals": 0,
+          "why": "Nothing loaded credits onto it (CR 8.1.4e) and none can be taken."
+        },
+        {
+          "at": "turn-2",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "0 after installing Assimilator, + 1 from the last click of turn 1, + 0 from Daily Casts' 'When your turn begins, take 2[credit] from this resource' because it hosts no credits. The Runner gains nothing from Daily Casts when the turn begins."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-saci-tmi",
+      "confidence": "derived",
+      "rules": [
+        "6.9.2b",
+        "6.9.2c",
+        "6.9.5b",
+        "7.3.5a",
+        "8.1.2e",
+        "8.1.3c",
+        "9.2.1",
+        "9.2.8a",
+        "9.2.8b",
+        "9.2.8e",
+        "10.7.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "6.9.5",
+        "8.1.3"
+      ],
+      "cards": [
+        "Saci",
+        "TMI",
+        "Gabriel Santiago: Consummate Professional",
+        "Haas-Bioroid: Precision Design"
+      ],
+      "position": "Runner's turn 1, 3 clicks left. Runner is Gabriel Santiago: Consummate Professional (link 0), Corp is Haas-Bioroid: Precision Design. TMI (rez cost 3, strength 5) is installed unrezzed as the only ice protecting R&D, and Saci is installed hosted on TMI. The Runner has 2 credits; the Corp has exactly 3 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D. Read when the Runner is approaching TMI, before the Corp rezzes it."
+        },
+        {
+          "label": "rez",
+          "do": "The Corp rezzes TMI, paying 3. Read when the trace from TMI has been initiated and the Corp has set its trace strength, before the Runner spends on link."
+        },
+        {
+          "label": "link",
+          "do": "The Runner spends every credit it is allowed to spend (its whole credit pool) on increasing its link strength. Read when the link strength is set, before the trace's result resolves."
+        },
+        {
+          "label": "finish",
+          "do": "The trace's result resolves and play continues with no jack out, the Runner accessing any card it may and trashing nothing, until the run is over."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "The position gives 2 credits and making a run costs only a click."
+        },
+        {
+          "at": "rez",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The rez makes Saci's 'Whenever host ice is rezzed or derezzed, gain 3[credit]' and TMI's 'When you rez TMI, Trace[2]' pending in one reaction window (CR 9.2.8a). CR 9.2.8b: priority starts 'with the active player', the Runner on the Runner's turn (CR 9.2.1), who cannot pass with a mandatory ability pending (CR 9.2.8e). Saci resolves before the trace begins: 2 + 3 = 5."
+        },
+        {
+          "at": "rez",
+          "observe": "trace.strength",
+          "equals": 2,
+          "why": "Not a README key: the Corp's trace strength for the current trace. CR 10.8.2: base 2 plus 0 spent; the Corp paid its last 3 credits to rez (CR 8.1.2e)."
+        },
+        {
+          "at": "link",
+          "observe": "trace.linkStrength",
+          "equals": 5,
+          "why": "Not a README key: the Runner's link strength established for this trace. CR 10.8.3: link value 0 (CR 10.7.1) plus the 5 credits spent."
+        },
+        {
+          "at": "link",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "5 - 5 = 0: the whole credit pool was spent on link strength."
+        },
+        {
+          "at": "finish",
+          "observe": "rezzed(TMI)",
+          "equals": false,
+          "why": "CR 10.8.4: link strength 5 is 'equal to or greater than the trace strength' 2, so the trace is unsuccessful; TMI: 'If unsuccessful, derez TMI.' The Corp has 0 credits and cannot rez it again."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Saci: 'Whenever host ice is rezzed or derezzed, gain 3[credit].' TMI is derezzed by its own trace (CR 8.1.3c), so Saci triggers a second time: 0 + 3 = 3."
+        },
+        {
+          "at": "finish",
+          "observe": "encounteredIce",
+          "equals": [],
+          "why": "Not a README key: the titles of the ice the Runner encountered in this run. CR 6.9.2c: 'If the approached piece of ice is rezzed, continue to step 6.9.3 ... Otherwise, proceed to step 6.9.4, Movement Phase.' TMI is unrezzed when the Approach Ice Phase completes."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Saci)",
+          "equals": "hosted:TMI",
+          "why": "Derezzing only turns TMI facedown (CR 8.1.3); TMI stays installed and nothing removes Saci from its host."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "TMI is passed unrezzed and nothing else protects R&D, so the run reaches the Success Phase (CR 6.9.5)."
+        },
+        {
+          "at": "finish",
+          "observe": "accessedCount(R&D)",
+          "equals": 1,
+          "why": "Not a README key: the number of cards accessed from R&D in this run. CR 6.9.5b and 7.3.5a: the Runner breaches R&D with the default random access limit of 1 and accesses its top card."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g88-rdf-to-runner",
+      "confidence": "derived",
+      "rules": [
+        "1.8.4a",
+        "3.2.3",
+        "4.3.6",
+        "4.5.4",
+        "5.5.3a",
+        "5.5.4c",
+        "5.6.3a",
+        "8.8.4",
+        "4.5.2"
+      ],
+      "cards": [
+        "Exchange of Information",
+        "Remote Data Farm",
+        "Hostile Takeover",
+        "Hedge Fund",
+        "NBN: Making News",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Corp's turn 3, start of the action phase: 3 clicks, about 36 credits. Corp is NBN: Making News, Runner is The Catalyst: Convention Breaker. Corp score area: Remote Data Farm (2 points). Runner score area: Hostile Takeover. The Runner has 1 tag, about 12 credits, and a grip of one event. HQ holds 7 cards: Exchange of Information, 3 Hedge Fund, one filler asset, one filler ice, one filler operation. Nothing else relevant is installed.",
+      "steps": [
+        {
+          "label": "before",
+          "do": "Nothing is played yet; the position is read as given."
+        },
+        {
+          "label": "swap",
+          "do": "The Corp plays Exchange of Information, swapping Remote Data Farm (in the Corp's score area) with Hostile Takeover (in the Runner's)."
+        },
+        {
+          "label": "end-turn",
+          "do": "The Corp takes its 2 remaining clicks as basic credit gains and ends its turn, discarding down to its maximum hand size."
+        }
+      ],
+      "expect": [
+        {
+          "at": "before",
+          "observe": "view(corp).corp.maxHandSize",
+          "equals": 7,
+          "why": "Not a README key: the Corp's maximum hand size as the Corp seat's view shows it. CR 5.5.3a: 'Players begin the game with a maximum hand size of five cards.' Remote Data Farm: 'Your maximum hand size is increased by 2.' CR 3.2.3: 'Agendas are active in the Corp's score area.' 5 + 2 = 7. NBN: Making News has no hand-size text."
+        },
+        {
+          "at": "before",
+          "observe": "view(runner).corp.maxHandSize",
+          "equals": 7,
+          "why": "Same fact from the Runner seat. It follows from open information (the score areas, CR 4.5.2, and the identity), so both seats see the same number."
+        },
+        {
+          "at": "swap",
+          "observe": "zone(Remote Data Farm)",
+          "equals": "runner-score",
+          "why": "Exchange of Information: 'Swap an agenda in your score area with an agenda in the Runner's score area.' CR 8.8.4: each card moves to the zone the other is in."
+        },
+        {
+          "at": "swap",
+          "observe": "view(corp).corp.maxHandSize",
+          "equals": 5,
+          "why": "CR 3.2.3: 'Agendas are inactive in the Runner's score area unless the agenda's card text specifies otherwise' (also CR 4.5.4, 1.8.4a). Remote Data Farm's text does not, so its +2 stops applying. Hostile Takeover has no hand-size text. The Corp is back to 5 (CR 5.5.3a)."
+        },
+        {
+          "at": "swap",
+          "observe": "view(runner).corp.maxHandSize",
+          "equals": 5,
+          "why": "Same fact from the Runner seat (CR 3.2.3, 5.5.3a)."
+        },
+        {
+          "at": "swap",
+          "observe": "runner.maxHandSize",
+          "equals": 5,
+          "why": "Not a README key: the Runner's maximum hand size. Remote Data Farm is inactive in the Runner's score area (CR 3.2.3, 4.5.4), so its 'Your maximum hand size is increased by 2' gives the Runner nothing: 5 (CR 5.5.3a)."
+        },
+        {
+          "at": "end-turn",
+          "observe": "corp.hq",
+          "equals": 5,
+          "why": "7 cards, less Exchange of Information played, is 6; the two credit clicks add none. CR 5.6.3a: 'The Corp discards cards to reach their maximum hand size', which is 5 after the swap, so 1 card is discarded (CR 5.5.4c)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g88-rdf-to-corp",
+      "confidence": "derived",
+      "rules": [
+        "3.2.3",
+        "4.3.6",
+        "4.5.4",
+        "5.5.3a",
+        "8.8.4",
+        "4.5.2"
+      ],
+      "cards": [
+        "Exchange of Information",
+        "Remote Data Farm",
+        "Hostile Takeover",
+        "NBN: Making News",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Corp's turn 3, start of the action phase: 3 clicks, about 47 credits, 1 bad publicity. Corp is NBN: Making News, Runner is The Catalyst: Convention Breaker. Corp score area: Hostile Takeover (1 point). Runner score area: Remote Data Farm (2 points). The Runner has 1 tag and about 12 credits. HQ holds 4 cards: Exchange of Information, one filler asset, one filler ice, one filler operation.",
+      "steps": [
+        {
+          "label": "before",
+          "do": "Nothing is played yet; the position is read as given."
+        },
+        {
+          "label": "swap",
+          "do": "The Corp plays Exchange of Information, swapping Hostile Takeover (in the Corp's score area) with Remote Data Farm (in the Runner's)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "before",
+          "observe": "view(corp).corp.maxHandSize",
+          "equals": 5,
+          "why": "Not a README key: the Corp's maximum hand size as the Corp seat's view shows it. CR 5.5.3a: five by default. Remote Data Farm is in the Runner's score area, where CR 3.2.3 says agendas 'are inactive ... unless the agenda's card text specifies otherwise', so it changes nobody's hand size. Hostile Takeover and NBN: Making News have no hand-size text."
+        },
+        {
+          "at": "before",
+          "observe": "view(runner).corp.maxHandSize",
+          "equals": 5,
+          "why": "Same fact from the Runner seat; it follows from open information (CR 4.5.2)."
+        },
+        {
+          "at": "swap",
+          "observe": "zone(Remote Data Farm)",
+          "equals": "corp-score",
+          "why": "Exchange of Information: 'Swap an agenda in your score area with an agenda in the Runner's score area.' CR 8.8.4."
+        },
+        {
+          "at": "swap",
+          "observe": "view(corp).corp.maxHandSize",
+          "equals": 7,
+          "why": "CR 3.2.3: 'Agendas are active in the Corp's score area' (also CR 4.5.4), however they arrived there. Remote Data Farm: 'Your maximum hand size is increased by 2.' 5 + 2 = 7."
+        },
+        {
+          "at": "swap",
+          "observe": "view(runner).corp.maxHandSize",
+          "equals": 7,
+          "why": "Same fact from the Runner seat (CR 3.2.3, 5.5.3a)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-archives-count",
+      "confidence": "inferred",
+      "rules": [
+        "4.1.4",
+        "4.4.3",
+        "4.4.6b",
+        "4.4.6c",
+        "5.5.2a",
+        "1.21.1"
+      ],
+      "cards": [
+        "Hedge Fund",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "The Corp has just ended its turn 1; it is the start of the Runner's turn 1. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. On its turn the Corp played Hedge Fund and then, at end of turn, discarded 2 cards from HQ facedown. Archives holds exactly 3 cards: Hedge Fund faceup, and 2 facedown cards (Vanilla and a filler asset). HQ holds Enigma, Beanstalk Royalties, PAD Campaign, Ice Wall, Archer. Nothing is installed. Three seats are watching: the Corp, the Runner and a spectator.",
+      "steps": [
+        {
+          "label": "look",
+          "do": "With no further moves, each seat looks at the Corp's Archives."
+        }
+      ],
+      "expect": [
+        {
+          "at": "look",
+          "observe": "view(runner).archives.count",
+          "equals": 3,
+          "why": "Not a README key: the number of cards in Archives that the Runner seat's view tells (faceup and facedown together). CR 4.4.3: 'The number of cards in a discard pile is open information. Any player may count the number of cards in a discard pile at any time.' CR 4.4.6b adds that facedown cards are kept so 'the Runner can easily see they are present.' This entry is derived, not inferred."
+        },
+        {
+          "at": "look",
+          "observe": "view(runner).archives.titles",
+          "equals": [
+            "Hedge Fund"
+          ],
+          "why": "Not a README key: the titles of Archives cards that the Runner seat's view names, sorted. CR 4.4.6c: 'The faceup cards in Archives are open information ... The facedown cards in Archives are visible only to the Corp ... the Runner cannot look at them.' Hedge Fund is faceup (it was played in the open); the 2 discarded cards are facedown (CR 5.5.2a) and must be shown only as 2 unnamed facedown cards. This entry is derived, not inferred."
+        },
+        {
+          "at": "look",
+          "observe": "view(spectator).archives.count",
+          "equals": 3,
+          "why": "Not a README key: as above, from the spectator seat. CR 4.4.3: the number is open information. The CR has no rule for spectators, so this is the inferred part of the case: I read a spectator as entitled to open information and no more. The reading I rejected is that a spectator may be shown less than the players (for example only the faceup count); open information has nothing to hide."
+        },
+        {
+          "at": "look",
+          "observe": "view(spectator).archives.titles",
+          "equals": [
+            "Hedge Fund"
+          ],
+          "why": "Not a README key: as above, from the spectator seat. CR 4.4.6c: 'The facedown cards in Archives are visible only to the Corp.' A spectator is not the Corp, so it is shown the faceup Hedge Fund and 2 unnamed facedown cards. Inferred, since the CR does not mention spectators: the reading I rejected is that a spectator sees what the Corp sees (all 3 titles), which would let hidden information reach the Runner through a third seat."
+        },
+        {
+          "at": "look",
+          "observe": "view(corp).archives.count",
+          "equals": 3,
+          "why": "Not a README key: as above, from the Corp seat. CR 4.4.3. All three views tell the same number."
+        },
+        {
+          "at": "look",
+          "observe": "view(corp).archives.titles",
+          "equals": [
+            "Hedge Fund",
+            "Vanilla",
+            "the filler asset"
+          ],
+          "why": "Not a README key: as above, from the Corp seat; 'the filler asset' stands for whatever title the driver gives the filler. CR 4.4.6c: 'The Corp may look through the facedown cards in Archives at any time'. The Corp's view names all 3 cards; the Runner's and the spectator's name 1."
+        },
+        {
+          "at": "look",
+          "observe": "faceup(Vanilla)",
+          "equals": false,
+          "why": "CR 5.5.2a: 'Cards discarded from HQ are always sent to Archives facedown'."
+        },
+        {
+          "at": "look",
+          "observe": "faceup(Hedge Fund)",
+          "equals": true,
+          "why": "CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' A played operation is visible to both players."
+        }
+      ]
+    },
+    {
+      "id": "tlr-i-stargate-face",
+      "confidence": "derived",
+      "rules": [
+        "1.21.1a",
+        "1.21.3",
+        "1.21.3a",
+        "1.21.6",
+        "4.1.2b",
+        "4.1.5",
+        "4.2.2",
+        "4.2.3",
+        "4.4.6b",
+        "4.4.6c",
+        "4.4.1"
+      ],
+      "cards": [
+        "Stargate",
+        "Ice Wall",
+        "PAD Campaign",
+        "Enigma",
+        "Hedge Fund",
+        "Haas-Bioroid: Precision Design",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "Runner's turn 1, Stargate installed, 3 clicks left. Corp is Haas-Bioroid: Precision Design, Runner is The Catalyst: Convention Breaker. No ice protects R&D and nothing else is installed. R&D from the top: Ice Wall, PAD Campaign, Enigma, Archer, then filler cards (Hedge Fund was drawn on the Corp's turn 1). Archives is empty. The Corp has 8 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner uses Stargate and runs R&D; the run is successful."
+        },
+        {
+          "label": "trash",
+          "do": "The top 3 cards of R&D (Ice Wall, PAD Campaign, Enigma) are revealed; the Runner chooses PAD Campaign to trash."
+        },
+        {
+          "label": "finish",
+          "do": "Play continues until the run is over and the Runner may take an action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "finish",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "Stargate: 'reveal the top 3 cards of R&D. Trash 1 of the revealed cards.' A trashed Corp card goes to Archives (CR 4.4.1), in one instantaneous move (CR 4.1.2b)."
+        },
+        {
+          "at": "finish",
+          "observe": "faceup(PAD Campaign)",
+          "equals": true,
+          "why": "CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' CR 1.21.6: a revealed card 'remains visible to the relevant player(s) until the entire ability is finished resolving or the card moves to a different location', so PAD Campaign was visible to the Runner at the moment it was trashed."
+        },
+        {
+          "at": "finish",
+          "observe": "view(runner).archives.titles",
+          "equals": [
+            "PAD Campaign"
+          ],
+          "why": "Not a README key: the titles of Archives cards that the Runner seat's view names. CR 4.4.6c: 'The faceup cards in Archives are open information. Any player may look through the faceup cards in Archives at any time.' The Runner's view shows PAD Campaign faceup and by name, not as an unnamed facedown card."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Ice Wall)",
+          "equals": "rd",
+          "why": "Only 1 of the revealed cards is trashed. CR 1.21.3: to reveal is 'to show its front face to all players, then return it to its previous state', so Ice Wall stays in R&D."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Enigma)",
+          "equals": "rd",
+          "why": "As for Ice Wall (CR 1.21.3)."
+        },
+        {
+          "at": "finish",
+          "observe": "rd.top",
+          "equals": [
+            "Ice Wall",
+            "Enigma",
+            "Archer"
+          ],
+          "why": "Not a README key: the titles of the top 3 cards of R&D, top first, from the engine's state. CR 4.2.3: 'The location of each card in a deck must be maintained except when a player is explicitly directed to manipulate the cards'. Stargate does not reorder; removing PAD Campaign leaves Ice Wall on top, then Enigma, then Archer."
+        },
+        {
+          "at": "finish",
+          "observe": "faceup(Ice Wall)",
+          "equals": false,
+          "why": "CR 1.21.3a: 'Revealing a facedown card does not count as turning it faceup', and CR 1.21.3 returns it to its previous state. In R&D that state is hidden: CR 4.2.2 'Decks must be kept facedown', CR 4.1.5 a deck is a hidden zone, and CR 1.21.1a calls such cards 'neither faceup nor facedown'. So it is not faceup."
+        },
+        {
+          "at": "finish",
+          "observe": "faceup(Enigma)",
+          "equals": false,
+          "why": "As for Ice Wall (CR 1.21.3, 1.21.3a, 4.2.2)."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "Archives was empty and only PAD Campaign was trashed."
+        }
+      ]
+    }
+  ]
+}
