@@ -18,17 +18,97 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { describe, expect, it } from "vitest";
-import { readFullGameSeeds } from "../playout/harness.js";
+import {
+  readFullGameSeeds,
+  readSeeds,
+  readWeeklySeeds,
+} from "../playout/harness.js";
 import { titleAreas } from "./areas.js";
 import {
   byArea,
   GENERATED_PATH,
   knownFailures,
   LISTS,
+  playoutTagger,
   untagged,
 } from "./known-failures.js";
 
 const entries = knownFailures();
+
+describe("tagging a new playout entry (TL-playout-list)", () => {
+  const entry = (code: string, detail: string, area?: string) => ({
+    format: "startup" as const,
+    deckSeed: 1,
+    code,
+    step: 4,
+    recorded: "2026-12-14",
+    detail,
+    ...(area === undefined ? {} : { area }),
+  });
+
+  it("gives a new entry the area its kind carries, the most-tagged open one first", () => {
+    const tag = playoutTagger(
+      [
+        entry("REFUSED", "play_event of corp:a:1", "area 11"),
+        entry("REFUSED", "play_event of corp:b:2", "area 11"),
+        entry("REFUSED", "rez of corp:c:3", "area 15"),
+        // A done area does not count.
+        entry("REFUSED", "x", "area 1"),
+        entry("REFUSED", "y", "area 1"),
+        entry("REFUSED", "z", "area 1"),
+      ],
+      [],
+    );
+    expect(tag("REFUSED", "install of runner:d:4 into hq")).toBe("area 11");
+  });
+
+  it("breaks a tie by the open areas' order", () => {
+    const tag = playoutTagger(
+      [entry("NO_ZONE", "a", "area 13"), entry("NO_ZONE", "b", "area 15")],
+      [],
+    );
+    // areas.ts lists area 15 before area 13.
+    expect(tag("NO_ZONE", "c")).toBe("area 15");
+  });
+
+  it("keeps the area of the entry's own shape over its kind's", () => {
+    const tag = playoutTagger(
+      [
+        entry("NO_ZONE", "card corp:a:1 in no zone", "area 13"),
+        entry("NO_ZONE", "x", "area 11"),
+        entry("NO_ZONE", "y", "area 11"),
+      ],
+      [],
+    );
+    expect(tag("NO_ZONE", "card corp:b:7 in no zone")).toBe("area 13");
+    expect(tag("NO_ZONE", "something else")).toBe("area 11");
+  });
+
+  it("leaves a kind no list holds untagged, for a person to file", () => {
+    const tag = playoutTagger([entry("REFUSED", "a", "area 11")], []);
+    expect(tag("BRAND_NEW", "a")).toBeNull();
+    // An untagged entry, or one in a done area only, gives its kind no area.
+    expect(
+      playoutTagger(
+        [entry("NO_ZONE", "a"), entry("MULTIPLE_ZONES", "b", "area 1")],
+        [],
+      )("MULTIPLE_ZONES", "c"),
+    ).toBeNull();
+  });
+
+  it("tags every kind the playout lists hold today", () => {
+    const tag = playoutTagger();
+    const kinds = new Set(
+      [
+        ...readFullGameSeeds().entries,
+        ...readWeeklySeeds().entries,
+        ...readSeeds().entries,
+      ].map((e) => e.code),
+    );
+    for (const code of kinds)
+      expect(tag(code, "a detail no entry has"), code).not.toBeNull();
+  });
+});
 
 describe("known failures by area", () => {
   it("every known-failure entry names an area or cut that is still to run", () => {

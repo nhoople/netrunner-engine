@@ -327,3 +327,40 @@ export function areaTagger(
     return rules.find((r) => r.shape.test(shape))?.area ?? null;
   };
 }
+
+/**
+ * Tags a playout failure for the writers that refresh the known lists
+ * (`npm run playouts -- --write-weekly`, `npm run playouts:full --
+ * --write-known`; TL-playout-list): `areaTagger`'s area for its shape, and
+ * for a shape that tagger leaves untagged, the area its kind (code) carries:
+ * the open area most tagged entries of that code name in the three playout
+ * lists, the earlier in OPEN_AREAS on a tie. Null only for a kind no
+ * entry tagged with an open area has: a new kind, which a person files.
+ */
+export function playoutTagger(
+  entries: readonly SeedEntry[] = [
+    ...readSeeds().entries,
+    ...readWeeklySeeds().entries,
+    ...readFullGameSeeds().entries,
+  ],
+  rules: typeof AREA_RULES = AREA_RULES,
+): (code: string, detail: string) => string | null {
+  const byShape = areaTagger(entries, rules);
+  const byKind = new Map<string, Map<string, number>>();
+  for (const e of entries) {
+    if (e.area === undefined || !isOpenArea(e.area)) continue;
+    const areas = byKind.get(e.code) ?? new Map<string, number>();
+    byKind.set(e.code, areas);
+    areas.set(e.area, (areas.get(e.area) ?? 0) + 1);
+  }
+  return (code, detail) => {
+    const shaped = byShape(code, detail);
+    if (shaped !== null && isOpenArea(shaped)) return shaped;
+    const areas = byKind.get(code);
+    if (areas === undefined) return null;
+    // OPEN_AREAS order, then the stable sort keeps it on a tie.
+    return OPEN_AREAS.map((a) => a.tag as string)
+      .filter((tag) => areas.has(tag))
+      .sort((a, b) => areas.get(b)! - areas.get(a)!)[0]!;
+  };
+}

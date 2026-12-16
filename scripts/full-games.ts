@@ -1,8 +1,8 @@
 /**
  * Playouts played to the end, weekly (TL-full-games; tests/playout/full-games.ts).
  *
- *   npm run playouts:full -- [--seeds N] [--from S] [--steps 2000] [--formats a,b] [--jobs J] [--coverage] [--json FILE] [--report FILE] [--coverage-lists FILE] [--write-known]
- *   npm run playouts:full -- --merge a.json,b.json [--steps 2000] [--report FILE] [--coverage-lists FILE] [--write-known]
+ *   npm run playouts:full -- [--seeds N] [--from S] [--steps 2000] [--formats a,b] [--jobs J] [--coverage] [--json FILE] [--report FILE] [--coverage-lists FILE] [--write-known [--summary FILE]]
+ *   npm run playouts:full -- --merge a.json,b.json [--steps 2000] [--report FILE] [--coverage-lists FILE] [--write-known [--summary FILE]]
  *
  * Plays seeds S .. S+N-1 (default 1 .. 200, the seeds the weekly 200-step run plays) in every format until each game
  * ends or reaches the safety cap (default `FULL_GAME_STEPS`), on worker
@@ -24,17 +24,23 @@
  * It reports and never fails on what the games find. `--write-known` is the
  * known list's only writer (TL-full-games-known): for each seed played, it
  * replaces that seed's entries with the breaks found after step 200, keeping
- * each entry's date and area and tagging a new one with `areaTagger`
- * (`writeKnownList`). It writes no other fixture: the 200-step runs
+ * each entry's date and area and tagging a new one with `playoutTagger`
+ * (`writeKnownList`; tests/known-failures/known-failures.ts): the area of
+ * its shape, or else the area its kind carries in the playout lists. An
+ * entry of a new kind has no area: tag it by hand. `--summary FILE` writes
+ * what it changed, as Markdown. The weekly workflow
+ * (.github/workflows/full-games.yml) opens a pull request with it
+ * (scripts/open-refresh-pr.sh, TL-playout-list). It writes no other fixture: the 200-step runs
  * (scripts/playouts.ts, `--write` and `--write-weekly`) own
  * tests/fixtures/playout-seeds.json and playout-seeds-weekly.json. The CR
- * audit files what this finds, then adds it with `--write-known`.
+ * audit files what is new in that pull request.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { defaultJobs, playAll, type PlayoutTask } from "./playout-pool.js";
 import {
   FORMATS,
   FULL_GAME_SEEDS_PATH,
+  knownListChange,
   mergeResults,
   readFullGameSeeds,
   type Format,
@@ -50,6 +56,7 @@ import {
   fullGameReport,
   writeKnownList,
 } from "../tests/playout/full-games.js";
+import { playoutTagger } from "../tests/known-failures/known-failures.js";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -77,6 +84,14 @@ for (const flag of ["--write", "--write-weekly"])
       `${flag} is for the 200-step runs (npm run playouts); full games write only their own known list, with --write-known`,
     );
 const writeKnown = process.argv.includes("--write-known");
+const summaryOut = arg("summary");
+if (
+  process.argv.includes("--summary") &&
+  (summaryOut === undefined || !writeKnown)
+)
+  throw new Error(
+    "--summary FILE describes what --write-known changed: give both",
+  );
 // Checked before playing: a run at another cap would play for hours, then refuse.
 if (writeKnown && steps !== readFullGameSeeds().steps)
   throw new Error(
@@ -140,11 +155,13 @@ if (jsonOut) writeFileSync(jsonOut, JSON.stringify(results, null, 2));
 const reportOut = arg("report");
 if (reportOut) writeFileSync(reportOut, report);
 if (writeKnown) {
+  const before = readFullGameSeeds();
   const list = writeKnownList(
     results,
-    readFullGameSeeds(),
+    before,
     steps,
     new Date().toISOString().slice(0, 10),
+    playoutTagger(),
   );
   writeFileSync(FULL_GAME_SEEDS_PATH, `${JSON.stringify(list, null, 2)}\n`);
   const untagged = list.entries.filter((e) => e.area === undefined).length;
@@ -154,4 +171,6 @@ if (writeKnown) {
         ? `; ${untagged} have no area: tag each by hand (tests/known-failures/areas.ts)`
         : ""),
   );
+  if (summaryOut !== undefined)
+    writeFileSync(summaryOut, knownListChange(before.entries, list.entries));
 }
