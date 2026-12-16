@@ -77,7 +77,7 @@ const from = Number(arg("from") ?? 1);
 const steps = Number(arg("steps") ?? PLAYOUT_STEPS);
 const formats = (arg("formats")?.split(",") ?? [...FORMATS]) as Format[];
 for (const format of formats) {
-  if (!FORMATS.includes(format))
+  if (!(FORMATS as readonly Format[]).includes(format))
     throw new Error(`unknown format ${format}; one of ${FORMATS.join(", ")}`);
 }
 const write = process.argv.includes("--write");
@@ -217,7 +217,7 @@ if (!write && !writeWeekly && !noCheck) {
 if (writeWeekly) {
   const file = readWeeklySeeds();
   const ci = readSeeds();
-  const ciSeeds = new Map(
+  const ciSeeds = new Map<Format, Set<number>>(
     FORMATS.map((f) => [f, new Set(playoutSeedList(f, ci))] as const),
   );
   const played = new Set(results.map((r) => `${r.format}#${r.seed}`));
@@ -252,7 +252,8 @@ if (writeWeekly) {
       });
     }
   }
-  const order = (e: SeedEntry) => FORMATS.indexOf(e.format);
+  const order = (e: SeedEntry) =>
+    (FORMATS as readonly Format[]).indexOf(e.format);
   const entries = [...kept, ...fresh].sort(
     (a, b) =>
       order(a) - order(b) ||
@@ -300,7 +301,8 @@ if (write) {
       };
     }),
   );
-  const order = (e: SeedEntry) => FORMATS.indexOf(e.format);
+  const order = (e: SeedEntry) =>
+    (FORMATS as readonly Format[]).indexOf(e.format);
   const entries = [...kept, ...fresh].sort(
     (a, b) =>
       order(a) - order(b) ||

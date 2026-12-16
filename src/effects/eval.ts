@@ -34,6 +34,7 @@ import {
 import { applyHostedCreditPrimitive } from "./keywordsAndCredits/hostedCreditPrimitives.js";
 import { applyDamagePrimitive } from "./damageAndPrevention/damagePrimitives.js";
 import { applyChooseCard } from "./triggers/chooseCard.js";
+import { noteAbilityTree } from "../debug/abilityFire.js";
 import { applyChooseCards } from "./triggers/chooseCards.js";
 import { applyRunPrimitive } from "./run/runPrimitives.js";
 import {
@@ -857,8 +858,12 @@ export function resumeContinuationsOfPausedWindows(state: GameState): void {
   }
 }
 
-/** Execute an effect tree against game state (mutates). */
-export function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
+/**
+ * Execute an effect tree against game state (mutates). This module's own
+ * calls resolve nested trees; other modules import `evalEffectNotingFires`
+ * below under this name.
+ */
+function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
   switch (effect.op) {
     case "seq": {
       for (let i = 0; i < effect.effects.length; i++) {
@@ -1072,3 +1077,15 @@ export function validatePaidEffect(
 }
 
 // trashCorpCardToArchives used by trash_hq / shuffle paths.
+
+/**
+ * `evalEffect` as other modules import it: reports the tree to the ability
+ * fire recorder (src/debug/abilityFire.ts) first, so a recording sees the
+ * root of each tree the engine resolves for a card and not the trees nested
+ * in it.
+ */
+function evalEffectNotingFires(ctx: EffectCtx, effect: Effect): EvalResult {
+  noteAbilityTree(ctx, effect);
+  return evalEffect(ctx, effect);
+}
+export { evalEffectNotingFires as evalEffect };

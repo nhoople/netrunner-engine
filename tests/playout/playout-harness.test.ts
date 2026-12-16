@@ -11,6 +11,8 @@ import {
 } from "../../src/index.js";
 import {
   FORMATS,
+  coverageFocus,
+  coveragePool,
   isDecklistFormat,
   compareWithSeeds,
   deckProblems,
@@ -66,6 +68,32 @@ describe("playout decks", () => {
         [],
       );
     }
+  });
+
+  it("builds legal coverage decks that hold every supported card in 200 seeds (CR 1.4)", () => {
+    const pool = coveragePool();
+    const catalog = loadCardCatalog();
+    const dealt = new Set<string>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const decks = decksFor("coverage", seed);
+      for (const side of ["corp", "runner"] as const) {
+        expect(deckProblems(pool, decks[side]), `${side} seed ${seed}`).toEqual(
+          [],
+        );
+        const focus = coverageFocus(side, seed);
+        const identity = catalog.get(decks[side].identityId)!;
+        if (focus.faction) expect(identity.faction).toBe(focus.faction);
+        for (const id of focus.cards)
+          if (decks[side].cards.includes(id)) dealt.add(id);
+      }
+    }
+    const never = [...catalog.values()]
+      .filter((def) => def.type !== "identity" && !dealt.has(def.id))
+      .map((def) => def.id);
+    // Agendas a 45-card deck's band (CR 1.4.6) has no room for in either
+    // pass are the only cards a focus can leave out.
+    for (const id of never) expect(catalog.get(id)!.type, id).toBe("agenda");
+    expect(never.length).toBeLessThan(5);
   });
 
   it("keeps banned cards and the Gateway starter identities out (CR 1.4.1a, 1.4.8)", () => {

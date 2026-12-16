@@ -575,3 +575,12 @@ export { checkInvariants, PROBLEM_RULES } from "./debug/invariants.js";
 export type { Problem, ProblemCode } from "./debug/invariants.js";
 export { setApplyHook } from "./debug/applyHook.js";
 export type { ApplyHook } from "./debug/applyHook.js";
+export {
+  abilityFirePaused,
+  abilityFireRecords,
+  setAbilityFireSink,
+} from "./debug/abilityFire.js";
+export type {
+  AbilityFireRecord,
+  AbilityFireSink,
+} from "./debug/abilityFire.js";

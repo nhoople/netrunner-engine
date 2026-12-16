@@ -38,7 +38,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { defaultJobs, playAll, type PlayoutTask } from "./playout-pool.js";
 import {
-  FORMATS,
+  FULL_GAME_FORMATS,
   FULL_GAME_SEEDS_PATH,
   knownListChange,
   mergeResults,
@@ -73,10 +73,14 @@ for (const [name, n] of [
 ] as const)
   if (!Number.isInteger(n) || n < 1)
     throw new Error(`--${name} takes a whole number from 1; got ${n}`);
-const formats = (arg("formats")?.split(",") ?? [...FORMATS]) as Format[];
+const formats = (arg("formats")?.split(",") ?? [
+  ...FULL_GAME_FORMATS,
+]) as Format[];
 for (const format of formats) {
-  if (!FORMATS.includes(format))
-    throw new Error(`unknown format ${format}; one of ${FORMATS.join(", ")}`);
+  if (!FULL_GAME_FORMATS.includes(format))
+    throw new Error(
+      `unknown format ${format}; one of ${FULL_GAME_FORMATS.join(", ")}`,
+    );
 }
 for (const flag of ["--write", "--write-weekly"])
   if (process.argv.includes(flag))

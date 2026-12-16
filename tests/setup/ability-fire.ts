@@ -1,9 +1,7 @@
 /**
- * Ability fire coverage (CR audit tool 1.18): fills the hooks that
- * tests/setup/ability-fire-hooks.ts puts on `evalEffect`, `applyChooseCard`
- * and `collectCandidateActions` in every test file, so
- * `tests/ability-fire/recorder.ts` can see which ability records resolve.
- * `src/` is unchanged; outside a recording the hooks only pass the call on.
+ * Ability fire coverage (CR audit tool 1.18). The engine reports each
+ * ability that resolves to the sink a recording opens
+ * (src/debug/abilityFire.ts, `tests/ability-fire/recorder.ts`).
  *
  * The seeded playouts open their own recording (tests/playout/suite.ts).
  * When `ABILITY_FIRE_OUT` names a folder (scripts/update-ability-fire.ts),
@@ -14,18 +12,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, expect } from "vitest";
-import {
-  notePrimitive,
-  noteTree,
-  paused,
-  setSink,
-} from "../ability-fire/recorder.js";
-
-globalThis.__abilityFire = {
-  tree: noteTree,
-  primitive: notePrimitive,
-  paused,
-};
+import { setSink } from "../ability-fire/recorder.js";
 
 const outDir = process.env.ABILITY_FIRE_OUT;
 if (outDir) {

@@ -75,7 +75,9 @@ describe("the timing walk's split by format and its baseline (CR audit tool 1.15
         for (const [key, entry] of Object.entries(entries)) {
           if (
             entry.formats.length === 0 ||
-            !entry.formats.every((f) => FORMATS.includes(f))
+            !entry.formats.every((f) =>
+              (FORMATS as readonly string[]).includes(f),
+            )
           )
             errors.push(`${key} needs the formats that show it`);
           if (

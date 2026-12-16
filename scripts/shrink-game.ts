@@ -14,7 +14,7 @@
  * runs out of time still writes the shortest game it found, and says so.
  */
 import {
-  FORMATS,
+  FULL_GAME_FORMATS,
   readFullGameSeeds,
   type Format,
 } from "../tests/playout/harness.js";
@@ -37,7 +37,7 @@ function fail(message: string): never {
 
 const format = arg("format") as Format | undefined;
 const seed = Number(arg("seed"));
-if (!format || !FORMATS.includes(format) || !Number.isInteger(seed))
+if (!format || !FULL_GAME_FORMATS.includes(format) || !Number.isInteger(seed))
   fail(
     "usage: npm run shrink-game -- --format <format> --seed <n> [--code CODE] [--steps N] [--minutes M] [--write]",
   );
