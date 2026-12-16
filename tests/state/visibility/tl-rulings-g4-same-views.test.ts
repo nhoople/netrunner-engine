@@ -970,6 +970,78 @@ describe("G4-11b: Attitude Adjustment's second pick, after the Corp reveals Proj
   });
 });
 
+/**
+ * Drudge Work: "[click], hosted power counter: Reveal an agenda in HQ or
+ * Archives. Gain credits equal to its agenda points, then shuffle it into
+ * R&D."
+ */
+describe("G4-11c: Drudge Work with Project Atlas in HQ and Hostile Takeover or Hedge Fund facedown in Archives (CR 10.2.2b)", () => {
+  /**
+   * The Corp's action of turn 2: Drudge Work rezzed in a remote, Project
+   * Atlas in HQ, `defId` discarded facedown at the end of turn 1.
+   */
+  function build(defId: string): GameState {
+    const fillers = [
+      "hedge-fund",
+      "restructure",
+      "pad-campaign",
+      "adonis-campaign",
+    ];
+    let s = corpGame(
+      { hq: ["drudge-work", "project-atlas", ...fillers], rd: [...FILLERS] },
+      ["drudge-work-1", "project-atlas-1", ...fillers.map((f) => `${f}-1`)],
+      [defId],
+    );
+    s = corpInstall(s, "drudge-work-1", "new");
+    s = rez(s, "drudge-work-1");
+    s = endTurn(s);
+    s = walk(
+      s,
+      [],
+      (x) => x.activeSide === "corp" && x.timingKey === "corp.takeAction",
+    ).end;
+    expect(s.cards["project-atlas-1"]?.zone).toBe("corp:hq");
+    return expectHiddenInArchives(s, 1);
+  }
+  /** Walks Drudge Work's ability until the Corp is asked or it is done. */
+  function run(defId: string) {
+    let used = false;
+    const pick: Pick = (s, legal) => {
+      if (used) return undefined;
+      const use = legal.find(
+        (a) => a.type === "use_paid_ability" && a.cardId === "drudge-work-1",
+      );
+      if (use) used = true;
+      return use;
+    };
+    return walk(
+      build(defId),
+      RUNNER_AND_SPECTATOR,
+      (s) =>
+        used &&
+        (s.pendingChoice?.chooser === "corp" ||
+          (!s.pendingChoice && s.timingKey === "corp.takeAction")),
+      pick,
+    );
+  }
+
+  it("control: with Hostile Takeover facedown in Archives, the Corp is asked which agenda to reveal (Drudge Work's printed text)", () => {
+    const { end } = run("hostile-takeover");
+    expect(end.pendingChoice?.chooser).toBe("corp");
+  });
+
+  // TL-rulings finding: Drudge Work reveals the only agenda in HQ or
+  // Archives without a choice and opens one for two or more, so the Runner
+  // learns whether an agenda is facedown in Archives
+  // (src/effects/visibility/revealKinds.ts:709-762); fix-now, owner cut C
+  // (area 4 is done), CR 10.2.2b, 4.4.6c, 10.2.2a.
+  it.skip("an agenda facedown in Archives or none: the Runner and a spectator get the same views from Drudge Work's use until the Corp is asked or it is done (CR 10.2.2a, 10.2.2b, 4.4.6c; filed, cut C)", () => {
+    const agenda = run("hostile-takeover");
+    const none = run("hedge-fund");
+    expectSameViews(agenda.views, none.views, RUNNER_AND_SPECTATOR, "none");
+  });
+});
+
 // ---------------------------------------------------------------------------
 // G4-12: Information Sifting's facedown piles.
 // ---------------------------------------------------------------------------
