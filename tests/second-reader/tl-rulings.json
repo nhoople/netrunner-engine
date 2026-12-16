@@ -1,0 +1,1628 @@
+{
+  "batch": "tl-rulings",
+  "title": "TL-rulings: backfill and gap-finder situations, wave 1",
+  "reader": {
+    "model": "claude-fable-5-2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "cases": [
+    {
+      "id": "tlr-a1",
+      "confidence": "derived",
+      "rules": [
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c",
+        "10.8.6d",
+        "10.8.6e",
+        "10.8.5",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Punitive Counterstrike",
+        "Hostile Takeover",
+        "Sure Gamble"
+      ],
+      "position": "Corp's turn. During the Runner's last turn the Runner stole Hostile Takeover (1 printed agenda point, so Punitive Counterstrike's X would be 1). Runner: 8 credits, link 0, grip of 3 Sure Gamble (the caller says only that Sure Gamble is among the grip cards; the count 3 is the reader's filler), heap empty. Corp: Punitive Counterstrike in HQ and enough credits to play it (play cost 3; take 10, reader's filler).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Punitive Counterstrike. Trace[5] initiates."
+        },
+        {
+          "label": "corp-spend",
+          "do": "The Corp spends 0 credits on the trace (trace strength 5)."
+        },
+        {
+          "label": "runner-link",
+          "do": "The Runner spends 5 credits on link strength (link strength 0 + 5 = 5)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "corp-spend",
+          "observe": "legal(runner-link)",
+          "equals": true,
+          "why": "CR 10.8.3: 'After the Corp spends their credits, the Runner has the opportunity to spend credits to establish their link strength.' CR 10.8.6d: 'The Runner may spend credits to increase their link strength.' The opportunity exists even when the Corp spent 0."
+        },
+        {
+          "at": "runner-link",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "8 credits minus the 5 spent on link (CR 10.8.3). Nothing else costs or pays the Runner."
+        },
+        {
+          "at": "runner-link",
+          "observe": "trace.successful",
+          "equals": false,
+          "why": "Custom key: whether the trace attempt was determined successful (CR 10.8.6e). CR 10.8.4: 'If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful'. Link 5 equals trace strength 5."
+        },
+        {
+          "at": "runner-link",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Punitive Counterstrike: 'If successful, do X meat damage.' The trace is unsuccessful (CR 10.8.4), so no meat damage is done and no grip card is trashed."
+        },
+        {
+          "at": "runner-link",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "No damage, so nothing is trashed from the grip (CR 10.8.4, 10.4.2a)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-a2",
+      "confidence": "derived",
+      "rules": [
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c",
+        "10.8.6d",
+        "10.8.6e",
+        "10.8.5"
+      ],
+      "cards": [
+        "Archangel",
+        "Datasucker"
+      ],
+      "position": "Archangel installed unrezzed, the only ice protecting HQ. Runner: 10 credits, link 0, exactly one program installed and no icebreaker (the caller does not name the program; take Datasucker with 0 virus counters, reader's filler). Corp: enough credits to rez Archangel (rez cost 4; take 10, reader's filler).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ and approaches Archangel."
+        },
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Archangel on the approach."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner encounters Archangel and breaks nothing. Its subroutine resolves: Trace[6] initiates."
+        },
+        {
+          "label": "corp-spend",
+          "do": "The Corp spends 0 credits on the trace (trace strength 6)."
+        },
+        {
+          "label": "runner-link",
+          "do": "The Runner spends 6 credits on link strength (link strength 6)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "corp-spend",
+          "observe": "legal(runner-link)",
+          "equals": true,
+          "why": "CR 10.8.3 and 10.8.6d: after the Corp spends, the Runner has the opportunity to spend credits on link strength."
+        },
+        {
+          "at": "runner-link",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "10 credits minus 6 spent on link (CR 10.8.3)."
+        },
+        {
+          "at": "runner-link",
+          "observe": "trace.successful",
+          "equals": false,
+          "why": "Custom key: whether the trace attempt was determined successful (CR 10.8.6e). CR 10.8.4: link strength equal to or greater than the trace strength makes the trace unsuccessful. 6 equals 6."
+        },
+        {
+          "at": "runner-link",
+          "observe": "installed(Datasucker)",
+          "equals": true,
+          "why": "Archangel: 'Trace[6]. If successful, add 1 installed Runner card to the grip.' The trace is unsuccessful (CR 10.8.4), so no installed card moves."
+        },
+        {
+          "at": "runner-link",
+          "observe": "zone(Datasucker)",
+          "equals": "rig",
+          "why": "Same: the 'if successful' effect does not meet its condition (CR 10.8.4, 10.8.5)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-a3",
+      "confidence": "derived",
+      "rules": [
+        "9.2.9",
+        "9.2.9d",
+        "9.9.3",
+        "9.9.5",
+        "4.3.5",
+        "4.6.9a",
+        "10.4.2b",
+        "1.16.11a",
+        "1.9.5e"
+      ],
+      "cards": [
+        "Edge of World",
+        "Ice Wall",
+        "Sure Gamble"
+      ],
+      "position": "Edge of World installed unrezzed in the root of a remote server. One unrezzed Ice Wall protects that remote. The Runner has no installed cards. Runner grip: 2 Sure Gamble (not given by the caller; reader's filler so that 1 core damage is not a flatline), heap empty. Corp: at least 3 credits (take 5, reader's filler).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote. The Corp does not rez Ice Wall; the Runner passes it and the run is successful."
+        },
+        {
+          "label": "access",
+          "do": "The Runner breaches the remote and accesses Edge of World."
+        },
+        {
+          "label": "pay",
+          "do": "The Corp pays 3 credits for Edge of World's ability. Its core damage becomes imminent."
+        },
+        {
+          "label": "prevent",
+          "do": "See whether the Runner is offered any way to prevent the core damage (the Runner uses none). The damage then resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(prevent)",
+          "equals": false,
+          "why": "CR 9.2.9d: in an interrupt window a player may trigger 'an interrupt ability they control that is relevant to the imminent effect' (CR 9.9.3). The Runner has no installed cards and cards in the grip are inactive (CR 4.3.5), so the Runner controls no interrupt and has nothing to prevent with. Edge of World's text does not itself forbid prevention (CR 9.9.5); the Runner simply has no such ability here."
+        },
+        {
+          "at": "prevent",
+          "observe": "runner.coreDamage",
+          "equals": 1,
+          "why": "Custom key: core damage counters the Runner has taken (CR 10.4.2b, 1.9.5e). Edge of World: 'do 1 core damage for each piece of ice protecting this server.' One installed piece of ice protects the server; being unrezzed does not stop it protecting (CR 4.6.9a speaks of installed ice)."
+        },
+        {
+          "at": "prevent",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "CR 10.4.2b: each point of core damage trashes 1 random card from the grip. 2 - 1 = 1."
+        },
+        {
+          "at": "prevent",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The card trashed by the 1 core damage (CR 10.4.2b)."
+        },
+        {
+          "at": "prevent",
+          "observe": "corp.credits",
+          "equals": 2,
+          "why": "5 credits minus the 3 paid as the nested cost of Edge of World's ability (CR 1.16.11a)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-a4#a",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1d",
+        "1.16.11a",
+        "1.16.11b",
+        "4.4.6b",
+        "7.1.2"
+      ],
+      "cards": [
+        "Credit Crash",
+        "Jackson Howard"
+      ],
+      "position": "Jackson Howard (rez cost 0, trash cost 3) installed unrezzed, alone in the root of a remote server with no ice. Runner: Credit Crash in the grip and credits to play it (play cost 1; take 5, reader's filler). Corp: 5 credits (reader's filler). The caller's one case tlr-a4 has two lines of play; this is the line where the Corp declines.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Credit Crash, running the remote. The run is successful."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses Jackson Howard, the first non-agenda card accessed during this run."
+        },
+        {
+          "label": "decline",
+          "do": "The Corp declines to spend credits to prevent the trash."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "chooser(decline)",
+          "equals": "corp",
+          "why": "Credit Crash: 'The Corp can spend credits equal to the rez or play cost of the accessed card to prevent this trash.' The Corp is the one who decides. The cost is 0, and CR 1.16.1d says: 'Costs of 0 are not paid automatically. A player pays a cost of 0 by explicitly announcing they are paying it.' So the Corp must be asked; the trash is not prevented by default and not carried out without asking."
+        },
+        {
+          "at": "access",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "'The Corp can spend' is permissive: a nested cost the Corp may pay or not (CR 1.16.11a, 1.16.11b)."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Jackson Howard)",
+          "equals": "archives",
+          "why": "Credit Crash: 'Trash the first non-agenda card you access during this run at no cost.' The Corp did not pay, so the trash is not prevented (CR 1.16.11b)."
+        },
+        {
+          "at": "decline",
+          "observe": "faceup(Jackson Howard)",
+          "equals": true,
+          "why": "CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' The Runner sees a card they are accessing (CR 7.1.2)."
+        },
+        {
+          "at": "decline",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The Corp paid nothing."
+        }
+      ]
+    },
+    {
+      "id": "tlr-a4#b",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1d",
+        "1.16.11a",
+        "1.16.11b",
+        "7.1.5"
+      ],
+      "cards": [
+        "Credit Crash",
+        "Jackson Howard"
+      ],
+      "position": "Same position as tlr-a4#a: Jackson Howard (rez cost 0, trash cost 3) installed unrezzed, alone in the root of a remote server with no ice. Runner: Credit Crash in the grip and credits to play it (take 5, reader's filler). Corp: 5 credits (reader's filler), Archives empty. This is the line where the Corp pays 0.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Credit Crash, running the remote. The run is successful."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses Jackson Howard, the first non-agenda card accessed during this run."
+        },
+        {
+          "label": "pay-0",
+          "do": "The Corp announces that it spends 0 credits (Jackson Howard's rez cost) to prevent the trash."
+        },
+        {
+          "label": "no-trash",
+          "do": "The Runner does not pay Jackson Howard's trash cost of 3. The access and the run end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "legal(pay-0)",
+          "equals": true,
+          "why": "CR 1.16.1d: 'A cost of 0 can still be paid by a player, even though no items are paid.' Credits equal to a rez cost of 0 is a cost of 0, and Credit Crash lets the Corp pay it 'to prevent this trash'."
+        },
+        {
+          "at": "no-trash",
+          "observe": "zone(Jackson Howard)",
+          "equals": "root:remote",
+          "why": "The Corp paid the cost, so Credit Crash's trash is prevented (Credit Crash's last sentence; CR 1.16.11b). The Runner did not use the basic trash ability (CR 7.1.5)."
+        },
+        {
+          "at": "no-trash",
+          "observe": "installed(Jackson Howard)",
+          "equals": true,
+          "why": "It was not trashed and nothing else moves it."
+        },
+        {
+          "at": "no-trash",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Paying a cost of 0 spends no credits (CR 1.16.1d)."
+        },
+        {
+          "at": "no-trash",
+          "observe": "corp.archives",
+          "equals": 0,
+          "why": "Nothing was trashed."
+        }
+      ]
+    },
+    {
+      "id": "tlr-b1",
+      "confidence": "derived",
+      "rules": [
+        "1.13.2",
+        "1.13.6a",
+        "1.13.10",
+        "1.16.11a",
+        "10.4.2b"
+      ],
+      "cards": [
+        "Cerebral Overwriter",
+        "Full Immersion RecStudio",
+        "Sure Gamble"
+      ],
+      "position": "Full Immersion RecStudio rezzed in the root of a remote server with no ice. Cerebral Overwriter is installed hosted on Full Immersion RecStudio, unrezzed, with 1 advancement counter hosted on it. Corp: 20 credits. Runner: no installed cards; grip of 3 Sure Gamble (not given by the caller; reader's filler so that the damage is not a flatline), heap empty.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote. The run is successful."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses Cerebral Overwriter (the caller gives this access as a step)."
+        },
+        {
+          "label": "pay",
+          "do": "The Corp pays 3 credits for Cerebral Overwriter's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "Cerebral Overwriter: 'When the Runner accesses this asset while it is installed, you may pay 3[credit] to do X core damage.' It is installed: CR 1.13.2 'The state of being hosted is distinct, but not exclusive from, the state of being installed', and CR 1.13.6a makes Full Immersion RecStudio ('can host up to 2 assets and/or agendas') an installation destination, so the hosted asset was installed there."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 17,
+          "why": "20 minus the nested cost of 3 (CR 1.16.11a)."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.coreDamage",
+          "equals": 1,
+          "why": "Custom key: core damage counters the Runner has taken (CR 10.4.2b). 'X is equal to the number of hosted advancement counters': 1 counter is hosted on Cerebral Overwriter itself (CR 1.13.10)."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "CR 10.4.2b: 1 core damage trashes 1 random grip card. 3 - 1 = 2."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The card trashed by the core damage (CR 10.4.2b)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-b2",
+      "confidence": "inferred",
+      "rules": [
+        "6.7.4b",
+        "6.7.4c",
+        "6.9.5b",
+        "9.9.8",
+        "9.9.11",
+        "9.9.11a"
+      ],
+      "cards": [
+        "Security Testing",
+        "Account Siphon",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn, no run made yet this turn. Security Testing is installed, and when the turn began the Runner chose HQ with it. HQ holds 2 Hostile Takeover; no ice protects HQ and nothing is in its root. Runner: Account Siphon in the grip (play cost 0), 5 credits and 0 tags (the caller asks for the credits change; 5 is the reader's filler). Corp: 10 credits (reader's filler).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Account Siphon. The run on HQ is declared successful."
+        },
+        {
+          "label": "order",
+          "do": "When the breach would begin (step 6.9.5b), the Runner chooses to apply Account Siphon's replacement before Security Testing's."
+        },
+        {
+          "label": "decline",
+          "do": "The Runner declines Account Siphon's optional effect (does not force the Corp to lose credits). The run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "decline",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Reading chosen: CR 6.7.4c calls Account Siphon's text 'an effect they can optionally carry out instead of breaching', and its example frames the decision as 'deciding to access cards normally or force the Corp to lose credits'. Declining therefore leaves the breach expected. Security Testing's replacement is not optional ('instead of breaching it, gain 2[credit]'; CR 9.9.8: replacement effects 'apply automatically'), and CR 9.9.11a allows a subsequent replacement 'if the effect it was to replace is still expected'. So Security Testing applies: 5 + 2 = 7. Rejected reading: choosing Account Siphon first consumes the breach even when its 'may' is declined, so that Security Testing 'has nothing to replace' (CR 9.9.11a example) and the Runner stays at 5. Also rejected: the Runner then breaches HQ normally."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Account Siphon's 'take 2 tags' is part of the optional effect the Runner did not carry out."
+        },
+        {
+          "at": "decline",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "The Runner did not force the Corp to lose credits."
+        },
+        {
+          "at": "decline",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Security Testing: 'instead of breaching it, gain 2[credit].' HQ is not breached, so no card is accessed (CR 9.9.11a)."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "No access, so no Hostile Takeover is stolen."
+        }
+      ]
+    },
+    {
+      "id": "tlr-b3",
+      "confidence": "derived",
+      "rules": [
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "7.3.5a",
+        "7.4.1b",
+        "6.9.5b",
+        "10.8.6d",
+        "10.8.6e",
+        "6.9.5a"
+      ],
+      "cards": [
+        "Holmegaard",
+        "Hedge Fund"
+      ],
+      "position": "Holmegaard rezzed, the only ice protecting HQ; nothing in the root of HQ. Runner: 10 credits, link 0, no installed cards (so no icebreaker and nothing to break with). HQ holds 3 Hedge Fund (not given by the caller; reader's filler so that the accessed card can be named).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, approaches and encounters Holmegaard, and breaks nothing."
+        },
+        {
+          "label": "sub1",
+          "do": "Holmegaard's first subroutine resolves: Trace[4]. The Corp spends 0 credits (trace strength 4)."
+        },
+        {
+          "label": "runner-link",
+          "do": "The Runner spends 4 credits on link strength (link strength 4)."
+        },
+        {
+          "label": "sub2",
+          "do": "Holmegaard's second subroutine resolves; there is no installed icebreaker to trash."
+        },
+        {
+          "label": "breach",
+          "do": "The Runner continues, the run is successful and the Runner breaches HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "sub1",
+          "observe": "legal(runner-link)",
+          "equals": true,
+          "why": "CR 10.8.3 and 10.8.6d: after the Corp spends, the Runner has the opportunity to spend credits on link strength."
+        },
+        {
+          "at": "runner-link",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "10 credits minus 4 spent on link (CR 10.8.3)."
+        },
+        {
+          "at": "runner-link",
+          "observe": "trace.successful",
+          "equals": false,
+          "why": "Custom key: whether the trace attempt was determined successful (CR 10.8.6e). CR 10.8.4: link strength 4 is equal to trace strength 4, so the trace is unsuccessful."
+        },
+        {
+          "at": "breach",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "Neither subroutine ends the run, so the Runner passes Holmegaard and the run is declared successful (CR 6.9.5a)."
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ],
+          "why": "Holmegaard: 'If successful, the Runner cannot access cards or breach the attacked server'. The trace was unsuccessful, so the breach happens (CR 6.9.5b). The cards in HQ are candidates (CR 7.4.1b) and 'By default, the random access limit is 1' (CR 7.3.5a): exactly 1 card is accessed."
+        }
+      ]
+    },
+    {
+      "id": "tlr-c1",
+      "confidence": "derived",
+      "rules": [
+        "6.9.2b",
+        "9.5.2f",
+        "9.5.6",
+        "1.2.4",
+        "4.6.8d",
+        "9.5.1"
+      ],
+      "cards": [
+        "Signal Jamming",
+        "Ice Wall"
+      ],
+      "position": "Signal Jamming rezzed in the root of a remote server. One unrezzed Ice Wall protects that remote.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote and approaches Ice Wall. The paid ability window of the approach (step 6.9.2b) is open."
+        },
+        {
+          "label": "jam",
+          "do": "The Corp uses Signal Jamming's [trash] ability in that window."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "legal(jam)",
+          "equals": true,
+          "why": "CR 6.9.2b: on the approach 'A paid ability window occurs, in which players may use paid abilities'. CR 9.5.2f: a paid ability that is not an action, interrupt or mid-access ability 'can be used during a paid ability window'. Signal Jamming's own restriction, 'Use this ability only during a run on this server', is met, and none of the limits in CR 9.5.6 apply to it."
+        },
+        {
+          "at": "jam",
+          "observe": "zone(Signal Jamming)",
+          "equals": "archives",
+          "why": "The trigger cost is [trash]: Signal Jamming is trashed to pay it (CR 9.5.1)."
+        },
+        {
+          "at": "jam",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The remote still exists because Ice Wall protects it (CR 4.6.8d), so the run goes on."
+        }
+      ]
+    },
+    {
+      "id": "tlr-c2",
+      "confidence": "inferred",
+      "rules": [
+        "6.7.4b",
+        "6.7.4c",
+        "6.9.5b",
+        "9.9.8",
+        "9.9.11",
+        "9.9.11a"
+      ],
+      "cards": [
+        "Security Testing",
+        "Code Siphon",
+        "Hostile Takeover",
+        "Datasucker"
+      ],
+      "position": "Runner's turn, no run made yet this turn. Security Testing is installed, and when the turn began the Runner chose R&D with it. Hostile Takeover is the top card of R&D; no ice protects R&D and nothing is in its root. Datasucker is in the stack (not installed). Runner: Code Siphon in the grip (play cost 0), 5 credits and 0 tags (5 is the reader's filler; the caller asks for the change).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Code Siphon. The run on R&D is declared successful."
+        },
+        {
+          "label": "order",
+          "do": "When the breach would begin (step 6.9.5b), the Runner chooses to apply Code Siphon's replacement before Security Testing's."
+        },
+        {
+          "label": "decline",
+          "do": "The Runner declines Code Siphon's optional effect (does not search the stack). The run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "decline",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Reading chosen, as in tlr-b2: CR 6.7.4c treats an 'instead of breaching, you may' text as 'an effect they can optionally carry out instead of breaching', decided at step 6.9.5b. Declining leaves the breach expected, so Security Testing's mandatory replacement ('instead of breaching it, gain 2[credit]') still has something to replace (CR 9.9.11a first sentence, CR 9.9.8) and applies: 5 + 2 = 7. Rejected reading: Code Siphon's replacement consumes the breach even when declined, Security Testing 'has nothing to replace', and the Runner stays at 5. Also rejected: the Runner breaches R&D normally."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Code Siphon's 'and then take 1 tag' belongs to the optional effect carried out instead of breaching. The Runner did not carry it out. Rejected reading: the tag is taken although nothing was searched or installed."
+        },
+        {
+          "at": "decline",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Security Testing replaces the breach of R&D, so no card is accessed (CR 9.9.11a)."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "rd",
+          "why": "It was not accessed, so it was not stolen."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Nothing was stolen."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Datasucker)",
+          "equals": "stack",
+          "why": "The Runner declined to search the stack, so no program is installed."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g1",
+      "confidence": "derived",
+      "rules": [
+        "9.3.6g",
+        "9.1.6b",
+        "9.6.9d",
+        "6.9.5a"
+      ],
+      "cards": [
+        "Cordyceps",
+        "Corroder",
+        "Ice Wall",
+        "Enigma",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn with clicks for two runs. Ice Wall unrezzed is the only ice protecting HQ; Enigma unrezzed is the only ice protecting R&D; PAD Campaign is installed unrezzed in the root of a remote with no ice. Runner: Cordyceps installed with 2 virus counters, Corroder installed, 10 credits. Corp: enough credits to rez Ice Wall (rez cost 1; take 5, reader's filler) and at least 1 card in HQ.",
+      "steps": [
+        {
+          "label": "remote-run",
+          "do": "The Runner runs the remote. The run is successful; the Runner accesses PAD Campaign and does not trash it."
+        },
+        {
+          "label": "hq-run",
+          "do": "The same turn the Runner runs HQ. The Corp rezzes Ice Wall, the Runner breaks its subroutine with Corroder (1 credit) and passes it."
+        },
+        {
+          "label": "hq-success",
+          "do": "The run on HQ is declared successful."
+        },
+        {
+          "label": "swap",
+          "do": "Cordyceps: remove 1 hosted virus counter to swap Ice Wall (protecting HQ) with Enigma (protecting R&D). The case asks only whether this is offered."
+        }
+      ],
+      "expect": [
+        {
+          "at": "remote-run",
+          "observe": "counters(Cordyceps,virus)",
+          "equals": 2,
+          "why": "Cordyceps: 'When you make a successful run on a central server'. A remote is not a central server, so the ability does not meet its condition on the first run and is not used."
+        },
+        {
+          "at": "hq-success",
+          "observe": "legal(swap)",
+          "equals": true,
+          "why": "Cordyceps: 'Once per turn -> When you make a successful run on a central server, you may remove 1 hosted virus counter to swap 1 piece of ice protecting that server with another installed piece of ice.' HQ is central, Cordyceps has 2 virus counters, Ice Wall protects HQ and Enigma is another installed piece of ice. The once-per-turn limit is spent only by use (CR 9.3.6g), and a conditional ability is used only 'once the relevant optional effects of the ability have been resolved' (CR 9.1.6b, 9.6.9d). It was not used on the remote run."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g2a",
+      "confidence": "derived",
+      "rules": [
+        "9.2.8a",
+        "9.2.8d",
+        "9.2.8e",
+        "9.6.10",
+        "8.8.3",
+        "8.8.4a",
+        "8.8.4b",
+        "6.2.2f",
+        "6.2.7e",
+        "6.9.4a",
+        "6.9.4d",
+        "6.9.4f",
+        "8.8.4"
+      ],
+      "cards": [
+        "Tatu-Bola",
+        "Mumbad City Grid",
+        "Ice Wall",
+        "Enigma",
+        "Corroder"
+      ],
+      "position": "Mumbad City Grid rezzed in the root of a remote server. Two pieces of ice protect that remote: Ice Wall innermost (position 0, unrezzed) and Tatu-Bola outermost (position 1, unrezzed). Enigma is in HQ. Corp: 10 credits. Runner: Corroder installed, 10 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote and approaches Tatu-Bola."
+        },
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Tatu-Bola on the approach (rez cost 2; Corp at 8 credits)."
+        },
+        {
+          "label": "break",
+          "do": "The Runner breaks Tatu-Bola's subroutine with Corroder (1 credit)."
+        },
+        {
+          "label": "pass",
+          "do": "The Runner passes Tatu-Bola. Tatu-Bola's ability and Mumbad City Grid's ability both meet their conditions."
+        },
+        {
+          "label": "mcg-swap",
+          "do": "The Corp resolves Mumbad City Grid's ability first and swaps Tatu-Bola with Ice Wall."
+        },
+        {
+          "label": "tatu-swap",
+          "do": "The Corp then resolves Tatu-Bola's ability and swaps Tatu-Bola with Enigma from HQ."
+        },
+        {
+          "label": "continue",
+          "do": "The Runner does not jack out and moves to the next position inward."
+        }
+      ],
+      "expect": [
+        {
+          "at": "mcg-swap",
+          "observe": "iceOrder(remote)",
+          "equals": [
+            "Tatu-Bola",
+            "Ice Wall"
+          ],
+          "why": "Custom key: titles of the ice protecting the remote, innermost first. CR 8.8.3: 'If two installed cards are swapped, each card moves to the other's location simultaneously.' CR 6.2.2f: each occupies the position the other held. Tatu-Bola is now innermost."
+        },
+        {
+          "at": "mcg-swap",
+          "observe": "legal(tatu-swap)",
+          "equals": true,
+          "why": "Both abilities became pending in one reaction window (CR 9.2.8a) and the Corp 'may trigger their pending abilities in any order' (CR 9.2.8d). A pending instance is lost only if the ability becomes inactive (CR 9.6.10); swapped installed cards 'remain installed throughout' (CR 8.8.3) and Tatu-Bola stays rezzed, so its 'you may swap it with a piece of ice from HQ' is still available."
+        },
+        {
+          "at": "tatu-swap",
+          "observe": "iceOrder(remote)",
+          "equals": [
+            "Enigma",
+            "Ice Wall"
+          ],
+          "why": "Custom key, innermost first. CR 8.8.4b: 'The other card becomes installed in the exact position the first card occupied'. Tatu-Bola was innermost after the first swap, so Enigma is innermost and Ice Wall stays outermost."
+        },
+        {
+          "at": "tatu-swap",
+          "observe": "zone(Tatu-Bola)",
+          "equals": "hq",
+          "why": "CR 8.8.4: swapped between zones, each card moves to the zone the other is in. Tatu-Bola goes to HQ and becomes uninstalled (CR 8.8.4b)."
+        },
+        {
+          "at": "tatu-swap",
+          "observe": "rezzed(Enigma)",
+          "equals": false,
+          "why": "Tatu-Bola: 'The new ice is installed unrezzed.' CR 8.8.4a: 'a Corp card swapped into the play area enters unrezzed'."
+        },
+        {
+          "at": "tatu-swap",
+          "observe": "corp.credits",
+          "equals": 12,
+          "why": "10 - 2 (rez Tatu-Bola) + 4 (Tatu-Bola: 'If you do, gain 4[credit].'). No install cost is paid (CR 8.8.4b)."
+        },
+        {
+          "at": "continue",
+          "observe": "run.approaching",
+          "equals": "Enigma",
+          "why": "Custom key: title of the ice the Runner approaches next. CR 6.2.7e: a swap of the ice in the Runner's position during the Movement Phase does not move the Runner; they have 'still passed their position ... and will proceed to the next position in step 6.9.4d'. The Runner passed position 1 and moves to position 0, which now holds Enigma (CR 6.9.4f)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g2b",
+      "confidence": "derived",
+      "rules": [
+        "9.2.8a",
+        "9.2.8d",
+        "9.2.8e",
+        "9.6.9c",
+        "8.8.4a",
+        "8.8.4b",
+        "6.2.7e",
+        "6.9.4d",
+        "6.9.4f",
+        "8.8.4"
+      ],
+      "cards": [
+        "Tatu-Bola",
+        "Mumbad City Grid",
+        "Ice Wall",
+        "Enigma",
+        "Corroder"
+      ],
+      "position": "Same position as tlr-g2a: Mumbad City Grid rezzed in the root of a remote; Ice Wall innermost (position 0, unrezzed) and Tatu-Bola outermost (position 1, unrezzed) protect it. Enigma is in HQ. Corp: 10 credits. Runner: Corroder installed, 10 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote and approaches Tatu-Bola."
+        },
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Tatu-Bola on the approach (rez cost 2; Corp at 8 credits)."
+        },
+        {
+          "label": "break",
+          "do": "The Runner breaks Tatu-Bola's subroutine with Corroder (1 credit)."
+        },
+        {
+          "label": "pass",
+          "do": "The Runner passes Tatu-Bola. Both abilities meet their conditions."
+        },
+        {
+          "label": "mcg-decline",
+          "do": "The Corp declines Mumbad City Grid's swap."
+        },
+        {
+          "label": "tatu-swap",
+          "do": "The Corp resolves Tatu-Bola's ability and swaps Tatu-Bola with Enigma from HQ."
+        },
+        {
+          "label": "continue",
+          "do": "The Runner does not jack out and moves to the next position inward."
+        }
+      ],
+      "expect": [
+        {
+          "at": "mcg-decline",
+          "observe": "legal(tatu-swap)",
+          "equals": true,
+          "why": "Tatu-Bola: 'When the Runner passes this ice, you may swap it with a piece of ice from HQ.' Its instance is pending in the same reaction window (CR 9.2.8a) and declining another optional ability does not remove it (CR 9.2.8d, 9.2.8e)."
+        },
+        {
+          "at": "tatu-swap",
+          "observe": "iceOrder(remote)",
+          "equals": [
+            "Ice Wall",
+            "Enigma"
+          ],
+          "why": "Custom key: titles of the ice protecting the remote, innermost first. CR 8.8.4b: Enigma 'becomes installed in the exact position the first card occupied', the outermost position. Ice Wall did not move."
+        },
+        {
+          "at": "tatu-swap",
+          "observe": "zone(Tatu-Bola)",
+          "equals": "hq",
+          "why": "CR 8.8.4: each swapped card moves to the zone the other is in."
+        },
+        {
+          "at": "tatu-swap",
+          "observe": "rezzed(Enigma)",
+          "equals": false,
+          "why": "Tatu-Bola: 'The new ice is installed unrezzed.' (CR 8.8.4a)."
+        },
+        {
+          "at": "tatu-swap",
+          "observe": "corp.credits",
+          "equals": 12,
+          "why": "10 - 2 (rez Tatu-Bola) + 4 (Tatu-Bola: 'If you do, gain 4[credit].')."
+        },
+        {
+          "at": "continue",
+          "observe": "run.approaching",
+          "equals": "Ice Wall",
+          "why": "Custom key: title of the ice the Runner approaches next. CR 6.2.7e example: the Runner has passed their position, 'will not approach or encounter the new ice' there, and proceeds to the next position inward, which holds Ice Wall (CR 6.9.4d, 6.9.4f)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g2c",
+      "confidence": "derived",
+      "rules": [
+        "9.2.8a",
+        "9.2.8d",
+        "9.2.8e",
+        "9.6.9c",
+        "8.8.3",
+        "6.2.2f",
+        "6.2.7e",
+        "6.9.4d",
+        "6.9.4f"
+      ],
+      "cards": [
+        "Tatu-Bola",
+        "Mumbad City Grid",
+        "Ice Wall",
+        "Enigma",
+        "Corroder"
+      ],
+      "position": "Same position as tlr-g2a: Mumbad City Grid rezzed in the root of a remote; Ice Wall innermost (position 0, unrezzed) and Tatu-Bola outermost (position 1, unrezzed) protect it. Enigma is in HQ. Corp: 10 credits. Runner: Corroder installed, 10 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote and approaches Tatu-Bola."
+        },
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Tatu-Bola on the approach (rez cost 2; Corp at 8 credits)."
+        },
+        {
+          "label": "break",
+          "do": "The Runner breaks Tatu-Bola's subroutine with Corroder (1 credit)."
+        },
+        {
+          "label": "pass",
+          "do": "The Runner passes Tatu-Bola. Both abilities meet their conditions."
+        },
+        {
+          "label": "tatu-first-decline",
+          "do": "The Corp chooses Tatu-Bola's ability first and declines its swap."
+        },
+        {
+          "label": "mcg-swap",
+          "do": "The Corp then resolves Mumbad City Grid's ability and swaps Tatu-Bola with Ice Wall."
+        },
+        {
+          "label": "continue",
+          "do": "The Runner does not jack out and moves to the next position inward."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pass",
+          "observe": "chooser(tatu-first-decline)",
+          "equals": "corp",
+          "why": "Both abilities are the Corp's and pending in one reaction window (CR 9.2.8a). CR 9.2.8d: 'The player with priority during a reaction window may trigger their pending abilities in any order'."
+        },
+        {
+          "at": "pass",
+          "observe": "legal(tatu-first-decline)",
+          "equals": true,
+          "why": "CR 9.2.8d lets the Corp take Tatu-Bola's ability first, and its swap is a 'may' the Corp can decline (CR 9.6.9c, 9.2.8e)."
+        },
+        {
+          "at": "tatu-first-decline",
+          "observe": "legal(mcg-swap)",
+          "equals": true,
+          "why": "Mumbad City Grid's instance is still pending in the same window (CR 9.2.8a, 9.2.8d): 'you may swap that ice with another piece of ice protecting this server.' Tatu-Bola and Ice Wall both protect the server."
+        },
+        {
+          "at": "mcg-swap",
+          "observe": "iceOrder(remote)",
+          "equals": [
+            "Tatu-Bola",
+            "Ice Wall"
+          ],
+          "why": "Custom key: titles of the ice protecting the remote, innermost first. CR 8.8.3 and 6.2.2f: the two installed ice exchange positions."
+        },
+        {
+          "at": "mcg-swap",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "10 - 2 (rez Tatu-Bola). Tatu-Bola's 4 credits are gained only 'If you do' swap it with ice from HQ, which the Corp declined."
+        },
+        {
+          "at": "mcg-swap",
+          "observe": "zone(Enigma)",
+          "equals": "hq",
+          "why": "Tatu-Bola's swap with HQ was declined."
+        },
+        {
+          "at": "continue",
+          "observe": "run.approaching",
+          "equals": "Tatu-Bola",
+          "why": "Custom key: title of the ice the Runner approaches next. CR 6.2.7e: the swap during the Movement Phase does not move the Runner, who proceeds 'to the next position in step 6.9.4d'. That position (the innermost) now holds Tatu-Bola, so the Runner approaches it (CR 6.9.4f)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g3a",
+      "confidence": "derived",
+      "rules": [
+        "3.2.3",
+        "3.2.2b",
+        "4.3.6",
+        "4.5.2",
+        "4.5.4",
+        "5.5.3a",
+        "5.5.4c",
+        "5.6.3a",
+        "8.8.4",
+        "5.5.3"
+      ],
+      "cards": [
+        "Remote Data Farm",
+        "Exchange of Information",
+        "Hostile Takeover",
+        "NBN: Making News"
+      ],
+      "position": "Corp identity NBN: Making News. Corp's turn, action phase. The Runner has 1 tag and no core damage. Corp score area: Remote Data Farm. Runner score area: Hostile Takeover. HQ holds Exchange of Information plus 6 other cards (the reader's reading of '6 cards in HQ at the point it plays Exchange of Information': 6 cards remain in HQ once it is played; if the 6 include it, every value below is the same). No other card changes a maximum hand size.",
+      "steps": [
+        {
+          "label": "before",
+          "do": "Before Exchange of Information is played."
+        },
+        {
+          "label": "swap",
+          "do": "The Corp plays Exchange of Information and swaps Remote Data Farm with Hostile Takeover."
+        },
+        {
+          "label": "end-turn",
+          "do": "The Corp spends its remaining clicks without changing the number of cards in HQ (for example, gaining credits). The turn ends through the discard step (5.6.3a)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "before",
+          "observe": "corp.maxHandSize",
+          "equals": 7,
+          "why": "Custom key: the Corp's maximum hand size (CR 5.5.3); both seats' views must show the same number, since it follows from the score areas, which are open information (CR 4.5.2). CR 5.5.3a: players begin at five. Remote Data Farm: 'Your maximum hand size is increased by 2', active in the Corp's score area (CR 3.2.3, 4.5.4). 5 + 2 = 7."
+        },
+        {
+          "at": "before",
+          "observe": "runner.maxHandSize",
+          "equals": 5,
+          "why": "Custom key: the Runner's maximum hand size. CR 5.5.3a: five, with nothing modifying it."
+        },
+        {
+          "at": "swap",
+          "observe": "zone(Remote Data Farm)",
+          "equals": "runner-score",
+          "why": "Exchange of Information: 'Swap an agenda in your score area with an agenda in the Runner's score area.' (CR 8.8.4)."
+        },
+        {
+          "at": "swap",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "corp-score",
+          "why": "The other half of the same swap (CR 8.8.4)."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.maxHandSize",
+          "equals": 5,
+          "why": "Custom key, same for both seats. CR 3.2.3: 'Agendas are inactive in the Runner's score area unless the agenda's card text specifies otherwise.' Remote Data Farm's text does not, so its increase stops applying: back to five (CR 5.5.3a)."
+        },
+        {
+          "at": "swap",
+          "observe": "runner.maxHandSize",
+          "equals": 5,
+          "why": "Custom key. Remote Data Farm is inactive in the Runner's score area (CR 3.2.3, 4.5.4), so it does not raise the Runner's maximum hand size."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "CR 3.2.2b: agenda points count for the player whose score area holds the agenda. Hostile Takeover is worth 1."
+        },
+        {
+          "at": "swap",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "CR 3.2.2b: Remote Data Farm is worth 2 and is now in the Runner's score area."
+        },
+        {
+          "at": "end-turn",
+          "observe": "corp.hq",
+          "equals": 5,
+          "why": "CR 5.6.3a: 'The Corp discards cards to reach their maximum hand size.' The maximum is now 5 and HQ holds 6, so the Corp discards 1 (CR 5.5.4c)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g3b",
+      "confidence": "derived",
+      "rules": [
+        "3.2.3",
+        "4.5.2",
+        "4.5.4",
+        "5.5.3a",
+        "8.8.4"
+      ],
+      "cards": [
+        "Remote Data Farm",
+        "Exchange of Information",
+        "Hostile Takeover",
+        "NBN: Making News"
+      ],
+      "position": "Corp identity NBN: Making News. Corp's turn, action phase. The Runner has 1 tag and no core damage. Corp score area: Hostile Takeover. Runner score area: Remote Data Farm. Exchange of Information is in HQ. No other card changes a maximum hand size.",
+      "steps": [
+        {
+          "label": "before",
+          "do": "Before Exchange of Information is played."
+        },
+        {
+          "label": "swap",
+          "do": "The Corp plays Exchange of Information and swaps Hostile Takeover with Remote Data Farm."
+        }
+      ],
+      "expect": [
+        {
+          "at": "before",
+          "observe": "corp.maxHandSize",
+          "equals": 5,
+          "why": "Custom key: the Corp's maximum hand size, same for both seats (CR 4.5.2). CR 3.2.3: Remote Data Farm is inactive in the Runner's score area, so the Corp is at the starting five (CR 5.5.3a)."
+        },
+        {
+          "at": "before",
+          "observe": "runner.maxHandSize",
+          "equals": 5,
+          "why": "Custom key. The inactive Remote Data Farm does not raise the Runner's maximum either (CR 3.2.3, 5.5.3a)."
+        },
+        {
+          "at": "swap",
+          "observe": "zone(Remote Data Farm)",
+          "equals": "corp-score",
+          "why": "Exchange of Information swaps the two agendas between the score areas (CR 8.8.4)."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.maxHandSize",
+          "equals": 7,
+          "why": "Custom key, same for both seats. CR 3.2.3: 'Agendas are active in the Corp's score area.' Remote Data Farm: 'Your maximum hand size is increased by 2.' 5 + 2 = 7."
+        },
+        {
+          "at": "swap",
+          "observe": "runner.maxHandSize",
+          "equals": 5,
+          "why": "Custom key. Nothing modifies the Runner's maximum hand size (CR 5.5.3a)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g2-1",
+      "confidence": "derived",
+      "rules": [
+        "2.14.3",
+        "1.4.5",
+        "1.4.5a"
+      ],
+      "cards": [
+        "Jeeves Model Bioroids",
+        "Product Recall",
+        "Eli 1.0",
+        "Bumi 1.0",
+        "NBN: Making News"
+      ],
+      "position": "A 45-card deck for NBN: Making News (influence limit 15): 1 Jeeves Model Bioroids (HB, alliance, printed influence 3), 1 Product Recall (HB, alliance, printed influence 2), 3 Eli 1.0 (HB, influence 1 each), 2 Bumi 1.0 (HB, influence 1 each), 10 NBN agendas worth 20 agenda points in total, and 28 other NBN cards. No game is played.",
+      "steps": [
+        {
+          "label": "check",
+          "do": "Total the influence the deck spends against the identity's influence limit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "check",
+          "observe": "deck.influence",
+          "equals": 10,
+          "why": "Custom key: the total influence cost of the deck's out-of-faction cards (CR 1.4.5, counted by copy, CR 1.4.5a). Both alliance cards read 'This card costs 0 influence if you have 6 or more non-alliance [haas-bioroid] cards in your deck.' The deck has 5 such cards (3 Eli 1.0 + 2 Bumi 1.0; the two alliance cards do not count themselves), so each applies its printed cost (CR 2.14.3). 3 + 2 + 3 + 2 = 10."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g2-2a",
+      "confidence": "derived",
+      "rules": [
+        "1.4.2",
+        "1.4.4",
+        "1.4.5",
+        "1.4.6b",
+        "2.14.2"
+      ],
+      "cards": [
+        "Nisei MK II",
+        "Accelerated Beta Test",
+        "Haas-Bioroid: Engineering the Future"
+      ],
+      "position": "A 45-card deck for Haas-Bioroid: Engineering the Future. Start from a deck of HB agendas worth 20 agenda points plus 35 other HB cards, then replace one Accelerated Beta Test (2 points) with Nisei MK II (a Jinteki agenda, 2 points). The deck still has 45 cards and 20 agenda points. No game is played.",
+      "steps": [
+        {
+          "label": "check",
+          "do": "Check whether the deck is legal for play."
+        }
+      ],
+      "expect": [
+        {
+          "at": "check",
+          "observe": "deck.legal",
+          "equals": false,
+          "why": "Custom key: whether the deck meets every requirement of CR 1.4 (CR 1.4.2). CR 1.4.4: 'Decks cannot contain ... out-of-faction cards that lack influence costs.' Nisei MK II is a Jinteki card in an HB deck (CR 1.4.5) and has no influence cost (the card data gives it none; CR 2.14.2: such cards 'cannot be played out of faction', which is different from a cost of 0). Size and agenda points are fine (CR 1.4.6b), so this is the only fault."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g2-5",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "1.4.2",
+        "1.4.4",
+        "1.4.6b",
+        "1.4.7",
+        "2.14.2"
+      ],
+      "cards": [
+        "Ampère: Cybernetics For Anyone",
+        "Nisei MK II",
+        "Braintrust",
+        "Blood in the Water",
+        "Private Security Force",
+        "Hedge Fund"
+      ],
+      "position": "Three decks for Ampère: Cybernetics For Anyone (minimum deck size 45; the card data gives it no influence limit). Control: 45 different cards, 1 copy each, with exactly two different agendas from each Corp faction (the Jinteki two are Nisei MK II and Braintrust), neutral agendas including Private Security Force bringing the total to 20 agenda points, and 1 Hedge Fund among the non-agenda cards. Deck (a): the control with Blood in the Water (a third, different Jinteki agenda, 2 points) in place of Private Security Force (neutral, 2 points). Deck (b): the control with a second copy of Hedge Fund in place of one other non-agenda card. No game is played.",
+      "steps": [
+        {
+          "label": "control",
+          "do": "Check whether the control deck is legal for play."
+        },
+        {
+          "label": "a",
+          "do": "Check whether deck (a) is legal for play."
+        },
+        {
+          "label": "b",
+          "do": "Check whether deck (b) is legal for play."
+        }
+      ],
+      "expect": [
+        {
+          "at": "control",
+          "observe": "deck.legal",
+          "equals": true,
+          "why": "Custom key: whether the deck meets every requirement of CR 1.4 (CR 1.4.2). CR 1.4.4 would bar faction agendas, which lack influence costs (CR 2.14.2), but Ampère's text says 'Your deck may include up to 2 different agenda cards from each Corp faction' and card text wins (CR 1.2.1). 45 cards with 20 agenda points meets CR 1.4.6b, and every card is a single copy."
+        },
+        {
+          "at": "a",
+          "observe": "deck.legal",
+          "equals": false,
+          "why": "Ampère allows 'up to 2 different agenda cards from each Corp faction'. Blood in the Water is a third Jinteki agenda, beyond that allowance, so CR 1.4.4 bars it as an out-of-faction card that lacks an influence cost. Agenda points are still 20, so this is the only fault."
+        },
+        {
+          "at": "b",
+          "observe": "deck.legal",
+          "equals": false,
+          "why": "Ampère: 'Your deck cannot include more than 1 copy of any card.' CR 1.4.7: 'Some cards stipulate alternative copy limits in their card text.' Two Hedge Fund breaks it."
+        }
+      ]
+    },
+    {
+      "id": "tlr-g2-7b",
+      "confidence": "derived",
+      "rules": [
+        "8.6.7g",
+        "4.9.2",
+        "4.9.6",
+        "1.2.1"
+      ],
+      "cards": [
+        "Rebirth",
+        "Kate \"Mac\" McCaffrey: Digital Tinker",
+        "The Professor: Keeper of Knowledge"
+      ],
+      "position": "Runner identity Kate \"Mac\" McCaffrey: Digital Tinker (Shaper). The Professor: Keeper of Knowledge (Shaper) is among the Runner's identities outside the game. Rebirth is in the grip (play cost 0); the heap is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Rebirth and chooses The Professor. Rebirth finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "zone(Rebirth)",
+          "equals": "removed",
+          "why": "Rebirth: 'Remove Rebirth from the game instead of trashing it.' This replaces the trash of step 8.6.7g, and CR 4.9.2 moves a removed card to the removed-from-game zone."
+        },
+        {
+          "at": "play",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Rebirth is not trashed, so it does not go to the heap."
+        },
+        {
+          "at": "play",
+          "observe": "visibleTo(corp,Rebirth)",
+          "equals": true,
+          "why": "Custom key: whether the Corp seat's view shows Rebirth by title, faceup, in the removed-from-game zone. CR 4.9.6: 'Cards that have been removed from the game are open information. Any player may look through or count the cards that have been removed from the game at any time.'"
+        }
+      ]
+    },
+    {
+      "id": "tlr-h1",
+      "confidence": "inferred",
+      "rules": [
+        "10.4.1",
+        "10.4.2a",
+        "10.4.3",
+        "10.4.4",
+        "1.7.2b",
+        "9.9.7b"
+      ],
+      "cards": [
+        "The Cleaners",
+        "Net-Ready Eyes",
+        "Sure Gamble"
+      ],
+      "position": "The Cleaners is in the Corp's score area. Runner's turn. The Runner's grip is Net-Ready Eyes plus exactly 2 Sure Gamble; once Net-Ready Eyes is installed the grip is exactly 2 Sure Gamble. The Runner has no other installed cards and the heap is empty.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Net-Ready Eyes (install cost 0). Its 'suffer 2 meat damage' becomes imminent."
+        },
+        {
+          "label": "cleaners",
+          "do": "See whether the Corp is offered The Cleaners' interrupt on that damage."
+        },
+        {
+          "label": "damage",
+          "do": "The meat damage resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(cleaners)",
+          "equals": false,
+          "why": "The Cleaners: '[interrupt] -> Whenever you would do meat damage, increase that damage by 1.' Net-Ready Eyes: 'When you install Net-Ready Eyes, suffer 2 meat damage.' CR 10.4.1: 'If a card directs or allows the Runner to \"suffer\" damage, then the Runner and the source card are responsible for that damage', and its example says 'The Cleaners only adds additional damage to damage done by the Corp'. Rejected reading: the example under CR 9.9.7b ('The Runner installs Net-Ready Eyes and uses Chrome Parlor to prevent all of the damage ... so the Corp cannot use The Cleaners') implies The Cleaners could otherwise raise this damage to 3. That example is about a different point and does not say The Cleaners applies; CR 10.4.1 speaks to this directly."
+        },
+        {
+          "at": "damage",
+          "observe": "damage.meat",
+          "equals": 2,
+          "why": "Custom key: the amount of meat damage the Runner suffered from this effect. Net-Ready Eyes says 2 and The Cleaners does not add to damage the Runner is responsible for (CR 10.4.1)."
+        },
+        {
+          "at": "damage",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "CR 10.4.2a: each point of meat damage trashes 1 random grip card. 2 - 2 = 0."
+        },
+        {
+          "at": "damage",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The 2 Sure Gamble trashed by the damage (CR 10.4.2a, 10.4.3). Net-Ready Eyes stays installed."
+        },
+        {
+          "at": "damage",
+          "observe": "runner.flatlined",
+          "equals": false,
+          "why": "Custom key: whether the Runner has been flatlined. CR 10.4.4: 'If the Runner takes more damage than the number of cards in their grip, they are flatlined.' 2 damage against 2 cards is not more."
+        }
+      ]
+    },
+    {
+      "id": "tlr-h2",
+      "confidence": "derived",
+      "rules": [
+        "10.4.1",
+        "10.4.2a",
+        "10.4.4",
+        "1.14.5a"
+      ],
+      "cards": [
+        "Argus Security: Protection Guaranteed",
+        "Storgotic Resonator",
+        "Gabriel Santiago: Consummate Professional",
+        "Easy Mark",
+        "Hostile Takeover"
+      ],
+      "position": "Corp identity Argus Security: Protection Guaranteed. Storgotic Resonator is rezzed in the root of a remote with 0 power counters. Runner identity Gabriel Santiago: Consummate Professional (Criminal). When the Runner makes the run below, the grip is exactly 2 Easy Mark (Criminal), the heap is empty and the Runner has 0 tags.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "On the Corp's turn the Corp installs Hostile Takeover in the root of a new remote with no ice."
+        },
+        {
+          "label": "run",
+          "do": "On the Runner's turn the Runner runs that remote, accesses Hostile Takeover and steals it."
+        },
+        {
+          "label": "argus",
+          "do": "Argus Security's ability resolves and the Runner chooses to suffer 2 meat damage."
+        }
+      ],
+      "expect": [
+        {
+          "at": "argus",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "CR 10.4.2a: 2 meat damage trashes 2 random grip cards. 2 - 2 = 0."
+        },
+        {
+          "at": "argus",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The 2 Easy Mark trashed by the damage (CR 10.4.2a)."
+        },
+        {
+          "at": "argus",
+          "observe": "counters(Storgotic Resonator,power)",
+          "equals": 0,
+          "why": "Storgotic Resonator: 'The first time each turn you trash a card that matches the faction of the Runner's identity'. Argus Security says the Runner must 'suffer 2 meat damage'; CR 10.4.1: when a card directs the Runner to 'suffer' damage 'the Runner and the source card are responsible for that damage', and CR 10.4.2a: 'the player responsible for the damage trashes' the cards. The Runner trashed them, not the Corp, so the condition is not met (CR 1.14.5a)."
+        },
+        {
+          "at": "argus",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Argus Security: 'they must take 1 tag or suffer 2 meat damage.' The Runner chose the damage."
+        },
+        {
+          "at": "argus",
+          "observe": "runner.score",
+          "equals": 1,
+          "why": "The stolen Hostile Takeover is worth 1 agenda point."
+        },
+        {
+          "at": "argus",
+          "observe": "runner.flatlined",
+          "equals": false,
+          "why": "Custom key: whether the Runner has been flatlined. CR 10.4.4: only more damage than grip cards flatlines; 2 against 2 does not."
+        }
+      ]
+    },
+    {
+      "id": "tlr-h3",
+      "confidence": "derived",
+      "rules": [
+        "1.13.13",
+        "1.13.1a",
+        "10.3.1g",
+        "9.12.2a",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2e"
+      ],
+      "cards": [
+        "Self-Growth Program",
+        "Leprechaun",
+        "Djinn",
+        "Datasucker",
+        "Kati Jones"
+      ],
+      "position": "Corp's turn. The Runner has 1 tag. Runner's installed cards: Leprechaun hosting Djinn, Djinn hosting Datasucker, and Kati Jones (no credits on it). The grip and the heap are empty (reader's filler; not given by the caller). Self-Growth Program is in HQ (play cost 0).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Self-Growth Program."
+        },
+        {
+          "label": "choose-leprechaun",
+          "do": "The Corp chooses Leprechaun as the first of the 2 installed Runner cards."
+        },
+        {
+          "label": "choose-kati",
+          "do": "The Corp chooses Kati Jones as the second."
+        },
+        {
+          "label": "resolve",
+          "do": "The instruction resolves and the checkpoint after it is carried out."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose-leprechaun",
+          "observe": "zone(Leprechaun)",
+          "equals": "rig",
+          "why": "'Add 2 installed Runner cards to the grip' is one instruction. CR 1.15.2: the player 'must first choose the targets required by that instruction' before it becomes imminent, and CR 1.15.2a: a target is announced 'without changing its facedown/faceup status or location'. Nothing moves until both are chosen; then the effect 'acts on all of those cards together simultaneously' (CR 9.12.2a)."
+        },
+        {
+          "at": "choose-leprechaun",
+          "observe": "zone(Djinn)",
+          "equals": "hosted:Leprechaun",
+          "why": "Leprechaun has not moved yet (CR 1.15.2a), so Djinn is still hosted on it."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Leprechaun)",
+          "equals": "grip",
+          "why": "Self-Growth Program: 'Add 2 installed Runner cards to the grip.'"
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Kati Jones)",
+          "equals": "grip",
+          "why": "The second chosen card, moved at the same time (CR 9.12.2a)."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Djinn)",
+          "equals": "heap",
+          "why": "CR 1.13.13: 'If a host card changes zones ... all objects hosted on that card (and all objects hosted on those objects, and so on) are trashed during the next checkpoint. This cannot be prevented.' A card in the grip cannot host (CR 1.13.1a). Djinn is not added to the grip; it was not chosen."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Datasucker)",
+          "equals": "heap",
+          "why": "CR 1.13.13 'and all objects hosted on those objects', and CR 10.3.1g: 'This step is repeated until no more cards or counters are trashed.'"
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Leprechaun and Kati Jones, from an empty grip."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Djinn and Datasucker, from an empty heap."
+        }
+      ]
+    },
+    {
+      "id": "tlr-h4",
+      "confidence": "derived",
+      "rules": [
+        "9.1.6a",
+        "9.2.8a",
+        "9.2.8d",
+        "9.2.8e",
+        "9.5.7b",
+        "9.5.2f"
+      ],
+      "cards": [
+        "Armand \"Geist\" Walker: Tech Lord",
+        "Tech Trader",
+        "Fall Guy",
+        "Sure Gamble"
+      ],
+      "position": "Runner identity Armand \"Geist\" Walker: Tech Lord. Tech Trader and Fall Guy are installed. Runner's turn, in a paid ability window. Runner: 5 credits, empty grip, empty heap, and a stack of 5 Sure Gamble (the caller gives only 'the stack has cards' and asks for changes; these numbers are the reader's filler).",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Fall Guy's second ability, '[trash]: Gain 2[credit]', trashing Fall Guy to pay its cost."
+        },
+        {
+          "label": "order",
+          "do": "Geist's ability and Tech Trader's ability are both pending. The Runner picks which resolves first."
+        },
+        {
+          "label": "done",
+          "do": "Both abilities and Fall Guy's ability have resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "chooser(order)",
+          "equals": "runner",
+          "why": "Geist and Tech Trader both read 'Whenever you use a [trash] ability'. A paid ability is used once its trigger cost is paid (CR 9.1.6a), when '\"When used\" abilities meet their trigger conditions' (CR 9.5.7b). Both become pending together, so one reaction window holds both (CR 9.2.8a), and the Runner controls both: 'The player with priority during a reaction window may trigger their pending abilities in any order' (CR 9.2.8d)."
+        },
+        {
+          "at": "use",
+          "observe": "legal(order)",
+          "equals": true,
+          "why": "CR 9.2.8d: either order is allowed. Both are mandatory, so both must resolve before the Runner passes (CR 9.2.8e)."
+        },
+        {
+          "at": "done",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "5 + 2 (Fall Guy: 'Gain 2[credit].') + 1 (Tech Trader: 'gain 1[credit].') = 8."
+        },
+        {
+          "at": "done",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Geist: 'Whenever you use a [trash] ability, draw 1 card.' One [trash] ability was used, so 1 card is drawn into an empty grip."
+        },
+        {
+          "at": "done",
+          "observe": "zone(Fall Guy)",
+          "equals": "heap",
+          "why": "Fall Guy was trashed as the trigger cost (CR 9.5.7b)."
+        },
+        {
+          "at": "done",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only Fall Guy was trashed."
+        }
+      ]
+    }
+  ]
+}
