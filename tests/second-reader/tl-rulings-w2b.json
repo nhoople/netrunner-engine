@@ -1,0 +1,548 @@
+{
+  "batch": "tl-rulings-w2b",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.7" },
+  "cases": [
+    {
+      "id": "tlr-g1-7",
+      "confidence": "derived",
+      "rules": ["1.7.1", "1.7.2a", "1.17.1", "1.17.2", "1.17.4", "4.1.4", "8.1.1", "8.1.4f", "8.6.6a", "10.1.3", "10.3.1c"],
+      "cards": ["Government Takeover", "Notoriety", "Haas-Bioroid: Precision Design", "The Catalyst: Convention Breaker", "Marjanah", "Ice Wall"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, 5 credits, 3 clicks; HQ = Government Takeover (6 agenda points) and 1 blank filler asset; R&D (top first) = Ice Wall, then 3 blank filler operations; nothing installed; Archives empty; score 0. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah, Notoriety; stack = 3 blank filler events; heap empty; score 0; no tags. No ice anywhere. Each player needs 7 agenda points to win.",
+      "steps": [
+        { "label": "corp-turn-1", "do": "The Corp spends its 3 clicks gaining 1 credit each; its turn ends." },
+        { "label": "steal", "do": "Runner's turn 1: the Runner runs HQ, accesses Government Takeover (random access) and steals it." },
+        { "label": "runner-turn-1-rest", "do": "The Runner spends its other 3 clicks gaining credits; its turn ends." },
+        { "label": "corp-turn-2", "do": "Corp's turn 2: the Corp draws Ice Wall and spends its 3 clicks gaining credits; its turn ends." },
+        { "label": "run-rd", "do": "Runner's turn 2: the Runner runs R&D, accesses the top card (a blank filler operation) and leaves it." },
+        { "label": "run-hq", "do": "The Runner runs HQ, accesses 1 card at random (not an agenda) and leaves it." },
+        { "label": "run-archives", "do": "The Runner runs Archives (empty)." },
+        { "label": "notoriety", "do": "The Runner plays Notoriety (1 credit)." }
+      ],
+      "expect": [
+        { "at": "notoriety", "observe": "runner.score", "equals": 7, "why": "Government Takeover is worth 6. Notoriety: 'Add Notoriety to your score area as an agenda worth 1 agenda point.' CR 1.17.1: the score is the sum of agenda points on agendas in the score area; 10.1.3: the converted card has the properties the effect gives it. 6 + 1 = 7." },
+        { "at": "notoriety", "observe": "corp.score", "equals": 0, "why": "The Corp scored nothing (CR 1.17.1)." },
+        { "at": "notoriety", "observe": "game.state", "equals": "runner-wins", "why": "Not a README key: the state of the game, one of in-progress, runner-wins, corp-wins, draw. CR 1.7.2a: 'A player with a score of 7 or more wins the game'; 1.17.2 and 10.3.1c: the win is taken at the next checkpoint; 1.7.1: the game ends when a player meets a win condition." },
+        { "at": "notoriety", "observe": "zone(Notoriety)", "equals": "runner-score", "why": "Printed text: 'Add Notoriety to your score area as an agenda'. CR 10.1.3: the conversion lasts while the card is in a score area. It is not trashed to the heap (CR 8.6.6a: a played card no longer in the play area is not trashed)." },
+        { "at": "notoriety", "observe": "rezzed(Notoriety)", "equals": false, "why": "CR 8.1.4f: 'Runner cards are never considered rezzed or unrezzed.'" },
+        { "at": "notoriety", "observe": "rezStatus(Notoriety)", "equals": "none", "why": "Not a README key: 'rezzed', 'unrezzed' or 'none'. CR 8.1.4f: a Runner card is neither rezzed nor unrezzed, so a false 'rezzed' must not be read as 'unrezzed'. CR 8.1.1 gives the two statuses only to installed Corp cards, and a card in a score area is not installed." },
+        { "at": "notoriety", "observe": "faceup(Notoriety)", "equals": true, "why": "CR 1.17.4: 'Agendas are always added to the score area faceup'; the score area is a public zone (CR 4.1.4)." }
+      ]
+    },
+    {
+      "id": "tlr-g1-10b",
+      "confidence": "derived",
+      "rules": ["1.7.2b", "4.4.1", "4.4.4", "5.5.3", "5.5.3a", "5.5.3b", "5.5.4a", "5.6.3a", "10.4.2b", "10.4.4"],
+      "cards": ["Cerebral Overwriter", "Public Sympathy", "Sure Gamble", "Hedge Fund", "Haas-Bioroid: Precision Design", "The Catalyst: Convention Breaker", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, credits set to 20, 3 clicks; HQ = Cerebral Overwriter, Hedge Fund; R&D (top first) = Hedge Fund, Hedge Fund, then blank filler cards and an Ice Wall; Archives empty. Runner: The Catalyst (no abilities), 5 credits, base maximum hand size 5; grip = Marjanah and 4 Sure Gamble (5 cards); stack (top first) = Sure Gamble, Public Sympathy, then 3 blank filler events; heap empty; no core damage; no tags. No ice anywhere.",
+      "steps": [
+        { "label": "corp-turn-1", "do": "Corp's turn 1: the Corp installs Cerebral Overwriter unrezzed in a new remote and advances it twice; its turn ends." },
+        { "label": "runner-turn-1", "do": "Runner's turn 1: 4 clicks for credits." },
+        { "label": "corp-turn-2", "do": "Corp's turn 2: the Corp draws and advances Cerebral Overwriter 3 times (5 counters)." },
+        { "label": "runner-turn-2", "do": "Runner's turn 2: 4 clicks for credits." },
+        { "label": "corp-turn-3", "do": "Corp's turn 3: the Corp draws, advances Cerebral Overwriter once (6 counters) and takes 2 credits." },
+        { "label": "overwriter", "do": "Runner's turn 3: the Runner draws Sure Gamble (6 cards in the grip), runs the remote and accesses Cerebral Overwriter; the Corp pays 3 credits to do 6 core damage; the Runner prevents none of it." },
+        { "label": "install-sympathy", "do": "The Runner draws Public Sympathy and installs it (2 credits). The Runner has no clicks left; its turn goes through its discard step (grip empty) and ends." },
+        { "label": "trash-sympathy", "do": "Corp's turn 4: the Corp draws. The Runner's tags are set to 1. The Corp uses its basic action to trash Public Sympathy (1 click, 2 credits)." },
+        { "label": "corp-discard-step", "do": "The Corp spends its 2 other clicks on credits; its turn reaches its discard step. Read here, then the turn ends." },
+        { "label": "runner-turn-4-first-action", "do": "Runner's turn 4 begins; the Runner reaches its first action with 4 clicks." },
+        { "label": "runner-discard-step", "do": "The Runner spends its 4 clicks on credits; its turn reaches the start of its discard step (grip empty)." }
+      ],
+      "expect": [
+        { "at": "trash-sympathy", "observe": "zone(Public Sympathy)", "equals": "heap", "why": "A trashed Runner card goes to the heap (CR 4.4.1)." },
+        { "at": "trash-sympathy", "observe": "runner.maxHandSize", "equals": -1, "why": "Not a README key: the Runner's maximum hand size (CR 5.5.3). Base 5 (5.5.3a), minus 6 for 6 core damage (5.5.3b, 10.4.2b: 'permanently reduced by 1' for each), and Public Sympathy's '+2' is gone once it is in the heap (CR 4.4.4: cards in a discard pile are inactive). 5 - 6 = -1." },
+        { "at": "trash-sympathy", "observe": "game.state", "equals": "in-progress", "why": "Not a README key: in-progress, runner-wins, corp-wins or draw. CR 1.7.2b: the hand-size flatline is checked only 'at the beginning of their discard step', which is the Runner's own discard step (5.5.4a). The 6 core damage against a 6-card grip was not 'more damage than they have cards in their grip' (10.4.4)." },
+        { "at": "corp-discard-step", "observe": "runner.maxHandSize", "equals": -1, "why": "Nothing changed it since the trash (CR 5.5.3b)." },
+        { "at": "corp-discard-step", "observe": "game.state", "equals": "in-progress", "why": "CR 1.7.2b names the Runner's discard step ('their discard step'); the Corp's discard step (5.6.3a) makes no flatline check." },
+        { "at": "runner-turn-4-first-action", "observe": "runner.maxHandSize", "equals": -1, "why": "Unchanged (CR 5.5.3b)." },
+        { "at": "runner-turn-4-first-action", "observe": "game.state", "equals": "in-progress", "why": "CR 1.7.2b: the check is at the beginning of the Runner's discard step, not at the start of the turn or at a checkpoint." },
+        { "at": "runner-turn-4-first-action", "observe": "runner.clicks", "equals": 4, "why": "The Runner takes its turn normally: it is not yet flatlined (CR 1.7.2b)." },
+        { "at": "runner-discard-step", "observe": "runner.maxHandSize", "equals": -1, "why": "Unchanged (CR 5.5.3b)." },
+        { "at": "runner-discard-step", "observe": "game.state", "equals": "corp-wins", "why": "CR 1.7.2b: 'The Runner is also flatlined if, at the beginning of their discard step, their maximum hand size is less than 0', and 'The Corp wins if the Runner is flatlined.' CR 5.5.4a: the check comes before any discarding. -1 < 0." }
+      ]
+    },
+    {
+      "id": "tlr-g1-12",
+      "confidence": "derived",
+      "rules": ["1.7.1", "1.7.2a", "1.17.1", "1.17.2", "10.3.1c"],
+      "cards": ["Government Takeover", "Hostile Takeover", "Haas-Bioroid: Precision Design", "The Catalyst: Convention Breaker", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, 5 credits, 3 clicks; HQ = Government Takeover (6 points), Hostile Takeover (1 point), 1 blank filler asset; R&D = Ice Wall, then 3 blank filler operations; nothing installed; Archives empty; score 0. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah; stack = 3 blank filler events; score 0. No ice anywhere. Each player needs 7 agenda points to win.",
+      "steps": [
+        { "label": "corp-turn-1", "do": "The Corp spends its 3 clicks gaining credits; its turn ends." },
+        { "label": "steal-1", "do": "Runner's turn 1: the Runner runs HQ, accesses Government Takeover at random and steals it." },
+        { "label": "steal-2", "do": "The Runner runs HQ again, accesses Hostile Takeover at random and steals it." },
+        { "label": "pass", "do": "A player (each seat in turn) tries to pass priority." }
+      ],
+      "expect": [
+        { "at": "steal-2", "observe": "runner.score", "equals": 7, "why": "6 (Government Takeover) + 1 (Hostile Takeover), CR 1.17.1." },
+        { "at": "steal-2", "observe": "game.state", "equals": "runner-wins", "why": "Not a README key: in-progress, runner-wins, corp-wins or draw. CR 1.7.2a: 'A player with a score of 7 or more wins the game'; 10.3.1c: taken at the checkpoint after the steal." },
+        { "at": "steal-2", "observe": "legalMoves(runner)", "equals": 0, "why": "Not a README key: the number of moves the engine offers that seat. CR 1.7.1: 'The game ends when a player meets one of their win conditions.' A game that has ended has no actions, windows or priority left for either player." },
+        { "at": "steal-2", "observe": "legalMoves(corp)", "equals": 0, "why": "Same key and rule as for the Runner (CR 1.7.1)." },
+        { "at": "pass", "observe": "legal(pass)", "equals": false, "why": "CR 1.7.1: the game has ended, so no player holds priority to pass. The pass is refused for either seat and nothing changes." },
+        { "at": "pass", "observe": "game.state", "equals": "runner-wins", "why": "A refused move does not change the result (CR 1.7.1)." },
+        { "at": "pass", "observe": "runner.score", "equals": 7, "why": "Unchanged by the refused pass." }
+      ]
+    },
+    {
+      "id": "tlr-g1-16",
+      "confidence": "derived",
+      "rules": ["1.2.1", "1.7.2a", "1.17.1", "1.17.2", "1.17.3", "3.7.1b", "4.4.4", "8.6.6c", "9.12.1d", "10.3.1b", "10.3.1c"],
+      "cards": ["Harmony Medtech: Biomedical Pioneer", "Employee Strike", "Project Atlas", "Government Takeover", "Hostile Takeover", "Hedge Fund", "The Catalyst: Convention Breaker", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: Harmony Medtech: Biomedical Pioneer ('Each player needs 1 fewer agenda point to win the game.'), credits set to 20, 3 clicks; HQ = Project Atlas, Project Atlas, Government Takeover, Hostile Takeover, Hedge Fund; R&D (top first) = Hedge Fund, Hedge Fund, then blank filler cards; nothing installed; Archives empty; score 0. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah, Employee Strike; stack = 3 blank filler events; score 0. No ice anywhere.",
+      "steps": [
+        { "label": "score-atlases", "do": "Over the Corp's turns 1 to 3 (the Runner's turns in between spent on credits), the Corp installs each Project Atlas in its own new remote, advances each 3 times and scores both (no agenda counters). The Corp's turn 3 ends." },
+        { "label": "employee-strike", "do": "Runner's turn 3: the Runner plays Employee Strike (1 credit)." },
+        { "label": "steal", "do": "The Runner runs HQ, accesses Government Takeover at random and steals it. Read right after the steal; the Runner's turn then ends." },
+        { "label": "score-hostile-takeover", "do": "Corp's turn 4: the Corp installs Hostile Takeover in a new remote, advances it twice and scores it. Read right after the score." }
+      ],
+      "expect": [
+        { "at": "steal", "observe": "runner.score", "equals": 6, "why": "Government Takeover is worth 6 (CR 1.17.1)." },
+        { "at": "steal", "observe": "corp.score", "equals": 4, "why": "Two Project Atlas at 2 points each (CR 1.17.1)." },
+        { "at": "steal", "observe": "game.state", "equals": "in-progress", "why": "Not a README key: in-progress, runner-wins, corp-wins or draw. Employee Strike: 'The Corp's identity loses its printed abilities.' Harmony Medtech's 'needs 1 fewer agenda point' is therefore not applied (CR 9.12.1d: an effect from a static ability that is no longer present is not applied), so the rule's 7 stands (CR 1.7.2a, 10.3.1c). 6 < 7." },
+        { "at": "steal", "observe": "zone(Employee Strike)", "equals": "play-area", "why": "'play-area' is not in the README's zone list: the card is active in the play area, not installed and not in the heap. Printed text: 'This event is not trashed until another current is played or an agenda is scored.' CR 3.7.1b and 8.6.6c. A steal is not a score (CR 1.17.3)." },
+        { "at": "score-hostile-takeover", "observe": "corp.score", "equals": 5, "why": "4 + 1 for Hostile Takeover (CR 1.17.1)." },
+        { "at": "score-hostile-takeover", "observe": "runner.score", "equals": 6, "why": "Unchanged." },
+        { "at": "score-hostile-takeover", "observe": "zone(Employee Strike)", "equals": "heap", "why": "CR 3.7.1b: a current event stays 'until ... the Corp scores an agenda. When one of these occurs, the active current is trashed during the next checkpoint.' CR 10.3.1b gives the same for an expired duration." },
+        { "at": "score-hostile-takeover", "observe": "game.state", "equals": "runner-wins", "why": "With Employee Strike in the heap (inactive, CR 4.4.4), Harmony Medtech's printed ability applies again: 'Each player needs 1 fewer agenda point to win the game', so 6 wins (card text over CR 1.7.2a, by CR 1.2.1). The Runner has 6 and the Corp 5. CR 10.3.1 runs its steps in order: the current is trashed at 10.3.1b and the win is checked at 10.3.1c, and CR 1.17.2 has the win taken 'at the next checkpoint' in any case." }
+      ]
+    },
+    {
+      "id": "tlr-g1-14extra",
+      "confidence": "derived",
+      "rules": ["1.2.1", "1.5.4a", "1.5.4b", "1.5.4d", "4.1.3", "4.9.2", "8.6.6a", "8.6.7g"],
+      "cards": ["Rebirth", "Reina Roja: Freedom Fighter", "Hoshiko Shiro: Untold Protagonist", "Haas-Bioroid: Precision Design", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, 5 credits, 3 clicks, nothing installed. Runner: identity Reina Roja: Freedom Fighter (anarch), 5 credits; grip = Marjanah, Rebirth; heap empty; Hoshiko Shiro: Untold Protagonist (anarch) is in the Runner's pile of extra identities outside the game.",
+      "steps": [
+        { "label": "corp-turn-1", "do": "The Corp spends its 3 clicks gaining credits; its turn ends." },
+        { "label": "rebirth", "do": "Runner's turn 1: the Runner plays Rebirth (0 credits) and chooses Hoshiko Shiro." }
+      ],
+      "expect": [
+        { "at": "rebirth", "observe": "runner.identity", "equals": "Hoshiko Shiro: Untold Protagonist", "why": "Not a README key: the title of the Runner's active identity. Rebirth: 'Switch your identity with another identity from the same faction.' Both are anarch. CR 1.5.4b: the other identity is one of the extra identities the Runner brought. CR 1.5.4d: a double-sided identity enters play front side faceup." },
+        { "at": "rebirth", "observe": "zone(Reina Roja: Freedom Fighter)", "equals": "outside-game", "why": "'outside-game' is not in the README's zone list. CR 1.5.4b: 'If an identity card leaves the play area, it must be returned to the pile outside the game.' CR 4.1.3: a card outside the game is in no zone, and this is distinct from the removed-from-game zone." },
+        { "at": "rebirth", "observe": "zone(Rebirth)", "equals": "removed", "why": "Printed text: 'Remove Rebirth from the game instead of trashing it.' CR 4.9.2: it moves to the removed-from-game zone; CR 8.6.6a: it is then not trashed at step 8.6.7g." },
+        { "at": "rebirth", "observe": "runner.heap", "equals": 0, "why": "Rebirth does not go to the heap (printed text, CR 8.6.6a), and nothing else was trashed." }
+      ]
+    },
+    {
+      "id": "tlr-g1-1",
+      "confidence": "derived",
+      "rules": ["1.6.1a", "1.6.2", "1.6.4", "1.6.6", "1.6.6a", "1.6.7", "5.6.1a", "5.6.1e", "10.6.1"],
+      "cards": ["Haas-Bioroid: Precision Design", "Valencia Estevez: The Angel of Cayambe"],
+      "position": "Before setup. Corp identity Haas-Bioroid: Precision Design with a 45-card deck (3 copies each of Hedge Fund, Ice Wall, Enigma, PAD Campaign, Hostile Takeover, Tithe, Palisade, Nico Campaign, Regolith Mining License, Offworld Office, Government Subsidy, Manegarm Skunkworks, Rashida Jaheem, Superconducting Hub, Send a Message). Runner identity Valencia Estevez: The Angel of Cayambe ('The Corp starts the game with 1 bad publicity.') with a 45-card deck (3 copies each of Sure Gamble, Creative Commission, Overclock, Mayfly, Carmen, Tranquilizer, Red Team, VRcation, Docklands Pass, Pennyshaver, Leech, Unity, Telework Contract, Jailbreak, Marjanah).",
+      "steps": [
+        { "label": "setup", "do": "Set up the game: decks shuffled, each player draws a starting hand." },
+        { "label": "corp-mulligan", "do": "The Corp takes a mulligan." },
+        { "label": "runner-keep", "do": "The Runner keeps its hand. Read here, before the Corp's first turn begins." }
+      ],
+      "expect": [
+        { "at": "runner-keep", "observe": "corp.badPublicity", "equals": 1, "why": "Valencia Estevez: 'The Corp starts the game with 1 bad publicity.' CR 1.6.1a: an identity's setup ability alters setup even though cards are not yet active; CR 1.6.2: it is applied during setup, before credits and hands, so it is already in place after the mulligans." },
+        { "at": "runner-keep", "observe": "corp.credits", "equals": 5, "why": "CR 1.6.4: 'Each player takes five credits from the bank'. Neither identity changes the Corp's credits." },
+        { "at": "runner-keep", "observe": "corp.clicks", "equals": 0, "why": "Clicks are first gained at step 5.6.1a of the Corp's first turn, which has not begun (CR 1.6.7)." },
+        { "at": "runner-keep", "observe": "corp.hq", "equals": 5, "why": "CR 1.6.6 and 1.6.6a: a mulligan shuffles the starting hand back and draws a new starting hand of 5. The mandatory draw (5.6.1e) has not happened." }
+      ]
+    },
+    {
+      "id": "tlr-g1-2",
+      "confidence": "derived",
+      "rules": ["1.2.1", "1.6.1a", "1.6.2", "1.6.4", "1.6.7", "5.6.1a", "10.2.3a"],
+      "cards": ["GRNDL: Power Unleashed", "The Catalyst: Convention Breaker"],
+      "position": "Before setup. Corp identity GRNDL: Power Unleashed ('You start the game with 10[credit] and 1 bad publicity.') with a 45-card deck (3 copies each of Hedge Fund, Ice Wall, Enigma, PAD Campaign, Hostile Takeover, Tithe, Palisade, Nico Campaign, Regolith Mining License, Offworld Office, Government Subsidy, Manegarm Skunkworks, Rashida Jaheem, Superconducting Hub, Send a Message). Runner identity The Catalyst: Convention Breaker (no abilities) with a 45-card deck (3 copies each of Sure Gamble, Creative Commission, Overclock, Mayfly, Carmen, Tranquilizer, Red Team, VRcation, Docklands Pass, Pennyshaver, Leech, Unity, Telework Contract, Jailbreak, Marjanah).",
+      "steps": [
+        { "label": "setup", "do": "Set up the game: decks shuffled, each player draws a starting hand." },
+        { "label": "corp-mulligan", "do": "The Corp takes a mulligan." },
+        { "label": "runner-keep", "do": "The Runner keeps its hand. Read here, before the Corp's first turn begins." }
+      ],
+      "expect": [
+        { "at": "runner-keep", "observe": "corp.credits", "equals": 10, "why": "GRNDL: 'You start the game with 10[credit]'. This directly replaces the five credits of CR 1.6.4 (card text wins, CR 1.2.1; CR 1.6.1a): the Corp starts with 10, not 5 and not 15." },
+        { "at": "runner-keep", "observe": "view(corp).corp.credits", "equals": 10, "why": "Not a README key: the Corp's credit pool as the Corp seat's view shows it. Same 10 as above." },
+        { "at": "runner-keep", "observe": "view(runner).corp.credits", "equals": 10, "why": "Not a README key: the Corp's credit pool as the Runner seat's view shows it. CR 10.2.3a: 'the number of credits in a credit pool' is open information, so the Runner sees the same 10." },
+        { "at": "runner-keep", "observe": "runner.credits", "equals": 5, "why": "CR 1.6.4; GRNDL's text says 'You', the Corp." },
+        { "at": "runner-keep", "observe": "corp.badPublicity", "equals": 1, "why": "GRNDL: 'You start the game with ... 1 bad publicity' (CR 1.6.2)." },
+        { "at": "runner-keep", "observe": "corp.clicks", "equals": 0, "why": "Clicks are first gained at step 5.6.1a of the Corp's first turn, which has not begun (CR 1.6.7)." }
+      ]
+    },
+    {
+      "id": "tlr-g1-3",
+      "confidence": "inferred",
+      "run": false,
+      "skip": "Not settled by the CR, the printed text or the rulings (neither card has a ruling). CR 1.6.2 comes closest: both identities' start-of-game abilities are resolved at that step, 'the Corp resolves theirs first'. It does not say whether 'start(s) the game with 1 bad publicity' on each card is an instruction to give the Corp 1 bad publicity (two of them, total 2) or a statement of the starting amount (both say 1, total 1). CR 9.12.1a orders effects that set and effects that increase 'the same value', but bad publicity is a counter (CR 10.6.1), and the rule does not say which kind of effect either card is. CR 1.6.1a only says the identities alter setup 'as indicated by their text'.",
+      "rules": ["1.6.1a", "1.6.2", "9.12.1a", "10.6.1"],
+      "cards": ["GRNDL: Power Unleashed", "Valencia Estevez: The Angel of Cayambe"],
+      "position": "Before setup. Corp identity GRNDL: Power Unleashed ('You start the game with 10[credit] and 1 bad publicity.'). Runner identity Valencia Estevez: The Angel of Cayambe ('The Corp starts the game with 1 bad publicity.'). Both with the 45-card decks of tlr-g1-1.",
+      "steps": [{ "label": "setup", "do": "Set up the game, through both players' mulligan decisions." }],
+      "expect": []
+    },
+    {
+      "id": "tlr-g1-4",
+      "confidence": "derived",
+      "rules": ["1.5.2a", "1.6.6a", "1.6.7", "1.6.7a", "5.6.1a", "5.6.1b", "5.6.1e"],
+      "cards": ["Jinteki Biotech: Life Imagined", "The Catalyst: Convention Breaker"],
+      "position": "Before setup. Corp identity Jinteki Biotech: Life Imagined ('Before taking your first turn, you may switch this identity with any copy of Jinteki Biotech. [click][click][click]: Flip this identity.'), with its other copies brought along, and the 45-card Corp deck of tlr-g1-1. Runner identity The Catalyst: Convention Breaker (no abilities) with the 45-card Runner deck of tlr-g1-1.",
+      "steps": [
+        { "label": "setup", "do": "Set up the game: decks shuffled, each player draws a starting hand." },
+        { "label": "keep", "do": "The Corp keeps its hand; the Runner keeps its hand." },
+        { "label": "choose-copy", "do": "Each priority window, if any, is passed until the Corp is given its choice of Jinteki Biotech copy. Read at the choice, before it is answered." }
+      ],
+      "expect": [
+        { "at": "choose-copy", "observe": "chooser(choose-copy)", "equals": "corp", "why": "Printed text: 'you may switch this identity'; CR 1.5.2a: 'that player may choose any copy they own'." },
+        { "at": "choose-copy", "observe": "choice.timing", "equals": "after-setup-before-corp-turn-1", "why": "Not a README key: where the choice falls. CR 1.5.2a: 'After completing game setup, that player may choose any copy'. CR 1.6.7a: the Corp resolves a 'before taking your first turn' ability 'immediately before taking their first turn, and thus before the game starts'. So it comes after both mulligan decisions (1.6.6a) and before step 5.6.1a of the Corp's first turn." },
+        { "at": "choose-copy", "observe": "windowsPassedBeforeChoice", "equals": 0, "why": "Not a README key: the number of priority windows either player was given before the choice. The first window of the game is the paid ability window at 5.6.1b, inside the Corp's first turn; the choice is before that turn (CR 1.6.7a)." },
+        { "at": "choose-copy", "observe": "corp.clicks", "equals": 0, "why": "The click gain is step 5.6.1a of the Corp's first turn, which the choice precedes (CR 1.6.7a)." },
+        { "at": "choose-copy", "observe": "corp.hq", "equals": 5, "why": "The starting hand of 5 (CR 1.6.6); the mandatory draw is step 5.6.1e of the first turn, after the choice." },
+        { "at": "choose-copy", "observe": "legal(keep-current-copy)", "equals": true, "why": "The step is the Corp declining to switch. Printed text: 'you may switch'; CR 1.5.2a: 'may choose'." }
+      ]
+    },
+    {
+      "id": "tlr-g1-4#runner-view",
+      "confidence": "inferred",
+      "run": false,
+      "skip": "Not settled: what the Runner may see of which Jinteki Biotech copy the Corp chose. CR 1.5.2 says the copies differ only in the 'abilities on their reverse side', CR 1.6.1b that a double-sided identity begins 'with the front side faceup', and CR 3.1.1a that only the faceup side is active. CR 1.5.2a puts the unchosen copies 'outside the game' and does not say the choice is secret; by contrast CR 1.5.2b (Méliès U) says 'secretly set' and describes how to obscure the choice. No rule says whether the reverse side of a faceup double-sided identity, or the copies outside the game, are open or hidden information (CR 10.2.2a, 10.2.3a list neither). The card has no ruling.",
+      "rules": ["1.5.2", "1.5.2a", "1.5.2b", "1.6.1b", "3.1.1a", "10.2.2a", "10.2.3a"],
+      "cards": ["Jinteki Biotech: Life Imagined"],
+      "position": "Same as tlr-g1-4, read after the Corp has chosen a copy of Jinteki Biotech.",
+      "steps": [{ "label": "choose-copy", "do": "The Corp chooses a copy of Jinteki Biotech before its first turn." }],
+      "expect": []
+    },
+    {
+      "id": "tlr-g1-13a",
+      "confidence": "inferred",
+      "rules": ["1.2.4", "1.5.3", "1.5.3a", "1.5.3b"],
+      "cards": ["Adam: Compulsive Hacker", "Always Be Running", "Safety First", "Haas-Bioroid: Precision Design"],
+      "position": "Before setup. Corp identity Haas-Bioroid: Precision Design with the 45-card Corp deck of tlr-g1-1. Runner identity Adam: Compulsive Hacker ('You start the game with 3 different directive cards installed (these cards are not considered part of your deck).') with the 45-card Runner deck of tlr-g1-1. Outside the deck, the Runner brings 2 directive cards: Always Be Running and Safety First.",
+      "steps": [{ "label": "setup", "do": "Set up the game with those 2 cards given as Adam's directives." }],
+      "expect": [
+        { "at": "setup", "observe": "legal(setup)", "equals": false, "why": "CR 1.5.3a: 'A player playing Adam as their identity must bring at least 3 differently named cards with the directive subtype'. CR 1.5.3b: the player 'selects exactly 3 of their provided directive cards'. With 2 provided, exactly 3 cannot be selected, so the set-up as given is refused and no game starts. Reading rejected: starting the game with only the 2 directives installed, as 'as much as possible' of Adam's text (CR 1.2.4); 1.5.3a's 'must bring at least 3' is a requirement on what the player supplies, not an instruction to carry out in part." }
+      ]
+    },
+    {
+      "id": "tlr-g1-13b",
+      "confidence": "inferred",
+      "rules": ["1.2.4", "1.5.3", "1.5.3a", "1.5.3b", "3.7.1"],
+      "cards": ["Adam: Compulsive Hacker", "Always Be Running", "Safety First", "Sure Gamble", "Haas-Bioroid: Precision Design"],
+      "position": "Before setup. Corp identity Haas-Bioroid: Precision Design with the 45-card Corp deck of tlr-g1-1. Runner identity Adam: Compulsive Hacker ('You start the game with 3 different directive cards installed (these cards are not considered part of your deck).') with the 45-card Runner deck of tlr-g1-1. Outside the deck, the Runner brings 3 cards: Always Be Running and Safety First (both directives) and Sure Gamble (an event with no directive subtype).",
+      "steps": [{ "label": "setup", "do": "Set up the game with those 3 cards given as Adam's directives." }],
+      "expect": [
+        { "at": "setup", "observe": "legal(setup)", "equals": false, "why": "CR 1.5.3a requires 'at least 3 differently named cards with the directive subtype'; Sure Gamble is an event with no subtype, so only 2 directives are provided and CR 1.5.3b's 'exactly 3 of their provided directive cards' cannot be met. The set-up as given is refused and no game starts. Readings rejected: installing Sure Gamble as the third card (it is not a directive, and CR 3.7.1: 'Events are never installed'), and starting with the 2 real directives only (CR 1.2.4), for the reason given in tlr-g1-13a." }
+      ]
+    },
+    {
+      "id": "tlr-g3-5",
+      "confidence": "inferred",
+      "rules": ["6.2.2b", "6.2.4", "6.2.5c", "6.2.8a", "6.9.3", "6.9.4a", "6.9.4d", "6.9.4g", "6.9.5", "8.1.2", "8.1.2d", "9.1.8c", "10.4.2a", "10.3.1h"],
+      "cards": ["Formicary", "Ice Wall", "Corroder", "Sure Gamble", "Marjanah", "Haas-Bioroid: Precision Design", "The Catalyst: Convention Breaker"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, 5 credits, 3 clicks; HQ = Formicary, Ice Wall, 1 blank filler asset; R&D = Ice Wall, then 3 blank filler operations; nothing installed; Archives empty. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah, Corroder, Sure Gamble, Sure Gamble; stack = 3 blank filler events; heap empty; nothing installed.",
+      "steps": [
+        { "label": "install-formicary", "do": "The Corp installs Formicary unrezzed as the only ice of a new remote server (no install cost)." },
+        { "label": "install-ice-wall", "do": "The Corp installs Ice Wall unrezzed as the only ice on HQ (no install cost)." },
+        { "label": "corp-credit", "do": "The Corp's third click gains 1 credit (6 credits); its turn ends." },
+        { "label": "install-corroder", "do": "Runner's turn 1: the Runner installs Corroder (2 credits; 3 left). Grip now: Marjanah, Sure Gamble, Sure Gamble." },
+        { "label": "pass-ice-wall", "do": "The Runner runs HQ. At the approach to Ice Wall the Corp rezzes it (1 credit). The Runner encounters Ice Wall, breaks its subroutine with Corroder (1 credit) and passes it." },
+        { "label": "formicary", "do": "The Runner approaches HQ. The Corp uses Formicary's ability: rezzes it (2 credits) and moves it to the innermost position protecting HQ; the Runner moves to it." },
+        { "label": "run-on", "do": "From here: each time Formicary's subroutine resolves the Runner chooses to suffer 2 net damage over ending the run; the Runner does not jack out, the Corp rezzes nothing else, every window is passed, and the Runner breaches if asked. Read when the run has ended." }
+      ],
+      "expect": [
+        { "at": "run-on", "observe": "run.sequence", "equals": ["approach Ice Wall", "encounter Ice Wall", "pass Ice Wall", "approach HQ", "encounter Formicary", "pass Formicary", "approach HQ", "breach HQ"], "why": "Not a README key: the ice and servers the Runner approaches, encounters, passes and breaches in this run, in order. Formicary: 'The Runner moves to this ice and encounters it': CR 6.2.8a sets the Runner's position to Formicary and the timing step to 6.9.3, an encounter with no approach to Formicary. After the encounter the Movement Phase follows (6.9.3e): the Runner passes Formicary (6.9.4a), has no position further inward (6.9.4d), approaches the attacked server again (6.9.4g) and goes on to the Success Phase (6.9.5)." },
+        { "at": "run-on", "observe": "encounters(Formicary)", "equals": 1, "why": "Not a README key: how many times the Runner encounters Formicary in this run. On the second approach to HQ, Formicary is already rezzed. Its text is 'you may rez this ice. If you do, move this ice ... The Runner moves to this ice and encounters it'; CR 8.1.2: 'To rez an unrezzed card is to turn it faceup', so a rezzed card cannot be rezzed, the 'If you do' is not met, and there is no second move or encounter." },
+        { "at": "run-on", "observe": "offers(Formicary ability)", "equals": 1, "why": "Not a README key: how many times in this run the Corp is given a usable choice to use Formicary's approach ability. Once, at the first approach to HQ, while Formicary is unrezzed (its rez ability is active while unrezzed, CR 9.1.8c). This is the reading chosen: at the second approach the only thing the ability offers is to rez a card that is already rezzed (CR 8.1.2), so there is nothing to offer. Reading rejected: the trigger condition 'Whenever the Runner approaches a server' is met a second time, so the Corp is asked again (a question it could only decline)." },
+        { "at": "run-on", "observe": "runner.heap", "equals": 2, "why": "Formicary's subroutine resolves once, unbroken (Corroder breaks only barrier subroutines; Formicary is a sentry): 'End the run unless the Runner suffers 2 net damage.' CR 10.4.2a: 1 card trashed from the grip per point. Nothing else went to the heap." },
+        { "at": "run-on", "observe": "runner.grip", "equals": 1, "why": "3 cards in the grip (Marjanah, Sure Gamble, Sure Gamble) minus 2 for the net damage (CR 10.4.2a)." },
+        { "at": "run-on", "observe": "run.outcome", "equals": "successful", "why": "The run reaches step 6.9.5a: the Runner took the damage, so the run was not ended." },
+        { "at": "run-on", "observe": "accessed.count", "equals": 1, "why": "Not a README key: the number of cards accessed in the breach of HQ (the README's 'accessed' wants titles, and the brief gives the filler no title). HQ holds only the blank filler asset after the two installs, and a breach of HQ accesses 1 card." },
+        { "at": "run-on", "observe": "zone(Formicary)", "equals": "ice:HQ", "why": "Printed text: 'move this ice to the innermost position protecting the approached server', and the approached server was HQ. It stays there after the run." },
+        { "at": "run-on", "observe": "icePosition(Formicary)", "equals": "innermost", "why": "Not a README key: Formicary's place among the ice protecting HQ, 'innermost' meaning inward of Ice Wall, which is then the outermost of 2. CR 6.2.2b: 'the new position is inward from the innermost already-existing position.'" },
+        { "at": "run-on", "observe": "rezzed(Formicary)", "equals": true, "why": "The Corp rezzed it with its ability (2 credits, CR 8.1.2d) and nothing derezzed it." },
+        { "at": "run-on", "observe": "corp.credits", "equals": 3, "why": "6 after the third click, minus 1 to rez Ice Wall, minus 2 to rez Formicary (CR 8.1.2d: a rez through a card ability still pays the rez cost)." }
+      ]
+    },
+    {
+      "id": "tlr-g3-10",
+      "confidence": "derived",
+      "rules": ["6.1.3d", "6.1.4", "6.2.8b", "6.5.8a", "6.5.8b", "6.9.2", "6.9.2c", "6.9.3c", "6.9.6c", "8.1.3"],
+      "cards": ["Inside Job", "Cell Portal", "Ice Wall", "Hostile Takeover", "Marjanah", "Haas-Bioroid: Precision Design", "The Catalyst: Convention Breaker"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, credits set to 10, 3 clicks; HQ = Cell Portal, Ice Wall, Hedge Fund; R&D (top first) = Hostile Takeover, then blank filler cards; nothing installed; Archives empty. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah, Inside Job; nothing installed.",
+      "steps": [
+        { "label": "install-cell-portal", "do": "The Corp installs Cell Portal unrezzed protecting R&D (R&D's only ice; no install cost)." },
+        { "label": "install-ice-wall", "do": "The Corp installs Ice Wall unrezzed protecting R&D, outermost (1 credit install cost). R&D is now protected by Ice Wall (outer) and Cell Portal (inner)." },
+        { "label": "corp-credit", "do": "The Corp's third click gains 1 credit; its turn ends." },
+        { "label": "inside-job", "do": "Runner's turn 1: the Runner plays Inside Job (2 credits) on R&D." },
+        { "label": "run-on", "do": "Throughout the run: the Corp rezzes Ice Wall (1 credit) and Cell Portal (5 credits) when each is first approached and rezzes nothing else; every window is passed; the Runner does not jack out when offered, and breaches if asked. Read when the run has ended." }
+      ],
+      "expect": [
+        { "at": "run-on", "observe": "run.sequence", "equals": ["approach Ice Wall", "encounter Ice Wall", "pass Ice Wall", "approach Cell Portal", "encounter Cell Portal", "approach Ice Wall", "encounter Ice Wall", "run ends"], "why": "Not a README key: what the Runner approaches, encounters and passes in this run, in order. Cell Portal: 'The Runner moves to the outermost position of the attacked server.' CR 6.2.8b: the Runner's position becomes that of the outermost ice (Ice Wall) and 'the current timing step becomes step 6.9.2, the Approach Ice Phase'; CR 6.1.3d: no more steps of the Cell Portal encounter are carried out, so Cell Portal is not passed. Ice Wall is still rezzed, so it is encountered again (6.9.2c)." },
+        { "at": "run-on", "observe": "bypassed", "equals": ["Ice Wall"], "why": "Not a README key: the ice bypassed in this run, one entry per bypass. Inside Job: 'The first time you encounter a piece of ice during that run, bypass it.' Only the first encounter of the run, the first one with Ice Wall, is bypassed (CR 6.5.8a). The encounter with Cell Portal and the second encounter with Ice Wall are not the first." },
+        { "at": "run-on", "observe": "subroutinesResolved", "equals": ["Cell Portal", "Ice Wall"], "why": "Not a README key: the ice whose subroutine resolved, in order, one entry per resolution. CR 6.5.8b: the bypassed encounter resolves no subroutine. The Runner has no icebreaker installed (Marjanah is in the grip), so Cell Portal's subroutine and then Ice Wall's 'End the run' resolve (CR 6.9.3c)." },
+        { "at": "run-on", "observe": "run.outcome", "equals": "unsuccessful", "why": "Ice Wall's 'End the run' resolves on the second encounter (CR 6.1.4); CR 6.9.6c: the Success Phase was not reached, so the run is unsuccessful." },
+        { "at": "run-on", "observe": "zone(Hostile Takeover)", "equals": "rd", "why": "R&D was never breached, so its top card was not accessed or stolen." },
+        { "at": "run-on", "observe": "accessed", "equals": [], "why": "No breach took place (CR 6.9.6c)." },
+        { "at": "run-on", "observe": "runner.score", "equals": 0, "why": "Nothing was stolen." },
+        { "at": "run-on", "observe": "rezzed(Cell Portal)", "equals": false, "why": "Cell Portal: 'Derez this ice', the last instruction of its subroutine, which still resolves after the move (CR 6.1.3d stops the phase's steps, not the resolving subroutine). CR 8.1.3." },
+        { "at": "run-on", "observe": "rezzed(Ice Wall)", "equals": true, "why": "Rezzed at the first approach and never derezzed." },
+        { "at": "run-on", "observe": "corp.credits", "equals": 4, "why": "10, minus 1 to install the second ice on R&D, plus 1 for the click, minus 1 for Ice Wall, minus 5 for Cell Portal." },
+        { "at": "run-on", "observe": "runner.credits", "equals": 3, "why": "5 minus 2 for Inside Job; the Runner paid nothing else." }
+      ]
+    },
+    {
+      "id": "tlr-g3-9",
+      "confidence": "derived",
+      "rules": ["1.12.6", "6.1.3b", "6.9.4a"],
+      "cards": ["Bravado", "Code Replicator", "Tithe", "Sure Gamble", "Marjanah", "Haas-Bioroid: Precision Design", "The Catalyst: Convention Breaker"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, 5 credits, 3 clicks; HQ = Code Replicator, Tithe, 1 blank filler asset; R&D = Ice Wall, then 3 blank filler operations; nothing installed. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah, Bravado, Sure Gamble, Sure Gamble, Sure Gamble; nothing installed.",
+      "steps": [
+        { "label": "install-replicator", "do": "The Corp installs Code Replicator in the root of HQ and rezzes it (2 credits)." },
+        { "label": "install-tithe", "do": "The Corp installs Tithe unrezzed as HQ's only ice (no install cost)." },
+        { "label": "corp-credit", "do": "The Corp's third click gains 1 credit; its turn ends." },
+        { "label": "bravado", "do": "Runner's turn 1: the Runner (5 credits) plays Bravado (3 credits; 2 left) on HQ." },
+        { "label": "pass-tithe-1", "do": "At the approach to Tithe the Corp rezzes it (1 credit). The Runner breaks nothing; Tithe's subroutines resolve (1 net damage; the Corp gains 1 credit). The Runner passes Tithe." },
+        { "label": "pass-tithe-2", "do": "The Corp trashes Code Replicator, so the Runner approaches Tithe again; the Runner does not jack out. Tithe's subroutines resolve again; the Runner passes Tithe." },
+        { "label": "run-ends", "do": "The Runner approaches HQ, breaches it (accessing the blank filler asset and leaving it), and the run ends. Read after Bravado's 'when that run ends' ability has resolved." }
+      ],
+      "expect": [
+        { "at": "run-ends", "observe": "bravado.gain", "equals": 7, "why": "Not a README key: the credits Bravado's 'When that run ends' ability gives. Bravado: 'gain 6[credit] plus 1[credit] for each piece of ice you passed during that run.' The Runner passed Tithe twice, but it is one piece of ice: Tithe stayed installed, so it is the same object both times. CR 1.12.6 example: Bravado counts 'each distinct ice object that the Runner passed'. 6 + 1 = 7, not 8." },
+        { "at": "run-ends", "observe": "runner.credits", "equals": 9, "why": "5 minus 3 for Bravado leaves 2; plus 7 from Bravado. The Runner paid and gained nothing else (Tithe's second subroutine gives the Corp a credit)." }
+      ]
+    },
+    {
+      "id": "tlr-g3-6x3",
+      "confidence": "derived",
+      "rules": ["8.3.1", "8.3.3", "8.3.3a", "8.3.3b", "4.1.2b", "4.1.5", "4.4.7b", "10.2.2a", "10.2.2b", "10.2.3a", "10.8.2", "10.8.3", "10.8.4", "1.21.2"],
+      "cards": ["Data Hound", "Rutherford Grid", "Access to Globalsec", "Sure Gamble", "Corroder", "Datasucker", "Simulchip", "Marjanah", "Haas-Bioroid: Precision Design", "The Catalyst: Convention Breaker"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, 5 credits, 3 clicks; HQ = Data Hound, Rutherford Grid, 1 blank filler asset; nothing installed. Runner: The Catalyst (no abilities, 0 link), 5 credits; grip = Marjanah, Access to Globalsec; stack (top first) = Sure Gamble, Corroder, Datasucker, Simulchip, then 3 blank filler events (7 cards); heap empty. The position is played once for each arrangement the Corp is offered; an observation that belongs to one of them names it in square brackets, as the order (top first) the Corp puts back.",
+      "steps": [
+        { "label": "install-data-hound", "do": "The Corp installs Data Hound unrezzed protecting HQ." },
+        { "label": "install-grid", "do": "The Corp installs Rutherford Grid in the root of HQ and rezzes it (0 credits)." },
+        { "label": "corp-credit", "do": "The Corp's third click gains 1 credit; its turn ends." },
+        { "label": "globalsec", "do": "Runner's turn 1: the Runner installs Access to Globalsec (1 credit): 1 link." },
+        { "label": "encounter", "do": "The Runner runs HQ. At the approach the Corp rezzes Data Hound (1 credit). The Runner encounters it and breaks nothing." },
+        { "label": "trace", "do": "Data Hound's subroutine starts its trace; neither player spends credits. The Corp is then looking at cards. Read here, before the Corp chooses a card to trash." },
+        { "label": "trash", "do": "The Corp trashes Datasucker from the cards it looks at. Read here, before the Corp arranges." },
+        { "label": "arrange", "do": "The Corp arranges the rest: one play for each order offered." }
+      ],
+      "expect": [
+        { "at": "trace", "observe": "lookedAt(corp)", "equals": ["Sure Gamble", "Corroder", "Datasucker"], "why": "Not a README key: the titles the Corp seat is shown, top first. Trace base 2, plus 2 from Rutherford Grid ('The base trace strength of each trace during a run on this server is increased by 2') = 4 with no credits spent (CR 10.8.2), against link strength 0 + 1 from Access to Globalsec = 1 (CR 10.8.3). Data Hound: 'look at the top X cards of the stack, where X is equal to the amount by which your trace strength exceeded the Runner's link strength': X = 3." },
+        { "at": "trace", "observe": "choiceOptions(trash)", "equals": ["Sure Gamble", "Corroder", "Datasucker"], "why": "Not a README key: the cards the Corp may pick to trash, in any order. Data Hound: 'Trash 1 of those cards': any 1 of the 3 looked-at cards. There is no 'may', so trashing none is not offered." },
+        { "at": "trace", "observe": "view(runner).lookedAtTitles", "equals": [], "why": "Not a README key: the titles of the looked-at cards that the Runner seat's view shows (in the stack, a set-aside display, the Corp's prompt or the log). None. The stack is a hidden zone (CR 4.1.5, 10.2.2a) and only the Corp looks (CR 1.21.2: 'without showing it to the other player'); CR 8.3.3a: 'that opponent cannot look at the set-aside cards during this process.'" },
+        { "at": "trace", "observe": "view(spectator).lookedAtTitles", "equals": [], "why": "Same key, for a spectator. The CR has no spectator; the reading is that a spectator is shown open information only (CR 10.2.3a), and the cards of the stack are hidden information (CR 10.2.2a)." },
+        { "at": "trace", "observe": "view(runner).corpOptionTitles", "equals": [], "why": "Not a README key: the titles in the Corp's open choice that the Runner seat's view shows. None: showing the Corp's options would show the looked-at cards (CR 8.3.3a, 10.2.2b). The Runner may see that the Corp is choosing and that 3 cards are being looked at (X follows from the open trace and link strengths)." },
+        { "at": "trace", "observe": "view(spectator).corpOptionTitles", "equals": [], "why": "Same key, for a spectator (open information only, CR 10.2.3a)." },
+        { "at": "trash", "observe": "zone(Datasucker)", "equals": "heap", "why": "A trashed Runner card goes to the heap; the move is instantaneous (CR 4.1.2b)." },
+        { "at": "trash", "observe": "heapTitles", "equals": ["Datasucker"], "why": "Not a README key: the titles in the heap. Only Datasucker was trashed. CR 4.4.7b: the heap is open information, so the Runner and a spectator see that Datasucker is the card trashed." },
+        { "at": "trash", "observe": "choiceOptions(arrange)", "equals": [["Sure Gamble", "Corroder"], ["Corroder", "Sure Gamble"]], "why": "Not a README key: the orders (top first) the Corp may put the remaining cards back in, the list itself in any order. Data Hound: 'arrange the rest in any order'. 2 cards remain, which is an arrangement (CR 8.3.1: 2 or more cards), and CR 8.3.3 lets the Corp put them 'in the order of their choice': both orders." },
+        { "at": "trash", "observe": "view(runner).corpOptionTitles", "equals": [], "why": "The two cards still set aside stay hidden from the Runner (CR 8.3.3a)." },
+        { "at": "trash", "observe": "view(runner).showsTrashedCardPosition", "equals": false, "why": "Not a README key: whether the Runner seat's view says which of the top 3 places Datasucker came from. CR 8.3.3b: 'The player carrying out the instruction does not declare which cards are acted on', and its example: the Corp does not tell the opponent 'what location ... the trashed card came from'." },
+        { "at": "arrange", "observe": "stackTop(3)[Sure Gamble, Corroder]", "equals": ["Sure Gamble", "Corroder", "Simulchip"], "why": "Not a README key: the top 3 titles of the stack, top first, in the play where the Corp puts back Sure Gamble then Corroder. CR 8.3.3: the arranged cards return to the top of the deck in the chosen order; Simulchip, the 4th card, was not looked at and is now 3rd." },
+        { "at": "arrange", "observe": "stackTop(3)[Corroder, Sure Gamble]", "equals": ["Corroder", "Sure Gamble", "Simulchip"], "why": "Same key, in the play where the Corp puts back Corroder then Sure Gamble (CR 8.3.3)." },
+        { "at": "arrange", "observe": "heapTitles", "equals": ["Datasucker"], "why": "The same in both plays: arranging trashes nothing." },
+        { "at": "arrange", "observe": "runner.heap", "equals": 1, "why": "Datasucker only." },
+        { "at": "arrange", "observe": "sameView(runner)", "equals": true, "why": "Not a README key: whether the Runner seat's view (zones, counts, prompts, log) is the same in the two plays, at the arrange step and after it. CR 8.3.3: the Corp 'secretly puts them in the order of their choice' and does 'not declare which cards moved to which locations'; the order of the stack is hidden from the Runner too (CR 4.1.5)." },
+        { "at": "arrange", "observe": "sameView(spectator)", "equals": true, "why": "Same key, for a spectator (open information only, CR 10.2.3a; the chosen order is hidden, CR 8.3.3)." }
+      ]
+    },
+    {
+      "id": "tlr-g3-6x1",
+      "confidence": "derived",
+      "rules": ["8.3.1a", "8.3.3a", "8.3.3b", "4.1.2b", "4.1.5", "4.4.7b", "10.2.2a", "10.2.3a", "10.8.4", "1.21.2"],
+      "cards": ["Data Hound", "Rutherford Grid", "Access to Globalsec", "Sure Gamble", "Corroder", "Datasucker", "Simulchip", "Marjanah", "Haas-Bioroid: Precision Design", "The Catalyst: Convention Breaker"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, 5 credits, 3 clicks; HQ = Data Hound, Rutherford Grid, 1 blank filler asset; nothing installed. Runner: The Catalyst (no abilities, 0 link), 5 credits; grip = Marjanah, Access to Globalsec; stack (top first) = Sure Gamble, Corroder, Datasucker, Simulchip, then 3 blank filler events (7 cards); heap empty.",
+      "steps": [
+        { "label": "install-data-hound", "do": "The Corp installs Data Hound unrezzed protecting HQ (Rutherford Grid stays in HQ)." },
+        { "label": "corp-credits", "do": "The Corp spends its other 2 clicks on credits; its turn ends." },
+        { "label": "globalsec", "do": "Runner's turn 1: the Runner installs Access to Globalsec (1 credit): 1 link." },
+        { "label": "encounter", "do": "The Runner runs HQ. At the approach the Corp rezzes Data Hound (1 credit). The Runner encounters it and breaks nothing." },
+        { "label": "trace", "do": "Data Hound's subroutine starts its trace; neither player spends credits. The Corp is then looking at cards. Read here, before anything is trashed." },
+        { "label": "trash", "do": "The Corp trashes Sure Gamble from the cards it looks at, and answers any further prompt from Data Hound. Read when the subroutine has finished." }
+      ],
+      "expect": [
+        { "at": "trace", "observe": "lookedAt(corp)", "equals": ["Sure Gamble"], "why": "Not a README key: the titles the Corp seat is shown, top first. Trace strength 2 (no Rutherford Grid installed, no credits spent) against link strength 1: it exceeds by 1 (CR 10.8.4), so X = 1 and the Corp looks at the top card only." },
+        { "at": "trace", "observe": "choiceOptions(trash)", "equals": ["Sure Gamble"], "why": "Not a README key: the cards the Corp may pick to trash. Data Hound: 'Trash 1 of those cards': the one card looked at, and no option to trash none." },
+        { "at": "trace", "observe": "view(runner).lookedAtTitles", "equals": [], "why": "Not a README key: the titles of the looked-at cards that the Runner seat's view shows. None while the card is only being looked at (CR 1.21.2, 8.3.3a; the stack is hidden, CR 4.1.5)." },
+        { "at": "trace", "observe": "view(spectator).lookedAtTitles", "equals": [], "why": "Same key, for a spectator. The CR has no spectator; the reading is open information only (CR 10.2.3a)." },
+        { "at": "trace", "observe": "view(runner).corpOptionTitles", "equals": [], "why": "Not a README key: the titles in the Corp's open choice that the Runner seat's view shows. None (CR 8.3.3a, 10.2.2a)." },
+        { "at": "trace", "observe": "view(spectator).corpOptionTitles", "equals": [], "why": "Same key, for a spectator." },
+        { "at": "trash", "observe": "offered(arrange)", "equals": false, "why": "Not a README key: whether the Corp is asked to arrange cards. 'arrange the rest' has 0 cards left; CR 8.3.1a: 'If a player is instructed to arrange 1 or fewer cards, instead that player does nothing.'" },
+        { "at": "trash", "observe": "stackTop(3)", "equals": ["Corroder", "Datasucker", "Simulchip"], "why": "Not a README key: the top 3 titles of the stack, top first. Sure Gamble left the top; the cards below it were not looked at and keep their order." },
+        { "at": "trash", "observe": "heapTitles", "equals": ["Sure Gamble"], "why": "Not a README key: the titles in the heap. The trashed card goes to the heap (CR 4.1.2b), where it is open information (CR 4.4.7b): from here the Runner and a spectator do see that it was Sure Gamble." },
+        { "at": "trash", "observe": "runner.heap", "equals": 1, "why": "Sure Gamble only." }
+      ]
+    },
+    {
+      "id": "tlr-g3-7",
+      "confidence": "derived",
+      "rules": ["8.3.3", "8.3.3b", "4.1.2b", "4.1.5", "4.4.2", "4.4.3", "4.4.7b", "8.6.7a", "8.6.7g", "10.2.2a", "10.2.2b", "10.2.3a", "1.21.2"],
+      "cards": ["Making an Entrance", "Sure Gamble", "Corroder", "Datasucker", "Simulchip", "Paperclip", "Rook", "Marjanah", "Haas-Bioroid: Precision Design", "The Catalyst: Convention Breaker"],
+      "position": "Turn 1, the Corp's first action. Corp: Haas-Bioroid: Precision Design, 5 credits, 3 clicks. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah, Making an Entrance; heap empty. Two games, differing only in the stack's order (9 cards each). Game A stack (top first): Sure Gamble, Corroder, Datasucker, Simulchip, Paperclip, Rook, then 3 blank filler events. Game B stack (top first): Rook, Paperclip, Simulchip, Datasucker, Corroder, Sure Gamble, then 3 blank filler events. An observation that belongs to one game names it in square brackets.",
+      "steps": [
+        { "label": "corp-turn-1", "do": "The Corp spends its 3 clicks on credits; its turn ends." },
+        { "label": "play", "do": "Runner's turn 1: as its first click the Runner plays Making an Entrance (0 credits) and is looking at cards." },
+        { "label": "trash", "do": "The Runner trashes Sure Gamble and Corroder and finishes trashing." },
+        { "label": "arrange", "do": "The Runner arranges the other 4 (top first): Game A = Rook, Paperclip, Simulchip, Datasucker; Game B = Datasucker, Simulchip, Paperclip, Rook. Read when Making an Entrance has finished resolving." }
+      ],
+      "expect": [
+        { "at": "arrange", "observe": "stackTop(4)[A]", "equals": ["Rook", "Paperclip", "Simulchip", "Datasucker"], "why": "Not a README key: the top 4 titles of the stack, top first, in Game A. Making an Entrance: 'arrange the rest in any order'; CR 8.3.3: the arranged cards return to the top of the deck in the order the Runner chose." },
+        { "at": "arrange", "observe": "stackTop(4)[B]", "equals": ["Datasucker", "Simulchip", "Paperclip", "Rook"], "why": "Same key, in Game B (CR 8.3.3)." },
+        { "at": "arrange", "observe": "heapTitles", "equals": ["Sure Gamble", "Corroder", "Making an Entrance"], "why": "Not a README key: the titles in the heap, in any order (CR 4.4.2: discard piles are not ordered), the same in both games. The two trashed cards, and Making an Entrance itself, trashed after it resolves (CR 8.6.7g)." },
+        { "at": "arrange", "observe": "runner.heap", "equals": 3, "why": "Sure Gamble, Corroder and Making an Entrance, in both games." },
+        { "at": "arrange", "observe": "stack.size", "equals": 7, "why": "Not a README key: the number of cards in the stack, in both games. 9 minus the 2 trashed; the 4 arranged cards return to the stack (CR 8.3.3)." },
+        { "at": "arrange", "observe": "view(corp).heapTitles", "equals": ["Sure Gamble", "Corroder", "Making an Entrance"], "why": "Not a README key: the heap's titles as the Corp seat's view shows them, in any order, in both games. CR 4.4.7b: 'The cards in the heap are open information. Any player may look through the cards in the heap at any time.'" },
+        { "at": "play", "observe": "view(corp).lookedAtTitles", "equals": [], "why": "Not a README key: the titles of the looked-at cards that the Corp seat's view shows. None: the stack is a hidden zone (CR 4.1.5, 10.2.2a) and the Runner looks 'without showing it to the other player' (CR 1.21.2). The Corp may see Making an Entrance faceup in the play area (CR 8.6.7a) and that 6 cards are looked at (the number is on the card)." },
+        { "at": "play", "observe": "view(spectator).lookedAtTitles", "equals": [], "why": "Same key, for a spectator. The CR has no spectator; the reading is open information only (CR 10.2.3a)." },
+        { "at": "trash", "observe": "view(corp).heapTitles", "equals": ["Sure Gamble", "Corroder"], "why": "The trashed cards are in the heap at once (CR 4.1.2b) and open there (CR 4.4.7b), in both games. Making an Entrance is still in the play area until it finishes resolving (CR 8.6.7g)." },
+        { "at": "trash", "observe": "view(corp).lookedAtTitles", "equals": [], "why": "The 4 cards still set aside stay hidden from the Corp (CR 8.3.3, 10.2.2a). Sure Gamble and Corroder are known to the Corp only as cards in the heap." },
+        { "at": "trash", "observe": "view(corp).showsTrashedCardPositions", "equals": false, "why": "Not a README key: whether the Corp seat's view says which of the top 6 places each trashed card came from (places 1 and 2 in Game A, 6 and 5 in Game B). CR 8.3.3b: 'The player carrying out the instruction does not declare which cards are acted on.'" },
+        { "at": "arrange", "observe": "sameView(corp)", "equals": true, "why": "Not a README key: whether the Corp seat's view (zones, counts, prompts, log) is the same in Game A and Game B at each step from the play to the end. Everything that differs between the games is the order of cards in the stack, before and after: hidden information (CR 4.1.5, 10.2.2a, 10.2.2b). CR 8.3.3: the Runner 'secretly puts them in the order of their choice' and does 'not declare which cards moved to which locations'. What is open is the same in both: the event played, 6 cards looked at, Sure Gamble and Corroder in the heap, a stack of 7 (CR 10.2.3a)." },
+        { "at": "arrange", "observe": "sameView(spectator)", "equals": true, "why": "Same key, for a spectator (open information only, CR 10.2.3a)." }
+      ]
+    },
+    {
+      "id": "tlr-g4-1a",
+      "confidence": "derived",
+      "rules": ["10.2.2a", "10.2.2b", "10.2.3a", "4.4.3", "4.4.6b", "4.4.6c", "5.5.2a", "6.9.4g", "9.6.2", "9.6.9", "9.2.8b"],
+      "cards": ["Nanisivik Grid", "Ice Wall", "Enigma", "NBN: Making News", "The Catalyst: Convention Breaker", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: NBN: Making News (2 recurring credits), 5 credits, 3 clicks; HQ exactly = Hedge Fund, Beanstalk Royalties, Restructure, PAD Campaign, Adonis Campaign, Nanisivik Grid, and one hidden card X (7 cards); R&D (top first) = Ice Wall, then 3 blank filler operations; nothing installed; Archives empty. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah. Two games, identical except X: Ice Wall in one, Enigma in the other. An observation that belongs to one game names X in square brackets.",
+      "steps": [
+        { "label": "install-grid", "do": "The Corp installs Nanisivik Grid in the root of HQ and rezzes it (2 credits)." },
+        { "label": "discard", "do": "The Corp spends its 2 other clicks on credits (5 credits). At its discard step (6 cards in HQ, maximum 5) it discards X facedown to Archives. Its turn ends." },
+        { "label": "run", "do": "Runner's turn 1: the Runner runs HQ (no ice)." },
+        { "label": "stop", "do": "The Runner approaches HQ; play stops when the Corp is asked a question or the run reaches its success step." }
+      ],
+      "expect": [
+        { "at": "stop", "observe": "corp.asked", "equals": true, "why": "Not a README key: whether play stopped on a question to the Corp (true) or reached the success step unasked (false), in both games. Nanisivik Grid: 'Whenever the Runner approaches this server, you may turn 1 facedown piece of ice in Archives faceup.' The approach (CR 6.9.4g) makes the ability pending (CR 9.6.2); it is optional (CR 9.6.9), and each game has a facedown piece of ice in Archives, so the Corp decides." },
+        { "at": "stop", "observe": "chooser(stop)", "equals": "corp", "why": "Printed text: 'you may', on a Corp card." },
+        { "at": "stop", "observe": "corp.candidates[Ice Wall]", "equals": ["Ice Wall"], "why": "Not a README key: the titles of the cards the Corp's own view lets it pick, apart from declining. The Corp may look at its facedown cards in Archives (CR 4.4.6c), and X is the only facedown piece of ice there." },
+        { "at": "stop", "observe": "corp.candidates[Enigma]", "equals": ["Enigma"], "why": "Same key, in the Enigma game (CR 4.4.6c)." },
+        { "at": "stop", "observe": "view(runner).candidateTitles", "equals": [], "why": "Not a README key: the titles of the Corp's candidates that the Runner seat's view shows (in Archives, the Corp's prompt or the log), in both games. None. CR 5.5.2a: a discarded card goes to Archives facedown; CR 4.4.6c: 'The facedown cards in Archives are visible only to the Corp'; CR 10.2.2b: the Runner cannot learn it without a game effect, and the Corp has not yet turned anything faceup." },
+        { "at": "stop", "observe": "view(spectator).candidateTitles", "equals": [], "why": "Same key, for a spectator. The CR has no spectator; the reading is that a spectator is shown open information only (CR 10.2.3a)." },
+        { "at": "stop", "observe": "sameView(runner)", "equals": true, "why": "Not a README key: whether the Runner seat's view (zones, counts, prompts, log) is the same in the two games at each step from the start of the run to the stop. The games differ only in the identity of one facedown card in Archives, which is hidden information (CR 10.2.2a, 4.4.6c). What the Runner may see is the same in both: the run on HQ with no ice, the approach, a rezzed Nanisivik Grid whose ability is pending with the Corp deciding, and 1 facedown card in Archives (CR 4.4.3, 4.4.6b). If the view shows a number of options for the Corp's question, it must be the same number in both games." },
+        { "at": "stop", "observe": "sameView(spectator)", "equals": true, "why": "Same key, for a spectator (open information only, CR 10.2.3a)." },
+        { "at": "stop", "observe": "run.outcome", "equals": "in-progress", "why": "The question comes at the approach to the server (CR 6.9.4g), before the Success Phase (6.9.5)." }
+      ]
+    },
+    {
+      "id": "tlr-g4-1b",
+      "confidence": "inferred",
+      "rules": ["10.2.2a", "10.2.2b", "10.2.3a", "4.4.3", "4.4.6b", "4.4.6c", "5.5.2a", "6.9.4g", "9.6.2", "9.6.5c", "9.6.9", "9.6.9a"],
+      "cards": ["Nanisivik Grid", "Ice Wall", "Hedge Fund", "Enigma", "NBN: Making News", "The Catalyst: Convention Breaker", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: NBN: Making News (2 recurring credits), 5 credits, 3 clicks; HQ exactly = Hedge Fund, Beanstalk Royalties, Restructure, PAD Campaign, Adonis Campaign, Nanisivik Grid, and one hidden card X (7 cards); R&D (top first) = Ice Wall, then 3 blank filler operations; nothing installed; Archives empty. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah. Three games, identical except X: Ice Wall, Hedge Fund (a second copy), or Enigma. An observation that belongs to one game names X in square brackets.",
+      "steps": [
+        { "label": "install-grid", "do": "The Corp installs Nanisivik Grid in the root of HQ and rezzes it (2 credits)." },
+        { "label": "discard", "do": "The Corp spends its 2 other clicks on credits. At its discard step it discards X facedown to Archives. Its turn ends." },
+        { "label": "run", "do": "Runner's turn 1: the Runner runs HQ (no ice)." },
+        { "label": "stop", "do": "The Runner approaches HQ; play stops when the Corp is asked a question or the run reaches its success step." }
+      ],
+      "expect": [
+        { "at": "stop", "observe": "sameView(runner)", "equals": true, "why": "Not a README key: whether the Runner seat's view (zones, counts, prompts, log, and whether the game is waiting on the Corp) is the same in all three games at each step from the start of the run to the stop. The games differ only in the identity of one facedown card in Archives: hidden information (CR 10.2.2a, 4.4.6c, 5.5.2a). CR 10.2.2b: 'A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information.' Whether X is a piece of ice is part of that information, so neither a prompt, an option count nor a missing pause may tell the Hedge Fund game from the other two." },
+        { "at": "stop", "observe": "sameView(spectator)", "equals": true, "why": "Same key, for a spectator. The CR has no spectator; the reading is that a spectator is shown open information only (CR 10.2.3a)." },
+        { "at": "stop", "observe": "view(runner).candidateTitles", "equals": [], "why": "Not a README key: the titles of the Corp's candidates that the Runner seat's view shows, in every game. None (CR 4.4.6c, 10.2.2b)." },
+        { "at": "stop", "observe": "view(spectator).candidateTitles", "equals": [], "why": "Same key, for a spectator." },
+        { "at": "stop", "observe": "corp.candidates[Ice Wall]", "equals": ["Ice Wall"], "why": "Not a README key: the titles the Corp's own view lets it pick, apart from declining. X is the only facedown piece of ice in Archives (CR 4.4.6c)." },
+        { "at": "stop", "observe": "corp.candidates[Enigma]", "equals": ["Enigma"], "why": "Same key, in the Enigma game." },
+        { "at": "stop", "observe": "corp.candidates[Hedge Fund]", "equals": [], "why": "Same key, in the Hedge Fund game. Nanisivik Grid asks for a 'facedown piece of ice in Archives'; Hedge Fund is an operation, so the Corp has nothing to turn faceup." },
+        { "at": "stop", "observe": "corp.asked[Ice Wall]", "equals": true, "why": "Not a README key: whether play stopped on a question to the Corp (true) or reached the success step unasked (false). Nanisivik Grid's ability is pending on the approach (CR 6.9.4g, 9.6.2) and optional (CR 9.6.9), and the Corp has a piece of ice to choose." },
+        { "at": "stop", "observe": "corp.asked[Enigma]", "equals": true, "why": "Same as the Ice Wall game." },
+        { "at": "stop", "observe": "corp.asked[Hedge Fund]", "equals": true, "why": "The reading chosen. The trigger condition is only 'Whenever the Runner approaches this server' (CR 9.6.5c): what is in Archives is not part of it, so the ability is pending in this game too (CR 9.6.2) and the Corp holds the same decision, which it can only decline (CR 9.6.9a). Reading rejected: with no piece of ice to turn faceup the Corp is not asked and the run goes straight to its success step. That would let the Runner tell this game from the other two by the missing wait, and so learn that the facedown card is not a piece of ice (CR 10.2.2b)." },
+        { "at": "stop", "observe": "run.outcome", "equals": "in-progress", "why": "In every game the stop is at the approach to the server (CR 6.9.4g), before the Success Phase." }
+      ]
+    },
+    {
+      "id": "tlr-g4-2",
+      "confidence": "inferred",
+      "rules": ["10.2.2a", "10.2.2b", "10.2.3a", "4.4.3", "4.4.6b", "4.4.6c", "5.5.2a", "1.17.6", "1.21.3", "9.6.2", "9.6.9", "9.6.9a"],
+      "cards": ["Regenesis", "Hostile Takeover", "Project Atlas", "Hedge Fund", "Beanstalk Royalties", "NBN: Making News", "The Catalyst: Convention Breaker", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: NBN: Making News (2 recurring credits, no ability on scoring), 5 credits, 3 clicks; HQ exactly = Hedge Fund, Beanstalk Royalties, Restructure, PAD Campaign, Adonis Campaign, Regenesis, and two hidden cards X and Y (8 cards); R&D (top first) = Ice Wall, then 3 blank filler operations; nothing installed; Archives empty. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah. Three games, identical except X and Y: (Hostile Takeover, Hedge Fund), (Hedge Fund, Beanstalk Royalties), (Hostile Takeover, Project Atlas). An observation that belongs to one game names X and Y in square brackets.",
+      "steps": [
+        { "label": "install-regenesis", "do": "The Corp installs Regenesis in a new remote and advances it twice (3 credits left)." },
+        { "label": "discard", "do": "At its discard step (7 cards in HQ, maximum 5) the Corp discards X and Y facedown to Archives. Its turn ends." },
+        { "label": "runner-turn-1", "do": "Runner's turn 1: 4 clicks for credits." },
+        { "label": "advance", "do": "Corp's turn 2: the Corp draws Ice Wall and advances Regenesis a third time (2 credits, 2 clicks left). No Corp card has gone to Archives this turn." },
+        { "label": "stop", "do": "The Corp scores Regenesis; play stops when the Corp is asked a question or is back at its action with nothing pending." }
+      ],
+      "expect": [
+        { "at": "stop", "observe": "corp.score", "equals": 1, "why": "Regenesis (1 point) is in the score area before its 'When you score' ability is pending (CR 1.17.6), in every game. Nothing has been added from Archives at the stop." },
+        { "at": "stop", "observe": "sameView(runner)", "equals": true, "why": "Not a README key: whether the Runner seat's view (zones, counts, prompts, log, and whether the game is waiting on the Corp) is the same in all three games at each step from the score to the stop. The games differ only in the identities of two facedown cards in Archives: hidden information (CR 10.2.2a, 4.4.6c, 5.5.2a). CR 10.2.2b: the Runner cannot learn it without a game effect, and at the stop nothing has been revealed (a reveal comes only if the Corp chooses an agenda, CR 1.21.3). What the Runner may see is the same in all three: Regenesis scored, Corp score 1, 2 facedown cards in Archives (CR 4.4.3), no card added to Archives this turn, Regenesis's ability pending with the Corp deciding. How many of the facedown cards are agendas (1, 0 or 2) is hidden, so no option count or missing wait may show it." },
+        { "at": "stop", "observe": "sameView(spectator)", "equals": true, "why": "Same key, for a spectator. The CR has no spectator; the reading is that a spectator is shown open information only (CR 10.2.3a)." },
+        { "at": "stop", "observe": "view(runner).candidateTitles", "equals": [], "why": "Not a README key: the titles of the Corp's candidates that the Runner seat's view shows, in every game. None (CR 4.4.6c, 10.2.2b)." },
+        { "at": "stop", "observe": "view(spectator).candidateTitles", "equals": [], "why": "Same key, for a spectator." },
+        { "at": "stop", "observe": "corp.candidates[Hostile Takeover, Hedge Fund]", "equals": ["Hostile Takeover"], "why": "Not a README key: the titles the Corp's own view lets it pick, apart from declining, in any order. Regenesis: 'you may reveal 1 facedown agenda in Archives'. Hostile Takeover is the only facedown agenda there." },
+        { "at": "stop", "observe": "corp.candidates[Hedge Fund, Beanstalk Royalties]", "equals": [], "why": "Same key. Neither facedown card is an agenda." },
+        { "at": "stop", "observe": "corp.candidates[Hostile Takeover, Project Atlas]", "equals": ["Hostile Takeover", "Project Atlas"], "why": "Same key. Both facedown cards are agendas; the Corp may reveal 1 of them." },
+        { "at": "stop", "observe": "corp.asked[Hostile Takeover, Hedge Fund]", "equals": true, "why": "Not a README key: whether play stopped on a question to the Corp (true) or back at its action unasked (false). Regenesis: 'When you score this agenda, if no Corp cards have been added to Archives this turn, you may ...'. None has, the ability is pending (CR 9.6.2) and optional (CR 9.6.9), and there is an agenda to reveal." },
+        { "at": "stop", "observe": "corp.asked[Hostile Takeover, Project Atlas]", "equals": true, "why": "Same as the first game, with 2 agendas to choose from." },
+        { "at": "stop", "observe": "corp.asked[Hedge Fund, Beanstalk Royalties]", "equals": true, "why": "The reading chosen. The ability's condition (scored, and no Corp card added to Archives this turn) is met in this game as in the others, so it is pending (CR 9.6.2) and the Corp holds a decision it can only decline (CR 9.6.9a). Reading rejected: with no facedown agenda the Corp is not asked and play returns to its action. The Runner would then tell this game from the other two by the missing wait, and learn that neither facedown card is an agenda (CR 10.2.2b)." }
+      ]
+    },
+    {
+      "id": "tlr-g4-8",
+      "confidence": "inferred",
+      "rules": ["10.2.2a", "10.2.2b", "10.2.3a", "4.4.3", "4.4.6b", "4.4.6c", "5.5.2a", "5.6.1a", "5.6.1d", "5.6.1e", "9.6.2", "9.6.9", "9.6.9a"],
+      "cards": ["Plutus", "Hedge Fund", "Ice Wall", "Enigma", "Tollbooth", "NBN: Making News", "The Catalyst: Convention Breaker", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: NBN: Making News (2 recurring credits), 5 credits, 3 clicks; HQ exactly = Ice Wall, Enigma, Tollbooth, Hedge Fund, Beanstalk Royalties, Restructure, PAD Campaign, Adonis Campaign, Plutus, and one hidden card X (10 cards); R&D (top first) = Ice Wall, then 3 blank filler operations; Archives empty. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah. Two games, identical except X: Hedge Fund (a transaction) in one, Ice Wall in the other. An observation that belongs to one game names X in square brackets.",
+      "steps": [
+        { "label": "rez-plutus", "do": "The Corp installs Plutus in a new remote and rezzes it, paying its additional cost by revealing and trashing Ice Wall, Enigma and Tollbooth from HQ (faceup in Archives; none is a transaction)." },
+        { "label": "discard", "do": "The Corp spends its 2 other clicks on credits (7 credits). At its discard step (6 cards in HQ, maximum 5) it discards X facedown to Archives. Its turn ends." },
+        { "label": "runner-turn-1", "do": "Runner's turn 1: 4 clicks for credits; its turn ends." },
+        { "label": "stop", "do": "Corp's turn 2 begins. If the Corp must order abilities that trigger together, Plutus's goes first. Play stops when the Corp is asked any other question or reaches its first action." }
+      ],
+      "expect": [
+        { "at": "stop", "observe": "sameView(runner)", "equals": true, "why": "Not a README key: whether the Runner seat's view (zones, counts, prompts, log, and whether the game is waiting on the Corp) is the same in the two games at each step from the Runner's turn to the stop. The games differ only in the identity of the one facedown card in Archives: hidden information (CR 10.2.2a, 4.4.6c, 5.5.2a). CR 10.2.2b: the Runner cannot learn it without a game effect, and at the stop nothing has been played from Archives. What the Runner may see is the same in both: Archives with Ice Wall, Enigma and Tollbooth faceup (CR 4.4.6c) and 1 facedown card (CR 4.4.3), a rezzed Plutus, and its 'When your turn begins' ability pending with the Corp deciding. Whether the facedown card is a transaction is hidden, so no option count or missing wait may show it." },
+        { "at": "stop", "observe": "sameView(spectator)", "equals": true, "why": "Same key, for a spectator. The CR has no spectator; the reading is that a spectator is shown open information only (CR 10.2.3a)." },
+        { "at": "stop", "observe": "view(runner).candidateTitles", "equals": [], "why": "Not a README key: the titles of the Corp's candidates that the Runner seat's view shows, in both games. None (CR 4.4.6c, 10.2.2b)." },
+        { "at": "stop", "observe": "view(spectator).candidateTitles", "equals": [], "why": "Same key, for a spectator." },
+        { "at": "stop", "observe": "corp.candidates[Hedge Fund]", "equals": ["Hedge Fund"], "why": "Not a README key: the titles the Corp's own view lets it pick, apart from declining. Plutus: 'you may play 1 transaction operation from Archives'. The facedown Hedge Fund is the only transaction in Archives, and the Corp has 7 credits for its play cost of 5." },
+        { "at": "stop", "observe": "corp.candidates[Ice Wall]", "equals": [], "why": "Same key. Archives holds only ice: no transaction operation." },
+        { "at": "stop", "observe": "corp.asked[Hedge Fund]", "equals": true, "why": "Not a README key: whether play stopped on a question to the Corp about Plutus (true) or reached the first action unasked (false). Plutus's 'When your turn begins' ability is pending at step 5.6.1d (CR 9.6.2) and optional (CR 9.6.9), and there is a transaction to play." },
+        { "at": "stop", "observe": "corp.asked[Ice Wall]", "equals": true, "why": "The reading chosen. The trigger condition is only 'When your turn begins', met in this game too, so the ability is pending (CR 9.6.2) and the Corp holds a decision it can only decline (CR 9.6.9a). Reading rejected: with no transaction in Archives the Corp is not asked and goes on to its draw and first action. The Runner would then tell the games apart by the missing wait, and learn that the facedown card is not a transaction (CR 10.2.2b)." },
+        { "at": "stop", "observe": "corp.hq", "equals": 5, "why": "In both games the stop is at step 5.6.1d, before the mandatory draw at 5.6.1e: the 5 cards kept at the discard step." },
+        { "at": "stop", "observe": "corp.clicks", "equals": 3, "why": "The Corp gained its clicks at step 5.6.1a and has spent none." }
+      ]
+    },
+    {
+      "id": "tlr-g4-9",
+      "confidence": "inferred",
+      "rules": ["10.2.2a", "10.2.2b", "10.2.3a", "4.4.3", "4.4.6c", "5.5.2a", "9.1.6a"],
+      "cards": ["Bryan Stinson", "Hedge Fund", "Beanstalk Royalties", "Ice Wall", "NBN: Making News", "The Catalyst: Convention Breaker", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: NBN: Making News (2 recurring credits), 5 credits, 3 clicks; HQ exactly = Hedge Fund, Beanstalk Royalties, Restructure, PAD Campaign, Adonis Campaign, Bryan Stinson, and two hidden cards X and Y (8 cards); R&D (top first) = Ice Wall, then 3 blank filler operations; Archives empty. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah. Two games, identical except X and Y: (Hedge Fund, Ice Wall) in one, (Hedge Fund, Beanstalk Royalties) in the other. An observation that belongs to one game names X and Y in square brackets.",
+      "steps": [
+        { "label": "rez-stinson", "do": "The Corp installs Bryan Stinson in the root of HQ and rezzes it (2 credits)." },
+        { "label": "discard", "do": "The Corp spends its 2 other clicks on credits (5 credits). At its discard step (7 cards in HQ, maximum 5) it discards X and Y facedown to Archives. Its turn ends." },
+        { "label": "runner-turn-1", "do": "Runner's turn 1: 4 clicks for credits; its turn ends." },
+        { "label": "corp-turn-2", "do": "Corp's turn 2: the Corp draws Ice Wall and reaches its first action with 3 clicks. The Runner's credits are set to 3." },
+        { "label": "stop", "do": "The Corp clicks Bryan Stinson's ability; play stops when the Corp is asked a question, or once the click is spent with nothing pending." }
+      ],
+      "expect": [
+        { "at": "stop", "observe": "legal(stop)", "equals": true, "why": "The move is the Corp using Bryan Stinson's click ability. 'While the Runner has fewer than 6[credit], Bryan Stinson gains \"[click]: Play a transaction operation from Archives ...\"'. The Runner has 3 credits, and each game has a facedown transaction in Archives." },
+        { "at": "stop", "observe": "corp.clicks", "equals": 2, "why": "The click is the ability's trigger cost, paid before the ability resolves (CR 9.1.6a). 3 - 1 = 2." },
+        { "at": "stop", "observe": "corp.candidates[Hedge Fund, Ice Wall]", "equals": ["Hedge Fund"], "why": "Not a README key: the titles the Corp's own view lets it pick, in any order. 'Play a transaction operation from Archives': Hedge Fund is the only transaction there (CR 4.4.6c lets the Corp look at its facedown cards)." },
+        { "at": "stop", "observe": "corp.candidates[Hedge Fund, Beanstalk Royalties]", "equals": ["Hedge Fund", "Beanstalk Royalties"], "why": "Same key. Both facedown cards are transactions." },
+        { "at": "stop", "observe": "view(runner).candidateTitles", "equals": [], "why": "Not a README key: the titles of the Corp's candidates that the Runner seat's view shows, in both games. None before the Corp plays one: facedown cards in Archives 'are visible only to the Corp' (CR 4.4.6c, 5.5.2a, 10.2.2a)." },
+        { "at": "stop", "observe": "view(spectator).candidateTitles", "equals": [], "why": "Same key, for a spectator. The CR has no spectator; the reading is that a spectator is shown open information only (CR 10.2.3a)." },
+        { "at": "stop", "observe": "sameView(runner)", "equals": true, "why": "Not a README key: whether the Runner seat's view (zones, counts, prompts, log, and whether the game is waiting on the Corp) is the same in the two games right after the click. The reading chosen. The games differ only in the identity of one facedown card in Archives (Ice Wall or Beanstalk Royalties): hidden information (CR 10.2.2a, 4.4.6c). CR 10.2.2b: the Runner cannot learn it without a game effect. So the open choice the Runner and a spectator see, if one is shown, is the same in both: Bryan Stinson's ability in use, 2 facedown cards in Archives (CR 4.4.3), no titles, and no option count that differs (1 against 2). Reading rejected: with a single transaction the engine plays Hedge Fund at once without asking, and asks only when there are 2. The end state would match, but the Runner would see a wait in one game and none in the other, and so learn whether the second facedown card is a transaction." },
+        { "at": "stop", "observe": "sameView(spectator)", "equals": true, "why": "Same key, for a spectator (open information only, CR 10.2.3a)." }
+      ]
+    },
+    {
+      "id": "tlr-g4-11",
+      "confidence": "inferred",
+      "rules": ["10.2.2a", "10.2.2b", "10.2.3a", "4.1.6", "4.4.3", "4.4.6c", "5.5.2a", "1.21.3", "8.6.7b", "8.6.7f", "8.6.7g"],
+      "cards": ["Attitude Adjustment", "Hostile Takeover", "Hedge Fund", "Enigma", "Tollbooth", "Beanstalk Royalties", "NBN: Making News", "The Catalyst: Convention Breaker", "Marjanah"],
+      "position": "Turn 1, the Corp's first action. Corp: NBN: Making News (2 recurring credits), 5 credits, 3 clicks; HQ exactly = Attitude Adjustment, Hedge Fund, Restructure, PAD Campaign, Adonis Campaign, and one hidden card X (6 cards); R&D (top first) = Enigma, Tollbooth, Beanstalk Royalties, 1 blank filler asset, Ice Wall, then blank filler operations (no agenda in R&D); nothing installed; Archives empty. Runner: The Catalyst (no abilities), 5 credits; grip = Marjanah. Two games, identical except X: Hostile Takeover in one, Hedge Fund in the other. An observation that belongs to one game names X in square brackets.",
+      "steps": [
+        { "label": "discard", "do": "The Corp spends its 3 clicks on credits (8 credits). At its discard step (6 cards in HQ, maximum 5) it discards X facedown to Archives. Its turn ends." },
+        { "label": "runner-turn-1", "do": "Runner's turn 1: 4 clicks for credits; its turn ends." },
+        { "label": "draw", "do": "Corp's turn 2: the Corp draws Enigma. HQ = Attitude Adjustment, Hedge Fund, Restructure, PAD Campaign, Adonis Campaign, Enigma (no agenda)." },
+        { "label": "stop", "do": "The Corp plays Attitude Adjustment (2 credits); play stops when the Corp is asked a question, or once Attitude Adjustment is in Archives with nothing pending." }
+      ],
+      "expect": [
+        { "at": "stop", "observe": "sameView(runner)", "equals": true, "why": "Not a README key: whether the Runner seat's view (zones, counts, prompts, log, and whether the game is waiting on the Corp) is the same in the two games at each step from the play to the stop. The games differ only in the identity of the one facedown card in Archives: hidden information (CR 10.2.2a, 4.4.6c, 5.5.2a). CR 10.2.2b: the Runner cannot learn it without a game effect, and at the stop the Corp has revealed nothing (a reveal shows a card only when the Corp chooses it, CR 1.21.3). What the Runner may see is the same in both: Attitude Adjustment played for 2 credits, 2 cards drawn (7 cards in HQ), 1 facedown card in Archives (CR 4.4.3), and the Corp deciding what to reveal. Whether the Corp has any agenda in HQ or Archives is hidden (CR 4.1.6, 4.4.6c), so no option count or missing wait may show it." },
+        { "at": "stop", "observe": "sameView(spectator)", "equals": true, "why": "Same key, for a spectator. The CR has no spectator; the reading is that a spectator is shown open information only (CR 10.2.3a)." },
+        { "at": "stop", "observe": "revealed", "equals": [], "why": "Not a README key: the titles revealed to the Runner by Attitude Adjustment up to the stop, in both games. None: 'Reveal up to 2 agendas' has not been answered yet, and 'up to' lets the Corp reveal none." },
+        { "at": "stop", "observe": "view(runner).candidateTitles", "equals": [], "why": "Not a README key: the titles of the Corp's candidates that the Runner seat's view shows, in both games. None (CR 4.4.6c, 10.2.2b)." },
+        { "at": "stop", "observe": "view(spectator).candidateTitles", "equals": [], "why": "Same key, for a spectator." },
+        { "at": "stop", "observe": "corp.candidates[Hostile Takeover]", "equals": ["Hostile Takeover"], "why": "Not a README key: the titles the Corp's own view lets it pick to reveal, apart from revealing none. 'Reveal up to 2 agendas in HQ and/or Archives': HQ holds no agenda after the 2 draws (Tollbooth, Beanstalk Royalties), and the facedown Hostile Takeover is the only agenda in Archives." },
+        { "at": "stop", "observe": "corp.candidates[Hedge Fund]", "equals": [], "why": "Same key. No agenda in HQ or Archives." },
+        { "at": "stop", "observe": "corp.asked[Hostile Takeover]", "equals": true, "why": "Not a README key: whether play stopped on a question to the Corp (true) or with Attitude Adjustment in Archives unasked (false). 'Reveal up to 2 agendas' is the Corp's choice of 0, 1 or 2, and it has an agenda to choose." },
+        { "at": "stop", "observe": "corp.asked[Hedge Fund]", "equals": true, "why": "The reading chosen. The instruction 'Reveal up to 2 agendas in HQ and/or Archives' resolves in this game too (CR 8.6.7f), and the Corp's answer can only be none. Reading rejected: with no agenda to reveal the Corp is not asked and Attitude Adjustment finishes at once. The Runner would then tell the games apart by the missing wait, and learn that the Corp in the other game holds an agenda in HQ or facedown in Archives (CR 10.2.2b)." },
+        { "at": "stop", "observe": "corp.hq", "equals": 7, "why": "6 cards after the turn's draw, minus Attitude Adjustment, plus 'Draw 2 cards', in both games." },
+        { "at": "stop", "observe": "corp.credits", "equals": 6, "why": "8 minus the play cost of 2 (CR 8.6.7b). The 'Gain 2[credit] for each agenda revealed' comes after the reveal, which has not happened at the stop." }
+      ]
+    }
+  ]
+}
