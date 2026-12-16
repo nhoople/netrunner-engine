@@ -22,6 +22,7 @@ import {
   type EvalResult,
 } from "../eval.js";
 import { revealCards } from "../../state/visibility/reveal.js";
+import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import { whenScoredEffect } from "../../state/turnAndActions/whenScored.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import { rfgCard } from "../run/runKinds.js";
@@ -152,7 +153,17 @@ export function applyScoreAndForfeitKinds(
         const c = state.cards[id];
         return c?.type === "agenda" && !c.faceup;
       });
-      if (facedownIds.length === 0) {
+      // Asked whenever Archives holds a facedown card, with the count
+      // hidden: which of them are agendas is hidden from the Runner
+      // (CR 4.4.6c, 10.2.2a, 10.2.2b).
+      const countHidden = corpCardsHiddenFromOpponent(
+        state,
+        state.corp.discardPile,
+      );
+      // A facedown agenda is itself a hidden card, so with nothing hidden
+      // there is none to score.
+      if (!countHidden) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `Regenesis — no facedown agenda in Archives.`);
         return { ok: true };
       }
@@ -160,6 +171,7 @@ export function applyScoreAndForfeitKinds(
         openPendingChoose(state, {
           sourceId,
           chooser: "corp",
+          ...(countHidden ? { optionCountHidden: true } : {}),
           options: [
             ...facedownIds.map((id) => ({
               id: `regenesis:${id}`,

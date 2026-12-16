@@ -29,7 +29,10 @@ import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
-import { openCardName } from "../../state/visibility/seatVisibility.js";
+import {
+  corpCardsHiddenFromOpponent,
+  openCardName,
+} from "../../state/visibility/seatVisibility.js";
 import { autoResolveTrace } from "../../state/turnAndActions/trace.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
@@ -370,7 +373,17 @@ export function applyRunKinds(
         const c = state.cards[id];
         return c.type === "ice" && !c.faceup;
       });
-      if (facedownIce.length === 0) {
+      // Asked whenever Archives holds a facedown card, with the count
+      // hidden: which of them is ice, and how many subroutines it has, is
+      // hidden from the Runner (CR 4.4.6c, 10.2.2a, 10.2.2b).
+      const countHidden = corpCardsHiddenFromOpponent(
+        state,
+        state.corp.discardPile,
+      );
+      // A facedown ice is itself a hidden card, so with nothing hidden
+      // there is none to flip.
+      if (!countHidden) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — no facedown ice in Archives.`);
         return { ok: true };
       }
@@ -409,6 +422,7 @@ export function applyRunKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        ...(countHidden ? { optionCountHidden: true } : {}),
         options,
         logLine: `${source.title} — may turn 1 facedown Archives ice faceup and resolve a subroutine.`,
       });

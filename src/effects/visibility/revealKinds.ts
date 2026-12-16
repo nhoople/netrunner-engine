@@ -6,8 +6,10 @@ import { markNotRezzed } from "../../state/rez/active.js";
 import type { GameState } from "../../state/types/game.js";
 import { moveCard } from "../../state/zones.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
+import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
+import { fx } from "../ir/fx.js";
 import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -652,7 +654,15 @@ export function applyRevealKinds(
 
     case "may_reveal_shuffle_agendas_into_rd": {
       const max = Math.max(0, action.max);
-      if (agendasInHqOrArchives(state, []).length === 0 || max <= 0) {
+      // Asked whenever an agenda is there or HQ or Archives holds a card
+      // the Runner may not see: which of those are agendas is hidden
+      // (CR 4.4.6c, 10.2.2a, 10.2.2b).
+      if (
+        max <= 0 ||
+        (agendasInHqOrArchives(state).length === 0 &&
+          !hqOrArchivesHidden(state))
+      ) {
+        // Stryker disable next-line StringLiteral,CallExpression: log only; tests check the state, not the log (log-reading baseline)
         log(state, `Reveal/shuffle agendas into R&D — none available.`);
         return { ok: true };
       }
@@ -683,7 +693,8 @@ export function applyRevealKinds(
       if (
         action.cardId &&
         action.remainingAfter > 0 &&
-        agendasInHqOrArchives(state, chosen).length > 0
+        (agendasInHqOrArchives(state, chosen).length > 0 ||
+          hqOrArchivesHidden(state))
       ) {
         offerAgendaReveal(
           state,
@@ -714,7 +725,14 @@ export function applyRevealKinds(
       for (const id of state.corp.discardPile) {
         if (state.cards[id]?.type === "agenda") agendas.push(id);
       }
-      if (agendas.length === 0) {
+      // Asked whenever an agenda is there or HQ or Archives holds a card
+      // the Runner may not see, with the count hidden in the second case:
+      // which of those are agendas is hidden (CR 4.4.6c, 10.2.2a, 10.2.2b).
+      // The reveal is not optional, so "none" is offered only when no
+      // agenda is there.
+      const countHidden = hqOrArchivesHidden(state);
+      if (agendas.length === 0 && !countHidden) {
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — no agenda in HQ or Archives to reveal.`);
         return { ok: true };
       }
@@ -739,24 +757,35 @@ export function applyRevealKinds(
         );
         return { ok: true };
       };
-      if (agendas.length === 1) return finish(agendas[0]!);
+      if (agendas.length === 1 && !countHidden) return finish(agendas[0]!);
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: agendas.map((id) => ({
-          id: `drudge-agenda:${id}`,
-          label: `Reveal ${state.cards[id]!.title} (gain ${state.cards[id]!.agendaPoints ?? 0}¢)`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "reveal_shuffle_agenda_into_rd" as const,
-              cardId: id,
-              remainingAfter: 0,
-              exclude: [id],
-              creditsEach: state.cards[id]!.agendaPoints ?? 0,
-            },
-          },
-        })),
+        ...(countHidden ? { optionCountHidden: true } : {}),
+        options:
+          agendas.length === 0
+            ? [
+                {
+                  id: "none",
+                  label: "No agenda in HQ or Archives",
+                  effect: fx.seq(),
+                },
+              ]
+            : agendas.map((id) => ({
+                id: `drudge-agenda:${id}`,
+                label: `Reveal ${state.cards[id]!.title} (gain ${state.cards[id]!.agendaPoints ?? 0}¢)`,
+                effect: {
+                  op: "do" as const,
+                  action: {
+                    kind: "reveal_shuffle_agenda_into_rd" as const,
+                    cardId: id,
+                    remainingAfter: 0,
+                    exclude: [id],
+                    creditsEach: state.cards[id]!.agendaPoints ?? 0,
+                  },
+                },
+              })),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — choose an agenda in HQ or Archives to reveal.`,
       });
       return { ok: true };
@@ -890,10 +919,22 @@ export function applyRevealKinds(
 }
 
 /** Agendas in HQ and Archives not yet chosen (Attitude Adjustment and the rest). */
-function agendasInHqOrArchives(state: GameState, exclude: string[]): string[] {
+function agendasInHqOrArchives(
+  state: GameState,
+  // Stryker disable next-line ArrayDeclaration: Stryker's placeholder string is no card id, so it excludes nothing
+  exclude: readonly string[] = [],
+): string[] {
   return [...state.corp.hand, ...state.corp.discardPile].filter(
     (id) => !exclude.includes(id) && state.cards[id]?.type === "agenda",
   );
+}
+
+/** HQ or Archives holds a card the Runner or a spectator may not see. */
+function hqOrArchivesHidden(state: GameState): boolean {
+  return corpCardsHiddenFromOpponent(state, [
+    ...state.corp.hand,
+    ...state.corp.discardPile,
+  ]);
 }
 
 /**
@@ -911,6 +952,7 @@ function offerAgendaReveal(
   openPendingChoose(state, {
     sourceId,
     chooser: "corp",
+    ...(hqOrArchivesHidden(state) ? { optionCountHidden: true } : {}),
     options: [
       {
         id: "done-agendas",
@@ -940,6 +982,7 @@ function offerAgendaReveal(
         },
       })),
     ],
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     logLine: `Reveal up to ${remaining} agenda(s) in HQ/Archives and shuffle into R&D.`,
   });
 }

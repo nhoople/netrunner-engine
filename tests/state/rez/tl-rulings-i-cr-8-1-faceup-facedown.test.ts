@@ -316,7 +316,7 @@ describe("A faceup agenda in a root is not an unrezzed card (CR 8.1.1) [8.1 situ
   });
 
   // TL-rulings finding: Queen's Gambit labels each option with the title of the facedown card it targets, and the chooser's options are sent unmasked, so the Runner reads "PAD Campaign" (src/effects/counters/placeKinds.ts:394); fix-now, owner cut C (area 4, which owns CR 10.2, is done), CR 10.2.2a
-  it.skip("the Runner's view of Queen's Gambit's offer does not name the unrezzed PAD Campaign (CR 10.2.2a; filed, cut C)", () => {
+  it("the Runner's view of Queen's Gambit's offer does not name the unrezzed PAD Campaign (CR 10.2.2a)", () => {
     let s = toRunnerAction(endTurn(oaktownAndPad()));
     const playIt = legalActions(s).find(
       (a) => a.type === "play_event" && a.cardId === "queens-gambit-1",

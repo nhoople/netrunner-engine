@@ -284,7 +284,7 @@ describe("G4-1: Nanisivik Grid in the root of HQ, with Ice Wall, Hedge Fund or E
   // subroutine of the facedown ice (2 for Ice Wall, 3 for Enigma), so the
   // Runner learns how many subroutines it has; owner cut C (area 4 is done),
   // CR 10.2.2a, 10.2.2b.
-  it.skip("Ice Wall or Enigma facedown in Archives: the Runner and a spectator get the same views, the number of options in the Corp's choice included, from the run on HQ until the Corp answers (CR 10.2.2a, 10.2.2b; filed, cut C)", () => {
+  it("Ice Wall or Enigma facedown in Archives: the Runner and a spectator get the same views, the number of options in the Corp's choice included, from the run on HQ until the Corp answers (CR 10.2.2a, 10.2.2b)", () => {
     const iceWall = walk(
       build("ice-wall"),
       RUNNER_AND_SPECTATOR,
@@ -310,7 +310,7 @@ describe("G4-1: Nanisivik Grid in the root of HQ, with Ice Wall, Hedge Fund or E
   // ice; owner cut C (area 4 is done), CR 10.2.2a, 10.2.2b.
   // The Enigma half also needs the option-count fix filed just above, so
   // the two skips are unskipped together.
-  it.skip("Ice Wall, Hedge Fund or Enigma facedown in Archives: the Runner and a spectator get the same views, whether a Corp choice opens included, from the run on HQ until the Corp answers (CR 10.2.2a, 10.2.2b; filed, cut C)", () => {
+  it("Ice Wall, Hedge Fund or Enigma facedown in Archives: the Runner and a spectator get the same views, whether a Corp choice opens included, from the run on HQ until the Corp answers (CR 10.2.2a, 10.2.2b)", () => {
     const iceWall = walk(
       build("ice-wall"),
       RUNNER_AND_SPECTATOR,
@@ -388,7 +388,7 @@ describe("G4-2: Regenesis scored with 2 facedown cards in Archives: one agenda, 
   // TL-rulings finding: with no agenda facedown in Archives no Regenesis
   // choice opens, so the Runner learns what the facedown cards are not;
   // owner cut C (area 4 is done), CR 10.2.2b, 4.4.6c.
-  it.skip("one, no or two facedown agendas among the 2 facedown cards in Archives: the Runner and a spectator get the same views from the score of Regenesis until the Corp answers (CR 10.2.2a, 10.2.2b, 4.4.6c; filed, cut C)", () => {
+  it("one, no or two facedown agendas among the 2 facedown cards in Archives: the Runner and a spectator get the same views from the score of Regenesis until the Corp answers (CR 10.2.2a, 10.2.2b, 4.4.6c)", () => {
     const one = walk(
       build(["hostile-takeover", "hedge-fund"]),
       RUNNER_AND_SPECTATOR,
@@ -600,7 +600,7 @@ describe("G4-8: Plutus rezzed, with Hedge Fund or Ice Wall facedown in Archives,
   // TL-rulings finding: Plutus's "you may play" question opens only when a
   // transaction is facedown in Archives, so the Runner learns whether one is;
   // owner cut C (area 4 is done), CR 10.2.2b.
-  it.skip("Hedge Fund or Ice Wall facedown in Archives: the Runner and a spectator get the same views, whether a Corp choice opens included, from the Runner's turn until the Corp answers (CR 10.2.2b; filed, cut C)", () => {
+  it("Hedge Fund or Ice Wall facedown in Archives: the Runner and a spectator get the same views, whether a Corp choice opens included, from the Runner's turn until the Corp answers (CR 10.2.2b)", () => {
     const hedge = walk(
       build("hedge-fund"),
       RUNNER_AND_SPECTATOR,
@@ -677,7 +677,13 @@ describe("G4-9: Bryan Stinson's click ability with one or two facedown transacti
   // TL-rulings finding: the Corp's choice of transaction shows the Runner one
   // option per facedown transaction in Archives (1 or 2), so the Runner learns
   // how many there are; owner cut C (area 4 is done), CR 10.2.2b.
-  it.skip("one or two transactions among the facedown cards: the Runner and a spectator see the same open choice, its number of options included (CR 10.2.2b; filed, cut C)", () => {
+  it("none, one or two transactions among the facedown cards: the Runner and a spectator see the same open choice, its number of options included (CR 10.2.2b)", () => {
+    const none = walk(
+      build(["ice-wall", "enigma"]),
+      RUNNER_AND_SPECTATOR,
+      untilCorpAnswers,
+      useStinson,
+    );
     const one = walk(
       build(["hedge-fund", "ice-wall"]),
       RUNNER_AND_SPECTATOR,
@@ -691,6 +697,7 @@ describe("G4-9: Bryan Stinson's click ability with one or two facedown transacti
       useStinson,
     );
     expectSameViews(one.views, two.views, RUNNER_AND_SPECTATOR, "two");
+    expectSameViews(one.views, none.views, RUNNER_AND_SPECTATOR, "none");
   });
 });
 
@@ -795,7 +802,7 @@ describe("G4-10: Clone Suffrage Movement with no, one or two operations among 2 
   // the Runner learns how many operations are facedown in Archives
   // (src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts:254-280);
   // fix-now, owner cut C (area 4 is done), CR 10.2.2b, 4.4.6c, 10.2.2a.
-  it.skip("the Corp says yes: with no, one or two operations facedown in Archives, the Runner and a spectator get the same views until the Corp is asked which operation, or Clone Suffrage Movement is done (CR 10.2.2a, 10.2.2b, 4.4.6c; filed, cut C)", () => {
+  it("the Corp says yes: with no, one or two operations facedown in Archives, the Runner and a spectator get the same views until the Corp is asked which operation, or Clone Suffrage Movement is done (CR 10.2.2a, 10.2.2b, 4.4.6c)", () => {
     const pick: Pick = (s, legal) => csmFirst(s, legal) ?? accept(s, legal);
     const one = walk(
       build(ONE),
@@ -883,7 +890,7 @@ describe("G4-11: Attitude Adjustment with no agenda in HQ and Hostile Takeover o
   // question opens only when an agenda is facedown in Archives (none in HQ),
   // so the Runner learns whether one is; owner cut C (area 4 is done),
   // CR 10.2.2b.
-  it.skip("an agenda facedown in Archives or none: the Runner and a spectator get the same views from the play of Attitude Adjustment until the Corp picks (CR 10.2.2b; filed, cut C)", () => {
+  it("an agenda facedown in Archives or none: the Runner and a spectator get the same views from the play of Attitude Adjustment until the Corp picks (CR 10.2.2b)", () => {
     const agenda = walk(
       build("hostile-takeover"),
       RUNNER_AND_SPECTATOR,
@@ -968,7 +975,7 @@ describe("G4-11b: Attitude Adjustment's second pick, after the Corp reveals Proj
   // agenda in Archives, so the Runner learns whether one is there
   // (src/effects/visibility/revealKinds.ts:684-696, 903-944); fix-now,
   // owner cut C (area 4 is done), CR 10.2.2b, 4.4.6c, 10.2.2a.
-  it.skip("after Project Atlas is revealed, an agenda facedown in Archives or none: the Runner and a spectator get the same views until the Corp is asked again or Attitude Adjustment is done (CR 10.2.2a, 10.2.2b, 4.4.6c; filed, cut C)", () => {
+  it("after Project Atlas is revealed, an agenda facedown in Archives or none: the Runner and a spectator get the same views until the Corp is asked again or Attitude Adjustment is done (CR 10.2.2a, 10.2.2b, 4.4.6c)", () => {
     const agenda = run("hostile-takeover");
     const none = run("hedge-fund");
     expectSameViews(agenda.views, none.views, RUNNER_AND_SPECTATOR, "none");
@@ -1041,7 +1048,7 @@ describe("G4-11c: Drudge Work with Project Atlas in HQ and Hostile Takeover or H
   // learns whether an agenda is facedown in Archives
   // (src/effects/visibility/revealKinds.ts:709-762); fix-now, owner cut C
   // (area 4 is done), CR 10.2.2b, 4.4.6c, 10.2.2a.
-  it.skip("an agenda facedown in Archives or none: the Runner and a spectator get the same views from Drudge Work's use until the Corp is asked or it is done (CR 10.2.2a, 10.2.2b, 4.4.6c; filed, cut C)", () => {
+  it("an agenda facedown in Archives or none: the Runner and a spectator get the same views from Drudge Work's use until the Corp is asked or it is done (CR 10.2.2a, 10.2.2b, 4.4.6c)", () => {
     const agenda = run("hostile-takeover");
     const none = run("hedge-fund");
     expectSameViews(agenda.views, none.views, RUNNER_AND_SPECTATOR, "none");
