@@ -2,7 +2,7 @@
  * Seeded random playouts at nightly scale (CR audit tool 1.3c).
  *
  *   npm run playouts -- [--seeds N] [--from S] [--steps 200] [--formats a,b] [--jobs J] [--write | --write-weekly | --no-check] [--json FILE]
- *   npm run playouts -- --merge a.json,b.json [--steps 200] [--write | --write-weekly]
+ *   npm run playouts -- --merge a.json,b.json [--steps 200] [--write | --write-weekly [--summary FILE]]
  *
  * `--merge` plays nothing: it reads the `--json` files of earlier runs
  * (one per format in the weekly workflow) and reports, checks, or writes
@@ -23,18 +23,27 @@
  * format then seed, so the output is the same for any J. Only this process
  * writes files.
  *
- * Without a write flag, it exits 1 when a playout hits a (format, seed, code)
- * that neither that file nor `tests/fixtures/playout-seeds-weekly.json`
- * lists, or when a weekly entry's seed played all 200 steps without its code
- * (that list only shrinks). The weekly workflow (.github/workflows/playouts.yml)
- * runs `npm run playouts:nightly -- --formats <one>` per format and
- * `--merge` once on their `--json` files. `--write-weekly` rewrites the weekly list
- * from the seeds it played that CI does not play; CI never reads it. It
- * reads the list just before writing it, so run one writer at a time, or
- * check each format's entries after parallel runs.
+ * Without a write flag, it checks the run against the known lists
+ * (`weeklyCheck`, TL-playout-list) and exits 1 only on what needs a person:
+ * a failure kind (code) that neither that file, the weekly list
+ * `tests/fixtures/playout-seeds-weekly.json`, nor the full-game known list
+ * holds, or a known kind found in clearly more games than listed
+ * (`RISE_FLOOR`, `RISE_SHARE`). A game that moved from one known kind to
+ * another, and a weekly entry whose seed no longer fails, are listed for
+ * the refresh and pass. The weekly workflow (.github/workflows/playouts.yml)
+ * runs `npm run playouts:nightly -- --formats <one>` per format,
+ * `--merge` once on their `--json` files, and `--merge ... --write-weekly`
+ * to open the refresh pull request (scripts/open-refresh-pr.sh).
+ * `--write-weekly` rewrites the weekly list from the seeds it played that CI
+ * does not play; CI never reads it. It reads the list just before writing
+ * it, so run one writer at a time, or check each format's entries after
+ * parallel runs. `--summary FILE` writes what it changed, as Markdown.
  *
  * Both writers keep each entry's `recorded` date and its `area` (the CR audit
- * area that clears it). A failure they add has no area: tag it by hand, or
+ * area that clears it). `--write-weekly` tags a new entry with
+ * `playoutTagger` (tests/known-failures/known-failures.ts): the area of its
+ * shape, or else the area its kind carries. An entry of a new kind, and any
+ * failure `--write` adds, has no area: tag it by hand, or
  * tests/known-failures/known-failures.test.ts fails.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -45,8 +54,10 @@ import {
   SEEDS_PATH,
   WEEKLY_SEEDS_PATH,
   failureKey,
+  knownListChange,
   mergeResults,
   playoutSeedList,
+  readFullGameSeeds,
   readSeeds,
   readWeeklySeeds,
   weeklyCheck,
@@ -54,6 +65,7 @@ import {
   type PlayoutResult,
   type SeedEntry,
 } from "../tests/playout/harness.js";
+import { playoutTagger } from "../tests/known-failures/known-failures.js";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -75,6 +87,14 @@ if (write && writeWeekly)
 if (writeWeekly && steps !== PLAYOUT_STEPS)
   throw new Error(`--write-weekly records ${PLAYOUT_STEPS}-step playouts only`);
 const jsonOut = arg("json");
+const summaryOut = arg("summary");
+if (
+  process.argv.includes("--summary") &&
+  (summaryOut === undefined || !writeWeekly)
+)
+  throw new Error(
+    "--summary FILE describes what --write-weekly changed: give both",
+  );
 // Only plays and saves: the weekly workflow checks once, after merging.
 const noCheck = process.argv.includes("--no-check");
 if (write && steps !== PLAYOUT_STEPS)
@@ -153,28 +173,45 @@ for (const format of mergeArg === undefined ? formats : played) {
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(results, null, 2));
 
 if (!write && !writeWeekly && !noCheck) {
-  const { unlisted, gone } = weeklyCheck(
+  const { newKinds, rising, unlisted, gone } = weeklyCheck(
     results,
     readSeeds().entries,
     readWeeklySeeds().entries,
     steps,
+    readFullGameSeeds().entries,
   );
-  for (const [list, what] of [
+  const sections = [
+    [
+      newKinds,
+      true,
+      "failure(s) of a kind no known-failure list holds (tests/fixtures/playout-seeds.json, playout-seeds-weekly.json, playout-seeds-full-games.json): file each in the CR audit's findings, then tag its entry in the refresh pull request",
+    ],
+    [
+      rising,
+      true,
+      "known kind(s) found in clearly more games than the lists hold: look for what broke",
+    ],
     [
       unlisted,
-      "not in tests/fixtures/playout-seeds.json or playout-seeds-weekly.json",
+      false,
+      "failure(s) of a known kind on a seed the lists do not hold it for (a game that moved between known bugs). They pass; the refresh pull request adds them",
     ],
     [
       gone,
-      "in playout-seeds-weekly.json but no longer happen: remove them (npm run playouts:nightly -- --write-weekly)",
+      false,
+      "weekly entr(ies) that no longer happen. They pass; the refresh pull request removes them",
     ],
-  ] as const) {
+  ] as const;
+  for (const [list, fails, what] of sections) {
     if (list.length === 0) continue;
-    console.log(`\n${list.length} failure(s) ${what}:`);
+    console.log(`\n${list.length} ${what}:`);
     for (const line of list) console.log(`- ${line}`);
-    process.exitCode = 1;
+    if (fails) process.exitCode = 1;
   }
-  if (!process.exitCode) console.log("\nEvery failure is a known one.");
+  if (!process.exitCode)
+    console.log(
+      "\nNo new failure kind, and no known kind clearly rising: the check passes.",
+    );
 }
 
 if (writeWeekly) {
@@ -188,6 +225,7 @@ if (writeWeekly) {
     file.entries.map((e) => [`${e.format}#${e.deckSeed}#${e.code}`, e]),
   );
   const today = new Date().toISOString().slice(0, 10);
+  const tag = playoutTagger();
   // A seed CI plays (pinned in playout-seeds.json since) leaves this list.
   const kept = file.entries.filter(
     (e) =>
@@ -202,6 +240,7 @@ if (writeWeekly) {
       if (seen.has(f.code)) continue;
       seen.add(f.code);
       const before = earlier.get(`${r.format}#${r.seed}#${f.code}`);
+      const area = before?.area ?? tag(f.code, f.detail) ?? undefined;
       fresh.push({
         format: r.format,
         deckSeed: r.seed,
@@ -209,7 +248,7 @@ if (writeWeekly) {
         code: f.code,
         recorded: before?.recorded ?? today,
         detail: f.detail,
-        ...(before?.area === undefined ? {} : { area: before.area }),
+        ...(area === undefined ? {} : { area }),
       });
     }
   }
@@ -227,6 +266,8 @@ if (writeWeekly) {
   console.error(
     `wrote ${entries.length} entries to tests/fixtures/playout-seeds-weekly.json`,
   );
+  if (summaryOut !== undefined)
+    writeFileSync(summaryOut, knownListChange(file.entries, entries));
 }
 
 if (write) {

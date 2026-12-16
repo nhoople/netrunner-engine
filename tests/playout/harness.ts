@@ -208,12 +208,6 @@ export function readFullGameSeeds(): SeedsFile {
 }
 
 /**
- * What the weekly run reports. `unlisted`: a (format, seed, code) that
- * neither the CI fixture nor the weekly list holds. `gone`: a weekly entry
- * whose seed this run played at full length without hitting its code, so it
- * must leave the list (it only shrinks).
- */
-/**
  * Joins the `--json` results of several `scripts/playouts.ts` runs (the
  * weekly workflow plays one format per job) into one list, sorted by format
  * then seed as a single run would give it. Throws when two runs played the
@@ -237,42 +231,153 @@ export function mergeResults(
   );
 }
 
+/**
+ * How far a known kind may rise before the weekly check fails on it: a run
+ * that finds a kind in more than `max(RISE_FLOOR, RISE_SHARE × listed)`
+ * games over the games the lists hold for it (TL-playout-list). The three
+ * master runs of 2026-12-07 to 2026-12-14 moved a kind by at most 11 games
+ * on 121 (REFUSED) and 3 on 5 (NEGATIVE_CREDITS), so ordinary weekly churn
+ * stays under it and a real jump does not.
+ */
+export const RISE_FLOOR = 5;
+export const RISE_SHARE = 0.25;
+
+/** What the weekly run reports (`weeklyCheck`). */
+export interface WeeklyCheck {
+  /**
+   * Failures of a kind (code) no known-failure list holds. A person files
+   * them: they fail the check.
+   */
+  newKinds: string[];
+  /**
+   * Known kinds the run found in clearly more games than the lists hold
+   * (`RISE_FLOOR`, `RISE_SHARE`). They fail the check.
+   */
+  rising: string[];
+  /**
+   * A known kind on a (format, seed) the lists do not hold it for: a game
+   * that moved from one known bug to another. The refresh pull request adds
+   * it; it does not fail the check.
+   */
+  unlisted: string[];
+  /**
+   * A weekly entry whose seed played every step without its code. The
+   * refresh pull request removes it; it does not fail the check.
+   */
+  gone: string[];
+}
+
+/**
+ * The weekly run's check (TL-playout-list). It fails only on what needs a
+ * person: a failure kind that neither 200-step list nor `otherEntries` (the
+ * full-game known list) holds, and a known kind clearly rising. A game that
+ * moves from one known kind to another, and a listed game no longer failing,
+ * are reported for the refresh (`--write-weekly`) and pass.
+ */
 export function weeklyCheck(
   results: readonly PlayoutResult[],
   ciEntries: readonly SeedEntry[],
   weeklyEntries: readonly SeedEntry[],
   steps: number,
-): { unlisted: string[]; gone: string[] } {
+  otherEntries: readonly SeedEntry[] = [],
+): WeeklyCheck {
+  const lists = [...ciEntries, ...weeklyEntries];
+  const knownKinds = new Set([...lists, ...otherEntries].map((e) => e.code));
   const known = new Set(
-    [...ciEntries, ...weeklyEntries].map((e) =>
-      weeklyKey(e.format, e.deckSeed, e.code),
-    ),
+    lists.map((e) => weeklyKey(e.format, e.deckSeed, e.code)),
   );
   const found = new Set<string>();
+  const foundByKind = new Map<string, number>();
+  const newKinds: string[] = [];
   const unlisted: string[] = [];
   for (const r of results) {
     for (const f of r.failures) {
       const key = weeklyKey(r.format, r.seed, f.code);
       if (found.has(key)) continue;
       found.add(key);
-      if (!known.has(key))
-        unlisted.push(
-          `${r.format} seed ${r.seed}: ${failureKey(f)} ${f.detail}`,
-        );
+      foundByKind.set(f.code, (foundByKind.get(f.code) ?? 0) + 1);
+      const line = `${r.format} seed ${r.seed}: ${failureKey(f)} ${f.detail}`;
+      if (!knownKinds.has(f.code)) newKinds.push(line);
+      else if (!known.has(key)) unlisted.push(line);
     }
   }
   const played = new Set(results.map((r) => `${r.format}#${r.seed}`));
-  const gone =
-    steps === PLAYOUT_STEPS
-      ? weeklyEntries
-          .filter(
-            (e) =>
-              played.has(`${e.format}#${e.deckSeed}`) &&
-              !found.has(weeklyKey(e.format, e.deckSeed, e.code)),
-          )
-          .map((e) => `${e.format} seed ${e.deckSeed}: ${e.code}`)
-      : [];
-  return { unlisted, gone };
+  const fullLength = steps === PLAYOUT_STEPS;
+  const gone = fullLength
+    ? weeklyEntries
+        .filter(
+          (e) =>
+            played.has(`${e.format}#${e.deckSeed}`) &&
+            !found.has(weeklyKey(e.format, e.deckSeed, e.code)),
+        )
+        .map((e) => `${e.format} seed ${e.deckSeed}: ${e.code}`)
+    : [];
+  // Listed games of each kind, among the seeds this run played.
+  const listedByKind = new Map<string, number>();
+  for (const key of known) {
+    const [format, seed, code] = key.split("#") as [string, string, string];
+    if (!played.has(`${format}#${seed}`)) continue;
+    listedByKind.set(code, (listedByKind.get(code) ?? 0) + 1);
+  }
+  const rising = fullLength
+    ? [...foundByKind]
+        .filter(([code]) => knownKinds.has(code))
+        .flatMap(([code, games]) => {
+          const listed = listedByKind.get(code) ?? 0;
+          const limit =
+            listed + Math.max(RISE_FLOOR, Math.ceil(RISE_SHARE * listed));
+          return games > limit
+            ? [
+                `${code}: ${games} games, ${listed} listed (the check allows up to ${limit})`,
+              ]
+            : [];
+        })
+        .sort()
+    : [];
+  return { newKinds, rising, unlisted, gone };
+}
+
+/**
+ * What a refresh changed in a known-failure list, as Markdown for its pull
+ * request: the entry count before and after, the entries added and removed
+ * by kind, and each new entry left with no area (a person tags it;
+ * tests/known-failures/ fails until then).
+ */
+export function knownListChange(
+  before: readonly SeedEntry[],
+  after: readonly SeedEntry[],
+): string {
+  const key = (e: SeedEntry) => weeklyKey(e.format, e.deckSeed, e.code);
+  const had = new Set(before.map(key));
+  const has = new Set(after.map(key));
+  const added = after.filter((e) => !had.has(key(e)));
+  const removed = before.filter((e) => !has.has(key(e)));
+  const kinds = [...new Set([...added, ...removed].map((e) => e.code))].sort();
+  const count = (list: readonly SeedEntry[], code: string) =>
+    list.filter((e) => e.code === code).length;
+  const lines = [
+    `${before.length} entries before, ${after.length} after: ${added.length} added, ${removed.length} removed.`,
+  ];
+  if (kinds.length > 0) {
+    lines.push("", "| Kind | Added | Removed |", "|---|---|---|");
+    for (const code of kinds)
+      lines.push(
+        `| ${code} | ${count(added, code)} | ${count(removed, code)} |`,
+      );
+  }
+  const untagged = added.filter((e) => e.area === undefined);
+  if (untagged.length > 0) {
+    lines.push(
+      "",
+      `**${untagged.length} new entr${untagged.length === 1 ? "y has" : "ies have"} no area**, because no listed entry has its kind: a person files each and tags it (tests/known-failures/areas.ts).`,
+      "",
+    );
+    for (const e of untagged)
+      lines.push(
+        `- ${e.format} seed ${e.deckSeed}: ${e.code}@${e.step} ${e.detail}`,
+      );
+  }
+  return `${lines.join("\n")}\n`;
 }
 
 /** Key a failure compares on. The detail is for people, not for matching. */

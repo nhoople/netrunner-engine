@@ -16,13 +16,15 @@ name: Full-game playouts
 # cards dealt but never installed or rezzed and the abilities never fired,
 # and the `full-games-coverage` artifact lists each one.
 #
-# It reports and does not fail on what the games find, and writes no
-# fixture: the CR audit files each new break, then adds it to the known list
-# with `npm run playouts:full -- --merge <this run's artifacts> --write-known`
-# in a PR. The report goes to the run's summary and to an issue (opened, or
-# commented on while one is open); its first line is a hidden marker naming
-# the new breaks, which the meta repo's /sync status reads and warns on. The
-# run fails only when a job itself fails.
+# It reports and does not fail on what the games find. The report goes to
+# the run's summary and to an issue (opened, or commented on while one is
+# open); its first line is a hidden marker naming the new breaks, which the
+# meta repo's /sync status reads and warns on. On master, the `refresh` job
+# rewrites the known list from the run (`--write-known`, which tags each new
+# break with the area its kind carries) and opens or updates a pull request
+# with it (scripts/open-refresh-pr.sh, TL-playout-list); the CR audit files
+# a break of a new kind, which has no area, before it merges. The run fails
+# only when a job itself fails.
 
 on:
   schedule:
@@ -77,6 +79,66 @@ jobs:
           path: full-games-${{ matrix.format }}.json
           if-no-files-found: error
           retention-days: 30
+
+  refresh:
+    needs: play
+    if: ${{ !cancelled() && needs.play.result == 'success' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # push the refresh branch
+      pull-requests: write # open or edit its pull request
+      actions: write # dispatch CI on it
+      checks: write # record pr-body as skipped, as it is for a bot's PR
+    steps:
+      # The latest master, so the pull request applies to it.
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Prepare pinned data
+        run: npm run prepare-data
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: full-games-*
+          path: ${{ runner.temp }}/full-games
+          merge-multiple: true
+      - name: Refresh the full-game known list
+        run: |
+          npm run playouts:full -- --merge "$(ls "$RUNNER_TEMP"/full-games/full-games-*.json | paste -sd, -)" --write-known --summary "$RUNNER_TEMP/summary.md" > /dev/null
+          # The table plan-status reads. The check still fails on an entry with no area; the PR shows it.
+          UPDATE_KNOWN_FAILURES=1 npx vitest run tests/known-failures/known-failures.test.ts || true
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          {
+            echo "The full-game playouts on \`master\` ($RUN) refreshed \`tests/fixtures/playout-seeds-full-games.json\` with \`npm run playouts:full -- --merge <the run's full-games-*.json> --write-known\` (TL-playout-list). Merge it to keep the list current; the next weekly run updates this pull request while it is open."
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "## Proof"
+            echo
+            echo "The run's report (its summary, and the \"Weekly report: full-game playouts\" issue) lists each break after step 200. CI runs on this branch by dispatch (a pull request a workflow opens starts no CI of its own); its known-failures check fails on a new entry with no area."
+            echo
+            echo "## Review"
+            echo
+            echo "n/a: written by the full-game playouts workflow. Read the table above before merging."
+            echo
+            echo "## Found, not fixed"
+            echo
+            echo "none: the list records the engine bugs the playouts find, and the CR audit areas fix them."
+          } > "$RUNNER_TEMP/body.md"
+          bash scripts/open-refresh-pr.sh bot/full-games-known-list \
+            "Full-game playouts: refresh the known list (run $RUN_ID)" "$RUNNER_TEMP/body.md" \
+            tests/fixtures/playout-seeds-full-games.json tests/generated/known-failures-by-area.json
 
   report:
     needs: play
@@ -137,7 +199,7 @@ jobs:
               echo "**A format's job did not finish ($PLAY): the report below leaves its games out. Its log says why.**"
               echo
             fi
-            echo "This run reports and does not fail. File each break under \"New this week\" in the CR audit's findings table under its area (tag a \"no area yet\" row by hand), then add it to the full-game known list: download this run's artifacts and run \`npm run playouts:full -- --merge <the full-games-*.json files> --write-known\` in a PR. Replay a game with \`npm run playouts:full -- --formats <format> --from <seed> --seeds 1\`. A later run comments here while this issue is open."
+            echo "This run reports and does not fail. File each break under \"New this week\" in the CR audit's findings table under its area. On master this run also opens a pull request that refreshes the full-game known list: tag there each new entry with no area. Replay a game with \`npm run playouts:full -- --formats <format> --from <seed> --seeds 1\`. A later run comments here while this issue is open."
             echo
             if [ -f report.md ]; then
               # An issue body holds at most 65,536 characters; the run's summary has the whole report.

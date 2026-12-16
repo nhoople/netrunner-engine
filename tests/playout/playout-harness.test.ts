@@ -21,6 +21,9 @@ import {
   playoutSeedList,
   readSeeds,
   readWeeklySeeds,
+  knownListChange,
+  RISE_FLOOR,
+  RISE_SHARE,
   weeklyCheck,
   type Format,
 } from "./harness.js";
@@ -149,81 +152,186 @@ describe("playout replay", () => {
     );
   });
 
-  it("the weekly run fails only on a format, seed and code no list holds, and on a weekly entry that no longer happens", () => {
-    const result = (seed: number, ...codes: [string, number][]) => ({
-      format: "startup" as const,
+  describe("the weekly check (TL-playout-list)", () => {
+    const result = (
+      seed: number,
+      codes: string[] = [],
+      format: Format = "startup",
+    ) => ({
+      format,
       seed,
       steps: 200,
       finished: false,
       winReason: null,
-      failures: codes.map(([code, step]) => ({ code, step, detail: "d" })),
+      failures: codes.map((code, i) => ({ code, step: 9 + i, detail: "d" })),
     });
-    const entry = (deckSeed: number, code: string, step: number) => ({
-      format: "startup" as const,
+    const entry = (
+      deckSeed: number,
+      code: string,
+      format: Format = "startup",
+    ) => ({
+      format,
       deckSeed,
       code,
-      step,
+      step: 40,
       recorded: "2026-11-28",
       detail: "d",
     });
-    // Unlisted anywhere: fails.
-    expect(weeklyCheck([result(60, ["REFUSED", 9])], [], [], 200)).toEqual({
-      unlisted: ["startup seed 60: REFUSED@9 d"],
-      gone: [],
+    const passes = (check: ReturnType<typeof weeklyCheck>) =>
+      check.newKinds.length === 0 && check.rising.length === 0;
+
+    it("passes a game that moved from one known kind to another, and lists it for the refresh", () => {
+      // Seed 60 was listed for REFUSED; this week it fails with NO_ZONE, a kind seed 61 is listed for.
+      const check = weeklyCheck(
+        [result(60, ["NO_ZONE"]), result(61, ["NO_ZONE"])],
+        [],
+        [entry(60, "REFUSED"), entry(61, "NO_ZONE")],
+        200,
+      );
+      expect(passes(check)).toBe(true);
+      expect(check.unlisted).toEqual(["startup seed 60: NO_ZONE@9 d"]);
+      expect(check.gone).toEqual(["startup seed 60: REFUSED"]);
     });
-    // Listed in the weekly list or the CI fixture, at any step: known.
-    expect(
-      weeklyCheck(
-        [result(60, ["REFUSED", 9])],
+
+    it("passes a listed game that no longer fails, and lists it for the refresh", () => {
+      const check = weeklyCheck(
+        [result(60), result(61, ["REFUSED"])],
         [],
-        [entry(60, "REFUSED", 40)],
+        [entry(60, "REFUSED"), entry(61, "REFUSED")],
         200,
-      ),
-    ).toEqual({ unlisted: [], gone: [] });
-    expect(
-      weeklyCheck(
-        [result(60, ["REFUSED", 9])],
-        [entry(60, "REFUSED", 9)],
+      );
+      expect(passes(check)).toBe(true);
+      expect(check.gone).toEqual(["startup seed 60: REFUSED"]);
+      expect(check.unlisted).toEqual([]);
+    });
+
+    it("fails on a failure kind no list holds", () => {
+      const check = weeklyCheck(
+        [result(60, ["REFUSED", "BRAND_NEW"])],
         [],
+        [entry(60, "REFUSED")],
         200,
-      ),
-    ).toEqual({ unlisted: [], gone: [] });
-    // Another code, seed or format is not the same failure.
-    expect(
-      weeklyCheck(
-        [result(60, ["NO_ZONE", 9])],
-        [],
-        [entry(60, "REFUSED", 9)],
-        200,
-      ).unlisted,
-    ).toHaveLength(1);
-    expect(
-      weeklyCheck(
-        [result(61, ["REFUSED", 9])],
-        [],
-        [entry(60, "REFUSED", 9)],
-        200,
-      ).unlisted,
-    ).toHaveLength(1);
-    expect(
-      weeklyCheck(
-        [{ ...result(60, ["REFUSED", 9]), format: "core" as const }],
-        [],
-        [entry(60, "REFUSED", 9)],
-        200,
-      ).unlisted,
-    ).toHaveLength(1);
-    // A weekly entry whose seed played 200 steps without its code is gone.
-    expect(
-      weeklyCheck([result(60)], [], [entry(60, "REFUSED", 9)], 200).gone,
-    ).toEqual(["startup seed 60: REFUSED"]);
-    // Not gone when its seed was not played, or the run was shorter.
-    expect(
-      weeklyCheck([result(61)], [], [entry(60, "REFUSED", 9)], 200).gone,
-    ).toEqual([]);
-    expect(
-      weeklyCheck([result(60)], [], [entry(60, "REFUSED", 9)], 100).gone,
-    ).toEqual([]);
+      );
+      expect(check.newKinds).toEqual(["startup seed 60: BRAND_NEW@10 d"]);
+      expect(passes(check)).toBe(false);
+      // The CI fixture's and the full-game list's kinds are known too.
+      for (const [ci, other] of [
+        [[entry(5, "BRAND_NEW")], []],
+        [[], [entry(5, "BRAND_NEW")]],
+      ] as const)
+        expect(
+          weeklyCheck([result(60, ["BRAND_NEW"])], ci, [], 200, other).newKinds,
+        ).toEqual([]);
+    });
+
+    it("fails on a known kind clearly rising, and passes ordinary churn", () => {
+      // 20 games listed for REFUSED: the check allows 20 + max(5, 25% of 20) = 25.
+      const listed = Array.from({ length: 20 }, (_, i) =>
+        entry(i + 1, "REFUSED"),
+      );
+      const run = (games: number) =>
+        weeklyCheck(
+          Array.from({ length: 40 }, (_, i) =>
+            result(i + 1, i < games ? ["REFUSED"] : []),
+          ),
+          [],
+          listed,
+          200,
+        );
+      expect(passes(run(25))).toBe(true);
+      expect(run(26).rising).toEqual([
+        "REFUSED: 26 games, 20 listed (the check allows up to 25)",
+      ]);
+      expect(20 + Math.max(RISE_FLOOR, Math.ceil(RISE_SHARE * 20))).toBe(25);
+      // A big list rises by its share: 121 listed allow 121 + 31 = 152.
+      const big = Array.from({ length: 121 }, (_, i) =>
+        entry(i + 1, "REFUSED"),
+      );
+      const bigRun = (games: number) =>
+        weeklyCheck(
+          Array.from({ length: 200 }, (_, i) =>
+            result(i + 1, i < games ? ["REFUSED"] : []),
+          ),
+          [],
+          big,
+          200,
+        ).rising;
+      expect(bigRun(152)).toEqual([]);
+      expect(bigRun(153)).toHaveLength(1);
+      // Only the seeds played count as listed: a run of seeds 1–10 holds 10 listed.
+      expect(
+        weeklyCheck(
+          Array.from({ length: 10 }, (_, i) => result(i + 1, ["REFUSED"])),
+          [],
+          big,
+          200,
+        ).rising,
+      ).toEqual([]);
+    });
+
+    it("matches on format, seed and code, at any step, from either list", () => {
+      const ci = [entry(60, "REFUSED")];
+      expect(
+        weeklyCheck([result(60, ["REFUSED"])], ci, [], 200).unlisted,
+      ).toEqual([]);
+      expect(
+        weeklyCheck([result(60, ["REFUSED"], "core")], ci, [], 200).unlisted,
+      ).toEqual(["core seed 60: REFUSED@9 d"]);
+      expect(
+        weeklyCheck([result(61, ["REFUSED"])], ci, [], 200).unlisted,
+      ).toEqual(["startup seed 61: REFUSED@9 d"]);
+    });
+
+    it("judges gone and rising only on a 200-step run of the seed", () => {
+      const listed = [entry(60, "REFUSED")];
+      expect(weeklyCheck([result(61)], [], listed, 200).gone).toEqual([]);
+      expect(weeklyCheck([result(60)], [], listed, 100).gone).toEqual([]);
+      const many = Array.from({ length: 30 }, (_, i) =>
+        result(i + 1, ["REFUSED"]),
+      );
+      expect(weeklyCheck(many, [], listed, 100).rising).toEqual([]);
+      expect(weeklyCheck(many, [], listed, 200).rising).toHaveLength(1);
+    });
+  });
+
+  it("describes what a refresh changed in a known list, by kind, and names each new entry with no area", () => {
+    const entry = (deckSeed: number, code: string, area?: string) => ({
+      format: "startup" as const,
+      deckSeed,
+      code,
+      step: 4,
+      recorded: "2026-12-14",
+      detail: "why",
+      ...(area === undefined ? {} : { area }),
+    });
+    const before = [
+      entry(1, "REFUSED", "area 11"),
+      entry(2, "NO_ZONE", "area 13"),
+    ];
+    const after = [
+      entry(1, "REFUSED", "area 11"),
+      entry(3, "REFUSED", "area 11"),
+      entry(4, "BRAND_NEW"),
+    ];
+    expect(knownListChange(before, after)).toBe(
+      [
+        "2 entries before, 3 after: 2 added, 1 removed.",
+        "",
+        "| Kind | Added | Removed |",
+        "|---|---|---|",
+        "| BRAND_NEW | 1 | 0 |",
+        "| NO_ZONE | 0 | 1 |",
+        "| REFUSED | 1 | 0 |",
+        "",
+        "**1 new entry has no area**, because no listed entry has its kind: a person files each and tags it (tests/known-failures/areas.ts).",
+        "",
+        "- startup seed 4: BRAND_NEW@4 why",
+        "",
+      ].join("\n"),
+    );
+    expect(knownListChange(before, before)).toBe(
+      "2 entries before, 2 after: 0 added, 0 removed.\n",
+    );
   });
 
   it("the weekly list holds only seeds CI does not play, once per format, seed and code", () => {

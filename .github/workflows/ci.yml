@@ -5,6 +5,9 @@ on:
     branches: [master]
     tags: ["v*"]
   pull_request:
+  # A refresh pull request a playouts workflow opens starts no CI of its
+  # own; scripts/open-refresh-pr.sh dispatches it on its branch.
+  workflow_dispatch:
 
 jobs:
   # Formatting, lint, the two typechecks and knip, alongside the test shards.

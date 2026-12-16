@@ -4,11 +4,19 @@ name: Playouts
 # by hand. CI's `npm test` plays only a few seeds per format and the ones
 # tests/fixtures/playout-seeds.json pins. Each format plays in its own job
 # (`npm run playouts:nightly -- --formats <format>`, on all the runner's
-# cores) and saves its results; the `check` job merges them
-# (`npm run playouts -- --merge ...`) and exits 1 on a (format, seed, code)
-# that neither that file nor tests/fixtures/playout-seeds-weekly.json lists,
-# and on a weekly entry that no longer happens. On a failure, the `report`
-# job opens an issue, or comments on the one already open.
+# cores) and saves its results. Then (TL-playout-list):
+#
+# - `check` merges them (`npm run playouts -- --merge ...`) and exits 1 only
+#   on what needs a person: a failure kind (code) no known-failure list
+#   holds, or a known kind found in clearly more games than listed
+#   (`weeklyCheck` in tests/playout/harness.ts). A game that moved from one
+#   known kind to another, and a listed game that no longer fails, pass.
+# - `refresh`, on master, rewrites tests/fixtures/playout-seeds-weekly.json
+#   from them (`--write-weekly`, which tags each new entry with the area its
+#   kind carries) and opens or updates a pull request with it
+#   (scripts/open-refresh-pr.sh).
+# - `report` opens an issue on a failure, or comments on the one already
+#   open, and closes it when a run on master passes.
 
 on:
   schedule:
@@ -78,27 +86,102 @@ jobs:
       - name: Check every format against the known failures
         run: npm run playouts -- --merge "$(ls playouts-*.json | paste -sd, -)"
 
+  refresh:
+    needs: playouts
+    if: ${{ !cancelled() && needs.playouts.result == 'success' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # push the refresh branch
+      pull-requests: write # open or edit its pull request
+      actions: write # dispatch CI on it
+      checks: write # record pr-body as skipped, as it is for a bot's PR
+    steps:
+      # The latest master, so the pull request applies to it.
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Prepare pinned data
+        run: npm run prepare-data
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: playouts-*
+          path: ${{ runner.temp }}/playouts
+          merge-multiple: true
+      - name: Refresh the weekly known list
+        run: |
+          npm run playouts -- --merge "$(ls "$RUNNER_TEMP"/playouts/playouts-*.json | paste -sd, -)" --write-weekly --summary "$RUNNER_TEMP/summary.md"
+          # The table plan-status reads. The check still fails on an entry with no area; the PR shows it.
+          UPDATE_KNOWN_FAILURES=1 npx vitest run tests/known-failures/known-failures.test.ts || true
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          {
+            echo "The 200-seed playouts on \`master\` ($RUN) refreshed \`tests/fixtures/playout-seeds-weekly.json\` with \`npm run playouts -- --merge <the run's playouts-*.json> --write-weekly\` (TL-playout-list). Merge it to keep the list current; the next weekly run updates this pull request while it is open."
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "## Proof"
+            echo
+            echo "The run's \`check\` job says whether it found a new failure kind or a known kind clearly rising. CI runs on this branch by dispatch (a pull request a workflow opens starts no CI of its own); its known-failures check fails on a new entry with no area."
+            echo
+            echo "## Review"
+            echo
+            echo "n/a: written by the playouts workflow. Read the table above before merging."
+            echo
+            echo "## Found, not fixed"
+            echo
+            echo "none: the list records the engine bugs the playouts find, and the CR audit areas fix them."
+          } > "$RUNNER_TEMP/body.md"
+          bash scripts/open-refresh-pr.sh bot/playouts-known-list \
+            "Playouts: refresh the weekly known list (run $RUN_ID)" "$RUNNER_TEMP/body.md" \
+            tests/fixtures/playout-seeds-weekly.json tests/generated/known-failures-by-area.json
+
   report:
-    needs: [playouts, check]
-    if: ${{ failure() }}
+    needs: [playouts, check, refresh]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:
       issues: write
     steps:
-      - name: Open an issue, or comment on the open one
+      - name: Open an issue or comment on the open one, or close it when master passes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TITLE: "Scheduled check failed: 200-seed playouts"
-          BODY: |
-            The 200-seed playouts (`npm run playouts:nightly`) failed on `${{ github.ref_name }}` (${{ github.event_name }}): ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
-            The end of the `check` job's log lists each new failure (not in `tests/fixtures/playout-seeds.json` or `playout-seeds-weekly.json`) by format, seed, code and step, and each weekly entry that no longer happens. If a `playouts (<format>)` job failed instead, its log says why. Replay one with `npm run playouts -- --formats <format> --from <seed> --seeds 1`. Remove fixed weekly entries with `npm run playouts:nightly -- --write-weekly`. Close this issue once the workflow passes again; a later failure while it is open adds a comment here.
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PLAYOUTS: ${{ needs.playouts.result }}
+          CHECK: ${{ needs.check.result }}
+          REFRESH: ${{ needs.refresh.result }}
+          REF: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
         run: |
           number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
             --jq "map(select(.title == env.TITLE)) | first | .number // empty")
+          if [ "$PLAYOUTS" = success ] && [ "$CHECK" = success ] && [ "$REFRESH" != failure ]; then
+            if [ -n "$number" ] && [ "$REF" = master ]; then
+              gh issue close "$number" --comment "The 200-seed playouts passed on \`master\` ($EVENT): $RUN"
+            fi
+            exit 0
+          fi
+          {
+            echo "The 200-seed playouts (\`npm run playouts:nightly\`) failed on \`$REF\` ($EVENT): $RUN"
+            echo
+            echo "Jobs: playouts $PLAYOUTS, check $CHECK, refresh $REFRESH."
+            echo
+            echo "The end of the \`check\` job's log lists what needs a person: each failure of a kind (code) no known-failure list holds (\`tests/fixtures/playout-seeds.json\`, \`playout-seeds-weekly.json\`, \`playout-seeds-full-games.json\`), and each known kind found in clearly more games than listed. File each in the CR audit's findings; the refresh pull request adds it to the weekly list, where you tag its area. If a \`playouts (<format>)\` or the \`refresh\` job failed instead, its log says why. Replay a game with \`npm run playouts -- --formats <format> --from <seed> --seeds 1\`. A run on master that passes closes this issue; a later failure while it is open adds a comment here."
+          } > body.md
           if [ -n "$number" ]; then
-            gh issue comment "$number" --body "$BODY"
+            gh issue comment "$number" --body-file body.md
           else
-            gh issue create --title "$TITLE" --body "$BODY"
+            gh issue create --title "$TITLE" --body-file body.md
           fi
