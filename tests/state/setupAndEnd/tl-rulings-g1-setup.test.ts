@@ -206,6 +206,12 @@ describe("Jinteki Biotech: the copy is chosen before the Corp's first turn, and 
     expect(corp.handCount).toBe(5);
   });
 
+  // TL-rulings question: the second reader also left this open. No rule or
+  // ruling says whether Jinteki Biotech's copy choice is secret or open.
+  it.skip("G1-4 (unclear): may the Runner see which copy Jinteki Biotech chose? (CR 1.5.2a; filed, area 11)", () => {
+    // No reading is asserted until the question has an answer.
+  });
+
   /**
    * The game with the copy `face` chosen, at the Corp's first action, then
    * the Corp's [click][click][click] flip and its resolution.

@@ -196,11 +196,15 @@ describe("G7-2: Giordano Memorial Field ends a successful run on HQ; Hokusai Gri
 });
 
 describe('G7-3: Giordano Memorial Field ends the run before an "If successful" breach replacement or extra access applies (CR 6.7.4c, 6.1.4a)', () => {
-  it.skip("Account Siphon on HQ with Giordano rezzed: the Runner, the active player, is offered their own pending ability before Giordano resolves (CR 9.2.8b, filed, cut C)", () => {
-    // TL-rulings finding: at the successful run, Giordano Memorial Field's
-    // ability resolves (the Runner is asked to pay) before the Runner is
-    // given priority to trigger Account Siphon's pending ability; the
-    // reaction window gives priority to the active player first, CR 9.2.8b.
+  it.skip("question, CR 9.2.8b vs 6.7.4c: Account Siphon on HQ with Giordano rezzed: is the Runner, the active player, offered Account Siphon's ability before Giordano resolves? (filed, cut C)", () => {
+    // TL-rulings question: the test-writer reads Account Siphon's "if
+    // successful" ability as pending at the successful run beside
+    // Giordano Memorial Field's, so the Runner, with priority, is offered
+    // it first (CR 9.2.8b); the engine resolves Giordano first. The second
+    // reader reads Account Siphon's choice as made only when the breach
+    // would begin (CR 6.7.4c, 6.1.4a), so the Runner's first choice is
+    // Giordano's pay-or-end-the-run. Both readings give the Runner priority.
+    // No ruling settles it. This test encodes the test-writer's reading.
     // Owner: cut C (CR 9.2 belongs to the finished fidelity work).
     let s = hqUpgradesAndOneStolenAgenda(
       ["giordano-memorial-field"],

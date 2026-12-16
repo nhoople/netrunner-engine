@@ -694,5 +694,7 @@ describe("G5-Q: a question the rules leave open", () => {
   // The rules do not settle it: CR 1.20.4b maps each program's MU to a
   // source, CR 9.12.1a lowers "the value" last, and CR 10.3.1e trashes a
   // minimal set, but no rule says which source Bad Times' -2 comes off.
+  // The second reader gives a third reading (inferred): neither source
+  // loses MU, only the total of 5 binds, so any 2 programs may be trashed.
   it.skip("G5-Q: with MemStrips, 3[mu] of virus programs and 4[mu] of non-virus programs, does Bad Times' -2 come off the general MU or MemStrips' virus-only MU? (CR 1.20.4b, 9.12.1a, 10.3.1e) (filed, cut C)", () => {});
 });
