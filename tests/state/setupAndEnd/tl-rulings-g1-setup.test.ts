@@ -163,7 +163,9 @@ describe("GRNDL: Power Unleashed against Valencia Estevez (CR 1.6.1a, 1.6.2)", (
   // abilities but do not say whether these two add up. Not picked here.
   // Filed to area 15 (bad publicity, CR 10.6) since area 16 is closed.
   it.skip("G1-3 (unclear): does the Corp start with 1 bad publicity or 2? (CR 1.6.1a, 1.6.2; filed, area 15)", () => {
-    // No reading is asserted until the question has an answer.
+    // No reading is asserted until the question has an answer. Unskipping
+    // it before then fails, so it cannot pass while checking nothing.
+    throw new Error("open question: write the answer's assertions first");
   });
 });
 
@@ -209,7 +211,9 @@ describe("Jinteki Biotech: the copy is chosen before the Corp's first turn, and 
   // TL-rulings question: the second reader also left this open. No rule or
   // ruling says whether Jinteki Biotech's copy choice is secret or open.
   it.skip("G1-4 (unclear): may the Runner see which copy Jinteki Biotech chose? (CR 1.5.2a; filed, area 11)", () => {
-    // No reading is asserted until the question has an answer.
+    // No reading is asserted until the question has an answer. Unskipping
+    // it before then fails, so it cannot pass while checking nothing.
+    throw new Error("open question: write the answer's assertions first");
   });
 
   /**

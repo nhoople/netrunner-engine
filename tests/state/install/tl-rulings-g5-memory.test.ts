@@ -305,6 +305,8 @@ describe("G5-3: Ekomind sets the limit, then +[mu] adds and Bad Times subtracts 
         (id) => zoneOf(result.state, id) === "runner:installed",
       );
     expect(keptAllFour).toBe(false);
+    // Refused for memory, not for credits, clicks or a wrong target.
+    if (!result.ok) expect(result.error).toMatch(/memory/i);
   });
 
   const FOUR = ["corroder-1", "corroder-2", "mimic-1", "gordian-blade-1"];
@@ -399,7 +401,7 @@ describe("G5-4: Ekomind's limit moves with the grip (CR 1.20.2, 3.9.3c, 8.5.16a,
   // TL-rulings finding (filed, area 11; CR 8.6.1, 8.6.7): after the Runner
   // trashes a program at the checkpoint that follows paying Sure Gamble's
   // cost, Sure Gamble never resolves: it stays in the play area and the
-  // Runner does not gain 9 (credits 29 -> 24).
+  // Runner does not gain 9 (credits change by -5, the cost, not +4).
   it.skip("G5-4: Sure Gamble still resolves after that trash: the Runner gains 9 and the event is trashed (CR 8.6.1, 8.6.7) (filed, area 11)", () => {
     const { before, after } = sureGambleThenTrash();
     expectStateDelta(before, after, { "runner.credits": 4 });
@@ -675,6 +677,8 @@ describe("G5-10: a card hosted without being installed gives no MU (CR 4.6.5h)",
         (id) => zoneOf(result.state, id) === "runner:installed",
       );
     expect(keptAllFive).toBe(false);
+    // Refused for memory, not for credits, clicks or a wrong target.
+    if (!result.ok) expect(result.error).toMatch(/memory/i);
   });
 
   it("control: once the Workshop installs the Mem Chip at the Runner's turn, the limit is 5 and the 5th program fits (CR 1.20.2)", () => {
@@ -696,5 +700,9 @@ describe("G5-Q: a question the rules leave open", () => {
   // minimal set, but no rule says which source Bad Times' -2 comes off.
   // The second reader gives a third reading (inferred): neither source
   // loses MU, only the total of 5 binds, so any 2 programs may be trashed.
-  it.skip("G5-Q: with MemStrips, 3[mu] of virus programs and 4[mu] of non-virus programs, does Bad Times' -2 come off the general MU or MemStrips' virus-only MU? (CR 1.20.4b, 9.12.1a, 10.3.1e) (filed, cut C)", () => {});
+  it.skip("G5-Q: with MemStrips, 3[mu] of virus programs and 4[mu] of non-virus programs, does Bad Times' -2 come off the general MU or MemStrips' virus-only MU? (CR 1.20.4b, 9.12.1a, 10.3.1e) (filed, cut C)", () => {
+    // No reading is asserted until the question has an answer. Unskipping
+    // it before then fails, so it cannot pass while checking nothing.
+    throw new Error("open question: write the answer's assertions first");
+  });
 });

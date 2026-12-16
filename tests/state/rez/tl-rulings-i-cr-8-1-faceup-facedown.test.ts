@@ -121,7 +121,11 @@ const traceAnswer: Pick = (_s, legal) =>
   legal.find((a) => a.type === "resolve_trace");
 
 describe("Compromised Employee gains before TMI's rez trace on the Runner's turn (CR 8.1.2e, 9.2.8b, 10.8.3, 10.8.4, 6.9.2c) [8.1 situation 1]", () => {
-  function tmiRun(withEmployee: boolean): { s: GameState; accessed: boolean } {
+  function tmiRun(withEmployee: boolean): {
+    s: GameState;
+    accessed: boolean;
+    rezOffered: boolean;
+  } {
     let s = newGame({
       hq: ["tmi"],
       grip: ["compromised-employee"],
@@ -138,18 +142,18 @@ describe("Compromised Employee gains before TMI's rez trace on the Runner's turn
     s.corp.credits = 3;
     s = step(s, { type: "basic_run", serverId: "rd" });
     let accessed = false;
+    let rezOffered = false;
     s = playOn(
       s,
       (st, legal) => {
         if (legal.some((a) => a.type === "access_card")) accessed = true;
-        return (
-          find(legal, { type: "rez_ice", cardId: "tmi-1" }) ??
-          traceAnswer(st, legal)
-        );
+        const rez = find(legal, { type: "rez_ice", cardId: "tmi-1" });
+        if (rez) rezOffered = true;
+        return rez ?? traceAnswer(st, legal);
       },
       atRunnerAction,
     );
-    return { s, accessed };
+    return { s, accessed, rezOffered };
   }
 
   // TL-rulings finding: TMI's "when you rez" trace resolves without giving the Runner the chance to spend credits on link, so TMI stays rezzed and ends the run (filed, area 11), CR 10.8.3
@@ -157,6 +161,14 @@ describe("Compromised Employee gains before TMI's rez trace on the Runner's turn
     const { s, accessed } = tmiRun(true);
     expect(s.cards["tmi-1"]!.rezzed).toBe(false);
     expect(accessed, "the Runner accessed R&D").toBe(true);
+  });
+
+  it("control: the setup reaches TMI's rez on approach, and the Corp pays its rez cost of 3", () => {
+    for (const withEmployee of [true, false]) {
+      const { s, rezOffered } = tmiRun(withEmployee);
+      expect(rezOffered, "TMI's rez is offered").toBe(true);
+      expect(s.corp.credits, "the Corp paid 3 to rez TMI").toBe(0);
+    }
   });
 
   // TL-rulings finding: as above, the control fails on the same defect: with 2 credits the Runner is never offered link, CR 10.8.3 (filed, area 11)
@@ -279,7 +291,7 @@ describe("A faceup agenda in a root is not an unrezzed card (CR 8.1.1) [8.1 situ
   }
 
   // TL-rulings finding: Queen's Gambit offers the faceup Oaktown Renovation as an unrezzed card; same defect as findings row 608 for Analog Dreamers (filed, area 13), CR 8.1.1
-  it.skip("Queen's Gambit offers PAD Campaign, not Oaktown Renovation; choosing Oaktown is refused (filed, area 13)", () => {
+  it.skip("Queen's Gambit offers PAD Campaign, not Oaktown Renovation (filed, area 13)", () => {
     let s = toRunnerAction(endTurn(oaktownAndPad()));
     const playIt = legalActions(s).find(
       (a) => a.type === "play_event" && a.cardId === "queens-gambit-1",
@@ -289,13 +301,6 @@ describe("A faceup agenda in a root is not an unrezzed card (CR 8.1.1) [8.1 situ
     const ids = optionIds(s);
     expect(ids.some((id) => id.includes("pad-campaign-1"))).toBe(true);
     expect(ids.some((id) => id.includes("oaktown-renovation-1"))).toBe(false);
-    const oaktown =
-      ids.length > 0
-        ? `${ids[0]!.split(":")[0]}:oaktown-renovation-1`
-        : "oaktown-renovation-1";
-    expect(
-      applyAction(s, { type: "choose_option", optionId: oaktown }).ok,
-    ).toBe(false);
   });
 
   it("control: a spectator's view of Queen's Gambit's offer does not name the unrezzed PAD Campaign", () => {

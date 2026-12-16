@@ -67,11 +67,13 @@ function listed(s: GameState, action: Action): boolean {
   );
 }
 
-/** Finish the access in progress, when the engine has not finished it already. */
+/**
+ * Finish the access in progress, when the engine has not finished it
+ * already. Matched by type, so a new field on the action still matches.
+ */
 function finishAccess(s: GameState): GameState {
-  return listed(s, { type: "finish_access" })
-    ? step(s, { type: "finish_access" })
-    : s;
+  const finish = legalActions(s).find((a) => a.type === "finish_access");
+  return finish ? step(s, finish) : s;
 }
 
 function accessOffers(s: GameState): string[] {

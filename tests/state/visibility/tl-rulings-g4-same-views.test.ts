@@ -308,6 +308,8 @@ describe("G4-1: Nanisivik Grid in the root of HQ, with Ice Wall, Hedge Fund or E
   // TL-rulings finding: with no facedown ice in Archives the Corp is asked
   // nothing on the approach, so the Runner learns the facedown card is not
   // ice; owner cut C (area 4 is done), CR 10.2.2a, 10.2.2b.
+  // The Enigma half also needs the option-count fix filed just above, so
+  // the two skips are unskipped together.
   it.skip("Ice Wall, Hedge Fund or Enigma facedown in Archives: the Runner and a spectator get the same views, whether a Corp choice opens included, from the run on HQ until the Corp answers (CR 10.2.2a, 10.2.2b; filed, cut C)", () => {
     const iceWall = walk(
       build("ice-wall"),
@@ -380,6 +382,7 @@ describe("G4-2: Regenesis scored with 2 facedown cards in Archives: one agenda, 
       scoreRegenesis,
     );
     expect(end.pendingChoice?.chooser).toBe("corp");
+    expect(end.pendingChoice?.sourceId).toBe("regenesis-1");
   });
 
   // TL-rulings finding: with no agenda facedown in Archives no Regenesis
@@ -873,6 +876,7 @@ describe("G4-11: Attitude Adjustment with no agenda in HQ and Hostile Takeover o
       playIt,
     );
     expect(end.pendingChoice?.chooser).toBe("corp");
+    expect(end.pendingChoice?.sourceId).toBe("attitude-adjustment-1");
   });
 
   // TL-rulings finding: Attitude Adjustment's "reveal up to 2 agendas"
@@ -956,6 +960,7 @@ describe("G4-11b: Attitude Adjustment's second pick, after the Corp reveals Proj
   it('control: with Hostile Takeover facedown in Archives, the Corp is asked a second time after revealing Project Atlas (Attitude Adjustment\'s printed text, "up to 2")', () => {
     const { end } = run("hostile-takeover");
     expect(end.pendingChoice?.chooser).toBe("corp");
+    expect(end.pendingChoice?.sourceId).toBe("attitude-adjustment-1");
   });
 
   // TL-rulings finding: Attitude Adjustment's second pick opens only when
@@ -1028,6 +1033,7 @@ describe("G4-11c: Drudge Work with Project Atlas in HQ and Hostile Takeover or H
   it("control: with Hostile Takeover facedown in Archives, the Corp is asked which agenda to reveal (Drudge Work's printed text)", () => {
     const { end } = run("hostile-takeover");
     expect(end.pendingChoice?.chooser).toBe("corp");
+    expect(end.pendingChoice?.sourceId).toBe("drudge-work-1");
   });
 
   // TL-rulings finding: Drudge Work reveals the only agenda in HQ or
@@ -1105,10 +1111,23 @@ describe("G4-12: Information Sifting on an HQ of 3 cards (CR 10.2.2a)", () => {
     const a = walk(build(A), RUNNER_AND_SPECTATOR, atPileChoice, sift);
     const b = walk(build(B), RUNNER_AND_SPECTATOR, atPileChoice, sift);
     expectSameViews(a.views, b.views, RUNNER_AND_SPECTATOR, "other cards");
-    for (const viewer of RUNNER_AND_SPECTATOR) {
-      const text = JSON.stringify(engineIdView(a.end, viewer));
-      for (const id of ["hidden-1", "hidden-2", "hidden-3"]) {
-        expect(text, `${viewer}: ${id}`).not.toContain(`"${id}"`);
+    for (const [game, hand] of [
+      [a, A],
+      [b, B],
+    ] as const) {
+      for (const viewer of RUNNER_AND_SPECTATOR) {
+        const text = JSON.stringify(engineIdView(game.end, viewer));
+        for (const id of ["hidden-1", "hidden-2", "hidden-3"]) {
+          expect(text, `${viewer}: ${id}`).not.toContain(`"${id}"`);
+        }
+        // At every stop on the way, while the piles are made and offered,
+        // no view names a card in them.
+        for (const view of game.views.get(viewer)!) {
+          const stop = JSON.stringify(view);
+          for (const defId of hand) {
+            expect(stop, `${viewer}: ${defId}`).not.toContain(`"${defId}"`);
+          }
+        }
       }
     }
   });

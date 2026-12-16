@@ -367,7 +367,11 @@ describe("Mwanza City Grid's payout after it is trashed mid-breach (CR 9.6.5b ag
   // and is not once Mwanza is in Archives; or it may be a delayed
   // conditional ability created when the breach began, which exists until
   // it resolves (CR 9.6.13, 9.6.13c) and pays anyway.
-  it.skip("open question: does the Corp gain 2 per access when the breach ends after the Runner trashed Mwanza City Grid during that breach? (CR 9.6.5b vs 9.6.13, 9.6.13c) (filed, cut C)", () => {});
+  it.skip("open question: does the Corp gain 2 per access when the breach ends after the Runner trashed Mwanza City Grid during that breach? (CR 9.6.5b vs 9.6.13, 9.6.13c) (filed, cut C)", () => {
+    // No reading is asserted until the question has an answer. Unskipping
+    // it before then fails, so it cannot pass while checking nothing.
+    throw new Error("open question: write the answer's assertions first");
+  });
 });
 
 describe("Stealing the 7th agenda point ends the game mid-breach (CR 10.3.1c, 1.7.1) [G10-14]", () => {

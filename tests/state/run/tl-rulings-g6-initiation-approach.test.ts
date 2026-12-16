@@ -688,6 +688,7 @@ describe("TL-rulings G6: a pending ability of ice derezzed in the same reaction 
     let s = run(board(), "hq");
     s = walkUntil(s, (x) => !!x.pendingChoice);
     expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.sourceId).toBe("tributary-1");
     expect(s.cards["tributary-1"]!.rezzed).toBe(true);
   });
 });
