@@ -33,7 +33,6 @@ import {
   cardsDataPresent,
   crDataPresent,
   getPublicView,
-  legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
@@ -49,6 +48,7 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { optionIds } from "../../rulings/rulings-helpers.js";
+import { walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -70,41 +70,10 @@ function runIsOver(s: GameState): boolean {
   return getPublicView(s, "runner").run === null;
 }
 
-/**
- * Walk the run on, passively (every window passed, the breach accessed as
- * offered, no jack out), and the Corp rezzing `rez` when it is approached,
- * until `stop` holds. Throws when a choice opens before.
- */
-function walkUntil(
-  s: GameState,
-  stop: (s: GameState) => boolean,
-  rez?: string,
-): GameState {
-  for (let i = 0; i < 60; i++) {
-    if (stop(s)) return s;
-    if (s.pendingChoice) {
-      throw new Error(
-        `a choice opened at ${s.timingKey}: ${optionIds(s).join(", ")}`,
-      );
-    }
-    const legal = legalActions(s);
-    const next =
-      legal.find((a) => a.type === "rez_ice" && a.cardId === rez) ??
-      legal.find((a) => a.type === "access_card") ??
-      legal.find((a) => a.type === "finish_access") ??
-      legal.find((a) => a.type === "finish_breach") ??
-      legal.find((a) => a.type === "continue_run") ??
-      legal.find((a) => a.type === "pass_window");
-    if (!next) throw new Error(`stuck at ${s.timingKey}`);
-    s = act(s, next);
-  }
-  throw new Error(`the stop was not reached (at ${s.timingKey})`);
-}
-
 /** Run `server` from the Runner's action and play it to its end. */
 function runToEnd(s: GameState, server: ServerId): GameState {
   s = act(s, { type: "basic_run", serverId: server });
-  return walkUntil(s, (x) => runIsOver(x) && !x.pendingChoice);
+  return walk(s, (x) => runIsOver(x) && !x.pendingChoice);
 }
 
 describe("Obelus draws when a successful run on HQ or R&D ends (CR 6.9.6, 9.3.2b)", () => {
@@ -136,7 +105,7 @@ describe("Obelus draws when a successful run on HQ or R&D ends (CR 6.9.6, 9.3.2b
     s = startRun(s, "rd", "breach", null);
     // During the run, before it ends, nothing is drawn.
     expect(s.runner.hand.length).toBe(before.runner.hand.length);
-    s = walkUntil(s, (x) => runIsOver(x) && !x.pendingChoice);
+    s = walk(s, (x) => runIsOver(x) && !x.pendingChoice);
     expect(s.runner.hand.length).toBe(before.runner.hand.length + 1);
     expect(s.runner.hand).toContain("sure-gamble-1");
   });
@@ -221,7 +190,7 @@ describe("Black Level Clearance: suffer 1 core damage or jack out (CR 6.9.5a, 6.
     s = toRunnerAction(endTurn(s));
     s = runnerInstall(s, AU_REVOIR);
     s = act(s, { type: "basic_run", serverId: server });
-    s = walkUntil(s, (x) => x.pendingChoice !== null);
+    s = walk(s, (x) => x.pendingChoice !== null);
     expect(optionIds(s)).toHaveLength(2);
     return s;
   }
@@ -271,7 +240,7 @@ describe("Code Replicator sends the Runner back to approach the ice they passed 
     s = toRunnerAction(endTurn(s));
     s = runnerInstall(s, AU_REVOIR);
     s = startRun(s, server, "encounter_ice", 0, { rez: [TITHE] });
-    s = walkUntil(s, (x) => x.pendingChoice !== null);
+    s = walk(s, (x) => x.pendingChoice !== null);
     expect(s.pendingChoice!.chooser).toBe("corp");
     return s;
   }
@@ -287,7 +256,7 @@ describe("Code Replicator sends the Runner back to approach the ice they passed 
     expect(run?.phase).toBe("approach_ice");
     expect(run?.position).toBe(0);
     const before = s;
-    s = walkUntil(s, (x) => x.run?.phase === "movement");
+    s = walk(s, (x) => x.run?.phase === "movement");
     expect(s.runner.hand.length).toBe(before.runner.hand.length - 1);
     expect(s.corp.credits).toBe(before.corp.credits + 1);
   });
@@ -309,7 +278,7 @@ describe("Code Replicator sends the Runner back to approach the ice they passed 
       `server:${serverOf(s, CODE_REPLICATOR)}:root`,
     );
     const before = s;
-    s = walkUntil(s, (x) => x.run?.phase === "success" || runIsOver(x));
+    s = walk(s, (x) => x.run?.phase === "success" || runIsOver(x));
     expect(s.runner.hand.length).toBe(before.runner.hand.length);
     expect(s.corp.credits).toBe(before.corp.credits);
   });

@@ -21,7 +21,7 @@
  * `legalActions` lists; each seat's whole `getPublicView` is recorded at
  * every stop and compared across the games.
  */
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, it } from "vitest";
 import {
   applyAction,
   assertCardsPinnedTag,
@@ -46,6 +46,7 @@ import {
 } from "../../helpers/game.js";
 import { putCard } from "../../helpers/setup.js";
 import { snapshot, expectStateDelta } from "../../effects/kind-coverage.js";
+import { expectSameViewSequences } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -107,26 +108,6 @@ function walk(
   throw new Error(`the next action was not reached (at ${s.timingKey})`);
 }
 
-/** At each stop: the step, who the game waits on, and how many options. */
-const stops = (views: readonly PublicView[]) =>
-  views.map(
-    (v) =>
-      `${v.timingKey} waits on ${v.pendingChoice?.chooser ?? "-"} (${v.pendingChoice?.options.length ?? 0} options)`,
-  );
-
-function expectSameViews(
-  a: Map<Viewer, PublicView[]>,
-  b: Map<Viewer, PublicView[]>,
-  viewers: readonly Viewer[],
-): void {
-  for (const viewer of viewers) {
-    const x = a.get(viewer)!;
-    const y = b.get(viewer)!;
-    expect(stops(x), `${viewer}: the stops`).toEqual(stops(y));
-    expect(x, `${viewer}: the views`).toEqual(y);
-  }
-}
-
 describe("Trick of Light: the Runner and a spectator do not learn whether the facedown card can take the counters from whether the Corp gets a choice (CR 10.2.2a, 10.2.2b, 1.2.4)", () => {
   const ATLAS = "project-atlas-1";
   const HIDDEN = "hidden-card";
@@ -180,12 +161,12 @@ describe("Trick of Light: the Runner and a spectator do not learn whether the fa
       true,
     );
     const asset = walk(build("pad-campaign"), viewers, facedownFirst, true);
-    expectSameViews(agenda.views, asset.views, viewers);
+    expectSameViewSequences(agenda.views, asset.views, { viewers });
   });
 
   it("when the Corp chooses Project Atlas, so no counter moves in either game, the Runner and a spectator get the same views at every stop from playing Trick of Light to the Corp's next action, whether the facedown card is Hostile Takeover or PAD Campaign (CR 10.2.2a, 1.2.4)", () => {
     const agenda = walk(build("hostile-takeover"), viewers, atlasChosen);
     const asset = walk(build("pad-campaign"), viewers, atlasChosen);
-    expectSameViews(agenda.views, asset.views, viewers);
+    expectSameViewSequences(agenda.views, asset.views, { viewers });
   });
 });

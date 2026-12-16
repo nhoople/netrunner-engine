@@ -21,7 +21,6 @@
  * protecting this server, you may rez 1 card, paying 2[credit] less."
  */
 import { describe, expect, it } from "vitest";
-import { applyAction, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import {
@@ -33,6 +32,7 @@ import {
   serverOf,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { step, walkAndTake } from "../../helpers/walk.js";
 
 const BLACKMAIL = "blackmail-1";
 const DDOS = "ddos-1";
@@ -41,12 +41,6 @@ const PAD = "pad-campaign-1";
 const SURAT = "surat-city-grid-1";
 const ASH = "ash-2x3zb9cy-1";
 const ICE_WALL = "ice-wall-1";
-
-function step(s: GameState, action: Action): GameState {
-  const result = applyAction(s, action);
-  if (!result.ok) throw new Error(`${action.type}: ${result.error}`);
-  return result.state;
-}
 
 /**
  * Start a run on `server` with Blackmail, or with the basic run action, at
@@ -63,28 +57,6 @@ function startRun(
       ? { type: "play_event", cardId: BLACKMAIL, serverId: server }
       : { type: "basic_run", serverId: server },
   );
-}
-
-/**
- * Walk the run in progress, passing every window and continuing, until
- * `find` picks a listed action, and take it. Returns the state walked to
- * when the run ends or a choice opens first.
- */
-function walkAndTake(
-  s: GameState,
-  find: (legal: readonly Action[], at: GameState) => Action | undefined,
-): GameState {
-  for (let i = 0; i < 40 && s.run && !s.pendingChoice; i++) {
-    const legal = legalActions(s);
-    const wanted = find(legal, s);
-    if (wanted) return step(s, wanted);
-    const next =
-      legal.find((a) => a.type === "continue_run") ??
-      legal.find((a) => a.type === "pass_window");
-    if (!next) return s;
-    s = step(s, next);
-  }
-  return s;
 }
 
 const useFormicary = (legal: readonly Action[]) =>

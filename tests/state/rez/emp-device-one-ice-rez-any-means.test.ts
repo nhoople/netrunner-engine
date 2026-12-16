@@ -38,6 +38,12 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { startRunAt } from "../../helpers/setup.js";
+import {
+  step,
+  walkAndTake,
+  walkToListed,
+} from "../../helpers/walk.js";
+import type { Find } from "../../helpers/walk.js";
 
 const EMP = "emp-device-1";
 const SURAT = "surat-city-grid-1";
@@ -46,39 +52,6 @@ const INNER = "ice-wall-1";
 const OUTER = "ice-wall-2";
 const FORMICARY = "formicary-1";
 const INSIDE_JOB = "inside-job-1";
-
-type Find = (legal: readonly Action[], at: GameState) => Action | undefined;
-
-function step(s: GameState, action: Action): GameState {
-  const result = applyAction(s, action);
-  if (!result.ok) throw new Error(`${action.type}: ${result.error}`);
-  return result.state;
-}
-
-/**
- * Walk the run in progress, passing every window and continuing, until
- * `find` picks a listed action, and return there without taking it.
- * Returns the state walked to when the run ends or a choice opens first.
- */
-function walkUntil(s: GameState, find: Find): GameState {
-  for (let i = 0; i < 40 && s.run && !s.pendingChoice; i++) {
-    const legal = legalActions(s);
-    if (find(legal, s)) return s;
-    const next =
-      legal.find((a) => a.type === "continue_run") ??
-      legal.find((a) => a.type === "pass_window");
-    if (!next) return s;
-    s = step(s, next);
-  }
-  return s;
-}
-
-/** As `walkUntil`, then take the action `find` picks, if it picked one. */
-function walkAndTake(s: GameState, find: Find): GameState {
-  s = walkUntil(s, find);
-  const wanted = find(legalActions(s), s);
-  return wanted ? step(s, wanted) : s;
-}
 
 const useEmp: Action = {
   type: "use_paid_ability",
@@ -125,7 +98,7 @@ function suratBoard(withEmp: boolean): GameState {
   s = toRunnerAction(s);
   s = startRunAt(s, remote, "initiation", 0);
   if (withEmp) s = step(s, useEmp);
-  s = walkUntil(s, rezIce(OUTER));
+  s = walkToListed(s, rezIce(OUTER));
   expect(
     rezIce(OUTER)(legalActions(s), s),
     "rez of Ice Wall offered",

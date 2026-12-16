@@ -48,6 +48,7 @@ import {
 } from "../../helpers/game.js";
 import { putCard } from "../../helpers/setup.js";
 import { snapshot, expectStateDelta } from "../../effects/kind-coverage.js";
+import { expectSameViewSequences } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -103,26 +104,6 @@ function walk(
     record(s);
   }
   throw new Error(`the Corp's next action was not reached (at ${s.timingKey})`);
-}
-
-/** At each stop: the step, who the game waits on, and how many options. */
-const stops = (views: readonly PublicView[]) =>
-  views.map(
-    (v) =>
-      `${v.timingKey} waits on ${v.pendingChoice?.chooser ?? "-"} (${v.pendingChoice?.options.length ?? 0} options)`,
-  );
-
-function expectSameViews(
-  a: Map<Viewer, PublicView[]>,
-  b: Map<Viewer, PublicView[]>,
-  viewers: readonly Viewer[],
-): void {
-  for (const viewer of viewers) {
-    const x = a.get(viewer)!;
-    const y = b.get(viewer)!;
-    expect(stops(x), `${viewer}: the stops`).toEqual(stops(y));
-    expect(x, `${viewer}: the views`).toEqual(y);
-  }
 }
 
 /** The first option id that `prefer` matches, in `prefer`'s order. */
@@ -219,12 +200,12 @@ describe("Hearts and Minds: the Runner and a spectator do not learn whether a fa
   it("with only Project Atlas carrying a counter and the Corp declining the move, the Runner and a spectator get the same views at every stop to the Corp's next action, whether the other facedown card is Hostile Takeover or PAD Campaign (CR 10.2.2a, 10.2.2b)", () => {
     const agenda = walk(build("hostile-takeover", false), viewers, declineAll);
     const asset = walk(build("pad-campaign", false), viewers, declineAll);
-    expectSameViews(agenda.views, asset.views, viewers);
+    expectSameViewSequences(agenda.views, asset.views, { viewers });
   });
 
   it("with Priority Requisition also installed and the Corp moving the counter onto it, the Runner and a spectator get the same views at every stop to the Corp's next action, whether the other facedown card is Hostile Takeover (a second card that could take it) or PAD Campaign (CR 10.2.2a, 10.2.2b)", () => {
     const agenda = walk(build("hostile-takeover", true), viewers, ontoReq);
     const asset = walk(build("pad-campaign", true), viewers, ontoReq);
-    expectSameViews(agenda.views, asset.views, viewers);
+    expectSameViewSequences(agenda.views, asset.views, { viewers });
   });
 });
