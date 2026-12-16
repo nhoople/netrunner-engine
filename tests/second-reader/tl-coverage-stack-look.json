@@ -1,0 +1,453 @@
+{
+  "batch": "tl-coverage-stack-look",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.7" },
+  "cases": [
+    {
+      "id": "1.21.6-blueberry-diesel-stack-look",
+      "confidence": "derived",
+      "rules": [
+        "1.12.3",
+        "1.12.4",
+        "1.21.2",
+        "1.21.6",
+        "4.1.1c",
+        "4.1.5",
+        "4.1.7a",
+        "4.2.2",
+        "4.2.4",
+        "4.8.2",
+        "5.2.7e",
+        "8.2.1a",
+        "8.2.4",
+        "8.3.3",
+        "8.4.5",
+        "8.6.7",
+        "10.2.2a",
+        "10.2.3a",
+        "10.2.3b"
+      ],
+      "cards": [
+        "Blueberry!™ Diesel",
+        "Sure Gamble",
+        "Easy Mark",
+        "Dirty Laundry",
+        "Infiltration",
+        "Inside Job"
+      ],
+      "position": "Runner's turn, action phase. The Runner has 4 clicks and 5 credits, no installed cards and an empty heap. The Runner's grip holds exactly 1 card: Blueberry!™ Diesel (it is an event with play cost 0, so it is in the grip, not installed). The Runner's stack holds exactly 5 cards, top to bottom: Sure Gamble, Easy Mark, Dirty Laundry, Infiltration, Inside Job. The Corp has no rezzed cards and nothing that reacts to an event being played or to a draw.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Blueberry!™ Diesel from the grip. Its first sentence resolves (look at the top 2 cards of the stack: Sure Gamble and Easy Mark), and the choice from its second sentence (may add 1 of those cards to the bottom of the stack) is open for the Runner."
+        },
+        {
+          "label": "bottom",
+          "do": "The Runner chooses to add Sure Gamble (the top card) to the bottom of the stack. The rest of the event resolves: the Runner draws 2 cards, and the event finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7e: \"{click}: Play 1 event from the grip.\" 4 - 1 = 3."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Blueberry!™ Diesel has play cost 0 (CR 8.6.7b), and nothing in its text gains or spends credits."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "CR 8.6.7a: the played card is placed faceup into the play area, so it has left the grip. The draw has not happened yet: the second sentence's choice is still open."
+        },
+        {
+          "at": "play",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "CR 8.6.7f-g: the event is trashed only after its play abilities have resolved. It is still resolving."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(bottom)",
+          "equals": "runner",
+          "why": "Printed text: \"You may add 1 of those cards to the bottom of your stack.\" The Runner played the event, so \"you\" is the Runner."
+        },
+        {
+          "at": "play",
+          "observe": "runner.stack",
+          "equals": 5,
+          "why": "Key not in the README table: the number of cards in the Runner's stack, read the same way as runner.grip. Looking does not move a card: CR 1.21.2 says a player who looks at a card \"is allowed to see the front face\", and CR 1.21.6 says a looked-at card stays visible until the ability finishes \"or the card moves to a different location\", so it is still in its location in the deck. Only arranging (CR 8.3.3), drawing (CR 8.4.5a) and searching set cards aside. The first example of CR 1.12.3 treats looked-at cards as still in the deck: \"the other cards currently being looked at by Accelerated Beta Test are shuffled along with the rest of R&D\". So all 5 cards are in the stack."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Sure Gamble)",
+          "equals": "stack",
+          "why": "A looked-at card stays in the deck (CR 1.21.2, 1.21.6; CR 4.8.2 moves a card to the set-aside zone only when it is \"set aside\", and Blueberry!™ Diesel's text sets nothing aside)."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Easy Mark)",
+          "equals": "stack",
+          "why": "Same as Sure Gamble: the second looked-at card is still the second card of the stack (CR 1.21.2, 1.21.6, 4.1.7a)."
+        },
+        {
+          "at": "play",
+          "observe": "view(corp).runner.stack",
+          "equals": 5,
+          "why": "Key not in the README table: the number of cards the Corp seat's view of the game reports in the Runner's stack. CR 4.2.4: \"The number of cards in a deck is open information. Any player may count the number of cards in a deck at any time.\" CR 10.2.3a lists \"the number of cards in ... the stack\" as open information, and CR 10.2.3b: \"Open information cannot be hidden from an opponent.\" The stack holds 5 cards while the look is open, so the Corp sees 5, not 3."
+        },
+        {
+          "at": "play",
+          "observe": "view(corp).runner.stack.faces",
+          "equals": 0,
+          "why": "Key not in the README table: the number of cards in the Runner's stack whose front face (title or any other card information) the Corp seat's view carries. CR 10.2.2a: hidden information \"includes ... cards in the Runner's grip or stack\". CR 4.2.2: \"Neither player may look at the cards in any deck without being explicitly directed to do so by a rule or card ability.\" The event directs only the Runner (\"Look at the top 2 cards of your stack\"), and CR 1.21.2: \"A player should look at that card without showing it to the other player if it is not normally visible to that player.\""
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).runner.stack.faces",
+          "equals": 2,
+          "why": "Key not in the README table: the number of cards in the Runner's stack whose front face the Runner seat's view carries. Printed text: \"Look at the top 2 cards of your stack.\" CR 1.21.6: each such card \"remains visible to the relevant player(s) until the entire ability is finished resolving or the card moves to a different location\". The ability is still resolving and neither card has moved, so the Runner sees Sure Gamble and Easy Mark and no other stack card (CR 4.2.2)."
+        },
+        {
+          "at": "bottom",
+          "observe": "runner.stack",
+          "equals": 3,
+          "why": "Adding a card to the bottom moves it within the stack, so the count stays 5 (CR 8.2.1a: \"add\" simply puts the card in the indicated location; CR 4.1.7a: a deck location is a position in that deck). Then \"Draw 2 cards\" moves 2 cards from the top of the stack to the grip (CR 8.2.4, 8.4.5). 5 - 2 = 3."
+        },
+        {
+          "at": "bottom",
+          "observe": "runner.stack.order",
+          "equals": ["Infiltration", "Inside Job", "Sure Gamble"],
+          "why": "Key not in the README table: the titles of the cards in the Runner's stack, top to bottom, read from the game state (not from any seat's view). After Sure Gamble goes to the bottom the order is Easy Mark, Dirty Laundry, Infiltration, Inside Job, Sure Gamble (CR 4.2.3: the location of every other card is maintained). Drawing 2 takes the top 2, Easy Mark and Dirty Laundry (CR 8.4.5a)."
+        },
+        {
+          "at": "bottom",
+          "observe": "zone(Sure Gamble)",
+          "equals": "stack",
+          "why": "Printed text: the chosen card is added \"to the bottom of your stack\". It is the fifth card when the draw takes the top 2."
+        },
+        {
+          "at": "bottom",
+          "observe": "zone(Easy Mark)",
+          "equals": "grip",
+          "why": "Easy Mark is the top card once Sure Gamble has gone to the bottom, and \"Draw 2 cards\" takes the top 2 (CR 8.2.4, 8.4.5c)."
+        },
+        {
+          "at": "bottom",
+          "observe": "zone(Dirty Laundry)",
+          "equals": "grip",
+          "why": "Dirty Laundry is the second card once Sure Gamble has gone to the bottom, and \"Draw 2 cards\" takes the top 2 (CR 8.2.4, 8.4.5c)."
+        },
+        {
+          "at": "bottom",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "The grip was empty while the event was in the play area (CR 8.6.7a). 0 + 2 drawn = 2. The event goes to the heap, not back to the grip (CR 8.6.7g)."
+        },
+        {
+          "at": "bottom",
+          "observe": "zone(Blueberry!™ Diesel)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: the played card is trashed after its play abilities resolve. CR 8.2.12: trashing moves it to its owner's discard pile."
+        },
+        {
+          "at": "bottom",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The heap was empty; the resolved event is the only card trashed (CR 8.6.7g)."
+        },
+        {
+          "at": "bottom",
+          "observe": "view(corp).runner.stack",
+          "equals": 3,
+          "why": "Same key as at \"play\". CR 4.2.4 and 10.2.3a: the number of cards in the stack is open information. The stack now holds 3 cards."
+        },
+        {
+          "at": "bottom",
+          "observe": "view(corp).runner.stack.faces",
+          "equals": 0,
+          "why": "Same key as at \"play\". CR 10.2.2a and 4.2.2: the cards in the stack are hidden from the Corp, including the card the Runner put on the bottom, which the event does not reveal."
+        },
+        {
+          "at": "bottom",
+          "observe": "view(runner).runner.stack.faces",
+          "equals": 0,
+          "why": "Same key as at \"play\". CR 1.21.6: a looked-at card stays visible only \"until the entire ability is finished resolving or the card moves to a different location\". Sure Gamble moved to the bottom, Easy Mark left the stack, and the ability has finished, so CR 4.2.2 applies again: neither player may look at the cards in the deck."
+        }
+      ]
+    },
+    {
+      "id": "1.21.6-blueberry-diesel-stack-look#spectator",
+      "confidence": "inferred",
+      "rules": ["1.21.2", "1.21.6", "4.1.5", "4.2.2", "4.2.4", "10.2.2a", "10.2.3a"],
+      "cards": [
+        "Blueberry!™ Diesel",
+        "Sure Gamble",
+        "Easy Mark",
+        "Dirty Laundry",
+        "Infiltration",
+        "Inside Job"
+      ],
+      "position": "The same position as 1.21.6-blueberry-diesel-stack-look, watched by a spectator who is neither player. Runner's turn, action phase. The Runner has 4 clicks and 5 credits, no installed cards and an empty heap. The Runner's grip holds exactly 1 card: Blueberry!™ Diesel. The Runner's stack holds exactly 5 cards, top to bottom: Sure Gamble, Easy Mark, Dirty Laundry, Infiltration, Inside Job. The Corp has no rezzed cards and nothing that reacts to an event being played or to a draw.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Blueberry!™ Diesel from the grip. Its first sentence resolves (look at the top 2 cards of the stack), and the choice from its second sentence (may add 1 of those cards to the bottom of the stack) is open for the Runner."
+        },
+        {
+          "label": "bottom",
+          "do": "The Runner chooses to add Sure Gamble (the top card) to the bottom of the stack. The rest of the event resolves: the Runner draws 2 cards, and the event finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "view(spectator).runner.stack",
+          "equals": 5,
+          "why": "Key not in the README table: the number of cards a spectator's view of the game reports in the Runner's stack. The CR has no rule for spectators (no match for the word). Reading chosen: a spectator is shown what is open information to both players and nothing else. CR 4.2.4 and 10.2.3a make the number of cards in the stack open information, and the looked-at cards are still in the stack (CR 1.21.2, 1.21.6), so the count is 5. Reading rejected: the two cards the Runner is looking at are held apart from the stack while the choice is open, so an onlooker counts 3."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).runner.stack.faces",
+          "equals": 0,
+          "why": "Key not in the README table: the number of cards in the Runner's stack whose front face (title or any other card information) the spectator's view carries. Reading chosen: CR 4.1.5 says a deck is a hidden zone, \"one where cards are not visible to either player\", and CR 10.2.2a calls the cards in the stack hidden information; the event lets only the Runner look, and CR 1.21.2 says to look \"without showing it to the other player\". A spectator gets open information only, so no face. Reading rejected: a spectator is shown everything the Runner's seat sees, which would be 2 faces here."
+        },
+        {
+          "at": "bottom",
+          "observe": "view(spectator).runner.stack",
+          "equals": 3,
+          "why": "Same key and reading as at \"play\". The bottomed card stays in the stack and 2 cards are drawn: 5 - 2 = 3 (CR 8.2.4), and the count is open information (CR 4.2.4, 10.2.3a)."
+        },
+        {
+          "at": "bottom",
+          "observe": "view(spectator).runner.stack.faces",
+          "equals": 0,
+          "why": "Same key and reading as at \"play\". The stack is hidden (CR 4.1.5, 10.2.2a), and after the ability finishes even the Runner's permission to see those cards has ended (CR 1.21.6)."
+        }
+      ]
+    },
+    {
+      "id": "1.21.6-paragon-stack-look",
+      "confidence": "derived",
+      "rules": [
+        "1.12.3",
+        "1.21.2",
+        "1.21.6",
+        "4.1.5",
+        "4.1.7a",
+        "4.2.2",
+        "4.2.3",
+        "4.2.4",
+        "4.8.2",
+        "5.2.7f",
+        "6.9.5a",
+        "6.9.5b",
+        "8.3.3",
+        "9.2.8e",
+        "10.2.2a",
+        "10.2.3a",
+        "10.2.3b"
+      ],
+      "cards": [
+        "Paragon",
+        "Sure Gamble",
+        "Easy Mark",
+        "Dirty Laundry",
+        "Infiltration",
+        "Inside Job",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn, action phase. The Runner has 4 clicks and 5 credits and has made no run this turn. Paragon is installed; the Runner has no other installed cards. The Runner's grip and heap are empty. The Runner's stack holds exactly 5 cards, top to bottom: Sure Gamble, Easy Mark, Dirty Laundry, Infiltration, Inside Job. The Corp has exactly 1 card in HQ, Hedge Fund, no ice protecting HQ, no card in the root of HQ and no rezzed cards.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run HQ. No ice protects it and nobody uses a paid ability; the run is declared successful, and Paragon's ability is offered to the Runner."
+        },
+        {
+          "label": "accept",
+          "do": "The Runner accepts Paragon's offer: gains 1 credit and looks at the top card of the stack (Sure Gamble). The choice of whether to add that card to the bottom of the stack is open for the Runner."
+        },
+        {
+          "label": "keep",
+          "do": "The Runner declines to add the card to the bottom of the stack, leaving it on top. Paragon's ability finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7f: \"{click}: Run any server.\" 4 - 1 = 3."
+        },
+        {
+          "at": "run",
+          "observe": "chooser(accept)",
+          "equals": "runner",
+          "why": "Paragon's printed text: \"The first time you make a successful run each turn, you may gain 1[credit] and look at the top card of your stack.\" The Runner controls Paragon and this is their first successful run of the turn (CR 6.9.5a: the run is declared successful and conditions related to a successful run are met)."
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The credit comes only if the Runner accepts (\"you may gain 1[credit]\"), and the offer is still open."
+        },
+        {
+          "at": "run",
+          "observe": "view(runner).runner.stack.faces",
+          "equals": 0,
+          "why": "Key not in the README table: the number of cards in the Runner's stack whose front face the Runner seat's view carries. CR 4.2.2: \"Neither player may look at the cards in any deck without being explicitly directed to do so by a rule or card ability.\" Paragon directs the look only once the Runner accepts."
+        },
+        {
+          "at": "accept",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "Paragon: \"you may gain 1[credit] and look at the top card of your stack\". 5 + 1 = 6."
+        },
+        {
+          "at": "accept",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Paragon's condition is met at CR 6.9.5a, when the run is declared successful. Its ability resolves before the breach at CR 6.9.5b, so the run is still in progress while the choice is open."
+        },
+        {
+          "at": "accept",
+          "observe": "chooser(keep)",
+          "equals": "runner",
+          "why": "Paragon: \"If you do, you may add that card to the bottom of your stack.\" \"You\" is the Runner."
+        },
+        {
+          "at": "accept",
+          "observe": "runner.stack",
+          "equals": 5,
+          "why": "Key not in the README table: the number of cards in the Runner's stack, read the same way as runner.grip. Looking does not move a card: CR 1.21.2 says a player who looks at a card \"is allowed to see the front face\", and CR 1.21.6 says a looked-at card stays visible until the ability finishes \"or the card moves to a different location\", so it is still the top card of the deck. Only arranging (CR 8.3.3), drawing and searching set cards aside. The first example of CR 1.12.3 treats looked-at cards as still in the deck (\"shuffled along with the rest of R&D\"). So all 5 cards are in the stack."
+        },
+        {
+          "at": "accept",
+          "observe": "zone(Sure Gamble)",
+          "equals": "stack",
+          "why": "The looked-at card stays in the deck (CR 1.21.2, 1.21.6; CR 4.8.2 moves a card to the set-aside zone only when it is \"set aside\", and Paragon's text sets nothing aside)."
+        },
+        {
+          "at": "accept",
+          "observe": "view(corp).runner.stack",
+          "equals": 5,
+          "why": "Key not in the README table: the number of cards the Corp seat's view of the game reports in the Runner's stack. CR 4.2.4: \"The number of cards in a deck is open information. Any player may count the number of cards in a deck at any time.\" CR 10.2.3a lists \"the number of cards in ... the stack\" as open information, and CR 10.2.3b: \"Open information cannot be hidden from an opponent.\" The stack holds 5 cards while the look is open, so the Corp sees 5, not 4."
+        },
+        {
+          "at": "accept",
+          "observe": "view(corp).runner.stack.faces",
+          "equals": 0,
+          "why": "Key not in the README table: the number of cards in the Runner's stack whose front face (title or any other card information) the Corp seat's view carries. CR 10.2.2a: hidden information \"includes ... cards in the Runner's grip or stack\". CR 4.2.2: neither player may look at a deck's cards unless directed to. Paragon directs only the Runner (\"look at the top card of your stack\"), and CR 1.21.2: \"A player should look at that card without showing it to the other player if it is not normally visible to that player.\""
+        },
+        {
+          "at": "accept",
+          "observe": "view(runner).runner.stack.faces",
+          "equals": 1,
+          "why": "Same key as at \"run\". Paragon: \"look at the top card of your stack\". CR 1.21.6: the card \"remains visible to the relevant player(s) until the entire ability is finished resolving or the card moves to a different location\". The ability is still resolving and the card has not moved, so the Runner sees Sure Gamble and no other stack card (CR 4.2.2)."
+        },
+        {
+          "at": "keep",
+          "observe": "runner.stack",
+          "equals": 5,
+          "why": "The Runner declined the optional move (\"you may add that card to the bottom\"), and nothing else in Paragon's text moves a card. Breaching HQ (CR 6.9.5b) does not touch the stack. Still 5."
+        },
+        {
+          "at": "keep",
+          "observe": "runner.stack.order",
+          "equals": ["Sure Gamble", "Easy Mark", "Dirty Laundry", "Infiltration", "Inside Job"],
+          "why": "Key not in the README table: the titles of the cards in the Runner's stack, top to bottom, read from the game state (not from any seat's view). CR 4.2.3: \"The location of each card in a deck must be maintained except when a player is explicitly directed to manipulate the cards\". The Runner declined, so the order is unchanged and Sure Gamble is still on top."
+        },
+        {
+          "at": "keep",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "No credits are gained or spent after the 1 from Paragon. Hedge Fund, the only card in HQ, is an operation with no trash cost, so accessing it costs nothing if the breach has already happened."
+        },
+        {
+          "at": "keep",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "Paragon looks at a card; it does not draw it. The grip was empty and stays empty."
+        },
+        {
+          "at": "keep",
+          "observe": "view(corp).runner.stack",
+          "equals": 5,
+          "why": "Same key as at \"accept\". CR 4.2.4 and 10.2.3a: the number of cards in the stack is open information, and it is still 5."
+        },
+        {
+          "at": "keep",
+          "observe": "view(corp).runner.stack.faces",
+          "equals": 0,
+          "why": "Same key as at \"accept\". CR 10.2.2a and 4.2.2: the cards in the stack are hidden from the Corp. Paragon reveals nothing."
+        },
+        {
+          "at": "keep",
+          "observe": "view(runner).runner.stack.faces",
+          "equals": 0,
+          "why": "Same key as at \"run\". CR 1.21.6: the looked-at card stays visible only \"until the entire ability is finished resolving\". Paragon's ability has finished, so CR 4.2.2 applies again: neither player may look at the cards in the deck, even though the Runner remembers what the top card is."
+        }
+      ]
+    },
+    {
+      "id": "1.21.6-paragon-stack-look#spectator",
+      "confidence": "inferred",
+      "rules": ["1.21.2", "1.21.6", "4.1.5", "4.2.2", "4.2.4", "10.2.2a", "10.2.3a"],
+      "cards": [
+        "Paragon",
+        "Sure Gamble",
+        "Easy Mark",
+        "Dirty Laundry",
+        "Infiltration",
+        "Inside Job",
+        "Hedge Fund"
+      ],
+      "position": "The same position as 1.21.6-paragon-stack-look, watched by a spectator who is neither player. Runner's turn, action phase. The Runner has 4 clicks and 5 credits and has made no run this turn. Paragon is installed; the Runner has no other installed cards. The Runner's grip and heap are empty. The Runner's stack holds exactly 5 cards, top to bottom: Sure Gamble, Easy Mark, Dirty Laundry, Infiltration, Inside Job. The Corp has exactly 1 card in HQ, Hedge Fund, no ice protecting HQ, no card in the root of HQ and no rezzed cards.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run HQ. No ice protects it and nobody uses a paid ability; the run is declared successful, and Paragon's ability is offered to the Runner."
+        },
+        {
+          "label": "accept",
+          "do": "The Runner accepts Paragon's offer: gains 1 credit and looks at the top card of the stack (Sure Gamble). The choice of whether to add that card to the bottom of the stack is open for the Runner."
+        },
+        {
+          "label": "keep",
+          "do": "The Runner declines to add the card to the bottom of the stack, leaving it on top. Paragon's ability finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "accept",
+          "observe": "view(spectator).runner.stack",
+          "equals": 5,
+          "why": "Key not in the README table: the number of cards a spectator's view of the game reports in the Runner's stack. The CR has no rule for spectators (no match for the word). Reading chosen: a spectator is shown what is open information to both players and nothing else. CR 4.2.4 and 10.2.3a make the number of cards in the stack open information, and the looked-at card is still in the stack (CR 1.21.2, 1.21.6), so the count is 5. Reading rejected: the card the Runner is looking at is held apart from the stack while the choice is open, so an onlooker counts 4."
+        },
+        {
+          "at": "accept",
+          "observe": "view(spectator).runner.stack.faces",
+          "equals": 0,
+          "why": "Key not in the README table: the number of cards in the Runner's stack whose front face (title or any other card information) the spectator's view carries. Reading chosen: CR 4.1.5 says a deck is a hidden zone, \"one where cards are not visible to either player\", and CR 10.2.2a calls the cards in the stack hidden information; Paragon lets only the Runner look, and CR 1.21.2 says to look \"without showing it to the other player\". A spectator gets open information only, so no face. Reading rejected: a spectator is shown everything the Runner's seat sees, which would be 1 face here."
+        },
+        {
+          "at": "keep",
+          "observe": "view(spectator).runner.stack",
+          "equals": 5,
+          "why": "Same key and reading as at \"accept\". The Runner declined to move the card and nothing left the stack, so the open count is still 5 (CR 4.2.4, 10.2.3a)."
+        },
+        {
+          "at": "keep",
+          "observe": "view(spectator).runner.stack.faces",
+          "equals": 0,
+          "why": "Same key and reading as at \"accept\". The stack is hidden (CR 4.1.5, 10.2.2a), and after the ability finishes even the Runner's permission to see the top card has ended (CR 1.21.6)."
+        }
+      ]
+    }
+  ]
+}
