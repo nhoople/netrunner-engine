@@ -35,8 +35,11 @@ describe("cards release check", () => {
     expect(moved.tag).toBe("v9.9.9");
     expect(moved.rawBase.endsWith("/v9.9.9")).toBe(true);
     expect(moved.archiveUrl.endsWith("/v9.9.9")).toBe(true);
-    // Only the notes, which describe the pinned release in words, keep it.
-    expect(JSON.stringify({ ...moved, notes: "" })).not.toContain(pin.tag);
+    // The notes name the release in words; they move too.
+    expect(JSON.stringify(moved)).not.toContain(`"${pin.tag}`);
+    expect(JSON.stringify(moved)).not.toMatch(
+      new RegExp(`${pin.tag.replaceAll(".", "\\.")}(?![0-9])`),
+    );
     expect(moved.required).toEqual(pin.required);
   });
 
@@ -88,5 +91,21 @@ describe("cards release check", () => {
       run({ id: 2, conclusion: "failure", created_at: "2026-12-15T00:00:00Z" }),
     ];
     expect(verdict(passedThenFailed, "v9.9.9").ok).toBe(false);
+  });
+
+  it("blocks while a re-run is in progress after an older pass", () => {
+    const passedThenRunning = [
+      run({ id: 1, conclusion: "success", created_at: "2026-12-14T00:00:00Z" }),
+      run({
+        id: 2,
+        status: "in_progress",
+        conclusion: null,
+        created_at: "2026-12-15T00:00:00Z",
+      }),
+    ];
+    expect(verdict(passedThenRunning, "v9.9.9")).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/still running/),
+    });
   });
 });

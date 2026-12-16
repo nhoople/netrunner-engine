@@ -51,6 +51,9 @@ export function repin(pin: CardsPin, tag: string): CardsPin {
     tag,
     rawBase: swap(pin.rawBase),
     archiveUrl: swap(pin.archiveUrl),
+    ...(typeof pin.notes === "string"
+      ? { notes: pin.notes.replaceAll(pin.tag, tag) }
+      : {}),
   };
 }
 
@@ -65,8 +68,8 @@ export interface Run {
 }
 
 /**
- * Whether the pin may move to `tag`: the newest finished engine check of
- * that tag passed. A check still running, or none at all, blocks.
+ * Whether the pin may move to `tag`: the newest engine check of that tag
+ * passed. A check still running, or none at all, blocks.
  */
 export function verdict(
   runs: readonly Run[],
@@ -75,7 +78,8 @@ export function verdict(
   const mine = runs
     .filter((r) => r.display_title === runName(tag))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const done = mine.find((r) => r.status === "completed");
+  // The newest run decides: a re-run in progress outweighs an older pass.
+  const done = mine[0]?.status === "completed" ? mine[0] : undefined;
   if (done?.conclusion === "success")
     return {
       ok: true,
