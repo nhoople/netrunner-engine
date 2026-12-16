@@ -28,6 +28,7 @@ import {
   crDataPresent,
   getPublicView,
   legalActions,
+  seatRefs,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import {
@@ -39,7 +40,6 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
-import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -279,7 +279,7 @@ describe("A faceup agenda in a root is not an unrezzed card (CR 8.1.1) [8.1 situ
   }
 
   // TL-rulings finding: Queen's Gambit offers the faceup Oaktown Renovation as an unrezzed card; same defect as findings row 608 for Analog Dreamers (filed, area 13), CR 8.1.1
-  it.skip("Queen's Gambit offers PAD Campaign, not Oaktown Renovation; choosing Oaktown is refused; the Runner's view of the offer does not name PAD Campaign (filed, area 13)", () => {
+  it.skip("Queen's Gambit offers PAD Campaign, not Oaktown Renovation; choosing Oaktown is refused (filed, area 13)", () => {
     let s = toRunnerAction(endTurn(oaktownAndPad()));
     const playIt = legalActions(s).find(
       (a) => a.type === "play_event" && a.cardId === "queens-gambit-1",
@@ -296,6 +296,28 @@ describe("A faceup agenda in a root is not an unrezzed card (CR 8.1.1) [8.1 situ
     expect(
       applyAction(s, { type: "choose_option", optionId: oaktown }).ok,
     ).toBe(false);
+  });
+
+  it("control: a spectator's view of Queen's Gambit's offer does not name the unrezzed PAD Campaign", () => {
+    let s = toRunnerAction(endTurn(oaktownAndPad()));
+    const playIt = legalActions(s).find(
+      (a) => a.type === "play_event" && a.cardId === "queens-gambit-1",
+    );
+    s = step(s, playIt!);
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(JSON.stringify(getPublicView(s, "spectator"))).not.toContain(
+      "PAD Campaign",
+    );
+  });
+
+  // TL-rulings finding: Queen's Gambit labels each option with the title of the facedown card it targets, and the chooser's options are sent unmasked, so the Runner reads "PAD Campaign" (src/effects/counters/placeKinds.ts:394); fix-now, owner cut C (area 4, which owns CR 10.2, is done), CR 10.2.2a
+  it.skip("the Runner's view of Queen's Gambit's offer does not name the unrezzed PAD Campaign (CR 10.2.2a; filed, cut C)", () => {
+    let s = toRunnerAction(endTurn(oaktownAndPad()));
+    const playIt = legalActions(s).find(
+      (a) => a.type === "play_event" && a.cardId === "queens-gambit-1",
+    );
+    s = step(s, playIt!);
+    expect(s.pendingChoice?.chooser).toBe("runner");
     expect(JSON.stringify(getPublicView(s, "runner"))).not.toContain(
       "PAD Campaign",
     );
@@ -423,6 +445,7 @@ describe("Assimilator turns a facedown card faceup: no 'when you install' abilit
 function afterApocalypse(
   installs: string[],
   deal: Parameters<typeof newGame>[0] = {},
+  beforePlay: (s: GameState) => void = () => undefined,
 ): GameState {
   let s = newGame({
     ...deal,
@@ -451,6 +474,7 @@ function afterApocalypse(
     (a) => a.type === "play_event" && a.cardId === "apocalypse-1",
   );
   expect(playIt, "Apocalypse is playable").toBeDefined();
+  beforePlay(s);
   s = step(s, playIt!);
   return playOn(
     s,
@@ -503,22 +527,35 @@ describe("Assimilator turns a facedown program faceup with memory full (CR 8.1.4
 });
 
 describe("The origin of each Apocalypse-facedown card is open information (CR 8.1.4b, 8.1.4d) [8.1 situation 6]", () => {
-  it("after Apocalypse, the Corp's and a spectator's views still tell Corroder and Daily Casts apart by what they were", () => {
-    const s = afterApocalypse(["corroder-1", "daily-casts-1"]);
-    for (const id of ["corroder-1", "daily-casts-1"]) {
+  it("after Apocalypse, the Corp and a spectator name Corroder and Daily Casts by the same refs as before it, so each can tell them apart by what they were", () => {
+    const viewers = ["corp", "spectator"] as const;
+    const ids = ["corroder-1", "daily-casts-1"] as const;
+    const before = new Map<string, string | undefined>();
+    const s = afterApocalypse(ids.slice(), {}, (pre) => {
+      for (const viewer of viewers) {
+        const refs = seatRefs(pre, viewer);
+        for (const id of ids) before.set(`${viewer}:${id}`, refs.byId.get(id));
+      }
+    });
+    for (const id of ids) {
       expect(s.cards[id]!.faceup, id).toBe(false);
       expect(s.cards[id]!.zone, id).toBe("runner:installed");
     }
-    for (const viewer of ["corp", "spectator"] as const) {
-      const v = JSON.stringify(engineIdView(s, viewer));
-      expect(
-        v.includes('"corroder-1"') || v.includes("Corroder"),
-        `${viewer}: Corroder`,
-      ).toBe(true);
-      expect(
-        v.includes('"daily-casts-1"') || v.includes("Daily Casts"),
-        `${viewer}: Daily Casts`,
-      ).toBe(true);
+    for (const viewer of viewers) {
+      const refs = seatRefs(s, viewer);
+      const view = JSON.stringify(getPublicView(s, viewer));
+      for (const id of ids) {
+        const ref = before.get(`${viewer}:${id}`);
+        expect(
+          ref,
+          `${viewer}: ${id} has a ref before Apocalypse`,
+        ).toBeDefined();
+        expect(refs.byId.get(id), `${viewer}: ${id} keeps its ref`).toBe(ref);
+        expect(
+          view.includes(`"${ref}"`),
+          `${viewer}: the view holds ${id}'s ref`,
+        ).toBe(true);
+      }
     }
   });
 });

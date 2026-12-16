@@ -771,6 +771,48 @@ describe("G4-10: Clone Suffrage Movement with no, one or two operations among 2 
       expectSameViews(one.views, other.views, RUNNER_AND_SPECTATOR, what);
     }
   });
+
+  /** The Corp says yes to Clone Suffrage Movement's "you may". */
+  const accept: Pick = (s, legal) =>
+    s.pendingChoice?.chooser === "corp" &&
+    s.pendingChoice.options.some((o) => o.id === "accept")
+      ? option(legal, (id) => id === "accept")
+      : undefined;
+  /**
+   * After the yes: the Corp is asked which operation to add, or Clone
+   * Suffrage Movement is done and the Corp takes its first action.
+   */
+  const untilOperationAsked = (s: GameState) =>
+    corpTurn2Answer(s) &&
+    !s.pendingChoice?.options.some((o) => o.id === "accept");
+
+  // TL-rulings finding: after the Corp says yes, Clone Suffrage Movement
+  // ends at once with no operation in Archives, adds the only one without a
+  // choice, and opens a choice with one option per operation for two, so
+  // the Runner learns how many operations are facedown in Archives
+  // (src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts:254-280);
+  // fix-now, owner cut C (area 4 is done), CR 10.2.2b, 4.4.6c, 10.2.2a.
+  it.skip("the Corp says yes: with no, one or two operations facedown in Archives, the Runner and a spectator get the same views until the Corp is asked which operation, or Clone Suffrage Movement is done (CR 10.2.2a, 10.2.2b, 4.4.6c; filed, cut C)", () => {
+    const pick: Pick = (s, legal) => csmFirst(s, legal) ?? accept(s, legal);
+    const one = walk(
+      build(ONE),
+      RUNNER_AND_SPECTATOR,
+      untilOperationAsked,
+      pick,
+    );
+    for (const [what, hidden] of [
+      ["no operation", NONE],
+      ["two operations", TWO],
+    ] as const) {
+      const other = walk(
+        build(hidden),
+        RUNNER_AND_SPECTATOR,
+        untilOperationAsked,
+        pick,
+      );
+      expectSameViews(one.views, other.views, RUNNER_AND_SPECTATOR, what);
+    }
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -850,6 +892,80 @@ describe("G4-11: Attitude Adjustment with no agenda in HQ and Hostile Takeover o
       untilCorpAnswers,
       playIt,
     );
+    expectSameViews(agenda.views, none.views, RUNNER_AND_SPECTATOR, "none");
+  });
+});
+
+/**
+ * Attitude Adjustment's second pick: Project Atlas in HQ, and Hostile
+ * Takeover or Hedge Fund facedown in Archives.
+ */
+describe("G4-11b: Attitude Adjustment's second pick, after the Corp reveals Project Atlas from HQ, with Hostile Takeover or Hedge Fund facedown in Archives (CR 10.2.2b)", () => {
+  const RD = ["ice-wall", "enigma", "tollbooth", "beanstalk-royalties"];
+  /** As G4-11, with Project Atlas in HQ as well. */
+  function build(defId: string): GameState {
+    const fillers = ["hedge-fund", "restructure", "pad-campaign"];
+    let s = corpGame(
+      { hq: ["attitude-adjustment", "project-atlas", ...fillers], rd: RD },
+      [
+        "attitude-adjustment-1",
+        "project-atlas-1",
+        ...fillers.map((f) => `${f}-1`),
+      ],
+      [defId],
+    );
+    s = endTurn(s);
+    s = walk(
+      s,
+      [],
+      (x) => x.activeSide === "corp" && x.timingKey === "corp.takeAction",
+    ).end;
+    expect(s.cards["project-atlas-1"]?.zone).toBe("corp:hq");
+    return expectHiddenInArchives(s, 1);
+  }
+  const playIt: Pick = (s, legal) =>
+    s.cards["attitude-adjustment-1"]?.zone === "corp:hq"
+      ? legal.find(
+          (a) =>
+            a.type === "play_operation" && a.cardId === "attitude-adjustment-1",
+        )
+      : undefined;
+  const ATLAS = "shuffle-agenda:project-atlas-1";
+  /** Walks Attitude Adjustment until the Corp has revealed Project Atlas. */
+  function run(defId: string) {
+    let picked = false;
+    const pick: Pick = (s, legal) => {
+      const play = playIt(s, legal);
+      if (play) return play;
+      const atlas = option(legal, (id) => id === ATLAS);
+      if (atlas) picked = true;
+      return atlas;
+    };
+    return walk(
+      build(defId),
+      RUNNER_AND_SPECTATOR,
+      (s) =>
+        picked &&
+        (s.pendingChoice?.chooser === "corp" ||
+          (!s.pendingChoice &&
+            s.cards["attitude-adjustment-1"]?.zone === "corp:archives")),
+      pick,
+    );
+  }
+
+  it('control: with Hostile Takeover facedown in Archives, the Corp is asked a second time after revealing Project Atlas (Attitude Adjustment\'s printed text, "up to 2")', () => {
+    const { end } = run("hostile-takeover");
+    expect(end.pendingChoice?.chooser).toBe("corp");
+  });
+
+  // TL-rulings finding: Attitude Adjustment's second pick opens only when
+  // another agenda is in HQ or Archives, and lists one option per facedown
+  // agenda in Archives, so the Runner learns whether one is there
+  // (src/effects/visibility/revealKinds.ts:684-696, 903-944); fix-now,
+  // owner cut C (area 4 is done), CR 10.2.2b, 4.4.6c, 10.2.2a.
+  it.skip("after Project Atlas is revealed, an agenda facedown in Archives or none: the Runner and a spectator get the same views until the Corp is asked again or Attitude Adjustment is done (CR 10.2.2a, 10.2.2b, 4.4.6c; filed, cut C)", () => {
+    const agenda = run("hostile-takeover");
+    const none = run("hedge-fund");
     expectSameViews(agenda.views, none.views, RUNNER_AND_SPECTATOR, "none");
   });
 });

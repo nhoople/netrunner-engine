@@ -5,7 +5,7 @@
  *
  * CR 1.21.6: "If a card is revealed, it remains visible to all players until
  * the entire ability is finished resolving or the card moves to a different
- * location, whichever comes first."
+ * location."
  * CR 4.3.2: the cards in the grip and in HQ are hidden from the opponent.
  * CR 4.1.2a: a card that moves from one hidden location to another, when
  * an ability requires it to have a certain attribute, is revealed.
