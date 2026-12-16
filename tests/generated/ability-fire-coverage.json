@@ -437,7 +437,7 @@
     "attini#1": 4,
     "attini#2": 4,
     "attini#3": 4,
-    "attitude-adjustment#0": 3,
+    "attitude-adjustment#0": 5,
     "au-co-the-gold-standard-in-clones#1": 10,
     "audacity#1": 6,
     "audrey-v2#1": 2,
@@ -586,7 +586,7 @@
     "clan-vengeance#1": 1,
     "clone-chip#0": 14,
     "clone-retirement#1": 4,
-    "clone-suffrage-movement#0": 5,
+    "clone-suffrage-movement#0": 6,
     "cloud-eater#1": 1,
     "cloud-eater#2": 1,
     "cloud-eater#3": 1,
@@ -698,7 +698,7 @@
     "drafter#1": 18,
     "drago-ivanov#2": 2,
     "drive-by#1": 5,
-    "drudge-work#2": 1,
+    "drudge-work#2": 2,
     "drug-dealer#0": 7,
     "drug-dealer#1": 1,
     "dummy-box#0": 2,
@@ -1162,7 +1162,7 @@
     "mystic-maemi#1": 2,
     "mystic-maemi#2": 2,
     "n-pot#0": 1,
-    "nanisivik-grid#0": 9,
+    "nanisivik-grid#0": 11,
     "nasir-meidan-cyber-explorer#0": 7,
     "nasx#1": 2,
     "nathaniel-gnat-hall-one-of-a-kind#1": 1,
@@ -1269,7 +1269,7 @@
     "plan-b#1": 3,
     "planned-assault#1": 12,
     "plascrete-carapace#2": 4,
-    "plutus#1": 1,
+    "plutus#1": 2,
     "poetri-luxury-brands-all-the-rage#0": 8,
     "poetri-luxury-brands-all-the-rage#1": 14,
     "poison-vial#2": 1,
@@ -1324,7 +1324,7 @@
     "push-your-luck#0": 1,
     "qianju-pt#0": 1,
     "quarantine-system#0": 2,
-    "queens-gambit#1": 2,
+    "queens-gambit#1": 3,
     "quest-completed#1": 15,
     "quetzal-free-spirit#1": 1,
     "rabbit-hole#1": 6,
@@ -1352,7 +1352,7 @@
     "red-team#2": 2,
     "red-team#3": 2,
     "reeducation#0": 1,
-    "regenesis#0": 8,
+    "regenesis#0": 9,
     "regolith-mining-license#1": 7,
     "regolith-mining-license#2": 10,
     "rejig#1": 13,
@@ -4853,7 +4853,7 @@
         "class": "play",
         "name": "Draw 2 cards. Reveal up to 2 agendas in HQ and/or Archives. Gain 2[credit] for each agenda revealed, then shuffle those agendas into R&D.",
         "area": "area 13",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -6961,7 +6961,7 @@
         "ability": "clone-suffrage-movement#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -8628,7 +8628,7 @@
         "class": "paid",
         "name": "drudge-work-reveal",
         "area": "area 4",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       }
     ],
@@ -15563,7 +15563,7 @@
         "class": "conditional",
         "name": "Whenever the Runner approaches this server, you may turn 1 facedown piece of ice in Archives faceup. If you do, resolve 1 subroutine on that ice.",
         "area": "area 11",
-        "tests": 9,
+        "tests": 11,
         "sweeps": 1
       }
     ],
@@ -17178,7 +17178,7 @@
         "ability": "plutus#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       }
     ],
@@ -17866,7 +17866,7 @@
         "ability": "queens-gambit#1",
         "class": "play",
         "area": "area 11",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -18213,7 +18213,7 @@
         "ability": "regenesis#0",
         "class": "conditional",
         "area": "area 11",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 1
       }
     ],
