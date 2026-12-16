@@ -40,7 +40,7 @@ export function step(s: GameState, action: Action): GameState {
 }
 
 /** Picks the option id that answers the open choice; `n` counts the answers given so far. */
-export type Answer = (s: GameState, n: number) => string | undefined;
+type Answer = (s: GameState, n: number) => string | undefined;
 
 export interface WalkOptions {
   /**
@@ -176,71 +176,18 @@ export function walkAndTake(
 }
 
 /** The ids of the open choice's options. */
-export function optionIds(s: GameState): string[] {
+function optionIds(s: GameState): string[] {
   return s.pendingChoice?.options.map((o) => o.id) ?? [];
-}
-
-/** Stops: no run in progress and no choice open. */
-export const runOver = (s: GameState): boolean => !s.run && !s.pendingChoice;
-
-/** Stops: a player's next action, with no run and no choice open. */
-export const atAction = (s: GameState): boolean =>
-  s.timingKey.endsWith(".takeAction") && !s.run && !s.pendingChoice;
-
-/** Stops: a choice is open. */
-export const choiceOpen = (s: GameState): boolean => !!s.pendingChoice;
-
-/**
- * The id of the open choice's one option whose label holds `text`. Throws
- * when no choice is open or not exactly one option matches.
- */
-export function optionByLabel(s: GameState, text: string): string {
-  const options = s.pendingChoice?.options ?? [];
-  const matches = options.filter((o) => o.label.includes(text));
-  if (matches.length !== 1) {
-    throw new Error(
-      `${matches.length} options hold "${text}" at ${s.timingKey}: ${options.map((o) => o.label).join(" | ")}`,
-    );
-  }
-  return matches[0]!.id;
-}
-
-/** Answer the open choice with its one option whose label holds `text`. */
-export function chooseByLabel(s: GameState, text: string): GameState {
-  return step(s, { type: "choose_option", optionId: optionByLabel(s, text) });
 }
 
 /** Every seat's view at every point of a walk, by viewer. */
 export type ViewRecord = Map<Viewer, PublicView[]>;
 
-/** The three viewers of a game. */
-export const VIEWERS: readonly Viewer[] = ["corp", "runner", "spectator"];
-
 /** The viewers who may not see the Corp's hidden cards (CR 10.2.2a). */
-export const NOT_CORP: readonly Viewer[] = ["runner", "spectator"];
-
-/**
- * `walk`, recording each viewer's view at each point it reaches (the first
- * included).
- */
-export function walkRecording(
-  s: GameState,
-  stop: (s: GameState) => boolean,
-  viewers: readonly Viewer[],
-  options: Omit<WalkOptions, "record"> = {},
-): { views: ViewRecord; end: GameState } {
-  const views: ViewRecord = new Map(viewers.map((v) => [v, []]));
-  const end = walk(s, stop, {
-    ...options,
-    record: (x) => {
-      for (const v of viewers) views.get(v)!.push(getPublicView(x, v));
-    },
-  });
-  return { views, end };
-}
+const NOT_CORP: readonly Viewer[] = ["runner", "spectator"];
 
 /** At each point: the step, who the game waits on, and how many options. */
-export const stops = (views: readonly PublicView[]): string[] =>
+const stops = (views: readonly PublicView[]): string[] =>
   views.map(
     (v) =>
       `${v.timingKey} waits on ${v.pendingChoice?.chooser ?? "-"} (${v.pendingChoice?.options.length ?? 0} options)`,

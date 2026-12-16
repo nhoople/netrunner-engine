@@ -968,7 +968,7 @@ interface CoverageFocus {
 }
 
 /** Focus cards per coverage deck: at 3 copies, 30 of the deck's cards. */
-export const COVERAGE_CHUNK = 10;
+const COVERAGE_CHUNK = 10;
 
 /**
  * Every supported card, no restriction: the `coverage` format's pool. A

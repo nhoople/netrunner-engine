@@ -30,7 +30,6 @@ import {
   crDataPresent,
   evalEffect,
   fx,
-  getPublicView,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
@@ -42,6 +41,7 @@ import {
   putCard,
   startRunAt,
 } from "../../helpers/setup.js";
+import { expectSameViews } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -98,12 +98,11 @@ function step(state: GameState, action: Action): GameState {
 }
 
 /** The two states look the same to the Runner and to a spectator. */
-function expectSameViews(a: GameState, b: GameState) {
+/** Both games have a choice open, and the Runner and a spectator see the same of each. */
+function expectSameOffers(a: GameState, b: GameState) {
   expect(a.pendingChoice).toBeTruthy();
   expect(b.pendingChoice).toBeTruthy();
-  for (const viewer of ["runner", "spectator"] as const) {
-    expect(getPublicView(b, viewer)).toEqual(getPublicView(a, viewer));
-  }
+  expectSameViews(a, b);
 }
 
 const ids = (s: GameState) => s.pendingChoice!.options.map((o) => o.id);
@@ -124,7 +123,7 @@ describe("an offer to rez looks the same whatever the facedown card is (CR 10.2.
     const pad = expose("pad-campaign");
     expect(ids(zaibatsu)).toEqual(["zaibatsu-rez:facedown", "decline-rez"]);
     expect(ids(pad)).toEqual(["decline-rez"]);
-    expectSameViews(zaibatsu, pad);
+    expectSameOffers(zaibatsu, pad);
   });
 
   it("Zaibatsu Loyalty: a facedown Zaibatsu the Corp can rez and one it may not rez this turn look the same", () => {
@@ -143,7 +142,7 @@ describe("an offer to rez looks the same whatever the facedown card is (CR 10.2.
     const cannot = expose(false);
     expect(ids(can)).toEqual(["zaibatsu-rez:facedown", "decline-rez"]);
     expect(ids(cannot)).toEqual(["decline-rez"]);
-    expectSameViews(can, cannot);
+    expectSameOffers(can, cannot);
   });
 
   it("Zaibatsu Loyalty: with every unrezzed root card faceup and none of them Zaibatsu Loyalty, the expose goes on at once", () => {
@@ -187,7 +186,7 @@ describe("an offer to rez looks the same whatever the facedown card is (CR 10.2.
     const enigma = pass("enigma");
     expect(ids(wall)).toEqual(["rez", "hq"]);
     expect(ids(enigma)).toEqual(["hq"]);
-    expectSameViews(wall, enigma);
+    expectSameOffers(wall, enigma);
   });
 
   it("Forged Activation Orders: an Ice Wall the Corp can afford and an Enigma it cannot", () => {
@@ -204,7 +203,7 @@ describe("an offer to rez looks the same whatever the facedown card is (CR 10.2.
     const enigma = offer("enigma");
     expect(ids(wall)).toEqual(["fao-rez", "fao-trash"]);
     expect(ids(enigma)).toEqual(["fao-trash"]);
-    expectSameViews(wall, enigma);
+    expectSameOffers(wall, enigma);
   });
 
   it("Cyber Threat: an Ice Wall the Corp can afford and an Enigma it cannot", () => {
@@ -222,7 +221,7 @@ describe("an offer to rez looks the same whatever the facedown card is (CR 10.2.
     expect(ids(wall)).toEqual(["rez:facedown", "decline"]);
     expect(ids(enigma)).toEqual(["decline"]);
     expect(enigma.pendingStartRun ?? null).toBeNull();
-    expectSameViews(wall, enigma);
+    expectSameOffers(wall, enigma);
   });
 
   it("Cyber Threat: with no unrezzed ice protecting the server, the run is made at once", () => {
@@ -259,7 +258,7 @@ describe("an offer to rez looks the same whatever the facedown card is (CR 10.2.
     expect(ichi.pendingChoice?.sourceId).toBe("ac-1");
     expect(ids(ichi)).toEqual(["awakening-rez:facedown", "decline"]);
     expect(ids(wotan)).toEqual(["decline"]);
-    expectSameViews(ichi, wotan);
+    expectSameOffers(ichi, wotan);
   });
 
   it("Bioroid Efficiency Research: a facedown Ichi 1.0 it can rez and a facedown Ice Wall that is not a bioroid", () => {
@@ -274,7 +273,7 @@ describe("an offer to rez looks the same whatever the facedown card is (CR 10.2.
     const wall = play("ice-wall");
     expect(ids(ichi)).toEqual(["ber:facedown"]);
     expect(ids(wall)).toEqual(["ber:none"]);
-    expectSameViews(ichi, wall);
+    expectSameOffers(ichi, wall);
   });
 
   it("Sensor Net Activation: a facedown Ichi 1.0 it can rez and a facedown Ice Wall that is not a bioroid", () => {
@@ -293,7 +292,7 @@ describe("an offer to rez looks the same whatever the facedown card is (CR 10.2.
     const wall = use("ice-wall");
     expect(ids(ichi)).toEqual(["sensor-net:facedown"]);
     expect(ids(wall)).toEqual(["sensor-net:none"]);
-    expectSameViews(ichi, wall);
+    expectSameOffers(ichi, wall);
   });
 });
 

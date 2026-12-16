@@ -38,11 +38,7 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { startRunAt } from "../../helpers/setup.js";
-import {
-  step,
-  walkAndTake,
-  walkToListed,
-} from "../../helpers/walk.js";
+import { step, walkAndTake, walkToListed } from "../../helpers/walk.js";
 import type { Find } from "../../helpers/walk.js";
 
 const EMP = "emp-device-1";

@@ -10,4 +10,3 @@ export {
   abilityFirePaused as paused,
   setAbilityFireSink as setSink,
 } from "../../src/debug/abilityFire.js";
-export type { AbilityFireSink as Sink } from "../../src/debug/abilityFire.js";

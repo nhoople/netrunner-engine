@@ -18,16 +18,9 @@
  * both). The Corp declines the offer in both.
  */
 import { describe, expect, it } from "vitest";
-import {
-  applyAction,
-  getPublicView,
-  legalActions,
-} from "../../../src/index.js";
+import { applyAction, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
-import type {
-  PublicView,
-  Viewer,
-} from "../../../src/state/types/publicView.js";
+import type { PublicView } from "../../../src/state/types/publicView.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import {
   corpInstall,
@@ -39,6 +32,7 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { putCard } from "../../helpers/setup.js";
+import { expectSameViews } from "../../helpers/walk.js";
 
 const X = "facedown-x";
 
@@ -50,20 +44,6 @@ function withoutCorpCredits(view: PublicView): PublicView {
 }
 
 const asIs = (v: PublicView) => v;
-
-function expectSameViews(
-  a: GameState,
-  b: GameState,
-  shape: (v: PublicView) => PublicView,
-  label: string,
-): void {
-  for (const viewer of ["runner", "spectator"] as Viewer[]) {
-    expect(
-      shape(getPublicView(b, viewer)),
-      `${viewer}'s view ${label} (${a.timingKey})`,
-    ).toEqual(shape(getPublicView(a, viewer)));
-  }
-}
 
 function both(
   a: GameState,
@@ -103,17 +83,17 @@ function expectSameViewsThroughOffer(
   },
 ): void {
   const shape = opts.shape ?? asIs;
-  expectSameViews(a, b, shape, "before");
+  expectSameViews(a, b, { shape, label: "before" });
   if (opts.first) {
     [a, b] = both(a, b, opts.first);
-    expectSameViews(a, b, shape, `after ${opts.first.type}`);
+    expectSameViews(a, b, { shape, label: `after ${opts.first.type}` });
   }
   let offered = false;
   let after = opts.after ?? 6;
   for (let i = 0; i < 120 && after > 0; i++) {
     if (a.pendingChoice || b.pendingChoice) {
       // The offer is open: the Runner and a spectator see the same.
-      expectSameViews(a, b, shape, "while the offer is open");
+      expectSameViews(a, b, { shape, label: "while the offer is open" });
       [a, b] = both(a, b, { type: "choose_option", optionId: opts.declineId });
       offered = true;
     } else {
@@ -129,7 +109,7 @@ function expectSameViewsThroughOffer(
       [a, b] = both(a, b, next);
       if (offered) after--;
     }
-    expectSameViews(a, b, shape, "after a step");
+    expectSameViews(a, b, { shape, label: "after a step" });
   }
   expect(offered, "the offer came up").toBe(true);
 }
