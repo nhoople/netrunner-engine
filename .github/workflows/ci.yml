@@ -33,6 +33,16 @@ jobs:
         run: npm run typecheck:tests
       - name: Dead code (knip)
         run: npm run knip
+      # A pull request that moves data/cards-pin.json passes only if the
+      # cards repo's engine check of the new tag passed (TL-rulings;
+      # scripts/cards-release.ts).
+      - name: A cards pin move needs a passed engine check
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --quiet --depth=1 origin "$GITHUB_BASE_REF"
+          npx tsx scripts/cards-release.ts verify "origin/$GITHUB_BASE_REF"
 
   # `npm test` in four parallel shards (`vitest run --shard`). Vitest splits
   # the test files among the shards by file, so a slow file holds up only its
