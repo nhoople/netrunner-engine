@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   repin,
+  retagGuards,
   runName,
   verdict,
   type Run,
@@ -37,6 +38,14 @@ describe("cards release check", () => {
     // Only the notes, which describe the pinned release in words, keep it.
     expect(JSON.stringify({ ...moved, notes: "" })).not.toContain(pin.tag);
     expect(moved.required).toEqual(pin.required);
+  });
+
+  it("moves the tests' pin guards of the old tag only", () => {
+    const text =
+      'assertCardsPinnedTag("v1.1.1");\nassertCardsPinnedTag("v1.1.10");\nconst T = "v1.1.1";\n';
+    expect(retagGuards(text, "v1.1.1", "v9.9.9")).toBe(
+      'assertCardsPinnedTag("v9.9.9");\nassertCardsPinnedTag("v1.1.10");\nconst T = "v1.1.1";\n',
+    );
   });
 
   it("refuses a tag that is not a release", () => {

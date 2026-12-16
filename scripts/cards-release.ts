@@ -3,7 +3,8 @@
  *
  * Each cards release tag starts the cards repo's "Engine check" workflow
  * (netrunner-cards-data .github/workflows/engine-check.yml). It checks out
- * this repo's master, points it at the new tag with `pin`, and runs the
+ * this repo's master, points it at the new tag with `pin` (the pin file and
+ * the tests' `assertCardsPinnedTag` guards, as a pin move does), and runs the
  * ruling tests and the full-game playouts against it. Engine CI then runs
  * `verify` on every pull request: when the pull request moves
  * data/cards-pin.json to another tag, it passes only if that tag's engine
@@ -16,7 +17,7 @@
  * set, authenticates; the repo is public).
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -96,6 +97,25 @@ export function verdict(
   };
 }
 
+/**
+ * A test file's text with its `assertCardsPinnedTag("<from>")` guards moved
+ * to `to`, as a real pin move does, so the tests run against the new data.
+ */
+export function retagGuards(text: string, from: string, to: string): string {
+  return text.replaceAll(
+    `assertCardsPinnedTag("${from}")`,
+    `assertCardsPinnedTag("${to}")`,
+  );
+}
+
+function testFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const path = join(dir, e.name);
+    if (e.isDirectory()) return testFiles(path);
+    return e.name.endsWith(".ts") ? [path] : [];
+  });
+}
+
 function readPin(): CardsPin {
   return JSON.parse(readFileSync(join(ROOT, PIN), "utf8")) as CardsPin;
 }
@@ -117,9 +137,21 @@ async function listRuns(): Promise<Run[]> {
 async function main(argv: string[]): Promise<number> {
   const [mode, arg] = argv;
   if (mode === "pin" && arg) {
-    const pin = repin(readPin(), arg);
+    const old = readPin();
+    const pin = repin(old, arg);
     writeFileSync(join(ROOT, PIN), `${JSON.stringify(pin, null, 2)}\n`);
-    console.log(`${PIN}: cards ${arg}`);
+    let moved = 0;
+    for (const file of testFiles(join(ROOT, "tests"))) {
+      const text = readFileSync(file, "utf8");
+      const next = retagGuards(text, old.tag, arg);
+      if (next !== text) {
+        writeFileSync(file, next);
+        moved++;
+      }
+    }
+    console.log(
+      `${PIN}: cards ${arg}; ${moved} test files' pin guards moved from ${old.tag}`,
+    );
     return 0;
   }
   if (mode === "verify") {
