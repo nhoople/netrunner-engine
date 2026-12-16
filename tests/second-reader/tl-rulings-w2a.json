@@ -1,0 +1,1407 @@
+{
+  "batch": "tl-rulings-w2a",
+  "reader": {
+    "model": "claude-fable-5-2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "cases": [
+    {
+      "id": "tlr-d-kakurenbo",
+      "confidence": "derived",
+      "rules": [
+        "8.6.7a",
+        "8.6.7c",
+        "8.6.7f",
+        "8.6.7g",
+        "8.6.6a",
+        "4.1.4",
+        "4.6.3",
+        "1.21.1",
+        "4.9.2",
+        "4.9.6",
+        "4.1.1c"
+      ],
+      "cards": [
+        "Kakurenbo",
+        "Hedge Fund",
+        "Hansei Review"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. The Corp has 5 credits and 3 clicks. HQ is Kakurenbo, Hedge Fund and a blank filler asset (3 cards). Archives is empty. No cards are installed on either side. The Runner has 5 credits, 0 tags, and Marjanah in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Kakurenbo, paying 2 credits, the click to play it, and its additional cost of two clicks."
+        },
+        {
+          "label": "choice-open",
+          "do": "Kakurenbo's first instruction asks the Corp which cards to trash from HQ. Read the game while this choice is open, before the Corp answers."
+        },
+        {
+          "label": "resolve",
+          "do": "The Corp trashes no cards from HQ. The rest of Kakurenbo resolves, and the Corp installs nothing from Archives."
+        },
+        {
+          "label": "after",
+          "do": "The game returns to the Corp's turn (the Corp has 0 clicks left)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choice-open",
+          "observe": "zone(Kakurenbo)",
+          "equals": "play-area",
+          "why": "CR 8.6.7a: 'Place the card faceup into the play area.' Its play abilities resolve at 8.6.7f while it is still there; it is trashed or otherwise leaves only at 8.6.7g. The README's zone list has no value for the play area of a played operation, so 'play-area' is used: Kakurenbo is not in HQ, not in Archives, not installed, not removed. (The Hansei Review ruling of 2021-10-11 says the same of operations in general: 'Operations and events are placed into the play area before they begin to resolve.')"
+        },
+        {
+          "at": "choice-open",
+          "observe": "faceup(Kakurenbo)",
+          "equals": true,
+          "why": "CR 8.6.7a: the played card is placed faceup into the play area."
+        },
+        {
+          "at": "choice-open",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Kakurenbo left HQ for the play area at 8.6.7a (a card is in exactly 1 zone, CR 4.1.1c), so HQ holds Hedge Fund and the filler asset while the choice is open."
+        },
+        {
+          "at": "choice-open",
+          "observe": "view(corp).zone(Kakurenbo)",
+          "equals": "play-area",
+          "why": "Descriptive key: the zone in which the Corp seat's view shows a card identified by title as Kakurenbo. The Corp controls it and it is faceup in the play area (CR 8.6.7a)."
+        },
+        {
+          "at": "choice-open",
+          "observe": "view(runner).zone(Kakurenbo)",
+          "equals": "play-area",
+          "why": "Descriptive key: the zone in which the Runner seat's view shows a card identified by title as Kakurenbo. The play area is a public zone (CR 4.1.4) and 'Cards that are faceup are open information and can be examined by any player at any time' (CR 4.6.3; also 1.21.1), so the Runner sees Kakurenbo, by title, in the play area while it resolves."
+        },
+        {
+          "at": "after",
+          "observe": "zone(Kakurenbo)",
+          "equals": "removed",
+          "why": "Printed text: 'Remove this operation from the game.' CR 4.9.2 moves it to the removed-from-game zone, and CR 8.6.6a: 'If the played card is no longer in the play area when step 8.6.7g is reached, it is not trashed.'"
+        },
+        {
+          "at": "after",
+          "observe": "corp.archives",
+          "equals": 0,
+          "why": "The Corp trashed no cards from HQ and Kakurenbo is not trashed (CR 8.6.6a), so nothing entered Archives."
+        },
+        {
+          "at": "after",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "No card was trashed from HQ; Hedge Fund and the filler asset remain."
+        },
+        {
+          "at": "after",
+          "observe": "view(corp).zone(Kakurenbo)",
+          "equals": "removed",
+          "why": "Descriptive key as above. CR 4.9.6: 'Cards that have been removed from the game are open information. Any player may look through or count the cards that have been removed from the game at any time.'"
+        },
+        {
+          "at": "after",
+          "observe": "view(runner).zone(Kakurenbo)",
+          "equals": "removed",
+          "why": "Descriptive key as above. CR 4.9.6: removed-from-game cards are open information, so the Runner's view shows Kakurenbo, by title, in the removed-from-game zone."
+        }
+      ]
+    },
+    {
+      "id": "tlr-e-architect-rd-count",
+      "confidence": "derived",
+      "rules": [
+        "1.21.2",
+        "1.21.6",
+        "4.1.2b",
+        "4.2.4",
+        "10.2.3a",
+        "8.3.3"
+      ],
+      "cards": [
+        "Architect"
+      ],
+      "position": "Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. Before the Corp's turn 1 draw, R&D from the top is Hedge Fund, Ice Wall, PAD Campaign, Enigma, Beanstalk Royalties, Hostile Takeover, a blank filler asset, Ice Wall, then 3 blank filler operations (11 cards). The Corp draws the top Hedge Fund, so R&D holds 10 cards with Ice Wall on top. HQ is Architect and Hedge Fund. The Corp has 5 credits. The Runner has 5 credits, no installed cards, and Marjanah in the grip.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp installs Architect unrezzed protecting HQ (no other ice there), then takes 1 credit with each of its last 2 clicks (7 credits)."
+        },
+        {
+          "label": "run",
+          "do": "Runner's turn 1: the Runner runs HQ. When the Runner approaches Architect, the Corp rezzes it (rez cost 4; the Corp has 3 credits left)."
+        },
+        {
+          "label": "subroutine",
+          "do": "The Runner encounters Architect with no installed programs and breaks no subroutines. Architect's first subroutine resolves: the Corp looks at the top 5 cards of R&D and may install 1 of them."
+        },
+        {
+          "label": "look-open",
+          "do": "Read the game while the Corp's choice from that look is open, before the Corp answers it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "look-open",
+          "observe": "view(corp).rd.count",
+          "equals": 10,
+          "why": "Descriptive key: the number of cards the Corp seat's view shows R&D to hold. Looking at a card only lets the player 'see the front face of the card' (CR 1.21.2); it is not a move, and a card changes zone only by an instantaneous move (CR 4.1.2b). Only an 'arrange in any order' instruction sets cards aside (CR 8.3.3), and Architect has none. So all 10 cards are still in R&D until the Corp installs one."
+        },
+        {
+          "at": "look-open",
+          "observe": "view(runner).rd.count",
+          "equals": 10,
+          "why": "Descriptive key: the number of cards the Runner seat's view shows R&D to hold. 'The number of cards in a deck is open information' (CR 4.2.4, 10.2.3a), and the looked-at cards have not left R&D (CR 1.21.2, 4.1.2b)."
+        },
+        {
+          "at": "look-open",
+          "observe": "view(spectator).rd.count",
+          "equals": 10,
+          "why": "Descriptive key: the number of cards a spectator's view shows R&D to hold. The CR does not define a spectator; the count of R&D is open information (CR 4.2.4, 10.2.3a) and is 10 for the same reason as for the players."
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-anansi-arrange",
+      "confidence": "derived",
+      "rules": [
+        "8.3.3",
+        "8.3.1",
+        "4.1.2b",
+        "4.2.3"
+      ],
+      "cards": [
+        "Anansi",
+        "Hedge Fund"
+      ],
+      "position": "Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. Before the Corp's turn 1 draw, R&D from the top is Hedge Fund #1, #2, #3, #4, #5, #6, then a blank filler asset, Ice Wall and 3 blank filler operations. The Corp draws Hedge Fund #1, so R&D from the top is Hedge Fund #2, #3, #4, #5, #6, then the filler cards (10 cards). HQ is Anansi and Hedge Fund #1. The Corp's credits are set to 20. The Runner has 5 credits, no installed cards, and Marjanah in the grip.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp installs Anansi unrezzed protecting HQ (no other ice there), then takes 1 credit with each of its last 2 clicks (22 credits)."
+        },
+        {
+          "label": "run",
+          "do": "Runner's turn 1: the Runner runs HQ, and the Corp rezzes Anansi (rez cost 8; 14 credits left)."
+        },
+        {
+          "label": "subroutine",
+          "do": "The Runner encounters Anansi with no installed programs, breaks nothing and passes. Anansi's first subroutine resolves: 'Look at the top 5 cards of R&D and arrange them in any order.'"
+        },
+        {
+          "label": "arranged",
+          "do": "The Corp arranges them so that, from the top, they are Hedge Fund #6, #5, #4, #3, #2. The arrange ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "arranged",
+          "observe": "rd.top(5)",
+          "equals": [
+            "Hedge Fund #6",
+            "Hedge Fund #5",
+            "Hedge Fund #4",
+            "Hedge Fund #3",
+            "Hedge Fund #2"
+          ],
+          "why": "Descriptive key: the top 5 cards of R&D, top first, by the copy numbers the position gives. CR 8.3.3: the player 'sets aside the appropriate number of cards facedown, secretly puts them in the order of their choice, and returns them to the top of that deck.' The 5 cards the Corp arranged are back on top of R&D in exactly the order the Corp chose, above the filler asset, Ice Wall and the 3 filler operations."
+        }
+      ]
+    },
+    {
+      "id": "tlr-d-recstudio-hosted-agenda",
+      "confidence": "inferred",
+      "rules": [
+        "7.4.1a",
+        "4.1.7c",
+        "7.3.3",
+        "6.2.1a",
+        "4.6.6k",
+        "7.2.3",
+        "6.9.5a"
+      ],
+      "cards": [
+        "Full Immersion RecStudio",
+        "Hostile Takeover"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. The Corp has 5 credits and 3 clicks. HQ is Full Immersion RecStudio, Hostile Takeover and a blank filler asset. Nothing is installed. The Runner has 5 credits, 0 tags, Marjanah in the grip, and an empty score area.",
+      "steps": [
+        {
+          "label": "install-studio",
+          "do": "The Corp installs Full Immersion RecStudio in a new remote server with no ice, and rezzes it (rez cost 2; 3 credits left)."
+        },
+        {
+          "label": "host-agenda",
+          "do": "With its second click, the Corp installs Hostile Takeover hosted on the Full Immersion RecStudio. The remote's root holds only the RecStudio; Hostile Takeover is on it."
+        },
+        {
+          "label": "end-turn",
+          "do": "The Corp takes 1 credit with its last click and ends its turn."
+        },
+        {
+          "label": "run",
+          "do": "Runner's turn 1: the Runner runs that remote server. There is no ice, the run is successful, and the Runner breaches the server."
+        },
+        {
+          "label": "breach",
+          "do": "The Runner accesses every card they are entitled to access, takes no paid actions on access, and the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": [
+            "Full Immersion RecStudio"
+          ],
+          "why": "CR 7.4.1a: 'Each card in the root of the breached server is a candidate.' CR 4.1.7c: 'The location of a hosted object is its host card.' Hostile Takeover's location is the RecStudio, not the root of the remote, so it is not a candidate and only the RecStudio is accessed. Reading chosen: a card hosted on a card in a root is not itself in that root (CR 6.2.1a says the same of hosted ice, which 'is not protecting a server', and CR 4.6.6k gives a hosted object no server of its own, only its host's). Reading rejected: a card installed on a host that sits in a root counts as in that root, so the Runner would also access and steal Hostile Takeover; no CR rule, printed sentence or ruling in the data says this."
+        },
+        {
+          "at": "breach",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "hosted:Full Immersion RecStudio",
+          "why": "Hostile Takeover was never a candidate (CR 7.4.1a, 4.1.7c), so it was not accessed and not stolen (CR 7.2.3 applies only to an accessed agenda). The Runner did not trash the RecStudio, so its hosted card stays where it is."
+        },
+        {
+          "at": "breach",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "No agenda was accessed, so none was stolen (CR 7.2.3, 7.4.1a)."
+        },
+        {
+          "at": "breach",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "CR 6.9.5a: the run reached the Success Phase and was declared successful before the breach."
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-feedback-filter-reuse",
+      "confidence": "inferred",
+      "rules": [
+        "9.5.2b",
+        "9.9.3",
+        "9.9.3a",
+        "9.9.3b",
+        "9.9.6b",
+        "9.9.7a",
+        "9.9.4d"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Data Mine"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. HQ is Data Mine and a blank filler asset; the Corp has 5 credits. The Runner's grip is Marjanah, Feedback Filter and 2 Sure Gamble.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp installs Data Mine unrezzed protecting HQ (no other ice there), takes 1 credit with each of its last 2 clicks (7 credits), and ends its turn."
+        },
+        {
+          "label": "install-filter",
+          "do": "Runner's turn 1: the Runner installs Feedback Filter. The Runner's credits are then set to 7. The grip is Marjanah and 2 Sure Gamble."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, and the Corp rezzes Data Mine (rez cost 0)."
+        },
+        {
+          "label": "subroutine",
+          "do": "The Runner encounters Data Mine and breaks nothing. Its subroutine ('Do 1 net damage. Trash Data Mine.') begins to resolve, and the 1 net damage is about to be done."
+        },
+        {
+          "label": "prevent",
+          "do": "In the window before that damage is done, the Runner uses Feedback Filter's '3 credits: Prevent 1 net damage' ability (4 credits left). That 1 net damage is prevented."
+        },
+        {
+          "label": "priority-again",
+          "do": "The Runner has priority again in that same window."
+        },
+        {
+          "label": "second-use",
+          "do": "The Runner tries to use Feedback Filter's 3-credit ability a second time in that window. (This step is the attempt the case's question asks about.)"
+        }
+      ],
+      "expect": [
+        {
+          "at": "second-use",
+          "observe": "legal(second-use)",
+          "equals": false,
+          "why": "CR 9.5.2b: an interrupt paid ability 'can be used as many times as its effects could apply to the imminent instruction.' The imminent instruction does 1 net damage and Feedback Filter prevents 1 net damage per use, so its effect could apply once, and that use has been made. The Runner can afford it (4 credits), so the only bar is 9.5.2b. Reading rejected: because 'values associated with that instruction can be reduced below 0' and 'values 0 or lower can still be modified by other interrupt abilities' (CR 9.9.7a, with 9.9.3b), the ability would stay usable and a second use would take the damage to -1 for 3 more credits. 9.5.2b is the specific limit on repeated uses of one interrupt paid ability, so it is read as controlling here."
+        },
+        {
+          "at": "second-use",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "7 credits less the one legal use at 3 credits. The second use is not available (CR 9.5.2b), so no further credits are spent."
+        },
+        {
+          "at": "second-use",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "The 1 net damage was prevented (printed text of Feedback Filter; CR 9.9.6b: 'The value for an amount of damage the Runner takes must be greater than 0 for the damage effect to occur'), so Marjanah and both Sure Gambles are still in the grip."
+        }
+      ]
+    },
+    {
+      "id": "tlr-e-au-co-zero-counters",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.11a",
+        "5.6.1d",
+        "5.6.1e",
+        "4.2.2",
+        "4.2.4",
+        "4.1.5",
+        "10.2.3a"
+      ],
+      "cards": [
+        "AU Co.: The Gold Standard in Clones"
+      ],
+      "position": "Start of the game. The Corp identity is AU Co.: The Gold Standard in Clones with 0 hosted power counters; the Runner identity is The Catalyst: Convention Breaker. HQ is 2 Hansei Review and 2 Hedge Fund. R&D from the top is a blank filler asset, Ice Wall, 3 blank filler operations, Ice Wall, Enigma, PAD Campaign, and Hedge Fund at the bottom (9 cards). The Corp has 5 credits. Both players keep their starting hands. The Runner has 5 credits and Marjanah in the grip. No card has been played or installed, and no damage has been done.",
+      "steps": [
+        {
+          "label": "to-turn-start",
+          "do": "The game proceeds to the beginning of the Corp's turn 1."
+        },
+        {
+          "label": "turn-begins",
+          "do": "Read the game as the Corp's turn 1 begins, at the point where AU Co.'s 'When your turn begins' ability would apply (CR 5.6.1d, before the mandatory draw of 5.6.1e)."
+        },
+        {
+          "label": "remove-counters",
+          "do": "The Corp tries to take AU Co.'s offer: remove 2 hosted power counters to look at the top 3 cards of R&D. (This step is the move the case's question asks about.)"
+        }
+      ],
+      "expect": [
+        {
+          "at": "remove-counters",
+          "observe": "legal(remove-counters)",
+          "equals": false,
+          "why": "Printed text: 'you may remove 2 hosted power counters to look at the top 3 cards of R&D.' That is a nested cost (CR 1.16.11a), and CR 1.16.1: 'If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.' AU Co. has 0 power counters, so the Corp has no option it can accept: nothing is looked at, trashed or added to HQ."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "counters(AU Co.: The Gold Standard in Clones,power)",
+          "equals": 0,
+          "why": "The position gives 0, and nothing has done damage or trashed a card from HQ (the only ways the printed text places a counter)."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "view(corp).rd.cardsShown",
+          "equals": 0,
+          "why": "Descriptive key: the number of cards in R&D whose identity (title) the Corp seat's view shows. The look is the effect of a cost the Corp cannot pay (CR 1.16.1, 1.16.11a: 'Otherwise, that part of the ability is not resolved'), and 'Neither player may look at the cards in any deck without being explicitly directed to do so' (CR 4.2.2)."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "view(runner).rd.cardsShown",
+          "equals": 0,
+          "why": "Descriptive key as above, for the Runner seat. R&D is a hidden zone (CR 4.1.5, 4.2.2) and no look happens."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "view(spectator).rd.cardsShown",
+          "equals": 0,
+          "why": "Descriptive key as above, for a spectator. The CR does not define a spectator; cards in R&D are visible to neither player (CR 4.1.5), and no look happens."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "view(corp).rd.count",
+          "equals": 9,
+          "why": "Descriptive key: the number of cards the seat's view shows R&D to hold. AU Co.'s ability applies at CR 5.6.1d, before the mandatory draw at 5.6.1e, and it moved no card, so R&D still holds its 9 cards. The count is open information (CR 4.2.4)."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "view(runner).rd.count",
+          "equals": 9,
+          "why": "As for the Corp: 9 cards at CR 5.6.1d, and 'The number of cards in a deck is open information' (CR 4.2.4, 10.2.3a)."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "view(spectator).rd.count",
+          "equals": 9,
+          "why": "As for the players: the count of R&D is open information (CR 4.2.4, 10.2.3a) and is 9 before the mandatory draw."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "corp.hq",
+          "equals": 4,
+          "why": "At CR 5.6.1d the mandatory draw (5.6.1e) has not happened and AU Co. added nothing to HQ, so HQ is still the 4-card starting hand."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "corp.archives",
+          "equals": 0,
+          "why": "AU Co.'s 'Trash 1 of those cards' is part of the effect the Corp cannot pay for (CR 1.16.1), so nothing is trashed."
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-boomerang-ichi",
+      "confidence": "derived",
+      "rules": [
+        "6.5.4",
+        "6.5.8a",
+        "6.9.3b",
+        "9.5.6a",
+        "9.5.2f",
+        "1.16.1"
+      ],
+      "cards": [
+        "Boomerang",
+        "Ichi 2.0",
+        "Marjanah"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. HQ is Ichi 2.0 and a blank filler asset. The Corp's credits are set to 20. The Runner's grip is Marjanah and Boomerang.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp installs Ichi 2.0 unrezzed protecting HQ (no other ice there) and takes 1 credit with each of its last 2 clicks (22 credits)."
+        },
+        {
+          "label": "install-boomerang",
+          "do": "Runner's turn 1: the Runner's credits are set to 10. The Runner installs Boomerang (install cost 2; 8 credits left) and, as Boomerang's install trigger asks, chooses Ichi 2.0."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, and the Corp rezzes Ichi 2.0 (rez cost 8; 14 credits left)."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner encounters Ichi 2.0. The Runner has no installed programs. Each player passes priority in the encounter's opening windows; read the Runner's options in the encounter's paid ability window (CR 6.9.3b)."
+        },
+        {
+          "label": "boomerang-break",
+          "do": "Option: the Runner trashes Boomerang to break up to 2 of Ichi 2.0's subroutines."
+        },
+        {
+          "label": "ichi-click-break",
+          "do": "Option: the Runner loses 2 clicks to break up to 2 of Ichi 2.0's subroutines."
+        },
+        {
+          "label": "bypass",
+          "do": "Option: the Runner bypasses Ichi 2.0."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "legal(boomerang-break)",
+          "equals": true,
+          "why": "Boomerang's printed text: 'Use this hardware only during encounters with that ice' (Ichi 2.0 was chosen) and '[trash]: Break up to 2 subroutines.' CR 6.5.4: subroutines can be broken in the encounter's paid ability window (step 6.9.3b)."
+        },
+        {
+          "at": "encounter",
+          "observe": "option.source(boomerang-break)",
+          "equals": "Boomerang",
+          "why": "Descriptive key: the card whose ability gives the Runner this option. The '[trash]: Break up to 2 subroutines' ability is printed on Boomerang, and its cost is trashing Boomerang."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(ichi-click-break)",
+          "equals": true,
+          "why": "Ichi 2.0's printed text: 'Lose [click][click]: Break up to 2 subroutines on this ice. Only the Runner can use this ability.' The Runner began the turn with 4 clicks and spent 1 to install Boomerang and 1 to run, so 2 are left and the cost can be paid in full (CR 1.16.1)."
+        },
+        {
+          "at": "encounter",
+          "observe": "option.source(ichi-click-break)",
+          "equals": "Ichi 2.0",
+          "why": "Descriptive key as above. The 'Lose [click][click]' ability is printed on Ichi 2.0 itself, not on Boomerang; its cost is the Runner's 2 clicks and it leaves Boomerang installed."
+        },
+        {
+          "at": "encounter",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "4 clicks, less 1 for the install action and 1 for the run action."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(bypass)",
+          "equals": false,
+          "why": "CR 6.5.8a: a bypass happens only 'When an effect allows the Runner to bypass a piece of ice.' Boomerang and Ichi 2.0 both say 'Break up to 2 subroutines'; neither says bypass, and the Runner has no other installed card."
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-konjin-miraju",
+      "confidence": "derived",
+      "rules": [
+        "6.1.3c",
+        "6.5.9a",
+        "6.5.9c",
+        "6.2.5",
+        "6.9.3a"
+      ],
+      "cards": [
+        "Konjin",
+        "Mirāju"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. HQ is Konjin, Mirāju and a blank filler asset. R&D from the top is Ice Wall, then 3 blank filler operations. The Corp's credits are set to 20. The Runner has 5 credits, no installed cards, and Marjanah in the grip.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp installs Konjin unrezzed protecting HQ and Mirāju unrezzed protecting R&D (each is the only ice on its server; both installs cost 0), then takes 1 credit with its last click (21 credits)."
+        },
+        {
+          "label": "first-run",
+          "do": "Runner's turn 1, first run: the Runner runs R&D. On approach the Corp rezzes Mirāju (rez cost 2; 19 credits left). The Runner encounters Mirāju and breaks nothing; when its subroutine resolves, the Corp declines the optional draw. The Runner passes Mirāju, breaches R&D, accesses the top card and takes no action on it, and that run ends."
+        },
+        {
+          "label": "second-run",
+          "do": "Runner's turn 1, second run: the Runner runs HQ. On approach the Corp rezzes Konjin (rez cost 3; 16 credits left). The Runner encounters Konjin, which is at position 0 of HQ (the only ice there)."
+        },
+        {
+          "label": "psi",
+          "do": "Konjin's encounter Psi Game: the Runner secretly bids 0 and the Corp secretly bids 1. The bids differ, and the Corp chooses Mirāju (rezzed, protecting R&D) as the ice the Runner encounters. Read the game immediately after that choice."
+        }
+      ],
+      "expect": [
+        {
+          "at": "psi",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run on HQ has not ended: a forced encounter is resolved inside it (CR 6.5.9a)."
+        },
+        {
+          "at": "psi",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "Descriptive key: the attacked server. Konjin's text has the Runner encounter the chosen ice without moving them, and CR 6.1.3c: such an ability 'does not change the current timing point of the run, the attacked server, or the Runner's position.' The run still attacks HQ, not R&D."
+        },
+        {
+          "at": "psi",
+          "observe": "run.phase",
+          "equals": "encounter-ice",
+          "why": "Descriptive key: the phase of the run's own timing point (CR 6.9). The run is at Konjin's Encounter Ice Phase (step 6.9.3a, where Konjin's 'When the Runner encounters this ice' ability is resolving), and CR 6.1.3c leaves that timing point unchanged; the forced encounter with Mirāju is itself an Encounter Ice Phase resolved on top of it (CR 6.5.9a). CR 6.5.9c: Konjin's instruction 'is not finished resolving until the encounter is complete.'"
+        },
+        {
+          "at": "psi",
+          "observe": "run.position",
+          "equals": 0,
+          "why": "Descriptive key: the Runner's position, in the position's own terms (position 0 of HQ, Konjin's position, the only one protecting HQ). CR 6.5.9a: 'resolve an Encounter Ice Phase but do not change the Runner's position.' The Runner does not move to Mirāju's position on R&D."
+        },
+        {
+          "at": "psi",
+          "observe": "encounter.ice",
+          "equals": "Mirāju",
+          "why": "Descriptive key: the ice whose Encounter Ice Phase is being resolved now. Konjin's printed text: 'The Runner encounters that ice. (When that encounter ends, if the run has not ended, finish encountering this ice.)' So the Runner is now encountering Mirāju, and the encounter with Konjin waits."
+        },
+        {
+          "at": "psi",
+          "observe": "view(runner).run.server",
+          "equals": "HQ",
+          "why": "Descriptive key: the attacked server as the Runner seat's view shows it. The attacked server is HQ (CR 6.1.3c), and the state of a run is information both players have."
+        },
+        {
+          "at": "psi",
+          "observe": "view(runner).run.phase",
+          "equals": "encounter-ice",
+          "why": "Descriptive key: the run phase as the Runner seat's view shows it. An Encounter Ice Phase is being resolved (CR 6.5.9a), inside Konjin's (CR 6.1.3c)."
+        },
+        {
+          "at": "psi",
+          "observe": "view(runner).run.position",
+          "equals": 0,
+          "why": "Descriptive key: the Runner's position as the Runner seat's view shows it. Still Konjin's position on HQ (CR 6.1.3c, 6.5.9a)."
+        },
+        {
+          "at": "psi",
+          "observe": "view(runner).encounter.ice",
+          "equals": "Mirāju",
+          "why": "Descriptive key: the encountered ice as the Runner seat's view shows it. Mirāju is rezzed (faceup, open information) and is the ice the Corp chose (Konjin's printed text), so the Runner's view must show the encounter is with Mirāju, not Konjin."
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-ganked-miraju",
+      "confidence": "derived",
+      "rules": [
+        "6.1.3c",
+        "6.5.9a",
+        "6.5.9c",
+        "6.2.5d",
+        "6.9.5b",
+        "4.6.8d",
+        "6.9.5a"
+      ],
+      "cards": [
+        "Ganked!",
+        "Mirāju"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. HQ is Ganked!, Mirāju and a blank filler asset. The Corp's credits are set to 20. The Runner has 5 credits, no installed cards, and Marjanah in the grip.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp installs Ganked! unrezzed in a new remote server, installs Mirāju unrezzed protecting that remote (the only ice there; cost 0), and takes 1 credit with its last click (21 credits)."
+        },
+        {
+          "label": "run",
+          "do": "Runner's turn 1: the Runner runs that remote. On approach the Corp rezzes Mirāju (rez cost 2; 19 credits left)."
+        },
+        {
+          "label": "first-encounter",
+          "do": "The Runner encounters Mirāju and breaks nothing. When its subroutine resolves, the Corp declines the optional draw."
+        },
+        {
+          "label": "access",
+          "do": "The Runner passes Mirāju, the run is successful, and the Runner breaches the remote and accesses Ganked!."
+        },
+        {
+          "label": "ganked",
+          "do": "On that access the Corp uses Ganked!: it trashes Ganked! and chooses Mirāju, the rezzed ice protecting that server, for the Runner to encounter. Read the game immediately after that choice."
+        }
+      ],
+      "expect": [
+        {
+          "at": "ganked",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run has not ended: Ganked!'s forced encounter is resolved inside it (CR 6.5.9a), and the remote still exists because Mirāju protects it (CR 4.6.8d)."
+        },
+        {
+          "at": "ganked",
+          "observe": "run.phase",
+          "equals": "success",
+          "why": "Descriptive key: the phase of the run's own timing point (CR 6.9). Ganked! was accessed during the breach of step 6.9.5b, in the Success Phase, and CR 6.1.3c: an ability that has the Runner encounter ice without moving them 'does not change the current timing point of the run, the attacked server, or the Runner's position.' The run does not go back to an Encounter Ice Phase of its own; the encounter is a forced one resolved on top of the Success Phase (CR 6.5.9a)."
+        },
+        {
+          "at": "ganked",
+          "observe": "run.server",
+          "equals": "remote",
+          "why": "Descriptive key: the attacked server. Unchanged by a forced encounter (CR 6.1.3c): the remote that held Ganked!."
+        },
+        {
+          "at": "ganked",
+          "observe": "run.outcome",
+          "equals": "in-progress",
+          "why": "The run is still in progress (README: 'in-progress' during a run). It was declared successful at CR 6.9.5a, and the forced encounter does not undo that."
+        },
+        {
+          "at": "ganked",
+          "observe": "encounter.ice",
+          "equals": "Mirāju",
+          "why": "Descriptive key: the ice whose Encounter Ice Phase is being resolved now. Ganked!'s printed text: 'you may trash it to choose a rezzed piece of ice protecting this server. The Runner encounters that ice.' CR 6.5.9a: 'resolve an Encounter Ice Phase but do not change the Runner's position, if any.' What the Runner faces next is that encounter with Mirāju, beginning at step 6.9.3a."
+        },
+        {
+          "at": "ganked",
+          "observe": "run.position",
+          "equals": null,
+          "why": "Descriptive key: the Runner's position; null means the Runner has none. CR 6.2.5d: 'During the Success Phase and the Run Ends Phase, the Runner has no position and can no longer move to a position', and the forced encounter does not give one (CR 6.5.9a, 6.1.3c). The Runner is encountering Mirāju without being at Mirāju's position."
+        },
+        {
+          "at": "ganked",
+          "observe": "view(runner).encounter.ice",
+          "equals": "Mirāju",
+          "why": "Descriptive key: the encountered ice as the Runner seat's view shows it. Mirāju is rezzed and is the ice the Corp chose, so the Runner's view must show an encounter with Mirāju in progress."
+        },
+        {
+          "at": "ganked",
+          "observe": "view(runner).run.phase",
+          "equals": "success",
+          "why": "Descriptive key: the phase of the run's own timing point as the Runner seat's view shows it. The run stays in its Success Phase (CR 6.1.3c) while the forced encounter is shown on top of it."
+        },
+        {
+          "at": "ganked",
+          "observe": "view(runner).run.server",
+          "equals": "remote",
+          "why": "Descriptive key: the attacked server as the Runner seat's view shows it. Still the remote (CR 6.1.3c)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-hippo",
+      "confidence": "derived",
+      "rules": [
+        "8.5.10",
+        "4.9.2",
+        "4.4.6b",
+        "1.16.11a",
+        "6.2.4",
+        "4.4.1",
+        "4.4.6a"
+      ],
+      "cards": [
+        "Hippo",
+        "Corroder",
+        "Ice Wall",
+        "Enigma"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. HQ is Ice Wall, Enigma and a blank filler asset. The Corp's credits are set to 20. The Runner's grip is Marjanah, Hippo and Corroder. The heap and Archives are empty.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp installs Enigma unrezzed protecting HQ (cost 0), then Ice Wall unrezzed protecting HQ outside Enigma (cost 1). HQ's ice from outermost is Ice Wall, then Enigma. The Corp takes 1 credit with its last click."
+        },
+        {
+          "label": "install",
+          "do": "Runner's turn 1: the Runner's credits are set to 20. The Runner installs Hippo (install cost 2) and Corroder (install cost 2)."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs HQ. On approach to Ice Wall the Corp rezzes Ice Wall (Enigma stays unrezzed)."
+        },
+        {
+          "label": "break",
+          "do": "The Runner encounters Ice Wall and uses Corroder to break its only subroutine. This is the first time this turn the Runner has fully broken the outermost piece of ice protecting the attacked server."
+        },
+        {
+          "label": "hippo",
+          "do": "The Runner chooses to use Hippo's ability on Ice Wall. Read the game once it has resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "hippo",
+          "observe": "zone(Hippo)",
+          "equals": "removed",
+          "why": "Printed text: 'you may remove this hardware from the game to trash that ice.' Removing Hippo is the nested cost (CR 1.16.11a), and CR 4.9.2: a card removed from the game 'is moved from its current zone to the removed-from-game zone.' It is not in the heap."
+        },
+        {
+          "at": "hippo",
+          "observe": "installed(Hippo)",
+          "equals": false,
+          "why": "Hippo left the play area for the removed-from-game zone (CR 4.9.2)."
+        },
+        {
+          "at": "hippo",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Hippo is removed from the game, not trashed (printed text; CR 4.9.2), and no other Runner card left play."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Ice Wall)",
+          "equals": "archives",
+          "why": "Hippo's effect is 'to trash that ice': the outermost ice the Runner fully broke, Ice Wall. A trashed Corp card goes to Archives (CR 4.4.1, 4.4.6a)."
+        },
+        {
+          "at": "hippo",
+          "observe": "faceup(Ice Wall)",
+          "equals": true,
+          "why": "CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' Ice Wall was rezzed."
+        },
+        {
+          "at": "hippo",
+          "observe": "ice(HQ)",
+          "equals": [
+            "Enigma"
+          ],
+          "why": "Descriptive key: the titles of the ice protecting HQ, outermost first. Ice Wall was uninstalled, so only Enigma still protects HQ (its former position ceases to exist, CR 6.2.4)."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Enigma)",
+          "equals": "ice:HQ",
+          "why": "Hippo trashes only 'that ice' (Ice Wall); Enigma is untouched."
+        },
+        {
+          "at": "hippo",
+          "observe": "rezzed(Enigma)",
+          "equals": false,
+          "why": "The Corp has had no approach of Enigma yet in which to rez it (the position says it stays unrezzed)."
+        },
+        {
+          "at": "hippo",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 8.5.10: 'If a piece of ice is uninstalled while being approached or encountered ... the approach or encounter ends ... The Runner passes the position the uninstalled ice had occupied, and the run continues.'"
+        }
+      ]
+    },
+    {
+      "id": "tlr-d-synapse-basic-untag",
+      "confidence": "derived",
+      "rules": [
+        "9.3.2b",
+        "9.2.8",
+        "9.2.8b",
+        "9.2.8c",
+        "1.16.5c",
+        "9.2.8e"
+      ],
+      "cards": [
+        "Synapse Global: Faster than Thought",
+        "PAD Campaign",
+        "Hostile Takeover"
+      ],
+      "position": "The Corp identity is Synapse Global: Faster than Thought; the Runner identity is The Catalyst: Convention Breaker. HQ is PAD Campaign, Hostile Takeover and a blank filler asset. The Runner has 3 tags (set directly) and Marjanah in the grip. Nothing is installed on either side.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp takes 1 credit with each of its 3 clicks (8 credits) and ends its turn. No tag is removed during the Corp's turn."
+        },
+        {
+          "label": "untag",
+          "do": "Runner's turn 1, first action: the Runner's credits are set to 5. The Runner uses the basic action to remove 1 tag (a click and 2 credits). This is the first tag removed this turn."
+        },
+        {
+          "label": "synapse-install",
+          "do": "Synapse Global's ability: the Corp reveals and installs 1 card from HQ, ignoring all costs. Read who is offered this, and whether it is offered, once the tag has been removed and before anyone answers."
+        },
+        {
+          "label": "synapse-decline",
+          "do": "Alternative answer to the same offer: the Corp declines to install."
+        }
+      ],
+      "expect": [
+        {
+          "at": "untag",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "3 tags less the 1 removed by the basic action."
+        },
+        {
+          "at": "untag",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "5 credits less the 2 the basic action costs."
+        },
+        {
+          "at": "untag",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks less the 1 the basic action costs."
+        },
+        {
+          "at": "untag",
+          "observe": "legal(synapse-install)",
+          "equals": true,
+          "why": "Printed text: 'The first time each turn a tag is removed, you may reveal and install 1 card from HQ, ignoring all costs.' The trigger condition ('the first time', CR 9.3.2b) names a tag being removed, by any player and by any means, on any turn; the Runner's basic action removed the first tag of this turn, so the ability becomes pending and the Corp may use it (CR 9.2.8, 9.2.8c). HQ holds cards that can be installed (PAD Campaign, Hostile Takeover, the filler asset)."
+        },
+        {
+          "at": "untag",
+          "observe": "chooser(synapse-install)",
+          "equals": "corp",
+          "why": "'you' on a Corp identity is the Corp: the Corp decides whether to install and which card from HQ. Both players get priority in the reaction window (CR 9.2.8b), but only the Corp controls a pending ability in it (CR 9.2.8c)."
+        },
+        {
+          "at": "untag",
+          "observe": "legal(synapse-decline)",
+          "equals": true,
+          "why": "Printed text: 'you may'. The ability is optional, so the Corp can pass with it pending (CR 9.2.8e)."
+        },
+        {
+          "at": "untag",
+          "observe": "offered(runner)",
+          "equals": [],
+          "why": "Descriptive key: the choices the Runner is offered at this point, as a list (empty when none). The Runner controls no ability that a tag being removed makes pending, so in the reaction window the Runner can only pass (CR 9.2.8c); the Runner's next real decision is their next action, after Synapse Global's ability is used or declined."
+        }
+      ]
+    },
+    {
+      "id": "tlr-e-invasion-of-privacy",
+      "confidence": "derived",
+      "rules": [
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c",
+        "10.8.6d",
+        "10.8.6e",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Invasion of Privacy"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker (link 0). HQ is Invasion of Privacy and a blank filler asset. The Corp has 5 credits, 3 clicks and 0 bad publicity. The Runner has 5 credits, link 0, 0 tags, an empty heap, and a grip of Marjanah, Sure Gamble and Daily Casts. Nothing is installed.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Invasion of Privacy, paying 2 credits, the click to play it, and its additional click (3 credits left)."
+        },
+        {
+          "label": "corp-boost",
+          "do": "Its Trace[2] begins. The Corp spends 0 credits to increase the trace strength."
+        },
+        {
+          "label": "runner-link",
+          "do": "The Runner spends 2 credits to increase their link strength."
+        },
+        {
+          "label": "resolved",
+          "do": "The trace and the operation finish resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "resolved",
+          "observe": "trace.result",
+          "equals": "unsuccessful",
+          "why": "Descriptive key: the result of the trace, 'successful' or 'unsuccessful'. Trace strength is 2 + 0 = 2 (CR 10.8.2) and link strength is 0 + 2 = 2 (CR 10.8.3). CR 10.8.4: 'If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful.'"
+        },
+        {
+          "at": "resolved",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Printed text: 'If unsuccessful, take 1 bad publicity.' The trace was unsuccessful (CR 10.8.4)."
+        },
+        {
+          "at": "resolved",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 credits less the play cost of 2; the Corp spent 0 on the trace."
+        },
+        {
+          "at": "resolved",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "5 credits less the 2 spent on link strength (CR 10.8.3)."
+        },
+        {
+          "at": "resolved",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "The reveal-and-trash part applies only 'If successful'; the trace was unsuccessful (CR 10.8.4), so Marjanah, Sure Gamble and Daily Casts stay in the grip."
+        },
+        {
+          "at": "resolved",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "No card was trashed from the grip (the 'If successful' part did not apply)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-e-precision-design-6",
+      "confidence": "derived",
+      "rules": [
+        "5.5.3a",
+        "5.5.3b",
+        "5.5.4b",
+        "5.6.3a",
+        "10.2.3a",
+        "4.6.3"
+      ],
+      "cards": [
+        "Haas-Bioroid: Precision Design"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. The Corp identity is Haas-Bioroid: Precision Design; the Runner identity is The Catalyst: Convention Breaker. HQ is 5 Hedge Fund and a blank filler asset (6 cards). The Corp has 5 credits and 3 clicks. Archives is empty. No other card affects hand size.",
+      "steps": [
+        {
+          "label": "actions",
+          "do": "The Corp takes 1 credit with each of its 3 clicks, keeping all 6 cards in HQ."
+        },
+        {
+          "label": "discard-phase",
+          "do": "The Corp's turn moves to its discard phase and the turn ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "discard-phase",
+          "observe": "corp.archives",
+          "equals": 0,
+          "why": "The Corp discards 0 cards. Maximum hand size is 5 (CR 5.5.3a) plus 1 from Precision Design's 'You get +1 maximum hand size' (CR 5.5.3b: 'Other abilities can modify a player's maximum hand size directly'), so 6. CR 5.5.4b: 'If the number of cards in the active player's hand is less than or equal to their maximum hand size, nothing else happens in this step.'"
+        },
+        {
+          "at": "discard-phase",
+          "observe": "corp.hq",
+          "equals": 6,
+          "why": "6 cards in hand against a maximum hand size of 6: none is discarded (CR 5.5.4b)."
+        },
+        {
+          "at": "discard-phase",
+          "observe": "view(corp).corp.maxHandSize",
+          "equals": 6,
+          "why": "Descriptive key: the Corp's maximum hand size as the Corp seat's view shows it. 5 + 1 (CR 5.5.3a; printed text of Precision Design)."
+        },
+        {
+          "at": "discard-phase",
+          "observe": "view(runner).corp.maxHandSize",
+          "equals": 6,
+          "why": "Descriptive key: the Corp's maximum hand size as the Runner seat's view shows it. The identity is faceup in the play area (open information, CR 4.6.3) and the value follows from it, so it is information 'continuously available to both players' (CR 10.2.3a): 6, not the default 5."
+        },
+        {
+          "at": "discard-phase",
+          "observe": "view(spectator).corp.maxHandSize",
+          "equals": 6,
+          "why": "Descriptive key: the Corp's maximum hand size as a spectator's view shows it. The CR does not define a spectator; the value is open information (CR 10.2.3a) and is 6."
+        }
+      ]
+    },
+    {
+      "id": "tlr-e-precision-design-7",
+      "confidence": "derived",
+      "rules": [
+        "5.5.3a",
+        "5.5.3b",
+        "5.5.4c",
+        "5.5.2a",
+        "5.6.3a"
+      ],
+      "cards": [
+        "Haas-Bioroid: Precision Design"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. The Corp identity is Haas-Bioroid: Precision Design; the Runner identity is The Catalyst: Convention Breaker. HQ is 6 Hedge Fund and a blank filler asset (7 cards). The Corp has 5 credits and 3 clicks. Archives is empty. No other card affects hand size.",
+      "steps": [
+        {
+          "label": "actions",
+          "do": "The Corp takes 1 credit with each of its 3 clicks, keeping all 7 cards in HQ."
+        },
+        {
+          "label": "discard-phase",
+          "do": "The Corp's turn moves to its discard phase and the turn ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "discard-phase",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "The Corp discards exactly 1 card. Maximum hand size is 5 + 1 = 6 (CR 5.5.3a; Precision Design's 'You get +1 maximum hand size'). CR 5.5.4c: 'If the number of cards in the active player's hand is greater than their maximum hand size, they discard a number of cards from their hand equal to the difference': 7 - 6 = 1. It goes to Archives (facedown, CR 5.5.2a)."
+        },
+        {
+          "at": "discard-phase",
+          "observe": "corp.hq",
+          "equals": 6,
+          "why": "7 cards less the 1 discarded (CR 5.5.4c)."
+        },
+        {
+          "at": "discard-phase",
+          "observe": "chooser(discard-phase)",
+          "equals": "corp",
+          "why": "CR 5.5.4c: 'The discarding player chooses which of their cards to discard.'"
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-melies-discard-window",
+      "confidence": "derived",
+      "rules": [
+        "5.6.3a",
+        "5.6.3b",
+        "5.6.3c",
+        "5.6.3d",
+        "9.2.7c",
+        "8.1.2a",
+        "9.2.8c",
+        "8.1.2b"
+      ],
+      "cards": [
+        "Méliès U: Only the Brightest",
+        "PAD Campaign"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. The Corp identity is Méliès U: Only the Brightest; the Runner identity is The Catalyst: Convention Breaker. HQ is PAD Campaign and a blank filler asset. The Corp has 5 credits and 3 clicks.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp installs PAD Campaign unrezzed in a new remote server (no ice)."
+        },
+        {
+          "label": "credits",
+          "do": "The Corp takes 1 credit with each of its other 2 clicks (7 credits). HQ holds 1 card, so the Corp has nothing to discard."
+        },
+        {
+          "label": "discard-phase",
+          "do": "The turn moves into the Corp's discard phase. Each player passes priority in every window that opens, and the Corp has not rezzed PAD Campaign. Read the order in which the discard phase's paid ability window and Méliès U's 'When your discard phase ends' ability come."
+        },
+        {
+          "label": "rez-in-paid-window",
+          "do": "Probe from the same position: with priority in the discard phase's paid ability window, the Corp rezzes PAD Campaign (rez cost 2)."
+        },
+        {
+          "label": "rez-at-melies",
+          "do": "Probe from the same position: while Méliès U's 'When your discard phase ends' ability is pending or resolving, after the paid ability window has closed, the Corp rezzes PAD Campaign."
+        }
+      ],
+      "expect": [
+        {
+          "at": "discard-phase",
+          "observe": "order(discard-phase)",
+          "equals": [
+            "paid-ability-window",
+            "melies-discard-phase-ends"
+          ],
+          "why": "Descriptive key: the order in which the two points come in the Corp's discard phase. CR 5.6.3b is the paid ability window; CR 5.6.3c (losing unspent clicks) follows; only then CR 5.6.3d: 'The Corp's turn formally ends. Conditions related to the turn or discard phase ending are met', which is when Méliès U's 'When your discard phase ends, secretly set your identity ...' meets its condition. The window comes first and is closed before the ability."
+        },
+        {
+          "at": "discard-phase",
+          "observe": "legal(rez-in-paid-window)",
+          "equals": true,
+          "why": "CR 5.6.3b: 'A paid ability window occurs, in which players may use paid abilities and the Corp may rez non-ice cards. (P) (R)' (also CR 9.2.7c, 8.1.2a). PAD Campaign is an unrezzed asset and the Corp has 7 credits for its rez cost of 2."
+        },
+        {
+          "at": "discard-phase",
+          "observe": "legal(rez-at-melies)",
+          "equals": false,
+          "why": "Méliès U's ability is handled in a reaction window at CR 5.6.3d, and 'During a reaction window, the player with priority has the option to trigger a pending conditional ability they control that is associated with that window' (CR 9.2.8c): no rez option. Rezzing an asset is allowed only in paid ability windows marked (R) (CR 9.2.7c, 8.1.2a) or by a card ability (CR 8.1.2b), and Méliès U's text does not rez anything."
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-archangel-boost",
+      "confidence": "derived",
+      "rules": [
+        "10.8.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.6a",
+        "10.8.6b",
+        "10.8.6c",
+        "10.8.6d",
+        "10.8.6e",
+        "10.8.6f"
+      ],
+      "cards": [
+        "Archangel",
+        "Corroder"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker (link 0). HQ is Archangel and a blank filler asset. The Corp's credits are set to 20. The Runner has 5 credits, link 0, and a grip of Marjanah and Corroder.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp installs Archangel unrezzed protecting HQ (no other ice there) and takes 1 credit with each of its last 2 clicks (22 credits)."
+        },
+        {
+          "label": "install-corroder",
+          "do": "Runner's turn 1: the Runner installs Corroder (install cost 2; 3 credits left)."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, and the Corp rezzes Archangel (rez cost 4; 18 credits left)."
+        },
+        {
+          "label": "subroutine",
+          "do": "The Runner encounters Archangel and breaks nothing (Corroder cannot break a code gate). Archangel's subroutine, 'Trace[6]. If successful, add 1 installed Runner card to the grip,' begins to resolve."
+        },
+        {
+          "label": "corp-boost",
+          "do": "The trace reaches its first decision. Read who is offered it and what it is, before it is answered: the Corp may spend credits to increase the trace strength."
+        },
+        {
+          "label": "runner-link",
+          "do": "After the Corp has answered (with any amount), the trace reaches its second decision. Read who is offered it and what it is: the Runner may spend credits to increase their link strength."
+        }
+      ],
+      "expect": [
+        {
+          "at": "corp-boost",
+          "observe": "trace.steps",
+          "equals": [
+            "corp-boost",
+            "runner-link",
+            "result"
+          ],
+          "why": "Descriptive key: the order of the decisions and the result in this trace. CR 10.8.6: after the trace initiates (a) and a checkpoint (b), 'c. The Corp may spend credits to increase the trace strength. d. The Runner may spend credits to increase their link strength. e. The trace is determined to be successful or unsuccessful.' CR 10.8.2: 'The Corp acts first during a trace attempt.' The Corp's step is not skipped and does not come after the Runner's."
+        },
+        {
+          "at": "corp-boost",
+          "observe": "chooser(corp-boost)",
+          "equals": "corp",
+          "why": "CR 10.8.6c: 'The Corp may spend credits to increase the trace strength.' This is the trace's first decision and it is the Corp's."
+        },
+        {
+          "at": "corp-boost",
+          "observe": "legal(corp-boost)",
+          "equals": true,
+          "why": "CR 10.8.2: the Corp acts first, 'openly spending any number of credits. This sets the trace strength, which is the base trace strength plus the number of credits spent.' The Corp has 18 credits, so it is offered any amount from 0 to 18."
+        },
+        {
+          "at": "corp-boost",
+          "observe": "trace.base",
+          "equals": 6,
+          "why": "Descriptive key: the base trace strength. Printed text 'Trace[6]'; CR 10.8.1: 'the given value N is the base trace strength.'"
+        },
+        {
+          "at": "corp-boost",
+          "observe": "trace.corpBoost.max",
+          "equals": 18,
+          "why": "Descriptive key: the most credits the Corp is offered to spend on the trace. 'Any number of credits' (CR 10.8.2), limited by the Corp's pool: 22 less Archangel's rez cost of 4."
+        },
+        {
+          "at": "runner-link",
+          "observe": "chooser(runner-link)",
+          "equals": "runner",
+          "why": "CR 10.8.6d: 'The Runner may spend credits to increase their link strength', after the Corp's spend is set and known (CR 10.8.3: 'After the Corp spends their credits, the Runner has the opportunity to spend credits to establish their link strength')."
+        },
+        {
+          "at": "runner-link",
+          "observe": "legal(runner-link)",
+          "equals": true,
+          "why": "CR 10.8.6d, 10.8.3. The Runner has 3 credits (5 less Corroder's install cost of 2), so they are offered any amount from 0 to 3."
+        },
+        {
+          "at": "runner-link",
+          "observe": "trace.runnerLink.max",
+          "equals": 3,
+          "why": "Descriptive key: the most credits the Runner is offered to spend on link strength. Limited by the Runner's pool of 3 credits; link strength is link value 0 plus the credits spent (CR 10.8.3)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-ichi-link",
+      "confidence": "derived",
+      "rules": [
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c",
+        "10.8.6d",
+        "10.8.6e"
+      ],
+      "cards": [
+        "Ichi 2.0"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker (link 0). HQ is Ichi 2.0 and a blank filler asset. The Corp's credits are set to 8. The Runner has no installed cards, link 0, 0 tags, 0 core damage, and Marjanah in the grip.",
+      "steps": [
+        {
+          "label": "corp-turn",
+          "do": "Corp's turn 1: the Corp installs Ichi 2.0 unrezzed protecting HQ (no other ice there) and takes 1 credit with each of its last 2 clicks (10 credits)."
+        },
+        {
+          "label": "run",
+          "do": "Runner's turn 1: the Runner runs HQ, and the Corp rezzes Ichi 2.0 (rez cost 8; 2 credits left)."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner encounters Ichi 2.0. The Runner's credits are set to 5 at this point. The Runner has no installed programs and breaks nothing."
+        },
+        {
+          "label": "subroutines",
+          "do": "Ichi 2.0's subroutines resolve in order: 'Trash 1 installed program', 'Trash 1 installed program' (there are none), then 'Trace[3]. If successful, do 1 core damage and give the Runner 1 tag.'"
+        },
+        {
+          "label": "trace",
+          "do": "In that trace the Corp spends 0 credits (the case as given names no Corp spend, so it is read as 0) and the Runner spends 3 credits to increase their link strength. The trace finishes and the encounter ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trace",
+          "observe": "trace.result",
+          "equals": "unsuccessful",
+          "why": "Descriptive key: the result of the trace, 'successful' or 'unsuccessful'. Trace strength is 3 + 0 = 3 (CR 10.8.2); link strength is 0 + 3 = 3 (CR 10.8.3). CR 10.8.4: 'If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful.' The credits the Runner spends count toward link strength even with a link value of 0."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "The tag is given only 'If successful'; the trace was unsuccessful (CR 10.8.4)."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.coreDamage",
+          "equals": 0,
+          "why": "Descriptive key: the core damage the Runner has suffered. The 1 core damage is done only 'If successful'; the trace was unsuccessful (CR 10.8.4)."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "No damage was done, so Marjanah is still in the grip."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "5 credits less the 3 spent on link strength (CR 10.8.3)."
+        }
+      ]
+    },
+    {
+      "id": "tlr-e-archives-count",
+      "confidence": "derived",
+      "rules": [
+        "4.4.3",
+        "4.4.6b",
+        "4.4.6c",
+        "10.2.3a",
+        "10.2.3b"
+      ],
+      "cards": [
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn 1, before the Runner's first action. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. Archives holds exactly 1 card, a Hedge Fund, facedown. It got there from HQ during the Corp's turn 1. HQ holds Hedge Funds and PAD Campaign. No other cards are in Archives, and nothing is installed.",
+      "steps": [
+        {
+          "label": "look",
+          "do": "Read the Runner's view and a spectator's view of the game at this point."
+        }
+      ],
+      "expect": [
+        {
+          "at": "look",
+          "observe": "view(runner).archives.count",
+          "equals": 1,
+          "why": "Descriptive key: the number of cards in Archives that can be determined from what the Runner seat's view shows. CR 4.4.3: 'The number of cards in a discard pile is open information. Any player may count the number of cards in a discard pile at any time.' That includes facedown cards, which are placed 'so that the Runner can easily see they are present' (CR 4.4.6b). Only the card's identity is hidden (CR 4.4.6c)."
+        },
+        {
+          "at": "look",
+          "observe": "view(spectator).archives.count",
+          "equals": 1,
+          "why": "Descriptive key: the number of cards in Archives that can be determined from what a spectator's view shows. The CR does not define a spectator; the count of a discard pile is open information (CR 4.4.3) and 'Open information cannot be hidden' (CR 10.2.3b), so it is 1."
+        },
+        {
+          "at": "look",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "The position: Archives holds exactly 1 card."
+        }
+      ]
+    },
+    {
+      "id": "tlr-f-jackson-rfg",
+      "confidence": "derived",
+      "rules": [
+        "4.9.1",
+        "4.9.2",
+        "4.9.4",
+        "4.9.6",
+        "4.1.4",
+        "8.5.8"
+      ],
+      "cards": [
+        "Jackson Howard"
+      ],
+      "position": "Corp's turn 1, first action, after the mandatory draw. Corp identity Haas-Bioroid: Precision Design, Runner identity The Catalyst: Convention Breaker. HQ is Jackson Howard and a blank filler asset. The Corp has 5 credits and 3 clicks. Archives is empty. Nothing is installed.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp installs Jackson Howard in a new remote server (no ice) and rezzes him (rez cost 0)."
+        },
+        {
+          "label": "rfg",
+          "do": "The Corp uses his ability 'Remove Jackson Howard from the game: Shuffle up to 3 cards from Archives into R&D.' Archives is empty, so no cards are shuffled in."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rfg",
+          "observe": "zone(Jackson Howard)",
+          "equals": "removed",
+          "why": "The trigger cost is 'Remove Jackson Howard from the game', and CR 4.9.2: 'If a card is removed from the game, it is moved from its current zone to the removed-from-game zone.' He is not in Archives and not in the remote."
+        },
+        {
+          "at": "rfg",
+          "observe": "installed(Jackson Howard)",
+          "equals": false,
+          "why": "He left the play area for the removed-from-game zone (CR 4.9.2), where cards are inactive (CR 4.9.4)."
+        },
+        {
+          "at": "rfg",
+          "observe": "corp.archives",
+          "equals": 0,
+          "why": "Removing from the game is not trashing; nothing entered Archives."
+        },
+        {
+          "at": "rfg",
+          "observe": "view(corp).zone(Jackson Howard)",
+          "equals": "removed",
+          "why": "Descriptive key: the zone in which the Corp seat's view shows a card identified by title as Jackson Howard. CR 4.9.6: 'Cards that have been removed from the game are open information. Any player may look through or count the cards that have been removed from the game at any time.'"
+        },
+        {
+          "at": "rfg",
+          "observe": "view(runner).zone(Jackson Howard)",
+          "equals": "removed",
+          "why": "Descriptive key: the zone in which the Runner seat's view shows a card identified by title as Jackson Howard. The removed-from-game zone is shared by both players and public (CR 4.9.1, 4.1.4), and its cards are open information (CR 4.9.6), so the Runner's view shows him there by title."
+        }
+      ]
+    }
+  ]
+}
