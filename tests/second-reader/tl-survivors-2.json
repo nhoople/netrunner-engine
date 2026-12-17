@@ -2413,6 +2413,821 @@
           "why": "Nothing after the Psi Game costs the Runner a credit."
         }
       ]
+    },
+    {
+      "id": "tls2-leo-construction-no-bioroid",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.1c",
+        "1.16.8",
+        "1.16.9",
+        "6.9.2b",
+        "9.3.7b",
+        "9.5.2f"
+      ],
+      "cards": [
+        "LEO Construction: Labor Solutions",
+        "Ice Wall",
+        "Isaac Liberdade",
+        "Eli 1.0"
+      ],
+      "position": "The caller describes LEO Construction: Labor Solutions as a rezzed Corp asset. The printed card is a Corp identity, so I read it as the Corp's identity; its text is as the caller quotes: 'Once per turn -> Trash 1 rezzed bioroid card in the root of or protecting the attacked server: End the run.' The Runner's turn. HQ is protected by a rezzed Ice Wall (barrier, not a bioroid) and has an unrezzed Isaac Liberdade (bioroid upgrade, rez cost 3) in its root. R&D is protected by a rezzed Eli 1.0 (barrier, bioroid). Nothing else is installed. As filler the Corp has 5 credits. The Runner runs HQ and approaches Ice Wall; the Corp has priority in the approach's paid ability window and has not used LEO Construction this turn. Key of my own: targets(use-leo) is the list of cards the engine lets the Corp trash to pay LEO Construction's cost, sorted by title.",
+      "steps": [
+        {
+          "label": "approach",
+          "do": "The Runner spends a click to run HQ and approaches Ice Wall. The Corp has priority in the paid ability window. Read the observations here."
+        },
+        {
+          "label": "use-leo",
+          "do": "Not played. The Corp uses LEO Construction's ability. Only its legality and the cards that could pay for it are read, here and again after the next step."
+        },
+        {
+          "label": "rez-isaac",
+          "do": "In the same window the Corp pays 3 credits and rezzes Isaac Liberdade. Read the observations with the Corp still holding priority."
+        }
+      ],
+      "expect": [
+        {
+          "at": "approach",
+          "observe": "legal(use-leo)",
+          "equals": false,
+          "why": "The trigger cost (CR 9.3.7b, 1.16.9) is 'Trash 1 rezzed bioroid card in the root of or protecting the attacked server', and the attacked server is HQ. Ice Wall is rezzed and protects HQ but is not a bioroid. Isaac Liberdade is a bioroid in HQ's root but is not rezzed. Eli 1.0 is a rezzed bioroid but protects R&D. CR 1.16.1: 'If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.' The ability is not a legal move for the Corp here."
+        },
+        {
+          "at": "approach",
+          "observe": "targets(use-leo)",
+          "equals": [],
+          "why": "No card meets all three parts of the cost: rezzed, bioroid, and in the root of or protecting HQ. Own key: the cards the Corp may trash for the cost."
+        },
+        {
+          "at": "approach",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run has not been ended; the ability could not be used."
+        },
+        {
+          "at": "rez-isaac",
+          "observe": "corp.credits",
+          "equals": 2,
+          "why": "CR 6.9.2b: in this window 'the Corp may rez non-ice cards'. Isaac Liberdade's rez cost is 3 (CR 1.16.8). 5 - 3 = 2."
+        },
+        {
+          "at": "rez-isaac",
+          "observe": "legal(use-leo)",
+          "equals": true,
+          "why": "Isaac Liberdade is now a rezzed bioroid card in the root of the attacked server, so the cost can be paid (CR 1.16.1). The ability has not been used this turn (CR 1.16.1c, 'Once per turn'), and a paid ability that is not an action can be used in a paid ability window (CR 9.5.2f)."
+        },
+        {
+          "at": "rez-isaac",
+          "observe": "targets(use-leo)",
+          "equals": [
+            "Isaac Liberdade"
+          ],
+          "why": "Only Isaac Liberdade meets the cost. Eli 1.0 still protects another server and Ice Wall is still not a bioroid."
+        }
+      ]
+    },
+    {
+      "id": "tls2-freedom-through-equality-score-area",
+      "confidence": "derived",
+      "rules": [
+        "1.16.7",
+        "1.17.1",
+        "1.17.3d",
+        "3.2.3",
+        "3.7.1",
+        "3.7.1b",
+        "4.1.1c",
+        "4.1.2b",
+        "8.1.4f",
+        "8.2.10",
+        "8.6.6a",
+        "8.6.6c",
+        "8.6.7a",
+        "10.1.3"
+      ],
+      "cards": [
+        "\"Freedom Through Equality\"",
+        "Hostile Takeover"
+      ],
+      "position": "The Runner's turn, 4 clicks. The printed title of the event includes quotation marks; the keys below write it without them. Freedom Through Equality (event, current, play cost 3) is the only card in the grip. The Corp has a remote server with no ice and an installed, unadvanced Hostile Takeover (1 agenda point) in its root. As filler the Runner has 5 credits, an empty heap, an empty score area and nothing installed; the Corp has no scored agendas and no current. Keys of my own: zones(Card) is the list of every zone the engine holds the card in; rezState(Card) is 'rezzed', 'unrezzed' or 'none'; scored(Card).type and scored(Card).agendaPoints are the card type and agenda points the card has in the score area.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click and 3 credits to play Freedom Through Equality."
+        },
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run the remote server. The run is successful, the Runner accesses Hostile Takeover and steals it, and Freedom Through Equality's ability resolves. Read the observations when the run has ended."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Play cost 3 (CR 1.16.7). 5 - 3 = 2."
+        },
+        {
+          "at": "play",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Printed 'This card is not trashed until another current is played or an agenda is scored.' CR 8.6.6c: instead of trashing it, a lingering effect is created; the current stays in the play area (CR 3.7.1b)."
+        },
+        {
+          "at": "play",
+          "observe": "installed(Freedom Through Equality)",
+          "equals": false,
+          "why": "CR 8.6.7a: 'Place the card faceup into the play area. It is not installed.' CR 3.7.1: 'Events are never installed.'"
+        },
+        {
+          "at": "run",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "runner-score",
+          "why": "CR 1.17.3d: the Runner cannot decline to steal an agenda they access. CR 8.2.10: to steal is to move it to the Runner's score area."
+        },
+        {
+          "at": "run",
+          "observe": "zone(Freedom Through Equality)",
+          "equals": "runner-score",
+          "why": "Printed 'When you steal an agenda, add \"Freedom Through Equality\" to your score area as an agenda worth 1 agenda point.' The steal met the condition. A steal is not an agenda being scored, so the current was not trashed first."
+        },
+        {
+          "at": "run",
+          "observe": "zones(Freedom Through Equality)",
+          "equals": [
+            "runner-score"
+          ],
+          "why": "CR 4.1.1c: 'Each card in the game exists in exactly 1 zone at a time.' It left the play area for the score area (CR 4.1.2b); it is not also in the play area or the heap. Own key: every zone the engine holds the card in."
+        },
+        {
+          "at": "run",
+          "observe": "rezState(Freedom Through Equality)",
+          "equals": "none",
+          "why": "CR 8.1.4f: 'Runner cards are never considered rezzed or unrezzed.' As an agenda it could not be rezzed either (CR 3.2.3: 'Agendas cannot be rezzed'). It is neither rezzed nor unrezzed and cannot become either. Own key."
+        },
+        {
+          "at": "run",
+          "observe": "rezzed(Freedom Through Equality)",
+          "equals": false,
+          "why": "CR 8.1.4f, as above: it is not considered rezzed."
+        },
+        {
+          "at": "run",
+          "observe": "installed(Freedom Through Equality)",
+          "equals": false,
+          "why": "A card in a score area is not installed; it was never installed as an event either (CR 3.7.1)."
+        },
+        {
+          "at": "run",
+          "observe": "scored(Freedom Through Equality).type",
+          "equals": "agenda",
+          "why": "CR 10.1.3: added 'as an agenda', 'the card loses all its previous properties and gains only those properties specified in the effect converting it.' Own key."
+        },
+        {
+          "at": "run",
+          "observe": "scored(Freedom Through Equality).agendaPoints",
+          "equals": 1,
+          "why": "Printed 'as an agenda worth 1 agenda point'. Own key."
+        },
+        {
+          "at": "run",
+          "observe": "hasSubtype(Freedom Through Equality,current)",
+          "equals": false,
+          "why": "CR 10.1.3: it lost its previous properties, the 'current' subtype among them, and the effect gives it no subtype."
+        },
+        {
+          "at": "run",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "CR 1.17.1: Hostile Takeover 1 + Freedom Through Equality 1 = 2."
+        },
+        {
+          "at": "run",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "The event was added to the score area, never trashed (CR 8.6.6a, 8.6.6c)."
+        }
+      ]
+    },
+    {
+      "id": "tls2-data-hound-corp-spends",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "10.8.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c"
+      ],
+      "cards": [
+        "Data Hound",
+        "Sure Gamble",
+        "Corroder",
+        "Datasucker"
+      ],
+      "position": "The Runner's turn. Data Hound (sentry, strength 2) is rezzed and is the only ice protecting HQ; its one subroutine is 'Trace[2]. If successful, look at the top X cards of the stack, where X is equal to the amount by which your trace strength exceeded the Runner's link strength. Trash 1 of those cards and arrange the rest in any order.' The Runner has no icebreaker and link 0 (identity with base link 0, no link card). As filler the Corp has 5 credits, the Runner has 5 credits and an empty heap, and the stack is, top down: Sure Gamble, Corroder, Datasucker, Daily Casts, Akamatsu Mem Chip, Akamatsu Mem Chip (6 cards). The Runner runs HQ, encounters Data Hound and breaks nothing, so the subroutine resolves and the trace begins. Keys of my own: spendRange(label) is every whole number of credits the engine accepts for that spend; trace.base and trace.strength are the base and current trace strength; trace.successful is the trace's result; lookedAt is the titles of the stack cards the Corp is shown, top card first; stackTop is the titles of the top cards of the stack, top first; runner.stack is the number of cards in the stack; setAside is the titles of the cards in the set-aside zone. In this case the Corp spends 1 credit on the trace and the Runner spends 0.",
+      "steps": [
+        {
+          "label": "trace-begins",
+          "do": "Data Hound's subroutine resolves and the trace is initiated. Read the observations at the Corp's spend, before it is made."
+        },
+        {
+          "label": "corp-spend",
+          "do": "The Corp spends 1 credit on the trace."
+        },
+        {
+          "label": "runner-spend",
+          "do": "The Runner spends 0. The trace is determined. Read the observations when the Corp is looking at the cards, before it chooses one to trash."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trace-begins",
+          "observe": "trace.base",
+          "equals": 2,
+          "why": "Printed 'Trace[2]'. CR 10.8.1: N is the base trace strength. Own key."
+        },
+        {
+          "at": "trace-begins",
+          "observe": "chooser(corp-spend)",
+          "equals": "corp",
+          "why": "CR 10.8.2: 'The Corp acts first during a trace attempt, openly spending any number of credits.'"
+        },
+        {
+          "at": "trace-begins",
+          "observe": "legal(corp-spend)",
+          "equals": true,
+          "why": "CR 10.8.2 and 10.8.6c: 'The Corp may spend credits to increase the trace strength.' This holds for every trace, a subroutine's included; the Corp has 5 credits and spends 1."
+        },
+        {
+          "at": "trace-begins",
+          "observe": "spendRange(corp-spend)",
+          "equals": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "why": "'Any number of credits' (CR 10.8.2), from the credit pool of 5 (CR 1.10.3c). Own key."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "5 - 1 = 4 (CR 1.10.3c)."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "trace.strength",
+          "equals": 3,
+          "why": "CR 10.8.2: 'the base trace strength plus the number of credits spent.' 2 + 1 = 3. Own key."
+        },
+        {
+          "at": "runner-spend",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The Runner spent 0 (CR 10.8.3)."
+        },
+        {
+          "at": "runner-spend",
+          "observe": "trace.successful",
+          "equals": true,
+          "why": "CR 10.8.3: link strength is link value plus credits spent, 0 + 0 = 0. CR 10.8.4: 'If the trace strength exceeds the link strength, the trace attempt is successful.' 3 > 0. Own key."
+        },
+        {
+          "at": "runner-spend",
+          "observe": "lookedAt",
+          "equals": [
+            "Sure Gamble",
+            "Corroder",
+            "Datasucker"
+          ],
+          "why": "'X is equal to the amount by which your trace strength exceeded the Runner's link strength.' 3 - 0 = 3, so the Corp looks at the top 3 cards of the stack. The credit the Corp spent counts, because trace strength includes it (CR 10.8.2). Own key."
+        }
+      ]
+    },
+    {
+      "id": "tls2-data-hound-look-trash-arrange",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.19.1",
+        "4.1.1c",
+        "8.3.1a",
+        "8.3.3",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4"
+      ],
+      "cards": [
+        "Data Hound",
+        "Sure Gamble",
+        "Corroder",
+        "Datasucker",
+        "Daily Casts",
+        "Akamatsu Mem Chip"
+      ],
+      "position": "The Runner's turn. Data Hound (sentry, strength 2) is rezzed and is the only ice protecting HQ; its one subroutine is 'Trace[2]. If successful, look at the top X cards of the stack, where X is equal to the amount by which your trace strength exceeded the Runner's link strength. Trash 1 of those cards and arrange the rest in any order.' The Runner has no icebreaker and link 0 (identity with base link 0, no link card). As filler the Corp has 5 credits, the Runner has 5 credits and an empty heap, and the stack is, top down: Sure Gamble, Corroder, Datasucker, Daily Casts, Akamatsu Mem Chip, Akamatsu Mem Chip (6 cards). The Runner runs HQ, encounters Data Hound and breaks nothing, so the subroutine resolves and the trace begins. Keys of my own: spendRange(label) is every whole number of credits the engine accepts for that spend; trace.base and trace.strength are the base and current trace strength; trace.successful is the trace's result; lookedAt is the titles of the stack cards the Corp is shown, top card first; stackTop is the titles of the top cards of the stack, top first; runner.stack is the number of cards in the stack; setAside is the titles of the cards in the set-aside zone. In this case the Corp spends 0 on the trace and the Runner spends 0. The caller lists four stack cards as looked at; with nobody spending, X is 2, so only Sure Gamble and Corroder are looked at. All four are recorded.",
+      "steps": [
+        {
+          "label": "corp-spend",
+          "do": "The trace is initiated and the Corp spends 0 on it."
+        },
+        {
+          "label": "runner-spend",
+          "do": "The Runner spends 0. The trace is determined. Read the observations when the Corp is looking at the cards, before it chooses one to trash."
+        },
+        {
+          "label": "trash",
+          "do": "The Corp chooses Sure Gamble to trash."
+        },
+        {
+          "label": "arrange",
+          "do": "The Corp arranges the rest (one card, so there is nothing to order). Read the observations when the subroutine has finished resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "corp-spend",
+          "observe": "trace.strength",
+          "equals": 2,
+          "why": "CR 10.8.2: base 2 + 0 spent = 2. Own key."
+        },
+        {
+          "at": "runner-spend",
+          "observe": "trace.successful",
+          "equals": true,
+          "why": "CR 10.8.4: trace strength 2 exceeds link strength 0 + 0 = 0 (CR 10.8.3). Own key."
+        },
+        {
+          "at": "runner-spend",
+          "observe": "lookedAt",
+          "equals": [
+            "Sure Gamble",
+            "Corroder"
+          ],
+          "why": "X is 'the amount by which your trace strength exceeded the Runner's link strength', 2 - 0 = 2: the top 2 cards of the stack. Own key."
+        },
+        {
+          "at": "runner-spend",
+          "observe": "chooser(trash)",
+          "equals": "corp",
+          "why": "'Trash 1 of those cards': Data Hound is a Corp card, so the Corp chooses (CR 1.14.5)."
+        },
+        {
+          "at": "arrange",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "'Trash 1 of those cards'. CR 1.19.1: trashing moves the card to its owner's discard pile, the Runner's heap."
+        },
+        {
+          "at": "arrange",
+          "observe": "zone(Corroder)",
+          "equals": "stack",
+          "why": "'Arrange the rest in any order.' CR 8.3.3: the player sets the cards aside, orders them, 'and returns them to the top of that deck'. With one card left there is nothing to arrange (CR 8.3.1a). Either way Corroder ends in the stack, not set aside."
+        },
+        {
+          "at": "arrange",
+          "observe": "zone(Datasucker)",
+          "equals": "stack",
+          "why": "Not among the 2 cards looked at; it never left the stack."
+        },
+        {
+          "at": "arrange",
+          "observe": "zone(Daily Casts)",
+          "equals": "stack",
+          "why": "Not among the 2 cards looked at; it never left the stack."
+        },
+        {
+          "at": "arrange",
+          "observe": "stackTop",
+          "equals": [
+            "Corroder",
+            "Datasucker",
+            "Daily Casts"
+          ],
+          "why": "Corroder returns to the top of the stack (CR 8.3.3), above the cards that were not touched. Own key: the top 3 titles, top first."
+        },
+        {
+          "at": "arrange",
+          "observe": "runner.stack",
+          "equals": 5,
+          "why": "The stack had 6 cards and exactly 1 was trashed. Own key."
+        },
+        {
+          "at": "arrange",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Sure Gamble only (filler: the heap started empty)."
+        },
+        {
+          "at": "arrange",
+          "observe": "setAside",
+          "equals": [],
+          "why": "CR 4.1.1c: 'Each card in the game exists in exactly 1 zone at a time.' Once the instruction has resolved every looked-at card is in the heap or back in the stack (CR 8.3.3); none stays set aside. Own key."
+        },
+        {
+          "at": "arrange",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Data Hound has no 'end the run'; the run goes on."
+        }
+      ]
+    },
+    {
+      "id": "tls2-scavenge-no-program",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Scavenge",
+        "Gordian Blade"
+      ],
+      "position": "The Runner's turn, action phase, the Runner has priority to take an action. The Runner has no installed program (as filler, nothing installed at all). The grip holds Scavenge (play cost 0) and Gordian Blade. As filler the Runner has 4 clicks, 5 credits and an empty heap. Key of my own: targets(play-scavenge) is the list of installed programs the engine lets the Runner trash for Scavenge's additional cost.",
+      "steps": [
+        {
+          "label": "start",
+          "do": "The position as given. Read the observations here."
+        },
+        {
+          "label": "play-scavenge",
+          "do": "Not played. The Runner spends a click to play Scavenge. Only its legality is read."
+        }
+      ],
+      "expect": [
+        {
+          "at": "start",
+          "observe": "legal(play-scavenge)",
+          "equals": false,
+          "why": "Printed 'As an additional cost to play this event, trash 1 installed program.' CR 1.16.10: 'A player must pay all additional costs along with any regular costs in order to initiate an effect.' CR 1.16.10b: 'If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.' With no installed program the cost cannot be paid (CR 1.16.1), so Scavenge cannot be played and is not a legal move. Gordian Blade in the grip is not installed and cannot pay it."
+        },
+        {
+          "at": "start",
+          "observe": "targets(play-scavenge)",
+          "equals": [],
+          "why": "There is no installed program to trash. Own key."
+        },
+        {
+          "at": "start",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Nothing has been played; Scavenge and Gordian Blade are still in the grip."
+        }
+      ]
+    },
+    {
+      "id": "tls2-paladin-poemu-trash-one",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.15.2b",
+        "1.19.1",
+        "1.20.2",
+        "5.7.2d",
+        "9.6.9",
+        "9.6.9b"
+      ],
+      "cards": [
+        "Paladin Poemu",
+        "Akamatsu Mem Chip"
+      ],
+      "position": "The end of the Runner's turn. Paladin Poemu and Akamatsu Mem Chip are the Runner's only installed cards. Paladin Poemu hosts exactly 3 credits. As filler the Runner has 2 cards in the grip (no discard), an empty heap, and no clicks left. Key of my own: targets(choose) is the list of cards the engine lets the Runner pick for Paladin Poemu's ability, sorted by title.",
+      "steps": [
+        {
+          "label": "turn-ends",
+          "do": "The Runner's turn formally ends and Paladin Poemu's turn-end ability is triggered. Read the observations with its choice open."
+        },
+        {
+          "label": "decline",
+          "do": "Not played. The Runner declines to trash a card. Only its legality is read."
+        },
+        {
+          "label": "choose",
+          "do": "The Runner picks Akamatsu Mem Chip. Read the observations when the ability has resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "turn-ends",
+          "observe": "chooser(choose)",
+          "equals": "runner",
+          "why": "Printed 'When your turn ends, if there are 3 or more hosted credits, trash 1 of your installed cards.' 3 credits are hosted, so the condition is met at CR 5.7.2d. The Runner controls the ability and chooses (CR 1.14.5)."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "targets(choose)",
+          "equals": [
+            "Akamatsu Mem Chip",
+            "Paladin Poemu"
+          ],
+          "why": "'1 of your installed cards': any installed Runner card is a valid target (CR 1.15.2b), Paladin Poemu itself included. Own key."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "legal(decline)",
+          "equals": false,
+          "why": "There is no 'may': the ability is mandatory (CR 9.6.9), and CR 9.6.9b requires it to be triggered."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Akamatsu Mem Chip)",
+          "equals": "heap",
+          "why": "'Trash 1 of your installed cards', and the Runner picked this one. CR 1.19.1: it moves to its owner's discard pile."
+        },
+        {
+          "at": "choose",
+          "observe": "installed(Paladin Poemu)",
+          "equals": true,
+          "why": "Exactly 1 card is trashed, the one chosen. Paladin Poemu does not say 'trash this resource' and was not chosen, so it stays installed."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Paladin Poemu)",
+          "equals": "rig",
+          "why": "As above: it is not trashed."
+        },
+        {
+          "at": "choose",
+          "observe": "counters(Paladin Poemu,credit)",
+          "equals": 3,
+          "why": "The ability spends no hosted credits and Paladin Poemu stayed in place."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Akamatsu Mem Chip only (filler: the heap started empty)."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.memoryLimit",
+          "equals": 4,
+          "why": "CR 1.20.2: the starting memory limit is 4, and Akamatsu Mem Chip's '+1[mu]' is gone with the chip."
+        }
+      ]
+    },
+    {
+      "id": "tls2-price-of-freedom#a",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "The Price of Freedom",
+        "Daily Casts"
+      ],
+      "position": "The Runner's turn, action phase, the Runner has priority to take an action. The Price of Freedom (event, play cost 0) is the only card in the grip. As filler the Runner has 4 clicks, 5 credits and an empty heap. Keys of my own: targets(play) is the list of cards the engine lets the Runner trash for the additional cost; zones(Card) is the list of every zone the engine holds the card in. The Runner's only installed card is Daily Casts, a resource with no subtype, so not a connection.",
+      "steps": [
+        {
+          "label": "start",
+          "do": "The position as given. Read the observations here."
+        },
+        {
+          "label": "play",
+          "do": "Not played. The Runner spends a click to play The Price of Freedom. Only its legality is read."
+        }
+      ],
+      "expect": [
+        {
+          "at": "start",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "Printed 'As an additional cost to play this event, trash 1 installed connection resource.' Daily Casts is not a connection, so nothing can pay it. CR 1.16.10: 'A player must pay all additional costs along with any regular costs in order to initiate an effect'; CR 1.16.10b: if they cannot pay all the costs at once, 'the corresponding effects cannot occur' (CR 1.16.1). The event cannot be played and is not a legal move."
+        },
+        {
+          "at": "start",
+          "observe": "targets(play)",
+          "equals": [],
+          "why": "No installed connection resource exists. Own key."
+        },
+        {
+          "at": "start",
+          "observe": "installed(Daily Casts)",
+          "equals": true,
+          "why": "Nothing was played or trashed."
+        }
+      ]
+    },
+    {
+      "id": "tls2-price-of-freedom#b",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10",
+        "1.16.10b",
+        "1.19.1",
+        "4.1.1c",
+        "4.9.2",
+        "8.6.6a",
+        "8.6.7a",
+        "8.6.7g"
+      ],
+      "cards": [
+        "The Price of Freedom",
+        "Kati Jones"
+      ],
+      "position": "The Runner's turn, action phase, the Runner has priority to take an action. The Price of Freedom (event, play cost 0) is the only card in the grip. As filler the Runner has 4 clicks, 5 credits and an empty heap. Keys of my own: targets(play) is the list of cards the engine lets the Runner trash for the additional cost; zones(Card) is the list of every zone the engine holds the card in. The Runner's only installed card is Kati Jones, a connection resource, hosting no credits.",
+      "steps": [
+        {
+          "label": "start",
+          "do": "The position as given. Read the observations here."
+        },
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play The Price of Freedom and trashes Kati Jones for the additional cost. Read the observations when the event has finished resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "start",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Kati Jones is an installed connection resource, so the additional cost can be paid along with the play cost of 0 (CR 1.16.10)."
+        },
+        {
+          "at": "start",
+          "observe": "targets(play)",
+          "equals": [
+            "Kati Jones"
+          ],
+          "why": "The only installed connection resource. Own key."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Kati Jones)",
+          "equals": "heap",
+          "why": "'Trash 1 installed connection resource', paid as a cost (CR 1.16.10b). CR 1.19.1: it moves to the heap."
+        },
+        {
+          "at": "play",
+          "observe": "zone(The Price of Freedom)",
+          "equals": "removed",
+          "why": "Printed 'Remove this event from the game.' CR 4.9.2: 'it is moved from its current zone to the removed-from-game zone.' CR 8.6.6a: 'If the played card is no longer in the play area when step 8.6.7g is reached, it is not trashed.' It does not go to the heap."
+        },
+        {
+          "at": "play",
+          "observe": "zones(The Price of Freedom)",
+          "equals": [
+            "removed"
+          ],
+          "why": "CR 4.1.1c: 'Each card in the game exists in exactly 1 zone at a time.' It is in the removed-from-game zone and nowhere else. Own key."
+        },
+        {
+          "at": "play",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Kati Jones only. The event is not in the heap (CR 8.6.6a)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "The event left the grip when it was played (CR 8.6.7a)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the basic action of playing an event. 4 - 1 = 3."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Play cost 0."
+        }
+      ]
+    },
+    {
+      "id": "tls2-wake-up-call-removed",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.15.2b",
+        "1.19.1",
+        "4.1.1c",
+        "4.1.2b",
+        "4.9.2",
+        "8.6.6a",
+        "8.6.7b",
+        "8.6.7g",
+        "9.3.3b"
+      ],
+      "cards": [
+        "Wake Up Call",
+        "PAD Campaign",
+        "Akamatsu Mem Chip"
+      ],
+      "position": "The Corp's turn, action phase, the Corp has priority to take an action. During the Runner's last turn the Runner accessed an installed PAD Campaign and paid its trash cost, so PAD Campaign is in Archives and is the only card there. The Runner's only installed card is Akamatsu Mem Chip (hardware). The Runner has 5 cards in the grip and, as filler, an empty heap. Wake Up Call (operation, play cost 1) is in HQ. As filler the Corp has 3 clicks and 5 credits. Keys of my own: targets(choose) is the list of cards the engine lets the Corp choose; zones(Card) is the list of every zone the engine holds the card in.",
+      "steps": [
+        {
+          "label": "start",
+          "do": "The position as given. Read the observations here."
+        },
+        {
+          "label": "play",
+          "do": "The Corp spends a click and 1 credit to play Wake Up Call. Read the observations at the Corp's choice of a card."
+        },
+        {
+          "label": "choose",
+          "do": "The Corp chooses Akamatsu Mem Chip. Read the observations at the Runner's choice."
+        },
+        {
+          "label": "suffer",
+          "do": "Not played. The Runner suffers 4 meat damage instead of trashing the card. Only its legality is read."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner trashes Akamatsu Mem Chip. Read the observations when the operation has finished resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "start",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Printed 'Play only if the Runner trashed a Corp card during their last turn and the Runner has at least 1 installed piece of hardware or non-virtual resource.' Both hold: PAD Campaign was trashed last turn and Akamatsu Mem Chip is installed hardware (CR 9.3.3b)."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(choose)",
+          "equals": "corp",
+          "why": "'Choose 1 installed piece of hardware or non-virtual resource': the Corp controls the operation and chooses (CR 1.14.5)."
+        },
+        {
+          "at": "play",
+          "observe": "targets(choose)",
+          "equals": [
+            "Akamatsu Mem Chip"
+          ],
+          "why": "The only installed hardware or resource (CR 1.15.2b). Own key."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "Play cost 1 (CR 8.6.7b). 5 - 1 = 4."
+        },
+        {
+          "at": "choose",
+          "observe": "chooser(trash)",
+          "equals": "runner",
+          "why": "'The Runner must either trash that card or suffer 4 meat damage': the Runner is named, so the Runner chooses (CR 1.14.5)."
+        },
+        {
+          "at": "choose",
+          "observe": "legal(suffer)",
+          "equals": true,
+          "why": "The other branch is open to the Runner, who has 5 cards in the grip and nothing that prevents damage."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Akamatsu Mem Chip)",
+          "equals": "heap",
+          "why": "The Runner chose to trash it (CR 1.19.1)."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The Runner did not take the damage."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Wake Up Call)",
+          "equals": "removed",
+          "why": "Printed 'Remove this operation from the game.' CR 4.9.2: it moves to the removed-from-game zone. CR 8.6.6a: no longer in the play area at step 8.6.7g, 'it is not trashed', so it does not go to Archives."
+        },
+        {
+          "at": "trash",
+          "observe": "zones(Wake Up Call)",
+          "equals": [
+            "removed"
+          ],
+          "why": "CR 4.1.1c: 'Each card in the game exists in exactly 1 zone at a time', and CR 4.1.2b: 'The card is never in both zones at once.' It is in the removed-from-game zone only: not also in Archives, HQ or the play area. Own key."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "PAD Campaign only. Wake Up Call was not trashed (CR 8.6.6a)."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "One click for the basic action of playing an operation. 3 - 1 = 2."
+        }
+      ]
     }
   ]
 }
