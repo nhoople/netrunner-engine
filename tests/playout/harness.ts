@@ -66,7 +66,14 @@ export const FORMATS = [
   "startup_meta",
   "sample_decks",
 ] as const;
-export type Format = (typeof FORMATS)[number];
+
+/**
+ * The full-game run's formats: the playout formats, then `coverage`, decks
+ * built to reach every supported card (`coverageDecks`). CI's 200-step
+ * playouts do not play `coverage`.
+ */
+export const FULL_GAME_FORMATS = [...FORMATS, "coverage"] as const;
+export type Format = (typeof FULL_GAME_FORMATS)[number];
 
 /**
  * Formats that deal saved decklists instead of random piles, and the rules
@@ -147,6 +154,7 @@ const CI_SEEDS: Record<Format, number> = {
   standard_meta: 2,
   startup_meta: 2,
   sample_decks: 2,
+  coverage: 0,
 };
 
 /**
@@ -227,7 +235,8 @@ export function mergeResults(
     }
   return all.sort(
     (a, b) =>
-      FORMATS.indexOf(a.format) - FORMATS.indexOf(b.format) || a.seed - b.seed,
+      FULL_GAME_FORMATS.indexOf(a.format) -
+        FULL_GAME_FORMATS.indexOf(b.format) || a.seed - b.seed,
   );
 }
 
@@ -749,13 +758,17 @@ function randomDeck(
   format: FormatPool,
   side: "corp" | "runner",
   random: () => number,
+  focus?: CoverageFocus,
 ): Deck {
   const catalog = loadCardCatalog();
   const defs = format.cards
     .map((id) => catalog.get(id)!)
     .filter((def) => def.side === side);
   const identities = defs.filter(
-    (def) => def.type === "identity" && !STARTER_IDENTITIES.has(def.id),
+    (def) =>
+      def.type === "identity" &&
+      !STARTER_IDENTITIES.has(def.id) &&
+      (focus?.faction === undefined || def.faction === focus.faction),
   );
   if (identities.length === 0)
     throw new Error(`${format.format} has no ${side} identity`);
@@ -809,10 +822,22 @@ function randomDeck(
         cards += 1;
       }
     };
+    const focusCards = (focus?.cards ?? []).map((id) => catalog.get(id)!);
     if (side === "corp") {
       // A deck under 40 cards has no agenda point band and stops here, as before.
       const band = agendaPointBand(size)!;
       let agendaPoints = 0;
+      // Focus agendas first, as many copies as the band's top leaves room for.
+      for (const def of focusCards.filter((d) => d.type === "agenda")) {
+        while (
+          (def.agendaPoints ?? 0) <= band.max - agendaPoints &&
+          (counts.get(def.id) ?? 0) < copyLimit(def) &&
+          fits(def)
+        ) {
+          add(def, 1);
+          agendaPoints += def.agendaPoints ?? 0;
+        }
+      }
       for (let tries = 0; tries < 200 && agendaPoints < band.min; tries++) {
         const def = pick(agendas, random);
         const room = band.max - agendaPoints;
@@ -822,6 +847,8 @@ function randomDeck(
       }
       if (agendaPoints < band.min || agendaPoints > band.max) continue;
     }
+    for (const def of focusCards)
+      if (def.type !== "agenda") add(def, copyLimit(def));
     for (let tries = 0; tries < 2000 && cards < size; tries++) {
       add(pick(others, random), 1 + Math.floor(random() * 3));
     }
@@ -916,12 +943,93 @@ export function decksFor(
     const pair = decklistPairing(format, seed, decklistCache);
     return { corp: savedDeck(pair.corp), runner: savedDeck(pair.runner) };
   }
-  const pool = formatPool(format);
   const random = rng(seed ^ 0x5eed);
+  if (format === "coverage") {
+    const pool = coveragePool();
+    return {
+      corp: randomDeck(pool, "corp", random, coverageFocus("corp", seed)),
+      runner: randomDeck(pool, "runner", random, coverageFocus("runner", seed)),
+    };
+  }
+  const pool = formatPool(format);
   return {
     corp: randomDeck(pool, "corp", random),
     runner: randomDeck(pool, "runner", random),
   };
+}
+
+// ---------------------------------------------------------------- coverage
+
+/** Cards a coverage deck holds at their copy limit (`coverageFocus`). */
+interface CoverageFocus {
+  /** The identity's faction; undefined for a chunk of neutral cards. */
+  faction: string | undefined;
+  cards: string[];
+}
+
+/** Focus cards per coverage deck: at 3 copies, 30 of the deck's cards. */
+const COVERAGE_CHUNK = 10;
+
+/**
+ * Every supported card, no restriction: the `coverage` format's pool. A
+ * deck is still held to CR 1.4 (`deckProblems`).
+ */
+export function coveragePool(): FormatPool {
+  coveragePoolCache ??= {
+    format: "coverage",
+    cardPoolId: "every supported card",
+    restriction: null,
+    cards: [...loadCardCatalog().keys()].sort(),
+  };
+  return coveragePoolCache;
+}
+let coveragePoolCache: FormatPool | undefined;
+
+/**
+ * The `coverage` format's focus for one side and seed. The side's supported
+ * cards, faction by faction and in id order, are cut into chunks of
+ * `COVERAGE_CHUNK`, and seeds walk the chunks in turn: seeds 1..N give every
+ * card one deck, at its copy limit, with an identity of its faction. Each
+ * later pass starts each faction's chunks half a chunk further on, so a card
+ * meets other cards. A neutral chunk takes any identity.
+ */
+export function coverageFocus(
+  side: "corp" | "runner",
+  seed: number,
+): CoverageFocus {
+  const byFaction = new Map<string, string[]>();
+  for (const def of loadCardCatalog().values()) {
+    if (def.side !== side || def.type === "identity") continue;
+    const faction = def.faction ?? "";
+    byFaction.set(faction, [...(byFaction.get(faction) ?? []), def.id]);
+  }
+  const factions = [...byFaction.keys()].sort();
+  const chunksIn = (n: number) => Math.ceil(n / COVERAGE_CHUNK);
+  const total = factions.reduce(
+    (sum, f) => sum + chunksIn(byFaction.get(f)!.length),
+    0,
+  );
+  const index = (seed - 1) % total;
+  const pass = Math.floor((seed - 1) / total);
+  let skip = index;
+  for (const faction of factions) {
+    const ids = byFaction.get(faction)!.sort();
+    const chunks = chunksIn(ids.length);
+    if (skip >= chunks) {
+      skip -= chunks;
+      continue;
+    }
+    const shift = (pass * Math.ceil(COVERAGE_CHUNK / 2)) % ids.length;
+    const turned = [...ids.slice(shift), ...ids.slice(0, shift)];
+    // Even chunks, so the last is not a stub of one or two cards.
+    const start = Math.floor((skip * ids.length) / chunks);
+    const end = Math.floor(((skip + 1) * ids.length) / chunks);
+    return {
+      faction: NEUTRAL.has(faction) ? undefined : faction,
+      cards: turned.slice(start, end),
+    };
+  }
+  throw new Error("unreachable");
 }
 
 // ---------------------------------------------------------------- deal
@@ -1072,11 +1180,38 @@ export type Choose = (
   step: number,
 ) => LegalMoves[number]["action"] | null;
 
-/** The seed's own random picks: the game `playout` plays by default. */
-export function seedPicks(seed: number): Choose {
+/**
+ * The seed's own random picks: the game `playout` plays by default. In the
+ * coverage format, half the picks are made among the moves that draw or
+ * use a card (draw, install, rez, play, advance, score, a card's ability),
+ * when there is one: picking among every legal move, a bot mostly takes
+ * credits and passes, so the cards its decks hold for coverage are rarely
+ * drawn, installed or rezzed. Of the mixes tried on 200 games (TL-coverage),
+ * this one fired the most abilities; favoring runs as well fired fewer.
+ */
+export function seedPicks(seed: number, format?: Format): Choose {
   const random = rng(seed * 2654435761);
-  return (legal) => pick(legal, random).action;
+  if (format !== "coverage") return (legal) => pick(legal, random).action;
+  return (legal) => {
+    const usesCard = legal.filter((m) => CARD_USES.has(m.action.type));
+    const from = usesCard.length > 0 && random() < 0.5 ? usesCard : legal;
+    return pick(from, random).action;
+  };
 }
+
+/** The move types the coverage format's picks favor (`seedPicks`). */
+const CARD_USES: ReadonlySet<string> = new Set([
+  "basic_draw",
+  "basic_install",
+  "rez_ice",
+  "rez_asset",
+  "play_event",
+  "play_operation",
+  "use_paid_ability",
+  "use_identity_ability",
+  "advance",
+  "score_agenda",
+]);
 
 /** How `playout` deals, and a look at the state it ends on. */
 export interface PlayoutOptions extends DealOptions {
@@ -1124,7 +1259,7 @@ function play(
   };
   let state = options.start ?? dealMatch(format, seed, options);
   const checked = noteInvariants(state, -1);
-  const choose = options.choose ?? seedPicks(seed);
+  const choose = options.choose ?? seedPicks(seed, format);
   let step = 0;
   for (; checked && step < steps && !state.winner && !state.done; step++) {
     let legal: ReturnType<typeof queryLegality>["legal"];
@@ -1209,11 +1344,11 @@ export function replayTo(
   const previousHook = setApplyHook(null);
   try {
     let state = dealMatch(format, seed, { log: true });
-    const random = rng(seed * 2654435761);
+    const picks = seedPicks(seed, format);
     for (let step = 0; step < steps && !state.winner && !state.done; step++) {
       const legal = queryLegality(state).legal;
       if (legal.length === 0) break;
-      const result = applyAction(state, pick(legal, random).action);
+      const result = applyAction(state, picks(legal, step)!);
       if (!result.ok) break;
       state = passIdle(result.state);
     }

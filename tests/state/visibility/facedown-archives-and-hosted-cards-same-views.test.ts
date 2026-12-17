@@ -49,6 +49,7 @@ import {
 import { putCard, setZone } from "../../helpers/setup.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import { snapshot, expectStateDelta } from "../../effects/kind-coverage.js";
+import { expectSameViewSequences } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -105,26 +106,6 @@ function walk(
     record(s);
   }
   throw new Error(`the stop was not reached (at ${s.timingKey})`);
-}
-
-/** At each stop: the step, who the game waits on, and how many options. */
-const stops = (views: readonly PublicView[]) =>
-  views.map(
-    (v) =>
-      `${v.timingKey} waits on ${v.pendingChoice?.chooser ?? "-"} (${v.pendingChoice?.options.length ?? 0} options)`,
-  );
-
-function expectSameViews(
-  a: Map<Viewer, PublicView[]>,
-  b: Map<Viewer, PublicView[]>,
-  viewers: readonly Viewer[],
-): void {
-  for (const viewer of viewers) {
-    const x = a.get(viewer)!;
-    const y = b.get(viewer)!;
-    expect(stops(x), `${viewer}: the stops`).toEqual(stops(y));
-    expect(x, `${viewer}: the views`).toEqual(y);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -205,7 +186,7 @@ describe("Facedown cards in Archives: the Runner and a spectator see the same th
       atRunnerTurn2,
       corpTurnPicks,
     );
-    expectSameViews(a.views, b.views, viewers);
+    expectSameViewSequences(a.views, b.views, { viewers });
   });
 });
 
@@ -245,7 +226,7 @@ describe("A facedown Hostile Takeover in Archives: the Runner and a spectator se
       afterCorpFirstClick,
       corpTurnPicks,
     );
-    expectSameViews(takeover.views, hedge.views, viewers);
+    expectSameViewSequences(takeover.views, hedge.views, { viewers });
   });
 });
 
@@ -314,7 +295,7 @@ describe("Cards hosted facedown on Bookmark: only the Runner, their controller, 
       atCorpAction,
       hostOnBookmark,
     );
-    expectSameViews(a.views, b.views, viewers);
+    expectSameViewSequences(a.views, b.views, { viewers });
   });
 
   it.skip("the Runner's own view holds the cards hosted on Bookmark, since they may look at them at any time (Bookmark's printed text, CR 1.21.2; filed, cut C: no seat's view lists cards hosted on a Runner card; seat-view-checker: no leak)", () => {
@@ -397,6 +378,6 @@ describe("A card hosted facedown on Glenn Station: the Runner and a spectator ma
       atRunnerAction,
       hostOnGlenn,
     );
-    expectSameViews(a.views, b.views, viewers);
+    expectSameViewSequences(a.views, b.views, { viewers });
   });
 });

@@ -5,7 +5,6 @@
   "include": [
     "src/**/*",
     "tests/**/*.ts",
-    "scripts/ability-fire-register.ts",
     "scripts/full-games.ts",
     "scripts/mutation-baseline.ts",
     "scripts/mutation-scope.ts",

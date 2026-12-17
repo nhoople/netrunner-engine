@@ -20,7 +20,7 @@
 import { OPEN_AREAS } from "../known-failures/areas.js";
 import { areaTagger, failureShape } from "../known-failures/known-failures.js";
 import {
-  FORMATS,
+  FULL_GAME_FORMATS,
   PLAYOUT_STEPS,
   failureKey,
   readFullGameSeeds,
@@ -133,7 +133,9 @@ export function fullGameReport(
 ): string {
   const check = fullGameCheck(results, known, steps, tag);
   const lines: string[] = [newBreaksMarker(check.fresh), ""];
-  const formats = FORMATS.filter((f) => results.some((r) => r.format === f));
+  const formats = FULL_GAME_FORMATS.filter((f) =>
+    results.some((r) => r.format === f),
+  );
   const finished = results.filter((r) => r.finished);
   lines.push(
     `${results.length} playouts played to the end, with a safety cap of ${steps} steps: ${finished.length} finished (${percent(finished.length, results.length)}).`,
@@ -413,7 +415,7 @@ export function writeKnownList(
       ...(area === undefined ? {} : { area }),
     });
   }
-  const order = (e: SeedEntry) => FORMATS.indexOf(e.format);
+  const order = (e: SeedEntry) => FULL_GAME_FORMATS.indexOf(e.format);
   return {
     steps: list.steps,
     entries: [...kept, ...fresh].sort(

@@ -1,3 +1,4 @@
+import { abilityFirePaused } from "../debug/abilityFire.js";
 import { jackOutRefusal } from "../state/run/jackOutCosts.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
@@ -14,7 +15,15 @@ import {
   addFreeScoreCandidates,
 } from "./candidateClicks.js";
 
+/**
+ * The actions to check for legality. Records no ability fire while it runs
+ * (src/debug/abilityFire.ts): it tries some actions on a copy of the state.
+ */
 export function collectCandidateActions(state: GameState): Action[] {
+  return abilityFirePaused(() => collectCandidates(state));
+}
+
+function collectCandidates(state: GameState): Action[] {
   if (state.done) return [];
 
   const pending = collectPendingCandidates(state);

@@ -8,8 +8,8 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 941,
-    "neverRun": 110,
+    "neverFiredNoTest": 940,
+    "neverRun": 111,
     "byArea": {
       "area 1": {
         "neverFired": 283,
@@ -28,7 +28,7 @@
       },
       "area 4": {
         "neverFired": 71,
-        "noTest": 22,
+        "noTest": 21,
         "neverRun": 4
       },
       "area 5": {
@@ -58,12 +58,12 @@
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 225,
+        "noTest": 224,
         "neverRun": 16
       },
       "area 12": {
         "neverFired": 189,
-        "noTest": 82,
+        "noTest": 81,
         "neverRun": 16
       },
       "area 13": {
@@ -78,8 +78,8 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 215,
-        "neverRun": 30
+        "noTest": 217,
+        "neverRun": 31
       },
       "fidelity": {
         "neverFired": 1,
@@ -357,7 +357,7 @@
     "ablative-barrier#0": 1,
     "acacia#0": 1,
     "accelerated-beta-test#0": 14,
-    "accelerated-diagnostics#0": 10,
+    "accelerated-diagnostics#0": 18,
     "account-siphon#1": 20,
     "active-policing#2": 4,
     "ad-blitz#2": 9,
@@ -437,7 +437,7 @@
     "attini#1": 4,
     "attini#2": 4,
     "attini#3": 4,
-    "attitude-adjustment#0": 5,
+    "attitude-adjustment#0": 13,
     "au-co-the-gold-standard-in-clones#1": 10,
     "audacity#1": 6,
     "audrey-v2#1": 2,
@@ -466,8 +466,8 @@
     "bank-job#1": 1,
     "bankroll#1": 1,
     "banner#1": 1,
-    "barry-baz-wong-tri-maf-veteran#1": 13,
-    "beanstalk-royalties#0": 21,
+    "barry-baz-wong-tri-maf-veteran#1": 14,
+    "beanstalk-royalties#0": 22,
     "because-i-can#1": 4,
     "begemot#2": 1,
     "behold#2": 9,
@@ -477,7 +477,7 @@
     "beth-kilrain-chang#1": 1,
     "bifrost-array#0": 3,
     "big-deal#1": 4,
-    "bigger-picture#1": 3,
+    "bigger-picture#1": 1,
     "bio-modeled-network#0": 2,
     "biometric-spoofing#0": 3,
     "bioroid-efficiency-research#0": 2,
@@ -497,6 +497,7 @@
     "bloom#1": 5,
     "blue-level-clearance#1": 2,
     "blue-sun-powering-the-future#0": 1,
+    "blueberry-diesel#0": 7,
     "boi-tata#1": 4,
     "bookmark#0": 4,
     "bookmark#1": 2,
@@ -506,7 +507,6 @@
     "border-control#0": 4,
     "border-control#1": 5,
     "border-control#2": 4,
-    "borrowed-goods#1": 2,
     "boto#2": 1,
     "boto#3": 1,
     "botulus#1": 9,
@@ -569,7 +569,7 @@
     "chakana#0": 1,
     "charlatan#0": 4,
     "charlotte-cacador#2": 2,
-    "charm-offensive#1": 5,
+    "charm-offensive#1": 3,
     "chastushka#1": 15,
     "chatterjee-university#2": 3,
     "checkpoint#1": 2,
@@ -624,7 +624,7 @@
     "crowdfunding#3": 3,
     "crypsis#2": 6,
     "crypt#1": 3,
-    "cultivate#0": 7,
+    "cultivate#0": 9,
     "curupira#1": 1,
     "curupira#3": 1,
     "curupira#4": 3,
@@ -653,7 +653,7 @@
     "ddos#0": 4,
     "dean-lister#1": 1,
     "debbie-downtown-moreira#2": 1,
-    "decoy#0": 17,
+    "decoy#0": 18,
     "dedicated-processor#1": 5,
     "dedicated-response-team#0": 8,
     "dedication-ceremony#0": 1,
@@ -710,7 +710,7 @@
     "eavesdrop#0": 1,
     "eden-shard#2": 2,
     "edge-of-world#1": 7,
-    "editorial-division-ad-nihilum#0": 5,
+    "editorial-division-ad-nihilum#0": 6,
     "efficiency-committee#0": 1,
     "efficiency-committee#1": 2,
     "election-day#0": 2,
@@ -795,7 +795,8 @@
     "fetal-ai#3": 3,
     "film-critic#2": 2,
     "financial-collapse#1": 1,
-    "firmware-updates#2": 1,
+    "firmware-updates#0": 10,
+    "firmware-updates#2": 9,
     "first-responders#0": 1,
     "flare#0": 4,
     "flashbang#0": 1,
@@ -803,8 +804,8 @@
     "flip-switch#1": 2,
     "flood-the-market#1": 7,
     "flower-sermon#1": 1,
-    "flyswatter#0": 3,
-    "flyswatter#1": 3,
+    "flyswatter#0": 4,
+    "flyswatter#1": 1,
     "forged-activation-orders#0": 14,
     "formicary#0": 8,
     "frame-job#1": 1,
@@ -850,7 +851,7 @@
     "guinea-pig#0": 4,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 19,
-    "haas-bioroid-precision-design#1": 115,
+    "haas-bioroid-precision-design#1": 125,
     "hades-fragment#2": 1,
     "hades-shard#3": 7,
     "hafrun#0": 2,
@@ -1079,7 +1080,7 @@
     "marathon#1": 2,
     "marcus-batty#1": 1,
     "marilyn-campaign#0": 8,
-    "marjanah#1": 5,
+    "marjanah#1": 3,
     "mark-yale#3": 1,
     "marker#0": 4,
     "market-forces#1": 1,
@@ -1105,7 +1106,7 @@
     "maxwell-james#3": 1,
     "maxx-maximum-punk-rock#0": 2,
     "maya#2": 3,
-    "mayfly#1": 8,
+    "mayfly#1": 6,
     "mca-informant#1": 1,
     "measured-response#2": 4,
     "media-blitz#2": 1,
@@ -1238,7 +1239,7 @@
     "panic-button#1": 2,
     "paper-trail#0": 1,
     "paperclip#2": 1,
-    "paragon#3": 1,
+    "paragon#3": 8,
     "parasite#2": 2,
     "patch#0": 1,
     "paules-cafe#1": 5,
@@ -1314,10 +1315,9 @@
     "psychographics#2": 12,
     "psychokinesis#1": 12,
     "pt-untaian-lifes-building-blocks#0": 4,
-    "public-access-plaza#0": 2,
     "public-health-portal#0": 1,
     "public-support#2": 1,
-    "public-trail#0": 15,
+    "public-trail#0": 16,
     "puffer#2": 4,
     "pulse#0": 1,
     "punitive-counterstrike#0": 5,
@@ -1412,6 +1412,7 @@
     "same-old-thing#0": 1,
     "sand-storm#0": 6,
     "sandstone#0": 1,
+    "sang-kancil#1": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
     "satellite-uplink#0": 5,
     "savant#2": 2,
@@ -1599,8 +1600,8 @@
     "tracker#1": 3,
     "trade-in#0": 2,
     "traffic-accident#1": 3,
-    "tranquilizer#2": 27,
-    "tranquilizer#3": 27,
+    "tranquilizer#2": 28,
+    "tranquilizer#3": 28,
     "transparency-initiative#0": 1,
     "transparency-initiative#1": 1,
     "transport-monopoly#1": 1,
@@ -1650,8 +1651,8 @@
     "vera-ivanovna-shuyskaya#1": 3,
     "vertigo#0": 2,
     "vertigo#1": 2,
-    "vicsek#0": 3,
-    "vicsek#1": 3,
+    "vicsek#0": 1,
+    "vicsek#1": 1,
     "vigil#3": 2,
     "vikram-1-0#1": 2,
     "viktor-1-0#0": 4,
@@ -1690,7 +1691,7 @@
     "windfall#0": 1,
     "window#0": 1,
     "window-of-opportunity#0": 6,
-    "witch-hunt#1": 2,
+    "witch-hunt#1": 3,
     "woman-in-the-red-dress#1": 2,
     "world-tree#1": 7,
     "worlds-plaza#3": 11,
@@ -3769,7 +3770,7 @@
         "ability": "accelerated-diagnostics#0",
         "class": "play",
         "area": "area 11",
-        "tests": 10,
+        "tests": 18,
         "sweeps": 2
       }
     ],
@@ -4853,7 +4854,7 @@
         "class": "play",
         "name": "Draw 2 cards. Reveal up to 2 agendas in HQ and/or Archives. Gain 2[credit] for each agenda revealed, then shuffle those agendas into R&D.",
         "area": "area 13",
-        "tests": 5,
+        "tests": 13,
         "sweeps": 2
       }
     ],
@@ -5251,7 +5252,7 @@
         "ability": "beanstalk-royalties#0",
         "class": "play",
         "area": "area 15",
-        "tests": 21,
+        "tests": 22,
         "sweeps": 2
       }
     ],
@@ -5412,7 +5413,7 @@
         "class": "play",
         "name": "Resolve 1 of the following: Give the Runner 1 tag. Remove any number of tags. The Runner loses 5[credit] for each tag removed this way. Gain credits equal to the number of credits the Runner lost.",
         "area": "area 15",
-        "tests": 3,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -5714,7 +5715,7 @@
         "class": "play",
         "name": "Look at the top 2 cards of your stack. You may add 1 of those cards to the bottom of your stack. Draw 2 cards.",
         "area": "area 4",
-        "tests": 0,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -5806,7 +5807,7 @@
         "class": "conditional",
         "name": "When you install this hardware, if you are not tagged, take 1 tag.",
         "area": "area 15",
-        "tests": 2,
+        "tests": 0,
         "sweeps": 0
       }
     ],
@@ -8050,7 +8051,7 @@
         "class": "paid",
         "name": "decoy-prevent-tag",
         "area": "area 15",
-        "tests": 17,
+        "tests": 18,
         "sweeps": 3
       }
     ],
@@ -8778,7 +8779,7 @@
         "ability": "editorial-division-ad-nihilum#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -10121,7 +10122,7 @@
         "ability": "firmware-updates#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 10,
         "sweeps": 1
       },
       {
@@ -10129,7 +10130,7 @@
         "class": "paid",
         "name": "firmware-advance",
         "area": "area 12",
-        "tests": 1,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -11103,7 +11104,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 115,
+        "tests": 125,
         "sweeps": 1
       }
     ],
@@ -14462,7 +14463,7 @@
         "class": "paid",
         "name": "marjanah-pump",
         "area": "area 11",
-        "tests": 5,
+        "tests": 3,
         "sweeps": 5
       }
     ],
@@ -16741,7 +16742,7 @@
         "class": "conditional",
         "name": "The first time you make a successful run each turn, you may gain 1[credit] and look at the top card of your stack. If you do, you may add that card to the bottom of your stack.",
         "area": "area 15",
-        "tests": 1,
+        "tests": 8,
         "sweeps": 1
       }
     ],
@@ -17727,7 +17728,7 @@
         "ability": "public-access-plaza#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 2,
+        "tests": 0,
         "sweeps": 1
       }
     ],
@@ -18973,7 +18974,7 @@
         "class": "paid",
         "name": "sang-kancil-pump",
         "area": "area 11",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 5
       }
     ],
@@ -22667,7 +22668,7 @@
         "class": "subroutine",
         "name": "vicsek-x",
         "area": "area 9",
-        "tests": 3,
+        "tests": 1,
         "sweeps": 3
       },
       {
@@ -22675,7 +22676,7 @@
         "class": "subroutine",
         "name": "vicsek-trash",
         "area": "area 15",
-        "tests": 3,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -23192,7 +23193,7 @@
         "ability": "witch-hunt#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 1
       },
       {

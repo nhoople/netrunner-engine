@@ -3,9 +3,8 @@
  *
  * `npm run playouts:full -- --coverage` records, for each game, the cards
  * dealt into its two decks, the cards that were ever installed, the ones
- * ever rezzed, and the ability records that resolved (the ability fire
- * recorder, tests/ability-fire/recorder.ts, through
- * scripts/ability-fire-register.ts). `coverageReport` merges the games and
+ * ever rezzed, and the ability records that resolved (the engine's ability
+ * fire recorder, src/debug/abilityFire.ts). `coverageReport` merges the games and
  * lists, by CR audit area, what no game did:
  *
  * - cards dealt but never installed (CR 8.5) or never rezzed (CR 8.1);

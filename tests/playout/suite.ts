@@ -61,8 +61,8 @@ export function describePlayouts(formats: readonly Format[]): void {
         }, 60_000);
       }
       it("fires the abilities tests/generated/ability-fire-coverage.json lists for it", () => {
-        // Stryker runs the engine without the ability fire hooks
-        // (stryker/vitest.config.mjs), so nothing is recorded to compare.
+        // Under Stryker a mutant may change what fires; the playouts' rule
+        // checks above are what kill it.
         if (process.env.STRYKER_AREA) return;
         const outDir = process.env.ABILITY_FIRE_OUT;
         if (outDir) {

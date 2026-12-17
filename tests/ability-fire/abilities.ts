@@ -16,7 +16,7 @@
  * 9.8 subroutines). It is a filing aid for each area's evidence step, not a
  * ruling on which procedure the ability uses.
  */
-import { getCardDef, supportedCardIds } from "../../src/index.js";
+import { abilityFireRecords } from "../../src/debug/abilityFire.js";
 import type { Effect } from "../../src/effects/ir/effect.js";
 import { loadOwnerTable, ownerOf } from "../cr-citations/cr-owners.js";
 
@@ -177,46 +177,18 @@ function ruleFor(
   return CLASS_RULE[cls];
 }
 
-const CLASSES = new Set<string>(Object.keys(CLASS_RULE));
-
 let cache: Ability[] | undefined;
 
 /** Every counted ability on every supported card, in card then index order. */
 export function supportedAbilities(): Ability[] {
   if (cache) return cache;
   const table = loadOwnerTable();
-  const list: Ability[] = [];
-  for (const cardId of [...supportedCardIds()].sort()) {
-    const records = getCardDef(cardId).abilities ?? [];
-    records.forEach((record, index) => {
-      if (!CLASSES.has(record.class) || !record.instructions) return;
-      const cls = record.class as AbilityClass;
-      const rule = ruleFor(cls, record.instructions, record.trigger);
-      list.push({
-        key: `${cardId}#${index}`,
-        cardId,
-        index,
-        class: cls,
-        name: record.id ?? record.label ?? record.text,
-        trigger: record.trigger,
-        rule,
-        area: ownerOf(table, rule),
-        instructions: record.instructions,
-        condition: record.condition,
-      });
-    });
-  }
-  cache = list;
-  return list;
+  cache = abilityFireRecords().map((record) => {
+    const rule = ruleFor(record.class, record.instructions, record.trigger);
+    return { ...record, rule, area: ownerOf(table, rule) };
+  });
+  return cache;
 }
 
 /** JSON with object keys sorted, so two equal trees give the same string. */
-export function canonical(value: unknown): string {
-  return JSON.stringify(value, (_key, v: unknown) => {
-    if (!v || typeof v !== "object" || Array.isArray(v)) return v;
-    const sorted: Record<string, unknown> = {};
-    for (const k of Object.keys(v).sort())
-      sorted[k] = (v as Record<string, unknown>)[k];
-    return sorted;
-  });
-}
+export { canonicalTree as canonical } from "../../src/debug/abilityFire.js";

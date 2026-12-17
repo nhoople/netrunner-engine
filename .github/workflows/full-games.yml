@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The FORMATS in tests/playout/harness.ts (tests/playout/full-games.test.ts checks).
+        # The FULL_GAME_FORMATS in tests/playout/harness.ts (tests/playout/full-games.test.ts checks).
         format:
           - learn_to_play_starter
           - learn_to_play_expanded
@@ -61,6 +61,7 @@ jobs:
           - standard_meta
           - startup_meta
           - sample_decks
+          - coverage
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

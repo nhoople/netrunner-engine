@@ -257,9 +257,8 @@ export const sourceScanTests = new Set([
  * Whether Stryker leaves out a test file (relative to the repo root): the
  * tests that read src/ as text (sourceScanTests), the repository checks
  * (they read files, such as src/ sizes, that Stryker's instrumented sandbox
- * changes), the ability fire tests (they read the recorder that
- * vitest.config.ts's plugin installs, CR audit tool 1.18, which
- * stryker/vitest.config.mjs does not load, so they fail Stryker's clean run),
+ * changes), the ability fire tests (they check the whole suite's fire
+ * records, CR audit tool 1.18, and kill no mutant),
  * and the quarantined jnet ports.
  */
 export function strykerSkipsTest(rel) {

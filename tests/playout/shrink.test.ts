@@ -3,11 +3,13 @@
  * shrunk games it saved in tests/fixtures/shrunk-games/.
  */
 import { describe, expect, it, vi } from "vitest";
+import type { Action } from "../../src/index.js";
 import { playout, readFullGameSeeds } from "./harness.js";
 import {
   readShrunkGames,
   recordActions,
   replayGame,
+  replayLenient,
   shrink,
   shrunkGameFile,
 } from "./shrink.js";
@@ -49,12 +51,60 @@ describe("the shrinker's replay", () => {
   });
 });
 
+describe("the shrinker's lenient replay", () => {
+  it("plays the saved actions where each is legal, as the strict replay does", () => {
+    const { actions } = recordActions("startup", 1, 40);
+    const replay = replayLenient("startup", 1, actions);
+    expect(replay.played).toEqual(actions);
+  });
+
+  it("plays a legal move in place of one that is not legal where it comes", () => {
+    const { actions } = recordActions("startup", 1, 40);
+    const broken = [...actions];
+    broken[10] = { type: "rez_ice", cardId: "no-such-card" } as Action;
+    expect(replayGame("startup", 1, broken).illegalAt).toBe(10);
+    const replay = replayLenient("startup", 1, broken);
+    expect(replay.played.length).toBeGreaterThan(10);
+    replay.played.forEach((move, i) => {
+      expect(
+        replay.legal[i]!.map((m) => JSON.stringify(m)),
+        `move ${i} was legal where it came`,
+      ).toContain(JSON.stringify(move));
+    });
+    expect(replay.played.slice(0, 10)).toEqual(actions.slice(0, 10));
+    expect(replay.played[10]).not.toEqual(broken[10]);
+  });
+});
+
 describe("shrink", () => {
   it("refuses actions that do not break with the code", () => {
     const { actions } = recordActions("startup", 1, 20);
     expect(() => shrink("startup", 1, actions, "NO_ZONE")).toThrow(
       /do not break with NO_ZONE/,
     );
+  });
+
+  it("swapping choices cuts no less than deleting steps alone", () => {
+    expect(games.length).toBeGreaterThan(0);
+    const [, game] = games[0]!;
+    const budget = { maxTries: 40 };
+    const deleting = shrink(game.format, game.seed, game.actions, game.code, {
+      ...budget,
+      swaps: false,
+    });
+    const swapping = shrink(
+      game.format,
+      game.seed,
+      game.actions,
+      game.code,
+      budget,
+    );
+    expect(swapping.actions.length).toBeLessThanOrEqual(
+      deleting.actions.length,
+    );
+    expect(
+      replayGame(game.format, game.seed, swapping.actions).illegalAt,
+    ).toBeNull();
   });
 
   it("returns a game that still breaks when replayed from the deal", () => {

@@ -12,6 +12,7 @@ import {
   applyAction,
   cardsDataPresent,
   crDataPresent,
+  explainAction,
   legalActions,
   queryLegality,
 } from "../../src/index.js";
@@ -48,25 +49,41 @@ function accessingAgenda(defId: string): GameState {
   );
 }
 
+/** Public Trail's tag pending on the Corp's turn, with Decoy installed. */
+function decoyAgainstPublicTrail(): GameState {
+  let s = corpTurn(fresh(), 5);
+  s.turn.successfulRunLastTurn = true;
+  s.runner.credits = 0;
+  toHand(s, "corp", "public-trail", "pt-1");
+  installRunner(s, "decoy", "decoy-1");
+  s = must(s, { type: "play_operation", cardId: "pt-1" });
+  expect(s.pendingTags?.remaining).toBe(1);
+  return s;
+}
+
+const useDecoy = {
+  type: "use_paid_ability",
+  cardId: "decoy-1",
+  abilityId: "decoy-prevent-tag",
+} as const;
+
 describe("interrupts while the other player holds priority (CR 9.2.9c, 9.9.4d)", () => {
   it("the Runner may use Decoy against a tag the Corp gives on its own turn, and the list and apply agree there", () => {
-    let s = corpTurn(fresh(), 5);
-    s.turn.successfulRunLastTurn = true;
-    s.runner.credits = 0;
-    toHand(s, "corp", "public-trail", "pt-1");
-    installRunner(s, "decoy", "decoy-1");
-    s = must(s, { type: "play_operation", cardId: "pt-1" });
-    expect(s.pendingTags?.remaining).toBe(1);
+    const s = decoyAgainstPublicTrail();
     // The engine has already moved to the Corp's paid ability window, where
     // the Corp holds priority (filed: the operation has not finished
     // resolving, CR 5.6.2b). That priority must not hide the interrupt.
     expect(s.timingKey).toBe("corp.actionPaw");
-    expect(legalActions(s)).toContainEqual({
-      type: "use_paid_ability",
-      cardId: "decoy-1",
-      abilityId: "decoy-prevent-tag",
-    });
+    expect(legalActions(s)).toContainEqual(useDecoy);
     expect(legalityDisagreements(s)).toEqual([]);
+  });
+
+  it("explaining that one move gives the same answer as the list: Decoy is legal for the Runner while the tag is pending", () => {
+    const s = decoyAgainstPublicTrail();
+    expect(explainAction(s, useDecoy)).toMatchObject({
+      legal: true,
+      actor: "runner",
+    });
   });
 });
 

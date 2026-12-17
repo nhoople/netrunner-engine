@@ -24,6 +24,7 @@ import {
   startRun,
 } from "../../helpers/game.js";
 import { setZone } from "../../helpers/setup.js";
+import { step, walk } from "../../helpers/walk.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
 const ECHO = "echo-1";
@@ -39,11 +40,7 @@ function iceInstalled(): GameState {
 }
 
 /** The Runner passes priority in the approach window, giving the Corp its chance to rez (CR 9.2). */
-function runnerPasses(s: GameState): GameState {
-  const passed = applyAction(s, { type: "pass_window" });
-  if (!passed.ok) throw new Error(passed.error);
-  return passed.state;
-}
+const runnerPasses = (s: GameState) => step(s, { type: "pass_window" });
 
 const bloopRezListed = (s: GameState) =>
   legalActions(s).some((a) => a.type === "rez_ice" && a.cardId === BLOOP);
@@ -58,13 +55,11 @@ describe("Bloop: rezzing it derezzes another harmonic ice, and it cannot be rezz
     s = startRun(s, "rd", "approach_ice", 0);
     const before = snapshot(s);
     s = runnerPasses(s);
-    const listed = legalActions(s).find(
-      (a) => a.type === "rez_ice" && a.cardId === BLOOP,
-    );
-    expect(listed, "the Corp may rez Bloop").toBeDefined();
-    const rezzed = applyAction(s, listed!);
-    expect(rezzed.ok).toBe(true);
-    if (rezzed.ok) s = rezzed.state;
+    expect(bloopRezListed(s), "the Corp may rez Bloop").toBe(true);
+    // The Corp rezzes Bloop as the Runner approaches it.
+    s = walk(s, (x) => !!x.cards[BLOOP]?.rezzed || !!x.pendingChoice, {
+      rez: [BLOOP],
+    });
     const derez = s.pendingChoice?.options.find((o) => o.id.includes(ECHO));
     if (derez) s = act(s, { type: "choose_option", optionId: derez.id });
     expect(s.cards[BLOOP]?.rezzed).toBe(true);

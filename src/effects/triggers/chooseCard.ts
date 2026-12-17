@@ -2,6 +2,7 @@
  * Choose one card the player can already see and bind it into one effect
  * (CR 1.15.2, 1.15.4). Hidden zones stay out of this primitive (CR 1.21.2).
  */
+import { noteAbilityPrimitive } from "../../debug/abilityFire.js";
 import {
   openCardName,
   runnerSeesAccessedCard,
@@ -96,6 +97,9 @@ export function applyChooseCard(
   ctx: EffectCtx,
   action: Primitive,
 ): PrimResult | null {
+  // The first step of every `do`: each primitive passes here
+  // (src/debug/abilityFire.ts).
+  noteAbilityPrimitive(ctx, action);
   if (action.kind !== "choose_card") return null;
   const { state, sourceId } = ctx;
   const zone = visibleIds(state, action.chooser, action.zone);

@@ -27,7 +27,7 @@ import {
   writeKnownList,
 } from "./full-games.js";
 import {
-  FORMATS,
+  FULL_GAME_FORMATS,
   PLAYOUT_STEPS,
   playout,
   readFullGameSeeds,
@@ -261,7 +261,7 @@ describe("playouts played to the end", () => {
         .split("\n")
         .filter(Boolean)
         .map((l) => l.trim().slice(2)),
-    ).toEqual([...FORMATS]);
+    ).toEqual([...FULL_GAME_FORMATS]);
   });
 });
 

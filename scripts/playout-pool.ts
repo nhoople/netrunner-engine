@@ -7,24 +7,23 @@
  * job count. `jobs` 1 plays in this process, as the script always did.
  */
 import { availableParallelism } from "node:os";
-import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 import { setApplyHook } from "../src/debug/applyHook.js";
 import {
-  FORMATS,
+  FULL_GAME_FORMATS,
   playout,
   type Format,
   type PlayoutResult,
 } from "../tests/playout/harness.js";
+import { recordGame } from "../tests/playout/card-coverage.js";
 
 export interface PlayoutTask {
   format: Format;
   seed: number;
   steps: number;
   /**
-   * Record the game's card coverage (tests/playout/card-coverage.ts). The
-   * pool then plays every task on a worker that hooks the engine for the
-   * ability fire recorder (scripts/ability-fire-register.ts), one job too.
+   * Record the game's card coverage (tests/playout/card-coverage.ts), with
+   * the engine's ability fire recorder (src/debug/abilityFire.ts).
    */
   coverage?: boolean;
 }
@@ -36,8 +35,19 @@ export function defaultJobs(tasks: number): number {
 
 function order(a: PlayoutResult, b: PlayoutResult): number {
   return (
-    FORMATS.indexOf(a.format) - FORMATS.indexOf(b.format) || a.seed - b.seed
+    FULL_GAME_FORMATS.indexOf(a.format) - FULL_GAME_FORMATS.indexOf(b.format) ||
+    a.seed - b.seed
   );
+}
+
+/** Plays one task, with its card coverage when it asks for it. */
+export function playTask(t: PlayoutTask): PlayoutResult {
+  if (!t.coverage) return playout(t.format, t.seed, t.steps);
+  const record = recordGame();
+  const result = playout(t.format, t.seed, t.steps, undefined, record.applied, {
+    end: record.end,
+  });
+  return { ...result, coverage: record.done() };
 }
 
 export async function playAll(
@@ -47,11 +57,10 @@ export async function playAll(
 ): Promise<PlayoutResult[]> {
   const results: PlayoutResult[] = [];
   const workers = Math.max(1, Math.min(jobs, tasks.length));
-  const coverage = tasks.some((t) => t.coverage);
-  if (workers === 1 && !coverage) {
+  if (workers === 1) {
     setApplyHook(null);
     for (const t of tasks) {
-      const result = playout(t.format, t.seed, t.steps);
+      const result = playTask(t);
       results.push(result);
       onResult?.(result);
     }
@@ -64,19 +73,7 @@ export async function playAll(
       const worker = new Worker(
         new URL("./playout-worker.ts", import.meta.url),
         {
-          execArgv: [
-            ...process.execArgv,
-            "--import",
-            "tsx",
-            ...(coverage
-              ? [
-                  "--import",
-                  fileURLToPath(
-                    new URL("./ability-fire-register.ts", import.meta.url),
-                  ),
-                ]
-              : []),
-          ],
+          execArgv: [...process.execArgv, "--import", "tsx"],
         },
       );
       const send = () => {

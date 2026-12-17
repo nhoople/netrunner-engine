@@ -91,6 +91,32 @@
       "NO_ZONE": "area 11"
     }
   },
+  "tests/state/visibility/accelerated-diagnostics-inherited-choice-views.test.ts": {
+    "Accelerated Diagnostics plays Attitude Adjustment, which opens a one-option choice (CR 1.21.2, 1.21.6, 10.2.2a, 10.2.3a) > after the Corp answers it, the Runner and a spectator see the same game whatever the other looked-at cards are": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics plays Attitude Adjustment, which opens a one-option choice (CR 1.21.2, 1.21.6, 10.2.2a, 10.2.3a) > after the Corp plays no more, the Runner and a spectator see the same game whatever the other looked-at cards were": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics plays Attitude Adjustment, which opens a one-option choice (CR 1.21.2, 1.21.6, 10.2.2a, 10.2.3a) > control: the Corp, who looked, may play the next looked-at operation after Attitude Adjustment, gaining its credits": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics plays Attitude Adjustment, which opens a one-option choice (CR 1.21.2, 1.21.6, 10.2.2a, 10.2.3a) > the Corp plays Attitude Adjustment and its choice is open with its one option, after it draws 2 cards and pays both costs": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics plays Attitude Adjustment, which opens a one-option choice (CR 1.21.2, 1.21.6, 10.2.2a, 10.2.3a) > the Corp's answer finishes it: nothing is revealed or gained, and the Corp is asked about the rest of the looked-at cards": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics plays Attitude Adjustment, which opens a one-option choice (CR 1.21.2, 1.21.6, 10.2.2a, 10.2.3a) > the Runner and a spectator see neither the other looked-at cards' titles nor their ids in that choice": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics plays Attitude Adjustment, which opens a one-option choice (CR 1.21.2, 1.21.6, 10.2.2a, 10.2.3a) > while Attitude Adjustment's choice is open, the Runner and a spectator see the same game whatever the other looked-at cards are": {
+      "NO_ZONE": "area 13"
+    },
+    "Accelerated Diagnostics plays Attitude Adjustment, which opens a one-option choice (CR 1.21.2, 1.21.6, 10.2.2a, 10.2.3a) > with no operation among the rest, only 'play no more' is offered, and playing none trashes both facedown": {
+      "NO_ZONE": "area 13"
+    }
+  },
   "tests/state/visibility/corp-rd-look-seat-view.test.ts": {
     "Accelerated Diagnostics: the Corp looks at the top 3 cards of R&D and may play the operations among them (CR 10.2.2a, 10.2.2b, 1.21.2) > control: the Corp, who looked, may play a looked-at operation, gaining its credits (CR 1.21.2)": {
       "NO_ZONE": "area 13"
@@ -215,6 +241,44 @@
   },
   "tests/state/visibility/install-pick-runner-view.test.ts": {
     "the Runner's view while the Corp picks a card to install does not show which hidden cards qualify (CR 10.2.2a, 10.2.2b) > Psychokinesis, the top 5 of R&D holding PAD Campaign or no agenda, asset or upgrade: the Runner sees the same game (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
+    }
+  },
+  "tests/state/visibility/runner-stack-look-corp-view.test.ts": {
+    "Blueberry!(TM) Diesel: the Runner looks at the top 2 cards of the stack (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > after the Runner adds the second card to the bottom, the Corp and a spectator see the same game": {
+      "NO_ZONE": "area 13"
+    },
+    "Blueberry!(TM) Diesel: the Runner looks at the top 2 cards of the stack (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > after the Runner adds the top card to the bottom, the Corp and a spectator see the same game": {
+      "NO_ZONE": "area 13"
+    },
+    "Blueberry!(TM) Diesel: the Runner looks at the top 2 cards of the stack (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > after the Runner leaves both cards on top, the Corp and a spectator see the same game": {
+      "NO_ZONE": "area 13"
+    },
+    "Blueberry!(TM) Diesel: the Runner looks at the top 2 cards of the stack (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > after the look the stack's size is open: 5 cards less the 2 drawn": {
+      "NO_ZONE": "area 13"
+    },
+    "Blueberry!(TM) Diesel: the Runner looks at the top 2 cards of the stack (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > control: the Runner, who looked, is offered each looked-at card by title, and bottoming one draws the next 2 cards": {
+      "NO_ZONE": "area 13"
+    },
+    "Blueberry!(TM) Diesel: the Runner looks at the top 2 cards of the stack (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > the Corp sees that the Runner chooses, and neither the cards' titles nor their ids": {
+      "NO_ZONE": "area 13"
+    },
+    "Blueberry!(TM) Diesel: the Runner looks at the top 2 cards of the stack (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > while the Runner chooses, the Corp and a spectator see the same game whatever the top 2 cards are": {
+      "NO_ZONE": "area 13"
+    },
+    "Paragon: the Runner looks at the top card of the stack after its first successful run each turn (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > after the Runner accepts, while it chooses, the Corp and a spectator see the same game whatever the top card is": {
+      "NO_ZONE": "area 13"
+    },
+    "Paragon: the Runner looks at the top card of the stack after its first successful run each turn (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > after the Runner bottoms the card, the Corp and a spectator see the same game": {
+      "NO_ZONE": "area 13"
+    },
+    "Paragon: the Runner looks at the top card of the stack after its first successful run each turn (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > after the Runner leaves the card on top, the Corp and a spectator see the same game": {
+      "NO_ZONE": "area 13"
+    },
+    "Paragon: the Runner looks at the top card of the stack after its first successful run each turn (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > after the look the stack's size is open: all 5 cards are still in it": {
+      "NO_ZONE": "area 13"
+    },
+    "Paragon: the Runner looks at the top card of the stack after its first successful run each turn (CR 1.21.2, 10.2.2a, 10.2.2b, 10.2.3a) > control: the Runner, who looked, gains 1 credit and is offered the card by title": {
       "NO_ZONE": "area 13"
     }
   },

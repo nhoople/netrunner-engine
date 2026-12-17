@@ -126,21 +126,24 @@ describe("card coverage of the full-game run", () => {
     for (const id of coverage.rezzed) expect(coverage.installed).toContain(id);
   });
 
-  // The workers hook the engine for the ability fire recorder themselves
-  // (scripts/ability-fire-register.ts): what they record matches what the
-  // vitest-hooked engine records for the same game.
+  // The workers load the engine through tsx, with its own ability fire
+  // recorder (src/debug/abilityFire.ts): what they record matches what
+  // vitest records for the same game.
   it("records the same coverage on a --coverage worker as under vitest", async () => {
-    // Stryker runs the engine without the ability fire hooks
-    // (stryker/vitest.config.mjs), so this side records no abilities.
+    // Under Stryker the workers would load the engine Stryker has not mutated.
     if (process.env.STRYKER_AREA) return;
     const record = recordGame();
     playout("startup", 3, 60, undefined, record.applied, { end: record.end });
     const here = record.done();
     expect(here.fired.length).toBeGreaterThan(0);
-    const [onWorker] = await playAll(
-      [{ format: "startup", seed: 3, steps: 60, coverage: true }],
-      1,
-    );
+    // Two tasks on two jobs, so each plays on a worker thread.
+    const task = {
+      format: "startup" as const,
+      seed: 3,
+      steps: 60,
+      coverage: true,
+    };
+    const [onWorker] = await playAll([task, task], 2);
     expect(onWorker!.coverage).toEqual(here);
   }, 120_000);
 });

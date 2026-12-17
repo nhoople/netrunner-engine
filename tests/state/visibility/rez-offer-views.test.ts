@@ -20,12 +20,12 @@ import {
   crDataPresent,
   evalEffect,
   fx,
-  getPublicView,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { newRemote, putCard } from "../../helpers/setup.js";
 import { anyOrder } from "../../helpers/choices.js";
+import { expectSameViews } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -76,12 +76,11 @@ function step(state: GameState, action: Action): GameState {
 }
 
 /** The two states look the same to the Runner and to a spectator. */
-function expectSameViews(a: GameState, b: GameState) {
+/** Both games have a choice open, and the Runner and a spectator see the same of each. */
+function expectSameOffers(a: GameState, b: GameState) {
   expect(a.pendingChoice).toBeTruthy();
   expect(b.pendingChoice).toBeTruthy();
-  for (const viewer of ["runner", "spectator"] as const) {
-    expect(getPublicView(b, viewer)).toEqual(getPublicView(a, viewer));
-  }
+  expectSameViews(a, b);
 }
 
 describe("an offer to rez a card looks the same whatever the facedown card is (CR 10.2.2a)", () => {
@@ -98,7 +97,7 @@ describe("an offer to rez a card looks the same whatever the facedown card is (C
     expect(pad.pendingChoice!.options.map((o) => o.id)).toContain(
       "rez-discount:facedown",
     );
-    expectSameViews(pad, agenda);
+    expectSameOffers(pad, agenda);
   });
 
   it("Mycoweb: an Ice Wall the Corp can afford and an Enigma it cannot", () => {
@@ -109,7 +108,7 @@ describe("an offer to rez a card looks the same whatever the facedown card is (C
       runKind(s, "myco-1", "may_rez_installed_ice_discount", { discount: 2 });
       return s;
     };
-    expectSameViews(offer("ice-wall"), offer("enigma"));
+    expectSameOffers(offer("ice-wall"), offer("enigma"));
   });
 
   it("Quarantine System: an Ice Wall the Corp can afford and an Enigma it cannot", () => {
@@ -124,7 +123,7 @@ describe("an offer to rez a card looks the same whatever the facedown card is (C
       });
       return s;
     };
-    expectSameViews(offer("ice-wall"), offer("enigma"));
+    expectSameOffers(offer("ice-wall"), offer("enigma"));
   });
 
   it("Surat City Grid: a PAD Campaign the Corp can rez for 0 and an agenda it cannot rez", () => {
@@ -139,7 +138,7 @@ describe("an offer to rez a card looks the same whatever the facedown card is (C
     expect(pad.pendingChoice!.options.map((o) => o.id)).toContain(
       "surat:facedown",
     );
-    expectSameViews(pad, offer("hostile-takeover"));
+    expectSameOffers(pad, offer("hostile-takeover"));
   });
 
   it("Eliza's Toybox: a PAD Campaign it must rez and an agenda it cannot rez", () => {
@@ -154,7 +153,7 @@ describe("an offer to rez a card looks the same whatever the facedown card is (C
     expect(agenda.pendingChoice!.options.map((o) => o.id)).toEqual([
       "rez-free:none",
     ]);
-    expectSameViews(offer("pad-campaign"), agenda);
+    expectSameOffers(offer("pad-campaign"), agenda);
   });
 
   it("Muertos Gang Member: a PAD Campaign the Corp can rez and an agenda it cannot", () => {
@@ -166,7 +165,7 @@ describe("an offer to rez a card looks the same whatever the facedown card is (C
       runKind(s, "mgm-1", "may_corp_rez_ignoring_cost");
       return s;
     };
-    expectSameViews(offer("pad-campaign"), offer("hostile-takeover"));
+    expectSameOffers(offer("pad-campaign"), offer("hostile-takeover"));
   });
 
   it("Amazon Industrial Zone: an Ice Wall the Corp can rez and an Archer it cannot (no agenda to forfeit)", () => {
@@ -186,6 +185,6 @@ describe("an offer to rez a card looks the same whatever the facedown card is (C
       anyOrder(["aiz-rez:facedown", "decline"]),
     );
     expect(archer.pendingChoice!.options.map((o) => o.id)).toEqual(["decline"]);
-    expectSameViews(wall, archer);
+    expectSameOffers(wall, archer);
   });
 });

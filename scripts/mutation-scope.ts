@@ -18,26 +18,48 @@ import ts from "typescript";
 
 export const MAX_CALL_SITES = 20;
 
-/** The new-side line numbers each file's hunks add or change, from `git diff -U0`. */
+/**
+ * The new-side line numbers each file's hunks add or change, from `git diff -U0`.
+ * A line that only gains or loses a leading `export` against a line its hunk
+ * removes is not a change: code in its own module calls the same function
+ * as before, so its callers there need no new mutants.
+ */
 export function changedLines(diff: string): Map<string, Set<number>> {
   const changed = new Map<string, Set<number>>();
   let file: string | undefined;
+  let next = 0;
+  let removed: string[] = [];
   for (const line of diff.split("\n")) {
     const header = /^\+\+\+ (?:b\/(.+)|\/dev\/null)$/.exec(line);
     if (header) {
       file = header[1];
       continue;
     }
-    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
-    if (!hunk || file === undefined) continue;
-    const start = Number(hunk[1]);
-    const count = hunk[2] === undefined ? 1 : Number(hunk[2]);
-    if (count === 0) continue;
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+    if (hunk) {
+      next = Number(hunk[1]);
+      removed = [];
+      continue;
+    }
+    if (file === undefined || line.startsWith("--- ")) continue;
+    // A context line (a diff with -U1 or more) keeps its place but is no change.
+    if (line.startsWith(" ")) next += 1;
+    if (line.startsWith("-")) removed.push(line.slice(1));
+    if (!line.startsWith("+")) continue;
+    const at = next;
+    next += 1;
+    if (removed.some((old) => onlyExportDiffers(old, line.slice(1)))) continue;
     const lines = changed.get(file) ?? new Set<number>();
-    for (let n = start; n < start + count; n += 1) lines.add(n);
+    lines.add(at);
     changed.set(file, lines);
   }
   return changed;
+}
+
+/** Whether two lines differ only by a leading `export `. */
+function onlyExportDiffers(a: string, b: string): boolean {
+  const bare = (text: string) => text.replace(/^(\s*)export /, "$1");
+  return a !== b && bare(a) === bare(b);
 }
 
 /** Sorted line numbers as inclusive ranges, joining neighbours. */

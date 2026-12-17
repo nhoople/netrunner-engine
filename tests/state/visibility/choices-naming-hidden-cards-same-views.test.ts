@@ -54,6 +54,7 @@ import {
 } from "../../helpers/game.js";
 import { putCard } from "../../helpers/setup.js";
 import { snapshot, expectStateDelta } from "../../effects/kind-coverage.js";
+import { expectSameViewSequences } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -108,26 +109,6 @@ function walk(
   throw new Error(`the next action was not reached (at ${s.timingKey})`);
 }
 
-/** At each stop: the step, who the game waits on, and how many options. */
-const stops = (views: readonly PublicView[]) =>
-  views.map(
-    (v) =>
-      `${v.timingKey} waits on ${v.pendingChoice?.chooser ?? "-"} (${v.pendingChoice?.options.length ?? 0} options)`,
-  );
-
-function expectSameViews(
-  a: Map<Viewer, PublicView[]>,
-  b: Map<Viewer, PublicView[]>,
-  viewers: readonly Viewer[],
-): void {
-  for (const viewer of viewers) {
-    const x = a.get(viewer)!;
-    const y = b.get(viewer)!;
-    expect(stops(x), `${viewer}: the stops`).toEqual(stops(y));
-    expect(x, `${viewer}: the views`).toEqual(y);
-  }
-}
-
 /** Every option label `viewer` saw while a choice was open. */
 const labelsSeen = (views: readonly PublicView[]) =>
   views.flatMap((v) => v.pendingChoice?.options.map((o) => o.label) ?? []);
@@ -177,7 +158,7 @@ describe("Hermes: while the Runner picks an unrezzed card, the spectator and the
   it("the Runner and a spectator get the same views at every stop, from the score to the next action, whether the unrezzed cards are Ice Wall and PAD Campaign or Enigma and Adonis Campaign (CR 10.2.2a)", () => {
     const a = walk(build("ice-wall", "pad-campaign"), viewers, answer);
     const b = walk(build("enigma", "adonis-campaign"), viewers, answer);
-    expectSameViews(a.views, b.views, viewers);
+    expectSameViewSequences(a.views, b.views, { viewers });
   });
 
   it("no option label the Runner or a spectator sees names an unrezzed card (CR 1.21.1, 10.2.3a)", () => {
@@ -234,7 +215,7 @@ describe("Replanting: while the Corp picks installed and HQ cards, the spectator
   it("the Runner and a spectator get the same views at every stop of Replanting, whether the installed card is Ice Wall and HQ holds Enigma, or the reverse (CR 10.2.2a)", () => {
     const a = walk(build("ice-wall", "enigma"), viewers, answer);
     const b = walk(build("enigma", "ice-wall"), viewers, answer);
-    expectSameViews(a.views, b.views, viewers);
+    expectSameViewSequences(a.views, b.views, { viewers });
   });
 
   it("no option label the Runner or a spectator sees names a hidden card (CR 1.21.1, 10.2.3a)", () => {
@@ -308,7 +289,7 @@ describe("Placing advancement counters on a card the Corp chooses: the Runner an
     it(`${title}: the Runner and a spectator get the same views at every stop, from playing it to the next action, whether the third facedown card is Hostile Takeover (an agenda) or PAD Campaign (an asset that cannot be advanced) (CR 10.2.2a)`, () => {
       const agenda = walk(build(op, "hostile-takeover"), viewers, answer);
       const asset = walk(build(op, "pad-campaign"), viewers, answer);
-      expectSameViews(agenda.views, asset.views, viewers);
+      expectSameViewSequences(agenda.views, asset.views, { viewers });
     });
   }
 });
