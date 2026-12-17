@@ -1254,9 +1254,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
-    "rule": "10.2.2a",
-    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
+    "verdict": "engine-wrong",
+    "rule": "10.2.2b",
+    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine opens Madani's pick only when the grip holds a program, with one option per program, so the Corp and a spectator learn how many programs there are",
+    "area": "FX-host-leaks"
   },
   {
     "batch": "fx-host-leaks",
@@ -1278,9 +1279,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
-    "rule": "10.2.2a",
-    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
+    "verdict": "engine-wrong",
+    "rule": "10.2.2b",
+    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine opens Madani's pick only when the grip holds a program, with one option per program, so the Corp and a spectator learn how many programs there are",
+    "area": "FX-host-leaks"
   },
   {
     "batch": "fx-host-leaks",
@@ -1317,9 +1319,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
-    "rule": "10.2.2a",
-    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
+    "verdict": "engine-wrong",
+    "rule": "10.2.2b",
+    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine opens Madani's pick only when the grip holds a program, with one option per program, so the Corp and a spectator learn how many programs there are",
+    "area": "FX-host-leaks"
   },
   {
     "batch": "fx-host-leaks",
@@ -1350,9 +1353,10 @@
         "engine": []
       }
     ],
-    "verdict": "pending",
-    "rule": "10.2.2a",
-    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
+    "verdict": "engine-wrong",
+    "rule": "10.2.2b",
+    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine closes Madani's pick once the last program is picked, so the Corp learns no other program is left; and the Corp's view lists the rig as bare ids, so Corroder hosted faceup on Madani is not shown (CR 4.6.3, filed under area 13)",
+    "area": "FX-host-leaks"
   },
   {
     "batch": "fx-host-leaks",
@@ -1398,8 +1402,9 @@
         "engine": []
       }
     ],
-    "verdict": "pending",
-    "rule": "10.2.2a",
-    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
+    "verdict": "engine-wrong",
+    "rule": "10.2.2b",
+    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine closes Madani's pick once the last program is picked, so the Corp learns no other program is left; and the Corp's view lists the rig as bare ids, so Corroder hosted faceup on Madani is not shown (CR 4.6.3, filed under area 13)",
+    "area": "FX-host-leaks"
   }
 ]
