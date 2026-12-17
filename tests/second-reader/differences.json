@@ -1241,103 +1241,8 @@
   },
   {
     "batch": "fx-host-leaks",
-    "case": "10.2.2-madani-two-programs",
-    "observations": [
-      {
-        "key": "use::sameView(corp, 10.2.2-madani-no-program@use)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "use::sameView(spectator, 10.2.2-madani-no-program@use)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.2.2b",
-    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine opens Madani's pick only when the grip holds a program, with one option per program, so the Corp and a spectator learn how many programs there are",
-    "area": "FX-host-leaks"
-  },
-  {
-    "batch": "fx-host-leaks",
-    "case": "10.2.2-madani-one-program",
-    "observations": [
-      {
-        "key": "use::sameView(corp, 10.2.2-madani-no-program@use)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "use::sameView(corp, 10.2.2-madani-two-programs@use)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "use::sameView(spectator, 10.2.2-madani-no-program@use)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.2.2b",
-    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine opens Madani's pick only when the grip holds a program, with one option per program, so the Corp and a spectator learn how many programs there are",
-    "area": "FX-host-leaks"
-  },
-  {
-    "batch": "fx-host-leaks",
-    "case": "10.2.2-madani-no-program",
-    "observations": [
-      {
-        "key": "use::choice.chooser",
-        "expected": "runner",
-        "engine": "none"
-      },
-      {
-        "key": "use::choice.offers(stop)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "use::seen(corp).choiceOpen",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "use::seen(spectator).choiceOpen",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "use::sameView(corp, 10.2.2-madani-two-programs@use)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "use::sameView(spectator, 10.2.2-madani-two-programs@use)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.2.2b",
-    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine opens Madani's pick only when the grip holds a program, with one option per program, so the Corp and a spectator learn how many programs there are",
-    "area": "FX-host-leaks"
-  },
-  {
-    "batch": "fx-host-leaks",
     "case": "1.13.2a-madani-host-one-of-two",
     "observations": [
-      {
-        "key": "pick::sameView(corp, 1.13.2a-madani-host-only-program@pick)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "pick::sameView(spectator, 1.13.2a-madani-host-only-program@pick)",
-        "expected": true,
-        "engine": false
-      },
       {
         "key": "stop::seen(corp).hosted(Madani)",
         "expected": [
@@ -1354,40 +1259,15 @@
       }
     ],
     "verdict": "engine-wrong",
-    "rule": "10.2.2b",
-    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine closes Madani's pick once the last program is picked, so the Corp learns no other program is left; and the Corp's view lists the rig as bare ids, so Corroder hosted faceup on Madani is not shown (CR 4.6.3, filed under area 13)",
-    "area": "FX-host-leaks"
+    "rule": "4.6.3",
+    "note": "A faceup card hosted on a Runner card is open to every seat (CR 4.6.3). The public view lists the rig as bare ids with no hosted rows, so the Corp and a spectator are not shown Corroder hosted faceup on Madani",
+    "area": "area 13"
   },
   {
     "batch": "fx-host-leaks",
     "case": "1.13.2a-madani-host-only-program",
     "observations": [
       {
-        "key": "pick::choice.chooser",
-        "expected": "runner",
-        "engine": "none"
-      },
-      {
-        "key": "pick::choice.offers(stop)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "pick::sameView(corp, 1.13.2a-madani-host-one-of-two@pick)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "pick::sameView(spectator, 1.13.2a-madani-host-one-of-two@pick)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "stop::legal(stop)",
-        "expected": true,
-        "engine": false
-      },
-      {
         "key": "stop::seen(corp).hosted(Madani)",
         "expected": [
           "Corroder"
@@ -1403,8 +1283,8 @@
       }
     ],
     "verdict": "engine-wrong",
-    "rule": "10.2.2b",
-    "note": "The Corp may not learn what the grip holds (CR 10.2.2b). The engine closes Madani's pick once the last program is picked, so the Corp learns no other program is left; and the Corp's view lists the rig as bare ids, so Corroder hosted faceup on Madani is not shown (CR 4.6.3, filed under area 13)",
-    "area": "FX-host-leaks"
+    "rule": "4.6.3",
+    "note": "A faceup card hosted on a Runner card is open to every seat (CR 4.6.3). The public view lists the rig as bare ids with no hosted rows, so the Corp and a spectator are not shown Corroder hosted faceup on Madani",
+    "area": "area 13"
   }
 ]

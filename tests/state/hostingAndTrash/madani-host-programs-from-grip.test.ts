@@ -86,6 +86,15 @@ function pickBoth(s: GameState): GameState {
       optionId: titled(s, "Gordian Blade")[0]!.id,
     });
   }
+  // With no program left the Runner is still asked, with only "Done":
+  // closing the choice by itself would tell the Corp the grip holds no
+  // other program (CR 10.2.2a, 10.2.2b).
+  if (s.pendingChoice) {
+    expect(s.pendingChoice.options.map((o) => o.id)).toEqual([
+      "choose-cards-done",
+    ]);
+    s = act(s, { type: "choose_option", optionId: "choose-cards-done" });
+  }
   return s;
 }
 

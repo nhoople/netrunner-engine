@@ -155,7 +155,14 @@ export function applyRevealKinds(
       );
       const elseEff = action.else;
       const thenEff = action.then;
-      if (agendas.length === 0) {
+      // Which HQ cards are agendas is hidden from the Runner, so while HQ
+      // holds a card they may not see the Corp is asked, with only Decline
+      // when no agenda is there, and the Runner sees neither how many
+      // agendas are on offer nor whether any is (CR 10.2.2a, 10.2.2b; as
+      // the look at R&D beside it). With every HQ card open, or HQ empty,
+      // the Runner knows already (CR 10.2.3a).
+      const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+      if (agendas.length === 0 && !countHidden) {
         log(state, `Reveal agenda from HQ — none in HQ.`);
         if (elseEff) return evalEffect(ctx, elseEff);
         return { ok: true };
@@ -163,6 +170,7 @@ export function applyRevealKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        ...(countHidden ? { optionCountHidden: true } : {}),
         options: [
           ...agendas.map((id) => ({
             id: `reveal-hq:${id}`,

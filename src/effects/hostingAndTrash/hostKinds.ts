@@ -6,6 +6,7 @@ import { random } from "../../state/rng.js";
 import { rezCard } from "../../state/rez/rez.js";
 import { markFaceupWithoutRez, markNotRezzed } from "../../state/rez/active.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -144,7 +145,13 @@ export function applyHostKinds(
         (id) => state.cards[id]?.type === "program",
       );
       if (action.cardIds === undefined) {
-        if (programs.length === 0) {
+        // Which grip cards are programs is hidden from the Corp, so with any
+        // card in the grip the Runner is asked, for up to the grip's size,
+        // and the Corp sees neither how many programs are on offer nor
+        // whether any is (CR 10.2.2a, 10.2.2b; as Paule's Café). The grip's
+        // size is open (CR 10.2.3a), and with an empty grip the Corp knows
+        // already.
+        if (state.runner.hand.length === 0) {
           log(state, `${source.title} — no programs in grip to host.`);
           return { ok: true };
         }
@@ -153,7 +160,8 @@ export function applyHostKinds(
           chooseCards({
             chooser: "runner",
             candidates: programs,
-            count: programs.length,
+            count: state.runner.hand.length,
+            optionCountHidden: !gripRevealed(state),
             upTo: true,
             purpose: "resume",
             label: `host on ${source.title}`,
@@ -496,7 +504,9 @@ export function applyHostKinds(
         for (const iid of iceIds) {
           options.push({
             id: `host:${tid}:${iid}`,
-            label: `Host ${state.cards[tid]!.title} on ${state.cards[iid]!.title}`,
+            // The ice is named as the Runner sees it: an unrezzed ice by
+            // its position, not its title (CR 10.2.2a).
+            label: `Host ${state.cards[tid]!.title} on ${openCardName(state, iid, "runner")}`,
             effect: {
               op: "do",
               action: {
