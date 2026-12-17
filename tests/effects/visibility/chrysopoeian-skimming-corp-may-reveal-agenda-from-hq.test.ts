@@ -31,6 +31,7 @@ import type { GameState } from "../../../src/index.js";
 import type { Viewer } from "../../../src/state/types/publicView.js";
 import { act, newGame, play, toRunnerAction } from "../../helpers/game.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { setZone } from "../../helpers/setup.js";
 
 const SKIMMING = "chrysopoeian-skimming-1";
 const TAKEOVER = "hostile-takeover-1";
@@ -191,6 +192,32 @@ describe("Chrysopoeian Skimming: the Corp may reveal an agenda from HQ (card tex
     expect(revealsSince(before, s, "runner")).toEqual([]);
     expectRunnerLookedAtTop3(before, s);
   });
+  it("with HQ empty there is nothing hidden to protect: no choice opens, and the Runner gains no click, draws nothing and looks at the top 3 cards of R&D (CR 1.2.4, 10.2.2b)", () => {
+    let s = runnerWithSkimming([]);
+    setZone(s, "corp:hq", []);
+    const before = s;
+    const deck = [...s.runner.deck];
+    s = play(s, SKIMMING);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.clicks).toBe(3);
+    expect(s.runner.hand).toEqual([MARJANAH]);
+    expect(s.runner.deck).toEqual(deck);
+    expectRunnerLookedAtTop3(before, s);
+  });
+
+  it("with every card in HQ shown to both players, the Corp is asked about Hostile Takeover and the choice's count is not hidden (CR 1.21.3, 10.2.2a)", () => {
+    let s = runnerWithSkimming(["hostile-takeover"]);
+    for (const id of s.corp.hand) s.cards[id]!.revealing = true;
+    s = play(s, SKIMMING);
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice!.options.map((o) => o.label).join(" | ")).toMatch(
+      /Hostile Takeover/,
+    );
+    for (const viewer of ["runner", "spectator"] as const) {
+      expect(choiceCountHiddenFrom(s, viewer), viewer).toBe(false);
+    }
+  });
+
   it("the Runner and a spectator are shown the same Corp choice whether HQ holds an agenda or not (CR 10.2.2a, 10.2.2b)", () => {
     const seen = (hq: string[], viewer: Viewer) =>
       engineIdView(play(runnerWithSkimming(hq), SKIMMING), viewer)

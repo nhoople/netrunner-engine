@@ -146,6 +146,23 @@ describe("Spree's hosted power counter (card text; CR 4.6.9a, 10.2.2a)", () => {
     expect(new Set(hosting).size).toBe(2);
   });
 
+  it("an unrezzed ice the Runner is looking at is named to the Runner by its title (CR 1.21.2, 10.2.2a)", () => {
+    let s = spreeRun("hq");
+    s = drive(
+      s,
+      (x) => x.run?.phase === "approach_ice" && x.run.position === 0,
+    );
+    // The Runner looks at the facedown Enigma, as a look effect would leave
+    // it: that player may see it (CR 1.21.2), the Corp side is unchanged.
+    s = structuredClone(s);
+    s.cards[ENIGMA]!.lookedBy = "runner";
+    s = must(s, useCounter);
+    const labels = getPublicView(s, "runner").pendingChoice!.options.map(
+      (o) => o.label,
+    );
+    expect(labels).toContain("Host Hush on Enigma");
+  });
+
   it("with no trojan installed, using the counter on HQ costs 1 power counter, opens no choice and moves nothing (CR 1.2.4)", () => {
     let s = spreeRun("hq", false);
     expect(legalActions(s)).toContainEqual(useCounter);
