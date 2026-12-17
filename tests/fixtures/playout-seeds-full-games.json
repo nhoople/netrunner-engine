@@ -58,7 +58,16 @@
     {
       "format": "startup",
       "deckSeed": 135,
-      "step": 280,
+      "step": 263,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-17",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 135,
+      "step": 598,
       "code": "REFUSED",
       "recorded": "2026-12-07",
       "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
@@ -94,10 +103,10 @@
     {
       "format": "startup",
       "deckSeed": 194,
-      "step": 356,
+      "step": 272,
       "code": "REFUSED",
       "recorded": "2026-12-07",
-      "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
       "area": "area 11"
     },
     {
@@ -200,6 +209,15 @@
       "area": "area 15"
     },
     {
+      "format": "standard",
+      "deckSeed": 194,
+      "step": 671,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-17",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
       "format": "eternal",
       "deckSeed": 5,
       "step": 478,
@@ -219,15 +237,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 15,
-      "step": 731,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-12-08",
-      "detail": "runner has -1 credits",
-      "area": "area 15"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 24,
       "step": 426,
       "code": "REFUSED",
@@ -242,6 +251,24 @@
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-12-03",
       "detail": "corp:genotyping:16 (Genotyping) is in corp:play-area, removed-from-game",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 87,
+      "step": 277,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-17",
+      "detail": "runner has -2 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 87,
+      "step": 314,
+      "code": "NO_LEGAL_ACTION",
+      "recorded": "2026-12-17",
+      "detail": "at run.resolveSub",
       "area": "area 11"
     },
     {
@@ -278,6 +305,15 @@
       "code": "REFUSED",
       "recorded": "2026-12-07",
       "detail": "choose_option at corp.actionPaw: Corp cannot pay 1¢.",
+      "area": "area 15"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 166,
+      "step": 323,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-17",
+      "detail": "runner has -1 credits",
       "area": "area 15"
     },
     {
@@ -499,7 +535,7 @@
     {
       "format": "startup_meta",
       "deckSeed": 135,
-      "step": 426,
+      "step": 427,
       "code": "REFUSED",
       "recorded": "2026-12-03",
       "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
