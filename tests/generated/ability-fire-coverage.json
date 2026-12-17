@@ -653,7 +653,7 @@
     "ddos#0": 4,
     "dean-lister#1": 1,
     "debbie-downtown-moreira#2": 1,
-    "decoy#0": 17,
+    "decoy#0": 18,
     "dedicated-processor#1": 5,
     "dedicated-response-team#0": 8,
     "dedication-ceremony#0": 1,
@@ -1317,7 +1317,7 @@
     "pt-untaian-lifes-building-blocks#0": 4,
     "public-health-portal#0": 1,
     "public-support#2": 1,
-    "public-trail#0": 15,
+    "public-trail#0": 16,
     "puffer#2": 4,
     "pulse#0": 1,
     "punitive-counterstrike#0": 5,
@@ -8051,7 +8051,7 @@
         "class": "paid",
         "name": "decoy-prevent-tag",
         "area": "area 15",
-        "tests": 17,
+        "tests": 18,
         "sweeps": 3
       }
     ],

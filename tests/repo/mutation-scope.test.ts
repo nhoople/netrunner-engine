@@ -52,6 +52,49 @@ describe("changedLines", () => {
       ["src/a.ts", new Set([4, 5, 12])],
     ]);
   });
+
+  it("does not count a line that only gains or loses a leading export", () => {
+    const diff = [
+      "--- a/src/a.ts",
+      "+++ b/src/a.ts",
+      "@@ -1,2 +1,3 @@",
+      "-/** Old doc. */",
+      "-export function f(n: number): number {",
+      "+/** New doc. */",
+      "+function f(n: number): number {",
+      "+  // note",
+      "@@ -9 +10 @@",
+      "-function g() {",
+      "+export function g() {",
+    ].join("\n");
+    expect([...changedLines(diff)]).toEqual([["src/a.ts", new Set([1, 3])]]);
+  });
+
+  it("still counts the export line's neighbours, and a line whose text changes too", () => {
+    const diff = [
+      "--- a/src/a.ts",
+      "+++ b/src/a.ts",
+      "@@ -1,2 +1,2 @@",
+      "-export function f(n: number): number {",
+      "-  return n + 1;",
+      "+function f(n: number, m: number): number {",
+      "+  return n + m;",
+    ].join("\n");
+    expect([...changedLines(diff)]).toEqual([["src/a.ts", new Set([1, 2])]]);
+  });
+
+  it("counts context lines toward the new-side line numbers without marking them", () => {
+    const diff = [
+      "--- a/src/a.ts",
+      "+++ b/src/a.ts",
+      "@@ -4,3 +4,3 @@",
+      " keep();",
+      "-  old();",
+      "+  new();",
+      " keep();",
+    ].join("\n");
+    expect([...changedLines(diff)]).toEqual([["src/a.ts", new Set([5])]]);
+  });
 });
 
 describe("toRanges", () => {
@@ -93,6 +136,37 @@ describe("mutationScope", () => {
       mutate: ["src/caller.ts:3-6", "src/rules.ts:2-2"],
       widelyCalled: [],
     });
+  });
+
+  it("adds no callers for a function that only loses its export, and adds them when its body changes too", () => {
+    const after = [
+      "function gain(n: number): number {", // 1
+      "  return n + 2;", // 2
+      "}", // 3
+      "export const twice = (n: number) => gain(gain(n));", // 4
+    ].join("\n");
+    const root = tree({ "src/rules.ts": after });
+    const exportOnly = [
+      "--- a/src/rules.ts",
+      "+++ b/src/rules.ts",
+      "@@ -1 +1 @@",
+      "-export function gain(n: number): number {",
+      "+function gain(n: number): number {",
+    ];
+    expect(
+      mutationScope(root, ["src/rules.ts"], changedLines(exportOnly.join("\n")))
+        .mutate,
+    ).toEqual([]);
+    const bodyToo = [
+      ...exportOnly,
+      "@@ -2 +2 @@",
+      "-  return n + 1;",
+      "+  return n + 2;",
+    ];
+    expect(
+      mutationScope(root, ["src/rules.ts"], changedLines(bodyToo.join("\n")))
+        .mutate,
+    ).toEqual(["src/rules.ts:2-2", "src/rules.ts:4-4"]);
   });
 
   it("follows a changed arrow function held in a const", () => {
