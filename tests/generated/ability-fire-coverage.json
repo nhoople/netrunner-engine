@@ -407,7 +407,7 @@
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
-    "apex-invasive-predator#2": 19,
+    "apex-invasive-predator#2": 22,
     "apocalypse#1": 24,
     "archangel#2": 18,
     "archangel#3": 12,
@@ -1557,7 +1557,7 @@
     "spoilers#0": 1,
     "sports-hopper#1": 3,
     "spot-the-prey#0": 4,
-    "spree#2": 6,
+    "spree#2": 9,
     "sprint#0": 4,
     "spy-camera#1": 1,
     "sso-industries-fueling-innovation#0": 4,
@@ -4538,7 +4538,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 19,
+        "tests": 22,
         "sweeps": 1
       }
     ],
@@ -20230,7 +20230,7 @@
         "class": "paid",
         "name": "spree-host",
         "area": "area 1",
-        "tests": 6,
+        "tests": 9,
         "sweeps": 2
       }
     ],
