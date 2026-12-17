@@ -4,7 +4,11 @@
  * from the scope scripts/mutation-scope.ts writes, and runs every test that
  * runs the engine (prTestFiles in stryker/areas.mjs).
  *
- *   npx tsx scripts/mutation-scope.ts && npm run mutate:pr
+ * In CI, stryker/pr-run.mjs runs it once per shard: MUTATION_SCOPE_FILE names
+ * that shard's entries, MUTATION_TESTS (read by stryker/vitest.config.mjs) may
+ * narrow the tests, and MUTATION_REUSE=1 lets Stryker reuse the pull
+ * request's last results (reports/mutation/pr-incremental.json). Never run
+ * it locally: CI's `mutation` job does.
  *
  * Any mutant that survives, or that no test runs, fails the run. A mutant
  * that cannot change behaviour (an equivalent mutant) is turned off where it
@@ -13,12 +17,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { strykerConfig } from "./base.mjs";
 
-const scopeFile = new URL("../reports/mutation/pr-scope.json", import.meta.url);
+const scopePath =
+  process.env.MUTATION_SCOPE_FILE ?? "reports/mutation/pr-scope.json";
+const scopeFile = new URL(`../${scopePath}`, import.meta.url);
 // Without a scope (knip loads this file too), the pattern matches no file and
 // Stryker stops with "no files to mutate" rather than mutating all of src/.
 const scope = existsSync(scopeFile)
   ? JSON.parse(readFileSync(scopeFile, "utf8"))
-  : { mutate: ["reports/mutation/pr-scope.json is missing"] };
+  : { mutate: [`${scopePath} is missing`] };
 
 export default {
   ...strykerConfig("pr", scope.mutate),
@@ -28,4 +34,9 @@ export default {
   // process; Stryker's default limit for it is 5 minutes.
   dryRunTimeoutMinutes: 60,
   thresholds: { high: 100, low: 100, break: 100 },
+  // Each run writes its results; only a run pr-run.mjs lets reuse them
+  // (MUTATION_REUSE=1) reads them, and the rest test every mutant (force).
+  incremental: true,
+  incrementalFile: "reports/mutation/pr-incremental.json",
+  force: process.env.MUTATION_REUSE !== "1",
 };

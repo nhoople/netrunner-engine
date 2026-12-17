@@ -35,3 +35,7 @@ export declare function baselineNights(
   costs?: BaselineCosts,
   nights?: number,
 ): string[][];
+export declare function entryMinutes(
+  entry: string,
+  costs?: BaselineCosts,
+): number;

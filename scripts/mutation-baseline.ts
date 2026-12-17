@@ -151,7 +151,7 @@ export function baselineReport(
   const lines = [
     "## Whole-engine mutation baseline",
     "",
-    `${chunks} chunk report(s), ${scores.length} file(s) with mutants. A score is killed ÷ (killed + survived + no coverage); a timeout counts as killed.`,
+    `${chunks} chunk report(s), ${scores.length} file(s) with mutants. A score is killed ÷ (killed + survived + no coverage); a timeout counts as killed. Static mutants (code that runs once, when a module loads) are left out: Stryker's \`ignoreStatic\` marks them ignored, so they count in Mutants but not in the score.`,
     "",
     ...(crossing > 0
       ? [

@@ -1,0 +1,34 @@
+/** Types for stryker/pr-plan.mjs, how a pull request's mutation run is split and narrowed. */
+
+export interface CoverageMap {
+  files: Record<string, { commit: string; tests: string[] }>;
+}
+interface Report {
+  files: Record<
+    string,
+    { mutants: { static?: boolean; coveredBy?: string[] }[] }
+  >;
+  testFiles?: Record<string, { tests: { id: string }[] }>;
+}
+export declare const PR_SHARDS: number;
+export declare function prShard(
+  mutate: string[],
+  shard: number,
+  count?: number,
+  price?: (entry: string) => number,
+): string[];
+export declare function reportCoverage(
+  report: Report,
+): Map<string, Set<string>>;
+export declare function mergeCoverageMap(
+  previous: CoverageMap | undefined,
+  reports: Iterable<Report>,
+  commit: string,
+): CoverageMap;
+export declare function prTests(
+  map: CoverageMap | undefined,
+  mutate: string[],
+  changedSince: (commit: string) => string[] | null,
+  allTests: string[],
+): string[] | null;
+export declare function reusable(changedFiles: string[]): boolean;

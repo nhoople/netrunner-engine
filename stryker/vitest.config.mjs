@@ -2,8 +2,11 @@
  * Vitest config used only under Stryker. It narrows the suite to the tests
  * of the area named in STRYKER_AREA (set by stryker/base.mjs), or to every
  * test that runs the engine for a pull request run (STRYKER_AREA=pr) or a
- * chunk of the whole-engine baseline (STRYKER_AREA=baseline-<chunk>).
+ * chunk of the whole-engine baseline (STRYKER_AREA=baseline-<chunk>). A pull
+ * request shard may name a narrower list in MUTATION_TESTS (a JSON file,
+ * written by stryker/pr-run.mjs).
  */
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import { prTestFiles, testFilesFor } from "./areas.mjs";
 
@@ -16,9 +19,11 @@ if (!area)
 export default defineConfig({
   test: {
     include:
-      area === "pr" || area.startsWith("baseline-")
-        ? prTestFiles()
-        : testFilesFor(area),
+      area === "pr" && process.env.MUTATION_TESTS
+        ? JSON.parse(readFileSync(process.env.MUTATION_TESTS, "utf8"))
+        : area === "pr" || area.startsWith("baseline-")
+          ? prTestFiles()
+          : testFilesFor(area),
     exclude: ["**/node_modules/**", "**/dist/**", "tests/jnet/**"],
     setupFiles: ["tests/setup/invariants.ts"],
   },

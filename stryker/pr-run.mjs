@@ -1,0 +1,210 @@
+/**
+ * One shard of a pull request's mutation run, in CI (TL-test-speed-2):
+ *
+ *   MUTATION_SHARD=2/4 node stryker/pr-run.mjs
+ *
+ * Reads the scope scripts/mutation-scope.ts wrote and runs Stryker
+ * (stryker/pr.config.mjs) on this shard's entries (prShard in
+ * stryker/pr-plan.mjs). Two things can make the run cheaper, and neither
+ * changes its verdict:
+ *
+ * - COVERAGE_MAP (a file): the shard runs only the tests that covered its
+ *   files in the nightly baseline and the test files changed since. If a
+ *   mutant then survives, no test covers one, or Stryker fails, the shard
+ *   runs again with every test, and that run's verdict stands.
+ * - REUSE_FROM (`<head>_<base>`: the pull request's head and its base
+ *   branch's commit when the last run mutated their merge, whose Stryker
+ *   results reports/mutation/pr-incremental.json holds; a run on a branch
+ *   names its commit twice): if every file changed since on either side is
+ *   a test file or Markdown, Stryker reuses those
+ *   results for mutants whose code and tests did not change. The same rule
+ *   as above runs it again in full on anything but a pass.
+ *
+ * MUTATION_TESTS_MODE=all or MUTATION_REUSE_MODE=off turns either off, so a
+ * run by hand can compare them with a full run on the same commit.
+ *
+ * Never run this locally: a full run takes hours. CI's `mutation` job runs it.
+ */
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { resolve } from "node:path";
+import { prTestFiles } from "./areas.mjs";
+import { prShard, prTests, reusable } from "./pr-plan.mjs";
+
+const dir = "reports/mutation";
+const [shard, count] = (process.env.MUTATION_SHARD ?? "1/1")
+  .split("/")
+  .map(Number);
+const scope = JSON.parse(readFileSync(`${dir}/pr-scope.json`, "utf8"));
+const mutate = prShard(scope.mutate, shard, count);
+const summary = [`### Mutation shard ${shard} of ${count}`, ""];
+const say = (line) => {
+  console.log(line);
+  summary.push(line);
+};
+const done = (status) => {
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary.join("\n")}\n`);
+  process.exit(status);
+};
+
+if (mutate.length === 0) {
+  say("No entries for this shard.");
+  done(0);
+}
+mkdirSync(dir, { recursive: true });
+writeFileSync(
+  `${dir}/pr-shard.json`,
+  `${JSON.stringify({ mutate }, null, 2)}\n`,
+);
+say(`${mutate.length} scope entries: ${mutate.join(", ")}`);
+
+const git = (...args) => {
+  try {
+    return execFileSync("git", args, { encoding: "utf8" });
+  } catch {
+    return null;
+  }
+};
+const changedSince = (commit) => {
+  if (git("cat-file", "-e", `${commit}^{commit}`) === null) return null;
+  const out = git("diff", "--name-only", "--diff-filter=AMR", commit, "HEAD");
+  return out === null
+    ? null
+    : out.split("\n").filter((f) => /^tests\/.+\.test\.ts$/.test(f));
+};
+
+let tests = null;
+const mapFile = process.env.COVERAGE_MAP;
+if (process.env.MUTATION_TESTS_MODE === "all")
+  say("Tests: every test (by hand).");
+else if (!mapFile || !existsSync(mapFile))
+  say("Tests: every test (no coverage map).");
+else {
+  tests = prTests(
+    JSON.parse(readFileSync(mapFile, "utf8")),
+    mutate,
+    changedSince,
+    prTestFiles(),
+  );
+  say(
+    tests
+      ? `Tests: ${tests.length} of ${prTestFiles().length} test files, by the coverage map.`
+      : "Tests: every test (the coverage map lacks a file, or git could not tell what changed).",
+  );
+}
+
+// The commits a run mutated: a pull request's head and base (the two
+// parents of the merge commit CI checks out), or a branch's commit twice.
+const sides = () => {
+  const head = git("rev-parse", "--verify", "--quiet", "HEAD^2")?.trim();
+  return head
+    ? [head, git("rev-parse", "HEAD^1")?.trim()]
+    : [git("rev-parse", "HEAD")?.trim(), git("rev-parse", "HEAD")?.trim()];
+};
+
+let reuse = false;
+const from = process.env.REUSE_FROM;
+if (process.env.MUTATION_REUSE_MODE === "off") say("Reuse: off (by hand).");
+else if (!from || !existsSync(`${dir}/pr-incremental.json`))
+  say("Reuse: no earlier run.");
+else {
+  // Each side diffed against its own earlier commit: diffing an old head
+  // against the new merge would count every master change since the branch
+  // point.
+  const was = from.split("_");
+  const now = sides();
+  let files = was.length === 2 && now.every(Boolean) ? [] : null;
+  for (let i = 0; files !== null && i < 2; i++) {
+    if (git("cat-file", "-e", `${was[i]}^{commit}`) === null)
+      git("fetch", "--quiet", "--no-tags", "origin", was[i]);
+    const out =
+      git("cat-file", "-e", `${was[i]}^{commit}`) === null
+        ? null
+        : git("diff", "--name-only", was[i], now[i]);
+    files =
+      out === null ? null : [...files, ...out.split("\n").filter(Boolean)];
+  }
+  reuse = files !== null && reusable(files);
+  say(
+    files === null
+      ? `Reuse: no, ${from} cannot be read.`
+      : reuse
+        ? `Reuse: yes, only test files or Markdown changed since ${from} (${files.length} file(s)).`
+        : `Reuse: no, a file other than a test or Markdown changed since ${from}.`,
+  );
+}
+
+function stryker(narrowed) {
+  const env = { ...process.env, MUTATION_SCOPE_FILE: `${dir}/pr-shard.json` };
+  delete env.MUTATION_TESTS;
+  delete env.MUTATION_REUSE;
+  if (narrowed && tests) {
+    writeFileSync(
+      `${dir}/pr-tests.json`,
+      `${JSON.stringify(tests, null, 2)}\n`,
+    );
+    // Absolute: Stryker's workers run in its sandbox (.stryker-tmp), which
+    // has no copy of reports/.
+    env.MUTATION_TESTS = resolve(dir, "pr-tests.json");
+  }
+  if (narrowed && reuse) env.MUTATION_REUSE = "1";
+  const run = spawnSync("npx", ["stryker", "run", "stryker/pr.config.mjs"], {
+    stdio: "inherit",
+    env,
+  });
+  return run.status ?? 1;
+}
+
+/** Each status's count in the shard's report, e.g. "Killed 120, Survived 1". */
+function counts() {
+  if (!existsSync(`${dir}/pr.json`)) return { open: true, text: "no report" };
+  const by = {};
+  for (const { mutants } of Object.values(
+    JSON.parse(readFileSync(`${dir}/pr.json`, "utf8")).files,
+  ))
+    for (const m of mutants) by[m.status] = (by[m.status] ?? 0) + 1;
+  return {
+    open: (by.Survived ?? 0) + (by.NoCoverage ?? 0) > 0,
+    text: Object.entries(by)
+      .sort()
+      .map(([s, n]) => `${s} ${n}`)
+      .join(", "),
+  };
+}
+
+const incremental = `${dir}/pr-incremental.json`;
+const mtime = () =>
+  existsSync(incremental) ? statSync(incremental).mtimeMs : 0;
+const before = mtime();
+let status = stryker(true);
+let result = counts();
+if ((tests || reuse) && (status !== 0 || result.open)) {
+  say(
+    `Narrowed run: exit ${status}, ${result.text}. Running again with every test, in full.`,
+  );
+  if (existsSync(`${dir}/pr.json`)) {
+    copyFileSync(`${dir}/pr.json`, `${dir}/pr-narrowed.json`);
+    // So a full run that writes no report shows none, not the narrowed one's.
+    rmSync(`${dir}/pr.json`);
+  }
+  tests = null;
+  reuse = false;
+  status = stryker(false);
+  result = counts();
+}
+say(`Result: exit ${status}, ${result.text}.`);
+// CI keeps the results for the next push only when this run's Stryker wrote
+// them, so a run that wrote none never saves an older run's under its key.
+if (process.env.GITHUB_OUTPUT && mtime() > before)
+  appendFileSync(process.env.GITHUB_OUTPUT, "fresh=true\n");
+done(status);

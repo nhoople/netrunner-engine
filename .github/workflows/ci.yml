@@ -8,6 +8,23 @@ on:
   # A refresh pull request a playouts workflow opens starts no CI of its
   # own; scripts/open-refresh-pr.sh dispatches it on its branch.
   workflow_dispatch:
+    inputs:
+      mutation_scope:
+        description: Also run the `mutation` job on these src files or file:from-to ranges (space-separated); empty runs no mutation
+        default: ""
+      mutation_tests:
+        description: "map: narrow each shard's tests by the coverage map; all: every test"
+        default: map
+      mutation_reuse:
+        description: "auto: reuse the branch's last mutation results when only tests changed; off: test every mutant"
+        default: auto
+
+# A new push to a pull request cancels that pull request's run still in
+# progress (TL-test-speed-2). Any other run gets a group of its own, so no
+# master, tag or dispatched run is ever cancelled or held.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Formatting, lint, the two typechecks and knip, alongside the test shards.
@@ -147,10 +164,22 @@ jobs:
   # lines it changes and the statements that call a function it changed
   # (scripts/mutation-scope.ts), against every test that runs the engine. A
   # mutant that survives, or that no test runs, fails the PR.
+  # A pull request's changed src lines, mutated across 4 runners after the
+  # test shards pass (stryker/pr-run.mjs packs the scope by the cost table).
+  # Each shard narrows its tests by the nightly coverage map and reuses the
+  # pull request's last results when only tests changed; on anything but a
+  # pass it runs again with every test, in full, and that verdict stands.
   mutation:
-    if: ${{ github.event_name == 'pull_request' }}
+    name: mutation ${{ matrix.shard }}/4
+    needs: tests
+    if: ${{ github.event_name == 'pull_request' || inputs.mutation_scope != '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # A shard may run twice: narrowed, then in full on anything but a pass.
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -165,27 +194,82 @@ jobs:
         run: npm run prepare-data
       - name: Lines to mutate
         id: scope
+        env:
+          SCOPE: ${{ inputs.mutation_scope }}
         run: |
-          git fetch --quiet origin "$GITHUB_BASE_REF"
-          npx tsx scripts/mutation-scope.ts --base "origin/$GITHUB_BASE_REF"
+          if [ -n "$SCOPE" ]; then
+            mkdir -p reports/mutation
+            # shellcheck disable=SC2086 # one entry per word
+            node -e 'console.log(JSON.stringify({ mutate: process.argv.slice(1) }, null, 2))' $SCOPE > reports/mutation/pr-scope.json
+            cat reports/mutation/pr-scope.json
+          else
+            git fetch --quiet origin "$GITHUB_BASE_REF"
+            npx tsx scripts/mutation-scope.ts --base "origin/$GITHUB_BASE_REF"
+          fi
           echo "count=$(node -p 'require("./reports/mutation/pr-scope.json").mutate.length')" >> "$GITHUB_OUTPUT"
-      - name: Mutate them
+      - name: Coverage map
+        if: ${{ steps.scope.outputs.count != '0' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: coverage-map
+          key: mutation-coverage-map-${{ github.run_id }}
+          restore-keys: mutation-coverage-map-
+      # The results' key ends with the commits mutated: a pull request's head
+      # and base (the parents of the merge commit checked out), or a branch's
+      # commit twice. stryker/pr-run.mjs diffs each against its own.
+      - name: Commits
+        id: commits
         if: ${{ steps.scope.outputs.count != '0' }}
         run: |
-          if ! npm run mutate:pr; then
+          if head=$(git rev-parse --verify --quiet HEAD^2); then
+            echo "id=${head}_$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+          else
+            echo "id=$(git rev-parse HEAD)_$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Last results
+        id: last
+        if: ${{ steps.scope.outputs.count != '0' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: reports/mutation/pr-incremental.json
+          key: mutation-pr-${{ github.event.pull_request.number || github.ref_name }}-${{ matrix.shard }}-${{ steps.commits.outputs.id }}
+          restore-keys: mutation-pr-${{ github.event.pull_request.number || github.ref_name }}-${{ matrix.shard }}-
+      - name: Mutate them
+        id: run
+        if: ${{ steps.scope.outputs.count != '0' }}
+        env:
+          MUTATION_SHARD: ${{ matrix.shard }}/4
+          COVERAGE_MAP: coverage-map/coverage-map.json
+          LAST_KEY: ${{ steps.last.outputs.cache-matched-key }}
+          MUTATION_TESTS_MODE: ${{ inputs.mutation_tests }}
+          MUTATION_REUSE_MODE: ${{ inputs.mutation_reuse }}
+        run: |
+          # The commits the last results were for end their cache key.
+          if [ -n "$LAST_KEY" ]; then export REUSE_FROM="${LAST_KEY##*-}"; fi
+          if ! node stryker/pr-run.mjs; then
             echo
             echo "A mutant survived, or no test ran it: the report above lists each one."
             echo "Add a test that fails on it. If it cannot change behaviour, turn it off"
             echo "where it sits, with the reason:"
             echo "  // Stryker disable next-line <mutator>: <why>"
-            echo "The full report is this run's artifact mutation-report."
+            echo "The full report is this run's artifact mutation-report-${{ matrix.shard }}."
             exit 1
           fi
+      # Only results this run's Stryker wrote (pr-run.mjs sets `fresh`): the
+      # restored file of an earlier run, saved under this run's commits, would
+      # let a later push reuse verdicts from before this run's changes.
+      - name: Keep the results
+        if: ${{ !cancelled() && steps.run.outputs.fresh == 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: reports/mutation/pr-incremental.json
+          key: mutation-pr-${{ github.event.pull_request.number || github.ref_name }}-${{ matrix.shard }}-${{ steps.commits.outputs.id }}
       - uses: actions/upload-artifact@v7
         if: ${{ always() && steps.scope.outputs.count != '0' }}
         with:
-          name: mutation-report
+          name: mutation-report-${{ matrix.shard }}
           path: reports/mutation/
+          if-no-files-found: ignore
           retention-days: 14
 
   # The required `test` check: passes only when `checks`, every test shard,
@@ -203,8 +287,9 @@ jobs:
           GENERATED: ${{ needs.generated.result }}
           TAGS: ${{ needs.release-tags.result }}
           MUTATION: ${{ needs.mutation.result }}
-          # The mutation job runs on pull requests only.
-          PR: ${{ github.event_name == 'pull_request' }}
+          # The mutation job runs on pull requests, and on a dispatch that
+          # names a scope.
+          PR: ${{ github.event_name == 'pull_request' || inputs.mutation_scope != '' }}
         run: |
           echo "checks: $CHECKS, tests: $TESTS, generated: $GENERATED, release-tags: $TAGS, mutation: $MUTATION"
           [ "$CHECKS" = success ] && [ "$TESTS" = success ] &&

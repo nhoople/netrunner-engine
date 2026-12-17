@@ -87,20 +87,14 @@ describe("shrink", () => {
   it("swapping choices cuts no less than deleting steps alone", () => {
     expect(games.length).toBeGreaterThan(0);
     const [, game] = games[0]!;
-    const budget = { maxTries: 40 };
-    const deleting = shrink(game.format, game.seed, game.actions, game.code, {
-      ...budget,
-      swaps: false,
+    // One shrink: until its first swap it is the shrink that only deletes
+    // steps, whose result it reports as `cutOnly` (TL-test-speed-2; this
+    // test ran both shrinks, 40 tries each, and took twice as long).
+    const swapping = shrink(game.format, game.seed, game.actions, game.code, {
+      maxTries: 40,
     });
-    const swapping = shrink(
-      game.format,
-      game.seed,
-      game.actions,
-      game.code,
-      budget,
-    );
     expect(swapping.actions.length).toBeLessThanOrEqual(
-      deleting.actions.length,
+      swapping.cutOnly.length,
     );
     expect(
       replayGame(game.format, game.seed, swapping.actions).illegalAt,

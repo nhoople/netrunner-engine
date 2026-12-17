@@ -6,19 +6,24 @@
 #   scripts/open-refresh-pr.sh <branch> <title> <body-file> <file>...
 #
 # Does nothing when the files did not change. Otherwise it commits them to
-# <branch> (from the checked-out master, force-pushed, so the branch always
-# holds one commit on the latest master), and opens a pull request to master,
+# <branch> (on the checked-out commit, force-pushed, so the branch always
+# holds one commit: on the commit the games played, or on master when
+# scripts/follow-refresh-pr.sh brings it up to date), and opens a pull request to master,
 # or edits the one already open from <branch>. It leaves a branch a person
 # has pushed to (to tag entries) and comments on its pull request instead.
 #
+# With REFRESH_BY_APP=true, GH_TOKEN is the refresh GitHub App's and the
+# checkout pushes with it: the pull request starts its own `test` and
+# `pr-body` checks (pr-body.yml skips a bot's), and the script stops there.
 # A pull request a workflow opens with its own token starts no workflow of
 # its own (GitHub's rule against runs that start runs), so the PR would never
-# get the required `test` and `pr-body` checks. It dispatches CI on the
-# branch, which reports `test` on the branch's head, and records `pr-body` as
-# skipped there, as pr-body.yml does for every PR a bot opens.
+# get the required `test` and `pr-body` checks. Without the App it dispatches
+# CI on the branch, which reports `test` on the branch's head, and records
+# `pr-body` as skipped there, as pr-body.yml does for every PR a bot opens.
 #
-# Needs GH_TOKEN with contents, pull-requests, actions and checks write, and
-# the repository setting that lets GitHub Actions create pull requests.
+# Needs GH_TOKEN with contents and pull-requests write (and, without the App,
+# actions and checks write and the repository setting that lets GitHub
+# Actions create pull requests).
 set -euo pipefail
 
 if [ $# -lt 4 ]; then
@@ -58,6 +63,11 @@ if [ -n "$number" ]; then
 else
   gh pr create --base master --head "$branch" --title "$title" --body-file "$body"
   number=$(gh pr list --head "$branch" --base master --state open --json number --jq '.[0].number')
+fi
+
+if [ "${REFRESH_BY_APP:-false}" = true ]; then
+  echo "Pull request #$number holds $sha; its checks start on their own."
+  exit 0
 fi
 
 gh workflow run ci.yml --ref "$branch"

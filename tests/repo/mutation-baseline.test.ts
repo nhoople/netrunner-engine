@@ -27,6 +27,7 @@ import {
 import {
   cutFile,
   measuredMinutes,
+  priceOverran,
   readReports,
   reportOrder,
   mutantKey,
@@ -463,6 +464,34 @@ describe("mutation baseline costs", () => {
     expect(a.get(mutantKey(mutant("Timeout", 1)))).toBeCloseTo(3.79, 2);
     expect(a.get(mutantKey(mutant("Killed", 2)))).toBeCloseTo(1.15, 2);
     expect(a.get(mutantKey(mutant("NoCoverage", 3)))).toBe(0);
+  });
+});
+
+describe("a chunk that ran out of time", () => {
+  it("shares the minutes it ran among its unpriced mutants, inside its entries only", () => {
+    const span = (from: number, to: number, key: string) => ({
+      span: [from, to] as [number, number],
+      key,
+    });
+    const spans = {
+      "src/a.ts": [span(1, 2, "a1"), span(5, 6, "a5"), span(9, 30, "a9")],
+      "src/b.ts": [span(3, 3, "b3")],
+    };
+    const measured = { "src/a.ts": new Map([["a1", 10]]) };
+    priceOverran(measured, spans, [
+      { entries: ["src/a.ts:1-20", "src/b.ts"], minutes: 360 },
+    ]);
+    // a1's 10 minutes are priced; a5 and b3 share the other 350. a9 runs
+    // past line 20, so the chunk did not mutate it.
+    expect(measured["src/a.ts"]!.get("a1")).toBe(10);
+    expect(measured["src/a.ts"]!.get("a5")).toBe(175);
+    expect(
+      (measured as Record<string, Map<string, number>>)["src/b.ts"]!.get("b3"),
+    ).toBe(175);
+    expect(measured["src/a.ts"]!.has("a9")).toBe(false);
+    expect(() =>
+      priceOverran(measured, spans, [{ entries: ["src/c.ts"], minutes: 1 }]),
+    ).toThrow(/not a file in src/);
   });
 });
 

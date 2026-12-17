@@ -1,0 +1,74 @@
+name: Refresh PRs follow master
+
+# The weekly playouts and the full-game playouts each open a pull request
+# with their refreshed seed list and the table both regenerate
+# (tests/generated/known-failures-by-area.json). Once one merges, or master
+# changes the lists or what tags them, this brings the other open one up to
+# date (scripts/follow-refresh-pr.sh), so it does not sit in conflict.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - tests/fixtures/playout-seeds-*.json
+      - tests/generated/known-failures-by-area.json
+      - tests/known-failures/**
+
+permissions: {}
+
+concurrency:
+  group: refresh-follow
+  cancel-in-progress: false
+
+jobs:
+  follow:
+    name: follow (${{ matrix.branch }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # push the refresh branch
+      pull-requests: write # edit or comment on its pull request
+      actions: write # dispatch CI on it, without the App
+      checks: write # record pr-body as skipped, without the App
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - branch: bot/playouts-known-list
+            list: tests/fixtures/playout-seeds-weekly.json
+          - branch: bot/full-games-known-list
+            list: tests/fixtures/playout-seeds-full-games.json
+    env:
+      HAS_APP: ${{ secrets.REFRESH_APP_ID != '' }}
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: app
+        if: ${{ env.HAS_APP == 'true' }}
+        with:
+          app-id: ${{ secrets.REFRESH_APP_ID }}
+          private-key: ${{ secrets.REFRESH_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token || github.token }}
+      - name: Open pull request
+        id: open
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          BRANCH: ${{ matrix.branch }}
+        run: echo "number=$(gh pr list --head "$BRANCH" --base master --state open --json number --jq '.[0].number // empty')" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        if: ${{ steps.open.outputs.number != '' }}
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install
+        if: ${{ steps.open.outputs.number != '' }}
+        run: npm ci && npm run prepare-data
+      - name: Bring it up to date
+        if: ${{ steps.open.outputs.number != '' }}
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          REFRESH_BY_APP: ${{ steps.app.outputs.token != '' }}
+        run: bash scripts/follow-refresh-pr.sh "${{ matrix.branch }}" "${{ matrix.list }}"

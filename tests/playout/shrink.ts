@@ -293,6 +293,12 @@ export interface ShrinkResult {
   tries: number;
   /** False when a limit stopped the cut before no action could go. */
   minimal: boolean;
+  /**
+   * The moves after the first round of cuts, before any swap: what
+   * `shrink(..., { swaps: false })` returns with the same limits, since the
+   * shrink is the same until then.
+   */
+  cutOnly: Action[];
 }
 
 /**
@@ -415,10 +421,17 @@ export function shrink(
     return shortened;
   };
   let minimal = cut();
+  const cutOnly = best.list;
   while (swaps && minimal && !outOfTime()) {
     if (!swap()) break;
     minimal = cut();
   }
   if (swaps && outOfTime()) minimal = false;
-  return { actions: best.list, failure: best.failure, tries, minimal };
+  return {
+    actions: best.list,
+    failure: best.failure,
+    tries,
+    minimal,
+    cutOnly,
+  };
 }

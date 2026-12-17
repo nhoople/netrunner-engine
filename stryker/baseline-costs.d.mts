@@ -23,3 +23,8 @@ export declare function measuredMinutes(
 export declare function readReports(dir: string): Generator<{
   files: Record<string, { mutants: object[] }>;
 }>;
+export declare function priceOverran(
+  measured: Record<string, Map<string, number>>,
+  spans: Record<string, { span: [number, number]; key: string }[]>,
+  overran: { entries: string[]; minutes: number }[],
+): Record<string, Map<string, number>>;
