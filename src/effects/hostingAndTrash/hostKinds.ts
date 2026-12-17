@@ -149,12 +149,8 @@ export function applyHostKinds(
         // card in the grip the Runner is asked, for up to the grip's size,
         // and the Corp sees neither how many programs are on offer nor
         // whether any is (CR 10.2.2a, 10.2.2b; as Paule's Café). The grip's
-        // size is open (CR 10.2.3a), and with an empty grip the Corp knows
-        // already.
-        if (state.runner.hand.length === 0) {
-          log(state, `${source.title} — the grip is empty, nothing to host.`);
-          return { ok: true };
-        }
+        // size is open (CR 10.2.3a): with an empty grip nothing is asked, as
+        // the Corp knows already.
         return evalEffect(
           ctx,
           chooseCards({

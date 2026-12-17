@@ -124,7 +124,7 @@ describe("Madani hosts only programs from the grip, any number, faceup and not i
     expect(s.runner.hand).toEqual([GAMBLE]);
   });
 
-  it("with the grip empty, no choice opens, the log says the grip is empty, and nothing is hosted", () => {
+  it("with the grip empty, no choice opens and nothing is hosted", () => {
     let s = newGame({ grip: ["madani"] });
     setZone(s, "runner:grip", [MADANI]);
     s = endTurn(s);
@@ -136,9 +136,6 @@ describe("Madani hosts only programs from the grip, any number, faceup and not i
       abilityId: "madani-host",
     });
     expect(s.pendingChoice).toBeNull();
-    expect(JSON.stringify(s.log)).toContain(
-      "Madani — the grip is empty, nothing to host.",
-    );
     expect(
       Object.values(s.cards).filter((c) => c.zone === `hosted:${MADANI}`),
     ).toEqual([]);
