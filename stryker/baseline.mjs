@@ -177,6 +177,18 @@ function entryPieces(entry, costs, rate, budget) {
 }
 
 /**
+ * An entry's minutes (a file, or a `file:from-to` range) by the cost table,
+ * as baselineChunks prices it: stryker/pr-plan.mjs packs a pull request's
+ * scope by it.
+ */
+export function entryMinutes(entry, costs = baselineCosts()) {
+  return entryPieces(entry, costs, meanRate(costs), Infinity).reduce(
+    (t, p) => t + p.minutes,
+    0,
+  );
+}
+
+/**
  * The entries (baselineTargets) packed into chunks of at most `budget`
  * minutes: the costliest piece first, each into the first chunk it fits
  * that holds no other piece of its file (Stryker takes one range per file).

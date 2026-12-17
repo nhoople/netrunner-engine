@@ -27,6 +27,7 @@ import {
 import {
   cutFile,
   measuredMinutes,
+  priceOverran,
   readReports,
   reportOrder,
   mutantKey,
@@ -466,6 +467,34 @@ describe("mutation baseline costs", () => {
   });
 });
 
+describe("a chunk that ran out of time", () => {
+  it("shares the minutes it ran among its unpriced mutants, inside its entries only", () => {
+    const span = (from: number, to: number, key: string) => ({
+      span: [from, to] as [number, number],
+      key,
+    });
+    const spans = {
+      "src/a.ts": [span(1, 2, "a1"), span(5, 6, "a5"), span(9, 30, "a9")],
+      "src/b.ts": [span(3, 3, "b3")],
+    };
+    const measured = { "src/a.ts": new Map([["a1", 10]]) };
+    priceOverran(measured, spans, [
+      { entries: ["src/a.ts:1-20", "src/b.ts"], minutes: 360 },
+    ]);
+    // a1's 10 minutes are priced; a5 and b3 share the other 350. a9 runs
+    // past line 20, so the chunk did not mutate it.
+    expect(measured["src/a.ts"]!.get("a1")).toBe(10);
+    expect(measured["src/a.ts"]!.get("a5")).toBe(175);
+    expect(
+      (measured as Record<string, Map<string, number>>)["src/b.ts"]!.get("b3"),
+    ).toBe(175);
+    expect(measured["src/a.ts"]!.has("a9")).toBe(false);
+    expect(() =>
+      priceOverran(measured, spans, [{ entries: ["src/c.ts"], minutes: 1 }]),
+    ).toThrow(/not a file in src/);
+  });
+});
+
 describe("mutation baseline report order", () => {
   it("reads by folder, then by chunk number, so the later run wins", () => {
     expect(
@@ -498,7 +527,24 @@ describe("mutation baseline workflow", () => {
     expect(workflow).toMatch(/^\s+max-parallel: 8$/m);
     expect(workflow).toMatch(/^\s+fail-fast: false$/m);
     expect(workflow).toMatch(
-      /^concurrency:\n {2}group: mutation-baseline\n {2}cancel-in-progress: false$/m,
+      /^concurrency:\n {2}group: \$\{\{ inputs\.coverage_from != '' && format\('mutation-coverage-\{0\}', github\.run_id\) \|\| 'mutation-baseline' \}\}\n {2}cancel-in-progress: false$/m,
+    );
+  });
+
+  it("refreshes the coverage map alone without mutating, so it need not queue behind a night", () => {
+    // The coverage-map run's own group skips the queue only because it
+    // starts no chunk: the plan job skips them for coverage_from.
+    expect(workflow).toContain(
+      "if: ${{ !cancelled() && (needs.plan.outputs.skip != 'true' || inputs.coverage_from != '') }}",
+    );
+    expect(workflow).toMatch(
+      /COVERAGE_FROM: \$\{\{ inputs\.coverage_from \}\}/,
+    );
+    // The map script imports Stryker, so its job installs dependencies first.
+    const job = workflow.slice(workflow.indexOf("\n  coverage-map:"));
+    expect(job.indexOf("run: npm ci")).toBeGreaterThan(0);
+    expect(job.indexOf("run: npm ci")).toBeLessThan(
+      job.indexOf("node stryker/coverage-map.mjs"),
     );
   });
 

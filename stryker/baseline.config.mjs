@@ -28,5 +28,11 @@ export default {
   // timeout, so the overhead is the slack and 30 seconds more is waste: in
   // run 48935712626 timeouts were over half of the slowest chunks' time.
   timeoutMS: 5000,
+  // A static mutant (code that runs once, when a module loads) has no
+  // per-test coverage, so Stryker runs every engine test against it: in run
+  // 49795742672 they were a sixth of chunk 22's mutants and over half its
+  // time. The nightly run leaves them out, and its scores say so
+  // (TL-test-speed-2; Nathaniel, 2026-12-16).
+  ignoreStatic: true,
   thresholds: { high: 90, low: 70, break: null },
 };

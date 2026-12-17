@@ -23,6 +23,12 @@ name: Mutation baseline
 # 2026-12-14). Each area's files stay on one night where sizes allow;
 # docs/mutation-scores.md lists the nights. By hand, `night` picks one, or
 # "all" for every file.
+#
+# The `coverage-map` job keeps, in the Actions cache, which test files
+# covered each src file in its latest night (stryker/coverage-map.mjs): a
+# pull request's mutation run narrows its tests by it (stryker/pr-run.mjs).
+# By hand, `coverage_from` builds the map from earlier runs' chunk reports
+# and mutates nothing.
 
 on:
   schedule:
@@ -44,12 +50,17 @@ on:
       budget:
         description: A chunk's most minutes of mutation testing; empty for the default (stryker/baseline.mjs)
         default: ""
+      coverage_from:
+        description: Only refresh the coverage map, from these runs' chunk reports (run ids, space-separated, oldest first); mutates nothing
+        default: ""
 
 permissions: {}
 
-# One run at a time, so the 8-job limit holds across runs too.
+# One run at a time, so the 8-job limit holds across runs too. A
+# coverage_from run mutates nothing (one small job), so it runs on its own
+# rather than waiting hours behind a night's chunks.
 concurrency:
-  group: mutation-baseline
+  group: ${{ inputs.coverage_from != '' && format('mutation-coverage-{0}', github.run_id) || 'mutation-baseline' }}
   cancel-in-progress: false
 
 jobs:
@@ -74,6 +85,7 @@ jobs:
           INPUT: ${{ inputs.night }}
           MUTATION_FILES: ${{ inputs.mutate }}
           MUTATION_BUDGET: ${{ inputs.budget }}
+          COVERAGE_FROM: ${{ inputs.coverage_from }}
           EVENT: ${{ github.event_name }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -82,6 +94,12 @@ jobs:
           # A scheduled run has no inputs: it takes the night of the UTC day
           # it was queued, and runs nothing if an earlier scheduled run was
           # queued that day (the backup time, after the first time ran).
+          if [ -n "$COVERAGE_FROM" ]; then
+            echo "Only the coverage map, from runs $COVERAGE_FROM."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "chunks=[]" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$EVENT" = schedule ]; then
             queued=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .created_at)
             earlier=$(gh api "repos/$REPO/actions/workflows/mutation-baseline.yml/runs?event=schedule&created=${queued:0:10}&per_page=100" \
@@ -183,3 +201,57 @@ jobs:
             report.md
             survivors.md
           retention-days: 90
+
+  # Which test files covered each src file, for pull requests' mutation runs
+  # (stryker/pr-run.mjs): the cached map with this night's files measured
+  # afresh, saved under a new key. A pull request restores the newest.
+  coverage-map:
+    needs: [plan, mutate]
+    if: ${{ !cancelled() && (needs.plan.outputs.skip != 'true' || inputs.coverage_from != '') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      # stryker/coverage-map.mjs reads the cost table through Stryker's
+      # instrumenter, a dependency.
+      - name: Install dependencies
+        run: npm ci
+      - uses: actions/cache/restore@v6
+        with:
+          path: coverage-map
+          key: mutation-coverage-map-${{ github.run_id }}
+          restore-keys: mutation-coverage-map-
+      - uses: actions/download-artifact@v8
+        if: ${{ inputs.coverage_from == '' }}
+        with:
+          pattern: mutation-baseline-[0-9]*
+          path: chunks
+          merge-multiple: true
+      - name: Refresh the map
+        env:
+          COVERAGE_FROM: ${{ inputs.coverage_from }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p coverage-map chunks
+          if [ -z "$COVERAGE_FROM" ]; then
+            node stryker/coverage-map.mjs coverage-map/coverage-map.json "$GITHUB_SHA" chunks
+          else
+            for run in $COVERAGE_FROM; do
+              sha=$(gh api "repos/$REPO/actions/runs/$run" --jq .head_sha)
+              gh run download "$run" --repo "$REPO" --pattern 'mutation-baseline-[0-9]*' --dir "chunks/$run"
+              node stryker/coverage-map.mjs coverage-map/coverage-map.json "$sha" "chunks/$run"
+              rm -rf "chunks/$run"
+            done
+          fi
+      - uses: actions/cache/save@v6
+        with:
+          path: coverage-map
+          key: mutation-coverage-map-${{ github.run_id }}-${{ github.run_attempt }}

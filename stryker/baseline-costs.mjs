@@ -6,8 +6,15 @@
  *
  *   node stryker/baseline-costs.mjs "<run ids>" <folder of baseline-*.json>...
  *
+ * A chunk that ran out of time leaves no report, so its mutants would cost
+ * their file's mean. Name each such chunk's entries and the minutes it ran
+ * (`--overran "<entries>=<minutes>"`, once per chunk, before the run ids):
+ * its mutants no report priced then share what the chunk's priced ones leave
+ * of those minutes (priceOverran).
+ *
  * A mutant's minutes are its test time from the reports ÷ Stryker's
- * concurrency, times OVERHEAD; a file's minutes are its mutants'. A file over
+ * concurrency, times OVERHEAD (a static mutant's are none: the nightly run
+ * leaves them out); a file's minutes are its mutants'. A file over
  * PIECE_MINUTES is cut by line into pieces of about PIECE_MINUTES, by those
  * minutes. Stryker mutates only a node that lies wholly
  * inside a line range, so a node that crosses a cut (a whole function body, a
@@ -156,15 +163,51 @@ export async function mutantSpans(files) {
 }
 
 /**
+ * Prices, in `measured`, the mutants of chunks that ran out of time
+ * (`overran`: each chunk's entries, `file` or `file:from-to`, and the
+ * minutes it ran): a mutant wholly inside an entry that no report priced
+ * gets an equal share of the minutes the entries' priced mutants leave. The
+ * chunk ran at least that long, so this is the least it costs. `spans` are
+ * each file's mutants (mutantSpans).
+ */
+export function priceOverran(measured, spans, overran) {
+  for (const { entries, minutes } of overran) {
+    let priced = 0;
+    const unpriced = [];
+    for (const entry of entries) {
+      const m = /^([^:]+?)(?::(\d+)-(\d+))?$/.exec(entry);
+      if (!m || !spans[m[1]])
+        throw new Error(`"${entry}" is not a file in src/ or a range of one`);
+      const [from, to] = m[2] ? [Number(m[2]), Number(m[3])] : [1, Infinity];
+      const known = (measured[m[1]] ??= new Map());
+      for (const { span, key } of spans[m[1]]) {
+        if (span[0] < from || span[1] > to) continue;
+        if (known.has(key)) priced += known.get(key);
+        else unpriced.push([known, key]);
+      }
+    }
+    const each = Math.max(minutes - priced, 0) / unpriced.length;
+    for (const [known, key] of unpriced) known.set(key, each);
+  }
+  return measured;
+}
+
+/**
  * The table, from `measured`: each file's mutants' minutes by key, as
  * measuredMinutes gives them. A measured file's minutes are its mutants'
  * minutes, a mutant no report ran (it crosses a cut) at the file's mean; it
  * is cut by those minutes. A file no report covered keeps its entry in
  * `previous` (the table as it was), if it has one, cut by mutant count.
  */
-export async function costTable(measured, source, previous = { files: {} }) {
+export async function costTable(
+  measured,
+  source,
+  previous = { files: {} },
+  overran = [],
+) {
   const files = baselineFiles();
   const spans = await mutantSpans(files);
+  priceOverran(measured, spans, overran);
   const table = { source, pieceMinutes: PIECE_MINUTES, files: {} };
   for (const rel of files) {
     const known = measured[rel];
@@ -207,7 +250,10 @@ export function measuredMinutes(reports) {
       for (const m of mutants)
         byKey.set(
           mutantKey(m),
-          ((m.duration ?? 0) / 60000 / CONCURRENCY) * OVERHEAD,
+          // The nightly run leaves static mutants out (ignoreStatic in
+          // stryker/baseline.config.mjs), so a report from before it did
+          // prices them at nothing.
+          m.static ? 0 : ((m.duration ?? 0) / 60000 / CONCURRENCY) * OVERHEAD,
         );
     }
   return out;
@@ -241,18 +287,30 @@ export function reportOrder(a, b) {
 }
 
 if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
-  const [runs, ...dirs] = process.argv.slice(2);
-  if (!runs || dirs.length === 0) {
+  const args = process.argv.slice(2);
+  const overran = [];
+  while (args[0] === "--overran") {
+    const m = /^(.+)=(\d+(?:\.\d+)?)$/.exec(args[1] ?? "");
+    if (!m) break;
+    overran.push({
+      entries: m[1].trim().split(/[\s,]+/),
+      minutes: Number(m[2]),
+    });
+    args.splice(0, 2);
+  }
+  const [runs, ...dirs] = args;
+  if (!runs || dirs.length === 0 || runs === "--overran") {
     console.error(
-      "usage: node stryker/baseline-costs.mjs <run ids> <folder of baseline-*.json>... (oldest run first)",
+      'usage: node stryker/baseline-costs.mjs [--overran "<entries>=<minutes>"]... <run ids> <folder of baseline-*.json>... (oldest run first)',
     );
     process.exit(1);
   }
   const out = join(root, "stryker/baseline-costs.json");
   const table = await costTable(
     measuredMinutes(dirs.values().flatMap(readReports)),
-    `baseline run(s) ${runs}: each mutant's test time ÷ ${CONCURRENCY} × ${OVERHEAD}, the latest run's where several ran it; a file no report covered keeps its minutes from the table before`,
+    `baseline run(s) ${runs}: each mutant's test time ÷ ${CONCURRENCY} × ${OVERHEAD}, the latest run's where several ran it; a file no report covered keeps its minutes from the table before${overran.map((o) => `; the mutants of ${o.entries.join(" ")} share the ${o.minutes} minutes that chunk ran out of time at`).join("")}`,
     JSON.parse(readFileSync(out, "utf8")),
+    overran,
   );
   writeFileSync(
     out,

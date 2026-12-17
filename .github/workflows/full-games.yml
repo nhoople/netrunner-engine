@@ -91,11 +91,24 @@ jobs:
       pull-requests: write # open or edit its pull request
       actions: write # dispatch CI on it
       checks: write # record pr-body as skipped, as it is for a bot's PR
+    env:
+      HAS_APP: ${{ secrets.REFRESH_APP_ID != '' }}
     steps:
-      # The latest master, so the pull request applies to it.
+      # A pull request the refresh App opens starts its own checks; one the
+      # workflow's token opens starts none and waits on a dispatched run
+      # (scripts/open-refresh-pr.sh). Without the App's secrets, that token.
+      - uses: actions/create-github-app-token@v3
+        id: app
+        if: ${{ env.HAS_APP == 'true' }}
+        with:
+          app-id: ${{ secrets.REFRESH_APP_ID }}
+          private-key: ${{ secrets.REFRESH_APP_PRIVATE_KEY }}
+      # The commit the games played, so the list and its table are that
+      # commit's (a later master may tag or play differently).
       - uses: actions/checkout@v7
         with:
-          ref: master
+          ref: ${{ github.sha }}
+          token: ${{ steps.app.outputs.token || github.token }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
@@ -116,7 +129,8 @@ jobs:
           UPDATE_KNOWN_FAILURES=1 npx vitest run tests/known-failures/known-failures.test.ts || true
       - name: Open or update the pull request
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          REFRESH_BY_APP: ${{ steps.app.outputs.token != '' }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           RUN_ID: ${{ github.run_id }}
         run: |
