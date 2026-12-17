@@ -1,10 +1,25 @@
 {
   "batch": "fx-host-leaks",
-  "reader": { "model": "claude-fable-5-2" },
-  "sources": { "cr": "v26.03", "cards": "v1.148.7" },
+  "title": "FX-host-leaks: Madani's host choice with two, one or no programs in the grip",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "scenarios": [
+    "10.2.2-madani-two-programs",
+    "10.2.2-madani-one-program",
+    "10.2.2-madani-no-program",
+    "1.13.2a-madani-host-one-of-two",
+    "1.13.2a-madani-host-only-program"
+  ],
   "cases": [
     {
       "id": "10.2.2-madani-two-programs",
+      "example": "10.2.2-madani-two-programs",
       "confidence": "derived",
       "rules": [
         "1.13.12",
@@ -20,7 +35,12 @@
         "10.2.2b",
         "10.2.3a"
       ],
-      "cards": ["Madani", "Corroder", "Gordian Blade", "Sure Gamble"],
+      "cards": [
+        "Madani",
+        "Corroder",
+        "Gordian Blade",
+        "Sure Gamble"
+      ],
       "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Corroder, Gordian Blade, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
       "steps": [
         {
@@ -135,6 +155,7 @@
     },
     {
       "id": "10.2.2-madani-one-program",
+      "example": "10.2.2-madani-one-program",
       "confidence": "derived",
       "rules": [
         "1.13.12",
@@ -150,7 +171,11 @@
         "10.2.2b",
         "10.2.3a"
       ],
-      "cards": ["Madani", "Corroder", "Sure Gamble"],
+      "cards": [
+        "Madani",
+        "Corroder",
+        "Sure Gamble"
+      ],
       "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Corroder, Sure Gamble, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
       "steps": [
         {
@@ -259,6 +284,7 @@
     },
     {
       "id": "10.2.2-madani-no-program",
+      "example": "10.2.2-madani-no-program",
       "confidence": "inferred",
       "rules": [
         "1.1.3",
@@ -275,7 +301,10 @@
         "10.2.2b",
         "10.2.3a"
       ],
-      "cards": ["Madani", "Sure Gamble"],
+      "cards": [
+        "Madani",
+        "Sure Gamble"
+      ],
       "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Sure Gamble, Sure Gamble, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
       "steps": [
         {
@@ -372,6 +401,7 @@
     },
     {
       "id": "1.13.2a-madani-host-one-of-two",
+      "example": "1.13.2a-madani-host-one-of-two",
       "confidence": "derived",
       "rules": [
         "1.1.3",
@@ -390,7 +420,12 @@
         "10.2.2b",
         "10.2.3a"
       ],
-      "cards": ["Madani", "Corroder", "Gordian Blade", "Sure Gamble"],
+      "cards": [
+        "Madani",
+        "Corroder",
+        "Gordian Blade",
+        "Sure Gamble"
+      ],
       "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Corroder, Gordian Blade, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
       "steps": [
         {
@@ -524,13 +559,17 @@
         {
           "at": "stop",
           "observe": "seen(corp).hosted(Madani)",
-          "equals": ["Corroder"],
+          "equals": [
+            "Corroder"
+          ],
           "why": "Key not in the README: the titles of the cards that seat's view shows hosted on Madani. CR 1.21.1: \"Faceup cards are freely visible to all players.\" Corroder is faceup in the play area."
         },
         {
           "at": "stop",
           "observe": "seen(spectator).hosted(Madani)",
-          "equals": ["Corroder"],
+          "equals": [
+            "Corroder"
+          ],
           "why": "Same key, for the spectator. The play area is a public zone (CR 4.1.4)."
         },
         {
@@ -549,6 +588,7 @@
     },
     {
       "id": "1.13.2a-madani-host-only-program",
+      "example": "1.13.2a-madani-host-only-program",
       "confidence": "inferred",
       "rules": [
         "1.1.3",
@@ -567,7 +607,11 @@
         "10.2.2b",
         "10.2.3a"
       ],
-      "cards": ["Madani", "Corroder", "Sure Gamble"],
+      "cards": [
+        "Madani",
+        "Corroder",
+        "Sure Gamble"
+      ],
       "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Corroder, Sure Gamble, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
       "steps": [
         {
@@ -689,13 +733,17 @@
         {
           "at": "stop",
           "observe": "seen(corp).hosted(Madani)",
-          "equals": ["Corroder"],
+          "equals": [
+            "Corroder"
+          ],
           "why": "Key not in the README: the titles of the cards that seat's view shows hosted on Madani. CR 1.21.1: \"Faceup cards are freely visible to all players.\""
         },
         {
           "at": "stop",
           "observe": "seen(spectator).hosted(Madani)",
-          "equals": ["Corroder"],
+          "equals": [
+            "Corroder"
+          ],
           "why": "Same key, for the spectator. The play area is a public zone (CR 4.1.4)."
         },
         {

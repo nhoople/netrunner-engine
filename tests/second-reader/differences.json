@@ -1238,5 +1238,168 @@
     "rule": "10.8.6c",
     "note": "The Corp may spend credits to raise the trace strength. SEA Source's trace is not marked interactive, so the engine resolves it at once (src/effects/turnAndActions/tracePrimitives.ts) and the Corp is never offered the spend: 3 credits too many at this step and the next. The tag still lands. Already filed.",
     "area": "area 11"
+  },
+  {
+    "batch": "fx-host-leaks",
+    "case": "10.2.2-madani-two-programs",
+    "observations": [
+      {
+        "key": "use::sameView(corp, 10.2.2-madani-no-program@use)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::sameView(spectator, 10.2.2-madani-no-program@use)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
+  },
+  {
+    "batch": "fx-host-leaks",
+    "case": "10.2.2-madani-one-program",
+    "observations": [
+      {
+        "key": "use::sameView(corp, 10.2.2-madani-no-program@use)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::sameView(corp, 10.2.2-madani-two-programs@use)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::sameView(spectator, 10.2.2-madani-no-program@use)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
+  },
+  {
+    "batch": "fx-host-leaks",
+    "case": "10.2.2-madani-no-program",
+    "observations": [
+      {
+        "key": "use::choice.chooser",
+        "expected": "runner",
+        "engine": "none"
+      },
+      {
+        "key": "use::choice.offers(stop)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::seen(corp).choiceOpen",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::seen(spectator).choiceOpen",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::sameView(corp, 10.2.2-madani-two-programs@use)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::sameView(spectator, 10.2.2-madani-two-programs@use)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
+  },
+  {
+    "batch": "fx-host-leaks",
+    "case": "1.13.2a-madani-host-one-of-two",
+    "observations": [
+      {
+        "key": "pick::sameView(corp, 1.13.2a-madani-host-only-program@pick)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::sameView(spectator, 1.13.2a-madani-host-only-program@pick)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "stop::seen(corp).hosted(Madani)",
+        "expected": [
+          "Corroder"
+        ],
+        "engine": []
+      },
+      {
+        "key": "stop::seen(spectator).hosted(Madani)",
+        "expected": [
+          "Corroder"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
+  },
+  {
+    "batch": "fx-host-leaks",
+    "case": "1.13.2a-madani-host-only-program",
+    "observations": [
+      {
+        "key": "pick::choice.chooser",
+        "expected": "runner",
+        "engine": "none"
+      },
+      {
+        "key": "pick::choice.offers(stop)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::sameView(corp, 1.13.2a-madani-host-one-of-two@pick)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::sameView(spectator, 1.13.2a-madani-host-one-of-two@pick)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "stop::legal(stop)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "stop::seen(corp).hosted(Madani)",
+        "expected": [
+          "Corroder"
+        ],
+        "engine": []
+      },
+      {
+        "key": "stop::seen(spectator).hosted(Madani)",
+        "expected": [
+          "Corroder"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "Found by the comparison, not yet read by cr-checker: what the engine shows for Madani's host choice differs from the reading"
   }
 ]
