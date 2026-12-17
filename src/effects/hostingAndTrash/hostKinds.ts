@@ -7,6 +7,7 @@ import { rezCard } from "../../state/rez/rez.js";
 import { markFaceupWithoutRez, markNotRezzed } from "../../state/rez/active.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
+import { facedownInstalledRunnerCard } from "../../state/continuous/active.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -488,8 +489,12 @@ export function applyHostKinds(
       }
       const sid = state.run.attackedServerId;
       const iceIds = state.servers[sid]?.ice ?? [];
-      const trojans = state.runner.installed.filter((id) =>
-        (state.cards[id]?.subtypes ?? []).includes("trojan"),
+      // A facedown installed Runner card has no subtypes, so it is no
+      // trojan (CR 2.16.4, 8.1.4a).
+      const trojans = state.runner.installed.filter(
+        (id) =>
+          !facedownInstalledRunnerCard(state, id) &&
+          (state.cards[id]?.subtypes ?? []).includes("trojan"),
       );
       if (iceIds.length === 0 || trojans.length === 0) {
         log(state, `host trojan — no ice or no installed trojan.`);

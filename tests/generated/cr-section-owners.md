@@ -69,7 +69,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 2.13 | Faction Affiliation | reference |  | 0 | 0 | 0 |
 | 2.14 | Influence Cost | area 16 |  | 2 | 12 | 1 |
 | 2.15 | Card Type | reference |  | 0 | 1 | 1 |
-| 2.16 | Subtypes | reference |  | 0 | 1 | 1 |
+| 2.16 | Subtypes | reference |  | 1 | 6 | 2 |
 | 2.17 | Text Box | reference |  | 0 | 0 | 0 |
 | 2.18 | Server Indicator | reference |  | 1 | 3 | 2 |
 | 3.1 | Identities | reference |  | 10 | 12 | 6 |
@@ -112,7 +112,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 7.3 | Breaching Servers | area 8 |  | 144 | 271 | 64 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 150 | 33 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 14 | 3 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 158 | 255 | 93 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 159 | 259 | 94 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 48 | 21 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 71 | 16 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 33 | 13 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 66 | 22 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 490 | 99 |
 | 10.1 | General | reference |  | 23 | 29 | 14 |
-| 10.2 | Information | area 4 |  | 353 | 1204 | 214 |
+| 10.2 | Information | area 4 |  | 353 | 1210 | 214 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 273 | 63 |
 | 10.4 | Damage | area 9 |  | 48 | 77 | 33 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |
