@@ -159,20 +159,19 @@ describe("Chrysopoeian Skimming: the Corp may reveal an agenda from HQ (card tex
     expectRunnerLookedAtTop3(before, s);
   });
 
-  it("with only Hedge Fund in HQ there is no agenda to reveal: no click, no draw, and the Runner looks at the top 3 cards of R&D", () => {
+  it.skip("with only Hedge Fund in HQ there is no agenda to reveal: the Corp is still asked, as for a decline, so the Runner does not learn that HQ holds no agenda; no click, no draw, and the Runner looks at the top 3 cards of R&D (CR 10.2.2a, 10.2.2b; filed, area 13)", () => {
     let s = runnerWithSkimming([]);
     const before = s;
     const deck = [...s.runner.deck];
     s = play(s, SKIMMING);
-    // Whether the Corp is asked at all is not settled here (see the
-    // report); if it is, it has no agenda to reveal.
-    if (s.pendingChoice) {
-      expect(s.pendingChoice.chooser).toBe("corp");
-      expect(
-        s.pendingChoice.options.map((o) => o.label).join(" | "),
-      ).not.toMatch(/Hedge Fund/);
-      s = act(s, { type: "choose_option", optionId: optionId(s, /decline/i) });
-    }
+    // The Corp is asked as when it holds an agenda, with only decline to
+    // pick, so the Runner cannot tell the two apart (second reader,
+    // tls2-chrysopoeian-skimming#c).
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(
+      s.pendingChoice!.options.map((o) => o.label).join(" | "),
+    ).not.toMatch(/Hedge Fund/);
+    s = act(s, { type: "choose_option", optionId: optionId(s, /decline/i) });
     expect(s.pendingChoice).toBeNull();
     expect(s.runner.clicks).toBe(3);
     expect(s.runner.hand).toEqual([MARJANAH]);

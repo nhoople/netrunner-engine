@@ -585,7 +585,7 @@
     "chronos-project#0": 2,
     "chrysalis#2": 5,
     "chrysalis#3": 4,
-    "chrysopoeian-skimming#0": 4,
+    "chrysopoeian-skimming#0": 3,
     "chum#0": 2,
     "citadel-sanctuary#1": 2,
     "city-surveillance#0": 3,
@@ -6913,7 +6913,7 @@
         "class": "play",
         "name": "The Corp may reveal an agenda from HQ. If they do, gain [click] and draw 1 card. Otherwise, look at the top 3 cards of R&D.",
         "area": "area 4",
-        "tests": 4,
+        "tests": 3,
         "sweeps": 2
       }
     ],

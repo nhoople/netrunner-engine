@@ -2435,7 +2435,7 @@
       "position": "The caller describes LEO Construction: Labor Solutions as a rezzed Corp asset. The printed card is a Corp identity, so I read it as the Corp's identity; its text is as the caller quotes: 'Once per turn -> Trash 1 rezzed bioroid card in the root of or protecting the attacked server: End the run.' The Runner's turn. HQ is protected by a rezzed Ice Wall (barrier, not a bioroid) and has an unrezzed Isaac Liberdade (bioroid upgrade, rez cost 3) in its root. R&D is protected by a rezzed Eli 1.0 (barrier, bioroid). Nothing else is installed. As filler the Corp has 5 credits. The Runner runs HQ and approaches Ice Wall; the Corp has priority in the approach's paid ability window and has not used LEO Construction this turn. Key of my own: targets(use-leo) is the list of cards the engine lets the Corp trash to pay LEO Construction's cost, sorted by title.",
       "steps": [
         {
-          "label": "approach",
+          "label": "approach-ice",
           "do": "The Runner spends a click to run HQ and approaches Ice Wall. The Corp has priority in the paid ability window. Read the observations here."
         },
         {
@@ -2449,19 +2449,19 @@
       ],
       "expect": [
         {
-          "at": "approach",
+          "at": "approach-ice",
           "observe": "legal(use-leo)",
           "equals": false,
           "why": "The trigger cost (CR 9.3.7b, 1.16.9) is 'Trash 1 rezzed bioroid card in the root of or protecting the attacked server', and the attacked server is HQ. Ice Wall is rezzed and protects HQ but is not a bioroid. Isaac Liberdade is a bioroid in HQ's root but is not rezzed. Eli 1.0 is a rezzed bioroid but protects R&D. CR 1.16.1: 'If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.' The ability is not a legal move for the Corp here."
         },
         {
-          "at": "approach",
+          "at": "approach-ice",
           "observe": "targets(use-leo)",
           "equals": [],
           "why": "No card meets all three parts of the cost: rezzed, bioroid, and in the root of or protecting HQ. Own key: the cards the Corp may trash for the cost."
         },
         {
-          "at": "approach",
+          "at": "approach-ice",
           "observe": "run.active",
           "equals": true,
           "why": "The run has not been ended; the ability could not be used."
