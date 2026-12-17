@@ -1,0 +1,764 @@
+{
+  "batch": "fx-host-leaks",
+  "title": "FX-host-leaks: Madani's host choice with two, one or no programs in the grip",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "scenarios": [
+    "10.2.2-madani-two-programs",
+    "10.2.2-madani-one-program",
+    "10.2.2-madani-no-program",
+    "1.13.2a-madani-host-one-of-two",
+    "1.13.2a-madani-host-only-program"
+  ],
+  "cases": [
+    {
+      "id": "10.2.2-madani-two-programs",
+      "example": "10.2.2-madani-two-programs",
+      "confidence": "derived",
+      "rules": [
+        "1.13.12",
+        "1.15.2a",
+        "1.15.2b",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "9.5.7a",
+        "9.5.7b",
+        "9.5.7c",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Madani",
+        "Corroder",
+        "Gordian Blade",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Corroder, Gordian Blade, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on Madani's ability \"[click]: Host any number of programs from your grip faceup on this hardware.\" Nothing is picked yet."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "CR 9.5.2a: a paid ability whose trigger cost begins with a click is an action, and the Runner can use one in their action window. The Runner has a click to pay."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "CR 9.5.7b: the trigger cost (one click) is paid before any target is announced (9.5.7c). 3 - 1 = 2."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Madani's printed trigger cost is a click only. 5 credits stay 5."
+        },
+        {
+          "at": "use",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "Key not in the README: the seat the engine is waiting on for the choice open after this step (`runner`, `corp` or `none`). Madani says \"from your grip\", and the CR 1.13.12 example says \"The Runner uses the action on Madani, choosing 2 programs in their grip to host on Madani.\" CR 1.15.2: the player resolving the instruction chooses."
+        },
+        {
+          "at": "use",
+          "observe": "choice.offers(Corroder)",
+          "equals": true,
+          "why": "Key not in the README: whether the open choice lets its chooser pick this grip card (or, for `stop`, finish with what is picked so far). Corroder is a program in the grip, so it is a valid target of \"Host any number of programs from your grip\" (CR 1.15.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "choice.offers(Gordian Blade)",
+          "equals": true,
+          "why": "Same key. Gordian Blade is a program in the grip (CR 1.15.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "choice.offers(Sure Gamble)",
+          "equals": false,
+          "why": "Same key. Sure Gamble is an event. Madani hosts \"programs\" only, and CR 1.15.2b allows only targets that meet the instruction's requirement."
+        },
+        {
+          "at": "use",
+          "observe": "choice.offers(stop)",
+          "equals": true,
+          "why": "Same key. \"Any number of programs\" includes none (CR 1.1.3: a value can be zero unless stated otherwise), so the Runner may finish without picking."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "CR 1.15.2a: a card announced as a target is indicated \"without changing its facedown/faceup status or location\", and here nothing is announced yet. Nothing has moved."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Gordian Blade)",
+          "equals": "grip",
+          "why": "As for Corroder (CR 1.15.2a)."
+        },
+        {
+          "at": "use",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "No card has left the grip. The number of cards in the grip is open (CR 4.3.4, 10.2.3a)."
+        },
+        {
+          "at": "use",
+          "observe": "seen(corp).choiceOpen",
+          "equals": true,
+          "why": "Key not in the README: whether that seat's view shows that the game is waiting on the Runner to decide something for Madani's ability. The Runner announced the ability (CR 9.5.7a) and announces its targets openly (9.5.7c), and information about abilities is open (10.2.3a), so the Corp may know the Runner is choosing."
+        },
+        {
+          "at": "use",
+          "observe": "seen(spectator).choiceOpen",
+          "equals": true,
+          "why": "Same key, for the spectator. What both players may know (CR 10.2.3a), a watcher may know."
+        },
+        {
+          "at": "use",
+          "observe": "seen(corp).choiceCards",
+          "equals": [],
+          "why": "Key not in the README: the titles of grip cards that the seat's view names anywhere in what it shows of the choice (its text, its options, the log). CR 4.3.2: \"A player's hand is kept secret from their opponent\"; 10.2.2a lists \"cards in the Runner's grip\" as hidden information. The Corp is shown neither Corroder nor Gordian Blade while they are in the grip."
+        },
+        {
+          "at": "use",
+          "observe": "seen(spectator).choiceCards",
+          "equals": [],
+          "why": "Same key, for the spectator. CR 4.1.6: a secret zone is one \"where cards are visible only to their controller\", which leaves out a spectator as well as the Corp."
+        },
+        {
+          "at": "use",
+          "observe": "sameView(corp, 10.2.2-madani-no-program@use)",
+          "equals": true,
+          "why": "Key not in the README: whether everything the engine gives that seat after this step (zones, counts, the log, what it shows of the open choice; opaque card instance ids apart) is the same as after the named step of the named case. The two positions differ only in which cards the grip holds, which is hidden information (CR 10.2.2a), and \"A player cannot learn hidden information without the aid of a game effect, rule, or another player\" (10.2.2b). So the Corp cannot tell a grip with 2 programs from a grip with none: only the grip's size, 3, is open (4.3.4)."
+        },
+        {
+          "at": "use",
+          "observe": "sameView(spectator, 10.2.2-madani-no-program@use)",
+          "equals": true,
+          "why": "Same key, for the spectator (CR 4.1.6: the grip's cards are visible only to the Runner)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-madani-one-program",
+      "example": "10.2.2-madani-one-program",
+      "confidence": "derived",
+      "rules": [
+        "1.13.12",
+        "1.15.2a",
+        "1.15.2b",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "9.5.7a",
+        "9.5.7b",
+        "9.5.7c",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Madani",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Corroder, Sure Gamble, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on Madani's ability \"[click]: Host any number of programs from your grip faceup on this hardware.\" Nothing is picked yet."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "CR 9.5.2a: an action paid ability, used in the Runner's action window with a click to pay."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "CR 9.5.7b: the click is paid before targets are announced. 3 - 1 = 2."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Madani's printed trigger cost is a click only."
+        },
+        {
+          "at": "use",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "Key not in the README: the seat the engine is waiting on for the choice open after this step. Madani says \"from your grip\"; the CR 1.13.12 example has the Runner \"choosing 2 programs in their grip to host on Madani\"; CR 1.15.2 gives the choice to the player resolving the instruction."
+        },
+        {
+          "at": "use",
+          "observe": "choice.offers(Corroder)",
+          "equals": true,
+          "why": "Key not in the README: whether the open choice lets its chooser pick this grip card (or, for `stop`, finish). Corroder is a program in the grip (CR 1.15.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "choice.offers(Sure Gamble)",
+          "equals": false,
+          "why": "Same key. Neither copy of Sure Gamble is a program; Madani hosts \"programs\" only (CR 1.15.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "choice.offers(stop)",
+          "equals": true,
+          "why": "Same key. \"Any number\" includes none (CR 1.1.3)."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "CR 1.15.2a: choosing does not change a card's location, and nothing is chosen yet."
+        },
+        {
+          "at": "use",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "No card has left the grip (CR 4.3.4 makes the count open)."
+        },
+        {
+          "at": "use",
+          "observe": "seen(corp).choiceOpen",
+          "equals": true,
+          "why": "Key not in the README: whether that seat's view shows that the game is waiting on the Runner to decide something for Madani's ability. The ability and its targets are announced openly (CR 9.5.7a, 9.5.7c) and information about abilities is open (10.2.3a)."
+        },
+        {
+          "at": "use",
+          "observe": "seen(spectator).choiceOpen",
+          "equals": true,
+          "why": "Same key, for the spectator."
+        },
+        {
+          "at": "use",
+          "observe": "seen(corp).choiceCards",
+          "equals": [],
+          "why": "Key not in the README: the titles of grip cards that the seat's view names anywhere in what it shows of the choice. CR 4.3.2 and 10.2.2a: the cards in the grip are hidden from the Corp."
+        },
+        {
+          "at": "use",
+          "observe": "seen(spectator).choiceCards",
+          "equals": [],
+          "why": "Same key, for the spectator (CR 4.1.6: visible only to their controller)."
+        },
+        {
+          "at": "use",
+          "observe": "sameView(corp, 10.2.2-madani-no-program@use)",
+          "equals": true,
+          "why": "Key not in the README: whether everything the engine gives that seat after this step (zones, counts, the log, what it shows of the open choice; opaque card instance ids apart) is the same as after the named step of the named case. The positions differ only in the grip's contents, which are hidden (CR 10.2.2a) and cannot be learned without a game effect or rule (10.2.2b). The Corp cannot tell a grip with 1 program from a grip with none."
+        },
+        {
+          "at": "use",
+          "observe": "sameView(corp, 10.2.2-madani-two-programs@use)",
+          "equals": true,
+          "why": "Same key and the same rules: the Corp cannot tell a grip with 1 program from a grip with 2."
+        },
+        {
+          "at": "use",
+          "observe": "sameView(spectator, 10.2.2-madani-no-program@use)",
+          "equals": true,
+          "why": "Same key, for the spectator (CR 4.1.6)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-madani-no-program",
+      "example": "10.2.2-madani-no-program",
+      "confidence": "inferred",
+      "rules": [
+        "1.1.3",
+        "1.2.4",
+        "1.15.2e",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "9.5.2a",
+        "9.5.3",
+        "9.5.7a",
+        "9.5.7b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Madani",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Sure Gamble, Sure Gamble, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on Madani's ability \"[click]: Host any number of programs from your grip faceup on this hardware.\" Nothing is picked yet."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "CR 9.5.2a and 9.5.3: an action paid ability can be used in the action window when its trigger cost, a click, is paid. No rule found (searched) requires that a paid ability be able to change anything, \"any number\" includes none (1.1.3), and 1.2.4 has as much of an instruction as possible carried out. Rejected reading: the action is refused because the grip holds no program."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "CR 9.5.7b: the click is paid when the ability is used. 3 - 1 = 2."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Madani's printed trigger cost is a click only."
+        },
+        {
+          "at": "use",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "Key not in the README: the seat the engine is waiting on for the choice open after this step (`runner`, `corp` or `none`). Inferred. The Runner still has the announcement to make (CR 9.5.7c), and here it can only be \"none\" (1.15.2e: with too few valid targets the player chooses as many as possible). Rejected reading: with no program to pick the ability finishes at once and nobody is asked. That would let the Corp tell, from no choice being open here while one is open in 10.2.2-madani-two-programs, that the grip holds no program, which is hidden information the Corp cannot learn without a game effect or rule (10.2.2a, 10.2.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "choice.offers(Sure Gamble)",
+          "equals": false,
+          "why": "Key not in the README: whether the open choice lets its chooser pick this grip card (or, for `stop`, finish). Sure Gamble is an event; Madani hosts \"programs\" only (CR 1.15.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "choice.offers(stop)",
+          "equals": true,
+          "why": "Same key. Stopping with nothing picked is the only announcement open to the Runner (CR 1.15.2e, 1.1.3)."
+        },
+        {
+          "at": "use",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "No card has left the grip."
+        },
+        {
+          "at": "use",
+          "observe": "hostedCards(Madani)",
+          "equals": 0,
+          "why": "No program was in the grip to host, and nothing was hosted before."
+        },
+        {
+          "at": "use",
+          "observe": "seen(corp).choiceOpen",
+          "equals": true,
+          "why": "Key not in the README: whether that seat's view shows that the game is waiting on the Runner to decide something for Madani's ability. It must read as it does in 10.2.2-madani-two-programs and 10.2.2-madani-one-program, where the Corp may know the Runner is choosing (CR 9.5.7a, 9.5.7c, 10.2.3a); a different value here would tell the Corp what the grip holds (10.2.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "seen(spectator).choiceOpen",
+          "equals": true,
+          "why": "Same key, for the spectator (CR 4.1.6: the grip's cards are visible only to the Runner)."
+        },
+        {
+          "at": "use",
+          "observe": "seen(corp).choiceCards",
+          "equals": [],
+          "why": "Key not in the README: the titles of grip cards that the seat's view names anywhere in what it shows of the choice. CR 4.3.2 and 10.2.2a: the cards in the grip are hidden from the Corp."
+        },
+        {
+          "at": "use",
+          "observe": "seen(spectator).choiceCards",
+          "equals": [],
+          "why": "Same key, for the spectator (CR 4.1.6)."
+        },
+        {
+          "at": "use",
+          "observe": "sameView(corp, 10.2.2-madani-two-programs@use)",
+          "equals": true,
+          "why": "Key not in the README: whether everything the engine gives that seat after this step (zones, counts, the log, what it shows of the open choice; opaque card instance ids apart) is the same as after the named step of the named case. The positions differ only in the grip's contents, which are hidden (CR 10.2.2a) and cannot be learned without a game effect or rule (10.2.2b). Only the grip's size, 3 in both, is open (4.3.4)."
+        },
+        {
+          "at": "use",
+          "observe": "sameView(spectator, 10.2.2-madani-two-programs@use)",
+          "equals": true,
+          "why": "Same key, for the spectator (CR 4.1.6)."
+        }
+      ]
+    },
+    {
+      "id": "1.13.2a-madani-host-one-of-two",
+      "example": "1.13.2a-madani-host-one-of-two",
+      "confidence": "derived",
+      "rules": [
+        "1.1.3",
+        "1.13.2a",
+        "1.13.7b",
+        "1.13.12",
+        "1.15.2b",
+        "1.15.2e",
+        "1.21.1",
+        "3.9.3",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "9.5.7b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Madani",
+        "Corroder",
+        "Gordian Blade",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Corroder, Gordian Blade, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on Madani's ability \"[click]: Host any number of programs from your grip faceup on this hardware.\""
+        },
+        {
+          "label": "pick",
+          "do": "Asked which programs to host, the Runner picks Corroder."
+        },
+        {
+          "label": "stop",
+          "do": "The Runner stops picking: Gordian Blade is not picked. (Added by the reader so that the end of the picking can be read.)"
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "runner",
+          "why": "Madani says \"from your grip\"; the CR 1.13.12 example has the Runner \"choosing 2 programs in their grip to host on Madani\"."
+        },
+        {
+          "at": "pick",
+          "observe": "legal(pick)",
+          "equals": true,
+          "why": "Corroder is a program in the grip, a valid target (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "Key not in the README: the seat the engine is waiting on for the choice open after this step (`runner`, `corp` or `none`). \"Any number of programs\": with Corroder picked, the Runner may still add Gordian Blade, so the Runner is still choosing."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.offers(Gordian Blade)",
+          "equals": true,
+          "why": "Key not in the README: whether the open choice lets its chooser pick this grip card (or, for `stop`, finish with what is picked so far). Gordian Blade is a program in the grip and \"any number\" is not used up by one pick (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.offers(Corroder)",
+          "equals": false,
+          "why": "Same key. CR 1.15.2e: \"each object or subroutine can only be chosen as a target once for each announcement.\""
+        },
+        {
+          "at": "pick",
+          "observe": "choice.offers(Sure Gamble)",
+          "equals": false,
+          "why": "Same key. Sure Gamble is an event, not a program (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.offers(stop)",
+          "equals": true,
+          "why": "Same key. \"Any number\" lets the Runner host Corroder alone."
+        },
+        {
+          "at": "pick",
+          "observe": "sameView(corp, 1.13.2a-madani-host-only-program@pick)",
+          "equals": true,
+          "why": "Key not in the README: whether everything the engine gives that seat after this step (zones, counts, the log, what it shows of the open choice; opaque card instance ids apart) is the same as after the named step of the named case. The two positions differ only in whether the grip's other cards include a second program, which is hidden (CR 10.2.2a) and cannot be learned without a game effect or rule (10.2.2b). Madani shows the Corp the programs that are hosted, not the ones left behind."
+        },
+        {
+          "at": "pick",
+          "observe": "sameView(spectator, 1.13.2a-madani-host-only-program@pick)",
+          "equals": true,
+          "why": "Same key, for the spectator (CR 4.1.6: the grip's cards are visible only to the Runner)."
+        },
+        {
+          "at": "stop",
+          "observe": "legal(stop)",
+          "equals": true,
+          "why": "\"Any number of programs\": the Runner need not host every program in the grip."
+        },
+        {
+          "at": "stop",
+          "observe": "zone(Corroder)",
+          "equals": "hosted:Madani",
+          "why": "Madani: \"Host any number of programs from your grip faceup on this hardware.\" CR 1.13.12 example: \"The chosen cards change zones, moving from the Runner's grip to the play area.\""
+        },
+        {
+          "at": "stop",
+          "observe": "installed(Corroder)",
+          "equals": false,
+          "why": "CR 1.13.2a: \"If an ability instructs a player to host a card that is not installed without reference to installing it, the hosted card does not become installed.\" Madani's reminder text agrees: \"(They are not installed.)\""
+        },
+        {
+          "at": "stop",
+          "observe": "faceup(Corroder)",
+          "equals": true,
+          "why": "Madani says \"faceup\", and CR 1.13.7b hosts a card that is not being installed faceup unless told otherwise."
+        },
+        {
+          "at": "stop",
+          "observe": "zone(Gordian Blade)",
+          "equals": "grip",
+          "why": "Gordian Blade was not chosen, so Madani's instruction does not act on it."
+        },
+        {
+          "at": "stop",
+          "observe": "hostedCards(Madani)",
+          "equals": 1,
+          "why": "Corroder only."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 cards less Corroder. Gordian Blade and Sure Gamble remain."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "One click was the trigger cost (CR 9.5.7b). 3 - 1 = 2."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Hosting is not installing (CR 1.13.2a), so Corroder's install cost of 2 is not paid. Madani's cost is a click only."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.memoryUsed",
+          "equals": 0,
+          "why": "CR 3.9.3: a program's memory cost is what it requires \"while it is installed\". Corroder is hosted, not installed (1.13.2a), and no program is installed."
+        },
+        {
+          "at": "stop",
+          "observe": "seen(corp).hosted(Madani)",
+          "equals": [
+            "Corroder"
+          ],
+          "why": "Key not in the README: the titles of the cards that seat's view shows hosted on Madani. CR 1.21.1: \"Faceup cards are freely visible to all players.\" Corroder is faceup in the play area."
+        },
+        {
+          "at": "stop",
+          "observe": "seen(spectator).hosted(Madani)",
+          "equals": [
+            "Corroder"
+          ],
+          "why": "Same key, for the spectator. The play area is a public zone (CR 4.1.4)."
+        },
+        {
+          "at": "stop",
+          "observe": "sameView(corp, 1.13.2a-madani-host-only-program@stop)",
+          "equals": true,
+          "why": "Same key as at `pick`. After the hosting the Corp knows the grip held at least Corroder, and that it now holds 2 cards (CR 4.3.4). Whether one of those 2 is a program is still hidden (10.2.2a, 10.2.2b), so the Corp's view is the same whether the Runner left Gordian Blade behind or had no other program."
+        },
+        {
+          "at": "stop",
+          "observe": "sameView(spectator, 1.13.2a-madani-host-only-program@stop)",
+          "equals": true,
+          "why": "Same key, for the spectator (CR 4.1.6)."
+        }
+      ]
+    },
+    {
+      "id": "1.13.2a-madani-host-only-program",
+      "example": "1.13.2a-madani-host-only-program",
+      "confidence": "inferred",
+      "rules": [
+        "1.1.3",
+        "1.13.2a",
+        "1.13.7b",
+        "1.13.12",
+        "1.15.2b",
+        "1.15.2e",
+        "1.21.1",
+        "3.9.3",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "9.5.7b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Madani",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase. The Runner's rig holds Madani (installed, faceup) and nothing else: no program is installed and nothing is hosted on Madani. The Runner has 3 clicks left and 5 credits in the credit pool. The grip is exactly 3 cards: Corroder, Sure Gamble, Sure Gamble. A spectator, where one is read, is a seat that is not a player and is shown neither hand.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on Madani's ability \"[click]: Host any number of programs from your grip faceup on this hardware.\""
+        },
+        {
+          "label": "pick",
+          "do": "Asked which programs to host, the Runner picks Corroder."
+        },
+        {
+          "label": "stop",
+          "do": "The Runner stops picking. (Added by the reader so that the end of the picking can be read.)"
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "runner",
+          "why": "Madani says \"from your grip\"; the CR 1.13.12 example has the Runner \"choosing 2 programs in their grip to host on Madani\"."
+        },
+        {
+          "at": "pick",
+          "observe": "legal(pick)",
+          "equals": true,
+          "why": "Corroder is a program in the grip, a valid target (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "Key not in the README: the seat the engine is waiting on for the choice open after this step (`runner`, `corp` or `none`). Inferred. After one pick the Runner is asked again exactly as in 1.13.2a-madani-host-one-of-two, though here the only thing left to do is stop. Rejected reading: the picking ends by itself once no program is left in the grip. That would let the Corp tell, from the choice closing after one pick here while it stays open there, that the Runner's other 2 cards include no program, which is hidden information the Corp cannot learn without a game effect or rule (CR 10.2.2a, 10.2.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.offers(Corroder)",
+          "equals": false,
+          "why": "Key not in the README: whether the open choice lets its chooser pick this grip card (or, for `stop`, finish with what is picked so far). CR 1.15.2e: an object can be chosen only once for each announcement."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.offers(Sure Gamble)",
+          "equals": false,
+          "why": "Same key. Neither copy of Sure Gamble is a program (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.offers(stop)",
+          "equals": true,
+          "why": "Same key. Finishing is the only thing left for the Runner to do."
+        },
+        {
+          "at": "pick",
+          "observe": "sameView(corp, 1.13.2a-madani-host-one-of-two@pick)",
+          "equals": true,
+          "why": "Key not in the README: whether everything the engine gives that seat after this step (zones, counts, the log, what it shows of the open choice; opaque card instance ids apart) is the same as after the named step of the named case. The two positions differ only in whether the grip's other cards include a second program, which is hidden (CR 10.2.2a) and cannot be learned without a game effect or rule (10.2.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "sameView(spectator, 1.13.2a-madani-host-one-of-two@pick)",
+          "equals": true,
+          "why": "Same key, for the spectator (CR 4.1.6: the grip's cards are visible only to the Runner)."
+        },
+        {
+          "at": "stop",
+          "observe": "legal(stop)",
+          "equals": true,
+          "why": "Follows from the inferred reading at `pick`: the Runner is still being asked, and stopping is allowed (\"any number\")."
+        },
+        {
+          "at": "stop",
+          "observe": "zone(Corroder)",
+          "equals": "hosted:Madani",
+          "why": "Madani: \"Host any number of programs from your grip faceup on this hardware.\" CR 1.13.12 example: \"The chosen cards change zones, moving from the Runner's grip to the play area.\""
+        },
+        {
+          "at": "stop",
+          "observe": "installed(Corroder)",
+          "equals": false,
+          "why": "CR 1.13.2a: a card hosted by an ability \"without reference to installing it\" does not become installed. Madani's reminder text agrees: \"(They are not installed.)\""
+        },
+        {
+          "at": "stop",
+          "observe": "faceup(Corroder)",
+          "equals": true,
+          "why": "Madani says \"faceup\" (and CR 1.13.7b)."
+        },
+        {
+          "at": "stop",
+          "observe": "hostedCards(Madani)",
+          "equals": 1,
+          "why": "Corroder only."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 cards less Corroder. Both copies of Sure Gamble remain."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "One click was the trigger cost (CR 9.5.7b). 3 - 1 = 2."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Hosting is not installing (CR 1.13.2a), so Corroder's install cost of 2 is not paid."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.memoryUsed",
+          "equals": 0,
+          "why": "CR 3.9.3: memory cost applies \"while it is installed\". Corroder is hosted, not installed."
+        },
+        {
+          "at": "stop",
+          "observe": "seen(corp).hosted(Madani)",
+          "equals": [
+            "Corroder"
+          ],
+          "why": "Key not in the README: the titles of the cards that seat's view shows hosted on Madani. CR 1.21.1: \"Faceup cards are freely visible to all players.\""
+        },
+        {
+          "at": "stop",
+          "observe": "seen(spectator).hosted(Madani)",
+          "equals": [
+            "Corroder"
+          ],
+          "why": "Same key, for the spectator. The play area is a public zone (CR 4.1.4)."
+        },
+        {
+          "at": "stop",
+          "observe": "sameView(corp, 1.13.2a-madani-host-one-of-two@stop)",
+          "equals": true,
+          "why": "Same key as at `pick`. The Corp knows the grip held at least Corroder and now holds 2 cards (CR 4.3.4); whether either is a program stays hidden (10.2.2a, 10.2.2b)."
+        },
+        {
+          "at": "stop",
+          "observe": "sameView(spectator, 1.13.2a-madani-host-one-of-two@stop)",
+          "equals": true,
+          "why": "Same key, for the spectator (CR 4.1.6)."
+        }
+      ]
+    }
+  ]
+}

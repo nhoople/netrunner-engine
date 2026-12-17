@@ -33,7 +33,12 @@ import {
   startRun,
   toRunnerAction,
 } from "../../helpers/game.js";
-import { drive, must } from "../../rulings/rulings-helpers.js";
+import {
+  atRunnerAction,
+  drive,
+  must,
+  pick,
+} from "../../rulings/rulings-helpers.js";
 
 const SPREE = "spree-1";
 const HQ_ICE_WALL = "ice-wall-1";
@@ -131,7 +136,7 @@ describe("Spree's hosted power counter (card text; CR 4.6.9a, 10.2.2a)", () => {
     expect(s.cards[SPREE]!.powerCounters).toBe(2);
   });
 
-  it.skip("the Runner's options do not name the unrezzed outermost ice as Enigma, and the two hosting options can be told apart (CR 10.2.2a; filed, area 13)", () => {
+  it("the Runner's options do not name the unrezzed outermost ice as Enigma, and the two hosting options can be told apart (CR 10.2.2a)", () => {
     const s = atSpreeChoice();
     const seen = getPublicView(s, "runner").pendingChoice;
     expect(seen).not.toBeNull();
@@ -144,6 +149,23 @@ describe("Spree's hosted power counter (card text; CR 4.6.9a, 10.2.2a)", () => {
       .map((o) => o.label);
     expect(hosting).toHaveLength(2);
     expect(new Set(hosting).size).toBe(2);
+  });
+
+  it("an unrezzed ice the Runner is looking at is named to the Runner by its title (CR 1.21.2, 10.2.2a)", () => {
+    let s = spreeRun("hq");
+    s = drive(
+      s,
+      (x) => x.run?.phase === "approach_ice" && x.run.position === 0,
+    );
+    // The Runner looks at the facedown Enigma, as a look effect would leave
+    // it: that player may see it (CR 1.21.2), the Corp side is unchanged.
+    s = structuredClone(s);
+    s.cards[ENIGMA]!.lookedBy = "runner";
+    s = must(s, useCounter);
+    const labels = getPublicView(s, "runner").pendingChoice!.options.map(
+      (o) => o.label,
+    );
+    expect(labels).toContain("Host Hush on Enigma");
   });
 
   it("with no trojan installed, using the counter on HQ costs 1 power counter, opens no choice and moves nothing (CR 1.2.4)", () => {
@@ -164,5 +186,115 @@ describe("Spree's hosted power counter (card text; CR 4.6.9a, 10.2.2a)", () => {
     expect(s.pendingChoice).toBeNull();
     expect(s.cards[SPREE]!.powerCounters).toBe(2);
     expect(s.cards["hush-1"]!.hostId).toBe(RD_ICE_WALL);
+  });
+});
+
+/**
+ * A facedown Hush is not a trojan (CR 2.16.4, 8.1.4a), and its identity is
+ * hidden from the Corp and a spectator (CR 10.2.2a).
+ *
+ * - Apex: Invasive Predator: "When your turn begins, you may install 1 card
+ *   from your grip facedown."
+ * - CR 2.16.4: "A card has all of its subtypes at all times, even while
+ *   inactive, with the exception of facedown installed Runner cards."
+ * - CR 8.1.4a: "Installed Runner cards that are facedown do not have any
+ *   characteristics (name, card type, faction, cost, subtypes, influence,
+ *   etc), and their abilities are not active."
+ * - CR 10.2.2a: hidden information "includes facedown cards in play".
+ *
+ * HQ is protected by Ice Wall and R&D by another. As the Runner's first
+ * turn begins, Apex installs Hush from the grip facedown (`facedown`) or
+ * the Runner declines and installs Hush faceup on R&D's Ice Wall (the
+ * control); then Spree is played on HQ and the counter used at the
+ * approach to Ice Wall.
+ */
+function apexSpreeRun(facedown: boolean): GameState {
+  let s = newGame({
+    runnerIdentity: "apex-invasive-predator",
+    hq: ["ice-wall", "ice-wall"],
+    grip: ["hush", "spree"],
+  });
+  s = corpInstall(s, HQ_ICE_WALL, { ice: "hq" });
+  s = corpInstall(s, RD_ICE_WALL, { ice: "rd" });
+  while (s.corp.clicks > 0) s = act(s, { type: "basic_gain_credit" });
+  s = drive(s, atRunnerAction);
+  expect(s.pendingChoice?.sourceId).toBe("apex-invasive-predator-1");
+  if (facedown) {
+    s = pick(s, "accept");
+    s = pick(s, "hush-1");
+    s = drive(s, atRunnerAction);
+    expect(s.cards["hush-1"]!.zone).toBe("runner:installed");
+    expect(s.cards["hush-1"]!.faceup).toBe(false);
+  } else {
+    s = pick(s, "decline");
+    s = drive(s, atRunnerAction);
+    s = act(s, {
+      type: "basic_install",
+      cardId: "hush-1",
+      destination: { kind: "host_ice", iceId: RD_ICE_WALL },
+    });
+    expect(s.cards["hush-1"]!.hostId).toBe(RD_ICE_WALL);
+  }
+  s = act(s, { type: "play_event", cardId: SPREE, serverId: "hq" });
+  expect(s.run?.attackedServerId).toBe("hq");
+  expect(s.cards[SPREE]!.powerCounters).toBe(3);
+  s = drive(s, (x) => x.run?.phase === "approach_ice" && x.run.position === 0);
+  expect(legalActions(s)).toContainEqual(useCounter);
+  return s;
+}
+
+/** Hush's host after choosing each open option (none open: its host now). */
+function hushHosts(s: GameState): (string | null)[] {
+  const options = s.pendingChoice?.options ?? [];
+  if (options.length === 0) return [s.cards["hush-1"]!.hostId ?? null];
+  return options.map((o) => {
+    const r = applyAction(s, { type: "choose_option", optionId: o.id });
+    expect(r.ok).toBe(true);
+    return r.ok ? (r.state.cards["hush-1"]!.hostId ?? null) : null;
+  });
+}
+
+describe("Spree and a facedown Hush installed by Apex (CR 2.16.4, 8.1.4a, 10.2.2a)", () => {
+  it("control: a faceup Hush on R&D's Ice Wall may be hosted on HQ's Ice Wall with Spree's counter (CR 2.16.4)", () => {
+    let s = apexSpreeRun(false);
+    s = must(s, useCounter);
+    expect(s.cards[SPREE]!.powerCounters).toBe(2);
+    expect(hushHosts(s)).toContain(HQ_ICE_WALL);
+  });
+
+  it("a facedown Hush has no subtypes, so Spree's counter cannot host it on HQ's Ice Wall: it stays facedown in the rig (CR 2.16.4, 8.1.4a)", () => {
+    let s = apexSpreeRun(true);
+    s = must(s, useCounter);
+    expect(s.cards[SPREE]!.powerCounters).toBe(2);
+    expect(hushHosts(s)).not.toContain(HQ_ICE_WALL);
+    expect(hushHosts(s).every((h) => h === null)).toBe(true);
+  });
+
+  it("using Spree's counter with a facedown Hush installed shows the Corp and a spectator neither the title Hush nor a hidden option for it (CR 10.2.2a, 10.2.2b)", () => {
+    let s = apexSpreeRun(true);
+    // Before the counter is used, neither seat is shown the title.
+    for (const viewer of ["corp", "spectator"] as const) {
+      expect(JSON.stringify(getPublicView(s, viewer))).not.toContain("Hush");
+    }
+    s = must(s, useCounter);
+    // Nor is any hidden option shown for it: an option the Corp cannot read
+    // would still tell it the facedown card is a trojan (CR 10.2.2b).
+    for (const viewer of ["corp", "spectator"] as const) {
+      const shown = getPublicView(s, viewer).pendingChoice?.options ?? [];
+      expect(shown.filter((o) => o.id.startsWith("hidden:"))).toEqual([]);
+    }
+    // While the counter resolves, and after each option the Runner may
+    // choose, neither seat is shown the title.
+    const states = [s];
+    for (const o of s.pendingChoice?.options ?? []) {
+      const r = applyAction(s, { type: "choose_option", optionId: o.id });
+      expect(r.ok).toBe(true);
+      if (r.ok) states.push(r.state);
+    }
+    for (const x of states) {
+      for (const viewer of ["corp", "spectator"] as const) {
+        expect(JSON.stringify(getPublicView(x, viewer))).not.toContain("Hush");
+      }
+    }
   });
 });

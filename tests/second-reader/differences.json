@@ -1238,5 +1238,53 @@
     "rule": "10.8.6c",
     "note": "The Corp may spend credits to raise the trace strength. SEA Source's trace is not marked interactive, so the engine resolves it at once (src/effects/turnAndActions/tracePrimitives.ts) and the Corp is never offered the spend: 3 credits too many at this step and the next. The tag still lands. Already filed.",
     "area": "area 11"
+  },
+  {
+    "batch": "fx-host-leaks",
+    "case": "1.13.2a-madani-host-one-of-two",
+    "observations": [
+      {
+        "key": "stop::seen(corp).hosted(Madani)",
+        "expected": [
+          "Corroder"
+        ],
+        "engine": []
+      },
+      {
+        "key": "stop::seen(spectator).hosted(Madani)",
+        "expected": [
+          "Corroder"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "4.6.3",
+    "note": "A faceup card hosted on a Runner card is open to every seat (CR 4.6.3). The public view lists the rig as bare ids with no hosted rows, so the Corp and a spectator are not shown Corroder hosted faceup on Madani",
+    "area": "area 13"
+  },
+  {
+    "batch": "fx-host-leaks",
+    "case": "1.13.2a-madani-host-only-program",
+    "observations": [
+      {
+        "key": "stop::seen(corp).hosted(Madani)",
+        "expected": [
+          "Corroder"
+        ],
+        "engine": []
+      },
+      {
+        "key": "stop::seen(spectator).hosted(Madani)",
+        "expected": [
+          "Corroder"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "4.6.3",
+    "note": "A faceup card hosted on a Runner card is open to every seat (CR 4.6.3). The public view lists the rig as bare ids with no hosted rows, so the Corp and a spectator are not shown Corroder hosted faceup on Madani",
+    "area": "area 13"
   }
 ]

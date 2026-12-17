@@ -407,7 +407,7 @@
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
-    "apex-invasive-predator#2": 19,
+    "apex-invasive-predator#2": 22,
     "apocalypse#1": 24,
     "archangel#2": 18,
     "archangel#3": 12,
@@ -585,7 +585,7 @@
     "chronos-project#0": 2,
     "chrysalis#2": 5,
     "chrysalis#3": 4,
-    "chrysopoeian-skimming#0": 3,
+    "chrysopoeian-skimming#0": 7,
     "chum#0": 2,
     "citadel-sanctuary#1": 2,
     "city-surveillance#0": 3,
@@ -939,7 +939,7 @@
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 5,
-    "ice-wall#2": 179,
+    "ice-wall#2": 181,
     "ichi-1-0#0": 4,
     "ichi-1-0#1": 4,
     "ichi-1-0#2": 4,
@@ -1110,7 +1110,7 @@
     "macrophage#2": 1,
     "macrophage#3": 3,
     "mad-dash#1": 1,
-    "madani#1": 4,
+    "madani#1": 10,
     "madani#2": 2,
     "magdalene-keino-chemutai-cryptarchitect#1": 3,
     "maglectric-rapid-748-mod#1": 7,
@@ -1557,7 +1557,7 @@
     "spoilers#0": 1,
     "sports-hopper#1": 3,
     "spot-the-prey#0": 4,
-    "spree#2": 4,
+    "spree#2": 9,
     "sprint#0": 4,
     "spy-camera#1": 1,
     "sso-industries-fueling-innovation#0": 4,
@@ -4538,7 +4538,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 19,
+        "tests": 22,
         "sweeps": 1
       }
     ],
@@ -6913,7 +6913,7 @@
         "class": "play",
         "name": "The Corp may reveal an agenda from HQ. If they do, gain [click] and draw 1 card. Otherwise, look at the top 3 cards of R&D.",
         "area": "area 4",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -12216,7 +12216,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 179,
+        "tests": 181,
         "sweeps": 3
       }
     ],
@@ -14321,7 +14321,7 @@
         "class": "paid",
         "name": "madani-host",
         "area": "area 1",
-        "tests": 4,
+        "tests": 10,
         "sweeps": 5
       },
       {
@@ -20230,7 +20230,7 @@
         "class": "paid",
         "name": "spree-host",
         "area": "area 1",
-        "tests": 4,
+        "tests": 9,
         "sweeps": 2
       }
     ],
