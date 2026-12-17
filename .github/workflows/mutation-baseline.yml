@@ -56,9 +56,11 @@ on:
 
 permissions: {}
 
-# One run at a time, so the 8-job limit holds across runs too.
+# One run at a time, so the 8-job limit holds across runs too. A
+# coverage_from run mutates nothing (one small job), so it runs on its own
+# rather than waiting hours behind a night's chunks.
 concurrency:
-  group: mutation-baseline
+  group: ${{ inputs.coverage_from != '' && format('mutation-coverage-{0}', github.run_id) || 'mutation-baseline' }}
   cancel-in-progress: false
 
 jobs:
