@@ -540,6 +540,12 @@ describe("mutation baseline workflow", () => {
     expect(workflow).toMatch(
       /COVERAGE_FROM: \$\{\{ inputs\.coverage_from \}\}/,
     );
+    // The map script imports Stryker, so its job installs dependencies first.
+    const job = workflow.slice(workflow.indexOf("\n  coverage-map:"));
+    expect(job.indexOf("run: npm ci")).toBeGreaterThan(0);
+    expect(job.indexOf("run: npm ci")).toBeLessThan(
+      job.indexOf("node stryker/coverage-map.mjs"),
+    );
   });
 
   it("runs each chunk the plan job lists, with the baseline config", () => {

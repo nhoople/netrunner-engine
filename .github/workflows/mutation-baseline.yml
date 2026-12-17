@@ -218,6 +218,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
+          cache: npm
+      # stryker/coverage-map.mjs reads the cost table through Stryker's
+      # instrumenter, a dependency.
+      - name: Install dependencies
+        run: npm ci
       - uses: actions/cache/restore@v6
         with:
           path: coverage-map
