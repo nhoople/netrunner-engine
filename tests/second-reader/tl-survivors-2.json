@@ -1625,6 +1625,794 @@
           "why": "The trace has not been determined (CR 10.8.6e), so neither 'end the run' nor the bypass has happened and the encounter is still open (CR 6.9.3a)."
         }
       ]
+    },
+    {
+      "id": "tls2-isaac-liberdade-turn-end#a",
+      "confidence": "derived",
+      "rules": [
+        "1.12.4",
+        "1.14.5",
+        "1.18.2",
+        "1.18.4",
+        "4.6.6j",
+        "4.6.7a",
+        "4.6.8b",
+        "5.6.3d",
+        "5.6.3e",
+        "5.7.1a",
+        "8.1.3a",
+        "8.2.1a",
+        "9.2.8a",
+        "9.2.8b",
+        "9.6.6",
+        "9.6.8a",
+        "9.6.9",
+        "9.6.9a",
+        "9.12.1a",
+        "10.3.1h"
+      ],
+      "cards": [
+        "Isaac Liberdade",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, action phase; the Corp has just spent its last click. Isaac Liberdade is rezzed in the root of a remote server that has no ice. Two rezzed Ice Wall protect HQ. 'Ice Wall A' is the inner one and hosts 1 advancement counter. 'Ice Wall B' is the outermost one and hosts none. In the observation keys 'Ice Wall A' and 'Ice Wall B' name those two copies. Nothing else is installed for either player. As filler the Corp has 5 credits and 3 Hedge Fund in HQ (so it discards nothing), and the Runner has 5 credits. Keys of my own: offers(move) is how many times, from the turn ending to the Runner's turn beginning, the Corp is given Isaac Liberdade's turn-end move to accept or decline; corp.remoteServers is the number of remote servers that exist; turn.player is whose turn it is. This case is the line where the Corp moves Isaac Liberdade to HQ. The caller leaves what follows open; the printed card then offers an advancement counter, and as filler the Corp accepts it and places it on Ice Wall B. The strengths with the counter not yet placed are read at the step before.",
+      "steps": [
+        {
+          "label": "last-click",
+          "do": "The position as given: the last click has been spent and the turn has not ended yet."
+        },
+        {
+          "label": "turn-ends",
+          "do": "Both players pass through the rest of the action phase and the discard phase. The Corp's turn formally ends and Isaac Liberdade's turn-end ability is offered. Read the observations with that offer open."
+        },
+        {
+          "label": "decline-move",
+          "do": "Not played in this case. The Corp declines the move. Only its legality is read."
+        },
+        {
+          "label": "move",
+          "do": "The Corp accepts and moves Isaac Liberdade to the root of HQ. Read the observations when the next choice is offered, before it is answered."
+        },
+        {
+          "label": "decline-counter",
+          "do": "Not played. The Corp declines to place the advancement counter. Only its legality is read."
+        },
+        {
+          "label": "place",
+          "do": "The Corp accepts and places 1 advancement counter on Ice Wall B."
+        },
+        {
+          "label": "move-again",
+          "do": "Not played. The Corp tries to use Isaac Liberdade's turn-end move a second time this turn end, from HQ to another server. Only its legality is read."
+        },
+        {
+          "label": "runner-turn",
+          "do": "Both players pass. Play goes on until the Runner has gained clicks for the Runner's turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "last-click",
+          "observe": "strength(Ice Wall A)",
+          "equals": 2,
+          "why": "Ice Wall prints strength 1 and 'It gets +1 strength for each hosted advancement counter.' 1 + 1 = 2. Isaac Liberdade's '+2 strength' is for 'ice protecting this server', and Isaac is in the remote, not HQ."
+        },
+        {
+          "at": "last-click",
+          "observe": "strength(Ice Wall B)",
+          "equals": 1,
+          "why": "Printed strength 1, no counters, and Isaac Liberdade is in another server."
+        },
+        {
+          "at": "last-click",
+          "observe": "legal(move)",
+          "equals": false,
+          "why": "Printed 'When your turn ends'. The turn formally ends at CR 5.6.3d, after the discard phase. Nothing offers the move while the action phase is still open."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "chooser(move)",
+          "equals": "corp",
+          "why": "Printed 'When your turn ends, you may move this upgrade to the root of another server.' 'You' is the Corp, who controls the ability and makes its choices (CR 1.14.5). The condition is met at CR 5.6.3d and the Corp, as active player, has priority first in the reaction window (CR 9.2.8b)."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "targets(move)",
+          "equals": [
+            "Archives",
+            "HQ",
+            "R&D"
+          ],
+          "why": "CR 4.6.6j: 'another server' means any server except the one Isaac Liberdade is in. The three central servers always exist (CR 4.6.7a) and there is no other remote. I do not list a new remote server: CR 4.6.8b creates one only 'by declaring it as the destination server for a card they are about to install', and a move is not an install (CR 8.2.1a). The reading I did not take would add 'a new remote server' as a fourth option. Own key: the servers the engine offers as the destination, sorted by name."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "legal(decline-move)",
+          "equals": true,
+          "why": "'You may': an optional conditional ability (CR 9.6.9). CR 9.6.9a: 'Players are not required to trigger optional conditional abilities.'"
+        },
+        {
+          "at": "move",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:HQ",
+          "why": "'Move this upgrade to the root of another server', and the Corp chose HQ. CR 8.2.1a: 'simply put those cards in the indicated locations.'"
+        },
+        {
+          "at": "move",
+          "observe": "rezzed(Isaac Liberdade)",
+          "equals": true,
+          "why": "CR 1.12.4: 'A card or counter that moves to a known location in the same zone is still the same object.' It stays installed and rezzed; CR 8.1.3a: 'Cards are only derezzed by card effects', and the move says nothing of derezzing."
+        },
+        {
+          "at": "move",
+          "observe": "corp.remoteServers",
+          "equals": 0,
+          "why": "CR 10.3.1h: 'Any remote server with no cards protecting it, in its root ... ceases to exist.' Isaac Liberdade was the only card of that server. Own key: the number of remote servers."
+        },
+        {
+          "at": "move",
+          "observe": "chooser(place)",
+          "equals": "corp",
+          "why": "Printed 'Whenever this upgrade moves to the root of a server, you may place 1 advancement counter on a piece of ice protecting that server that has no advancement counters.' The move met this condition; it becomes pending at the next checkpoint and gets its own reaction window (CR 9.2.8a). The Corp controls it (CR 1.14.5)."
+        },
+        {
+          "at": "move",
+          "observe": "targets(place)",
+          "equals": [
+            "Ice Wall B"
+          ],
+          "why": "'A piece of ice protecting that server that has no advancement counters'. Of the two Ice Wall protecting HQ, A hosts 1 counter and B hosts none, so only B can be chosen. Own key: the cards the engine offers for the counter."
+        },
+        {
+          "at": "move",
+          "observe": "legal(decline-counter)",
+          "equals": true,
+          "why": "'You may place' (CR 9.6.9, 9.6.9a)."
+        },
+        {
+          "at": "move",
+          "observe": "strength(Ice Wall A)",
+          "equals": 4,
+          "why": "Isaac Liberdade is now in the root of HQ: 'Each advanced piece of ice protecting this server gets +2 strength.' Ice Wall A is advanced (CR 1.18.4: 1 or more advancement counters). 1 printed + 1 from its own counter + 2 = 4 (CR 9.12.1a, both are increases)."
+        },
+        {
+          "at": "move",
+          "observe": "strength(Ice Wall B)",
+          "equals": 1,
+          "why": "Ice Wall B hosts no advancement counter yet, so it is not advanced (CR 1.18.4) and gets nothing from Isaac Liberdade."
+        },
+        {
+          "at": "place",
+          "observe": "counters(Ice Wall B,advancement)",
+          "equals": 1,
+          "why": "'Place 1 advancement counter', taken from the bank. CR 1.18.2: placing a counter is not advancing, so no cost is paid."
+        },
+        {
+          "at": "place",
+          "observe": "counters(Ice Wall A,advancement)",
+          "equals": 1,
+          "why": "Unchanged. Ice Wall A could not be chosen."
+        },
+        {
+          "at": "place",
+          "observe": "strength(Ice Wall B)",
+          "equals": 4,
+          "why": "1 printed + 1 from its own counter ('+1 strength for each hosted advancement counter') + 2 from Isaac Liberdade, now that it is advanced = 4."
+        },
+        {
+          "at": "place",
+          "observe": "strength(Ice Wall A)",
+          "equals": 4,
+          "why": "As at the step before: 1 + 1 + 2."
+        },
+        {
+          "at": "place",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Neither the move nor the counter has a cost."
+        },
+        {
+          "at": "place",
+          "observe": "legal(move-again)",
+          "equals": false,
+          "why": "CR 9.6.6: a pending instance is made 'for each occurrence of the change that was looked for'. The Corp's turn ended once, so there was one instance, and CR 9.6.8a: 'Once a player triggers a conditional ability, that instance of the ability loses its pending status.' Isaac Liberdade is the same object in its new server (CR 1.12.4), and arriving there is not the turn ending again."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "offers(move)",
+          "equals": 1,
+          "why": "One turn end, one instance (CR 9.6.6), triggered once (CR 9.6.8a). The move is not offered again after Isaac Liberdade arrives in HQ. Own key: how many times the Corp was given the turn-end move to accept or decline."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "turn.player",
+          "equals": "runner",
+          "why": "CR 5.6.3e: 'The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.' Own key: whose turn it is."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: 'The Runner gains allotted clicks (default 4).'"
+        },
+        {
+          "at": "runner-turn",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:HQ",
+          "why": "Nothing moved it again."
+        }
+      ]
+    },
+    {
+      "id": "tls2-isaac-liberdade-turn-end#b",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "4.6.6j",
+        "4.6.7a",
+        "4.6.8b",
+        "5.6.3d",
+        "5.6.3e",
+        "5.7.1a",
+        "8.2.1a",
+        "9.2.8b",
+        "9.2.8e",
+        "9.6.9",
+        "9.6.9a"
+      ],
+      "cards": [
+        "Isaac Liberdade",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, action phase; the Corp has just spent its last click. Isaac Liberdade is rezzed in the root of a remote server that has no ice. Two rezzed Ice Wall protect HQ. 'Ice Wall A' is the inner one and hosts 1 advancement counter. 'Ice Wall B' is the outermost one and hosts none. In the observation keys 'Ice Wall A' and 'Ice Wall B' name those two copies. Nothing else is installed for either player. As filler the Corp has 5 credits and 3 Hedge Fund in HQ (so it discards nothing), and the Runner has 5 credits. Keys of my own: offers(move) is how many times, from the turn ending to the Runner's turn beginning, the Corp is given Isaac Liberdade's turn-end move to accept or decline; corp.remoteServers is the number of remote servers that exist; turn.player is whose turn it is. This case is the variant where the Corp declines to move Isaac Liberdade.",
+      "steps": [
+        {
+          "label": "last-click",
+          "do": "The position as given: the last click has been spent and the turn has not ended yet."
+        },
+        {
+          "label": "turn-ends",
+          "do": "Both players pass through the rest of the action phase and the discard phase. The Corp's turn formally ends and Isaac Liberdade's turn-end ability is offered. Read the observations with that offer open."
+        },
+        {
+          "label": "move",
+          "do": "Not played in this case. The Corp accepts the move. Only who chooses and the options are read."
+        },
+        {
+          "label": "decline-move",
+          "do": "The Corp declines to move Isaac Liberdade."
+        },
+        {
+          "label": "place",
+          "do": "Not played. The Corp places an advancement counter with Isaac Liberdade's second ability. Only its legality is read."
+        },
+        {
+          "label": "runner-turn",
+          "do": "Both players pass. Play goes on until the Runner has gained clicks for the Runner's turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "last-click",
+          "observe": "strength(Ice Wall A)",
+          "equals": 2,
+          "why": "Ice Wall prints strength 1 and 'It gets +1 strength for each hosted advancement counter.' 1 + 1 = 2. Isaac Liberdade's '+2 strength' is for 'ice protecting this server', and Isaac is in the remote, not HQ."
+        },
+        {
+          "at": "last-click",
+          "observe": "strength(Ice Wall B)",
+          "equals": 1,
+          "why": "Printed strength 1, no counters, and Isaac Liberdade is in another server."
+        },
+        {
+          "at": "last-click",
+          "observe": "legal(move)",
+          "equals": false,
+          "why": "Printed 'When your turn ends'. The turn formally ends at CR 5.6.3d, after the discard phase. Nothing offers the move while the action phase is still open."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "chooser(move)",
+          "equals": "corp",
+          "why": "Printed 'When your turn ends, you may move this upgrade to the root of another server.' 'You' is the Corp, who controls the ability and makes its choices (CR 1.14.5). The condition is met at CR 5.6.3d and the Corp, as active player, has priority first in the reaction window (CR 9.2.8b)."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "targets(move)",
+          "equals": [
+            "Archives",
+            "HQ",
+            "R&D"
+          ],
+          "why": "CR 4.6.6j: 'another server' means any server except the one Isaac Liberdade is in. The three central servers always exist (CR 4.6.7a) and there is no other remote. I do not list a new remote server: CR 4.6.8b creates one only 'by declaring it as the destination server for a card they are about to install', and a move is not an install (CR 8.2.1a). The reading I did not take would add 'a new remote server' as a fourth option. Own key: the servers the engine offers as the destination, sorted by name."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "legal(decline-move)",
+          "equals": true,
+          "why": "'You may': an optional conditional ability (CR 9.6.9). CR 9.6.9a: 'Players are not required to trigger optional conditional abilities.'"
+        },
+        {
+          "at": "decline-move",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:remote",
+          "why": "The Corp declined, so nothing moves."
+        },
+        {
+          "at": "decline-move",
+          "observe": "legal(place)",
+          "equals": false,
+          "why": "'Whenever this upgrade moves to the root of a server' was not met, because Isaac Liberdade did not move. No counter is offered."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "offers(move)",
+          "equals": 1,
+          "why": "CR 9.2.8e: the player with priority 'may pass with optional conditional abilities still pending, in which case those abilities lose their pending status without being triggered.' The Corp was asked once and is not asked again. Own key: how many times the Corp was given the turn-end move to accept or decline."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:remote",
+          "why": "It never moved."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "rezzed(Isaac Liberdade)",
+          "equals": true,
+          "why": "Nothing derezzed it."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "counters(Ice Wall A,advancement)",
+          "equals": 1,
+          "why": "Unchanged."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "counters(Ice Wall B,advancement)",
+          "equals": 0,
+          "why": "No counter was offered or placed."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "strength(Ice Wall A)",
+          "equals": 2,
+          "why": "1 printed + 1 from its own counter. Isaac Liberdade is not in HQ, so no '+2'."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "strength(Ice Wall B)",
+          "equals": 1,
+          "why": "Printed strength, no counters."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "turn.player",
+          "equals": "runner",
+          "why": "CR 5.6.3e: 'Play proceeds to the Runner's turn.' Own key: whose turn it is."
+        },
+        {
+          "at": "runner-turn",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: 'The Runner gains allotted clicks (default 4).'"
+        }
+      ]
+    },
+    {
+      "id": "tls2-saisentan-chosen-type",
+      "confidence": "derived",
+      "rules": [
+        "1.7.2b",
+        "1.8.4b",
+        "1.14.5",
+        "1.15.1b",
+        "3.9.5f",
+        "3.9.5g",
+        "3.9.5h",
+        "6.9.3a",
+        "6.9.3b",
+        "6.9.3c",
+        "6.9.4",
+        "6.9.5a",
+        "6.9.5b",
+        "9.6.9b",
+        "9.6.13b",
+        "10.3.2",
+        "10.4.1",
+        "10.4.2a",
+        "10.4.4"
+      ],
+      "cards": [
+        "Saisentan",
+        "Mimic",
+        "Corroder",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn. Saisentan (strength 2, sentry, three 'Do 1 net damage.' subroutines) is rezzed and is the only ice protecting HQ. The Runner has Mimic installed (strength 3), 10 credits, and exactly 3 cards in the grip, all Corroder. As filler the heap is empty, the Runner has 4 clicks, the Corp has 5 credits, HQ holds only Hedge Fund, and nothing else is installed. Nobody has a way to prevent damage. Keys of my own: netDamageInstances is the amount of each separate instance of net damage the Runner has suffered this run, in order; netDamageSuffered is their total; game.over and game.winner are whether the game has ended and who won; run.encountering is the ice being encountered, or null.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner spends a click to run HQ and encounters Saisentan. Saisentan's encounter ability is triggered. Read the observations with its choice open."
+        },
+        {
+          "label": "choose-type",
+          "do": "The Corp chooses the card type 'program'."
+        },
+        {
+          "label": "break",
+          "do": "In the encounter's paid ability window the Runner uses Mimic twice, 1 credit each, to break Saisentan's second and third subroutines. The first is left unbroken. Both players pass."
+        },
+        {
+          "label": "subroutine",
+          "do": "Saisentan's first subroutine resolves. The card trashed at random is a Corroder (all three grip cards are). Everything that this triggers resolves too. Read the observations when the encounter has ended."
+        },
+        {
+          "label": "continue",
+          "do": "Both players pass, the Runner does not jack out, and the run goes on to its end. The Runner trashes nothing they access."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(choose-type)",
+          "equals": "corp",
+          "why": "Printed 'When the Runner encounters this ice, choose a card type.' Saisentan is a Corp card, so its controller, the Corp, chooses (CR 1.14.5). The condition is met at CR 6.9.3a."
+        },
+        {
+          "at": "encounter",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Choosing a type does no damage by itself."
+        },
+        {
+          "at": "choose-type",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "Mimic: 'Interface -> 1[credit]: Break 1 sentry subroutine.' Saisentan is a sentry (CR 3.9.5h) and Mimic's strength 3 is at least Saisentan's 2 (CR 3.9.5g). The window is CR 6.9.3b (CR 3.9.5f)."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "Two uses of Mimic at 1 credit each. 10 - 2 = 8."
+        },
+        {
+          "at": "break",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "No subroutine has resolved yet."
+        },
+        {
+          "at": "subroutine",
+          "observe": "netDamageInstances",
+          "equals": [
+            1,
+            1
+          ],
+          "why": "First, the unbroken subroutine: 'Do 1 net damage' (CR 6.9.3c). CR 10.4.2a: 'For each point of damage suffered, the player responsible for the damage trashes 1 randomly-chosen card from the grip', and the Corp is responsible (CR 10.4.1). The card is a Corroder, a program (CR 1.8.4b), the chosen type, so 'whenever you trash a card of the chosen type with net damage from a subroutine on this ice, do 1 net damage' is met and must be triggered (CR 9.6.9b, 10.3.2): a second instance of 1. That second damage also trashes a Corroder, but it comes from this ability, not 'from a subroutine on this ice', so it does not meet the condition again. The reading I rejected chains the ability on its own damage, which would do 4 net damage to 3 cards and flatline the Runner. Own key: each separate instance of net damage, in order."
+        },
+        {
+          "at": "subroutine",
+          "observe": "netDamageSuffered",
+          "equals": 2,
+          "why": "1 from the subroutine + 1 from the encounter ability. The second and third subroutines were broken and do not resolve (CR 6.9.3c). Own key: total net damage suffered this run."
+        },
+        {
+          "at": "subroutine",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "One card trashed for each point of net damage (CR 10.4.2a). 3 - 1 - 1 = 1."
+        },
+        {
+          "at": "subroutine",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The two trashed Corroder (filler: the heap started empty)."
+        },
+        {
+          "at": "subroutine",
+          "observe": "game.over",
+          "equals": false,
+          "why": "CR 10.4.4: 'If the Runner takes more damage than the number of cards in their grip, they are flatlined.' 1 damage against 3 cards, then 1 damage against 2 cards: never more than the grip. Own key."
+        },
+        {
+          "at": "subroutine",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Net damage does not end the run, and no 'end the run' subroutine exists on Saisentan. The run goes on to the Movement Phase (CR 6.9.4)."
+        },
+        {
+          "at": "subroutine",
+          "observe": "run.encountering",
+          "equals": null,
+          "why": "No unbroken subroutine is left to resolve, so the encounter is complete (CR 6.9.3c). Own key: the ice being encountered."
+        },
+        {
+          "at": "continue",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "Saisentan was the only ice and the Runner did not jack out. CR 6.9.5a: 'The run is declared successful.'"
+        },
+        {
+          "at": "continue",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ],
+          "why": "CR 6.9.5b: the Runner breaches HQ and accesses 1 card from it. Filler: every card in HQ is Hedge Fund."
+        },
+        {
+          "at": "continue",
+          "observe": "netDamageSuffered",
+          "equals": 2,
+          "why": "The ability lasted 'for the remainder of the encounter' (CR 9.6.13b) and nothing else does damage."
+        },
+        {
+          "at": "continue",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Unchanged since the encounter."
+        },
+        {
+          "at": "continue",
+          "observe": "game.winner",
+          "equals": null,
+          "why": "The Runner was not flatlined (CR 1.7.2b) and nobody has 7 points. Own key."
+        }
+      ]
+    },
+    {
+      "id": "tls2-konjin-no-other-ice#a",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.15.2b",
+        "1.15.2e",
+        "6.5.9a",
+        "6.9.3a",
+        "6.9.3c",
+        "6.9.4a",
+        "6.9.5a",
+        "6.9.5b",
+        "9.6.6",
+        "10.14.4",
+        "10.14.6b",
+        "10.14.6c",
+        "10.14.6d"
+      ],
+      "cards": [
+        "Konjin",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn. Konjin (mythic, psi, strength 3, no subroutines) is rezzed. It is the only ice protecting HQ and the only rezzed ice in the game; as filler it is the only installed Corp card. The Corp has 10 credits and the Runner has 10 credits. As filler the Runner has 4 clicks and nothing installed, and HQ holds only Hedge Fund. Keys of my own: psiGames is the number of Psi Games played so far in this run; encountered is the titles of the ice the Runner has encountered in this run, in order, one entry per encounter; targets(choose-ice) is the ice the engine lets the Corp choose for Konjin's ability; run.encountering is the ice being encountered, or null. This case is the line where the bids differ: the Corp bids 0 and the Runner bids 1.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner spends a click to run HQ, approaches Konjin and encounters it. Konjin's encounter ability is triggered and the Psi Game begins."
+        },
+        {
+          "label": "bid",
+          "do": "In the Psi Game the Corp secretly bids 0 and the Runner secretly bids 1. The bids are revealed and spent. Read the observations when Konjin's ability has finished resolving, or at the choice it offers if it offers one."
+        },
+        {
+          "label": "choose-ice",
+          "do": "Not played. The Corp chooses a rezzed piece of ice for the Runner to encounter. Only its legality and its options are read."
+        },
+        {
+          "label": "continue",
+          "do": "Both players pass, the Runner does not jack out, and the run goes on to its end. The Runner trashes nothing they access."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "run.encountering",
+          "equals": "Konjin",
+          "why": "CR 6.9.3a: the encounter begins, and 'When the Runner encounters this ice, play a Psi Game' is met. Own key."
+        },
+        {
+          "at": "bid",
+          "observe": "psiGames",
+          "equals": 1,
+          "why": "'Play a Psi Game' is one instruction (CR 10.14.6c) of an ability that became pending once. Own key."
+        },
+        {
+          "at": "bid",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "CR 10.14.4: each player spends credits equal to their bid. The Corp bid 0."
+        },
+        {
+          "at": "bid",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "CR 10.14.4: the Runner bid 1 and spends it. 10 - 1 = 9."
+        },
+        {
+          "at": "bid",
+          "observe": "targets(choose-ice)",
+          "equals": [],
+          "why": "The bids differ (CR 10.14.6d), so 'you may choose another rezzed piece of ice' applies, and the Corp would be the one to choose (CR 1.14.5). But 'another' excludes Konjin itself and no other rezzed ice exists, so there is no valid target (CR 1.15.2b). CR 1.15.2e: 'If there are not enough valid targets available ... the remaining targets are not announced.' Own key: the ice the Corp may choose."
+        },
+        {
+          "at": "bid",
+          "observe": "legal(choose-ice)",
+          "equals": false,
+          "why": "With no valid target nothing can be chosen, and Konjin cannot be chosen for its own ability. 'The Runner encounters that ice' has no ice to refer to and does nothing."
+        },
+        {
+          "at": "bid",
+          "observe": "run.encountering",
+          "equals": "Konjin",
+          "why": "The Runner is still in the one encounter with Konjin; no other encounter began. Own key."
+        },
+        {
+          "at": "bid",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Nothing has ended the run."
+        },
+        {
+          "at": "continue",
+          "observe": "psiGames",
+          "equals": 1,
+          "why": "Konjin's ability met its condition once, when the encounter began (CR 6.9.3a, 9.6.6), and no second encounter with Konjin began. Own key."
+        },
+        {
+          "at": "continue",
+          "observe": "encountered",
+          "equals": [
+            "Konjin"
+          ],
+          "why": "One encounter in the whole run. No forced encounter (CR 6.5.9a) was created, because no other rezzed ice exists. Own key."
+        },
+        {
+          "at": "continue",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "Konjin has no subroutines, so nothing resolves at CR 6.9.3c and the Runner passes it (CR 6.9.4a). It was the only ice. CR 6.9.5a: 'The run is declared successful.'"
+        },
+        {
+          "at": "continue",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ],
+          "why": "CR 6.9.5b: the Runner breaches HQ and accesses 1 card. Filler: every card in HQ is Hedge Fund."
+        },
+        {
+          "at": "continue",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "The Corp bid 0 and paid nothing else."
+        },
+        {
+          "at": "continue",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "Nothing after the Psi Game costs the Runner a credit."
+        }
+      ]
+    },
+    {
+      "id": "tls2-konjin-no-other-ice#b",
+      "confidence": "derived",
+      "rules": [
+        "6.5.9a",
+        "6.9.3a",
+        "6.9.3c",
+        "6.9.4a",
+        "6.9.5a",
+        "6.9.5b",
+        "9.6.6",
+        "10.14.3",
+        "10.14.4",
+        "10.14.6c",
+        "10.14.6d"
+      ],
+      "cards": [
+        "Konjin",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn. Konjin (mythic, psi, strength 3, no subroutines) is rezzed. It is the only ice protecting HQ and the only rezzed ice in the game; as filler it is the only installed Corp card. The Corp has 10 credits and the Runner has 10 credits. As filler the Runner has 4 clicks and nothing installed, and HQ holds only Hedge Fund. Keys of my own: psiGames is the number of Psi Games played so far in this run; encountered is the titles of the ice the Runner has encountered in this run, in order, one entry per encounter; targets(choose-ice) is the ice the engine lets the Corp choose for Konjin's ability; run.encountering is the ice being encountered, or null. This case is the variant where both players bid 0.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner spends a click to run HQ, approaches Konjin and encounters it. Konjin's encounter ability is triggered and the Psi Game begins."
+        },
+        {
+          "label": "bid",
+          "do": "In the Psi Game the Corp secretly bids 0 and the Runner secretly bids 0. The bids are revealed and spent. Read the observations when Konjin's ability has finished resolving, or at the choice it offers if it offers one."
+        },
+        {
+          "label": "choose-ice",
+          "do": "Not played. The Corp chooses a rezzed piece of ice for the Runner to encounter. Only its legality and its options are read."
+        },
+        {
+          "label": "continue",
+          "do": "Both players pass, the Runner does not jack out, and the run goes on to its end. The Runner trashes nothing they access."
+        }
+      ],
+      "expect": [
+        {
+          "at": "bid",
+          "observe": "psiGames",
+          "equals": 1,
+          "why": "'Play a Psi Game' is one instruction (CR 10.14.6c) of an ability that became pending once. Own key."
+        },
+        {
+          "at": "bid",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "CR 10.14.3: 'Players can always bid 0.' CR 10.14.4: a bid of 0 spends nothing."
+        },
+        {
+          "at": "bid",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "The Runner bid 0 and spends nothing (CR 10.14.4)."
+        },
+        {
+          "at": "bid",
+          "observe": "legal(choose-ice)",
+          "equals": false,
+          "why": "CR 10.14.6d: 'if the bids differ' is met only when the players did not bid the same number. Both bid 0, so 'you may choose another rezzed piece of ice' does not apply and no choice is offered."
+        },
+        {
+          "at": "bid",
+          "observe": "run.encountering",
+          "equals": "Konjin",
+          "why": "The encounter with Konjin goes on. Own key."
+        },
+        {
+          "at": "bid",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Nothing has ended the run."
+        },
+        {
+          "at": "continue",
+          "observe": "psiGames",
+          "equals": 1,
+          "why": "Konjin's ability met its condition once, when the encounter began (CR 6.9.3a, 9.6.6), and no second encounter with Konjin began. Own key."
+        },
+        {
+          "at": "continue",
+          "observe": "encountered",
+          "equals": [
+            "Konjin"
+          ],
+          "why": "One encounter in the whole run. No forced encounter (CR 6.5.9a) was created, because no other rezzed ice exists. Own key."
+        },
+        {
+          "at": "continue",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "Konjin has no subroutines, so nothing resolves at CR 6.9.3c and the Runner passes it (CR 6.9.4a). It was the only ice. CR 6.9.5a: 'The run is declared successful.'"
+        },
+        {
+          "at": "continue",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ],
+          "why": "CR 6.9.5b: the Runner breaches HQ and accesses 1 card. Filler: every card in HQ is Hedge Fund."
+        },
+        {
+          "at": "continue",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "The Corp bid 0 and paid nothing else."
+        },
+        {
+          "at": "continue",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Nothing after the Psi Game costs the Runner a credit."
+        }
+      ]
     }
   ]
 }
