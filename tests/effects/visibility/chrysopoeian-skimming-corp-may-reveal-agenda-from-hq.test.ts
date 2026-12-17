@@ -159,7 +159,7 @@ describe("Chrysopoeian Skimming: the Corp may reveal an agenda from HQ (card tex
     expectRunnerLookedAtTop3(before, s);
   });
 
-  it.skip("with only Hedge Fund in HQ there is no agenda to reveal: the Corp is still asked, as for a decline, so the Runner does not learn that HQ holds no agenda; no click, no draw, and the Runner looks at the top 3 cards of R&D (CR 10.2.2a, 10.2.2b; filed, area 13)", () => {
+  it("with only Hedge Fund in HQ there is no agenda to reveal: the Corp is still asked, as for a decline, so the Runner does not learn that HQ holds no agenda; no click, no draw, and the Runner looks at the top 3 cards of R&D (CR 10.2.2a, 10.2.2b)", () => {
     let s = runnerWithSkimming([]);
     const before = s;
     const deck = [...s.runner.deck];

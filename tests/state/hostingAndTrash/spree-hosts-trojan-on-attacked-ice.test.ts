@@ -131,7 +131,7 @@ describe("Spree's hosted power counter (card text; CR 4.6.9a, 10.2.2a)", () => {
     expect(s.cards[SPREE]!.powerCounters).toBe(2);
   });
 
-  it.skip("the Runner's options do not name the unrezzed outermost ice as Enigma, and the two hosting options can be told apart (CR 10.2.2a; filed, area 13)", () => {
+  it("the Runner's options do not name the unrezzed outermost ice as Enigma, and the two hosting options can be told apart (CR 10.2.2a)", () => {
     const s = atSpreeChoice();
     const seen = getPublicView(s, "runner").pendingChoice;
     expect(seen).not.toBeNull();
