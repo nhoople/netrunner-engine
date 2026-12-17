@@ -3228,6 +3228,3002 @@
           "why": "One click for the basic action of playing an operation. 3 - 1 = 2."
         }
       ]
+    },
+    {
+      "id": "tls2-loot-box-reveal",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.6.5",
+        "1.14.4",
+        "1.14.5",
+        "1.19.1",
+        "1.21.3",
+        "1.21.6",
+        "2.3.4",
+        "4.1.2b",
+        "4.1.5",
+        "4.1.6",
+        "4.1.7a",
+        "4.2.2",
+        "4.2.3",
+        "4.2.4",
+        "4.3.2",
+        "4.4.6b",
+        "6.2.7c",
+        "8.2.1a",
+        "8.7.3",
+        "9.8.7",
+        "9.8.10",
+        "10.2.2a"
+      ],
+      "cards": [
+        "Loot Box",
+        "Sure Gamble",
+        "Corroder",
+        "Easy Mark",
+        "Daily Casts",
+        "Datasucker"
+      ],
+      "position": "The Runner's turn, a run in progress. The Runner is encountering Loot Box, rezzed, the only ice protecting the attacked server. Its first subroutine has not ended the run (it was broken, or the Runner paid 2 credits for it; this case does not read that). After that the Runner has 3 credits and the Corp has 5 credits. Archives is empty. The grip is empty. The stack has exactly 5 cards, from the top: Sure Gamble, Corroder, Easy Mark, Daily Casts, Datasucker. Loot Box's second subroutine is unbroken and resolves: 'Reveal the top 3 cards of the stack. Add 1 of those cards to the grip and gain X credits, where X is equal to that card's play or install cost. The Runner shuffles the stack. Trash this ice.'",
+      "steps": [
+        {
+          "label": "reveal",
+          "do": "The second subroutine's first sentence resolves (the top 3 cards of the stack are revealed) and the game stops at the choice of 1 of those cards to add to the grip."
+        },
+        {
+          "label": "pick",
+          "do": "Corroder is picked, and the rest of the subroutine resolves to its end (the stack is shuffled, Loot Box is trashed)."
+        },
+        {
+          "label": "order",
+          "do": "Nothing more is played. Read whether the order of the 4 cards left in the stack is fixed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "reveal",
+          "observe": "runner.stack",
+          "equals": 5,
+          "why": "CR 1.21.3: 'To reveal a card is to show its front face to all players, then return it to its previous state.' Revealing moves nothing, so all 5 cards are still in the stack (CR 4.1.2b: a card is in its old zone until the instant it moves)."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Sure Gamble)",
+          "equals": "stack",
+          "why": "CR 1.21.3: a revealed card stays where it was."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Corroder)",
+          "equals": "stack",
+          "why": "CR 1.21.3: a revealed card stays where it was."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Easy Mark)",
+          "equals": "stack",
+          "why": "CR 1.21.3: a revealed card stays where it was."
+        },
+        {
+          "at": "reveal",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "No card has been added to the grip yet."
+        },
+        {
+          "at": "reveal",
+          "observe": "visibleTo(Sure Gamble)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.3: reveal shows the front face 'to all players'. CR 1.21.6: each revealed card 'remains visible to the relevant player(s) until the entire ability is finished resolving or the card moves to a different location'."
+        },
+        {
+          "at": "reveal",
+          "observe": "visibleTo(Corroder)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.3 and 1.21.6, as for Sure Gamble."
+        },
+        {
+          "at": "reveal",
+          "observe": "visibleTo(Easy Mark)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.3 and 1.21.6, as for Sure Gamble."
+        },
+        {
+          "at": "reveal",
+          "observe": "visibleTo(Daily Casts)",
+          "equals": "neither",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. Only the top 3 cards are revealed. CR 4.1.5: 'A hidden zone is one where cards are not visible to either player. Each player's deck is a hidden zone.' CR 4.2.2: neither player may look at cards in a deck without being directed to. The Runner does not see their own 4th card."
+        },
+        {
+          "at": "reveal",
+          "observe": "visibleTo(Datasucker)",
+          "equals": "neither",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 4.1.5 and 4.2.2, as for Daily Casts."
+        },
+        {
+          "at": "reveal",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "The Corp controls Loot Box's subroutine (CR 1.14.4) and resolves it (CR 9.8.7). 'Add 1 of those cards to the grip' names no player, so CR 1.14.5 applies: 'Unless otherwise noted, the controller of an ability carries out its effects and makes any choices required.' Its example is the same shape: Rototurret's 'Trash 1 installed program' is chosen by the Corp. Only the shuffle names the Runner."
+        },
+        {
+          "at": "reveal",
+          "observe": "targets(pick)",
+          "equals": [
+            "Sure Gamble",
+            "Corroder",
+            "Easy Mark"
+          ],
+          "why": "Printed text: 'Add 1 of those cards to the grip' - one of the 3 revealed cards and no other. The list is the cards that may be picked, in stack order."
+        },
+        {
+          "at": "reveal",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Nothing has been gained before the card is picked."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "Printed text: 'Add 1 of those cards to the grip'. CR 8.2.1a: to 'add' a card is simply to put it in the indicated location."
+        },
+        {
+          "at": "pick",
+          "observe": "installed(Corroder)",
+          "equals": false,
+          "why": "It was added to the grip, not installed."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "0 cards + Corroder."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.stack",
+          "equals": 4,
+          "why": "5 cards - Corroder. The shuffle changes the order, not the count (CR 4.2.4: the count is open)."
+        },
+        {
+          "at": "pick",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Printed text: 'gain X credits, where X is equal to that card's play or install cost'. Corroder is a program with install cost 2 (CR 2.3.4). No player is named, so the controller of the subroutine, the Corp, gains them (CR 1.14.5). 5 + 2 = 7."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "The Corp gains the credits, not the Runner (CR 1.14.5). The Runner pays and gains nothing in this subroutine."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Loot Box)",
+          "equals": "archives",
+          "why": "Printed text: 'Trash this ice.' CR 1.19.1: trashing moves an object to its owner's discard pile."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Loot Box)",
+          "equals": true,
+          "why": "CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' Loot Box was rezzed."
+        },
+        {
+          "at": "pick",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "Archives was empty; Loot Box is its only card."
+        },
+        {
+          "at": "pick",
+          "observe": "run.active",
+          "equals": true,
+          "why": "No instruction of this subroutine ends the run. CR 6.2.7c: 'If a piece of ice is uninstalled or derezzed while it is being encountered, the Encounter Phase ends and the run continues to the Movement Phase.'"
+        },
+        {
+          "at": "pick",
+          "observe": "visibleTo(Corroder)",
+          "equals": "runner",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.6 ends the reveal when 'the card moves to a different location'. Corroder is now in the grip, a secret zone (CR 4.1.6, 4.3.2): the Corp may no longer look at it, whatever it remembers."
+        },
+        {
+          "at": "pick",
+          "observe": "visibleTo(Sure Gamble)",
+          "equals": "neither",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.6: the reveal lasts only until the ability has finished resolving or the card moves; the shuffle moves it (CR 4.1.7a: a card's location in a deck is its distance from the top). After that it is a card in a hidden zone (CR 4.1.5)."
+        },
+        {
+          "at": "pick",
+          "observe": "visibleTo(Easy Mark)",
+          "equals": "neither",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.6 and 4.1.5, as for Sure Gamble."
+        },
+        {
+          "at": "order",
+          "observe": "stack.orderFixed",
+          "equals": false,
+          "why": "stack.orderFixed is not in the README table: true when the stack must still be in its order from before the subroutine (Sure Gamble, Easy Mark, Daily Casts, Datasucker from the top), false when it need not be. Printed text: 'The Runner shuffles the stack.' CR 4.2.3 keeps a deck's order 'except when a player is explicitly directed to manipulate the cards'; a shuffle is that direction, so the 4 cards are in a random order that neither player knows (CR 4.2.2, 10.2.2a). Sure Gamble is the top card only by chance (1 in 4). The CR has no rule that defines 'shuffle'; I read it in its ordinary sense, as CR 1.6.5 and 8.7.3 use it."
+        }
+      ]
+    },
+    {
+      "id": "tls2-bling-zero-credit-install",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.13.2a",
+        "1.13.7b",
+        "1.13.12",
+        "1.16.1d",
+        "1.16.6",
+        "1.21.1",
+        "4.1.4",
+        "5.2.7e",
+        "8.5.16",
+        "8.5.16d",
+        "8.5.16f",
+        "8.6.7",
+        "8.6.7g",
+        "9.2.8e",
+        "9.6.9",
+        "9.6.9a"
+      ],
+      "cards": [
+        "Bling",
+        "Read-Write Share",
+        "Sure Gamble",
+        "Easy Mark"
+      ],
+      "position": "The Runner's turn, action phase, 4 clicks, 5 credits. Bling is installed (the Runner's console, +1 MU, so the memory limit is 5). Nothing is hosted on Bling. The grip holds exactly Read-Write Share (install cost 0, 2 MU). The stack has 3 cards: Sure Gamble on top, then 2 copies of Easy Mark as filler. The heap is empty. The Runner has installed no other card this turn.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner spends a click on the basic action to install Read-Write Share from the grip, paying its install cost of 0 credits. Read-Write Share's own 'when you install' ability has no card to host (the grip is now empty) and is not part of this case."
+        },
+        {
+          "label": "host",
+          "do": "The Runner uses Bling's ability and hosts the top card of the stack on Bling."
+        },
+        {
+          "label": "play",
+          "do": "With the next click the Runner plays Sure Gamble from Bling, paying its play cost of 5 credits."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Read-Write Share's printed install cost is 0. 5 - 0 = 5."
+        },
+        {
+          "at": "install",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the basic install action. 4 - 1 = 3."
+        },
+        {
+          "at": "install",
+          "observe": "installed(Read-Write Share)",
+          "equals": true,
+          "why": "It was installed from the grip (CR 8.5.16)."
+        },
+        {
+          "at": "host",
+          "observe": "legal(host)",
+          "equals": true,
+          "why": "Printed text: 'Whenever you install a card without spending credits, you may host the top card of your stack faceup on this hardware.' The install cost was 0, and CR 1.16.1d says 'A cost of 0 can still be paid by a player, even though no items are paid', so no credit was spent (CR 1.10.3c: to spend credits is to put that number of credits back into the bank; none went back). The condition is met when the install completes (CR 8.5.16f). The other reading, that paying a cost of 0 credits still counts as spending credits and only an install with its cost ignored qualifies, is rejected: the card says 'without spending credits', not 'without paying its install cost'."
+        },
+        {
+          "at": "host",
+          "observe": "zone(Sure Gamble)",
+          "equals": "hosted:Bling",
+          "why": "Printed text: 'host the top card of your stack faceup on this hardware'. Sure Gamble is the top card. CR 1.13.12: hosting moves the card to the host's zone, the play area."
+        },
+        {
+          "at": "host",
+          "observe": "faceup(Sure Gamble)",
+          "equals": true,
+          "why": "Printed text: 'faceup' (also the default of CR 1.13.7b)."
+        },
+        {
+          "at": "host",
+          "observe": "installed(Sure Gamble)",
+          "equals": false,
+          "why": "CR 1.13.2a: 'If an ability instructs a player to host a card that is not installed without reference to installing it, the hosted card does not become installed.' The card's reminder text says the same."
+        },
+        {
+          "at": "host",
+          "observe": "visibleTo(Sure Gamble)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.1: 'Faceup cards are freely visible to all players.' The play area is a public zone (CR 4.1.4)."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(Bling)",
+          "equals": 1,
+          "why": "Sure Gamble is the one hosted card."
+        },
+        {
+          "at": "host",
+          "observe": "runner.stack",
+          "equals": 2,
+          "why": "3 cards - Sure Gamble."
+        },
+        {
+          "at": "host",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "The hosted card does not go to the grip."
+        },
+        {
+          "at": "host",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Hosting costs nothing."
+        },
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Printed text: 'You can play or install hosted cards as if they were in your grip.' So the basic action to play an event from the grip (CR 5.2.7e) may play Sure Gamble from Bling."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "One click for the basic action to play an event. 3 - 1 = 2."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "Sure Gamble: play cost 5, 'Gain 9 credits.' 5 - 5 + 9 = 9."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: a played event is trashed after it resolves."
+        },
+        {
+          "at": "play",
+          "observe": "hostedCards(Bling)",
+          "equals": 0,
+          "why": "CR 1.13.12: the hosting relationship ends when the hosted card moves to another zone."
+        }
+      ]
+    },
+    {
+      "id": "tls2-bling-zero-credit-install#b",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.13.2a",
+        "1.13.7b",
+        "1.13.12",
+        "1.16.1d",
+        "1.16.6",
+        "1.21.1",
+        "4.1.4",
+        "4.1.5",
+        "4.2.3",
+        "8.5.16",
+        "8.5.16d",
+        "8.5.16f",
+        "9.2.8e",
+        "9.6.9",
+        "9.6.9a"
+      ],
+      "cards": [
+        "Bling",
+        "Read-Write Share",
+        "Sure Gamble",
+        "Easy Mark"
+      ],
+      "position": "The Runner's turn, action phase, 4 clicks, 5 credits. Bling is installed (the Runner's console, +1 MU, so the memory limit is 5). Nothing is hosted on Bling. The grip holds exactly Read-Write Share (install cost 0, 2 MU). The stack has 3 cards: Sure Gamble on top, then 2 copies of Easy Mark as filler. The heap is empty. The Runner has installed no other card this turn.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner spends a click on the basic action to install Read-Write Share from the grip, paying its install cost of 0 credits. Read-Write Share's own 'when you install' ability has no card to host (the grip is now empty) and is not part of this case."
+        },
+        {
+          "label": "decline",
+          "do": "The Runner declines Bling's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Read-Write Share's printed install cost is 0. 5 - 0 = 5."
+        },
+        {
+          "at": "install",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the basic install action. 4 - 1 = 3."
+        },
+        {
+          "at": "install",
+          "observe": "installed(Read-Write Share)",
+          "equals": true,
+          "why": "It was installed from the grip (CR 8.5.16)."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Printed text: 'you may host'. CR 9.6.9: a conditional ability with 'may' is optional; CR 9.6.9a: 'Players are not required to trigger optional conditional abilities.'"
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Sure Gamble)",
+          "equals": "stack",
+          "why": "The ability was not used, so nothing moved."
+        },
+        {
+          "at": "decline",
+          "observe": "stackTop",
+          "equals": "Sure Gamble",
+          "why": "The stack keeps its order (CR 4.2.3); Sure Gamble is still the top card."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.stack",
+          "equals": 3,
+          "why": "No card left the stack."
+        },
+        {
+          "at": "decline",
+          "observe": "hostedCards(Bling)",
+          "equals": 0,
+          "why": "Nothing was hosted."
+        },
+        {
+          "at": "decline",
+          "observe": "visibleTo(Sure Gamble)",
+          "equals": "neither",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. Declining shows nothing: the top card of the stack stays in a hidden zone (CR 4.1.5), unseen by either player, the Runner included."
+        }
+      ]
+    },
+    {
+      "id": "tls2-bling-zero-credit-install#c",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.13.2a",
+        "1.13.7b",
+        "1.13.12",
+        "1.16.1d",
+        "1.16.6",
+        "1.21.1",
+        "4.1.4",
+        "5.7.2d",
+        "8.5.16",
+        "8.5.16d",
+        "8.5.16f",
+        "9.2.8e",
+        "9.6.9",
+        "9.6.9a"
+      ],
+      "cards": [
+        "Bling",
+        "Read-Write Share",
+        "Sure Gamble",
+        "Easy Mark"
+      ],
+      "position": "The Runner's turn, action phase, 4 clicks, 5 credits. Bling is installed (the Runner's console, +1 MU, so the memory limit is 5). Nothing is hosted on Bling. The grip holds exactly Read-Write Share (install cost 0, 2 MU). The stack has 3 cards: Sure Gamble on top, then 2 copies of Easy Mark as filler. The heap is empty. The Runner has installed no other card this turn.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner spends a click on the basic action to install Read-Write Share from the grip, paying its install cost of 0 credits. Read-Write Share's own 'when you install' ability has no card to host (the grip is now empty) and is not part of this case."
+        },
+        {
+          "label": "host",
+          "do": "The Runner uses Bling's ability and hosts the top card of the stack on Bling."
+        },
+        {
+          "label": "turn-ends",
+          "do": "The Runner spends each of the 3 remaining clicks on the basic action to gain 1 credit, and does not play or install the hosted card. The discard phase runs to its end (nothing to discard)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Read-Write Share's printed install cost is 0. 5 - 0 = 5."
+        },
+        {
+          "at": "install",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the basic install action. 4 - 1 = 3."
+        },
+        {
+          "at": "install",
+          "observe": "installed(Read-Write Share)",
+          "equals": true,
+          "why": "It was installed from the grip (CR 8.5.16)."
+        },
+        {
+          "at": "host",
+          "observe": "zone(Sure Gamble)",
+          "equals": "hosted:Bling",
+          "why": "As in the first position: Bling's ability hosts the top card of the stack faceup."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "Printed text: 'When your discard phase ends, trash all hosted cards.' The condition is met at CR 5.7.2d ('Conditions related to the turn or discard phase ending are met'). It has no 'may'."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "hostedCards(Bling)",
+          "equals": 0,
+          "why": "The one hosted card was trashed."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Sure Gamble is the only card in the heap."
+        },
+        {
+          "at": "turn-ends",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "5 + 1 + 1 + 1 from three basic actions. Sure Gamble was never played."
+        }
+      ]
+    },
+    {
+      "id": "tls2-detente-hosted-visible",
+      "confidence": "derived",
+      "rules": [
+        "1.8.3a",
+        "1.13.2a",
+        "1.13.7b",
+        "1.13.12",
+        "1.21.1",
+        "4.1.4",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "6.9.5a",
+        "8.1.1",
+        "9.6.9",
+        "10.2.2a"
+      ],
+      "cards": [
+        "Detente",
+        "Hedge Fund",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn. Detente is installed, with nothing hosted on it. HQ holds exactly 2 cards: Hedge Fund and Ice Wall. No ice protects HQ and its root is empty. The Runner has not made a successful run on HQ this turn.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run HQ. The run is declared successful (CR 6.9.5a), which is the first successful run on HQ this turn."
+        },
+        {
+          "label": "host",
+          "do": "Before the breach, the Runner uses Detente's ability, and 1 card from HQ is hosted on Detente."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "legal(host)",
+          "equals": true,
+          "why": "Printed text: 'The first time each turn you make a successful run on HQ, you may host 1 card from HQ at random faceup on this hardware.' 'may' makes it optional (CR 9.6.9); the condition is met at CR 6.9.5a."
+        },
+        {
+          "at": "host",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "One of the 2 cards left HQ (CR 1.13.12: hosting moves it to the play area)."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(Detente)",
+          "equals": 1,
+          "why": "Printed text: 'host 1 card from HQ'."
+        },
+        {
+          "at": "host",
+          "observe": "hostedOn(Detente).isOneOf(Hedge Fund|Ice Wall)",
+          "equals": true,
+          "why": "Not a README key: true when the card hosted on Detente is Hedge Fund or Ice Wall. Printed text: 'at random' - no player chooses, and either card may be the one. The test cannot fix which."
+        },
+        {
+          "at": "host",
+          "observe": "runnerChoosesCard(host)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner is offered a choice of which HQ card is hosted. Printed text: 'at random'. HQ is a secret zone (CR 4.1.6, 4.3.2), so the Runner may not see or pick among its cards."
+        },
+        {
+          "at": "host",
+          "observe": "hosted(Detente).faceup",
+          "equals": true,
+          "why": "Not a README key: faceup status of the card hosted on Detente. Printed text: 'faceup' (also the default of CR 1.13.7b)."
+        },
+        {
+          "at": "host",
+          "observe": "hosted(Detente).visibleTo",
+          "equals": "both",
+          "why": "Not a README key: which seats may see the hosted card's front face. CR 1.21.1: 'Faceup cards are freely visible to all players'; the play area is a public zone (CR 4.1.4). So the Runner now knows which card it is, by title."
+        },
+        {
+          "at": "host",
+          "observe": "hosted(Detente).installed",
+          "equals": false,
+          "why": "Not a README key. CR 1.13.2a: a card hosted by an instruction that makes no reference to installing it 'does not become installed'. The reminder text says 'It is not installed or rezzed.'"
+        },
+        {
+          "at": "host",
+          "observe": "hosted(Detente).rezzed",
+          "equals": false,
+          "why": "Not a README key. CR 8.1.1: a card is rezzed only 'if it is installed and faceup'. It is faceup but not installed, so it is neither rezzed nor unrezzed, and it is not active (CR 1.8.3a). This holds if the card is Ice Wall as well."
+        },
+        {
+          "at": "host",
+          "observe": "remaining(HQ).visibleTo",
+          "equals": "corp",
+          "why": "Not a README key: which seats may see the front face of the card still in HQ. CR 4.1.6: a hand is 'visible only to their controller'. The hosting shows the Runner the hosted card and nothing about the card left in HQ beyond the count of 1 (CR 4.3.4)."
+        }
+      ]
+    },
+    {
+      "id": "tls2-read-write-share-hosted",
+      "confidence": "derived",
+      "rules": [
+        "1.8.4",
+        "1.13.2a",
+        "1.13.7d",
+        "1.13.12",
+        "1.14.2a",
+        "1.16.11a",
+        "1.21.1",
+        "1.21.2a",
+        "4.1.2a",
+        "4.1.6",
+        "4.3.2",
+        "8.5.16f",
+        "9.6.9",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": [
+        "Read-Write Share",
+        "Easy Mark",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action phase, 4 clicks, 5 credits. The grip holds exactly Read-Write Share and Easy Mark. The stack is not empty; I take it as 3 copies of Sure Gamble. Nothing else is installed (4 MU, Read-Write Share uses 2).",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner spends a click on the basic action to install Read-Write Share, paying 0 credits."
+        },
+        {
+          "label": "host",
+          "do": "The Runner uses Read-Write Share's 'when you install this program' ability, choosing Easy Mark from the grip, and draws 1 card."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the basic install action."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Install cost 0."
+        },
+        {
+          "at": "install",
+          "observe": "legal(host)",
+          "equals": true,
+          "why": "Printed text: 'When you install this program and when your turn begins, you may host 1 card from your grip facedown on this program to draw 1 card.' The condition is met at CR 8.5.16f; 'may' makes it optional (CR 9.6.9). Easy Mark is in the grip, so the nested cost can be paid (CR 1.16.11a)."
+        },
+        {
+          "at": "host",
+          "observe": "zone(Easy Mark)",
+          "equals": "hosted:Read-Write Share",
+          "why": "Printed text: 'host 1 card from your grip facedown on this program'. CR 1.13.12: it moves from the grip to the play area."
+        },
+        {
+          "at": "host",
+          "observe": "faceup(Easy Mark)",
+          "equals": false,
+          "why": "Printed text: 'facedown'."
+        },
+        {
+          "at": "host",
+          "observe": "installed(Easy Mark)",
+          "equals": false,
+          "why": "CR 1.13.2a: 'If an ability instructs a player to host a card that is not installed without reference to installing it, the hosted card does not become installed.' It is inactive (CR 1.8.4) and uses no memory."
+        },
+        {
+          "at": "host",
+          "observe": "visibleTo(Easy Mark)",
+          "equals": "runner",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. Corp: CR 1.21.1 ('Facedown cards are oriented so that the face containing the card's information is not visible') and CR 10.2.2a, which lists 'facedown cards in play' and 'cards in the Runner's grip' as hidden information; CR 10.2.2b: a player cannot learn it without a game effect. The ability asks for '1 card' with no attribute, so nothing is revealed on the way (CR 4.1.2a). The Corp may learn only that 1 card left the grip and is now hosted there. Runner: CR 1.21.2a: 'A player may look at facedown cards they control at any time'; the Runner placed it in the play area and controls it (CR 1.14.2a). With several cards hosted, CR 1.13.7d adds that the group 'can be freely arranged by their controller', so the Corp may not track which is which."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(Read-Write Share)",
+          "equals": 1,
+          "why": "One card hosted. The count of hosted cards is not hidden: the card is in a public zone, facedown."
+        },
+        {
+          "at": "host",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "After the install the grip held Easy Mark alone. Hosting it leaves 0; 'to draw 1 card' adds the top card of the stack. 0 + 1 = 1."
+        },
+        {
+          "at": "host",
+          "observe": "runner.stack",
+          "equals": 2,
+          "why": "3 cards - 1 drawn."
+        },
+        {
+          "at": "host",
+          "observe": "runner.memoryUsed",
+          "equals": 2,
+          "why": "Read-Write Share's 2 MU only; the hosted Easy Mark is not installed and is not a program."
+        }
+      ]
+    },
+    {
+      "id": "tls2-paules-cafe-madani-hosted#a",
+      "confidence": "derived",
+      "rules": [
+        "1.8.4",
+        "1.13.2a",
+        "1.13.7b",
+        "1.13.12",
+        "1.15.2b",
+        "1.20",
+        "1.21.1",
+        "4.1.4",
+        "4.1.6",
+        "4.3.2",
+        "9.5.2a",
+        "10.2.2a"
+      ],
+      "cards": [
+        "Pauleʼs Café",
+        "Corroder",
+        "Akamatsu Mem Chip",
+        "Sure Gamble"
+      ],
+      "position": "Position (a). The Runner's turn, action phase, 4 clicks, 5 credits. Pauleʼs Café is installed with nothing hosted on it (the printed title uses the letter ʼ; the caller wrote it with a plain apostrophe). The grip holds exactly Corroder (a program), Akamatsu Mem Chip (a piece of hardware) and Sure Gamble (an event). No program is installed.",
+      "steps": [
+        {
+          "label": "host-event",
+          "do": "The Runner tries to use Pauleʼs Café's click ability choosing Sure Gamble. (Read whether that choice is allowed; it is not carried out.)"
+        },
+        {
+          "label": "host-hardware",
+          "do": "The Runner tries the same ability choosing Akamatsu Mem Chip. (Read whether that choice is allowed; it is not carried out.)"
+        },
+        {
+          "label": "host",
+          "do": "The Runner spends a click on Pauleʼs Café's first ability and hosts Corroder."
+        }
+      ],
+      "expect": [
+        {
+          "at": "host-event",
+          "observe": "legal(host-event)",
+          "equals": false,
+          "why": "Printed text: '[click]: Host 1 program or piece of hardware from your grip faceup on this resource.' Sure Gamble is an event (CR 1.15.2b: only a target that meets the instruction's requirements is valid)."
+        },
+        {
+          "at": "host-hardware",
+          "observe": "legal(host-hardware)",
+          "equals": true,
+          "why": "Akamatsu Mem Chip is a piece of hardware in the grip, so it may be chosen."
+        },
+        {
+          "at": "host",
+          "observe": "legal(host)",
+          "equals": true,
+          "why": "Corroder is a program in the grip, so it may be chosen."
+        },
+        {
+          "at": "host",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "The trigger cost is one click (an action, CR 9.5.2a). 4 - 1 = 3."
+        },
+        {
+          "at": "host",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The hosting ability costs no credits. Corroder's install cost is not paid: it is not being installed."
+        },
+        {
+          "at": "host",
+          "observe": "zone(Corroder)",
+          "equals": "hosted:Pauleʼs Café",
+          "why": "Printed text: 'Host ... faceup on this resource.' CR 1.13.12: it moves from the grip to the play area."
+        },
+        {
+          "at": "host",
+          "observe": "faceup(Corroder)",
+          "equals": true,
+          "why": "Printed text: 'faceup' (also the default of CR 1.13.7b)."
+        },
+        {
+          "at": "host",
+          "observe": "visibleTo(Corroder)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.1: 'Faceup cards are freely visible to all players.' The Corp may see that it is Corroder."
+        },
+        {
+          "at": "host",
+          "observe": "installed(Corroder)",
+          "equals": false,
+          "why": "CR 1.13.2a: hosted by an instruction that does not refer to installing it, so it 'does not become installed'. The card's second ability ('Install 1 hosted card') is what installs it later."
+        },
+        {
+          "at": "host",
+          "observe": "runner.memoryUsed",
+          "equals": 0,
+          "why": "Corroder is not installed, so it uses no memory (CR 1.20) and is inactive (CR 1.8.4)."
+        },
+        {
+          "at": "host",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 cards - Corroder. Akamatsu Mem Chip and Sure Gamble remain."
+        },
+        {
+          "at": "host",
+          "observe": "visibleTo(Akamatsu Mem Chip)",
+          "equals": "runner",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. It is still in the grip, a secret zone (CR 4.1.6, 4.3.2). The hosting shows the Corp nothing about the cards not chosen."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(Pauleʼs Café)",
+          "equals": 1,
+          "why": "One card hosted."
+        }
+      ]
+    },
+    {
+      "id": "tls2-paules-cafe-madani-hosted#b",
+      "confidence": "derived",
+      "rules": [
+        "1.8.4",
+        "1.13.2a",
+        "1.13.7b",
+        "1.13.12",
+        "1.15.2b",
+        "1.20",
+        "1.21.1",
+        "4.1.4",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "9.5.2a",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": [
+        "Madani",
+        "Corroder",
+        "Gordian Blade",
+        "Sure Gamble"
+      ],
+      "position": "Position (b). The Runner's turn, action phase, 4 clicks, 5 credits. Madani is installed with nothing hosted on it. The grip holds exactly Corroder (a program), Gordian Blade (a program) and Sure Gamble (an event). No program is installed.",
+      "steps": [
+        {
+          "label": "choose",
+          "do": "The Runner spends a click on Madani's first ability and is choosing which programs from the grip to host. Nothing has been hosted yet."
+        },
+        {
+          "label": "host-event",
+          "do": "The Runner tries to include Sure Gamble in the choice. (Read whether that is allowed; it is not carried out.)"
+        },
+        {
+          "label": "host",
+          "do": "The Runner chooses Corroder and Gordian Blade, and both are hosted."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "The trigger cost is one click (an action, CR 9.5.2a). 4 - 1 = 3."
+        },
+        {
+          "at": "choose",
+          "observe": "targets(host)",
+          "equals": [
+            "Corroder",
+            "Gordian Blade"
+          ],
+          "why": "Printed text: '[click]: Host any number of programs from your grip faceup on this hardware.' The cards the Runner may choose are the programs in the grip; 'any number' lets the Runner take none, one or both."
+        },
+        {
+          "at": "choose",
+          "observe": "corpLearnsFromPrompt",
+          "equals": "nothing",
+          "why": "Not a README key: what the Corp's view of the open choice may tell the Corp about the grip, 'nothing' when it gives neither the titles of the cards on offer nor how many of the grip's cards are programs. CR 4.1.6: a hand is 'visible only to their controller'; CR 4.3.2: a player may not look at 'any of the cards in their opponent's hands'; CR 10.2.2a lists 'cards in the Runner's grip' as hidden information and CR 10.2.2b says a player cannot learn it 'without the aid of a game effect, rule, or another player'. Madani's text reveals nothing before the cards are hosted. The Corp may know that the Runner is using Madani and that the grip has 3 cards (CR 4.3.4), and no more."
+        },
+        {
+          "at": "choose",
+          "observe": "visibleTo(Corroder)",
+          "equals": "runner",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. Still in the grip while the Runner chooses (CR 4.1.6)."
+        },
+        {
+          "at": "choose",
+          "observe": "visibleTo(Gordian Blade)",
+          "equals": "runner",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. Still in the grip while the Runner chooses (CR 4.1.6)."
+        },
+        {
+          "at": "host-event",
+          "observe": "legal(host-event)",
+          "equals": false,
+          "why": "Sure Gamble is an event, not a program (CR 1.15.2b)."
+        },
+        {
+          "at": "host",
+          "observe": "zone(Corroder)",
+          "equals": "hosted:Madani",
+          "why": "CR 1.13.12 example: 'The Runner uses the action on Madani, choosing 2 programs in their grip to host on Madani. The chosen cards change zones, moving from the Runner's grip to the play area.'"
+        },
+        {
+          "at": "host",
+          "observe": "zone(Gordian Blade)",
+          "equals": "hosted:Madani",
+          "why": "CR 1.13.12 example, as for Corroder."
+        },
+        {
+          "at": "host",
+          "observe": "faceup(Corroder)",
+          "equals": true,
+          "why": "Printed text: 'faceup'."
+        },
+        {
+          "at": "host",
+          "observe": "faceup(Gordian Blade)",
+          "equals": true,
+          "why": "Printed text: 'faceup'."
+        },
+        {
+          "at": "host",
+          "observe": "visibleTo(Corroder)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.1: 'Faceup cards are freely visible to all players.'"
+        },
+        {
+          "at": "host",
+          "observe": "visibleTo(Gordian Blade)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.1: 'Faceup cards are freely visible to all players.'"
+        },
+        {
+          "at": "host",
+          "observe": "installed(Corroder)",
+          "equals": false,
+          "why": "CR 1.13.2a: hosted without reference to installing, so not installed. The reminder text says 'They are not installed.' Madani's second ability installs a hosted program later, 'paying its install cost'."
+        },
+        {
+          "at": "host",
+          "observe": "installed(Gordian Blade)",
+          "equals": false,
+          "why": "CR 1.13.2a, as for Corroder."
+        },
+        {
+          "at": "host",
+          "observe": "runner.memoryUsed",
+          "equals": 0,
+          "why": "Neither program is installed, so neither uses memory (CR 1.20)."
+        },
+        {
+          "at": "host",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Hosting pays no install cost."
+        },
+        {
+          "at": "host",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "3 cards - 2 hosted. Sure Gamble remains."
+        },
+        {
+          "at": "host",
+          "observe": "visibleTo(Sure Gamble)",
+          "equals": "runner",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. It stays in the grip (CR 4.1.6). The Corp may infer only that 1 card was not hosted."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(Madani)",
+          "equals": 2,
+          "why": "Two cards hosted."
+        }
+      ]
+    },
+    {
+      "id": "tls2-spree-unrezzed-ice",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.13.8",
+        "1.13.12",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2e",
+        "1.15.3",
+        "1.21.1",
+        "4.6.9a",
+        "6.1.2",
+        "6.9.2b",
+        "8.1.1",
+        "8.6.5",
+        "9.5.2f",
+        "9.5.3",
+        "9.5.7",
+        "10.2.2a"
+      ],
+      "cards": [
+        "Spree",
+        "Hush",
+        "Ice Wall",
+        "Enigma"
+      ],
+      "position": "The Runner's turn. The Runner has played Spree: 3 power counters were placed on it and it started a run on HQ. Spree is an event, so it is not installed; it stays active in the play area for the run (CR 8.6.5). HQ is protected by 2 pieces of ice: Ice Wall, rezzed, outermost, and Enigma, unrezzed, innermost. R&D is protected by one other piece of ice, a second Ice Wall, rezzed, and Hush (a trojan program) is installed hosted on that R&D Ice Wall. Hush is the Runner's only trojan. The Runner is approaching the outermost ice on HQ and has priority in the paid ability window of CR 6.9.2b.",
+      "steps": [
+        {
+          "label": "spend",
+          "do": "The Runner uses Spree's ability, spending 1 hosted power counter, and is choosing the trojan and the piece of ice. Nothing has been hosted yet."
+        },
+        {
+          "label": "pick-rd-ice",
+          "do": "The Runner tries to choose the Ice Wall protecting R&D (Hush's present host) as the ice. (Read whether that is allowed; it is not carried out.)"
+        },
+        {
+          "label": "decline",
+          "do": "With the counter already spent, the Runner tries to choose no ice at all. (Read whether that is allowed; it is not carried out.)"
+        },
+        {
+          "label": "host",
+          "do": "The Runner chooses Hush and the unrezzed Enigma protecting HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "spend",
+          "observe": "counters(Spree,power)",
+          "equals": 2,
+          "why": "Trigger cost 'Hosted power counter': one of the 3 is spent. 3 - 1 = 2."
+        },
+        {
+          "at": "spend",
+          "observe": "targets(trojan)",
+          "equals": [
+            "Hush"
+          ],
+          "why": "Printed text: 'Host 1 installed trojan program'. Hush is the only installed trojan. The list is the programs that may be chosen."
+        },
+        {
+          "at": "spend",
+          "observe": "targets(ice)",
+          "equals": [
+            "Ice Wall",
+            "Enigma"
+          ],
+          "why": "Printed text: 'on a piece of ice protecting the attacked server'. The attacked server is HQ (CR 6.1.2) and both pieces of ice protect it (CR 4.6.9a). The text does not say 'rezzed', and Hush says only 'Install only on a piece of ice', so the unrezzed Enigma is as valid as the rezzed Ice Wall (CR 1.15.2b). The list is the HQ ice that may be chosen, outermost first; the Enigma entry is the facedown card, which the Runner chooses by position, not by name."
+        },
+        {
+          "at": "spend",
+          "observe": "visibleTo(Enigma)",
+          "equals": "corp",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. Enigma is unrezzed, so facedown (CR 8.1.1). CR 1.21.1: a facedown card's face 'is not visible'; CR 10.2.2a lists 'facedown cards in play' as hidden information. CR 1.15.2a: announcing a card as a target is done 'without changing its facedown/faceup status'. So what the Runner is shown for this ice while choosing must not include its title, type line or text: only that an unrezzed piece of ice is in that position."
+        },
+        {
+          "at": "spend",
+          "observe": "visibleToHqIceWall",
+          "equals": "both",
+          "why": "Not a README key: which seats may see the face of the rezzed Ice Wall protecting HQ. It is rezzed, so faceup, and CR 1.21.1: 'Faceup cards are freely visible to all players.'"
+        },
+        {
+          "at": "pick-rd-ice",
+          "observe": "legal(pick-rd-ice)",
+          "equals": false,
+          "why": "Printed text: 'a piece of ice protecting the attacked server'. The attacked server is HQ; the other Ice Wall protects R&D, so it is not a valid target (CR 1.15.2b)."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": false,
+          "why": "Using the ability at all is the Runner's choice (CR 9.5.3: 'Paid abilities are always optional'), but its effect has no 'may'. CR 1.15.2: the player resolving an instruction 'must first choose the targets required by that instruction', and CR 1.15.2e has them choose 'as many distinct targets as possible'. With a trojan and valid ice on the table, the Runner who has spent the counter must host Hush on one of the two pieces of ice protecting HQ."
+        },
+        {
+          "at": "host",
+          "observe": "zone(Hush)",
+          "equals": "hosted:Enigma",
+          "why": "Printed text: 'Host 1 installed trojan program on a piece of ice protecting the attacked server.' CR 1.13.8 allows an installed card's host to change when 'a card ability explicitly directs it to be hosted onto a new card'."
+        },
+        {
+          "at": "host",
+          "observe": "installed(Hush)",
+          "equals": true,
+          "why": "Hush was installed and only changes host (CR 1.13.8); it stays in the play area."
+        },
+        {
+          "at": "host",
+          "observe": "rezzed(Enigma)",
+          "equals": false,
+          "why": "Hosting a program on a piece of ice does not rez it."
+        },
+        {
+          "at": "host",
+          "observe": "visibleTo(Enigma)",
+          "equals": "corp",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. Still facedown (CR 1.21.1, 10.2.2a). Nothing in Spree or Hush reveals or exposes the host."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(Enigma)",
+          "equals": 1,
+          "why": "Hush is hosted on it."
+        },
+        {
+          "at": "host",
+          "observe": "counters(Spree,power)",
+          "equals": 2,
+          "why": "No further counter is spent."
+        },
+        {
+          "at": "host",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The ability does not end or change the run."
+        }
+      ]
+    },
+    {
+      "id": "tls2-spree-unrezzed-ice#b",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.13.8",
+        "1.13.12",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2e",
+        "1.15.3",
+        "1.21.1",
+        "4.6.9a",
+        "6.1.2",
+        "6.9.4b",
+        "8.6.5",
+        "9.5.2f",
+        "9.5.3",
+        "9.5.6",
+        "9.5.7",
+        "9.5.7b",
+        "9.5.7c",
+        "10.2.2a"
+      ],
+      "cards": [
+        "Spree",
+        "Hush",
+        "Ice Wall"
+      ],
+      "position": "As the first position, but Spree's run is on Archives, which no ice protects. R&D is protected by one rezzed Ice Wall with Hush installed hosted on it. Spree has 3 power counters. The Runner has priority in a paid ability window of the run's movement phase (CR 6.9.4b).",
+      "steps": [
+        {
+          "label": "spend",
+          "do": "The Runner uses Spree's ability, spending 1 hosted power counter."
+        }
+      ],
+      "expect": [
+        {
+          "at": "spend",
+          "observe": "legal(spend)",
+          "equals": true,
+          "why": "The CR has no rule that stops a player from using a paid ability whose instruction will find no target. CR 9.5.2f: a paid ability 'can be used' in a paid ability window 'as long as its cost is paid each time and any restrictions specified in its text or by other abilities are observed'; Spree's ability states none, and CR 9.5.6 lists the abilities that are limited to certain situations (breaking subroutines, ice being approached or encountered) and this is not one. So the counter may be spent. Then CR 1.15.2e ('If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced') and CR 1.15.3 and 1.2.4 ('as much of that ability resolves as possible') leave nothing to do. The reading I rejected: that an ability with no valid target cannot be used at all, so the counter cannot be spent. No CR rule says that."
+        },
+        {
+          "at": "spend",
+          "observe": "counters(Spree,power)",
+          "equals": 2,
+          "why": "The cost is paid before targets are announced (CR 9.5.7b, 9.5.7c). 3 - 1 = 2."
+        },
+        {
+          "at": "spend",
+          "observe": "zone(Hush)",
+          "equals": "hosted:Ice Wall",
+          "why": "No piece of ice protects the attacked server, so there is no ice to host Hush on, and it stays where it is (CR 1.15.3, 1.2.4). The Ice Wall protecting R&D is not a valid target."
+        },
+        {
+          "at": "spend",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The ability does not end the run."
+        }
+      ]
+    },
+    {
+      "id": "tls2-spree-unrezzed-ice#c",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.13.8",
+        "1.13.12",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "1.21.1",
+        "4.6.9a",
+        "6.1.2",
+        "6.9.2b",
+        "8.6.5",
+        "9.5.2f",
+        "9.5.3",
+        "9.5.6",
+        "9.5.7",
+        "9.5.7b",
+        "9.5.7c",
+        "10.2.2a"
+      ],
+      "cards": [
+        "Spree",
+        "Ice Wall",
+        "Enigma"
+      ],
+      "position": "As the first position (Spree's run on HQ, protected by a rezzed Ice Wall outermost and an unrezzed Enigma innermost, Spree with 3 power counters, the Runner with priority in the paid ability window of CR 6.9.2b while approaching the Ice Wall), but the Runner has no trojan program installed. Hush is not in play.",
+      "steps": [
+        {
+          "label": "spend",
+          "do": "The Runner uses Spree's ability, spending 1 hosted power counter."
+        }
+      ],
+      "expect": [
+        {
+          "at": "spend",
+          "observe": "legal(spend)",
+          "equals": true,
+          "why": "The CR has no rule that stops a player from using a paid ability whose instruction will find no target. CR 9.5.2f: a paid ability 'can be used' in a paid ability window 'as long as its cost is paid each time and any restrictions specified in its text or by other abilities are observed'; Spree's ability states none, and CR 9.5.6 lists the abilities that are limited to certain situations (breaking subroutines, ice being approached or encountered) and this is not one. So the counter may be spent. Then CR 1.15.2e ('If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced') and CR 1.15.3 and 1.2.4 ('as much of that ability resolves as possible') leave nothing to do. The reading I rejected: that an ability with no valid target cannot be used at all, so the counter cannot be spent. No CR rule says that."
+        },
+        {
+          "at": "spend",
+          "observe": "counters(Spree,power)",
+          "equals": 2,
+          "why": "The cost is paid before targets are announced (CR 9.5.7b, 9.5.7c). 3 - 1 = 2."
+        },
+        {
+          "at": "spend",
+          "observe": "hostedCards(Ice Wall)",
+          "equals": 0,
+          "why": "There is no installed trojan to host (CR 1.15.2c: only installed cards are valid targets unless a zone is named), so nothing is hosted."
+        },
+        {
+          "at": "spend",
+          "observe": "hostedCards(Enigma)",
+          "equals": 0,
+          "why": "As for Ice Wall: nothing is hosted."
+        },
+        {
+          "at": "spend",
+          "observe": "rezzed(Enigma)",
+          "equals": false,
+          "why": "Nothing touches the ice."
+        },
+        {
+          "at": "spend",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The ability does not end the run."
+        }
+      ]
+    },
+    {
+      "id": "tls2-adjusted-matrix-corroder#a",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3b",
+        "1.16.1",
+        "3.9.5e",
+        "3.9.5f",
+        "3.9.5g",
+        "3.9.5h",
+        "6.5.4",
+        "6.9.3b",
+        "6.9.3c",
+        "6.9.3e",
+        "9.1.3b",
+        "9.1.9",
+        "9.5.2d",
+        "9.5.2f",
+        "9.5.6a",
+        "9.8.5",
+        "9.8.6"
+      ],
+      "cards": [
+        "Adjusted Matrix",
+        "Corroder",
+        "Enigma"
+      ],
+      "position": "The Runner's turn. Corroder is installed (strength 2) with Adjusted Matrix installed on it. The Runner spent the first click to run HQ, so 3 clicks are left (the caller says 'at least 1'; I fix it at 3 so the total can be read), and has 3 credits. HQ is protected by one piece of ice, Enigma, rezzed (code gate, strength 2, subroutines 'The Runner loses [click].' then 'End the run.'). The Runner is encountering Enigma and has priority in the paid ability window of CR 6.9.3b. No subroutine is broken yet.",
+      "steps": [
+        {
+          "label": "printed-break",
+          "do": "The Runner tries to use Corroder's printed ability, '1 credit: Break 1 barrier subroutine', on one of Enigma's subroutines. (Read whether that is allowed; it is not carried out.)"
+        },
+        {
+          "label": "granted-break-1",
+          "do": "The Runner uses the ability Corroder gains from Adjusted Matrix, losing a click, to break 'End the run.'"
+        },
+        {
+          "label": "granted-break-2",
+          "do": "The Runner uses it again, losing another click, to break 'The Runner loses [click].'"
+        },
+        {
+          "label": "pass",
+          "do": "Both players pass in the paid ability window, and the encounter ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "printed-break",
+          "observe": "hasSubtype(Corroder,AI)",
+          "equals": true,
+          "why": "Printed text of Adjusted Matrix: 'Host icebreaker gains AI'."
+        },
+        {
+          "at": "printed-break",
+          "observe": "strength(Corroder)",
+          "equals": 2,
+          "why": "Adjusted Matrix does not change strength. Corroder's printed strength is 2."
+        },
+        {
+          "at": "printed-break",
+          "observe": "legal(printed-break)",
+          "equals": false,
+          "why": "CR 3.9.5h: 'If an interface ability specifies that it affects a particular subtype of ice, then that ability can only be used on a piece of ice that has the specified subtype.' The printed ability breaks a 'barrier subroutine'; Enigma is a code gate. Gaining AI does not change what the printed ability says."
+        },
+        {
+          "at": "granted-break-1",
+          "observe": "legal(granted-break-1)",
+          "equals": true,
+          "why": "Printed text of Adjusted Matrix: 'Host icebreaker gains AI and \"Interface -> Lose [click]: Break 1 subroutine.\"' Corroder has this ability while Adjusted Matrix is hosted on it (CR 9.1.9, 9.1.3b). CR 3.9.5h: 'If an ability on an icebreaker does not specify a subtype of ice that it affects, that ability can be used on any piece of ice.' CR 3.9.5g is met: Corroder's strength 2 is equal to Enigma's strength 2. The Runner has a click to lose (CR 1.16.1)."
+        },
+        {
+          "at": "granted-break-1",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The trigger cost is 'Lose [click]'. 3 - 1 = 2."
+        },
+        {
+          "at": "granted-break-1",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "The granted ability costs no credits."
+        },
+        {
+          "at": "granted-break-2",
+          "observe": "legal(granted-break-2)",
+          "equals": true,
+          "why": "The ability has no once-per-turn limit; each use breaks 1 subroutine and costs 1 click (CR 9.5.2f)."
+        },
+        {
+          "at": "granted-break-2",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "2 - 1 = 1."
+        },
+        {
+          "at": "granted-break-2",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Still no credits paid: breaking both of Enigma's subroutines costs 2 clicks and 0 credits."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "Both subroutines are broken, so none resolves (CR 6.9.3c) and 'The Runner loses [click]' does not happen."
+        },
+        {
+          "at": "pass",
+          "observe": "run.active",
+          "equals": true,
+          "why": "'End the run.' was broken, so the run continues (CR 6.9.3c, 6.9.3e)."
+        }
+      ]
+    },
+    {
+      "id": "tls2-adjusted-matrix-corroder#b",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3b",
+        "1.16.1",
+        "3.9.5e",
+        "3.9.5f",
+        "3.9.5g",
+        "3.9.5h",
+        "6.5.4",
+        "6.9.3b",
+        "6.9.3c",
+        "9.1.3b",
+        "9.1.9",
+        "9.5.2d",
+        "9.5.6a",
+        "9.8.5",
+        "9.8.6"
+      ],
+      "cards": [
+        "Adjusted Matrix",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn. Corroder is installed (strength 2) with Adjusted Matrix installed on it. The Runner spent the first click to run HQ, so 3 clicks are left, and has 3 credits. HQ is protected by one piece of ice, Ice Wall, rezzed, with no advancement counters (barrier, strength 1, one subroutine 'End the run.'). The Runner is encountering Ice Wall and has priority in the paid ability window of CR 6.9.3b. The subroutine is unbroken.",
+      "steps": [
+        {
+          "label": "granted-break",
+          "do": "The Runner considers the ability Corroder gains from Adjusted Matrix, 'Lose [click]: Break 1 subroutine', on Ice Wall's subroutine. (Read whether it is allowed; it is not carried out.)"
+        },
+        {
+          "label": "printed-break",
+          "do": "The Runner uses Corroder's printed ability, paying 1 credit, to break 'End the run.'"
+        },
+        {
+          "label": "pass",
+          "do": "Both players pass in the paid ability window, and the encounter ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "granted-break",
+          "observe": "hasSubtype(Corroder,AI)",
+          "equals": true,
+          "why": "Printed text of Adjusted Matrix: 'Host icebreaker gains AI'."
+        },
+        {
+          "at": "granted-break",
+          "observe": "legal(granted-break)",
+          "equals": true,
+          "why": "Printed text of Adjusted Matrix: 'Host icebreaker gains AI and \"Interface -> Lose [click]: Break 1 subroutine.\"' Corroder has this ability while Adjusted Matrix is hosted on it (CR 9.1.9, 9.1.3b). It names no subtype, so it may be used on any ice (CR 3.9.5h). Strength 2 is at least Ice Wall's 1 (CR 3.9.5g). If used it would cost 1 click (3 to 2) and 0 credits. On a barrier the Runner has both abilities to choose from."
+        },
+        {
+          "at": "printed-break",
+          "observe": "legal(printed-break)",
+          "equals": true,
+          "why": "Printed text of Corroder: 'Interface -> 1 credit: Break 1 barrier subroutine.' Ice Wall is a barrier (CR 3.9.5h) and Corroder's strength 2 is at least 1 (CR 3.9.5g). Adjusted Matrix adds an ability; it takes none away."
+        },
+        {
+          "at": "printed-break",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "3 - 1 = 2."
+        },
+        {
+          "at": "printed-break",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "The printed ability costs no click."
+        },
+        {
+          "at": "pass",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The only subroutine was broken, so nothing resolves (CR 6.9.3c)."
+        }
+      ]
+    },
+    {
+      "id": "tls2-adjusted-matrix-corroder#c",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3b",
+        "1.16.1",
+        "3.9.5e",
+        "3.9.5f",
+        "3.9.5g",
+        "3.9.5h",
+        "6.1.4",
+        "6.5.4",
+        "6.9.3b",
+        "6.9.3c",
+        "6.9.6c",
+        "9.1.3b",
+        "9.1.9",
+        "9.5.2d",
+        "9.5.6a",
+        "9.8.5",
+        "9.8.6"
+      ],
+      "cards": [
+        "Corroder",
+        "Enigma"
+      ],
+      "position": "Control for the Enigma position: the same, but Adjusted Matrix is not in play. Corroder is installed (strength 2) with nothing on it. The Runner has 3 clicks left and 3 credits and is encountering a rezzed Enigma, the only ice protecting HQ, in the paid ability window of CR 6.9.3b.",
+      "steps": [
+        {
+          "label": "printed-break",
+          "do": "The Runner tries to use Corroder's printed ability, '1 credit: Break 1 barrier subroutine', on one of Enigma's subroutines. (Read whether that is allowed; it is not carried out.)"
+        },
+        {
+          "label": "granted-break",
+          "do": "The Runner tries to lose a click to break a subroutine with Corroder. (Read whether that is allowed; it is not carried out.)"
+        },
+        {
+          "label": "pass",
+          "do": "Both players pass in the paid ability window, and Enigma's subroutines resolve."
+        }
+      ],
+      "expect": [
+        {
+          "at": "printed-break",
+          "observe": "hasSubtype(Corroder,AI)",
+          "equals": false,
+          "why": "Corroder's printed subtypes are icebreaker and fracter. Nothing grants AI."
+        },
+        {
+          "at": "printed-break",
+          "observe": "legal(printed-break)",
+          "equals": false,
+          "why": "CR 3.9.5h: the printed ability names 'barrier'; Enigma is a code gate."
+        },
+        {
+          "at": "granted-break",
+          "observe": "legal(granted-break)",
+          "equals": false,
+          "why": "Corroder's printed text has no 'Lose [click]' ability. Only Adjusted Matrix grants it, and it is not in play."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Enigma's first subroutine resolves unbroken: 'The Runner loses [click].' 3 - 1 = 2."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Nothing was paid."
+        },
+        {
+          "at": "pass",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Enigma's second subroutine resolves unbroken: 'End the run.'"
+        },
+        {
+          "at": "pass",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "CR 6.1.4: an effect that ends the run moves the game to the Run Ends Phase. CR 6.9.6c: 'If the Success Phase was not reached during this run and the attacked server still exists, the run becomes unsuccessful.'"
+        }
+      ]
+    },
+    {
+      "id": "tls2-adjusted-matrix-corroder#d",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3b",
+        "1.16.1",
+        "3.9.5e",
+        "3.9.5f",
+        "3.9.5g",
+        "3.9.5h",
+        "6.5.4",
+        "6.9.3b",
+        "6.9.3c",
+        "9.1.3b",
+        "9.1.9",
+        "9.5.2d",
+        "9.5.6a",
+        "9.8.5",
+        "9.8.6"
+      ],
+      "cards": [
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Control for the Ice Wall position: the same, but Adjusted Matrix is not in play. Corroder is installed (strength 2) with nothing on it. The Runner has 3 clicks left and 3 credits and is encountering a rezzed Ice Wall with no advancement counters (strength 1), the only ice protecting HQ, in the paid ability window of CR 6.9.3b.",
+      "steps": [
+        {
+          "label": "granted-break",
+          "do": "The Runner tries to lose a click to break Ice Wall's subroutine with Corroder. (Read whether that is allowed; it is not carried out.)"
+        },
+        {
+          "label": "printed-break",
+          "do": "The Runner uses Corroder's printed ability, paying 1 credit, to break 'End the run.'"
+        },
+        {
+          "label": "pass",
+          "do": "Both players pass in the paid ability window, and the encounter ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "granted-break",
+          "observe": "legal(granted-break)",
+          "equals": false,
+          "why": "Corroder's printed text has no 'Lose [click]' ability, and Adjusted Matrix is not in play."
+        },
+        {
+          "at": "printed-break",
+          "observe": "legal(printed-break)",
+          "equals": true,
+          "why": "Printed text of Corroder: 'Interface -> 1 credit: Break 1 barrier subroutine.' Ice Wall is a barrier (CR 3.9.5h); strength 2 is at least 1 (CR 3.9.5g)."
+        },
+        {
+          "at": "printed-break",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "3 - 1 = 2."
+        },
+        {
+          "at": "printed-break",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "No click is paid or lost."
+        },
+        {
+          "at": "pass",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The only subroutine was broken (CR 6.9.3c)."
+        }
+      ]
+    },
+    {
+      "id": "tls2-chrysopoeian-skimming",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.21.2",
+        "1.21.3",
+        "1.21.5",
+        "1.21.6",
+        "4.1.6",
+        "4.2.2",
+        "4.2.3",
+        "4.3.2",
+        "5.2.7e",
+        "8.6.7",
+        "8.6.7g",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": [
+        "Chrysopoeian Skimming",
+        "Hostile Takeover",
+        "Hedge Fund",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action phase, 4 clicks, 5 credits. The grip holds only Chrysopoeian Skimming. The stack has 3 cards (3 copies of Sure Gamble, filler). The heap is empty. HQ holds exactly Hostile Takeover (an agenda) and Hedge Fund (an operation).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Chrysopoeian Skimming, paying its play cost of 1 credit. Its text starts to resolve and stops at the decision whether an agenda is revealed from HQ."
+        },
+        {
+          "label": "reveal-operation",
+          "do": "The Corp tries to reveal Hedge Fund as the agenda. (Read whether that is allowed; it is not carried out.)"
+        },
+        {
+          "label": "reveal",
+          "do": "The Corp chooses to reveal, and reveals Hostile Takeover. The game is read at once, before the rest of the event resolves."
+        },
+        {
+          "label": "done",
+          "do": "The rest of the event resolves and the event leaves play."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the basic action to play an event (CR 5.2.7e). 4 - 1 = 3."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Play cost 1. 5 - 1 = 4."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(reveal)",
+          "equals": "corp",
+          "why": "Printed text: 'The Corp may reveal an agenda from HQ. If they do, gain [click] and draw 1 card. Otherwise, look at the top 3 cards of R&D.' The Runner controls the event, but CR 1.14.5 says: 'If a player is specified to perform all or part of an effect, the specified player carries out that part of the effect and makes any choices required instead.' The Corp is the player specified, and 'may' makes it the Corp's decision."
+        },
+        {
+          "at": "reveal-operation",
+          "observe": "legal(reveal-operation)",
+          "equals": false,
+          "why": "Printed text: 'reveal an agenda from HQ'. Hedge Fund is an operation."
+        },
+        {
+          "at": "reveal",
+          "observe": "revealedBy(Hostile Takeover)",
+          "equals": "corp",
+          "why": "revealedBy(Card) is not in the README table: the player who carried out the reveal. Printed text: 'The Corp may reveal an agenda from HQ.' CR 1.14.5: the specified player 'carries out that part of the effect'. The Corp also picks which agenda when HQ has more than one."
+        },
+        {
+          "at": "reveal",
+          "observe": "seatRecord(runner).revealedBy(Hostile Takeover)",
+          "equals": "corp",
+          "why": "Not a README key: the player that the Runner seat's record of the reveal names as the one who revealed. CR 1.14.5: the Corp carried out the reveal. The Runner controls Chrysopoeian Skimming and it is the cause, but the Runner did not reveal the card."
+        },
+        {
+          "at": "reveal",
+          "observe": "seatRecord(corp).revealedBy(Hostile Takeover)",
+          "equals": "corp",
+          "why": "Not a README key: the player that the Corp seat's record of the reveal names as the one who revealed. The fact is the same for both seats: the Corp revealed it (CR 1.14.5). A reveal is public (CR 1.21.3: 'to all players'), so neither seat's record hides who did it or which card it was."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "hq",
+          "why": "CR 1.21.3: 'To reveal a card is to show its front face to all players, then return it to its previous state.' It never leaves HQ."
+        },
+        {
+          "at": "reveal",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Revealing moves nothing."
+        },
+        {
+          "at": "reveal",
+          "observe": "visibleTo(Hostile Takeover)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.3 and CR 1.21.6: a revealed card 'remains visible to the relevant player(s) until the entire ability is finished resolving or the card moves to a different location'."
+        },
+        {
+          "at": "reveal",
+          "observe": "visibleTo(Hedge Fund)",
+          "equals": "corp",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. Only the agenda is revealed. The rest of HQ stays visible to the Corp alone (CR 4.1.6, 4.3.2)."
+        },
+        {
+          "at": "done",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "Printed text: 'The Corp may reveal an agenda from HQ. If they do, gain [click] and draw 1 card. Otherwise, look at the top 3 cards of R&D.' No player is named for 'gain [click] and draw 1 card', so the controller of the event, the Runner, gains the click (CR 1.14.5). 3 + 1 = 4."
+        },
+        {
+          "at": "done",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "The Runner draws 1 card. The grip was empty once the event was played. 0 + 1 = 1."
+        },
+        {
+          "at": "done",
+          "observe": "runner.stack",
+          "equals": 2,
+          "why": "3 - 1 drawn = 2."
+        },
+        {
+          "at": "done",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Nothing more is paid or gained."
+        },
+        {
+          "at": "done",
+          "observe": "lookedAt",
+          "equals": [],
+          "why": "The value is the list of R&D cards the Runner looked at through this event. 'Otherwise' applies only when the Corp did not reveal an agenda, so no card of R&D is looked at."
+        },
+        {
+          "at": "done",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "hq",
+          "why": "It stays in HQ. Being revealed is not being accessed (CR 1.21.5), so it is not stolen."
+        },
+        {
+          "at": "done",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Nothing was stolen."
+        },
+        {
+          "at": "done",
+          "observe": "visibleTo(Hostile Takeover)",
+          "equals": "corp",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.6: the reveal lasts until the ability has finished resolving. After that the card is an ordinary card in HQ (CR 4.1.6), whatever the Runner remembers."
+        },
+        {
+          "at": "done",
+          "observe": "zone(Chrysopoeian Skimming)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: a played event is trashed once it has resolved."
+        }
+      ]
+    },
+    {
+      "id": "tls2-chrysopoeian-skimming#b",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.21.2",
+        "1.21.3",
+        "1.21.6",
+        "4.1.6",
+        "4.2.2",
+        "4.2.3",
+        "4.3.2",
+        "5.2.7e",
+        "8.6.7",
+        "8.6.7g",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": [
+        "Chrysopoeian Skimming",
+        "Hostile Takeover",
+        "Hedge Fund",
+        "Sure Gamble",
+        "Ice Wall",
+        "Enigma",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's turn, action phase, 4 clicks, 5 credits. The grip holds only Chrysopoeian Skimming. The stack has 3 cards (3 copies of Sure Gamble, filler). HQ holds exactly Hostile Takeover (an agenda) and Hedge Fund. R&D has exactly 5 cards, from the top: Ice Wall, Enigma, PAD Campaign, Hedge Fund, Hedge Fund.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Chrysopoeian Skimming, paying its play cost of 1 credit. Its text starts to resolve and stops at the decision whether an agenda is revealed from HQ."
+        },
+        {
+          "label": "decline",
+          "do": "The Corp chooses not to reveal an agenda. The game is read while the 'Otherwise' sentence is resolving, before the event leaves play."
+        },
+        {
+          "label": "done",
+          "do": "The event finishes resolving and leaves play."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the basic action to play an event (CR 5.2.7e). 4 - 1 = 3."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Play cost 1. 5 - 1 = 4."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(reveal)",
+          "equals": "corp",
+          "why": "Printed text: 'The Corp may reveal an agenda from HQ. If they do, gain [click] and draw 1 card. Otherwise, look at the top 3 cards of R&D.' The Runner controls the event, but CR 1.14.5 says: 'If a player is specified to perform all or part of an effect, the specified player carries out that part of the effect and makes any choices required instead.' The Corp is the player specified, and 'may' makes it the Corp's decision."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Printed text: 'The Corp may reveal'. The Corp may decline although Hostile Takeover is in HQ."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "'If they do, gain [click]' does not apply. Only the click to play the event was spent."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "No card is drawn."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.stack",
+          "equals": 3,
+          "why": "No card is drawn."
+        },
+        {
+          "at": "decline",
+          "observe": "lookedAt",
+          "equals": [
+            "Ice Wall",
+            "Enigma",
+            "PAD Campaign"
+          ],
+          "why": "Printed text: 'The Corp may reveal an agenda from HQ. If they do, gain [click] and draw 1 card. Otherwise, look at the top 3 cards of R&D.' The value is the list of R&D cards the Runner looks at, from the top. No player is named for 'look at', so the controller of the event, the Runner, looks (CR 1.14.5). It has no 'may'."
+        },
+        {
+          "at": "decline",
+          "observe": "visibleTo(Ice Wall)",
+          "equals": "runner",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.2: 'When a player looks at a card, they are allowed to see the front face of the card ... A player should look at that card without showing it to the other player if it is not normally visible to that player.' The Corp may not look at its own R&D (CR 4.2.2: 'Neither player may look at the cards in any deck'), so the Corp seat sees that 3 cards are looked at and not which cards they are."
+        },
+        {
+          "at": "decline",
+          "observe": "visibleTo(Enigma)",
+          "equals": "runner",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.2 and 4.2.2, as for Ice Wall."
+        },
+        {
+          "at": "decline",
+          "observe": "visibleTo(PAD Campaign)",
+          "equals": "runner",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.2 and 4.2.2, as for Ice Wall."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Ice Wall)",
+          "equals": "rd",
+          "why": "Looking moves nothing (CR 1.21.2)."
+        },
+        {
+          "at": "decline",
+          "observe": "corp.rd",
+          "equals": 5,
+          "why": "corp.rd is not in the README table: the number of cards in R&D. Looking moves nothing."
+        },
+        {
+          "at": "decline",
+          "observe": "visibleTo(Hostile Takeover)",
+          "equals": "corp",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. Nothing was revealed, so HQ stays visible to the Corp alone (CR 4.1.6). The Runner does not learn that an agenda was there (CR 10.2.2b)."
+        },
+        {
+          "at": "done",
+          "observe": "rdTop(3)",
+          "equals": [
+            "Ice Wall",
+            "Enigma",
+            "PAD Campaign"
+          ],
+          "why": "rdTop(n) is not in the README table: the top n cards of R&D, from the top. The event says 'look at' and nothing about rearranging, so CR 4.2.3 keeps the order: 'The location of each card in a deck must be maintained except when a player is explicitly directed to manipulate the cards'."
+        },
+        {
+          "at": "done",
+          "observe": "visibleTo(Ice Wall)",
+          "equals": "neither",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.6: a looked-at card stays visible to that player only 'until the entire ability is finished resolving'. After that it is a card in a deck (CR 4.2.2)."
+        },
+        {
+          "at": "done",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "No click is gained."
+        },
+        {
+          "at": "done",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "5 - 1 play cost."
+        },
+        {
+          "at": "done",
+          "observe": "zone(Chrysopoeian Skimming)",
+          "equals": "heap",
+          "why": "CR 8.6.7g."
+        }
+      ]
+    },
+    {
+      "id": "tls2-chrysopoeian-skimming#c",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.21.2",
+        "1.21.3",
+        "1.21.6",
+        "4.1.6",
+        "4.2.2",
+        "4.2.3",
+        "4.3.2",
+        "5.2.7e",
+        "8.6.7",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": [
+        "Chrysopoeian Skimming",
+        "Hedge Fund",
+        "Sure Gamble",
+        "Ice Wall",
+        "Enigma",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's turn, action phase, 4 clicks, 5 credits. The grip holds only Chrysopoeian Skimming. The stack has 3 cards (3 copies of Sure Gamble, filler). HQ holds exactly 2 copies of Hedge Fund and no agenda. R&D has exactly 5 cards, from the top: Ice Wall, Enigma, PAD Campaign, Hedge Fund, Hedge Fund.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Chrysopoeian Skimming, paying 1 credit, and it resolves as far as it can with no agenda in HQ. The game is read while the 'Otherwise' sentence is resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "The event has no play restriction; an agenda in HQ is not required to play it."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "No agenda was revealed, so no click is gained. 4 - 1 = 3."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "No card is drawn."
+        },
+        {
+          "at": "play",
+          "observe": "lookedAt",
+          "equals": [
+            "Ice Wall",
+            "Enigma",
+            "PAD Campaign"
+          ],
+          "why": "Printed text: 'The Corp may reveal an agenda from HQ. If they do, gain [click] and draw 1 card. Otherwise, look at the top 3 cards of R&D.' The Corp has no agenda to reveal, so it did not reveal one, and 'Otherwise' applies: the Runner looks at the top 3 cards of R&D (CR 1.14.5)."
+        },
+        {
+          "at": "play",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Nothing leaves HQ and nothing in it is revealed."
+        },
+        {
+          "at": "play",
+          "observe": "runnerLearnsNoAgendaInHq",
+          "equals": false,
+          "why": "Not a README key: whether what the Runner seat is shown tells it that HQ holds no agenda, as distinct from the Corp declining. CR 10.2.2a lists 'cards in HQ' as hidden information and CR 10.2.2b says a player cannot learn it 'without the aid of a game effect, rule, or another player'. The event makes the Corp show an agenda only if it chooses to; it never makes the Corp show that it has none. So the Runner seat may be shown only that no agenda was revealed, the same as in the position where the Corp declines."
+        },
+        {
+          "at": "play",
+          "observe": "corp.rd",
+          "equals": 5,
+          "why": "corp.rd is not in the README table: the number of cards in R&D. Looking moves nothing."
+        }
+      ]
+    },
+    {
+      "id": "tls2-stargate-reveal",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.19.1",
+        "1.21.3",
+        "1.21.5",
+        "1.21.6",
+        "4.1.2b",
+        "4.1.5",
+        "4.2.2",
+        "4.2.3",
+        "4.2.4",
+        "4.4.6b",
+        "6.7.4",
+        "6.7.4b",
+        "6.9.5a",
+        "6.9.5b",
+        "6.9.5c",
+        "9.11.4e"
+      ],
+      "cards": [
+        "Stargate",
+        "Hedge Fund",
+        "Ice Wall",
+        "Enigma",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's turn, action phase, 4 clicks. Stargate is installed and has not been used this turn. R&D holds exactly 10 cards, from the top: Hedge Fund, Ice Wall, Enigma, then 7 copies of PAD Campaign as filler. No ice protects R&D and its root is empty. Archives is empty.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click on Stargate's ability and runs R&D. The run is declared successful. Stargate's 'If successful' text resolves as far as the reveal, and the game stops while the Runner chooses a revealed card to trash."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner chooses Ice Wall, and the ability and the run finish."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Stargate's trigger cost is one click. 4 - 1 = 3."
+        },
+        {
+          "at": "run",
+          "observe": "corp.rd",
+          "equals": 10,
+          "why": "corp.rd is not in the README table: the number of cards in R&D. Printed text: 'reveal the top 3 cards of R&D'. CR 1.21.3: 'To reveal a card is to show its front face to all players, then return it to its previous state.' Revealing moves no card, so R&D still holds all 10 (CR 4.1.2b: a card is in one zone until the instant it moves)."
+        },
+        {
+          "at": "run",
+          "observe": "zone(Hedge Fund)",
+          "equals": "rd",
+          "why": "CR 1.21.3: a revealed card stays where it was. It is still the top card of R&D."
+        },
+        {
+          "at": "run",
+          "observe": "zone(Ice Wall)",
+          "equals": "rd",
+          "why": "CR 1.21.3: a revealed card stays where it was."
+        },
+        {
+          "at": "run",
+          "observe": "zone(Enigma)",
+          "equals": "rd",
+          "why": "CR 1.21.3: a revealed card stays where it was."
+        },
+        {
+          "at": "run",
+          "observe": "visibleTo(Hedge Fund)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.3: revealed 'to all players', the Corp included. CR 1.21.6 (and 9.11.4e): the cards stay visible while 'Trash 1 of the revealed cards' is still to resolve."
+        },
+        {
+          "at": "run",
+          "observe": "visibleTo(Ice Wall)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.3 and 1.21.6, as for Hedge Fund."
+        },
+        {
+          "at": "run",
+          "observe": "visibleTo(Enigma)",
+          "equals": "both",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.3 and 1.21.6, as for Hedge Fund."
+        },
+        {
+          "at": "run",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Printed text: 'instead of breaching R&D'. There is no breach, so no card is accessed (CR 6.7.4b; CR 1.21.5: reveal and access 'are not the same')."
+        },
+        {
+          "at": "run",
+          "observe": "chooser(trash)",
+          "equals": "runner",
+          "why": "'Trash 1 of the revealed cards' names no player, so the controller of Stargate's ability, the Runner, chooses (CR 1.14.5)."
+        },
+        {
+          "at": "run",
+          "observe": "targets(trash)",
+          "equals": [
+            "Hedge Fund",
+            "Ice Wall",
+            "Enigma"
+          ],
+          "why": "Printed text: 'Trash 1 of the revealed cards.' The list is the cards that may be chosen, from the top of R&D."
+        },
+        {
+          "at": "run",
+          "observe": "legal(trash-none)",
+          "equals": false,
+          "why": "The sentence has no 'may': the Runner must trash 1 of the 3."
+        },
+        {
+          "at": "run",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The replacement for the breach is resolving at step 6.9.5b; the run is not yet over."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Ice Wall)",
+          "equals": "archives",
+          "why": "CR 1.19.1: trashing moves the card to its owner's discard pile."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(Ice Wall)",
+          "equals": true,
+          "why": "CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' It was revealed, so visible to the Runner (CR 1.21.6)."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "Archives was empty."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.rd",
+          "equals": 9,
+          "why": "corp.rd is not in the README table: the number of cards in R&D. 10 - 1 trashed = 9."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Hedge Fund)",
+          "equals": "rd",
+          "why": "It was not chosen, and a revealed card returns to its previous state (CR 1.21.3)."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Enigma)",
+          "equals": "rd",
+          "why": "It was not chosen (CR 1.21.3)."
+        },
+        {
+          "at": "trash",
+          "observe": "rdTop(2)",
+          "equals": [
+            "Hedge Fund",
+            "Enigma"
+          ],
+          "why": "rdTop(n) is not in the README table: the top n cards of R&D, from the top. Stargate does not shuffle or rearrange, so CR 4.2.3 keeps the order of the cards that remain."
+        },
+        {
+          "at": "trash",
+          "observe": "visibleTo(Hedge Fund)",
+          "equals": "neither",
+          "why": "visibleTo(Card) is not in the README table: it is which seats may see the card's front face at that moment, one of 'both', 'runner', 'corp' or 'neither'. CR 1.21.6: the reveal ends when the ability has finished resolving. The card is again in a hidden zone (CR 4.1.5, 4.2.2), whatever the players remember."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits.paidToTrash",
+          "equals": 0,
+          "why": "Not a README key: credits the Runner paid for the trash. Stargate's effect trashes the card; no trash cost is involved, and Ice Wall has none."
+        },
+        {
+          "at": "trash",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run was declared successful at CR 6.9.5a; replacing the breach does not change that."
+        },
+        {
+          "at": "trash",
+          "observe": "run.active",
+          "equals": false,
+          "why": "CR 6.9.5c: the Success Phase is complete and the run ends."
+        }
+      ]
+    },
+    {
+      "id": "tls2-perfect-recall",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "1.2.2",
+        "1.14.5",
+        "1.17.3",
+        "1.17.3d",
+        "1.21.3",
+        "1.21.5",
+        "7.1.6",
+        "7.2.1",
+        "7.2.3",
+        "7.2.4",
+        "7.4.1b",
+        "9.10.1"
+      ],
+      "cards": [
+        "Perfect Recall",
+        "Hostile Takeover"
+      ],
+      "position": "The Runner's turn. Perfect Recall is installed and rezzed in the root of a remote server, with 1 hosted power counter (the caller does not say where it is; I put it outside HQ so that it is not itself accessed). HQ holds only Hostile Takeover. No ice protects HQ and its root is empty. The Corp has 5 credits and no bad publicity. The Runner has no agenda points.",
+      "steps": [
+        {
+          "label": "reveal",
+          "do": "The Runner spends a click to run HQ. In a paid ability window before the run is declared successful, the Corp uses Perfect Recall's ability, spending its hosted power counter, and reveals Hostile Takeover."
+        },
+        {
+          "label": "access",
+          "do": "The run is declared successful, the Runner breaches HQ and accesses Hostile Takeover. Read whether the Runner may steal it."
+        },
+        {
+          "label": "done",
+          "do": "The access and the run finish."
+        }
+      ],
+      "expect": [
+        {
+          "at": "reveal",
+          "observe": "counters(Perfect Recall,power)",
+          "equals": 0,
+          "why": "Trigger cost 'Hosted power counter'. 1 - 1 = 0."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "hq",
+          "why": "CR 1.21.3: a revealed card is shown to all players, 'then return[ed] to its previous state'."
+        },
+        {
+          "at": "reveal",
+          "observe": "revealedBy(Hostile Takeover)",
+          "equals": "corp",
+          "why": "revealedBy(Card) is not in the README table: the player who carried out the reveal. The Corp controls Perfect Recall's ability and no player is named (CR 1.14.5)."
+        },
+        {
+          "at": "access",
+          "observe": "accessed",
+          "equals": [
+            "Hostile Takeover"
+          ],
+          "why": "Perfect Recall does not stop the access: HQ's only card is the candidate (CR 7.4.1b) and it is accessed (CR 7.2.1)."
+        },
+        {
+          "at": "access",
+          "observe": "legal(steal)",
+          "equals": false,
+          "why": "Printed text of Perfect Recall: 'The Runner cannot steal or trash copies of that card for the remainder of this run.' CR 7.2.3 says the Runner must steal an accessed agenda, and CR 1.2.2 settles the clash: 'If a rule or ability directs something to happen, but another effect states that it cannot happen, the \"cannot\" ability takes precedence.' The effect lasts for the run although the counter is gone (CR 9.10.1)."
+        },
+        {
+          "at": "done",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "hq",
+          "why": "It cannot be stolen (CR 1.2.2) and nothing else moves it, so the access ends (CR 7.2.4) with the card still in HQ."
+        },
+        {
+          "at": "done",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Hostile Takeover is still in HQ."
+        },
+        {
+          "at": "done",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "No agenda was stolen."
+        },
+        {
+          "at": "done",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "It was not scored either."
+        },
+        {
+          "at": "done",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Hostile Takeover's 'When you score this agenda' did not happen. Perfect Recall's ability costs no credits."
+        },
+        {
+          "at": "done",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "Hostile Takeover was not scored."
+        },
+        {
+          "at": "done",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful; failing to steal does not change that."
+        }
+      ]
+    },
+    {
+      "id": "tls2-project-ares",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.14.5",
+        "1.15.2e",
+        "1.17.5",
+        "1.17.8",
+        "1.19.1",
+        "9.6.9",
+        "9.12.2b",
+        "9.12.2c"
+      ],
+      "cards": [
+        "Project Ares",
+        "Corroder",
+        "Armitage Codebusting",
+        "Daily Casts"
+      ],
+      "position": "The Corp's turn. Project Ares (advancement requirement 4, 2 agenda points) is installed in a remote server with 6 advancement counters. The Corp has no bad publicity and no agenda points. The Runner has exactly 3 installed cards: Corroder, Armitage Codebusting and Daily Casts. The heap is empty. (The caller's card list also has the entry 'Sure Gamble's controller's rig with Corroder', which names no card; I left it out.)",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Project Ares. Its 'When you score' ability starts to resolve and the game stops at the choice of which Runner cards are trashed."
+        },
+        {
+          "label": "trash-one",
+          "do": "The chooser tries to pick only 1 card. (Read whether that is allowed; it is not carried out.)"
+        },
+        {
+          "label": "trash",
+          "do": "Corroder and Daily Casts are picked, and the ability finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "score",
+          "observe": "zone(Project Ares)",
+          "equals": "corp-score",
+          "why": "The Corp scored it."
+        },
+        {
+          "at": "score",
+          "observe": "corp.score",
+          "equals": 2,
+          "why": "Project Ares is worth 2 agenda points."
+        },
+        {
+          "at": "score",
+          "observe": "chooser(trash)",
+          "equals": "runner",
+          "why": "Printed text: 'When you score this agenda, the Runner trashes 1 of their installed cards for each hosted advancement counter past 4. If the Runner trashes at least 1 card this way, take 1 bad publicity.' The Corp controls the ability, but 'the Runner trashes 1 of their installed cards' names the Runner, and CR 1.14.5 says the specified player 'carries out that part of the effect and makes any choices required'. The Runner picks which of their own cards go."
+        },
+        {
+          "at": "score",
+          "observe": "trashCount(required)",
+          "equals": 2,
+          "why": "Not a README key: how many cards the Runner must trash. 'for each hosted advancement counter past 4': 6 - 4 = 2. The counters go back to the bank when the agenda is scored (CR 1.17.5), but CR 1.17.8 says 'the agenda's last known number of advancement counters before being scored or stolen is used'. CR 9.12.2b and 9.12.2c: trashing a number of cards is aggregated, so the Runner trashes the 2 cards together in one effect."
+        },
+        {
+          "at": "score",
+          "observe": "targets(trash)",
+          "equals": [
+            "Corroder",
+            "Armitage Codebusting",
+            "Daily Casts"
+          ],
+          "why": "Printed text: 'their installed cards'. Any installed Runner card may be picked."
+        },
+        {
+          "at": "score",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "No card has been trashed yet."
+        },
+        {
+          "at": "trash-one",
+          "observe": "legal(trash-one)",
+          "equals": false,
+          "why": "The ability has no 'may' and no 'up to' (CR 9.6.9: it is mandatory). With 3 installed cards the Runner can trash 2 and so must (CR 1.2.4, 1.15.2e)."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "CR 1.19.1: trashed to its owner's discard pile."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Daily Casts)",
+          "equals": "heap",
+          "why": "CR 1.19.1: trashed to its owner's discard pile."
+        },
+        {
+          "at": "trash",
+          "observe": "installed(Armitage Codebusting)",
+          "equals": true,
+          "why": "Only 2 cards are trashed; the Runner kept this one."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The heap was empty. 2 cards trashed."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Printed text: 'If the Runner trashes at least 1 card this way, take 1 bad publicity.' The Corp, as controller, takes it (CR 1.14.5). It is 1 in total, not 1 per card trashed."
+        },
+        {
+          "at": "trash",
+          "observe": "counters(Project Ares,advancement)",
+          "equals": 0,
+          "why": "CR 1.17.5: 'Any advancement counters on the scored or stolen agenda are returned to the bank.'"
+        }
+      ]
+    },
+    {
+      "id": "tls2-project-ares#b",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.14.5",
+        "1.15.2e",
+        "1.17.5",
+        "1.17.8",
+        "1.19.1",
+        "9.6.9",
+        "9.12.2b",
+        "9.12.2c"
+      ],
+      "cards": [
+        "Project Ares",
+        "Corroder"
+      ],
+      "position": "The Corp's turn. Project Ares (advancement requirement 4, 2 agenda points) is installed in a remote server with 6 advancement counters. The Corp has no bad publicity and no agenda points. The Runner's only installed card is Corroder. The heap is empty.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Project Ares, and its 'When you score' ability resolves to its end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "score",
+          "observe": "zone(Project Ares)",
+          "equals": "corp-score",
+          "why": "The Corp scored it."
+        },
+        {
+          "at": "score",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Printed text: 'When you score this agenda, the Runner trashes 1 of their installed cards for each hosted advancement counter past 4. If the Runner trashes at least 1 card this way, take 1 bad publicity.' The Runner is to trash 2 cards (6 - 4, CR 1.17.8) and has only 1. CR 1.2.4: 'as much of that instruction as possible is carried out. Any parts of the instruction that are not possible to carry out are ignored.' CR 1.15.2e: the player 'chooses as many distinct targets as possible'. So Corroder is trashed, and the Runner has no choice to make."
+        },
+        {
+          "at": "score",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only Corroder was there to trash."
+        },
+        {
+          "at": "score",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Printed text: 'If the Runner trashes at least 1 card this way, take 1 bad publicity.' 1 card was trashed, which is at least 1."
+        },
+        {
+          "at": "score",
+          "observe": "corp.score",
+          "equals": 2,
+          "why": "Project Ares is worth 2 agenda points."
+        }
+      ]
+    },
+    {
+      "id": "tls2-aginfusion",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "6.9.2b",
+        "6.9.2c",
+        "9.5.6b"
+      ],
+      "cards": [
+        "AgInfusion: New Miracles for a New World",
+        "Ice Wall",
+        "Enigma"
+      ],
+      "position": "The Corp's identity is AgInfusion: New Miracles for a New World, and its ability has not been used this turn. The Runner's turn, a run on HQ in progress. HQ is protected by one piece of ice, Ice Wall, which is rezzed. Server 2, a remote server, is protected by Enigma, rezzed, and nothing else; its root is empty. The Runner is approaching Ice Wall and the Corp has priority in the paid ability window of CR 6.9.2b. (The caller's position goes on: 'The Corp uses AgInfusion's ability and chooses Server 2.' With Ice Wall rezzed, as given, the first thing to read is whether the Corp can.)",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp tries to use AgInfusion's ability. (Read whether that is allowed.)"
+        },
+        {
+          "label": "pass",
+          "do": "Both players pass in the paid ability window, and the Approach Ice Phase ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "Printed text: 'Once per turn -> Trash the unrezzed piece of ice the Runner is approaching: Choose a server other than the attacked server. The Runner moves to the outermost position of that server and encounters any ice there.' The trigger cost is to trash 'the unrezzed piece of ice the Runner is approaching'. The approached Ice Wall is rezzed, so there is no such ice and the cost cannot be paid (CR 1.16.1: 'If a player cannot pay the full cost ... they cannot use the effect associated with that cost'). CR 9.5.6b says the same in so many words: 'A paid ability that refers to ice the Runner is approaching can only be used during the Approach Ice Phase of a run, and only if the ice being approached meets all stipulations used in referring to it.' 'Unrezzed' is such a stipulation."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ",
+          "why": "The ability cannot be used, so Ice Wall is not trashed."
+        },
+        {
+          "at": "use",
+          "observe": "rezzed(Ice Wall)",
+          "equals": true,
+          "why": "Nothing changes it."
+        },
+        {
+          "at": "use",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "run.server is not in the README table: the attacked server, in the README's server names. No server is chosen, so the attacked server is still HQ."
+        },
+        {
+          "at": "use",
+          "observe": "run.position",
+          "equals": "Ice Wall",
+          "why": "run.position is not in the README table: the piece of ice whose position the Runner occupies. The Runner has not moved."
+        },
+        {
+          "at": "pass",
+          "observe": "run.encountering",
+          "equals": "Ice Wall",
+          "why": "The value is the piece of ice the Runner is encountering. CR 6.9.2c: 'If the approached piece of ice is rezzed, continue to step 6.9.3, Encounter Ice Phase.' The Runner goes on to encounter Ice Wall on HQ. The Runner neither approaches nor encounters Enigma."
+        },
+        {
+          "at": "pass",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "Not a README key (see above). The run is still on HQ."
+        }
+      ]
+    },
+    {
+      "id": "tls2-aginfusion#b",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.1",
+        "1.14.5",
+        "1.19.1",
+        "4.4.6b",
+        "6.1.2",
+        "6.2.4",
+        "6.2.7a",
+        "6.2.8a",
+        "6.2.8b",
+        "6.9.2a",
+        "6.9.2b",
+        "6.9.3a",
+        "9.5.6b",
+        "9.5.7b"
+      ],
+      "cards": [
+        "AgInfusion: New Miracles for a New World",
+        "Ice Wall",
+        "Enigma"
+      ],
+      "position": "The caller's position with one change, so that the ability can be used: Ice Wall is unrezzed. The Corp's identity is AgInfusion: New Miracles for a New World, and its ability has not been used this turn. The Runner's turn, a run on HQ in progress. HQ is protected by one piece of ice, Ice Wall, unrezzed. Server 2, a remote server, is protected by Enigma, rezzed, and nothing else; its root is empty. Archives is empty. The Runner is approaching Ice Wall and the Corp has priority in the paid ability window of CR 6.9.2b.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp uses AgInfusion's ability, trashing Ice Wall as its cost, and chooses Server 2. The ability resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "Printed text: 'Once per turn -> Trash the unrezzed piece of ice the Runner is approaching: Choose a server other than the attacked server. The Runner moves to the outermost position of that server and encounters any ice there.' The approached ice is unrezzed, so CR 9.5.6b is met and the cost can be paid."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Ice Wall)",
+          "equals": "archives",
+          "why": "It is trashed as the trigger cost (CR 9.5.7b, 1.19.1)."
+        },
+        {
+          "at": "use",
+          "observe": "faceup(Ice Wall)",
+          "equals": false,
+          "why": "CR 4.4.6b: 'If a Corp card is not visible to the Runner when it is trashed or discarded, then it is put in Archives facedown.' It was unrezzed."
+        },
+        {
+          "at": "use",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "Archives was empty."
+        },
+        {
+          "at": "use",
+          "observe": "chooser(server)",
+          "equals": "corp",
+          "why": "The Corp controls its identity's ability and no other player is named (CR 1.14.5). HQ, the attacked server, may not be chosen ('a server other than the attacked server')."
+        },
+        {
+          "at": "use",
+          "observe": "run.server",
+          "equals": "remote",
+          "why": "run.server is not in the README table: the attacked server, in the README's server names ('remote' is Server 2 here). CR 6.2.8b: 'If an ability instructs the Runner to move to \"the outermost position\" of a server, that server becomes the attacked server.'"
+        },
+        {
+          "at": "use",
+          "observe": "run.position",
+          "equals": "Enigma",
+          "why": "run.position is not in the README table: the piece of ice whose position the Runner occupies. CR 6.2.8b: 'If there is any ice protecting that server, the Runner's position becomes the position of the outermost such piece of ice'. Enigma is the only ice protecting Server 2, so it is the outermost."
+        },
+        {
+          "at": "use",
+          "observe": "run.encountering",
+          "equals": "Enigma",
+          "why": "The value is the piece of ice the Runner is encountering. Printed text: 'and encounters any ice there'. CR 6.2.8b alone would make the timing step 6.9.2, the Approach Ice Phase, but the card directs an encounter, and card text wins on a direct contradiction (CR 1.2.1); CR 6.2.8a sets the step 'according to whether the Runner was directed to approach or encounter the ice'. So the step becomes 6.9.3 and the Runner encounters Enigma at once, with its 'when encountered' conditions met (CR 6.9.3a). The reading I rejected: that the Runner first approaches Enigma (step 6.9.2, with its approach conditions and paid ability window) and encounters it only after that phase."
+        },
+        {
+          "at": "use",
+          "observe": "approached(Enigma)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner approaches Enigma (step 6.9.2a, 'Conditions related to the Runner approaching this ice are met') as a result of this ability. Under the reading above, the Runner does not: the Approach Ice Phase is skipped for Enigma. Under the rejected reading this would be true."
+        },
+        {
+          "at": "use",
+          "observe": "rezzed(Enigma)",
+          "equals": true,
+          "why": "It was rezzed already, so the encounter can happen; nothing changes it."
+        },
+        {
+          "at": "use",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run continues, now against Server 2."
+        }
+      ]
+    },
+    {
+      "id": "tls2-whistleblower",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "1.15.1b",
+        "1.16.5c",
+        "1.16.10a",
+        "1.17.3",
+        "1.17.3d",
+        "2.17.3",
+        "6.9.5a",
+        "6.9.5b",
+        "7.1.6",
+        "7.1.6a",
+        "7.2.1",
+        "7.2.3",
+        "9.6.9",
+        "9.10.1"
+      ],
+      "cards": [
+        "Whistleblower",
+        "Ikawah Project"
+      ],
+      "position": "The Runner's turn, 4 clicks, 5 credits. Whistleblower is installed. HQ holds only Ikawah Project (5/3; 'As an additional cost to steal Ikawah Project, the Runner must spend [click] and 2 credits.'). No ice protects HQ and its root is empty. The heap is empty and the Runner has no agenda points. The caller's position has the Runner name Ikawah Project 'before a run on HQ'; the printed text has the name chosen when the run is successful ('Whenever you make a successful run, you may trash this resource to choose a card name'), so the steps put it there.",
+      "steps": [
+        {
+          "label": "name",
+          "do": "The Runner spends a click to run HQ. The run is declared successful. Before the breach, the Runner uses Whistleblower, trashing it, and names Ikawah Project."
+        },
+        {
+          "label": "access",
+          "do": "The Runner breaches HQ and accesses Ikawah Project. Read whether the Runner may decline to steal it. (Declining is not carried out.)"
+        },
+        {
+          "label": "steal",
+          "do": "The access finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "name",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the run. 4 - 1 = 3."
+        },
+        {
+          "at": "name",
+          "observe": "legal(name)",
+          "equals": true,
+          "why": "Printed text: 'Whenever you make a successful run, you may trash this resource to choose a card name.' The condition is met at CR 6.9.5a, before the breach of CR 6.9.5b. The name is chosen as the instruction resolves (CR 1.15.1b), not before the run."
+        },
+        {
+          "at": "name",
+          "observe": "zone(Whistleblower)",
+          "equals": "heap",
+          "why": "Printed text: 'trash this resource to choose a card name'."
+        },
+        {
+          "at": "access",
+          "observe": "accessed",
+          "equals": [
+            "Ikawah Project"
+          ],
+          "why": "It is HQ's only card and is accessed (CR 7.2.1), which is the condition of Whistleblower's effect: 'The next time this run you access an agenda with the chosen name'."
+        },
+        {
+          "at": "access",
+          "observe": "legal(decline)",
+          "equals": false,
+          "why": "Printed text of Whistleblower: 'steal it, ignoring all costs.' The 'may' was on trashing Whistleblower; the steal has none. CR 1.17.3d lets the Runner decline to steal only when 'there is an additional cost to steal that agenda' (CR 1.16.10a, 7.1.6a), and CR 1.16.5c removes it: 'If a player is directed to ignore \"all costs\", all elements of the relevant cost are removed, including additional costs, so that the total cost becomes 0.' With no additional cost left, the Runner cannot decline. The reading I rejected: that Ikawah Project's additional cost still exists as a cost of 0 that the Runner may refuse to pay."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Ikawah Project)",
+          "equals": "runner-score",
+          "why": "The Runner steals it (Whistleblower's text; CR 1.17.3)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "Ikawah Project is worth 3 agenda points."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Ikawah Project's additional cost of a click is ignored (CR 1.16.5c). Only the run's click was spent."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Ikawah Project's additional cost of 2 credits is ignored (CR 1.16.5c). Nothing is paid."
+        },
+        {
+          "at": "steal",
+          "observe": "corp.hq",
+          "equals": 0,
+          "why": "HQ's only card was stolen."
+        },
+        {
+          "at": "steal",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run was declared successful before the breach."
+        }
+      ]
+    },
+    {
+      "id": "tls2-chain-reaction-one-corp-card",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.14.5",
+        "1.15.2",
+        "1.15.2e",
+        "1.19.1",
+        "4.4.6b",
+        "5.2.7e",
+        "8.6.7",
+        "8.6.7g",
+        "10.3.1h"
+      ],
+      "cards": [
+        "Chain Reaction",
+        "PAD Campaign",
+        "Corroder",
+        "Armitage Codebusting"
+      ],
+      "position": "The Runner's turn, action phase. Earlier this turn the Runner made a successful run on each of HQ, R&D and Archives, and now has 1 click and 5 credits. The grip holds only Chain Reaction. The heap and Archives are empty. The only installed Corp card is PAD Campaign, rezzed, in the root of a remote server with no ice. The Runner's only installed cards are Corroder and Armitage Codebusting.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends the last click to play Chain Reaction, paying its play cost of 1 credit. It starts to resolve and stops at the choice of Corp cards to trash."
+        },
+        {
+          "label": "corp-cards",
+          "do": "'Trash 2 installed Corp cards' resolves. The game then stops at the choice of the Runner card to trash."
+        },
+        {
+          "label": "runner-card",
+          "do": "Corroder is picked, and the event finishes resolving and leaves play."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Printed text: 'Play only if you made a successful run on HQ, R&D, and Archives this turn. Trash 2 installed Corp cards. The Corp trashes 1 installed Runner card.' The play restriction is the three successful runs, which the Runner has made. The card does not require 2 Corp cards to be installed, and CR 1.2.4 covers an instruction that can only be carried out in part."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "One click for the basic action to play an event (CR 5.2.7e). 1 - 1 = 0."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Play cost 1. 5 - 1 = 4."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(corp-cards)",
+          "equals": "runner",
+          "why": "'Trash 2 installed Corp cards' names no player, so the controller of the event, the Runner, chooses and trashes (CR 1.14.5)."
+        },
+        {
+          "at": "play",
+          "observe": "targets(corp-cards)",
+          "equals": [
+            "PAD Campaign"
+          ],
+          "why": "The list is the installed Corp cards that may be chosen. PAD Campaign is the only one."
+        },
+        {
+          "at": "corp-cards",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "CR 1.15.2e: 'If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced.' CR 1.2.4: 'as much of that instruction as possible is carried out.' So the 1 card there is trashed (CR 1.19.1), and the Runner may not choose none (CR 1.15.2)."
+        },
+        {
+          "at": "corp-cards",
+          "observe": "faceup(PAD Campaign)",
+          "equals": true,
+          "why": "CR 4.4.6b: it was rezzed, so visible to the Runner when trashed, and goes to Archives faceup."
+        },
+        {
+          "at": "corp-cards",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "Archives was empty."
+        },
+        {
+          "at": "corp-cards",
+          "observe": "corp.remoteServers",
+          "equals": 0,
+          "why": "CR 10.3.1h: a remote server with no cards protecting it or in its root ceases to exist."
+        },
+        {
+          "at": "corp-cards",
+          "observe": "chooser(runner-card)",
+          "equals": "corp",
+          "why": "Printed text: 'The Corp trashes 1 installed Runner card.' CR 1.14.5: 'the specified player carries out that part of the effect and makes any choices required'. The Corp picks, not the Runner."
+        },
+        {
+          "at": "corp-cards",
+          "observe": "targets(runner-card)",
+          "equals": [
+            "Corroder",
+            "Armitage Codebusting"
+          ],
+          "why": "The list is the installed Runner cards the Corp may pick from: both."
+        },
+        {
+          "at": "corp-cards",
+          "observe": "legal(corp-declines)",
+          "equals": false,
+          "why": "The sentence has no 'may' and does not depend on how many Corp cards were trashed (it does not say 'If you do'). The Corp must trash 1 installed Runner card (CR 1.15.2)."
+        },
+        {
+          "at": "runner-card",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "The Corp picked it; CR 1.19.1."
+        },
+        {
+          "at": "runner-card",
+          "observe": "installed(Armitage Codebusting)",
+          "equals": true,
+          "why": "The Corp trashes 1 card only."
+        },
+        {
+          "at": "runner-card",
+          "observe": "zone(Chain Reaction)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: a played event is trashed once it has resolved."
+        },
+        {
+          "at": "runner-card",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Corroder and Chain Reaction. The heap was empty."
+        },
+        {
+          "at": "runner-card",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Nothing more is paid."
+        }
+      ]
     }
   ]
 }
