@@ -29,6 +29,7 @@ import { choiceCountHiddenFrom, getPublicView } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import type { Viewer } from "../../../src/state/types/publicView.js";
 import { act, newGame, play, toRunnerAction } from "../../helpers/game.js";
+import { engineIdView } from "../../helpers/seatView.js";
 
 const SKIMMING = "chrysopoeian-skimming-1";
 const TAKEOVER = "hostile-takeover-1";
@@ -188,5 +189,15 @@ describe("Chrysopoeian Skimming: the Corp may reveal an agenda from HQ (card tex
     expect(s.runner.deck).toEqual(deck);
     expect(revealsSince(before, s, "runner")).toEqual([]);
     expectRunnerLookedAtTop3(before, s);
+  });
+  it("the Runner and a spectator are shown the same Corp choice whether HQ holds an agenda or not (CR 10.2.2a, 10.2.2b)", () => {
+    const seen = (hq: string[], viewer: Viewer) =>
+      engineIdView(play(runnerWithSkimming(hq), SKIMMING), viewer)
+        .pendingChoice;
+    for (const viewer of ["runner", "spectator"] as const) {
+      const without = seen([], viewer);
+      expect(without?.chooser, viewer).toBe("corp");
+      expect(without, viewer).toEqual(seen(["hostile-takeover"], viewer));
+    }
   });
 });
