@@ -494,6 +494,7 @@ export function applyHostKinds(
       const trojans = state.runner.installed.filter(
         (id) =>
           !facedownInstalledRunnerCard(state, id) &&
+          // Stryker disable next-line OptionalChaining,ArrayDeclaration: equivalent: every installed id has a card, and a card with no subtypes is no trojan whatever the fallback holds
           (state.cards[id]?.subtypes ?? []).includes("trojan"),
       );
       if (iceIds.length === 0 || trojans.length === 0) {
