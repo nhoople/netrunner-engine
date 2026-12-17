@@ -45,9 +45,9 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.10 | Credits | area 15 |  | 37 | 54 | 22 |
 | 1.11 | Clicks | area 11 |  | 31 | 8 | 5 |
 | 1.12 | Objects | area 2 |  | 60 | 115 | 43 |
-| 1.13 | Host, Hosted, and Hosting | area 1 |  | 164 | 273 | 67 |
+| 1.13 | Host, Hosted, and Hosting | area 1 |  | 164 | 275 | 68 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 256 | 91 |
-| 1.15 | Targets | area 11 |  | 75 | 303 | 103 |
+| 1.15 | Targets | area 11 |  | 75 | 308 | 104 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 353 | 627 | 172 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 43 | 22 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 98 | 35 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 66 | 22 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 490 | 99 |
 | 10.1 | General | reference |  | 23 | 29 | 14 |
-| 10.2 | Information | area 4 |  | 346 | 1188 | 212 |
+| 10.2 | Information | area 4 |  | 353 | 1201 | 214 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 273 | 63 |
 | 10.4 | Damage | area 9 |  | 48 | 77 | 33 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |

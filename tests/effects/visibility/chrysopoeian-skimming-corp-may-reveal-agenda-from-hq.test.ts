@@ -25,7 +25,8 @@
  * Chrysopoeian Skimming from their first action.
  */
 import { describe, expect, it } from "vitest";
-import { choiceCountHiddenFrom, getPublicView } from "../../../src/index.js";
+import { getPublicView } from "../../../src/index.js";
+import { choiceCountHiddenFrom } from "../../../src/state/visibility/seatVisibility.js";
 import type { GameState } from "../../../src/index.js";
 import type { Viewer } from "../../../src/state/types/publicView.js";
 import { act, newGame, play, toRunnerAction } from "../../helpers/game.js";
@@ -173,8 +174,8 @@ describe("Chrysopoeian Skimming: the Corp may reveal an agenda from HQ (card tex
       s.pendingChoice!.options.map((o) => o.label).join(" | "),
     ).not.toMatch(/Hedge Fund/);
     // The lone Decline is shown to the Runner and a spectator as one
-    // hidden option, as the agendas beside it would be, and the public
-    // check a match host reads says so (choiceCountHiddenFrom).
+    // hidden option, as the agendas beside it would be, and the
+    // engine's count check says so (choiceCountHiddenFrom).
     for (const viewer of ["runner", "spectator"] as const) {
       expect(choiceCountHiddenFrom(s, viewer), viewer).toBe(true);
       expect(getPublicView(s, viewer).pendingChoice?.options).toEqual([

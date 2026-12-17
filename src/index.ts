@@ -543,7 +543,6 @@ export { openPendingChoose } from "./state/triggers/pendingChoice.js";
 export type { PendingChoiceOption } from "./state/triggers/pendingChoice.js";
 export {
   canSeeCard,
-  choiceCountHiddenFrom,
   hiddenCards,
   openAdvancement,
   openCardName,
