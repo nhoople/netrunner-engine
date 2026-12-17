@@ -159,6 +159,12 @@ function stryker(narrowed) {
     env.MUTATION_TESTS = resolve(dir, "pr-tests.json");
   }
   if (narrowed && reuse) env.MUTATION_REUSE = "1";
+  // Stryker copies every result in its incremental file for code outside the
+  // lines it mutates into its report, force or not: a run that reuses
+  // nothing starts without the last run's file, so its report and verdict
+  // hold only its own shard (CI run 50000591929 reported a file outside its
+  // scope).
+  else rmSync(incremental, { force: true });
   const run = spawnSync("npx", ["stryker", "run", "stryker/pr.config.mjs"], {
     stdio: "inherit",
     env,

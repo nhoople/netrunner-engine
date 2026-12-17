@@ -198,6 +198,13 @@ describe("running a narrowed or reused shard again in full", () => {
     expect(runAgainInFull(0, { Killed: 9, Timeout: 1 })).toBe(true);
   });
 
+  it("reports only its own shard: a run that reuses nothing starts without the last results", () => {
+    const run = readFileSync("stryker/pr-run.mjs", "utf8");
+    expect(run).toMatch(
+      /if \(narrowed && reuse\) env\.MUTATION_REUSE = "1";\s*(\/\/.*\s*)*else rmSync\(incremental, \{ force: true \}\);/,
+    );
+  });
+
   it("is what pr-run.mjs asks", () => {
     const run = readFileSync("stryker/pr-run.mjs", "utf8");
     expect(run).toMatch(
