@@ -152,7 +152,7 @@ export function applyHostKinds(
         // size is open (CR 10.2.3a), and with an empty grip the Corp knows
         // already.
         if (state.runner.hand.length === 0) {
-          log(state, `${source.title} — no programs in grip to host.`);
+          log(state, `${source.title} — the grip is empty, nothing to host.`);
           return { ok: true };
         }
         return evalEffect(
