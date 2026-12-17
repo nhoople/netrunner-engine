@@ -32,3 +32,7 @@ export declare function prTests(
   allTests: string[],
 ): string[] | null;
 export declare function reusable(changedFiles: string[]): boolean;
+export declare function runAgainInFull(
+  status: number,
+  byStatus: Record<string, number> | null,
+): boolean;

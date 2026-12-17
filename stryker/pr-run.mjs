@@ -10,8 +10,9 @@
  *
  * - COVERAGE_MAP (a file): the shard runs only the tests that covered its
  *   files in the nightly baseline and the test files changed since. If a
- *   mutant then survives, no test covers one, or Stryker fails, the shard
- *   runs again with every test, and that run's verdict stands.
+ *   mutant then survives, times out, or has no test, or Stryker fails, the
+ *   shard runs again with every test, and that run's verdict stands
+ *   (runAgainInFull in stryker/pr-plan.mjs).
  * - REUSE_FROM (`<head>_<base>`: the pull request's head and its base
  *   branch's commit when the last run mutated their merge, whose Stryker
  *   results reports/mutation/pr-incremental.json holds; a run on a branch
@@ -38,7 +39,7 @@ import {
 } from "node:fs";
 import { resolve } from "node:path";
 import { prTestFiles } from "./areas.mjs";
-import { prShard, prTests, reusable } from "./pr-plan.mjs";
+import { prShard, prTests, reusable, runAgainInFull } from "./pr-plan.mjs";
 
 const dir = "reports/mutation";
 const [shard, count] = (process.env.MUTATION_SHARD ?? "1/1")
@@ -167,14 +168,14 @@ function stryker(narrowed) {
 
 /** Each status's count in the shard's report, e.g. "Killed 120, Survived 1". */
 function counts() {
-  if (!existsSync(`${dir}/pr.json`)) return { open: true, text: "no report" };
+  if (!existsSync(`${dir}/pr.json`)) return { by: null, text: "no report" };
   const by = {};
   for (const { mutants } of Object.values(
     JSON.parse(readFileSync(`${dir}/pr.json`, "utf8")).files,
   ))
     for (const m of mutants) by[m.status] = (by[m.status] ?? 0) + 1;
   return {
-    open: (by.Survived ?? 0) + (by.NoCoverage ?? 0) > 0,
+    by,
     text: Object.entries(by)
       .sort()
       .map(([s, n]) => `${s} ${n}`)
@@ -188,7 +189,7 @@ const mtime = () =>
 const before = mtime();
 let status = stryker(true);
 let result = counts();
-if ((tests || reuse) && (status !== 0 || result.open)) {
+if ((tests || reuse) && runAgainInFull(status, result.by)) {
   say(
     `Narrowed run: exit ${status}, ${result.text}. Running again with every test, in full.`,
   );

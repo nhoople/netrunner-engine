@@ -12,7 +12,7 @@ It starts once the test shards pass, on 4 runners (TL-test-speed-2). `stryker/pr
 
 - **Tests.** A runner runs only the test files that covered its files in their last nightly run, and every test file changed since. The nightly `coverage-map` job keeps that list in the Actions cache (`stryker/coverage-map.mjs`). A file the map does not hold yet runs every test.
 - **Reuse.** When nothing but test files and Markdown changed since the runner's last results on this pull request, Stryker reuses them (its `incremental` mode) and tests only the mutants a changed test could kill.
-- **Same verdict.** When a runner whose tests were narrowed, or whose results were reused, finds anything but a pass, it runs its share again with every test and nothing reused, and that run's verdict stands. So a narrowed or reused run fails only where a full one would.
+- **Same verdict.** When a runner whose tests were narrowed, or whose results were reused, finds anything but a pass, it runs its share again with every test and nothing reused, and that run's verdict stands. A mutant that timed out counts as not a pass here: a narrowed run's time limits come from its own shorter dry run, and in one run mutants that survived every test timed out instead. So a narrowed or reused run passes and fails exactly where a full one would.
 
 The reports are the run's `mutation-report-<runner>` artifacts. Never run Stryker or a `mutate:` script locally (one local run took about 7 hours): to measure a change, dispatch CI on your branch with the files or ranges to mutate. `mutation_tests` (`map` or `all`) and `mutation_reuse` (`auto` or `off`) choose the narrowing and the reuse, so a full run and a narrowed one of the same commit can be compared.
 

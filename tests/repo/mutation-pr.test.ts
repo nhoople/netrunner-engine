@@ -11,6 +11,7 @@ import {
   prTests,
   reportCoverage,
   reusable,
+  runAgainInFull,
   type CoverageMap,
 } from "../../stryker/pr-plan.mjs";
 
@@ -182,5 +183,25 @@ describe("reusing the last results", () => {
     expect(reusable(["tests/fixtures/x.json"])).toBe(false);
     expect(reusable(["stryker/pr.config.mjs"])).toBe(false);
     expect(reusable(["vendor/cards/x.json"])).toBe(false);
+  });
+});
+
+describe("running a narrowed or reused shard again in full", () => {
+  it("does so on a failure, no report, or any mutant not killed, a timeout included", () => {
+    expect(runAgainInFull(0, { Killed: 9, Ignored: 2 })).toBe(false);
+    expect(runAgainInFull(1, { Killed: 9 })).toBe(true);
+    expect(runAgainInFull(0, null)).toBe(true);
+    expect(runAgainInFull(0, { Killed: 9, Survived: 1 })).toBe(true);
+    expect(runAgainInFull(0, { Killed: 9, NoCoverage: 1 })).toBe(true);
+    // A narrowed run's shorter dry run gives it tighter time limits: mutants
+    // that survive every test have timed out in one (CI run 49980263195).
+    expect(runAgainInFull(0, { Killed: 9, Timeout: 1 })).toBe(true);
+  });
+
+  it("is what pr-run.mjs asks", () => {
+    const run = readFileSync("stryker/pr-run.mjs", "utf8");
+    expect(run).toMatch(
+      /\(tests \|\| reuse\) && runAgainInFull\(status, result\.by\)/,
+    );
   });
 });

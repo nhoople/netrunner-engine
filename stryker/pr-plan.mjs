@@ -139,3 +139,27 @@ export function reusable(changedFiles) {
     (f) => /^tests\/.+\.test\.ts$/.test(f) || /\.md$/.test(f),
   );
 }
+
+/**
+ * Whether a narrowed or reused shard run must run again with every test: on
+ * any failure, a missing report, a mutant that survived or that no test
+ * covered, and a mutant
+ * that timed out. Stryker counts a timeout as caught, and a narrowed run's
+ * time limits come from its own shorter dry run: on 2026-12-17 (CI run
+ * 49980263195) 20 mutants that survived every test timed out in the narrowed
+ * run, so only the full run may decide them.
+ *
+ * @param {number} status Stryker's exit status
+ * @param {Record<string, number> | null} byStatus each mutant status's
+ *   count, or null when Stryker wrote no report
+ */
+export function runAgainInFull(status, byStatus) {
+  return (
+    status !== 0 ||
+    byStatus === null ||
+    (byStatus.Survived ?? 0) +
+      (byStatus.NoCoverage ?? 0) +
+      (byStatus.Timeout ?? 0) >
+      0
+  );
+}
