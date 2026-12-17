@@ -124,7 +124,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.2 | Timing and Priority | fidelity |  | 200 | 297 | 94 |
 | 9.3 | Interpreting Card Text | fidelity |  | 94 | 96 | 37 |
 | 9.4 | Static Abilities | standardization |  | 8 | 16 | 5 |
-| 9.5 | Paid Abilities | area 11 |  | 136 | 50 | 22 |
+| 9.5 | Paid Abilities | area 11 |  | 136 | 51 | 23 |
 | 9.6 | Conditional Abilities | fidelity |  | 268 | 320 | 79 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 1 | 1 |
 | 9.8 | Subroutines | area 11 |  | 45 | 29 | 8 |

@@ -60,6 +60,7 @@ export function abilityFireRecords(): AbilityFireRecord[] {
   if (records) return records;
   const list: AbilityFireRecord[] = [];
   for (const cardId of [...supportedCardIds()].sort()) {
+    // Stryker disable next-line ArrayDeclaration: a string in place of the empty list has no class, so it is skipped like no list.
     (getCardDef(cardId).abilities ?? []).forEach((record, index) => {
       if (!CLASSES.has(record.class) || !record.instructions) return;
       list.push({
@@ -105,8 +106,10 @@ function add(map: Map<string, string[]>, at: string, key: string): void {
   else if (!list.includes(key)) list.push(key);
 }
 
+// Stryker disable next-line ArrayDeclaration: a string in the list would be a primitive no action is.
 function leavesOf(tree: unknown, out: unknown[] = []): unknown[] {
   if (!tree || typeof tree !== "object") return out;
+  // Stryker disable next-line ConditionalExpression,BlockStatement: an array walked as an object visits the same items.
   if (Array.isArray(tree)) {
     for (const item of tree) leavesOf(item, out);
     return out;
@@ -175,7 +178,6 @@ export function setAbilityFireSink(
 
 /** Runs `fn` with recording paused. */
 export function abilityFirePaused<T>(fn: () => T): T {
-  if (!sink) return fn();
   const previous = setAbilityFireSink(null);
   try {
     return fn();
@@ -191,6 +193,7 @@ interface Ctx {
 
 function cardIndex(ctx: Ctx): CardIndex | undefined {
   const defId = ctx.state?.cards?.[ctx.sourceId]?.defId;
+  // Stryker disable next-line ConditionalExpression: with no defId, index.get(undefined) is undefined too; the check only skips building the index.
   if (!defId) return undefined;
   index ??= buildIndex();
   return index.get(defId);
