@@ -107,48 +107,52 @@ function useOperative(s: GameState): { s: GameState; offered: string[] } {
 const installedIn = (s: GameState, id: string) =>
   expect(s.cards[id]!.zone).toBe(`server:${serverOf(s, id)}:root`);
 
-describe("Political Operative trashes 1 rezzed card with trash cost equal to X (card text, CR 1.19.4, 1.14.5, 1.15.2b)", { timeout: 60_000 }, () => {
-  it("X=4 trashes the rezzed PAD Campaign, not the unrezzed one, and leaves the Runner at 2 credits", () => {
-    const start = board(false);
-    const { s: chosen, offered } = useOperative(start);
-    expect(anyOrder(offered)).toEqual(
-      anyOrder([`po:${PAD}`, `po:${ADONIS}`, `po:${CAPRICE}`]),
-    );
-    const labels = chosen.pendingChoice!.options.map((o) => o.label);
-    expect(labels).toContain("Pay 4¢: trash PAD Campaign");
-    expect(labels).toContain("Pay 3¢: trash Adonis Campaign");
-    expect(labels).toContain("Pay 1¢: trash Caprice Nisei");
+describe(
+  "Political Operative trashes 1 rezzed card with trash cost equal to X (card text, CR 1.19.4, 1.14.5, 1.15.2b)",
+  { timeout: 60_000 },
+  () => {
+    it("X=4 trashes the rezzed PAD Campaign, not the unrezzed one, and leaves the Runner at 2 credits", () => {
+      const start = board(false);
+      const { s: chosen, offered } = useOperative(start);
+      expect(anyOrder(offered)).toEqual(
+        anyOrder([`po:${PAD}`, `po:${ADONIS}`, `po:${CAPRICE}`]),
+      );
+      const labels = chosen.pendingChoice!.options.map((o) => o.label);
+      expect(labels).toContain("Pay 4¢: trash PAD Campaign");
+      expect(labels).toContain("Pay 3¢: trash Adonis Campaign");
+      expect(labels).toContain("Pay 1¢: trash Caprice Nisei");
 
-    const before = snapshot(start);
-    const s = act(chosen, { type: "choose_option", optionId: `po:${PAD}` });
-    expectStateDelta(before, snapshot(s), {
-      "runner.credits": -4,
-      [`cards.${PAD}.zone`]: { to: "corp:archives" },
+      const before = snapshot(start);
+      const s = act(chosen, { type: "choose_option", optionId: `po:${PAD}` });
+      expectStateDelta(before, snapshot(s), {
+        "runner.credits": -4,
+        [`cards.${PAD}.zone`]: { to: "corp:archives" },
+      });
+      expect(s.runner.credits).toBe(2);
+      expect(s.cards[PAD]!.zone).toBe("corp:archives");
+      expect(s.cards[OPERATIVE]!.zone).toBe("runner:heap");
+      for (const id of [UNREZZED_PAD, ADONIS, CAPRICE]) installedIn(s, id);
     });
-    expect(s.runner.credits).toBe(2);
-    expect(s.cards[PAD]!.zone).toBe("corp:archives");
-    expect(s.cards[OPERATIVE]!.zone).toBe("runner:heap");
-    for (const id of [UNREZZED_PAD, ADONIS, CAPRICE]) installedIn(s, id);
-  });
 
-  it("control: X=3 with two rezzed Adonis Campaigns, the Runner chooses which one is trashed", () => {
-    const start = board(true);
-    const { s: chosen, offered } = useOperative(start);
-    expect(anyOrder(offered)).toEqual(
-      anyOrder([
-        `po:${PAD}`,
-        `po:${ADONIS}`,
-        `po:${SECOND_ADONIS}`,
-        `po:${CAPRICE}`,
-      ]),
-    );
-    const s = act(chosen, {
-      type: "choose_option",
-      optionId: `po:${SECOND_ADONIS}`,
+    it("control: X=3 with two rezzed Adonis Campaigns, the Runner chooses which one is trashed", () => {
+      const start = board(true);
+      const { s: chosen, offered } = useOperative(start);
+      expect(anyOrder(offered)).toEqual(
+        anyOrder([
+          `po:${PAD}`,
+          `po:${ADONIS}`,
+          `po:${SECOND_ADONIS}`,
+          `po:${CAPRICE}`,
+        ]),
+      );
+      const s = act(chosen, {
+        type: "choose_option",
+        optionId: `po:${SECOND_ADONIS}`,
+      });
+      expect(s.runner.credits).toBe(3);
+      expect(s.cards[SECOND_ADONIS]!.zone).toBe("corp:archives");
+      expect(s.cards[OPERATIVE]!.zone).toBe("runner:heap");
+      for (const id of [PAD, UNREZZED_PAD, ADONIS, CAPRICE]) installedIn(s, id);
     });
-    expect(s.runner.credits).toBe(3);
-    expect(s.cards[SECOND_ADONIS]!.zone).toBe("corp:archives");
-    expect(s.cards[OPERATIVE]!.zone).toBe("runner:heap");
-    for (const id of [PAD, UNREZZED_PAD, ADONIS, CAPRICE]) installedIn(s, id);
-  });
-});
+  },
+);

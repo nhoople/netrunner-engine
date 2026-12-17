@@ -114,41 +114,45 @@ const encountered = (s: GameState) => {
   return { s, iceId: view.run?.encounter?.iceId ?? null };
 };
 
-describe("Ganked!: the Corp chooses which rezzed ice protecting the server the Runner encounters (card text, CR 1.14.5, 1.15.2b)", { timeout: 60_000 }, () => {
-  it("trashing Ganked!, the Corp is offered exactly the rezzed Ice Wall and Enigma, not the unrezzed Ice Wall; choosing Enigma, the Runner encounters Enigma and, breaking nothing, loses a click as the run ends", () => {
-    let { s } = accessGanked(true);
-    s = act(s, { type: "choose_option", optionId: "trash-encounter" });
-    expect(s.cards[GANKED]!.zone).toBe("corp:archives");
-    expect(s.pendingChoice?.chooser).toBe("corp");
-    const options = s.pendingChoice!.options;
-    const ids = options.map((o) => o.id);
-    expect(ids).toHaveLength(2);
-    expect(ids.some((id) => id.includes(OUTER_ICE_WALL))).toBe(true);
-    expect(ids.some((id) => id.includes(ENIGMA))).toBe(true);
-    expect(ids.join(" ")).not.toContain(INNER_ICE_WALL);
-    expect(anyOrder(options.map((o) => o.label))).toEqual(
-      anyOrder(["Runner encounters Ice Wall", "Runner encounters Enigma"]),
-    );
-    s = act(s, {
-      type: "choose_option",
-      optionId: ids.find((id) => id.includes(ENIGMA))!,
+describe(
+  "Ganked!: the Corp chooses which rezzed ice protecting the server the Runner encounters (card text, CR 1.14.5, 1.15.2b)",
+  { timeout: 60_000 },
+  () => {
+    it("trashing Ganked!, the Corp is offered exactly the rezzed Ice Wall and Enigma, not the unrezzed Ice Wall; choosing Enigma, the Runner encounters Enigma and, breaking nothing, loses a click as the run ends", () => {
+      let { s } = accessGanked(true);
+      s = act(s, { type: "choose_option", optionId: "trash-encounter" });
+      expect(s.cards[GANKED]!.zone).toBe("corp:archives");
+      expect(s.pendingChoice?.chooser).toBe("corp");
+      const options = s.pendingChoice!.options;
+      const ids = options.map((o) => o.id);
+      expect(ids).toHaveLength(2);
+      expect(ids.some((id) => id.includes(OUTER_ICE_WALL))).toBe(true);
+      expect(ids.some((id) => id.includes(ENIGMA))).toBe(true);
+      expect(ids.join(" ")).not.toContain(INNER_ICE_WALL);
+      expect(anyOrder(options.map((o) => o.label))).toEqual(
+        anyOrder(["Runner encounters Ice Wall", "Runner encounters Enigma"]),
+      );
+      s = act(s, {
+        type: "choose_option",
+        optionId: ids.find((id) => id.includes(ENIGMA))!,
+      });
+      const seen = encountered(s);
+      expect(seen.iceId).toBe(ENIGMA);
+      s = seen.s;
+      const clicks = s.runner.clicks;
+      for (let i = 0; i < 10 && s.run; i++) {
+        s = act(s, { type: "pass_window" });
+      }
+      expect(s.run).toBeNull();
+      expect(s.runner.clicks).toBe(clicks - 1);
     });
-    const seen = encountered(s);
-    expect(seen.iceId).toBe(ENIGMA);
-    s = seen.s;
-    const clicks = s.runner.clicks;
-    for (let i = 0; i < 10 && s.run; i++) {
-      s = act(s, { type: "pass_window" });
-    }
-    expect(s.run).toBeNull();
-    expect(s.runner.clicks).toBe(clicks - 1);
-  });
 
-  it("control: with only the outer Ice Wall rezzed, trashing Ganked! opens no choice of ice and the Runner encounters that Ice Wall", () => {
-    let { s } = accessGanked(false);
-    s = act(s, { type: "choose_option", optionId: "trash-encounter" });
-    expect(s.cards[GANKED]!.zone).toBe("corp:archives");
-    expect(s.pendingChoice).toBeNull();
-    expect(encountered(s).iceId).toBe(OUTER_ICE_WALL);
-  });
-});
+    it("control: with only the outer Ice Wall rezzed, trashing Ganked! opens no choice of ice and the Runner encounters that Ice Wall", () => {
+      let { s } = accessGanked(false);
+      s = act(s, { type: "choose_option", optionId: "trash-encounter" });
+      expect(s.cards[GANKED]!.zone).toBe("corp:archives");
+      expect(s.pendingChoice).toBeNull();
+      expect(encountered(s).iceId).toBe(OUTER_ICE_WALL);
+    });
+  },
+);

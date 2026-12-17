@@ -71,72 +71,76 @@ function afterTheSteal(): GameState {
 const optionIds = (s: GameState) =>
   (s.pendingChoice?.options ?? []).map((o) => o.id);
 
-describe("Game Over: the Runner may pay 3 credits for each non-icebreaker card of the chosen type (card text, CR 1.14.5, 8.2.2a, 9.12.2a)", { timeout: 60_000 }, () => {
-  it("with program chosen, Corroder is never offered; the Runner pays 3 to keep the first card offered and, at 1 credit, can only let the other be trashed; the Corp ends at 4 credits with 1 bad publicity", () => {
-    let s = afterTheSteal();
-    expect(s.corp.badPublicity ?? 0).toBe(0);
-    s = play(s, GAME_OVER);
-    expect(s.pendingChoice?.chooser, "the Corp chooses the card type").toBe(
-      "corp",
-    );
-    expect(anyOrder(optionIds(s))).toEqual(
-      anyOrder([
-        "go-type:event",
-        "go-type:hardware",
-        "go-type:program",
-        "go-type:resource",
-      ]),
-    );
-    s = act(s, { type: "choose_option", optionId: "go-type:program" });
+describe(
+  "Game Over: the Runner may pay 3 credits for each non-icebreaker card of the chosen type (card text, CR 1.14.5, 8.2.2a, 9.12.2a)",
+  { timeout: 60_000 },
+  () => {
+    it("with program chosen, Corroder is never offered; the Runner pays 3 to keep the first card offered and, at 1 credit, can only let the other be trashed; the Corp ends at 4 credits with 1 bad publicity", () => {
+      let s = afterTheSteal();
+      expect(s.corp.badPublicity ?? 0).toBe(0);
+      s = play(s, GAME_OVER);
+      expect(s.pendingChoice?.chooser, "the Corp chooses the card type").toBe(
+        "corp",
+      );
+      expect(anyOrder(optionIds(s))).toEqual(
+        anyOrder([
+          "go-type:event",
+          "go-type:hardware",
+          "go-type:program",
+          "go-type:resource",
+        ]),
+      );
+      s = act(s, { type: "choose_option", optionId: "go-type:program" });
 
-    // The first offer: the Runner, at 4 credits, may pay 3 or let it go.
-    expect(s.pendingChoice?.chooser, "the Runner decides to prevent").toBe(
-      "runner",
-    );
-    const first = optionIds(s);
-    expect(first.join(" ")).not.toContain(CORRODER);
-    const kept = [DATASUCKER, CLOT].find((id) =>
-      first.includes(`go-prevent:${id}`),
-    );
-    expect(
-      kept,
-      `an offer to pay for Datasucker or Clot: ${first.join(", ")}`,
-    ).toBeDefined();
-    expect(anyOrder(first)).toEqual(
-      anyOrder([`go-prevent:${kept}`, `go-trash:${kept}`]),
-    );
-    s = act(s, { type: "choose_option", optionId: `go-prevent:${kept}` });
-    expect(s.runner.credits).toBe(1);
+      // The first offer: the Runner, at 4 credits, may pay 3 or let it go.
+      expect(s.pendingChoice?.chooser, "the Runner decides to prevent").toBe(
+        "runner",
+      );
+      const first = optionIds(s);
+      expect(first.join(" ")).not.toContain(CORRODER);
+      const kept = [DATASUCKER, CLOT].find((id) =>
+        first.includes(`go-prevent:${id}`),
+      );
+      expect(
+        kept,
+        `an offer to pay for Datasucker or Clot: ${first.join(", ")}`,
+      ).toBeDefined();
+      expect(anyOrder(first)).toEqual(
+        anyOrder([`go-prevent:${kept}`, `go-trash:${kept}`]),
+      );
+      s = act(s, { type: "choose_option", optionId: `go-prevent:${kept}` });
+      expect(s.runner.credits).toBe(1);
 
-    // The second offer: at 1 credit only the trash remains.
-    const other = kept === DATASUCKER ? CLOT : DATASUCKER;
-    expect(s.pendingChoice?.chooser).toBe("runner");
-    expect(optionIds(s)).toEqual([`go-trash:${other}`]);
-    s = act(s, { type: "choose_option", optionId: `go-trash:${other}` });
+      // The second offer: at 1 credit only the trash remains.
+      const other = kept === DATASUCKER ? CLOT : DATASUCKER;
+      expect(s.pendingChoice?.chooser).toBe("runner");
+      expect(optionIds(s)).toEqual([`go-trash:${other}`]);
+      s = act(s, { type: "choose_option", optionId: `go-trash:${other}` });
 
-    expect(s.pendingChoice).toBeNull();
-    expect(s.cards[CORRODER]!.zone).toBe("runner:installed");
-    expect(s.cards[kept!]!.zone).toBe("runner:installed");
-    expect(s.cards[other]!.zone).toBe("runner:heap");
-    expect(s.runner.discardPile).toEqual([other]);
-    expect(s.runner.installed).toHaveLength(2);
-    expect(s.runner.credits).toBe(1);
-    expect(s.corp.credits).toBe(4);
-    expect(s.corp.badPublicity).toBe(1);
-    expect(s.cards[GAME_OVER]!.zone).toBe("corp:archives");
-  });
+      expect(s.pendingChoice).toBeNull();
+      expect(s.cards[CORRODER]!.zone).toBe("runner:installed");
+      expect(s.cards[kept!]!.zone).toBe("runner:installed");
+      expect(s.cards[other]!.zone).toBe("runner:heap");
+      expect(s.runner.discardPile).toEqual([other]);
+      expect(s.runner.installed).toHaveLength(2);
+      expect(s.runner.credits).toBe(1);
+      expect(s.corp.credits).toBe(4);
+      expect(s.corp.badPublicity).toBe(1);
+      expect(s.cards[GAME_OVER]!.zone).toBe("corp:archives");
+    });
 
-  it("control: with resource chosen and no resource installed, nothing is trashed or offered, and the Corp still takes 1 bad publicity", () => {
-    let s = afterTheSteal();
-    s = play(s, GAME_OVER);
-    s = act(s, { type: "choose_option", optionId: "go-type:resource" });
-    expect(s.pendingChoice).toBeNull();
-    for (const id of [CORRODER, DATASUCKER, CLOT]) {
-      expect(s.cards[id]!.zone).toBe("runner:installed");
-    }
-    expect(s.runner.discardPile).toEqual([]);
-    expect(s.runner.credits).toBe(4);
-    expect(s.corp.credits).toBe(4);
-    expect(s.corp.badPublicity).toBe(1);
-  });
-});
+    it("control: with resource chosen and no resource installed, nothing is trashed or offered, and the Corp still takes 1 bad publicity", () => {
+      let s = afterTheSteal();
+      s = play(s, GAME_OVER);
+      s = act(s, { type: "choose_option", optionId: "go-type:resource" });
+      expect(s.pendingChoice).toBeNull();
+      for (const id of [CORRODER, DATASUCKER, CLOT]) {
+        expect(s.cards[id]!.zone).toBe("runner:installed");
+      }
+      expect(s.runner.discardPile).toEqual([]);
+      expect(s.runner.credits).toBe(4);
+      expect(s.corp.credits).toBe(4);
+      expect(s.corp.badPublicity).toBe(1);
+    });
+  },
+);
