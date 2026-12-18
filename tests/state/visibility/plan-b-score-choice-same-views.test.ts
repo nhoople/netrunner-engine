@@ -125,18 +125,25 @@ describe("Plan B: the Runner and a spectator cannot tell whether HQ holds an age
     });
   });
 
-  it("at the access, the Runner and a spectator see the same thing (a Corp choice open, the same prompt and options) whether HQ holds an agenda Plan B can score (a) or one with a higher requirement (b) (CR 10.2.2a, 10.2.2b)", () => {
+  it("at the access, the Runner and a spectator see the same thing whether HQ holds an agenda Plan B can score (a) or one with a higher requirement (b): the Runner a Corp choice with the same prompt and options (CR 10.2.2a, 10.2.2b)", () => {
     const a = access("a");
     const b = access("b");
+    expect(getPublicView(b, "runner").pendingChoice?.chooser).toBe("corp");
     for (const viewer of OTHER_SEATS) {
-      expect(getPublicView(b, viewer).pendingChoice?.chooser, viewer).toBe(
-        "corp",
-      );
       expect(
         seen(getPublicView(b, viewer)),
         `${viewer}: (b) Project Atlas vs (a) Hostile Takeover`,
       ).toEqual(seen(getPublicView(a, viewer)));
     }
+  });
+
+  it("a spectator sees no choice at all in (a), (b) or (c), and the same view in each: accessing the facedown Plan B lets the players look at it, not reveal it, so a choice from it would tell the spectator it has an access ability (CR 1.21.2, 1.21.5, 7.1.2, 10.2.2b)", () => {
+    const views = (["a", "b", "c"] as const).map((p) =>
+      getPublicView(access(p), "spectator"),
+    );
+    for (const v of views) expect(v.pendingChoice).toBeNull();
+    expect(views[1]).toEqual(views[0]);
+    expect(views[2]).toEqual(views[0]);
   });
 
   it("at the access, the Runner and a spectator see the same thing whether HQ holds an agenda Plan B can score (a) or no agenda (c) (CR 10.2.2a, 10.2.2b)", () => {
