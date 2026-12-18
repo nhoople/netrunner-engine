@@ -202,6 +202,23 @@ describe("a hidden title is replaced only where it names that card (CR 4.6.3, 10
     expect(label("rig-b", "Corroder")).toBe("Trash facedown card 2 in the rig");
   });
 
+  it("two facedown copies of one title: the label is rebuilt naming each by its place", () => {
+    const s = newGame({});
+    putCard(s, "corroder", "runner:installed", { id: "rig-a" }).faceup = false;
+    putCard(s, "corroder", "runner:installed", { id: "rig-b" }).faceup = false;
+    expect(
+      corpChoice(s, "Trash Corroder and Corroder", ["rig-a", "rig-b"]),
+    ).toBe("Choose facedown card 1 in the rig and facedown card 2 in the rig");
+  });
+
+  it("a hidden title at the start of the label is replaced", () => {
+    const s = newGame({});
+    putCard(s, "mimic", "runner:installed", { id: "rig-down" }).faceup = false;
+    expect(corpChoice(s, "Mimic: trash it", ["rig-down"])).toBe(
+      "the facedown card in the rig: trash it",
+    );
+  });
+
   it("the one whole mention is replaced in place", () => {
     const s = newGame({});
     const down = putCard(s, "mimic", "runner:installed", { id: "rig-down" });
