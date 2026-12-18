@@ -1286,5 +1286,305 @@
     "rule": "4.6.3",
     "note": "A faceup card hosted on a Runner card is open to every seat (CR 4.6.3). The public view lists the rig as bare ids with no hosted rows, so the Corp and a spectator are not shown Corroder hosted faceup on Madani",
     "area": "area 13"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-subcontract-b",
+    "observations": [
+      {
+        "key": "play::choice.open",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "play::choice.chooser",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "play::view(runner).choiceOpen",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "play::view(spectator).choiceOpen",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "Subcontract opens no choice when HQ holds no operation, so the Runner and a spectator learn HQ holds none. FX-choice-leaks fixes it",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-subcontract-c",
+    "observations": [
+      {
+        "key": "play-hedge-fund::corp.archives",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.6.7g",
+    "note": "The engine puts Subcontract in Archives before the operations it plays have resolved, so Archives holds 2 cards after the first Hedge Fund instead of 1",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-subcontract-a2",
+    "observations": [
+      {
+        "key": "play-hedge-fund::choice.open",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "play-hedge-fund::choice.chooser",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "play-hedge-fund::view(runner).choiceOpen",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "play-hedge-fund::view(spectator).choiceOpen",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "Subcontract does not ask again after the first operation when HQ holds no other, so the other seats learn it. FX-choice-leaks fixes it",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-pivot-b",
+    "observations": [
+      {
+        "key": "play::choice.open",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "play::choice.chooser",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "play::view(runner).choiceOpen",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "play::view(spectator).choiceOpen",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "Pivot opens no choice when nothing in HQ can be played or installed, so the other seats learn it. FX-choice-leaks fixes it",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-lakshmi-smartfabrics-a",
+    "observations": [
+      {
+        "key": "use::counters(Lakshmi Smartfabrics,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.5.7b",
+    "note": "The power counter is spent when the agenda is chosen, not when the ability is used: Lakshmi Smartfabrics still holds it while the Corp chooses",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-lakshmi-smartfabrics-b",
+    "observations": [
+      {
+        "key": "use::choice.open",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::choice.chooser",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "use::revealedTo(runner,Hostile Takeover)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "use::view(runner).choiceOpen",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::view(spectator).choiceOpen",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "With one agenda worth X in HQ, Lakshmi Smartfabrics reveals it at once with no choice, so the other seats learn HQ holds no other. FX-choice-leaks fixes it",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-freelance-coding-contract-b",
+    "observations": [
+      {
+        "key": "play::choice.open",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "play::choice.chooser",
+        "expected": "runner",
+        "engine": "none"
+      },
+      {
+        "key": "play::view(corp).choiceOpen",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "play::view(spectator).choiceOpen",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "Freelance Coding Contract opens no choice when the grip holds no program, so the Corp and a spectator learn it. FX-choice-leaks fixes it",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-freelance-coding-contract-c",
+    "observations": [
+      {
+        "key": "pick-corroder::zone(Corroder)",
+        "expected": "grip",
+        "engine": "heap"
+      },
+      {
+        "key": "pick-corroder::runner.credits",
+        "expected": 5,
+        "engine": 7
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.12.2a",
+    "note": "The engine trashes each program and pays 2 credits as it is picked; the reader has all picks announced first and trashed together",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-freelance-coding-contract-d",
+    "observations": [
+      {
+        "key": "pick-corroder::choice.open",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick-corroder::choice.chooser",
+        "expected": "runner",
+        "engine": "none"
+      },
+      {
+        "key": "pick-corroder::zone(Corroder)",
+        "expected": "grip",
+        "engine": "heap"
+      },
+      {
+        "key": "pick-corroder::runner.credits",
+        "expected": 5,
+        "engine": 7
+      },
+      {
+        "key": "pick-corroder::view(corp).choiceOpen",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick-corroder::view(spectator).choiceOpen",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "After one program is picked Freelance Coding Contract asks again only if the grip holds another program, so the other seats learn it (FX-choice-leaks fixes it). Also trashes per pick (see -c)",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "1.21.2-ibrahim-salem-a",
+    "observations": [
+      {
+        "key": "name::zone(Corroder)",
+        "expected": "grip",
+        "engine": "heap"
+      },
+      {
+        "key": "name::runner.grip",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "name::choice.open",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "name::choice.chooser",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "name::view(runner).choiceOpen",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "name::view(spectator).choiceOpen",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2a",
+    "note": "With one card of the named type Ibrahim Salem trashes it at once with no choice, so a spectator learns the grip holds no other. FX-choice-leaks fixes it",
+    "area": "FX-choice-leaks"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "1.21.2-ibrahim-salem-b2",
+    "observations": [
+      {
+        "key": "pick::view(corp).sees(Gordian Blade)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.21.6",
+    "note": "The Corp's view still names Gordian Blade after Ibrahim Salem's look has ended: the look stays in the view's recent looks",
+    "area": "FX-choice-leaks"
   }
 ]

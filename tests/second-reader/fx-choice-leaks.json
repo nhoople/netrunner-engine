@@ -1,15 +1,41 @@
 {
   "batch": "fx-choice-leaks",
+  "title": "FX-choice-leaks: six choices that open only when a hidden HQ or grip card qualifies (Subcontract, Pivot, Lakshmi Smartfabrics, London Library, Freelance Coding Contract, Ibrahim Salem)",
   "reader": {
-    "model": "claude-fable-5-2"
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
   },
   "sources": {
     "cr": "v26.03",
     "cards": "v1.148.7"
   },
+  "scenarios": [
+    "10.2.2a-subcontract-a",
+    "10.2.2a-subcontract-b",
+    "10.2.2a-subcontract-c",
+    "10.2.2a-subcontract-a2",
+    "10.2.2a-pivot-a",
+    "10.2.2a-pivot-b",
+    "10.2.2a-lakshmi-smartfabrics-a",
+    "10.2.2a-lakshmi-smartfabrics-b",
+    "10.2.2a-lakshmi-smartfabrics-a2",
+    "10.2.2a-london-library-a",
+    "10.2.2a-london-library-b",
+    "10.2.2a-london-library-c",
+    "10.2.2a-london-library-a2",
+    "10.2.2a-freelance-coding-contract-a",
+    "10.2.2a-freelance-coding-contract-b",
+    "10.2.2a-freelance-coding-contract-c",
+    "10.2.2a-freelance-coding-contract-d",
+    "10.2.2a-freelance-coding-contract-a2",
+    "1.21.2-ibrahim-salem-a",
+    "1.21.2-ibrahim-salem-b",
+    "1.21.2-ibrahim-salem-b2"
+  ],
   "cases": [
     {
       "id": "10.2.2a-subcontract-a",
+      "example": "10.2.2a-subcontract-a",
       "confidence": "derived",
       "rules": [
         "4.1.6",
@@ -106,6 +132,7 @@
     },
     {
       "id": "10.2.2a-subcontract-b",
+      "example": "10.2.2a-subcontract-b",
       "confidence": "inferred",
       "rules": [
         "1.2.4",
@@ -218,6 +245,7 @@
     },
     {
       "id": "10.2.2a-subcontract-c",
+      "example": "10.2.2a-subcontract-c",
       "confidence": "derived",
       "rules": [
         "4.1.6",
@@ -326,6 +354,7 @@
     },
     {
       "id": "10.2.2a-subcontract-a2",
+      "example": "10.2.2a-subcontract-a2",
       "confidence": "inferred",
       "rules": [
         "1.2.4",
@@ -456,6 +485,7 @@
     },
     {
       "id": "10.2.2a-pivot-a",
+      "example": "10.2.2a-pivot-a",
       "confidence": "derived",
       "rules": [
         "1.16.6b",
@@ -568,6 +598,7 @@
     },
     {
       "id": "10.2.2a-pivot-b",
+      "example": "10.2.2a-pivot-b",
       "confidence": "inferred",
       "rules": [
         "1.2.4",
@@ -675,6 +706,7 @@
     },
     {
       "id": "10.2.2a-lakshmi-smartfabrics-a",
+      "example": "10.2.2a-lakshmi-smartfabrics-a",
       "confidence": "derived",
       "rules": [
         "1.8.3a",
@@ -807,6 +839,7 @@
     },
     {
       "id": "10.2.2a-lakshmi-smartfabrics-b",
+      "example": "10.2.2a-lakshmi-smartfabrics-b",
       "confidence": "inferred",
       "rules": [
         "1.8.3a",
@@ -933,6 +966,7 @@
     },
     {
       "id": "10.2.2a-lakshmi-smartfabrics-a2",
+      "example": "10.2.2a-lakshmi-smartfabrics-a2",
       "confidence": "derived",
       "rules": [
         "1.15.2",
@@ -1032,6 +1066,7 @@
     },
     {
       "id": "10.2.2a-london-library-a",
+      "example": "10.2.2a-london-library-a",
       "confidence": "inferred",
       "rules": [
         "1.15.2",
@@ -1133,6 +1168,7 @@
     },
     {
       "id": "10.2.2a-london-library-b",
+      "example": "10.2.2a-london-library-b",
       "confidence": "inferred",
       "rules": [
         "1.2.4",
@@ -1230,6 +1266,7 @@
     },
     {
       "id": "10.2.2a-london-library-c",
+      "example": "10.2.2a-london-library-c",
       "confidence": "inferred",
       "rules": [
         "1.2.4",
@@ -1326,6 +1363,7 @@
     },
     {
       "id": "10.2.2a-london-library-a2",
+      "example": "10.2.2a-london-library-a2",
       "confidence": "derived",
       "rules": [
         "1.13.6",
@@ -1431,6 +1469,7 @@
     },
     {
       "id": "10.2.2a-freelance-coding-contract-a",
+      "example": "10.2.2a-freelance-coding-contract-a",
       "confidence": "derived",
       "rules": [
         "1.15.2",
@@ -1530,6 +1569,7 @@
     },
     {
       "id": "10.2.2a-freelance-coding-contract-b",
+      "example": "10.2.2a-freelance-coding-contract-b",
       "confidence": "inferred",
       "rules": [
         "1.2.4",
@@ -1637,6 +1677,7 @@
     },
     {
       "id": "10.2.2a-freelance-coding-contract-c",
+      "example": "10.2.2a-freelance-coding-contract-c",
       "confidence": "inferred",
       "rules": [
         "1.15.1",
@@ -1740,6 +1781,7 @@
     },
     {
       "id": "10.2.2a-freelance-coding-contract-d",
+      "example": "10.2.2a-freelance-coding-contract-d",
       "confidence": "inferred",
       "rules": [
         "1.2.4",
@@ -1850,6 +1892,7 @@
     },
     {
       "id": "10.2.2a-freelance-coding-contract-a2",
+      "example": "10.2.2a-freelance-coding-contract-a2",
       "confidence": "derived",
       "rules": [
         "1.15.2",
@@ -1949,6 +1992,7 @@
     },
     {
       "id": "1.21.2-ibrahim-salem-a",
+      "example": "1.21.2-ibrahim-salem-a",
       "confidence": "inferred",
       "rules": [
         "1.15.1b",
@@ -2073,6 +2117,7 @@
     },
     {
       "id": "1.21.2-ibrahim-salem-b",
+      "example": "1.21.2-ibrahim-salem-b",
       "confidence": "derived",
       "rules": [
         "1.15.1b",
@@ -2190,6 +2235,7 @@
     },
     {
       "id": "1.21.2-ibrahim-salem-b2",
+      "example": "1.21.2-ibrahim-salem-b2",
       "confidence": "derived",
       "rules": [
         "1.15.1b",
