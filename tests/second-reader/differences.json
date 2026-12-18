@@ -1371,5 +1371,98 @@
     "rule": "9.12.2a",
     "note": "As freelance-coding-contract-c: the program is trashed and paid for as it is picked, not with the others once the Runner is done (9.12.2a-c)",
     "area": "area 11"
+  },
+  {
+    "batch": "fx-reveal-leaks",
+    "case": "10.2.2b-meeting-of-minds-b",
+    "observations": [
+      {
+        "key": "finish::sameView(corp,twin)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "finish::sameView(spectator,twin)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2b",
+    "note": "With no connection in the grip Meeting of Minds opens no reveal choice; with two it does, so the Corp and a spectator see whether the grip holds the chosen subtype"
+  },
+  {
+    "batch": "fx-reveal-leaks",
+    "case": "1.21.3-grail-a",
+    "observations": [
+      {
+        "key": "order::subroutines(Galahad)",
+        "expected": [
+          "End the run.",
+          "Trash 1 installed program.",
+          "Do 2 net damage."
+        ],
+        "engine": [
+          "End the run.",
+          "Trash 1 installed program",
+          "Do 2 net damage."
+        ]
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.3.7e",
+    "note": "Lancelot's subroutine text in the engine has no final period; the printed text has one"
+  },
+  {
+    "batch": "fx-reveal-leaks",
+    "case": "10.2.2b-grail-c",
+    "observations": [
+      {
+        "key": "play-on::sameView(runner,twin)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "play-on::sameView(spectator,twin)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2b",
+    "note": "With no grail ice in HQ Galahad opens no reveal choice; with one it does, so the Runner and a spectator see whether HQ holds grail ice"
+  },
+  {
+    "batch": "fx-reveal-leaks",
+    "case": "1.21.3-plan-b-a",
+    "observations": [
+      {
+        "key": "score::corp.credits",
+        "expected": 12,
+        "engine": 5
+      },
+      {
+        "key": "score::corp.badPublicity",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.1",
+    "note": "Plan B scores Hostile Takeover, but its 'When you score this agenda' ability does not fire: the engine moves the agenda to the score area without the score event"
+  },
+  {
+    "batch": "fx-reveal-leaks",
+    "case": "10.2.2b-plan-b-b",
+    "observations": [
+      {
+        "key": "play-on::sameView(runner,twin)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.2.2b",
+    "note": "With no scoreable agenda in HQ Plan B opens no choice; with one it does, so the Runner sees whether HQ holds an agenda Plan B can score"
   }
 ]

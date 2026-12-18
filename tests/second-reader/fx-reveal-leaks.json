@@ -1,15 +1,29 @@
 {
   "batch": "fx-reveal-leaks",
+  "title": "FX-reveal-leaks: three choices that open only when a hidden HQ or grip card qualifies (Meeting of Minds, Galahad and the grail ice, Plan B)",
   "reader": {
-    "model": "claude-fable-5-2"
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
   },
   "sources": {
     "cr": "v26.03",
     "cards": "v1.148.7"
   },
+  "scenarios": [
+    "1.21.3-meeting-of-minds-a",
+    "10.2.2b-meeting-of-minds-b",
+    "10.2.3a-meeting-of-minds-c",
+    "1.21.3-grail-a",
+    "10.2.2b-grail-b",
+    "10.2.2b-grail-c",
+    "1.21.3-plan-b-a",
+    "10.2.2b-plan-b-b",
+    "10.2.3a-plan-b-c"
+  ],
   "cases": [
     {
       "id": "1.21.3-meeting-of-minds-a",
+      "example": "1.21.3-meeting-of-minds-a",
       "confidence": "inferred",
       "rules": [
         "1.2.4",
@@ -227,6 +241,7 @@
     },
     {
       "id": "10.2.2b-meeting-of-minds-b",
+      "example": "10.2.2b-meeting-of-minds-b",
       "confidence": "inferred",
       "rules": [
         "1.2.4",
@@ -371,6 +386,7 @@
     },
     {
       "id": "10.2.3a-meeting-of-minds-c",
+      "example": "10.2.3a-meeting-of-minds-c",
       "confidence": "derived",
       "rules": [
         "1.2.4",
@@ -460,6 +476,7 @@
     },
     {
       "id": "1.21.3-grail-a",
+      "example": "1.21.3-grail-a",
       "confidence": "inferred",
       "rules": [
         "1.21.3",
@@ -671,6 +688,7 @@
     },
     {
       "id": "10.2.2b-grail-b",
+      "example": "10.2.2b-grail-b",
       "confidence": "inferred",
       "rules": [
         "1.21.3",
@@ -768,6 +786,7 @@
     },
     {
       "id": "10.2.2b-grail-c",
+      "example": "10.2.2b-grail-c",
       "confidence": "inferred",
       "rules": [
         "1.21.3",
@@ -882,6 +901,7 @@
     },
     {
       "id": "1.21.3-plan-b-a",
+      "example": "1.21.3-plan-b-a",
       "confidence": "inferred",
       "rules": [
         "1.2.1",
@@ -1099,6 +1119,7 @@
     },
     {
       "id": "10.2.2b-plan-b-b",
+      "example": "10.2.2b-plan-b-b",
       "confidence": "inferred",
       "rules": [
         "4.3.2",
@@ -1231,6 +1252,7 @@
     },
     {
       "id": "10.2.3a-plan-b-c",
+      "example": "10.2.3a-plan-b-c",
       "confidence": "derived",
       "rules": [
         "4.3.4",
