@@ -156,4 +156,19 @@ describe("Plan B: the Runner and a spectator cannot tell whether HQ holds an age
       ).toEqual(seen(getPublicView(a, viewer)));
     }
   });
+
+  it("with HQ empty, which everyone can see, the Corp is not asked: there is no agenda to score (CR 10.2.3a)", () => {
+    let s = newGame({ hq: ["plan-b"] });
+    setZone(s, "corp:hq", [PLAN_B]);
+    s = corpInstall(s, PLAN_B, "new");
+    s = advance(advance(s, PLAN_B), PLAN_B);
+    s = endTurn(s);
+    expect(s.corp.hand).toEqual([]);
+    s = startRun(s, serverOf(s, PLAN_B), "breach", null);
+    s = act(s, { type: "access_card", cardId: PLAN_B });
+    expect(s.pendingChoice?.chooser).not.toBe("corp");
+    expect(
+      s.pendingChoice?.options.some((o) => o.id === "decline") ?? false,
+    ).toBe(false);
+  });
 });

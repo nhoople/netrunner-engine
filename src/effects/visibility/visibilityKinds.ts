@@ -1677,13 +1677,14 @@ export function applyVisibilityKinds(
             s.toLowerCase().includes("grail"),
           ) && state.cards[id]?.type === "ice",
       );
-      // Stryker disable next-line ConditionalExpression,BooleanLiteral,OptionalChaining: unreachable: the grail ice fires this only while one is encountered
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,OptionalChaining,ObjectLiteral: unreachable: the grail ice fires this only while one is encountered
       if (!state.run?.encounter) return { ok: true };
       // Which HQ cards are grail ice is hidden from the Runner, so while HQ
       // holds a card they may not see the Corp is asked, with the count
       // hidden, whether or not one is grail ice (CR 10.2.2a, 10.2.2b; as
       // Pivot).
       const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+      // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with HQ open and no grail ice, chooseCards has nothing to offer and finishes at once with no pick; this return only keeps the log true
       if (hq.length === 0 && !countHidden) {
         log(state, `Grail reveal — no grail ice in HQ to reveal.`);
         return { ok: true };

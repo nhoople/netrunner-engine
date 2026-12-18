@@ -128,4 +128,14 @@ describe("Galahad: the Runner and a spectator cannot tell how many grail ice in 
       ).toEqual(seen(getPublicView(a, viewer)));
     }
   });
+
+  it("with HQ empty, which everyone can see, the Corp is not asked: there is nothing to reveal (CR 10.2.3a)", () => {
+    let s = newGame({ hq: ["galahad"] });
+    setZone(s, "corp:hq", [GALAHAD]);
+    s = corpInstall(s, GALAHAD, { ice: "hq" });
+    expect(s.corp.hand).toEqual([]);
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: [GALAHAD] });
+    expect(s.cards[GALAHAD]!.rezzed).toBe(true);
+    expect(s.pendingChoice?.chooser).not.toBe("corp");
+  });
 });
