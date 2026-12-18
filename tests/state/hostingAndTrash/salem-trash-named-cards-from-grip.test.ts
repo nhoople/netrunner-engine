@@ -129,8 +129,10 @@ describe("Ibrahim Salem trashes 1 grip card of the named type when the Corp's tu
     }
   });
 
-  it("naming program trashes Corroder, the grip's one program (CR 1.21.6, 1.19.1)", () => {
-    const s = choose(ibrahimChoice(), "program");
+  it("naming program trashes Corroder, the grip's one program, which the Corp picks so a spectator cannot count matches (CR 1.21.6, 1.19.1, 10.2.2b)", () => {
+    let s = choose(ibrahimChoice(), "program");
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    s = choose(s, "Trash Corroder");
     expect(s.pendingChoice).toBeNull();
     expect(anyOrder(s.runner.hand)).toEqual(
       anyOrder(["sure-gamble-1", "sure-gamble-2"]),

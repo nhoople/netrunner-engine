@@ -477,6 +477,8 @@ describe("Lakshmi Smartfabrics", () => {
       "lak-1",
       fx.do({ kind: "cannot_steal_copies_of_revealed_agenda" }),
     );
+    // One eligible agenda still opens the Corp's pick (CR 10.2.2b).
+    choose(s, "lakshmi:ht-1");
     expect(lak.powerCounters).toBe(1);
     expect(stealForbiddenThisAccess(s, "ht-2")).toBe(true);
     expect(stealForbiddenThisAccess(s, "pb-1")).toBe(false);
@@ -682,6 +684,8 @@ describe("Ibrahim Salem", () => {
     s.cards["g-1"]!.faceup = false;
     s.cards["g-2"]!.faceup = false;
     evalAs(s, "ib-1", fx.do({ kind: "trash_named_type", cardType: "event" }));
+    // One match still opens the Corp's pick (CR 10.2.2b).
+    choose(s, "ibrahim-trash:g-1");
     expect(s.runner.discardPile).toContain("g-1");
     expect(s.cards["g-2"]!.faceup).toBe(false);
     expect(s.cards["g-2"]!.lookedBy).toBe("corp");

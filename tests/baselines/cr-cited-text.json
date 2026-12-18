@@ -285,6 +285,7 @@
     "4.3": "Hand",
     "4.3.2": "A player's hand is kept secret from their opponent. A player may look at the cards in their own hand, but not at any of the cards in their opponent's hands.",
     "4.3.3": "Hands are not ordered. A player may freely arrange the cards in their hand in any order at any time.",
+    "4.3.4": "The number of cards in a hand is open information to all players. Any player may count the number of cards in a hand at any time.",
     "4.3.6": "Each player has a maximum hand size, usually five. A player may have any number of cards in their hand at any given time, but during the discard phase of a player's turn they must discard cards from their hand until there are no more cards in their hand than their maximum hand size allows. See section 5.5.",
     "4.4": "Discard Pile",
     "4.4.1": "A player's discard pile is the zone in which they place cards that have been trashed or discarded. Discard piles start the game empty.",
