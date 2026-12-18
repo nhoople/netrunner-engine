@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import { evalEffect, getPublicView } from "../../../src/index.js";
 import type { GameState, Viewer } from "../../../src/index.js";
 import type { Effect } from "../../../src/effects/ir/effect.js";
+import { openPendingChoose } from "../../../src/state/triggers/pendingChoice.js";
 import { newGame } from "../../helpers/game.js";
 import {
   playToRunnerAction,
@@ -134,5 +135,63 @@ describe("a Runner chooser's own options do not name an unrezzed Corp card (CR 1
     const labels = ownLabels(s, "runner").join("\n");
     expect(labels).not.toMatch(/Enigma|Ice Wall/);
     expect(labels).toContain("the unrezzed ice protecting R&D");
+  });
+});
+
+describe("a hidden title is replaced only where it names that card (CR 4.6.3, 10.2.2b)", () => {
+  /** Opens a Corp choice with one option, `label`, naming `ids`. */
+  function corpChoice(s: GameState, label: string, ids: string[]) {
+    const source = putCard(s, "hunter-seeker", "corp:play-area", {
+      id: "src",
+    });
+    openPendingChoose(s, {
+      sourceId: source.id,
+      chooser: "corp",
+      options: [
+        {
+          id: "only",
+          label,
+          effect: {
+            op: "seq",
+            effects: ids.map((cardId) => ({
+              op: "do" as const,
+              action: { kind: "trash_installed", cardId },
+            })),
+          } as Effect,
+        },
+      ],
+    });
+    return ownLabels(s, "corp")[0]!;
+  }
+
+  it("a faceup and a facedown copy named in one label: neither is shown by title, so the faceup name does not mark the facedown one", () => {
+    const s = newGame({});
+    putCard(s, "corroder", "runner:installed", { id: "rig-up" });
+    const down = putCard(s, "corroder", "runner:installed", {
+      id: "rig-down",
+    });
+    down.faceup = false;
+    const label = corpChoice(s, "Swap Corroder with Corroder", [
+      "rig-up",
+      "rig-down",
+    ]);
+    expect(label).toBe("Choose the facedown card in the rig");
+  });
+
+  it("the hidden title inside longer text is not replaced there", () => {
+    const s = newGame({});
+    const down = putCard(s, "mimic", "runner:installed", { id: "rig-down" });
+    down.faceup = false;
+    const label = corpChoice(s, "Trash the Mimics", ["rig-down"]);
+    expect(label).toBe("Choose the facedown card in the rig");
+  });
+
+  it("the one whole mention is replaced in place", () => {
+    const s = newGame({});
+    const down = putCard(s, "mimic", "runner:installed", { id: "rig-down" });
+    down.faceup = false;
+    expect(corpChoice(s, "Trash Mimic now", ["rig-down"])).toBe(
+      "Trash the facedown card in the rig now",
+    );
   });
 });

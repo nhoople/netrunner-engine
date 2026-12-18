@@ -211,7 +211,15 @@ export function pendingOptionHiddenFromOpponent(
  * installed Runner card has no name (CR 8.1.4a) and an unrezzed Corp
  * card's face is hidden from the Runner (CR 10.2.2a); a player does not
  * learn either from the choice offering it (CR 10.2.2b). Where it is stays
- * open (CR 4.6.3, 10.2.3a), so the option is kept and only its text changes.
+ * open (CR 4.6.3, 8.1.4b, 10.2.3a), so the option is kept and only its
+ * text changes. A label built for the chooser (openCardName) holds no such
+ * title and is kept as it is.
+ *
+ * The title is replaced only where it is the label's one mention of it, as
+ * a whole name. Where it is not (a faceup copy named beside it, another
+ * hidden card of the same title, or the title inside longer text),
+ * replacing it would show that the hidden card's name matched that text, so
+ * the label is rebuilt from where each hidden card is instead.
  */
 function chooserOption(
   state: GameState,
@@ -228,15 +236,29 @@ function chooserOption(
       objectZoneOf(state, state.cards[id]!.zone) === "play-area",
   );
   if (faceless.length === 0) return option;
-  if (option.openLabel !== undefined)
-    return { ...option, label: option.openLabel };
-  let label = option.label;
+  const label = option.label;
+  const spans: Array<{ at: number; end: number; name: string }> = [];
   for (const id of faceless) {
-    label = label
-      .split(state.cards[id]!.title)
-      .join(openCardName(state, id, chooser, hidden));
+    const title = state.cards[id]!.title;
+    const at = label.indexOf(title);
+    if (at < 0) continue;
+    const end = at + title.length;
+    const whole =
+      !/[\p{L}\p{N}]/u.test(label[at - 1] ?? "") &&
+      !/[\p{L}\p{N}]/u.test(label[end] ?? "");
+    if (!whole || label.indexOf(title, at + 1) >= 0) {
+      const names = faceless.map((f) =>
+        openCardName(state, f, chooser, hidden),
+      );
+      return { ...option, label: `Choose ${names.join(" and ")}` };
+    }
+    spans.push({ at, end, name: openCardName(state, id, chooser, hidden) });
   }
-  return { ...option, label };
+  let out = label;
+  for (const { at, end, name } of spans.sort((a, b) => b.at - a.at)) {
+    out = out.slice(0, at) + name + out.slice(end);
+  }
+  return { ...option, label: out };
 }
 
 function publicPendingChoice(
