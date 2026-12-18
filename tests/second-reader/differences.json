@@ -1371,5 +1371,47 @@
     "rule": "9.12.2a",
     "note": "As freelance-coding-contract-c: the program is trashed and paid for as it is picked, not with the others once the Runner is done (9.12.2a-c)",
     "area": "area 11"
+  },
+  {
+    "batch": "fx-reveal-leaks",
+    "case": "1.21.3-grail-a",
+    "observations": [
+      {
+        "key": "order::subroutines(Galahad)",
+        "expected": [
+          "End the run.",
+          "Trash 1 installed program.",
+          "Do 2 net damage."
+        ],
+        "engine": [
+          "End the run.",
+          "Trash 1 installed program",
+          "Do 2 net damage."
+        ]
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.2.1",
+    "note": "cr-checker: the engine's subroutine text is the card data's short text, which drops the final period; Lancelot's subroutine still trashes 1 installed program, so nothing in play differs and no CR rule decides it (1.2.1: card text wins only on a contradiction). The expectation was corrected to the card data's text. Tidying the label belongs in netrunner-cards-data (9 of 564 ice subroutine labels have no final period)."
+  },
+  {
+    "batch": "fx-reveal-leaks",
+    "case": "1.21.3-plan-b-a",
+    "observations": [
+      {
+        "key": "score::corp.credits",
+        "expected": 12,
+        "engine": 5
+      },
+      {
+        "key": "score::corp.badPublicity",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.17.6",
+    "note": "cr-checker: Plan B says 'score', so Hostile Takeover is scored (8.2.9) and its 'When you score this agenda' ability becomes pending (1.17.6) and resolves before the access goes on (9.2.8a, 9.1.2a). score_agenda_from_hq only moves the card to the score area and skips the score procedure (the when-scored ability, onAgendaScored, the scored-this-turn records). It changes an outcome, so FX-reveal-leaks files it and does not fix it.",
+    "area": "area 11"
   }
 ]

@@ -1,0 +1,1346 @@
+{
+  "batch": "fx-reveal-leaks",
+  "title": "FX-reveal-leaks: three choices that open only when a hidden HQ or grip card qualifies (Meeting of Minds, Galahad and the grail ice, Plan B)",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "scenarios": [
+    "1.21.3-meeting-of-minds-a",
+    "10.2.2b-meeting-of-minds-b",
+    "10.2.3a-meeting-of-minds-c",
+    "1.21.3-grail-a",
+    "10.2.2b-grail-b",
+    "10.2.2b-grail-c",
+    "1.21.3-plan-b-a",
+    "10.2.2b-plan-b-b",
+    "10.2.3a-plan-b-c"
+  ],
+  "cases": [
+    {
+      "id": "1.21.3-meeting-of-minds-a",
+      "example": "1.21.3-meeting-of-minds-a",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.1b",
+        "1.21.3",
+        "1.21.6",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "5.2.7e",
+        "8.6.7",
+        "9.1.6",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "10.2.3b"
+      ],
+      "cards": [
+        "Meeting of Minds",
+        "Kati Jones",
+        "Professional Contacts"
+      ],
+      "position": "The Runner's turn, action phase. The Runner has 4 clicks, 5 credits and no tags. The grip holds Meeting of Minds, Kati Jones and Professional Contacts (both resources with the connection subtype) and nothing else. The stack holds 5 cards; which ones does not matter because the search is declined. No card in the grip has been revealed. (The caller gave the grip as Meeting of Minds plus two connection cards; the two titles, the 4 clicks and the 5 credits are the reader's, to give the numbers.)",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click and 4 credits to play Meeting of Minds from the grip."
+        },
+        {
+          "label": "choose",
+          "do": "The Runner chooses connection."
+        },
+        {
+          "label": "decline-search",
+          "do": "The Runner declines to search the stack. Play stops where the Runner decides which cards in the grip to reveal."
+        },
+        {
+          "label": "reveal",
+          "do": "The Runner reveals Kati Jones and Professional Contacts. Play continues until Meeting of Minds has finished resolving and has been trashed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "5 credits less Meeting of Minds's play cost of 4 (CR 8.6.7b)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7e: '[click]: Play 1 event from the grip.' 4 clicks less 1."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Meeting of Minds left the grip for the play area (CR 8.6.7a)."
+        },
+        {
+          "at": "play",
+          "observe": "titles(runner,grip)",
+          "equals": [
+            "Kati Jones",
+            "Professional Contacts"
+          ],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.1.6: 'A secret zone is one where cards are visible only to their controller. Each player's hand is a secret zone.'"
+        },
+        {
+          "at": "play",
+          "observe": "titles(corp,grip)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.3.2: 'A player's hand is kept secret from their opponent.' Nothing has been revealed yet."
+        },
+        {
+          "at": "play",
+          "observe": "titles(spectator,grip)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "play",
+          "observe": "count(corp,grip)",
+          "equals": 2,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 4.3.4: 'The number of cards in a hand is open information to all players.' Also CR 10.2.3a."
+        },
+        {
+          "at": "play",
+          "observe": "count(spectator,grip)",
+          "equals": 2,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 4.3.4 and 10.2.3a: the number of cards in the grip is open information. Both readings of what a spectator sees include open information."
+        },
+        {
+          "at": "choose",
+          "observe": "chosenSubtype(corp)",
+          "equals": "connection",
+          "why": "Custom key chosenSubtype(viewer): the subtype that viewer's view (prompt, card display or log) says was chosen for Meeting of Minds, or null when the view does not say. Inferred. The printed text says 'Choose connection or virtual' and names no secrecy, and the Corp needs the choice to check the cards revealed later. CR 10.2.3b and its Femme Fatale example ('The Runner must explicitly state to the Corp which ice has been chosen') treat a choice made for an ability as open information. Rejected: the choice stays known to the Runner only until a card is revealed."
+        },
+        {
+          "at": "decline-search",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "'You may search your stack for 1 resource with the chosen subtype and reveal it. Add that card to your grip.' 'You may' makes the search optional (CR 9.1.6: 'an optional part of an ability'); the Runner declined it, so no card is found or added (CR 1.2.4)."
+        },
+        {
+          "at": "decline-search",
+          "observe": "chooser(reveal)",
+          "equals": "runner",
+          "why": "'Reveal any number of cards with the chosen subtype in your grip.' The number and the cards are the Runner's choice."
+        },
+        {
+          "at": "decline-search",
+          "observe": "options(runner,meeting-of-minds-reveal)",
+          "equals": [
+            "Kati Jones",
+            "Professional Contacts"
+          ],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Printed text: 'cards with the chosen subtype in your grip'. Both cards have connection."
+        },
+        {
+          "at": "decline-search",
+          "observe": "options(corp,meeting-of-minds-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Which cards in the grip have the chosen subtype, and how many, is hidden information (CR 10.2.2a: cards in the grip) until the Runner reveals them (CR 10.2.2b)."
+        },
+        {
+          "at": "decline-search",
+          "observe": "options(spectator,meeting-of-minds-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "decline-search",
+          "observe": "shown(corp,Kati Jones)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Nothing has been revealed yet (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(corp,Kati Jones)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. CR 1.21.3: 'To reveal a card is to show its front face to all players'."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(corp,Professional Contacts)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. CR 1.21.3."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(spectator,Kati Jones)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. CR 1.21.3: a revealed card is shown to all players, so it is available to both players. Both readings of what a spectator sees include it."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(spectator,Professional Contacts)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. CR 1.21.3, as for Kati Jones."
+        },
+        {
+          "at": "reveal",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "'Gain 1[credit] for each card revealed this way.' 1 credit left after the play cost, plus 2 for the two revealed cards."
+        },
+        {
+          "at": "reveal",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "CR 1.21.3: a revealed card is shown, 'then return[ed] to its previous state'. Neither card leaves the grip."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Kati Jones)",
+          "equals": "grip",
+          "why": "CR 1.21.3: revealing does not move the card."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Professional Contacts)",
+          "equals": "grip",
+          "why": "CR 1.21.3: revealing does not move the card."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Meeting of Minds)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: the event is trashed after its play abilities resolve."
+        },
+        {
+          "at": "reveal",
+          "observe": "titles(corp,grip)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. Read after the ability has finished. CR 1.21.3: the card is shown, 'then return[ed] to its previous state'; CR 1.21.6: it 'remains visible to the relevant player(s) until the entire ability is finished resolving'. The grip is a secret zone again (CR 4.1.6). The Corp's log may still name the two cards."
+        },
+        {
+          "at": "reveal",
+          "observe": "titles(spectator,grip)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 1.21.3 and 1.21.6, as for the Corp. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "reveal",
+          "observe": "titles(runner,grip)",
+          "equals": [
+            "Kati Jones",
+            "Professional Contacts"
+          ],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.1.6: the controller sees their own hand."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2b-meeting-of-minds-b",
+      "example": "10.2.2b-meeting-of-minds-b",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.1b",
+        "1.21.3",
+        "1.21.6",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "5.2.7e",
+        "8.6.7",
+        "9.1.6",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "10.2.3b"
+      ],
+      "cards": [
+        "Meeting of Minds",
+        "Sure Gamble",
+        "Diesel",
+        "Kati Jones",
+        "Professional Contacts"
+      ],
+      "position": "As 1.21.3-meeting-of-minds-a, but the grip holds Meeting of Minds, Sure Gamble and Diesel (two events with neither the connection nor the virtual subtype). The Runner has 4 clicks, 5 credits and no tags. Twin position, for the sameView comparison only: the position of 1.21.3-meeting-of-minds-a (grip of Meeting of Minds, Kati Jones and Professional Contacts), played with the same steps, where the Runner reveals no cards.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click and 4 credits to play Meeting of Minds from the grip."
+        },
+        {
+          "label": "choose",
+          "do": "The Runner chooses connection."
+        },
+        {
+          "label": "decline-search",
+          "do": "The Runner declines to search the stack."
+        },
+        {
+          "label": "finish",
+          "do": "If the engine asks the Runner which cards to reveal, the Runner reveals none. Play continues until Meeting of Minds has finished resolving and has been trashed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "5 credits less Meeting of Minds's play cost of 4 (CR 8.6.7b)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7e: '[click]: Play 1 event from the grip.' 4 clicks less 1."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Meeting of Minds left the grip for the play area (CR 8.6.7a)."
+        },
+        {
+          "at": "decline-search",
+          "observe": "options(runner,meeting-of-minds-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Printed text: 'cards with the chosen subtype in your grip'. Neither Sure Gamble nor Diesel has connection, so the Runner can reveal neither."
+        },
+        {
+          "at": "decline-search",
+          "observe": "options(corp,meeting-of-minds-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. CR 10.2.2a, 10.2.2b: the Corp is not told which or how many cards in the grip have the chosen subtype."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "'Gain 1[credit] for each card revealed this way.' No card was revealed, so the Runner gains nothing (CR 1.2.4)."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "No card left or entered the grip after Meeting of Minds was played."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Meeting of Minds)",
+          "equals": "heap",
+          "why": "CR 8.6.7g."
+        },
+        {
+          "at": "finish",
+          "observe": "shown(corp,Sure Gamble)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. The card was never revealed (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "finish",
+          "observe": "shown(corp,Diesel)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. The card was never revealed (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "finish",
+          "observe": "shown(spectator,Sure Gamble)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "finish",
+          "observe": "shown(spectator,Diesel)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "finish",
+          "observe": "titles(corp,grip)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.3.2."
+        },
+        {
+          "at": "finish",
+          "observe": "count(corp,grip)",
+          "equals": 2,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 4.3.4, 10.2.3a."
+        },
+        {
+          "at": "finish",
+          "observe": "sameView(corp,twin)",
+          "equals": true,
+          "why": "Custom key sameView(viewer,twin): true when everything that viewer's view shows (which player the game is waiting on and for what, the log lines that viewer gets, the zone as that viewer sees it, both players' card counts and credits) is the same here as in the twin position named in `position`, at every point where the engine stops from the 'decline-search' step to the end of the 'finish' step. 'Reveal any number' includes none, so a Runner holding two connection cards may reveal none. Whether the grip holds a card with the chosen subtype is hidden information (CR 10.2.2a), and Meeting of Minds makes the Runner show only the cards they choose to reveal. Reading chosen: CR 10.2.2b ('A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information') covers what the engine's view tells that viewer, so the view may not differ with the hidden contents of the hand. Rejected: the engine may skip a choice that has no selectable card and let the other viewers see that it was skipped, as a matter of timing outside the CR."
+        },
+        {
+          "at": "finish",
+          "observe": "sameView(spectator,twin)",
+          "equals": true,
+          "why": "Custom key sameView(viewer,twin): true when everything that viewer's view shows (which player the game is waiting on and for what, the log lines that viewer gets, the zone as that viewer sees it, both players' card counts and credits) is the same here as in the twin position named in `position`, at every point where the engine stops from the 'decline-search' step to the end of the 'finish' step. As for the Corp. Reading chosen: CR 10.2.2b ('A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information') covers what the engine's view tells that viewer, so the view may not differ with the hidden contents of the hand. Rejected: the engine may skip a choice that has no selectable card and let the other viewers see that it was skipped, as a matter of timing outside the CR. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        }
+      ]
+    },
+    {
+      "id": "10.2.3a-meeting-of-minds-c",
+      "example": "10.2.3a-meeting-of-minds-c",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "4.3.4",
+        "5.2.7e",
+        "8.6.7",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Meeting of Minds"
+      ],
+      "position": "As 1.21.3-meeting-of-minds-a, but the grip holds only Meeting of Minds, so it is empty once the event is played. The Runner has 4 clicks, 5 credits and no tags.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click and 4 credits to play Meeting of Minds from the grip."
+        },
+        {
+          "label": "choose",
+          "do": "The Runner chooses connection."
+        },
+        {
+          "label": "decline-search",
+          "do": "The Runner declines to search the stack."
+        },
+        {
+          "label": "finish",
+          "do": "If the engine asks the Runner which cards to reveal, the Runner reveals none. Play continues until Meeting of Minds has finished resolving and has been trashed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "5 credits less Meeting of Minds's play cost of 4 (CR 8.6.7b)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7e: '[click]: Play 1 event from the grip.' 4 clicks less 1."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "Meeting of Minds left the grip for the play area (CR 8.6.7a)."
+        },
+        {
+          "at": "play",
+          "observe": "count(corp,grip)",
+          "equals": 0,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 10.2.3a: open information 'includes ... the number of cards in HQ, R&D, the stack, and the grip'. The Corp can see that the grip is empty, so in this case nothing hidden depends on whether the Runner is asked what to reveal, and the reader sets no expectation about that."
+        },
+        {
+          "at": "play",
+          "observe": "count(spectator,grip)",
+          "equals": 0,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 4.3.4, 10.2.3a: open information."
+        },
+        {
+          "at": "decline-search",
+          "observe": "options(runner,meeting-of-minds-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. The grip is empty, so there is no card to reveal."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "'Gain 1[credit] for each card revealed this way.' No card was revealed (CR 1.2.4). 5 less the play cost of 4."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "The search was declined, so no card was added to the grip."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Meeting of Minds)",
+          "equals": "heap",
+          "why": "CR 8.6.7g."
+        }
+      ]
+    },
+    {
+      "id": "1.21.3-grail-a",
+      "example": "1.21.3-grail-a",
+      "confidence": "inferred",
+      "rules": [
+        "1.21.3",
+        "1.21.6",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "6.5.2",
+        "6.9.3a",
+        "9.6.9",
+        "9.6.9a",
+        "9.8.2c",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Galahad",
+        "Lancelot",
+        "Merlin",
+        "Hedge Fund",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's turn, action phase. The Runner has 4 clicks, 5 credits and no installed programs. The Corp has 5 credits. Galahad is rezzed and is the only ice protecting a remote server. HQ holds Lancelot, Merlin, Hedge Fund and PAD Campaign (4 cards; the last two are not grail ice). No card in HQ has been revealed. (The titles of the non-grail cards and the credit and click numbers are the reader's.)",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner spends a click to run the remote server and encounters Galahad. Play stops where the Corp decides whether to reveal grail ice for Galahad's 'When the Runner encounters this ice' ability."
+        },
+        {
+          "label": "reveal",
+          "do": "The Corp reveals Lancelot and Merlin from HQ."
+        },
+        {
+          "label": "order",
+          "do": "The Corp declares the order of Galahad's subroutines: its printed 'End the run.' first, then Lancelot's, then Merlin's. Play continues until Galahad's ability has finished resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.9.3a: the encounter has begun; the run goes on."
+        },
+        {
+          "at": "encounter",
+          "observe": "chooser(reveal)",
+          "equals": "corp",
+          "why": "Printed text: 'you may reveal up to 2 pieces of grail ice in HQ'. 'You' is the Corp, Galahad's controller."
+        },
+        {
+          "at": "encounter",
+          "observe": "options(corp,galahad-reveal)",
+          "equals": [
+            "Lancelot",
+            "Merlin"
+          ],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Printed text: 'pieces of grail ice in HQ'. Hedge Fund and PAD Campaign are not grail ice."
+        },
+        {
+          "at": "encounter",
+          "observe": "options(runner,galahad-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Which cards in HQ are grail ice, and how many, is hidden information (CR 10.2.2a: cards in HQ) until the Corp reveals them (CR 10.2.2b)."
+        },
+        {
+          "at": "encounter",
+          "observe": "options(spectator,galahad-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "encounter",
+          "observe": "titles(corp,hq)",
+          "equals": [
+            "Hedge Fund",
+            "Lancelot",
+            "Merlin",
+            "PAD Campaign"
+          ],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.1.6: a hand is visible to its controller."
+        },
+        {
+          "at": "encounter",
+          "observe": "titles(runner,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.3.2: 'A player's hand is kept secret from their opponent.'"
+        },
+        {
+          "at": "encounter",
+          "observe": "titles(spectator,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "encounter",
+          "observe": "count(runner,hq)",
+          "equals": 4,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 10.2.3a: the number of cards in HQ is open information."
+        },
+        {
+          "at": "encounter",
+          "observe": "count(spectator,hq)",
+          "equals": 4,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 4.3.4, 10.2.3a: open information."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(runner,Lancelot)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. CR 1.21.3: 'To reveal a card is to show its front face to all players'."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(runner,Merlin)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. CR 1.21.3."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(spectator,Lancelot)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. CR 1.21.3: shown to all players, so available to both. Both readings of what a spectator sees include it."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(spectator,Merlin)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. CR 1.21.3, as for Lancelot."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(runner,Hedge Fund)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Not revealed: only the two grail ice were (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(runner,PAD Campaign)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Not revealed (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(spectator,Hedge Fund)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "reveal",
+          "observe": "shown(spectator,PAD Campaign)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Lancelot)",
+          "equals": "hq",
+          "why": "CR 1.21.3: a revealed card is shown, 'then return[ed] to its previous state'. It stays in HQ."
+        },
+        {
+          "at": "reveal",
+          "observe": "zone(Merlin)",
+          "equals": "hq",
+          "why": "CR 1.21.3: it stays in HQ."
+        },
+        {
+          "at": "order",
+          "observe": "corp.hq",
+          "equals": 4,
+          "why": "Revealing moves no card (CR 1.21.3)."
+        },
+        {
+          "at": "order",
+          "observe": "subroutines(Galahad)",
+          "equals": [
+            "End the run.",
+            "Trash 1 installed program",
+            "Do 2 net damage."
+          ],
+          "why": "Custom key subroutines(Card): the text of each subroutine the ice has right now, in order, without the subroutine symbol. Printed text: 'this ice gains the subroutines of each revealed piece of ice in the order of your choice'. CR 9.8.2c: 'the Corp declares the order of each subroutine added by the ability relative to each other subroutine the ice has at that time'. The order is the one declared in the 'order' step; Lancelot's subroutine is 'Trash 1 installed program.' and Merlin's is 'Do 2 net damage.'"
+        },
+        {
+          "at": "order",
+          "observe": "titles(runner,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. Read after Galahad's ability has finished. CR 1.21.3 ('then return it to its previous state') and CR 1.21.6 ('remains visible ... until the entire ability is finished resolving'): HQ is secret again (CR 4.3.2). The Runner's log may still name Lancelot and Merlin, and Galahad's gained subroutines stay visible on the rezzed ice."
+        },
+        {
+          "at": "order",
+          "observe": "titles(spectator,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 1.21.3 and 1.21.6, as for the Runner. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "order",
+          "observe": "count(runner,hq)",
+          "equals": 4,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 10.2.3a."
+        },
+        {
+          "at": "order",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Galahad's ability does not end the run; the encounter goes on to CR 6.9.3b."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2b-grail-b",
+      "example": "10.2.2b-grail-b",
+      "confidence": "inferred",
+      "rules": [
+        "1.21.3",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "6.5.2",
+        "6.9.3a",
+        "9.6.9",
+        "9.6.9a",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Galahad",
+        "Lancelot",
+        "Hedge Fund",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn, action phase. The Runner has 4 clicks, 5 credits and no installed programs. The Corp has 5 credits. Galahad is rezzed and is the only ice protecting a remote server. HQ holds Lancelot, Hedge Fund, PAD Campaign and Ice Wall (4 cards; Ice Wall is ice but not grail). No card in HQ has been revealed. (The titles of the non-grail cards and the credit and click numbers are the reader's.)",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner spends a click to run the remote server and encounters Galahad. Play stops where the Corp decides whether to reveal grail ice for Galahad's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.9.3a."
+        },
+        {
+          "at": "encounter",
+          "observe": "options(corp,galahad-reveal)",
+          "equals": [
+            "Lancelot"
+          ],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Printed text: 'you may reveal up to 2 pieces of grail ice in HQ'. Lancelot is the only grail ice in HQ; Ice Wall is a barrier without the grail subtype. The Corp may reveal Lancelot or nothing."
+        },
+        {
+          "at": "encounter",
+          "observe": "options(runner,galahad-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. CR 10.2.2a, 10.2.2b: the Runner is not told which or how many cards in HQ are grail ice."
+        },
+        {
+          "at": "encounter",
+          "observe": "options(spectator,galahad-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "encounter",
+          "observe": "titles(runner,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.3.2. Nothing has been revealed."
+        },
+        {
+          "at": "encounter",
+          "observe": "titles(spectator,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "encounter",
+          "observe": "shown(runner,Lancelot)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. The Corp has not revealed it (CR 10.2.2b)."
+        },
+        {
+          "at": "encounter",
+          "observe": "count(runner,hq)",
+          "equals": 4,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 10.2.3a."
+        },
+        {
+          "at": "encounter",
+          "observe": "count(spectator,hq)",
+          "equals": 4,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 4.3.4, 10.2.3a."
+        },
+        {
+          "at": "encounter",
+          "observe": "subroutines(Galahad)",
+          "equals": [
+            "End the run."
+          ],
+          "why": "Custom key subroutines(Card): the text of each subroutine the ice has right now, in order, without the subroutine symbol. Nothing has been revealed, so Galahad has only its printed subroutine."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2b-grail-c",
+      "example": "10.2.2b-grail-c",
+      "confidence": "inferred",
+      "rules": [
+        "1.21.3",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "6.5.2",
+        "6.9.3a",
+        "9.6.9",
+        "9.6.9a",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "6.9.3b",
+        "9.2.8e"
+      ],
+      "cards": [
+        "Galahad",
+        "Lancelot",
+        "Hedge Fund",
+        "PAD Campaign",
+        "Ice Wall",
+        "Hostile Takeover"
+      ],
+      "position": "The Runner's turn, action phase. The Runner has 4 clicks, 5 credits and no installed programs. The Corp has 5 credits. Galahad is rezzed and is the only ice protecting a remote server. HQ holds Hedge Fund, PAD Campaign, Ice Wall and Hostile Takeover (4 cards, none of them grail ice). No card in HQ has been revealed. (The titles of the non-grail cards and the credit and click numbers are the reader's.) Twin position, for the sameView comparison only: the position of 10.2.2b-grail-b (HQ of Lancelot, Hedge Fund, PAD Campaign and Ice Wall), played with the same steps, where the Corp reveals nothing.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner spends a click to run the remote server and encounters Galahad."
+        },
+        {
+          "label": "play-on",
+          "do": "If the engine asks the Corp about Galahad's ability, the Corp reveals nothing. Play continues to the encounter's paid ability window (CR 6.9.3b)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.9.3a."
+        },
+        {
+          "at": "encounter",
+          "observe": "options(corp,galahad-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Printed text: 'pieces of grail ice in HQ'. No card in HQ is grail ice, so the Corp can reveal nothing."
+        },
+        {
+          "at": "encounter",
+          "observe": "options(runner,galahad-reveal)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. CR 10.2.2a, 10.2.2b."
+        },
+        {
+          "at": "encounter",
+          "observe": "titles(runner,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.3.2."
+        },
+        {
+          "at": "encounter",
+          "observe": "count(runner,hq)",
+          "equals": 4,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 10.2.3a."
+        },
+        {
+          "at": "play-on",
+          "observe": "subroutines(Galahad)",
+          "equals": [
+            "End the run."
+          ],
+          "why": "Custom key subroutines(Card): the text of each subroutine the ice has right now, in order, without the subroutine symbol. No ice was revealed, so Galahad gains nothing."
+        },
+        {
+          "at": "play-on",
+          "observe": "corp.hq",
+          "equals": 4,
+          "why": "No card moved."
+        },
+        {
+          "at": "play-on",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run goes on to CR 6.9.3b."
+        },
+        {
+          "at": "play-on",
+          "observe": "shown(runner,Ice Wall)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Never revealed (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "play-on",
+          "observe": "shown(runner,Hostile Takeover)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Never revealed (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "play-on",
+          "observe": "sameView(runner,twin)",
+          "equals": true,
+          "why": "Custom key sameView(viewer,twin): true when everything that viewer's view shows (which player the game is waiting on and for what, the log lines that viewer gets, the zone as that viewer sees it, both players' card counts and credits) is the same here as in the twin position named in `position`, at every point where the engine stops from the 'encounter' step to the end of the 'play-on' step. 'You may reveal up to 2' lets a Corp that holds grail ice reveal none, and CR 9.6.9a says 'Players are not required to trigger optional conditional abilities'. Whether HQ holds grail ice is hidden information (CR 10.2.2a), and the number of cards in HQ (4 in both positions) is all the Runner may see (CR 10.2.3a). Reading chosen: CR 10.2.2b ('A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information') covers what the engine's view tells that viewer, so the view may not differ with the hidden contents of the hand. Rejected: the engine may skip a choice that has no selectable card and let the other viewers see that it was skipped, as a matter of timing outside the CR."
+        },
+        {
+          "at": "play-on",
+          "observe": "sameView(spectator,twin)",
+          "equals": true,
+          "why": "Custom key sameView(viewer,twin): true when everything that viewer's view shows (which player the game is waiting on and for what, the log lines that viewer gets, the zone as that viewer sees it, both players' card counts and credits) is the same here as in the twin position named in `position`, at every point where the engine stops from the 'encounter' step to the end of the 'play-on' step. As for the Runner. Reading chosen: CR 10.2.2b ('A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information') covers what the engine's view tells that viewer, so the view may not differ with the hidden contents of the hand. Rejected: the engine may skip a choice that has no selectable card and let the other viewers see that it was skipped, as a matter of timing outside the CR. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        }
+      ]
+    },
+    {
+      "id": "1.21.3-plan-b-a",
+      "example": "1.21.3-plan-b-a",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.1",
+        "1.17.1",
+        "1.17.3a",
+        "1.17.4",
+        "1.17.6",
+        "1.21.3",
+        "4.1.2a",
+        "4.3.2",
+        "4.3.4",
+        "6.9.5",
+        "7.1.2",
+        "7.1.3",
+        "7.2.1",
+        "7.2.2",
+        "8.2.9",
+        "9.1.8a",
+        "9.6.9",
+        "9.6.9a",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "10.6.3c"
+      ],
+      "cards": [
+        "Plan B",
+        "Hostile Takeover",
+        "Hedge Fund",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn, action phase. The Runner has 4 clicks and 5 credits. The Corp has 5 credits, no bad publicity and no agenda points. Plan B is installed unrezzed in the root of a remote server with 2 advancement counters on it; no ice protects that server. HQ holds Hostile Takeover (advancement requirement 2), Hedge Fund and Ice Wall (3 cards). No card in HQ has been revealed. (The titles of the non-agenda cards and the credit and click numbers are the reader's.)",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run the remote server; the run is successful and the Runner breaches the server and accesses Plan B. Play stops where the Corp decides whether to use Plan B's ability."
+        },
+        {
+          "label": "score",
+          "do": "The Corp reveals Hostile Takeover from HQ and scores it with Plan B's ability. Play continues until Hostile Takeover's 'When you score this agenda' ability has resolved, and stops before the Runner decides whether to pay Plan B's trash cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "accessed",
+          "equals": [
+            "Plan B"
+          ],
+          "why": "CR 6.9.5b: the Runner breaches the attacked server; Plan B is the only card in its root (CR 7.2.1)."
+        },
+        {
+          "at": "run",
+          "observe": "chooser(score)",
+          "equals": "corp",
+          "why": "Printed text: 'you may reveal and score an agenda from HQ'. 'You' is the Corp. CR 7.1.3 and 9.1.8a make the ability active though Plan B is unrezzed."
+        },
+        {
+          "at": "run",
+          "observe": "options(corp,plan-b-score)",
+          "equals": [
+            "Hostile Takeover"
+          ],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Printed text: 'an agenda from HQ with an advancement requirement equal to or less than the number of advancement tokens on Plan B'. Hostile Takeover's requirement is 2 and Plan B has 2 counters. Hedge Fund and Ice Wall are not agendas."
+        },
+        {
+          "at": "run",
+          "observe": "options(runner,plan-b-score)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Which cards in HQ are agendas the Corp could score is hidden information (CR 10.2.2a: cards in HQ; CR 10.2.2b)."
+        },
+        {
+          "at": "run",
+          "observe": "options(spectator,plan-b-score)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "run",
+          "observe": "titles(corp,hq)",
+          "equals": [
+            "Hedge Fund",
+            "Hostile Takeover",
+            "Ice Wall"
+          ],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.1.6: a hand is visible to its controller."
+        },
+        {
+          "at": "run",
+          "observe": "titles(runner,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.3.2. Accessing Plan B lets the Runner look at Plan B only (CR 7.1.2)."
+        },
+        {
+          "at": "run",
+          "observe": "titles(spectator,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "run",
+          "observe": "count(runner,hq)",
+          "equals": 3,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 10.2.3a."
+        },
+        {
+          "at": "run",
+          "observe": "count(spectator,hq)",
+          "equals": 3,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 4.3.4, 10.2.3a."
+        },
+        {
+          "at": "score",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "corp-score",
+          "why": "Printed text of Plan B: 'reveal and score an agenda from HQ'. CR 8.2.9: 'To score an agenda is to move it from its current zone to the Corp's score area.' CR 1.17.3a would need advancement counters on the agenda itself; Plan B's text overrides it (CR 1.2.1)."
+        },
+        {
+          "at": "score",
+          "observe": "faceup(Hostile Takeover)",
+          "equals": true,
+          "why": "CR 1.17.4: 'Agendas are always added to the score area faceup'."
+        },
+        {
+          "at": "score",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "CR 1.17.1: Hostile Takeover is worth 1 agenda point."
+        },
+        {
+          "at": "score",
+          "observe": "corp.credits",
+          "equals": 12,
+          "why": "Hostile Takeover: 'When you score this agenda, gain 7[credit] and take 1 bad publicity.' Plan B says 'score', so the agenda is scored (CR 8.2.9) and the ability becomes pending once it is in the score area (CR 1.17.6). 5 + 7."
+        },
+        {
+          "at": "score",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Hostile Takeover: 'take 1 bad publicity'."
+        },
+        {
+          "at": "score",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 10.6.3c: bad publicity taken after step 6.9.1b 'has no effect on the credits in the bad publicity fund for that run', and the fund is not the credit pool in any case."
+        },
+        {
+          "at": "score",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Hostile Takeover left HQ; Hedge Fund and Ice Wall remain."
+        },
+        {
+          "at": "score",
+          "observe": "shown(runner,Hostile Takeover)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Plan B: 'reveal and score'. CR 1.21.3 shows it to all players, CR 4.1.2a requires the reveal before the move, and it is then faceup in the score area (CR 1.17.4)."
+        },
+        {
+          "at": "score",
+          "observe": "shown(spectator,Hostile Takeover)",
+          "equals": true,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. CR 1.21.3 and 1.17.4: shown to all players and then faceup in a public zone. Both readings of what a spectator sees include it."
+        },
+        {
+          "at": "score",
+          "observe": "shown(runner,Hedge Fund)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Not revealed: Plan B reveals only the agenda it scores (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "score",
+          "observe": "shown(runner,Ice Wall)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Not revealed (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "score",
+          "observe": "shown(spectator,Hedge Fund)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "score",
+          "observe": "shown(spectator,Ice Wall)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        },
+        {
+          "at": "score",
+          "observe": "titles(runner,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.3.2: the two cards left in HQ are still secret."
+        },
+        {
+          "at": "score",
+          "observe": "count(runner,hq)",
+          "equals": 2,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 10.2.3a."
+        },
+        {
+          "at": "score",
+          "observe": "counters(Plan B,advancement)",
+          "equals": 2,
+          "why": "Plan B compares the agenda's requirement with 'the number of advancement tokens on Plan B'; nothing in its text spends or removes them."
+        },
+        {
+          "at": "score",
+          "observe": "zone(Plan B)",
+          "equals": "root:remote",
+          "why": "Plan B's ability does not move Plan B. The Runner has not yet used the basic trash ability (CR 7.2.2)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2b-plan-b-b",
+      "example": "10.2.2b-plan-b-b",
+      "confidence": "inferred",
+      "rules": [
+        "4.3.2",
+        "4.3.4",
+        "6.9.5",
+        "7.1.2",
+        "7.1.3",
+        "7.2.1",
+        "7.2.2",
+        "9.1.8a",
+        "9.6.9",
+        "9.6.9a",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "9.2.8e"
+      ],
+      "cards": [
+        "Plan B",
+        "Hostile Takeover",
+        "Hedge Fund",
+        "Ice Wall",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's turn, action phase. The Runner has 4 clicks and 5 credits. The Corp has 5 credits, no bad publicity and no agenda points. Plan B is installed unrezzed in the root of a remote server with 2 advancement counters on it; no ice protects that server. HQ holds Hedge Fund, Ice Wall and PAD Campaign (3 cards, none of them an agenda). No card in HQ has been revealed. (The titles of the non-agenda cards and the credit and click numbers are the reader's.) Twin position, for the sameView comparison only: the position of 1.21.3-plan-b-a (HQ of Hostile Takeover, Hedge Fund and Ice Wall), played with the same steps, where the Corp scores nothing.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run the remote server; the run is successful and the Runner breaches the server and accesses Plan B."
+        },
+        {
+          "label": "play-on",
+          "do": "If the engine asks the Corp about Plan B's ability, the Corp scores nothing. Play continues to the Runner's decision whether to pay Plan B's trash cost (CR 7.2.2) and stops there."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "accessed",
+          "equals": [
+            "Plan B"
+          ],
+          "why": "CR 6.9.5b, 7.2.1."
+        },
+        {
+          "at": "run",
+          "observe": "options(corp,plan-b-score)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Printed text: 'an agenda from HQ'. HQ holds no agenda, so the Corp can score nothing."
+        },
+        {
+          "at": "run",
+          "observe": "options(runner,plan-b-score)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. CR 10.2.2a, 10.2.2b."
+        },
+        {
+          "at": "run",
+          "observe": "titles(runner,hq)",
+          "equals": [],
+          "why": "Custom key titles(viewer,zone): the titles that viewer's view of the game shows right now for the cards in that zone, sorted A-Z; a card the view shows only as a hidden card adds nothing. Viewers are corp, runner and spectator. CR 4.3.2."
+        },
+        {
+          "at": "run",
+          "observe": "count(runner,hq)",
+          "equals": 3,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 10.2.3a."
+        },
+        {
+          "at": "play-on",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "No agenda was scored."
+        },
+        {
+          "at": "play-on",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "No card left HQ."
+        },
+        {
+          "at": "play-on",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Nothing gave or cost the Corp credits."
+        },
+        {
+          "at": "play-on",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "No Hostile Takeover was scored."
+        },
+        {
+          "at": "play-on",
+          "observe": "counters(Plan B,advancement)",
+          "equals": 2,
+          "why": "Nothing in Plan B's text removes its counters."
+        },
+        {
+          "at": "play-on",
+          "observe": "shown(runner,Hedge Fund)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Never revealed (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "play-on",
+          "observe": "shown(runner,Ice Wall)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Never revealed (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "play-on",
+          "observe": "shown(runner,PAD Campaign)",
+          "equals": false,
+          "why": "Custom key shown(viewer,Card): true when that viewer's view (zone contents, a reveal display, a prompt, or the log lines that viewer gets) has shown this card's title at any point from the start of the case through this step. Never revealed (CR 4.3.2, 10.2.2b)."
+        },
+        {
+          "at": "play-on",
+          "observe": "sameView(runner,twin)",
+          "equals": true,
+          "why": "Custom key sameView(viewer,twin): true when everything that viewer's view shows (which player the game is waiting on and for what, the log lines that viewer gets, the zone as that viewer sees it, both players' card counts and credits) is the same here as in the twin position named in `position`, at every point where the engine stops from the 'run' step to the end of the 'play-on' step. 'You may reveal and score' lets a Corp that holds a scorable agenda score none, and CR 9.6.9a says 'Players are not required to trigger optional conditional abilities'. Whether HQ holds an agenda is hidden information (CR 10.2.2a), and the number of cards in HQ (3 in both positions) is all the Runner may see (CR 10.2.3a). Reading chosen: CR 10.2.2b ('A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information') covers what the engine's view tells that viewer, so the view may not differ with the hidden contents of the hand. Rejected: the engine may skip a choice that has no selectable card and let the other viewers see that it was skipped, as a matter of timing outside the CR."
+        },
+        {
+          "at": "play-on",
+          "observe": "sameView(spectator,twin)",
+          "equals": true,
+          "why": "Custom key sameView(viewer,twin): true when everything that viewer's view shows (which player the game is waiting on and for what, the log lines that viewer gets, the zone as that viewer sees it, both players' card counts and credits) is the same here as in the twin position named in `position`, at every point where the engine stops from the 'run' step to the end of the 'play-on' step. As for the Runner. Reading chosen: CR 10.2.2b ('A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information') covers what the engine's view tells that viewer, so the view may not differ with the hidden contents of the hand. Rejected: the engine may skip a choice that has no selectable card and let the other viewers see that it was skipped, as a matter of timing outside the CR. Inferred for the spectator: the CR has no rule for a spectator. Reading chosen: a spectator is shown open information only (CR 10.2.3a, what is available to both players) and nothing CR 10.2.2a makes hidden from either player. Rejected: a spectator is shown whatever either player can see."
+        }
+      ]
+    },
+    {
+      "id": "10.2.3a-plan-b-c",
+      "example": "10.2.3a-plan-b-c",
+      "confidence": "derived",
+      "rules": [
+        "4.3.4",
+        "6.9.5",
+        "7.1.3",
+        "7.2.1",
+        "7.2.2",
+        "9.1.8a",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Plan B"
+      ],
+      "position": "The Runner's turn, action phase. The Runner has 4 clicks and 5 credits. The Corp has 5 credits, no bad publicity and no agenda points. Plan B is installed unrezzed in the root of a remote server with 2 advancement counters on it; no ice protects that server. HQ is empty. No card in HQ has been revealed. (The titles of the non-agenda cards and the credit and click numbers are the reader's.)",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run the remote server; the run is successful and the Runner breaches the server and accesses Plan B."
+        },
+        {
+          "label": "play-on",
+          "do": "If the engine asks the Corp about Plan B's ability, the Corp scores nothing. Play continues to the Runner's decision whether to pay Plan B's trash cost (CR 7.2.2) and stops there."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "accessed",
+          "equals": [
+            "Plan B"
+          ],
+          "why": "CR 6.9.5b, 7.2.1."
+        },
+        {
+          "at": "run",
+          "observe": "options(corp,plan-b-score)",
+          "equals": [],
+          "why": "Custom key options(viewer,choice): the cards that viewer's view presents as selectable for the named choice, as sorted titles; a selectable card shown without its title counts as \"?\"; no option list gives []. Printed text: 'an agenda from HQ'. HQ is empty."
+        },
+        {
+          "at": "run",
+          "observe": "count(runner,hq)",
+          "equals": 0,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 10.2.3a: open information 'includes ... the number of cards in HQ'. The Runner can see that HQ is empty, so in this case nothing hidden depends on whether the Corp is asked about Plan B, and the reader sets no expectation about that."
+        },
+        {
+          "at": "run",
+          "observe": "count(spectator,hq)",
+          "equals": 0,
+          "why": "Custom key count(viewer,zone): how many cards that viewer's view shows in the zone. CR 4.3.4, 10.2.3a: open information."
+        },
+        {
+          "at": "play-on",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "No agenda was scored."
+        },
+        {
+          "at": "play-on",
+          "observe": "corp.hq",
+          "equals": 0,
+          "why": "HQ was empty and nothing entered it."
+        },
+        {
+          "at": "play-on",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Nothing gave or cost the Corp credits."
+        },
+        {
+          "at": "play-on",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "Nothing gave bad publicity."
+        },
+        {
+          "at": "play-on",
+          "observe": "counters(Plan B,advancement)",
+          "equals": 2,
+          "why": "Nothing in Plan B's text removes its counters."
+        },
+        {
+          "at": "play-on",
+          "observe": "zone(Plan B)",
+          "equals": "root:remote",
+          "why": "The Runner has not used the basic trash ability (CR 7.2.2)."
+        }
+      ]
+    }
+  ]
+}

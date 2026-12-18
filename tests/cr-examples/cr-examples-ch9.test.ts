@@ -2016,6 +2016,12 @@ describe("CR examples, chapter 9", () => {
           type: "choose_option",
           optionId: "choose-card:merlin-1",
         });
+        // The Corp may reveal up to 2; with the rest of HQ hidden from the
+        // Runner it is asked again and says it is done (CR 10.2.2b).
+        expect(s.pendingChoice?.options.map((option) => option.id)).toEqual([
+          "choose-cards-done",
+        ]);
+        s = must(s, { type: "choose_option", optionId: "choose-cards-done" });
         expect(s.reveals?.at(-1)?.cards.map((card) => card.title)).toEqual([
           "Merlin",
         ]);

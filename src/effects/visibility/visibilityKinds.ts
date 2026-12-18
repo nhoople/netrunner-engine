@@ -7,6 +7,7 @@ import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import { hasTrashCost } from "../../state/access/access.js";
 import {
   accessHiddenFromASeat,
+  corpCardsHiddenFromOpponent,
   openCardName,
 } from "../../state/visibility/seatVisibility.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
@@ -1486,7 +1487,13 @@ export function applyVisibilityKinds(
           effectiveAdvancementRequirement(state, c) <= planBAdv
         );
       });
-      if (agendas.length === 0) {
+      // Whether the choice opens, and how many agendas it offers, would
+      // tell the Runner what hidden HQ holds (CR 10.2.2a, 10.2.2b): while
+      // HQ holds a card they may not see, it opens with its count hidden
+      // (as Pivot).
+      const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+      // Stryker disable next-line ConditionalExpression: equivalent in play: Plan B fires only at its access, when no ability is revealing HQ cards and a spectator sees none, so HQ is all open only when empty, and then it holds no agenda (CR 1.21.6, 10.2.3a); the empty-HQ test covers the guard
+      if (agendas.length === 0 && !countHidden) {
         log(state, `Plan B — no scoreable agenda in HQ.`);
         return { ok: true };
       }
@@ -1494,6 +1501,7 @@ export function applyVisibilityKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        ...(countHidden ? { optionCountHidden: true } : {}),
         options: [
           ...agendas.map((id) => ({
             id: `pb:${id}`,
@@ -1670,7 +1678,15 @@ export function applyVisibilityKinds(
             s.toLowerCase().includes("grail"),
           ) && state.cards[id]?.type === "ice",
       );
-      if (hq.length === 0 || !state.run?.encounter) {
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,OptionalChaining,ObjectLiteral: unreachable: the grail ice fires this only while one is encountered
+      if (!state.run?.encounter) return { ok: true };
+      // Which HQ cards are grail ice is hidden from the Runner, so while HQ
+      // holds a card they may not see the Corp is asked, with the count
+      // hidden, whether or not one is grail ice (CR 10.2.2a, 10.2.2b; as
+      // Pivot).
+      const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+      // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with HQ open and no grail ice, chooseCards has nothing to offer and finishes at once with no pick; this return only keeps the log true
+      if (hq.length === 0 && !countHidden) {
         log(state, `Grail reveal — no grail ice in HQ to reveal.`);
         return { ok: true };
       }
@@ -1683,6 +1699,7 @@ export function applyVisibilityKinds(
             chooser: "corp",
             candidates: hq,
             count: max,
+            optionCountHidden: countHidden,
             upTo: true,
             purpose: "resume",
             label: "reveal",
@@ -1691,6 +1708,17 @@ export function applyVisibilityKinds(
         );
       }
       const pick = chosen.filter((id) => hq.includes(id)).slice(0, max);
+      // With no pick, revealing and inserting do nothing (revealCards ignores
+      // an empty list); this return only keeps the log line true.
+      // Stryker disable all: equivalent: log only; tests check the state, not the log (log-reading baseline)
+      if (pick.length === 0) {
+        log(
+          state,
+          `Grail — ${state.cards[sourceId]?.title ?? "Grail"}: the Corp reveals no grail ice.`,
+        );
+        return { ok: true };
+      }
+      // Stryker restore all
       revealCards(state, pick, sourceId);
       const ice = state.cards[state.run.encounter.iceId];
       if (!ice) return { ok: true };

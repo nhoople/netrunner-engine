@@ -93,6 +93,13 @@ describe("Meeting of Minds offers only grip cards of the chosen subtype to revea
       if (!option) throw new Error(`${title} is not offered`);
       s = act(s, { type: "choose_option", optionId: option.id });
     }
+    // The Runner may reveal up to the grip's size, so how many cards have
+    // the subtype stays hidden from the Corp: they say when they are done
+    // (CR 10.2.2b).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "choose-cards-done",
+    ]);
+    s = act(s, { type: "choose_option", optionId: "choose-cards-done" });
     expect(s.pendingChoice).toBeNull();
 
     for (const seat of ["corp", "runner"] as const) {
@@ -109,8 +116,17 @@ describe("Meeting of Minds offers only grip cards of the chosen subtype to revea
     expect(s.runner.discardPile).toEqual(["meeting-of-minds-1"]);
   });
 
-  it("a grip of Sure Gamble only: nothing to reveal, no choice, and the Runner gains nothing beyond paying the play cost (CR 1.2.4)", () => {
-    const { before, s } = playAndSearch(["sure-gamble-1"]);
+  it("a grip of Sure Gamble only: the Runner is asked, can only reveal none, and gains nothing beyond paying the play cost (CR 1.2.4, 10.2.2b)", () => {
+    const played = playAndSearch(["sure-gamble-1"]);
+    const before = played.before;
+    let s = played.s;
+    // Asked all the same, so the Corp does not learn the grip holds no
+    // connection (CR 10.2.2b); "None" is the only option.
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "choose-cards-done",
+    ]);
+    s = act(s, { type: "choose_option", optionId: "choose-cards-done" });
     expect(s.pendingChoice).toBeNull();
     expectStateDelta(before, s, { "runner.credits": -4 });
     expect(s.runner.hand).toEqual(["sure-gamble-1"]);

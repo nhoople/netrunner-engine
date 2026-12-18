@@ -47,6 +47,7 @@ import { drivers as rulings4 } from "./rulings-sample-4.drivers.js";
 import { drivers as rulings5 } from "./rulings-sample-5.drivers.js";
 import { drivers as fxHostLeaks } from "./fx-host-leaks.drivers.js";
 import { drivers as fxChoiceLeaks } from "./fx-choice-leaks.drivers.js";
+import { drivers as fxRevealLeaks } from "./fx-reveal-leaks.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -80,6 +81,7 @@ const BATCHES: Array<{
   { name: "rulings-sample-5", drivers: rulings5 },
   { name: "fx-host-leaks", drivers: fxHostLeaks },
   { name: "fx-choice-leaks", drivers: fxChoiceLeaks },
+  { name: "fx-reveal-leaks", drivers: fxRevealLeaks },
 ];
 
 /**

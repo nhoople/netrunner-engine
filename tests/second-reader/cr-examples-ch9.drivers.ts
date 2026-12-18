@@ -1704,12 +1704,19 @@ function lancelot(r: Report, place: "first" | "last"): void {
   };
   let chooser = "nobody";
   let seen: string[] = [];
-  s = go(run(s, "hq"), encounterOrOver, [merlin!, places[place]], (x) => {
-    if (!x.pendingChoice || !hasOption(x, "grail-at")) return undefined;
-    chooser = x.pendingChoice.chooser;
-    seen = optionIds(x);
-    return undefined;
-  });
+  // With HQ's other cards hidden from the Runner, the Corp is asked for up
+  // to 2 grail ice and says when it is done (CR 10.2.2b).
+  s = go(
+    run(s, "hq"),
+    encounterOrOver,
+    [merlin!, "choose-cards-done", places[place]],
+    (x) => {
+      if (!x.pendingChoice || !hasOption(x, "grail-at")) return undefined;
+      chooser = x.pendingChoice.chooser;
+      seen = optionIds(x);
+      return undefined;
+    },
+  );
   debug("lancelot subs:", JSON.stringify(s.cards[lance]!.subroutines));
   if (place === "last") {
     r.fact("chooser(order)", chooser);
