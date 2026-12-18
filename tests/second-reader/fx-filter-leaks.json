@@ -1,15 +1,31 @@
 {
   "batch": "fx-filter-leaks",
+  "title": "FX-filter-leaks: four choices that open or show their count by what a hidden zone holds (Fear the Masses, Paige Piper, Tech Startup, Emergent Creativity), and filters that count a facedown card as a program (Brahman, Sherlock 2.0, Lycan, Lancelot, Wendigo, NEXT Gold, Intake)",
   "reader": {
-    "model": "claude-fable-5-2"
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
   },
   "sources": {
     "cr": "v26.03",
     "cards": "v1.148.7"
   },
+  "scenarios": [
+    "10.2.2-fear-the-masses",
+    "8.7.2e-paige-piper",
+    "8.7.2e-tech-startup",
+    "10.2.2-emergent-creativity",
+    "8.1.4a-brahman",
+    "8.1.4a-sherlock-2-0",
+    "8.1.4a-lycan",
+    "8.1.4a-lancelot",
+    "8.1.4a-wendigo",
+    "8.1.4a-next-gold",
+    "8.1.4a-intake"
+  ],
   "cases": [
     {
       "id": "10.2.2-fear-the-masses#a",
+      "example": "10.2.2-fear-the-masses",
       "confidence": "derived",
       "rules": [
         "5.2.7e",
@@ -89,6 +105,7 @@
     },
     {
       "id": "10.2.2-fear-the-masses#b",
+      "example": "10.2.2-fear-the-masses",
       "confidence": "derived",
       "rules": [
         "5.2.7e",
@@ -169,6 +186,7 @@
     },
     {
       "id": "10.2.2-fear-the-masses#c",
+      "example": "10.2.2-fear-the-masses",
       "confidence": "derived",
       "rules": [
         "5.2.7e",
@@ -247,6 +265,7 @@
     },
     {
       "id": "10.2.2-fear-the-masses#view-corp",
+      "example": "10.2.2-fear-the-masses",
       "confidence": "derived",
       "rules": [
         "10.2.2a",
@@ -290,6 +309,7 @@
     },
     {
       "id": "10.2.2-fear-the-masses#view-spectator",
+      "example": "10.2.2-fear-the-masses",
       "confidence": "inferred",
       "rules": [
         "10.2.2a",
@@ -320,6 +340,7 @@
     },
     {
       "id": "8.7.2e-paige-piper#a",
+      "example": "8.7.2e-paige-piper",
       "confidence": "derived",
       "rules": [
         "8.7.1",
@@ -366,6 +387,7 @@
     },
     {
       "id": "8.7.2e-paige-piper#b",
+      "example": "8.7.2e-paige-piper",
       "confidence": "derived",
       "rules": [
         "8.7.1",
@@ -412,6 +434,7 @@
     },
     {
       "id": "8.7.2e-paige-piper#c",
+      "example": "8.7.2e-paige-piper",
       "confidence": "derived",
       "rules": [
         "8.7.1",
@@ -457,6 +480,7 @@
     },
     {
       "id": "8.7.2e-paige-piper#view-corp",
+      "example": "8.7.2e-paige-piper",
       "confidence": "derived",
       "rules": [
         "10.2.2a",
@@ -499,6 +523,7 @@
     },
     {
       "id": "8.7.2e-paige-piper#view-corp-declined",
+      "example": "8.7.2e-paige-piper",
       "confidence": "derived",
       "rules": [
         "8.7.2c",
@@ -529,6 +554,7 @@
     },
     {
       "id": "8.7.2e-paige-piper#view-spectator",
+      "example": "8.7.2e-paige-piper",
       "confidence": "inferred",
       "rules": [
         "10.2.2a",
@@ -560,6 +586,7 @@
     },
     {
       "id": "8.7.2e-tech-startup#a",
+      "example": "8.7.2e-tech-startup",
       "confidence": "derived",
       "rules": [
         "5.6.1",
@@ -635,6 +662,7 @@
     },
     {
       "id": "8.7.2e-tech-startup#b",
+      "example": "8.7.2e-tech-startup",
       "confidence": "derived",
       "rules": [
         "5.6.1",
@@ -687,6 +715,7 @@
     },
     {
       "id": "8.7.2e-tech-startup#c",
+      "example": "8.7.2e-tech-startup",
       "confidence": "derived",
       "rules": [
         "5.6.1",
@@ -754,6 +783,7 @@
     },
     {
       "id": "8.7.2e-tech-startup#view-runner",
+      "example": "8.7.2e-tech-startup",
       "confidence": "derived",
       "rules": [
         "10.2.2a",
@@ -797,6 +827,7 @@
     },
     {
       "id": "8.7.2e-tech-startup#view-runner-declined",
+      "example": "8.7.2e-tech-startup",
       "confidence": "derived",
       "rules": [
         "8.7.2c",
@@ -828,6 +859,7 @@
     },
     {
       "id": "8.7.2e-tech-startup#view-spectator",
+      "example": "8.7.2e-tech-startup",
       "confidence": "inferred",
       "rules": [
         "10.2.2a",
@@ -859,6 +891,7 @@
     },
     {
       "id": "10.2.2-emergent-creativity#a",
+      "example": "10.2.2-emergent-creativity",
       "confidence": "derived",
       "rules": [
         "5.2.7e",
@@ -945,6 +978,7 @@
     },
     {
       "id": "10.2.2-emergent-creativity#b",
+      "example": "10.2.2-emergent-creativity",
       "confidence": "derived",
       "rules": [
         "5.2.7e",
@@ -1023,6 +1057,7 @@
     },
     {
       "id": "10.2.2-emergent-creativity#view-corp",
+      "example": "10.2.2-emergent-creativity",
       "confidence": "derived",
       "rules": [
         "10.2.2a",
@@ -1065,6 +1100,7 @@
     },
     {
       "id": "10.2.2-emergent-creativity#view-spectator",
+      "example": "10.2.2-emergent-creativity",
       "confidence": "inferred",
       "rules": [
         "10.2.2a",
@@ -1096,6 +1132,7 @@
     },
     {
       "id": "8.1.4a-brahman",
+      "example": "8.1.4a-brahman",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1196,6 +1233,7 @@
     },
     {
       "id": "8.1.4a-sherlock-2-0#a",
+      "example": "8.1.4a-sherlock-2-0",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1326,6 +1364,7 @@
     },
     {
       "id": "8.1.4a-sherlock-2-0#b",
+      "example": "8.1.4a-sherlock-2-0",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1403,6 +1442,7 @@
     },
     {
       "id": "8.1.4a-lycan#a",
+      "example": "8.1.4a-lycan",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1487,6 +1527,7 @@
     },
     {
       "id": "8.1.4a-lycan#b",
+      "example": "8.1.4a-lycan",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1559,6 +1600,7 @@
     },
     {
       "id": "8.1.4a-lancelot#a",
+      "example": "8.1.4a-lancelot",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1643,6 +1685,7 @@
     },
     {
       "id": "8.1.4a-lancelot#b",
+      "example": "8.1.4a-lancelot",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1715,6 +1758,7 @@
     },
     {
       "id": "8.1.4a-wendigo#a",
+      "example": "8.1.4a-wendigo",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1812,6 +1856,7 @@
     },
     {
       "id": "8.1.4a-wendigo#b",
+      "example": "8.1.4a-wendigo",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1878,6 +1923,7 @@
     },
     {
       "id": "8.1.4a-next-gold#a",
+      "example": "8.1.4a-next-gold",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1980,6 +2026,7 @@
     },
     {
       "id": "8.1.4a-next-gold#b",
+      "example": "8.1.4a-next-gold",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -2064,6 +2111,7 @@
     },
     {
       "id": "8.1.4a-intake#a",
+      "example": "8.1.4a-intake",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -2162,6 +2210,7 @@
     },
     {
       "id": "8.1.4a-intake#b",
+      "example": "8.1.4a-intake",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
