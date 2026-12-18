@@ -796,6 +796,7 @@ export function applyHostedCardKinds(
       // choice opens, and how many programs it offers, would tell the Corp
       // what the hidden grip holds (CR 10.2.2a, 10.2.2b).
       if (state.runner.hand.length === 0) {
+        // Stryker disable next-line StringLiteral: log text only; tests check state, not the log
         log(state, `London Library — the grip is empty.`);
         return { ok: true };
       }

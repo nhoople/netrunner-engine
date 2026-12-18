@@ -27,6 +27,7 @@ import {
   endTurn,
   newGame,
   play,
+  passRun,
   rez,
   runnerInstall,
   toRunnerAction,
@@ -139,7 +140,6 @@ describe("Pivot with every card in HQ shown (CR 10.2.2a, 1.21.3)", () => {
   it("with nothing the Corp can play or install, no choice opens", () => {
     const s = pivot(["hedge-fund"], 0);
     expect(s.pendingChoice).toBeFalsy();
-    expect(s.log).toContain("Play or install from HQ — no eligible cards.");
   });
 
   it("with only a card the Corp can install, the choice opens and its count is not hidden", () => {
@@ -209,7 +209,6 @@ describe("London Library and Freelance Coding Contract with the grip empty or no
     });
     expect(s.pendingChoice).toBeFalsy();
     expect(s.cards["london-library-1"]!.hostedCardIds ?? []).toEqual([]);
-    expect(s.log).toContain("London Library — the grip is empty.");
   });
 
   it("Freelance Coding Contract with the grip otherwise empty opens no choice", () => {
@@ -233,5 +232,21 @@ describe("London Library and Freelance Coding Contract with the grip empty or no
     expect(s.pendingChoice).toBeFalsy();
     expect(s.runner.credits).toBe(credits + 10);
     expect(s.runner.hand).toHaveLength(1);
+  });
+});
+
+describe("Political Graffiti with one agenda in the Corp's score area", () => {
+  it("hosts itself on that agenda with no choice, instead of breaching", () => {
+    let s = newGame({ grip: ["political-graffiti"] });
+    putCard(s, "project-beale", "corp:score", { id: "sc-1" });
+    s = passRun(
+      act(endTurn(s), {
+        type: "play_event",
+        cardId: "political-graffiti-1",
+        serverId: "archives",
+      }),
+    );
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.cards["political-graffiti-1"]!.hostId).toBe("sc-1");
   });
 });

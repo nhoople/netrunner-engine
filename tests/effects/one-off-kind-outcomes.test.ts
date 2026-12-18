@@ -4230,18 +4230,6 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(done.state.run?.skipBreach).toBe(true);
   });
 
-  it("Political Graffiti: with one agenda in the Corp's score area, hosts itself on it with no choice", () => {
-    const s = createInitialState();
-    put(s, "political-graffiti", "pg-1", "runner:play-area");
-    put(s, "project-beale", "sc-1", "corp:score");
-    setZone(s, "corp:score", ["sc-1"]);
-    s.run = runState("archives", "success", { successful: true });
-    runKind(s, "pg-1", "host_on_scored_agenda");
-    expect(s.pendingChoice).toBeFalsy();
-    expect(s.cards["pg-1"]?.hostId).toBe("sc-1");
-    expect(s.run?.skipBreach).toBe(true);
-  });
-
   it("RSVP: the Runner cannot spend credits for the remainder of the run", () => {
     const s = createInitialState();
     put(s, "rsvp", "rs-1", "server:hq:ice");
