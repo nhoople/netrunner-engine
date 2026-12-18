@@ -1677,6 +1677,7 @@ export function applyVisibilityKinds(
             s.toLowerCase().includes("grail"),
           ) && state.cards[id]?.type === "ice",
       );
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,OptionalChaining: unreachable: the grail ice fires this only while one is encountered
       if (!state.run?.encounter) return { ok: true };
       // Which HQ cards are grail ice is hidden from the Runner, so while HQ
       // holds a card they may not see the Corp is asked, with the count
@@ -1705,6 +1706,9 @@ export function applyVisibilityKinds(
         );
       }
       const pick = chosen.filter((id) => hq.includes(id)).slice(0, max);
+      // With no pick, revealing and inserting do nothing (revealCards ignores
+      // an empty list); this return only keeps the log line true.
+      // Stryker disable all: equivalent: log only; tests check the state, not the log (log-reading baseline)
       if (pick.length === 0) {
         log(
           state,
@@ -1712,6 +1716,7 @@ export function applyVisibilityKinds(
         );
         return { ok: true };
       }
+      // Stryker restore all
       revealCards(state, pick, sourceId);
       const ice = state.cards[state.run.encounter.iceId];
       if (!ice) return { ok: true };

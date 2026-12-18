@@ -635,6 +635,7 @@ export function applyRevealKinds(
       // (CR 10.2.2a, 10.2.2b; as Madani). The grip's size is open
       // (CR 10.2.3a): with an empty grip nothing is asked.
       if (state.runner.hand.length === 0) {
+        // Stryker disable next-line StringLiteral,CallExpression: log only; tests check the state, not the log (log-reading baseline)
         log(state, `Meeting of Minds — the grip is empty; nothing to reveal.`);
         return { ok: true };
       }
