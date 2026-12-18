@@ -1,0 +1,295 @@
+{
+  "batch": "fx-hidden-sweep-1a",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.7" },
+  "cases": [
+    {
+      "id": "8.1.4a-hunter-seeker-facedown-runner-cards",
+      "confidence": "derived",
+      "rules": [
+        "1.8.4b",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.1",
+        "1.21.2a",
+        "4.6.2",
+        "4.6.3",
+        "8.1.4a",
+        "8.1.4b",
+        "8.5.1",
+        "8.5.4",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Hunter Seeker",
+        "Hunting Grounds",
+        "Hostile Takeover",
+        "Kati Jones",
+        "Gordian Blade",
+        "Corroder",
+        "Femme Fatale"
+      ],
+      "position": "Start of the game, Corp's turn 1. The Corp holds Hostile Takeover and Hunter Seeker and has enough credits to play Hunter Seeker (play cost 2) on turn 2. The Runner has 20 credits, Hunting Grounds and Kati Jones in the grip, and Gordian Blade, Corroder and Femme Fatale as the top three cards of the stack, in that order. No ice is installed anywhere. Nothing else is installed by either player.",
+      "steps": [
+        {
+          "label": "corp-turn-1",
+          "do": "Corp turn 1: the Corp installs Hostile Takeover in the root of a new remote server (facedown, unrezzed) and ends the turn."
+        },
+        {
+          "label": "rig",
+          "do": "Runner turn 1: the Runner installs Hunting Grounds (2 credits), then installs Kati Jones (2 credits), both faceup from the grip."
+        },
+        {
+          "label": "facedown",
+          "do": "The Runner uses Hunting Grounds' second ability (trash Hunting Grounds: install the top 3 cards of the stack facedown). Gordian Blade, Corroder and Femme Fatale are installed facedown."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner runs the remote server, the run is successful, the Runner accesses Hostile Takeover and steals it, then ends the turn."
+        },
+        {
+          "label": "choose",
+          "do": "Corp turn 2: the Corp plays Hunter Seeker, paying 2 credits and the additional click. The Corp's choice of 1 installed card to trash is open and not yet answered. Read what the Corp's own seat is shown for that choice."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose",
+          "observe": "chooser(choose)",
+          "equals": "corp",
+          "why": "Hunter Seeker is a Corp operation that says \"Trash 1 installed card.\" CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction\", so the Corp chooses."
+        },
+        {
+          "at": "choose",
+          "observe": "optionCount(choose)",
+          "equals": 4,
+          "why": "Not a README key: the number of installed cards the Corp's seat is offered as targets of this choice (a pass or cancel entry, if any, is not counted). Hunter Seeker says \"Trash 1 installed card\" with no type or side requirement, so every installed card is a valid target (CR 1.15.2b, 1.15.2c). Installed at this point: Kati Jones (faceup) and the three cards Hunting Grounds installed facedown. Hunting Grounds was trashed as the cost of its ability and Hostile Takeover was stolen, so neither is installed; the Corp has nothing installed; identities are never installed (CR 8.5.1). The three facedown cards are three separate targets, not one: CR 8.1.4b \"Facedown installed Runner cards are distinct\", and CR 4.6.2 \"The number of cards in the play area and the location of each card in the play area is always open information.\" 1 + 3 = 4."
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,Kati Jones)",
+          "equals": true,
+          "why": "Not a README key: true when any text the Corp's own seat is shown for an offered option of this choice contains the card's title. Kati Jones was installed faceup (CR 8.5.4). CR 4.6.3: \"Cards that are faceup are open information and can be examined by any player at any time.\" CR 1.21.1: \"Faceup cards are freely visible to all players.\" So the option for it may, and to identify the target clearly (CR 1.15.2a) does, carry its title."
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,Gordian Blade)",
+          "equals": false,
+          "why": "Same key as above. Gordian Blade is installed facedown and the Corp does not control it. CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\". CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card.\" CR 10.2.2a lists \"facedown cards in play\" as hidden information, and CR 10.2.2b: \"A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information.\" Hunter Seeker neither looks at nor reveals a card, and the Corp never saw the top of the stack, so nothing the Corp is shown may name it. CR 1.15.2a: a target is announced \"without changing its facedown/faceup status\"."
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,Corroder)",
+          "equals": false,
+          "why": "Same reading as Gordian Blade: installed facedown by Hunting Grounds, so it has no name (CR 8.1.4a) and is secret information that only its controller, the Runner, may examine (CR 4.6.3, 1.21.2a, 10.2.2a, 10.2.2b)."
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,Femme Fatale)",
+          "equals": false,
+          "why": "Same reading as Gordian Blade: installed facedown by Hunting Grounds, so it has no name (CR 8.1.4a) and is secret information that only its controller, the Runner, may examine (CR 4.6.3, 1.21.2a, 10.2.2a, 10.2.2b)."
+        }
+      ]
+    },
+    {
+      "id": "4.6.3-hunter-seeker-faceup-control",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.1",
+        "4.6.2",
+        "4.6.3",
+        "8.5.1",
+        "8.5.4",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Hunter Seeker",
+        "Hunting Grounds",
+        "Hostile Takeover",
+        "Kati Jones",
+        "Gordian Blade"
+      ],
+      "position": "Start of the game, Corp's turn 1. The Corp holds Hostile Takeover and Hunter Seeker and has enough credits to play Hunter Seeker (play cost 2) on turn 2. The Runner has 20 credits, Hunting Grounds, Kati Jones and Gordian Blade in the grip, and an empty stack. No ice is installed anywhere. Nothing else is installed by either player.",
+      "steps": [
+        {
+          "label": "corp-turn-1",
+          "do": "Corp turn 1: the Corp installs Hostile Takeover in the root of a new remote server (facedown, unrezzed) and ends the turn."
+        },
+        {
+          "label": "rig",
+          "do": "Runner turn 1: the Runner installs Hunting Grounds (2 credits), installs Kati Jones (2 credits), then installs Gordian Blade (4 credits), all faceup from the grip. Hunting Grounds' trash ability is not used, so Hunting Grounds stays installed."
+        },
+        {
+          "label": "steal",
+          "do": "With the fourth click the Runner runs the remote server, the run is successful, the Runner accesses Hostile Takeover and steals it, then ends the turn."
+        },
+        {
+          "label": "choose",
+          "do": "Corp turn 2: the Corp plays Hunter Seeker, paying 2 credits and the additional click. The Corp's choice of 1 installed card to trash is open and not yet answered. Read what the Corp's own seat is shown for that choice."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose",
+          "observe": "chooser(choose)",
+          "equals": "corp",
+          "why": "Hunter Seeker is a Corp operation that says \"Trash 1 installed card.\" CR 1.15.2: the player resolving the instruction chooses its targets."
+        },
+        {
+          "at": "choose",
+          "observe": "optionCount(choose)",
+          "equals": 3,
+          "why": "Not a README key: the number of installed cards the Corp's seat is offered as targets of this choice (a pass or cancel entry, if any, is not counted). \"Trash 1 installed card\" has no type or side requirement (CR 1.15.2b, 1.15.2c). Installed at this point: Hunting Grounds (its trash ability was not used in this case), Kati Jones and Gordian Blade. Hostile Takeover was stolen, the Corp has nothing installed, and identities are never installed (CR 8.5.1). 3 targets."
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,Gordian Blade)",
+          "equals": true,
+          "why": "Not a README key: true when any text the Corp's own seat is shown for an offered option of this choice contains the card's title. Gordian Blade was installed faceup from the grip (CR 8.5.4: \"Runner cards are normally installed faceup, active\"). CR 4.6.3: \"Cards that are faceup are open information and can be examined by any player at any time.\" CR 1.21.1: \"Faceup cards are freely visible to all players.\" The option for it carries its title so the target is indicated clearly (CR 1.15.2a)."
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,Kati Jones)",
+          "equals": true,
+          "why": "Same key and reading: Kati Jones is installed faceup, so it is open information (CR 4.6.3, 1.21.1, 10.2.3a)."
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,Hunting Grounds)",
+          "equals": true,
+          "why": "Same key and reading: in this case Hunting Grounds is still installed faceup, so it is open information (CR 4.6.3, 1.21.1) and is one of the three targets."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-chain-reaction-unrezzed-card",
+      "confidence": "derived",
+      "rules": [
+        "1.8.4b",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.1",
+        "4.6.2",
+        "4.6.3",
+        "8.1.1",
+        "8.1.2",
+        "8.5.1",
+        "8.5.2",
+        "8.5.3a",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": ["Chain Reaction", "PAD Campaign", "Ghost Branch"],
+      "position": "Start of the game, Corp's turn 1. The Corp has 20 credits and holds PAD Campaign and Ghost Branch. The Runner holds Chain Reaction and has at least 1 credit. No ice is installed anywhere, Archives is empty, and the Runner has nothing installed. The cards the Runner will access in HQ and R&D are cards the Runner neither steals nor trashes.",
+      "steps": [
+        {
+          "label": "corp-turn-1",
+          "do": "Corp turn 1: the Corp installs PAD Campaign in the root of a new remote server and leaves it unrezzed (facedown). The Corp installs Ghost Branch in the root of a second new remote server and rezzes it (rez cost 0). The Corp ends the turn."
+        },
+        {
+          "label": "runs",
+          "do": "Runner turn 1: the Runner makes a successful run on HQ, a successful run on R&D and a successful run on Archives, one click each. Nothing is stolen or trashed. The Runner does not run either remote server and never accesses or exposes PAD Campaign."
+        },
+        {
+          "label": "choose",
+          "do": "With the fourth click the Runner plays Chain Reaction (1 credit). The Runner's choice of installed Corp cards to trash is open and not yet answered. Read what the Runner's own seat is shown for that choice."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose",
+          "observe": "chooser(choose)",
+          "equals": "runner",
+          "why": "Chain Reaction is a Runner event whose first instruction is \"Trash 2 installed Corp cards.\" CR 1.15.2: the player resolving the instruction chooses its targets, so the Runner chooses. (The second sentence, \"The Corp trashes 1 installed Runner card\", is the Corp's choice and comes later; the Runner has nothing installed.)"
+        },
+        {
+          "at": "choose",
+          "observe": "optionCount(choose)",
+          "equals": 2,
+          "why": "Not a README key: the number of installed Corp cards the Runner's seat is offered as targets when this choice opens (a pass or cancel entry, if any, is not counted). \"Trash 2 installed Corp cards\" has no rezzed or type requirement, so an unrezzed card is as valid a target as a rezzed one (CR 1.15.2b, 1.15.2c; CR 8.1.1: an unrezzed card is \"installed and facedown\"). The Corp has exactly two installed cards, PAD Campaign and Ghost Branch; the Corp's identity is never installed (CR 8.5.1). CR 4.6.2: \"The number of cards in the play area and the location of each card in the play area is always open information\", so the Runner is offered the facedown card too, by its location."
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,Ghost Branch)",
+          "equals": true,
+          "why": "Not a README key: true when any text the Runner's own seat is shown for an offered option of this choice contains the card's title. Ghost Branch was rezzed, which is to turn it faceup (CR 8.1.2). CR 4.6.3: \"Cards that are faceup are open information and can be examined by any player at any time.\" CR 1.21.1: \"Faceup cards are freely visible to all players.\""
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,PAD Campaign)",
+          "equals": false,
+          "why": "Same key. PAD Campaign is unrezzed, which is installed and facedown (CR 8.1.1, 8.5.2: \"Corp cards are installed facedown, unrezzed\"). CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card.\" CR 10.2.2a lists \"facedown cards in play\" as hidden information, and CR 10.2.2b: \"A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information.\" Chain Reaction neither exposes, reveals nor looks at a card, and the Runner has not accessed this card, so the option for it may identify it only by its location (CR 4.6.2), not by its title. CR 1.15.2a: a target is announced \"without changing its facedown/faceup status\". CR 8.5.3a adds that the Runner \"should not be able to tell what type of card is installed in the root of a remote server\"."
+        }
+      ]
+    },
+    {
+      "id": "4.6.3-chain-reaction-rezzed-control",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.1",
+        "4.6.3",
+        "8.1.1",
+        "8.1.2",
+        "8.5.1",
+        "10.2.3a"
+      ],
+      "cards": ["Chain Reaction", "PAD Campaign", "Ghost Branch"],
+      "position": "Start of the game, Corp's turn 1. The Corp has 20 credits and holds PAD Campaign and Ghost Branch. The Runner holds Chain Reaction and has at least 1 credit. No ice is installed anywhere, Archives is empty, and the Runner has nothing installed. The cards the Runner will access in HQ and R&D are cards the Runner neither steals nor trashes.",
+      "steps": [
+        {
+          "label": "corp-turn-1",
+          "do": "Corp turn 1: the Corp installs PAD Campaign in the root of a new remote server and rezzes it (2 credits). The Corp installs Ghost Branch in the root of a second new remote server and rezzes it (rez cost 0). The Corp ends the turn."
+        },
+        {
+          "label": "runs",
+          "do": "Runner turn 1: the Runner makes a successful run on HQ, a successful run on R&D and a successful run on Archives, one click each. Nothing is stolen or trashed. The Runner does not run either remote server."
+        },
+        {
+          "label": "choose",
+          "do": "With the fourth click the Runner plays Chain Reaction (1 credit). The Runner's choice of installed Corp cards to trash is open and not yet answered. Read what the Runner's own seat is shown for that choice."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose",
+          "observe": "chooser(choose)",
+          "equals": "runner",
+          "why": "Chain Reaction's first instruction is \"Trash 2 installed Corp cards.\" CR 1.15.2: the player resolving the instruction, the Runner, chooses its targets."
+        },
+        {
+          "at": "choose",
+          "observe": "optionCount(choose)",
+          "equals": 2,
+          "why": "Not a README key: the number of installed Corp cards the Runner's seat is offered as targets when this choice opens (a pass or cancel entry, if any, is not counted). The Corp has exactly two installed cards, PAD Campaign and Ghost Branch, and both are valid targets of \"Trash 2 installed Corp cards\" (CR 1.15.2b, 1.15.2c); the Corp's identity is never installed (CR 8.5.1)."
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,PAD Campaign)",
+          "equals": true,
+          "why": "Not a README key: true when any text the Runner's own seat is shown for an offered option of this choice contains the card's title. PAD Campaign was rezzed, which is to turn it faceup (CR 8.1.2; CR 8.1.1: rezzed is \"installed and faceup\"). CR 4.6.3: \"Cards that are faceup are open information and can be examined by any player at any time.\" CR 1.21.1: \"Faceup cards are freely visible to all players.\""
+        },
+        {
+          "at": "choose",
+          "observe": "optionNames(choose,Ghost Branch)",
+          "equals": true,
+          "why": "Same key and reading: Ghost Branch is rezzed, so faceup and open information (CR 8.1.2, 4.6.3, 1.21.1, 10.2.3a)."
+        }
+      ]
+    }
+  ]
+}
