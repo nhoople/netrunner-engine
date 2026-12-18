@@ -1392,9 +1392,11 @@ export function applyCorpInstalledTrashKinds(
       trashCard(state, id, { by: "runner" });
       log(state, `Emergent Creativity — trash ${card.title} from grip.`);
       return (
+        // Stryker disable next-line LogicalOperator: equivalent: trash_emergent_continue always returns { ok: true }
         applyCorpInstalledTrashKinds(ctx, {
           kind: "trash_emergent_continue",
           trashedCost: action.trashedCost,
+          // Stryker disable next-line ObjectLiteral,BooleanLiteral: unreachable: the kind above is handled here, so the call never returns undefined
         }) ?? { ok: true }
       );
     }

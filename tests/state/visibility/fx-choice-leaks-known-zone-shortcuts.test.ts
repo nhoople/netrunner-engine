@@ -1,12 +1,13 @@
 /**
- * Four of the six choices FX-choice-leaks opens whenever hidden HQ or the grip holds
- * a card still skip, or show their count, when nothing about that zone is
- * hidden: its size is open information (CR 10.2.3a, 4.3.4) and a card shown
+ * Five of the six choices FX-choice-leaks opens whenever hidden HQ or the
+ * grip holds a card still skip, or show their count, when nothing about that
+ * zone is hidden: its size is open information (CR 10.2.3a, 4.3.4) and a card shown
  * to both players is no longer hidden (CR 1.21.3, 10.2.2a), so skipping
  * tells the other seat nothing it does not know.
  *
  * - Subcontract: "Play up to 2 operations from HQ (paying all costs),
  *   resolving them one at a time."
+ * - Pivot: "You may play or install 1 card from HQ."
  * - Lakshmi Smartfabrics: "Remove X power counters: Reveal an agenda worth
  *   X points from HQ. The Runner cannot steal or trash any copies of that
  *   agenda for the remainder of this turn."
@@ -17,7 +18,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { choiceCountHiddenFrom } from "../../../src/state/visibility/seatVisibility.js";
+import { evalEffect } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
+import { fx } from "../../../src/effects/ir/fx.js";
 import {
   act,
   corpInstall,
@@ -93,26 +96,102 @@ describe("Subcontract with nothing in HQ hidden from the Runner (CR 10.2.2a, 10.
       expect(choiceCountHiddenFrom(after, viewer), viewer).toBe(true);
     }
   });
+
+  it("when the Corp picks Done, a hidden PAD Campaign left in HQ asks for no second play", () => {
+    const after = pick(
+      play(build(["hedge-fund", "pad-campaign"]), "subcontract-1"),
+      "Done",
+    );
+    expect(after.pendingChoice?.sourceId).not.toBe("subcontract-1");
+    expect(after.corp.hand).toEqual(["hq-1", "hq-2"]);
+  });
+
+  it("after two plays, a hidden PAD Campaign left in HQ asks for no third", () => {
+    let s = play(
+      build(["hedge-fund", "hedge-fund", "pad-campaign"]),
+      "subcontract-1",
+    );
+    s = pick(pick(s, "Hedge Fund"), "Hedge Fund");
+    expect(s.pendingChoice?.sourceId).not.toBe("subcontract-1");
+    expect(s.corp.hand).toEqual(["hq-3"]);
+  });
 });
 
-describe("Lakshmi Smartfabrics with every card in HQ shown (CR 10.2.2a, 1.21.3)", () => {
-  it("the choice's count is not hidden", () => {
+describe("Pivot with every card in HQ shown (CR 10.2.2a, 1.21.3)", () => {
+  /** Pivot's last step, with HQ exactly `hq`, all shown, and `credits`. */
+  function pivot(hq: string[], credits: number): GameState {
+    const s = newGame({});
+    const ids = hq.map(
+      (defId, i) => putCard(s, defId, "corp:hq", { id: `hq-${i + 1}` }).id,
+    );
+    setZone(s, "corp:hq", ids);
+    showHq(s);
+    s.corp.credits = credits;
+    putCard(s, "pivot", "corp:play-area", { id: "pivot-1" });
+    const r = evalEffect(
+      { state: s, sourceId: "pivot-1" },
+      fx.do({ kind: "may_play_or_install_from_hq" }),
+    );
+    expect(r.ok).toBe(true);
+    return s;
+  }
+
+  it("with nothing the Corp can play or install, no choice opens", () => {
+    const s = pivot(["hedge-fund"], 0);
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.log).toContain("Play or install from HQ — no eligible cards.");
+  });
+
+  it("with only a card the Corp can install, the choice opens and its count is not hidden", () => {
+    const s = pivot(["ice-wall"], 0);
+    expect(s.pendingChoice?.sourceId).toBe("pivot-1");
+    for (const viewer of OTHER) {
+      expect(choiceCountHiddenFrom(s, viewer), viewer).toBe(false);
+    }
+  });
+
+  it("with only an operation the Corp can pay for, the choice opens", () => {
+    const s = pivot(["hedge-fund"], 5);
+    expect(s.pendingChoice?.sourceId).toBe("pivot-1");
+  });
+});
+
+describe("Lakshmi Smartfabrics with a shown Hostile Takeover in HQ (CR 10.2.2a, 1.21.3)", () => {
+  /** The Corp uses Lakshmi with HQ a shown Hostile Takeover and maybe a hidden Hedge Fund. */
+  function lakshmi(hiddenHedgeFund: boolean): GameState {
     let s = newGame({ hq: ["lakshmi-smartfabrics"] });
     putCard(s, "hostile-takeover", "corp:hq", { id: "hq-1" });
-    setZone(s, "corp:hq", ["lakshmi-smartfabrics-1", "hq-1"]);
+    if (hiddenHedgeFund) putCard(s, "hedge-fund", "corp:hq", { id: "hq-2" });
+    setZone(s, "corp:hq", [
+      "lakshmi-smartfabrics-1",
+      "hq-1",
+      ...(hiddenHedgeFund ? ["hq-2"] : []),
+    ]);
     s = rez(
       corpInstall(s, "lakshmi-smartfabrics-1", "new"),
       "lakshmi-smartfabrics-1",
     );
-    showHq(s);
+    s.cards["hq-1"]!.revealing = true;
     s = act(s, {
       type: "use_paid_ability",
       cardId: "lakshmi-smartfabrics-1",
       abilityId: "lakshmi-reveal",
     });
     expect(s.pendingChoice?.chooser).toBe("corp");
+    return s;
+  }
+
+  it("with every card in HQ shown, the choice's count is not hidden", () => {
+    const s = lakshmi(false);
     for (const viewer of OTHER) {
       expect(choiceCountHiddenFrom(s, viewer), viewer).toBe(false);
+    }
+  });
+
+  it("with a hidden Hedge Fund beside it, the count is hidden, so it reads the same as a hidden agenda would", () => {
+    const s = lakshmi(true);
+    for (const viewer of OTHER) {
+      expect(choiceCountHiddenFrom(s, viewer), viewer).toBe(true);
     }
   });
 });
@@ -130,6 +209,7 @@ describe("London Library and Freelance Coding Contract with the grip empty or no
     });
     expect(s.pendingChoice).toBeFalsy();
     expect(s.cards["london-library-1"]!.hostedCardIds ?? []).toEqual([]);
+    expect(s.log).toContain("London Library — the grip is empty.");
   });
 
   it("Freelance Coding Contract with the grip otherwise empty opens no choice", () => {
