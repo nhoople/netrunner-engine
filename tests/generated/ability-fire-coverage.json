@@ -895,7 +895,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 5,
-    "hedge-fund#0": 88,
+    "hedge-fund#0": 89,
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 2,
@@ -1584,7 +1584,7 @@
     "street-peddler#1": 16,
     "strike-fund#1": 1,
     "sub-boost#0": 4,
-    "subcontract#1": 18,
+    "subcontract#1": 19,
     "success#2": 6,
     "successful-demonstration#1": 1,
     "successful-field-test#0": 2,
@@ -20566,7 +20566,7 @@
         "ability": "subcontract#1",
         "class": "play",
         "area": "area 11",
-        "tests": 18,
+        "tests": 19,
         "sweeps": 2
       }
     ],

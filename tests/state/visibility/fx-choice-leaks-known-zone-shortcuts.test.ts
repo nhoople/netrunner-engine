@@ -80,6 +80,14 @@ describe("Subcontract with nothing in HQ hidden from the Runner (CR 10.2.2a, 10.
     }
   });
 
+  it("after playing a revealed Hedge Fund, a second revealed Hedge Fund asks for a second play", () => {
+    const s = build(["hedge-fund", "hedge-fund"]);
+    showHq(s);
+    const after = pick(play(s, "subcontract-1"), "Hedge Fund");
+    expect(after.pendingChoice?.sourceId).toBe("subcontract-1");
+    expect(after.corp.hand).toEqual(["hq-2"]);
+  });
+
   it("after playing a revealed Hedge Fund, a revealed PAD Campaign left in HQ asks for no second play", () => {
     const s = build(["hedge-fund", "pad-campaign"]);
     showHq(s);
