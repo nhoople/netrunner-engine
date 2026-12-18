@@ -1624,11 +1624,9 @@ export function applyCorpInstalledTrashKinds(
         log(state, `Ibrahim Salem — no ${action.cardType} in grip.`);
         return { ok: true };
       }
-      if (matches.length === 1) {
-        trashCard(state, matches[0]!, { by: "corp" });
-        log(state, `Ibrahim Salem — trash ${state.cards[matches[0]!]!.title}.`);
-        return { ok: true };
-      }
+      // The Corp picks even from one match: trashing it at once would tell
+      // a spectator, who may not see the grip, that it held no other card
+      // of that type (CR 10.2.2a, 10.2.2b).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",

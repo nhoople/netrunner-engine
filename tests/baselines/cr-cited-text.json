@@ -827,6 +827,7 @@
     "9.5.6a": "A paid ability that contains an instruction that could break 1 or more subroutines can only be used during an encounter.",
     "9.5.6b": "A paid ability that refers to ice the Runner is approaching can only be used during the Approach Ice Phase of a run, and only if the ice being approached meets all stipulations used in referring to it.",
     "9.5.6c": "A paid ability that refers to ice the Runner is encountering can only be used during an encounter with a piece of ice that meets all stipulations used in referring to it.",
+    "9.5.7b": "Pay the trigger cost. The ability and its source are considered used. \"When used\" abilities meet their trigger conditions. (The cost-paid checkpoint then occurs.)",
     "9.6": "Conditional Abilities",
     "9.6.1": "A conditional ability is an ability that a player can or must trigger at a specific point in the game. Conditional abilities always include a primary condition and one or more instructions, but they have no special syntax requirements.",
     "9.6.2": "When a conditional ability has met its condition, one or more instances of that conditional ability is created pending in the next reaction window that opens. Each instance of a conditional ability is a separate copy of that ability that resolves independently of the others. An instance of an ability with the pending status is waiting for its controller to trigger it.",

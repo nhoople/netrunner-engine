@@ -85,6 +85,7 @@ import { modifiersFromStartsRun } from "../state/run/runStart.js";
 import { scoreAgendaAction } from "./score.js";
 import { finishPendingDraw } from "../effects/searchAndDeck/draw.js";
 import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
+import { corpCardsHiddenFromOpponent } from "../state/visibility/seatVisibility.js";
 import { resumeRunnerTurnBeginAbilities } from "../timing/graph.js";
 import {
   fail,
@@ -407,10 +408,18 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     const more = state.corp.hand.filter(
       (id) => state.cards[id]?.type === "operation",
     );
-    if (optionId !== "subcontract-done" && remaining > 0 && more.length > 0) {
+    // Asked again while HQ holds a card the Runner may not see, whether or
+    // not it is an operation (CR 10.2.2a, 10.2.2b), as on the first pick.
+    const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+    if (
+      optionId !== "subcontract-done" &&
+      remaining > 0 &&
+      (more.length > 0 || countHidden)
+    ) {
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        ...(countHidden ? { optionCountHidden: true } : {}),
         options: [
           ...more.map((id) => ({
             id: `subcontract-play:${id}`,

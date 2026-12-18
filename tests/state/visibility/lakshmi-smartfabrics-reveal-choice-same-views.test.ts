@@ -97,7 +97,12 @@ describe("Lakshmi Smartfabrics: the Runner and a spectator cannot tell how many 
   });
 
   it("control: in (a) the Corp is asked which agenda to reveal, offered both; revealing Hostile Takeover shows it to both seats, leaves it in HQ and spends the counter (Lakshmi; CR 1.21.3)", () => {
-    let s = useLakshmi(build("a"));
+    // Measured across the use and the pick: the counter is the cost, spent
+    // when the ability is used (CR 1.16.2c, 9.5.7b); the engine spends it at
+    // the pick (second reader, filed in area 11), so neither is pinned here.
+    const start = build("a");
+    const before = snapshot(start);
+    let s = useLakshmi(start);
     expect(s.pendingChoice?.chooser).toBe("corp");
     const labels = s.pendingChoice!.options.map((o) => o.label);
     expect(labels.filter((l) => l.includes("Hostile Takeover"))).toHaveLength(
@@ -108,7 +113,6 @@ describe("Lakshmi Smartfabrics: the Runner and a spectator cannot tell how many 
     const option = s.pendingChoice!.options.find((o) =>
       o.label.includes("Hostile Takeover"),
     )!;
-    const before = snapshot(s);
     const last = (viewer: Viewer) =>
       Math.max(0, ...getPublicView(s, viewer).reveals.map((r) => r.seq));
     const seen = { corp: last("corp"), runner: last("runner") };

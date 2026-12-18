@@ -289,13 +289,15 @@ export function applyRunnerHandAndDeckTrashKinds(
       const remaining = Math.max(0, action.remaining);
       const typeFilter = action.types?.length ? new Set(action.types) : null;
       const candidates = state.runner.hand.filter((id) => {
-        if (remaining <= 0) return false;
         const c = state.cards[id];
         if (!c) return false;
         if (!typeFilter) return true;
         return typeFilter.has(c.type as "program" | "hardware" | "resource");
       });
-      if (candidates.length === 0) {
+      // Asked (again) whenever the grip holds a card: whether the choice
+      // opens, and how many cards it offers, would tell the other player
+      // what the hidden grip holds (CR 10.2.2a, 10.2.2b). Done stays open.
+      if (remaining <= 0 || state.runner.hand.length === 0) {
         log(
           state,
           `${source.title} — trash up to grip cards: none matching/remaining.`,
@@ -345,6 +347,7 @@ export function applyRunnerHandAndDeckTrashKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: side,
+        optionCountHidden: !gripRevealed(state),
         options,
         logLine: `${source.title} — trash up to ${remaining} matching grip card(s) for ${action.per}¢ each (CR ${CR.trashing.number}).`,
       });

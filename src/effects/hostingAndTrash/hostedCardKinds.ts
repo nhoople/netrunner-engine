@@ -26,6 +26,7 @@ import { serverIdForIce } from "../../cards/stubs.js";
 import { CR } from "../../timing/labels.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { random } from "../../state/rng.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import {
@@ -791,16 +792,17 @@ export function applyHostedCardKinds(
           runnerEffectCanInstall(state, id, londonLibraryInstall(sourceId))
         );
       });
-      if (grip.length === 0) {
-        log(
-          state,
-          `London Library — no non-virus program in grip can be installed.`,
-        );
+      // Asked whenever the grip holds a card, as Madani is: whether the
+      // choice opens, and how many programs it offers, would tell the Corp
+      // what the hidden grip holds (CR 10.2.2a, 10.2.2b).
+      if (state.runner.hand.length === 0) {
+        log(state, `London Library — the grip is empty.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
+        optionCountHidden: !gripRevealed(state),
         options: [
           ...grip.map((id) => ({
             id: `ll-host:${id}`,

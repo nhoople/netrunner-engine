@@ -38,13 +38,22 @@ export function applyPlayKinds(
           c.type === "operation" && state.corp.credits >= (c.playCost ?? 0)
         );
       });
-      if (affordableInstall.length === 0 && playableOps.length === 0) {
+      // Whether the choice opens, and how many cards it offers, would tell
+      // the Runner what hidden HQ holds (CR 10.2.2a, 10.2.2b): while HQ
+      // holds a card they may not see, it opens with its count hidden.
+      const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+      if (
+        affordableInstall.length === 0 &&
+        playableOps.length === 0 &&
+        !countHidden
+      ) {
         log(state, `Play or install from HQ — no eligible cards.`);
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        ...(countHidden ? { optionCountHidden: true } : {}),
         options: [
           {
             id: "decline",

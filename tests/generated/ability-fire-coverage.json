@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 858,
+    "neverFiredNoTest": 857,
     "neverRun": 105,
     "byArea": {
       "area 1": {
         "neverFired": 283,
-        "noTest": 83,
+        "noTest": 82,
         "neverRun": 7
       },
       "area 2": {
@@ -826,6 +826,7 @@
     "foxfire#0": 3,
     "frame-job#1": 4,
     "frantic-coding#0": 9,
+    "freelance-coding-contract#0": 8,
     "freelancer#1": 3,
     "friday-chip#1": 1,
     "friends-in-high-places#1": 3,
@@ -870,7 +871,7 @@
     "guinea-pig#0": 4,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 25,
-    "haas-bioroid-precision-design#1": 138,
+    "haas-bioroid-precision-design#1": 150,
     "hades-fragment#2": 1,
     "hades-shard#3": 7,
     "hafrun#0": 2,
@@ -894,7 +895,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 5,
-    "hedge-fund#0": 80,
+    "hedge-fund#0": 85,
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 2,
@@ -918,7 +919,7 @@
     "hoshiko-shiro-untold-protagonist#3": 1,
     "hostage#1": 7,
     "hostile-infrastructure#1": 28,
-    "hostile-takeover#0": 82,
+    "hostile-takeover#0": 89,
     "houdini#2": 2,
     "hourglass#0": 3,
     "hourglass#1": 3,
@@ -938,7 +939,7 @@
     "hyoubu-precog-manifold#2": 1,
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
-    "ibrahim-salem#3": 5,
+    "ibrahim-salem#3": 12,
     "ice-wall#2": 181,
     "ichi-1-0#0": 4,
     "ichi-1-0#1": 4,
@@ -1036,7 +1037,7 @@
     "labyrinthine-servers#1": 1,
     "lady-liberty#3": 1,
     "lago-paranoa-shelter#1": 1,
-    "lakshmi-smartfabrics#1": 2,
+    "lakshmi-smartfabrics#1": 6,
     "lamplighter#0": 3,
     "lamplighter#1": 3,
     "lamplighter#2": 3,
@@ -1088,7 +1089,7 @@
     "logjam#2": 3,
     "loki#1": 7,
     "loki#2": 3,
-    "london-library#2": 1,
+    "london-library#2": 7,
     "london-library#3": 1,
     "long-term-investment#0": 2,
     "long-term-investment#2": 1,
@@ -1321,7 +1322,7 @@
     "ping#0": 12,
     "ping#1": 5,
     "pinhole-threading#1": 15,
-    "pivot#1": 6,
+    "pivot#1": 10,
     "plan-b#1": 3,
     "planned-assault#1": 12,
     "plascrete-carapace#2": 4,
@@ -1583,7 +1584,7 @@
     "street-peddler#1": 16,
     "strike-fund#1": 1,
     "sub-boost#0": 4,
-    "subcontract#1": 3,
+    "subcontract#1": 11,
     "success#2": 6,
     "successful-demonstration#1": 1,
     "successful-field-test#0": 2,
@@ -10483,7 +10484,7 @@
         "class": "play",
         "name": "Trash up to 5 programs from your grip. Gain 2[credit] for each program trashed.",
         "area": "area 1",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -11186,7 +11187,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 138,
+        "tests": 150,
         "sweeps": 1
       }
     ],
@@ -11904,7 +11905,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 82,
+        "tests": 89,
         "sweeps": 1
       }
     ],
@@ -12206,7 +12207,7 @@
         "class": "conditional",
         "name": "When your turn begins, name a card type. Look at the Runner's grip and trash 1 card in it of the named type.",
         "area": "area 1",
-        "tests": 5,
+        "tests": 12,
         "sweeps": 1
       }
     ],
@@ -13397,7 +13398,7 @@
         "class": "paid",
         "name": "lakshmi-reveal",
         "area": "area 11",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 5
       }
     ],
@@ -14038,7 +14039,7 @@
         "class": "paid",
         "name": "london-library-host",
         "area": "area 1",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 5
       },
       {
@@ -17207,7 +17208,7 @@
         "ability": "pivot#1",
         "class": "play",
         "area": "area 13",
-        "tests": 6,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -20565,7 +20566,7 @@
         "ability": "subcontract#1",
         "class": "play",
         "area": "area 11",
-        "tests": 3,
+        "tests": 11,
         "sweeps": 2
       }
     ],

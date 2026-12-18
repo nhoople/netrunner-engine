@@ -21,8 +21,9 @@
  * - `view(<seat>).choiceOptionCountShown`: the seat's view lists options
  *   other than the one "Hidden" stand-in the engine shows for a choice whose
  *   size is hidden.
- * - `view(<seat>).sees(<card>)`: the card's title is anywhere in the seat's
- *   view (a reveal, a look, a log line or an option label).
+ * - `view(<seat>).sees(<card>)`: the card's title is in the seat's view
+ *   where the card now is (a zone, a log line or an option label), or in a
+ *   look the seat is still making. Past looks and reveals do not count.
  * - `sameView(<seat>,<case>)`: the seat's whole view after the same step in
  *   the other case is the same text (the cards are dealt with the same ids).
  *
@@ -354,7 +355,20 @@ function seatFacts(r: Report, p: Played, step: string, s: GameState): void {
   const hiddenTitles = [...new Set(p.hidden.map((id) => titleOf(s, id)))];
   for (const seat of SEATS) {
     const view = engineIdView(s, seat);
-    const text = JSON.stringify(view);
+    // "Where it now is": the seat's record of past looks and reveals is
+    // history, not where the card is shown (cr-checker, Ibrahim Salem b2).
+    // A look still under way (the card still marked looked at by the seat,
+    // CR 1.21.6) shows the card.
+    const text = JSON.stringify({ ...view, looks: [], reveals: [] });
+    const looking = new Set(
+      Object.values(s.cards)
+        .filter((c) => c.lookedBy === seat)
+        .map((c) => c.title),
+    );
+    const sees = (title: string) =>
+      text.includes(title) ||
+      (looking.has(title) &&
+        view.looks.some((e) => e.cards.some((c) => c.title === title)));
     const choice = view.pendingChoice;
     const options = choice?.options ?? [];
     r.fact(`view(${seat}).choiceOpen`, Boolean(choice), step);
@@ -374,7 +388,7 @@ function seatFacts(r: Report, p: Played, step: string, s: GameState): void {
       step,
     );
     for (const title of titles) {
-      r.fact(`view(${seat}).sees(${title})`, text.includes(title), step);
+      r.fact(`view(${seat}).sees(${title})`, sees(title), step);
       r.fact(
         `revealedTo(${seat},${title})`,
         view.reveals.some((e) => e.cards.some((c) => c.title === title)),
