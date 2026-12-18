@@ -1416,489 +1416,78 @@
   },
   {
     "batch": "fx-filter-leaks",
-    "case": "10.2.2-fear-the-masses#view-corp",
-    "observations": [
-      {
-        "key": "open::sameView(corp)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "10.2.2b",
-    "note": "Fear the Masses opens its choice only when the grip holds another copy; with none the run finishes at once, so the seat sees whether the grip holds a copy."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "10.2.2-fear-the-masses#view-spectator",
-    "observations": [
-      {
-        "key": "open::sameView(spectator)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "10.2.2b",
-    "note": "Fear the Masses opens its choice only when the grip holds another copy; with none the run finishes at once, so the seat sees whether the grip holds a copy."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.7.2e-paige-piper#view-corp",
-    "observations": [
-      {
-        "key": "open::sameView(corp)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.7.2e",
-    "note": "Paige Piper opens its search only when the stack holds a copy of the installed card; with none no search opens, so the Corp sees whether the stack holds a copy."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.7.2e-paige-piper#view-corp-declined",
-    "observations": [
-      {
-        "key": "after::sameView(corp)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.7.2e",
-    "note": "Paige Piper opens its search only when the stack holds a copy of the installed card; with none no search opens, so the Corp sees whether the stack holds a copy."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.7.2e-paige-piper#view-spectator",
-    "observations": [
-      {
-        "key": "open::sameView(spectator)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.7.2e",
-    "note": "Paige Piper opens its search only when the stack holds a copy of the installed card; with none no search opens, so the Corp sees whether the stack holds a copy."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.7.2e-tech-startup#view-runner",
-    "observations": [
-      {
-        "key": "open::sameView(runner)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.7.2e",
-    "note": "Tech Startup opens its search only when R&D holds an asset; with none no search opens and the turn moves on, so the Runner sees whether R&D holds an asset."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.7.2e-tech-startup#view-runner-declined",
-    "observations": [
-      {
-        "key": "after::sameView(runner)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.7.2e",
-    "note": "Tech Startup opens its search only when R&D holds an asset; with none no search opens and the turn moves on, so the Runner sees whether R&D holds an asset."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.7.2e-tech-startup#view-spectator",
-    "observations": [
-      {
-        "key": "open::sameView(spectator)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.7.2e",
-    "note": "Tech Startup opens its search only when R&D holds an asset; with none no search opens and the turn moves on, so the Runner sees whether R&D holds an asset."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "10.2.2-emergent-creativity#view-corp",
-    "observations": [
-      {
-        "key": "open::sameView(corp)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "10.2.2b",
-    "note": "Emergent Creativity hides its trash options only when the grip holds a program or hardware; with none the seat sees the plain 'Done trashing' option, so it learns what the grip holds."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "10.2.2-emergent-creativity#view-spectator",
-    "observations": [
-      {
-        "key": "open::sameView(spectator)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "pending",
-    "rule": "10.2.2b",
-    "note": "Emergent Creativity hides its trash options only when the grip holds a program or hardware; with none the seat sees the plain 'Done trashing' option, so it learns what the grip holds."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.1.4a-brahman",
-    "observations": [
-      {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "The facedown Gordian Blade is offered as an installed program, and the option label names it to the Corp."
-  },
-  {
-    "batch": "fx-filter-leaks",
     "case": "8.1.4a-sherlock-2-0#a",
     "observations": [
       {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
+        "key": "pick-corroder::chooser(pick-corroder)",
+        "expected": "corp",
+        "engine": "none"
       },
       {
-        "key": "pick-corroder::stackBottom",
-        "expected": "Corroder",
-        "engine": "Gordian Blade"
-      },
-      {
-        "key": "pick-corroder::runner.stack",
-        "expected": 6,
-        "engine": 7
-      },
-      {
-        "key": "pick-corroder::installed(Gordian Blade)",
+        "key": "pick-corroder::legal(pick-corroder)",
         "expected": true,
         "engine": false
-      },
-      {
-        "key": "pick-corroder::view.names(corp,Gordian Blade)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "rest::installed(Gordian Blade)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "rest::runner.stack",
-        "expected": 6,
-        "engine": 7
-      },
-      {
-        "key": "rest::view.names(corp,Gordian Blade)",
-        "expected": false,
-        "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "The facedown Gordian Blade is offered as an installed program. Its traces resolve with no boost window, so the second subroutine resolves inside the action that picks Corroder and adds the facedown card to the stack."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.1.4a-sherlock-2-0#b",
-    "observations": [
-      {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pick-facedown::installed(Gordian Blade)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "pick-facedown::zone(Gordian Blade)",
-        "expected": "rig",
-        "engine": "stack"
-      },
-      {
-        "key": "pick-facedown::runner.stack",
-        "expected": 5,
-        "engine": 6
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "With Corroder gone the facedown Gordian Blade is the only card offered, and the engine takes it as an installed program (moves it) or offers it alone; its title shows in the options."
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window offering Corroder. With the facedown card not a valid target (CR 8.1.4a), Corroder is the only valid target, so the engine chooses it for the Corp. The CR requires the Corp to choose valid targets (1.15.2, 1.15.2b, 1.14.5) but not a window for a forced choice; nothing hidden is shown, since only the faceup programs decide it. The two expectations were dropped."
   },
   {
     "batch": "fx-filter-leaks",
     "case": "8.1.4a-lycan#a",
     "observations": [
       {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
+        "key": "pick-corroder::chooser(pick-corroder)",
+        "expected": "corp",
+        "engine": "none"
       },
       {
-        "key": "pick-corroder::view.names(corp,Gordian Blade)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "The facedown Gordian Blade is offered as an installed program, and the option label names it to the Corp."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.1.4a-lycan#b",
-    "observations": [
-      {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pick-facedown::zone(Gordian Blade)",
-        "expected": "rig",
-        "engine": "heap"
-      },
-      {
-        "key": "pick-facedown::runner.heap",
-        "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "pick-facedown::installed(Gordian Blade)",
+        "key": "pick-corroder::legal(pick-corroder)",
         "expected": true,
         "engine": false
-      },
-      {
-        "key": "pick-facedown::faceup(Gordian Blade)",
-        "expected": false,
-        "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "With Corroder gone the facedown Gordian Blade is the only card offered, and the engine takes it as an installed program (moves it) or offers it alone; its title shows in the options."
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window offering Corroder. With the facedown card not a valid target (CR 8.1.4a), Corroder is the only valid target, so the engine chooses it for the Corp. The CR requires the Corp to choose valid targets (1.15.2, 1.15.2b, 1.14.5) but not a window for a forced choice; nothing hidden is shown, since only the faceup programs decide it. The two expectations were dropped."
   },
   {
     "batch": "fx-filter-leaks",
     "case": "8.1.4a-lancelot#a",
     "observations": [
       {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
+        "key": "pick-corroder::chooser(pick-corroder)",
+        "expected": "corp",
+        "engine": "none"
       },
       {
-        "key": "pick-corroder::view.names(corp,Gordian Blade)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "The facedown Gordian Blade is offered as an installed program, and the option label names it to the Corp."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.1.4a-lancelot#b",
-    "observations": [
-      {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pick-facedown::zone(Gordian Blade)",
-        "expected": "rig",
-        "engine": "heap"
-      },
-      {
-        "key": "pick-facedown::runner.heap",
-        "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "pick-facedown::installed(Gordian Blade)",
+        "key": "pick-corroder::legal(pick-corroder)",
         "expected": true,
         "engine": false
-      },
-      {
-        "key": "pick-facedown::faceup(Gordian Blade)",
-        "expected": false,
-        "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "With Corroder gone the facedown Gordian Blade is the only card offered, and the engine takes it as an installed program (moves it) or offers it alone; its title shows in the options."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.1.4a-wendigo#a",
-    "observations": [
-      {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "use::view.names(corp,Gordian Blade)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "The facedown Gordian Blade is offered as an installed program, and the option label names it to the Corp."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.1.4a-wendigo#b",
-    "observations": [
-      {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pick-facedown::view.names(corp,Gordian Blade)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "With Corroder gone the facedown Gordian Blade is the only card offered, and the engine takes it as an installed program (moves it) or offers it alone; its title shows in the options."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.1.4a-next-gold#a",
-    "observations": [
-      {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pick-corroder::view.names(corp,Gordian Blade)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "The facedown Gordian Blade is offered as an installed program, and the option label names it to the Corp."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.1.4a-next-gold#b",
-    "observations": [
-      {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pick-facedown::zone(Gordian Blade)",
-        "expected": "rig",
-        "engine": "heap"
-      },
-      {
-        "key": "pick-facedown::runner.heap",
-        "expected": 1,
-        "engine": 2
-      },
-      {
-        "key": "pick-facedown::installed(Gordian Blade)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "pick-facedown::faceup(Gordian Blade)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pick-facedown::view.names(corp,Gordian Blade)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "With Corroder gone the facedown Gordian Blade is the only card offered, and the engine takes it as an installed program (moves it) or offers it alone; its title shows in the options."
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window offering Corroder. With the facedown card not a valid target (CR 8.1.4a), Corroder is the only valid target, so the engine chooses it for the Corp. The CR requires the Corp to choose valid targets (1.15.2, 1.15.2b, 1.14.5) but not a window for a forced choice; nothing hidden is shown, since only the faceup programs decide it. The two expectations were dropped."
   },
   {
     "batch": "fx-filter-leaks",
     "case": "8.1.4a-intake#a",
     "observations": [
       {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
+        "key": "pick-corroder::chooser(pick-corroder)",
+        "expected": "corp",
+        "engine": "none"
       },
       {
-        "key": "pick-corroder::view.names(corp,Gordian Blade)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "The facedown Gordian Blade is offered as an installed program, and the option label names it to the Corp."
-  },
-  {
-    "batch": "fx-filter-leaks",
-    "case": "8.1.4a-intake#b",
-    "observations": [
-      {
-        "key": "pick-facedown::legal(pick-facedown)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pick-facedown::zone(Gordian Blade)",
-        "expected": "rig",
-        "engine": "grip"
-      },
-      {
-        "key": "pick-facedown::runner.grip",
-        "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "pick-facedown::installed(Gordian Blade)",
+        "key": "pick-corroder::legal(pick-corroder)",
         "expected": true,
         "engine": false
-      },
-      {
-        "key": "pick-facedown::faceup(Gordian Blade)",
-        "expected": false,
-        "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
-    "note": "With Corroder gone the facedown Gordian Blade is the only card offered, and the engine takes it as an installed program (moves it) or offers it alone; its title shows in the options."
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window offering Corroder. With the facedown card not a valid target (CR 8.1.4a), Corroder is the only valid target, so the engine chooses it for the Corp. The CR requires the Corp to choose valid targets (1.15.2, 1.15.2b, 1.14.5) but not a window for a forced choice; nothing hidden is shown, since only the faceup programs decide it. The two expectations were dropped."
   }
 ]

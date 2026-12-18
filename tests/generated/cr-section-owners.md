@@ -112,13 +112,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 7.3 | Breaching Servers | area 8 |  | 144 | 271 | 64 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 150 | 33 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 14 | 3 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 159 | 259 | 94 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 164 | 269 | 95 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 48 | 21 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 71 | 16 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 33 | 13 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1520 | 207 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 107 | 30 |
-| 8.7 | Searching for Cards | area 13 |  | 222 | 389 | 54 |
+| 8.7 | Searching for Cards | area 13 |  | 223 | 398 | 56 |
 | 8.8 | Swapping Cards | area 3 |  | 97 | 167 | 29 |
 | 9.1 | General | fidelity |  | 142 | 128 | 50 |
 | 9.2 | Timing and Priority | fidelity |  | 200 | 328 | 105 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 66 | 22 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 490 | 99 |
 | 10.1 | General | reference |  | 23 | 29 | 14 |
-| 10.2 | Information | area 4 |  | 375 | 1318 | 226 |
+| 10.2 | Information | area 4 |  | 382 | 1362 | 231 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 273 | 63 |
 | 10.4 | Damage | area 9 |  | 48 | 77 | 33 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |

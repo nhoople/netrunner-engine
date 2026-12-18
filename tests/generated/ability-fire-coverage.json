@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 856,
+    "neverFiredNoTest": 855,
     "neverRun": 105,
     "byArea": {
       "area 1": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 209,
+        "noTest": 208,
         "neverRun": 31
       },
       "fidelity": {
@@ -407,7 +407,7 @@
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
-    "apex-invasive-predator#2": 22,
+    "apex-invasive-predator#2": 58,
     "apocalypse#1": 24,
     "archangel#2": 18,
     "archangel#3": 12,
@@ -514,7 +514,7 @@
     "botulus#1": 10,
     "botulus#2": 10,
     "botulus#3": 3,
-    "brahman#1": 3,
+    "brahman#1": 8,
     "brain-cage#2": 1,
     "brain-rewiring#0": 1,
     "braintrust#0": 1,
@@ -731,7 +731,7 @@
     "embedded-reporting#0": 3,
     "embezzle#1": 5,
     "emergency-shutdown#1": 9,
-    "emergent-creativity#1": 6,
+    "emergent-creativity#1": 14,
     "eminent-domain#0": 7,
     "eminent-domain#1": 3,
     "emp-device#0": 6,
@@ -795,7 +795,7 @@
     "faust#1": 1,
     "faust#2": 2,
     "fawkes#1": 1,
-    "fear-the-masses#2": 1,
+    "fear-the-masses#2": 11,
     "federal-fundraising#0": 2,
     "feedback-filter#0": 16,
     "feedback-filter#1": 2,
@@ -966,7 +966,7 @@
     "inject#0": 1,
     "injection-attack#0": 2,
     "insight#1": 5,
-    "intake#2": 1,
+    "intake#2": 6,
     "interns#1": 3,
     "into-the-depths#1": 30,
     "invasion-of-privacy#1": 3,
@@ -1043,8 +1043,8 @@
     "lamplighter#1": 3,
     "lamplighter#2": 3,
     "lamprey#1": 2,
-    "lancelot#0": 3,
-    "lancelot#1": 2,
+    "lancelot#0": 9,
+    "lancelot#1": 7,
     "lat-ethical-freelancer#1": 1,
     "lateral-growth#0": 2,
     "launch-campaign#0": 1,
@@ -1101,7 +1101,7 @@
     "lotus-haze#1": 2,
     "luana-campos#1": 1,
     "lucky-find#1": 1,
-    "lycan#2": 3,
+    "lycan#2": 8,
     "lycian-multi-munition#1": 4,
     "lycian-multi-munition#3": 1,
     "lycian-multi-munition#4": 1,
@@ -1234,8 +1234,8 @@
     "next-big-thing#1": 1,
     "next-bronze#1": 2,
     "next-design-guarding-the-net#0": 2,
-    "next-gold#0": 4,
-    "next-gold#1": 3,
+    "next-gold#0": 9,
+    "next-gold#1": 8,
     "next-sapphire#0": 1,
     "next-sapphire#1": 1,
     "next-sapphire#2": 1,
@@ -1283,7 +1283,7 @@
     "owl#0": 1,
     "pad-campaign#1": 22,
     "pad-factory#1": 2,
-    "paige-piper#1": 1,
+    "paige-piper#1": 13,
     "paintbrush#0": 2,
     "paladin-poemu#1": 2,
     "paladin-poemu#2": 2,
@@ -1515,8 +1515,9 @@
     "shannon-claire#2": 16,
     "sharpshooter#1": 1,
     "shattered-remains#1": 2,
-    "sherlock-2-0#1": 1,
-    "sherlock-2-0#2": 1,
+    "sherlock-2-0#1": 6,
+    "sherlock-2-0#2": 6,
+    "sherlock-2-0#3": 5,
     "shi-kyu#0": 2,
     "shinobi#3": 1,
     "shipment-from-kaguya#0": 9,
@@ -1616,7 +1617,7 @@
     "tatu-bola#1": 3,
     "taurus#0": 2,
     "team-sponsorship#0": 14,
-    "tech-startup#0": 6,
+    "tech-startup#0": 17,
     "telework-contract#2": 4,
     "temple-of-the-liberated-mind#2": 1,
     "tempus#2": 1,
@@ -1762,7 +1763,7 @@
     "warm-reception#0": 5,
     "warroid-tracker#0": 4,
     "wave#0": 2,
-    "wendigo#2": 2,
+    "wendigo#2": 7,
     "wetwork-refit#0": 1,
     "whampoa-reclamation#0": 5,
     "whirlpool#0": 4,
@@ -4540,7 +4541,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 22,
+        "tests": 58,
         "sweeps": 1
       }
     ],
@@ -5951,7 +5952,7 @@
         "class": "conditional",
         "name": "Whenever an encounter ends, if you used this program to break a subroutine during that encounter, add 1 installed non-virus program to the top of your stack.",
         "area": "area 11",
-        "tests": 3,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -9052,7 +9053,7 @@
         "class": "play",
         "name": "Trash any number of programs and/or pieces of hardware from your grip. Search your stack for 1 program or piece of hardware. Install it, paying X[credit] less. X is equal to the total install cost of the trashed cards.",
         "area": "area 11",
-        "tests": 6,
+        "tests": 14,
         "sweeps": 2
       }
     ],
@@ -10070,7 +10071,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching HQ, reveal any number of copies of Fear the Masses from your grip. The Corp trashes X cards from the top of R&D, where X is equal to 1 plus the number of cards you revealed.",
         "area": "area 4",
-        "tests": 1,
+        "tests": 11,
         "sweeps": 0
       }
     ],
@@ -12501,7 +12502,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this upgrade anywhere except in Archives, Trace[4]. If successful, add 1 installed program or virtual resource to the grip.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -13445,7 +13446,7 @@
         "class": "conditional",
         "name": "When the Runner encounters this ice, you may reveal up to 2 pieces of grail ice in HQ. For the remainder of this run, this ice gains the subroutines of each revealed piece of ice in the order of your choice.",
         "area": "area 4",
-        "tests": 3,
+        "tests": 9,
         "sweeps": 1
       },
       {
@@ -13453,7 +13454,7 @@
         "class": "subroutine",
         "name": "lancelot-trash",
         "area": "area 1",
-        "tests": 2,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -14185,7 +14186,7 @@
         "class": "subroutine",
         "name": "lycan-trash",
         "area": "area 1",
-        "tests": 3,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -16046,7 +16047,7 @@
         "class": "subroutine",
         "name": "next-gold-net",
         "area": "area 9",
-        "tests": 4,
+        "tests": 9,
         "sweeps": 3
       },
       {
@@ -16054,7 +16055,7 @@
         "class": "subroutine",
         "name": "next-gold-trash",
         "area": "area 1",
-        "tests": 3,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -16697,7 +16698,7 @@
         "ability": "paige-piper#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 1,
+        "tests": 13,
         "sweeps": 0
       }
     ],
@@ -19612,7 +19613,7 @@
         "class": "subroutine",
         "name": "sherlock-2-0-trace-1",
         "area": "area 11",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -19620,7 +19621,7 @@
         "class": "subroutine",
         "name": "sherlock-2-0-trace-2",
         "area": "area 11",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -19628,7 +19629,7 @@
         "class": "subroutine",
         "name": "sherlock-2-0-tag",
         "area": "area 15",
-        "tests": 0,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -21012,7 +21013,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may trash Tech Startup. If you do, search R&D for an asset, reveal it, and install it. Shuffle R&D.",
         "area": "area 1",
-        "tests": 6,
+        "tests": 17,
         "sweeps": 1
       }
     ],
@@ -23172,7 +23173,7 @@
         "class": "subroutine",
         "name": "wendigo-ban",
         "area": "area 11",
-        "tests": 2,
+        "tests": 7,
         "sweeps": 3
       }
     ],

@@ -273,14 +273,17 @@ describe("Tech Startup searches R&D for an asset (CR 8.7)", () => {
   }
   const search = fx.do({ kind: "search_rd_asset_install" });
 
-  it("with no asset in R&D, asks nothing and still shuffles (CR 8.7.3)", () => {
+  it("with no asset in R&D, still asks, finds nothing and shuffles (CR 8.7.2e, 8.7.3, 10.2.2b)", () => {
     const s = startupTable();
     s.corp.deck = ["op-rd"];
     delete s.cards["pad-rd"];
     run(s, "ts", search);
-    expect(s.pendingChoice).toBeFalsy();
-    expect(s.corp.deck).toEqual(["op-rd"]);
-    expect(s.log.join("\n")).toContain("no asset found; shuffle R&D");
+    // Asked as when R&D holds an asset, so the Runner learns nothing.
+    expect(optionIds(s)).toEqual(["choose-cards-done"]);
+    const t = must(s, { type: "choose_option", optionId: "choose-cards-done" });
+    expect(t.pendingChoice).toBeFalsy();
+    expect(t.corp.deck).toEqual(["op-rd"]);
+    expect(t.log.join("\n")).toContain("no asset found; shuffle R&D");
   });
 
   it("offers only an asset the Corp can install (CR 8.7.2b)", () => {

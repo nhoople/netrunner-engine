@@ -30,6 +30,7 @@ import {
   withCorpCardsInstalledOnThem,
 } from "../../state/hostingAndTrash/host.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { markRemainingSubroutinesNotBrokenByRunner } from "../../state/turnAndActions/break.js";
 import { iceStrength } from "../continuous/iceStrength.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
@@ -1381,7 +1382,14 @@ export function applyCorpInstalledTrashKinds(
           }),
         });
       }
-      openPendingChoose(state, { sourceId, chooser: "runner", options });
+      // How many grip cards are programs or hardware is hidden from the
+      // Corp, so it sees only that a choice is open (CR 10.2.2a).
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        options,
+        optionCountHidden: !gripRevealed(state),
+      });
       return { ok: true };
     }
 

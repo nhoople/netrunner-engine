@@ -41,7 +41,10 @@ function trashChooser(source: GameState["cards"][string]): "corp" | "runner" {
 
 export function runnerPrograms(state: EffectCtx["state"]): string[] {
   return state.runner.installed.filter(
-    (id) => state.cards[id]?.type === "program",
+    (id) =>
+      state.cards[id]?.type === "program" &&
+      // A facedown card has no card type, so it is no program (CR 8.1.4a).
+      !facedownInstalledRunnerCard(state, id),
   );
 }
 
@@ -51,7 +54,10 @@ function installedRunnerCards(state: EffectCtx["state"]): string[] {
 
 function installedPrograms(state: EffectCtx["state"]): string[] {
   return state.runner.installed.filter(
-    (id) => state.cards[id]?.type === "program",
+    (id) =>
+      state.cards[id]?.type === "program" &&
+      // A facedown card has no card type, so it is no program (CR 8.1.4a).
+      !facedownInstalledRunnerCard(state, id),
   );
 }
 
@@ -1638,6 +1644,8 @@ export function applyRunnerInstalledTrashKinds(
       if (
         !card ||
         card.type !== "program" ||
+        // Stryker disable next-line ConditionalExpression: unreachable: the options come from installedPrograms, which leaves facedown cards out
+        facedownInstalledRunnerCard(state, cardId) ||
         !state.runner.installed.includes(cardId)
       ) {
         return {

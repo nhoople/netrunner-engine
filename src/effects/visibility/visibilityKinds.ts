@@ -11,6 +11,7 @@ import {
   openCardName,
 } from "../../state/visibility/seatVisibility.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { catalogCardNames } from "./cardNames.js";
 import {
   type EffectCtx,
@@ -1167,13 +1168,19 @@ export function applyVisibilityKinds(
         (id) => state.cards[id]?.defId === "fear-the-masses",
       );
       // "Reveal any number of copies": the Runner says how many (CR 1.15.2).
-      if (!action.cardIds && copies.length > 0) {
+      // Whether the grip holds a copy is hidden from the Corp, so with any
+      // card in the grip the Runner is asked, for up to the grip's size, and
+      // the Corp sees neither how many are on offer nor whether any is
+      // (CR 10.2.2a, 10.2.2b; as Meeting of Minds). The grip's size is open
+      // (CR 10.2.3a): with an empty grip nothing is asked.
+      if (!action.cardIds && state.runner.hand.length > 0) {
         return evalEffect(
           ctx,
           chooseCards({
             chooser: "runner",
             candidates: copies,
-            count: copies.length,
+            count: state.runner.hand.length,
+            optionCountHidden: !gripRevealed(state),
             upTo: true,
             purpose: "resume",
             label: "reveal from the grip",

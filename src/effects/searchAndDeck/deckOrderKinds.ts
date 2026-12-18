@@ -10,6 +10,7 @@ import {
 } from "../eval.js";
 import { offerRdArrangeChoice, offerBurnerMoves } from "./searchAndArrange.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { facedownInstalledRunnerCard } from "../../state/continuous/active.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { drawCards } from "./draw.js";
 import { shuffleRunnerStack } from "../install/runnerInstall.js";
@@ -1039,6 +1040,9 @@ export function applyDeckOrderKinds(
       const programs = state.runner.installed.filter((id) => {
         const c = state.cards[id];
         if (!c || c.type !== "program") return false;
+        // A facedown card has no characteristics, so it is no program
+        // (CR 8.1.4a).
+        if (facedownInstalledRunnerCard(state, id)) return false;
         return !(c.subtypes ?? []).some((s) => s.toLowerCase() === "virus");
       });
       if (programs.length === 0) {
@@ -1381,7 +1385,11 @@ export function applyDeckOrderKinds(
 
     case "add_installed_program_to_stack_bottom": {
       const programs = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "program",
+        (id) =>
+          state.cards[id]?.type === "program" &&
+          // A facedown card has no card type, so it is no program
+          // (CR 8.1.4a).
+          !facedownInstalledRunnerCard(state, id),
       );
       if (programs.length === 0) {
         log(state, `Add program to stack bottom — none installed.`);

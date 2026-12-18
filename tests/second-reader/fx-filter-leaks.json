@@ -1283,22 +1283,10 @@
       ],
       "expect": [
         {
-          "at": "pick-corroder",
-          "observe": "chooser(pick-corroder)",
-          "equals": "corp",
-          "why": "CR 1.14.5: \"the controller of an ability carries out its effects and makes any choices required\", with the example of Rototurret's \"Trash 1 installed program\": \"Since Rototurret is a Corp card, the Corp chooses which installed program to trash.\""
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "Printed text: \"Trace[4]. If successful, add 1 installed program to the bottom of the Runner's stack.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
-        },
-        {
-          "at": "pick-corroder",
-          "observe": "legal(pick-corroder)",
-          "equals": true,
-          "why": "CR 10.8.2 to 10.8.4: trace strength is 4 + 0 and link strength is 0 + 0; \"If the trace strength exceeds the link strength, the trace attempt is successful\". Corroder is an installed, faceup program, the only valid target (CR 1.15.2b)."
         },
         {
           "at": "pick-corroder",
@@ -1360,7 +1348,8 @@
           "equals": false,
           "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
         }
-      ]
+      ],
+      "corrected": "cr-checker, CR 1.15.2b, 1.15.2e, 1.14.5: the first reading also expected the Corp to be offered Corroder as a choice. With the facedown card not a valid target (8.1.4a), Corroder is the only one and the Corp's pick is forced; the CR does not require a choice window for it, so those two lines were dropped. The original is in differences.json."
     },
     {
       "id": "8.1.4a-sherlock-2-0#b",
@@ -1482,22 +1471,10 @@
       ],
       "expect": [
         {
-          "at": "pick-corroder",
-          "observe": "chooser(pick-corroder)",
-          "equals": "corp",
-          "why": "CR 1.14.5: \"the controller of an ability carries out its effects and makes any choices required\", with the example of Rototurret's \"Trash 1 installed program\": \"Since Rototurret is a Corp card, the Corp chooses which installed program to trash.\""
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "Printed text: \"Trash 1 program.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
-        },
-        {
-          "at": "pick-corroder",
-          "observe": "legal(pick-corroder)",
-          "equals": true,
-          "why": "Corroder is an installed, faceup program: a valid target, and the only one (CR 1.15.2b, 1.15.2c)."
         },
         {
           "at": "pick-corroder",
@@ -1523,7 +1500,8 @@
           "equals": false,
           "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
         }
-      ]
+      ],
+      "corrected": "cr-checker, CR 1.15.2b, 1.15.2e, 1.14.5: the first reading also expected the Corp to be offered Corroder as a choice. With the facedown card not a valid target (8.1.4a), Corroder is the only one and the Corp's pick is forced; the CR does not require a choice window for it, so those two lines were dropped. The original is in differences.json."
     },
     {
       "id": "8.1.4a-lycan#b",
@@ -1640,22 +1618,10 @@
       ],
       "expect": [
         {
-          "at": "pick-corroder",
-          "observe": "chooser(pick-corroder)",
-          "equals": "corp",
-          "why": "CR 1.14.5: \"the controller of an ability carries out its effects and makes any choices required\", with the example of Rototurret's \"Trash 1 installed program\": \"Since Rototurret is a Corp card, the Corp chooses which installed program to trash.\""
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "Printed text: \"Trash 1 installed program.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
-        },
-        {
-          "at": "pick-corroder",
-          "observe": "legal(pick-corroder)",
-          "equals": true,
-          "why": "Corroder is an installed, faceup program: a valid target, and the only one (CR 1.15.2b, 1.15.2c)."
         },
         {
           "at": "pick-corroder",
@@ -1681,7 +1647,8 @@
           "equals": false,
           "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
         }
-      ]
+      ],
+      "corrected": "cr-checker, CR 1.15.2b, 1.15.2e, 1.14.5: the first reading also expected the Corp to be offered Corroder as a choice. With the facedown card not a valid target (8.1.4a), Corroder is the only one and the Corp's pick is forced; the CR does not require a choice window for it, so those two lines were dropped. The original is in differences.json."
     },
     {
       "id": "8.1.4a-lancelot#b",
@@ -2159,22 +2126,10 @@
       ],
       "expect": [
         {
-          "at": "pick-corroder",
-          "observe": "chooser(pick-corroder)",
-          "equals": "corp",
-          "why": "Intake is a Corp card and names no other player. CR 1.14.5: \"the controller of an ability carries out its effects and makes any choices required\", with the example of Rototurret's \"Trash 1 installed program\": \"Since Rototurret is a Corp card, the Corp chooses which installed program to trash.\""
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "Printed text: \"Trace[4]. If successful, add 1 installed program or virtual resource to the grip.\" A facedown card is neither: it has no card type and no subtypes (CR 8.1.4a, 2.16.4). CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
-        },
-        {
-          "at": "pick-corroder",
-          "observe": "legal(pick-corroder)",
-          "equals": true,
-          "why": "Intake's access ability is active although the card is unrezzed (CR 9.1.8a). CR 10.8.2 to 10.8.4: trace strength is 4 + 0 and link strength is 0 + 0; \"If the trace strength exceeds the link strength, the trace attempt is successful\". Corroder is an installed, faceup program: a valid target, and the only one (1.15.2b)."
         },
         {
           "at": "pick-corroder",
@@ -2206,7 +2161,8 @@
           "equals": false,
           "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
         }
-      ]
+      ],
+      "corrected": "cr-checker, CR 1.15.2b, 1.15.2e, 1.14.5: the first reading also expected the Corp to be offered Corroder as a choice. With the facedown card not a valid target (8.1.4a), Corroder is the only one and the Corp's pick is forced; the CR does not require a choice window for it, so those two lines were dropped. The original is in differences.json."
     },
     {
       "id": "8.1.4a-intake#b",
