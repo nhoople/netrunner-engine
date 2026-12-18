@@ -53,7 +53,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.18 | Advancing Cards | area 12 |  | 29 | 98 | 35 |
 | 1.19 | Trashing | area 1 |  | 134 | 96 | 54 |
 | 1.20 | Memory | area 6 |  | 1 | 37 | 8 |
-| 1.21 | Card Visibility | area 4 |  | 194 | 542 | 151 |
+| 1.21 | Card Visibility | area 4 |  | 194 | 548 | 154 |
 | 2.1 | Name | reference |  | 0 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 5 | 2 |
@@ -107,7 +107,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 72 | 100 | 33 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 78 | 24 |
 | 6.9 | Steps of a Run | area 14 |  | 155 | 547 | 136 |
-| 7.1 | Accessing Cards | area 8 |  | 165 | 311 | 80 |
+| 7.1 | Accessing Cards | area 8 |  | 165 | 312 | 81 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 70 | 36 |
 | 7.3 | Breaching Servers | area 8 |  | 144 | 271 | 64 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 150 | 33 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 66 | 22 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 490 | 99 |
 | 10.1 | General | reference |  | 23 | 29 | 14 |
-| 10.2 | Information | area 4 |  | 367 | 1278 | 222 |
+| 10.2 | Information | area 4 |  | 374 | 1316 | 226 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 273 | 63 |
 | 10.4 | Damage | area 9 |  | 48 | 77 | 33 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |

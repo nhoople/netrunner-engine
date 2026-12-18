@@ -1374,26 +1374,6 @@
   },
   {
     "batch": "fx-reveal-leaks",
-    "case": "10.2.2b-meeting-of-minds-b",
-    "observations": [
-      {
-        "key": "finish::sameView(corp,twin)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "finish::sameView(spectator,twin)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.2.2b",
-    "note": "cr-checker: with no card of the chosen subtype in the grip, Meeting of Minds asks the Runner nothing, and with one it asks, so the Corp and a spectator learn whether the grip holds that subtype (10.2.2a: the grip is hidden). 'Reveal any number' is choosing targets, an empty set included (1.15.2e). Fixed in FX-reveal-leaks.",
-    "area": "area 4"
-  },
-  {
-    "batch": "fx-reveal-leaks",
     "case": "1.21.3-grail-a",
     "observations": [
       {
@@ -1416,26 +1396,6 @@
   },
   {
     "batch": "fx-reveal-leaks",
-    "case": "10.2.2b-grail-c",
-    "observations": [
-      {
-        "key": "play-on::sameView(runner,twin)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "play-on::sameView(spectator,twin)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.2.2b",
-    "note": "cr-checker: with no grail ice in HQ, Galahad asks the Corp nothing, and with grail ice it asks, so the Runner and a spectator learn whether HQ holds grail ice. The ability is pending at every encounter (9.6.2) and the Corp may pass (9.2.8b, 9.6.9a). Fixed in FX-reveal-leaks.",
-    "area": "area 4"
-  },
-  {
-    "batch": "fx-reveal-leaks",
     "case": "1.21.3-plan-b-a",
     "observations": [
       {
@@ -1453,20 +1413,5 @@
     "rule": "1.17.6",
     "note": "cr-checker: Plan B says 'score', so Hostile Takeover is scored (8.2.9) and its 'When you score this agenda' ability becomes pending (1.17.6) and resolves before the access goes on (9.2.8a, 9.1.2a). score_agenda_from_hq only moves the card to the score area and skips the score procedure (the when-scored ability, onAgendaScored, the scored-this-turn records). It changes an outcome, so FX-reveal-leaks files it and does not fix it.",
     "area": "area 11"
-  },
-  {
-    "batch": "fx-reveal-leaks",
-    "case": "10.2.2b-plan-b-b",
-    "observations": [
-      {
-        "key": "play-on::sameView(runner,twin)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.2.2b",
-    "note": "cr-checker: with no agenda in HQ that Plan B could score, Plan B asks the Corp nothing, and with one it asks, so the Runner learns whether HQ holds one. The ability is pending at every access of Plan B (9.1.8a, 9.6.2). A spectator sees no choice either way: the choice comes from a facedown card being accessed (1.21.5, 7.1.2). Fixed in FX-reveal-leaks.",
-    "area": "area 4"
   }
 ]

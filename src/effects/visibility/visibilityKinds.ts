@@ -7,6 +7,7 @@ import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import { hasTrashCost } from "../../state/access/access.js";
 import {
   accessHiddenFromASeat,
+  corpCardsHiddenFromOpponent,
   openCardName,
 } from "../../state/visibility/seatVisibility.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
@@ -1486,7 +1487,12 @@ export function applyVisibilityKinds(
           effectiveAdvancementRequirement(state, c) <= planBAdv
         );
       });
-      if (agendas.length === 0) {
+      // Whether the choice opens, and how many agendas it offers, would
+      // tell the Runner what hidden HQ holds (CR 10.2.2a, 10.2.2b): while
+      // HQ holds a card they may not see, it opens with its count hidden
+      // (as Pivot).
+      const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+      if (agendas.length === 0 && !countHidden) {
         log(state, `Plan B — no scoreable agenda in HQ.`);
         return { ok: true };
       }
@@ -1494,6 +1500,7 @@ export function applyVisibilityKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        ...(countHidden ? { optionCountHidden: true } : {}),
         options: [
           ...agendas.map((id) => ({
             id: `pb:${id}`,
@@ -1670,7 +1677,13 @@ export function applyVisibilityKinds(
             s.toLowerCase().includes("grail"),
           ) && state.cards[id]?.type === "ice",
       );
-      if (hq.length === 0 || !state.run?.encounter) {
+      if (!state.run?.encounter) return { ok: true };
+      // Which HQ cards are grail ice is hidden from the Runner, so while HQ
+      // holds a card they may not see the Corp is asked, with the count
+      // hidden, whether or not one is grail ice (CR 10.2.2a, 10.2.2b; as
+      // Pivot).
+      const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+      if (hq.length === 0 && !countHidden) {
         log(state, `Grail reveal — no grail ice in HQ to reveal.`);
         return { ok: true };
       }
@@ -1683,6 +1696,7 @@ export function applyVisibilityKinds(
             chooser: "corp",
             candidates: hq,
             count: max,
+            optionCountHidden: countHidden,
             upTo: true,
             purpose: "resume",
             label: "reveal",
@@ -1691,6 +1705,13 @@ export function applyVisibilityKinds(
         );
       }
       const pick = chosen.filter((id) => hq.includes(id)).slice(0, max);
+      if (pick.length === 0) {
+        log(
+          state,
+          `Grail — ${state.cards[sourceId]?.title ?? "Grail"}: the Corp reveals no grail ice.`,
+        );
+        return { ok: true };
+      }
       revealCards(state, pick, sourceId);
       const ice = state.cards[state.run.encounter.iceId];
       if (!ice) return { ok: true };

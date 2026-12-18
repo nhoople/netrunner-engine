@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is reveal.
  * The effect switch in eval.ts dispatches here.
  */
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import type { GameState } from "../../state/types/game.js";
 import { moveCard } from "../../state/zones.js";
@@ -628,8 +629,13 @@ export function applyRevealKinds(
           (s) => s.toLowerCase() === subtype,
         ),
       );
-      if (inGrip.length === 0) {
-        log(state, `Meeting of Minds — no ${subtype} cards in grip to reveal.`);
+      // Which grip cards have the subtype is hidden from the Corp, so with
+      // any card in the grip the Runner is asked, for up to the grip's size,
+      // and the Corp sees neither how many are on offer nor whether any is
+      // (CR 10.2.2a, 10.2.2b; as Madani). The grip's size is open
+      // (CR 10.2.3a): with an empty grip nothing is asked.
+      if (state.runner.hand.length === 0) {
+        log(state, `Meeting of Minds — the grip is empty; nothing to reveal.`);
         return { ok: true };
       }
       // "Reveal any number": the Runner says which (CR 1.15.2).
@@ -639,7 +645,8 @@ export function applyRevealKinds(
           chooseCards({
             chooser: "runner",
             candidates: inGrip,
-            count: inGrip.length,
+            count: state.runner.hand.length,
+            optionCountHidden: !gripRevealed(state),
             upTo: true,
             purpose: "resume",
             label: `reveal from the grip (${subtype})`,

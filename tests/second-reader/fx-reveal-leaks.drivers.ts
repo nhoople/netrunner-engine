@@ -25,7 +25,8 @@
  * - `chosenSubtype(<seat>)`: the subtype (connection or virtual) the seat's
  *   view names; "none" when it names neither, "both" when it names both.
  * - `chooser(<step>)`, `accessed`: who is asked at the open choice, and the
- *   titles the engine's log says were accessed.
+ *   titles of the cards being accessed at the stop (the run's
+ *   `accessingCardId`, not the text log).
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
@@ -35,15 +36,7 @@ import { engineIdView } from "../helpers/seatView.js";
 import { putCard, setZone } from "../helpers/setup.js";
 import { must } from "../rulings/rulings-helpers.js";
 import { Board, Report } from "./harness.js";
-import {
-  accessedSince,
-  atAction,
-  atEncounter,
-  idle,
-  go,
-  run,
-  stackOf,
-} from "./driving.js";
+import { atAction, atEncounter, idle, go, run, stackOf } from "./driving.js";
 import type { Driver } from "./driving.js";
 
 const SEATS: Viewer[] = ["corp", "runner", "spectator"];
@@ -190,12 +183,13 @@ function planB(hq: string[], score: string | null): Played {
   b.s.corp.credits = 5;
   const states = new Map<string, GameState>();
   const chooser = new Map<string, string>();
-  const from = b.s.log.length;
   let s = go(
     run(b.s, remote),
     (x) => Boolean(x.pendingChoice) || atTrashDecision(x) || idle(x),
   );
-  const accessed = accessedSince(s, from);
+  // Plan B is the remote's only card, so it is the access in progress.
+  const accessing = s.run?.accessingCardId;
+  const accessed = accessing ? [b.card(accessing).title] : [];
   states.set("run", s);
   chooser.set("score@run", s.pendingChoice?.chooser ?? "none");
   if (score) {
