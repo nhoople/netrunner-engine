@@ -408,9 +408,10 @@ export function serverName(serverId: string): string {
  * (CR 4.6.3, 10.2.2a, 10.2.3a). An unrezzed ice is named by the server it
  * protects and its position from the outermost (CR 4.6.9a), a facedown card
  * in a root by its server, a facedown hosted card by its host, and a card in
- * R&D by its place from the top (CR 4.2.3). The chooser's own cards keep
- * their titles (CR 1.21.2a), so a Corp choice over its facedown cards still
- * names them.
+ * R&D by its place from the top (CR 4.2.3), and a facedown card in the rig
+ * by its place in install order, which is open (CR 8.1.4b). The chooser's
+ * own cards keep their titles (CR 1.21.2a), so a Corp choice over its
+ * facedown cards still names them.
  */
 export function openCardName(
   state: GameState,
@@ -462,6 +463,14 @@ export function openCardName(
   }
   const fromTop = state.corp.deck.indexOf(cardId);
   if (fromTop >= 0) return `the card ${fromTop + 1} from the top of R&D`;
+  // The rig is in install order, and when and how each facedown card was
+  // installed is open (CR 8.1.4b).
+  const rig = state.runner.installed.filter((id) => hidden.face.has(id));
+  if (rig.includes(cardId)) {
+    return rig.length > 1
+      ? `facedown card ${rig.indexOf(cardId) + 1} in the rig`
+      : "the facedown card in the rig";
+  }
   return "a hidden card";
 }
 

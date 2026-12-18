@@ -16,6 +16,7 @@ import {
   hiddenCards,
   hostedCardViews,
   openAdvancement,
+  openCardName,
   openHostedCredits,
   seatPayload,
   seatPendingView,
@@ -26,7 +27,7 @@ import {
   idNames,
 } from "../state/visibility/seatVisibility.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
-import { lingeringPlayAreaIds } from "../state/zones.js";
+import { lingeringPlayAreaIds, objectZoneOf } from "../state/zones.js";
 import { STEPS, cursorFrom } from "../timing/graph.js";
 import { breakInterruptPriorityHolder } from "../legality/priority.js";
 import type { Action, Intent, StepResult } from "../state/types/actions.js";
@@ -38,6 +39,7 @@ import type {
   PublicView,
   Viewer,
 } from "../state/types/publicView.js";
+import type { PendingChoice } from "../state/types/pendingChoices.js";
 import type { Side } from "../state/types/shared.js";
 
 export type CreateGameOptions = Partial<GameConfig> & {
@@ -203,6 +205,62 @@ export function pendingOptionHiddenFromOpponent(
   // Stryker restore all
 }
 
+/**
+ * The chooser's own option, with the title of an installed card whose face
+ * the chooser may not see replaced by where that card is. A facedown
+ * installed Runner card has no name (CR 8.1.4a) and an unrezzed Corp
+ * card's face is hidden from the Runner (CR 10.2.2a); a player does not
+ * learn either from the choice offering it (CR 10.2.2b). Where it is stays
+ * open (CR 4.6.3, 8.1.4b, 10.2.3a), so the option is kept and only its
+ * text changes. A label built for the chooser (openCardName) holds no such
+ * title and is kept as it is.
+ *
+ * The title is replaced only where it is the label's one mention of it, as
+ * a whole name. Where it is not (a faceup copy named beside it, another
+ * hidden card of the same title, or the title inside longer text),
+ * replacing it would show that the hidden card's name matched that text, so
+ * the label is rebuilt from where each hidden card is instead.
+ */
+function chooserOption(
+  state: GameState,
+  option: PendingChoice["options"][number],
+  chooser: Side,
+  hidden: HiddenCards,
+): PendingChoice["options"][number] {
+  const named = new Set<string>();
+  stringsIn(option.effect, named);
+  const faceless = Object.keys(state.cards).filter(
+    (id) =>
+      hidden.face.has(id) &&
+      (named.has(id) || idNames(option.id, id)) &&
+      objectZoneOf(state, state.cards[id]!.zone) === "play-area",
+  );
+  if (faceless.length === 0) return option;
+  const label = option.label;
+  const spans: Array<{ at: number; end: number; name: string }> = [];
+  for (const id of faceless) {
+    const title = state.cards[id]!.title;
+    const at = label.indexOf(title);
+    if (at < 0) continue;
+    const end = at + title.length;
+    const whole =
+      !/[\p{L}\p{N}]/u.test(label[at - 1] ?? "") &&
+      !/[\p{L}\p{N}]/u.test(label[end] ?? "");
+    if (!whole || label.indexOf(title, at + 1) >= 0) {
+      const names = faceless.map((f) =>
+        openCardName(state, f, chooser, hidden),
+      );
+      return { ...option, label: `Choose ${names.join(" and ")}` };
+    }
+    spans.push({ at, end, name: openCardName(state, id, chooser, hidden) });
+  }
+  let out = label;
+  for (const { at, end, name } of spans.sort((a, b) => b.at - a.at)) {
+    out = out.slice(0, at) + name + out.slice(end);
+  }
+  return { ...option, label: out };
+}
+
 function publicPendingChoice(
   state: GameState,
   viewer: Viewer,
@@ -211,7 +269,12 @@ function publicPendingChoice(
   const choice = state.pendingChoice;
   if (!choice) return null;
   const copy = structuredClone(choice);
-  if (viewer === choice.chooser) return copy;
+  if (viewer === choice.chooser) {
+    copy.options = copy.options.map((option) =>
+      chooserOption(state, option, choice.chooser, hidden),
+    );
+    return copy;
+  }
   // The viewer may not learn that this choice is open at all (CR 10.2.2a).
   if (choiceHiddenFrom(state, viewer, hidden)) return null;
   // The other player cannot pick an option. They do not get what each
