@@ -42,6 +42,7 @@ function trashChooser(source: GameState["cards"][string]): "corp" | "runner" {
 export function runnerPrograms(state: EffectCtx["state"]): string[] {
   return state.runner.installed.filter(
     (id) =>
+      // Stryker disable next-line OptionalChaining: every id in runner.installed is a card in state.cards
       state.cards[id]?.type === "program" &&
       // A facedown card has no card type, so it is no program (CR 8.1.4a).
       !facedownInstalledRunnerCard(state, id),
@@ -55,6 +56,7 @@ function installedRunnerCards(state: EffectCtx["state"]): string[] {
 function installedPrograms(state: EffectCtx["state"]): string[] {
   return state.runner.installed.filter(
     (id) =>
+      // Stryker disable next-line OptionalChaining: every id in runner.installed is a card in state.cards
       state.cards[id]?.type === "program" &&
       // A facedown card has no card type, so it is no program (CR 8.1.4a).
       !facedownInstalledRunnerCard(state, id),

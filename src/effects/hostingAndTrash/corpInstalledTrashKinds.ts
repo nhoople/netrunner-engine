@@ -1420,11 +1420,13 @@ export function applyCorpInstalledTrashKinds(
       // Trashed from R&D: facedown, and not named (CR 4.4.6b).
       trashCard(state, id, { by: "corp", faceup: false });
       log(state, `Bacterial Programming — trash 1 card.`);
+      // Stryker disable LogicalOperator,ObjectLiteral,BooleanLiteral: equivalent: dtwn_bacterial_partition is handled in applyDeckOrderKinds and always returns { ok: true }, so the fallback never runs
       return (
         applyDeckOrderKinds(ctx, {
           kind: "dtwn_bacterial_partition",
         }) ?? { ok: true }
       );
+      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
 
     case "trash_rezzed_paying_trash_cost": {

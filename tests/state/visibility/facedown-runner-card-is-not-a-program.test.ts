@@ -265,6 +265,7 @@ const CHOOSERS: ReadonlyArray<{
 
 const CORRODER = "corroder-1";
 const FACEDOWN = "gordian-blade-1";
+const CHIP = "akamatsu-mem-chip-1";
 
 /**
  * Turn 1: the Corp installs `defId` protecting HQ (Intake: in a new remote,
@@ -273,7 +274,11 @@ const FACEDOWN = "gordian-blade-1";
  * the ice on approach (Intake: the Runner runs Intake's server), to the
  * encounter (Intake: the breach).
  */
-function buildChooser(defId: string, faceupCorroder: boolean): GameState {
+function buildChooser(
+  defId: string,
+  faceupCorroder: boolean,
+  faceupChip = false,
+): GameState {
   const intake = defId === "intake";
   let s = newGame({
     hq: [defId],
@@ -281,17 +286,20 @@ function buildChooser(defId: string, faceupCorroder: boolean): GameState {
     grip: ["corroder", "gordian-blade", "sure-gamble", "sure-gamble"],
     runnerIdentity: APEX,
   });
+  if (faceupChip) putCard(s, "akamatsu-mem-chip", "runner:grip", { id: CHIP });
   setZone(s, "runner:grip", [
     CORRODER,
     FACEDOWN,
     "sure-gamble-1",
     "sure-gamble-2",
+    ...(faceupChip ? [CHIP] : []),
   ]);
   const card = `${defId}-1`;
   s = corpInstall(s, card, intake ? "new" : { ice: "hq" });
   if (intake) s = rez(s, card);
   s = apexInstalls(toApex(s), FACEDOWN);
   if (faceupCorroder) s = runnerInstall(s, CORRODER);
+  if (faceupChip) s = runnerInstall(s, CHIP);
   s = toRunnerAction(s);
   // Set directly: the Corp's credits to rez the ice are not what this file
   // is about.
@@ -342,6 +350,12 @@ describe.each(CHOOSERS)(
       expect(
         JSON.stringify(getPublicView(w.s, "corp")).includes("Gordian Blade"),
       ).toBe(false);
+    });
+
+    it(`with Corroder and Akamatsu Mem Chip faceup, ${defId} never offers the hardware: only programs are chosen (CR 8.1.4a)`, () => {
+      const w = walk(buildChooser(defId, true, true), CORRODER);
+      expect(w.offered.filter((id) => id.includes(CHIP))).toEqual([]);
+      expect(w.s.cards[CHIP]?.zone).toBe("runner:installed");
     });
 
     it(`with only Gordian Blade installed, facedown, ${defId} offers it to no one and no card leaves play (CR 8.1.4a)`, () => {

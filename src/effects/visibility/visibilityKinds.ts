@@ -1173,6 +1173,7 @@ export function applyVisibilityKinds(
       // the Corp sees neither how many are on offer nor whether any is
       // (CR 10.2.2a, 10.2.2b; as Meeting of Minds). The grip's size is open
       // (CR 10.2.3a): with an empty grip nothing is asked.
+      // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with an empty grip the count is 0 and chooseCards finishes at once with nothing picked
       if (!action.cardIds && state.runner.hand.length > 0) {
         return evalEffect(
           ctx,

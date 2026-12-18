@@ -407,7 +407,7 @@
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
-    "apex-invasive-predator#2": 58,
+    "apex-invasive-predator#2": 64,
     "apocalypse#1": 24,
     "archangel#2": 18,
     "archangel#3": 12,
@@ -795,7 +795,7 @@
     "faust#1": 1,
     "faust#2": 2,
     "fawkes#1": 1,
-    "fear-the-masses#2": 11,
+    "fear-the-masses#2": 12,
     "federal-fundraising#0": 2,
     "feedback-filter#0": 16,
     "feedback-filter#1": 2,
@@ -966,7 +966,7 @@
     "inject#0": 1,
     "injection-attack#0": 2,
     "insight#1": 5,
-    "intake#2": 6,
+    "intake#2": 7,
     "interns#1": 3,
     "into-the-depths#1": 30,
     "invasion-of-privacy#1": 3,
@@ -1012,7 +1012,7 @@
     "kessleroid#1": 1,
     "kessleroid#2": 1,
     "key-performance-indicators#0": 4,
-    "keyhole#1": 1,
+    "keyhole#1": 2,
     "khan-savvy-skiptracer#1": 1,
     "khusyuk#1": 7,
     "kill-switch#3": 1,
@@ -1043,8 +1043,8 @@
     "lamplighter#1": 3,
     "lamplighter#2": 3,
     "lamprey#1": 2,
-    "lancelot#0": 9,
-    "lancelot#1": 7,
+    "lancelot#0": 10,
+    "lancelot#1": 8,
     "lat-ethical-freelancer#1": 1,
     "lateral-growth#0": 2,
     "launch-campaign#0": 1,
@@ -1101,7 +1101,7 @@
     "lotus-haze#1": 2,
     "luana-campos#1": 1,
     "lucky-find#1": 1,
-    "lycan#2": 8,
+    "lycan#2": 9,
     "lycian-multi-munition#1": 4,
     "lycian-multi-munition#3": 1,
     "lycian-multi-munition#4": 1,
@@ -1234,8 +1234,8 @@
     "next-big-thing#1": 1,
     "next-bronze#1": 2,
     "next-design-guarding-the-net#0": 2,
-    "next-gold#0": 9,
-    "next-gold#1": 8,
+    "next-gold#0": 10,
+    "next-gold#1": 9,
     "next-sapphire#0": 1,
     "next-sapphire#1": 1,
     "next-sapphire#2": 1,
@@ -1515,9 +1515,9 @@
     "shannon-claire#2": 16,
     "sharpshooter#1": 1,
     "shattered-remains#1": 2,
-    "sherlock-2-0#1": 6,
-    "sherlock-2-0#2": 6,
-    "sherlock-2-0#3": 5,
+    "sherlock-2-0#1": 7,
+    "sherlock-2-0#2": 7,
+    "sherlock-2-0#3": 6,
     "shi-kyu#0": 2,
     "shinobi#3": 1,
     "shipment-from-kaguya#0": 9,
@@ -1763,7 +1763,7 @@
     "warm-reception#0": 5,
     "warroid-tracker#0": 4,
     "wave#0": 2,
-    "wendigo#2": 7,
+    "wendigo#2": 8,
     "wetwork-refit#0": 1,
     "whampoa-reclamation#0": 5,
     "whirlpool#0": 4,
@@ -4541,7 +4541,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 58,
+        "tests": 64,
         "sweeps": 1
       }
     ],
@@ -10071,7 +10071,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching HQ, reveal any number of copies of Fear the Masses from your grip. The Corp trashes X cards from the top of R&D, where X is equal to 1 plus the number of cards you revealed.",
         "area": "area 4",
-        "tests": 11,
+        "tests": 12,
         "sweeps": 0
       }
     ],
@@ -12502,7 +12502,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this upgrade anywhere except in Archives, Trace[4]. If successful, add 1 installed program or virtual resource to the grip.",
         "area": "area 11",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 1
       }
     ],
@@ -13105,7 +13105,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching R&D, look at the top 3 cards of R&D. Trash 1 of those cards, then the Corp shuffles R&D.",
         "area": "area 8",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -13446,7 +13446,7 @@
         "class": "conditional",
         "name": "When the Runner encounters this ice, you may reveal up to 2 pieces of grail ice in HQ. For the remainder of this run, this ice gains the subroutines of each revealed piece of ice in the order of your choice.",
         "area": "area 4",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 1
       },
       {
@@ -13454,7 +13454,7 @@
         "class": "subroutine",
         "name": "lancelot-trash",
         "area": "area 1",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -14186,7 +14186,7 @@
         "class": "subroutine",
         "name": "lycan-trash",
         "area": "area 1",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 3
       }
     ],
@@ -16047,7 +16047,7 @@
         "class": "subroutine",
         "name": "next-gold-net",
         "area": "area 9",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 3
       },
       {
@@ -16055,7 +16055,7 @@
         "class": "subroutine",
         "name": "next-gold-trash",
         "area": "area 1",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -19613,7 +19613,7 @@
         "class": "subroutine",
         "name": "sherlock-2-0-trace-1",
         "area": "area 11",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 3
       },
       {
@@ -19621,7 +19621,7 @@
         "class": "subroutine",
         "name": "sherlock-2-0-trace-2",
         "area": "area 11",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 3
       },
       {
@@ -19629,7 +19629,7 @@
         "class": "subroutine",
         "name": "sherlock-2-0-tag",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -23173,7 +23173,7 @@
         "class": "subroutine",
         "name": "wendigo-ban",
         "area": "area 11",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 3
       }
     ],

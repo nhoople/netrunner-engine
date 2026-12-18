@@ -168,4 +168,10 @@ describe("Fear the Masses: the Corp and a spectator cannot tell whether the grip
       "corp.discardPile.length": 1,
     });
   });
+
+  it("in (c), with the grip empty once Fear the Masses is played, the Runner is asked nothing: the grip's size is open (Fear the Masses; CR 10.2.3a)", () => {
+    const s = toReveal(build("c"));
+    expect(s.runner.hand).toEqual([]);
+    expect(s.pendingChoice).toBeNull();
+  });
 });
