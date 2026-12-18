@@ -655,7 +655,7 @@
           "observe": "subroutines(Galahad)",
           "equals": [
             "End the run.",
-            "Trash 1 installed program.",
+            "Trash 1 installed program",
             "Do 2 net damage."
           ],
           "why": "Custom key subroutines(Card): the text of each subroutine the ice has right now, in order, without the subroutine symbol. Printed text: 'this ice gains the subroutines of each revealed piece of ice in the order of your choice'. CR 9.8.2c: 'the Corp declares the order of each subroutine added by the ability relative to each other subroutine the ice has at that time'. The order is the one declared in the 'order' step; Lancelot's subroutine is 'Trash 1 installed program.' and Merlin's is 'Do 2 net damage.'"
