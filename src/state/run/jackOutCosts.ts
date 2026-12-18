@@ -7,6 +7,7 @@
  * cannot pay all of them, they pay none and cannot jack out (CR 1.16.10b).
  */
 import { abilitiesSuppressed } from "../continuous/abilities.js";
+import { withCharacteristics } from "../visibility/facedown.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { uninstallCard } from "../uninstallAndPosition/uninstall.js";
@@ -70,8 +71,8 @@ function jackOutCosts(state: GameState): JackOutCost[] {
 /** Faceup installed programs: a facedown card has no card type (CR 8.1.4a). */
 function installedPrograms(state: GameState): string[] {
   return state.runner.installed.filter((id) => {
-    const card = state.cards[id];
-    return card?.type === "program" && card.faceup !== false;
+    // A facedown card has no card type, so it is not a program (CR 8.1.4a).
+    return withCharacteristics(state, id)?.type === "program";
   });
 }
 
