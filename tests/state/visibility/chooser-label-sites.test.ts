@@ -186,6 +186,22 @@ describe("a hidden title is replaced only where it names that card (CR 4.6.3, 10
     expect(label).toBe("Choose the facedown card in the rig");
   });
 
+  it("two facedown cards in the rig are numbered by install order, counting facedown cards only (CR 8.1.4b)", () => {
+    const label = (pick: string, title: string) => {
+      const s = newGame({});
+      putCard(s, "daily-casts", "runner:installed", { id: "rig-up" });
+      putCard(s, "gordian-blade", "runner:installed", { id: "rig-a" }).faceup =
+        false;
+      putCard(s, "corroder", "runner:installed", { id: "rig-b" }).faceup =
+        false;
+      return corpChoice(s, `Trash ${title}`, [pick]);
+    };
+    expect(label("rig-a", "Gordian Blade")).toBe(
+      "Trash facedown card 1 in the rig",
+    );
+    expect(label("rig-b", "Corroder")).toBe("Trash facedown card 2 in the rig");
+  });
+
   it("the one whole mention is replaced in place", () => {
     const s = newGame({});
     const down = putCard(s, "mimic", "runner:installed", { id: "rig-down" });
