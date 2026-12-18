@@ -462,6 +462,14 @@ export function openCardName(
   }
   const fromTop = state.corp.deck.indexOf(cardId);
   if (fromTop >= 0) return `the card ${fromTop + 1} from the top of R&D`;
+  // The rig is in install order, and when and how each facedown card was
+  // installed is open (CR 8.1.4b).
+  const rig = state.runner.installed.filter((id) => hidden.face.has(id));
+  if (rig.includes(cardId)) {
+    return rig.length > 1
+      ? `facedown card ${rig.indexOf(cardId) + 1} in the rig`
+      : "the facedown card in the rig";
+  }
   return "a hidden card";
 }
 

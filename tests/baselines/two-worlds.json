@@ -1,12 +1,6 @@
 {
   "about": "Effect kinds whose other-seat view differs between two worlds that differ only in one seat's hidden cards (tests/state/visibility/two-worlds.test.ts). Shrink-only. owner: the slice that fixes it; rows: the FX-hidden-sweep-1 judged list row(s).",
   "kinds": {
-    "add_installed_non_virtual_runner_to_grip": {
-      "card": "hatchet-job",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "70"
-    },
     "add_installed_program_to_stack_top": {
       "card": "owl",
       "varied": "runner",
@@ -19,18 +13,6 @@
       "owner": "FX-hidden-sweep-1c",
       "rows": "9"
     },
-    "add_installed_runner_to_grip": {
-      "card": "archangel",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1a",
-      "rows": "74"
-    },
-    "add_n_installed_runner_to_grip": {
-      "card": "self-growth-program",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1a",
-      "rows": "78"
-    },
     "blank_installed_resource_until_corp_turn_end": {
       "card": "klevetnik",
       "varied": "runner",
@@ -42,12 +24,6 @@
       "varied": "runner",
       "owner": "FX-hidden-sweep-1c",
       "rows": "24"
-    },
-    "caissa_pawn_host_outermost_central": {
-      "card": "pawn",
-      "varied": "corp",
-      "owner": "FX-hidden-sweep-1a",
-      "rows": "label, not listed"
     },
     "choose_breaker_run": {
       "card": "injection-attack",
@@ -67,29 +43,11 @@
       "owner": "FX-hidden-sweep-1d",
       "rows": "3"
     },
-    "choose_jua_two_bounce_one": {
-      "card": "jua",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1a",
-      "rows": "79"
-    },
     "choose_malia_resource": {
       "card": "malia-z0l0k4",
       "varied": "runner",
       "owner": "FX-hidden-sweep-1c",
       "rows": "21"
-    },
-    "dtwn_threat_assessment": {
-      "card": "threat-assessment",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1a",
-      "rows": "80"
-    },
-    "forbid_installed_runner_break_for_run": {
-      "card": "hafrun",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1a",
-      "rows": "75"
     },
     "gain_credits_if_runner_has_installed_subtype": {
       "card": "bulwark",
@@ -163,12 +121,6 @@
       "owner": "FX-hidden-sweep-1b",
       "rows": "65"
     },
-    "shuffle_installed_runner_into_stack": {
-      "card": "scapegoat",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1a",
-      "rows": "label, not listed"
-    },
     "snatch_and_grab_on_play": {
       "card": "snatch-and-grab",
       "varied": "runner",
@@ -205,12 +157,6 @@
       "owner": "FX-hidden-sweep-1b",
       "rows": "50"
     },
-    "trash_hunter_seeker_installed": {
-      "card": "hunter-seeker",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1a",
-      "rows": "label, not listed"
-    },
     "trash_installed_icebreaker": {
       "card": "holmegaard",
       "varied": "runner",
@@ -246,12 +192,6 @@
       "varied": "runner",
       "owner": "FX-hidden-sweep-1b",
       "rows": "46"
-    },
-    "trash_n_installed_corp": {
-      "card": "chain-reaction",
-      "varied": "corp",
-      "owner": "FX-hidden-sweep-1a",
-      "rows": "C17"
     },
     "trash_own_resource": {
       "card": "isolation",

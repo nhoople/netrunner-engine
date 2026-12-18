@@ -1,10 +1,24 @@
 {
   "batch": "fx-hidden-sweep-1a",
-  "reader": { "model": "claude-fable-5-2" },
-  "sources": { "cr": "v26.03", "cards": "v1.148.7" },
+  "title": "FX-hidden-sweep-1a: a chooser's own options do not name a card hidden from them (Hunter Seeker over facedown Runner cards, Chain Reaction over an unrezzed Corp card), with faceup and rezzed controls",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "scenarios": [
+    "8.1.4a-hunter-seeker-facedown-runner-cards",
+    "4.6.3-hunter-seeker-faceup-control",
+    "10.2.2a-chain-reaction-unrezzed-card",
+    "4.6.3-chain-reaction-rezzed-control"
+  ],
   "cases": [
     {
       "id": "8.1.4a-hunter-seeker-facedown-runner-cards",
+      "example": "8.1.4a-hunter-seeker-facedown-runner-cards",
       "confidence": "derived",
       "rules": [
         "1.8.4b",
@@ -97,6 +111,7 @@
     },
     {
       "id": "4.6.3-hunter-seeker-faceup-control",
+      "example": "4.6.3-hunter-seeker-faceup-control",
       "confidence": "derived",
       "rules": [
         "1.15.2",
@@ -171,6 +186,7 @@
     },
     {
       "id": "10.2.2a-chain-reaction-unrezzed-card",
+      "example": "10.2.2a-chain-reaction-unrezzed-card",
       "confidence": "derived",
       "rules": [
         "1.8.4b",
@@ -190,7 +206,11 @@
         "10.2.2b",
         "10.2.3a"
       ],
-      "cards": ["Chain Reaction", "PAD Campaign", "Ghost Branch"],
+      "cards": [
+        "Chain Reaction",
+        "PAD Campaign",
+        "Ghost Branch"
+      ],
       "position": "Start of the game, Corp's turn 1. The Corp has 20 credits and holds PAD Campaign and Ghost Branch. The Runner holds Chain Reaction and has at least 1 credit. No ice is installed anywhere, Archives is empty, and the Runner has nothing installed. The cards the Runner will access in HQ and R&D are cards the Runner neither steals nor trashes.",
       "steps": [
         {
@@ -235,6 +255,7 @@
     },
     {
       "id": "4.6.3-chain-reaction-rezzed-control",
+      "example": "4.6.3-chain-reaction-rezzed-control",
       "confidence": "derived",
       "rules": [
         "1.15.2",
@@ -248,7 +269,11 @@
         "8.5.1",
         "10.2.3a"
       ],
-      "cards": ["Chain Reaction", "PAD Campaign", "Ghost Branch"],
+      "cards": [
+        "Chain Reaction",
+        "PAD Campaign",
+        "Ghost Branch"
+      ],
       "position": "Start of the game, Corp's turn 1. The Corp has 20 credits and holds PAD Campaign and Ghost Branch. The Runner holds Chain Reaction and has at least 1 credit. No ice is installed anywhere, Archives is empty, and the Runner has nothing installed. The cards the Runner will access in HQ and R&D are cards the Runner neither steals nor trashes.",
       "steps": [
         {
