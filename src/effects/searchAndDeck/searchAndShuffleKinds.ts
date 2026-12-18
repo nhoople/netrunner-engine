@@ -753,27 +753,19 @@ export function applySearchAndShuffleKinds(
       const copies = state.runner.deck.filter(
         (id) => state.cards[id]?.defId === defId,
       );
-      if (copies.length === 0) {
-        log(state, `Paige Piper — no copies of ${installed.title} in stack.`);
-        // Still shuffle.
-        // Fisher-Yates via existing shuffle if available — simple reverse+sort ok for test.
-        for (let i = state.runner.deck.length - 1; i > 0; i--) {
-          const j = Math.floor(random(state) * (i + 1));
-          const tmp = state.runner.deck[i]!;
-          state.runner.deck[i] = state.runner.deck[j]!;
-          state.runner.deck[j] = tmp;
-        }
-        return { ok: true };
-      }
-      // "any number of copies": the Runner says how many (CR 1.15.2).
+      // "Search your stack for any number of copies": the Runner says how
+      // many (CR 1.15.2). A search with a criterion may find nothing
+      // (CR 8.7.2e), and the Corp may not learn what the stack holds
+      // (CR 10.2.2b), so the Runner is asked whatever the stack holds, for
+      // up to the stack's size, which is open (CR 10.2.3a).
       if (!action.cardIds) {
         return evalEffect(
           ctx,
           chooseCards({
             chooser: "runner",
             candidates: copies,
-            count: copies.length,
-            upTo: true,
+            count: state.runner.deck.length,
+            search: true,
             purpose: "resume",
             label: "add to the heap from the stack",
             resume: { kind: "search_stack_copies_to_heap" },
@@ -839,14 +831,16 @@ export function applySearchAndShuffleKinds(
         }
         return ok;
       });
-      if (!action.cardIds && assets.length > 0) {
+      // The Corp is asked whatever R&D holds, so the Runner does not learn
+      // whether it holds an asset (CR 10.2.2b).
+      if (!action.cardIds) {
         return evalEffect(
           ctx,
           chooseCards({
             chooser: "corp",
             candidates: assets,
             count: 1,
-            upTo: true,
+            search: true,
             purpose: "resume",
             label: "reveal and install",
             resume: { kind: "search_rd_asset_install" },

@@ -30,6 +30,7 @@ import {
   withCorpCardsInstalledOnThem,
 } from "../../state/hostingAndTrash/host.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
+import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { markRemainingSubroutinesNotBrokenByRunner } from "../../state/turnAndActions/break.js";
 import { iceStrength } from "../continuous/iceStrength.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
@@ -1381,7 +1382,14 @@ export function applyCorpInstalledTrashKinds(
           }),
         });
       }
-      openPendingChoose(state, { sourceId, chooser: "runner", options });
+      // How many grip cards are programs or hardware is hidden from the
+      // Corp, so it sees only that a choice is open (CR 10.2.2a).
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        options,
+        optionCountHidden: !gripRevealed(state),
+      });
       return { ok: true };
     }
 
@@ -1412,11 +1420,13 @@ export function applyCorpInstalledTrashKinds(
       // Trashed from R&D: facedown, and not named (CR 4.4.6b).
       trashCard(state, id, { by: "corp", faceup: false });
       log(state, `Bacterial Programming — trash 1 card.`);
+      // Stryker disable LogicalOperator,ObjectLiteral,BooleanLiteral: equivalent: dtwn_bacterial_partition is handled in applyDeckOrderKinds and always returns { ok: true }, so the fallback never runs
       return (
         applyDeckOrderKinds(ctx, {
           kind: "dtwn_bacterial_partition",
         }) ?? { ok: true }
       );
+      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
 
     case "trash_rezzed_paying_trash_cost": {

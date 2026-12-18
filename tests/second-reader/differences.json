@@ -1413,5 +1413,81 @@
     "rule": "1.17.6",
     "note": "cr-checker: Plan B says 'score', so Hostile Takeover is scored (8.2.9) and its 'When you score this agenda' ability becomes pending (1.17.6) and resolves before the access goes on (9.2.8a, 9.1.2a). score_agenda_from_hq only moves the card to the score area and skips the score procedure (the when-scored ability, onAgendaScored, the scored-this-turn records). It changes an outcome, so FX-reveal-leaks files it and does not fix it.",
     "area": "area 11"
+  },
+  {
+    "batch": "fx-filter-leaks",
+    "case": "8.1.4a-sherlock-2-0#a",
+    "observations": [
+      {
+        "key": "pick-corroder::chooser(pick-corroder)",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "pick-corroder::legal(pick-corroder)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window offering Corroder. With the facedown card not a valid target (CR 8.1.4a), Corroder is the only valid target, so the engine chooses it for the Corp. The CR requires the Corp to choose valid targets (1.15.2, 1.15.2b, 1.14.5) but not a window for a forced choice; nothing hidden is shown, since only the faceup programs decide it. The two expectations were dropped."
+  },
+  {
+    "batch": "fx-filter-leaks",
+    "case": "8.1.4a-lycan#a",
+    "observations": [
+      {
+        "key": "pick-corroder::chooser(pick-corroder)",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "pick-corroder::legal(pick-corroder)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window offering Corroder. With the facedown card not a valid target (CR 8.1.4a), Corroder is the only valid target, so the engine chooses it for the Corp. The CR requires the Corp to choose valid targets (1.15.2, 1.15.2b, 1.14.5) but not a window for a forced choice; nothing hidden is shown, since only the faceup programs decide it. The two expectations were dropped."
+  },
+  {
+    "batch": "fx-filter-leaks",
+    "case": "8.1.4a-lancelot#a",
+    "observations": [
+      {
+        "key": "pick-corroder::chooser(pick-corroder)",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "pick-corroder::legal(pick-corroder)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window offering Corroder. With the facedown card not a valid target (CR 8.1.4a), Corroder is the only valid target, so the engine chooses it for the Corp. The CR requires the Corp to choose valid targets (1.15.2, 1.15.2b, 1.14.5) but not a window for a forced choice; nothing hidden is shown, since only the faceup programs decide it. The two expectations were dropped."
+  },
+  {
+    "batch": "fx-filter-leaks",
+    "case": "8.1.4a-intake#a",
+    "observations": [
+      {
+        "key": "pick-corroder::chooser(pick-corroder)",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "pick-corroder::legal(pick-corroder)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window offering Corroder. With the facedown card not a valid target (CR 8.1.4a), Corroder is the only valid target, so the engine chooses it for the Corp. The CR requires the Corp to choose valid targets (1.15.2, 1.15.2b, 1.14.5) but not a window for a forced choice; nothing hidden is shown, since only the faceup programs decide it. The two expectations were dropped."
   }
 ]

@@ -1193,6 +1193,17 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.cards["top-3"].faceup).toBe(false);
   });
 
+  it("deck orientation: Keyhole with one card in R&D trashes it with nothing to choose (Keyhole; CR 1.15.2b)", () => {
+    const s = createInitialState();
+    put(s, "keyhole", "kh-1", "runner:installed");
+    put(s, "hedge-fund", "only-1", "corp:rd");
+    setZone(s, "corp:rd", ["only-1"]);
+    runKind(s, "kh-1", "breach_instead_keyhole");
+    expect(s.pendingChoice).toBeNull();
+    expect(s.corp.discardPile).toContain("only-1");
+    expect(s.corp.deck).toEqual([]);
+  });
+
   it("deck orientation: Inject trashes the top 4 of the stack, gaining per program", () => {
     const s = createInitialState();
     put(s, "inject", "inj-1", "runner:play-area");

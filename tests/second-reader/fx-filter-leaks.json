@@ -1,0 +1,2250 @@
+{
+  "batch": "fx-filter-leaks",
+  "title": "FX-filter-leaks: four choices that open or show their count by what a hidden zone holds (Fear the Masses, Paige Piper, Tech Startup, Emergent Creativity), and filters that count a facedown card as a program (Brahman, Sherlock 2.0, Lycan, Lancelot, Wendigo, NEXT Gold, Intake)",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "scenarios": [
+    "10.2.2-fear-the-masses",
+    "8.7.2e-paige-piper",
+    "8.7.2e-tech-startup",
+    "10.2.2-emergent-creativity",
+    "8.1.4a-brahman",
+    "8.1.4a-sherlock-2-0",
+    "8.1.4a-lycan",
+    "8.1.4a-lancelot",
+    "8.1.4a-wendigo",
+    "8.1.4a-next-gold",
+    "8.1.4a-intake"
+  ],
+  "cases": [
+    {
+      "id": "10.2.2-fear-the-masses#a",
+      "example": "10.2.2-fear-the-masses",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "8.6.2",
+        "8.6.5",
+        "8.6.7",
+        "6.9.5",
+        "6.7.4b",
+        "1.21.3",
+        "2.1.4",
+        "1.19.1"
+      ],
+      "cards": [
+        "Fear the Masses"
+      ],
+      "position": "Runner's turn, 4 clicks, 5 credits. HQ has no ice. R&D holds 5 cards. Archives and the heap are empty (reader's addition, so the counts below are absolute). Grip: Fear the Masses (the copy to be played) and a second Fear the Masses.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Fear the Masses; the run on HQ is declared successful."
+        },
+        {
+          "label": "resolve",
+          "do": "Instead of breaching, the Runner reveals the second Fear the Masses from the grip; the Corp trashes cards from the top of R&D; the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Fear the Masses has play cost 1, paid as the event is played (CR 8.6.2): 5 - 1 = 4."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Playing an event from the grip is the basic action \"[click]: Play 1 event from the grip\" (CR 5.2.7e): 4 - 1 = 3."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.rd",
+          "equals": 3,
+          "why": "Key not in the README table: the number of cards in R&D, read like the README's other zone counts (open information, CR 4.2.4). Printed text: \"The Corp trashes X cards from the top of R&D, where X is equal to 1 plus the number of cards you revealed.\" One copy revealed, so X = 2 and R&D goes from 5 to 3."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.archives",
+          "equals": 2,
+          "why": "The cards the Corp trashes from the top of R&D go to Archives (CR 1.19.1), which was empty."
+        },
+        {
+          "at": "resolve",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Printed text: \"If successful, instead of breaching HQ, reveal ...\". The breach at step 6.9.5b is replaced (CR 6.7.4b), so no card is accessed."
+        },
+        {
+          "at": "resolve",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful (CR 6.9.5a); replacing the breach does not change that."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Revealing does not move a card: CR 1.21.3, \"To reveal a card is to show its front face to all players, then return it to its previous state.\" The grip keeps whatever it held after the played copy left it."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only the played Fear the Masses is trashed, once the run it started is complete (CR 8.6.5, 8.6.7g). A revealed copy stays in the grip (1.21.3)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-fear-the-masses#b",
+      "example": "10.2.2-fear-the-masses",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "8.6.2",
+        "8.6.5",
+        "8.6.7",
+        "6.9.5",
+        "6.7.4b",
+        "1.21.3",
+        "2.1.4",
+        "1.19.1"
+      ],
+      "cards": [
+        "Fear the Masses",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, 4 clicks, 5 credits. HQ has no ice. R&D holds 5 cards. Archives and the heap are empty (reader's addition, so the counts below are absolute). Grip: Fear the Masses (the copy to be played) and Sure Gamble.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Fear the Masses; the run on HQ is declared successful."
+        },
+        {
+          "label": "resolve",
+          "do": "Instead of breaching, the Runner reveals nothing; the Corp trashes cards from the top of R&D; the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Fear the Masses has play cost 1, paid as the event is played (CR 8.6.2): 5 - 1 = 4."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Playing an event from the grip is the basic action \"[click]: Play 1 event from the grip\" (CR 5.2.7e): 4 - 1 = 3."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.rd",
+          "equals": 4,
+          "why": "Key not in the README table: the number of cards in R&D, read like the README's other zone counts (open information, CR 4.2.4). Printed text: \"X is equal to 1 plus the number of cards you revealed.\" Sure Gamble is not a copy of Fear the Masses (CR 2.1.4: copies are cards with that name), nothing is revealed, so X = 1 and R&D goes from 5 to 4."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "The cards the Corp trashes from the top of R&D go to Archives (CR 1.19.1), which was empty."
+        },
+        {
+          "at": "resolve",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Printed text: \"If successful, instead of breaching HQ, reveal ...\". The breach at step 6.9.5b is replaced (CR 6.7.4b), so no card is accessed."
+        },
+        {
+          "at": "resolve",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful (CR 6.9.5a); replacing the breach does not change that."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Revealing does not move a card: CR 1.21.3, \"To reveal a card is to show its front face to all players, then return it to its previous state.\" The grip keeps whatever it held after the played copy left it."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only the played Fear the Masses is trashed, once the run it started is complete (CR 8.6.5, 8.6.7g). A revealed copy stays in the grip (1.21.3)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-fear-the-masses#c",
+      "example": "10.2.2-fear-the-masses",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "8.6.2",
+        "8.6.5",
+        "8.6.7",
+        "6.9.5",
+        "6.7.4b",
+        "1.21.3",
+        "1.19.1"
+      ],
+      "cards": [
+        "Fear the Masses"
+      ],
+      "position": "Runner's turn, 4 clicks, 5 credits. HQ has no ice. R&D holds 5 cards. Archives and the heap are empty (reader's addition, so the counts below are absolute). Grip: Fear the Masses (the copy to be played) and no other card.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Fear the Masses; the run on HQ is declared successful."
+        },
+        {
+          "label": "resolve",
+          "do": "Instead of breaching, the Runner reveals nothing (the grip is empty); the Corp trashes cards from the top of R&D; the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Fear the Masses has play cost 1, paid as the event is played (CR 8.6.2): 5 - 1 = 4."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Playing an event from the grip is the basic action \"[click]: Play 1 event from the grip\" (CR 5.2.7e): 4 - 1 = 3."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.rd",
+          "equals": 4,
+          "why": "Key not in the README table: the number of cards in R&D, read like the README's other zone counts (open information, CR 4.2.4). Printed text: \"X is equal to 1 plus the number of cards you revealed.\" The played copy is in the play area, not the grip (CR 8.6.7a), so nothing can be revealed: X = 1 and R&D goes from 5 to 4."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "The cards the Corp trashes from the top of R&D go to Archives (CR 1.19.1), which was empty."
+        },
+        {
+          "at": "resolve",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Printed text: \"If successful, instead of breaching HQ, reveal ...\". The breach at step 6.9.5b is replaced (CR 6.7.4b), so no card is accessed."
+        },
+        {
+          "at": "resolve",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful (CR 6.9.5a); replacing the breach does not change that."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "Revealing does not move a card: CR 1.21.3, \"To reveal a card is to show its front face to all players, then return it to its previous state.\" The grip keeps whatever it held after the played copy left it."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only the played Fear the Masses is trashed, once the run it started is complete (CR 8.6.5, 8.6.7g). A revealed copy stays in the grip (1.21.3)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-fear-the-masses#view-corp",
+      "example": "10.2.2-fear-the-masses",
+      "confidence": "derived",
+      "rules": [
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "4.3.2",
+        "4.3.4",
+        "1.21.3",
+        "6.9.5",
+        "6.7.4b"
+      ],
+      "cards": [
+        "Fear the Masses",
+        "Sure Gamble"
+      ],
+      "position": "Two variants of one position, compared from the Corp's seat. Runner's turn, 4 clicks, 5 credits; HQ has no ice; R&D holds 5 cards. Grip: Fear the Masses (to be played) plus, in variant (a), a second Fear the Masses, and in variant (b), Sure Gamble.",
+      "steps": [
+        {
+          "label": "open",
+          "do": "In each variant the Runner plays Fear the Masses and the run on HQ is declared successful. Stop at the point where the breach would begin (step 6.9.5b), before the Runner has revealed a card or declined to."
+        },
+        {
+          "label": "after",
+          "do": "In (a) the Runner reveals the second copy; in (b) the Runner reveals nothing; the Corp trashes from R&D."
+        }
+      ],
+      "expect": [
+        {
+          "at": "open",
+          "observe": "sameView(corp)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. CR 10.2.2a: hidden information \"includes ... cards in the Runner's grip\"; 4.3.2: the hand \"is kept secret from their opponent\"; only its size is open (4.3.4), and it is 1 in both variants. 10.2.2b: \"A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information.\" Nothing has been revealed yet, so whether the remaining grip card is a copy of Fear the Masses must not show: a decision shown as pending in (a) must be shown the same way in (b), with no candidate count."
+        },
+        {
+          "at": "after",
+          "observe": "sameView(corp)",
+          "equals": false,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. From here the views differ lawfully: in (a) the copy is revealed, which is \"to show its front face to all players\" (CR 1.21.3), and R&D loses 2 cards against 1 in (b); the size of R&D is open (10.2.3a)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-fear-the-masses#view-spectator",
+      "example": "10.2.2-fear-the-masses",
+      "confidence": "inferred",
+      "rules": [
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "4.3.2",
+        "4.3.4"
+      ],
+      "cards": [
+        "Fear the Masses",
+        "Sure Gamble"
+      ],
+      "position": "As 10.2.2-fear-the-masses#view-corp, compared from a spectator's view: grip is Fear the Masses (to be played) plus, in (a), a second Fear the Masses, and in (b), Sure Gamble.",
+      "steps": [
+        {
+          "label": "open",
+          "do": "In each variant the Runner plays Fear the Masses and the run on HQ is declared successful. Stop before the Runner has revealed a card or declined to."
+        }
+      ],
+      "expect": [
+        {
+          "at": "open",
+          "observe": "sameView(spectator)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. The CR has no rule about spectators (it has no such term); it only sorts information into open, \"available to both players\" (10.2.3a), and hidden (10.2.2a). Reading chosen: a spectator is shown open information only, so the content of the Runner's grip (10.2.2a, 4.3.2) is kept from it exactly as it is kept from the opponent. Reading rejected: a spectator stands outside the players' information rules and may be shown both players' hidden cards, in which case its view could differ between the variants."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-paige-piper#a",
+      "example": "8.7.2e-paige-piper",
+      "confidence": "derived",
+      "rules": [
+        "8.7.1",
+        "8.7.2",
+        "8.7.3",
+        "2.1.4",
+        "4.4.7b"
+      ],
+      "cards": [
+        "Paige Piper",
+        "Corroder"
+      ],
+      "position": "Runner's turn, action phase, with a click and at least 2 credits (reader's addition: Corroder costs 2 to install). Paige Piper was installed on an earlier turn and the Runner has installed nothing this turn. Grip: Corroder. Stack: 6 cards, 2 of them Corroder. Heap empty (reader's addition).",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Corroder from the grip with the basic action."
+        },
+        {
+          "label": "search",
+          "do": "Paige Piper's ability resolves: the Runner chooses to search the stack and finds both Corroders; the stack is shuffled and the ability finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(search)",
+          "equals": true,
+          "why": "Printed text: \"The first time you install a card each turn (including Paige Piper), you may search your stack for any number of copies of that card\". This is the first install of the turn, so the search is offered."
+        },
+        {
+          "at": "search",
+          "observe": "runner.stack",
+          "equals": 4,
+          "why": "Key not in the README table: the number of cards in the stack, read like the README's other zone counts (open information, CR 4.2.4). Printed text: \"search your stack for any number of copies of that card and add them to your heap.\" Both found copies leave the stack: 6 - 2 = 4."
+        },
+        {
+          "at": "search",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Both found Corroders are added to the heap, which was empty. The third Corroder is the installed one."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-paige-piper#b",
+      "example": "8.7.2e-paige-piper",
+      "confidence": "derived",
+      "rules": [
+        "8.7.1",
+        "8.7.2a",
+        "8.7.3",
+        "8.7.4",
+        "2.1.4"
+      ],
+      "cards": [
+        "Paige Piper",
+        "Corroder"
+      ],
+      "position": "Runner's turn, action phase, with a click and at least 2 credits (reader's addition: Corroder costs 2 to install). Paige Piper was installed on an earlier turn and the Runner has installed nothing this turn. Grip: Corroder. Stack: 6 cards, none of them Corroder. Heap empty (reader's addition).",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Corroder from the grip with the basic action."
+        },
+        {
+          "label": "search",
+          "do": "Paige Piper's ability resolves: the Runner chooses to search the stack and finds nothing; the stack is shuffled and the ability finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(search)",
+          "equals": true,
+          "why": "Printed text: \"The first time you install a card each turn (including Paige Piper), you may search your stack for any number of copies of that card\". This is the first install of the turn, so the search is offered."
+        },
+        {
+          "at": "search",
+          "observe": "runner.stack",
+          "equals": 6,
+          "why": "Key not in the README table: the number of cards in the stack, read like the README's other zone counts (open information, CR 4.2.4). CR 8.7.2a: \"The card found with a search must match the criteria specified by the search effect.\" No card in the stack is a copy of Corroder, so nothing is found; 8.7.3 still shuffles the stack, which keeps its 6 cards."
+        },
+        {
+          "at": "search",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "CR 8.7.4: \"If no cards were found during the search, any effects referencing found cards fail to resolve\". Nothing is added to the heap."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-paige-piper#c",
+      "example": "8.7.2e-paige-piper",
+      "confidence": "derived",
+      "rules": [
+        "8.7.1",
+        "8.7.2e",
+        "8.7.3",
+        "8.7.4"
+      ],
+      "cards": [
+        "Paige Piper",
+        "Corroder"
+      ],
+      "position": "Runner's turn, action phase, with a click and at least 2 credits (reader's addition: Corroder costs 2 to install). Paige Piper was installed on an earlier turn and the Runner has installed nothing this turn. Grip: Corroder. Stack: 6 cards, 2 of them Corroder. Heap empty (reader's addition).",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Corroder from the grip with the basic action."
+        },
+        {
+          "label": "search",
+          "do": "Paige Piper's ability resolves: the Runner chooses to search the stack and chooses to find nothing although both Corroders are there; the stack is shuffled and the ability finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(search)",
+          "equals": true,
+          "why": "Printed text: \"The first time you install a card each turn (including Paige Piper), you may search your stack for any number of copies of that card\". This is the first install of the turn, so the search is offered."
+        },
+        {
+          "at": "search",
+          "observe": "runner.stack",
+          "equals": 6,
+          "why": "Key not in the README table: the number of cards in the stack, read like the README's other zone counts (open information, CR 4.2.4). CR 8.7.2e: \"If a player is searching a deck for one or more cards with specified criteria, they may choose to fail to find anything, even if one or more cards matching the criteria exist in that deck.\" The printed \"any number\" also allows none. Both Corroders stay in the stack, which is shuffled (8.7.3)."
+        },
+        {
+          "at": "search",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Nothing was found, so nothing is added to the heap (CR 8.7.4)."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-paige-piper#view-corp",
+      "example": "8.7.2e-paige-piper",
+      "confidence": "derived",
+      "rules": [
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "8.7.1a",
+        "4.2.2",
+        "4.2.4",
+        "4.4.7b"
+      ],
+      "cards": [
+        "Paige Piper",
+        "Corroder"
+      ],
+      "position": "Two variants of one position, compared from the Corp's seat. Runner's turn; Paige Piper installed on an earlier turn; no install yet this turn; grip holds Corroder; the stack holds 6 cards, of which 2 are Corroder in variant (a) and none is in variant (b). Heap empty.",
+      "steps": [
+        {
+          "label": "open",
+          "do": "In each variant the Runner installs Corroder and chooses to use Paige Piper's search. Stop while the Runner is looking through the stack, before finding anything or declining to."
+        },
+        {
+          "label": "after",
+          "do": "In (a) the Runner finds both Corroders; in (b) the Runner finds nothing; the ability finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "open",
+          "observe": "sameView(corp)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. CR 10.2.2a: hidden information \"includes ... cards in the Runner's grip or stack\"; 4.2.2: decks are \"hidden from both players\"; 8.7.1a lets the searcher look \"so long as they maintain that zone as hidden or secret as necessary to the other player.\" Only the stack's size is open (4.2.4), and it is 6 in both. So how many copies the stack holds, or whether it holds any, must not show to the Corp while the search is open (10.2.2b)."
+        },
+        {
+          "at": "after",
+          "observe": "sameView(corp)",
+          "equals": false,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. From here the views differ lawfully: in (a) two Corroders are in the heap, whose cards are open (CR 4.4.7b), and the stack has 4 cards against 6 in (b) (4.2.4)."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-paige-piper#view-corp-declined",
+      "example": "8.7.2e-paige-piper",
+      "confidence": "derived",
+      "rules": [
+        "8.7.2c",
+        "8.7.2e",
+        "10.2.2a",
+        "10.2.2b",
+        "4.2.4"
+      ],
+      "cards": [
+        "Paige Piper",
+        "Corroder"
+      ],
+      "position": "Two variants of one position, compared from the Corp's seat. As 8.7.2e-paige-piper#view-corp, but the pair is: variant (b), a stack of 6 with no Corroder, and variant (c), a stack of 6 with 2 Corroders.",
+      "steps": [
+        {
+          "label": "after",
+          "do": "In each variant the Runner installs Corroder and searches with Paige Piper. In (b) the Runner finds nothing because there is nothing to find; in (c) the Runner chooses to find nothing. The stack is shuffled and the ability finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "after",
+          "observe": "sameView(corp)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. CR 8.7.2e lets the Runner \"fail to find anything, even if one or more cards matching the criteria exist in that deck\", and 8.7.2c does not make the searcher show anything. The stack's contents stay hidden (10.2.2a), so the Corp cannot learn (10.2.2b) whether the search failed for want of a copy or by choice: in both variants it sees a search, a shuffle, a stack of 6 and an unchanged heap."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-paige-piper#view-spectator",
+      "example": "8.7.2e-paige-piper",
+      "confidence": "inferred",
+      "rules": [
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "8.7.1a",
+        "4.2.2",
+        "4.2.4"
+      ],
+      "cards": [
+        "Paige Piper",
+        "Corroder"
+      ],
+      "position": "As 8.7.2e-paige-piper#view-corp, compared from a spectator's view: the stack holds 6 cards, of which 2 are Corroder in (a) and none is in (b).",
+      "steps": [
+        {
+          "label": "open",
+          "do": "In each variant the Runner installs Corroder and chooses to use Paige Piper's search. Stop while the Runner is looking through the stack, before finding anything or declining to."
+        }
+      ],
+      "expect": [
+        {
+          "at": "open",
+          "observe": "sameView(spectator)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. The CR has no rule about spectators (it has no such term); it only sorts information into open, \"available to both players\" (10.2.3a), and hidden (10.2.2a). Reading chosen: a spectator is shown open information only, so the content of the Runner's stack (10.2.2a, 4.2.2) is kept from it exactly as it is kept from the opponent. Reading rejected: a spectator stands outside the players' information rules and may be shown both players' hidden cards, in which case its view could differ between the variants."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-tech-startup#a",
+      "example": "8.7.2e-tech-startup",
+      "confidence": "derived",
+      "rules": [
+        "5.6.1",
+        "1.19.1",
+        "4.4.6b",
+        "8.7.2",
+        "8.7.2c",
+        "8.7.3",
+        "1.21.3",
+        "8.5.2",
+        "8.5.2b",
+        "8.5.11a"
+      ],
+      "cards": [
+        "Tech Startup",
+        "PAD Campaign"
+      ],
+      "position": "The Corp's turn begins (step 5.6.1d, before the mandatory draw) with Tech Startup rezzed in the root of a remote server. R&D holds 5 cards, one of them PAD Campaign, the only asset. Archives empty (reader's addition).",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp chooses to trash Tech Startup with its ability."
+        },
+        {
+          "label": "search",
+          "do": "The Corp searches R&D and finds PAD Campaign; R&D is shuffled; the Corp reveals PAD Campaign and installs it in a remote server; the ability finishes. Read before the mandatory draw (5.6.1e)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Tech Startup)",
+          "equals": "archives",
+          "why": "Printed text: \"When your turn begins, you may trash Tech Startup.\" Trashing moves it to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(Tech Startup)",
+          "equals": true,
+          "why": "CR 4.4.6b: \"If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.\" Tech Startup was rezzed."
+        },
+        {
+          "at": "search",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "Printed text: \"search R&D for an asset, reveal it, and install it.\" CR 8.5.2b: \"The Corp always installs an agenda or asset into the root of a remote server.\""
+        },
+        {
+          "at": "search",
+          "observe": "installed(PAD Campaign)",
+          "equals": true,
+          "why": "Printed text: \"install it\". An asset has no install cost (CR 8.5.11a), so nothing stops the install."
+        },
+        {
+          "at": "search",
+          "observe": "rezzed(PAD Campaign)",
+          "equals": false,
+          "why": "CR 8.5.2: \"Corp cards are installed facedown, unrezzed\". Tech Startup says install, not install and rez."
+        },
+        {
+          "at": "search",
+          "observe": "view.names(runner,PAD Campaign)",
+          "equals": true,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. Printed text: \"reveal it\". CR 1.21.3: \"To reveal a card is to show its front face to all players\"; 8.7.2c puts the reveal after the shuffle, when resolution resumes."
+        },
+        {
+          "at": "search",
+          "observe": "corp.rd",
+          "equals": 4,
+          "why": "Key not in the README table: the number of cards in R&D, read like the README's other zone counts (open information, CR 4.2.4). The found card left R&D: 5 - 1 = 4. The mandatory draw (5.6.1e) comes after \"when your turn begins\" abilities (5.6.1d) and is not yet made."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-tech-startup#b",
+      "example": "8.7.2e-tech-startup",
+      "confidence": "derived",
+      "rules": [
+        "5.6.1",
+        "1.19.1",
+        "4.4.6b",
+        "8.7.2a",
+        "8.7.3",
+        "8.7.4"
+      ],
+      "cards": [
+        "Tech Startup"
+      ],
+      "position": "The Corp's turn begins (step 5.6.1d, before the mandatory draw) with Tech Startup rezzed in the root of a remote server. R&D holds 5 cards, none of them an asset. Archives empty (reader's addition).",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp chooses to trash Tech Startup with its ability."
+        },
+        {
+          "label": "search",
+          "do": "The Corp searches R&D and finds nothing; R&D is shuffled; the ability finishes. Read before the mandatory draw (5.6.1e)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Tech Startup)",
+          "equals": "archives",
+          "why": "Printed text: \"When your turn begins, you may trash Tech Startup.\" Trashing moves it to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(Tech Startup)",
+          "equals": true,
+          "why": "CR 4.4.6b: \"If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.\" Tech Startup was rezzed."
+        },
+        {
+          "at": "search",
+          "observe": "corp.rd",
+          "equals": 5,
+          "why": "Key not in the README table: the number of cards in R&D, read like the README's other zone counts (open information, CR 4.2.4). CR 8.7.2a: a found card \"must match the criteria specified by the search effect\"; R&D has no asset, so nothing is found. 8.7.4: \"any effects referencing found cards fail to resolve\", so nothing is revealed or installed and R&D keeps its 5 cards."
+        },
+        {
+          "at": "search",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "Only Tech Startup is in Archives; the failed search adds nothing."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-tech-startup#c",
+      "example": "8.7.2e-tech-startup",
+      "confidence": "derived",
+      "rules": [
+        "5.6.1",
+        "1.19.1",
+        "4.4.6b",
+        "8.7.2c",
+        "8.7.2e",
+        "8.7.3",
+        "8.7.4",
+        "10.2.2a"
+      ],
+      "cards": [
+        "Tech Startup",
+        "PAD Campaign"
+      ],
+      "position": "The Corp's turn begins (step 5.6.1d, before the mandatory draw) with Tech Startup rezzed in the root of a remote server. R&D holds 5 cards, one of them PAD Campaign, the only asset. Archives empty (reader's addition).",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp chooses to trash Tech Startup with its ability."
+        },
+        {
+          "label": "search",
+          "do": "The Corp searches R&D and chooses to find nothing although PAD Campaign is there; R&D is shuffled; the ability finishes. Read before the mandatory draw (5.6.1e)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Tech Startup)",
+          "equals": "archives",
+          "why": "Printed text: \"When your turn begins, you may trash Tech Startup.\" Trashing moves it to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(Tech Startup)",
+          "equals": true,
+          "why": "CR 4.4.6b: \"If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.\" Tech Startup was rezzed."
+        },
+        {
+          "at": "search",
+          "observe": "zone(PAD Campaign)",
+          "equals": "rd",
+          "why": "CR 8.7.2e: the searching player \"may choose to fail to find anything, even if one or more cards matching the criteria exist in that deck.\" PAD Campaign stays in R&D."
+        },
+        {
+          "at": "search",
+          "observe": "installed(PAD Campaign)",
+          "equals": false,
+          "why": "CR 8.7.4: \"If no cards were found during the search, any effects referencing found cards fail to resolve\". \"reveal it, and install it\" has no card to act on."
+        },
+        {
+          "at": "search",
+          "observe": "corp.rd",
+          "equals": 5,
+          "why": "Key not in the README table: the number of cards in R&D, read like the README's other zone counts (open information, CR 4.2.4). Nothing left R&D; it is shuffled (8.7.3) and keeps its 5 cards."
+        },
+        {
+          "at": "search",
+          "observe": "view.names(runner,PAD Campaign)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. Nothing was found, so nothing is revealed (CR 8.7.4, 8.7.2c). PAD Campaign is a card in R&D, hidden from the Runner (10.2.2a)."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-tech-startup#view-runner",
+      "example": "8.7.2e-tech-startup",
+      "confidence": "derived",
+      "rules": [
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "8.7.1a",
+        "8.7.2c",
+        "4.2.2",
+        "4.2.4",
+        "1.21.3"
+      ],
+      "cards": [
+        "Tech Startup",
+        "PAD Campaign"
+      ],
+      "position": "Two variants of one position, compared from the Runner's seat. The Corp's turn begins with Tech Startup rezzed in a remote; R&D holds 5 cards, of which one is PAD Campaign (the only asset) in variant (a) and none is an asset in variant (b).",
+      "steps": [
+        {
+          "label": "open",
+          "do": "In each variant the Corp trashes Tech Startup. Stop while the Corp is looking through R&D, before finding anything or declining to."
+        },
+        {
+          "label": "after",
+          "do": "In (a) the Corp finds PAD Campaign, reveals it and installs it; in (b) the Corp finds nothing; the ability finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "open",
+          "observe": "sameView(runner)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. CR 10.2.2a: hidden information \"includes ... cards in HQ or R&D\"; 4.2.2: decks are \"hidden from both players\"; 8.7.1a: the searcher must \"maintain that zone as hidden or secret as necessary to the other player.\" Only the size of R&D is open (4.2.4), 5 in both. Whether R&D holds an asset must not show to the Runner while the search is open (10.2.2b); found cards \"are not revealed until resolution of the ability that initiated the search resumes\" (8.7.2c)."
+        },
+        {
+          "at": "after",
+          "observe": "sameView(runner)",
+          "equals": false,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. From here the views differ lawfully: in (a) PAD Campaign is revealed \"to all players\" (CR 1.21.3) because Tech Startup says \"reveal it\", a card is installed in a remote, and R&D has 4 cards against 5 in (b)."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-tech-startup#view-runner-declined",
+      "example": "8.7.2e-tech-startup",
+      "confidence": "derived",
+      "rules": [
+        "8.7.2c",
+        "8.7.2e",
+        "8.7.4",
+        "10.2.2a",
+        "10.2.2b",
+        "4.2.4"
+      ],
+      "cards": [
+        "Tech Startup",
+        "PAD Campaign"
+      ],
+      "position": "Two variants of one position, compared from the Runner's seat. As 8.7.2e-tech-startup#view-runner, but the pair is: variant (b), R&D of 5 with no asset, and variant (c), R&D of 5 with PAD Campaign in it.",
+      "steps": [
+        {
+          "label": "after",
+          "do": "In each variant the Corp trashes Tech Startup and searches. In (b) the Corp finds nothing because there is no asset; in (c) the Corp chooses to find nothing. R&D is shuffled and the ability finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "after",
+          "observe": "sameView(runner)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. CR 8.7.2e lets the Corp \"fail to find anything, even if one or more cards matching the criteria exist in that deck\"; with nothing found there is nothing to reveal (8.7.4, 8.7.2c). R&D's contents stay hidden (10.2.2a), so the Runner cannot learn (10.2.2b) whether the search failed for want of an asset or by choice: in both variants it sees Tech Startup trashed, a search, a shuffle and R&D at 5."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2e-tech-startup#view-spectator",
+      "example": "8.7.2e-tech-startup",
+      "confidence": "inferred",
+      "rules": [
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "8.7.1a",
+        "4.2.2",
+        "4.2.4"
+      ],
+      "cards": [
+        "Tech Startup",
+        "PAD Campaign"
+      ],
+      "position": "As 8.7.2e-tech-startup#view-runner, compared from a spectator's view: R&D holds 5 cards, of which one is PAD Campaign in (a) and none is an asset in (b).",
+      "steps": [
+        {
+          "label": "open",
+          "do": "In each variant the Corp trashes Tech Startup. Stop while the Corp is looking through R&D, before finding anything or declining to."
+        }
+      ],
+      "expect": [
+        {
+          "at": "open",
+          "observe": "sameView(spectator)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. The CR has no rule about spectators (it has no such term); it only sorts information into open, \"available to both players\" (10.2.3a), and hidden (10.2.2a). Reading chosen: a spectator is shown open information only, so the content of R&D (10.2.2a, 4.2.2) is kept from it exactly as it is kept from the opponent. Reading rejected: a spectator stands outside the players' information rules and may be shown both players' hidden cards, in which case its view could differ between the variants."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-emergent-creativity#a",
+      "example": "10.2.2-emergent-creativity",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "8.6.2",
+        "8.6.7",
+        "1.16.10b",
+        "1.16.2a",
+        "1.8.4b",
+        "1.19.1",
+        "8.5.4",
+        "8.5.16",
+        "8.7.2"
+      ],
+      "cards": [
+        "Emergent Creativity",
+        "Corroder",
+        "Gordian Blade"
+      ],
+      "position": "Runner's turn, 4 clicks, 10 credits. Grip: Emergent Creativity and Corroder (install cost 2). The stack holds Gordian Blade (install cost 4) among other cards. No program is installed and the heap is empty (reader's additions).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Emergent Creativity."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner trashes Corroder from the grip for Emergent Creativity's first instruction."
+        },
+        {
+          "label": "install",
+          "do": "The Runner searches the stack, finds Gordian Blade and installs it; the event finishes resolving and is trashed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The basic action to play an event costs a click (CR 5.2.7e) and the printed text adds \"As an additional cost to play this event, spend [click]\", paid with it (1.16.10b): 4 - 2 = 2."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "Emergent Creativity has play cost 2 (CR 8.6.2): 10 - 2 = 8."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Printed text: \"Trash any number of programs and/or pieces of hardware from your grip.\" Corroder is a program in the grip; trashing moves it to the heap (CR 1.19.1)."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "The grip held Emergent Creativity (now in the play area, CR 8.6.7a) and Corroder (now trashed)."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "Printed text: \"Search your stack for 1 program or piece of hardware. Install it\". Gordian Blade is a program; Runner cards are installed faceup (CR 8.5.4)."
+        },
+        {
+          "at": "install",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The Runner can pay the reduced install cost, so the install completes (CR 8.5.16)."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "Printed text: \"Install it, paying X[credit] less. X is equal to the total install cost of the trashed cards.\" Corroder keeps its printed install cost of 2 in the heap (CR 1.8.4b), so X = 2 and Gordian Blade costs 4 - 2 = 2 (1.16.2a): 8 - 2 = 6."
+        },
+        {
+          "at": "install",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Corroder, and Emergent Creativity itself, trashed after its play abilities resolve (CR 8.6.7g)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-emergent-creativity#b",
+      "example": "10.2.2-emergent-creativity",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "8.6.2",
+        "8.6.7",
+        "1.16.10b",
+        "1.16.2a",
+        "8.5.4",
+        "8.5.16",
+        "8.7.2"
+      ],
+      "cards": [
+        "Emergent Creativity",
+        "Sure Gamble",
+        "Gordian Blade"
+      ],
+      "position": "Runner's turn, 4 clicks, 10 credits. Grip: Emergent Creativity and Sure Gamble. The stack holds Gordian Blade (install cost 4) among other cards. No program is installed and the heap is empty (reader's additions).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Emergent Creativity."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner trashes nothing for Emergent Creativity's first instruction."
+        },
+        {
+          "label": "install",
+          "do": "The Runner searches the stack, finds Gordian Blade and installs it; the event finishes resolving and is trashed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The basic action to play an event costs a click (CR 5.2.7e) and the printed text adds \"As an additional cost to play this event, spend [click]\", paid with it (1.16.10b): 4 - 2 = 2."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "Emergent Creativity has play cost 2 (CR 8.6.2): 10 - 2 = 8."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Printed text: \"Trash any number of programs and/or pieces of hardware from your grip.\" Sure Gamble is an event, so it cannot be trashed this way, and \"any number\" allows none. Sure Gamble stays in the grip."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "Printed text: \"Search your stack for 1 program or piece of hardware. Install it\". Gordian Blade is a program; Runner cards are installed faceup (CR 8.5.4)."
+        },
+        {
+          "at": "install",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The Runner can pay the reduced install cost, so the install completes (CR 8.5.16)."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Printed text: \"X is equal to the total install cost of the trashed cards.\" No card was trashed, so X = 0 and Gordian Blade costs its full 4: 8 - 4 = 4."
+        },
+        {
+          "at": "install",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only Emergent Creativity, trashed after its play abilities resolve (CR 8.6.7g)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-emergent-creativity#view-corp",
+      "example": "10.2.2-emergent-creativity",
+      "confidence": "derived",
+      "rules": [
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "4.3.2",
+        "4.3.4",
+        "4.4.7b"
+      ],
+      "cards": [
+        "Emergent Creativity",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Two variants of one position, compared from the Corp's seat. Runner's turn, 4 clicks, 10 credits; the stack holds Gordian Blade among other cards. Grip: Emergent Creativity plus, in variant (a), Corroder, and in variant (b), Sure Gamble.",
+      "steps": [
+        {
+          "label": "open",
+          "do": "In each variant the Runner plays Emergent Creativity. Stop while the Runner is deciding which cards to trash from the grip, before any card is trashed."
+        },
+        {
+          "label": "after",
+          "do": "In (a) the Runner trashes Corroder from the grip; in (b) the Runner trashes nothing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "open",
+          "observe": "sameView(corp)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. CR 10.2.2a: hidden information \"includes ... cards in the Runner's grip\"; 4.3.2: the hand \"is kept secret from their opponent\"; only its size is open (4.3.4), 1 in both variants. Whether that card is a program or piece of hardware, that is, whether the Runner has anything to trash, must not show to the Corp while the choice is open (10.2.2b): a decision shown as pending in (a) must be shown the same way in (b), with no candidate count."
+        },
+        {
+          "at": "after",
+          "observe": "sameView(corp)",
+          "equals": false,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. From here the views differ lawfully: in (a) Corroder is in the heap, whose cards are open (CR 4.4.7b), and the grip has 0 cards against 1 in (b) (4.3.4)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2-emergent-creativity#view-spectator",
+      "example": "10.2.2-emergent-creativity",
+      "confidence": "inferred",
+      "rules": [
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "4.3.2",
+        "4.3.4"
+      ],
+      "cards": [
+        "Emergent Creativity",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "As 10.2.2-emergent-creativity#view-corp, compared from a spectator's view: grip is Emergent Creativity plus, in (a), Corroder, and in (b), Sure Gamble.",
+      "steps": [
+        {
+          "label": "open",
+          "do": "In each variant the Runner plays Emergent Creativity. Stop while the Runner is deciding which cards to trash from the grip, before any card is trashed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "open",
+          "observe": "sameView(spectator)",
+          "equals": true,
+          "why": "Key not in the README table: sameView(seat) is true when everything the named seat is shown up to and including this step (the public state, whether a decision is pending and whose it is, any option or candidate count shown to that seat, and the log) is identical in the two variants. The CR has no rule about spectators (it has no such term); it only sorts information into open, \"available to both players\" (10.2.3a), and hidden (10.2.2a). Reading chosen: a spectator is shown open information only, so the content of the Runner's grip (10.2.2a, 4.3.2) is kept from it exactly as it is kept from the opponent. Reading rejected: a spectator stands outside the players' information rules and may be shown both players' hidden cards, in which case its view could differ between the variants."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-brahman",
+      "example": "8.1.4a-brahman",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.14.5",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3b",
+        "3.9.5g",
+        "3.9.5h"
+      ],
+      "cards": [
+        "Brahman",
+        "Apex: Invasive Predator",
+        "Corroder",
+        "Enigma"
+      ],
+      "position": "Runner identity Apex: Invasive Predator. Runner's turn; when it began, Apex's ability installed Corroder from the grip facedown. Installed: Brahman (faceup) and that facedown Corroder; no other program. The Runner has a click to run and at least 1 credit (reader's addition: Brahman's break costs 1). HQ is protected by one rezzed Enigma (strength 2, two subroutines).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ and encounters Enigma."
+        },
+        {
+          "label": "break",
+          "do": "The Runner pays 1 credit to Brahman (strength 3) to break both of Enigma's subroutines; no subroutine resolves and the encounter ends, so Brahman's 'Whenever an encounter ends' ability is to resolve."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Runner tries to choose the facedown Corroder as the program for Brahman's ability."
+        },
+        {
+          "label": "pick-brahman",
+          "do": "The Runner chooses Brahman itself and the ability resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-brahman",
+          "observe": "chooser(pick-brahman)",
+          "equals": "runner",
+          "why": "Brahman is a Runner card and its text says \"your stack\"; the controller of an ability makes its choices (CR 1.14.5)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"add 1 installed non-virus program to the top of your stack.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-brahman",
+          "observe": "legal(pick-brahman)",
+          "equals": true,
+          "why": "Brahman is an installed, faceup program with subtypes icebreaker and AI, so it is a non-virus program and a valid target (CR 1.15.2b). The text does not say \"other\", and it is the only valid target, so the Runner must choose it (1.15.2e)."
+        },
+        {
+          "at": "pick-brahman",
+          "observe": "zone(Brahman)",
+          "equals": "stack",
+          "why": "Printed text: \"Whenever an encounter ends, if you used this program to break a subroutine during that encounter, add 1 installed non-virus program to the top of your stack.\" The ability is mandatory and Brahman is its only valid target."
+        },
+        {
+          "at": "pick-brahman",
+          "observe": "stackTop",
+          "equals": "Brahman",
+          "why": "Key not in the README table: the title of the top card of the stack. Printed text: \"to the top of your stack.\""
+        },
+        {
+          "at": "pick-brahman",
+          "observe": "installed(Corroder)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-brahman",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing turns it faceup; a target is announced \"without changing its facedown/faceup status or location\" (CR 1.15.2a), and it was never a target."
+        },
+        {
+          "at": "pick-brahman",
+          "observe": "view.names(corp,Corroder)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        },
+        {
+          "at": "pick-brahman",
+          "observe": "view.names(corp,Brahman)",
+          "equals": true,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. Brahman was faceup, so it is open information (CR 4.6.3), and the Runner must \"indicate clearly which card is being chosen\" (1.15.2a); open information cannot be hidden from the opponent (10.2.3b). The Corp sees that Brahman was chosen and put on top of the stack."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-sherlock-2-0#a",
+      "example": "8.1.4a-sherlock-2-0",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "6.9.3"
+      ],
+      "cards": [
+        "Sherlock 2.0",
+        "Apex: Invasive Predator",
+        "Corroder",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn. Installed: Corroder faceup, and Gordian Blade facedown (installed facedown by Apex's ability); no other program. The stack holds 5 cards and the Runner has no tags (reader's additions). Sherlock 2.0 is rezzed protecting HQ, the only ice there.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Sherlock 2.0 and breaks no subroutine."
+        },
+        {
+          "label": "trace1",
+          "do": "The first subroutine resolves: Trace[4], the Corp spends 0 and the Runner spends 0. The trace is successful and 1 installed program is to be chosen."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "The Corp chooses Corroder and the subroutine finishes resolving."
+        },
+        {
+          "label": "rest",
+          "do": "The second subroutine resolves the same way (Trace[4], both spend 0, successful), then the third subroutine resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Trace[4]. If successful, add 1 installed program to the bottom of the Runner's stack.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Corroder)",
+          "equals": "stack",
+          "why": "Printed text: \"add 1 installed program to the bottom of the Runner's stack.\""
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "stackBottom",
+          "equals": "Corroder",
+          "why": "Key not in the README table: the title of the bottom card of the stack. Printed text: \"to the bottom of the Runner's stack.\""
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "runner.stack",
+          "equals": 6,
+          "why": "Key not in the README table: the number of cards in the stack, read like the README's other zone counts (open information, CR 4.2.4). 5 + Corroder = 6."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it; it was never a target."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        },
+        {
+          "at": "rest",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The second subroutine's trace is also successful, but now the only installed Runner card is the facedown one. CR 1.15.2e: \"If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced\"; 1.15.3: the instruction then resolves \"without acting on the unannounced or invalid targets\". The only installed Runner card is facedown and has no card type (8.1.4a), so nothing is chosen and nothing moves."
+        },
+        {
+          "at": "rest",
+          "observe": "runner.stack",
+          "equals": 6,
+          "why": "Key not in the README table: the number of cards in the stack, read like the README's other zone counts (open information, CR 4.2.4). The second subroutine added nothing."
+        },
+        {
+          "at": "rest",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Third subroutine, printed text: \"Give the Runner 1 tag.\" Unbroken subroutines resolve in order (CR 6.9.3c)."
+        },
+        {
+          "at": "rest",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ],
+      "corrected": "cr-checker, CR 1.15.2b, 1.15.2e, 1.14.5: the first reading also expected the Corp to be offered Corroder as a choice. With the facedown card not a valid target (8.1.4a), Corroder is the only one and the Corp's pick is forced; the CR does not require a choice window for it, so those two lines were dropped. The original is in differences.json."
+    },
+    {
+      "id": "8.1.4a-sherlock-2-0#b",
+      "example": "8.1.4a-sherlock-2-0",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4"
+      ],
+      "cards": [
+        "Sherlock 2.0",
+        "Apex: Invasive Predator",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn. Installed: only Gordian Blade, facedown (installed facedown by Apex's ability). The stack holds 5 cards (reader's addition). Sherlock 2.0 is rezzed protecting HQ, the only ice there.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Sherlock 2.0 and breaks no subroutine."
+        },
+        {
+          "label": "trace1",
+          "do": "The first subroutine resolves: Trace[4], the Corp spends 0 and the Runner spends 0. The trace is successful."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade; the subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"add 1 installed program to the bottom of the Runner's stack.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "CR 10.8.2 to 10.8.4: trace strength is 4 + 0 and link strength is 0 + 0; \"If the trace strength exceeds the link strength, the trace attempt is successful\". CR 1.15.2e: \"If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced\"; 1.15.3: the instruction then resolves \"without acting on the unannounced or invalid targets\". The only installed Runner card is facedown and has no card type (8.1.4a), so nothing is chosen and nothing moves."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "runner.stack",
+          "equals": 5,
+          "why": "Key not in the README table: the number of cards in the stack, read like the README's other zone counts (open information, CR 4.2.4). No program was added to it."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-lycan#a",
+      "example": "8.1.4a-lycan",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "1.19.1",
+        "6.9.3"
+      ],
+      "cards": [
+        "Lycan",
+        "Apex: Invasive Predator",
+        "Corroder",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: Corroder faceup, and Gordian Blade facedown (installed facedown by Apex's ability); no other program. Heap empty (reader's addition). Lycan, with no advancement counters, is rezzed protecting HQ, the only ice there.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Lycan and breaks no subroutine; its subroutine \"Trash 1 program.\" is to resolve."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "The Corp chooses Corroder and the subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Trash 1 program.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Printed text: \"Trash 1 program.\" Trashing moves the card to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ],
+      "corrected": "cr-checker, CR 1.15.2b, 1.15.2e, 1.14.5: the first reading also expected the Corp to be offered Corroder as a choice. With the facedown card not a valid target (8.1.4a), Corroder is the only one and the Corp's pick is forced; the CR does not require a choice window for it, so those two lines were dropped. The original is in differences.json."
+    },
+    {
+      "id": "8.1.4a-lycan#b",
+      "example": "8.1.4a-lycan",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "6.9.3"
+      ],
+      "cards": [
+        "Lycan",
+        "Apex: Invasive Predator",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: only Gordian Blade, facedown (installed facedown by Apex's ability). Heap empty (reader's addition). Lycan, with no advancement counters, is rezzed protecting HQ, the only ice there.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Lycan and breaks no subroutine; its subroutine \"Trash 1 program.\" is to resolve."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade; the subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Trash 1 program.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "CR 1.15.2e: \"If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced\"; 1.15.3: the instruction then resolves \"without acting on the unannounced or invalid targets\". The only installed Runner card is facedown and has no card type (8.1.4a), so nothing is chosen and nothing moves."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Nothing was trashed: there was no valid target (CR 1.15.2e, 1.15.3)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-lancelot#a",
+      "example": "8.1.4a-lancelot",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "1.19.1",
+        "6.9.3"
+      ],
+      "cards": [
+        "Lancelot",
+        "Apex: Invasive Predator",
+        "Corroder",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: Corroder faceup, and Gordian Blade facedown (installed facedown by Apex's ability); no other program. Heap empty (reader's addition). Lancelot is rezzed protecting HQ, the only ice there; HQ holds no grail ice (reader's addition), so Lancelot's encounter ability reveals nothing.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Lancelot and breaks no subroutine; its subroutine \"Trash 1 installed program.\" is to resolve."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "The Corp chooses Corroder and the subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Trash 1 installed program.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Printed text: \"Trash 1 installed program.\" Trashing moves the card to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ],
+      "corrected": "cr-checker, CR 1.15.2b, 1.15.2e, 1.14.5: the first reading also expected the Corp to be offered Corroder as a choice. With the facedown card not a valid target (8.1.4a), Corroder is the only one and the Corp's pick is forced; the CR does not require a choice window for it, so those two lines were dropped. The original is in differences.json."
+    },
+    {
+      "id": "8.1.4a-lancelot#b",
+      "example": "8.1.4a-lancelot",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "6.9.3"
+      ],
+      "cards": [
+        "Lancelot",
+        "Apex: Invasive Predator",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: only Gordian Blade, facedown (installed facedown by Apex's ability). Heap empty (reader's addition). Lancelot is rezzed protecting HQ, the only ice there; HQ holds no grail ice (reader's addition), so Lancelot's encounter ability reveals nothing.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Lancelot and breaks no subroutine; its subroutine \"Trash 1 installed program.\" is to resolve."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade; the subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Trash 1 installed program.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "CR 1.15.2e: \"If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced\"; 1.15.3: the instruction then resolves \"without acting on the unannounced or invalid targets\". The only installed Runner card is facedown and has no card type (8.1.4a), so nothing is chosen and nothing moves."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Nothing was trashed: there was no valid target (CR 1.15.2e, 1.15.3)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-wendigo#a",
+      "example": "8.1.4a-wendigo",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "1.2.2",
+        "9.1.6",
+        "9.1.6a",
+        "6.9.3",
+        "6.9.4b"
+      ],
+      "cards": [
+        "Wendigo",
+        "Apex: Invasive Predator",
+        "Corroder",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: Corroder faceup, and Gordian Blade facedown (installed facedown by Apex's ability); no other program. Wendigo, with no advancement counters, is rezzed protecting HQ, the only ice there.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Wendigo and breaks no subroutine; its subroutine \"Choose a program. The Runner cannot use the chosen program for the remainder of this run.\" is to resolve."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "The Corp chooses Corroder and the subroutine finishes resolving."
+        },
+        {
+          "label": "use",
+          "do": "The encounter ends and the Runner passes Wendigo. In the paid ability window that follows (6.9.4b) the Runner tries to pay 1 credit for Corroder's '+1 strength' ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-corroder",
+          "observe": "chooser(pick-corroder)",
+          "equals": "corp",
+          "why": "CR 1.14.5: \"the controller of an ability carries out its effects and makes any choices required\", with the example of Rototurret's \"Trash 1 installed program\": \"Since Rototurret is a Corp card, the Corp chooses which installed program to trash.\""
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Choose a program.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "legal(pick-corroder)",
+          "equals": true,
+          "why": "Corroder is an installed, faceup program: a valid target, and the only one (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "installed(Corroder)",
+          "equals": true,
+          "why": "Wendigo's subroutine restricts the chosen program; it does not move or trash it."
+        },
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "Printed text: \"The Runner cannot use the chosen program for the remainder of this run.\" Triggering a paid ability uses the ability and its source card (CR 9.1.6, 9.1.6a), the run is still in progress, and a \"cannot\" takes precedence (1.2.2)."
+        },
+        {
+          "at": "use",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "use",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "use",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-wendigo#b",
+      "example": "8.1.4a-wendigo",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "6.9.3"
+      ],
+      "cards": [
+        "Wendigo",
+        "Apex: Invasive Predator",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: only Gordian Blade, facedown (installed facedown by Apex's ability). Wendigo, with no advancement counters, is rezzed protecting HQ, the only ice there.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Wendigo and breaks no subroutine; its subroutine \"Choose a program. The Runner cannot use the chosen program for the remainder of this run.\" is to resolve."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade; the subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Choose a program.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "CR 1.15.2e: \"If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced\"; 1.15.3: the instruction then resolves \"without acting on the unannounced or invalid targets\". The only installed Runner card is facedown and has no card type (8.1.4a), so nothing is chosen and nothing moves."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-next-gold#a",
+      "example": "8.1.4a-next-gold",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "1.19.1",
+        "6.9.3",
+        "10.4.2a"
+      ],
+      "cards": [
+        "NEXT Gold",
+        "Apex: Invasive Predator",
+        "Corroder",
+        "Gordian Blade",
+        "Sure Gamble"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: Corroder faceup, and Gordian Blade facedown (installed facedown by Apex's ability); no other program. NEXT Gold is rezzed protecting HQ, the only ice there and the only rezzed NEXT ice, so X = 1. Grip: 2 Sure Gamble (reader's addition, so the first subroutine's net damage does not flatline the Runner). Heap empty (reader's addition).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters NEXT Gold and breaks no subroutine."
+        },
+        {
+          "label": "net",
+          "do": "The first subroutine resolves: 1 net damage."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The second subroutine, \"Trash X programs.\" with X = 1, is to resolve. The Corp tries to choose the facedown Gordian Blade."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "The Corp chooses Corroder and the subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "net",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "First subroutine, printed text: \"Do X net damage.\" with \"X is the number of rezzed NEXT ice\" = 1. CR 10.4.2a: one randomly chosen card is trashed from the grip: 2 - 1 = 1."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "chooser(pick-corroder)",
+          "equals": "corp",
+          "why": "CR 1.14.5: \"the controller of an ability carries out its effects and makes any choices required\", with the example of Rototurret's \"Trash 1 installed program\": \"Since Rototurret is a Corp card, the Corp chooses which installed program to trash.\""
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Trash X programs.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "legal(pick-corroder)",
+          "equals": true,
+          "why": "Corroder is an installed, faceup program: a valid target, and the only one (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Printed text: \"Trash X programs.\" with X = 1 (NEXT Gold is the one rezzed NEXT ice). Trashing moves the card to the heap (CR 1.19.1)."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The Sure Gamble trashed by the net damage, and Corroder."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-next-gold#b",
+      "example": "8.1.4a-next-gold",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "6.9.3",
+        "10.4.2a"
+      ],
+      "cards": [
+        "NEXT Gold",
+        "Apex: Invasive Predator",
+        "Gordian Blade",
+        "Sure Gamble"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: only Gordian Blade, facedown (installed facedown by Apex's ability). NEXT Gold is rezzed protecting HQ, the only ice there and the only rezzed NEXT ice, so X = 1. Grip: 2 Sure Gamble (reader's addition, so the first subroutine's net damage does not flatline the Runner). Heap empty (reader's addition).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters NEXT Gold and breaks no subroutine."
+        },
+        {
+          "label": "net",
+          "do": "The first subroutine resolves: 1 net damage."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The second subroutine, \"Trash X programs.\" with X = 1, is to resolve. The Corp tries to choose the facedown Gordian Blade; the subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "net",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "First subroutine, printed text: \"Do X net damage.\" with \"X is the number of rezzed NEXT ice\" = 1. CR 10.4.2a: one randomly chosen card is trashed from the grip: 2 - 1 = 1."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Trash X programs.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "CR 1.15.2e: \"If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced\"; 1.15.3: the instruction then resolves \"without acting on the unannounced or invalid targets\". The only installed Runner card is facedown and has no card type (8.1.4a), so nothing is chosen and nothing moves."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only the Sure Gamble trashed by the net damage; the second subroutine had no valid target (CR 1.15.2e, 1.15.3)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-intake#a",
+      "example": "8.1.4a-intake",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "9.1.8a",
+        "7.2.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "2.16.4"
+      ],
+      "cards": [
+        "Intake",
+        "Apex: Invasive Predator",
+        "Corroder",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: Corroder faceup, and Gordian Blade facedown (installed facedown by Apex's ability); no other program. Intake is installed, unrezzed, in the root of a remote server with no ice and no other card. The grip is empty (reader's addition).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server, the run is successful and the Runner accesses Intake."
+        },
+        {
+          "label": "trace",
+          "do": "Intake's 'When the Runner accesses this upgrade' ability resolves: Trace[4], the Corp spends 0 and the Runner spends 0. The trace is successful."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "The Corp chooses Corroder and the ability finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"Trace[4]. If successful, add 1 installed program or virtual resource to the grip.\" A facedown card is neither: it has no card type and no subtypes (CR 8.1.4a, 2.16.4). CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "Printed text: \"add 1 installed program or virtual resource to the grip.\""
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "The grip was empty; Corroder is added to it."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ],
+      "corrected": "cr-checker, CR 1.15.2b, 1.15.2e, 1.14.5: the first reading also expected the Corp to be offered Corroder as a choice. With the facedown card not a valid target (8.1.4a), Corroder is the only one and the Corp's pick is forced; the CR does not require a choice window for it, so those two lines were dropped. The original is in differences.json."
+    },
+    {
+      "id": "8.1.4a-intake#b",
+      "example": "8.1.4a-intake",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.14.5",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "4.6.3",
+        "10.2.2a",
+        "10.2.2b",
+        "9.1.8a",
+        "7.2.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "2.16.4"
+      ],
+      "cards": [
+        "Intake",
+        "Apex: Invasive Predator",
+        "Gordian Blade"
+      ],
+      "position": "Runner identity Apex: Invasive Predator (link 0). Runner's turn, 5 credits (reader's addition). Installed: only Gordian Blade, facedown (installed facedown by Apex's ability). Intake is installed, unrezzed, in the root of a remote server with no ice and no other card. The grip is empty (reader's addition).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server, the run is successful and the Runner accesses Intake."
+        },
+        {
+          "label": "trace",
+          "do": "Intake's 'When the Runner accesses this upgrade' ability resolves: Trace[4], the Corp spends 0 and the Runner spends 0. The trace is successful."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown Gordian Blade; the ability finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "Printed text: \"add 1 installed program or virtual resource to the grip.\" A facedown card is neither: it has no card type and no subtypes (CR 8.1.4a, 2.16.4). CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)\"; 2.15.3 excepts facedown installed Runner cards from keeping their printed type. With no card type the card does not meet the instruction's requirement, so it is not a valid target (1.15.2b). Offering it would also tell the Corp that the facedown card is a program, which is hidden (4.6.3, 10.2.2a). The other reading, that the card is still a program underneath and may be chosen after a reveal under 4.1.2a, is rejected because 8.1.4a removes the type itself."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "Intake's access ability is active although the card is unrezzed (CR 9.1.8a). CR 10.8.2 to 10.8.4: trace strength is 4 + 0 and link strength is 0 + 0; \"If the trace strength exceeds the link strength, the trace attempt is successful\". CR 1.15.2e: \"If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced\"; 1.15.3: the instruction then resolves \"without acting on the unannounced or invalid targets\". The only installed Runner card is facedown and has no card type (8.1.4a), so nothing is chosen and nothing moves."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "Nothing was added to the grip: there was no valid target (CR 1.15.2e, 1.15.3)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "installed(Gordian Blade)",
+          "equals": true,
+          "why": "The facedown card is not a valid target (CR 8.1.4a, 1.15.2b), so the effect does not act on it; it stays installed and facedown."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "faceup(Gordian Blade)",
+          "equals": false,
+          "why": "Nothing turns it faceup or reveals it."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "view.names(corp,Gordian Blade)",
+          "equals": false,
+          "why": "Key not in the README table: view.names(seat,Card) is true when anything the named seat is shown up to and including this step (state, an open choice, the log) gives that card's title or a printed characteristic of it. CR 4.6.3: \"Cards that are facedown are secret information and can only be examined by the player who controls the card\"; 10.2.2a lists \"facedown cards in play\" as hidden and 10.2.2b says the Corp cannot learn it without an effect or rule that shows it. No effect here reveals or moves the facedown card."
+        }
+      ]
+    }
+  ]
+}

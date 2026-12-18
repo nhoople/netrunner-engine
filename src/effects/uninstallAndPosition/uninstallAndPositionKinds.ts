@@ -5,6 +5,7 @@
 import { markNotRezzed } from "../../state/rez/active.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { CR } from "../../timing/labels.js";
+import { facedownInstalledRunnerCard } from "../../state/continuous/active.js";
 import {
   setAttackedServer,
   setRunnerPosition,
@@ -51,6 +52,9 @@ function installedProgramsOrVirtualResources(
   return state.runner.installed.filter((id) => {
     const c = state.cards[id];
     if (!c) return false;
+    // A facedown card has no characteristics, so it is neither a program
+    // nor a virtual resource (CR 8.1.4a).
+    if (facedownInstalledRunnerCard(state, id)) return false;
     if (c.type === "program") return true;
     return c.type === "resource" && (c.subtypes ?? []).includes("virtual");
   });

@@ -771,6 +771,7 @@ describe("other instructions where the player picks (CR 1.15.2)", () => {
       ["ice-wall", "r-1"],
       ["pad-campaign", "r-2"],
       ["enigma", "r-3"],
+      ["hedge-fund", "r-4"],
     ]);
     hq(s, []);
     setZone(s, "corp:archives", []);
@@ -780,6 +781,11 @@ describe("other instructions where the player picks (CR 1.15.2)", () => {
     expect(t.cards["r-0"].zone).toBe("corp:archives");
     expect(t.cards["r-0"].faceup).toBe(false);
     expect(t.log.join("\n")).not.toContain("trash Hedge Fund");
+    // A card added to HQ: the Corp is asked again about the rest.
+    t = must(t, { type: "choose_option", optionId: "hq:r-4" });
+    expect(t.corp.hand).toEqual(["r-4"]);
+    expect(optionIds(t)).toContain("keep-order");
+    expect(optionIds(t)).not.toContain("hq:r-4");
     t = must(t, { type: "choose_option", optionId: "keep-order" });
     // Three cards left: the Corp orders them.
     expect(optionIds(t).sort()).toEqual([

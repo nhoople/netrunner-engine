@@ -779,11 +779,13 @@ export function applyAccessKinds(
         log(state, `Keyhole — not a successful R&D run.`);
         return { ok: true };
       }
+      // Stryker disable LogicalOperator,ObjectLiteral,BooleanLiteral: equivalent: breach_instead_keyhole is handled here and always returns { ok: true }, so the fallback never runs
       return (
         applyAccessKinds(ctx, { kind: "breach_instead_keyhole" }) ?? {
           ok: true,
         }
       );
+      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
     case "breach_instead_keyhole": {
       if (state.run) state.run.skipBreach = true;
@@ -806,12 +808,14 @@ export function applyAccessKinds(
         return { ok: true };
       }
       if (looked.length === 1) {
+        // Stryker disable LogicalOperator,ObjectLiteral,BooleanLiteral: equivalent: trash_looked_program is handled there and always returns { ok: true }, so the fallback never runs
         return (
           applyRunnerInstalledTrashKinds(ctx, {
             kind: "trash_looked_program",
             cardId: looked[0]!,
           }) ?? { ok: true }
         );
+        // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
       }
       openPendingChoose(state, {
         sourceId,

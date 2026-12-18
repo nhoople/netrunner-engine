@@ -10,6 +10,7 @@ import {
 } from "../eval.js";
 import { offerRdArrangeChoice, offerBurnerMoves } from "./searchAndArrange.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { facedownInstalledRunnerCard } from "../../state/continuous/active.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { drawCards } from "./draw.js";
 import { shuffleRunnerStack } from "../install/runnerInstall.js";
@@ -875,11 +876,13 @@ export function applyDeckOrderKinds(
       state.cards[id]!.zone = "corp:hq";
       state.cards[id]!.faceup = false;
       log(state, `Bacterial Programming — add 1 card to HQ.`);
+      // Stryker disable LogicalOperator,ObjectLiteral,BooleanLiteral: equivalent: dtwn_bacterial_partition is handled in applyDeckOrderKinds and always returns { ok: true }, so the fallback never runs
       return (
         applyDeckOrderKinds(ctx, {
           kind: "dtwn_bacterial_partition",
         }) ?? { ok: true }
       );
+      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
 
     case "dtwn_bacterial_finish": {
@@ -991,10 +994,12 @@ export function applyDeckOrderKinds(
         state.cards[id]!.faceup = false;
         log(state, `${state.cards[id]!.title} moved from HQ to top of R&D.`);
         if (remaining > 1) {
+          // Stryker disable ObjectLiteral,StringLiteral,ArithmeticOperator: unreachable: remaining starts at most HQ's size and each pick lowers both by 1, so with one card in HQ remaining is at most 1
           return applyDeckOrderKinds(ctx, {
             kind: "add_n_hq_to_top_rd_continue",
             remaining: remaining - 1,
           });
+          // Stryker restore ObjectLiteral,StringLiteral,ArithmeticOperator
         }
         return { ok: true };
       }
@@ -1039,6 +1044,9 @@ export function applyDeckOrderKinds(
       const programs = state.runner.installed.filter((id) => {
         const c = state.cards[id];
         if (!c || c.type !== "program") return false;
+        // A facedown card has no characteristics, so it is no program
+        // (CR 8.1.4a).
+        if (facedownInstalledRunnerCard(state, id)) return false;
         return !(c.subtypes ?? []).some((s) => s.toLowerCase() === "virus");
       });
       if (programs.length === 0) {
@@ -1381,7 +1389,12 @@ export function applyDeckOrderKinds(
 
     case "add_installed_program_to_stack_bottom": {
       const programs = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "program",
+        (id) =>
+          // Stryker disable next-line OptionalChaining: every id in runner.installed is a card in state.cards
+          state.cards[id]?.type === "program" &&
+          // A facedown card has no card type, so it is no program
+          // (CR 8.1.4a).
+          !facedownInstalledRunnerCard(state, id),
       );
       if (programs.length === 0) {
         log(state, `Add program to stack bottom — none installed.`);
