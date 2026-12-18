@@ -1492,6 +1492,7 @@ export function applyVisibilityKinds(
       // HQ holds a card they may not see, it opens with its count hidden
       // (as Pivot).
       const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+      // Stryker disable next-line ConditionalExpression: equivalent in play: Plan B fires only at its access, when no ability is revealing HQ cards and a spectator sees none, so HQ is all open only when empty, and then it holds no agenda (CR 1.21.6, 10.2.3a); the empty-HQ test covers the guard
       if (agendas.length === 0 && !countHidden) {
         log(state, `Plan B — no scoreable agenda in HQ.`);
         return { ok: true };
