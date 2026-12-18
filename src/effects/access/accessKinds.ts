@@ -779,11 +779,13 @@ export function applyAccessKinds(
         log(state, `Keyhole — not a successful R&D run.`);
         return { ok: true };
       }
+      // Stryker disable LogicalOperator,ObjectLiteral,BooleanLiteral: equivalent: breach_instead_keyhole is handled here and always returns { ok: true }, so the fallback never runs
       return (
         applyAccessKinds(ctx, { kind: "breach_instead_keyhole" }) ?? {
           ok: true,
         }
       );
+      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
     case "breach_instead_keyhole": {
       if (state.run) state.run.skipBreach = true;
