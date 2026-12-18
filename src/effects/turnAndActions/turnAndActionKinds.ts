@@ -729,7 +729,11 @@ export function applyTurnAndActionKinds(
       const ops = state.corp.hand.filter(
         (id) => state.cards[id]?.type === "operation",
       );
-      if (ops.length === 0) {
+      // Whether the choice opens, and how many operations it offers, would
+      // tell the Runner what hidden HQ holds (CR 10.2.2a, 10.2.2b): while
+      // HQ holds a card they may not see, it opens with its count hidden.
+      const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
+      if (ops.length === 0 && !countHidden) {
         log(state, `Subcontract — no operations in HQ.`);
         return { ok: true };
       }
@@ -737,6 +741,7 @@ export function applyTurnAndActionKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        ...(countHidden ? { optionCountHidden: true } : {}),
         options: [
           ...ops.map((id) => ({
             id: `subcontract-play:${id}`,

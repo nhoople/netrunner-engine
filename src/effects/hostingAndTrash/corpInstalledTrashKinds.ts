@@ -1391,12 +1391,14 @@ export function applyCorpInstalledTrashKinds(
       const card = state.cards[id]!;
       trashCard(state, id, { by: "runner" });
       log(state, `Emergent Creativity — trash ${card.title} from grip.`);
+      // Stryker disable LogicalOperator,ObjectLiteral,BooleanLiteral: equivalent and unreachable: trash_emergent_continue is handled here and always returns { ok: true }, so the fallback never runs
       return (
         applyCorpInstalledTrashKinds(ctx, {
           kind: "trash_emergent_continue",
           trashedCost: action.trashedCost,
         }) ?? { ok: true }
       );
+      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
 
     case "trash_bacterial_one": {
@@ -1624,11 +1626,9 @@ export function applyCorpInstalledTrashKinds(
         log(state, `Ibrahim Salem — no ${action.cardType} in grip.`);
         return { ok: true };
       }
-      if (matches.length === 1) {
-        trashCard(state, matches[0]!, { by: "corp" });
-        log(state, `Ibrahim Salem — trash ${state.cards[matches[0]!]!.title}.`);
-        return { ok: true };
-      }
+      // The Corp picks even from one match: trashing it at once would tell
+      // a spectator, who may not see the grip, that it held no other card
+      // of that type (CR 10.2.2a, 10.2.2b).
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",

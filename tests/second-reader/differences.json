@@ -1286,5 +1286,90 @@
     "rule": "4.6.3",
     "note": "A faceup card hosted on a Runner card is open to every seat (CR 4.6.3). The public view lists the rig as bare ids with no hosted rows, so the Corp and a spectator are not shown Corroder hosted faceup on Madani",
     "area": "area 13"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-subcontract-c",
+    "observations": [
+      {
+        "key": "play-hedge-fund::corp.archives",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "8.6.7g",
+    "note": "Subcontract is trashed after its play abilities resolve (8.6.7f before 8.6.7g), and the operations it plays resolve within them (8.6.3). The engine puts Subcontract in Archives when its choice opens, so Archives holds 2 cards while the first operation resolves and a second could take Subcontract back. Changes an outcome, so not fixed in FX-choice-leaks",
+    "area": "area 11"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-lakshmi-smartfabrics-a",
+    "observations": [
+      {
+        "key": "use::counters(Lakshmi Smartfabrics,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.5.7b",
+    "note": "X hosted power counters is the trigger cost: X is announced and the counters are spent when the ability is used (1.16.2c, 9.5.7b), before the agenda is chosen. The engine takes them when the agenda is picked, and takes none when HQ holds no agenda worth X. Changes an outcome, so not fixed in FX-choice-leaks",
+    "area": "area 11"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-lakshmi-smartfabrics-b",
+    "observations": [
+      {
+        "key": "use::counters(Lakshmi Smartfabrics,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.5.7b",
+    "note": "As lakshmi-smartfabrics-a: the counter should already be spent while the Corp chooses (1.16.2c, 9.5.7b)",
+    "area": "area 11"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-freelance-coding-contract-c",
+    "observations": [
+      {
+        "key": "pick-corroder::zone(Corroder)",
+        "expected": "grip",
+        "engine": "heap"
+      },
+      {
+        "key": "pick-corroder::runner.credits",
+        "expected": 5,
+        "engine": 7
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.12.2a",
+    "note": "An effect that trashes a set of cards for one purpose trashes them together, and the gain is made once (9.12.2a-c, 1.15.2e). The engine trashes each program and gains 2 credits as it is picked: n trash events and n gains instead of one each. Changes an outcome, so not fixed in FX-choice-leaks",
+    "area": "area 11"
+  },
+  {
+    "batch": "fx-choice-leaks",
+    "case": "10.2.2a-freelance-coding-contract-d",
+    "observations": [
+      {
+        "key": "pick-corroder::zone(Corroder)",
+        "expected": "grip",
+        "engine": "heap"
+      },
+      {
+        "key": "pick-corroder::runner.credits",
+        "expected": 5,
+        "engine": 7
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.12.2a",
+    "note": "As freelance-coding-contract-c: the program is trashed and paid for as it is picked, not with the others once the Runner is done (9.12.2a-c)",
+    "area": "area 11"
   }
 ]

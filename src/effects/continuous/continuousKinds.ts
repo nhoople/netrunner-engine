@@ -3,8 +3,10 @@
  * granted subtypes and subroutines, blanking, can't-restrictions, hand size
  * and memory. The kind registry (`applyCoreKinds`) dispatches here.
  */
-import { openCardName } from "../../state/visibility/seatVisibility.js";
-import { revealCards } from "../../state/visibility/reveal.js";
+import {
+  corpCardsHiddenFromOpponent,
+  openCardName,
+} from "../../state/visibility/seatVisibility.js";
 import { iceAtRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import {
   type EffectCtx,
@@ -1230,26 +1232,14 @@ export function applyContinuousKinds(
         log(state, `Lakshmi Smartfabrics — no eligible agenda in HQ.`);
         return { ok: true };
       }
-      if (agendas.length === 1) {
-        const id = agendas[0]!;
-        const card = state.cards[id]!;
-        const x = card.agendaPoints ?? 0;
-        source.powerCounters = power - x;
-        const defId = card.defId ?? id;
-        state.turn.bfCannotStealAgendaDefIds = [
-          ...(state.turn.bfCannotStealAgendaDefIds ?? []),
-          defId,
-        ];
-        revealCards(state, [card.id], sourceId);
-        log(
-          state,
-          `Lakshmi Smartfabrics — reveal ${card.title} (${x}); Runner cannot steal copies this turn.`,
-        );
-        return { ok: true };
-      }
+      // The Corp is asked even with one agenda: revealing it at once
+      // would tell the Runner HQ holds no other agenda worth X or less
+      // (CR 10.2.2a, 10.2.2b), so the count is hidden while HQ is.
+      const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        ...(countHidden ? { optionCountHidden: true } : {}),
         options: agendas.map((id) => {
           const card = state.cards[id]!;
           const x = card.agendaPoints ?? 0;

@@ -1,0 +1,2331 @@
+{
+  "batch": "fx-choice-leaks",
+  "title": "FX-choice-leaks: six choices that open only when a hidden HQ or grip card qualifies (Subcontract, Pivot, Lakshmi Smartfabrics, London Library, Freelance Coding Contract, Ibrahim Salem)",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "scenarios": [
+    "10.2.2a-subcontract-a",
+    "10.2.2a-subcontract-b",
+    "10.2.2a-subcontract-c",
+    "10.2.2a-subcontract-a2",
+    "10.2.2a-pivot-a",
+    "10.2.2a-pivot-b",
+    "10.2.2a-lakshmi-smartfabrics-a",
+    "10.2.2a-lakshmi-smartfabrics-b",
+    "10.2.2a-lakshmi-smartfabrics-a2",
+    "10.2.2a-london-library-a",
+    "10.2.2a-london-library-b",
+    "10.2.2a-london-library-c",
+    "10.2.2a-london-library-a2",
+    "10.2.2a-freelance-coding-contract-a",
+    "10.2.2a-freelance-coding-contract-b",
+    "10.2.2a-freelance-coding-contract-c",
+    "10.2.2a-freelance-coding-contract-d",
+    "10.2.2a-freelance-coding-contract-a2",
+    "1.21.2-ibrahim-salem-a",
+    "1.21.2-ibrahim-salem-b",
+    "1.21.2-ibrahim-salem-b2"
+  ],
+  "cases": [
+    {
+      "id": "10.2.2a-subcontract-a",
+      "example": "10.2.2a-subcontract-a",
+      "confidence": "derived",
+      "rules": [
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "5.2.6e",
+        "8.6.3",
+        "8.6.7",
+        "8.6.7a",
+        "9.11.4b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Subcontract",
+        "Hedge Fund"
+      ],
+      "position": "Caller's S-a. Corp's turn, action phase: 3 clicks, 5 credits (the caller says only 'enough credits for Hedge Fund'; 5 is the reader's number). The Runner has 1 tag. HQ holds Subcontract, Hedge Fund and one other card that is an operation (the caller does not name it; a second Hedge Fund will do). No card in HQ has been revealed. Archives is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends a click to play Subcontract (play cost 0)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "5.2.6e: '[click]: Play 1 operation from HQ.' One click of three is spent."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Subcontract has play cost 0 and nothing has been played through it yet."
+        },
+        {
+          "at": "play",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "8.6.7a: Subcontract is placed faceup into the play area, so it has left HQ; the other two cards are still there."
+        },
+        {
+          "at": "play",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Subcontract: 'Play up to 2 operations from HQ (paying all costs), resolving them one at a time.' 9.11.4b and 8.6.3: each play is its own instruction and the cards are chosen one at a time. The Corp holds an operation it can pay for and may also play none ('up to'), so it has a decision to make. Reader's key: true when, after the step, the game is waiting on a player's decision for Subcontract's instruction; false when it has moved on."
+        },
+        {
+          "at": "play",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "Subcontract's instruction is addressed to its controller, who played it. Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Subcontract is faceup in the play area (8.6.7a) and its text is open, so that the Corp is at its 'Play up to 2 operations from HQ' instruction is information about an ability available to both players (10.2.3a). Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information, and which of them are operations the Corp could play is information about those cards. 10.2.2b: the Runner cannot learn it without a game effect or rule; Subcontract shows nothing until a card is played (8.6.7a places it faceup). Reader's key: true when what the runner seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of operations in HQ the Corp could play, which is hidden (10.2.2a). Of HQ only the number of cards is open (10.2.3a, 4.3.4). Reader's key: true when what the runner seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Subcontract is faceup in the play area (8.6.7a) and its text is open, so that the Corp is at its 'Play up to 2 operations from HQ' instruction is information about an ability available to both players (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information, and which of them are operations the Corp could play is information about those cards. 10.2.2b: the Runner cannot learn it without a game effect or rule; Subcontract shows nothing until a card is played (8.6.7a places it faceup). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of operations in HQ the Corp could play, which is hidden (10.2.2a). Of HQ only the number of cards is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-subcontract-b",
+      "example": "10.2.2a-subcontract-b",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.2e",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "5.2.6e",
+        "8.6.1",
+        "8.6.3",
+        "8.6.7",
+        "8.6.7a",
+        "9.11.4b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Subcontract",
+        "Ice Wall",
+        "Hostile Takeover"
+      ],
+      "position": "Caller's S-b. Corp's turn, action phase: 3 clicks, 5 credits (the caller says only 'enough credits for Hedge Fund'; 5 is the reader's number). The Runner has 1 tag. HQ holds Subcontract, Ice Wall and Hostile Takeover (the caller's example: two cards, neither an operation). No card in HQ has been revealed. Archives is empty. This position differs from 10.2.2a-subcontract-a only in the two hidden HQ cards.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends a click to play Subcontract (play cost 0)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Subcontract's only restriction is 'Play only if the Runner is tagged', and the Runner has 1 tag. No rule makes an operation unplayable because its instruction will find nothing to act on (1.2.4: the parts that cannot be carried out are ignored)."
+        },
+        {
+          "at": "play",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "5.2.6e: one click of three is spent to play Subcontract."
+        },
+        {
+          "at": "play",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "8.6.7a: Subcontract has left HQ for the play area; Ice Wall and Hostile Takeover remain."
+        },
+        {
+          "at": "play",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). With an operation in HQ the Corp may still play none ('up to 2'), and the Runner then sees exactly this: Subcontract played and no operation played through it. 10.2.2b: the Runner cannot learn hidden information without a game effect or rule, and 10.2.2a makes the contents of HQ hidden. If the game moved on by itself here but waited on the Corp in 10.2.2a-subcontract-a, the Runner would learn that HQ holds no operation the Corp can play. So the game waits on the Corp here too, and the Corp's only answer is to play none. Rejected reading: 1.2.4 and 1.15.2e (no valid target, so nothing is announced) let the instruction be skipped and Subcontract finish without asking the Corp. Reader's key: true when, after the step, the game is waiting on a player's decision for Subcontract's instruction; false when it has moved on."
+        },
+        {
+          "at": "play",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "Subcontract's instruction is addressed to its controller. Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "play",
+          "observe": "offered(Ice Wall)",
+          "equals": false,
+          "why": "Subcontract plays operations; 8.6.1: ice is never played. Reader's key: true when the engine lets the chooser pick that card for this choice."
+        },
+        {
+          "at": "play",
+          "observe": "offered(Hostile Takeover)",
+          "equals": false,
+          "why": "Subcontract plays operations; 8.6.1: agendas are never played. Reader's key: true when the engine lets the chooser pick that card for this choice."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Subcontract is faceup in the play area (8.6.7a) and its text is open, so that the Corp is at its 'Play up to 2 operations from HQ' instruction is information about an ability available to both players (10.2.3a). The Runner is shown the same as in 10.2.2a-subcontract-a, because the two positions differ only in hidden cards (10.2.2b). Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information, and which of them are operations the Corp could play is information about those cards. 10.2.2b: the Runner cannot learn it without a game effect or rule; Subcontract shows nothing until a card is played (8.6.7a places it faceup). Reader's key: true when what the runner seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of operations in HQ the Corp could play, which is hidden (10.2.2a). Of HQ only the number of cards is open (10.2.3a, 4.3.4). Reader's key: true when what the runner seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Subcontract is faceup in the play area (8.6.7a) and its text is open, so that the Corp is at its 'Play up to 2 operations from HQ' instruction is information about an ability available to both players (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information, and which of them are operations the Corp could play is information about those cards. 10.2.2b: the Runner cannot learn it without a game effect or rule; Subcontract shows nothing until a card is played (8.6.7a places it faceup). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of operations in HQ the Corp could play, which is hidden (10.2.2a). Of HQ only the number of cards is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-subcontract-c",
+      "example": "10.2.2a-subcontract-c",
+      "confidence": "derived",
+      "rules": [
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "4.4.6b",
+        "5.2.6e",
+        "8.6.3",
+        "8.6.7",
+        "8.6.7a",
+        "8.6.7g",
+        "9.11.4b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Subcontract",
+        "Hedge Fund"
+      ],
+      "position": "Caller's S-c. Corp's turn, action phase: 3 clicks, 5 credits (the caller says only 'enough credits for Hedge Fund'; 5 is the reader's number). The Runner has 1 tag. HQ holds Subcontract and two copies of Hedge Fund. No card in HQ has been revealed. Archives is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends a click to play Subcontract (play cost 0)."
+        },
+        {
+          "label": "play-hedge-fund",
+          "do": "The Corp chooses a Hedge Fund from HQ as the first operation played through Subcontract and pays its play cost of 5. Hedge Fund resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "5 credits, minus Hedge Fund's play cost of 5 ('paying all costs'), plus 'Gain 9[credit]'."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The one click was the cost of the basic action that played Subcontract (5.2.6e). Playing Hedge Fund through Subcontract is Subcontract's effect, not a basic action, so it costs no click."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "HQ held two Hedge Funds after Subcontract left it; one has been played."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "8.6.3: all the steps of the play process are followed for the first card before the next is chosen, and 8.6.7g trashes the resolved Hedge Fund. Subcontract is still resolving in the play area, so it is not in Archives yet."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Subcontract allows 'up to 2' operations and one has been played. 8.6.3 example: 'The Corp can use the credits gained from Hedge Fund to pay for the second operation.' The Corp holds a second Hedge Fund and 9 credits, so it decides whether to play it. Reader's key: true when, after the step, the game is waiting on a player's decision for Subcontract's instruction; false when it has moved on."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "Subcontract's instruction is addressed to its controller. Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Subcontract is faceup in the play area (8.6.7a) and its text is open, so that the Corp is at its 'Play up to 2 operations from HQ' instruction is information about an ability available to both players (10.2.3a). Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(runner).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information, and which of them are operations the Corp could play is information about those cards. 10.2.2b: the Runner cannot learn it without a game effect or rule; Subcontract shows nothing until a card is played (8.6.7a places it faceup). Reader's key: true when what the runner seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(runner).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of operations in HQ the Corp could play, which is hidden (10.2.2a). Of HQ only the number of cards is open (10.2.3a, 4.3.4). Reader's key: true when what the runner seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Subcontract is faceup in the play area (8.6.7a) and its text is open, so that the Corp is at its 'Play up to 2 operations from HQ' instruction is information about an ability available to both players (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information, and which of them are operations the Corp could play is information about those cards. 10.2.2b: the Runner cannot learn it without a game effect or rule; Subcontract shows nothing until a card is played (8.6.7a places it faceup). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of operations in HQ the Corp could play, which is hidden (10.2.2a). Of HQ only the number of cards is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-subcontract-a2",
+      "example": "10.2.2a-subcontract-a2",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.2e",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "4.4.6b",
+        "5.2.6e",
+        "8.6.1",
+        "8.6.3",
+        "8.6.7",
+        "8.6.7a",
+        "8.6.7g",
+        "9.11.4b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Subcontract",
+        "Hedge Fund",
+        "Ice Wall"
+      ],
+      "position": "Caller's S-a2. Corp's turn, action phase: 3 clicks, 5 credits (the caller says only 'enough credits for Hedge Fund'; 5 is the reader's number). The Runner has 1 tag. HQ holds Subcontract, Hedge Fund and Ice Wall. No card in HQ has been revealed. Archives is empty. This position differs from 10.2.2a-subcontract-c only in one hidden HQ card (Ice Wall in place of the second Hedge Fund).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends a click to play Subcontract (play cost 0)."
+        },
+        {
+          "label": "play-hedge-fund",
+          "do": "The Corp chooses a Hedge Fund from HQ as the first operation played through Subcontract and pays its play cost of 5. Hedge Fund resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "5 credits, minus Hedge Fund's play cost of 5, plus 'Gain 9[credit]'."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Only the basic action that played Subcontract cost a click (5.2.6e)."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Only Ice Wall is left in HQ."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "8.6.7g: the played operation is trashed once its play ability has resolved, before the next card is chosen (8.6.3)."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "faceup(Hedge Fund)",
+          "equals": true,
+          "why": "4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' It was faceup in the play area (8.6.7a)."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "Nothing has acted on Ice Wall."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). What both players have seen so far is the same as in 10.2.2a-subcontract-c: Subcontract played, Hedge Fund played through it, one card left in HQ. There the Corp decides whether to play a second operation. 10.2.2a and 10.2.2b: whether the last HQ card is an operation is hidden, so the game must not show the Runner a different thing here. It waits on the Corp, whose only answer is to play no more. Rejected reading: 1.2.4 and 1.15.2e let the second play be skipped without asking, since no operation is left. Reader's key: true when, after the step, the game is waiting on a player's decision for Subcontract's instruction; false when it has moved on."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "Subcontract's instruction is addressed to its controller. Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "offered(Ice Wall)",
+          "equals": false,
+          "why": "Subcontract plays operations; 8.6.1: ice is never played. Reader's key: true when the engine lets the chooser pick that card for this choice."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Subcontract is faceup in the play area (8.6.7a) and its text is open, so that the Corp is at its 'Play up to 2 operations from HQ' instruction is information about an ability available to both players (10.2.3a). Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(runner).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information, and which of them are operations the Corp could play is information about those cards. 10.2.2b: the Runner cannot learn it without a game effect or rule; Subcontract shows nothing until a card is played (8.6.7a places it faceup). Reader's key: true when what the runner seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(runner).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of operations in HQ the Corp could play, which is hidden (10.2.2a). Of HQ only the number of cards is open (10.2.3a, 4.3.4). Reader's key: true when what the runner seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Subcontract is faceup in the play area (8.6.7a) and its text is open, so that the Corp is at its 'Play up to 2 operations from HQ' instruction is information about an ability available to both players (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information, and which of them are operations the Corp could play is information about those cards. 10.2.2b: the Runner cannot learn it without a game effect or rule; Subcontract shows nothing until a card is played (8.6.7a places it faceup). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of operations in HQ the Corp could play, which is hidden (10.2.2a). Of HQ only the number of cards is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-pivot-a",
+      "example": "10.2.2a-pivot-a",
+      "confidence": "derived",
+      "rules": [
+        "1.16.6b",
+        "1.16.10",
+        "1.17.1a",
+        "1.21.3",
+        "4.3.4",
+        "5.2.6e",
+        "8.6.7a",
+        "8.7.2c",
+        "8.7.3",
+        "9.3.6f",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Pivot",
+        "Ice Wall",
+        "Hedge Fund",
+        "Global Food Initiative"
+      ],
+      "position": "Caller's P-a. The Corp scored Global Food Initiative on an earlier turn by legal play: Corp score 3, Runner score 0. Now the Corp's turn, action phase: 3 clicks, 2 credits (so 1 credit is left after Pivot's play cost of 1). HQ holds Pivot and Ice Wall; neither has been revealed. R&D holds a Hedge Fund among its cards. No ice is installed (reader's detail, so that a piece of ice could be installed for 0 credits).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends a click to play Pivot, paying 1 credit and the additional click. In the search the Corp finds Hedge Fund in R&D, reveals it and adds it to HQ; R&D is shuffled."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.clicks",
+          "equals": 1,
+          "why": "One click for the basic action (5.2.6e) and one for Pivot's 'As an additional cost to play this operation, spend [click]' (1.16.10), out of three."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 1,
+          "why": "2 credits minus Pivot's play cost of 1."
+        },
+        {
+          "at": "play",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Pivot left HQ for the play area (8.6.7a); 'Add that card to HQ' brought Hedge Fund in beside the other card."
+        },
+        {
+          "at": "play",
+          "observe": "revealedTo(runner,Hedge Fund)",
+          "equals": true,
+          "why": "Pivot: 'Search R&D for 1 operation or agenda and reveal it.' 1.21.3: 'To reveal a card is to show its front face to all players'. Reader's key: true when the step showed that card's front face to the runner seat (for example as a reveal in the game record)."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Hedge Fund)",
+          "equals": "hq",
+          "why": "Pivot: 'Add that card to HQ.'"
+        },
+        {
+          "at": "play",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "1.17.1a: the threat level is the greatest score of any player, here 3. 9.3.6f: a 'threat N' ability is active when the threat level is N or more. So 'You may play or install 1 card from HQ' resolves. The Corp can install Ice Wall (1.16.6b: the install cost of ice is 1 credit per piece of ice already protecting the server, here 0) or decline ('may'), so it has a decision to make. Reader's key: true when, after the step, the game is waiting on a player's decision for Pivot's instruction; false when it has moved on."
+        },
+        {
+          "at": "play",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "'You may play or install' is addressed to Pivot's controller. Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Pivot is faceup in the play area (8.6.7a), the Corp's score of 3 is open, and so is the text 'Threat 3 → You may play or install 1 card from HQ.' That the Corp is at this instruction is open information (10.2.3a). Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information. Which HQ card the Corp could play or install is information about those cards, and Pivot reveals only the card it found (1.21.3). 10.2.2b: the Runner cannot learn more without a game effect or rule. Reader's key: true when what the runner seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOptionCountShown",
+          "equals": false,
+          "why": "How many HQ cards the Corp could play or install depends on what the unrevealed HQ card is, which is hidden (10.2.2a). Only the number of cards in HQ is open (10.2.3a, 4.3.4). Reader's key: true when what the runner seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Pivot is faceup in the play area (8.6.7a), the Corp's score of 3 is open, and so is the text 'Threat 3 → You may play or install 1 card from HQ.' That the Corp is at this instruction is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information. Which HQ card the Corp could play or install is information about those cards, and Pivot reveals only the card it found (1.21.3). 10.2.2b: the Runner cannot learn more without a game effect or rule. Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "How many HQ cards the Corp could play or install depends on what the unrevealed HQ card is, which is hidden (10.2.2a). Only the number of cards in HQ is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-pivot-b",
+      "example": "10.2.2a-pivot-b",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.16.4b",
+        "1.16.10",
+        "1.17.1a",
+        "1.21.3",
+        "4.3.4",
+        "5.2.6e",
+        "8.5.1",
+        "8.6.7a",
+        "8.7.2c",
+        "8.7.3",
+        "9.3.6f",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Pivot",
+        "Hedge Fund",
+        "Global Food Initiative"
+      ],
+      "position": "Caller's P-b. The Corp scored Global Food Initiative on an earlier turn by legal play: Corp score 3, Runner score 0. Now the Corp's turn, action phase: 3 clicks, 2 credits (so 1 credit is left after Pivot's play cost of 1). HQ holds Pivot and a Hedge Fund; neither has been revealed. R&D holds a Hedge Fund among its cards. No ice is installed (reader's detail, so that a piece of ice could be installed for 0 credits). This position differs from 10.2.2a-pivot-a only in the hidden HQ card (a Hedge Fund in place of Ice Wall). After the step HQ holds two Hedge Funds.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends a click to play Pivot, paying 1 credit and the additional click. In the search the Corp finds Hedge Fund in R&D, reveals it and adds it to HQ; R&D is shuffled."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.clicks",
+          "equals": 1,
+          "why": "One click for the basic action (5.2.6e) and one for Pivot's 'As an additional cost to play this operation, spend [click]' (1.16.10), out of three."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 1,
+          "why": "2 credits minus Pivot's play cost of 1."
+        },
+        {
+          "at": "play",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Pivot left HQ for the play area (8.6.7a); 'Add that card to HQ' brought Hedge Fund in beside the other card."
+        },
+        {
+          "at": "play",
+          "observe": "revealedTo(runner,Hedge Fund)",
+          "equals": true,
+          "why": "Pivot: 'Search R&D for 1 operation or agenda and reveal it.' 1.21.3: 'To reveal a card is to show its front face to all players'. Reader's key: true when the step showed that card's front face to the runner seat (for example as a reveal in the game record)."
+        },
+        {
+          "at": "play",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). The Corp can do nothing with either card: Hedge Fund costs 5 and the Corp has 1 credit (1.16.4b: a card whose cost cannot be paid is not played), and 8.5.1: operations are never installed. But what both players have seen is the same as in 10.2.2a-pivot-a, where the Corp has a real decision. 10.2.2a and 10.2.2b: what the unrevealed HQ card is stays hidden, so the game must not show the Runner a different thing here. It waits on the Corp, whose only answer is to decline. Rejected reading: 1.2.4 lets the optional instruction be skipped without asking the Corp, since nothing can be played or installed. Reader's key: true when, after the step, the game is waiting on a player's decision for Pivot's instruction; false when it has moved on."
+        },
+        {
+          "at": "play",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "'You may play or install' is addressed to Pivot's controller. Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Pivot is faceup in the play area (8.6.7a), the Corp's score of 3 is open, and so is the text 'Threat 3 → You may play or install 1 card from HQ.' That the Corp is at this instruction is open information (10.2.3a). The Runner is shown the same as in 10.2.2a-pivot-a, because the two positions differ only in a hidden card (10.2.2b). Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information. Which HQ card the Corp could play or install is information about those cards, and Pivot reveals only the card it found (1.21.3). 10.2.2b: the Runner cannot learn more without a game effect or rule. Reader's key: true when what the runner seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(runner).choiceOptionCountShown",
+          "equals": false,
+          "why": "How many HQ cards the Corp could play or install depends on what the unrevealed HQ card is, which is hidden (10.2.2a). Only the number of cards in HQ is open (10.2.3a, 4.3.4). Reader's key: true when what the runner seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Pivot is faceup in the play area (8.6.7a), the Corp's score of 3 is open, and so is the text 'Threat 3 → You may play or install 1 card from HQ.' That the Corp is at this instruction is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information. Which HQ card the Corp could play or install is information about those cards, and Pivot reveals only the card it found (1.21.3). 10.2.2b: the Runner cannot learn more without a game effect or rule. Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "How many HQ cards the Corp could play or install depends on what the unrevealed HQ card is, which is hidden (10.2.2a). Only the number of cards in HQ is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-lakshmi-smartfabrics-a",
+      "example": "10.2.2a-lakshmi-smartfabrics-a",
+      "confidence": "derived",
+      "rules": [
+        "1.8.3a",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2c",
+        "1.16.2c",
+        "1.21.3",
+        "4.3.4",
+        "8.1.2e",
+        "9.5.7",
+        "9.5.7b",
+        "9.5.7c",
+        "9.5.7e",
+        "9.6.5b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "10.3.1a"
+      ],
+      "cards": [
+        "Lakshmi Smartfabrics",
+        "Hostile Takeover",
+        "Breaking News",
+        "Hedge Fund"
+      ],
+      "position": "Caller's L-a. A paid ability window in which the Corp may rez cards and has priority (the caller does not say whose turn; the reader suggests the Runner's turn before the first action, 5.7.1e). Lakshmi Smartfabrics is installed unrezzed in the root of a remote server, with no counters on it. The Corp has 5 credits (reader's number). HQ holds Hostile Takeover and Breaking News (each worth 1 agenda point) and a Hedge Fund: 3 cards, none revealed. The caller's position also said how many power counters Lakshmi Smartfabrics has after the rez; the reader left that out and reads the number from the rules.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Lakshmi Smartfabrics, paying its rez cost of 1. Any ability this triggers resolves."
+        },
+        {
+          "label": "use",
+          "do": "The Corp uses Lakshmi Smartfabrics' paid ability 'X hosted power counters: Reveal an agenda worth X points from HQ...', announcing X = 1 and spending 1 hosted power counter."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "rezzed(Lakshmi Smartfabrics)",
+          "equals": true,
+          "why": "8.1.2e: the Corp pays the rez cost, a checkpoint occurs, then the card is turned faceup."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "5 credits minus the rez cost of 1."
+        },
+        {
+          "at": "rez",
+          "observe": "counters(Lakshmi Smartfabrics,power)",
+          "equals": 1,
+          "why": "Lakshmi Smartfabrics: 'Whenever you rez a card, place 1 power counter on Lakshmi Smartfabrics.' 8.1.2e: 'For purposes of meeting trigger conditions, the card is considered to be rezzed at the conclusion of this process', that is after it is turned faceup and is active (1.8.3a). 9.6.5b: an ability recognises its trigger if it is active when the change is processed by step 10.3.1a of a checkpoint; the next checkpoint finds Lakshmi Smartfabrics active, so it sees its own rez. (The 9.6.5b example with Tranquility Home Grid is about the install, which is processed at the cost-paid checkpoint before the card is faceup.)"
+        },
+        {
+          "at": "use",
+          "observe": "counters(Lakshmi Smartfabrics,power)",
+          "equals": 0,
+          "why": "The trigger cost is 'X hosted power counters' with X = 1 (1.16.2c), paid before anything else (9.5.7b)."
+        },
+        {
+          "at": "use",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "Nothing has left HQ; a reveal returns the card to its previous state (1.21.3)."
+        },
+        {
+          "at": "use",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "9.5.7c: after the cost is paid the Corp announces the target of 'Reveal an agenda worth X points from HQ' (1.15.2c: the instruction names the zone). Two agendas in HQ are worth 1 point, so the Corp has to choose between Hostile Takeover and Breaking News. Reader's key: true when, after the step, the game is waiting on a player's decision for Lakshmi Smartfabrics's instruction; false when it has moved on."
+        },
+        {
+          "at": "use",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "The Corp controls the ability and resolves its instruction (1.15.2). Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "use",
+          "observe": "revealedTo(runner,Hostile Takeover)",
+          "equals": false,
+          "why": "No agenda is revealed before the Corp has chosen one (1.15.2a, 9.5.7c to 9.5.7e). Reader's key: true when the step showed that card's front face to the runner seat (for example as a reveal in the game record)."
+        },
+        {
+          "at": "use",
+          "observe": "revealedTo(runner,Breaking News)",
+          "equals": false,
+          "why": "No agenda is revealed before the Corp has chosen one (1.15.2a, 9.5.7c to 9.5.7e). Reader's key: true when the step showed that card's front face to the runner seat (for example as a reveal in the game record)."
+        },
+        {
+          "at": "use",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Lakshmi Smartfabrics is rezzed, the Corp announced X = 1 (1.16.2c) and spent the counter in the open, so that the Corp is at 'Reveal an agenda worth X points from HQ' is open information (10.2.3a). Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "use",
+          "observe": "view(runner).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information. 1.15.2a: a target is announced 'without changing its facedown/faceup status or location', and the card is shown only when the instruction resolves (1.21.3). Until the Corp has chosen, no agenda in HQ is shown to anyone else (10.2.2b). Reader's key: true when what the runner seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(runner).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of agendas worth 1 point in HQ, which is hidden (10.2.2a). Only the number of cards in HQ is open (10.2.3a, 4.3.4). Reader's key: true when what the runner seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Lakshmi Smartfabrics is rezzed, the Corp announced X = 1 (1.16.2c) and spent the counter in the open, so that the Corp is at 'Reveal an agenda worth X points from HQ' is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information. 1.15.2a: a target is announced 'without changing its facedown/faceup status or location', and the card is shown only when the instruction resolves (1.21.3). Until the Corp has chosen, no agenda in HQ is shown to anyone else (10.2.2b). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of agendas worth 1 point in HQ, which is hidden (10.2.2a). Only the number of cards in HQ is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-lakshmi-smartfabrics-b",
+      "example": "10.2.2a-lakshmi-smartfabrics-b",
+      "confidence": "inferred",
+      "rules": [
+        "1.8.3a",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.16.2c",
+        "1.21.3",
+        "4.3.4",
+        "8.1.2e",
+        "9.5.7",
+        "9.5.7b",
+        "9.5.7c",
+        "9.6.5b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "10.3.1a"
+      ],
+      "cards": [
+        "Lakshmi Smartfabrics",
+        "Hostile Takeover",
+        "Ice Wall",
+        "Hedge Fund"
+      ],
+      "position": "Caller's L-b. A paid ability window in which the Corp may rez cards and has priority (the caller does not say whose turn; the reader suggests the Runner's turn before the first action, 5.7.1e). Lakshmi Smartfabrics is installed unrezzed in the root of a remote server, with no counters on it. The Corp has 5 credits (reader's number). HQ holds Hostile Takeover (worth 1 agenda point), Ice Wall and a Hedge Fund: 3 cards, none revealed. The caller's position also said how many power counters Lakshmi Smartfabrics has after the rez; the reader left that out and reads the number from the rules. This position differs from 10.2.2a-lakshmi-smartfabrics-a only in one hidden HQ card (Ice Wall in place of Breaking News).",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Lakshmi Smartfabrics, paying its rez cost of 1. Any ability this triggers resolves."
+        },
+        {
+          "label": "use",
+          "do": "The Corp uses Lakshmi Smartfabrics' paid ability 'X hosted power counters: Reveal an agenda worth X points from HQ...', announcing X = 1 and spending 1 hosted power counter."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "rezzed(Lakshmi Smartfabrics)",
+          "equals": true,
+          "why": "8.1.2e: the Corp pays the rez cost, a checkpoint occurs, then the card is turned faceup."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "5 credits minus the rez cost of 1."
+        },
+        {
+          "at": "rez",
+          "observe": "counters(Lakshmi Smartfabrics,power)",
+          "equals": 1,
+          "why": "Lakshmi Smartfabrics: 'Whenever you rez a card, place 1 power counter on Lakshmi Smartfabrics.' 8.1.2e: 'For purposes of meeting trigger conditions, the card is considered to be rezzed at the conclusion of this process', that is after it is turned faceup and is active (1.8.3a). 9.6.5b: an ability recognises its trigger if it is active when the change is processed by step 10.3.1a of a checkpoint; the next checkpoint finds Lakshmi Smartfabrics active, so it sees its own rez. (The 9.6.5b example with Tranquility Home Grid is about the install, which is processed at the cost-paid checkpoint before the card is faceup.)"
+        },
+        {
+          "at": "use",
+          "observe": "counters(Lakshmi Smartfabrics,power)",
+          "equals": 0,
+          "why": "The trigger cost is 'X hosted power counters' with X = 1 (1.16.2c), paid before anything else (9.5.7b)."
+        },
+        {
+          "at": "use",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). Hostile Takeover is the only agenda worth 1 point in HQ and the instruction is not optional, so the Corp must end by revealing it. But what both players have seen is the same as in 10.2.2a-lakshmi-smartfabrics-a, where the Corp chooses between two agendas. 10.2.2a and 10.2.2b: how many 1-point agendas HQ holds is hidden. If the game revealed Hostile Takeover by itself here and waited on the Corp there, the Runner would learn that HQ holds no second 1-point agenda, which the reveal of one card does not tell. So the Corp announces the target here too (1.15.2a, 9.5.7c). Rejected reading: with a single valid target the engine may reveal it without asking. Reader's key: true when, after the step, the game is waiting on a player's decision for Lakshmi Smartfabrics's instruction; false when it has moved on."
+        },
+        {
+          "at": "use",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "The Corp controls the ability and resolves its instruction (1.15.2). Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "use",
+          "observe": "revealedTo(runner,Hostile Takeover)",
+          "equals": false,
+          "why": "Follows from the reading above: nothing is revealed until the Corp has announced its target. Reader's key: true when the step showed that card's front face to the runner seat (for example as a reveal in the game record)."
+        },
+        {
+          "at": "use",
+          "observe": "offered(Ice Wall)",
+          "equals": false,
+          "why": "The instruction reveals 'an agenda worth X points'; Ice Wall is ice (1.15.2b: only valid targets can be chosen). Reader's key: true when the engine lets the chooser pick that card for this choice."
+        },
+        {
+          "at": "use",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Lakshmi Smartfabrics is rezzed, the Corp announced X = 1 (1.16.2c) and spent the counter in the open, so that the Corp is at 'Reveal an agenda worth X points from HQ' is open information (10.2.3a). The Runner is shown the same as in 10.2.2a-lakshmi-smartfabrics-a, because the two positions differ only in a hidden card (10.2.2b). Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "use",
+          "observe": "view(runner).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information. 1.15.2a: a target is announced 'without changing its facedown/faceup status or location', and the card is shown only when the instruction resolves (1.21.3). Until the Corp has chosen, no agenda in HQ is shown to anyone else (10.2.2b). Reader's key: true when what the runner seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(runner).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of agendas worth 1 point in HQ, which is hidden (10.2.2a). Only the number of cards in HQ is open (10.2.3a, 4.3.4). Reader's key: true when what the runner seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Lakshmi Smartfabrics is rezzed, the Corp announced X = 1 (1.16.2c) and spent the counter in the open, so that the Corp is at 'Reveal an agenda worth X points from HQ' is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in HQ are hidden information. 1.15.2a: a target is announced 'without changing its facedown/faceup status or location', and the card is shown only when the instruction resolves (1.21.3). Until the Corp has chosen, no agenda in HQ is shown to anyone else (10.2.2b). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of agendas worth 1 point in HQ, which is hidden (10.2.2a). Only the number of cards in HQ is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-lakshmi-smartfabrics-a2",
+      "example": "10.2.2a-lakshmi-smartfabrics-a2",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2c",
+        "1.16.2c",
+        "1.21.3",
+        "1.21.6",
+        "4.3.4",
+        "8.1.2e",
+        "9.5.7",
+        "9.5.7c",
+        "9.5.7h",
+        "9.6.5b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "10.3.1a"
+      ],
+      "cards": [
+        "Lakshmi Smartfabrics",
+        "Hostile Takeover",
+        "Breaking News",
+        "Hedge Fund"
+      ],
+      "position": "Caller's L-a2. A paid ability window in which the Corp may rez cards and has priority (the caller does not say whose turn; the reader suggests the Runner's turn before the first action, 5.7.1e). Lakshmi Smartfabrics is installed unrezzed in the root of a remote server, with no counters on it. The Corp has 5 credits (reader's number). HQ holds Hostile Takeover and Breaking News (each worth 1 agenda point) and a Hedge Fund: 3 cards, none revealed. The caller's position also said how many power counters Lakshmi Smartfabrics has after the rez; the reader left that out and reads the number from the rules.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Lakshmi Smartfabrics, paying its rez cost of 1. Any ability this triggers resolves."
+        },
+        {
+          "label": "use",
+          "do": "The Corp uses Lakshmi Smartfabrics' paid ability 'X hosted power counters: Reveal an agenda worth X points from HQ...', announcing X = 1 and spending 1 hosted power counter."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Hostile Takeover. The ability finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "The Corp controls the ability and announces its target (1.15.2, 9.5.7c)."
+        },
+        {
+          "at": "pick",
+          "observe": "revealedTo(runner,Hostile Takeover)",
+          "equals": true,
+          "why": "Lakshmi Smartfabrics: 'Reveal an agenda worth X points from HQ.' 1.21.3: 'To reveal a card is to show its front face to all players, then return it to its previous state.' Reader's key: true when the step showed that card's front face to the runner seat (for example as a reveal in the game record)."
+        },
+        {
+          "at": "pick",
+          "observe": "revealedTo(spectator,Hostile Takeover)",
+          "equals": true,
+          "why": "1.21.3: a revealed card is shown to all players, so it is open to both and a spectator may see it. Reader's key: true when the step showed that card's front face to the spectator seat (for example as a reveal in the game record)."
+        },
+        {
+          "at": "pick",
+          "observe": "revealedTo(runner,Breaking News)",
+          "equals": false,
+          "why": "Only the chosen agenda is revealed; Breaking News stays hidden in HQ (10.2.2a, 10.2.2b). Reader's key: true when the step showed that card's front face to the runner seat (for example as a reveal in the game record)."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "hq",
+          "why": "1.21.3: after the reveal the card returns 'to its previous state'; it does not leave HQ."
+        },
+        {
+          "at": "pick",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "No card left HQ."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Lakshmi Smartfabrics,power)",
+          "equals": 0,
+          "why": "The one power counter was spent as the trigger cost."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.open",
+          "equals": false,
+          "why": "The target has been announced and both instructions have resolved (9.5.7h). Reader's key: true when, after the step, the game is waiting on a player's decision for Lakshmi Smartfabrics's instruction; false when it has moved on."
+        },
+        {
+          "at": "pick",
+          "observe": "cannotSteal(Hostile Takeover)",
+          "equals": true,
+          "why": "Lakshmi Smartfabrics: 'The Runner cannot steal copies of that agenda for the remainder of this turn.' Reader's key: true when a lingering effect is in force this turn that stops the Runner stealing a card named Hostile Takeover."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-london-library-a",
+      "example": "10.2.2a-london-library-a",
+      "confidence": "inferred",
+      "rules": [
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "9.5.2a",
+        "9.5.7",
+        "9.5.7b",
+        "9.5.7c",
+        "9.5.7e",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "London Library",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Caller's LL-a. Runner's turn, action phase: 4 clicks, 5 credits (reader's numbers). London Library is installed with nothing hosted on it; no other program is installed and the memory limit is 4. The grip holds Corroder and Sure Gamble; it has not been revealed.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on London Library's '[click]: Install a non-virus program from your grip on London Library, ignoring the install cost.'"
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "9.5.7b: the trigger cost, one click, is paid before the target is announced."
+        },
+        {
+          "at": "use",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "No card has left the grip: the target is not announced yet."
+        },
+        {
+          "at": "use",
+          "observe": "hostedCards(London Library)",
+          "equals": 0,
+          "why": "Nothing is installed before the Runner has announced a target (9.5.7c to 9.5.7e)."
+        },
+        {
+          "at": "use",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). 9.5.7c: the Runner announces the target, a non-virus program in the grip (1.15.2c). Corroder is the only one, and the instruction is not optional, so Corroder must end up installed. But 10.2.2a and 10.2.2b: how many non-virus programs the grip holds is hidden. With two of them the Runner would have to choose, and the game would wait. If it installed Corroder by itself here, the Corp would learn that the grip held no second non-virus program, which the install of one card does not tell. So the game waits on the Runner. Rejected reading: with a single valid target the engine may install it without asking. Reader's key: true when, after the step, the game is waiting on a player's decision for London Library's instruction; false when it has moved on."
+        },
+        {
+          "at": "use",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "The Runner controls the ability and announces its target (1.15.2). Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "use",
+          "observe": "view(corp).choiceOpen",
+          "equals": true,
+          "why": "London Library is installed faceup and the Runner spent the click in the open, so that the Runner is at 'Install a non-virus program from your grip on London Library' is open information (10.2.3a). Reader's key: true when what the corp seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "use",
+          "observe": "view(corp).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' 1.15.2a: a target is announced without changing its status or location; the Corp sees the program only once it is installed faceup. Until then nothing in the grip is shown (10.2.2b). Reader's key: true when what the corp seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(corp).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of non-virus programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's key: true when what the corp seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "London Library is installed faceup and the Runner spent the click in the open, so that the Runner is at 'Install a non-virus program from your grip on London Library' is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' 1.15.2a: a target is announced without changing its status or location; the Corp sees the program only once it is installed faceup. Until then nothing in the grip is shown (10.2.2b). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of non-virus programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-london-library-b",
+      "example": "10.2.2a-london-library-b",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "1.16.1",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "9.5.1",
+        "9.5.2a",
+        "9.5.7",
+        "9.5.7b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "London Library",
+        "Imp",
+        "Sure Gamble"
+      ],
+      "position": "Caller's LL-b. Runner's turn, action phase: 4 clicks, 5 credits (reader's numbers). London Library is installed with nothing hosted on it; no other program is installed and the memory limit is 4. The grip holds Imp (a virus program) and Sure Gamble; it has not been revealed. This position differs from 10.2.2a-london-library-a and 10.2.2a-london-library-c only in hidden grip cards.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on London Library's '[click]: Install a non-virus program from your grip on London Library, ignoring the install cost.'"
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). 9.5.1 and 9.5.2a: an action paid ability is used by paying its trigger cost in the action window, and the Runner can pay one click (1.16.1). No rule makes a valid target a condition of triggering; 1.15.2e and 1.15.3 say what happens when none can be announced. Rejected reading: the action is refused because the grip holds no program it could install. That would also stop the Runner spending the click as a bluff (10.2.2b: 'Bluffing is allowed')."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "9.5.7b: the trigger cost, one click, is paid."
+        },
+        {
+          "at": "use",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "No card in the grip is a non-virus program, so none can leave it (1.15.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "hostedCards(London Library)",
+          "equals": 0,
+          "why": "1.15.2e: with no valid target none is announced; 1.15.3 and 1.2.4: the instruction then does nothing."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Imp)",
+          "equals": "grip",
+          "why": "London Library installs 'a non-virus program'; Imp has the virus subtype, so it is not a valid target (1.15.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "offered(Imp)",
+          "equals": false,
+          "why": "London Library: 'Install a non-virus program'. Imp is a virus program (1.15.2b: only valid targets can be chosen). Reader's key: true when the engine lets the chooser pick that card for this choice."
+        },
+        {
+          "at": "use",
+          "observe": "view(corp).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' 1.15.2a: a target is announced without changing its status or location; the Corp sees the program only once it is installed faceup. Until then nothing in the grip is shown (10.2.2b). Reader's note: the rules do not settle whether the game still waits on the Runner here with nothing to pick (1.15.2e says no target is announced; the install is not optional, so 'nothing installed' already tells the Corp there was no valid program either way). The reader gives no choice.open for this case. If no choice is open, this entry holds trivially. Reader's key: true when what the corp seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(corp).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of non-virus programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's key: true when what the corp seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' 1.15.2a: a target is announced without changing its status or location; the Corp sees the program only once it is installed faceup. Until then nothing in the grip is shown (10.2.2b). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of non-virus programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-london-library-c",
+      "example": "10.2.2a-london-library-c",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "1.16.1",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "9.5.1",
+        "9.5.2a",
+        "9.5.7",
+        "9.5.7b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "London Library",
+        "Sure Gamble"
+      ],
+      "position": "Caller's LL-c. Runner's turn, action phase: 4 clicks, 5 credits (reader's numbers). London Library is installed with nothing hosted on it; no other program is installed and the memory limit is 4. The grip holds two copies of Sure Gamble; it has not been revealed. This position differs from 10.2.2a-london-library-b only in one hidden grip card (Sure Gamble in place of Imp).",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on London Library's '[click]: Install a non-virus program from your grip on London Library, ignoring the install cost.'"
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). 9.5.1 and 9.5.2a: an action paid ability is used by paying its trigger cost in the action window, and the Runner can pay one click (1.16.1). No rule makes a valid target a condition of triggering; 1.15.2e and 1.15.3 say what happens when none can be announced. Rejected reading: the action is refused because the grip holds no program it could install. That would also stop the Runner spending the click as a bluff (10.2.2b: 'Bluffing is allowed')."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "9.5.7b: the trigger cost, one click, is paid."
+        },
+        {
+          "at": "use",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "No card in the grip is a non-virus program, so none can leave it (1.15.2b)."
+        },
+        {
+          "at": "use",
+          "observe": "hostedCards(London Library)",
+          "equals": 0,
+          "why": "1.15.2e: with no valid target none is announced; 1.15.3 and 1.2.4: the instruction then does nothing."
+        },
+        {
+          "at": "use",
+          "observe": "sameView(corp,10.2.2a-london-library-b)",
+          "equals": true,
+          "why": "10.2.2a and 10.2.2b: this position and 10.2.2a-london-library-b differ only in a hidden grip card (Sure Gamble or Imp), the same moves are made and the same thing happens in the open (a click spent, nothing installed). The Corp must not be able to tell them apart, in particular by whether a choice was put to the Runner. Reader's key, used because no single value expresses this: true when what the Corp seat is shown after `use` here equals what it is shown after `use` in case 10.2.2a-london-library-b (the driver plays both positions and compares, ignoring card instance ids)."
+        },
+        {
+          "at": "use",
+          "observe": "sameView(spectator,10.2.2a-london-library-b)",
+          "equals": true,
+          "why": "As for the Corp seat. Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown after `use` here equals what it is shown after `use` in case 10.2.2a-london-library-b."
+        },
+        {
+          "at": "use",
+          "observe": "view(corp).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' 1.15.2a: a target is announced without changing its status or location; the Corp sees the program only once it is installed faceup. Until then nothing in the grip is shown (10.2.2b). Reader's note: the rules do not settle whether the game still waits on the Runner here with nothing to pick (1.15.2e says no target is announced; the install is not optional, so 'nothing installed' already tells the Corp there was no valid program either way). The reader gives no choice.open for this case. If no choice is open, this entry holds trivially. Reader's key: true when what the corp seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(corp).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of non-virus programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's key: true when what the corp seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' 1.15.2a: a target is announced without changing its status or location; the Corp sees the program only once it is installed faceup. Until then nothing in the grip is shown (10.2.2b). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "use",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of non-virus programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-london-library-a2",
+      "example": "10.2.2a-london-library-a2",
+      "confidence": "derived",
+      "rules": [
+        "1.13.6",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.16.5a",
+        "1.20.3",
+        "3.9.2",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "8.5.16",
+        "8.5.16b",
+        "8.5.16e",
+        "9.5.2a",
+        "9.5.7",
+        "9.5.7c",
+        "9.5.7h",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "London Library",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Caller's LL-a2. Runner's turn, action phase: 4 clicks, 5 credits (reader's numbers). London Library is installed with nothing hosted on it; no other program is installed and the memory limit is 4. The grip holds Corroder and Sure Gamble; it has not been revealed.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on London Library's '[click]: Install a non-virus program from your grip on London Library, ignoring the install cost.'"
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Corroder. The ability finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "runner",
+          "why": "The Runner controls the ability and announces its target (1.15.2, 9.5.7c)."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "hosted:London Library",
+          "why": "London Library: 'Install a non-virus program from your grip on London Library'. 8.5.16b: the install destination includes the host."
+        },
+        {
+          "at": "pick",
+          "observe": "installed(Corroder)",
+          "equals": true,
+          "why": "8.5.16e: the card moves to the chosen location and becomes installed; 3.9.2: a program is installed faceup and active."
+        },
+        {
+          "at": "pick",
+          "observe": "hostedCards(London Library)",
+          "equals": 1,
+          "why": "Corroder is the one card hosted on London Library."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "'ignoring the install cost': 1.16.5a removes Corroder's install cost of 2 from what must be paid."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click of four was the trigger cost."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Corroder left the grip; Sure Gamble remains."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.memoryUsed",
+          "equals": 1,
+          "why": "1.20.3: a program's memory cost 'is continually applied against the memory limit'. Corroder's is 1, and London Library's text does not exempt hosted programs."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.open",
+          "equals": false,
+          "why": "The target has been announced and the install has resolved (9.5.7h). Reader's key: true when, after the step, the game is waiting on a player's decision for London Library's instruction; false when it has moved on."
+        },
+        {
+          "at": "pick",
+          "observe": "view(corp).sees(Sure Gamble)",
+          "equals": false,
+          "why": "London Library reveals nothing; the card left in the grip stays secret (4.3.2, 10.2.2b). Reader's key: true when the corp seat's view shows that card's front face or title where it now is."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-freelance-coding-contract-a",
+      "example": "10.2.2a-freelance-coding-contract-a",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2c",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "4.4.7b",
+        "5.2.7e",
+        "8.6.7",
+        "8.6.7a",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Freelance Coding Contract",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Caller's F-a. Runner's turn, action phase: 4 clicks, 5 credits (reader's numbers). The grip holds Freelance Coding Contract, Corroder and Sure Gamble; it has not been revealed. The heap is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Freelance Coding Contract (play cost 0)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "5.2.7e: '[click]: Play 1 event from the grip.' One click of four is spent."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Freelance Coding Contract has play cost 0 and nothing is trashed yet."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "8.6.7a: the event is placed faceup into the play area, so it has left the grip; Corroder and Sure Gamble remain."
+        },
+        {
+          "at": "play",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Freelance Coding Contract: 'Trash up to 5 programs from your grip.' The Runner holds a program and may trash it or none ('up to'), so there is a decision to make before the instruction becomes imminent (1.15.2). Reader's key: true when, after the step, the game is waiting on a player's decision for Freelance Coding Contract's instruction; false when it has moved on."
+        },
+        {
+          "at": "play",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "The instruction is addressed to the event's controller, who announces its targets (1.15.2). Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "play",
+          "observe": "view(corp).choiceOpen",
+          "equals": true,
+          "why": "Freelance Coding Contract is faceup in the play area (8.6.7a) and its text is open, so that the Runner is at 'Trash up to 5 programs from your grip' is open information (10.2.3a). Reader's key: true when what the corp seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(corp).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' Which grip cards are programs is information about those cards; the Corp sees a program only when it is trashed to the heap (4.4.7b). 10.2.2b: it cannot learn more without a game effect or rule. Reader's key: true when what the corp seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(corp).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's key: true when what the corp seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Freelance Coding Contract is faceup in the play area (8.6.7a) and its text is open, so that the Runner is at 'Trash up to 5 programs from your grip' is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' Which grip cards are programs is information about those cards; the Corp sees a program only when it is trashed to the heap (4.4.7b). 10.2.2b: it cannot learn more without a game effect or rule. Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-freelance-coding-contract-b",
+      "example": "10.2.2a-freelance-coding-contract-b",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "4.4.7b",
+        "5.2.7e",
+        "8.6.7",
+        "8.6.7a",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Freelance Coding Contract",
+        "Sure Gamble"
+      ],
+      "position": "Caller's F-b. Runner's turn, action phase: 4 clicks, 5 credits (reader's numbers). The grip holds Freelance Coding Contract and two copies of Sure Gamble; it has not been revealed. The heap is empty. This position differs from 10.2.2a-freelance-coding-contract-a only in one hidden grip card (Sure Gamble in place of Corroder).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Freelance Coding Contract (play cost 0)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Freelance Coding Contract has no play restriction, and no rule makes an event unplayable because its instruction will find nothing to act on (1.2.4)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "5.2.7e: one click of four is spent."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "8.6.7a: the event has left the grip; the two Sure Gambles remain."
+        },
+        {
+          "at": "play",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). With a program in the grip the Runner may still trash none ('up to 5'), and the Corp then sees exactly this: the event played, nothing trashed, no credits gained. 10.2.2a and 10.2.2b: whether the grip holds a program is hidden. If the game moved on by itself here but waited on the Runner in 10.2.2a-freelance-coding-contract-a, the Corp would learn that the grip holds no program. So the game waits on the Runner here too, and the Runner's only answer is to trash none. Rejected reading: 1.2.4 and 1.15.2e (no valid target, so none is announced) let the event finish without asking the Runner. Reader's key: true when, after the step, the game is waiting on a player's decision for Freelance Coding Contract's instruction; false when it has moved on."
+        },
+        {
+          "at": "play",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "The instruction is addressed to the event's controller. Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "play",
+          "observe": "offered(Sure Gamble)",
+          "equals": false,
+          "why": "The instruction trashes programs; Sure Gamble is an event (1.15.2b: only valid targets can be chosen). Reader's key: true when the engine lets the chooser pick that card for this choice."
+        },
+        {
+          "at": "play",
+          "observe": "view(corp).choiceOpen",
+          "equals": true,
+          "why": "Freelance Coding Contract is faceup in the play area (8.6.7a) and its text is open, so that the Runner is at 'Trash up to 5 programs from your grip' is open information (10.2.3a). The Corp is shown the same as in 10.2.2a-freelance-coding-contract-a, because the two positions differ only in a hidden card (10.2.2b). Reader's key: true when what the corp seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(corp).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' Which grip cards are programs is information about those cards; the Corp sees a program only when it is trashed to the heap (4.4.7b). 10.2.2b: it cannot learn more without a game effect or rule. Reader's key: true when what the corp seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(corp).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's key: true when what the corp seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Freelance Coding Contract is faceup in the play area (8.6.7a) and its text is open, so that the Runner is at 'Trash up to 5 programs from your grip' is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' Which grip cards are programs is information about those cards; the Corp sees a program only when it is trashed to the heap (4.4.7b). 10.2.2b: it cannot learn more without a game effect or rule. Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "play",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-freelance-coding-contract-c",
+      "example": "10.2.2a-freelance-coding-contract-c",
+      "confidence": "inferred",
+      "rules": [
+        "1.15.1",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2c",
+        "1.15.2e",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "4.4.7b",
+        "5.2.7e",
+        "8.6.7",
+        "8.6.7a",
+        "9.1.2",
+        "9.12.2a",
+        "9.12.2b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Freelance Coding Contract",
+        "Corroder",
+        "Gordian Blade",
+        "Sure Gamble"
+      ],
+      "position": "Caller's F-c. Runner's turn, action phase: 4 clicks, 5 credits (reader's numbers). The grip holds Freelance Coding Contract, Corroder, Gordian Blade and Sure Gamble; it has not been revealed. The heap is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Freelance Coding Contract (play cost 0)."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "The Runner chooses Corroder as a program to trash (the caller's 'trashes Corroder') and has not yet said they are done choosing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-corroder",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "'Trash up to 5 programs': one program is chosen and Gordian Blade is still in the grip, so the Runner decides whether to add it or stop (1.15.2e: 'A player may announce the targets for an instruction in any order'). Reader's key: true when, after the step, the game is waiting on a player's decision for Freelance Coding Contract's instruction; false when it has moved on."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "The Runner announces the targets (1.15.2). Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "Reader's chosen reading (inferred). 'Trash up to 5 programs from your grip' is one instruction, and the programs are its targets (1.15.1, 1.15.2c). 1.15.2: targets are chosen before the instruction becomes imminent, and 'Once players are finished announcing targets for an instruction, the instruction becomes imminent'. 1.15.2a: a target is announced 'without changing its facedown/faceup status or location'. 9.12.2a: the chosen cards are then trashed together (1.15.2e example: 'After the programs have been chosen, they are both trashed simultaneously'). The Runner is still announcing, so Corroder has not moved. Rejected reading: each program is trashed as it is picked, and the Runner is then asked again."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "'Gain 2[credit] for each program trashed' is the next instruction, resolved once after the trash (9.1.2; 9.12.2b: one gain for the whole number). Nothing is trashed yet, so nothing is gained yet. Inferred, with the reading above."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(corp).choiceOpen",
+          "equals": true,
+          "why": "Freelance Coding Contract is faceup in the play area (8.6.7a) and its text is open, so that the Runner is at 'Trash up to 5 programs from your grip' is open information (10.2.3a). Reader's key: true when what the corp seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(corp).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' Which grip cards are programs is information about those cards; the Corp sees a program only when it is trashed to the heap (4.4.7b). 10.2.2b: it cannot learn more without a game effect or rule. Reader's key: true when what the corp seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(corp).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's key: true when what the corp seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Freelance Coding Contract is faceup in the play area (8.6.7a) and its text is open, so that the Runner is at 'Trash up to 5 programs from your grip' is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' Which grip cards are programs is information about those cards; the Corp sees a program only when it is trashed to the heap (4.4.7b). 10.2.2b: it cannot learn more without a game effect or rule. Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-freelance-coding-contract-d",
+      "example": "10.2.2a-freelance-coding-contract-d",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "4.4.7b",
+        "5.2.7e",
+        "8.6.7",
+        "8.6.7a",
+        "9.1.2",
+        "9.12.2a",
+        "9.12.2b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Freelance Coding Contract",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Caller's F-d. Runner's turn, action phase: 4 clicks, 5 credits (reader's numbers). The grip holds Freelance Coding Contract, Corroder and two copies of Sure Gamble; it has not been revealed. The heap is empty. This position differs from 10.2.2a-freelance-coding-contract-c only in one hidden grip card (Sure Gamble in place of Gordian Blade).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Freelance Coding Contract (play cost 0)."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "The Runner chooses Corroder as a program to trash (the caller's 'trashes Corroder') and has not yet said they are done choosing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-corroder",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). No other program is in the grip, so the Runner can only stop. But what both players have seen is the same as in 10.2.2a-freelance-coding-contract-c, where the Runner still has Gordian Blade to add or not. 10.2.2a and 10.2.2b: whether the rest of the grip holds a program is hidden. If the game closed the choice by itself here and kept it open there, the Corp would learn that no program is left in the grip. So the game waits for the Runner to say they are done. Rejected reading: with no valid target left the engine may stop asking (1.15.2e, 1.2.4). Reader's key: true when, after the step, the game is waiting on a player's decision for Freelance Coding Contract's instruction; false when it has moved on."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "choice.chooser",
+          "equals": "runner",
+          "why": "The Runner announces the targets (1.15.2). Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "offered(Sure Gamble)",
+          "equals": false,
+          "why": "The instruction trashes programs; Sure Gamble is an event (1.15.2b). Reader's key: true when the engine lets the chooser pick that card for this choice."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "Reader's chosen reading (inferred). 'Trash up to 5 programs from your grip' is one instruction, and the programs are its targets (1.15.1, 1.15.2c). 1.15.2: targets are chosen before the instruction becomes imminent, and 'Once players are finished announcing targets for an instruction, the instruction becomes imminent'. 1.15.2a: a target is announced 'without changing its facedown/faceup status or location'. 9.12.2a: the chosen cards are then trashed together (1.15.2e example: 'After the programs have been chosen, they are both trashed simultaneously'). The Runner is still announcing, so Corroder has not moved. Rejected reading: each program is trashed as it is picked, and the Runner is then asked again."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "'Gain 2[credit] for each program trashed' is the next instruction, resolved once after the trash (9.1.2; 9.12.2b: one gain for the whole number). Nothing is trashed yet, so nothing is gained yet. Inferred, with the reading above."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(corp).choiceOpen",
+          "equals": true,
+          "why": "Freelance Coding Contract is faceup in the play area (8.6.7a) and its text is open, so that the Runner is at 'Trash up to 5 programs from your grip' is open information (10.2.3a). The Corp is shown the same as in 10.2.2a-freelance-coding-contract-c, because the two positions differ only in a hidden card (10.2.2b). Reader's key: true when what the corp seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(corp).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' Which grip cards are programs is information about those cards; the Corp sees a program only when it is trashed to the heap (4.4.7b). 10.2.2b: it cannot learn more without a game effect or rule. Reader's key: true when what the corp seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(corp).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's key: true when what the corp seat is shown gives the number of options, or lets it be counted."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Freelance Coding Contract is faceup in the play area (8.6.7a) and its text is open, so that the Runner is at 'Trash up to 5 programs from your grip' is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information, and 4.3.2: 'A player's hand is kept secret from their opponent.' Which grip cards are programs is information about those cards; the Corp sees a program only when it is trashed to the heap (4.4.7b). 10.2.2b: it cannot learn more without a game effect or rule. Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which is hidden (10.2.2a). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-freelance-coding-contract-a2",
+      "example": "10.2.2a-freelance-coding-contract-a2",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2c",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "4.4.7b",
+        "5.2.7e",
+        "8.6.7",
+        "8.6.7g",
+        "9.1.2",
+        "9.7.2f",
+        "9.12.2a",
+        "9.12.2b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Freelance Coding Contract",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Caller's F-a2. Runner's turn, action phase: 4 clicks, 5 credits (reader's numbers). The grip holds Freelance Coding Contract, Corroder and Sure Gamble; it has not been revealed. The heap is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends a click to play Freelance Coding Contract (play cost 0)."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "The Runner chooses Corroder as a program to trash (the caller's 'trashes Corroder') and has not yet said they are done choosing."
+        },
+        {
+          "label": "stop",
+          "do": "The Runner says they are done choosing. Freelance Coding Contract finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "stop",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Freelance Coding Contract: 'Trash up to 5 programs from your grip.' Corroder was the one chosen."
+        },
+        {
+          "at": "stop",
+          "observe": "zone(Sure Gamble)",
+          "equals": "grip",
+          "why": "Sure Gamble is an event and was not chosen; it cannot be trashed by this instruction."
+        },
+        {
+          "at": "stop",
+          "observe": "zone(Freelance Coding Contract)",
+          "equals": "heap",
+          "why": "8.6.7g: the event is trashed once its play ability has resolved."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Corroder and Freelance Coding Contract."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Only Sure Gamble is left."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "'Gain 2[credit] for each program trashed': one program, so 5 + 2. The play cost is 0."
+        },
+        {
+          "at": "stop",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "5.2.7e: one click of four was spent to play the event."
+        },
+        {
+          "at": "stop",
+          "observe": "choice.open",
+          "equals": false,
+          "why": "The targets are announced and both instructions have resolved (9.7.2f). Reader's key: true when, after the step, the game is waiting on a player's decision for Freelance Coding Contract's instruction; false when it has moved on."
+        },
+        {
+          "at": "stop",
+          "observe": "view(corp).sees(Sure Gamble)",
+          "equals": false,
+          "why": "Only the trashed program reached the heap, where cards are open (4.4.7b). The card left in the grip stays secret (4.3.2, 10.2.2b). Reader's key: true when the corp seat's view shows that card's front face or title where it now is."
+        }
+      ]
+    },
+    {
+      "id": "1.21.2-ibrahim-salem-a",
+      "example": "1.21.2-ibrahim-salem-a",
+      "confidence": "inferred",
+      "rules": [
+        "1.15.1b",
+        "1.15.2",
+        "1.15.2b",
+        "1.21.2",
+        "1.21.3",
+        "1.21.5",
+        "1.21.6",
+        "4.3.2",
+        "4.3.4",
+        "5.6.1d",
+        "9.1.2",
+        "9.6.5b",
+        "9.11.4e",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Ibrahim Salem",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Caller's I-a. Ibrahim Salem is installed and rezzed in the root of a remote server; it was rezzed on an earlier turn. The Runner's grip holds Corroder and Sure Gamble; it has not been revealed. The heap is empty. The Runner's turn has ended and the Corp's turn is starting.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn formally begins (5.6.1d). Ibrahim Salem's 'When your turn begins' ability triggers and reaches 'name a card type'."
+        },
+        {
+          "label": "name",
+          "do": "The Corp names 'program'."
+        }
+      ],
+      "expect": [
+        {
+          "at": "begin",
+          "observe": "chooser(name)",
+          "equals": "corp",
+          "why": "Ibrahim Salem: 'When your turn begins, name a card type.' It is the Corp's card and the Corp's turn. 9.6.5b: the ability was active before the turn began, so it recognises the trigger at 5.6.1d."
+        },
+        {
+          "at": "begin",
+          "observe": "view(corp).sees(Corroder)",
+          "equals": false,
+          "why": "'name a card type. Look at the Runner's grip...': 9.1.2 resolves an ability's instructions in the order they appear, so the type is named before the grip is looked at. Until then the grip is secret from the Corp (4.3.2, 10.2.2b). Reader's key: true when the corp seat's view shows that card's front face or title where it now is."
+        },
+        {
+          "at": "name",
+          "observe": "view(corp).sees(Corroder)",
+          "equals": true,
+          "why": "Ibrahim Salem: 'Look at the Runner's grip'. 1.21.2: a player who looks at a card may see its front face even if it would not normally be visible to them. Reader's key: true when the corp seat's view shows that card's front face or title where it now is."
+        },
+        {
+          "at": "name",
+          "observe": "view(corp).sees(Sure Gamble)",
+          "equals": true,
+          "why": "'Look at the Runner's grip' is the whole grip, not only the cards of the named type. 9.11.4e: making the cards visible ends an instruction, and 1.21.6: each card 'remains visible to the relevant player(s) until the entire ability is finished resolving'. Reader's key: true when the corp seat's view shows that card's front face or title where it now is."
+        },
+        {
+          "at": "name",
+          "observe": "view(spectator).sees(Corroder)",
+          "equals": false,
+          "why": "To look at is not to reveal (1.21.5); only the Corp is shown the grip (1.21.2). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when the spectator seat's view shows that card's front face or title where it now is."
+        },
+        {
+          "at": "name",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "Nothing is trashed until the Corp has announced which card (1.15.2)."
+        },
+        {
+          "at": "name",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Nothing is trashed until the Corp has announced which card (1.15.2)."
+        },
+        {
+          "at": "name",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Reader's chosen reading (inferred). Corroder is the only program and the trash is not optional, so Corroder must end up trashed. Two things keep the game waiting on the Corp all the same. First, the card says 'Look at the Runner's grip', and 1.21.6 keeps the grip visible to the Corp while the ability resolves; if the ability finished by itself the Corp would not get that look. Second, in 1.21.2-ibrahim-salem-b the Corp chooses between two programs; a seat that is shown only open information would learn, from the game not waiting here, that the grip held exactly one program (10.2.2a). Rejected reading: with a single valid target the engine may trash it without asking. That tells the Runner nothing new, since the Runner knows the grip. Reader's key: true when, after the step, the game is waiting on a player's decision for Ibrahim Salem's instruction; false when it has moved on."
+        },
+        {
+          "at": "name",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "'trash 1 card in it of the named type' is addressed to Ibrahim Salem's controller. Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "name",
+          "observe": "offered(Sure Gamble)",
+          "equals": false,
+          "why": "The Corp named 'program'; Sure Gamble is an event (1.15.2b: only valid targets can be chosen). Reader's key: true when the engine lets the chooser pick that card for this choice."
+        },
+        {
+          "at": "name",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Ibrahim Salem is rezzed, its text is open and the Corp named 'program' aloud, so that the Corp is at 'trash 1 card in it of the named type' is open information (10.2.3a). The options are cards in the Runner's own grip of a type named aloud, so nothing about them is hidden from the Runner (4.3.2); the reader sets no limit on what the Runner is shown of them. Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "name",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Ibrahim Salem is rezzed, its text is open and the Corp named 'program' aloud, so that the Corp is at 'trash 1 card in it of the named type' is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "name",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information. Ibrahim Salem lets the Corp look at the grip (1.21.2: 'without showing it to the other player if it is not normally visible to that player'); it does not reveal it (1.21.3, 1.21.5). The grip is normally visible to the Runner, so both players know the options, but no rule shows them to anyone else. Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "name",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which only the two players know at this point (10.2.2a, 1.21.2). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "1.21.2-ibrahim-salem-b",
+      "example": "1.21.2-ibrahim-salem-b",
+      "confidence": "derived",
+      "rules": [
+        "1.15.1b",
+        "1.15.2",
+        "1.21.2",
+        "1.21.3",
+        "1.21.5",
+        "1.21.6",
+        "4.3.2",
+        "4.3.4",
+        "5.6.1d",
+        "9.1.2",
+        "9.6.5b",
+        "9.11.4e",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Ibrahim Salem",
+        "Corroder",
+        "Gordian Blade"
+      ],
+      "position": "Caller's I-b. Ibrahim Salem is installed and rezzed in the root of a remote server; it was rezzed on an earlier turn. The Runner's grip holds Corroder and Gordian Blade; it has not been revealed. The heap is empty. The Runner's turn has ended and the Corp's turn is starting.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn formally begins (5.6.1d). Ibrahim Salem's 'When your turn begins' ability triggers and reaches 'name a card type'."
+        },
+        {
+          "label": "name",
+          "do": "The Corp names 'program'."
+        }
+      ],
+      "expect": [
+        {
+          "at": "begin",
+          "observe": "chooser(name)",
+          "equals": "corp",
+          "why": "Ibrahim Salem: 'When your turn begins, name a card type.' It is the Corp's card and the Corp's turn. 9.6.5b: the ability was active before the turn began, so it recognises the trigger at 5.6.1d."
+        },
+        {
+          "at": "begin",
+          "observe": "view(corp).sees(Corroder)",
+          "equals": false,
+          "why": "'name a card type. Look at the Runner's grip...': 9.1.2 resolves an ability's instructions in the order they appear, so the type is named before the grip is looked at. Until then the grip is secret from the Corp (4.3.2, 10.2.2b). Reader's key: true when the corp seat's view shows that card's front face or title where it now is."
+        },
+        {
+          "at": "name",
+          "observe": "view(corp).sees(Corroder)",
+          "equals": true,
+          "why": "Ibrahim Salem: 'Look at the Runner's grip'. 1.21.2: a player who looks at a card may see its front face even if it would not normally be visible to them. Reader's key: true when the corp seat's view shows that card's front face or title where it now is."
+        },
+        {
+          "at": "name",
+          "observe": "view(corp).sees(Gordian Blade)",
+          "equals": true,
+          "why": "'Look at the Runner's grip' is the whole grip, not only the cards of the named type. 9.11.4e: making the cards visible ends an instruction, and 1.21.6: each card 'remains visible to the relevant player(s) until the entire ability is finished resolving'. Reader's key: true when the corp seat's view shows that card's front face or title where it now is."
+        },
+        {
+          "at": "name",
+          "observe": "view(spectator).sees(Corroder)",
+          "equals": false,
+          "why": "To look at is not to reveal (1.21.5); only the Corp is shown the grip (1.21.2). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when the spectator seat's view shows that card's front face or title where it now is."
+        },
+        {
+          "at": "name",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "Nothing is trashed until the Corp has announced which card (1.15.2)."
+        },
+        {
+          "at": "name",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Nothing is trashed until the Corp has announced which card (1.15.2)."
+        },
+        {
+          "at": "name",
+          "observe": "choice.open",
+          "equals": true,
+          "why": "Ibrahim Salem: 'trash 1 card in it of the named type.' Both grip cards are programs, so the Corp has to choose which one (1.15.2). Reader's key: true when, after the step, the game is waiting on a player's decision for Ibrahim Salem's instruction; false when it has moved on."
+        },
+        {
+          "at": "name",
+          "observe": "choice.chooser",
+          "equals": "corp",
+          "why": "'trash 1 card in it of the named type' is addressed to Ibrahim Salem's controller. Reader's key: the player the game is waiting on. (The README's chooser(label) names a choice that a step makes; this is the choice left open after the step.)"
+        },
+        {
+          "at": "name",
+          "observe": "view(runner).choiceOpen",
+          "equals": true,
+          "why": "Ibrahim Salem is rezzed, its text is open and the Corp named 'program' aloud, so that the Corp is at 'trash 1 card in it of the named type' is open information (10.2.3a). The options are cards in the Runner's own grip of a type named aloud, so nothing about them is hidden from the Runner (4.3.2); the reader sets no limit on what the Runner is shown of them. Reader's key: true when what the runner seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "name",
+          "observe": "view(spectator).choiceOpen",
+          "equals": true,
+          "why": "Ibrahim Salem is rezzed, its text is open and the Corp named 'program' aloud, so that the Corp is at 'trash 1 card in it of the named type' is open information (10.2.3a). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown says the game is waiting on the chooser's decision."
+        },
+        {
+          "at": "name",
+          "observe": "view(spectator).choiceOptionsShown",
+          "equals": false,
+          "why": "10.2.2a: cards in the Runner's grip are hidden information. Ibrahim Salem lets the Corp look at the grip (1.21.2: 'without showing it to the other player if it is not normally visible to that player'); it does not reveal it (1.21.3, 1.21.5). The grip is normally visible to the Runner, so both players know the options, but no rule shows them to anyone else. Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown identifies any option of the open choice (a card title, or a card marked as pickable)."
+        },
+        {
+          "at": "name",
+          "observe": "view(spectator).choiceOptionCountShown",
+          "equals": false,
+          "why": "The number of options is the number of programs in the grip, which only the two players know at this point (10.2.2a, 1.21.2). Only the number of cards in the grip is open (10.2.3a, 4.3.4). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when what the spectator seat is shown gives the number of options, or lets it be counted."
+        }
+      ]
+    },
+    {
+      "id": "1.21.2-ibrahim-salem-b2",
+      "example": "1.21.2-ibrahim-salem-b2",
+      "confidence": "derived",
+      "rules": [
+        "1.15.1b",
+        "1.15.2",
+        "1.19.1",
+        "1.21.2",
+        "1.21.5",
+        "1.21.6",
+        "4.3.2",
+        "4.3.4",
+        "4.4.7b",
+        "5.6.1d",
+        "9.1.2",
+        "9.6.5b",
+        "9.6.15g",
+        "9.11.4e",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Ibrahim Salem",
+        "Corroder",
+        "Gordian Blade"
+      ],
+      "position": "Caller's I-b2. Ibrahim Salem is installed and rezzed in the root of a remote server; it was rezzed on an earlier turn. The Runner's grip holds Corroder and Gordian Blade; it has not been revealed. The heap is empty. The Runner's turn has ended and the Corp's turn is starting.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn formally begins (5.6.1d). Ibrahim Salem's 'When your turn begins' ability triggers and reaches 'name a card type'."
+        },
+        {
+          "label": "name",
+          "do": "The Corp names 'program'."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Corroder. Ibrahim Salem's ability finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "'trash 1 card in it of the named type' is addressed to Ibrahim Salem's controller (1.15.2)."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Ibrahim Salem: 'trash 1 card in it of the named type.' The Corp chose Corroder; 1.19.1: trashing moves a card to its owner's discard pile, here the heap."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Gordian Blade)",
+          "equals": "grip",
+          "why": "'trash 1 card': only the chosen one."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Two cards, one trashed."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Corroder is the only card in the heap."
+        },
+        {
+          "at": "pick",
+          "observe": "choice.open",
+          "equals": false,
+          "why": "The target has been announced and the trash has resolved (9.6.15g). Reader's key: true when, after the step, the game is waiting on a player's decision for Ibrahim Salem's instruction; false when it has moved on."
+        },
+        {
+          "at": "pick",
+          "observe": "view(corp).sees(Gordian Blade)",
+          "equals": false,
+          "why": "1.21.6: a looked-at card 'remains visible to the relevant player(s) until the entire ability is finished resolving'. The ability has finished, so the grip is secret from the Corp again (4.3.2). Reader's key: true when the corp seat's view shows that card's front face or title where it now is."
+        },
+        {
+          "at": "pick",
+          "observe": "view(spectator).sees(Gordian Blade)",
+          "equals": false,
+          "why": "The card left in the grip was looked at by the Corp, never revealed (1.21.5). Reader's chosen reading (inferred): the CR names no spectator. A seat that is not a player is given hidden information by no rule (10.2.2b), so it is shown what is open to both players (10.2.3a) and nothing else. Rejected: a spectator who is shown both hands. Reader's key: true when the spectator seat's view shows that card's front face or title where it now is."
+        }
+      ]
+    }
+  ]
+}
