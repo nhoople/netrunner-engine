@@ -160,6 +160,7 @@ function openSkorpiosChoice(state: GameState): void {
   // asked, so the cards go to the heap as the trash sends them.
   if (state.pendingChoice) {
     pending.open = true;
+    // Stryker disable next-line StringLiteral: any id but "skorpios-rfg:<card>" adds every card to the heap
     resolveSkorpiosTrash(state, "skorpios-heap");
     return;
   }
