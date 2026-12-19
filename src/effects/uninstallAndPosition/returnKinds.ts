@@ -14,6 +14,7 @@ import { moveCard } from "../../state/zones.js";
 import { returnRdLookedToDeckTop } from "../searchAndDeck/searchAndArrange.js";
 import { fx } from "../ir/fx.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 export function applyReturnKinds(
   ctx: EffectCtx,
@@ -300,7 +301,8 @@ export function applyReturnKinds(
     case "may_return_non_virus_trojan_to_grip_place_hosted": {
       const hostedAmount = Math.max(0, action.hostedAmount);
       const candidates = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (!c) return false;
         if (!(c.subtypes ?? []).includes("trojan")) return false;
         if ((c.subtypes ?? []).includes("virus")) return false;

@@ -51,6 +51,9 @@
     }
   },
   "tests/second-reader/second-reader.test.ts": {
+    "the engine agrees with a blind reading of FX-hidden-sweep-1b: a facedown installed Runner card is never a typed, named or costed target (trash, hosting and uninstall filters), with faceup controls (read by Claude Fable 5.2) > Scenario 8.1.4a-sadaka-facedown-crypt: Sadaka's second subroutine finds no resource to trash, because the facedown Crypt has no card type": {
+      "NO_ZONE": "area 13"
+    },
     "the engine agrees with a blind reading of The CR's own examples, chapter 7 (Accessing Cards and Breaching Servers) (read by Claude Fable 5.2) > CR 7.4.7a.ex1: after Bacterial Programming rearranges R&D the breach goes on from the top and Celebrity Gift is accessed again": {
       "NO_ZONE": "area 13"
     },

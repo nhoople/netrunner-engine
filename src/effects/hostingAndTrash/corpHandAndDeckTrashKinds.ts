@@ -31,6 +31,7 @@ import {
   openAdvanceTargetChoice,
 } from "../../state/counters/advanceTargets.js";
 import { applySearchAndShuffleKinds } from "../searchAndDeck/searchAndShuffleKinds.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -644,7 +645,8 @@ export function applyCorpHandAndDeckTrashKinds(
       trashCard(state, cardId, { by: "corp" });
       log(state, `Sadaka — trash ${c.title} from HQ.`);
       const resources = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "resource",
+        // A facedown card has no characteristics (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "resource",
       );
       if (resources.length === 0) {
         log(state, `Sadaka — no resource to trash.`);

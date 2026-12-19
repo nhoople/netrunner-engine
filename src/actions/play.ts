@@ -1,6 +1,7 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import { withCharacteristics } from "../state/visibility/facedown.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -599,7 +600,8 @@ export function playOperation(
   }
   if (card.playRequiresRunnerHasInstalledHardwareOrNonVirtualResource) {
     const okTarget = state.runner.installed.some((id) => {
-      const c = state.cards[id];
+      // A facedown card has no card type or subtypes (CR 8.1.4a).
+      const c = withCharacteristics(state, id);
       if (!c) return false;
       if (c.type === "hardware") return true;
       if (c.type === "resource" && !(c.subtypes ?? []).includes("virtual")) {
@@ -1027,13 +1029,19 @@ export function playEvent(
   }
   if (
     card.playRequiresInstalledResource &&
-    !state.runner.installed.some((id) => state.cards[id]?.type === "resource")
+    !state.runner.installed.some(
+      // A facedown card has no card type (CR 8.1.4a).
+      (id) => withCharacteristics(state, id)?.type === "resource",
+    )
   ) {
     return fail("Play requires an installed resource.", [CR.playEvent]);
   }
   if (
     card.playRequiresInstalledProgram &&
-    !state.runner.installed.some((id) => state.cards[id]?.type === "program")
+    !state.runner.installed.some(
+      // A facedown card has no card type (CR 8.1.4a).
+      (id) => withCharacteristics(state, id)?.type === "program",
+    )
   ) {
     return fail("Play requires an installed program.", [CR.playEvent]);
   }

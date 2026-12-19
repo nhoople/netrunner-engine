@@ -38,6 +38,7 @@ import type { GameState } from "../../state/types/game.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import { offerSiStackTrashOrArrange } from "../searchAndDeck/deckOrderKinds.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -615,7 +616,8 @@ export function applyRunnerHandAndDeckTrashKinds(
 
     case "trash_program_or_top_2_stack": {
       const programs = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "program",
+        // A facedown card has no characteristics (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "program",
       );
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (const id of programs) {

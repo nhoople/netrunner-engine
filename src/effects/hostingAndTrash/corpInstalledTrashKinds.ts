@@ -55,6 +55,7 @@ import {
   setBmCounter,
   applyDeckOrderKinds,
 } from "../searchAndDeck/deckOrderKinds.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 /**
  * Trash a set of Corp cards together, as one instruction (CR 9.12.2a). Each
@@ -249,7 +250,8 @@ export function applyCorpInstalledTrashKinds(
     case "rfg_installed_with_any_subtype": {
       const wanted = new Set(action.subtypes);
       const candidates = state.runner.installed.filter((id) => {
-        const subs = state.cards[id]?.subtypes ?? [];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const subs = withCharacteristics(state, id)?.subtypes ?? [];
         return subs.some((s) => wanted.has(s));
       });
       if (candidates.length === 0) {
@@ -310,7 +312,8 @@ export function applyCorpInstalledTrashKinds(
 
     case "game_over_after_type": {
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (!c || c.type !== action.cardType) return false;
         if (c.breaker) return false;
         if ((c.subtypes ?? []).includes("icebreaker")) return false;

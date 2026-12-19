@@ -3,6 +3,7 @@ import {
   corpInstallDestinationRefusal,
   corpMayInstallAgendasFaceup,
 } from "../state/install/installCorp.js";
+import { withCharacteristics } from "../state/visibility/facedown.js";
 import {
   asksWhatToTrashFirst,
   installHiddenFromRunner,
@@ -123,13 +124,19 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
   if (card.playRequiresTagged && !runnerIsTagged(state)) return false;
   if (
     card.playRequiresInstalledResource &&
-    !state.runner.installed.some((id) => state.cards[id]?.type === "resource")
+    !state.runner.installed.some(
+      // A facedown card has no card type (CR 8.1.4a).
+      (id) => withCharacteristics(state, id)?.type === "resource",
+    )
   ) {
     return false;
   }
   if (
     card.playRequiresInstalledProgram &&
-    !state.runner.installed.some((id) => state.cards[id]?.type === "program")
+    !state.runner.installed.some(
+      // A facedown card has no card type (CR 8.1.4a).
+      (id) => withCharacteristics(state, id)?.type === "program",
+    )
   ) {
     return false;
   }
@@ -230,7 +237,8 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
   }
   if (card.playRequiresRunnerHasInstalledHardwareOrNonVirtualResource) {
     const okTarget = state.runner.installed.some((id) => {
-      const c = state.cards[id];
+      // A facedown card has no card type or subtypes (CR 8.1.4a).
+      const c = withCharacteristics(state, id);
       if (!c) return false;
       if (c.type === "hardware") return true;
       if (c.type === "resource" && !(c.subtypes ?? []).includes("virtual")) {
