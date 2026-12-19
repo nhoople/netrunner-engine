@@ -55,29 +55,11 @@
       "owner": "FX-hidden-sweep-1d",
       "rows": "18"
     },
-    "gamedragon_may_host_on_icebreaker": {
-      "card": "adjusted-matrix",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "62"
-    },
     "give_tags_if_runner_has_installed_subtype": {
       "card": "ip-block",
       "varied": "runner",
       "owner": "FX-hidden-sweep-1d",
       "rows": "19"
-    },
-    "host_on_connection": {
-      "card": "mca-informant",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "59"
-    },
-    "host_on_installed_resource_as_condition": {
-      "card": "on-the-lam",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "63"
     },
     "install_rejig_bounce": {
       "card": "rejig",
@@ -90,12 +72,6 @@
       "varied": "runner",
       "owner": "FX-hidden-sweep-1d",
       "rows": "20"
-    },
-    "may_return_non_virus_trojan_to_grip_place_hosted": {
-      "card": "urban-art-vernissage",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "71"
     },
     "net_ready_eyes_choose_icebreaker_strength": {
       "card": "net-ready-eyes",
@@ -115,29 +91,11 @@
       "owner": "FX-hidden-sweep-2",
       "rows": "C1"
     },
-    "rfg_installed_with_any_subtype": {
-      "card": "scapenet",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "65"
-    },
     "snatch_and_grab_on_play": {
       "card": "snatch-and-grab",
       "varied": "runner",
       "owner": "FX-hidden-sweep-1c",
       "rows": "14"
-    },
-    "ss_wake_up_call": {
-      "card": "wake-up-call",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "44"
-    },
-    "trace": {
-      "card": "paper-trail",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "31"
     },
     "trash_exec_sysop_clone_remove_bp": {
       "card": "restoring-face",
@@ -150,96 +108,6 @@
       "varied": "runner",
       "owner": "FX-hidden-sweep-1c",
       "rows": "2"
-    },
-    "trash_hellion_beta_two_installed_non_program": {
-      "card": "hellion-beta-test",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "50"
-    },
-    "trash_installed_icebreaker": {
-      "card": "holmegaard",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "45"
-    },
-    "trash_installed_not_matching_runner_identity_faction": {
-      "card": "enforcing-loyalty",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "52"
-    },
-    "trash_installed_resource_with_subtype": {
-      "card": "contract-killer",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "32"
-    },
-    "trash_installed_resources_with_any_subtype": {
-      "card": "paper-trail",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "31"
-    },
-    "trash_installed_virus": {
-      "card": "macrophage",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "49"
-    },
-    "trash_installed_with_install_cost_lte_tags": {
-      "card": "best-defense",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "46"
-    },
-    "trash_own_resource": {
-      "card": "isolation",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "34"
-    },
-    "trash_own_resource_with_subtype": {
-      "card": "the-price-of-freedom",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "51"
-    },
-    "trash_program_or_hardware": {
-      "card": "retribution",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "39"
-    },
-    "trash_resource": {
-      "card": "above-the-law",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "33"
-    },
-    "trash_resource_or_hardware": {
-      "card": "hammer",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "40"
-    },
-    "trash_up_to_n_resources": {
-      "card": "freelancer",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "38"
-    },
-    "uninstall_program_or_hardware_to_grip": {
-      "card": "uninstall",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "69"
-    },
-    "win_gebrselassie_host": {
-      "card": "gebrselassie",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1b",
-      "rows": "58"
     }
   }
 }

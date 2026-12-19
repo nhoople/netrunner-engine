@@ -34,6 +34,7 @@ import {
   type RunnerEffectInstall,
 } from "../install/runnerEffectInstall.js";
 import { installRunnerCardEffect } from "../install/runnerInstallFromGripKinds.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -81,7 +82,8 @@ function offerBookmarkHostChoice(ctx: EffectCtx): PrimResult {
 
 function installedNonAiIcebreakers(state: EffectCtx["state"]): string[] {
   return state.runner.installed.filter((id) => {
-    const c = state.cards[id];
+    // A facedown card has no characteristics (CR 8.1.4a).
+    const c = withCharacteristics(state, id);
     if (!c || c.type !== "program") return false;
     if ((c.subtypes ?? []).includes("ai")) return false;
     return Boolean(c.breaker) || (c.subtypes ?? []).includes("icebreaker");
@@ -90,7 +92,8 @@ function installedNonAiIcebreakers(state: EffectCtx["state"]): string[] {
 
 function connectionResources(state: EffectCtx["state"]): string[] {
   return state.runner.installed.filter((id) => {
-    const c = state.cards[id];
+    // A facedown card has no characteristics (CR 8.1.4a).
+    const c = withCharacteristics(state, id);
     return (
       c &&
       c.type === "resource" &&
@@ -167,7 +170,8 @@ export function applyHostedCardKinds(
 
     case "caissa_rook_host": {
       const isCaissa = (id: string) => {
-        const subs = (state.cards[id]?.subtypes ?? []).map((s) =>
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const subs = (withCharacteristics(state, id)?.subtypes ?? []).map((s) =>
           s.toLowerCase(),
         );
         return subs.includes("caïssa") || subs.includes("caissa");
@@ -254,7 +258,8 @@ export function applyHostedCardKinds(
 
     case "caissa_bishop_host": {
       const isCaissa = (id: string) => {
-        const subs = (state.cards[id]?.subtypes ?? []).map((s) =>
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const subs = (withCharacteristics(state, id)?.subtypes ?? []).map((s) =>
           s.toLowerCase(),
         );
         return subs.includes("caïssa") || subs.includes("caissa");
@@ -382,8 +387,10 @@ export function applyHostedCardKinds(
         });
       }
       const breakers = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
-        if (!c?.breaker && !(c?.subtypes ?? []).includes("icebreaker")) {
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
+        if (!c) return false;
+        if (!c.breaker && !(c.subtypes ?? []).includes("icebreaker")) {
           return false;
         }
         if (!allowAi && (c.subtypes ?? []).includes("ai")) return false;
@@ -917,7 +924,8 @@ export function applyHostedCardKinds(
 
     case "host_on_installed_resource_as_condition": {
       const resources = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "resource",
+        // A facedown card has no characteristics (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "resource",
       );
       if (resources.length === 0) {
         log(state, `On the Lam — no installed resource to host on.`);

@@ -26,6 +26,7 @@ import type { GameState } from "../../state/types/game.js";
 import { countRezzedNextIce } from "../damageAndPrevention/damageAndPreventionKinds.js";
 import { applyKeywordAndCreditKinds } from "../keywordsAndCredits/keywordAndCreditKinds.js";
 import { installedCorpCards } from "../turnAndActions/scoreAndForfeitKinds.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 /**
  * Who chooses and carries out a "trash 1 program/hardware" subroutine:
@@ -151,7 +152,8 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_installed_resources_with_any_subtype": {
       const want = new Set(action.subtypes.map((s) => s.toLowerCase()));
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (!c || c.type !== "resource") return false;
         return (c.subtypes ?? []).some((s) => want.has(s.toLowerCase()));
       });
@@ -176,7 +178,8 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_installed_resource_with_subtype": {
       const want = action.subtype.toLowerCase();
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (!c || c.type !== "resource") return false;
         return (c.subtypes ?? []).some((s) => s.toLowerCase() === want);
       });
@@ -223,7 +226,8 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       const resources = state.runner.installed.filter(
-        (id) => state.cards[id].type === "resource",
+        // A facedown card has no characteristics (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "resource",
       );
       if (resources.length === 0) {
         log(
@@ -266,7 +270,8 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_own_resource": {
       const resources = state.runner.installed.filter(
-        (id) => state.cards[id].type === "resource",
+        // A facedown card has no characteristics (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "resource",
       );
       if (resources.length === 0) {
         return {
@@ -300,7 +305,8 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_own_program": {
       const programs = state.runner.installed.filter(
-        (id) => state.cards[id].type === "program",
+        // A facedown card has no characteristics (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "program",
       );
       if (programs.length === 0) {
         return {
@@ -389,7 +395,8 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_virtual_resource_or_link_card": {
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (!c) return false;
         const subs = (c.subtypes ?? []).map((s) => s.toLowerCase());
         if (c.type === "resource" && subs.includes("virtual")) return true;
@@ -480,7 +487,8 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       const hw = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return c?.type === "hardware" && (c.installCost ?? 0) <= maxCost;
       });
       if (hw.length === 0) {
@@ -512,7 +520,8 @@ export function applyRunnerInstalledTrashKinds(
         typeof action.remaining === "number" ? action.remaining : action.n;
       if (remaining <= 0) return { ok: true };
       const resources = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "resource",
+        // A facedown card has no characteristics (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "resource",
       );
       if (resources.length === 0) {
         log(
@@ -565,7 +574,8 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_program_or_hardware": {
       const cands = state.runner.installed.filter((id) => {
-        const t = state.cards[id].type;
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const t = withCharacteristics(state, id)?.type;
         return t === "program" || t === "hardware";
       });
       if (action.pick === "choose" || cands.length > 1) {
@@ -589,7 +599,8 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_resource_or_hardware": {
       const cands = state.runner.installed.filter((id) => {
-        const typ = state.cards[id].type;
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const typ = withCharacteristics(state, id)?.type;
         return typ === "resource" || typ === "hardware";
       });
       if (action.pick === "choose" || cands.length > 1) {
@@ -620,7 +631,8 @@ export function applyRunnerInstalledTrashKinds(
       const remaining = Math.max(0, action.remaining ?? 0);
       if (remaining <= 0) return { ok: true };
       const programs = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "program",
+        // A facedown card has no characteristics (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "program",
       );
       if (programs.length === 0) {
         log(
@@ -720,7 +732,9 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       const cands = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
+        if (!c) return false;
         const cost = c.installCost ?? 0;
         return cost <= maxCost;
       });
@@ -923,7 +937,9 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_runner_install_lte": {
       const maxCost = action.maxInstallCost;
       const candidates = state.runner.installed.filter((id) => {
-        const c = state.cards[id]!;
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
+        if (!c) return false;
         if (c.type !== "program" && c.type !== "hardware") return false;
         return (c.installCost ?? 0) <= maxCost;
       });
@@ -951,7 +967,8 @@ export function applyRunnerInstalledTrashKinds(
 
     case "ss_wake_up_call": {
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (!c) return false;
         if (c.type === "hardware") return true;
         if (c.type === "resource" && !(c.subtypes ?? []).includes("virtual")) {
@@ -1172,7 +1189,8 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_installed_icebreaker": {
       const breakers = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return c && (c.subtypes ?? []).some((s) => s === "icebreaker");
       });
       if (breakers.length === 0) {
@@ -1320,7 +1338,8 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_installed_with_install_cost_lte_tags": {
       const tags = state.runner.tags;
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (!c) return false;
         const cost = c.installCost ?? 0;
         return cost <= tags;
@@ -1347,7 +1366,8 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_trojan_horse": {
       const maxCost = state.turn.lastTraceExcess ?? 0;
       const progs = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return c?.type === "program" && (c.installCost ?? 0) <= maxCost;
       });
       if (progs.length === 0) {
@@ -1401,7 +1421,8 @@ export function applyRunnerInstalledTrashKinds(
       trashCardsTogether(
         state,
         state.runner.installed.filter(
-          (id) => state.cards[id]?.type === "resource",
+          // A facedown card has no characteristics (CR 8.1.4a).
+          (id) => withCharacteristics(state, id)?.type === "resource",
         ),
         { by: controllerOf(state, sourceId) },
       );
@@ -1418,7 +1439,8 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_installed_virus": {
       const viruses = state.runner.installed.filter((id) =>
-        (state.cards[id]?.subtypes ?? []).includes("virus"),
+        // A facedown card has no characteristics (CR 8.1.4a).
+        (withCharacteristics(state, id)?.subtypes ?? []).includes("virus"),
       );
       if (viruses.length === 0) {
         log(state, `Macrophage — no installed virus.`);
@@ -1475,8 +1497,10 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_hellion_beta_two_installed_non_program": {
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
-        return c && c.type !== "program";
+        if (!state.cards[id]) return false;
+        // A facedown card has no card type, so it is a non-program card
+        // (CR 8.1.4a).
+        return withCharacteristics(state, id)?.type !== "program";
       });
       if (targets.length === 0) {
         log(state, `Hellion Beta Test — no installed non-program cards.`);
@@ -1510,8 +1534,10 @@ export function applyRunnerInstalledTrashKinds(
       );
       if (remaining <= 0) return { ok: true };
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
-        return c && c.type !== "program" && id !== cardId;
+        if (!state.cards[id] || id === cardId) return false;
+        // A facedown card has no card type, so it is a non-program card
+        // (CR 8.1.4a).
+        return withCharacteristics(state, id)?.type !== "program";
       });
       if (targets.length === 0) return { ok: true };
       openPendingChoose(state, {
@@ -1560,7 +1586,8 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_own_resource_with_subtype": {
       const subtype = action.subtype;
       const resources = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return c?.type === "resource" && (c.subtypes ?? []).includes(subtype);
       });
       if (resources.length === 0) {
@@ -1794,8 +1821,11 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_installed_not_matching_runner_identity_faction": {
       const idFaction = state.cards[state.runner.identityId]?.faction;
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
-        return c && c.faction && c.faction !== idFaction;
+        if (!state.cards[id]) return false;
+        // A facedown card has no faction, so it does not match the
+        // identity's (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
+        return !c || (c.faction && c.faction !== idFaction);
       });
       if (targets.length === 0) {
         log(
@@ -1873,7 +1903,8 @@ export function applyRunnerInstalledTrashKindsWhenSourceExists(
     case "trash_hardware_with_subtype": {
       const want = action.subtype.toLowerCase();
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (!c || c.type !== "hardware") return false;
         return (c.subtypes ?? []).some((s) => s.toLowerCase() === want);
       });

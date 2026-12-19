@@ -26,6 +26,7 @@ import {
   hostCard,
   installConditionOnHost,
 } from "../../state/hostingAndTrash/host.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 export function applyHostKinds(
   ctx: EffectCtx,
@@ -422,9 +423,10 @@ export function applyHostKinds(
       // program on a Runner card (Dinosaurus, NetChip) is not (CR 1.2.1).
       const hosted: string[] = [];
       for (const id of Object.keys(state.cards)) {
-        const c = state.cards[id];
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (
-          c.type === "program" &&
+          c?.type === "program" &&
           c.hostId &&
           c.hostId !== sourceId &&
           state.cards[c.hostId]?.type === "ice" &&

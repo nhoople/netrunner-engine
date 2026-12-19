@@ -33,6 +33,7 @@ import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import { unhostCard } from "../../state/hostingAndTrash/host.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { serverIdForCard } from "../counters/counterKinds.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 function addInstalledToGrip(state: EffectCtx["state"], cardId: string): void {
   const card = state.cards[cardId];
@@ -505,7 +506,8 @@ export function applyUninstallAndPositionKinds(
 
     case "uninstall_program_or_hardware_to_grip": {
       const cands = state.runner.installed.filter((id) => {
-        const t = state.cards[id]?.type;
+        // A facedown card has no characteristics (CR 8.1.4a).
+        const t = withCharacteristics(state, id)?.type;
         return t === "program" || t === "hardware";
       });
       if (cands.length === 0) {
@@ -810,8 +812,12 @@ export function applyUninstallAndPositionKinds(
 
     case "add_installed_non_virtual_runner_to_grip": {
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
-        return c && !(c.subtypes ?? []).includes("virtual");
+        if (!state.cards[id]) return false;
+        // A facedown card has no subtypes, so it is a non-virtual card
+        // (CR 2.16.3, 8.1.4a).
+        return !(withCharacteristics(state, id)?.subtypes ?? []).includes(
+          "virtual",
+        );
       });
       if (targets.length === 0) {
         log(state, `Hatchet Job — no installed non-virtual Runner card.`);
