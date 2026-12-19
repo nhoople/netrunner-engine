@@ -25,6 +25,7 @@ import { dealDamage } from "../../state/damageAndPrevention/damage.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { purgeVirusCounters } from "../../state/hostingAndTrash/trashHooks.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 export function serverIdForCard(
   state: EffectCtx["state"],
@@ -46,7 +47,8 @@ function installedIceIds(state: EffectCtx["state"]): string[] {
 
 function installedVirusProgramIds(state: EffectCtx["state"]): string[] {
   return state.runner.installed.filter((id) => {
-    const c = state.cards[id];
+    // A facedown card has no card type or subtypes (CR 8.1.4a).
+    const c = withCharacteristics(state, id);
     return c?.type === "program" && (c.subtypes ?? []).includes("virus");
   });
 }
@@ -308,7 +310,8 @@ export function applyCounterKinds(
       // Source may already be trashed; read counters before trash if possible.
       const viruses = state.runner.installed.filter((id) => {
         if (id === sourceId) return false;
-        const c = state.cards[id];
+        // A facedown card has no card type or subtypes (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return c?.type === "program" && (c.subtypes ?? []).includes("virus");
       });
       if (viruses.length === 0 || n <= 0) {
@@ -636,7 +639,8 @@ export function applyCounterKinds(
         return { ok: true };
       }
       const viruses = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no card type or subtypes (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return (
           c?.type === "program" &&
           (c.subtypes ?? []).includes("virus") &&

@@ -18,6 +18,7 @@ import type { EffectCtx } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
+import { hasNoCharacteristics } from "../../state/visibility/facedown.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -119,6 +120,9 @@ export function applyChooseCard(
     // A type or subtype filter matches only a card the chooser can see, so
     // the choice does not reveal a facedown card (CR 1.21.2).
     if (!seenBy(state, card, action.chooser)) return false;
+    // A facedown card has no card type or subtypes, even to the Runner who
+    // may look at it (CR 8.1.4a).
+    if (hasNoCharacteristics(state, id)) return false;
     if (want && card.type.toLowerCase() !== want) return false;
     if (
       subtypes?.length &&

@@ -22,6 +22,7 @@ import {
   runnerEffectInstallCost,
   type RunnerEffectInstall,
 } from "./runnerEffectInstall.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 type InstallTypes = ReadonlyArray<"program" | "hardware" | "resource">;
 
@@ -279,7 +280,8 @@ export function applyRunnerInstallFromGripKinds(
 
     case "install_rejig_bounce": {
       const candidates = state.runner.installed.filter((id) => {
-        const t = state.cards[id]?.type;
+        // A facedown card has no card type (CR 8.1.4a).
+        const t = withCharacteristics(state, id)?.type;
         return t === "program" || t === "hardware";
       });
       if (candidates.length === 0) {

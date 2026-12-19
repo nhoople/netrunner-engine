@@ -38,6 +38,7 @@ import { rezzedIceIds } from "../rez/rezKinds.js";
 import { emptyRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { memoryLimit, usedMemory } from "../../state/turnAndActions/turn.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 function serverIdForCard(
   state: EffectCtx["state"],
@@ -359,7 +360,8 @@ export function applyDamageAndPreventionKinds(
       // credits; remove tags. The cards are trashed as one set (CR 9.12.2a),
       // so Skorpios sees them together (CR 10.4.3).
       const toTrash = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no card type or subtypes (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return (
           c?.type === "hardware" ||
           (c?.type === "resource" && !(c.subtypes ?? []).includes("virtual"))

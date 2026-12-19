@@ -41,6 +41,7 @@ import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerC
 import { random } from "../../state/rng.js";
 import type { GameState } from "../../state/types/game.js";
 import { noteRunnerClickSpend } from "../../state/turnAndActions/clickHooks.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 /** Jeeves: first time spend ≥N clicks on same paid ability each turn → gain click. */
 export function fireSiAfterPaidAbilityClicks(
@@ -825,7 +826,8 @@ export function applyTurnAndActionKinds(
     }
     case "trace_snatch_and_grab_success": {
       const connections = state.runner.installed.filter((id) =>
-        (state.cards[id]?.subtypes ?? []).includes("connection"),
+        // A facedown card has no subtypes (CR 8.1.4a).
+        (withCharacteristics(state, id)?.subtypes ?? []).includes("connection"),
       );
       if (connections.length === 0) {
         log(state, `Snatch and Grab — no connection to trash.`);

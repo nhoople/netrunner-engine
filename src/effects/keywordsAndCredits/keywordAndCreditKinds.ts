@@ -45,6 +45,7 @@ import { agendaPointsFor } from "../../state/turnAndActions/scoring.js";
 import { startTrace } from "../../state/turnAndActions/trace.js";
 import type { ServerId } from "../../state/types/servers.js";
 import type { GameState } from "../../state/types/game.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 function iceProtectingHqCount(state: EffectCtx["state"]): number {
   return state.servers.hq?.ice.length ?? 0;
@@ -419,7 +420,8 @@ export function applyKeywordAndCreditKinds(
       }
       state.corp.credits -= 1;
       const hw = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "hardware",
+        // A facedown card has no card type (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "hardware",
       );
       for (let i = 0; i < n && hw.length > 0; i++) {
         const id = hw.shift()!;

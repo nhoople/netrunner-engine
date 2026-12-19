@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 845,
+    "neverFiredNoTest": 837,
     "neverRun": 88,
     "byArea": {
       "area 1": {
@@ -58,12 +58,12 @@
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 208,
+        "noTest": 204,
         "neverRun": 14
       },
       "area 12": {
         "neverFired": 189,
-        "noTest": 77,
+        "noTest": 75,
         "neverRun": 13
       },
       "area 13": {
@@ -73,12 +73,12 @@
       },
       "area 14": {
         "neverFired": 186,
-        "noTest": 115,
+        "noTest": 114,
         "neverRun": 3
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 207,
+        "noTest": 206,
         "neverRun": 27
       },
       "fidelity": {
@@ -409,7 +409,7 @@
     "anvil#1": 2,
     "anvil#2": 2,
     "apex-invasive-predator#2": 191,
-    "apocalypse#1": 24,
+    "apocalypse#1": 25,
     "archangel#2": 18,
     "archangel#3": 12,
     "architect#1": 13,
@@ -648,7 +648,7 @@
     "cyberdex-virus-suite#1": 6,
     "cyberdex-virus-suite#2": 6,
     "daeg-first-net-cat#1": 1,
-    "daily-casts#2": 8,
+    "daily-casts#2": 9,
     "daily-quest#1": 3,
     "daily-quest#2": 4,
     "daruma#0": 11,
@@ -660,11 +660,11 @@
     "data-raven#1": 8,
     "data-raven#2": 2,
     "data-ward#0": 3,
-    "datasucker#0": 20,
+    "datasucker#0": 22,
     "datasucker#1": 2,
     "davinci#1": 3,
     "ddos#0": 4,
-    "dean-lister#1": 1,
+    "dean-lister#1": 7,
     "debbie-downtown-moreira#2": 1,
     "decoy#0": 19,
     "dedicated-processor#1": 8,
@@ -835,7 +835,7 @@
     "frantic-coding#0": 9,
     "freelance-coding-contract#0": 10,
     "freelancer#1": 7,
-    "friday-chip#1": 1,
+    "friday-chip#1": 8,
     "friends-in-high-places#1": 3,
     "front-company#3": 1,
     "funhouse#0": 12,
@@ -909,6 +909,7 @@
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 3,
+    "hellion-alpha-test#1": 4,
     "hellion-beta-test#1": 7,
     "hemorrhage#1": 5,
     "herald#3": 3,
@@ -942,7 +943,7 @@
     "hunter#0": 2,
     "hunter-seeker#2": 5,
     "hunting-grounds#0": 1,
-    "hunting-grounds#1": 97,
+    "hunting-grounds#1": 219,
     "hush#2": 5,
     "hyoubu-institute-absolute-clarity#0": 11,
     "hyoubu-institute-absolute-clarity#1": 6,
@@ -950,7 +951,7 @@
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 12,
-    "ice-wall#2": 185,
+    "ice-wall#2": 192,
     "ichi-1-0#0": 4,
     "ichi-1-0#1": 4,
     "ichi-1-0#2": 4,
@@ -961,10 +962,12 @@
     "ika#1": 3,
     "illegal-arms-factory#0": 3,
     "illumination#1": 6,
-    "imp#0": 36,
+    "imp#0": 49,
     "inazuma#0": 1,
     "inazuma#1": 4,
     "increased-drop-rates#1": 8,
+    "incubator#0": 8,
+    "incubator#1": 6,
     "independent-thinking#0": 4,
     "indexing#1": 1,
     "infiltration#0": 23,
@@ -973,7 +976,7 @@
     "information-overload#1": 1,
     "information-sifting#1": 5,
     "inject#0": 1,
-    "injection-attack#0": 2,
+    "injection-attack#0": 8,
     "insight#1": 5,
     "intake#2": 7,
     "interns#1": 3,
@@ -1004,7 +1007,7 @@
     "jinteki-biotech-life-imagined#3": 6,
     "john-masanori#1": 4,
     "john-masanori#2": 4,
-    "joshua-b#1": 2,
+    "joshua-b#1": 4,
     "jua#0": 9,
     "jua#1": 11,
     "juli-moreira-lee#3": 1,
@@ -1027,10 +1030,11 @@
     "kill-switch#3": 1,
     "kimberlite-field#0": 8,
     "kitsune#0": 20,
-    "klevetnik#0": 2,
+    "klevetnik#0": 6,
+    "klevetnik#1": 4,
     "knickknack-obrian#1": 3,
     "knight#1": 7,
-    "knobkierie#3": 1,
+    "knobkierie#3": 7,
     "knowledge-seeker#0": 1,
     "knowledge-seeker#1": 1,
     "knowledge-seeker#2": 1,
@@ -1129,7 +1133,7 @@
     "magnet#2": 8,
     "magnum-opus#0": 1,
     "making-an-entrance#1": 1,
-    "malia-z0l0k4#1": 2,
+    "malia-z0l0k4#1": 6,
     "mamba#0": 1,
     "mamba#1": 1,
     "mamba#2": 1,
@@ -1230,8 +1234,8 @@
     "nbn-reality-plus#0": 10,
     "negotiator#0": 1,
     "neotokyo-grid#0": 2,
-    "net-ready-eyes#1": 2,
-    "net-ready-eyes#2": 1,
+    "net-ready-eyes#1": 8,
+    "net-ready-eyes#2": 7,
     "net-shield#0": 19,
     "networking#0": 6,
     "neural-emp#1": 23,
@@ -1290,10 +1294,10 @@
     "order-of-sol#1": 5,
     "otoroshi#0": 14,
     "otto-campaign#0": 1,
-    "owl#0": 1,
+    "owl#0": 6,
     "pad-campaign#1": 22,
     "pad-factory#1": 2,
-    "paige-piper#1": 13,
+    "paige-piper#1": 19,
     "paintbrush#0": 2,
     "paladin-poemu#1": 2,
     "paladin-poemu#2": 2,
@@ -1425,7 +1429,7 @@
     "regenesis#0": 9,
     "regolith-mining-license#1": 7,
     "regolith-mining-license#2": 10,
-    "rejig#1": 13,
+    "rejig#1": 18,
     "remote-enforcement#0": 4,
     "replanting#1": 11,
     "replicator#0": 13,
@@ -1456,7 +1460,7 @@
     "rolodex#1": 2,
     "ronin#1": 2,
     "rook#1": 12,
-    "rosetta-2-0#0": 6,
+    "rosetta-2-0#0": 12,
     "rototurret#0": 6,
     "rototurret#1": 7,
     "rover-algorithm#0": 1,
@@ -1469,7 +1473,7 @@
     "saci#2": 1,
     "sacrifice#1": 2,
     "sacrifice-zone-expansion#2": 1,
-    "sacrificial-clone#0": 1,
+    "sacrificial-clone#0": 7,
     "sacrificial-construct#0": 9,
     "sadaka#0": 2,
     "sadaka#1": 5,
@@ -1525,7 +1529,9 @@
     "shannon-claire#1": 3,
     "shannon-claire#2": 16,
     "sharpshooter#1": 1,
-    "shattered-remains#1": 2,
+    "shattered-remains#1": 6,
+    "sherlock-1-0#0": 4,
+    "sherlock-1-0#1": 4,
     "sherlock-2-0#1": 7,
     "sherlock-2-0#2": 7,
     "sherlock-2-0#3": 6,
@@ -1537,7 +1543,7 @@
     "shipment-from-vladisibirsk#1": 1,
     "shiro#0": 26,
     "shiro#1": 25,
-    "shock#1": 6,
+    "shock#1": 12,
     "shoot-the-moon#1": 1,
     "side-hustle#0": 3,
     "side-hustle#1": 3,
@@ -1551,7 +1557,7 @@
     "smartware-distributor#0": 2,
     "smartware-distributor#1": 2,
     "snare#1": 38,
-    "snatch-and-grab#0": 1,
+    "snatch-and-grab#0": 5,
     "sneakdoor-beta#0": 21,
     "snoop#0": 1,
     "snoop#1": 2,
@@ -1605,6 +1611,7 @@
     "superdeep-borehole#2": 4,
     "sure-gamble#0": 48,
     "surfer#0": 2,
+    "surge#1": 2,
     "surveyor#1": 4,
     "susanoo-no-mikoto#1": 11,
     "svyatogor-excavator#0": 8,
@@ -1619,7 +1626,7 @@
     "sync-bre#1": 8,
     "sync-rerouting#2": 6,
     "synthetic-blood#1": 1,
-    "takobi#2": 1,
+    "takobi#2": 7,
     "tallie-perrault#1": 1,
     "tallie-perrault#2": 1,
     "tapwrm#2": 1,
@@ -1649,7 +1656,7 @@
     "the-foundry-refining-the-process#0": 25,
     "the-future-is-now#0": 5,
     "the-future-perfect#0": 8,
-    "the-helpful-ai#2": 5,
+    "the-helpful-ai#2": 12,
     "the-holo-man#1": 5,
     "the-holo-man#2": 2,
     "the-nihilist#2": 1,
@@ -1692,7 +1699,7 @@
     "toshiyuki-sakai#2": 22,
     "touch-ups#1": 4,
     "tracker#1": 3,
-    "trade-in#0": 2,
+    "trade-in#0": 7,
     "traffic-accident#1": 3,
     "tranquilizer#2": 31,
     "tranquilizer#3": 31,
@@ -1789,6 +1796,7 @@
     "window-of-opportunity#0": 6,
     "witch-hunt#1": 3,
     "woman-in-the-red-dress#1": 5,
+    "working-prototype#2": 5,
     "world-tree#1": 7,
     "worlds-plaza#3": 11,
     "wormhole#2": 2,
@@ -4706,7 +4714,7 @@
         "class": "play",
         "name": "Trash all installed Corp cards. Turn all installed Runner cards facedown.",
         "area": "area 1",
-        "tests": 24,
+        "tests": 25,
         "sweeps": 3
       }
     ],
@@ -8003,7 +8011,7 @@
         "ability": "daily-casts#2",
         "class": "conditional",
         "area": "area 1",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 1
       }
     ],
@@ -8201,7 +8209,7 @@
         "ability": "datasucker#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 20,
+        "tests": 22,
         "sweeps": 1
       },
       {
@@ -8255,7 +8263,7 @@
         "class": "paid",
         "name": "dean-lister-boost",
         "area": "area 11",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 6
       }
     ],
@@ -10651,7 +10659,7 @@
         "ability": "friday-chip#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 1,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -11744,7 +11752,7 @@
         "ability": "hellion-alpha-test#1",
         "class": "play",
         "area": "area 11",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -12217,7 +12225,7 @@
         "class": "paid",
         "name": "hunting-grounds-install",
         "area": "area 6",
-        "tests": 97,
+        "tests": 219,
         "sweeps": 6
       }
     ],
@@ -12365,7 +12373,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 185,
+        "tests": 192,
         "sweeps": 3
       }
     ],
@@ -12480,7 +12488,7 @@
         "ability": "imp#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 36,
+        "tests": 49,
         "sweeps": 0
       }
     ],
@@ -12533,7 +12541,7 @@
         "ability": "incubator#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 1
       },
       {
@@ -12541,7 +12549,7 @@
         "class": "paid",
         "name": "incubator-move",
         "area": "area 12",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 6
       }
     ],
@@ -12628,7 +12636,7 @@
         "class": "play",
         "name": "Choose 1 installed icebreaker and run any server. During that run, the chosen icebreaker gets +2 strength.",
         "area": "area 14",
-        "tests": 2,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -13052,7 +13060,7 @@
         "ability": "joshua-b#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -13319,7 +13327,7 @@
         "ability": "klevetnik#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -13327,7 +13335,7 @@
         "class": "subroutine",
         "name": "klevetnik-etr",
         "area": "area 14",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -13364,7 +13372,7 @@
         "ability": "knobkierie#3",
         "class": "conditional",
         "area": "area 15",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 1
       }
     ],
@@ -14570,7 +14578,7 @@
         "ability": "malia-z0l0k4#1",
         "class": "conditional",
         "area": "area 7",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -16000,14 +16008,14 @@
         "class": "conditional",
         "name": "When you install Net-Ready Eyes, suffer 2 meat damage.",
         "area": "area 9",
-        "tests": 2,
+        "tests": 8,
         "sweeps": 0
       },
       {
         "ability": "net-ready-eyes#2",
         "class": "conditional",
         "area": "area 11",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -16788,7 +16796,7 @@
         "class": "subroutine",
         "name": "owl-stack",
         "area": "area 11",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 4
       }
     ],
@@ -16844,7 +16852,7 @@
         "ability": "paige-piper#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 13,
+        "tests": 19,
         "sweeps": 1
       }
     ],
@@ -18455,7 +18463,7 @@
         "class": "play",
         "name": "Install 1 program or piece of hardware from your grip, paying X[credit] less. X is equal to the printed install cost of the card you added to your grip.",
         "area": "area 5",
-        "tests": 13,
+        "tests": 18,
         "sweeps": 3
       }
     ],
@@ -18859,7 +18867,7 @@
         "class": "paid",
         "name": "rosetta-2-0-search",
         "area": "area 13",
-        "tests": 6,
+        "tests": 12,
         "sweeps": 6
       }
     ],
@@ -19009,7 +19017,7 @@
         "class": "paid",
         "name": "sac-clone-prevent",
         "area": "area 9",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 4
       }
     ],
@@ -19713,7 +19721,7 @@
         "class": "conditional",
         "name": "If you pay 1[credit] when the Runner accesses Shattered Remains, trash 1 piece of hardware for each advancement token on Shattered Remains.",
         "area": "area 8",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -19741,7 +19749,7 @@
         "class": "subroutine",
         "name": "sherlock-1-0-trace-1",
         "area": "area 11",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 3
       },
       {
@@ -19749,7 +19757,7 @@
         "class": "subroutine",
         "name": "sherlock-1-0-trace-2",
         "area": "area 11",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -19912,7 +19920,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset, do 1 net damage.",
         "area": "area 9",
-        "tests": 6,
+        "tests": 12,
         "sweeps": 1
       }
     ],
@@ -20120,7 +20128,7 @@
         "ability": "snatch-and-grab#0",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -20825,7 +20833,7 @@
         "ability": "surge#1",
         "class": "play",
         "area": "area 11",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -21049,7 +21057,7 @@
         "class": "paid",
         "name": "takobi-pump",
         "area": "area 11",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 6
       }
     ],
@@ -21403,7 +21411,7 @@
         "class": "paid",
         "name": "the-helpful-ai-boost",
         "area": "area 11",
-        "tests": 5,
+        "tests": 12,
         "sweeps": 6
       }
     ],
@@ -21962,7 +21970,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash an installed piece of hardware. Gain credits equal to half the install cost of the trashed hardware (rounded down) and search your stack for a piece of hardware, reveal it, and add it to your grip. Shuffle your stack.",
         "area": "area 11",
-        "tests": 2,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -23486,7 +23494,7 @@
         "class": "paid",
         "name": "wp-gain-6",
         "area": "area 15",
-        "tests": 0,
+        "tests": 5,
         "sweeps": 3
       }
     ],

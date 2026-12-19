@@ -18,6 +18,7 @@ import { unhostCard } from "../../state/hostingAndTrash/host.js";
 import { fireOnAgendaAddedToRunnerScore } from "../../state/hostingAndTrash/trashHooks.js";
 import { CR } from "../../timing/labels.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 export function applyAddKinds(
   ctx: EffectCtx,
@@ -663,7 +664,8 @@ export function applyAddKinds(
 
     case "add_installed_resource_to_stack_top": {
       const resources = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "resource",
+        // A facedown card has no card type (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "resource",
       );
       if (resources.length === 0) {
         log(state, `Add installed resource to stack top — none installed.`);
@@ -693,7 +695,8 @@ export function applyAddKinds(
 
     case "add_installed_program_to_stack_top": {
       const programs = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "program",
+        // A facedown card has no card type (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "program",
       );
       if (programs.length === 0) {
         log(state, `Add installed program to stack top — none installed.`);
