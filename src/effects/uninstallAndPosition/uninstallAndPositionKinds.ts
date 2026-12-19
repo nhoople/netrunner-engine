@@ -816,6 +816,7 @@ export function applyUninstallAndPositionKinds(
         if (!state.cards[id]) return false;
         // A facedown card has no subtypes, so it is a non-virtual card
         // (CR 2.16.3, 8.1.4a).
+        // Stryker disable next-line ArrayDeclaration: equivalent: Stryker's placeholder subtype is not "virtual"
         return !(withCharacteristics(state, id)?.subtypes ?? []).includes(
           "virtual",
         );
