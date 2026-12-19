@@ -217,3 +217,23 @@ describe.each(EVENTS)(
     });
   },
 );
+
+/**
+ * Isolation, Sell Out and Spec Work also carry a play condition ("trash 1
+ * installed resource/program" needs one to be there). With only facedown
+ * cards installed there is none (CR 8.1.4a), so the engine must not list
+ * the event as a move it then refuses (CR 1.16.10b).
+ */
+describe.each(
+  EVENTS.filter((e) =>
+    ["isolation", "sell-out", "spec-work"].includes(e.event),
+  ),
+)(
+  "$event: not listed as playable when only a facedown card could pay its additional cost (CR 8.1.4a, 1.16.10b)",
+  ({ event, target }) => {
+    it(`with only facedown cards installed (${target} underneath one), legalActions does not list ${event} (CR 8.1.4a, 1.16.10b)`, () => {
+      const s = build(event, target, false);
+      expect(listed(s, `${event}-1`), `${event} listed`).toBe(false);
+    });
+  },
+);
