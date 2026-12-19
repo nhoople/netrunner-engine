@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 855,
+    "neverFiredNoTest": 845,
     "neverRun": 88,
     "byArea": {
       "area 1": {
         "neverFired": 283,
-        "noTest": 82,
+        "noTest": 76,
         "neverRun": 5
       },
       "area 2": {
@@ -53,7 +53,7 @@
       },
       "area 9": {
         "neverFired": 162,
-        "noTest": 83,
+        "noTest": 82,
         "neverRun": 11
       },
       "area 11": {
@@ -63,7 +63,7 @@
       },
       "area 12": {
         "neverFired": 189,
-        "noTest": 78,
+        "noTest": 77,
         "neverRun": 13
       },
       "area 13": {
@@ -73,12 +73,12 @@
       },
       "area 14": {
         "neverFired": 186,
-        "noTest": 116,
+        "noTest": 115,
         "neverRun": 3
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 208,
+        "noTest": 207,
         "neverRun": 27
       },
       "fidelity": {
@@ -364,14 +364,14 @@
     "ad-blitz#2": 9,
     "adept#2": 1,
     "adjusted-chronotype#1": 1,
-    "adjusted-matrix#1": 5,
+    "adjusted-matrix#1": 6,
     "adonis-campaign#0": 9,
     "adonis-campaign#2": 1,
     "adrian-seis#1": 7,
     "advanced-assembly-lines#0": 6,
     "advanced-assembly-lines#1": 8,
     "aesops-pawnshop#3": 8,
-    "aggressive-secretary#1": 6,
+    "aggressive-secretary#1": 10,
     "aggressive-trendsetting#0": 3,
     "aghora#2": 9,
     "aginfusion-new-miracles-for-a-new-world#0": 4,
@@ -408,7 +408,7 @@
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
-    "apex-invasive-predator#2": 64,
+    "apex-invasive-predator#2": 190,
     "apocalypse#1": 24,
     "archangel#2": 18,
     "archangel#3": 12,
@@ -473,7 +473,7 @@
     "because-i-can#1": 4,
     "begemot#2": 1,
     "behold#2": 9,
-    "best-defense#0": 1,
+    "best-defense#0": 5,
     "beta-build#0": 11,
     "beta-build#2": 7,
     "beth-kilrain-chang#1": 1,
@@ -486,7 +486,7 @@
     "bioroid-efficiency-research#1": 1,
     "bioroid-work-crew#1": 1,
     "biotic-labor#0": 1,
-    "bishop#1": 2,
+    "bishop#1": 6,
     "black-hat#0": 2,
     "black-level-clearance#0": 8,
     "black-orchestra#2": 1,
@@ -495,7 +495,7 @@
     "bladderwort#0": 6,
     "bling#3": 3,
     "blockade-runner#0": 1,
-    "bloodletter#0": 1,
+    "bloodletter#0": 5,
     "bloom#0": 2,
     "bloom#1": 5,
     "blue-level-clearance#1": 2,
@@ -573,6 +573,7 @@
     "chain-reaction#1": 5,
     "chairman-hiro#2": 1,
     "chakana#0": 1,
+    "character-assassination#0": 4,
     "charlatan#0": 4,
     "charlotte-cacador#2": 2,
     "charm-offensive#1": 5,
@@ -619,7 +620,7 @@
     "constellation-protocol#0": 6,
     "consulting-visit#2": 7,
     "contaminate#0": 1,
-    "contract-killer#1": 1,
+    "contract-killer#1": 5,
     "copycat#0": 1,
     "cordyceps#0": 11,
     "cordyceps#2": 10,
@@ -634,6 +635,7 @@
     "crick#1": 7,
     "crowdfunding#3": 3,
     "crypsis#2": 6,
+    "crypt#0": 1,
     "crypt#1": 3,
     "cultivate#0": 9,
     "curupira#1": 1,
@@ -665,7 +667,7 @@
     "dean-lister#1": 1,
     "debbie-downtown-moreira#2": 1,
     "decoy#0": 19,
-    "dedicated-processor#1": 7,
+    "dedicated-processor#1": 8,
     "dedicated-response-team#0": 8,
     "dedication-ceremony#0": 1,
     "deep-dive#1": 10,
@@ -728,6 +730,8 @@
     "eli-1-0#0": 15,
     "eli-1-0#1": 15,
     "elivagar-bifurcation#0": 5,
+    "elizabeth-mills#1": 4,
+    "elizabeth-mills#2": 4,
     "elizas-toybox#1": 7,
     "embedded-reporting#0": 3,
     "embezzle#1": 5,
@@ -742,15 +746,17 @@
     "endless-hunger#1": 2,
     "endurance#4": 2,
     "endurance#5": 1,
-    "enforcer-1-0#4": 3,
-    "enforcer-1-0#5": 2,
-    "enforcing-loyalty#1": 1,
+    "enforcer-1-0#2": 6,
+    "enforcer-1-0#3": 6,
+    "enforcer-1-0#4": 10,
+    "enforcer-1-0#5": 9,
+    "enforcing-loyalty#1": 6,
     "engram-flush#0": 4,
     "engram-flush#1": 4,
     "engram-flush#2": 4,
     "enhanced-vision#1": 3,
-    "enigma#0": 30,
-    "enigma#1": 32,
+    "enigma#0": 33,
+    "enigma#1": 35,
     "envelopment#1": 1,
     "envelopment#3": 9,
     "environmental-testing#0": 5,
@@ -824,11 +830,11 @@
     "focus-group#1": 1,
     "forged-activation-orders#0": 14,
     "formicary#0": 8,
-    "foxfire#0": 3,
+    "foxfire#0": 7,
     "frame-job#1": 4,
     "frantic-coding#0": 9,
     "freelance-coding-contract#0": 10,
-    "freelancer#1": 3,
+    "freelancer#1": 7,
     "friday-chip#1": 1,
     "friends-in-high-places#1": 3,
     "front-company#3": 1,
@@ -838,14 +844,16 @@
     "gachapon#0": 6,
     "galahad#0": 7,
     "game-day#1": 2,
-    "game-over#1": 2,
+    "game-over#1": 6,
+    "gamedragon-pro#1": 4,
+    "gamedragon-pro#2": 4,
     "gamenet-where-dreams-are-real#0": 3,
     "gang-sign#0": 11,
     "ganked#1": 71,
     "gatekeeper#1": 3,
     "gatekeeper#2": 2,
     "gbahali#0": 3,
-    "gebrselassie#1": 4,
+    "gebrselassie#1": 8,
     "gemini#0": 3,
     "gene-splicer#1": 1,
     "georgia-emelyov#1": 6,
@@ -873,7 +881,7 @@
     "guinea-pig#0": 4,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 25,
-    "haas-bioroid-precision-design#1": 150,
+    "haas-bioroid-precision-design#1": 170,
     "hades-fragment#2": 1,
     "hades-shard#3": 7,
     "hafrun#0": 2,
@@ -883,17 +891,17 @@
     "hakarl-1-0#1": 5,
     "hakarl-1-0#2": 5,
     "hakarl-1-0#3": 1,
-    "hammer#1": 9,
-    "hammer#2": 2,
-    "hammer#3": 3,
-    "hammer#4": 2,
+    "hammer#1": 17,
+    "hammer#2": 10,
+    "hammer#3": 11,
+    "hammer#4": 10,
     "hangeki#2": 6,
     "hansei-review#0": 15,
     "harmony-ar-therapy#0": 1,
     "harvester#0": 1,
     "harvester#1": 1,
     "hasty-relocation#0": 1,
-    "hatchet-job#1": 1,
+    "hatchet-job#1": 6,
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 5,
@@ -901,7 +909,7 @@
     "helheim-servers#1": 2,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 3,
-    "hellion-beta-test#1": 1,
+    "hellion-beta-test#1": 6,
     "hemorrhage#1": 5,
     "herald#3": 3,
     "herald#4": 7,
@@ -913,15 +921,15 @@
     "hippocampic-mechanocytes#3": 1,
     "hivemind#1": 7,
     "hokusai-grid#0": 6,
-    "holmegaard#0": 5,
-    "holmegaard#1": 4,
+    "holmegaard#0": 9,
+    "holmegaard#1": 8,
     "hortum#2": 3,
     "hortum#3": 2,
     "hoshiko-shiro-untold-protagonist#2": 3,
     "hoshiko-shiro-untold-protagonist#3": 1,
     "hostage#1": 7,
     "hostile-infrastructure#1": 28,
-    "hostile-takeover#0": 89,
+    "hostile-takeover#0": 97,
     "houdini#2": 2,
     "hourglass#0": 3,
     "hourglass#1": 3,
@@ -934,7 +942,7 @@
     "hunter#0": 2,
     "hunter-seeker#2": 5,
     "hunting-grounds#0": 1,
-    "hunting-grounds#1": 18,
+    "hunting-grounds#1": 94,
     "hush#2": 5,
     "hyoubu-institute-absolute-clarity#0": 11,
     "hyoubu-institute-absolute-clarity#1": 6,
@@ -942,7 +950,7 @@
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 12,
-    "ice-wall#2": 181,
+    "ice-wall#2": 185,
     "ichi-1-0#0": 4,
     "ichi-1-0#1": 4,
     "ichi-1-0#2": 4,
@@ -978,7 +986,7 @@
     "isaac-liberdade#2": 3,
     "isaac-liberdade#3": 3,
     "isabel-mcguire#1": 1,
-    "isolation#1": 2,
+    "isolation#1": 3,
     "it-department#1": 1,
     "its-a-trap#0": 1,
     "its-a-trap#1": 3,
@@ -1017,11 +1025,11 @@
     "khan-savvy-skiptracer#1": 1,
     "khusyuk#1": 7,
     "kill-switch#3": 1,
-    "kimberlite-field#0": 4,
+    "kimberlite-field#0": 8,
     "kitsune#0": 20,
     "klevetnik#0": 2,
     "knickknack-obrian#1": 3,
-    "knight#1": 2,
+    "knight#1": 7,
     "knobkierie#3": 1,
     "knowledge-seeker#0": 1,
     "knowledge-seeker#1": 1,
@@ -1108,16 +1116,17 @@
     "lycian-multi-munition#4": 1,
     "lycian-multi-munition#5": 3,
     "mache#1": 6,
-    "macrophage#0": 3,
-    "macrophage#1": 3,
-    "macrophage#2": 1,
-    "macrophage#3": 3,
+    "macrophage#0": 7,
+    "macrophage#1": 7,
+    "macrophage#2": 5,
+    "macrophage#3": 7,
     "mad-dash#1": 1,
     "madani#1": 10,
     "madani#2": 2,
     "magdalene-keino-chemutai-cryptarchitect#1": 3,
     "maglectric-rapid-748-mod#1": 7,
-    "magnet#2": 4,
+    "magnet#0": 1,
+    "magnet#2": 8,
     "magnum-opus#0": 1,
     "making-an-entrance#1": 1,
     "malia-z0l0k4#1": 2,
@@ -1156,8 +1165,8 @@
     "maxwell-james#3": 1,
     "maxx-maximum-punk-rock#0": 2,
     "maya#2": 3,
-    "mayfly#1": 6,
-    "mca-informant#1": 1,
+    "mayfly#1": 9,
+    "mca-informant#1": 5,
     "measured-response#2": 4,
     "media-blitz#2": 1,
     "meeting-of-minds#0": 25,
@@ -1270,7 +1279,7 @@
     "officer-frank#1": 1,
     "offworld-office#0": 4,
     "omar-keung-conspiracy-theorist#1": 8,
-    "on-the-lam#0": 2,
+    "on-the-lam#0": 6,
     "on-the-lam#1": 1,
     "open-forum#0": 8,
     "open-market#4": 4,
@@ -1293,7 +1302,7 @@
     "pan-weave#2": 5,
     "panchatantra#0": 3,
     "panic-button#1": 2,
-    "paper-trail#0": 1,
+    "paper-trail#0": 5,
     "paperclip#2": 1,
     "paragon#3": 8,
     "parasite#2": 2,
@@ -1336,9 +1345,9 @@
     "political-operative#1": 11,
     "pop-up-window#0": 9,
     "pop-up-window#1": 7,
-    "power-grid-overload#1": 1,
+    "power-grid-overload#1": 5,
     "power-nap#1": 1,
-    "power-shutdown#1": 4,
+    "power-shutdown#1": 8,
     "power-to-the-people#1": 2,
     "prana-condenser#1": 4,
     "prana-condenser#2": 1,
@@ -1428,7 +1437,7 @@
     "restore#0": 10,
     "restoring-face#0": 4,
     "retirement-plan#1": 7,
-    "retribution#0": 14,
+    "retribution#0": 18,
     "retrieval-run#1": 15,
     "reuse#0": 1,
     "reverse-infection#0": 2,
@@ -1446,7 +1455,7 @@
     "rolodex#0": 1,
     "rolodex#1": 2,
     "ronin#1": 2,
-    "rook#1": 5,
+    "rook#1": 12,
     "rosetta-2-0#0": 6,
     "rototurret#0": 6,
     "rototurret#1": 7,
@@ -1462,8 +1471,8 @@
     "sacrifice-zone-expansion#2": 1,
     "sacrificial-clone#0": 1,
     "sacrificial-construct#0": 9,
-    "sadaka#0": 1,
-    "sadaka#1": 1,
+    "sadaka#0": 2,
+    "sadaka#1": 5,
     "sadyojata#2": 2,
     "sage#2": 1,
     "sagittarius#0": 2,
@@ -1483,12 +1492,13 @@
     "savant#2": 2,
     "savoir-faire#1": 5,
     "scapegoat#0": 1,
-    "scapenet#1": 2,
+    "scapenet#1": 6,
     "scatter-field#1": 4,
     "scatter-field#2": 2,
-    "scavenge#0": 3,
+    "scavenge#0": 4,
     "scorched-earth#1": 5,
     "scrounge#1": 2,
+    "sds-drone-deployment#0": 4,
     "sea-source#1": 2,
     "sealed-vault#0": 2,
     "sealed-vault#1": 1,
@@ -1505,7 +1515,7 @@
     "self-destruct#1": 2,
     "self-growth-program#1": 1,
     "self-modifying-code#0": 25,
-    "sell-out#1": 2,
+    "sell-out#1": 3,
     "sensei#0": 1,
     "sensie-actors-union#0": 1,
     "sensor-net-activation#1": 3,
@@ -1553,7 +1563,7 @@
     "sorocaban-blade#3": 3,
     "space-camp#1": 6,
     "spark-of-inspiration#0": 8,
-    "spec-work#1": 1,
+    "spec-work#1": 2,
     "special-order#0": 8,
     "special-report#0": 1,
     "spin-doctor#1": 8,
@@ -1628,7 +1638,7 @@
     "tennin-institute-the-secrets-within#0": 4,
     "test-ground#1": 1,
     "test-run#0": 20,
-    "the-all-seeing-i#1": 1,
+    "the-all-seeing-i#1": 5,
     "the-artist#2": 10,
     "the-back#1": 2,
     "the-back#2": 1,
@@ -1644,9 +1654,9 @@
     "the-holo-man#2": 2,
     "the-nihilist#2": 1,
     "the-noble-path#0": 4,
-    "the-personal-touch#1": 8,
+    "the-personal-touch#1": 9,
     "the-price#0": 7,
-    "the-price-of-freedom#0": 3,
+    "the-price-of-freedom#0": 4,
     "the-source#3": 2,
     "the-supplier#2": 5,
     "the-supplier#3": 7,
@@ -1699,7 +1709,7 @@
     "trickster-taka#2": 3,
     "trickster-taka#4": 1,
     "trieste-model-bioroids#0": 13,
-    "trojan-horse#1": 1,
+    "trojan-horse#1": 5,
     "troll#0": 3,
     "trope#1": 1,
     "trust-operation#1": 6,
@@ -1714,9 +1724,9 @@
     "tyson-observatory#1": 16,
     "ubiquitous-vig#1": 3,
     "umbrella#2": 2,
-    "under-the-bus#1": 2,
+    "under-the-bus#1": 6,
     "underworld-contact#0": 4,
-    "uninstall#0": 1,
+    "uninstall#0": 8,
     "unity#1": 3,
     "universal-connectivity-fee#0": 5,
     "unleash#1": 2,
@@ -1725,7 +1735,7 @@
     "unsmiling-tsarevna#0": 1,
     "unsmiling-tsarevna#3": 1,
     "upayoga#1": 1,
-    "urban-art-vernissage#1": 3,
+    "urban-art-vernissage#1": 7,
     "urtica-cipher#0": 10,
     "utopia-shard#3": 2,
     "valley-grid#0": 1,
@@ -4067,7 +4077,7 @@
         "class": "conditional",
         "name": "Install only on an icebreaker.",
         "area": "area 1",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -4207,7 +4217,7 @@
         "ability": "aggressive-secretary#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 6,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -4677,7 +4687,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 64,
+        "tests": 190,
         "sweeps": 1
       }
     ],
@@ -5541,7 +5551,7 @@
         "class": "play",
         "name": "Trash 1 installed card with an install cost equal to or less than the number of tags the Runner has.",
         "area": "area 1",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -5721,7 +5731,7 @@
         "class": "paid",
         "name": "bishop-host",
         "area": "area 1",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 6
       }
     ],
@@ -5863,7 +5873,7 @@
         "class": "subroutine",
         "name": "bloodletter-trash",
         "area": "area 1",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 4
       }
     ],
@@ -6846,7 +6856,7 @@
         "class": "conditional",
         "name": "When you score Character Assassination, trash 1 resource (cannot be prevented).",
         "area": "area 1",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 1
       }
     ],
@@ -7476,7 +7486,7 @@
         "class": "paid",
         "name": "contract-killer-fire",
         "area": "area 1",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 6
       }
     ],
@@ -7763,7 +7773,7 @@
         "ability": "crypt#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       },
       {
@@ -8282,7 +8292,7 @@
         "class": "conditional",
         "name": "Install Dedicated Processor on a non-AI icebreaker.",
         "area": "area 1",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -9107,7 +9117,7 @@
         "ability": "elizabeth-mills#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 2
       },
       {
@@ -9115,7 +9125,7 @@
         "class": "paid",
         "name": "elizabeth-mills-trash-location",
         "area": "area 1",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 5
       }
     ],
@@ -9376,7 +9386,7 @@
         "class": "subroutine",
         "name": "enforcer-trash-program",
         "area": "area 1",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -9384,7 +9394,7 @@
         "class": "subroutine",
         "name": "enforcer-core",
         "area": "area 9",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -9392,7 +9402,7 @@
         "class": "subroutine",
         "name": "enforcer-trash-console",
         "area": "area 1",
-        "tests": 3,
+        "tests": 10,
         "sweeps": 3
       },
       {
@@ -9400,7 +9410,7 @@
         "class": "subroutine",
         "name": "enforcer-trash-virtual",
         "area": "area 1",
-        "tests": 2,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -9410,7 +9420,7 @@
         "class": "play",
         "name": "Trace[3]. If successful, trash an installed card that does not match the faction of the Runner's identity.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -9455,7 +9465,7 @@
         "class": "subroutine",
         "name": "enigma-click",
         "area": "area 11",
-        "tests": 30,
+        "tests": 33,
         "sweeps": 3
       },
       {
@@ -9463,7 +9473,7 @@
         "class": "subroutine",
         "name": "enigma-etr",
         "area": "area 14",
-        "tests": 32,
+        "tests": 35,
         "sweeps": 2
       }
     ],
@@ -10548,7 +10558,7 @@
         "class": "play",
         "name": "Trace[7]. If successful, trash 1 virtual resource or 1 link.",
         "area": "area 11",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -10632,7 +10642,7 @@
         "class": "play",
         "name": "Trash up to 2 resources.",
         "area": "area 1",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -10779,7 +10789,7 @@
         "class": "play",
         "name": "Choose a Runner card type. Trash all installed non-icebreaker cards of the chosen type. For each card that would be trashed this way, the Runner may pay 3[credit] to prevent that card from being trashed. Take 1 bad publicity.",
         "area": "area 1",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -10789,7 +10799,7 @@
         "class": "conditional",
         "name": "When you install this hardware and when your turn begins, you may host this hardware on an installed non-AI icebreaker.",
         "area": "area 1",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 1
       },
       {
@@ -10797,7 +10807,7 @@
         "class": "conditional",
         "name": "When you install this hardware and when your turn begins, you may host this hardware on an installed non-AI icebreaker.",
         "area": "area 1",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 1
       }
     ],
@@ -10881,7 +10891,7 @@
         "class": "paid",
         "name": "gebrselassie-host",
         "area": "area 1",
-        "tests": 4,
+        "tests": 8,
         "sweeps": 6
       }
     ],
@@ -11325,7 +11335,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 150,
+        "tests": 170,
         "sweeps": 1
       }
     ],
@@ -11459,7 +11469,7 @@
         "ability": "hammer#1",
         "class": "conditional",
         "area": "area 14",
-        "tests": 9,
+        "tests": 17,
         "sweeps": 1
       },
       {
@@ -11467,7 +11477,7 @@
         "class": "subroutine",
         "name": "hammer-tag",
         "area": "area 15",
-        "tests": 2,
+        "tests": 10,
         "sweeps": 4
       },
       {
@@ -11475,7 +11485,7 @@
         "class": "subroutine",
         "name": "hammer-trash-rh",
         "area": "area 1",
-        "tests": 3,
+        "tests": 11,
         "sweeps": 3
       },
       {
@@ -11483,7 +11493,7 @@
         "class": "subroutine",
         "name": "hammer-trash-prog",
         "area": "area 1",
-        "tests": 2,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -11614,7 +11624,7 @@
         "class": "play",
         "name": "Trace[5]. If successful, add an installed non-virtual card to the Runner's grip.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -11744,7 +11754,7 @@
         "class": "play",
         "name": "Trace[2]. If successful, trash 2 installed non-program cards. If unsuccessful, take 1 bad publicity.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -11961,7 +11971,7 @@
         "class": "subroutine",
         "name": "holmegaard-trace",
         "area": "area 11",
-        "tests": 5,
+        "tests": 9,
         "sweeps": 4
       },
       {
@@ -11969,7 +11979,7 @@
         "class": "subroutine",
         "name": "holmegaard-trash-breaker",
         "area": "area 1",
-        "tests": 4,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -12043,7 +12053,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 89,
+        "tests": 97,
         "sweeps": 1
       }
     ],
@@ -12207,7 +12217,7 @@
         "class": "paid",
         "name": "hunting-grounds-install",
         "area": "area 6",
-        "tests": 18,
+        "tests": 94,
         "sweeps": 6
       }
     ],
@@ -12355,7 +12365,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 181,
+        "tests": 185,
         "sweeps": 3
       }
     ],
@@ -12787,7 +12797,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed resource. Gain 7[credit].",
         "area": "area 15",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -13281,7 +13291,7 @@
         "class": "conditional",
         "name": "When you score this agenda, you may trash 1 of your rezzed cards. If you do, trash 1 installed Runner card with a printed install cost equal to or less than the printed rez cost of the Corp card you trashed.",
         "area": "area 1",
-        "tests": 4,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -13345,7 +13355,7 @@
         "class": "paid",
         "name": "knight-host",
         "area": "area 1",
-        "tests": 2,
+        "tests": 7,
         "sweeps": 6
       }
     ],
@@ -14416,7 +14426,7 @@
         "class": "subroutine",
         "name": "macrophage-purge",
         "area": "area 11",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 3
       },
       {
@@ -14424,7 +14434,7 @@
         "class": "subroutine",
         "name": "macrophage-trash-virus",
         "area": "area 11",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 3
       },
       {
@@ -14432,7 +14442,7 @@
         "class": "subroutine",
         "name": "macrophage-rfg-heap-virus",
         "area": "area 11",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 3
       },
       {
@@ -14440,7 +14450,7 @@
         "class": "subroutine",
         "name": "macrophage-etr",
         "area": "area 11",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -14488,7 +14498,7 @@
         "class": "subroutine",
         "name": "magnet-etr",
         "area": "area 14",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 3
       },
       {
@@ -14496,7 +14506,7 @@
         "class": "conditional",
         "name": "When you rez this ice, choose 1 installed program hosted on a piece of ice. Host that program on this ice.",
         "area": "area 1",
-        "tests": 4,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -15007,7 +15017,7 @@
         "class": "play",
         "name": "Host this operation on an installed connection resource as a condition counter with \"The Runner is considered to have 1 additional tag. Host resource gains '[click], 2[credit]: Trash this resource.'\"",
         "area": "area 1",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -16604,7 +16614,7 @@
         "class": "play",
         "name": "Host this event on an installed resource as a condition counter with \"[interrupt] → [trash]: Prevent up to 3 tags or up to 3 damage.\"",
         "area": "area 1",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -16924,7 +16934,7 @@
         "class": "conditional",
         "name": "When you score Paper Trail, Trace[6]. If successful, trash all connection and job resources.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -17503,7 +17513,7 @@
         "class": "play",
         "name": "Trace[2]. If successful, trash 1 installed piece of hardware with an install cost of X or less, where X is equal to the amount by which your trace strength exceeded the Runner's link strength.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -17513,7 +17523,7 @@
         "class": "play",
         "name": "Trash any number of cards from the top of R&D. The Runner trashes an installed program or piece of hardware with an install cost equal to or less than the number of cards you trashed this way.",
         "area": "area 11",
-        "tests": 4,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -18616,7 +18626,7 @@
         "class": "play",
         "name": "Trash 1 installed program or piece of hardware.",
         "area": "area 1",
-        "tests": 14,
+        "tests": 18,
         "sweeps": 3
       }
     ],
@@ -18839,7 +18849,7 @@
         "class": "paid",
         "name": "rook-host",
         "area": "area 1",
-        "tests": 5,
+        "tests": 12,
         "sweeps": 5
       }
     ],
@@ -19019,7 +19029,7 @@
         "class": "subroutine",
         "name": "sadaka-look",
         "area": "area 4",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 4
       },
       {
@@ -19027,7 +19037,7 @@
         "class": "subroutine",
         "name": "sadaka-trash",
         "area": "area 1",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 4
       }
     ],
@@ -19272,7 +19282,7 @@
         "class": "play",
         "name": "Trace[7]. If successful, remove 1 installed chip or virtual card from the game.",
         "area": "area 11",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -19300,7 +19310,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed program. Install 1 program from your grip or heap, paying X[credit] less. X is equal to the install cost of the program you trashed.",
         "area": "area 6",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -19330,7 +19340,7 @@
         "class": "conditional",
         "name": "When you score this agenda, trash 1 installed program.",
         "area": "area 1",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -19512,7 +19522,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed resource. Gain 4[credit] and draw 2 cards.",
         "area": "area 15",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -20246,7 +20256,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed program. Gain 4[credit] and draw 2 cards.",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -21262,7 +21272,7 @@
         "class": "play",
         "name": "Trash all installed resources unless the Runner removes 1 bad publicity.",
         "area": "area 15",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -21447,7 +21457,7 @@
         "class": "conditional",
         "name": "Install The Personal Touch only on an icebreaker.",
         "area": "area 1",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -21477,7 +21487,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed connection resource. The Corp cannot advance cards during their next turn. Remove this event from the game.",
         "area": "area 12",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -22183,7 +22193,7 @@
         "class": "play",
         "name": "Trace[4]. If successful, trash 1 installed program with an install cost of X or less, where X is equal to the amount by which your trace strength exceeded the Runner's link strength.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -22439,7 +22449,7 @@
         "class": "play",
         "name": "Trash 1 installed connection resource and take 1 bad publicity.",
         "area": "area 1",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -22468,7 +22478,7 @@
         "class": "play",
         "name": "Add an installed program or piece of hardware to your grip.",
         "area": "area 2",
-        "tests": 1,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -22595,7 +22605,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may add 1 installed non-virus trojan program to your grip. If you do, place 2[credit] on this resource.",
         "area": "area 1",
-        "tests": 3,
+        "tests": 7,
         "sweeps": 2
       }
     ],
