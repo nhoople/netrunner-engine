@@ -1029,13 +1029,19 @@ export function playEvent(
   }
   if (
     card.playRequiresInstalledResource &&
-    !state.runner.installed.some((id) => state.cards[id]?.type === "resource")
+    !state.runner.installed.some(
+      // A facedown card has no card type (CR 8.1.4a).
+      (id) => withCharacteristics(state, id)?.type === "resource",
+    )
   ) {
     return fail("Play requires an installed resource.", [CR.playEvent]);
   }
   if (
     card.playRequiresInstalledProgram &&
-    !state.runner.installed.some((id) => state.cards[id]?.type === "program")
+    !state.runner.installed.some(
+      // A facedown card has no card type (CR 8.1.4a).
+      (id) => withCharacteristics(state, id)?.type === "program",
+    )
   ) {
     return fail("Play requires an installed program.", [CR.playEvent]);
   }
