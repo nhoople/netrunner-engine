@@ -41,7 +41,12 @@ import {
   trashCard,
 } from "../../../src/state/hostingAndTrash/trash.js";
 import { createPendingAbilityInstance } from "../../../src/state/triggers/pendingAbilities.js";
-import { recomputeRunnerLink } from "../../../src/state/hostingAndTrash/trashHooks.js";
+import {
+  beginGripOrStackTrashBatch,
+  endGripOrStackTrashBatch,
+  recomputeRunnerLink,
+} from "../../../src/state/hostingAndTrash/trashHooks.js";
+import { openPendingChoose } from "../../../src/state/triggers/pendingChoice.js";
 import { recomputeRunnerMaxHandSize } from "../../../src/state/continuous/handSize.js";
 import {
   coversKind,
@@ -516,6 +521,40 @@ describe("what leaves play with a trashed card", () => {
       expect(s.turn.skorpiosRfgUsedThisTurn ?? false).toBe(rfg);
       expect(s.turn.pendingSkorpiosTrash).toBeUndefined();
     }
+  });
+
+  it("Skorpios: when another choice opens while a set of trashed cards is gathered, the Corp is not asked and every set-aside card reaches the heap (CR 9.1.8b, 10.4.3)", () => {
+    const s = createInitialState();
+    put(
+      s,
+      "skorpios-defense-systems-persuasive-power",
+      "sk-id",
+      identityZone(s, "corp"),
+    );
+    s.corp.identityId = "sk-id";
+    put(s, "corroder", "co-1", "runner:grip");
+    put(s, "corroder", "co-2", "runner:grip");
+    s.runner.hand = ["co-1", "co-2"];
+    beginGripOrStackTrashBatch(s);
+    trashCard(s, "co-1", { by: "corp" });
+    trashCard(s, "co-2", { by: "corp" });
+    expect(s.turn.pendingSkorpiosTrash?.cards.map((c) => c.cardId)).toEqual([
+      "co-1",
+      "co-2",
+    ]);
+    openPendingChoose(s, {
+      sourceId: "sk-id",
+      chooser: "runner",
+      options: [
+        { id: "other", label: "Other", effect: fx.gainCredits("runner", 0) },
+      ],
+    });
+    endGripOrStackTrashBatch(s);
+    expect(s.cards["co-1"]?.zone).toBe("runner:heap");
+    expect(s.cards["co-2"]?.zone).toBe("runner:heap");
+    expect(s.turn.pendingSkorpiosTrash).toBeUndefined();
+    expect(s.turn.skorpiosRfgUsedThisTurn ?? false).toBe(false);
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["other"]);
   });
 });
 
