@@ -509,7 +509,7 @@ describe("Takobi gets a power counter when another icebreaker fully breaks ice (
     const gordian = id("gordian-blade");
     const takobi = id("takobi");
     let s = build({
-      faceup: ["gordian-blade", "takobi"],
+      faceup: ["gordian-blade", "takobi", "cyberdelia"],
       hq: ["enigma"],
       credits: 14,
       corp: (c) => corpInstall(c, id("enigma"), { ice: "hq" }),
@@ -571,6 +571,7 @@ describe("Takobi's offer and Cyberdelia's credit both resolve after one full bre
       corp: (c) => corpInstall(c, id("enigma"), { ice: "hq" }),
     });
     s = startRun(s, "hq", "encounter_ice", 0, { rez: [id("enigma")] });
+    const beforeBreaks = s.runner.credits;
     for (const subIndex of [0, 1]) {
       s = act(s, { type: "break_subroutine", breakerId: gordian, subIndex });
     }
@@ -580,10 +581,12 @@ describe("Takobi's offer and Cyberdelia's credit both resolve after one full bre
       s = accept(s);
     }
     expect(s.cards[takobi]!.powerCounters ?? 0, "Takobi's counter").toBe(1);
+    // Gordian Blade pays 1 credit for each of Enigma's 2 subroutines (its
+    // strength already matches Enigma's 2); Cyberdelia gives 1 back.
     expect(
-      s.log.some((l) => l.includes("Cyberdelia — gain 1¢")),
-      "Cyberdelia's credit in the log",
-    ).toBe(true);
+      s.runner.credits - beforeBreaks,
+      "2 credits paid to break, 1 gained from Cyberdelia",
+    ).toBe(-2 + 1);
   });
 });
 
