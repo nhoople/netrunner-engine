@@ -380,3 +380,53 @@ describe.each(CASES)(
     });
   },
 );
+
+describe("Wake Up Call cannot be played when the Runner's only installed card is facedown, which is not hardware or a resource (CR 8.1.4a, 10.2.2a)", () => {
+  /**
+   * Turn 1: the Corp installs PAD Campaign in a new remote; the Runner's
+   * `hidden-card` is installed, the Runner takes a credit, runs the remote
+   * and pays 4[credit] to trash PAD Campaign. Turn 2: the Corp's action.
+   */
+  function wakeUpGame(hidden: string, faceup: boolean): GameState {
+    return build({
+      hq: ["wake-up-call", "pad-campaign"],
+      hidden,
+      faceup,
+      corpTurn: (s) => corpInstall(s, "pad-campaign-1", "new"),
+      runnerTurn: (s) => {
+        s = act(s, { type: "basic_gain_credit" });
+        s = startRun(s, serverOf(s, "pad-campaign-1"), "breach", null);
+        s = act(s, { type: "access_card", cardId: "pad-campaign-1" });
+        s = act(s, { type: "trash_accessed", cardId: "pad-campaign-1" });
+        if (s.run) s = passRun(s);
+        if (s.cards["pad-campaign-1"]?.zone !== "corp:archives") {
+          throw new Error("PAD Campaign was not trashed");
+        }
+        return s;
+      },
+    });
+  }
+  const playable = (s: GameState) =>
+    legalActions(s).some(
+      (a) => a.type === "play_operation" && a.cardId === "wake-up-call-1",
+    );
+
+  it('control: with Akamatsu Mem Chip installed faceup, Wake Up Call may be played (Wake Up Call: "Play only if the Runner trashed a Corp card during their last turn and the Runner has at least 1 installed piece of hardware or non-virtual resource.")', () => {
+    expect(playable(wakeUpGame("akamatsu-mem-chip", true))).toBe(true);
+  });
+
+  it("with Akamatsu Mem Chip installed facedown as the Runner's only installed card, Wake Up Call may not be played (CR 8.1.4a)", () => {
+    expect(playable(wakeUpGame("akamatsu-mem-chip", false))).toBe(false);
+  });
+
+  it("the Corp's legal actions and the Corp's and a spectator's views are the same whether the facedown card is Akamatsu Mem Chip or Sure Gamble (CR 8.1.4a, 10.2.2a)", () => {
+    const chip = wakeUpGame("akamatsu-mem-chip", false);
+    const event = wakeUpGame("sure-gamble", false);
+    expect(legalActions(event)).toEqual(legalActions(chip));
+    for (const viewer of ["corp", "spectator"] as const) {
+      expect(getPublicView(event, viewer), viewer).toEqual(
+        getPublicView(chip, viewer),
+      );
+    }
+  });
+});
