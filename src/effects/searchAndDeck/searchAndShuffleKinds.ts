@@ -755,11 +755,9 @@ export function applySearchAndShuffleKinds(
       // search still happens and finds nothing (CR 8.7.2e), and the stack
       // is still shuffled.
       const named = withCharacteristics(state, lastInstallId!);
-      const copies = named
-        ? state.runner.deck.filter(
-            (id) => state.cards[id]?.defId === named.defId,
-          )
-        : [];
+      const copies = state.runner.deck.filter(
+        (id) => named !== undefined && state.cards[id]!.defId === named.defId,
+      );
       // "Search your stack for any number of copies": the Runner says how
       // many (CR 1.15.2). A search with a criterion may find nothing
       // (CR 8.7.2e), and the Corp may not learn what the stack holds
@@ -793,8 +791,10 @@ export function applySearchAndShuffleKinds(
       log(
         state,
         named
-          ? `Paige Piper — add ${taken.length} copy/copies of ${named.title} to heap; shuffle stack.`
-          : `Paige Piper — the facedown card has no name, so no copies; shuffle stack.`,
+          ? // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+            `Paige Piper — add ${taken.length} copy/copies of ${named.title} to heap; shuffle stack.`
+          : // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+            `Paige Piper — the facedown card has no name, so no copies; shuffle stack.`,
       );
       return { ok: true };
     }

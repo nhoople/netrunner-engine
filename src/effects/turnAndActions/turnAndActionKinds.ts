@@ -827,6 +827,7 @@ export function applyTurnAndActionKinds(
     case "trace_snatch_and_grab_success": {
       const connections = state.runner.installed.filter((id) =>
         // A facedown card has no subtypes (CR 8.1.4a).
+        // Stryker disable next-line ArrayDeclaration: Stryker's placeholder string is no subtype named connection
         (withCharacteristics(state, id)?.subtypes ?? []).includes("connection"),
       );
       if (connections.length === 0) {
