@@ -354,8 +354,8 @@ function arriveInHeap(
   card: CardInstance,
   fromZone: string,
   wasInstalled: boolean,
-  by: TrashBy | null = null,
-  hadNoCharacteristics = false,
+  by: TrashBy | null,
+  hadNoCharacteristics: boolean,
 ): void {
   placeInDiscardPile(state, card, true);
   noteRunnerCardTrashedToHeap(

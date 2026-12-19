@@ -1179,7 +1179,7 @@ export interface TurnBookkeeping {
        * no characteristics (CR 8.1.4a), as though it came straight from its
        * facedown install (CR 4.8.3).
        */
-      hadNoCharacteristics?: boolean;
+      hadNoCharacteristics: boolean;
     }[];
     open: boolean;
     damageType?: string;

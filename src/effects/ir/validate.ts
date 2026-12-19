@@ -695,6 +695,7 @@ export function validateEffectTree(
         const allowed = new Set(["program", "hardware", "resource"]);
         if (
           action.cardType !== undefined &&
+          // Stryker disable next-line ConditionalExpression: Set.has is false for a non-string, so a non-string card type is refused either way
           (typeof action.cardType !== "string" || !allowed.has(action.cardType))
         ) {
           return `${path}.action.cardType: must be program|hardware|resource`;
