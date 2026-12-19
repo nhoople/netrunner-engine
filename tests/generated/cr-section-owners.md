@@ -44,11 +44,11 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.9 | Counters and Tokens | area 12 |  | 8 | 12 | 5 |
 | 1.10 | Credits | area 15 |  | 37 | 54 | 22 |
 | 1.11 | Clicks | area 11 |  | 31 | 8 | 5 |
-| 1.12 | Objects | area 2 |  | 60 | 115 | 43 |
+| 1.12 | Objects | area 2 |  | 60 | 122 | 44 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 164 | 282 | 72 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 257 | 91 |
-| 1.15 | Targets | area 11 |  | 75 | 355 | 111 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 353 | 652 | 176 |
+| 1.15 | Targets | area 11 |  | 77 | 372 | 112 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 357 | 675 | 177 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 43 | 22 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 98 | 35 |
 | 1.19 | Trashing | area 1 |  | 134 | 96 | 54 |
@@ -80,7 +80,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 3.6 | Upgrades | reference | 3.6.5 → area 5 | 3 | 9 | 4 |
 | 3.7 | Events | reference |  | 6 | 11 | 5 |
 | 3.8 | Hardware | reference | 3.8.5 → area 6 | 1 | 9 | 3 |
-| 3.9 | Programs | reference | 3.9.3 → area 6; 3.9.5 → area 11 | 60 | 213 | 42 |
+| 3.9 | Programs | reference | 3.9.3 → area 6; 3.9.5 → area 11 | 60 | 214 | 43 |
 | 3.10 | Resources | reference |  | 0 | 0 | 0 |
 | 4.1 | General | reference |  | 59 | 148 | 55 |
 | 4.2 | Deck | area 13 |  | 2 | 14 | 5 |
@@ -102,7 +102,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.2 | Position | area 2 |  | 158 | 249 | 44 |
 | 6.3 | Initiation | area 14 |  | 20 | 27 | 8 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 11 | 2 |
-| 6.5 | Encounter Ice | area 11 |  | 137 | 112 | 31 |
+| 6.5 | Encounter Ice | area 11 |  | 138 | 112 | 31 |
 | 6.6 | Movement | area 14 |  | 9 | 21 | 6 |
 | 6.7 | Success | area 14 |  | 72 | 100 | 33 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 78 | 24 |
@@ -112,7 +112,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 7.3 | Breaching Servers | area 8 |  | 144 | 271 | 64 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 150 | 33 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 14 | 3 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 243 | 433 | 112 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 262 | 525 | 116 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 48 | 21 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 71 | 16 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 33 | 13 |
@@ -122,10 +122,10 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.8 | Swapping Cards | area 3 |  | 97 | 167 | 29 |
 | 9.1 | General | fidelity |  | 142 | 128 | 50 |
 | 9.2 | Timing and Priority | fidelity |  | 200 | 328 | 105 |
-| 9.3 | Interpreting Card Text | fidelity |  | 94 | 127 | 47 |
+| 9.3 | Interpreting Card Text | fidelity |  | 94 | 138 | 48 |
 | 9.4 | Static Abilities | standardization |  | 8 | 16 | 5 |
 | 9.5 | Paid Abilities | area 11 |  | 136 | 55 | 25 |
-| 9.6 | Conditional Abilities | fidelity |  | 268 | 346 | 89 |
+| 9.6 | Conditional Abilities | fidelity |  | 272 | 348 | 90 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 1 | 1 |
 | 9.8 | Subroutines | area 11 |  | 45 | 33 | 10 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 210 | 47 |
