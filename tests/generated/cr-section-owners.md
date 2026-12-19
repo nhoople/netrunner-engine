@@ -87,7 +87,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 22 | 12 |
 | 4.4 | Discard Pile | area 1 |  | 67 | 134 | 36 |
 | 4.5 | Score Area | area 11 |  | 0 | 1 | 1 |
-| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 87 | 180 | 74 |
+| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 88 | 180 | 74 |
 | 4.7 | Bank | reference |  | 0 | 0 | 0 |
 | 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 29 | 16 | 11 |
 | 4.9 | Remove from the Game | area 2 |  | 17 | 45 | 17 |
