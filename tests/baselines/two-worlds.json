@@ -1,53 +1,11 @@
 {
   "about": "Effect kinds whose other-seat view differs between two worlds that differ only in one seat's hidden cards (tests/state/visibility/two-worlds.test.ts). Shrink-only. owner: the slice that fixes it; rows: the FX-hidden-sweep-1 judged list row(s).",
   "kinds": {
-    "add_installed_program_to_stack_top": {
-      "card": "owl",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "10"
-    },
-    "add_installed_resource_to_stack_top": {
-      "card": "working-prototype",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "9"
-    },
-    "blank_installed_resource_until_corp_turn_end": {
-      "card": "klevetnik",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "23"
-    },
-    "boost_icebreaker": {
-      "card": "dean-lister",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "24"
-    },
-    "choose_breaker_run": {
-      "card": "injection-attack",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "13"
-    },
-    "choose_icebreaker_gain_strength_this_turn": {
-      "card": "the-helpful-ai",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "4"
-    },
     "choose_install_cost_set_aside_access_shuffle": {
       "card": "khusyuk",
       "varied": "runner",
       "owner": "FX-hidden-sweep-1d",
       "rows": "3"
-    },
-    "choose_malia_resource": {
-      "card": "malia-z0l0k4",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "21"
     },
     "gain_credits_if_runner_has_installed_subtype": {
       "card": "bulwark",
@@ -61,29 +19,11 @@
       "owner": "FX-hidden-sweep-1d",
       "rows": "19"
     },
-    "install_rejig_bounce": {
-      "card": "rejig",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "11"
-    },
     "lose_2_per_resource_or_trash": {
       "card": "financial-collapse",
       "varied": "runner",
       "owner": "FX-hidden-sweep-1d",
       "rows": "20"
-    },
-    "net_ready_eyes_choose_icebreaker_strength": {
-      "card": "net-ready-eyes",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "26"
-    },
-    "pump_takobi_breaker": {
-      "card": "takobi",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "25"
     },
     "reclamation_order_archives_to_hq": {
       "card": "reclamation-order",
@@ -91,23 +31,11 @@
       "owner": "FX-hidden-sweep-2",
       "rows": "C1"
     },
-    "snatch_and_grab_on_play": {
-      "card": "snatch-and-grab",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "14"
-    },
     "trash_exec_sysop_clone_remove_bp": {
       "card": "restoring-face",
       "varied": "corp",
       "owner": "FX-hidden-sweep-2",
       "rows": "C12"
-    },
-    "trash_hardware_additional_cost": {
-      "card": "trade-in",
-      "varied": "runner",
-      "owner": "FX-hidden-sweep-1c",
-      "rows": "2"
     }
   }
 }

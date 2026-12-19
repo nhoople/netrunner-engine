@@ -48,6 +48,7 @@ import { recomputeRunnerMaxHandSize } from "../../state/continuous/handSize.js";
 import { occurCheckpoint } from "../../legality/checkpoints.js";
 import { installedRunnerIds } from "../visibility/visibilityKinds.js";
 import { runnerPrograms } from "../hostingAndTrash/runnerInstalledTrashKinds.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 const FORBIDDEN_PANCHATANTRA = new Set(["barrier", "code gate", "sentry"]);
 
@@ -69,7 +70,8 @@ const COMMON_ICE_SUBTYPES = [
 
 function installedNonVirtualResourceIds(state: EffectCtx["state"]): string[] {
   return state.runner.installed.filter((id) => {
-    const c = state.cards[id];
+    // A facedown card has no card type or subtypes (CR 8.1.4a).
+    const c = withCharacteristics(state, id);
     return (
       c?.type === "resource" &&
       !(c.subtypes ?? []).includes("virtual") &&
@@ -401,7 +403,8 @@ export function applyContinuousKinds(
 
     case "blank_installed_resource_until_corp_turn_end": {
       const resources = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "resource",
+        // A facedown card has no card type (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "resource",
       );
       if (resources.length === 0) {
         log(state, `${source.title} — no installed resource to blank.`);
@@ -440,7 +443,8 @@ export function applyContinuousKinds(
     }
 
     case "blank_resource_until_corp_turn_end": {
-      const card = state.cards[action.cardId];
+      // A facedown card has no card type (CR 8.1.4a).
+      const card = withCharacteristics(state, action.cardId);
       if (
         !card ||
         card.type !== "resource" ||
@@ -702,7 +706,8 @@ export function applyContinuousKinds(
 
     case "boost_icebreaker": {
       const breakers = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no subtypes (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return c && (c.subtypes ?? []).some((s) => s === "icebreaker");
       });
       if (breakers.length === 0) {
@@ -793,7 +798,8 @@ export function applyContinuousKinds(
     case "pump_takobi_breaker": {
       const amount = action.amount ?? 3;
       const breakers = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no subtypes (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return (
           c?.breaker && !(c.subtypes ?? []).includes("ai") && id !== sourceId
         );
@@ -1307,7 +1313,8 @@ export function applyContinuousKinds(
     case "net_ready_eyes_choose_icebreaker_strength": {
       const amount = action.amount;
       const breakers = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no subtypes (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         return c?.breaker || (c?.subtypes ?? []).includes("icebreaker");
       });
       if (breakers.length === 0) {

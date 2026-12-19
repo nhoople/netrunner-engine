@@ -143,7 +143,8 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
   if (
     card.playRequiresInstalledProgramOrHardware &&
     !state.runner.installed.some((id) => {
-      const t = state.cards[id]?.type;
+      // A facedown card has no card type (CR 8.1.4a).
+      const t = withCharacteristics(state, id)?.type;
       return t === "program" || t === "hardware";
     })
   ) {

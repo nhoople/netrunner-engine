@@ -1,0 +1,2504 @@
+{
+  "batch": "fx-hidden-sweep-1c",
+  "title": "FX-hidden-sweep-1c: a facedown installed Runner card meets abilities that pick an installed card by type or subtype (Corp choices, Runner breaker and virus picks, Runner costs and play conditions), with faceup controls",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "scenarios": [
+    "8.1.4a-working-prototype",
+    "8.1.4a-hellion-alpha-test",
+    "8.1.4a-owl",
+    "8.1.4a-sherlock-1-0",
+    "8.1.4a-snatch-and-grab",
+    "8.1.4a-malia-z0l0k4",
+    "8.1.4a-klevetnik",
+    "8.1.4a-shattered-remains",
+    "8.1.4a-working-prototype-faceup-control",
+    "8.1.4a-owl-faceup-control",
+    "8.1.4a-the-helpful-ai",
+    "8.1.4a-injection-attack",
+    "8.1.4a-dean-lister",
+    "8.1.4a-takobi",
+    "8.1.4a-net-ready-eyes",
+    "8.1.4a-knobkierie",
+    "8.1.4a-friday-chip",
+    "8.1.4a-incubator",
+    "8.1.4a-the-helpful-ai-faceup-control",
+    "8.1.4a-friday-chip-faceup-control",
+    "1.16.10b-trade-in-facedown-only",
+    "1.16.10b-trade-in",
+    "1.16.10b-rejig-facedown-only",
+    "1.16.10b-rejig",
+    "1.16.1-rosetta-2-0",
+    "8.1.4a-sacrificial-clone",
+    "8.1.4a-paige-piper",
+    "1.16.10b-trade-in-faceup-control",
+    "1.16.10b-rejig-faceup-control",
+    "2.1.4-paige-piper-faceup-control"
+  ],
+  "cases": [
+    {
+      "id": "8.1.4a-working-prototype",
+      "example": "8.1.4a-working-prototype",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "8.1.4d",
+        "1.15.2a"
+      ],
+      "cards": [
+        "Working Prototype",
+        "Kati Jones",
+        "Daily Casts",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Corp's turn, action phase, the Corp has a click to spend. Corp: Working Prototype rezzed in the root of a remote server with 5 power counters. Runner (default Shaper identity) has 10 credits and Kati Jones installed faceup. Daily Casts is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Daily Casts and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp uses Working Prototype's second paid ability: \"[click], 5 hosted power counters: Gain 6[credit]. Add 1 installed resource to the top of the stack.\""
+        },
+        {
+          "label": "pick-facedown",
+          "do": "For \"add 1 installed resource\", the Corp tries to choose the facedown card that is Daily Casts."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Kati Jones."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Corp's (CR 1.14.4), and its text does not hand the choice to the Runner."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Daily Casts is not an installed resource. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Kati Jones is the only installed card that is an installed resource; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Kati Jones)",
+          "equals": "stack",
+          "why": "Working Prototype: \"Add 1 installed resource to the top of the stack.\" Kati Jones is the one valid target."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Working Prototype,power)",
+          "equals": 0,
+          "why": "The trigger cost is \"[click], 5 hosted power counters\" and the asset had 5."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Daily Casts)",
+          "equals": "rig",
+          "why": "The facedown Daily Casts was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Daily Casts)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-hellion-alpha-test",
+      "example": "8.1.4a-hellion-alpha-test",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "8.1.4d",
+        "1.15.2a"
+      ],
+      "cards": [
+        "Hellion Alpha Test",
+        "Kati Jones",
+        "Daily Casts",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Corp's turn, action phase. Corp has 10 credits, a click, and Hellion Alpha Test in HQ. Runner (default Shaper identity) has 0 link and 3 credits. Kati Jones is installed faceup, and the Runner installed it during their last turn. Daily Casts is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Daily Casts and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Hellion Alpha Test (1 credit). Trace[2]: the Corp spends at least 2 credits (trace strength at least 4, more than the Runner could reach with 3 credits) and the Runner spends 0 (link strength 0)."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "For \"add 1 installed resource\", the Corp tries to choose the facedown card that is Daily Casts."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Kati Jones."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Hellion Alpha Test: \"Play only if the Runner installed a resource during their last turn.\" Kati Jones, a faceup resource, was installed then."
+        },
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Corp's (CR 1.14.4), and its text does not hand the choice to the Runner."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Daily Casts is not an installed resource. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Kati Jones is the only installed card that is an installed resource; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Kati Jones)",
+          "equals": "stack",
+          "why": "CR 10.8.4: the trace strength (at least 4) exceeds the link strength (0), so the trace is successful. \"If successful, add 1 installed resource to the top of the stack.\" Kati Jones is the one valid target."
+        },
+        {
+          "at": "pick",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "\"If unsuccessful, take 1 bad publicity\" does not apply: the trace was successful (CR 10.8.4)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "The Runner spent 0 on the trace (CR 10.8.3) and nothing else changed their pool."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Daily Casts)",
+          "equals": "rig",
+          "why": "The facedown Daily Casts was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Daily Casts)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-owl",
+      "example": "8.1.4a-owl",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "6.9.3c",
+        "3.9.3",
+        "8.1.4d",
+        "1.15.2a"
+      ],
+      "cards": [
+        "Owl",
+        "Datasucker",
+        "Corroder",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn. Corp: Owl rezzed, the only ice protecting HQ. Runner: Datasucker installed faceup with no virus counters, no other faceup programs. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Owl and breaks nothing. Owl's subroutine \"Add 1 installed program to the top of the stack\" resolves."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown card that is Corroder."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Datasucker."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Corp's (CR 1.14.4), and its text does not hand the choice to the Runner."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Corroder is not an installed program. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Datasucker is the only installed card that is an installed program; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Datasucker)",
+          "equals": "stack",
+          "why": "CR 6.9.3c: \"the Corp resolves the next such subroutine\". Owl: \"Add 1 installed program to the top of the stack.\" Datasucker is the one valid target."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.memoryUsed",
+          "equals": 0,
+          "why": "Datasucker (1 MU) left play. CR 3.9.3: \"Programs are the only card type that have a memory cost\"; the facedown Corroder has no card type (CR 8.1.4a), so it uses no memory."
+        },
+        {
+          "at": "pick",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Owl's subroutine does not end the run; the run goes on from the encounter (CR 6.9.3e)."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-sherlock-1-0",
+      "example": "8.1.4a-sherlock-1-0",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "6.9.3c",
+        "1.15.2e",
+        "1.15.3",
+        "1.2.4",
+        "10.8.4",
+        "3.9.3",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Sherlock 1.0",
+        "Datasucker",
+        "Corroder",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn. Corp: Sherlock 1.0 rezzed, the only ice protecting HQ. Runner has 0 link; Datasucker installed faceup with no virus counters, no other faceup programs. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others. Sherlock 1.0 has two subroutines with the same text and the Runner breaks neither, so both are read.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Sherlock 1.0 and breaks nothing."
+        },
+        {
+          "label": "sub1",
+          "do": "The first subroutine resolves. Trace[4]: the Corp spends 0, the Runner spends 0 (link strength 0). The trace is successful."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "For \"add 1 installed program\", the Corp tries to choose the facedown card that is Corroder."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Datasucker."
+        },
+        {
+          "label": "sub2",
+          "do": "The second subroutine resolves. Trace[4]: the Corp spends 0, the Runner spends 0. The trace is successful, and the Corp is to add 1 installed program to the top of the stack."
+        },
+        {
+          "label": "pick-facedown-2",
+          "do": "The Corp tries to choose the facedown card that is Corroder for the second subroutine."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Corp's (CR 1.14.4), and its text does not hand the choice to the Runner."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Corroder is not an installed program. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Datasucker is the only installed card that is an installed program; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Datasucker)",
+          "equals": "stack",
+          "why": "CR 10.8.4: trace strength 4 exceeds link strength 0. Sherlock 1.0: \"If successful, add 1 installed program to the top of the Runner's stack.\" Datasucker is the one valid target."
+        },
+        {
+          "at": "sub2",
+          "observe": "optionCount(sub2)",
+          "equals": 0,
+          "why": "After Datasucker left, the Runner has no installed program: the facedown cards have no card type (CR 8.1.4a). CR 1.15.2e: \"If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced.\" (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick-facedown-2",
+          "observe": "legal(pick-facedown-2)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. The facedown Corroder is still not a program, so it is not a valid target (CR 1.15.2b). With no target announced the instruction does nothing (CR 1.15.3, 1.2.4)."
+        },
+        {
+          "at": "pick-facedown-2",
+          "observe": "runner.memoryUsed",
+          "equals": 0,
+          "why": "Datasucker is in the stack, and the facedown Corroder has no memory cost: only programs have one (CR 3.9.3) and it has no card type (CR 8.1.4a)."
+        },
+        {
+          "at": "pick-facedown-2",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick-facedown-2",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick-facedown-2",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-snatch-and-grab",
+      "example": "8.1.4a-snatch-and-grab",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "10.8.4",
+        "8.1.4d",
+        "1.15.2a"
+      ],
+      "cards": [
+        "Snatch and Grab",
+        "Kati Jones",
+        "Dean Lister",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Corp's turn, action phase. Corp has a click, Snatch and Grab in HQ, and more credits than the Runner. Runner has 0 link and 0 tags; Kati Jones (a connection) installed faceup. Dean Lister is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Dean Lister and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Snatch and Grab. Trace[3]: the Corp spends enough that the trace strength exceeds anything the Runner could reach; the Runner spends 0. The trace is successful."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "For \"trash 1 connection\", the Corp tries to choose the facedown card that is Dean Lister."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Kati Jones."
+        },
+        {
+          "label": "no-tag",
+          "do": "The Runner does not take 1 tag to prevent the trash."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Corp's (CR 1.14.4), and its text does not hand the choice to the Runner."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Dean Lister is not an installed connection. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Kati Jones is the only installed card that is an installed connection; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "no-tag",
+          "observe": "zone(Kati Jones)",
+          "equals": "heap",
+          "why": "Snatch and Grab: \"If successful, trash 1 connection. The Runner can take 1 tag to prevent this.\" The Runner did not, so the chosen connection is trashed."
+        },
+        {
+          "at": "no-tag",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "The Runner declined the tag."
+        },
+        {
+          "at": "no-tag",
+          "observe": "zone(Dean Lister)",
+          "equals": "rig",
+          "why": "The facedown Dean Lister was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "no-tag",
+          "observe": "faceup(Dean Lister)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "no-tag",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-malia-z0l0k4",
+      "example": "8.1.4a-malia-z0l0k4",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "2.16.3",
+        "9.1.9a",
+        "8.1.4d",
+        "1.15.2a"
+      ],
+      "cards": [
+        "Malia Z0L0K4",
+        "Kati Jones",
+        "Daily Casts",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase; the Runner has a click left and has not used Kati Jones this turn. Corp: Malia Z0L0K4 installed unrezzed in the root of a remote server, and the credits to rez it. Runner (default Shaper identity): Kati Jones installed faceup. Daily Casts is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Daily Casts and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "In a paid ability window the Corp rezzes Malia Z0L0K4 (1 credit). \"When you rez this asset, choose 1 installed non-virtual resource\" resolves."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown card that is Daily Casts."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Kati Jones."
+        },
+        {
+          "label": "use-kati",
+          "do": "The Runner tries to use Kati Jones's \"[click]: Place 3[credit] on this resource.\""
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Corp's (CR 1.14.4), and its text does not hand the choice to the Runner."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Daily Casts is not an installed non-virtual resource. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target. Having no virtual subtype does not help it: CR 2.16.3 lets \"non-virtual\" affect cards without that subtype, but the instruction also asks for a resource."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Kati Jones is the only installed card that is an installed non-virtual resource; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "use-kati",
+          "observe": "legal(use-kati)",
+          "equals": false,
+          "why": "Malia Z0L0K4: \"The chosen resource loses its printed abilities.\" CR 9.1.9a: \"If an object loses an ability, that ability is completely ignored.\" Kati Jones was the chosen resource."
+        },
+        {
+          "at": "use-kati",
+          "observe": "zone(Kati Jones)",
+          "equals": "rig",
+          "why": "Malia Z0L0K4 only removes abilities; the chosen resource stays installed."
+        },
+        {
+          "at": "use-kati",
+          "observe": "zone(Daily Casts)",
+          "equals": "rig",
+          "why": "The facedown Daily Casts was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "use-kati",
+          "observe": "faceup(Daily Casts)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "use-kati",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-klevetnik",
+      "example": "8.1.4a-klevetnik",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "9.1.9a",
+        "8.1.4d",
+        "1.15.2a"
+      ],
+      "cards": [
+        "Klevetnik",
+        "Kati Jones",
+        "Daily Casts",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn; the Runner has 5 credits (a number this reader filled in), at least 2 clicks, and has not used Kati Jones this turn. Corp: Klevetnik installed unrezzed, the only ice protecting HQ, and the credits to rez it. Runner (default Shaper identity): Kati Jones installed faceup. Daily Casts is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Daily Casts and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Runner runs HQ and approaches Klevetnik; the Corp rezzes it (3 credits)."
+        },
+        {
+          "label": "gain",
+          "do": "For \"When you rez this ice during a run against this server, you may have the Runner gain 2[credit]\", the Corp chooses to have the Runner gain 2 credits."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "For \"If you do, choose 1 installed resource\", the Corp tries to choose the facedown card that is Daily Casts."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Kati Jones."
+        },
+        {
+          "label": "use-kati",
+          "do": "The Runner breaks nothing, \"End the run\" resolves and the run ends. Back in the action phase with a click left, the Runner tries to use Kati Jones's \"[click]: Place 3[credit] on this resource.\""
+        }
+      ],
+      "expect": [
+        {
+          "at": "gain",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Klevetnik: \"you may have the Runner gain 2[credit].\" 5 + 2 = 7."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Daily Casts is not an installed resource. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target."
+        },
+        {
+          "at": "use-kati",
+          "observe": "legal(use-kati)",
+          "equals": false,
+          "why": "Klevetnik: \"That resource loses all abilities until your next turn ends.\" CR 9.1.9a: a lost ability \"is completely ignored\". It is still the Runner's turn, before the Corp's next turn ends."
+        },
+        {
+          "at": "use-kati",
+          "observe": "zone(Daily Casts)",
+          "equals": "rig",
+          "why": "The facedown Daily Casts was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "use-kati",
+          "observe": "faceup(Daily Casts)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "use-kati",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-shattered-remains",
+      "example": "8.1.4a-shattered-remains",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "1.20.2",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Shattered Remains",
+        "Akamatsu Mem Chip",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn. Corp: Shattered Remains installed in the root of a remote server with no ice, with 1 advancement token; the Corp has at least 1 credit. Runner: starting memory limit 4 (no identity bonus), one Akamatsu Mem Chip installed faceup and no other faceup hardware. A second Akamatsu Mem Chip is installed facedown: Hunting Grounds was trashed earlier and the three cards it installed facedown were that Akamatsu Mem Chip and two Sure Gambles (exactly 3 facedown installed cards).",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server, the run is successful and the Runner accesses Shattered Remains. The Corp pays 1 credit: \"trash 1 piece of hardware for each advancement token on Shattered Remains\" (1)."
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Corp tries to choose the facedown card that is the second Akamatsu Mem Chip."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses the faceup Akamatsu Mem Chip."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Akamatsu Mem Chip is not an installed piece of hardware. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.memoryLimit",
+          "equals": 4,
+          "why": "Before the trash the limit was 5: only the faceup Akamatsu Mem Chip's \"+1[mu]\" is active (CR 1.20.2), the facedown copy's abilities are not (CR 8.1.4a). The faceup copy is trashed, so 4 is left."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "The facedown Akamatsu Mem Chip is not hardware while facedown (CR 8.1.4a) and was not trashed. The two copies share a title, so this count and the memory limit tell them apart. (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-working-prototype-faceup-control",
+      "example": "8.1.4a-working-prototype-faceup-control",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.14.4"
+      ],
+      "cards": [
+        "Working Prototype",
+        "Kati Jones",
+        "Daily Casts"
+      ],
+      "position": "Faceup control. Corp's turn, action phase, the Corp has a click to spend. Corp: Working Prototype rezzed in the root of a remote server with 5 power counters. Runner (default Shaper identity): Kati Jones and Daily Casts both installed faceup, no other installed resources, no facedown cards.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp uses Working Prototype's second paid ability: \"[click], 5 hosted power counters: Gain 6[credit]. Add 1 installed resource to the top of the stack.\""
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Daily Casts."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "CR 1.15.2: the player resolving the instruction chooses its targets; the ability is the Corp's (CR 1.14.4)."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 2,
+          "why": "Kati Jones and Daily Casts are both faceup installed resources, so both meet \"1 installed resource\" (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "legal(pick)",
+          "equals": true,
+          "why": "A faceup Daily Casts is an installed resource and a valid target (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Daily Casts)",
+          "equals": "stack",
+          "why": "Working Prototype: \"Add 1 installed resource to the top of the stack.\""
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Kati Jones)",
+          "equals": "rig",
+          "why": "Only 1 resource is added to the stack, and the Corp chose Daily Casts."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-owl-faceup-control",
+      "example": "8.1.4a-owl-faceup-control",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "6.9.3c",
+        "3.9.3"
+      ],
+      "cards": [
+        "Owl",
+        "Datasucker",
+        "Corroder"
+      ],
+      "position": "Faceup control. Runner's turn. Corp: Owl rezzed, the only ice protecting HQ. Runner: Datasucker (no virus counters) and Corroder both installed faceup, no other programs, no facedown cards.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, encounters Owl and breaks nothing. Owl's subroutine \"Add 1 installed program to the top of the stack\" resolves."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses Corroder."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "corp",
+          "why": "CR 6.9.3c: \"the Corp resolves the next such subroutine\"; CR 1.15.2: the player resolving the instruction chooses its targets."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 2,
+          "why": "Datasucker and Corroder are both faceup installed programs (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "legal(pick)",
+          "equals": true,
+          "why": "A faceup Corroder is an installed program and a valid target (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "stack",
+          "why": "Owl: \"Add 1 installed program to the top of the stack.\""
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Datasucker)",
+          "equals": "rig",
+          "why": "Only 1 program is added to the stack, and the Corp chose Corroder."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.memoryUsed",
+          "equals": 1,
+          "why": "Datasucker (memory cost 1) is the only program still installed (CR 3.9.3)."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-the-helpful-ai",
+      "example": "8.1.4a-the-helpful-ai",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "9.5.7",
+        "8.1.4d"
+      ],
+      "cards": [
+        "The Helpful AI",
+        "Gordian Blade",
+        "Corroder",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase, a paid ability window. The Helpful AI is installed faceup. Gordian Blade (printed strength 2) is installed faceup and is the Runner's only faceup icebreaker. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner trashes The Helpful AI to use \"[trash]: Choose an icebreaker. That icebreaker has +2 strength until the end of the turn.\""
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Runner tries to choose their facedown Corroder."
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Gordian Blade."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Corroder is not an installed icebreaker. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(The Helpful AI)",
+          "equals": "heap",
+          "why": "The trigger cost is [trash], paid before targets are announced (CR 9.5.7b, 9.5.7c)."
+        },
+        {
+          "at": "pick",
+          "observe": "strength(Gordian Blade)",
+          "equals": 4,
+          "why": "The Helpful AI: \"That icebreaker has +2 strength until the end of the turn.\" 2 + 2 = 4."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-injection-attack",
+      "example": "8.1.4a-injection-attack",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Injection Attack",
+        "Gordian Blade",
+        "Corroder",
+        "Ice Wall",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase; the Runner has a click, at least 1 credit, and Injection Attack in the grip. Corp: Ice Wall rezzed, the only ice protecting HQ. Gordian Blade (printed strength 2) is installed faceup and is the Runner's only faceup icebreaker. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Injection Attack (1 credit): \"Choose 1 installed icebreaker and run any server.\""
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Runner tries to choose their facedown Corroder as the icebreaker."
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Gordian Blade and runs HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "runner",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Runner's (CR 1.14.4)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Corroder is not an installed icebreaker. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Gordian Blade is the only installed card that is an installed icebreaker; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Injection Attack: \"run any server.\" The run on HQ has begun."
+        },
+        {
+          "at": "pick",
+          "observe": "strength(Gordian Blade)",
+          "equals": 4,
+          "why": "Injection Attack: \"During that run, the chosen icebreaker gets +2 strength.\" 2 + 2 = 4."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-dean-lister",
+      "example": "8.1.4a-dean-lister",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "9.5.7",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Dean Lister",
+        "Gordian Blade",
+        "Corroder",
+        "Ice Wall",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, during a run on HQ: the Runner is encountering a rezzed Ice Wall, the only ice protecting HQ, in the encounter's paid ability window. Dean Lister is installed faceup. The Runner has exactly 2 cards in the grip, two Sure Gambles (a number this reader filled in; the caller gave none). Gordian Blade (printed strength 2) is installed faceup and is the Runner's only faceup icebreaker. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner trashes Dean Lister to use \"[trash]: Choose an icebreaker. Until the end of the run, that icebreaker has +1 strength for each card in your grip.\""
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Runner tries to choose their facedown Corroder."
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Gordian Blade."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "runner",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Runner's (CR 1.14.4)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Corroder is not an installed icebreaker. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Gordian Blade is the only installed card that is an installed icebreaker; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Dean Lister)",
+          "equals": "heap",
+          "why": "The trigger cost is [trash], paid before targets are announced (CR 9.5.7b, 9.5.7c)."
+        },
+        {
+          "at": "pick",
+          "observe": "strength(Gordian Blade)",
+          "equals": 4,
+          "why": "Dean Lister: \"that icebreaker has +1 strength for each card in your grip.\" 2 cards in the grip: 2 + 2 = 4."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-takobi",
+      "example": "8.1.4a-takobi",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "2.16.3",
+        "9.5.7",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Takobi",
+        "Gordian Blade",
+        "Corroder",
+        "Ice Wall",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, during a run on HQ: the Runner is encountering a rezzed Ice Wall, the only ice protecting HQ, in the encounter's paid ability window. Takobi is installed faceup with 2 power counters. Gordian Blade (printed strength 2) is installed faceup and is the Runner's only faceup icebreaker. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends Takobi's 2 power counters to use \"2 hosted power counters: Choose 1 installed non-AI icebreaker. That icebreaker gets +3 strength for the remainder of the current encounter.\""
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Runner tries to choose their facedown Corroder."
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Gordian Blade."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "runner",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Runner's (CR 1.14.4)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Corroder is not an installed non-AI icebreaker. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Gordian Blade is the only installed card that is an installed non-AI icebreaker; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "hasSubtype(Corroder,icebreaker)",
+          "equals": false,
+          "why": "A facedown installed Runner card has no subtypes (CR 8.1.4a, 2.16.4). Lacking the AI subtype is not enough (CR 2.16.3): the instruction also asks for an icebreaker."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Takobi,power)",
+          "equals": 0,
+          "why": "The trigger cost is \"2 hosted power counters\" and Takobi had 2."
+        },
+        {
+          "at": "pick",
+          "observe": "strength(Gordian Blade)",
+          "equals": 5,
+          "why": "Takobi: \"That icebreaker gets +3 strength for the remainder of the current encounter.\" 2 + 3 = 5."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-net-ready-eyes",
+      "example": "8.1.4a-net-ready-eyes",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Net-Ready Eyes",
+        "Gordian Blade",
+        "Corroder",
+        "Ice Wall",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase, the Runner has a click. Net-Ready Eyes is installed faceup (its install damage was taken earlier). Corp: Ice Wall rezzed, the only ice protecting HQ. Gordian Blade (printed strength 2) is installed faceup and is the Runner's only faceup icebreaker. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner initiates a run on HQ. Net-Ready Eyes resolves: \"Whenever you initiate a run, choose an icebreaker. That icebreaker has +1 strength for the remainder of the run.\""
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Runner tries to choose their facedown Corroder."
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Gordian Blade."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Corroder is not an installed icebreaker. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
+        },
+        {
+          "at": "pick",
+          "observe": "strength(Gordian Blade)",
+          "equals": 3,
+          "why": "Net-Ready Eyes: \"That icebreaker has +1 strength for the remainder of the run.\" 2 + 1 = 3."
+        },
+        {
+          "at": "pick",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run on HQ was initiated and has not ended."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-knobkierie",
+      "example": "8.1.4a-knobkierie",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "9.6.9",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Knobkierie",
+        "Imp",
+        "Parasite",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "The Corp's turn has just ended. Knobkierie is installed faceup. Archives has no ice. Imp is installed faceup with 2 virus counters (the 2 it gets when installed; a number this reader filled in) and is the Runner's only faceup virus program besides any named above. Parasite is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Parasite and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others. The facedown Parasite is not hosted on ice and has no counters. The caller's only step was \"the Runner's turn begins\". Knobkierie's printed text triggers on \"the first time you make a successful run each turn\", not on the turn beginning, so this reader added a successful run on Archives as a second step to reach the pick.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Runner's turn begins."
+        },
+        {
+          "label": "run",
+          "do": "The Runner makes a run on Archives (no ice); it is successful, the first successful run this turn. The Runner chooses to use Knobkierie: \"you may place 1 virus counter on an installed virus program.\""
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Runner tries to choose their facedown Parasite."
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Imp."
+        }
+      ],
+      "expect": [
+        {
+          "at": "turn-begins",
+          "observe": "counters(Imp,virus)",
+          "equals": 2,
+          "why": "Knobkierie: \"The first time you make a successful run each turn, you may place 1 virus counter on an installed virus program.\" The turn beginning is not its trigger condition, so nothing is placed yet."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "counters(Parasite,virus)",
+          "equals": 0,
+          "why": "Parasite's \"When your turn begins, place 1 virus counter on this program\" is not active while it is facedown (CR 8.1.4a)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Parasite is not an installed virus program. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Imp,virus)",
+          "equals": 3,
+          "why": "Knobkierie places 1 virus counter on the chosen virus program. 2 + 1 = 3."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Parasite,virus)",
+          "equals": 0,
+          "why": "The facedown Parasite was not a valid target and its own ability is not active (CR 8.1.4a)."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Parasite)",
+          "equals": "rig",
+          "why": "The facedown Parasite was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Parasite)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-friday-chip",
+      "example": "8.1.4a-friday-chip",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "9.6.9",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Friday Chip",
+        "Imp",
+        "Parasite",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "The Corp's turn has just ended. Friday Chip is installed faceup with 1 virus counter. Imp is installed faceup with 2 virus counters (the 2 it gets when installed; a number this reader filled in) and is the Runner's only faceup virus program besides any named above. Parasite is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Parasite and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others. The facedown Parasite is not hosted on ice and has no counters.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Runner's turn begins and the Runner chooses to use Friday Chip: \"When your turn begins, you may move 1 hosted virus counter to a virus program.\""
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Runner tries to choose their facedown Parasite."
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Imp."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "runner",
+          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Runner's (CR 1.14.4)."
+        },
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Parasite is not an installed virus program. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 1,
+          "why": "Imp is the only installed card that is an installed virus program; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Imp,virus)",
+          "equals": 3,
+          "why": "Friday Chip moves 1 hosted virus counter to the chosen virus program. 2 + 1 = 3."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Friday Chip,virus)",
+          "equals": 0,
+          "why": "Its 1 hosted virus counter moved to Imp."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Parasite,virus)",
+          "equals": 0,
+          "why": "The facedown Parasite was not a valid target, and its \"When your turn begins, place 1 virus counter on this program\" is not active while facedown (CR 8.1.4a)."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Parasite)",
+          "equals": "rig",
+          "why": "The facedown Parasite was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Parasite)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-incubator",
+      "example": "8.1.4a-incubator",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.21.2a",
+        "4.6.3",
+        "10.2.2a",
+        "1.14.4",
+        "9.5.5",
+        "9.5.7",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Incubator",
+        "Imp",
+        "Parasite",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase, the Runner has a click. Incubator is installed faceup and has 2 virus counters at the moment its ability is used. Imp is installed faceup with 2 virus counters (the 2 it gets when installed; a number this reader filled in) and is the Runner's only faceup virus program besides any named above. Parasite is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Parasite and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others. The facedown Parasite is not hosted on ice and has no counters.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click and trashes Incubator to use \"[click], [trash]: Move all virus counters from Incubator to another installed virus program.\""
+        },
+        {
+          "label": "pick-facedown",
+          "do": "The Runner tries to choose their facedown Parasite."
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Imp."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick-facedown",
+          "observe": "legal(pick-facedown)",
+          "equals": false,
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Parasite is not another installed virus program. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Incubator)",
+          "equals": "heap",
+          "why": "The trigger cost includes [trash] (CR 9.5.7b)."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Imp,virus)",
+          "equals": 4,
+          "why": "CR 9.5.5: when a trigger cost uninstalls the source and the effect acts on its hosted counters, they are set aside and \"still considered hosted\" for the ability. Incubator moves all 2 to Imp. 2 + 2 = 4."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Parasite,virus)",
+          "equals": 0,
+          "why": "The facedown Parasite was not a valid target (CR 8.1.4a, 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Parasite)",
+          "equals": "rig",
+          "why": "The facedown Parasite was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "pick",
+          "observe": "faceup(Parasite)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "pick",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-the-helpful-ai-faceup-control",
+      "example": "8.1.4a-the-helpful-ai-faceup-control",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.14.4",
+        "9.5.7"
+      ],
+      "cards": [
+        "The Helpful AI",
+        "Gordian Blade",
+        "Corroder"
+      ],
+      "position": "Faceup control. Runner's turn, action phase, a paid ability window. The Helpful AI, Gordian Blade (printed strength 2) and Corroder (printed strength 2) are all installed faceup. No facedown cards.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner trashes The Helpful AI to use \"[trash]: Choose an icebreaker. That icebreaker has +2 strength until the end of the turn.\""
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Corroder."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "runner",
+          "why": "CR 1.15.2: the player resolving the instruction chooses its targets; the ability is the Runner's (CR 1.14.4)."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 2,
+          "why": "Gordian Blade and Corroder are both faceup installed icebreakers (CR 1.15.2b, 1.15.2c). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "legal(pick)",
+          "equals": true,
+          "why": "A faceup Corroder is an installed icebreaker and a valid target (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "strength(Corroder)",
+          "equals": 4,
+          "why": "The Helpful AI: \"That icebreaker has +2 strength until the end of the turn.\" 2 + 2 = 4."
+        },
+        {
+          "at": "pick",
+          "observe": "strength(Gordian Blade)",
+          "equals": 2,
+          "why": "Only the chosen icebreaker gets the bonus."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-friday-chip-faceup-control",
+      "example": "8.1.4a-friday-chip-faceup-control",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.14.4",
+        "9.6.9"
+      ],
+      "cards": [
+        "Friday Chip",
+        "Imp",
+        "Datasucker"
+      ],
+      "position": "Faceup control. The Corp's turn has just ended. Friday Chip is installed faceup with 1 virus counter. Imp (2 virus counters) and Datasucker (0 virus counters) are installed faceup and are the Runner's only virus programs. No facedown cards. Datasucker stands in for Parasite as the second virus, because a faceup Parasite has to be hosted on ice and acts at the start of the turn.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Runner's turn begins and the Runner chooses to use Friday Chip: \"When your turn begins, you may move 1 hosted virus counter to a virus program.\""
+        },
+        {
+          "label": "pick",
+          "do": "The Runner chooses Datasucker."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pick",
+          "observe": "chooser(pick)",
+          "equals": "runner",
+          "why": "CR 1.15.2: the player resolving the instruction chooses its targets; the ability is the Runner's (CR 1.14.4)."
+        },
+        {
+          "at": "pick",
+          "observe": "optionCount(pick)",
+          "equals": 2,
+          "why": "Imp and Datasucker are both faceup installed virus programs (CR 1.15.2b, 1.15.2c). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
+        },
+        {
+          "at": "pick",
+          "observe": "legal(pick)",
+          "equals": true,
+          "why": "A faceup Datasucker is an installed virus program and a valid target (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Datasucker,virus)",
+          "equals": 1,
+          "why": "Friday Chip moves 1 hosted virus counter to the chosen virus program."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Friday Chip,virus)",
+          "equals": 0,
+          "why": "Its 1 hosted virus counter moved."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Imp,virus)",
+          "equals": 2,
+          "why": "Imp was not chosen."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-trade-in-facedown-only",
+      "example": "1.16.10b-trade-in-facedown-only",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.21.2a",
+        "1.21.3a",
+        "8.1.4d",
+        "4.1.2a"
+      ],
+      "cards": [
+        "Trade-In",
+        "Dyson Mem Chip",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase, the Runner has a click, 10 credits, and Trade-In in the grip. The Runner has no faceup installed cards. Dyson Mem Chip is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Dyson Mem Chip and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner tries to play Trade-In, trashing the facedown Dyson Mem Chip as the additional cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "Trade-In: \"As an additional cost to play this event, trash an installed piece of hardware.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. The Runner has no installed piece of hardware to trash. CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.\" CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" The Runner may look at the card (CR 1.21.2a) and could reveal it, but revealing \"does not count as turning it faceup\" (CR 1.21.3a), so CR 4.1.2a's reveal does not give it a card type."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Trade-In)",
+          "equals": "grip",
+          "why": "The event could not be played (CR 1.16.10b)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "No cost was paid: \"they do not pay any of the costs\" (CR 1.16.10b)."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Dyson Mem Chip)",
+          "equals": "rig",
+          "why": "The facedown Dyson Mem Chip was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "play",
+          "observe": "faceup(Dyson Mem Chip)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-trade-in",
+      "example": "1.16.10b-trade-in",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.21.2a",
+        "1.21.3a",
+        "8.1.4d",
+        "1.20.2",
+        "8.7.2e",
+        "8.7.4"
+      ],
+      "cards": [
+        "Trade-In",
+        "Akamatsu Mem Chip",
+        "Dyson Mem Chip",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase, the Runner has a click, 10 credits (carried over from the caller's other Trade-In case), a starting memory limit of 4 (no identity bonus), and Trade-In as the only card in the grip. Akamatsu Mem Chip (install cost 1) is installed faceup and is the only faceup hardware. Dyson Mem Chip is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Dyson Mem Chip and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others. The stack holds no hardware.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Trade-In (1 credit) and must trash an installed piece of hardware as the additional cost."
+        },
+        {
+          "label": "cost-facedown",
+          "do": "The Runner tries to trash the facedown Dyson Mem Chip (install cost 3) as that cost."
+        },
+        {
+          "label": "cost",
+          "do": "The Runner trashes the faceup Akamatsu Mem Chip as the cost. Trade-In resolves; the search finds no hardware."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "The faceup Akamatsu Mem Chip is an installed piece of hardware, so the additional cost can be paid (CR 1.16.10)."
+        },
+        {
+          "at": "cost-facedown",
+          "observe": "legal(cost-facedown)",
+          "equals": false,
+          "why": "Trade-In: \"trash an installed piece of hardware.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. The facedown Dyson Mem Chip is not a piece of hardware and cannot pay this cost."
+        },
+        {
+          "at": "cost",
+          "observe": "zone(Akamatsu Mem Chip)",
+          "equals": "heap",
+          "why": "It was trashed to pay the additional cost."
+        },
+        {
+          "at": "cost",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "Trade-In: \"Gain credits equal to half the install cost of the trashed hardware (rounded down)\". 10 - 1 (play cost) + floor(1 / 2) = 9. (Trashing the Dyson Mem Chip would have given 10.)"
+        },
+        {
+          "at": "cost",
+          "observe": "runner.memoryLimit",
+          "equals": 4,
+          "why": "Akamatsu Mem Chip's \"+1[mu]\" is gone, and the facedown Dyson Mem Chip's \"+1[mu]\" is not active (CR 8.1.4a, 1.20.2)."
+        },
+        {
+          "at": "cost",
+          "observe": "zone(Trade-In)",
+          "equals": "heap",
+          "why": "The event was played and resolved."
+        },
+        {
+          "at": "cost",
+          "observe": "zone(Dyson Mem Chip)",
+          "equals": "rig",
+          "why": "The facedown Dyson Mem Chip was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "cost",
+          "observe": "faceup(Dyson Mem Chip)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "cost",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-rejig-facedown-only",
+      "example": "1.16.10b-rejig-facedown-only",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.21.2a",
+        "1.21.3a",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Rejig",
+        "Corroder",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase, the Runner has a click and Rejig in the grip. The Runner has no faceup installed cards. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner tries to play Rejig, adding the facedown Corroder to the grip as the additional cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "Rejig: \"As an additional cost to play this event, add 1 installed program or piece of hardware to your grip.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. The Runner has no installed program or piece of hardware. CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.\" CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\""
+        },
+        {
+          "at": "play",
+          "observe": "zone(Rejig)",
+          "equals": "grip",
+          "why": "The event could not be played (CR 1.16.10b)."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "play",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-rejig",
+      "example": "1.16.10b-rejig",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.21.2a",
+        "1.21.3a",
+        "8.1.4d",
+        "3.9.3"
+      ],
+      "cards": [
+        "Rejig",
+        "Gordian Blade",
+        "Corroder",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase, the Runner has a click, 5 credits (a number this reader filled in), and Rejig as the only card in the grip. Gordian Blade (printed install cost 4) is installed faceup and is the only faceup program or hardware. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Rejig (0 credits) and must add 1 installed program or piece of hardware to the grip as the additional cost."
+        },
+        {
+          "label": "cost-facedown",
+          "do": "The Runner tries to add the facedown Corroder to the grip as that cost."
+        },
+        {
+          "label": "cost",
+          "do": "The Runner adds Gordian Blade to the grip as the cost."
+        },
+        {
+          "label": "install",
+          "do": "Rejig resolves: the Runner installs Gordian Blade from the grip, paying 4 less (X = 4)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "The faceup Gordian Blade is an installed program, so the additional cost can be paid (CR 1.16.10)."
+        },
+        {
+          "at": "cost-facedown",
+          "observe": "legal(cost-facedown)",
+          "equals": false,
+          "why": "Rejig: \"add 1 installed program or piece of hardware to your grip.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. The facedown Corroder is neither and cannot pay this cost."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "Rejig: \"Install 1 program or piece of hardware from your grip\". Gordian Blade is the only such card in the grip."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Rejig costs 0 to play, and the install pays \"X[credit] less. X is equal to the printed install cost of the card you added to your grip\": 4 - 4 = 0."
+        },
+        {
+          "at": "install",
+          "observe": "runner.memoryUsed",
+          "equals": 1,
+          "why": "Gordian Blade (memory cost 1) is the only installed program; the facedown Corroder has no card type and so no memory cost (CR 8.1.4a, 3.9.3)."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Rejig)",
+          "equals": "heap",
+          "why": "The event was played and resolved."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "install",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "install",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "1.16.1-rosetta-2-0",
+      "example": "1.16.1-rosetta-2-0",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.16.1",
+        "9.5.1",
+        "9.5.7",
+        "3.9.3",
+        "8.7.2",
+        "2.16.3",
+        "8.1.4d",
+        "1.21.2a"
+      ],
+      "cards": [
+        "Rosetta 2.0",
+        "Gordian Blade",
+        "Corroder",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase, the Runner has a click and 5 credits (a number this reader filled in). Rosetta 2.0 is installed faceup. Gordian Blade (install cost 4) is installed faceup and is the only faceup program. Corroder is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Corroder and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others. A second Gordian Blade is in the stack.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click to use Rosetta 2.0 and must remove an installed program from the game as part of the trigger cost."
+        },
+        {
+          "label": "cost-facedown",
+          "do": "The Runner tries to remove the facedown Corroder (install cost 2) from the game as that cost."
+        },
+        {
+          "label": "cost",
+          "do": "The Runner removes the installed Gordian Blade from the game, searches the stack, finds the second Gordian Blade, shuffles, and installs it with its cost lowered by 4."
+        }
+      ],
+      "expect": [
+        {
+          "at": "cost-facedown",
+          "observe": "legal(cost-facedown)",
+          "equals": false,
+          "why": "Rosetta 2.0: \"[click], remove an installed program from the game\". CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. The facedown Corroder is not a program and cannot pay this cost (CR 1.16.1)."
+        },
+        {
+          "at": "cost",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Rosetta 2.0: \"install that program, lowering the install cost by the cost of the program removed from the game.\" 4 - 4 = 0, so the pool is unchanged. (Removing Corroder would have left 2 to pay.)"
+        },
+        {
+          "at": "cost",
+          "observe": "runner.memoryUsed",
+          "equals": 1,
+          "why": "One Gordian Blade was removed from the game and the other installed, so one program (memory cost 1) is installed. The facedown Corroder has no memory cost (CR 8.1.4a, 3.9.3). The two Gordian Blades share a title, so this count stands in for their zones."
+        },
+        {
+          "at": "cost",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "The facedown Corroder was not a valid target and nothing else moved it (CR 8.1.4a, 1.15.2b). A facedown Runner card \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "cost",
+          "observe": "faceup(Corroder)",
+          "equals": false,
+          "why": "Nothing in these steps turns it faceup or reveals it; announcing targets does not change faceup/facedown status (CR 1.15.2a), and it stays hidden from the Corp (CR 4.6.3, 10.2.2a)."
+        },
+        {
+          "at": "cost",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "All 3 facedown cards are still installed: none was a valid target or cost (CR 8.1.4a). (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-sacrificial-clone",
+      "example": "8.1.4a-sacrificial-clone",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "2.16.3",
+        "1.20.2",
+        "9.5.2b",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Sacrificial Clone",
+        "Dyson Mem Chip",
+        "Akamatsu Mem Chip",
+        "Shock!",
+        "Hunting Grounds",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn. R&D has no ice and Shock! is its top card. The Runner has a starting memory limit of 4 (no identity bonus), 0 tags, 5 credits and 2 cards in the grip (numbers this reader filled in). Sacrificial Clone and Akamatsu Mem Chip are installed faceup; the Runner has no other faceup installed cards. Dyson Mem Chip is installed facedown: Hunting Grounds was trashed earlier (\"[trash]: Install the top 3 cards of your stack facedown\") and the three cards were Dyson Mem Chip and two Sure Gambles. The Runner has exactly 3 facedown installed cards and no others.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner makes a successful run on R&D and accesses Shock!. \"When the Runner accesses this asset, do 1 net damage\" is about to resolve."
+        },
+        {
+          "label": "clone",
+          "do": "In the interrupt window the Runner trashes Sacrificial Clone to use its ability against the net damage."
+        }
+      ],
+      "expect": [
+        {
+          "at": "clone",
+          "observe": "zone(Sacrificial Clone)",
+          "equals": "heap",
+          "why": "The trigger cost is [trash]."
+        },
+        {
+          "at": "clone",
+          "observe": "zone(Akamatsu Mem Chip)",
+          "equals": "heap",
+          "why": "Sacrificial Clone: \"Trash all installed hardware\". The faceup Akamatsu Mem Chip is installed hardware."
+        },
+        {
+          "at": "clone",
+          "observe": "zone(Dyson Mem Chip)",
+          "equals": "rig",
+          "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. The facedown Dyson Mem Chip is not \"installed hardware\", and not an \"installed non-virtual resource\" either: lacking the virtual subtype is not enough without the resource card type (CR 2.16.3). It \"simply remains in the play area\" (CR 8.1.4d)."
+        },
+        {
+          "at": "clone",
+          "observe": "faceup(Dyson Mem Chip)",
+          "equals": false,
+          "why": "Nothing turned it faceup."
+        },
+        {
+          "at": "clone",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "None of the facedown cards is hardware or a resource while facedown (CR 8.1.4a), so none is trashed. (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        },
+        {
+          "at": "clone",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "Sacrificial Clone: \"Prevent all damage. Trash ... all cards from your grip.\""
+        },
+        {
+          "at": "clone",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Sacrificial Clone: \"Lose all credits in your credit pool.\""
+        },
+        {
+          "at": "clone",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Sacrificial Clone: \"Remove all tags.\""
+        },
+        {
+          "at": "clone",
+          "observe": "runner.memoryLimit",
+          "equals": 4,
+          "why": "Akamatsu Mem Chip's \"+1[mu]\" is gone with it; the facedown Dyson Mem Chip's \"+1[mu]\" is not active (CR 8.1.4a, 1.20.2)."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-paige-piper",
+      "example": "8.1.4a-paige-piper",
+      "confidence": "inferred",
+      "rules": [
+        "8.1.4a",
+        "2.1.4",
+        "8.5.5",
+        "8.5.16",
+        "9.11.4b",
+        "9.6.2",
+        "9.6.9",
+        "8.7.1",
+        "8.7.2a",
+        "8.7.3",
+        "8.1.4",
+        "8.5.11a",
+        "8.1.4d"
+      ],
+      "cards": [
+        "Paige Piper",
+        "Hunting Grounds",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase; the Runner has installed nothing yet this turn. Paige Piper and Hunting Grounds are installed faceup (both installed on an earlier turn). The heap is empty and the Runner has no facedown cards. The stack, from the top: Corroder, Sure Gamble, Sure Gamble, then 2 more copies of Corroder among its remaining cards.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner trashes Hunting Grounds: \"Install the top 3 cards of your stack facedown.\" Corroder is installed first, then the two Sure Gambles. This is the first install of the turn."
+        },
+        {
+          "label": "answer",
+          "do": "The Runner chooses to use Paige Piper: \"you may search your stack for any number of copies of that card and add them to your heap. Shuffle your stack.\""
+        },
+        {
+          "label": "take-copies",
+          "do": "In that search the Runner tries to take the 2 Corroders from the stack and add them to the heap."
+        }
+      ],
+      "expect": [
+        {
+          "at": "answer",
+          "observe": "legal(answer)",
+          "equals": true,
+          "why": "Reading chosen: installing a card facedown is installing a card (CR 8.1.4 \"install Runner cards facedown\"; CR 8.5.11a \"facedown Runner cards have no install cost\"; CR 8.5.16a), each of the three is its own install (CR 8.5.5, 9.11.4b), so \"The first time you install a card each turn\" is met by the first one and the optional ability becomes pending (CR 9.6.2, 9.6.9). The search and shuffle can still be carried out when nothing can be found (CR 8.7.1, 8.7.3). Rejected reading: a facedown install does not trigger Paige Piper at all because the installed card has no name."
+        },
+        {
+          "at": "take-copies",
+          "observe": "legal(take-copies)",
+          "equals": false,
+          "why": "Reading chosen: \"that card\" is the installed facedown card, which has no name (CR 8.1.4a). CR 2.1.4: \"copies of\" refers to \"any card with that name\"; no card in the stack shares a name with a nameless card, and \"the card found with a search must match the criteria\" (CR 8.7.2a). Rejected reading: \"that card\" keeps the name Corroder because the Runner knows what it is and it had that name in the stack; CR 8.1.4a removes the name while it is installed facedown, and using it would also tell the Corp what the facedown card is."
+        },
+        {
+          "at": "take-copies",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only Hunting Grounds, trashed as its own trigger cost, is in the heap. No copies were found, so none were added (CR 8.7.4)."
+        },
+        {
+          "at": "take-copies",
+          "observe": "runner.facedownInstalled",
+          "equals": 3,
+          "why": "Hunting Grounds installed 3 cards facedown and nothing removed them. (runner.facedownInstalled is not in the README table: it is the number of installed Runner cards that are facedown; the caller named the key.)"
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-trade-in-faceup-control",
+      "example": "1.16.10b-trade-in-faceup-control",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "8.7.4"
+      ],
+      "cards": [
+        "Trade-In",
+        "Dyson Mem Chip"
+      ],
+      "position": "Faceup control. Runner's turn, action phase, the Runner has a click, 10 credits, and Trade-In as the only card in the grip. Dyson Mem Chip (install cost 3) is installed faceup and is the Runner's only installed card. No facedown cards. The stack holds no hardware.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Trade-In (1 credit), trashing Dyson Mem Chip as the additional cost. Trade-In resolves; the search finds no hardware."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Trade-In: \"As an additional cost to play this event, trash an installed piece of hardware.\" The faceup Dyson Mem Chip is one (CR 1.16.10)."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Dyson Mem Chip)",
+          "equals": "heap",
+          "why": "It was trashed to pay the additional cost."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Trade-In: \"Gain credits equal to half the install cost of the trashed hardware (rounded down)\". 10 - 1 + floor(3 / 2) = 10."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Trade-In)",
+          "equals": "heap",
+          "why": "The event was played and resolved."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-rejig-faceup-control",
+      "example": "1.16.10b-rejig-faceup-control",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Rejig",
+        "Corroder"
+      ],
+      "position": "Faceup control. Runner's turn, action phase, the Runner has a click, 5 credits, and Rejig as the only card in the grip. Corroder (printed install cost 2) is installed faceup and is the Runner's only installed card. No facedown cards.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Rejig (0 credits), adding Corroder to the grip as the additional cost."
+        },
+        {
+          "label": "install",
+          "do": "Rejig resolves: the Runner installs Corroder from the grip, paying 2 less (X = 2)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Rejig: \"As an additional cost to play this event, add 1 installed program or piece of hardware to your grip.\" The faceup Corroder is an installed program (CR 1.16.10)."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "Rejig: \"Install 1 program or piece of hardware from your grip\"."
+        },
+        {
+          "at": "install",
+          "observe": "faceup(Corroder)",
+          "equals": true,
+          "why": "CR 8.5.4: \"Runner cards are normally installed faceup, active.\""
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Rejig costs 0, and the install pays X less with X = Corroder's printed install cost: 2 - 2 = 0."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Rejig)",
+          "equals": "heap",
+          "why": "The event was played and resolved."
+        }
+      ]
+    },
+    {
+      "id": "2.1.4-paige-piper-faceup-control",
+      "example": "2.1.4-paige-piper-faceup-control",
+      "confidence": "derived",
+      "rules": [
+        "2.1.4",
+        "9.6.2",
+        "9.6.9",
+        "8.7.2",
+        "8.7.3",
+        "8.5.4"
+      ],
+      "cards": [
+        "Paige Piper",
+        "Corroder"
+      ],
+      "position": "Faceup control. Runner's turn, action phase; the Runner has a click, 5 credits, and has installed nothing yet this turn. Paige Piper is installed faceup (installed on an earlier turn). Corroder is in the grip, the stack holds 2 more copies of Corroder, and the heap is empty. No facedown cards.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner spends a click and 2 credits to install Corroder from the grip, faceup. This is the first install of the turn."
+        },
+        {
+          "label": "answer",
+          "do": "The Runner chooses to use Paige Piper, searches the stack, and adds both other copies of Corroder to the heap. The stack is shuffled."
+        }
+      ],
+      "expect": [
+        {
+          "at": "answer",
+          "observe": "legal(answer)",
+          "equals": true,
+          "why": "Paige Piper: \"The first time you install a card each turn ..., you may search your stack for any number of copies of that card and add them to your heap.\" The installed card is a faceup Corroder, and CR 2.1.4 makes the 2 Corroders in the stack copies of it."
+        },
+        {
+          "at": "answer",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Both copies found were added to the heap; it was empty before."
+        },
+        {
+          "at": "answer",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Corroder's install cost is 2. 5 - 2 = 3."
+        },
+        {
+          "at": "answer",
+          "observe": "faceup(Corroder)",
+          "equals": true,
+          "why": "The installed Corroder is faceup (CR 8.5.4); the copies in the heap are faceup as well."
+        }
+      ]
+    }
+  ]
+}

@@ -29,6 +29,7 @@ import { CR } from "../../timing/labels.js";
 import { offerSiStackArrangeChoice } from "./deckOrderKinds.js";
 import { shuffleInPlace, pickRandomSubset } from "../../state/rng.js";
 import { trashCard, whoTrashes } from "../../state/hostingAndTrash/trash.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 function facedownArchivesIds(state: EffectCtx["state"]): string[] {
   return state.corp.discardPile.filter((id: string) => {
@@ -436,7 +437,8 @@ export function applyArchivesAndHeapRetrievalKinds(
     }
     case "trade_in_record_hw": {
       const cardId = (action as { cardId: string }).cardId;
-      const card = state.cards[cardId];
+      // A facedown card has no card type (CR 8.1.4a).
+      const card = withCharacteristics(state, cardId);
       if (!card || card.type !== "hardware") return { ok: true };
       const half = Math.floor((card.installCost ?? 0) / 2);
       trashCard(state, cardId, { by: whoTrashes(state, sourceId, cardId) });

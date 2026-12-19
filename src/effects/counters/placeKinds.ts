@@ -30,6 +30,7 @@ import {
   installedCorpCardIds,
   openAdvanceTargetChoice,
 } from "../../state/counters/advanceTargets.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 /**
  * The next pick of "place N advancement counters on each of up to M
@@ -95,7 +96,8 @@ export function applyPlaceKinds(
     case "place_virus_on_program_that_received_virus_this_turn": {
       const ids = (state.turn.programsWithVirusPlacedThisTurn ?? []).filter(
         (id) => {
-          const c = state.cards[id];
+          // A facedown card has no card type (CR 8.1.4a).
+          const c = withCharacteristics(state, id);
           return (
             c && c.type === "program" && state.runner.installed.includes(id)
           );
@@ -133,9 +135,10 @@ export function applyPlaceKinds(
     }
 
     case "place_virus_on_program": {
-      const card = state.cards[action.cardId];
+      const card = withCharacteristics(state, action.cardId);
       // Only an installed program: one that left play is a new object
-      // (CR 1.12.1), as when Cookbook's counter resolves after it moved.
+      // (CR 1.12.1), as when Cookbook's counter resolves after it moved,
+      // and a facedown card has no card type (CR 8.1.4a).
       if (
         !card ||
         card.type !== "program" ||

@@ -1475,7 +1475,8 @@ export function applyRunnerInstalledTrashKinds(
     }
     case "trash_hardware_additional_cost": {
       const hw = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "hardware",
+        // A facedown card has no card type (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "hardware",
       );
       if (hw.length === 0) {
         return {

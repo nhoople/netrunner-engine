@@ -34,6 +34,7 @@ import { applyTurnAndActionKinds } from "../turnAndActions/turnAndActionKinds.js
 import { searchStackToInstall } from "../install/runnerStackSearchInstall.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import { shuffleRunnerStack } from "../install/runnerInstall.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -749,9 +750,13 @@ export function applySearchAndShuffleKinds(
         log(state, `Paige Piper — no install this turn to search for.`);
         return { ok: true };
       }
-      const defId = installed.defId;
+      // A facedown card has no name (CR 8.1.4a). Copies are cards with the
+      // same name (CR 2.1.4), so no card in the stack is a copy of it. The
+      // search still happens and finds nothing (CR 8.7.2e), and the stack
+      // is still shuffled.
+      const named = withCharacteristics(state, lastInstallId!);
       const copies = state.runner.deck.filter(
-        (id) => state.cards[id]?.defId === defId,
+        (id) => named !== undefined && state.cards[id]!.defId === named.defId,
       );
       // "Search your stack for any number of copies": the Runner says how
       // many (CR 1.15.2). A search with a criterion may find nothing
@@ -785,7 +790,11 @@ export function applySearchAndShuffleKinds(
       }
       log(
         state,
-        `Paige Piper — add ${taken.length} copy/copies of ${installed.title} to heap; shuffle stack.`,
+        named
+          ? // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+            `Paige Piper — add ${taken.length} copy/copies of ${named.title} to heap; shuffle stack.`
+          : // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+            `Paige Piper — the facedown card has no name, so no copies; shuffle stack.`,
       );
       return { ok: true };
     }
@@ -1150,7 +1159,8 @@ export function applySearchAndShuffleKinds(
     }
     case "search_rosetta_rfg_program_install_non_virus": {
       const programs = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "program",
+        // A facedown card has no card type (CR 8.1.4a).
+        (id) => withCharacteristics(state, id)?.type === "program",
       );
       if (programs.length === 0) {
         log(state, `Rosetta 2.0 — no installed program to remove.`);
@@ -1170,7 +1180,8 @@ export function applySearchAndShuffleKinds(
 
     case "search_rosetta_rfg_then": {
       const rfgId = (action as { cardId: string }).cardId;
-      const rfg = state.cards[rfgId];
+      // A facedown card is no program and has no install cost (CR 8.1.4a).
+      const rfg = withCharacteristics(state, rfgId);
       if (!rfg || !state.runner.installed.includes(rfgId)) {
         log(state, `Rosetta 2.0 — RFG target gone.`);
         return { ok: true };

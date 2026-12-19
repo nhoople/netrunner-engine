@@ -38,6 +38,7 @@ import { revealCards } from "../../state/visibility/reveal.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { addCompileInstalledToBottom } from "../install/runnerInstallFromOtherZonesKinds.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 type RunServerAction = Extract<
   Primitive,
@@ -822,7 +823,8 @@ export function applyRunKinds(
     case "choose_breaker_run": {
       const bonus = action.strengthBonus ?? 2;
       const breakers = state.runner.installed.filter((id) => {
-        const card = state.cards[id];
+        // A facedown card has no card type or subtypes (CR 8.1.4a).
+        const card = withCharacteristics(state, id);
         return (
           card?.type === "program" &&
           ((card.subtypes ?? []).includes("icebreaker") ||

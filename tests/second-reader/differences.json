@@ -1489,5 +1489,134 @@
     "verdict": "reader-wrong",
     "rule": "1.15.2b",
     "note": "The reader expected a choice window offering Corroder. With the facedown card not a valid target (CR 8.1.4a), Corroder is the only valid target, so the engine chooses it for the Corp. The CR requires the Corp to choose valid targets (1.15.2, 1.15.2b, 1.14.5) but not a window for a forced choice; nothing hidden is shown, since only the faceup programs decide it. The two expectations were dropped."
+  },
+  {
+    "batch": "fx-hidden-sweep-1c",
+    "case": "8.1.4a-klevetnik",
+    "observations": [
+      {
+        "key": "pick::chooser(pick)",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "pick::optionCount(pick)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window with one option. A facedown card is not a valid target (CR 8.1.4a), so Kati Jones is the only installed resource and the engine chooses it without a window. The CR requires valid targets (1.15.2b, 1.15.2e), not a window for a forced choice; the window depends only on faceup cards, so nothing hidden is shown (CR 10.2.2b). The two expectations were dropped."
+  },
+  {
+    "batch": "fx-hidden-sweep-1c",
+    "case": "8.1.4a-shattered-remains",
+    "observations": [
+      {
+        "key": "pick::chooser(pick)",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "pick::optionCount(pick)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window with one option. A facedown card is not a valid target (CR 8.1.4a), so the faceup Akamatsu Mem Chip is the only hardware and the engine chooses it without a window. The CR requires valid targets (1.15.2b, 1.15.2e), not a window for a forced choice; the window depends only on faceup cards, so nothing hidden is shown (CR 10.2.2b). The two expectations were dropped."
+  },
+  {
+    "batch": "fx-hidden-sweep-1c",
+    "case": "8.1.4a-the-helpful-ai",
+    "observations": [
+      {
+        "key": "pick::chooser(pick)",
+        "expected": "runner",
+        "engine": "none"
+      },
+      {
+        "key": "pick::optionCount(pick)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window with one option. A facedown card is not a valid target (CR 8.1.4a), so Gordian Blade is the only icebreaker and the engine chooses it without a window. The CR requires valid targets (1.15.2b, 1.15.2e), not a window for a forced choice; the window depends only on faceup cards, so nothing hidden is shown (CR 10.2.2b). The two expectations were dropped."
+  },
+  {
+    "batch": "fx-hidden-sweep-1c",
+    "case": "8.1.4a-net-ready-eyes",
+    "observations": [
+      {
+        "key": "pick::chooser(pick)",
+        "expected": "runner",
+        "engine": "none"
+      },
+      {
+        "key": "pick::optionCount(pick)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window with one option. A facedown card is not a valid target (CR 8.1.4a), so Gordian Blade is the only icebreaker and the engine chooses it without a window. The CR requires valid targets (1.15.2b, 1.15.2e), not a window for a forced choice; the window depends only on faceup cards, so nothing hidden is shown (CR 10.2.2b). The two expectations were dropped."
+  },
+  {
+    "batch": "fx-hidden-sweep-1c",
+    "case": "8.1.4a-knobkierie",
+    "observations": [
+      {
+        "key": "pick::chooser(pick)",
+        "expected": "runner",
+        "engine": "none"
+      },
+      {
+        "key": "pick::optionCount(pick)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window with one option. A facedown card is not a valid target (CR 8.1.4a), so Imp is the only virus program and the engine chooses it without a window. The CR requires valid targets (1.15.2b, 1.15.2e), not a window for a forced choice; the window depends only on faceup cards, so nothing hidden is shown (CR 10.2.2b). The two expectations were dropped."
+  },
+  {
+    "batch": "fx-hidden-sweep-1c",
+    "case": "8.1.4a-incubator",
+    "observations": [
+      {
+        "key": "pick::chooser(pick)",
+        "expected": "runner",
+        "engine": "none"
+      },
+      {
+        "key": "pick::optionCount(pick)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected a choice window with one option. A facedown card is not a valid target (CR 8.1.4a), so Imp is the only other virus program and the engine chooses it without a window. The CR requires valid targets (1.15.2b, 1.15.2e), not a window for a forced choice; the window depends only on faceup cards, so nothing hidden is shown (CR 10.2.2b). The two expectations were dropped."
+  },
+  {
+    "batch": "fx-hidden-sweep-1c",
+    "case": "8.1.4a-incubator",
+    "observations": [
+      {
+        "key": "pick::counters(Imp,virus)",
+        "expected": 4,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.5.5",
+    "area": "area 11",
+    "note": "Incubator's ability trashes it as a cost and then moves its hosted virus counters, which are set aside as the cost is paid. The engine reads the counters after the trash and moves none, as with Prāna Condenser"
   }
 ]

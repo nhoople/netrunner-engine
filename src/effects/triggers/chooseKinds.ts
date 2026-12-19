@@ -17,6 +17,7 @@ import {
   applyPrimitive,
 } from "../eval.js";
 import { breakerStrength } from "../continuous/iceStrength.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 export function applyChooseKinds(
   ctx: EffectCtx,
@@ -471,7 +472,8 @@ export function applyChooseKinds(
 
     case "choose_icebreaker_gain_strength_this_turn": {
       const targets = state.runner.installed.filter((id) => {
-        const c = state.cards[id];
+        // A facedown card has no card type or subtypes (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (!c || c.type !== "program") return false;
         return Boolean(c.breaker) || (c.subtypes ?? []).includes("icebreaker");
       });

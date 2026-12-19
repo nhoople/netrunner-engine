@@ -783,6 +783,28 @@ describe("Biased Reporting (CR 1.14.5a)", () => {
     expect(t.corp.credits).toBe(2);
     expect(t.turn.runnerTrashedOwnInstalledThisTurn).toBe(true);
   });
+
+  it("when the Runner trashes every card of the chosen type, the Corp gains nothing and the operation ends (CR 1.14.5a)", () => {
+    const s = board();
+    putCard(s, "daily-casts", "runner:installed", { id: "casts" });
+    putCard(s, "kati-jones", "runner:installed", { id: "kati" });
+    const op = putCard(s, "biased-reporting", "corp:play-area");
+    s.runner.credits = 0;
+    s.corp.credits = 0;
+    evalAs(
+      s,
+      op.id,
+      fx.do({ kind: "resolve_biased_reporting", cardType: "resource" }),
+    );
+    s.activeSide = "corp";
+    let t = choose(s, "br:trash:casts");
+    t = choose(t, "br:trash:kati");
+    expect(t.cards.casts!.zone).toBe("runner:heap");
+    expect(t.cards.kati!.zone).toBe("runner:heap");
+    expect(t.runner.credits).toBe(2);
+    expect(t.corp.credits).toBe(0);
+    expect(t.pendingChoice).toBeNull();
+  });
 });
 
 describe("Standoff (CR 1.14.5a)", () => {
