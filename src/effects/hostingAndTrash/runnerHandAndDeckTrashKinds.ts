@@ -495,6 +495,7 @@ export function applyRunnerHandAndDeckTrashKinds(
         targets
           .filter((id) => {
             const c = withCharacteristics(state, id);
+            // Stryker disable next-line ConditionalExpression: equivalent: a faceup installed Runner card is always hardware, a program or a resource (CR 4.6.4c)
             return !c || installTypes.has(c.type);
           })
           .map((id) => {
