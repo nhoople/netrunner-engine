@@ -47,7 +47,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.12 | Objects | area 2 |  | 60 | 115 | 43 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 164 | 282 | 72 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 256 | 91 |
-| 1.15 | Targets | area 11 |  | 75 | 322 | 108 |
+| 1.15 | Targets | area 11 |  | 75 | 324 | 108 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 353 | 640 | 175 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 43 | 22 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 98 | 35 |
@@ -112,7 +112,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 7.3 | Breaching Servers | area 8 |  | 144 | 271 | 64 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 150 | 33 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 14 | 3 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 216 | 364 | 109 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 216 | 366 | 109 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 48 | 21 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 71 | 16 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 33 | 13 |
