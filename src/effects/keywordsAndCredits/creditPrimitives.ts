@@ -171,6 +171,8 @@ export function applyCreditPrimitive(
           const rc = state.cards[rid];
           const n = rc?.gainCreditsWhenCorpLosesCredits;
           if (typeof n !== "number" || n <= 0) continue;
+          // A facedown or blanked card's ability is not active (CR 8.1.4a).
+          if (abilitiesSuppressed(state, rid)) continue;
           state.runner.credits += n;
           log(
             state,

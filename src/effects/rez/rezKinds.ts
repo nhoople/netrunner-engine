@@ -43,6 +43,7 @@ import {
   firstDecl,
 } from "../../state/continuous/continuousSubs.js";
 import { getCardDef } from "../../cards/load.js";
+import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -141,6 +142,8 @@ export function fireDagAfterCorpRez(state: GameState, rezzedId: string): void {
     for (const rid of [...state.runner.installed]) {
       const cm = state.cards[rid];
       if (!cm?.onCorpRezAssetOrUpgradeMayPayRezCostTrashSelfDerez) continue;
+      // A facedown or blanked card's ability is not active (CR 8.1.4a).
+      if (abilitiesSuppressed(state, rid)) continue;
       const r = applyRezKinds(
         { state, sourceId: rid },
         { kind: "may_derez_rezzed", cardId: rezzedId },

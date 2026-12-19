@@ -52,6 +52,7 @@ import { drivers as fxFilterLeaks } from "./fx-filter-leaks.drivers.js";
 import { drivers as fxHiddenSweep1a } from "./fx-hidden-sweep-1a.drivers.js";
 import { drivers as fxHiddenSweep1b } from "./fx-hidden-sweep-1b.drivers.js";
 import { drivers as fxHiddenSweep1c } from "./fx-hidden-sweep-1c.drivers.js";
+import { drivers as fxHiddenSweep1d } from "./fx-hidden-sweep-1d.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -90,6 +91,7 @@ const BATCHES: Array<{
   { name: "fx-hidden-sweep-1a", drivers: fxHiddenSweep1a },
   { name: "fx-hidden-sweep-1b", drivers: fxHiddenSweep1b },
   { name: "fx-hidden-sweep-1c", drivers: fxHiddenSweep1c },
+  { name: "fx-hidden-sweep-1d", drivers: fxHiddenSweep1d },
 ];
 
 /**

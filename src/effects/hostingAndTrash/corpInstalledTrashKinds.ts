@@ -1093,7 +1093,11 @@ export function applyCorpInstalledTrashKinds(
       const options: import("../ir/effect.js").ChoiceOption[] = targets.map(
         (id) => {
           const c = state.cards[id]!;
-          const printed = c.installCost ?? 0;
+          // "its printed install cost" reads the card as it was trashed: a
+          // facedown card has no cost (CR 8.1.4a), and it turning faceup in
+          // the heap (CR 8.1.4c) does not give it one (NISEI Uprising
+          // Release Notes, Simulchip), so the Runner gains nothing.
+          const printed = withCharacteristics(state, id)?.installCost ?? 0;
           return {
             id: `trash:${id}`,
             label: `Trash ${c.title} (gain ${printed}¢, draw 1)`,

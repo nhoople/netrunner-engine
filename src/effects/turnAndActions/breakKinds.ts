@@ -17,7 +17,8 @@ import {
 } from "../../state/turnAndActions/break.js";
 import {
   maybeFireFluxFirstBreakCharge,
-  fireOnFullyBreak,
+  noteRunnerFullyBreak,
+  checkpointStoredConditionals,
   evalEffect,
   applyPrimitive,
   type EffectCtx,
@@ -374,20 +375,21 @@ export function applyBreakKinds(
           }
         }
       }
-      if (allSubroutinesBrokenByRunner(enc) && source.onFullyBreak) {
-        fireOnFullyBreak(state, sourceId);
-        if (state.pendingChoice) return { ok: true };
-      }
-      if (allSubroutinesBrokenByRunner(enc)) {
-        fireOnFullyBreak(state, enc.iceId);
-        if (state.pendingChoice) return { ok: true };
-      }
+      // Mark the full-break triggers, run the rest of the break, then one
+      // checkpoint: they all wait together (CR 9.6.2).
+      const fully = allSubroutinesBrokenByRunner(enc);
+      if (fully) noteRunnerFullyBreak(state, sourceId, { iceId: enc.iceId });
       if (action.thenIfBroke) {
         const thenR = evalEffect({ state, sourceId }, action.thenIfBroke);
         if (!thenR.ok) return thenR;
         if (state.pendingChoice) return { ok: true };
       }
       fireAfterBreakSubroutineHooks(state, sourceId);
+      // Stryker disable ConditionalExpression,LogicalOperator,BooleanLiteral,BlockStatement,StringLiteral: equivalent: the effect evaluator's checkpoint after this instruction (CR 9.1.2) offers the same waiting full-break triggers, and opens nothing while a choice is open; the label names the checkpoint frame only
+      if (fully && !state.pendingChoice) {
+        checkpointStoredConditionals(state, "cardConditional.on-fully-break");
+      }
+      // Stryker restore ConditionalExpression,LogicalOperator,BooleanLiteral,BlockStatement,StringLiteral
       return { ok: true };
     }
 

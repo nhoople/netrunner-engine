@@ -1,0 +1,1538 @@
+{
+  "batch": "fx-hidden-sweep-1d",
+  "title": "FX-hidden-sweep-1d: a facedown installed Runner card meets abilities that count or read installed cards, triggered abilities on facedown cards, and additional costs that need an installed card, with faceup controls",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.7"
+  },
+  "scenarios": [
+    "8.1.4a-spy-camera",
+    "8.1.4a-khusyuk",
+    "8.1.4a-ramujan-reliant",
+    "8.1.4a-paules-cafe",
+    "8.1.4a-calling-in-favors",
+    "8.1.4a-mars-for-martians",
+    "8.1.4a-unity",
+    "8.1.4a-capstone",
+    "8.1.4a-populist-rally",
+    "8.1.4a-world-tree",
+    "8.1.4a-independent-thinking",
+    "8.1.4a-knickknack-obrian",
+    "8.1.4a-biased-reporting",
+    "8.1.4a-bulwark",
+    "8.1.4a-ip-block",
+    "8.1.4a-financial-collapse",
+    "1.14.5-shattered-remains",
+    "8.1.4a-kamali-1-0",
+    "8.1.4a-corporate-town",
+    "8.1.4a-dadiana-chacon",
+    "8.1.4a-snatch-and-grab",
+    "8.1.4a-councilman",
+    "8.1.4a-e3-feedback-implants",
+    "8.1.4a-ixodidae",
+    "8.1.4a-paige-piper",
+    "8.1.4a-gamedragon-pro",
+    "9.3.7c-takobi",
+    "1.16.10b-scavenge",
+    "1.16.10b-the-price-of-freedom",
+    "1.16.10b-trade-in",
+    "1.16.1-rosetta-2-0",
+    "1.15.2b-surge"
+  ],
+  "cases": [
+    {
+      "id": "8.1.4a-spy-camera",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.1.4",
+        "1.8.4b"
+      ],
+      "cards": [
+        "Spy Camera",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn. Two copies of Spy Camera are installed faceup from the grip. A third copy of Spy Camera is installed facedown, put there by Hunting Grounds' '[trash]: Install the top 3 cards of your stack facedown.' (Hunting Grounds is now in the heap). The stack holds 5 cards.",
+      "steps": [
+        {
+          "label": "look",
+          "do": "The Runner spends a click on one faceup Spy Camera's '[click]: Look at the top X cards of your stack and arrange them in any order.'"
+        }
+      ],
+      "expect": [
+        {
+          "at": "look",
+          "observe": "lookedAt(stack)",
+          "equals": 2,
+          "why": "Not a README key: the number of stack cards the Runner is shown and arranges. Spy Camera: 'X is the number of copies of Spy Camera installed.' CR 2.1.4: 'copies of' a card means any card with that name. CR 8.1.4a: a facedown installed Runner card has no characteristics, name included, so the facedown card is not a copy of Spy Camera. Two faceup copies, X = 2."
+        }
+      ],
+      "example": "8.1.4a-spy-camera"
+    },
+    {
+      "id": "8.1.4a-khusyuk",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "8.1.4e",
+        "1.8.4b"
+      ],
+      "cards": [
+        "Khusyuk",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn. Installed faceup from the grip: exactly one card with printed install cost 1, and no other faceup installed card with install cost 1. Installed facedown by Hunting Grounds' [trash] ability (Hunting Grounds, install cost 2, is now in the heap): two cards whose printed install cost is 1. R&D holds 6 cards and has no ice. The Runner can pay Khusyuk's play cost of 3.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner plays Khusyuk. The run on R&D is successful."
+        },
+        {
+          "label": "choose-cost",
+          "do": "Instead of breaching R&D, the Runner chooses install cost 1, and the Corp sets aside cards from the top of R&D."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose-cost",
+          "observe": "setAside(R&D)",
+          "equals": 1,
+          "why": "Not a README key: the number of cards the Corp sets aside faceup from the top of R&D. Khusyuk: 'X is equal to the number of your installed cards with that printed install cost, up to 6.' CR 8.1.4a: a facedown installed Runner card has no characteristics, cost included. CR 1.8.4b says facedown installed Runner cards are the one kind of inactive card that does not retain its printed characteristics, and CR 8.1.4e says such a card 'regains its printed characteristics' only when turned faceup. So only the faceup card counts and X = 1."
+        }
+      ],
+      "example": "8.1.4a-khusyuk"
+    },
+    {
+      "id": "8.1.4a-ramujan-reliant",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.1.4",
+        "9.5.4",
+        "9.9.6b"
+      ],
+      "cards": [
+        "Ramujan-reliant 550 BMI",
+        "Hunting Grounds"
+      ],
+      "position": "One Ramujan-reliant 550 BMI is installed faceup from the grip. A second Ramujan-reliant 550 BMI is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). The Runner is about to take 3 net damage in one instance. Reader's numbers, so the result can be counted: the grip holds 5 cards and the stack holds 5 cards at that moment.",
+      "steps": [
+        {
+          "label": "prevent",
+          "do": "In the interrupt window for the 3 net damage, the Runner trashes the faceup Ramujan-reliant 550 BMI and prevents as much damage as its ability allows. The rest of the damage is then taken."
+        }
+      ],
+      "expect": [
+        {
+          "at": "prevent",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Ramujan: 'Prevent up to X core damage or net damage. ... X is equal to the number of other installed copies of Ramujan-reliant 550 BMI plus 1.' The facedown card has no name (CR 8.1.4a), so it is not a copy (CR 2.1.4): X = 0 + 1 = 1. One of the 3 net damage is prevented (CR 9.9.6b), 2 are taken, and the grip goes from 5 to 3."
+        },
+        {
+          "at": "prevent",
+          "observe": "runner.stack",
+          "equals": 4,
+          "why": "Not a README key: the number of cards in the stack, by analogy with runner.grip. Ramujan: 'Trash cards from the top of your stack equal to the amount of damage prevented.' 1 damage was prevented, so 1 card leaves the stack: 5 becomes 4."
+        }
+      ],
+      "example": "8.1.4a-ramujan-reliant"
+    },
+    {
+      "id": "8.1.4a-paules-cafe",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.16.4",
+        "2.15.3",
+        "1.16.2a"
+      ],
+      "cards": [
+        "Paule's Café",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn, no card installed with Paule's Café yet this turn. Paule's Café is installed faceup and hosts a program with install cost 3. One unique connection resource is installed faceup from the grip. A different unique connection resource is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No other cost change applies. The Runner has 5 credits and enough free memory for the program.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner pays 1 credit for Paule's Café's '1[credit]: Install 1 hosted card.' and installs the hosted program, paying its install cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Paule's Café: 'The first card you install this way during each of your turns costs 1[credit] less to install for each unique (♦) connection resource you have installed.' The facedown card has no card type and no subtypes (CR 8.1.4a, 2.15.3, 2.16.4), so it is not a connection resource. One faceup unique connection: the install costs 3 - 1 = 2 (CR 1.16.2a). 5 - 1 (trigger cost) - 2 = 2."
+        },
+        {
+          "at": "install",
+          "observe": "hostedCards(Paule's Café)",
+          "equals": 0,
+          "why": "The hosted program was installed, so it is no longer hosted on Paule's Café (CR 1.13.2c is the rule for this; the count only confirms the install happened)."
+        }
+      ],
+      "example": "8.1.4a-paules-cafe"
+    },
+    {
+      "id": "8.1.4a-calling-in-favors",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.16.4",
+        "2.15.3"
+      ],
+      "cards": [
+        "Calling in Favors",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn. One connection resource is installed faceup from the grip. Two connection resources are installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds, which is not a connection, is now in the heap). The Runner has 0 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Calling in Favors (play cost 0)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "Calling in Favors: 'Gain 1[credit] for each installed connection resource.' The two facedown cards have no card type and no subtypes (CR 8.1.4a, 2.15.3, 2.16.4). One faceup connection resource: 0 + 1 = 1."
+        }
+      ],
+      "example": "8.1.4a-calling-in-favors"
+    },
+    {
+      "id": "8.1.4a-mars-for-martians",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.16.4",
+        "2.15.3",
+        "1.11.4",
+        "9.12.2b"
+      ],
+      "cards": [
+        "Mars for Martians",
+        "Hunting Grounds"
+      ],
+      "position": "The Runner's turn has just begun and no click has been spent. One clan resource is installed faceup. Two clan resources are installed facedown, put there earlier by Hunting Grounds' [trash] ability (Hunting Grounds is in the heap). The stack holds 5 cards. Mars for Martians is the only card in the grip, so the grip is empty once it is played. The Runner has 0 tags and 0 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Mars for Martians as the first click of the turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Mars for Martians: 'Draw 1 card for each installed clan resource.' The facedown cards have no card type and no subtypes (CR 8.1.4a, 2.15.3, 2.16.4), so one clan resource is counted and 1 card is drawn into an empty grip."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "'Gain 1[credit] for each tag you have.' With 0 tags the aggregated gain is 0 and does not take place (CR 9.12.2b). Play cost 0."
+        }
+      ],
+      "example": "8.1.4a-mars-for-martians"
+    },
+    {
+      "id": "8.1.4a-unity",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.16.4",
+        "3.9.5b"
+      ],
+      "cards": [
+        "Unity",
+        "Hunting Grounds"
+      ],
+      "position": "Unity (printed strength 1) is installed faceup. One other icebreaker is installed faceup. A third icebreaker is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No other effect changes Unity's strength. The Runner is in an encounter with a piece of ice, so that the strength change lasts long enough to be read (CR 3.9.5b), and has at least 1 credit.",
+      "steps": [
+        {
+          "label": "pump",
+          "do": "The Runner uses Unity's '1[credit]: +X strength.' once."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pump",
+          "observe": "strength(Unity)",
+          "equals": 3,
+          "why": "Unity: 'X is equal to the number of installed icebreakers (including this one).' The facedown card has no subtypes (CR 8.1.4a, 2.16.4), so it is not an icebreaker. Unity and the other faceup icebreaker: X = 2, and 1 + 2 = 3 for the remainder of the encounter (CR 3.9.5b)."
+        }
+      ],
+      "example": "8.1.4a-unity"
+    },
+    {
+      "id": "8.1.4a-capstone",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.1.4"
+      ],
+      "cards": [
+        "Capstone",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn. Capstone is installed faceup. A copy of a program P is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No faceup copy of P is installed. The grip holds exactly one card, another copy of P. The stack holds at least 2 cards.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner spends a click on Capstone's ability and trashes the copy of P from the grip, and nothing else."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "Capstone: 'For each trashed card of which you have another copy installed, draw 1 card.' The facedown card has no name (CR 8.1.4a), so it is not a copy of P (CR 2.1.4). No copy is installed, no card is drawn, and the grip is empty after P is trashed from it."
+        }
+      ],
+      "example": "8.1.4a-capstone"
+    },
+    {
+      "id": "8.1.4a-populist-rally",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.16.4",
+        "9.1.8c"
+      ],
+      "cards": [
+        "Populist Rally",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn, with a click left and 5 credits. Populist Rally is in the grip. The only seedy card the Runner has installed is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds, which is not seedy, is now in the heap). No faceup installed Runner card is seedy.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner tries to play Populist Rally."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "Populist Rally: 'Play only if you have a seedy card installed.' CR 2.16.4: a card has all its subtypes at all times 'with the exception of facedown installed Runner cards'; CR 8.1.4a: they have no characteristics. The Runner has no seedy card installed, so the restriction (active in the grip, CR 9.1.8c) forbids the play."
+        }
+      ],
+      "example": "8.1.4a-populist-rally"
+    },
+    {
+      "id": "8.1.4a-world-tree",
+      "confidence": "inferred",
+      "rules": [
+        "8.1.4a",
+        "8.1.4c",
+        "2.15.3",
+        "1.12.1",
+        "1.12.6",
+        "1.16.11a",
+        "8.7.2a",
+        "8.7.4"
+      ],
+      "cards": [
+        "World Tree",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn, no successful run yet this turn. World Tree is installed faceup. A card F that is a piece of hardware is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). The stack holds exactly two cards: one piece of hardware H and one program P. The Runner has enough credits and memory to install either.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner makes the first successful run of the turn."
+        },
+        {
+          "label": "use",
+          "do": "The Runner uses World Tree and trashes the facedown card F as its cost."
+        },
+        {
+          "label": "find-hardware",
+          "do": "Probe: during World Tree's search, the Runner tries to find the hardware H."
+        },
+        {
+          "label": "find-program",
+          "do": "Probe: during World Tree's search, the Runner tries to find the program P."
+        },
+        {
+          "label": "finish",
+          "do": "The search ends, the stack is shuffled, and World Tree finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "zone(F)",
+          "equals": "heap",
+          "why": "World Tree: 'you may trash 1 of your other installed cards to search ...'. A facedown card is still an installed card (CR 8.1.4d), so it can be trashed as the nested cost (CR 1.16.11a). It goes to the heap and is turned faceup there (CR 8.1.4c)."
+        },
+        {
+          "at": "find-hardware",
+          "observe": "legal(find-hardware)",
+          "equals": false,
+          "why": "World Tree: 'trash 1 of your other installed cards to search your stack for 1 card of the same type.' Reading chosen: 'the same type' is the type of the installed card that was trashed. That object had no card type (CR 8.1.4a, 2.15.3) and has ceased to exist; the ability remembers it from the past game state (CR 1.12.6). The card now in the heap is a new object (CR 1.12.1). No stack card has 'no type', so nothing matches the search (CR 8.7.2a). Reading rejected: the heap card has been turned faceup (CR 8.1.4c) and is a piece of hardware again, so the Runner may find hardware."
+        },
+        {
+          "at": "find-program",
+          "observe": "legal(find-program)",
+          "equals": false,
+          "why": "Under either reading the trashed card was never a program, so a program does not match 'the same type' (CR 8.7.2a)."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(H)",
+          "equals": "stack",
+          "why": "Nothing was found, so the install of 'the card you found' does not resolve (CR 8.7.4). Follows from the reading chosen above."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(P)",
+          "equals": "stack",
+          "why": "Nothing was found (CR 8.7.4)."
+        }
+      ],
+      "example": "8.1.4a-world-tree"
+    },
+    {
+      "id": "8.1.4a-independent-thinking",
+      "confidence": "inferred",
+      "rules": [
+        "8.1.4a",
+        "8.1.4c",
+        "2.16.4",
+        "1.12.1",
+        "1.12.6"
+      ],
+      "cards": [
+        "Independent Thinking",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn. Two cards are installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). One of the two is a directive; the other is not. No faceup directive is trashed in this case. Independent Thinking is the only card in the grip, so the grip is empty once it is played. The stack holds at least 5 cards. The Runner can pay the play cost of 1.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Independent Thinking and trashes exactly those two facedown cards."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Independent Thinking: 'Draw 1 card for each card trashed (or 2 cards for each card trashed if you trashed at least 1 directive).' Reading chosen: 'you trashed a directive' describes the object that was trashed. When it was trashed that object was a facedown installed card with no subtypes (CR 8.1.4a, 2.16.4); the ability remembers it from the past game state (CR 1.12.6), and the card now in the heap is a new object (CR 1.12.1). No directive was trashed: 1 card for each of 2 cards = 2. Reading rejected: the card is turned faceup in the heap (CR 8.1.4c) and is a directive there, so the Runner draws 2 per card, 4 in all."
+        },
+        {
+          "at": "play",
+          "observe": "runner.heap",
+          "equals": 4,
+          "why": "Hunting Grounds, the two trashed cards and the played Independent Thinking (CR 8.6.7g) are in the heap. This assumes Hunting Grounds is the only card in the heap beforehand."
+        }
+      ],
+      "example": "8.1.4a-independent-thinking"
+    },
+    {
+      "id": "8.1.4a-knickknack-obrian",
+      "confidence": "inferred",
+      "rules": [
+        "8.1.4a",
+        "8.1.4c",
+        "8.1.4e",
+        "1.8.4b",
+        "1.12.1",
+        "1.12.6",
+        "9.12.2b"
+      ],
+      "cards": [
+        "\"Knickknack\" O'Brian",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn, no run yet this turn. \"Knickknack\" O'Brian is installed faceup. A card F whose printed install cost is 3 is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). The Runner has 0 credits. Reader's numbers: the grip is empty and the stack holds at least 2 cards.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner begins the first run of the turn (a run that costs no credits to begin)."
+        },
+        {
+          "label": "use",
+          "do": "The Runner uses \"Knickknack\" O'Brian and trashes the facedown card F."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Knickknack: 'you may trash 1 of your other installed cards. If you do, gain credits equal to its printed install cost and draw 1 card.' Reading chosen: 'its' is the installed card that was trashed. That object had no cost (CR 8.1.4a); a facedown installed Runner card does not retain its printed characteristics (CR 1.8.4b) and regains them only when turned faceup (CR 8.1.4e). The ability remembers that object from the past game state (CR 1.12.6); the heap card is a new object (CR 1.12.1). The gain is 0 and does not take place (CR 9.12.2b). Reading rejected: the card is turned faceup in the heap (CR 8.1.4c), where its printed install cost is 3, so the Runner gains 3."
+        },
+        {
+          "at": "use",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "'... and draw 1 card.' The draw does not depend on the cost of the trashed card. Empty grip plus 1."
+        },
+        {
+          "at": "use",
+          "observe": "zone(F)",
+          "equals": "heap",
+          "why": "A facedown card is an installed card (CR 8.1.4d) and may be the 'other installed card' trashed."
+        }
+      ],
+      "example": "8.1.4a-knickknack-obrian"
+    },
+    {
+      "id": "8.1.4a-biased-reporting",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.15.2b"
+      ],
+      "cards": [
+        "Biased Reporting",
+        "Hunting Grounds"
+      ],
+      "position": "Corp's turn. The Runner has one resource R1 installed faceup, and two resources R2 and R3 installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is in the heap). No other Runner resource is installed. Reader's number: the Corp has 5 credits before playing Biased Reporting (play cost 2).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Biased Reporting and chooses resource."
+        },
+        {
+          "label": "trash-faceup",
+          "do": "Probe, not taken: is the faceup resource R1 among the cards the Runner may trash?"
+        },
+        {
+          "label": "trash-facedown",
+          "do": "Probe, not taken: is a facedown card (R2 or R3) among the cards the Runner may trash?"
+        },
+        {
+          "label": "decline",
+          "do": "The Runner trashes nothing. Biased Reporting finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash-faceup",
+          "observe": "legal(trash-faceup)",
+          "equals": true,
+          "why": "Biased Reporting: 'The Runner may trash any of their installed cards of the chosen type'. R1 is an installed resource."
+        },
+        {
+          "at": "trash-facedown",
+          "observe": "legal(trash-facedown)",
+          "equals": false,
+          "why": "A facedown installed Runner card has no card type (CR 8.1.4a, 2.15.3), so it is not a card 'of the chosen type' and is not a valid choice (CR 1.15.2b)."
+        },
+        {
+          "at": "decline",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "'Gain 2[credit] for each card of the chosen type that is still installed.' Only R1 is a resource (CR 8.1.4a): 5 - 2 (play cost) + 2 = 5."
+        },
+        {
+          "at": "decline",
+          "observe": "installed(R1)",
+          "equals": true,
+          "why": "The Runner chose to trash nothing."
+        }
+      ],
+      "example": "8.1.4a-biased-reporting"
+    },
+    {
+      "id": "8.1.4a-bulwark",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4"
+      ],
+      "cards": [
+        "Bulwark",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn. Bulwark is rezzed protecting HQ and is the only ice there. The Runner's only AI program is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No faceup AI program is installed. Reader's number: the Corp has 5 credits when the run begins.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ and encounters Bulwark. Bulwark's 'When the Runner encounters this ice' ability has had its chance to resolve; no subroutine has resolved yet."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Bulwark: 'When the Runner encounters this ice, if there is an installed AI program, gain 2[credit].' The facedown card has no card type and no subtypes (CR 8.1.4a, 2.15.3, 2.16.4), so there is no installed AI program and the Corp gains nothing."
+        }
+      ],
+      "example": "8.1.4a-bulwark"
+    },
+    {
+      "id": "8.1.4a-ip-block",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4"
+      ],
+      "cards": [
+        "IP Block",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn. IP Block is rezzed protecting HQ and is the only ice there. The Runner's only AI program is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No faceup AI program is installed. The Runner has 0 tags.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ and encounters IP Block. IP Block's 'When the Runner encounters this ice' ability has had its chance to resolve; no subroutine has resolved yet."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "IP Block: 'give them 1 tag if there is an installed AI program.' The facedown card has no card type and no subtypes (CR 8.1.4a, 2.15.3, 2.16.4), so there is no installed AI program and no tag is given."
+        }
+      ],
+      "example": "8.1.4a-ip-block"
+    },
+    {
+      "id": "8.1.4a-financial-collapse",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.15.2b"
+      ],
+      "cards": [
+        "Financial Collapse",
+        "Hunting Grounds"
+      ],
+      "position": "Corp's turn. The Runner has 8 credits, one resource R1 installed faceup, and two resources R2 and R3 installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is in the heap). No other Runner resource is installed.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Financial Collapse (play cost 0)."
+        },
+        {
+          "label": "prevent-faceup",
+          "do": "Probe, not taken: may the Runner trash the faceup resource R1 to prevent the loss?"
+        },
+        {
+          "label": "prevent-facedown",
+          "do": "Probe, not taken: may the Runner trash a facedown card (R2 or R3) to prevent the loss?"
+        },
+        {
+          "label": "decline",
+          "do": "The Runner trashes nothing. Financial Collapse finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Financial Collapse: 'Play only if the Runner has at least 6[credit].' The Runner has 8."
+        },
+        {
+          "at": "prevent-faceup",
+          "observe": "legal(prevent-faceup)",
+          "equals": true,
+          "why": "'The Runner can trash a resource to prevent this.' R1 is an installed resource."
+        },
+        {
+          "at": "prevent-facedown",
+          "observe": "legal(prevent-facedown)",
+          "equals": false,
+          "why": "A facedown installed Runner card has no card type (CR 8.1.4a, 2.15.3), so it is not 'a resource' and cannot be the card trashed (CR 1.15.2b)."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "'The Runner loses 2[credit] for each installed resource.' Only R1 is a resource (CR 8.1.4a): 8 - 2 = 6."
+        }
+      ],
+      "example": "8.1.4a-financial-collapse"
+    },
+    {
+      "id": "1.14.5-shattered-remains",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c"
+      ],
+      "cards": [
+        "Shattered Remains"
+      ],
+      "position": "Runner's turn. Shattered Remains is installed in a remote server with 1 advancement token on it. The Runner has two pieces of hardware installed faceup: A, installed first, and B, installed after it. No Runner card is facedown. The Corp has at least 1 credit.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner accesses Shattered Remains and the Corp pays 1 credit for its ability."
+        },
+        {
+          "label": "choose-a",
+          "do": "Probe: hardware A is chosen as the hardware to trash."
+        },
+        {
+          "label": "choose-b",
+          "do": "Probe: hardware B is chosen as the hardware to trash."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "chooser(choose-a)",
+          "equals": "corp",
+          "why": "Shattered Remains: 'trash 1 piece of hardware for each advancement token on Shattered Remains.' The text names no player, so CR 1.14.5 applies: 'the controller of an ability carries out its effects and makes any choices required.' Its example: Rototurret's 'Trash 1 installed program.' is a Corp card, so 'the Corp chooses which installed program to trash.' The Corp announces the target before the instruction becomes imminent (CR 1.15.2)."
+        },
+        {
+          "at": "choose-a",
+          "observe": "legal(choose-a)",
+          "equals": true,
+          "why": "A is an installed piece of hardware, so it is a valid target (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "choose-b",
+          "observe": "legal(choose-b)",
+          "equals": true,
+          "why": "B is an installed piece of hardware, so it is just as valid a target (CR 1.15.2b). Install order gives neither card precedence; with 1 advancement token exactly 1 of the two is trashed."
+        }
+      ],
+      "example": "1.14.5-shattered-remains"
+    },
+    {
+      "id": "8.1.4a-kamali-1-0",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.16.1",
+        "1.16.11b",
+        "1.15.2b",
+        "10.4.2b"
+      ],
+      "cards": [
+        "Kamali 1.0",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn, during a run. Kamali 1.0 is rezzed and being encountered. The Runner's only resource, R, is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No faceup resource is installed. Reader's number: the grip holds 3 cards and the Runner has taken no core damage.",
+      "steps": [
+        {
+          "label": "sub",
+          "do": "Kamali 1.0's first subroutine, 'Do 1 core damage unless the Runner trashes 1 installed resource.', is left unbroken and begins to resolve."
+        },
+        {
+          "label": "trash-facedown",
+          "do": "Probe: the Runner tries to trash the facedown card R to stop the core damage."
+        },
+        {
+          "label": "resolve",
+          "do": "The subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash-facedown",
+          "observe": "legal(trash-facedown)",
+          "equals": false,
+          "why": "The subroutine has a nested cost in 'unless' form (CR 1.16.11b): trash 1 installed resource. The facedown card has no card type (CR 8.1.4a, 2.15.3), so it is not an installed resource and cannot be used to pay (CR 1.15.2b, 1.16.1). The Runner has nothing to choose."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "The cost cannot be paid, so 'Do 1 core damage' resolves (CR 1.16.11b): 1 random card is trashed from the grip (CR 10.4.2b). 3 - 1 = 2."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.coreDamage",
+          "equals": 1,
+          "why": "Not a README key: the core damage the Runner has suffered this game (the core damage counters of CR 1.9.5e). 1 core damage was done."
+        },
+        {
+          "at": "resolve",
+          "observe": "installed(R)",
+          "equals": true,
+          "why": "The facedown card was not trashed; it could not be chosen."
+        }
+      ],
+      "example": "8.1.4a-kamali-1-0"
+    },
+    {
+      "id": "8.1.4a-corporate-town",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.15.2b",
+        "1.15.2e"
+      ],
+      "cards": [
+        "Corporate Town",
+        "Hunting Grounds"
+      ],
+      "position": "Corporate Town is rezzed. The Runner's only installed cards are facedown cards put there by Hunting Grounds' [trash] ability (Hunting Grounds is in the heap); they are resources, one of them called R here. No Runner card is installed faceup.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Corp's turn begins and Corporate Town's 'When your turn begins, you may trash 1 installed resource.' has its chance to resolve."
+        },
+        {
+          "label": "trash-facedown",
+          "do": "Probe: the Corp tries to choose the facedown card R as the resource to trash."
+        },
+        {
+          "label": "done",
+          "do": "The 'turn begins' abilities are finished."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash-facedown",
+          "observe": "legal(trash-facedown)",
+          "equals": false,
+          "why": "Corporate Town: 'you may trash 1 installed resource.' A facedown installed Runner card has no card type (CR 8.1.4a, 2.15.3), so it is not a resource and is not a valid target (CR 1.15.2b). There is no valid target at all, so none is announced (CR 1.15.2e) and nothing is trashed."
+        },
+        {
+          "at": "done",
+          "observe": "installed(R)",
+          "equals": true,
+          "why": "No card could be chosen, so every facedown card is still installed."
+        }
+      ],
+      "example": "8.1.4a-corporate-town"
+    },
+    {
+      "id": "8.1.4a-dadiana-chacon",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "1.8.4a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Dadiana Chacon",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn. Dadiana Chacon is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No faceup Dadiana Chacon is installed. The Runner has 1 credit. Reader's number: the grip holds 3 cards, and the way the credit is spent does not move a card into or out of the grip.",
+      "steps": [
+        {
+          "label": "spend",
+          "do": "The Runner spends their last credit and has 0 credits. The checkpoint after the payment has passed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "spend",
+          "observe": "installed(Dadiana Chacon)",
+          "equals": true,
+          "why": "Dadiana Chacon: 'Whenever you have 0[credit], trash Dadiana Chacon and take 3 meat damage.' CR 8.1.4a: the abilities of a facedown installed Runner card 'are not active' (also CR 1.8.4a, 9.1.7), so the ability cannot become pending and the card is not trashed."
+        },
+        {
+          "at": "spend",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "No meat damage is taken, because the ability is not active (CR 8.1.4a)."
+        },
+        {
+          "at": "spend",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The last credit was spent."
+        }
+      ],
+      "example": "8.1.4a-dadiana-chacon"
+    },
+    {
+      "id": "8.1.4a-snatch-and-grab",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.16.4",
+        "1.15.2",
+        "1.15.2b",
+        "1.8.4a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Snatch and Grab",
+        "Rachel Beckman",
+        "Zona Sul Shipping",
+        "Hunting Grounds"
+      ],
+      "position": "Corp's turn. Rachel Beckman and Zona Sul Shipping are installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is in the heap). One other connection resource, C, is installed faceup; C has no ability that reacts to tags or to this play. The Runner has 0 tags.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Snatch and Grab and the trace is successful."
+        },
+        {
+          "label": "target-faceup",
+          "do": "Probe: the Corp chooses the faceup connection C as the connection to trash."
+        },
+        {
+          "label": "target-rachel",
+          "do": "Probe: the Corp tries to choose the facedown Rachel Beckman as the connection to trash."
+        },
+        {
+          "label": "target-zona",
+          "do": "Probe: the Corp tries to choose the facedown Zona Sul Shipping as the connection to trash."
+        },
+        {
+          "label": "prevent",
+          "do": "The Corp has chosen C. The Runner takes 1 tag to prevent the trash. Snatch and Grab finishes resolving and the next checkpoint has passed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "target-faceup",
+          "observe": "legal(target-faceup)",
+          "equals": true,
+          "why": "Snatch and Grab: 'trash 1 connection.' C is an installed card with the connection subtype, a valid target (CR 1.15.2b)."
+        },
+        {
+          "at": "target-rachel",
+          "observe": "legal(target-rachel)",
+          "equals": false,
+          "why": "Rachel Beckman is printed as a connection, but a facedown installed Runner card has no subtypes (CR 8.1.4a, 2.16.4), so it is not a valid target (CR 1.15.2b)."
+        },
+        {
+          "at": "target-zona",
+          "observe": "legal(target-zona)",
+          "equals": false,
+          "why": "A facedown installed Runner card has no subtypes (CR 8.1.4a). Zona Sul Shipping also has no connection subtype printed, so it would not be a valid target faceup either."
+        },
+        {
+          "at": "prevent",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "'The Runner can take 1 tag to prevent this.' The Runner took the tag."
+        },
+        {
+          "at": "prevent",
+          "observe": "installed(C)",
+          "equals": true,
+          "why": "The trash was prevented."
+        },
+        {
+          "at": "prevent",
+          "observe": "installed(Rachel Beckman)",
+          "equals": true,
+          "why": "Rachel Beckman: 'If you are tagged, trash this resource.' The Runner is tagged, but the abilities of a facedown installed Runner card are not active (CR 8.1.4a, 1.8.4a), so it stays installed."
+        },
+        {
+          "at": "prevent",
+          "observe": "installed(Zona Sul Shipping)",
+          "equals": true,
+          "why": "Zona Sul Shipping: 'Trash Zona Sul Shipping if you are tagged.' The ability is not active while the card is facedown (CR 8.1.4a, 1.8.4a), so it stays installed."
+        }
+      ],
+      "example": "8.1.4a-snatch-and-grab"
+    },
+    {
+      "id": "8.1.4a-councilman",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "1.8.4a",
+        "9.6.5b"
+      ],
+      "cards": [
+        "Councilman",
+        "Hunting Grounds"
+      ],
+      "position": "Councilman is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is in the heap). No faceup Councilman is installed. The Corp has an unrezzed asset installed and enough credits to rez it; the Runner has more credits than its rez cost.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp rezzes the asset."
+        },
+        {
+          "label": "councilman",
+          "do": "Probe: the Runner tries to pay credits equal to the asset's rez cost and trash Councilman to derez it."
+        },
+        {
+          "label": "after",
+          "do": "The reaction window, if any, for the rez has closed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "councilman",
+          "observe": "legal(councilman)",
+          "equals": false,
+          "why": "Councilman: 'Whenever the Corp rezzes an asset or upgrade, you may pay credits equal to its rez cost and trash Councilman.' The abilities of a facedown installed Runner card are not active (CR 8.1.4a, 1.8.4a), and a conditional ability can only see its trigger condition if it is active when the condition is processed (CR 9.6.5b). The Runner gets no choice."
+        },
+        {
+          "at": "after",
+          "observe": "rezzed(asset)",
+          "equals": true,
+          "why": "Nothing derezzed the asset."
+        },
+        {
+          "at": "after",
+          "observe": "installed(Councilman)",
+          "equals": true,
+          "why": "Councilman was not used, so it was not trashed."
+        }
+      ],
+      "example": "8.1.4a-councilman"
+    },
+    {
+      "id": "8.1.4a-e3-feedback-implants",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "1.8.4a",
+        "9.6.5b"
+      ],
+      "cards": [
+        "e3 Feedback Implants",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn, during a run. e3 Feedback Implants is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No faceup e3 Feedback Implants is installed. The Runner is encountering a rezzed piece of ice with 2 subroutines and has a faceup icebreaker that can break them, with at least 1 credit left after breaking one.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner breaks one subroutine on the ice with the icebreaker."
+        },
+        {
+          "label": "e3",
+          "do": "Probe: the Runner tries to pay 1 credit to break the other subroutine through e3 Feedback Implants."
+        }
+      ],
+      "expect": [
+        {
+          "at": "e3",
+          "observe": "legal(e3)",
+          "equals": false,
+          "why": "e3 Feedback Implants: 'Whenever you break a subroutine on a piece of ice, you may pay 1[credit] to break 1 subroutine on that ice.' The abilities of a facedown installed Runner card are not active (CR 8.1.4a, 1.8.4a), so the ability does not become pending (CR 9.6.5b) and the Runner is not offered the payment."
+        }
+      ],
+      "example": "8.1.4a-e3-feedback-implants"
+    },
+    {
+      "id": "8.1.4a-ixodidae",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "1.8.4a",
+        "9.6.5b"
+      ],
+      "cards": [
+        "Ixodidae",
+        "Hunting Grounds"
+      ],
+      "position": "Ixodidae is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is in the heap). No faceup Ixodidae is installed. Reader's number: the Runner has 2 credits. The Corp has at least 1 credit.",
+      "steps": [
+        {
+          "label": "lose",
+          "do": "The Corp loses 1 credit, by an effect that does nothing else to the Runner's credits. The following checkpoint and any reaction window have passed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "lose",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Ixodidae: 'Whenever the Corp loses at least 1[credit], gain 1[credit].' The abilities of a facedown installed Runner card are not active (CR 8.1.4a, 1.8.4a), so the ability does not see the loss (CR 9.6.5b) and the Runner gains nothing."
+        }
+      ],
+      "example": "8.1.4a-ixodidae"
+    },
+    {
+      "id": "8.1.4a-paige-piper",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "1.8.4a",
+        "9.6.5b"
+      ],
+      "cards": [
+        "Paige Piper",
+        "Hunting Grounds"
+      ],
+      "position": "On the Runner's previous turn Paige Piper was installed facedown by Hunting Grounds' [trash] ability (Hunting Grounds is in the heap). No faceup Paige Piper is installed. It is now the Runner's next turn and nothing has been installed this turn. A program Q is in the grip, two more copies of Q are in the stack, and the Runner can pay for Q.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Q from the grip, the first card installed this turn."
+        },
+        {
+          "label": "search",
+          "do": "Probe: the Runner tries to use Paige Piper to search the stack for copies of Q."
+        }
+      ],
+      "expect": [
+        {
+          "at": "search",
+          "observe": "legal(search)",
+          "equals": false,
+          "why": "Paige Piper: 'The first time you install a card each turn (including Paige Piper), you may search your stack for any number of copies of that card ...'. The abilities of a facedown installed Runner card are not active (CR 8.1.4a, 1.8.4a), so the ability does not become pending (CR 9.6.5b) and the search is not offered."
+        }
+      ],
+      "example": "8.1.4a-paige-piper"
+    },
+    {
+      "id": "8.1.4a-gamedragon-pro#a",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "1.8.4a",
+        "9.6.5b",
+        "2.16.4"
+      ],
+      "cards": [
+        "GAMEDRAGON Pro",
+        "Hunting Grounds"
+      ],
+      "position": "GAMEDRAGON Pro and a non-AI icebreaker K are both installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is in the heap). No faceup GAMEDRAGON Pro and no faceup icebreaker is installed.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Runner's turn begins and the 'turn begins' abilities have their chance to resolve."
+        },
+        {
+          "label": "host",
+          "do": "Probe: the Runner tries to host GAMEDRAGON Pro on the facedown icebreaker K."
+        }
+      ],
+      "expect": [
+        {
+          "at": "host",
+          "observe": "legal(host)",
+          "equals": false,
+          "why": "GAMEDRAGON Pro: '... when your turn begins, you may host this hardware on an installed non-AI icebreaker.' The abilities of a facedown installed Runner card are not active (CR 8.1.4a, 1.8.4a), so the ability does not become pending (CR 9.6.5b). The Runner gets no choice. The facedown K is also not an icebreaker (CR 2.16.4)."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(K)",
+          "equals": 0,
+          "why": "Nothing was hosted on K."
+        }
+      ],
+      "example": "8.1.4a-gamedragon-pro"
+    },
+    {
+      "id": "8.1.4a-gamedragon-pro#b",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.16.3",
+        "2.16.4",
+        "1.15.2b",
+        "1.15.2e"
+      ],
+      "cards": [
+        "GAMEDRAGON Pro",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn. The only icebreaker the Runner has installed, a non-AI icebreaker K, is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). GAMEDRAGON Pro is in the grip and the Runner can pay its install cost of 2.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs GAMEDRAGON Pro faceup from the grip."
+        },
+        {
+          "label": "host",
+          "do": "Probe: for 'When you install this hardware ... you may host this hardware on an installed non-AI icebreaker', the Runner tries to choose the facedown K as the host."
+        },
+        {
+          "label": "after",
+          "do": "The install and its reaction window are finished."
+        }
+      ],
+      "expect": [
+        {
+          "at": "host",
+          "observe": "legal(host)",
+          "equals": false,
+          "why": "The host must be 'an installed non-AI icebreaker'. A facedown installed Runner card has no subtypes (CR 8.1.4a, 2.16.4): it lacks AI, which 'non-AI' asks for (CR 2.16.3), but it also lacks icebreaker, so it is not a valid target (CR 1.15.2b). There is no valid host, so none is chosen (CR 1.15.2e)."
+        },
+        {
+          "at": "after",
+          "observe": "zone(GAMEDRAGON Pro)",
+          "equals": "rig",
+          "why": "GAMEDRAGON Pro is installed and not hosted on anything."
+        },
+        {
+          "at": "after",
+          "observe": "hostedCards(K)",
+          "equals": 0,
+          "why": "Nothing was hosted on K."
+        }
+      ],
+      "example": "8.1.4a-gamedragon-pro"
+    },
+    {
+      "id": "9.3.7c-takobi",
+      "confidence": "derived",
+      "rules": [
+        "9.3.7c",
+        "9.6.9",
+        "9.6.9a",
+        "6.5.7a",
+        "1.14.5"
+      ],
+      "cards": [
+        "Takobi"
+      ],
+      "position": "Runner's turn, during a run. Takobi is installed faceup with 0 power counters. A separate icebreaker is installed faceup. The Runner is encountering a rezzed piece of ice that the icebreaker can break in full. No Runner card is facedown.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner breaks every subroutine on the ice with the icebreaker, fully breaking it."
+        },
+        {
+          "label": "place",
+          "do": "The Runner is asked about Takobi's ability and chooses to place the power counter."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "counters(Takobi,power)",
+          "equals": 0,
+          "why": "Takobi: 'Whenever you fully break a piece of ice, you may place 1 power counter on this program.' 'May' makes it an optional conditional ability (CR 9.3.7c, 9.6.9): the Runner is not required to trigger it (CR 9.6.9a), so no counter is placed until the Runner says so."
+        },
+        {
+          "at": "break",
+          "observe": "legal(place)",
+          "equals": true,
+          "why": "The Runner fully broke the ice (CR 6.5.7a), which meets Takobi's trigger condition whichever card did the breaking, so the Runner may place the counter."
+        },
+        {
+          "at": "break",
+          "observe": "chooser(place)",
+          "equals": "runner",
+          "why": "The Runner controls Takobi's ability and makes its choices (CR 1.14.5)."
+        },
+        {
+          "at": "place",
+          "observe": "counters(Takobi,power)",
+          "equals": 1,
+          "why": "'place 1 power counter on this program.' 0 + 1 = 1."
+        }
+      ],
+      "example": "9.3.7c-takobi"
+    },
+    {
+      "id": "1.16.10b-scavenge#a",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.15.2c"
+      ],
+      "cards": [
+        "Scavenge"
+      ],
+      "position": "Runner's turn, with a click left. The Runner has no program installed, faceup or facedown, and no facedown card at all. Scavenge and a program the Runner could afford are in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner tries to play Scavenge."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "Scavenge: 'As an additional cost to play this event, trash 1 installed program.' With no installed program the additional cost cannot be paid. CR 1.16.10b: 'If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.' (also CR 1.16.1)."
+        }
+      ],
+      "example": "1.16.10b-scavenge"
+    },
+    {
+      "id": "1.16.10b-scavenge#b",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.16.1",
+        "1.16.10b",
+        "1.15.2b"
+      ],
+      "cards": [
+        "Scavenge",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn, with a click left. The only program the Runner has installed, G, is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No faceup program is installed. Scavenge and a program the Runner could afford are in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner tries to play Scavenge, offering the facedown card G as the program to trash."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "The additional cost is 'trash 1 installed program.' A facedown installed Runner card has no card type (CR 8.1.4a, 2.15.3), so G is not an installed program and cannot pay the cost (CR 1.15.2b). The cost cannot be paid, so the event cannot be played (CR 1.16.10b, 1.16.1)."
+        },
+        {
+          "at": "play",
+          "observe": "installed(G)",
+          "equals": true,
+          "why": "No cost was paid (CR 1.16.10b: 'they do not pay any of the costs')."
+        }
+      ],
+      "example": "1.16.10b-scavenge"
+    },
+    {
+      "id": "1.16.10b-the-price-of-freedom",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "2.16.4",
+        "1.16.1",
+        "1.16.10b",
+        "1.15.2b"
+      ],
+      "cards": [
+        "The Price of Freedom",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn, with a click left. The only connection resource the Runner has installed, N, is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds, which is not a connection, is now in the heap). No faceup connection resource is installed. The Price of Freedom is in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner tries to play The Price of Freedom, offering the facedown card N as the connection resource to trash."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "The Price of Freedom: 'As an additional cost to play this event, trash 1 installed connection resource.' A facedown installed Runner card has no card type and no subtypes (CR 8.1.4a, 2.15.3, 2.16.4), so N cannot pay the cost (CR 1.15.2b). The cost cannot be paid, so the event cannot be played (CR 1.16.10b, 1.16.1)."
+        },
+        {
+          "at": "play",
+          "observe": "installed(N)",
+          "equals": true,
+          "why": "No cost was paid (CR 1.16.10b)."
+        }
+      ],
+      "example": "1.16.10b-the-price-of-freedom"
+    },
+    {
+      "id": "1.16.10b-trade-in",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.15.2c"
+      ],
+      "cards": [
+        "Trade-In"
+      ],
+      "position": "Runner's turn, with a click left and 5 credits. The Runner has no hardware installed, faceup or facedown, and no facedown card at all. Trade-In is in the grip and a piece of hardware is in the stack.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner tries to play Trade-In."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "Trade-In: 'As an additional cost to play this event, trash an installed piece of hardware.' With no installed hardware the additional cost cannot be paid, so the event cannot be played (CR 1.16.10b, 1.16.1)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 1.16.10b: a player who cannot pay all the costs at once pays none of them, so the play cost of 1 is not paid."
+        }
+      ],
+      "example": "1.16.10b-trade-in"
+    },
+    {
+      "id": "1.16.1-rosetta-2-0#a",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "2.15.3",
+        "1.16.1",
+        "1.15.2b",
+        "9.5.1"
+      ],
+      "cards": [
+        "Rosetta 2.0",
+        "Hunting Grounds"
+      ],
+      "position": "Runner's turn, with a click left. Rosetta 2.0 is installed faceup. The only program the Runner has installed, G, is installed facedown, put there by Hunting Grounds' [trash] ability (Hunting Grounds is now in the heap). No faceup program is installed. Reader's number: the Runner has 4 clicks.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner tries to use Rosetta 2.0's ability, offering the facedown card G as the program to remove from the game."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "Rosetta 2.0's trigger cost is '[click], remove an installed program from the game'. A facedown installed Runner card has no card type (CR 8.1.4a, 2.15.3), so G is not an installed program (CR 1.15.2b). The full cost cannot be paid, so the ability cannot be used (CR 1.16.1, 9.5.1)."
+        },
+        {
+          "at": "use",
+          "observe": "installed(G)",
+          "equals": true,
+          "why": "No cost was paid."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "No cost was paid, the click included (CR 1.16.1: the full cost is paid 'all at once' or not at all)."
+        }
+      ],
+      "example": "1.16.1-rosetta-2-0"
+    },
+    {
+      "id": "1.16.1-rosetta-2-0#b",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "9.5.1",
+        "9.5.3",
+        "8.7.2a",
+        "8.7.3",
+        "8.7.4"
+      ],
+      "cards": [
+        "Rosetta 2.0"
+      ],
+      "position": "Runner's turn. Rosetta 2.0 is installed faceup. One program, P, with install cost 2 is installed faceup. No Runner card is facedown. The stack holds cards but no non-virus program. Reader's number: the Runner has 4 clicks.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Rosetta 2.0's ability, spending a click and removing P from the game. The search and the shuffle are carried out and the ability finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "The cost '[click], remove an installed program from the game' can be paid in full with P (CR 1.16.1). No rule makes a paid ability unusable because its search will find nothing; a search may end with nothing found (CR 8.7.4)."
+        },
+        {
+          "at": "use",
+          "observe": "zone(P)",
+          "equals": "removed",
+          "why": "P was removed from the game as part of the trigger cost. A paid ability is used when its trigger cost is paid (CR 9.5.3), and nothing in the effect brings P back."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "The [click] in the trigger cost was spent: 4 - 1 = 3."
+        },
+        {
+          "at": "use",
+          "observe": "installed(P)",
+          "equals": false,
+          "why": "P is in the removed-from-game zone. The stack has no non-virus program, so no card matches the search (CR 8.7.2a), the stack is shuffled (CR 8.7.3), and 'install that program' does not resolve (CR 8.7.4). Nothing is installed in P's place."
+        }
+      ],
+      "example": "1.16.1-rosetta-2-0"
+    },
+    {
+      "id": "1.15.2b-surge",
+      "confidence": "inferred",
+      "rules": [
+        "8.1.4a",
+        "8.1.4d",
+        "2.15.3",
+        "1.12.5",
+        "1.13.13",
+        "1.15.2b",
+        "1.15.2e",
+        "1.15.3",
+        "1.2.4"
+      ],
+      "cards": [
+        "Surge",
+        "Apocalypse",
+        "Datasucker"
+      ],
+      "position": "Runner's turn. Datasucker is installed faceup with 0 virus counters and is the only installed Runner program that has received a virus counter this turn. The Runner has enough clicks and credits for every step below, with a click and credits left for Surge (play cost 0).",
+      "steps": [
+        {
+          "label": "hq-run",
+          "do": "The Runner makes a successful run on HQ. Datasucker's ability places 1 virus counter on Datasucker."
+        },
+        {
+          "label": "other-runs",
+          "do": "The Runner makes a successful run on R&D and a successful run on Archives. Datasucker's ability resolves each time."
+        },
+        {
+          "label": "apocalypse",
+          "do": "The Runner plays Apocalypse. All installed Runner cards, Datasucker included, are turned facedown."
+        },
+        {
+          "label": "surge",
+          "do": "The Runner tries to play Surge. If it is allowed, it resolves in full."
+        }
+      ],
+      "expect": [
+        {
+          "at": "apocalypse",
+          "observe": "counters(Datasucker,virus)",
+          "equals": 3,
+          "why": "Datasucker: 'Whenever you make a successful run on a central server, place 1 virus counter on Datasucker.' Three successful runs on central servers place 3. Apocalypse turns the card facedown; it is not uninstalled (CR 8.1.4d) and is still the same object (CR 1.12.5), and hosted counters are trashed only when the host changes zones (CR 1.13.13), so the 3 counters stay."
+        },
+        {
+          "at": "apocalypse",
+          "observe": "faceup(Datasucker)",
+          "equals": false,
+          "why": "Apocalypse: 'Turn all installed Runner cards facedown.'"
+        },
+        {
+          "at": "apocalypse",
+          "observe": "installed(Datasucker)",
+          "equals": true,
+          "why": "CR 8.1.4d: 'A Runner card turned facedown is not considered to be uninstalled and simply remains in the play area.'"
+        },
+        {
+          "at": "surge",
+          "observe": "legal(surge)",
+          "equals": true,
+          "why": "Surge: 'Play only if you placed at least 1 virus counter on a program this turn.' That is a fact about this turn's history: the Runner did place a virus counter on Datasucker while it was a faceup program. Nothing requires a valid target in order to play an event; unavailable targets are simply not announced (CR 1.15.2e). Reading rejected: with no card that is now a program to receive counters, Surge cannot be played."
+        },
+        {
+          "at": "surge",
+          "observe": "counters(Datasucker,virus)",
+          "equals": 3,
+          "why": "Surge: 'Place 2 virus counters on that program.' Reading chosen: the card receiving the counters must be a program you placed a virus counter on this turn, and must still be a program when the target is chosen. The facedown former Datasucker has no card type (CR 8.1.4a, 2.15.3), so it does not meet the instruction's requirement and is not a valid target (CR 1.15.2b). No target is announced (CR 1.15.2e) and the instruction does nothing (CR 1.15.3, 1.2.4). Reading rejected: 'that program' only points back at the object that received the counter, which is still the same object after being turned facedown (CR 1.12.5) and can still host counters, so 2 are placed and it has 5."
+        }
+      ],
+      "example": "1.15.2b-surge"
+    }
+  ]
+}
