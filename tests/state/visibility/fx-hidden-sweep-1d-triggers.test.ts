@@ -60,6 +60,8 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { drive } from "../../rulings/rulings-helpers.js";
+import { evalEffect } from "../../../src/effects/eval.js";
+import { getCardDef } from "../../../src/cards/load.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
 const HG = "hunting-grounds-1";
@@ -582,5 +584,32 @@ describe("Takobi's offer and Cyberdelia's credit both resolve after one full bre
       s.log.some((l) => l.includes("Cyberdelia — gain 1¢")),
       "Cyberdelia's credit in the log",
     ).toBe(true);
+  });
+});
+
+describe("Takobi's offer waits for the rest of Umbrella's ability, then resolves (CR 9.6.2)", () => {
+  it("Umbrella fully breaks Enigma and opens its draw choice; once that is answered, Takobi's counter is placed", () => {
+    const umbrella = id("umbrella");
+    const takobi = id("takobi");
+    let s = build({
+      faceup: ["umbrella", "takobi"],
+      hq: ["enigma"],
+      credits: 20,
+      corp: (c) => corpInstall(c, id("enigma"), { ice: "hq" }),
+    });
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: [id("enigma")] });
+    // Umbrella's interface needs a trojan on the ice; its break is run
+    // directly so the test needs no trojan.
+    s = structuredClone(s);
+    const effect = getCardDef("umbrella").paidAbilities![0]!.effect;
+    const r = evalEffect({ state: s, sourceId: umbrella }, effect);
+    expect(r.ok, "Umbrella's break").toBe(true);
+    expect(s.pendingChoice, "Umbrella's draw choice").toBeTruthy();
+    for (let i = 0; i < 10; i++) {
+      s = drive(s, (x) => !x.run || Boolean(x.run.breaching));
+      if (!s.pendingChoice) break;
+      s = accept(s);
+    }
+    expect(s.cards[takobi]!.powerCounters ?? 0, "Takobi's counter").toBe(1);
   });
 });

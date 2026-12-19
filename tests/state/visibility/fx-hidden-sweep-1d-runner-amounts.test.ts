@@ -2,8 +2,10 @@
  * FX-hidden-sweep-1d: a facedown installed Runner card has no
  * characteristics, so an amount a faceup card counts from installed cards
  * (copies, connections, clan resources, icebreakers, an install cost, a
- * subtype) never counts it. Once a facedown card is trashed it is faceup in
- * the heap, and an ability that trashed it can still act on it there.
+ * subtype) never counts it. An ability that trashes a facedown card and
+ * then reads it (its type, a subtype, its cost, whether it was a program)
+ * reads it as it was installed: with no characteristics, even though it is
+ * faceup once in the heap.
  *
  * - CR 8.1.4a: "Installed Runner cards that are facedown do not have any
  *   characteristics (name, card type, faction, cost, subtypes, influence,
@@ -12,10 +14,11 @@
  *   faceup."
  * - CR 8.1.4d: "A Runner card turned facedown is not considered to be
  *   uninstalled and simply remains in the play area."
- * - CR 1.12.1: "When a card or counter moves from one zone to another, it
- *   becomes a new object." CR 1.12.2a: "An ability that moves cards can
- *   identify the new objects that those cards become and continue to act
- *   on them."
+ * - CR 1.8.4b: "Inactive cards, except facedown installed Runner cards,
+ *   retain their printed characteristics".
+ * - CR 1.12.6: "When a card or counter becomes a new object, its previous
+ *   object ceases to exist, but can still be remembered by rules or
+ *   abilities that refer to past game states."
  * - Hunting Grounds (the legal route to a facedown card): "[trash]:
  *   Install the top 3 cards of your stack facedown."
  *
@@ -473,50 +476,88 @@ describe('Populist Rally: "Play only if you have a seedy card installed." (CR 8.
 });
 
 // ---------------------------------------------------------------------------
-// 10-12. A facedown card trashed: faceup in the heap (CR 8.1.4c, 1.12.2a)
+// 10-13. A facedown card trashed: read as it was installed, with no
+// characteristics (CR 8.1.4a, 1.8.4b, 8.1.4d, 8.1.4c, 1.12.6)
 //
-// Reading: the instruction after the trash ("of the same type", "if you
-// trashed at least 1 directive", "its printed install cost") acts on the
-// trashed card, which is faceup in the heap with its printed
-// characteristics (CR 8.1.4c), and the ability that moved it can still act
-// on that new object (CR 1.12.2a).
+// Reading (project owner, 2026-12-19): an instruction after the trash ("of
+// the same type", "if you trashed at least 1 directive", "its printed
+// install cost", "an installed program has already been trashed") reads the
+// trashed card as it was when installed (CR 1.12.6: the previous object "can
+// still be remembered by rules or abilities that refer to past game
+// states"). A facedown installed Runner card has no card type, subtypes or
+// cost (CR 8.1.4a, 1.8.4b). It is still an installed card (CR 8.1.4d), so it
+// can be the card trashed. That it turns faceup once it is in the heap
+// (CR 8.1.4c) does not give it, as trashed, the characteristics it lacked.
+//
+// Official ruling: NISEI Uprising Release Notes, Simulchip entry: trashing
+// an already-facedown Harbinger with Aesop's Pawnshop does not satisfy
+// Simulchip's "an installed program has already been trashed this turn", so
+// the Runner must pay Simulchip's additional cost; "Runner cards installed
+// facedown do not have card types, and trashing one does not turn it faceup
+// until after it enters the heap."
 // ---------------------------------------------------------------------------
 
-describe('World Tree: "you may trash 1 of your other installed cards to search your stack for 1 card of the same type" (CR 8.1.4c, 1.12.2a)', () => {
-  const STACK = ["spy-camera", "corroder", "kati-jones"];
+const installed = (s: GameState, id: string) =>
+  s.cards[id]?.zone === "runner:installed";
 
-  /** After the first successful run, trash `trashed` with World Tree: the search candidates. */
-  function searchFor(b: Built, trashed: string): string[] {
+describe('World Tree: "you may trash 1 of your other installed cards to search your stack for 1 card of the same type" (CR 8.1.4a, 8.1.4d, 1.12.6)', () => {
+  const STACK = ["spy-camera", "corroder", "kati-jones"];
+  const STACK_IDS = ["spy-camera-1", "corroder-1", "kati-jones-1"];
+
+  /** After the first successful run, trash `trashed` with World Tree. */
+  function trashWithWorldTree(b: Built, trashed: string) {
     let s = act(b.s, { type: "basic_run", serverId: "archives" });
     s = passRun(s);
+    const trashOptions =
+      engineIdView(s, "runner").pendingChoice?.options.map((o) => o.id) ?? [];
+    expect(
+      trashOptions.some((o) => o.includes(trashed)),
+      `${trashed} can be trashed: it is an installed card (CR 8.1.4d)`,
+    ).toBe(true);
     s = choose(s, trashed);
     expect(s.runner.discardPile, `${trashed} trashed`).toContain(trashed);
     const offered =
       engineIdView(s, "runner").pendingChoice?.options.map((o) => o.id) ?? [];
-    const stack = ["spy-camera-1", "corroder-1", "kati-jones-1"];
-    return stack.filter((id) => offered.some((o) => o.includes(id)));
+    return {
+      s,
+      found: STACK_IDS.filter((id) => offered.some((o) => o.includes(id))),
+    };
   }
 
-  it("trashing a facedown Akamatsu Mem Chip searches for hardware: the stack's Spy Camera, not its program or resource (CR 8.1.4c)", () => {
+  it("trashing a facedown Akamatsu Mem Chip finds no card: it had no type, so no stack card is of the same type, and nothing is installed (CR 8.1.4a)", () => {
     const b = build({
       down: ["akamatsu-mem-chip"],
       up: ["world-tree"],
       stack: STACK,
     });
-    expect(searchFor(b, b.down[0]!)).toEqual(["spy-camera-1"]);
+    const { s, found } = trashWithWorldTree(b, b.down[0]!);
+    expect(found, "stack cards the search can find").toEqual([]);
+    expect(
+      STACK_IDS.filter((id) => installed(s, id)),
+      "stack cards installed",
+    ).toEqual([]);
   });
 
-  it("control: trashing a faceup Akamatsu Mem Chip searches for hardware too (CR 8.1.4c)", () => {
+  it("control: trashing a faceup Akamatsu Mem Chip finds hardware, the stack's Spy Camera, and installs it (CR 8.1.4a)", () => {
     const b = build({
       up: ["world-tree", "akamatsu-mem-chip"],
       stack: STACK,
     });
-    expect(searchFor(b, b.up[1]!)).toEqual(["spy-camera-1"]);
+    const { s, found } = trashWithWorldTree(b, b.up[1]!);
+    expect(found).toEqual(["spy-camera-1"]);
+    expect(installed(choose(s, "spy-camera-1"), "spy-camera-1")).toBe(true);
   });
 });
 
-describe('Independent Thinking: "Draw 1 card for each card trashed (or 2 cards for each card trashed if you trashed at least 1 directive)." (CR 8.1.4c, 1.12.2a)', () => {
-  const STACK = ["sure-gamble", "sure-gamble", "sure-gamble", "sure-gamble"];
+describe('Independent Thinking: "Draw 1 card for each card trashed (or 2 cards for each card trashed if you trashed at least 1 directive)." (CR 8.1.4a, 1.8.4b, 1.12.6)', () => {
+  const STACK = [
+    "sure-gamble",
+    "sure-gamble",
+    "sure-gamble",
+    "sure-gamble",
+    "sure-gamble",
+    "sure-gamble",
+  ];
 
   function drawsTrashing(b: Built, trashed: string): number {
     let s = play(b.s, b.grip[0]!);
@@ -526,26 +567,26 @@ describe('Independent Thinking: "Draw 1 card for each card trashed (or 2 cards f
     return deckCount(b.s) - deckCount(s);
   }
 
-  it("trashing a facedown Safety First (a directive) alone draws 2 cards (CR 8.1.4c)", () => {
+  it("trashing only a facedown Safety First draws 1 card, not 2: a facedown card has no subtypes, so no directive was trashed (CR 8.1.4a)", () => {
     const b = build({
       down: ["safety-first"],
       grip: ["independent-thinking"],
       stack: STACK,
     });
-    expect(drawsTrashing(b, b.down[0]!)).toBe(2);
+    expect(drawsTrashing(b, b.down[0]!)).toBe(1);
   });
 
-  it("control: trashing a facedown Sure Gamble (no directive) alone draws 1 card (CR 8.1.4c)", () => {
+  it("control: trashing only a faceup Safety First (a directive) draws 2 cards (CR 8.1.4a)", () => {
     const b = build({
-      down: ["safety-first"],
+      up: ["safety-first"],
       grip: ["independent-thinking"],
       stack: STACK,
     });
-    expect(drawsTrashing(b, b.down[1]!)).toBe(1);
+    expect(drawsTrashing(b, b.up[0]!)).toBe(2);
   });
 });
 
-describe('"Knickknack" O\'Brian: "you may trash 1 of your other installed cards. If you do, gain credits equal to its printed install cost and draw 1 card." (CR 8.1.4c, 1.12.2a)', () => {
+describe('"Knickknack" O\'Brian: "you may trash 1 of your other installed cards. If you do, gain credits equal to its printed install cost and draw 1 card." (CR 8.1.4a, 1.8.4b, 1.12.6)', () => {
   function trashAsRunBegins(b: Built, trashed: string) {
     let s = act(b.s, { type: "basic_run", serverId: "archives" });
     s = choose(s, `trash:${trashed}`);
@@ -556,13 +597,243 @@ describe('"Knickknack" O\'Brian: "you may trash 1 of your other installed cards.
     };
   }
 
-  it("trashing a facedown Gordian Blade (printed install cost 4) gains 4 credits and draws 1 card (CR 8.1.4c)", () => {
+  it("trashing a facedown Gordian Blade gains 0 credits (it had no cost) and still draws 1 card (CR 8.1.4a)", () => {
     const b = build({ down: ["gordian-blade"], up: ["knickknack-obrian"] });
-    expect(trashAsRunBegins(b, b.down[0]!)).toEqual({ credits: 4, drawn: 1 });
+    expect(trashAsRunBegins(b, b.down[0]!)).toEqual({ credits: 0, drawn: 1 });
   });
 
-  it("control: trashing a faceup Gordian Blade gains 4 credits and draws 1 card (CR 8.1.4c)", () => {
+  it("control: trashing a faceup Gordian Blade (printed install cost 4) gains 4 credits and draws 1 card (CR 8.1.4a)", () => {
     const b = build({ up: ["knickknack-obrian", "gordian-blade"] });
     expect(trashAsRunBegins(b, b.up[1]!)).toEqual({ credits: 4, drawn: 1 });
+  });
+});
+
+describe('Simulchip: "As an additional cost to use this hardware, trash 1 installed program. Ignore this cost if an installed program has already been trashed this turn." (CR 8.1.4a, 1.12.6; NISEI Uprising Release Notes, Simulchip)', () => {
+  // Independent Thinking ("Trash up to 5 of your installed cards.") trashes
+  // the Corroder first, this turn, by a means other than Simulchip.
+  const STACK = ["sure-gamble", "sure-gamble", "sure-gamble"];
+
+  /** Play Independent Thinking and trash only `trashed` with it. */
+  function trashFirst(b: Built, trashed: string): GameState {
+    let s = play(b.s, b.grip[0]!);
+    s = choose(s, trashed);
+    if (s.pendingChoice) s = choose(s, "done");
+    expect(s.runner.discardPile, `${trashed} trashed`).toContain(trashed);
+    return s;
+  }
+
+  const simulchipOffered = (s: GameState, simulchip: string) =>
+    legalActions(s).some(
+      (a) =>
+        a.type === "use_paid_ability" &&
+        a.cardId === simulchip &&
+        a.abilityId === "simulchip-install",
+    );
+
+  /**
+   * Use Simulchip and answer its choices as a Runner keeping their programs
+   * would: install the trashed Corroder from the heap, trash nothing the
+   * Runner may decline to trash, and trash the faceup Gordian Blade only
+   * when a program must be trashed.
+   */
+  function useSimulchip(
+    s: GameState,
+    simulchip: string,
+    corroder: string,
+    gordian: string,
+  ): GameState {
+    s = use(s, simulchip, "simulchip-install");
+    for (let i = 0; i < 4 && s.pendingChoice; i++) {
+      const options =
+        engineIdView(s, "runner").pendingChoice?.options.map((o) => o.id) ?? [];
+      s = choose(
+        s,
+        options.some((o) => o.includes(corroder))
+          ? corroder
+          : options.some((o) => o.includes("done"))
+            ? "done"
+            : gordian,
+      );
+    }
+    return s;
+  }
+
+  it("with no faceup program installed, after a facedown Corroder was trashed this turn, Simulchip cannot be used: its cost is not ignored (CR 8.1.4a)", () => {
+    const b = build({
+      down: ["corroder"],
+      up: ["simulchip"],
+      grip: ["independent-thinking"],
+      stack: STACK,
+    });
+    const s = trashFirst(b, b.down[0]!);
+    expect(simulchipOffered(s, b.up[0]!)).toBe(false);
+  });
+
+  it("with a faceup Gordian Blade installed, after a facedown Corroder was trashed this turn, using Simulchip trashes the Gordian Blade as its cost (CR 8.1.4a)", () => {
+    const b = build({
+      down: ["corroder"],
+      up: ["simulchip", "gordian-blade"],
+      grip: ["independent-thinking"],
+      stack: STACK,
+    });
+    let s = trashFirst(b, b.down[0]!);
+    s = useSimulchip(s, b.up[0]!, b.down[0]!, b.up[1]!);
+    expect(installed(s, b.down[0]!), "Corroder installed from the heap").toBe(
+      true,
+    );
+    expect(s.runner.discardPile, "Gordian Blade trashed as the cost").toContain(
+      b.up[1],
+    );
+  });
+
+  it("control: with no other program installed, after a faceup Corroder was trashed this turn, the cost is ignored and Simulchip installs the Corroder from the heap (CR 8.1.4a)", () => {
+    const b = build({
+      up: ["simulchip", "corroder"],
+      grip: ["independent-thinking"],
+      stack: STACK,
+    });
+    let s = trashFirst(b, b.up[1]!);
+    expect(simulchipOffered(s, b.up[0]!)).toBe(true);
+    s = useSimulchip(s, b.up[0]!, b.up[1]!, "gordian-blade");
+    expect(installed(s, b.up[1]!)).toBe(true);
+  });
+
+  it("control: with a faceup Gordian Blade installed, after a faceup Corroder was trashed this turn, Simulchip leaves the Gordian Blade installed (CR 8.1.4a)", () => {
+    const b = build({
+      up: ["simulchip", "gordian-blade", "corroder"],
+      grip: ["independent-thinking"],
+      stack: STACK,
+    });
+    let s = trashFirst(b, b.up[2]!);
+    s = useSimulchip(s, b.up[0]!, b.up[2]!, b.up[1]!);
+    expect(installed(s, b.up[2]!), "Corroder installed from the heap").toBe(
+      true,
+    );
+    expect(installed(s, b.up[1]!), "Gordian Blade not trashed").toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 14-16. A facedown card trashed: no card type when trashed (CR 8.1.4a,
+// 8.1.4c)
+//
+// A trigger on a card of some type being trashed does not see a facedown
+// installed card trashed: it has no card type when it is trashed, and it
+// turns faceup only after it enters the heap (CR 8.1.4c; NISEI Uprising
+// Release Notes, Simulchip: "Runner cards installed facedown do not have
+// card types, and trashing one does not turn it faceup until after it
+// enters the heap.").
+// ---------------------------------------------------------------------------
+
+describe('Aniccam: "The first time each turn an event is trashed (from any location), draw 1 card." (CR 8.1.4a, 8.1.4c)', () => {
+  const STACK = ["sure-gamble", "sure-gamble", "sure-gamble", "sure-gamble"];
+
+  it("trashing a facedown Sure Gamble (printed as an event) with \"Knickknack\" O'Brian draws only Knickknack's 1 card: Aniccam draws nothing (CR 8.1.4a)", () => {
+    // "Knickknack" O'Brian: "The first time each turn a run begins, you
+    // may trash 1 of your other installed cards. If you do, gain credits
+    // equal to its printed install cost and draw 1 card."
+    const b = build({
+      down: ["sure-gamble"],
+      up: ["aniccam", "knickknack-obrian"],
+      stack: STACK,
+    });
+    let s = act(b.s, { type: "basic_run", serverId: "archives" });
+    s = choose(s, `trash:${b.down[0]!}`);
+    expect(s.runner.discardPile, "Sure Gamble trashed").toContain(b.down[0]);
+    expect(deckCount(b.s) - deckCount(s)).toBe(1);
+  });
+
+  it("control: trashing a Sure Gamble from the grip with Capstone (no copy installed, so Capstone draws none) draws Aniccam's 1 card (CR 8.1.4a)", () => {
+    // Capstone: "[click]: Trash any number of cards from your grip. For
+    // each trashed card of which you have another copy installed, draw 1
+    // card."
+    const b = build({
+      up: ["aniccam", "capstone"],
+      grip: ["sure-gamble"],
+      stack: STACK,
+    });
+    let s = use(b.s, b.up[1]!, "capstone-trash-grip");
+    s = choose(s, b.grip[0]!);
+    if (s.pendingChoice) s = choose(s, "done");
+    expect(s.runner.discardPile, "Sure Gamble trashed").toContain(b.grip[0]);
+    expect(deckCount(b.s) - deckCount(s)).toBe(1);
+  });
+});
+
+/**
+ * Play Independent Thinking ("Trash up to 5 of your installed cards. Draw 1
+ * card for each card trashed ...") and trash only `trashed` with it. Every
+ * other choice that opens is answered with the option whose id contains
+ * `answer` when there is one; whether one was offered is returned.
+ */
+function trashWithIndependentThinking(
+  b: Built,
+  trashed: string,
+  answer: string,
+): { s: GameState; offered: boolean } {
+  let s = play(b.s, b.grip[0]!);
+  s = choose(s, trashed);
+  if (s.pendingChoice) s = choose(s, "done");
+  let offered = false;
+  for (let i = 0; i < 4 && s.pendingChoice; i++) {
+    const options =
+      engineIdView(s, "runner").pendingChoice?.options.map((o) => o.id) ?? [];
+    if (!options.some((o) => o.includes(answer))) break;
+    offered = true;
+    s = choose(s, answer);
+  }
+  expect(s.runner.discardPile, `${trashed} trashed`).toContain(trashed);
+  return { s, offered };
+}
+
+describe('District 99: "The first time each turn a program or a piece of hardware is trashed (from any location), you may place 1 power counter on District 99." (CR 8.1.4a, 8.1.4c)', () => {
+  const STACK = ["sure-gamble", "sure-gamble", "sure-gamble"];
+
+  it("trashing a facedown Corroder does not offer the power counter: it had no card type when trashed (CR 8.1.4a)", () => {
+    const b = build({
+      down: ["corroder"],
+      up: ["district-99"],
+      grip: ["independent-thinking"],
+      stack: STACK,
+    });
+    expect(
+      trashWithIndependentThinking(b, b.down[0]!, "place-power").offered,
+    ).toBe(false);
+  });
+
+  it("control: trashing a faceup Corroder offers the power counter (CR 8.1.4a)", () => {
+    const b = build({
+      up: ["district-99", "corroder"],
+      grip: ["independent-thinking"],
+      stack: STACK,
+    });
+    expect(
+      trashWithIndependentThinking(b, b.up[1]!, "place-power").offered,
+    ).toBe(true);
+  });
+});
+
+describe('Q-Coherence Chip: "When an installed program is trashed, trash this hardware." (CR 8.1.4a, 8.1.4c)', () => {
+  const STACK = ["sure-gamble", "sure-gamble", "sure-gamble"];
+
+  it("trashing a facedown Corroder leaves Q-Coherence Chip installed: no installed program was trashed (CR 8.1.4a)", () => {
+    const b = build({
+      down: ["corroder"],
+      up: ["q-coherence-chip"],
+      grip: ["independent-thinking"],
+      stack: STACK,
+    });
+    const { s } = trashWithIndependentThinking(b, b.down[0]!, "none");
+    expect(installed(s, b.up[0]!)).toBe(true);
+  });
+
+  it("control: trashing a faceup Corroder trashes Q-Coherence Chip too (CR 8.1.4a)", () => {
+    const b = build({
+      up: ["q-coherence-chip", "corroder"],
+      grip: ["independent-thinking"],
+      stack: STACK,
+    });
+    const { s } = trashWithIndependentThinking(b, b.up[1]!, "none");
+    expect(s.runner.discardPile).toContain(b.up[0]);
   });
 });

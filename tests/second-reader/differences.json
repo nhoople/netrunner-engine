@@ -1618,50 +1618,5 @@
     "rule": "9.5.5",
     "area": "area 11",
     "note": "Incubator's ability trashes it as a cost and then moves its hosted virus counters, which are set aside as the cost is paid. The engine reads the counters after the trash and moves none, as with Prāna Condenser"
-  },
-  {
-    "batch": "fx-hidden-sweep-1d",
-    "case": "8.1.4a-world-tree",
-    "observations": [
-      {
-        "key": "find-hardware::legal(find-hardware)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "cr-open",
-    "rule": "8.1.4c",
-    "note": "World Tree searches for a card of the trashed card's type. With a facedown Akamatsu Mem Chip trashed, the engine offers hardware. The CR does not say what a trashed facedown card's type or cost reads as when an ability looks at it after the trash: 8.1.4a gives it no characteristics while installed and facedown, and 8.1.4c turns it faceup in the heap. The reader read the card as it was when trashed (none); the engine reads it from the heap (faceup). The question is with Nathaniel through the coordinator, recommending the engine's reading",
-    "area": "FX-hidden-sweep-1d"
-  },
-  {
-    "batch": "fx-hidden-sweep-1d",
-    "case": "8.1.4a-independent-thinking",
-    "observations": [
-      {
-        "key": "play::runner.grip",
-        "expected": 2,
-        "engine": 4
-      }
-    ],
-    "verdict": "cr-open",
-    "rule": "8.1.4c",
-    "note": "Independent Thinking draws 2 for each trashed directive. With a facedown Safety First trashed, the engine counts it as a directive. The CR does not say what a trashed facedown card's type or cost reads as when an ability looks at it after the trash: 8.1.4a gives it no characteristics while installed and facedown, and 8.1.4c turns it faceup in the heap. The reader read the card as it was when trashed (none); the engine reads it from the heap (faceup). The question is with Nathaniel through the coordinator, recommending the engine's reading",
-    "area": "FX-hidden-sweep-1d"
-  },
-  {
-    "batch": "fx-hidden-sweep-1d",
-    "case": "8.1.4a-knickknack-obrian",
-    "observations": [
-      {
-        "key": "use::runner.credits",
-        "expected": 0,
-        "engine": 3
-      }
-    ],
-    "verdict": "cr-open",
-    "rule": "8.1.4c",
-    "note": "Knickknack O'Brian gains the trashed card's install cost. With a facedown Dyson Mem Chip trashed, the engine gains its printed 3. The CR does not say what a trashed facedown card's type or cost reads as when an ability looks at it after the trash: 8.1.4a gives it no characteristics while installed and facedown, and 8.1.4c turns it faceup in the heap. The reader read the card as it was when trashed (none); the engine reads it from the heap (faceup). The question is with Nathaniel through the coordinator, recommending the engine's reading",
-    "area": "FX-hidden-sweep-1d"
   }
 ]

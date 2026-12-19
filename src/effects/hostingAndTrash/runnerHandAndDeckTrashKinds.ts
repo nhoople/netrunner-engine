@@ -486,15 +486,27 @@ export function applyRunnerHandAndDeckTrashKinds(
         return { ok: true };
       }
       const installTypes = new Set(["program", "hardware", "resource"]);
+      // "of the same type" reads the card as it was installed: a facedown
+      // card has no card type (CR 8.1.4a), and it turning faceup in the heap
+      // (CR 8.1.4c) does not give it one (NISEI Uprising Release Notes,
+      // Simulchip). A facedown card is still an installed card
+      // (CR 8.1.4d), so it can be chosen; the search then finds nothing.
       const options: Array<{ id: string; label: string; effect: Effect }> =
         targets
-          .filter((id) => installTypes.has(state.cards[id]!.type))
+          .filter((id) => {
+            const c = withCharacteristics(state, id);
+            return !c || installTypes.has(c.type);
+          })
           .map((id) => {
             const c = state.cards[id]!;
-            const cardType = c.type as "program" | "hardware" | "resource";
+            const typed = withCharacteristics(state, id);
+            const cardType = typed?.type as
+              "program" | "hardware" | "resource" | undefined;
             return {
               id: `trash:${id}`,
-              label: `Trash ${c.title}; search for a ${cardType}`,
+              label: cardType
+                ? `Trash ${c.title}; search for a ${cardType}`
+                : `Trash ${c.title} (facedown: no type); search finds nothing`,
               effect: {
                 op: "seq" as const,
                 effects: [
@@ -509,7 +521,7 @@ export function applyRunnerHandAndDeckTrashKinds(
                     op: "do" as const,
                     action: {
                       kind: "search_stack_type_install" as const,
-                      cardType,
+                      ...(cardType ? { cardType } : {}),
                       discount,
                     },
                   },
@@ -749,8 +761,10 @@ export function applyRunnerHandAndDeckTrashKinds(
       const picked = action.cardIds.filter((id) =>
         state.runner.installed.includes(id),
       );
+      // Read as installed: a facedown card has no subtypes (CR 8.1.4a;
+      // NISEI Uprising Release Notes, Simulchip).
       const hasDirective = picked.some((id) =>
-        (state.cards[id]?.subtypes ?? []).includes("directive"),
+        (withCharacteristics(state, id)?.subtypes ?? []).includes("directive"),
       );
       // One set (CR 9.12.2a): Skorpios sees the cards together (CR 10.4.3).
       beginGripOrStackTrashBatch(state);

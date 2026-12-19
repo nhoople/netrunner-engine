@@ -40,7 +40,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.5 | Extra Cards | area 16 |  | 38 | 60 | 13 |
 | 1.6 | Starting the Game | area 16 |  | 60 | 89 | 26 |
 | 1.7 | Ending the Game | area 16 |  | 35 | 75 | 23 |
-| 1.8 | Cards | reference |  | 47 | 53 | 18 |
+| 1.8 | Cards | reference |  | 47 | 58 | 19 |
 | 1.9 | Counters and Tokens | area 12 |  | 8 | 12 | 5 |
 | 1.10 | Credits | area 15 |  | 37 | 54 | 22 |
 | 1.11 | Clicks | area 11 |  | 31 | 8 | 5 |
@@ -112,7 +112,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 7.3 | Breaching Servers | area 8 |  | 144 | 271 | 64 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 150 | 33 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 14 | 3 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 262 | 525 | 116 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 276 | 550 | 116 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 48 | 21 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 71 | 16 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 33 | 13 |
@@ -125,7 +125,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.3 | Interpreting Card Text | fidelity |  | 94 | 138 | 48 |
 | 9.4 | Static Abilities | standardization |  | 8 | 16 | 5 |
 | 9.5 | Paid Abilities | area 11 |  | 136 | 55 | 25 |
-| 9.6 | Conditional Abilities | fidelity |  | 272 | 348 | 90 |
+| 9.6 | Conditional Abilities | fidelity |  | 272 | 349 | 90 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 1 | 1 |
 | 9.8 | Subroutines | area 11 |  | 45 | 33 | 10 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 210 | 47 |

@@ -1486,7 +1486,7 @@ Card counts are from cards `v1.148.7` (2016 cards).
 | `search_stack_subtype_may_install` | `subtype: string`, `cardIds?: string[]` | 1 | card, engine |
 | `search_stack_take_to_grip` | `max?: number` | 1 | card |
 | `search_stack_type_add_to_grip` | `cardType: "program" \| "hardware" \| "resource"`, `cardIds?: string[]` | 1 | card, engine |
-| `search_stack_type_install` | `cardType: "program" \| "hardware" \| "resource"`, `discount: number` | 0 | engine |
+| `search_stack_type_install` | `cardType?: "program" \| "hardware" \| "resource"`, `discount: number` | 0 | engine |
 | `search_zone` | `zone: "stack" \| "heap" \| "grip"` | 0 | engine |
 | `search_zone_agenda_to_hq_or_rd_bottom` | `zone: "hq" \| "rd" \| "archives"`, `cardIds?: string[]` | 0 | engine |
 
@@ -1809,7 +1809,7 @@ Card counts are from cards `v1.148.7` (2016 cards).
 | `trash_must_own_installed` | — | 1 | card |
 | `trash_n_from_grip` | `amount: number` | 1 | card |
 | `trash_n_installed_corp` | `count: number`, `chooser: "runner" \| "corp"` | 1 | card, engine |
-| `trash_n_programs_remaining` | `remaining: number` | 0 | engine |
+| `trash_n_programs_remaining` | `remaining: number`, `cardType?: "program" \| "hardware"` | 0 | engine |
 | `trash_named` | `title: string` | 0 | engine |
 | `trash_named_type` | `cardType: string` | 0 | engine |
 | `trash_next` | — | 0 | engine |

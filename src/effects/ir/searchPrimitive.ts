@@ -255,9 +255,11 @@ export type SearchPrimitive =
   /**
    * Search stack for a card of `cardType` and install paying `discount`¢ less.
    * Opens a choice when multiple affordable matches exist; shuffles after.
+   * No `cardType`: the card to match had no card type (a card trashed while
+   * facedown, CR 8.1.4a), so nothing matches and only the shuffle happens.
    */
   | {
       kind: "search_stack_type_install";
-      cardType: "program" | "hardware" | "resource";
+      cardType?: "program" | "hardware" | "resource";
       discount: number;
     };

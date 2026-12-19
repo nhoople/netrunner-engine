@@ -1311,9 +1311,14 @@ export function applySearchKinds(
     case "search_stack_type_install":
       // World Tree: "search your stack for 1 card of the same type. Install
       // the card you found, paying 3 less."
+      // A card trashed while facedown had no card type (CR 8.1.4a; NISEI
+      // Uprising Release Notes, Simulchip), so nothing is "of the same type".
       return searchStackToInstall(ctx, {
-        what: `a ${action.cardType}`,
-        matches: (card) => card.type === action.cardType,
+        what: action.cardType
+          ? `a ${action.cardType}`
+          : "a card of the same type",
+        matches: (card) =>
+          action.cardType !== undefined && card.type === action.cardType,
         discount: Math.max(0, action.discount),
       });
 
