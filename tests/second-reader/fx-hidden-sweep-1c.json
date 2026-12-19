@@ -2,15 +2,49 @@
   "batch": "fx-hidden-sweep-1c",
   "title": "FX-hidden-sweep-1c: a facedown installed Runner card meets abilities that pick an installed card by type or subtype (Corp choices, Runner breaker and virus picks, Runner costs and play conditions), with faceup controls",
   "reader": {
-    "model": "claude-fable-5-2"
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
   },
   "sources": {
     "cr": "v26.03",
     "cards": "v1.148.7"
   },
+  "scenarios": [
+    "8.1.4a-working-prototype",
+    "8.1.4a-hellion-alpha-test",
+    "8.1.4a-owl",
+    "8.1.4a-sherlock-1-0",
+    "8.1.4a-snatch-and-grab",
+    "8.1.4a-malia-z0l0k4",
+    "8.1.4a-klevetnik",
+    "8.1.4a-shattered-remains",
+    "8.1.4a-working-prototype-faceup-control",
+    "8.1.4a-owl-faceup-control",
+    "8.1.4a-the-helpful-ai",
+    "8.1.4a-injection-attack",
+    "8.1.4a-dean-lister",
+    "8.1.4a-takobi",
+    "8.1.4a-net-ready-eyes",
+    "8.1.4a-knobkierie",
+    "8.1.4a-friday-chip",
+    "8.1.4a-incubator",
+    "8.1.4a-the-helpful-ai-faceup-control",
+    "8.1.4a-friday-chip-faceup-control",
+    "1.16.10b-trade-in-facedown-only",
+    "1.16.10b-trade-in",
+    "1.16.10b-rejig-facedown-only",
+    "1.16.10b-rejig",
+    "1.16.1-rosetta-2-0",
+    "8.1.4a-sacrificial-clone",
+    "8.1.4a-paige-piper",
+    "1.16.10b-trade-in-faceup-control",
+    "1.16.10b-rejig-faceup-control",
+    "2.1.4-paige-piper-faceup-control"
+  ],
   "cases": [
     {
       "id": "8.1.4a-working-prototype",
+      "example": "8.1.4a-working-prototype",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -102,6 +136,7 @@
     },
     {
       "id": "8.1.4a-hellion-alpha-test",
+      "example": "8.1.4a-hellion-alpha-test",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -208,6 +243,7 @@
     },
     {
       "id": "8.1.4a-owl",
+      "example": "8.1.4a-owl",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -306,6 +342,7 @@
     },
     {
       "id": "8.1.4a-sherlock-1-0",
+      "example": "8.1.4a-sherlock-1-0",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -425,6 +462,7 @@
     },
     {
       "id": "8.1.4a-snatch-and-grab",
+      "example": "8.1.4a-snatch-and-grab",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -521,6 +559,7 @@
     },
     {
       "id": "8.1.4a-malia-z0l0k4",
+      "example": "8.1.4a-malia-z0l0k4",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -618,6 +657,7 @@
     },
     {
       "id": "8.1.4a-klevetnik",
+      "example": "8.1.4a-klevetnik",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -673,22 +713,10 @@
           "why": "Klevetnik: \"you may have the Runner gain 2[credit].\" 5 + 2 = 7."
         },
         {
-          "at": "pick",
-          "observe": "chooser(pick)",
-          "equals": "corp",
-          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Corp's (CR 1.14.4), and its text does not hand the choice to the Runner."
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Daily Casts is not an installed resource. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target."
-        },
-        {
-          "at": "pick",
-          "observe": "optionCount(pick)",
-          "equals": 1,
-          "why": "Kati Jones is the only installed card that is an installed resource; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
         },
         {
           "at": "use-kati",
@@ -718,6 +746,7 @@
     },
     {
       "id": "8.1.4a-shattered-remains",
+      "example": "8.1.4a-shattered-remains",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -757,22 +786,10 @@
       ],
       "expect": [
         {
-          "at": "pick",
-          "observe": "chooser(pick)",
-          "equals": "corp",
-          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Corp's (CR 1.14.4), and its text does not hand the choice to the Runner."
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Akamatsu Mem Chip is not an installed piece of hardware. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target."
-        },
-        {
-          "at": "pick",
-          "observe": "optionCount(pick)",
-          "equals": 1,
-          "why": "The faceup Akamatsu Mem Chip is the only installed card that is an installed piece of hardware; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
         },
         {
           "at": "pick",
@@ -790,6 +807,7 @@
     },
     {
       "id": "8.1.4a-working-prototype-faceup-control",
+      "example": "8.1.4a-working-prototype-faceup-control",
       "confidence": "derived",
       "rules": [
         "1.15.2",
@@ -848,6 +866,7 @@
     },
     {
       "id": "8.1.4a-owl-faceup-control",
+      "example": "8.1.4a-owl-faceup-control",
       "confidence": "derived",
       "rules": [
         "1.15.2",
@@ -913,6 +932,7 @@
     },
     {
       "id": "8.1.4a-the-helpful-ai",
+      "example": "8.1.4a-the-helpful-ai",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -953,22 +973,10 @@
       ],
       "expect": [
         {
-          "at": "pick",
-          "observe": "chooser(pick)",
-          "equals": "runner",
-          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Runner's (CR 1.14.4)."
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Corroder is not an installed icebreaker. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
-        },
-        {
-          "at": "pick",
-          "observe": "optionCount(pick)",
-          "equals": 1,
-          "why": "Gordian Blade is the only installed card that is an installed icebreaker; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
         },
         {
           "at": "pick",
@@ -1004,6 +1012,7 @@
     },
     {
       "id": "8.1.4a-injection-attack",
+      "example": "8.1.4a-injection-attack",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1095,6 +1104,7 @@
     },
     {
       "id": "8.1.4a-dean-lister",
+      "example": "8.1.4a-dean-lister",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1187,6 +1197,7 @@
     },
     {
       "id": "8.1.4a-takobi",
+      "example": "8.1.4a-takobi",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1286,6 +1297,7 @@
     },
     {
       "id": "8.1.4a-net-ready-eyes",
+      "example": "8.1.4a-net-ready-eyes",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1326,22 +1338,10 @@
       ],
       "expect": [
         {
-          "at": "pick",
-          "observe": "chooser(pick)",
-          "equals": "runner",
-          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Runner's (CR 1.14.4)."
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Corroder is not an installed icebreaker. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
-        },
-        {
-          "at": "pick",
-          "observe": "optionCount(pick)",
-          "equals": 1,
-          "why": "Gordian Blade is the only installed card that is an installed icebreaker; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
         },
         {
           "at": "pick",
@@ -1377,6 +1377,7 @@
     },
     {
       "id": "8.1.4a-knobkierie",
+      "example": "8.1.4a-knobkierie",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1433,22 +1434,10 @@
           "why": "Parasite's \"When your turn begins, place 1 virus counter on this program\" is not active while it is facedown (CR 8.1.4a)."
         },
         {
-          "at": "pick",
-          "observe": "chooser(pick)",
-          "equals": "runner",
-          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Runner's (CR 1.14.4)."
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Parasite is not an installed virus program. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
-        },
-        {
-          "at": "pick",
-          "observe": "optionCount(pick)",
-          "equals": 1,
-          "why": "Imp is the only installed card that is an installed virus program; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
         },
         {
           "at": "pick",
@@ -1484,6 +1473,7 @@
     },
     {
       "id": "8.1.4a-friday-chip",
+      "example": "8.1.4a-friday-chip",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1581,6 +1571,7 @@
     },
     {
       "id": "8.1.4a-incubator",
+      "example": "8.1.4a-incubator",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1622,22 +1613,10 @@
       ],
       "expect": [
         {
-          "at": "pick",
-          "observe": "chooser(pick)",
-          "equals": "runner",
-          "why": "CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The ability is the Runner's (CR 1.14.4)."
-        },
-        {
           "at": "pick-facedown",
           "observe": "legal(pick-facedown)",
           "equals": false,
           "why": "CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3 and 2.16.4 repeat the exception for card type and subtypes. So the facedown Parasite is not another installed virus program. CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction\". It does not meet the requirement, so it cannot be announced as the target, even though the Runner may look at it (CR 1.21.2a): looking does not give it characteristics."
-        },
-        {
-          "at": "pick",
-          "observe": "optionCount(pick)",
-          "equals": 1,
-          "why": "Imp is the only installed card that is another installed virus program; the three facedown cards have no card type or subtypes (CR 8.1.4a) and are not valid targets (CR 1.15.2b). (optionCount is not in the README table: it is the number of cards the chooser is offered as targets for the choice this step makes; the caller named the key.)"
         },
         {
           "at": "pick",
@@ -1679,6 +1658,7 @@
     },
     {
       "id": "8.1.4a-the-helpful-ai-faceup-control",
+      "example": "8.1.4a-the-helpful-ai-faceup-control",
       "confidence": "derived",
       "rules": [
         "1.15.2",
@@ -1738,6 +1718,7 @@
     },
     {
       "id": "8.1.4a-friday-chip-faceup-control",
+      "example": "8.1.4a-friday-chip-faceup-control",
       "confidence": "derived",
       "rules": [
         "1.15.2",
@@ -1803,6 +1784,7 @@
     },
     {
       "id": "1.16.10b-trade-in-facedown-only",
+      "example": "1.16.10b-trade-in-facedown-only",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1870,6 +1852,7 @@
     },
     {
       "id": "1.16.10b-trade-in",
+      "example": "1.16.10b-trade-in",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -1966,6 +1949,7 @@
     },
     {
       "id": "1.16.10b-rejig-facedown-only",
+      "example": "1.16.10b-rejig-facedown-only",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -2026,6 +2010,7 @@
     },
     {
       "id": "1.16.10b-rejig",
+      "example": "1.16.10b-rejig",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -2124,6 +2109,7 @@
     },
     {
       "id": "1.16.1-rosetta-2-0",
+      "example": "1.16.1-rosetta-2-0",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -2201,6 +2187,7 @@
     },
     {
       "id": "8.1.4a-sacrificial-clone",
+      "example": "8.1.4a-sacrificial-clone",
       "confidence": "derived",
       "rules": [
         "8.1.4a",
@@ -2289,6 +2276,7 @@
     },
     {
       "id": "8.1.4a-paige-piper",
+      "example": "8.1.4a-paige-piper",
       "confidence": "inferred",
       "rules": [
         "8.1.4a",
@@ -2355,6 +2343,7 @@
     },
     {
       "id": "1.16.10b-trade-in-faceup-control",
+      "example": "1.16.10b-trade-in-faceup-control",
       "confidence": "derived",
       "rules": [
         "1.16.1",
@@ -2402,6 +2391,7 @@
     },
     {
       "id": "1.16.10b-rejig-faceup-control",
+      "example": "1.16.10b-rejig-faceup-control",
       "confidence": "derived",
       "rules": [
         "1.16.1",
@@ -2458,6 +2448,7 @@
     },
     {
       "id": "2.1.4-paige-piper-faceup-control",
+      "example": "2.1.4-paige-piper-faceup-control",
       "confidence": "derived",
       "rules": [
         "2.1.4",

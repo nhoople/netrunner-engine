@@ -33,6 +33,7 @@ import {
 } from "../../src/state/turnAndActions/turn.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { isInstalled } from "../../src/state/uninstallAndPosition/uninstall.js";
+import { withCharacteristics } from "../../src/state/visibility/facedown.js";
 import {
   corpTurn,
   fresh,
@@ -304,10 +305,13 @@ function standard(
         ? effectiveIceStrength(s, id)
         : effectiveBreakerStrength(s, id);
     case "hasSubtype":
+      // A facedown installed Runner card has no subtypes (CR 8.1.4a).
       return (
-        card?.type === "ice" ? effectiveIceSubtypes(s, id) : card?.subtypes
+        card?.type === "ice"
+          ? effectiveIceSubtypes(s, id)
+          : (withCharacteristics(s, id)?.subtypes ?? [])
       )
-        ?.map((t) => t.toLowerCase())
+        .map((t) => t.toLowerCase())
         .includes(arg.toLowerCase());
     default:
       return NOT_STANDARD;
