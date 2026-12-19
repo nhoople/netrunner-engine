@@ -27,7 +27,7 @@
     }
   ],
   "total": {
-    "invariants": 88,
+    "invariants": 89,
     "playouts (CI)": 1,
     "playouts (weekly)": 198,
     "playouts (full games)": 100,
@@ -36,7 +36,7 @@
   },
   "lists": {
     "invariants": {
-      "area 13": 83,
+      "area 13": 84,
       "area 11": 5
     },
     "playouts (CI)": {
