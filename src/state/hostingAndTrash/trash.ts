@@ -334,7 +334,18 @@ function trashRunnerCard(
     return;
   }
   if (wasInstalled && card.onUninstall) fireOnUninstall(state, card);
-  if (setAsideForSkorpios(state, card, fromZone, wasInstalled, by)) return;
+  if (
+    setAsideForSkorpios(
+      state,
+      card,
+      fromZone,
+      wasInstalled,
+      by,
+      hadNoCharacteristics,
+    )
+  ) {
+    return;
+  }
   arriveInHeap(state, card, fromZone, wasInstalled, by, hadNoCharacteristics);
 }
 
@@ -398,7 +409,14 @@ export function resolveSkorpiosTrash(state: GameState, optionId: string): void {
       );
       continue;
     }
-    arriveInHeap(state, card, entry.fromZone, entry.wasInstalled, entry.by);
+    arriveInHeap(
+      state,
+      card,
+      entry.fromZone,
+      entry.wasInstalled,
+      entry.by,
+      entry.hadNoCharacteristics,
+    );
   }
   endGripOrStackTrashBatch(state);
   state.turn.gripTrashDamageType = damageType;

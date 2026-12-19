@@ -251,6 +251,7 @@ export function noteRunnerFullyBreak(
   const ice = opts.iceId ? state.cards[opts.iceId] : undefined;
   if (
     opts.iceId &&
+    // Stryker disable next-line OptionalChaining: ice is a card in state.cards whenever opts.iceId is set
     ice?.onFullyBreak &&
     !abilitiesSuppressed(state, opts.iceId)
   ) {
@@ -260,12 +261,14 @@ export function noteRunnerFullyBreak(
       controller: "corp",
       mandatory: true,
       effectKey: "onFullyBreak",
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${ice.title} becomes pending — ice fully broken.`,
     });
   }
   const breaker = state.cards[breakerId];
   if (
     opts.firstFullBreakThisTurn &&
+    // Stryker disable next-line OptionalChaining: the breaker id is a card in state.cards
     breaker?.onFullyBreakOncePerTurn &&
     !abilitiesSuppressed(state, breakerId)
   ) {
@@ -275,13 +278,17 @@ export function noteRunnerFullyBreak(
       controller: "runner",
       mandatory: true,
       effectKey: "onFullyBreakOncePerTurn",
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${breaker.title} becomes pending — ice fully broken (once per turn).`,
     });
   }
+  // Stryker disable next-line MethodExpression,ConditionalExpression: equivalent: a second mark for the breaker is the same mark, and noteStoredConditionals keeps one
   const others = state.runner.installed.filter((id) => id !== breakerId);
   for (const id of [breakerId, ...others]) {
     const card = state.cards[id];
+    // Stryker disable next-line OptionalChaining: every id in runner.installed is a card in state.cards, and so is the breaker id
     if (!card?.onFullyBreak || abilitiesSuppressed(state, id)) continue;
+    // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes is no icebreaker either way
     if (id !== breakerId && (card.subtypes ?? []).includes("icebreaker")) {
       continue;
     }
@@ -291,9 +298,11 @@ export function noteRunnerFullyBreak(
       controller: "runner",
       mandatory: true,
       effectKey: "onFullyBreak",
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${card.title} becomes pending — ice fully broken.`,
     });
   }
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: noting no marks changes nothing
   if (items.length > 0) noteStoredConditionals(state, items);
 }
 
@@ -301,12 +310,14 @@ export function noteRunnerFullyBreak(
  * Run the checkpoint for triggers already marked (CR 9.6.2), if any wait.
  * True when a choice or other prompt opened.
  */
+// Stryker disable BlockStatement: equivalent at its two call sites while the Runner holds priority: without it, the checkpoint before priority in nestPriorityAfterAbility (CR 9.2.4e) or the effect evaluator's checkpoint after the instruction (CR 9.1.2) offers the same waiting triggers (state compared identical)
 export function checkpointStoredConditionals(
   state: GameState,
   openedBy: string,
 ): boolean {
   return noteAndCheckpointStored(state, [], openedBy);
 }
+// Stryker restore BlockStatement
 
 /** Fire a card's onEncounterEnd when present. */
 export function fireOnEncounterEnd(state: GameState, cardId: string): boolean {

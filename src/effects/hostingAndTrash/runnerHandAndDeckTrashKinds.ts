@@ -764,6 +764,7 @@ export function applyRunnerHandAndDeckTrashKinds(
       // Read as installed: a facedown card has no subtypes (CR 8.1.4a;
       // NISEI Uprising Release Notes, Simulchip).
       const hasDirective = picked.some((id) =>
+        // Stryker disable next-line ArrayDeclaration: equivalent: Stryker's placeholder list holds no "directive" either
         (withCharacteristics(state, id)?.subtypes ?? []).includes("directive"),
       );
       // One set (CR 9.12.2a): Skorpios sees the cards together (CR 10.4.3).

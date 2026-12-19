@@ -125,13 +125,20 @@ export function setAsideForSkorpios(
   fromZone: string,
   wasInstalled: boolean,
   by: "corp" | "runner" | null,
+  hadNoCharacteristics: boolean,
 ): boolean {
   if (!skorpiosIdentity(state)) return false;
   const pending = (state.turn.pendingSkorpiosTrash ??= {
     cards: [],
     open: false,
   });
-  pending.cards.push({ cardId: card.id, fromZone, wasInstalled, by });
+  pending.cards.push({
+    cardId: card.id,
+    fromZone,
+    wasInstalled,
+    by,
+    hadNoCharacteristics,
+  });
   moveCard(state, card.id, "runner:set-aside");
   // Set aside faceup: Skorpios does not say facedown (CR 4.8.6).
   card.faceup = true;
@@ -251,8 +258,8 @@ export function noteRunnerCardTrashedToHeap(
   card: CardInstance,
   fromZone: string,
   wasInstalled: boolean,
-  by: "corp" | "runner" | null = null,
-  hadNoCharacteristics = false,
+  by: "corp" | "runner" | null,
+  hadNoCharacteristics: boolean,
 ): void {
   const cardId = card.id;
   fireOnTrashFromGripOrStack(state, card, fromZone);
@@ -294,11 +301,11 @@ export function noteRunnerCardTrashed(
   // A card trashed while installed facedown had no faction or card type
   // when it was trashed, so it meets none of the conditions below that read
   // them (CR 8.1.4a; NISEI Uprising Release Notes, Simulchip).
+  // Only an installed card is facedown, so it was installed.
   if (hadNoCharacteristics) {
-    if (wasInstalled) {
-      recomputeRunnerLink(state);
-      if (by === "runner") noteFirstInstalledTrashForReaver(state);
-    }
+    // Stryker disable next-line CallExpression: equivalent: a facedown card adds no link (abilitiesSuppressed), so the link is the same after it leaves
+    recomputeRunnerLink(state);
+    if (by === "runner") noteFirstInstalledTrashForReaver(state);
     return;
   }
   // Storgotic Resonator: "you trash" is the Corp, so only a trash the Corp

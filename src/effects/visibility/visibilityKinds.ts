@@ -766,6 +766,7 @@ export function applyVisibilityKinds(
       const copies = state.runner.installed.filter(
         (id) =>
           withCharacteristics(state, id)?.defId ===
+          // Stryker disable next-line OptionalChaining,StringLiteral: the source is the Spy Camera whose ability resolves; with no source card the look below does nothing either way (applyVisibilityKindsWhenSourceExists)
           (source?.defId ?? "spy-camera"),
       ).length;
       const n = Math.max(0, copies);

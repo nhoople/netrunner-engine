@@ -101,6 +101,7 @@ export function applyContinuousKinds(
         amount = state.runner.installed.filter((id) => {
           const c = withCharacteristics(state, id);
           return (
+            // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes is no icebreaker either way
             Boolean(c?.breaker) || (c?.subtypes ?? []).includes("icebreaker")
           );
         }).length;

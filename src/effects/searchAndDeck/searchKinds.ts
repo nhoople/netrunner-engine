@@ -1318,6 +1318,7 @@ export function applySearchKinds(
           ? `a ${action.cardType}`
           : "a card of the same type",
         matches: (card) =>
+          // Stryker disable next-line ConditionalExpression: equivalent: every stack card has a card type, so with no cardType nothing matches either way
           action.cardType !== undefined && card.type === action.cardType,
         discount: Math.max(0, action.discount),
       });

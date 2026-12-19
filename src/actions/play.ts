@@ -960,6 +960,7 @@ export function playEvent(
     const need = card.playRequiresInstalledSubtype.toLowerCase();
     // A facedown card has no subtypes (CR 8.1.4a).
     const has = state.runner.installed.some((id) =>
+      // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes has none the event asks for, and no printed subtype is the mutant's placeholder
       (withCharacteristics(state, id)?.subtypes ?? []).some(
         (sub) => sub.toLowerCase() === need,
       ),

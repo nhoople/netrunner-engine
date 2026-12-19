@@ -385,9 +385,11 @@ export function applyBreakKinds(
         if (state.pendingChoice) return { ok: true };
       }
       fireAfterBreakSubroutineHooks(state, sourceId);
+      // Stryker disable ConditionalExpression,LogicalOperator,BooleanLiteral,BlockStatement,StringLiteral: equivalent: the effect evaluator's checkpoint after this instruction (CR 9.1.2) offers the same waiting full-break triggers, and opens nothing while a choice is open; the label names the checkpoint frame only
       if (fully && !state.pendingChoice) {
         checkpointStoredConditionals(state, "cardConditional.on-fully-break");
       }
+      // Stryker restore ConditionalExpression,LogicalOperator,BooleanLiteral,BlockStatement,StringLiteral
       return { ok: true };
     }
 

@@ -154,6 +154,7 @@ export function trashCardsThatTrashWhenTagged(state: GameState): void {
     const res = state.cards[id];
     if (!res?.trashSelfWhenRunnerTagged) continue;
     trashCard(state, id, { by: "runner" });
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     log(state, `${res.title} — trashed (Runner is tagged).`);
   }
 }

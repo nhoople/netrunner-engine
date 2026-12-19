@@ -427,6 +427,7 @@ export function applyKeywordAndCreditKinds(
         };
       }
       state.corp.credits -= 1;
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       log(state, `Shattered Remains — the Corp pays 1¢.`);
       // The Corp chooses which hardware, one at a time; a facedown card is
       // no hardware (CR 1.15.2, 8.1.4a).

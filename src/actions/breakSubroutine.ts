@@ -233,17 +233,20 @@ export function breakSubroutine(
       breaker.onFullyBreakOncePerTurn &&
       !state.turn.onFullyBreakFiredIds.includes(breakerId),
     );
+    // Stryker disable next-line ConditionalExpression: equivalent: onFullyBreakFiredIds is read only for a breaker with onFullyBreakOncePerTurn, and this pushes such a breaker on its first full break
     if (firstFullBreakThisTurn) state.turn.onFullyBreakFiredIds.push(breakerId);
     noteRunnerFullyBreak(state, breakerId, { firstFullBreakThisTurn });
   }
   fireAfterBreakSubroutineHooks(state, breakerId);
   if (state.pendingChoice) return ok(state);
+  // Stryker disable ConditionalExpression,LogicalOperator,StringLiteral,BlockStatement: equivalent while the Runner holds priority: without this, the checkpoint before priority in nestPriorityAfterAbility (CR 9.2.4e) offers the same waiting full-break triggers (state compared identical); the label names the checkpoint frame only
   if (
     fully &&
     checkpointStoredConditionals(state, "cardConditional.on-fully-break")
   ) {
     return ok(state);
   }
+  // Stryker restore ConditionalExpression,LogicalOperator,StringLiteral,BlockStatement
   nestPriorityAfterAbility(state, "break_subroutine");
   return ok(state);
 }

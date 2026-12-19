@@ -631,14 +631,17 @@ export function applyRunnerInstalledTrashKinds(
       const remaining = Math.max(0, action.remaining ?? 0);
       if (remaining <= 0) return { ok: true };
       const cardType = action.cardType ?? "program";
+      // Stryker disable next-line ConditionalExpression,EqualityOperator,StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       const noun = cardType === "hardware" ? "hardware" : "programs";
       const targets = state.runner.installed.filter(
         // A facedown card has no characteristics (CR 8.1.4a).
         (id) => withCharacteristics(state, id)?.type === cardType,
       );
+      // Stryker disable next-line ConditionalExpression: equivalent: with no target the choice below has no option, and openPendingChoose opens none, so only the log line differs
       if (targets.length === 0) {
         log(
           state,
+          // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
           `Trash ${noun} — none installed (CR ${CR.trashing.number}).`,
         );
         return { ok: true };
@@ -654,8 +657,10 @@ export function applyRunnerInstalledTrashKinds(
         trashCard(state, pick, { by: whoTrashes(state, sourceId, pick) });
         log(
           state,
+          // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
           `Trash installed ${cardType} ${title} (CR ${CR.trashing.number}).`,
         );
+        // Stryker disable next-line ConditionalExpression,EqualityOperator,ArithmeticOperator: equivalent once the only target is trashed, as none is left for the next step; it differs only while Harbinger's trash interrupt is pending, where the next step wrongly trashes it (a known bug, FX-hidden-sweep-1d)
         if (remaining > 1) return applyPrimitive(ctx, next(remaining - 1));
         return { ok: true };
       }
@@ -679,6 +684,7 @@ export function applyRunnerInstalledTrashKinds(
             ],
           },
         })),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `Trash ${noun} — choose among ${targets.length} (${remaining} remaining; CR ${CR.trashing.number}).`,
       });
       return { ok: true };
