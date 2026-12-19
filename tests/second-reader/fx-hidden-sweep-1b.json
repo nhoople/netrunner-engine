@@ -3876,6 +3876,338 @@
           "why": "Nothing in this step turns Rook faceup, reveals it or moves it. It was never a target, and even a chosen target is announced \"without changing its facedown/faceup status or location\" (CR 1.15.2a). A facedown Runner card is turned faceup only after it enters the heap (CR 8.1.4c) or by an effect that says so (CR 8.1.4e). It stays facedown and secret to the Corp (CR 4.6.3, 10.2.2a, 1.21.1)."
         }
       ]
+    },
+    {
+      "id": "8.1.4a-hellion-beta-test-facedown-programs",
+      "example": "8.1.4a-hellion-beta-test-facedown-programs",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.8.4a",
+        "1.8.4b",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.3",
+        "1.16.1",
+        "1.19.1",
+        "1.21.1",
+        "2.15.3",
+        "2.16.3",
+        "3.1.1b",
+        "4.6.3",
+        "7.1.5",
+        "8.1.4a",
+        "8.1.4b",
+        "8.1.4c",
+        "8.2.12",
+        "8.6.7a",
+        "9.3.3b",
+        "9.12.2a",
+        "10.2.2a",
+        "10.8.3",
+        "10.8.4"
+      ],
+      "cards": [
+        "Apex: Invasive Predator",
+        "Hellion Beta Test",
+        "Corroder",
+        "Datasucker",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's identity is Apex: Invasive Predator (link 0). The Runner's turn is about to begin. Corroder is installed facedown: Apex's ability installed it from the grip when the Runner's previous turn began. It is the Runner's only installed card. The Runner holds Datasucker in the grip, has 5 credits, no tags and an empty heap. The Corp has 10 credits, no bad publicity and Hellion Beta Test in HQ. The Corp's only installed card is PAD Campaign (trash cost 4), unrezzed in the root of a remote server. No ice anywhere.",
+      "steps": [
+        {
+          "label": "apex",
+          "do": "The Runner's turn begins. The Runner uses Apex's ability (\"When your turn begins, you may install 1 card from your grip facedown\") and installs Datasucker facedown, paying nothing. The Runner's installed cards are now two facedown cards. Underneath they are Corroder and Datasucker, both programs."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner spends a click to run the remote server. The run is successful; the Runner accesses PAD Campaign and pays its trash cost of 4 credits to trash it. The Corp now has nothing installed. The Runner spends the other three clicks gaining credits and ends the turn."
+        },
+        {
+          "label": "play",
+          "do": "Corp turn: the Corp plays Hellion Beta Test (a click and 1 credit). Trace[2]: neither player spends credits; the trace is successful. Read when the Corp is asked which cards to trash."
+        },
+        {
+          "label": "choose",
+          "do": "The Corp chooses both facedown cards, and the instruction resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Hellion Beta Test: \"Play only if the Runner trashed a card while accessing it during their last turn.\" That is a restriction on when the card can be played (CR 9.3.3b), and it is met: during their last turn the Runner trashed PAD Campaign with the basic trash ability while accessing it (CR 7.1.5: \"Access → Pay the trash cost of the accessed card: Trash it.\"). The Corp can pay the cost (CR 1.16.1). What the facedown cards are is not part of the restriction."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(play)",
+          "equals": "corp",
+          "why": "Hellion Beta Test: \"If successful, trash 2 installed non-program cards.\" CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The operation is the Corp's, its \"If successful\" instruction is resolved by the Corp (CR 10.8.4), and the printed text does not hand the choice to the Runner."
+        },
+        {
+          "at": "play",
+          "observe": "optionCount(play)",
+          "equals": 2,
+          "why": "Not a README key: the number of installed cards the choosing player's own seat is offered as targets for this instruction (0 when no choice opens at all; a pass, cancel or \"no target\" entry is not counted). Hellion Beta Test: \"If successful, trash 2 installed non-program cards.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.15.3: \"While inactive, a card is still considered a card of the type printed on it, with the exception of facedown installed Runner cards.\" Each facedown card has no card type, so it is not a program, whatever is printed on it: it is an installed non-program card and meets the instruction's requirement (CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction or can otherwise be acted upon by that instruction.\"). Both facedown cards are offered. Nothing else is installed: the Corp has no installed cards, identities are not installed (CR 3.1.1b: \"Identities are not installed.\"), and the operation being played is in the play area but \"not installed\" (CR 8.6.7a). Only installed cards are valid targets (CR 1.15.2c). Reading chosen (the CR has a rule for a lack of subtype, CR 2.16.3: \"These abilities can only affect cards that do not have the specified subtype\", but none for a lack of card type): \"non-program\" means \"is not a program\", by the same construction as CR 2.16.3. Rejected: (a) the card underneath decides, so facedown Corroder and Datasucker are programs and neither is a valid target (0 options): that contradicts CR 8.1.4a and 2.15.3. (b) \"non-program card\" means a card that has some other card type, so a card with no card type is outside the instruction (0 options): the printed requirement is only the absence of the program type, and CR 2.16.3 reads the parallel \"non-\" wording as absence."
+        },
+        {
+          "at": "choose",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "Both facedown cards are valid targets (CR 8.1.4a, 2.15.3, 1.15.2b), and the instruction asks for 2, so the Corp announces both: CR 1.15.2e: \"each object or subroutine can only be chosen as a target once for each announcement. If there are not enough valid targets available, then that player chooses as many distinct targets as possible\". The Corp chooses without seeing the fronts: a facedown card in the play area is secret to its opponent (CR 4.6.3, 10.2.2a), and a target is announced \"without changing its facedown/faceup status or location\" (CR 1.15.2a). Facedown installed Runner cards are distinct (CR 8.1.4b), so each is its own target."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Hellion Beta Test: \"If successful, trash 2 installed non-program cards.\" The trace is successful because the trace strength exceeds the link strength (CR 10.8.4), so the \"If successful\" instruction resolves. The facedown card that is Corroder underneath is a valid, announced target, so it is trashed: CR 8.2.12: \"To trash a card is to move it from its current zone to its owner's discard pile.\" The Runner owns it, so it goes to the heap."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Datasucker)",
+          "equals": "heap",
+          "why": "The second announced target, trashed by the same instruction. The two cards are a set acted on for one purpose, so they are trashed together (CR 9.12.2a: \"the effect acts on all of those cards together simultaneously rather than one at a time\"), each to its owner's discard pile (CR 8.2.12, 1.19.1)."
+        },
+        {
+          "at": "choose",
+          "observe": "faceup(Corroder)",
+          "equals": true,
+          "why": "CR 8.1.4c: \"After a facedown Runner card enters the heap, it is turned faceup.\""
+        },
+        {
+          "at": "choose",
+          "observe": "faceup(Datasucker)",
+          "equals": true,
+          "why": "CR 8.1.4c: \"After a facedown Runner card enters the heap, it is turned faceup.\""
+        },
+        {
+          "at": "choose",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The heap was empty. Corroder and Datasucker were trashed by Hellion Beta Test. PAD Campaign and Hellion Beta Test are Corp cards and go to Archives (CR 8.2.12: \"its owner's discard pile\")."
+        },
+        {
+          "at": "choose",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "Hellion Beta Test: \"If unsuccessful, take 1 bad publicity.\" The trace was successful (CR 10.8.4: \"If the trace strength exceeds the link strength, the trace attempt is successful\"): trace strength 2 against link strength 0 (CR 10.8.3), so that instruction does not resolve."
+        }
+      ]
+    },
+    {
+      "id": "2.16.3-hatchet-job-facedown-crypt",
+      "example": "2.16.3-hatchet-job-facedown-crypt",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.8.4a",
+        "1.8.4b",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.16.1",
+        "1.21.1",
+        "2.16.3",
+        "2.16.4",
+        "3.1.1b",
+        "4.6.3",
+        "8.1.4a",
+        "8.1.4b",
+        "8.1.4c",
+        "8.6.7a",
+        "9.3.3a",
+        "9.3.3b",
+        "10.2.2a",
+        "10.8.3",
+        "10.8.4"
+      ],
+      "cards": [
+        "Hunting Grounds",
+        "Hatchet Job",
+        "Crypt",
+        "Corroder",
+        "Datasucker"
+      ],
+      "position": "The Runner's identity is the default one: no ability that matters here, and not Apex. It is the Runner's turn, action phase, 4 clicks left. Hunting Grounds is installed faceup and is the Runner's only installed card. The top three cards of the stack are Crypt, Corroder and Datasucker, in that order, with five copies of Sure Gamble below them. The Runner has 5 credits, no tags, an empty grip and an empty heap. The Corp has 10 credits and Hatchet Job in HQ, and has nothing installed. No ice anywhere.",
+      "steps": [
+        {
+          "label": "facedown",
+          "do": "The Runner uses Hunting Grounds' second ability (\"[trash]: Install the top 3 cards of your stack facedown\"). Hunting Grounds goes to the heap. Crypt, Corroder and Datasucker are installed facedown and are now the Runner's only installed cards. Underneath, Crypt is a virtual resource; Corroder and Datasucker are programs without the virtual subtype."
+        },
+        {
+          "label": "end",
+          "do": "The Runner spends the four clicks gaining credits and ends the turn. The grip is still empty."
+        },
+        {
+          "label": "play",
+          "do": "Corp turn: the Corp plays Hatchet Job (2 credits, a click, and a second click as its additional cost). Trace[5]: neither player spends credits; the trace is successful. Read when the Corp is asked which card to add to the grip."
+        },
+        {
+          "label": "choose",
+          "do": "The Corp chooses the facedown card that is Crypt underneath, and the instruction resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Hatchet Job has no \"Play only if\" restriction (CR 9.3.3b). Its only restriction is the additional cost \"As an additional cost to play this operation, spend [click]\" (CR 9.3.3a), and the Corp can pay 2 credits and two clicks (CR 1.16.1)."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(play)",
+          "equals": "corp",
+          "why": "Hatchet Job: \"If successful, add an installed non-virtual card to the Runner's grip.\" CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The operation is the Corp's, its \"If successful\" instruction is resolved by the Corp (CR 10.8.4), and the printed text does not hand the choice to the Runner."
+        },
+        {
+          "at": "play",
+          "observe": "optionCount(play)",
+          "equals": 3,
+          "why": "Not a README key: the number of installed cards the choosing player's own seat is offered as targets for this instruction (0 when no choice opens at all; a pass, cancel or \"no target\" entry is not counted). Hatchet Job: \"If successful, add an installed non-virtual card to the Runner's grip.\" CR 2.16.3: \"Some abilities reference cards by a lack of subtype, such as \"non-virus\". These abilities can only affect cards that do not have the specified subtype, regardless of any other subtypes the cards do have.\" CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" CR 2.16.4: \"A card has all of its subtypes at all times, even while inactive, with the exception of facedown installed Runner cards.\" A facedown installed Runner card therefore does not have the virtual subtype, whatever is printed on it, so each of the three facedown cards is an installed non-virtual card and a valid target (CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction or can otherwise be acted upon by that instruction.\"). The card that is Crypt underneath is offered on the same terms as the other two; the Corp cannot tell them apart by their fronts (CR 4.6.3, 10.2.2a). Hunting Grounds is in the heap, not installed. Nothing else is installed: the Corp has no installed cards, identities are not installed (CR 3.1.1b: \"Identities are not installed.\"), and the operation being played is in the play area but \"not installed\" (CR 8.6.7a). Only installed cards are valid targets (CR 1.15.2c)."
+        },
+        {
+          "at": "choose",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "The facedown card that is Crypt underneath has no subtypes while it is facedown and installed (CR 8.1.4a, 2.16.4), so it is non-virtual and a valid target (CR 2.16.3, 1.15.2b). Its printed \"virtual\" subtype does not count until it stops being a facedown installed Runner card (CR 1.8.4b: \"Inactive cards, except facedown installed Runner cards, retain their printed characteristics\"). The Corp chooses without seeing the fronts: a facedown card in the play area is secret to its opponent (CR 4.6.3, 10.2.2a), and a target is announced \"without changing its facedown/faceup status or location\" (CR 1.15.2a). Facedown installed Runner cards are distinct (CR 8.1.4b), so each is its own target."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Crypt)",
+          "equals": "grip",
+          "why": "Hatchet Job: \"If successful, add an installed non-virtual card to the Runner's grip.\" The trace is successful because the trace strength exceeds the link strength (CR 10.8.4), so the \"If successful\" instruction resolves. The chosen card is a valid target (CR 2.16.3, 8.1.4a, 1.15.2b), so it is added to the Runner's grip. It is not trashed, so it does not go to the heap."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "The grip was empty when the Corp's turn began. Hatchet Job added exactly one card to it (\"add an installed non-virtual card\": one target)."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.facedownInstalled",
+          "equals": 2,
+          "why": "Not a README key: the number of installed Runner cards that are facedown. Three were installed facedown by Hunting Grounds and Hatchet Job moved one of them, the chosen one, to the grip. The other two were not targets and stay installed and facedown (CR 1.15.2a; a facedown Runner card is turned faceup only after it enters the heap, CR 8.1.4c)."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Hunting Grounds, trashed as the cost of its own ability, is the only card in the heap. Hatchet Job adds its target to the grip and trashes nothing."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-enforcing-loyalty-facedown-apex-card",
+      "example": "8.1.4a-enforcing-loyalty-facedown-apex-card",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.4.5",
+        "1.8.4a",
+        "1.8.4b",
+        "1.15.2",
+        "1.15.2a",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.16.1",
+        "1.19.1",
+        "1.21.1",
+        "2.13.1c",
+        "2.13.2",
+        "2.13.3",
+        "2.16.3",
+        "3.1.1b",
+        "4.6.3",
+        "8.1.4a",
+        "8.1.4b",
+        "8.1.4c",
+        "8.2.12",
+        "8.6.7a",
+        "9.3.3a",
+        "9.3.3b",
+        "10.2.2a",
+        "10.8.3",
+        "10.8.4"
+      ],
+      "cards": [
+        "Apex: Invasive Predator",
+        "Enforcing Loyalty",
+        "Endless Hunger",
+        "Datasucker"
+      ],
+      "position": "The Runner's identity is Apex: Invasive Predator (link 0). Its printed faction is Apex, a Runner mini-faction (CR 2.13.1c), not Anarch. The Runner has nothing installed and holds Endless Hunger in the grip. Endless Hunger's printed faction is Apex, the same as the identity's. (The position was given with an Anarch card, Datasucker, as the card underneath, on the premise that Apex is Anarch. An Apex card is used instead so that the card underneath still matches the identity's faction. The reading below does not depend on what is underneath.) The Runner has 5 credits, no tags and an empty heap. The Corp has 10 credits and Enforcing Loyalty in HQ, and has nothing installed. No ice anywhere.",
+      "steps": [
+        {
+          "label": "apex",
+          "do": "The Runner's turn begins. The Runner uses Apex's ability (\"When your turn begins, you may install 1 card from your grip facedown\") and installs Endless Hunger facedown, paying nothing. It is the Runner's only installed card."
+        },
+        {
+          "label": "end",
+          "do": "The Runner spends the four clicks gaining credits and ends the turn."
+        },
+        {
+          "label": "play",
+          "do": "Corp turn: the Corp plays Enforcing Loyalty (2 credits, a click, and a second click as its additional cost). Trace[3]: neither player spends credits; the trace is successful. Read when the Corp is asked which card to trash."
+        },
+        {
+          "label": "choose",
+          "do": "The Corp chooses the facedown card, and the instruction resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Enforcing Loyalty has no \"Play only if\" restriction (CR 9.3.3b). Its only restriction is the additional cost \"As an additional cost to play this operation, spend [click]\" (CR 9.3.3a), and the Corp can pay 2 credits and two clicks (CR 1.16.1)."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(play)",
+          "equals": "corp",
+          "why": "Enforcing Loyalty: \"If successful, trash an installed card that does not match the faction of the Runner's identity.\" CR 1.15.2: \"the player resolving that instruction must first choose the targets required by that instruction.\" The operation is the Corp's, its \"If successful\" instruction is resolved by the Corp (CR 10.8.4), and the printed text does not hand the choice to the Runner."
+        },
+        {
+          "at": "play",
+          "observe": "optionCount(play)",
+          "equals": 1,
+          "why": "Not a README key: the number of installed cards the choosing player's own seat is offered as targets for this instruction (0 when no choice opens at all; a pass, cancel or \"no target\" entry is not counted). Enforcing Loyalty: \"If successful, trash an installed card that does not match the faction of the Runner's identity.\" The identity's faction is Apex (printed on Apex: Invasive Predator; CR 2.13.3: \"Each identity is associated with one faction.\"). CR 8.1.4a: \"Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc), and their abilities are not active.\" The facedown card has no faction, so its faction is not Apex and it \"does not match the faction of the Runner's identity\": it is a valid target (CR 1.15.2b: \"The player resolving the instruction can only choose targets that are valid for that instruction. A target is valid for an instruction if it meets any specified requirements of that instruction or can otherwise be acted upon by that instruction.\"). Nothing else is installed: the Corp has no installed cards, identities are not installed (CR 3.1.1b: \"Identities are not installed.\"), and the operation being played is in the play area but \"not installed\" (CR 8.6.7a). Only installed cards are valid targets (CR 1.15.2c). Reading chosen: a card with no faction does not match any faction. Rejected: (a) the card underneath decides, so facedown Endless Hunger is an Apex card, matches, and there is no valid target (0 options): that contradicts CR 8.1.4a and CR 1.8.4b (\"Inactive cards, except facedown installed Runner cards, retain their printed characteristics (name, card type, faction, cost, subtypes, influence, etc)\"). (b) \"does not match\" needs a faction on the card to compare, so a card with no faction is outside the instruction (0 options): the printed requirement is the absence of a match, the same construction CR 2.16.3 reads as absence for subtypes (\"can only affect cards that do not have the specified subtype\"), and a neutral card, which has no faction logo (CR 2.13.2), is likewise counted with the cards that are not of the identity's faction (CR 1.4.5: \"Neutral cards and cards that belong to a faction other than the corresponding identity's faction are all considered out-of-faction\"). The same holds with any card underneath, including an Anarch card such as Datasucker."
+        },
+        {
+          "at": "choose",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "The facedown card has no faction (CR 8.1.4a), so it does not match the faction of the Runner's identity and is a valid target (CR 1.15.2b). The Corp chooses without seeing the fronts: a facedown card in the play area is secret to its opponent (CR 4.6.3, 10.2.2a), and a target is announced \"without changing its facedown/faceup status or location\" (CR 1.15.2a). Facedown installed Runner cards are distinct (CR 8.1.4b), so each is its own target."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Endless Hunger)",
+          "equals": "heap",
+          "why": "Enforcing Loyalty: \"If successful, trash an installed card that does not match the faction of the Runner's identity.\" The trace is successful because the trace strength exceeds the link strength (CR 10.8.4), so the \"If successful\" instruction resolves. The facedown card is a valid, announced target, so it is trashed: CR 8.2.12: \"To trash a card is to move it from its current zone to its owner's discard pile.\" The Runner owns it, so it goes to the heap."
+        },
+        {
+          "at": "choose",
+          "observe": "faceup(Endless Hunger)",
+          "equals": true,
+          "why": "CR 8.1.4c: \"After a facedown Runner card enters the heap, it is turned faceup.\""
+        },
+        {
+          "at": "choose",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The heap was empty. Endless Hunger, trashed by Enforcing Loyalty, is the only Runner card trashed. Enforcing Loyalty is a Corp card and goes to Archives (CR 8.2.12: \"its owner's discard pile\")."
+        }
+      ]
     }
   ]
 }
