@@ -97,11 +97,14 @@ export function applyContinuousKinds(
       }
       let amount = action.amount;
       if (source.breaker.pumpUsesIcebreakerCount) {
-        amount = state.runner.installed.filter(
-          (id) =>
-            Boolean(state.cards[id].breaker) ||
-            (state.cards[id].subtypes ?? []).includes("icebreaker"),
-        ).length;
+        // Unity: a facedown card is no icebreaker (CR 8.1.4a).
+        amount = state.runner.installed.filter((id) => {
+          const c = withCharacteristics(state, id);
+          return (
+            // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes is no icebreaker either way
+            Boolean(c?.breaker) || (c?.subtypes ?? []).includes("icebreaker")
+          );
+        }).length;
       }
       // Requested duration before 9.9.9 replacements (Gebrselassie / System
       // Seizure / hosted run-extend). Replacements apply inside the add helpers.

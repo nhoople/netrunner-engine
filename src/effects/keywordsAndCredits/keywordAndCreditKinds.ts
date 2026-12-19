@@ -32,11 +32,7 @@ import {
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
-import {
-  controllerOf,
-  trashCard,
-  whoTrashes,
-} from "../../state/hostingAndTrash/trash.js";
+import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { memoryLimit, usedMemory } from "../../state/turnAndActions/turn.js";
 import { revealCards } from "../../state/visibility/reveal.js";
@@ -46,6 +42,18 @@ import { startTrace } from "../../state/turnAndActions/trace.js";
 import type { ServerId } from "../../state/types/servers.js";
 import type { GameState } from "../../state/types/game.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+
+/**
+ * Bulwark, IP Block: whether the Runner has an installed card with
+ * `subtype` (lower case). A facedown card has no subtypes (CR 8.1.4a).
+ */
+function runnerHasInstalledSubtype(state: GameState, subtype: string): boolean {
+  return state.runner.installed.some((id) =>
+    (withCharacteristics(state, id)?.subtypes ?? [])
+      .map((s) => s.toLowerCase())
+      .includes(subtype),
+  );
+}
 
 function iceProtectingHqCount(state: EffectCtx["state"]): number {
   return state.servers.hq?.ice.length ?? 0;
@@ -419,16 +427,18 @@ export function applyKeywordAndCreditKinds(
         };
       }
       state.corp.credits -= 1;
-      const hw = state.runner.installed.filter(
-        // A facedown card has no card type (CR 8.1.4a).
-        (id) => withCharacteristics(state, id)?.type === "hardware",
+      // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+      log(state, `Shattered Remains — the Corp pays 1¢.`);
+      // The Corp chooses which hardware, one at a time; a facedown card is
+      // no hardware (CR 1.15.2, 8.1.4a).
+      return evalEffect(
+        ctx,
+        fx.do({
+          kind: "trash_n_programs_remaining",
+          remaining: n,
+          cardType: "hardware",
+        }),
       );
-      for (let i = 0; i < n && hw.length > 0; i++) {
-        const id = hw.shift()!;
-        trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
-        log(state, `Shattered Remains — trash ${state.cards[id]!.title}.`);
-      }
-      return { ok: true };
     }
     case "lawyer_up": {
       const max = Math.min(2, state.runner.tags);
@@ -658,8 +668,9 @@ export function applyKeywordAndCreditKinds(
 
     case "resolve_biased_reporting": {
       const t = action.cardType;
+      // A facedown card has no card type (CR 8.1.4a).
       const installed = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === t,
+        (id) => withCharacteristics(state, id)?.type === t,
       );
       openPendingChoose(state, {
         sourceId,
@@ -692,7 +703,7 @@ export function applyKeywordAndCreditKinds(
     case "corp_gain": {
       const t = action.cardType;
       const remaining = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === t,
+        (id) => withCharacteristics(state, id)?.type === t,
       ).length;
       const gainAmt = remaining * 2;
       log(
@@ -881,11 +892,7 @@ export function applyKeywordAndCreditKinds(
       const subtype = (action.subtype ?? "ai").toLowerCase();
       const amount = action.amount ?? 2;
       const side = action.side ?? "corp";
-      const has = state.runner.installed.some((id) =>
-        (state.cards[id]?.subtypes ?? [])
-          .map((s) => s.toLowerCase())
-          .includes(subtype),
-      );
+      const has = runnerHasInstalledSubtype(state, subtype);
       if (!has) {
         log(
           state,
@@ -1251,11 +1258,7 @@ export function applyKeywordAndCreditKinds(
     case "give_tags_if_runner_has_installed_subtype": {
       const subtype = (action.subtype ?? "ai").toLowerCase();
       const amount = action.amount ?? 1;
-      const has = state.runner.installed.some((id) =>
-        (state.cards[id]?.subtypes ?? [])
-          .map((s) => s.toLowerCase())
-          .includes(subtype),
-      );
+      const has = runnerHasInstalledSubtype(state, subtype);
       if (!has) {
         log(state, `IP Block — no installed ${subtype}; no tag.`);
         return { ok: true };
@@ -1366,8 +1369,10 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "lose_2_per_resource_or_trash": {
+      // A facedown card is no resource (CR 8.1.4a): it is neither counted
+      // nor offered to prevent the loss.
       const resources = state.runner.installed.filter(
-        (id) => state.cards[id]?.type === "resource",
+        (id) => withCharacteristics(state, id)?.type === "resource",
       );
       const lose = resources.length * 2;
       const options: { id: string; label: string; effect: Effect }[] = [

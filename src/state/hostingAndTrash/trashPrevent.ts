@@ -202,6 +202,10 @@ export function triggerPendingTrashInterrupt(
       cites: [CR.conditionalInterruptStillRelevant],
     };
   }
+  // It was trashed as the card it was, so its type counts (Simulchip,
+  // CR 8.1.4a): note the trash before it turns facedown.
+  const trashedBy = pending.by ?? null;
+  noteRunnerInstalledCardTrashing(state, card, trashedBy);
   card.faceup = false;
   state.pendingTrashPrevent = null;
   // It is still considered trashed (Harbinger's printed text; CR 1.2.1,
@@ -215,7 +219,6 @@ export function triggerPendingTrashInterrupt(
     by,
     cause: pending.cause ?? null,
   });
-  noteRunnerInstalledCardTrashing(state, card, by);
   noteRunnerCardTrashed(state, card, true, by);
   log(
     state,

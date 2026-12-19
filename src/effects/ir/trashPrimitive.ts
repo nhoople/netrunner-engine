@@ -98,8 +98,16 @@ export type TrashPrimitive =
       pick: "first" | "choose";
     }
   | { kind: "trash_resource_or_hardware"; pick: "first" | "choose" }
-  /** Internal: trash up to `remaining` installed programs (Corp chooses). */
-  | { kind: "trash_n_programs_remaining"; remaining: number }
+  /**
+   * Internal: trash up to `remaining` installed programs, or with
+   * `cardType: "hardware"` pieces of hardware (Shattered Remains), the Corp
+   * choosing each (CR 1.15.2).
+   */
+  | {
+      kind: "trash_n_programs_remaining";
+      remaining: number;
+      cardType?: "program" | "hardware";
+    }
   /**
    * Trash any number of rezzed Corp cards; give the Runner 1 tag per
    * card trashed (Mutually Assured Destruction). Iterative Corp choice.

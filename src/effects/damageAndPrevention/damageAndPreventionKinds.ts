@@ -39,6 +39,7 @@ import { emptyRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCred
 import type { ServerId } from "../../state/types/servers.js";
 import { memoryLimit, usedMemory } from "../../state/turnAndActions/turn.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { trashCardsThatTrashWhenTagged } from "../keywordsAndCredits/tagPrimitives.js";
 
 function serverIdForCard(
   state: EffectCtx["state"],
@@ -449,7 +450,10 @@ export function applyDamageAndPreventionKinds(
     case "prevent_ramujan_damage_trash_stack": {
       if (!source) return { ok: true };
       const copies = state.runner.installed.filter(
-        (id) => id !== sourceId && state.cards[id]?.defId === source.defId,
+        // A facedown card has no name, so it is no copy (CR 8.1.4a).
+        (id) =>
+          id !== sourceId &&
+          withCharacteristics(state, id)?.defId === source.defId,
       ).length;
       const x = 1 + copies;
       const pending = state.pendingDamage;
@@ -538,14 +542,7 @@ export function applyDamageAndPreventionKinds(
       state.runner.tags += 1;
       state.turn.tagsGivenThisTurn = (state.turn.tagsGivenThisTurn ?? 0) + 1;
       log(state, `Snatch and Grab — Runner takes 1 tag to prevent trash.`);
-      if (state.runner.tags > 0) {
-        for (const id of [...state.runner.installed]) {
-          const res = state.cards[id];
-          if (!res?.trashSelfWhenRunnerTagged) continue;
-          trashCard(state, id, { by: "runner" });
-          log(state, `${res.title} — trashed (Runner is tagged).`);
-        }
-      }
+      trashCardsThatTrashWhenTagged(state);
       return { ok: true };
     }
 

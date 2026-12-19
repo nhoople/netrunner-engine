@@ -79,19 +79,22 @@ import {
 } from "../state/rez/iceRezHooks.js";
 import {
   fireOnForfeit,
-  fireOnFullyBreak,
+  noteRunnerFullyBreak,
+  checkpointStoredConditionals,
   fireOnMovedToServerRoot,
   noteCheckpointAndResolvePlay,
 } from "../state/triggers/cardLifecycleHooks.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { subroutinesBrokenByRunnerCount } from "../state/turnAndActions/break.js";
 import { maybeFireZwickyCreditsGained } from "./keywordsAndCredits/abilityCreditGain.js";
+import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 export {
   fireOnBypassTriggers,
   fireHostRezStateTriggers,
   fireOnAnyIceRez,
   fireOnForfeit,
-  fireOnFullyBreak,
+  noteRunnerFullyBreak,
+  checkpointStoredConditionals,
   fireOnMovedToServerRoot,
   noteCheckpointAndResolvePlay,
 };
@@ -106,6 +109,8 @@ function maybeFireDadianaChaconZeroCredits(state: GameState): void {
     const card = state.cards[rid];
     const n = card?.trashSelfAndMeatDamageWhenCreditsZero;
     if (typeof n !== "number" || n <= 0) continue;
+    // A facedown or blanked card's ability is not active (CR 8.1.4a).
+    if (abilitiesSuppressed(state, rid)) continue;
     // Its own ability trashes it (CR 1.14.5).
     trashCard(state, rid, { by: "runner" });
     log(state, `${card!.title} trashed (0 credits).`);

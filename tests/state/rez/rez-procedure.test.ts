@@ -321,7 +321,8 @@ describe("The steps after a rez wait for a choice one of them opens, then run (C
   it("Reduced Service: once the Corp places its power counters, Councilman is offered, and the card it derezzes cannot be rezzed again this turn", () => {
     const s = corpTurn(5);
     card(s, "reduced-service", "rs-1", "server:remote-1:root");
-    card(s, "councilman", "cm-1", "runner:installed");
+    // Installed faceup: a facedown Councilman's ability is off (CR 8.1.4a).
+    card(s, "councilman", "cm-1", "runner:installed").faceup = true;
     expect(rezCard(s, "rs-1", { costMode: "pay" }).ok).toBe(true);
     expect(s.cards["rs-1"]!.rezzed).toBe(true);
     // The first step's choice: Councilman waits for it.
@@ -365,7 +366,8 @@ describe("The rez procedure's follow-up kinds", () => {
     coversKind("rez_card_continue");
     const s = corpTurn(5);
     card(s, "reduced-service", "rs-1", "server:remote-1:root", true);
-    card(s, "councilman", "cm-1", "runner:installed");
+    // Installed faceup: a facedown Councilman's ability is off (CR 8.1.4a).
+    card(s, "councilman", "cm-1", "runner:installed").faceup = true;
     const before = snapshot(s);
     runKind(s, "rs-1", "rez_card_continue", {
       cardId: "rs-1",

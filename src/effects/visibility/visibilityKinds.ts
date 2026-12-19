@@ -53,6 +53,7 @@ import { effectiveIceSubtypes } from "../../cards/stubs.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { random } from "../../state/rng.js";
 import { loadCardCatalog } from "../../cards/load.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { effectiveAdvancementRequirement } from "../../state/turnAndActions/scoring.js";
 import {
   offerSiStackTrashOrArrange,
@@ -761,8 +762,12 @@ export function applyVisibilityKinds(
     }
 
     case "look_top_x_stack_arrange": {
+      // A facedown card has no name, so it is no copy (CR 8.1.4a).
       const copies = state.runner.installed.filter(
-        (id) => state.cards[id]?.defId === (source?.defId ?? "spy-camera"),
+        (id) =>
+          withCharacteristics(state, id)?.defId ===
+          // Stryker disable next-line OptionalChaining,StringLiteral: the source is the Spy Camera whose ability resolves; with no source card the look below does nothing either way (applyVisibilityKindsWhenSourceExists)
+          (source?.defId ?? "spy-camera"),
       ).length;
       const n = Math.max(0, copies);
       if (n === 0) {

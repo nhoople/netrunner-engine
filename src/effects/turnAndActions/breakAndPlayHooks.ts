@@ -89,6 +89,9 @@ export function fireAfterBreakSubroutineHooks(
     if (state.pendingChoice) return;
     const card = state.cards[id];
     if (!card) continue;
+    // e3 Feedback Implants: a facedown or blanked card's ability is not
+    // active (CR 8.1.4a).
+    if (abilitiesSuppressed(state, id)) continue;
     const mayPay = card.onBreakSubroutineMayPayCreditsBreakAnother;
     if (mayPay && unbroken) {
       const credits = Math.max(0, mayPay.credits ?? 1);

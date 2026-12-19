@@ -1162,9 +1162,14 @@ export function applySearchAndShuffleKinds(
         // A facedown card has no card type (CR 8.1.4a).
         (id) => withCharacteristics(state, id)?.type === "program",
       );
+      // Removing a program is part of the cost: with none to remove, the
+      // ability cannot be used and nothing is paid (CR 1.16.1).
       if (programs.length === 0) {
-        log(state, `Rosetta 2.0 — no installed program to remove.`);
-        return { ok: true };
+        return {
+          ok: false,
+          error: "Rosetta 2.0 — no installed program to remove.",
+          cites: [CR.cost],
+        };
       }
       openPendingChoose(state, {
         sourceId,

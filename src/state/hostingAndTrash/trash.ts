@@ -42,6 +42,10 @@ import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import { endEffectsOnPreviousObject } from "../turnAndActions/turn.js";
 import { cancelPendingIfSourceInactive } from "../triggers/pendingAbilities.js";
 import { maybeOpenTrashPrevent } from "./trashPrevent.js";
+import {
+  hasNoCharacteristics,
+  withCharacteristics,
+} from "../visibility/facedown.js";
 import { onInstalledProgramTrashed } from "../cardFlags/staticFlags.js";
 import {
   fireOnUninstall,
@@ -298,6 +302,12 @@ function trashRunnerCard(
   if (!noInterrupt && maybeOpenTrashPrevent(state, cardId, by, cause)) {
     return;
   }
+  // A card trashed while installed facedown is trashed as a card with no
+  // characteristics: it reaches the heap faceup (CR 8.1.4c), but that does
+  // not make it "a program" for what its trash meets (CR 8.1.4a; NISEI
+  // Uprising Release Notes, Simulchip).
+  const hadNoCharacteristics =
+    wasInstalled && hasNoCharacteristics(state, cardId);
   recordTrash(state, cardId, by, cause);
   if (wasInstalled) noteRunnerInstalledCardTrashing(state, card, by);
   // Leave the zone while still hosted, so ice hosted on a card ends
@@ -310,7 +320,7 @@ function trashRunnerCard(
   // cardId so other cards' pendings (and later on-trash triggers for this
   // card) are untouched.
   cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
-  if (wasInstalled && card.type === "program") {
+  if (wasInstalled && !hadNoCharacteristics && card.type === "program") {
     trashCardsThatTrashWhenAProgramIs(state);
   }
   // Nanuq-class: uninstall → RFG instead of heap.
@@ -324,8 +334,19 @@ function trashRunnerCard(
     return;
   }
   if (wasInstalled && card.onUninstall) fireOnUninstall(state, card);
-  if (setAsideForSkorpios(state, card, fromZone, wasInstalled, by)) return;
-  arriveInHeap(state, card, fromZone, wasInstalled, by);
+  if (
+    setAsideForSkorpios(
+      state,
+      card,
+      fromZone,
+      wasInstalled,
+      by,
+      hadNoCharacteristics,
+    )
+  ) {
+    return;
+  }
+  arriveInHeap(state, card, fromZone, wasInstalled, by, hadNoCharacteristics);
 }
 
 function arriveInHeap(
@@ -333,10 +354,18 @@ function arriveInHeap(
   card: CardInstance,
   fromZone: string,
   wasInstalled: boolean,
-  by: TrashBy | null = null,
+  by: TrashBy | null,
+  hadNoCharacteristics: boolean,
 ): void {
   placeInDiscardPile(state, card, true);
-  noteRunnerCardTrashedToHeap(state, card, fromZone, wasInstalled, by);
+  noteRunnerCardTrashedToHeap(
+    state,
+    card,
+    fromZone,
+    wasInstalled,
+    by,
+    hadNoCharacteristics,
+  );
 }
 
 function removeFromGame(state: GameState, card: CardInstance): void {
@@ -380,7 +409,14 @@ export function resolveSkorpiosTrash(state: GameState, optionId: string): void {
       );
       continue;
     }
-    arriveInHeap(state, card, entry.fromZone, entry.wasInstalled, entry.by);
+    arriveInHeap(
+      state,
+      card,
+      entry.fromZone,
+      entry.wasInstalled,
+      entry.by,
+      entry.hadNoCharacteristics,
+    );
   }
   endGripOrStackTrashBatch(state);
   state.turn.gripTrashDamageType = damageType;
@@ -568,6 +604,9 @@ function trashByCheckpoint(
     Boolean(card.faceup) ||
     runnerSeesAccessedCard(state, id);
   const wasInstalled = state.runner.installed.includes(id);
+  // A facedown program is not "an installed program" (CR 8.1.4a).
+  const wasInstalledProgram =
+    wasInstalled && withCharacteristics(state, id)?.type === "program";
   const wasInstalledCorp =
     card.side === "corp" && /^server:[^:]+:(root|ice)$/.test(card.zone);
   // Leave the zone while still hosted, so ice hosted on a card ends
@@ -602,7 +641,7 @@ function trashByCheckpoint(
   noteOtherCardsTrashTriggers(
     state,
     card,
-    wasInstalled && card.type === "program",
+    wasInstalledProgram,
     wasInstalledCorp,
   );
 }

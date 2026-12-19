@@ -9,6 +9,7 @@ import type { GameState } from "../../state/types/game.js";
 import type { Side } from "../../state/types/shared.js";
 import { badPublicityConsidered } from "../../state/cardFlags/cardDeclarations.js";
 import type { CreditTally } from "../ir/shared.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 export function abilityCreditTally(
   state: GameState,
@@ -109,7 +110,8 @@ function tallyCount(
       const sub = (tally.subtype ?? "connection").toLowerCase();
       let n = 0;
       for (const id of state.runner.installed) {
-        const c = state.cards[id];
+        // A facedown card has no card type or subtypes (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         if (
           c?.type === "resource" &&
           (c.subtypes ?? []).some((s) => s.toLowerCase() === sub)

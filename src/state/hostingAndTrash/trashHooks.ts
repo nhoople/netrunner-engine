@@ -2,6 +2,7 @@
  * Trash-triggered card abilities (Steelskin / Mavirus-class).
  */
 
+import { withCharacteristics } from "../visibility/facedown.js";
 import { dealDamage } from "../damageAndPrevention/damage.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { resolveSkorpiosTrash, trashCard } from "./trash.js";
@@ -124,13 +125,20 @@ export function setAsideForSkorpios(
   fromZone: string,
   wasInstalled: boolean,
   by: "corp" | "runner" | null,
+  hadNoCharacteristics: boolean,
 ): boolean {
   if (!skorpiosIdentity(state)) return false;
   const pending = (state.turn.pendingSkorpiosTrash ??= {
     cards: [],
     open: false,
   });
-  pending.cards.push({ cardId: card.id, fromZone, wasInstalled, by });
+  pending.cards.push({
+    cardId: card.id,
+    fromZone,
+    wasInstalled,
+    by,
+    hadNoCharacteristics,
+  });
   moveCard(state, card.id, "runner:set-aside");
   // Set aside faceup: Skorpios does not say facedown (CR 4.8.6).
   card.faceup = true;
@@ -152,6 +160,7 @@ function openSkorpiosChoice(state: GameState): void {
   // asked, so the cards go to the heap as the trash sends them.
   if (state.pendingChoice) {
     pending.open = true;
+    // Stryker disable next-line StringLiteral: any id but "skorpios-rfg:<card>" adds every card to the heap
     resolveSkorpiosTrash(state, "skorpios-heap");
     return;
   }
@@ -198,10 +207,12 @@ export function noteRunnerInstalledCardTrashing(
   // Boi-tatá: "you trashed any of your installed cards" is the Runner's
   // trash, so a recorded Corp trash does not count. A trash with no recorded
   // player still does (CR 1.14.5). Simulchip: "an installed program has
-  // already been trashed" is either player's, programs only (CR 1.2.1).
+  // already been trashed" is either player's, programs only (CR 1.2.1). A
+  // facedown program has no card type, so trashing it does not count
+  // (CR 8.1.4a; NISEI Uprising Release Notes, Simulchip).
   if (by !== "corp") state.turn.runnerTrashedOwnInstalledThisTurn = true;
   if (by === "runner") noteRunnerTrashedOwnInstalledCard(state);
-  if (card.type === "program")
+  if (withCharacteristics(state, card.id)?.type === "program")
     state.turn.installedProgramTrashedThisTurn = true;
   if (by === "runner") gainDeathAndTaxesOnRunnerTrash(state);
   const enc = state.run?.encounter;
@@ -248,7 +259,8 @@ export function noteRunnerCardTrashedToHeap(
   card: CardInstance,
   fromZone: string,
   wasInstalled: boolean,
-  by: "corp" | "runner" | null = null,
+  by: "corp" | "runner" | null,
+  hadNoCharacteristics: boolean,
 ): void {
   const cardId = card.id;
   fireOnTrashFromGripOrStack(state, card, fromZone);
@@ -271,7 +283,7 @@ export function noteRunnerCardTrashedToHeap(
     );
   }
   noteGripOrStackTrashForBufferDrive(state, cardId, fromZone);
-  noteRunnerCardTrashed(state, card, wasInstalled, by);
+  noteRunnerCardTrashed(state, card, wasInstalled, by, hadNoCharacteristics);
 }
 
 /**
@@ -285,7 +297,18 @@ export function noteRunnerCardTrashed(
   card: CardInstance,
   wasInstalled: boolean,
   by: "corp" | "runner" | null,
+  hadNoCharacteristics = false,
 ): void {
+  // A card trashed while installed facedown had no faction or card type
+  // when it was trashed, so it meets none of the conditions below that read
+  // them (CR 8.1.4a; NISEI Uprising Release Notes, Simulchip).
+  // Only an installed card is facedown, so it was installed.
+  if (hadNoCharacteristics) {
+    // Stryker disable next-line CallExpression: equivalent: a facedown card adds no link (abilitiesSuppressed), so the link is the same after it leaves
+    recomputeRunnerLink(state);
+    if (by === "runner") noteFirstInstalledTrashForReaver(state);
+    return;
+  }
   // Storgotic Resonator: "you trash" is the Corp, so only a trash the Corp
   // carries out meets it: not the Runner's own, nor one no player carries
   // out, such as a played event reaching the heap (CR 1.14.5a, 8.6.7g).
