@@ -532,9 +532,8 @@ describe("what leaves play with a trashed card", () => {
       identityZone(s, "corp"),
     );
     s.corp.identityId = "sk-id";
-    put(s, "corroder", "co-1", "runner:grip");
-    put(s, "corroder", "co-2", "runner:grip");
-    s.runner.hand = ["co-1", "co-2"];
+    putCard(s, "corroder", "runner:grip", { id: "co-1" });
+    putCard(s, "corroder", "runner:grip", { id: "co-2" });
     beginGripOrStackTrashBatch(s);
     trashCard(s, "co-1", { by: "corp" });
     trashCard(s, "co-2", { by: "corp" });
