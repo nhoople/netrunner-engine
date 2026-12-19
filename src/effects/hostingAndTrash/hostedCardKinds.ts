@@ -171,6 +171,7 @@ export function applyHostedCardKinds(
     case "caissa_rook_host": {
       const isCaissa = (id: string) => {
         // A facedown card has no characteristics (CR 8.1.4a).
+        // Stryker disable next-line ArrayDeclaration: equivalent: Stryker's placeholder subtype is not Caïssa
         const subs = (withCharacteristics(state, id)?.subtypes ?? []).map((s) =>
           s.toLowerCase(),
         );
@@ -259,6 +260,7 @@ export function applyHostedCardKinds(
     case "caissa_bishop_host": {
       const isCaissa = (id: string) => {
         // A facedown card has no characteristics (CR 8.1.4a).
+        // Stryker disable next-line ArrayDeclaration: equivalent: Stryker's placeholder subtype is not Caïssa
         const subs = (withCharacteristics(state, id)?.subtypes ?? []).map((s) =>
           s.toLowerCase(),
         );

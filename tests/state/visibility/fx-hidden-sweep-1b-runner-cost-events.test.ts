@@ -235,5 +235,18 @@ describe.each(
       const s = build(event, target, false);
       expect(listed(s, `${event}-1`), `${event} listed`).toBe(false);
     });
+
+    it(`with only facedown cards installed (${target} underneath one), playing ${event} is refused by its play condition, which finds no installed ${event === "spec-work" ? "program" : "resource"} (CR 8.1.4a)`, () => {
+      const s = build(event, target, false);
+      const kind = event === "spec-work" ? "program" : "resource";
+      const result = applyAction(s, {
+        type: "play_event",
+        cardId: `${event}-1`,
+      });
+      expect(result.ok, `${event} played`).toBe(false);
+      expect(result.ok ? "" : result.error).toBe(
+        `Play requires an installed ${kind}.`,
+      );
+    });
   },
 );

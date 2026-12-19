@@ -1440,6 +1440,7 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_installed_virus": {
       const viruses = state.runner.installed.filter((id) =>
         // A facedown card has no characteristics (CR 8.1.4a).
+        // Stryker disable next-line ArrayDeclaration: equivalent: Stryker's placeholder subtype is not "virus"
         (withCharacteristics(state, id)?.subtypes ?? []).includes("virus"),
       );
       if (viruses.length === 0) {
@@ -1497,6 +1498,7 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_hellion_beta_two_installed_non_program": {
       const targets = state.runner.installed.filter((id) => {
+        // Stryker disable next-line BooleanLiteral,ConditionalExpression: every id in runner.installed is a card in state.cards
         if (!state.cards[id]) return false;
         // A facedown card has no card type, so it is a non-program card
         // (CR 8.1.4a).
@@ -1534,6 +1536,7 @@ export function applyRunnerInstalledTrashKinds(
       );
       if (remaining <= 0) return { ok: true };
       const targets = state.runner.installed.filter((id) => {
+        // Stryker disable next-line BooleanLiteral,ConditionalExpression,LogicalOperator: every id in runner.installed is a card in state.cards; equivalent while the first pick is trashed, which takes it out of runner.installed (no test prevents that trash)
         if (!state.cards[id] || id === cardId) return false;
         // A facedown card has no card type, so it is a non-program card
         // (CR 8.1.4a).
@@ -1821,6 +1824,7 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_installed_not_matching_runner_identity_faction": {
       const idFaction = state.cards[state.runner.identityId]?.faction;
       const targets = state.runner.installed.filter((id) => {
+        // Stryker disable next-line BooleanLiteral,ConditionalExpression: every id in runner.installed is a card in state.cards
         if (!state.cards[id]) return false;
         // A facedown card has no faction, so it does not match the
         // identity's (CR 8.1.4a).

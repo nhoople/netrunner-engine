@@ -327,3 +327,24 @@ describe.each(CASES)(
     });
   },
 );
+
+/**
+ * Hellion Beta Test asks the Corp twice, one card each time. The second
+ * time, a faceup program is still not a non-program card (CR 1.15.2b).
+ */
+describe("Hellion Beta Test's second target is also a non-program card (CR 1.15.2b, 8.1.4a)", () => {
+  it("control: with Corroder and Crypt installed faceup, Hellion Beta Test trashes Crypt and Akamatsu Mem Chip and never offers Corroder", () => {
+    const [corroder, crypt] = HIDDEN_IDS;
+    const w = playAndWalk(
+      CASES[0]!.game(["corroder", "crypt"], true),
+      "hellion-beta-test-1",
+    );
+    expect(
+      w.offered.filter((o) => o.includes(corroder)),
+      "Corroder offered",
+    ).toEqual([]);
+    expect(w.s.cards[crypt]?.zone, "Crypt").toBe("runner:heap");
+    expect(w.s.cards[CHIP]?.zone, "Akamatsu Mem Chip").toBe("runner:heap");
+    expect(w.s.cards[corroder]?.zone, "Corroder").toBe("runner:installed");
+  });
+});

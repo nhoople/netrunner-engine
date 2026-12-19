@@ -812,6 +812,7 @@ export function applyUninstallAndPositionKinds(
 
     case "add_installed_non_virtual_runner_to_grip": {
       const targets = state.runner.installed.filter((id) => {
+        // Stryker disable next-line BooleanLiteral,ConditionalExpression: every id in runner.installed is a card in state.cards
         if (!state.cards[id]) return false;
         // A facedown card has no subtypes, so it is a non-virtual card
         // (CR 2.16.3, 8.1.4a).
