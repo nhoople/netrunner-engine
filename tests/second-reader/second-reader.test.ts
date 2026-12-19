@@ -50,6 +50,7 @@ import { drivers as fxChoiceLeaks } from "./fx-choice-leaks.drivers.js";
 import { drivers as fxRevealLeaks } from "./fx-reveal-leaks.drivers.js";
 import { drivers as fxFilterLeaks } from "./fx-filter-leaks.drivers.js";
 import { drivers as fxHiddenSweep1a } from "./fx-hidden-sweep-1a.drivers.js";
+import { drivers as fxHiddenSweep1b } from "./fx-hidden-sweep-1b.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -86,6 +87,7 @@ const BATCHES: Array<{
   { name: "fx-reveal-leaks", drivers: fxRevealLeaks },
   { name: "fx-filter-leaks", drivers: fxFilterLeaks },
   { name: "fx-hidden-sweep-1a", drivers: fxHiddenSweep1a },
+  { name: "fx-hidden-sweep-1b", drivers: fxHiddenSweep1b },
 ];
 
 /**
@@ -130,6 +132,8 @@ const WRITTEN_TITLES: Record<string, string> = {
     "Ruling pinhole-threading#4-b: Henry Phillips beside Ganked! pays nothing, because the run is on HQ",
   "psych-mike#1":
     "Ruling psych-mike#1: Psych Mike pays for each R&D access, the same Hedge Fund through Shiro and then the run's breach",
+  "8.1.4a-sadaka-facedown-crypt":
+    "Scenario 8.1.4a-sadaka-facedown-crypt: Sadaka's second subroutine finds no resource to trash, because the facedown Crypt has no card type",
   "zahya-sadeghi-versatile-smuggler#1":
     "Ruling zahya-sadeghi-versatile-smuggler#1: Zahya Sadeghi counts each access of the run, Shiro's breach of R&D included",
   "masterwork-overinstall-boomerang-complex-case#a":
