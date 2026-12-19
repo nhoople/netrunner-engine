@@ -36,6 +36,7 @@ import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import type { GameState } from "../../state/types/game.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { createPendingAbilityInstance } from "../../state/triggers/pendingAbilities.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 /** Compile's run-end ability: the program it installed goes to the bottom of the stack. */
 export function addCompileInstalledToBottom(state: GameState): void {
@@ -937,7 +938,8 @@ function paulesCafeDiscount(state: GameState): number {
   if (state.activeSide !== "runner") return 0;
   if (state.turn.paulesCafeInstallUsedThisTurn) return 0;
   return state.runner.installed.filter((id) => {
-    const c = state.cards[id];
+    // A facedown card is not unique and has no subtypes (CR 8.1.4a).
+    const c = withCharacteristics(state, id);
     return Boolean(c?.unique) && (c?.subtypes ?? []).includes("connection");
   }).length;
 }

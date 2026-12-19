@@ -958,8 +958,9 @@ export function playEvent(
   }
   if (card.playRequiresInstalledSubtype) {
     const need = card.playRequiresInstalledSubtype.toLowerCase();
+    // A facedown card has no subtypes (CR 8.1.4a).
     const has = state.runner.installed.some((id) =>
-      (state.cards[id]?.subtypes ?? []).some(
+      (withCharacteristics(state, id)?.subtypes ?? []).some(
         (sub) => sub.toLowerCase() === need,
       ),
     );

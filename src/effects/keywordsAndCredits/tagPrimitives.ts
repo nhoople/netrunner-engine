@@ -135,20 +135,27 @@ function giveTags(
   );
   fireMeatDamageWhenRunnerTakesTags(state);
   fireOnTakeTagsWhenUntagged(state, tagsBefore, amount);
-  if (state.runner.tags > 0) {
-    for (const id of [...state.runner.installed]) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const res = state.cards[id];
-      if (!res?.trashSelfWhenRunnerTagged) continue;
-      trashCard(state, id, { by: "runner" });
-      log(state, `${res.title} — trashed (Runner is tagged).`);
-    }
-  }
+  trashCardsThatTrashWhenTagged(state);
   if (beforeTags === 0 && amount > 0) {
     // Phase 3: MetPending only; mark at next 10.3.1a.
     fireOnFirstTagThisTurn(state, state.corp.identityId);
   }
   return { ok: true };
+}
+
+/**
+ * Rachel Beckman, Zona Sul Shipping: "Trash this card if you are tagged."
+ * A facedown or blanked card's ability is not active (CR 8.1.4a).
+ */
+export function trashCardsThatTrashWhenTagged(state: GameState): void {
+  if (state.runner.tags <= 0) return;
+  for (const id of [...state.runner.installed]) {
+    if (abilitiesSuppressed(state, id)) continue;
+    const res = state.cards[id];
+    if (!res?.trashSelfWhenRunnerTagged) continue;
+    trashCard(state, id, { by: "runner" });
+    log(state, `${res.title} — trashed (Runner is tagged).`);
+  }
 }
 
 export function applyTagPrimitive(

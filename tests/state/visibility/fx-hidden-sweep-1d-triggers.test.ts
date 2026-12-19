@@ -530,3 +530,57 @@ describe("Takobi gets a power counter when another icebreaker fully breaks ice (
     });
   });
 });
+
+describe("Takobi's offer and Bukhgalter's credits both resolve after one full break (CR 9.6.2)", () => {
+  it("fully breaking Rototurret with Bukhgalter places Takobi's counter and still gains Bukhgalter's 2 credits", () => {
+    const bukhgalter = id("bukhgalter");
+    const takobi = id("takobi");
+    let s = build({
+      faceup: ["bukhgalter", "takobi"],
+      hq: ["rototurret"],
+      credits: 14,
+      corp: (c) => corpInstall(c, id("rototurret"), { ice: "hq" }),
+    });
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: [id("rototurret")] });
+    for (const subIndex of [0, 1]) {
+      s = act(s, { type: "break_subroutine", breakerId: bukhgalter, subIndex });
+    }
+    const afterBreaks = s.runner.credits;
+    // Answer every offer the full break opens, accepting each, until the
+    // Runner reaches the breach.
+    for (let i = 0; i < 10; i++) {
+      s = drive(s, (x) => !x.run || Boolean(x.run.breaching));
+      if (!s.pendingChoice) break;
+      s = accept(s);
+    }
+    expect(s.cards[takobi]!.powerCounters ?? 0, "Takobi's counter").toBe(1);
+    expect(s.runner.credits - afterBreaks, "Bukhgalter's credits").toBe(2);
+  });
+});
+
+describe("Takobi's offer and Cyberdelia's credit both resolve after one full break (CR 9.6.2)", () => {
+  it("fully breaking Enigma with Gordian Blade places Takobi's counter and still gains Cyberdelia's 1 credit", () => {
+    const gordian = id("gordian-blade");
+    const takobi = id("takobi");
+    let s = build({
+      faceup: ["gordian-blade", "takobi", "cyberdelia"],
+      hq: ["enigma"],
+      credits: 20,
+      corp: (c) => corpInstall(c, id("enigma"), { ice: "hq" }),
+    });
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: [id("enigma")] });
+    for (const subIndex of [0, 1]) {
+      s = act(s, { type: "break_subroutine", breakerId: gordian, subIndex });
+    }
+    for (let i = 0; i < 10; i++) {
+      s = drive(s, (x) => !x.run || Boolean(x.run.breaching));
+      if (!s.pendingChoice) break;
+      s = accept(s);
+    }
+    expect(s.cards[takobi]!.powerCounters ?? 0, "Takobi's counter").toBe(1);
+    expect(
+      s.log.some((l) => l.includes("Cyberdelia — gain 1¢")),
+      "Cyberdelia's credit in the log",
+    ).toBe(true);
+  });
+});

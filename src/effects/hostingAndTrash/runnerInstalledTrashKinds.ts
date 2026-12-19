@@ -630,38 +630,40 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_n_programs_remaining": {
       const remaining = Math.max(0, action.remaining ?? 0);
       if (remaining <= 0) return { ok: true };
-      const programs = state.runner.installed.filter(
+      const cardType = action.cardType ?? "program";
+      const noun = cardType === "hardware" ? "hardware" : "programs";
+      const targets = state.runner.installed.filter(
         // A facedown card has no characteristics (CR 8.1.4a).
-        (id) => withCharacteristics(state, id)?.type === "program",
+        (id) => withCharacteristics(state, id)?.type === cardType,
       );
-      if (programs.length === 0) {
+      if (targets.length === 0) {
         log(
           state,
-          `Trash programs — none installed (CR ${CR.trashing.number}).`,
+          `Trash ${noun} — none installed (CR ${CR.trashing.number}).`,
         );
         return { ok: true };
       }
-      if (programs.length === 1) {
-        const pick = programs[0]!;
+      const next = (n: number): Primitive => ({
+        kind: "trash_n_programs_remaining",
+        remaining: n,
+        ...(action.cardType ? { cardType: action.cardType } : {}),
+      });
+      if (targets.length === 1) {
+        const pick = targets[0]!;
         const title = state.cards[pick]!.title;
         trashCard(state, pick, { by: whoTrashes(state, sourceId, pick) });
         log(
           state,
-          `Trash installed program ${title} (CR ${CR.trashing.number}).`,
+          `Trash installed ${cardType} ${title} (CR ${CR.trashing.number}).`,
         );
-        if (remaining > 1) {
-          return applyPrimitive(ctx, {
-            kind: "trash_n_programs_remaining",
-            remaining: remaining - 1,
-          });
-        }
+        if (remaining > 1) return applyPrimitive(ctx, next(remaining - 1));
         return { ok: true };
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: programs.map((id) => ({
-          id: `trash-prog:${id}`,
+        options: targets.map((id) => ({
+          id: `${cardType === "hardware" ? "trash-hw" : "trash-prog"}:${id}`,
           label: `Trash ${state.cards[id]!.title}`,
           effect: {
             op: "seq" as const,
@@ -673,17 +675,11 @@ export function applyRunnerInstalledTrashKinds(
                   cardId: id,
                 },
               },
-              {
-                op: "do" as const,
-                action: {
-                  kind: "trash_n_programs_remaining" as const,
-                  remaining: remaining - 1,
-                },
-              },
+              { op: "do" as const, action: next(remaining - 1) },
             ],
           },
         })),
-        logLine: `Trash programs — choose among ${programs.length} (${remaining} remaining; CR ${CR.trashing.number}).`,
+        logLine: `Trash ${noun} — choose among ${targets.length} (${remaining} remaining; CR ${CR.trashing.number}).`,
       });
       return { ok: true };
     }

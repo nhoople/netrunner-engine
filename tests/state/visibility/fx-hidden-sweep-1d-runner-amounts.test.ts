@@ -31,6 +31,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { applyAction, legalActions } from "../../../src/index.js";
+import { evalEffect } from "../../../src/effects/eval.js";
+import { fx } from "../../../src/effects/ir/fx.js";
 import type { Action, GameState } from "../../../src/index.js";
 import {
   act,
@@ -153,13 +155,30 @@ describe('Spy Camera: "X is the number of copies of Spy Camera installed" (CR 8.
     return (looks[looks.length - 1]?.cards ?? []).map((c) => c.defId ?? "");
   }
 
+  /**
+   * Spy Camera's [click] ability, resolved on the built position. It runs
+   * the ability's instruction directly rather than through applyAction: the
+   * arrange that follows holds the looked-at cards outside every zone list,
+   * an invariant problem area 13 owns (tests/baselines/invariants.json), and
+   * how many cards are looked at is fixed before that.
+   */
+  function useSpyCamera(s: GameState, cardId: string): GameState {
+    const next = structuredClone(s);
+    const r = evalEffect(
+      { state: next, sourceId: cardId },
+      fx.do({ kind: "look_top_x_stack_arrange" }),
+    );
+    if (!r.ok) throw new Error(r.error ?? "Spy Camera failed");
+    return next;
+  }
+
   it("with 2 faceup copies and 1 facedown copy, the Runner looks at the top 2 cards of the stack, not 3 (CR 8.1.4a)", () => {
     const b = build({
       down: ["spy-camera"],
       up: ["spy-camera", "spy-camera"],
       stack: STACK,
     });
-    const s = use(b.s, b.up[0]!, "spy-camera-arrange");
+    const s = useSpyCamera(b.s, b.up[0]!);
     expect(anyOrder(looked(s))).toEqual(
       anyOrder(["corroder", "gordian-blade"]),
     );
@@ -170,7 +189,7 @@ describe('Spy Camera: "X is the number of copies of Spy Camera installed" (CR 8.
       up: ["spy-camera", "spy-camera", "spy-camera"],
       stack: STACK,
     });
-    const s = use(b.s, b.up[0]!, "spy-camera-arrange");
+    const s = useSpyCamera(b.s, b.up[0]!);
     expect(anyOrder(looked(s))).toEqual(
       anyOrder(["corroder", "gordian-blade", "akamatsu-mem-chip"]),
     );

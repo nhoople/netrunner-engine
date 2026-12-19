@@ -8,6 +8,7 @@ import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { enterSetAside } from "../../state/zones.js";
+import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { markAbilityUsedThisRun } from "../../state/turnAndActions/turn.js";
 
 export function applySetKinds(
@@ -19,9 +20,11 @@ export function applySetKinds(
   switch (action.kind) {
     case "set_aside_access_shuffle": {
       const cost = action.installCost;
-      const matching = state.runner.installed.filter(
-        (id) => (state.cards[id]?.installCost ?? 0) === cost,
-      );
+      // Khusyuk: a facedown card has no install cost (CR 8.1.4a).
+      const matching = state.runner.installed.filter((id) => {
+        const c = withCharacteristics(state, id);
+        return c !== undefined && (c.installCost ?? 0) === cost;
+      });
       const x = Math.min(6, matching.length);
       if (x === 0) {
         log(state, `${source.title} — X=0; no set-aside.`);

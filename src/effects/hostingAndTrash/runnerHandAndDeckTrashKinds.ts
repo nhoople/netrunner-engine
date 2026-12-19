@@ -594,8 +594,9 @@ export function applyRunnerHandAndDeckTrashKinds(
       // cards were in the grip, so they are never that copy.
       const withInstalledCopy = ids.filter((id) => {
         const title = state.cards[id]?.title;
+        // A facedown card has no name, so it is no copy (CR 8.1.4a).
         return state.runner.installed.some(
-          (rid) => state.cards[rid]?.title === title,
+          (rid) => withCharacteristics(state, rid)?.title === title,
         );
       }).length;
       for (const id of ids) {

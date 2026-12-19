@@ -249,7 +249,8 @@ export function applyChooseKinds(
     case "choose_install_cost_set_aside_access_shuffle": {
       const costs = new Set<number>();
       for (const id of state.runner.installed) {
-        const c = state.cards[id];
+        // A facedown card has no install cost (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
         const cost = c?.installCost ?? 0;
         if (cost > 0) costs.add(cost);
       }

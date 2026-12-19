@@ -17,7 +17,8 @@ import {
 } from "../../state/turnAndActions/break.js";
 import {
   maybeFireFluxFirstBreakCharge,
-  fireOnFullyBreak,
+  noteRunnerFullyBreak,
+  checkpointStoredConditionals,
   evalEffect,
   applyPrimitive,
   type EffectCtx,
@@ -374,20 +375,19 @@ export function applyBreakKinds(
           }
         }
       }
-      if (allSubroutinesBrokenByRunner(enc) && source.onFullyBreak) {
-        fireOnFullyBreak(state, sourceId);
-        if (state.pendingChoice) return { ok: true };
-      }
-      if (allSubroutinesBrokenByRunner(enc)) {
-        fireOnFullyBreak(state, enc.iceId);
-        if (state.pendingChoice) return { ok: true };
-      }
+      // Mark the full-break triggers, run the rest of the break, then one
+      // checkpoint: they all wait together (CR 9.6.2).
+      const fully = allSubroutinesBrokenByRunner(enc);
+      if (fully) noteRunnerFullyBreak(state, sourceId, { iceId: enc.iceId });
       if (action.thenIfBroke) {
         const thenR = evalEffect({ state, sourceId }, action.thenIfBroke);
         if (!thenR.ok) return thenR;
         if (state.pendingChoice) return { ok: true };
       }
       fireAfterBreakSubroutineHooks(state, sourceId);
+      if (fully && !state.pendingChoice) {
+        checkpointStoredConditionals(state, "cardConditional.on-fully-break");
+      }
       return { ok: true };
     }
 

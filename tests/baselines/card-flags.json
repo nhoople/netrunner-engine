@@ -11460,15 +11460,11 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/breakSubroutine.ts#breakSubroutine",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/turnAndActions/breakKinds.ts#applyBreakKinds",
-          "kinds": []
-        },
-        {
           "site": "src/state/triggers/cardLifecycleHooks.ts#fireOnFullyBreak",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/cardLifecycleHooks.ts#noteRunnerFullyBreak",
           "kinds": []
         }
       ],
@@ -11490,6 +11486,10 @@
       "readers": [
         {
           "site": "src/actions/breakSubroutine.ts#breakSubroutine",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/cardLifecycleHooks.ts#noteRunnerFullyBreak",
           "kinds": []
         },
         {
@@ -14137,6 +14137,10 @@
         {
           "site": "src/actions/play.ts#playEvent",
           "kinds": []
+        },
+        {
+          "site": "src/legality/candidateClicks.ts#addClickActions.push",
+          "kinds": []
         }
       ],
       "kinds": []
@@ -14653,6 +14657,10 @@
       "readers": [
         {
           "site": "src/actions/play.ts#playEvent",
+          "kinds": []
+        },
+        {
+          "site": "src/legality/candidateClicks.ts#playRestrictionOk",
           "kinds": []
         }
       ],
@@ -19707,7 +19715,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#applyKeywordAndCreditKinds",
+          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#runnerHasInstalledSubtype",
           "kinds": []
         },
         {
@@ -20066,6 +20074,10 @@
         },
         {
           "site": "src/state/swap/swap.ts#rootAccepts.oneOfAKind",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/cardLifecycleHooks.ts#noteRunnerFullyBreak",
           "kinds": []
         },
         {
@@ -20837,6 +20849,10 @@
         },
         {
           "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#giveTags",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#trashCardsThatTrashWhenTagged",
           "kinds": []
         },
         {
@@ -22248,6 +22264,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/triggers/cardLifecycleHooks.ts#noteRunnerFullyBreak",
+          "kinds": []
+        },
+        {
           "site": "src/state/triggers/companionHooks.ts#maybeFireCompanionInstallOrSpendCredits",
           "kinds": []
         },
@@ -23036,11 +23056,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/damageAndPrevention/damageAndPreventionKinds.ts#applyDamageAndPreventionKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#giveTags",
+          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#trashCardsThatTrashWhenTagged",
           "kinds": []
         }
       ],

@@ -72,6 +72,7 @@ import { mayAdvanceInstalledCard } from "../state/counters/advanceable.js";
 import { isForbidden } from "./checkpoints.js";
 import type { TimingStepDef } from "../timing/graph.js";
 import { hasAbilityFlag } from "../effects/abilityRecord.js";
+import { applyTakes } from "./trial.js";
 
 /**
  * Turn-scoped "cannot score" from Luminal / Mitosis / Clot-class effects.
@@ -149,6 +150,16 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
     })
   ) {
     return false;
+  }
+  if (card.playRequiresInstalledSubtype) {
+    // Populist Rally: a facedown card has no subtypes (CR 8.1.4a).
+    const need = card.playRequiresInstalledSubtype.toLowerCase();
+    const has = state.runner.installed.some((id) =>
+      (withCharacteristics(state, id)?.subtypes ?? []).some(
+        (sub) => sub.toLowerCase() === need,
+      ),
+    );
+    if (!has) return false;
   }
   if (card.playRequiresUntagged && runnerIsTagged(state)) return false;
   if (
@@ -813,9 +824,17 @@ function addClickActions(
             if (!canPayBase && !canPayWithPw) continue;
             if (state.runner.clicks < eventClicksToPlay(state, card)) continue;
             if (!playRestrictionOk(state, id)) continue;
+            // Scavenge, The Price of Freedom, Trade-In: all costs, the
+            // additional one included, are paid at once or the event is not
+            // played (CR 1.16.10b). Apply is the one place that pays it, so
+            // the list asks apply rather than copying the cost.
+            const push = (action: Action) => {
+              if (card.playAdditionalCost && !applyTakes(state, action)) return;
+              actions.push(action);
+            };
             const pushPlay = (serverId?: ServerId) => {
               if (canPayBase) {
-                actions.push(
+                push(
                   serverId
                     ? { type: "play_event", cardId: id, serverId }
                     : { type: "play_event", cardId: id },
@@ -824,7 +843,7 @@ function addClickActions(
               if (canPayWithPw) {
                 for (const gid of state.runner.hand) {
                   if (gid === id) continue;
-                  actions.push(
+                  push(
                     serverId
                       ? {
                           type: "play_event",

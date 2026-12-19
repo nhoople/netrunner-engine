@@ -18,7 +18,10 @@ import {
 } from "../legality/priority.js";
 import { evalEffect, maybeFireFluxFirstBreakCharge } from "../effects/eval.js";
 import { fireAfterBreakSubroutineHooks } from "../effects/turnAndActions/breakAndPlayHooks.js";
-import { fireOnFullyBreak } from "../state/triggers/cardLifecycleHooks.js";
+import {
+  noteRunnerFullyBreak,
+  checkpointStoredConditionals,
+} from "../state/triggers/cardLifecycleHooks.js";
 import { effectiveBreakerStrength } from "../cards/stubs.js";
 import {
   allSubroutinesBrokenByRunner,
@@ -42,7 +45,6 @@ import type { GameState } from "../state/types/game.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import { CR } from "../timing/labels.js";
 import {
-  fireOnFullyBreakOncePerTurn,
   fireOnFullyBreakProtectingIce,
   fireOnHostFullyBrokenThisEncounter,
 } from "../state/triggers/miscConditionalHooks.js";
@@ -225,22 +227,23 @@ export function breakSubroutine(
   // Curupira: every full break.
   const fully = allSubroutinesBrokenByRunner(run.encounter);
   if (fully) onFullBreak(state, run.encounter.iceId);
-  if (breaker.onFullyBreak && fully) {
-    fireOnFullyBreak(state, breakerId);
-    if (state.pendingChoice) return ok(state);
-  }
-  // Orca / Abaasy: first full break this turn by this program
-  if (
-    breaker.onFullyBreakOncePerTurn &&
-    fully &&
-    !state.turn.onFullyBreakFiredIds.includes(breakerId)
-  ) {
-    state.turn.onFullyBreakFiredIds.push(breakerId);
-    fireOnFullyBreakOncePerTurn(state, breakerId);
-    if (state.pendingChoice) return ok(state);
+  if (fully) {
+    // Orca / Abaasy: first full break this turn by this program.
+    const firstFullBreakThisTurn = Boolean(
+      breaker.onFullyBreakOncePerTurn &&
+      !state.turn.onFullyBreakFiredIds.includes(breakerId),
+    );
+    if (firstFullBreakThisTurn) state.turn.onFullyBreakFiredIds.push(breakerId);
+    noteRunnerFullyBreak(state, breakerId, { firstFullBreakThisTurn });
   }
   fireAfterBreakSubroutineHooks(state, breakerId);
   if (state.pendingChoice) return ok(state);
+  if (
+    fully &&
+    checkpointStoredConditionals(state, "cardConditional.on-fully-break")
+  ) {
+    return ok(state);
+  }
   nestPriorityAfterAbility(state, "break_subroutine");
   return ok(state);
 }
