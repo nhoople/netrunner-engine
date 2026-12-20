@@ -1,21 +1,61 @@
 {
   "batch": "fx-hidden-sweep-2",
-  "reader": { "model": "claude-fable-5-2" },
-  "sources": { "cr": "v26.03", "cards": "v1.148.9" },
+  "title": "FX-hidden-sweep-2: choices over hidden zones that open and count the same whatever they hold, choices over open cards, Tri-maf Contact trashed facedown or faceup, and an ice's current strength in each seat's view",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.9"
+  },
+  "scenarios": [
+    "10.2.2a-lady-liberty-no-matching-agenda",
+    "10.2.2a-restoring-face-unrezzed-sysop",
+    "1.21.6-restoring-face-archives-facing",
+    "8.7.2e-executive-boot-camp-search",
+    "1.14.5-corporate-town-trash-resource",
+    "1.15.2e-will-o-the-wisp-no-breaker-used",
+    "1.14.5-will-o-the-wisp-breaker-used",
+    "8.1.4a-tri-maf-contact-facedown",
+    "9.1.8g-tri-maf-contact-faceup",
+    "10.2.3a-wraparound-fracter-installed"
+  ],
   "cases": [
     {
       "id": "10.2.2a-lady-liberty-no-matching-agenda",
       "confidence": "inferred",
-      "rules": ["1.2.4", "1.15.2b", "1.15.2e", "1.15.3", "4.1.2a", "9.5.1", "9.5.3", "10.2.2a", "10.2.2b", "10.2.3a"],
-      "cards": ["Lady Liberty", "Project Atlas", "Hedge Fund"],
+      "rules": [
+        "1.2.4",
+        "1.15.2b",
+        "1.15.2e",
+        "1.15.3",
+        "4.1.2a",
+        "9.5.1",
+        "9.5.3",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Lady Liberty",
+        "Project Atlas",
+        "Hedge Fund"
+      ],
       "position": "Corp's turn, action phase, Corp has 3 clicks. Lady Liberty is rezzed in the root of a remote server with 3 hosted power counters. HQ holds exactly 2 cards: Project Atlas (an agenda worth 2 agenda points) and Hedge Fund (an operation). The Corp's score area is empty (0 agenda points).",
       "steps": [
-        { "label": "use", "do": "The Corp spends 3 clicks to use Lady Liberty's paid ability." },
+        {
+          "label": "use",
+          "do": "The Corp spends 3 clicks to use Lady Liberty's paid ability."
+        },
         {
           "label": "pick-atlas",
           "do": "Probe, not played: while the ability resolves, the Corp tries to name Project Atlas (2 points) as the agenda to add to the score area."
         },
-        { "label": "done", "do": "The ability finishes resolving with whatever the engine still allows; nothing else is done." }
+        {
+          "label": "done",
+          "do": "The ability finishes resolving with whatever the engine still allows; nothing else is done."
+        }
       ],
       "expect": [
         {
@@ -42,8 +82,18 @@
           "equals": 0,
           "why": "No agenda in HQ is worth exactly 3, so no target is announced (CR 1.15.2e) and the instruction does nothing (CR 1.15.3, 1.2.4)."
         },
-        { "at": "done", "observe": "corp.hq", "equals": 2, "why": "No card left HQ (CR 1.15.3, 1.2.4)." },
-        { "at": "done", "observe": "zone(Project Atlas)", "equals": "hq", "why": "Same ruling: a 2-point agenda is not the agenda the text names when 3 counters are hosted." },
+        {
+          "at": "done",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "No card left HQ (CR 1.15.3, 1.2.4)."
+        },
+        {
+          "at": "done",
+          "observe": "zone(Project Atlas)",
+          "equals": "hq",
+          "why": "Same ruling: a 2-point agenda is not the agenda the text names when 3 counters are hosted."
+        },
         {
           "at": "done",
           "observe": "counters(Lady Liberty,power)",
@@ -68,19 +118,49 @@
           "equals": [],
           "why": "Key not in the README: titles of the cards shown to the Runner during these steps. CR 4.1.2a requires a reveal only of a card that moves under an effect requiring an attribute; no card moved."
         }
-      ]
+      ],
+      "example": "10.2.2a-lady-liberty-no-matching-agenda"
     },
     {
       "id": "10.2.2a-restoring-face-unrezzed-sysop",
       "confidence": "derived",
-      "rules": ["1.8.4b", "1.14.5", "1.15.1b", "1.15.2a", "1.15.2b", "1.21.3", "2.16.4", "2.16.7c", "2.16.7f", "8.6.7", "10.2.2a", "10.2.2b"],
-      "cards": ["Restoring Face", "Marcus Batty", "PAD Campaign"],
+      "rules": [
+        "1.8.4b",
+        "1.14.5",
+        "1.15.1b",
+        "1.15.2a",
+        "1.15.2b",
+        "1.21.3",
+        "2.16.4",
+        "2.16.7c",
+        "2.16.7f",
+        "8.6.7",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": [
+        "Restoring Face",
+        "Marcus Batty",
+        "PAD Campaign"
+      ],
       "position": "Corp's turn, action phase, Corp has 3 clicks and 3 bad publicity. HQ holds exactly 1 card: Restoring Face. Archives is empty. Remote 1 holds one unrezzed sysop card in its root: Marcus Batty (an upgrade; no asset has the sysop subtype, CR 2.16.7c and 2.16.7f, so the caller's 'sysop asset' is this sysop upgrade). Remote 2 holds one unrezzed non-sysop asset in its root: PAD Campaign (advertisement). No ice. Neither installed card has been shown to the Runner.",
       "steps": [
-        { "label": "play", "do": "The Corp spends a click to play Restoring Face (play cost 0)." },
-        { "label": "pick-pad", "do": "Probe, not played: the Corp tries to choose PAD Campaign in remote 2 as the card to reveal and trash." },
-        { "label": "pick-batty", "do": "The Corp chooses Marcus Batty in remote 1. It is revealed and trashed." },
-        { "label": "remove-bp", "do": "The Corp chooses to remove 2 bad publicity, the most the text allows." }
+        {
+          "label": "play",
+          "do": "The Corp spends a click to play Restoring Face (play cost 0)."
+        },
+        {
+          "label": "pick-pad",
+          "do": "Probe, not played: the Corp tries to choose PAD Campaign in remote 2 as the card to reveal and trash."
+        },
+        {
+          "label": "pick-batty",
+          "do": "The Corp chooses Marcus Batty in remote 1. It is revealed and trashed."
+        },
+        {
+          "label": "remove-bp",
+          "do": "The Corp chooses to remove 2 bad publicity, the most the text allows."
+        }
       ],
       "expect": [
         {
@@ -110,10 +190,17 @@
         {
           "at": "pick-batty",
           "observe": "revealedToRunner",
-          "equals": ["Marcus Batty"],
+          "equals": [
+            "Marcus Batty"
+          ],
           "why": "Key not in the README: titles of the cards shown to the Runner during the step. Printed 'Reveal and trash'; CR 1.21.3: 'To reveal a card is to show its front face to all players'."
         },
-        { "at": "pick-batty", "observe": "zone(Marcus Batty)", "equals": "archives", "why": "Printed 'Reveal and trash'." },
+        {
+          "at": "pick-batty",
+          "observe": "zone(Marcus Batty)",
+          "equals": "archives",
+          "why": "Printed 'Reveal and trash'."
+        },
         {
           "at": "remove-bp",
           "observe": "chooser(remove-bp)",
@@ -126,33 +213,69 @@
           "equals": 1,
           "why": "Printed: 'If you do, remove up to 2 bad publicity.' A card was revealed and trashed, the Corp removes 2: 3 - 2 = 1."
         },
-        { "at": "remove-bp", "observe": "corp.clicks", "equals": 2, "why": "Playing an operation is one click: 3 - 1 = 2." },
-        { "at": "remove-bp", "observe": "corp.hq", "equals": 0, "why": "Restoring Face left HQ when played (CR 8.6.7a)." },
+        {
+          "at": "remove-bp",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Playing an operation is one click: 3 - 1 = 2."
+        },
+        {
+          "at": "remove-bp",
+          "observe": "corp.hq",
+          "equals": 0,
+          "why": "Restoring Face left HQ when played (CR 8.6.7a)."
+        },
         {
           "at": "remove-bp",
           "observe": "corp.archives",
           "equals": 2,
           "why": "Marcus Batty (trashed) and Restoring Face (trashed after it resolves, CR 8.6.7g)."
         },
-        { "at": "remove-bp", "observe": "installed(PAD Campaign)", "equals": true, "why": "Only the chosen card is trashed." },
-        { "at": "remove-bp", "observe": "rezzed(PAD Campaign)", "equals": false, "why": "Nothing rezzed it." },
+        {
+          "at": "remove-bp",
+          "observe": "installed(PAD Campaign)",
+          "equals": true,
+          "why": "Only the chosen card is trashed."
+        },
+        {
+          "at": "remove-bp",
+          "observe": "rezzed(PAD Campaign)",
+          "equals": false,
+          "why": "Nothing rezzed it."
+        },
         {
           "at": "remove-bp",
           "observe": "runnerSees.identity(PAD Campaign)",
           "equals": false,
           "why": "Key not in the README: whether the Runner's view of the game names this card. It is still facedown and was never revealed (CR 10.2.2a, 10.2.2b)."
         }
-      ]
+      ],
+      "example": "10.2.2a-restoring-face-unrezzed-sysop"
     },
     {
       "id": "1.21.6-restoring-face-archives-facing",
       "confidence": "inferred",
-      "rules": ["1.21.3", "1.21.3a", "1.21.6", "4.4.6b"],
-      "cards": ["Restoring Face", "Marcus Batty", "PAD Campaign"],
+      "rules": [
+        "1.21.3",
+        "1.21.3a",
+        "1.21.6",
+        "4.4.6b"
+      ],
+      "cards": [
+        "Restoring Face",
+        "Marcus Batty",
+        "PAD Campaign"
+      ],
       "position": "Same as 10.2.2a-restoring-face-unrezzed-sysop: Corp's turn, 3 clicks, 3 bad publicity, HQ holds only Restoring Face, Archives empty, unrezzed Marcus Batty (sysop upgrade) in the root of remote 1, unrezzed PAD Campaign in the root of remote 2.",
       "steps": [
-        { "label": "play", "do": "The Corp spends a click to play Restoring Face." },
-        { "label": "pick-batty", "do": "The Corp chooses Marcus Batty in remote 1. It is revealed and trashed." }
+        {
+          "label": "play",
+          "do": "The Corp spends a click to play Restoring Face."
+        },
+        {
+          "label": "pick-batty",
+          "do": "The Corp chooses Marcus Batty in remote 1. It is revealed and trashed."
+        }
       ],
       "expect": [
         {
@@ -161,20 +284,58 @@
           "equals": true,
           "why": "Read in Archives. CR 1.21.6: a card an ability reveals 'remains visible to the relevant player(s) until the entire ability is finished resolving or the card moves to a different location', so it is visible to the Runner at the moment it is trashed; CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' Reading rejected: the 2017 Official FAQ line in the cards pin, 'The card is still trashed facedown' (marked not verified), with CR 1.21.3 'then return it to its previous state' applied before the trash. The NSG 2025.06 update of the same ruling keeps 'must reveal it to the Runner' and drops that line."
         }
-      ]
+      ],
+      "example": "1.21.6-restoring-face-archives-facing"
     },
     {
       "id": "8.7.2e-executive-boot-camp-search",
       "confidence": "derived",
-      "rules": ["1.14.5", "1.15.1a", "4.4.6b", "8.7.1", "8.7.1a", "8.7.2", "8.7.2a", "8.7.2c", "8.7.2e", "8.7.3", "8.7.4", "9.5.7", "10.2.2a", "10.2.2b"],
-      "cards": ["Executive Boot Camp", "PAD Campaign", "Melange Mining Corp.", "Ice Wall", "Project Atlas", "Hedge Fund"],
+      "rules": [
+        "1.14.5",
+        "1.15.1a",
+        "4.4.6b",
+        "8.7.1",
+        "8.7.1a",
+        "8.7.2",
+        "8.7.2a",
+        "8.7.2c",
+        "8.7.2e",
+        "8.7.3",
+        "8.7.4",
+        "9.5.7",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": [
+        "Executive Boot Camp",
+        "PAD Campaign",
+        "Melange Mining Corp.",
+        "Ice Wall",
+        "Project Atlas",
+        "Hedge Fund"
+      ],
       "position": "Corp's turn, action phase, Corp has 5 credits. Executive Boot Camp is rezzed in the root of a remote server. R&D holds exactly 4 cards: PAD Campaign (asset), Melange Mining Corp. (asset), Ice Wall (ice) and Project Atlas (agenda). HQ holds exactly 1 card: Hedge Fund. Archives is empty.",
       "steps": [
-        { "label": "use", "do": "The Corp pays 1 credit and trashes Executive Boot Camp to use its search ability." },
-        { "label": "find-melange", "do": "Probe, not played: during the search the Corp picks Melange Mining Corp. as the asset found." },
-        { "label": "find-ice-wall", "do": "Probe, not played: during the search the Corp picks Ice Wall as the card found." },
-        { "label": "fail-to-find", "do": "Probe, not played: the Corp ends the search without finding any card." },
-        { "label": "find-pad", "do": "The Corp picks PAD Campaign as the asset found. The ability finishes resolving." }
+        {
+          "label": "use",
+          "do": "The Corp pays 1 credit and trashes Executive Boot Camp to use its search ability."
+        },
+        {
+          "label": "find-melange",
+          "do": "Probe, not played: during the search the Corp picks Melange Mining Corp. as the asset found."
+        },
+        {
+          "label": "find-ice-wall",
+          "do": "Probe, not played: during the search the Corp picks Ice Wall as the card found."
+        },
+        {
+          "label": "fail-to-find",
+          "do": "Probe, not played: the Corp ends the search without finding any card."
+        },
+        {
+          "label": "find-pad",
+          "do": "The Corp picks PAD Campaign as the asset found. The ability finishes resolving."
+        }
       ],
       "expect": [
         {
@@ -183,7 +344,12 @@
           "equals": "corp",
           "why": "CR 8.7.2: 'While a player is searching, they may find ... cards matching any criteria of the search'; the Corp is the searching player and the controller of the ability (CR 1.14.5)."
         },
-        { "at": "find-pad", "observe": "legal(find-pad)", "equals": true, "why": "PAD Campaign is an asset in R&D (CR 8.7.2a)." },
+        {
+          "at": "find-pad",
+          "observe": "legal(find-pad)",
+          "equals": true,
+          "why": "PAD Campaign is an asset in R&D (CR 8.7.2a)."
+        },
         {
           "at": "find-melange",
           "observe": "legal(find-melange)",
@@ -202,11 +368,36 @@
           "equals": true,
           "why": "CR 8.7.2e: when searching a deck for a card with specified criteria, the player 'may choose to fail to find anything, even if one or more cards matching the criteria exist in that deck.'"
         },
-        { "at": "find-pad", "observe": "zone(PAD Campaign)", "equals": "hq", "why": "Printed: 'Search R&D for an asset, reveal it, and add it to HQ.'" },
-        { "at": "find-pad", "observe": "zone(Melange Mining Corp.)", "equals": "rd", "why": "Printed 'an asset': one card is found; the other stays in R&D, which is shuffled (CR 8.7.3)." },
-        { "at": "find-pad", "observe": "corp.hq", "equals": 2, "why": "Hedge Fund plus PAD Campaign: 1 + 1 = 2." },
-        { "at": "find-pad", "observe": "corp.credits", "equals": 4, "why": "Trigger cost 1 credit: 5 - 1 = 4." },
-        { "at": "find-pad", "observe": "zone(Executive Boot Camp)", "equals": "archives", "why": "The trigger cost includes [trash] (CR 9.5.7b)." },
+        {
+          "at": "find-pad",
+          "observe": "zone(PAD Campaign)",
+          "equals": "hq",
+          "why": "Printed: 'Search R&D for an asset, reveal it, and add it to HQ.'"
+        },
+        {
+          "at": "find-pad",
+          "observe": "zone(Melange Mining Corp.)",
+          "equals": "rd",
+          "why": "Printed 'an asset': one card is found; the other stays in R&D, which is shuffled (CR 8.7.3)."
+        },
+        {
+          "at": "find-pad",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Hedge Fund plus PAD Campaign: 1 + 1 = 2."
+        },
+        {
+          "at": "find-pad",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "Trigger cost 1 credit: 5 - 1 = 4."
+        },
+        {
+          "at": "find-pad",
+          "observe": "zone(Executive Boot Camp)",
+          "equals": "archives",
+          "why": "The trigger cost includes [trash] (CR 9.5.7b)."
+        },
         {
           "at": "find-pad",
           "observe": "faceup(Executive Boot Camp)",
@@ -216,7 +407,9 @@
         {
           "at": "find-pad",
           "observe": "revealedToRunner",
-          "equals": ["PAD Campaign"],
+          "equals": [
+            "PAD Campaign"
+          ],
           "why": "Key not in the README: titles of the cards shown to the Runner during the steps. Printed 'reveal it'; CR 8.7.2c: found cards are revealed when the ability instructs it, after the shuffle."
         },
         {
@@ -231,19 +424,42 @@
           "equals": false,
           "why": "Key not in the README: whether the Runner's view of the game names this card. It is in R&D and was not the card revealed (CR 10.2.2a, 10.2.2b)."
         }
-      ]
+      ],
+      "example": "8.7.2e-executive-boot-camp-search"
     },
     {
       "id": "1.14.5-corporate-town-trash-resource",
       "confidence": "derived",
-      "rules": ["1.14.5", "1.15.2b", "5.6.1d", "9.6.9", "9.6.9a"],
-      "cards": ["Corporate Town", "Daily Casts", "Liberated Account"],
+      "rules": [
+        "1.14.5",
+        "1.15.2b",
+        "5.6.1d",
+        "9.6.9",
+        "9.6.9a"
+      ],
+      "cards": [
+        "Corporate Town",
+        "Daily Casts",
+        "Liberated Account"
+      ],
       "position": "The Corp's turn is about to begin. Corporate Town is rezzed in the root of a remote server. The Runner has two installed faceup resources, Daily Casts and Liberated Account, and no other installed resources. The heap is empty.",
       "steps": [
-        { "label": "turn-begins", "do": "The Corp's turn begins (CR 5.6.1d) and Corporate Town's ability meets its condition." },
-        { "label": "decline", "do": "Probe, not played: the Corp declines to trash a resource with Corporate Town." },
-        { "label": "pick-liberated", "do": "Probe, not played: the Corp uses Corporate Town and picks Liberated Account." },
-        { "label": "trash-casts", "do": "The Corp uses Corporate Town and picks Daily Casts, which is trashed." }
+        {
+          "label": "turn-begins",
+          "do": "The Corp's turn begins (CR 5.6.1d) and Corporate Town's ability meets its condition."
+        },
+        {
+          "label": "decline",
+          "do": "Probe, not played: the Corp declines to trash a resource with Corporate Town."
+        },
+        {
+          "label": "pick-liberated",
+          "do": "Probe, not played: the Corp uses Corporate Town and picks Liberated Account."
+        },
+        {
+          "label": "trash-casts",
+          "do": "The Corp uses Corporate Town and picks Daily Casts, which is trashed."
+        }
       ],
       "expect": [
         {
@@ -258,30 +474,81 @@
           "equals": "corp",
           "why": "CR 1.14.5: 'the controller of an ability carries out its effects and makes any choices required'; 'you' on a Corp card is the Corp. Compare the Rototurret example under that rule."
         },
-        { "at": "trash-casts", "observe": "legal(trash-casts)", "equals": true, "why": "Daily Casts is an installed resource (CR 1.15.2b)." },
+        {
+          "at": "trash-casts",
+          "observe": "legal(trash-casts)",
+          "equals": true,
+          "why": "Daily Casts is an installed resource (CR 1.15.2b)."
+        },
         {
           "at": "pick-liberated",
           "observe": "legal(pick-liberated)",
           "equals": true,
           "why": "Liberated Account is also an installed resource; the Corp may pick either (CR 1.15.2b, 1.14.5)."
         },
-        { "at": "trash-casts", "observe": "zone(Daily Casts)", "equals": "heap", "why": "Printed 'trash 1 installed resource'." },
-        { "at": "trash-casts", "observe": "zone(Liberated Account)", "equals": "rig", "why": "Printed 'trash 1': only the chosen resource is trashed." },
-        { "at": "trash-casts", "observe": "runner.heap", "equals": 1, "why": "One resource trashed into an empty heap." }
-      ]
+        {
+          "at": "trash-casts",
+          "observe": "zone(Daily Casts)",
+          "equals": "heap",
+          "why": "Printed 'trash 1 installed resource'."
+        },
+        {
+          "at": "trash-casts",
+          "observe": "zone(Liberated Account)",
+          "equals": "rig",
+          "why": "Printed 'trash 1': only the chosen resource is trashed."
+        },
+        {
+          "at": "trash-casts",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "One resource trashed into an empty heap."
+        }
+      ],
+      "example": "1.14.5-corporate-town-trash-resource"
     },
     {
       "id": "1.15.2e-will-o-the-wisp-no-breaker-used",
       "confidence": "derived",
-      "rules": ["1.2.4", "1.14.5", "1.15.2b", "1.15.2e", "1.15.3", "3.6.1", "6.9.3", "6.9.5a", "9.6.9", "9.11.4c"],
-      "cards": ["Will-o'-the-Wisp", "Corroder", "Gordian Blade"],
+      "rules": [
+        "1.2.4",
+        "1.14.5",
+        "1.15.2b",
+        "1.15.2e",
+        "1.15.3",
+        "3.6.1",
+        "6.9.3",
+        "6.9.5a",
+        "9.6.9",
+        "9.11.4c"
+      ],
+      "cards": [
+        "Will-o'-the-Wisp",
+        "Corroder",
+        "Gordian Blade"
+      ],
       "position": "Restated from the printed text. The position as given (the Runner encounters Will-o'-the-Wisp and does not break its subroutine) cannot be built: Will-o'-the-Wisp is an upgrade (CR 3.6.1), only ice is encountered (CR 6.9.3), and it has no subroutine. Its ability is 'Whenever the Runner makes a successful run on this server'. So: Runner's turn. Will-o'-the-Wisp is rezzed in the root of a remote server with no ice and no other card in its root. The Runner has two icebreakers installed, Corroder and Gordian Blade. No subroutine is broken during the run.",
       "steps": [
-        { "label": "run", "do": "The Runner runs the remote server. With no ice, no subroutine is broken. The run is declared successful (CR 6.9.5a)." },
-        { "label": "trash-wisp", "do": "The Corp chooses to trash Will-o'-the-Wisp with its ability." },
-        { "label": "pick-corroder", "do": "Probe, not played: the Corp tries to choose Corroder as the icebreaker." },
-        { "label": "pick-gordian", "do": "Probe, not played: the Corp tries to choose Gordian Blade as the icebreaker." },
-        { "label": "done", "do": "The ability finishes resolving." }
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. With no ice, no subroutine is broken. The run is declared successful (CR 6.9.5a)."
+        },
+        {
+          "label": "trash-wisp",
+          "do": "The Corp chooses to trash Will-o'-the-Wisp with its ability."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "Probe, not played: the Corp tries to choose Corroder as the icebreaker."
+        },
+        {
+          "label": "pick-gordian",
+          "do": "Probe, not played: the Corp tries to choose Gordian Blade as the icebreaker."
+        },
+        {
+          "label": "done",
+          "do": "The ability finishes resolving."
+        }
       ],
       "expect": [
         {
@@ -290,71 +557,144 @@
           "equals": true,
           "why": "Printed: 'Whenever the Runner makes a successful run on this server, you may trash this upgrade.' That sentence is its own instruction (CR 9.11.4c joins only the 'choose' sentence to the one after it), and it can be carried out whether or not a later target exists (CR 1.2.4)."
         },
-        { "at": "trash-wisp", "observe": "chooser(trash-wisp)", "equals": "corp", "why": "Printed 'you may' on a Corp card (CR 1.14.5)." },
-        { "at": "trash-wisp", "observe": "zone(Will-o'-the-Wisp)", "equals": "archives", "why": "Printed 'trash this upgrade'." },
+        {
+          "at": "trash-wisp",
+          "observe": "chooser(trash-wisp)",
+          "equals": "corp",
+          "why": "Printed 'you may' on a Corp card (CR 1.14.5)."
+        },
+        {
+          "at": "trash-wisp",
+          "observe": "zone(Will-o'-the-Wisp)",
+          "equals": "archives",
+          "why": "Printed 'trash this upgrade'."
+        },
         {
           "at": "pick-corroder",
           "observe": "legal(pick-corroder)",
           "equals": false,
           "why": "Printed: 'choose 1 installed icebreaker that was used to break at least 1 subroutine during this run.' Corroder broke none; CR 1.15.2b: only valid targets."
         },
-        { "at": "pick-gordian", "observe": "legal(pick-gordian)", "equals": false, "why": "Same sentence: Gordian Blade broke no subroutine during this run (CR 1.15.2b)." },
+        {
+          "at": "pick-gordian",
+          "observe": "legal(pick-gordian)",
+          "equals": false,
+          "why": "Same sentence: Gordian Blade broke no subroutine during this run (CR 1.15.2b)."
+        },
         {
           "at": "done",
           "observe": "zone(Corroder)",
           "equals": "rig",
           "why": "No valid target, so none is announced (CR 1.15.2e) and the rest resolves without acting on one (CR 1.15.3, 1.2.4)."
         },
-        { "at": "done", "observe": "zone(Gordian Blade)", "equals": "rig", "why": "CR 1.15.2e, 1.15.3, 1.2.4, as for Corroder." }
-      ]
+        {
+          "at": "done",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "CR 1.15.2e, 1.15.3, 1.2.4, as for Corroder."
+        }
+      ],
+      "example": "1.15.2e-will-o-the-wisp-no-breaker-used"
     },
     {
       "id": "1.14.5-will-o-the-wisp-breaker-used",
       "confidence": "derived",
-      "rules": ["1.14.5", "1.15.2b", "3.9.5g", "6.9.5a", "9.11.4c"],
-      "cards": ["Will-o'-the-Wisp", "Corroder", "Gordian Blade", "Ice Wall"],
+      "rules": [
+        "1.14.5",
+        "1.15.2b",
+        "3.9.5g",
+        "6.9.5a",
+        "9.11.4c"
+      ],
+      "cards": [
+        "Will-o'-the-Wisp",
+        "Corroder",
+        "Gordian Blade",
+        "Ice Wall"
+      ],
       "position": "Added by the reader so that 'who chooses which icebreaker' has a choice to observe; the caller's position has no broken subroutine. Runner's turn, Runner has 5 credits. A remote server has one piece of ice, Ice Wall, rezzed, with no advancement counters (strength 1, one subroutine 'End the run'), and Will-o'-the-Wisp rezzed in its root with no other card there. The Runner has two icebreakers installed, Corroder (strength 2) and Gordian Blade. The stack holds 3 cards, none of them a Corroder.",
       "steps": [
         {
           "label": "run",
           "do": "The Runner runs the remote server, encounters Ice Wall and pays 1 credit to break its subroutine with Corroder. Gordian Blade is not used. The Runner passes the ice and the run is declared successful."
         },
-        { "label": "trash-wisp", "do": "The Corp chooses to trash Will-o'-the-Wisp with its ability." },
-        { "label": "pick-gordian", "do": "Probe, not played: the Corp tries to choose Gordian Blade as the icebreaker." },
-        { "label": "pick-corroder", "do": "Corroder is chosen as the icebreaker and the ability finishes resolving." }
+        {
+          "label": "trash-wisp",
+          "do": "The Corp chooses to trash Will-o'-the-Wisp with its ability."
+        },
+        {
+          "label": "pick-gordian",
+          "do": "Probe, not played: the Corp tries to choose Gordian Blade as the icebreaker."
+        },
+        {
+          "label": "pick-corroder",
+          "do": "Corroder is chosen as the icebreaker and the ability finishes resolving."
+        }
       ],
       "expect": [
-        {
-          "at": "pick-corroder",
-          "observe": "chooser(pick-corroder)",
-          "equals": "corp",
-          "why": "Printed: 'If you do, choose 1 installed icebreaker ... The Runner adds that icebreaker to the bottom of the stack.' 'You' is the Corp, who makes the choice (CR 1.14.5); the Runner is named only to move 'that icebreaker', which is already chosen."
-        },
         {
           "at": "pick-gordian",
           "observe": "legal(pick-gordian)",
           "equals": false,
           "why": "Printed 'that was used to break at least 1 subroutine during this run'; Gordian Blade was not (CR 1.15.2b)."
         },
-        { "at": "pick-corroder", "observe": "zone(Corroder)", "equals": "stack", "why": "Printed: 'The Runner adds that icebreaker to the bottom of the stack.'" },
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Corroder)",
+          "equals": "stack",
+          "why": "Printed: 'The Runner adds that icebreaker to the bottom of the stack.'"
+        },
         {
           "at": "pick-corroder",
           "observe": "stackBottom",
           "equals": "Corroder",
           "why": "Key not in the README: the title of the bottom card of the stack. Printed 'to the bottom of the stack'."
         },
-        { "at": "pick-corroder", "observe": "zone(Gordian Blade)", "equals": "rig", "why": "Printed 'choose 1': only the chosen icebreaker moves." },
-        { "at": "pick-corroder", "observe": "zone(Will-o'-the-Wisp)", "equals": "archives", "why": "Printed 'you may trash this upgrade. If you do'." },
-        { "at": "pick-corroder", "observe": "runner.credits", "equals": 4, "why": "One Corroder break at 1 credit: 5 - 1 = 4 (strength 2 against 1 needs no boost, CR 3.9.5g)." }
-      ]
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "Printed 'choose 1': only the chosen icebreaker moves."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "zone(Will-o'-the-Wisp)",
+          "equals": "archives",
+          "why": "Printed 'you may trash this upgrade. If you do'."
+        },
+        {
+          "at": "pick-corroder",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "One Corroder break at 1 credit: 5 - 1 = 4 (strength 2 against 1 needs no boost, CR 3.9.5g)."
+        }
+      ],
+      "example": "1.14.5-will-o-the-wisp-breaker-used"
     },
     {
       "id": "8.1.4a-tri-maf-contact-facedown",
       "confidence": "inferred",
-      "rules": ["1.8.4a", "8.1.4a", "8.1.4c", "9.1.7", "9.1.8b", "9.1.8g", "9.6.5b"],
-      "cards": ["Tri-maf Contact", "Apex: Invasive Predator", "Observe and Destroy"],
+      "rules": [
+        "1.8.4a",
+        "8.1.4a",
+        "8.1.4c",
+        "9.1.7",
+        "9.1.8b",
+        "9.1.8g",
+        "9.6.5b"
+      ],
+      "cards": [
+        "Tri-maf Contact",
+        "Apex: Invasive Predator",
+        "Observe and Destroy"
+      ],
       "position": "The Runner is Apex: Invasive Predator. Tri-maf Contact was installed facedown from the grip by Apex's ability and is still facedown. After that install the grip holds 5 cards and the heap is empty. It is the Corp's turn. The Corp trashes the facedown card with an effect that can pick it. The basic action 'Trash 1 resource' cannot, because a facedown Runner card has no card type (CR 8.1.4a). One that can is Observe and Destroy ('Trash 1 installed card'), with the Runner holding 1 tag and 3 credits.",
-      "steps": [{ "label": "trash", "do": "The Corp trashes the facedown Tri-maf Contact (for example by playing Observe and Destroy and choosing it)." }],
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp trashes the facedown Tri-maf Contact (for example by playing Observe and Destroy and choosing it)."
+        }
+      ],
       "expect": [
         {
           "at": "trash",
@@ -362,23 +702,48 @@
           "equals": 5,
           "why": "No meat damage. CR 8.1.4a: facedown installed Runner cards have no characteristics 'and their abilities are not active'; CR 9.6.5b: a conditional ability 'can only recognize its trigger condition occurring if the ability is active at the time'; CR 9.1.8g keeps a trashed card's ability active only 'if an active card moves to a zone where it is inactive', and a facedown card is inactive (CR 1.8.4a). Reading rejected: CR 9.1.8b ('abilities that can only ever meet their conditions in a particular zone are active in that zone', the I've Had Worse example) makes 'When this resource is trashed' active in the heap, so it would fire however the card got there. Rejected because Tri-maf Contact's condition is normally met by an active installed card leaving play, which CR 9.1.8g covers, and the card had no card type ('this resource') when it was trashed."
         },
-        { "at": "trash", "observe": "zone(Tri-maf Contact)", "equals": "heap", "why": "It was trashed." },
-        { "at": "trash", "observe": "runner.heap", "equals": 1, "why": "Only Tri-maf Contact: no damage trashed cards from the grip." },
+        {
+          "at": "trash",
+          "observe": "zone(Tri-maf Contact)",
+          "equals": "heap",
+          "why": "It was trashed."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only Tri-maf Contact: no damage trashed cards from the grip."
+        },
         {
           "at": "trash",
           "observe": "faceup(Tri-maf Contact)",
           "equals": true,
           "why": "CR 8.1.4c: 'After a facedown Runner card enters the heap, it is turned faceup.'"
         }
-      ]
+      ],
+      "example": "8.1.4a-tri-maf-contact-facedown"
     },
     {
       "id": "9.1.8g-tri-maf-contact-faceup",
       "confidence": "derived",
-      "rules": ["9.1.8g", "10.4.1", "10.4.2a", "10.4.3", "10.4.4"],
-      "cards": ["Tri-maf Contact", "Observe and Destroy"],
+      "rules": [
+        "9.1.8g",
+        "10.4.1",
+        "10.4.2a",
+        "10.4.3",
+        "10.4.4"
+      ],
+      "cards": [
+        "Tri-maf Contact",
+        "Observe and Destroy"
+      ],
       "position": "The Runner's identity is not Apex. Tri-maf Contact is installed faceup. The grip holds 5 cards and the heap is empty. It is the Corp's turn. The Corp trashes Tri-maf Contact by the same means as in 8.1.4a-tri-maf-contact-facedown (for example Observe and Destroy, with the Runner holding 1 tag and 3 credits). Nothing prevents damage.",
-      "steps": [{ "label": "trash", "do": "The Corp trashes the faceup Tri-maf Contact, and its trash ability, if pending, resolves." }],
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp trashes the faceup Tri-maf Contact, and its trash ability, if pending, resolves."
+        }
+      ],
       "expect": [
         {
           "at": "trash",
@@ -386,19 +751,47 @@
           "equals": 2,
           "why": "Printed: 'When this resource is trashed, suffer 3 meat damage.' The card was active, so the ability stays active in the heap until it resolves (CR 9.1.8g). Each point trashes 1 random card from the grip (CR 10.4.2a): 5 - 3 = 2, and 3 is not more than 5 (CR 10.4.4)."
         },
-        { "at": "trash", "observe": "zone(Tri-maf Contact)", "equals": "heap", "why": "It was trashed." },
-        { "at": "trash", "observe": "runner.heap", "equals": 4, "why": "Tri-maf Contact plus 3 cards trashed by the damage (CR 10.4.2a, 10.4.3): 1 + 3 = 4." }
-      ]
+        {
+          "at": "trash",
+          "observe": "zone(Tri-maf Contact)",
+          "equals": "heap",
+          "why": "It was trashed."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.heap",
+          "equals": 4,
+          "why": "Tri-maf Contact plus 3 cards trashed by the damage (CR 10.4.2a, 10.4.3): 1 + 3 = 4."
+        }
+      ],
+      "example": "9.1.8g-tri-maf-contact-faceup"
     },
     {
       "id": "10.2.3a-wraparound-fracter-installed",
       "confidence": "derived",
-      "rules": ["1.21.1", "3.4.4", "8.1.1", "9.4.1", "9.4.2", "10.2.3a", "10.2.3b"],
-      "cards": ["Wraparound", "Corroder"],
+      "rules": [
+        "1.21.1",
+        "3.4.4",
+        "8.1.1",
+        "9.4.1",
+        "9.4.2",
+        "10.2.3a",
+        "10.2.3b"
+      ],
+      "cards": [
+        "Wraparound",
+        "Corroder"
+      ],
       "position": "Runner's turn, the Runner has clicks left. Wraparound (printed strength 0) is rezzed and is the only ice protecting HQ. The Runner has Corroder, a fracter program, installed faceup and no facedown installed cards. No other effect changes ice strength.",
       "steps": [
-        { "label": "look", "do": "Before any run, read Wraparound's strength and what each seat is shown for it." },
-        { "label": "encounter", "do": "The Runner runs HQ and encounters Wraparound. Read its strength as the encounter begins, before any paid ability is used." }
+        {
+          "label": "look",
+          "do": "Before any run, read Wraparound's strength and what each seat is shown for it."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ and encounters Wraparound. Read its strength as the encounter begins, before any paid ability is used."
+        }
       ],
       "expect": [
         {
@@ -437,7 +830,8 @@
           "equals": 0,
           "why": "Same key as at 'look'; open information (CR 10.2.3a, 10.2.3b)."
         }
-      ]
+      ],
+      "example": "10.2.3a-wraparound-fracter-installed"
     }
   ]
 }
