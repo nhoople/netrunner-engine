@@ -987,17 +987,19 @@
     },
     "asmund-pudlat": {
       "cycle": "borealis",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "When you install this resource, search your stack for up to 2 virus or weapon cards with different names. Host those cards faceup on this resource."
       ],
-      "note": "Area 13 (search): search_stack_host_virus_or_weapon takes the first matching cards in stack order; the Runner cannot choose, take fewer, or fail to find (CR 8.7.1, 8.7.2e).",
+      "note": "Engine (FX-hidden-sweep-2): search_stack_host_virus_or_weapon opens a choice, so the Runner picks up to 2 cards with different names, fewer or none, and the stack is shuffled (CR 8.7.2, 8.7.2e, 8.7.3).",
       "cr": [
         "8.7.2",
         "8.7.2e",
         "1.14.5",
         "8.7.1"
-      ]
+      ],
+      "fixedIn": "engine#1278",
+      "test": "with three virus cards in the stack, the Runner hosts the two it picks, not the first (CR 8.7.2)"
     },
     "assassin": {
       "cycle": "data-and-destiny",
@@ -3591,18 +3593,20 @@
     },
     "digital-rights-management": {
       "cycle": "ashes",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Search R&D for 1 agenda and reveal it. (Shuffle R&D after searching it.) Add that agenda to HQ. You may install 1 card from HQ in the root of a remote server."
       ],
-      "note": "Area 13 (search): search_rd_type_to_hq takes the first match, the Corp cannot fail to find, and R&D is not shuffled on a miss. Executive Boot Camp, Levy University and Fast Track share the kind. The install offers only a new remote (area 5).",
+      "note": "Engine (FX-hidden-sweep-2): search_rd_type_to_hq opens a choice, so the Corp picks which agenda it finds or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3).",
       "cr": [
         "8.7.2",
         "8.7.2e",
         "8.7.3",
         "8.5.2a",
         "8.7.1"
-      ]
+      ],
+      "fixedIn": "engine#1278",
+      "test": "Digital Rights Management: the Corp picks which agenda it finds, or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3)"
     },
     "dinosaurus": {
       "cycle": "genesis",
@@ -4697,11 +4701,18 @@
     },
     "fast-track": {
       "cycle": "honor-and-profit",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Search R&D for an agenda, reveal it, and add it to HQ. Shuffle R&D."
       ],
-      "note": "Area 13 (search): search_rd_type_to_hq takes the first agenda, the Corp cannot choose or fail to find, and R&D is not shuffled on a miss (as DRM, Gaslight, Wave)."
+      "note": "Engine (FX-hidden-sweep-2): search_rd_type_to_hq opens a choice, so the Corp picks which agenda it finds or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3).",
+      "cr": [
+        "8.7.2",
+        "8.7.2e",
+        "8.7.3"
+      ],
+      "fixedIn": "engine#1278",
+      "test": "Fast Track: the Corp picks which agenda it finds, or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3)"
     },
     "faust": {
       "cycle": "sansan",
@@ -5199,18 +5210,20 @@
     },
     "gaslight": {
       "cycle": "borealis",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "you may trash this asset. If you do, search R&D for an operation and reveal it. (Shuffle R&D after searching it.) Add that operation to HQ."
       ],
-      "note": "Area 13 (search): search_rd_type_to_hq takes the first match, the Corp cannot fail to find, and R&D is not shuffled on a miss. Executive Boot Camp, Levy University and Fast Track share the kind.",
+      "note": "Engine (FX-hidden-sweep-2): search_rd_type_to_hq opens a choice, so the Corp picks which operation it finds or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3).",
       "cr": [
         "8.7.2",
         "8.7.2e",
         "8.7.3",
         "1.14.5",
         "8.7.1"
-      ]
+      ],
+      "fixedIn": "engine#1278",
+      "test": "Gaslight: the Corp picks which operation it finds, or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3)"
     },
     "gatekeeper": {
       "cycle": "reign-and-reverie",
@@ -7472,11 +7485,18 @@
     },
     "levy-university": {
       "cycle": "creation-and-control",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "[click], 1[credit]: Search R&D for a piece of ice, reveal it, and add it to HQ. Shuffle R&D."
       ],
-      "note": "Area 13 (search): search_rd_type_to_hq takes the first ice, the Corp cannot choose or fail to find, and R&D is not shuffled on a miss (as DRM, Gaslight, Wave). Unique and the cost match."
+      "note": "Engine (FX-hidden-sweep-2): search_rd_type_to_hq opens a choice, so the Corp picks which ice it finds or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3).",
+      "cr": [
+        "8.7.2",
+        "8.7.2e",
+        "8.7.3"
+      ],
+      "fixedIn": "engine#1278",
+      "test": "Levy University: the Corp picks which ice it finds, or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3)"
     },
     "lewi-guilherme": {
       "cycle": "kitara",
@@ -14673,18 +14693,20 @@
     },
     "wave": {
       "cycle": "borealis",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "you may search R&D for a piece of ice and reveal it. (Shuffle R&D after searching it.) Add that ice to HQ."
       ],
-      "note": "Area 13 (search): search_rd_type_to_hq takes the first match, the Corp cannot fail to find, and R&D is not shuffled on a miss. Executive Boot Camp, Levy University and Fast Track share the kind.",
+      "note": "Engine (FX-hidden-sweep-2): search_rd_type_to_hq opens a choice, so the Corp picks which ice it finds or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3).",
       "cr": [
         "8.7.2",
         "8.7.2e",
         "8.7.3",
         "1.14.5",
         "8.7.1"
-      ]
+      ],
+      "fixedIn": "engine#1278",
+      "test": "Wave: the Corp picks which ice it finds, or finds none, and R&D is shuffled either way (CR 8.7.2, 8.7.2e, 8.7.3)"
     },
     "weir": {
       "cycle": "terminal-directive",
