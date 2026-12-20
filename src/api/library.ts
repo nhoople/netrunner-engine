@@ -321,9 +321,7 @@ function publicPendingChoice(
       [...named].every(
         (value) => !hiddenSet.has(value) || installed.includes(value),
       ) &&
-      hiddenIds.every(
-        (id) => !idNames(option.id, id) || installed.includes(id),
-      )
+      hiddenIds.every((id) => !idNames(option.id, id) || installed.includes(id))
     ) {
       const where = installed.map((id) =>
         openCardName(state, id, viewer, hidden),

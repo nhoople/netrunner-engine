@@ -389,12 +389,18 @@ function wisp(withIce: boolean): Driver {
     r.fact("legal(pick-gordian)", canChoose(s, GORDIAN), "pick-gordian");
     if (!withIce) {
       r.fact("legal(pick-corroder)", canChoose(s, CORRODER), "pick-corroder");
-      r.snap("done", walk(s, (x) => !x.run && !x.pendingChoice));
+      r.snap(
+        "done",
+        walk(s, (x) => !x.run && !x.pendingChoice),
+      );
       return;
     }
     r.fact("chooser(pick-corroder)", chooser(s), "pick-corroder");
     if (canChoose(s, CORRODER)) s = choose(s, CORRODER);
-    r.snap("pick-corroder", walk(s, (x) => !x.run && !x.pendingChoice));
+    r.snap(
+      "pick-corroder",
+      walk(s, (x) => !x.run && !x.pendingChoice),
+    );
     const bottom = s.runner.deck.at(-1);
     r.fact(
       "stackBottom",
@@ -437,7 +443,11 @@ function triMaf(facedown: boolean): Driver {
       s = runnerInstall(s, TRIMAF);
     }
     // The grip is the 5 other cards the case names (set directly).
-    setZone(s, "runner:grip", [1, 2, 3, 4, 5].map((n) => `sure-gamble-${n}`));
+    setZone(
+      s,
+      "runner:grip",
+      [1, 2, 3, 4, 5].map((n) => `sure-gamble-${n}`),
+    );
     s = spendClicks(s, "runner");
     s = drive(s, atCorpAction);
     setZone(s, "corp:hq", [OAD]);
