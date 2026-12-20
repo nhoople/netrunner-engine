@@ -2262,9 +2262,15 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     };
     s.corp.badPublicity = 2;
     runKind(s, "rf-1", "trash_exec_sysop_clone_remove_bp");
-    expect(s.corp.discardPile).toContain("sysop-1");
+    // The sysop is unrezzed, so the Corp is asked even for one match: not
+    // asking would tell the Runner what it is (CR 10.2.2b).
+    const picked = choose(s, "restoring-face:sysop-1");
+    expect(picked.corp.discardPile).toContain("sysop-1");
     // Printed: remove up to 2 bad publicity (Corp chooses how many).
-    const after = applyAction(s, { type: "choose_option", optionId: "rbp-1" });
+    const after = applyAction(picked, {
+      type: "choose_option",
+      optionId: "rbp-1",
+    });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.corp.badPublicity).toBe(1);
   });
@@ -9119,8 +9125,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       encounter: { iceId: "iw-1" },
     } as unknown as GameState["run"];
     runKind(s, "twins-1", "trash_twins_hq_copy_reencounter");
+    // "You may": the Corp may also decline (CR 10.2.2b keeps the choice
+    // the same whatever HQ holds).
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "twins:hq-copy",
+      "hidden-zone:none",
     ]);
     const after = applyAction(s, {
       type: "choose_option",

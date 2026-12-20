@@ -2,6 +2,7 @@
   "_comment": "Citation-topic mismatches (CR audit tool 1.5b, tests/cr-citations/cr-citation-topics.test.ts). Each entry is `<file> CR <number> [(CR.<label>)] [<code topic>]`: code about that topic citing a rule whose section never mentions it. Shrink-only: UPDATE_CR_CITATION_TOPICS=1 npx vitest run tests/cr-citations/cr-citation-topics.test.ts removes fixed entries and refuses to add one. reviewed: the cr-checker verdict on each entry (wrong / partly / right = false positive), from the review of tests/generated/cr-citation-topics-review.md on 2026-11-14.",
   "mismatches": [
     "src/cards/cardDef.ts CR 1.15.2e [derez+rez]",
+    "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts CR 10.2.2a [rez+trash]",
     "src/effects/ir/derezPrimitive.ts CR 1.15.2e [derez+rez]",
     "src/effects/ir/derezPrimitive.ts CR 1.16.11a [derez]",
     "src/effects/rez/derezKinds.ts CR 1.16.11a [derez]",
@@ -11,6 +12,7 @@
   ],
   "reviewed": {
     "src/cards/cardDef.ts CR 1.15.2e [derez+rez]": "right: Lightning Laboratory derezzes exactly 2, or every one if fewer, with no 'up to'; CR 1.2.4 (as much as possible) and 1.15.2e (as many targets as possible) decide that, per cr-checker (cut B1). 8.1.3 only defines derez.",
+    "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts CR 10.2.2a [rez+trash]": "right: an unrezzed installed card is a facedown card in play, hidden information under 10.2.2a; 10.2.2b beside it forbids the tell, per cr-checker (FX-hidden-sweep-2).",
     "src/effects/ir/derezPrimitive.ts CR 1.15.2e [derez+rez]": "right: Lightning Laboratory derezzes exactly 2, or every one if fewer, with no 'up to'; CR 1.2.4 (as much as possible) and 1.15.2e (as many targets as possible) decide that, per cr-checker (cut B1). 8.1.3 only defines derez.",
     "src/effects/ir/derezPrimitive.ts CR 1.16.11a [derez]": "right: Maglectric Rapid's derez has no decline because the nested cost was paid (CR 1.16.11a), per cr-checker (cut B1); 8.1.3 is cited beside it for what derez does.",
     "src/effects/rez/derezKinds.ts CR 1.16.11a [derez]": "right: Maglectric Rapid's derez has no decline because the nested cost was paid (CR 1.16.11a), per cr-checker (cut B1); 8.1.3 is cited beside it for what derez does.",

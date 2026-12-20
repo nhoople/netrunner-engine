@@ -79,8 +79,12 @@ describe("A facedown Corp card in Archives: inactive, and hidden from the Runner
 
   function atTurnBegin(card: string): GameState {
     const s = assetInArchives(card);
-    expect(s.corp.discardPile).toEqual([`${card}-1`]);
-    expect(s.cards[`${card}-1`]!.faceup).toBe(false);
+    // With six Hedge Funds in HQ the Corp picks which copy to discard (the
+    // choice opens whatever HQ holds, CR 10.2.2b), so any copy will do.
+    expect(s.corp.discardPile).toHaveLength(1);
+    const discarded = s.corp.discardPile[0]!;
+    expect(discarded.startsWith(`${card}-`)).toBe(true);
+    expect(s.cards[discarded]!.faceup).toBe(false);
     return drive(s, atCorpAction);
   }
 

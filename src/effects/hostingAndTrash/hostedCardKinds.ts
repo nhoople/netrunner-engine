@@ -35,6 +35,7 @@ import {
 } from "../install/runnerEffectInstall.js";
 import { installRunnerCardEffect } from "../install/runnerInstallFromGripKinds.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -357,13 +358,15 @@ export function applyHostedCardKinds(
             ignoreCosts: "all",
           }),
       );
-      if (caissaIds.length === 0) return { ok: true };
-      openPendingChoose(state, {
+      // Asked whenever the grip holds a card the Corp cannot see, even with
+      // no Caïssa there, its count hidden (CR 10.2.2a, 10.2.2b).
+      openHiddenZoneChoice(state, {
         sourceId,
         chooser: "runner",
+        pool: state.runner.hand,
         options: caissaIds.map((cardId) => ({
           id: `install:${cardId}`,
-          label: `Install ${state.cards[cardId]!.title} ignoring all costs`,
+          label: `Install ${openCardName(state, cardId, "runner")} ignoring all costs`,
           effect: {
             op: "do",
             action: {
@@ -522,19 +525,20 @@ export function applyHostedCardKinds(
         const t = state.cards[id]?.type;
         return t === "resource" || t === "hardware";
       });
-      if (candidates.length === 0) {
-        log(state, `The Supplier — nothing to host from grip.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      // Asked whenever the grip holds a card the Corp cannot see, even with
+      // no resource or hardware there, its count hidden (CR 10.2.2a,
+      // 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "runner",
+        pool: state.runner.hand,
         options: candidates.map((id) => ({
           id: `host:${id}`,
-          label: `Host ${state.cards[id]!.title}`,
+          label: `Host ${openCardName(state, id, "runner")}`,
           effect: fx.do({ kind: "resolve_supplier_host", cardId: id }),
         })),
       });
+      if (!opened) log(state, `The Supplier — nothing to host from grip.`);
       return { ok: true };
     }
     case "resolve_supplier_host": {
@@ -551,31 +555,33 @@ export function applyHostedCardKinds(
     }
 
     case "host_on_agenda": {
-      // Faceup agendas in remote roots (installed).
+      // Every installed agenda, faceup or facedown: the Corp turns it faceup.
+      const roots: string[] = [];
       const agendas: string[] = [];
       for (const server of Object.values(state.servers)) {
         for (const id of server.root) {
+          roots.push(id);
           const c = state.cards[id];
           if (c?.type === "agenda") agendas.push(id);
         }
       }
-      // Also allow turning a facedown agenda faceup — include all installed agendas.
-      if (agendas.length === 0) {
-        log(state, `Transparency Initiative — no installed agenda.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      // Asked whenever a root holds an unrezzed card, even with no agenda
+      // installed, its count hidden (CR 10.2.2a, 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
+        pool: roots,
         options: agendas.map((id) => ({
           id: `ti:${id}`,
-          label: `Host on ${state.cards[id]?.title ?? id}`,
+          label: `Host on ${openCardName(state, id, "corp")}`,
           effect: fx.do({
             kind: "resolve_transparency_initiative_host",
             agendaId: id,
           }),
         })),
       });
+      // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      if (!opened) log(state, `Transparency Initiative — no installed agenda.`);
       return { ok: true };
     }
 

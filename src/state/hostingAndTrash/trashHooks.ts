@@ -265,7 +265,9 @@ export function noteRunnerCardTrashedToHeap(
   const cardId = card.id;
   fireOnTrashFromGripOrStack(state, card, fromZone);
   // Tri-maf / Rolodex-class: onTrash when Runner card hits heap — note for 10.3.1a.
-  if (card.onTrash) {
+  // A facedown installed card is inactive (CR 1.8.4a), so its own "when
+  // this is trashed" is not met as it leaves play (CR 9.1.8g).
+  if (card.onTrash && !(wasInstalled && hadNoCharacteristics)) {
     noteAndCheckpointStored(
       state,
       [
