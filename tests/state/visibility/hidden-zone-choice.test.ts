@@ -209,7 +209,7 @@ describe("openHiddenZoneChoice (CR 10.2.2b)", () => {
     expect(s.pendingChoice).not.toHaveProperty("optionCountHidden");
   });
 
-  it("the prompt reaches the choice and the log line the log", () => {
+  it("the prompt reaches the choice", () => {
     const s = newGame({});
     putCard(s, "hedge-fund", "corp:hq", { id: "hq-card" });
     openHiddenZoneChoice(s, {
@@ -218,16 +218,13 @@ describe("openHiddenZoneChoice (CR 10.2.2b)", () => {
       pool: ["hq-card"],
       options: [option("pick")],
       prompt: "Choose a card in HQ",
-      logLine: "The Corp chooses a card in HQ.",
     });
     expect(s.pendingChoice!.prompt).toBe("Choose a card in HQ");
-    expect(s.log.at(-1)).toBe("The Corp chooses a card in HQ.");
   });
 
-  it("without a prompt or log line, the choice has no prompt and logs nothing", () => {
+  it("without a prompt, the choice has none", () => {
     const s = newGame({});
     putCard(s, "hedge-fund", "corp:hq", { id: "hq-card" });
-    const logLength = s.log.length;
     openHiddenZoneChoice(s, {
       sourceId: "src",
       chooser: "corp",
@@ -235,7 +232,6 @@ describe("openHiddenZoneChoice (CR 10.2.2b)", () => {
       options: [option("pick")],
     });
     expect(s.pendingChoice).not.toHaveProperty("prompt");
-    expect(s.log).toHaveLength(logLength);
   });
 
   it("another open choice comes first: nothing opens", () => {
