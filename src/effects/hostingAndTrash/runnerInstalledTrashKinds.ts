@@ -27,6 +27,8 @@ import { countRezzedNextIce } from "../damageAndPrevention/damageAndPreventionKi
 import { applyKeywordAndCreditKinds } from "../keywordsAndCredits/keywordAndCreditKinds.js";
 import { installedCorpCards } from "../turnAndActions/scoreAndForfeitKinds.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 
 /**
  * Who chooses and carries out a "trash 1 program/hardware" subroutine:
@@ -1855,32 +1857,25 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_exec_sysop_clone_remove_bp": {
       const subtypes = new Set(["sysop", "executive", "clone"]);
       const cands: string[] = [];
+      const installed: string[] = [];
       for (const server of Object.values(state.servers)) {
         for (const id of [...server.root, ...server.ice]) {
+          installed.push(id);
           const c = state.cards[id]!;
           if ((c.subtypes ?? []).some((s) => subtypes.has(s))) cands.push(id);
         }
       }
-      if (cands.length === 0) {
-        log(state, `Restoring Face — no sysop/executive/clone to trash.`);
-        return { ok: true };
-      }
-      if (cands.length === 1) {
-        const id = cands[0]!;
-        // "Reveal and trash": revealed, so faceup (CR 1.21.6, 4.4.6b).
-        trashCard(state, id, { by: "corp", faceup: true });
-        log(state, `Restoring Face — trash ${state.cards[id]!.title}.`);
-        return applyKeywordAndCreditKinds(ctx, {
-          kind: "remove_bad_publicity_up_to",
-          max: 2,
-        });
-      }
-      openPendingChoose(state, {
+      // Asked whenever an installed card is unrezzed, even for one match:
+      // trashing it at once, or not asking, would tell the Runner which
+      // unrezzed cards are sysops, executives or clones (CR 10.2.2a,
+      // 10.2.2b). "Reveal and trash": revealed, so faceup (CR 1.21.6, 4.4.6b).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
+        pool: installed,
         options: cands.map((id) => ({
           id: `restoring-face:${id}`,
-          label: `Trash ${state.cards[id]!.title}`,
+          label: `Trash ${openCardName(state, id, "corp")}`,
           effect: fx.seq(
             fx.do({
               kind: "trash_installed_corp_card",
@@ -1892,6 +1887,9 @@ export function applyRunnerInstalledTrashKinds(
         })),
         logLine: `Restoring Face — choose sysop/executive/clone to trash.`,
       });
+      if (!opened) {
+        log(state, `Restoring Face — no sysop/executive/clone to trash.`);
+      }
       return { ok: true };
     }
     default:

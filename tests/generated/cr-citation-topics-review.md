@@ -8,7 +8,7 @@ the top groups: for each site, say whether the citation is wrong, and which rule
 numbers are left out so edits elsewhere do not churn this file; `grep -n "CR <number>" <file>`
 finds the site.
 
-7 sites in 4 groups.
+10 sites in 6 groups.
 
 ## 1. CR 1.15.2e — 3 sites
 
@@ -29,7 +29,16 @@ Rule: 1 Game Concepts › 1.16 Costs › 1.16.11a
 | `src/effects/ir/derezPrimitive.ts` | literal | derez | 1 |
 | `src/effects/rez/derezKinds.ts` | literal | derez | 1 |
 
-## 3. CR 9.3.7d — 1 site
+## 3. CR 10.2.2a — 2 sites
+
+Rule: 10 Additional Rules › 10.2 Information › 10.2.2a
+
+| File | Via | Code topic | Sites |
+| --- | --- | --- | --- |
+| `src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts` | literal | rez+trash | 1 |
+| `src/effects/uninstallAndPosition/uninstallAndPositionKinds.ts` | literal | rez | 1 |
+
+## 4. CR 9.3.7d — 1 site
 
 Rule: 9 Abilities › 9.3 Interpreting Card Text › 9.3.7d
 
@@ -37,10 +46,18 @@ Rule: 9 Abilities › 9.3 Interpreting Card Text › 9.3.7d
 | --- | --- | --- | --- |
 | `src/state/triggers/cardLifecycleHooks.ts` | literal | checkpoint | 1 |
 
-## 4. CR 9.3.7e — 1 site
+## 5. CR 9.3.7e — 1 site
 
 Rule: 9 Abilities › 9.3 Interpreting Card Text › 9.3.7e
 
 | File | Via | Code topic | Sites |
 | --- | --- | --- | --- |
 | `src/timing/graph/encounterIceSteps.ts` | literal | position | 1 |
+
+## 6. CR 10.2.3a — 1 site
+
+Rule: 10 Additional Rules › 10.2 Information › 10.2.3a
+
+| File | Via | Code topic | Sites |
+| --- | --- | --- | --- |
+| `src/api/library.ts` | literal | rez | 1 |

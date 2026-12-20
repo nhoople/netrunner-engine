@@ -56,6 +56,7 @@ import {
   applyDeckOrderKinds,
 } from "../searchAndDeck/deckOrderKinds.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 
 /**
  * Trash a set of Corp cards together, as one instruction (CR 9.12.2a). Each
@@ -1639,25 +1640,24 @@ export function applyCorpInstalledTrashKinds(
       const matches = state.runner.hand.filter(
         (id) => state.cards[id]?.type === action.cardType,
       );
-      if (matches.length === 0) {
-        log(state, `Ibrahim Salem — no ${action.cardType} in grip.`);
-        return { ok: true };
-      }
-      // The Corp picks even from one match: trashing it at once would tell
-      // a spectator, who may not see the grip, that it held no other card
-      // of that type (CR 10.2.2a, 10.2.2b).
-      openPendingChoose(state, {
+      // The Corp picks even from one match, and is asked with none: a
+      // spectator may not see the grip, so trashing at once, or not asking,
+      // would tell them which grip cards are of that type (CR 10.2.2a,
+      // 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
+        pool: state.runner.hand,
         options: matches.map((id) => ({
           id: `ibrahim-trash:${id}`,
-          label: `Trash ${state.cards[id]!.title}`,
+          label: `Trash ${openCardName(state, id, "corp")}`,
           effect: fx.do({
             kind: "trash_resolve",
             cardId: id,
           }),
         })),
       });
+      if (!opened) log(state, `Ibrahim Salem — no ${action.cardType} in grip.`);
       return { ok: true };
     }
 

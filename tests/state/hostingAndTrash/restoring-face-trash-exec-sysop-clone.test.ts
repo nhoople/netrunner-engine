@@ -47,13 +47,16 @@ function removeMost(s: GameState): GameState {
 }
 
 describe("Restoring Face: reveal and trash 1 installed sysop, executive or clone card; if you do, remove up to 2 bad publicity (CR 1.15.2b, 1.14.2)", () => {
-  it("only Elizabeth Mills installed: it is trashed faceup with no card choice, and bad publicity goes 3 to 1", () => {
+  it("only Elizabeth Mills installed: the Corp is still asked, since she is unrezzed (CR 10.2.2b); she is trashed faceup, and bad publicity goes 3 to 1", () => {
     let s = board(["elizabeth-mills"]);
-    expect(
-      s.pendingChoice?.options.some((o) =>
-        o.id.includes("elizabeth-mills-1"),
-      ) ?? false,
-    ).toBe(false);
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "restoring-face:elizabeth-mills-1",
+    ]);
+    s = act(s, {
+      type: "choose_option",
+      optionId: "restoring-face:elizabeth-mills-1",
+    });
     s = removeMost(s);
     expect(s.pendingChoice).toBeNull();
     expect(s.cards["elizabeth-mills-1"]!.zone).toBe("corp:archives");

@@ -772,15 +772,20 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
     }
   });
 
-  it("Scavenge: whether a grip program qualifies is hidden, with heap programs or without (CR 10.2.2a)", () => {
+  it("Scavenge: whether a grip program qualifies is hidden while the grip holds a card; with an empty grip every option is open (CR 10.2.2a, 10.2.3a)", () => {
     for (const grip of [false, true]) {
       const s = runnerTurn(fresh(), 5);
       s.turn.lastTrashedOwnProgramInstallCost = 2;
       toHeap(s, "corroder", "cr-1");
       if (grip) toHand(s, "runner", "gordian-blade", "gb-1");
+      expect(s.runner.hand.length > 0).toBe(grip);
       resolve(s, s.runner.identityId, { kind: "install_scavenge_program" });
       expect(optionIds(s)).toContain("scavenge-heap:cr-1");
-      expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
+      // The heap is open, and an empty grip hides nothing (CR 10.2.3a).
+      const open = ["Install Corroder for 0¢ (from heap)"];
+      expect(shownToOthers(s)).toEqual(
+        grip ? [["Hidden"], ["Hidden"]] : [open, open],
+      );
     }
   });
 

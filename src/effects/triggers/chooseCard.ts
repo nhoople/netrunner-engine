@@ -17,8 +17,8 @@ import { CR } from "../../timing/labels.js";
 import type { EffectCtx } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
-import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { hasNoCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -132,13 +132,6 @@ export function applyChooseCard(
     }
     return true;
   });
-  if (ids.length === 0) {
-    log(
-      state,
-      `No valid target — the instruction does not act on a card (CR ${CR.targetsGone.number}).`,
-    );
-    return { ok: true };
-  }
   const options: Array<{ id: string; label: string; effect: Effect }> = ids.map(
     (id) => ({
       id: `choose-card:${id}`,
@@ -146,7 +139,7 @@ export function applyChooseCard(
       effect: bindChosen(structuredClone(action.then), id) as Effect,
     }),
   );
-  if (action.optional) {
+  if (action.optional && options.length > 0) {
     options.push({
       id: "choose-card-decline",
       label: "Decline",
@@ -156,11 +149,21 @@ export function applyChooseCard(
       },
     });
   }
-  openPendingChoose(state, {
+  // A type or subtype filter over cards the other seat cannot see is asked
+  // whenever the zone holds one, its count hidden: which cards pass the
+  // filter is hidden information (CR 10.2.2a, 10.2.2b).
+  const opened = openHiddenZoneChoice(state, {
     sourceId,
     chooser: action.chooser,
+    pool: want || subtypes?.length ? zone.ids : [],
     options,
     logLine: `Choose 1 card (CR ${CR.announceTargets.number}).`,
   });
+  if (!opened) {
+    log(
+      state,
+      `No valid target — the instruction does not act on a card (CR ${CR.targetsGone.number}).`,
+    );
+  }
   return { ok: true };
 }

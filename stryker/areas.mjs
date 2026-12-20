@@ -245,6 +245,7 @@ export const sourceScanTests = new Set([
   "tests/state/access/access-procedure-guard.test.ts",
   "tests/state/counters/advance-target-test-guard.test.ts",
   "tests/state/searchAndDeck/deck-search-choice-guard.test.ts",
+  "tests/state/visibility/hidden-zone-choice-guard.test.ts",
   "tests/state/events-guard.test.ts",
   "tests/state/log-guard.test.ts",
   "tests/state/rez/inline-derez-guard.test.ts",

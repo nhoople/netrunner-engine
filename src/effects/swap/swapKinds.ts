@@ -28,6 +28,10 @@ import {
   swapLocationOf,
 } from "../../state/swap/swap.js";
 import { deferContinuationBefore } from "../continuation.js";
+import {
+  facesHiddenFromOthers,
+  openHiddenZoneChoice,
+} from "../../state/visibility/hiddenZoneChoice.js";
 
 /**
  * Every piece of installed ice: protecting a server, or installed onto an
@@ -170,6 +174,18 @@ export function ramanRaiMayAskOnDraw(
  * The options to swap `firstId` with each other installed ice it may
  * legally swap with (CR 8.8.2), named as `chooser` may see them.
  */
+/**
+ * The cards whose faces decide which ice a Corp swap may take: every
+ * installed ice. An ice hosted on a card that hosts only bioroid ice may
+ * trade places only with bioroid ice, so which options a Corp swap offers
+ * can name an unrezzed ice's subtype; the choice opens and keeps its count
+ * hidden whenever one is unrezzed (CR 10.2.2a, 10.2.2b). The Runner's own
+ * swaps rely only on what the Runner sees (Tāo Salonga ruling 2).
+ */
+function swapIcePool(state: GameState, chooser: Side): string[] {
+  return chooser === "corp" ? installedIceIds(state) : [];
+}
+
 function swapWithOtherIceOptions(
   state: GameState,
   firstId: string,
@@ -306,28 +322,29 @@ export function applySwapKinds(
             swapOption(
               state,
               `yagi:${hqId}:${srvId}`,
-              `Swap ${state.cards[hqId]!.title} (HQ) with ${state.cards[srvId]!.title}`,
+              `Swap ${openCardName(state, hqId, "corp")} (HQ) with ${openCardName(state, srvId, "corp")}`,
               hqId,
               srvId,
             ),
           );
         }
       }
-      if (options.length === 0) {
+      // Asked whenever HQ or the attacked server holds a card hidden from
+      // the Runner, even with no legal swap, its count hidden (CR 10.2.2a,
+      // 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
+        sourceId,
+        chooser: "corp",
+        pool: [...state.corp.hand, ...server.root, ...server.ice],
+        options,
+        logLine: `${source.title} — swap HQ with attacked root/ice.`,
+      });
+      if (!opened) {
         log(
           state,
           `Yagi swap — no HQ card may take the place of a card on ${sid} (CR ${CR.swapOnlyToValidLocation.number}).`,
         );
-        return { ok: true };
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — swap HQ with attacked root/ice.`,
-        // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
-        optionCountHidden: true,
-      });
       return { ok: true };
     }
 
@@ -361,7 +378,7 @@ export function applySwapKinds(
             swapOption(
               state,
               `daruma:${rootId}:${otherId}`,
-              `Swap ${state.cards[rootId]!.title} with ${state.cards[otherId]!.title}`,
+              `Swap ${openCardName(state, rootId, "corp")} with ${openCardName(state, otherId, "corp")}`,
               rootId,
               otherId,
               action.onSuccess ? { then: action.onSuccess } : {},
@@ -369,21 +386,22 @@ export function applySwapKinds(
           );
         }
       }
-      if (options.length === 0) {
+      // Asked whenever HQ or a root holds a card hidden from the Runner,
+      // even with no legal swap, its count hidden (CR 10.2.2a, 10.2.2b).
+      const roots = Object.values(state.servers).flatMap((srv) => srv.root);
+      const opened = openHiddenZoneChoice(state, {
+        sourceId,
+        chooser: "corp",
+        pool: [...state.corp.hand, ...roots],
+        options,
+        logLine: `${source.title} — swap this root with other root or HQ.`,
+      });
+      if (!opened) {
         log(
           state,
           `Daruma swap — no legal swap with this root (CR ${CR.swapOnlyToValidLocation.number}).`,
         );
-        return { ok: true };
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — swap this root with other root or HQ.`,
-        // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
-        optionCountHidden: true,
-      });
       return { ok: true };
     }
 
@@ -400,31 +418,28 @@ export function applySwapKinds(
         (id) =>
           state.cards[id]?.type === "ice" && canSwapCards(state, sourceId, id),
       );
-      if (hqIce.length === 0) {
-        log(state, `Swap ice with HQ — no ice in HQ.`);
-        return { ok: true };
-      }
       const gain = action.gainCredits ?? 0;
       const then = gain > 0 ? fx.gainCredits("corp", gain) : undefined;
-      // Always a choice, its size hidden: a shortcut for one ice would tell
-      // the Runner what HQ holds (CR 10.2.2a).
-      openPendingChoose(state, {
+      // Asked whenever HQ holds a card, even with no ice, its size hidden:
+      // a shortcut for one ice, or none, would tell the Runner what HQ
+      // holds (CR 10.2.2a, 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
+        pool: state.corp.hand,
         options: hqIce.map((id) =>
           swapOption(
             state,
             `swap-hq:${id}`,
-            `Swap with ${state.cards[id]!.title} from HQ`,
+            `Swap with ${openCardName(state, id, "corp")} from HQ`,
             sourceId,
             id,
             then ? { then } : {},
           ),
         ),
         logLine: `${source.title} — choose the ice from HQ to swap in.`,
-        // How many cards HQ or Archives offers is hidden (CR 10.2.2a).
-        optionCountHidden: true,
       });
+      if (!opened) log(state, `Swap ice with HQ — no ice in HQ.`);
       return { ok: true };
     }
 
@@ -462,17 +477,17 @@ export function applySwapKinds(
         "corp",
         "swap-ice:",
       );
-      if (options.length === 0) {
-        log(state, `Swap source ice — no other installed ice.`);
-        return { ok: true };
-      }
-      if (options.length === 1) return evalEffect(ctx, options[0]!.effect);
-      openPendingChoose(state, {
+      const pool = swapIcePool(state, "corp");
+      if (options.length === 1 && !facesHiddenFromOthers(state, "corp", pool))
+        return evalEffect(ctx, options[0]!.effect);
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
+        pool,
         options,
         logLine: `${source.title} — choose another ice to swap with.`,
       });
+      if (!opened) log(state, `Swap source ice — no other installed ice.`);
       return { ok: true };
     }
 
@@ -491,16 +506,14 @@ export function applySwapKinds(
         chooser,
         "swap-ice:",
       );
-      if (options.length === 0) {
-        log(state, `May swap ice — no other installed ice.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser,
-        options: [declineOption(chooser), ...options],
+        pool: swapIcePool(state, chooser),
+        options: options.length > 0 ? [declineOption(chooser), ...options] : [],
         logLine: `May swap ${openCardName(state, firstId, "runner")} with another installed ice.`,
       });
+      if (!opened) log(state, `May swap ice — no other installed ice.`);
       return { ok: true };
     }
 
@@ -652,28 +665,28 @@ export function applySwapKinds(
             swapOption(
               state,
               `swap:${a}:${b}`,
-              `Swap ${state.cards[a]!.title} and ${state.cards[b]!.title}`,
+              `Swap ${openCardName(state, a, "corp")} and ${openCardName(state, b, "corp")}`,
               a,
               b,
             ),
           );
         }
       }
-      if (options.length === 0) {
+      // Which root cards may trade places depends on facedown cards' types,
+      // so the choice is offered whenever a root holds an unrezzed card, its
+      // size hidden (CR 10.2.2a, 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
+        sourceId,
+        chooser: "corp",
+        pool: cards,
+        options,
+      });
+      if (!opened) {
         log(
           state,
           `Metamorph — no 2 installed non-ice cards can be swapped, so the swap does nothing (CR ${CR.swapOnlyToValidLocation.number}).`,
         );
-        return { ok: true };
       }
-      // Which root cards may trade places depends on facedown cards' types,
-      // so the choice is always offered and its size hidden (CR 10.2.2a).
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        optionCountHidden: true,
-      });
       return { ok: true };
     }
 
@@ -718,24 +731,26 @@ export function applySwapKinds(
           (state.cards[id]?.subtypes ?? []).includes(subtype) &&
           canSwapCards(state, sourceId, id),
       );
-      if (grip.length === 0) {
-        log(state, `${source.title} — no ${subtype} in grip.`);
-        return { ok: true };
-      }
       const options = grip.map((cardId) =>
         swapOption(
           state,
           `swap:${cardId}`,
-          `Swap with ${state.cards[cardId]!.title}`,
+          `Swap with ${openCardName(state, cardId, "runner")}`,
           sourceId,
           cardId,
         ),
       );
-      // The choice opens even for one deva, so whether the Runner is asked
-      // does not tell the Corp how many devas the grip holds (CR 10.2.2a,
-      // 10.2.2b). Its options name hidden grip cards, so the seat view
-      // hides how many there are (choiceCountHiddenFrom).
-      openPendingChoose(state, { sourceId, chooser: "runner", options });
+      // The choice opens whenever the grip holds a card the Corp cannot see,
+      // even for one deva or none, its count hidden: whether the Runner is
+      // asked would tell the Corp how many devas the grip holds (CR 10.2.2a,
+      // 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
+        sourceId,
+        chooser: "runner",
+        pool: state.runner.hand,
+        options,
+      });
+      if (!opened) log(state, `${source.title} — no ${subtype} in grip.`);
       return { ok: true };
     }
 

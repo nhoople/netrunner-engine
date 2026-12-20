@@ -604,6 +604,9 @@ function trashByCheckpoint(
     Boolean(card.faceup) ||
     runnerSeesAccessedCard(state, id);
   const wasInstalled = state.runner.installed.includes(id);
+  // A facedown installed card is inactive (CR 1.8.4a): its own "when this
+  // is trashed" is not met as it leaves play (CR 9.1.8g).
+  const wasFacedown = wasInstalled && hasNoCharacteristics(state, id);
   // A facedown program is not "an installed program" (CR 8.1.4a).
   const wasInstalledProgram =
     wasInstalled && withCharacteristics(state, id)?.type === "program";
@@ -626,7 +629,7 @@ function trashByCheckpoint(
   // The checkpoint trashes it, not a player (CR 10.3.1), so a Corp "when the Runner
   // trashes this" trigger is not met (CR 1.14.5a); a Runner card's "when
   // this is trashed" is.
-  if (card.onTrash && card.side === "runner") {
+  if (card.onTrash && card.side === "runner" && !wasFacedown) {
     noteStoredConditional(state, {
       cardId: id,
       abilityKey: "on-trash",

@@ -123,7 +123,7 @@ describe("choose_card (CR 1.15.2)", () => {
     expect(s.corp.hand).toEqual(["agenda-1", "op-1"]);
   });
 
-  it("skips the instruction when no card is a valid target", () => {
+  it("with no valid target in HQ, still asks, offering only none: skipping would tell the Runner HQ holds no ice (CR 10.2.2b)", () => {
     const s = hqState();
     const r = evalEffect(
       { state: s, sourceId: s.corp.identityId },
@@ -136,7 +136,9 @@ describe("choose_card (CR 1.15.2)", () => {
       }),
     );
     expect(r.ok).toBe(true);
-    expect(s.pendingChoice).toBeFalsy();
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "hidden-zone:none",
+    ]);
     expect(s.corp.hand).toEqual(["agenda-1", "op-1"]);
   });
 

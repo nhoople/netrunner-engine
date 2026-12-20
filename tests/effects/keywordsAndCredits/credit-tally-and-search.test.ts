@@ -4,6 +4,7 @@
  */
 import { describe, expect, it, beforeAll } from "vitest";
 import {
+  applyAction,
   assertPinnedTag,
   createInitialState,
   crDataPresent,
@@ -12,6 +13,15 @@ import {
   instantiateCard,
   validateEffectTree,
 } from "../../../src/index.js";
+import type { GameState } from "../../../src/index.js";
+import { setZone } from "../../helpers/setup.js";
+
+/** Answer the open choice: a search is the Corp's pick (CR 8.7.2, 8.7.2e). */
+function pick(s: GameState, optionId: string): GameState {
+  const r = applyAction(s, { type: "choose_option", optionId });
+  if (!r.ok) throw new Error(r.error);
+  return r.state;
+}
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -257,7 +267,7 @@ describe("unless costs", () => {
 });
 
 describe("search R&D by card type", () => {
-  it("reveals the first ice, adds it to HQ, and reverses the rest", () => {
+  it("reveals the ice the Corp finds, adds it to HQ, and shuffles R&D (CR 8.7.3)", () => {
     const s = structuredClone(createInitialState());
     const ice = instantiateCard("ice-wall", "ice-1", "corp:rd");
     const op = instantiateCard("hedge-fund", "op-1", "corp:rd");
@@ -265,7 +275,7 @@ describe("search R&D by card type", () => {
     s.cards["ice-1"] = ice;
     s.cards["op-1"] = op;
     s.cards["ag-1"] = agenda;
-    s.corp.deck = ["ice-1", "op-1", "ag-1"];
+    setZone(s, "corp:rd", ["ice-1", "op-1", "ag-1"]);
     const r = evalEffect(
       { state: s, sourceId: s.corp.identityId },
       {
@@ -274,13 +284,14 @@ describe("search R&D by card type", () => {
       },
     );
     expect(r.ok).toBe(true);
-    expect(s.corp.hand).toContain("ice-1");
+    const t = pick(s, "choose-card:ice-1");
+    expect(t.corp.hand).toContain("ice-1");
     // Revealed, then hidden again in HQ (CR 1.21.3, CR 1.21.1a).
-    expect(s.reveals?.at(-1)?.cards.map((card) => card.title)).toEqual([
+    expect(t.reveals?.at(-1)?.cards.map((card) => card.title)).toEqual([
       "Ice Wall",
     ]);
-    expect(s.cards["ice-1"]!.faceup).toBe(false);
-    expect(s.corp.deck).toEqual(["ag-1", "op-1"]);
+    expect(t.cards["ice-1"]!.faceup).toBe(false);
+    expect([...t.corp.deck].sort()).toEqual(["ag-1", "op-1"]);
   });
 
   it("leaves R&D in place when ice is missing", () => {
@@ -289,7 +300,7 @@ describe("search R&D by card type", () => {
     const agenda = instantiateCard("hostile-takeover", "ag-1", "corp:rd");
     s.cards["op-1"] = op;
     s.cards["ag-1"] = agenda;
-    s.corp.deck = ["op-1", "ag-1"];
+    setZone(s, "corp:rd", ["op-1", "ag-1"]);
     evalEffect(
       { state: s, sourceId: s.corp.identityId },
       {
@@ -300,7 +311,7 @@ describe("search R&D by card type", () => {
     expect(s.corp.deck).toEqual(["op-1", "ag-1"]);
   });
 
-  it("reverses R&D when an asset search misses", () => {
+  it("shuffles R&D when an asset search misses (CR 8.7.3)", () => {
     const effect = {
       op: "do" as const,
       action: {
@@ -315,16 +326,24 @@ describe("search R&D by card type", () => {
     const agenda = instantiateCard("hostile-takeover", "ag-1", "corp:rd");
     s.cards["op-1"] = op;
     s.cards["ag-1"] = agenda;
-    s.corp.deck = ["op-1", "ag-1"];
+    setZone(s, "corp:rd", ["op-1", "ag-1"]);
     evalEffect({ state: s, sourceId: s.corp.identityId }, effect);
-    expect(s.corp.deck).toEqual(["ag-1", "op-1"]);
+    // R&D holds cards, so the Corp is asked even with no asset in it: the
+    // Runner does not learn whether one was there (CR 10.2.2b).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "choose-cards-done",
+    ]);
+    const t = pick(s, "choose-cards-done");
+    expect(t.corp.hand).toEqual([]);
+    expect([...t.corp.deck].sort()).toEqual(["ag-1", "op-1"]);
+    expect(t.log.some((l) => l.includes("shuffle R&D"))).toBe(true);
   });
 
   it("names the agenda in the reveal log", () => {
     const s = structuredClone(createInitialState());
     const agenda = instantiateCard("hostile-takeover", "ag-1", "corp:rd");
     s.cards["ag-1"] = agenda;
-    s.corp.deck = ["ag-1"];
+    setZone(s, "corp:rd", ["ag-1"]);
     evalEffect(
       { state: s, sourceId: s.corp.identityId },
       {
@@ -332,9 +351,8 @@ describe("search R&D by card type", () => {
         action: { kind: "search_rd_type_to_hq", cardType: "agenda" },
       },
     );
-    expect(
-      s.log.some((l) => l.includes("reveal agenda Hostile Takeover")),
-    ).toBe(true);
+    const t = pick(s, "choose-card:ag-1");
+    expect(t.log.some((l) => l.includes("reveal Hostile Takeover"))).toBe(true);
   });
 });
 

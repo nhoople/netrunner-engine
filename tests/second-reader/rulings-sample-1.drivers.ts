@@ -546,7 +546,11 @@ export const drivers: Record<string, Driver> = {
     let s = b.s;
     s.config.stopAfterFirstCycle = false;
     for (let i = 0; i < 3; i++) {
-      s = go(must(s, { type: "basic_gain_credit" }), (x) => atAction(x));
+      // Six copies of the same card still open the discard choice: whether
+      // it opens may not tell the Runner what HQ holds (CR 10.2.2b).
+      s = go(must(s, { type: "basic_gain_credit" }), (x) => atAction(x), [
+        "hedge-fund",
+      ]);
     }
     s = go(s, (x) => x.timingKey === "runner.takeAction", ["accept"]);
     r.snap("turn-ends", s);

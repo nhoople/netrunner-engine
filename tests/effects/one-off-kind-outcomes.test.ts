@@ -2262,9 +2262,15 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     };
     s.corp.badPublicity = 2;
     runKind(s, "rf-1", "trash_exec_sysop_clone_remove_bp");
-    expect(s.corp.discardPile).toContain("sysop-1");
+    // The sysop is unrezzed, so the Corp is asked even for one match: not
+    // asking would tell the Runner what it is (CR 10.2.2b).
+    const picked = choose(s, "restoring-face:sysop-1");
+    expect(picked.corp.discardPile).toContain("sysop-1");
     // Printed: remove up to 2 bad publicity (Corp chooses how many).
-    const after = applyAction(s, { type: "choose_option", optionId: "rbp-1" });
+    const after = applyAction(picked, {
+      type: "choose_option",
+      optionId: "rbp-1",
+    });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.corp.badPublicity).toBe(1);
   });
@@ -7127,9 +7133,14 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     // "Trash up to 5 cards from HQ": the Corp picks.
     let t = choose(s, "choose-card:hq-1");
     t = choose(t, "choose-card:hq-2");
-    // Every card in Archives is the same facedown card, so there is nothing
-    // to pick for "shuffle that many cards from Archives into R&D".
-    expect(t.pendingChoice ?? null).toBeNull();
+    // "Shuffle that many cards from Archives into R&D": the Corp picks, even
+    // when every card there is a copy of one card (CR 10.2.2b).
+    while (t.pendingChoice) {
+      const pick = t.pendingChoice.options.find((o) =>
+        o.id.startsWith("choose-card:"),
+      );
+      t = choose(t, (pick ?? t.pendingChoice.options[0]!).id);
+    }
     expect(t.cards["sr-1"]?.zone).toBe("removed-from-game");
     expect(t.corp.hand).toHaveLength(2); // drew 2 after trash 2
     expect(t.corp.discardPile).toHaveLength(1); // 3 in Archives, 2 shuffled back
@@ -7653,12 +7664,15 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sure-gamble", "sg-1", "runner:stack");
     setZone(s, "runner:stack", ["v-1", "v-2", "w-1", "sg-1"]);
     runKind(s, "asm-1", "search_stack_host_virus_or_weapon", { max: 2 });
-    expect(s.cards["asm-1"]?.hostedCardIds).toEqual(["v-1", "w-1"]);
-    expect(s.cards["v-1"]?.hostId).toBe("asm-1");
-    expect(s.cards["v-1"]?.faceup).toBe(true);
-    expect(s.runner.installed).not.toContain("v-1");
-    expect(s.runner.deck).toContain("v-2");
-    expect(s.runner.deck).toContain("sg-1");
+    // A search: the Runner picks the cards (CR 8.7.2e).
+    let t = choose(s, "choose-card:v-1");
+    t = choose(t, "choose-card:w-1");
+    expect(t.cards["asm-1"]?.hostedCardIds).toEqual(["v-1", "w-1"]);
+    expect(t.cards["v-1"]?.hostId).toBe("asm-1");
+    expect(t.cards["v-1"]?.faceup).toBe(true);
+    expect(t.runner.installed).not.toContain("v-1");
+    expect(t.runner.deck).toContain("v-2");
+    expect(t.runner.deck).toContain("sg-1");
   });
 
   it("Hostage: searches stack for a connection, adds it to grip, and may install it", () => {
@@ -9119,8 +9133,11 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       encounter: { iceId: "iw-1" },
     } as unknown as GameState["run"];
     runKind(s, "twins-1", "trash_twins_hq_copy_reencounter");
+    // "You may": the Corp may also decline (CR 10.2.2b keeps the choice
+    // the same whatever HQ holds).
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "twins:hq-copy",
+      "hidden-zone:none",
     ]);
     const after = applyAction(s, {
       type: "choose_option",

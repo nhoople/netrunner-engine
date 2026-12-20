@@ -84,6 +84,8 @@ function drmWithBoard(hq: string[]): GameState {
   });
   s = corpInstall(s, "pad-campaign-1", "new");
   s = play(s, "digital-rights-management-1");
+  // The search: the Corp picks the agenda it finds (CR 8.7.2).
+  s = chooseCard(s, "hostile-takeover-1");
   expect(s.corp.hand).toContain("hostile-takeover-1");
   return s;
 }

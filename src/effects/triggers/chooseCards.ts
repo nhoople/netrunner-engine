@@ -25,6 +25,8 @@ import type { Primitive } from "../ir/primitive.js";
 import { trashCard, whoTrashes } from "../../state/hostingAndTrash/trash.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { moveCard } from "../../state/zones.js";
+import { facesHiddenFromOthers } from "../../state/visibility/hiddenZoneChoice.js";
+import type { Side } from "../../state/types/shared.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -72,18 +74,19 @@ export function openToOpponent(state: GameState, cardId: string): boolean {
 }
 
 /**
- * Whether the Corp's `zones` hold a card the Runner cannot see: any card
- * in HQ, or a facedown card in Archives (CR 10.2.2a).
+ * Whether the Corp's `zones` hold a card the chooser's opponent or a
+ * spectator cannot see: a card in HQ, or a facedown card in Archives
+ * (CR 10.2.2a).
  */
 function zonesHoldHidden(
   state: GameState,
+  chooser: Side,
   zones: ReadonlyArray<"hq" | "archives">,
 ): boolean {
-  if (zones.includes("hq") && state.corp.hand.length > 0) return true;
-  return (
-    zones.includes("archives") &&
-    state.corp.discardPile.some((id) => !openToOpponent(state, id))
-  );
+  return facesHiddenFromOthers(state, chooser, [
+    ...(zones.includes("hq") ? state.corp.hand : []),
+    ...(zones.includes("archives") ? state.corp.discardPile : []),
+  ]);
 }
 
 /** A card in R&D or the stack. */
@@ -257,7 +260,7 @@ export function applyChooseCards(
   const countHidden =
     !action.open &&
     (Boolean(action.optionCountHidden) ||
-      zonesHoldHidden(state, action.countHiddenIn ?? []));
+      zonesHoldHidden(state, action.chooser, action.countHiddenIn ?? []));
   const total =
     search || countHidden
       ? action.count
@@ -272,12 +275,13 @@ export function applyChooseCards(
   // 10.2.3a); that every card left in a deck shares one title is not, so a
   // pick from R&D or the stack is always asked: skipping it would tell the
   // other player what the deck holds (CR 10.2.2a, 10.2.2b; The Future is
-  // Now with one title left in R&D).
+  // Now with one title left in R&D). Nor is it open that hidden cards share
+  // a title, so a pick among cards the other seat cannot see is asked too.
   if (!action.upTo && !search && !countHidden) {
-    const fromDeck = left.some((id) => inDeck(state, id));
     const forced =
       left.length <= need ||
-      (!fromDeck && left.every((id) => sameForChoice(state, id, left[0]!)));
+      (!facesHiddenFromOthers(state, action.chooser, left) &&
+        left.every((id) => sameForChoice(state, id, left[0]!)));
     if (forced) {
       return finish(
         ctx,

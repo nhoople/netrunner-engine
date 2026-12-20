@@ -32,6 +32,8 @@ import {
   installedCardsCorpCanAdvance,
   openAdvanceTargetChoice,
 } from "../../state/counters/advanceTargets.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 
 export function installedCorpCards(state: EffectCtx["state"]): string[] {
   const out: string[] = [];
@@ -449,16 +451,18 @@ export function applyScoreAndForfeitKinds(
           (c.zone?.startsWith("server:") ?? false),
       );
       const ids = installed.map((c) => c!.id);
-      if (ids.length === 0) {
-        log(state, `Research Grant — no other installed copy.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      // "May": asked whenever a root holds an unrezzed card, even with no
+      // other copy, its count hidden: asking only when a copy is installed
+      // would tell the Runner what a facedown card is (CR 10.2.2a, 10.2.2b).
+      const roots = Object.values(state.servers).flatMap((srv) => srv.root);
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
+        pool: roots,
+        optional: true,
         options: ids.map((id) => ({
           id: `rg-score:${id}`,
-          label: `Score ${state.cards[id]!.title}`,
+          label: `Score ${openCardName(state, id, "corp")}`,
           effect: {
             op: "do" as const,
             action: {
@@ -468,6 +472,9 @@ export function applyScoreAndForfeitKinds(
           },
         })),
       });
+      if (!opened) {
+        log(state, `Research Grant — no other installed copy.`);
+      }
       return { ok: true };
     }
 

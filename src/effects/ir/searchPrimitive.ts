@@ -42,12 +42,23 @@ export type SearchPrimitive =
       kind: "search_rd_type_to_hq";
       cardType: "ice" | "agenda" | "operation" | "asset";
       shuffleIfNone?: boolean;
+      /** What the Corp found: one card, or nothing (CR 8.7.2e). */
+      cardIds?: string[];
     }
   /**
    * Tocsin: search R&D for up to one ice of each listed subtype; reveal and
    * add to HQ; shuffle.
    */
-  | { kind: "search_rd_up_to_one_each_subtype_to_hq"; subtypes: string[] }
+  | {
+      kind: "search_rd_up_to_one_each_subtype_to_hq";
+      subtypes: string[];
+      /** Which subtype the Corp is finding now (default 0). */
+      step?: number;
+      /** The cards found for earlier subtypes. */
+      found?: string[];
+      /** What the Corp found for `subtypes[step]`: one card, or nothing. */
+      cardIds?: string[];
+    }
   /** Search R&D for the first operation or agenda, add to HQ, shuffle R&D (Pivot). */
   | { kind: "search_rd_operation_or_agenda_to_hq"; cardIds?: string[] }
   /**
@@ -234,7 +245,12 @@ export type SearchPrimitive =
    * Asmund: search stack for up to `max` virus or weapon cards with different
    * titles; host them faceup on source (not installed); shuffle.
    */
-  | { kind: "search_stack_host_virus_or_weapon"; max: number }
+  | {
+      kind: "search_stack_host_virus_or_weapon";
+      max: number;
+      /** What the Runner found: up to `max` cards, or nothing (CR 8.7.2e). */
+      cardIds?: string[];
+    }
   /**
    * Search stack for a program and install it, paying install costs
    * (Into the Depths). Opens a choice when multiple affordable programs

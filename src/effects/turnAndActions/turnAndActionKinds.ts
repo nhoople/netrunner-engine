@@ -42,6 +42,8 @@ import { random } from "../../state/rng.js";
 import type { GameState } from "../../state/types/game.js";
 import { noteRunnerClickSpend } from "../../state/turnAndActions/clickHooks.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 
 /** Jeeves: first time spend ≥N clicks on same paid ability each turn → gain click. */
 export function fireSiAfterPaidAbilityClicks(
@@ -544,13 +546,13 @@ export function applyTurnAndActionKinds(
           c?.type === "operation" && (c.subtypes ?? []).includes("current")
         );
       });
-      if (cands.length === 0) {
-        log(state, `${source?.title ?? "Sol"} — no current to play.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      // "May": asked whenever HQ or Archives holds a card hidden from the
+      // Runner, even with no current, its count hidden (CR 10.2.2a, 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
+        pool: [...state.corp.hand, ...state.corp.discardPile],
+        optional: true,
         options: cands.map((id) => {
           const card = state.cards[id]!;
           const play: Effect[] = [
@@ -560,11 +562,14 @@ export function applyTurnAndActionKinds(
           if (playFx) play.push(playFx);
           return {
             id: `play-current:${id}`,
-            label: `Play ${card.title}`,
+            label: `Play ${openCardName(state, id, "corp")}`,
             effect: play.length === 1 ? play[0]! : fx.seq(...play),
           };
         }),
       });
+      if (!opened) {
+        log(state, `${source?.title ?? "Sol"} — no current to play.`);
+      }
       return { ok: true };
     }
 

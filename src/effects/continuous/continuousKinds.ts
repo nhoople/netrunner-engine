@@ -3,10 +3,7 @@
  * granted subtypes and subroutines, blanking, can't-restrictions, hand size
  * and memory. The kind registry (`applyCoreKinds`) dispatches here.
  */
-import {
-  corpCardsHiddenFromOpponent,
-  openCardName,
-} from "../../state/visibility/seatVisibility.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { iceAtRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import {
   type EffectCtx,
@@ -49,6 +46,7 @@ import { occurCheckpoint } from "../../legality/checkpoints.js";
 import { installedRunnerIds } from "../visibility/visibilityKinds.js";
 import { runnerPrograms } from "../hostingAndTrash/runnerInstalledTrashKinds.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 
 const FORBIDDEN_PANCHATANTRA = new Set(["barrier", "code gate", "sentry"]);
 
@@ -1237,18 +1235,13 @@ export function applyContinuousKinds(
           c.agendaPoints <= power
         );
       });
-      if (agendas.length === 0) {
-        log(state, `Lakshmi Smartfabrics — no eligible agenda in HQ.`);
-        return { ok: true };
-      }
-      // The Corp is asked even with one agenda: revealing it at once
-      // would tell the Runner HQ holds no other agenda worth X or less
-      // (CR 10.2.2a, 10.2.2b), so the count is hidden while HQ is.
-      const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
-      openPendingChoose(state, {
+      // The Corp is asked whenever HQ holds a card, even with one agenda or
+      // none: revealing it at once, or not asking, would tell the Runner
+      // which agendas HQ holds (CR 10.2.2a, 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
-        ...(countHidden ? { optionCountHidden: true } : {}),
+        pool: state.corp.hand,
         options: agendas.map((id) => {
           const card = state.cards[id]!;
           const x = card.agendaPoints ?? 0;
@@ -1262,6 +1255,9 @@ export function applyContinuousKinds(
           };
         }),
       });
+      if (!opened) {
+        log(state, `Lakshmi Smartfabrics — no eligible agenda in HQ.`);
+      }
       return { ok: true };
     }
 
