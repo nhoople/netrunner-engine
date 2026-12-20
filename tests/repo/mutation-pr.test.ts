@@ -376,6 +376,25 @@ describe("the list of every shard's open mutants", () => {
     ).toContain("No shard sent a report");
   });
 
+  it("gives no all-clear when a shard with entries failed before Stryker wrote a report", () => {
+    const root = mkdtempSync(join(tmpdir(), "mutation-list-"));
+    for (const shard of [1, 3, 4])
+      shardDir(
+        root,
+        shard,
+        { counts: { Killed: 2 } },
+        { "src/a.ts": { mutants: [mutant("Killed", shard)] } },
+      );
+    // Shard 2's dry run failed: it wrote its result, with no counts and no pr.json.
+    shardDir(root, 2, { status: 1 });
+    const list = prList({ dir: root });
+    expect(list).toContain("| 2 | 1 | **failed** (exit 1): no report |");
+    expect(list).not.toContain("No mutant survived");
+    expect(list).toContain(
+      "No open mutant in the shards that reported. Shard(s) 2 sent no report, so this list may be short.",
+    );
+  });
+
   it("gets from pr-run.mjs the outcome of a shard with nothing to do", () => {
     const root = mkdtempSync(join(tmpdir(), "mutation-run-"));
     mkdirSync(join(root, "reports/mutation"), { recursive: true });

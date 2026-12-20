@@ -70,7 +70,9 @@ export function prList({
       join(folder, "pr-result.json"),
     ) as ShardResult | null;
     if (report) reports.push(report);
-    if (!result && !report) missing.push(shard);
+    // A shard with entries to mutate but no Stryker report (its dry run
+    // failed, or it was cancelled) leaves the list short.
+    if (!report && (!result || result.entries.length > 0)) missing.push(shard);
     rows.push(
       `| ${shard} | ${result ? result.entries.length : "?"} | ${outcome(result, Boolean(report))} |`,
     );

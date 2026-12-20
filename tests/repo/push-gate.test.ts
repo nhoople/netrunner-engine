@@ -210,13 +210,27 @@ describe("the push gate", () => {
     expect(git(dir, "status", "--porcelain")).toBe("");
   });
 
-  it("needs no run for a commit that changes only Markdown outside tests/ or only the release version", () => {
+  it("needs no run for a commit that changes only Markdown outside tests/ that no test reads, or only the release version", () => {
     const dir = repo();
     git(dir, "checkout", "--quiet", "-b", "docs", "origin/master");
     write(dir, "docs/readme.md", "more docs\n");
     commitAll(dir, "docs");
     expect(exemption(dir, "HEAD")).toMatch(/only Markdown/);
     expect(checkPush(dir).allow).toBe(true);
+
+    // Markdown a test reads, or a new file, still needs a run.
+    git(dir, "checkout", "--quiet", "-b", "read", "origin/master");
+    write(dir, "tests/layout.test.ts", "readFileSync('docs/readme.md');\n");
+    commitAll(dir, "a test reads the doc");
+    git(dir, "update-ref", "refs/remotes/origin/master", "HEAD");
+    write(dir, "docs/readme.md", "edited docs\n");
+    commitAll(dir, "edit a doc a test reads");
+    expect(exemption(dir, "HEAD")).toBeNull();
+    git(dir, "checkout", "--quiet", "-b", "new-doc", "origin/master");
+    write(dir, "guides/new.md", "a new folder\n");
+    commitAll(dir, "add a doc");
+    expect(exemption(dir, "HEAD")).toBeNull();
+    expect(checkPush(dir).allow).toBe(false);
 
     git(dir, "checkout", "--quiet", "-b", "table", "origin/master");
     write(dir, "tests/generated/table.md", "hand edit\n");

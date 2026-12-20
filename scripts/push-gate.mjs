@@ -47,7 +47,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The files a step may rewrite: the generated tables and the baselines. */
@@ -262,8 +262,36 @@ export function exemption(cwd, rev) {
     .split("\n")
     .filter(Boolean);
   if (files.length === 0) return "it has no change from origin/master";
-  if (files.every((f) => f.endsWith(".md") && !f.startsWith("tests/")))
-    return "it changes only Markdown outside tests/ from origin/master";
+  if (files.every((f) => f.endsWith(".md") && !f.startsWith("tests/"))) {
+    // Some tests read Markdown (README.md's layout map, docs/cr-glossary.md),
+    // and a new file can add a top-level folder the README must name. So a
+    // file is free only when it already exists and no test or script names it.
+    const added = git(cwd, [
+      "diff",
+      "--name-only",
+      "--diff-filter=A",
+      base,
+      rev,
+    ])
+      .split("\n")
+      .filter(Boolean);
+    const read = files.filter((f) =>
+      tryGit(cwd, [
+        "grep",
+        "-l",
+        "-F",
+        "-e",
+        basename(f),
+        rev,
+        "--",
+        "tests",
+        "scripts",
+        "stryker",
+      ]),
+    );
+    if (added.length === 0 && read.length === 0)
+      return "it changes only Markdown outside tests/ that no test reads, from origin/master";
+  }
   const release = ["package.json", "package-lock.json"];
   if (files.every((f) => release.includes(f))) {
     const lines = git(cwd, ["diff", "-U0", base, rev, "--", ...release])
