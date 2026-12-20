@@ -1699,7 +1699,7 @@
           "at": "end",
           "observe": "mayTrash(Cloak)",
           "equals": true,
-          "why": "Not a README key: whether Cloak is a legal choice. Ruling of 2017-04-18 on Cold Read: \"Yes. Spending recurring credits from a card is considered using that card, so trashing Cloak for Cold Read is allowed.\" CR 1.10.4d says the same."
+          "why": "Not a README key: whether Cloak is a legal choice. The ruling of 2017-04-18 on Cold Read allows it: spending a card's recurring credits counts as using that card. CR 1.10.4d says the same."
         },
         {
           "at": "end",

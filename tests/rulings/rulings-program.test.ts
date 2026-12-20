@@ -496,6 +496,9 @@ describe("Ika", () => {
 // ---------------------------------------------------------------------------
 
 describe("Imp", () => {
+  // Ruling 1 is no longer on the card's page. The printed text gives the same
+  // answer on its own: "Access, once per turn → Hosted virus counter: Trash
+  // the card you are accessing."
   it('Imp: its "Access →" ability is used while accessing a card: spend a virus counter to trash it (ruling 1)', () => {
     let s = runnerTurn(fresh(), 0);
     installRunner(s, "imp", "imp-1").virusCounters = 2;
@@ -600,6 +603,9 @@ describe("Paricia", () => {
     expect(s.cards["pa-1"]!.recurringCredits).toBe(3);
   });
 
+  // Ruling 2 is no longer on the card's page. The printed text gives the same
+  // answer on its own: the hosted credits pay "trash costs of assets", and
+  // Political Operative's X is the cost of its own ability, not a trash cost.
   it("Paricia: its credits pay the basic trash cost of an accessed asset, but not Political Operative's X (ruling 2)", () => {
     let s = runnerTurn(fresh(), 2);
     installRunner(s, "paricia", "pa-1").recurringCredits = 2;

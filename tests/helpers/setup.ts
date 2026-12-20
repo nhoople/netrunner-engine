@@ -34,6 +34,7 @@ import { applyAction, legalActions } from "../../src/index.js";
 import type { Action, CardInstance, GameState } from "../../src/index.js";
 import type { GameEvent } from "../../src/state/types/events.js";
 import { hostCard as engineHostCard } from "../../src/state/hostingAndTrash/host.js";
+import { recomputeRunnerLink } from "../../src/state/hostingAndTrash/trashHooks.js";
 import type { RunState } from "../../src/state/types/run.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
@@ -355,6 +356,9 @@ export function replaceIdentity(
   }
   moveCard(s, id, side === "corp" ? "corp:identity" : "runner:identity");
   s[side].identityId = id;
+  // setupGame counts the Runner identity's base link (CR 10.7.1); a swap made
+  // after setup has to count it again.
+  if (side === "runner") recomputeRunnerLink(s);
 }
 
 /**

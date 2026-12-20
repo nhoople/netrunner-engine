@@ -173,7 +173,7 @@
           "at": "try-play",
           "observe": "legal(try-play)",
           "equals": true,
-          "why": "Reading chosen: the play is allowed. The only printed restriction is \"Play only if the Runner has at least 6[credit]\" (CR 9.3.3b), and the Runner has 10. CR v26.03 has no rule that an operation must be able to change the game state to be played (section 1.2 has only 1.2.1-1.2.4; CR 1.2.4 says the impossible parts of an instruction are ignored). Reading rejected: ruling 2017-04-12 (Michael Boggs, not verified) answers \"Can the Corp play Financial Collapse while there are no installed resources?\" with \"No.\" That ruling rests on a rule that is not in this CR, so the CR and printed text are followed (CR 1.2.1)."
+          "why": "Reading chosen: the play is allowed. The only printed restriction is \"Play only if the Runner has at least 6[credit]\" (CR 9.3.3b), and the Runner has 10. CR v26.03 has no rule that an operation must be able to change the game state to be played (section 1.2 has only 1.2.1-1.2.4; CR 1.2.4 says the impossible parts of an instruction are ignored). Reading rejected: ruling 2017-04-12 (Michael Boggs, not verified) says the Corp may not play it when no resource is installed That ruling rests on a rule that is not in this CR, so the CR and printed text are followed (CR 1.2.1)."
         },
         {
           "at": "try-play",
@@ -877,7 +877,7 @@
           "at": "use",
           "observe": "strength(Corroder)",
           "equals": 2,
-          "why": "\"Until the end of the run\" with no run in progress: \"the duration expires immediately, and the lingering effect persists only until the next checkpoint after it is created\" (CR 9.10.4, removed at 10.3.1b). Ruling 2017-05-02 says it in so many words: outside a run \"It expires immediately just like an icebreaker boosting its own strength.\" So once the ability has finished resolving Corroder is back at its printed 2."
+          "why": "\"Until the end of the run\" with no run in progress: \"the duration expires immediately, and the lingering effect persists only until the next checkpoint after it is created\" (CR 9.10.4, removed at 10.3.1b). Ruling 2017-05-02 says the same: outside a run the boost lapses at once, as an icebreaker's own boost does. So once the ability has finished resolving Corroder is back at its printed 2."
         },
         {
           "at": "run",

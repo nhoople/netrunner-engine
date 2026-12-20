@@ -161,7 +161,7 @@
         "card": "the-class-act",
         "touching": 2,
         "rulings": 2,
-        "filed": 0
+        "filed": 1
       },
       {
         "card": "carnivore",
@@ -179,7 +179,7 @@
         "card": "steve-cambridge-master-grifter",
         "touching": 1,
         "rulings": 4,
-        "filed": 0
+        "filed": 1
       },
       {
         "card": "jailbreak",

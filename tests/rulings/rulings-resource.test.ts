@@ -517,6 +517,7 @@ describe("Scrubber", () => {
   // Filed under area 15: the refill sets the hosted credits to 2 even when
   // there are more, though CR 1.10.5a places credits only when there are
   // fewer than 2. Installing and refilling from 1 to 2 work.
+  // Ruling 1 is no longer on the card's page; CR 1.10.5a gives the same answer.
   it.skip("Scrubber: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; filed, area 15, CR 1.10.5a: the refill lowers 3 hosted credits to 2)", () => {
     let s = runnerTurn(fresh(), 10);
     toHand(s, "runner", "scrubber", "sc-1");
@@ -535,6 +536,9 @@ describe("Scrubber", () => {
     expect(s.cards["sc-1"]!.recurringCredits).toBe(3);
   });
 
+  // Ruling 2 is no longer on the card's page. The printed text gives the same
+  // answer on its own: the hosted credits pay "trash costs", and Political
+  // Operative's X is the cost of its own ability, not a trash cost.
   it("Scrubber: its credits pay the basic trash cost of an accessed card, but not Political Operative's X (ruling 2)", () => {
     let s = runnerTurn(fresh(), 2);
     installRunner(s, "scrubber", "sc-1").recurringCredits = 2;
