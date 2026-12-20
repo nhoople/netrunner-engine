@@ -184,9 +184,15 @@ export function baselineReport(
   return `${lines.join("\n")}\n`;
 }
 
-/** Every survived and no-coverage mutant, by area and file. */
-export function survivorList(scores: FileScore[]): string {
-  const lines = ["# Mutation baseline: survived and no-coverage mutants", ""];
+/**
+ * Every survived and no-coverage mutant, by area and file, under `title`
+ * (the pull request list, scripts/mutation-pr-list.ts, gives its own).
+ */
+export function survivorList(
+  scores: FileScore[],
+  title = "# Mutation baseline: survived and no-coverage mutants",
+): string {
+  const lines = [title, ""];
   for (const [area, files] of byArea(scores)) {
     const open = files.filter((f) => f.open.length > 0);
     if (open.length === 0) continue;

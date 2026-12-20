@@ -1,0 +1,381 @@
+/**
+ * The push gate (TL-ci-rounds): before an engine branch is pushed, run on
+ * this machine what CI's required `test` check runs, apart from mutation
+ * and the jnet ports, and record the result for the tree it ran on.
+ *
+ *   bash ../.claude/scripts/heavy.sh --label "engine push gate" -- node scripts/push-gate.mjs
+ *   node scripts/push-gate.mjs --check [<rev>]
+ *
+ * The run (a heavy job: run it through heavy.sh, in the background) does, in
+ * order, and goes on after a failure so one run names every failure:
+ *
+ * 1. `npm run prepare-data`, so vendor/ matches the pins of this tree. It
+ *    stamps the time it fetched in vendor/cr-data/PIN.json, a tracked file:
+ *    the gate puts that file back as it was.
+ * 2. Regenerates the CR section owners table (tests/generated/cr-section-owners.md).
+ * 3. The whole suite (`vitest run`), recording the abilities each test
+ *    resolved, as CI's test shards do.
+ * 4. Regenerates ability fire coverage from those records
+ *    (scripts/update-ability-fire.ts --from), as CI's `generated` job does.
+ * 5. The repo checks: format:check, lint, typecheck, typecheck:tests, knip.
+ *
+ * A step may only rewrite files under tests/generated/ and tests/baselines/.
+ * The record goes in the clone's git folder (`push-gate/<tree>.json`, shared
+ * by its worktrees), keyed by the tree the run started from, uncommitted and
+ * untracked files included. When the run passed but regenerated a table, it
+ * is also kept under the tree with the regenerated files, so committing them
+ * as they are clears the push without another run.
+ *
+ * `--check` is what the meta repo's push-gate hook asks before a `git push`
+ * from an engine worktree: exit 0 when <rev> (default HEAD) may be pushed,
+ * 1 with the reason when not. A commit may be pushed when a passed run's
+ * tree is its tree, or when it differs from origin/master only in Markdown
+ * outside tests/ or only in the version of a release.
+ *
+ * Test: tests/repo/push-gate.test.ts.
+ */
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  closeSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** The files a step may rewrite: the generated tables and the baselines. */
+export const GENERATED = ["tests/generated/", "tests/baselines/"];
+
+const RUN =
+  "bash ../.claude/scripts/heavy.sh --label 'engine push gate' -- node scripts/push-gate.mjs";
+
+function git(cwd, args, env) {
+  return execFileSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    env: env ? { ...process.env, ...env } : process.env,
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
+}
+
+function tryGit(cwd, args) {
+  try {
+    return git(cwd, args);
+  } catch {
+    return null;
+  }
+}
+
+/** The folder that holds the records: `push-gate/` in the clone's common git folder. */
+export function recordDir(cwd) {
+  return resolve(cwd, git(cwd, ["rev-parse", "--git-common-dir"]), "push-gate");
+}
+
+/**
+ * The tree of the working folder as it is: tracked files with their edits and
+ * untracked files not ignored, written through a copy of the index so the
+ * real one is left alone.
+ */
+export function worktreeTree(cwd) {
+  const tmp = mkdtempSync(join(tmpdir(), "push-gate-index-"));
+  const index = join(tmp, "index");
+  const real = resolve(cwd, git(cwd, ["rev-parse", "--git-path", "index"]));
+  if (existsSync(real)) copyFileSync(real, index);
+  try {
+    git(cwd, ["add", "-A"], { GIT_INDEX_FILE: index });
+    return git(cwd, ["write-tree"], { GIT_INDEX_FILE: index });
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+/** The steps of a run. `out` is the folder for the suite's ability fire records. */
+export function defaultSteps(out) {
+  const npx = (...args) => ["npx", ...args];
+  return [
+    {
+      name: "prepare-data",
+      cmd: ["npm", "run", "prepare-data"],
+      restore: ["vendor/cr-data/PIN.json"],
+    },
+    {
+      name: "CR section owners table",
+      cmd: npx("vitest", "run", "tests/cr-citations/cr-section-owners.test.ts"),
+      env: { UPDATE_CR_SECTION_OWNERS: "1" },
+    },
+    {
+      name: "suite",
+      cmd: npx("vitest", "run"),
+      env: { ABILITY_FIRE_OUT: out },
+    },
+    {
+      name: "ability fire coverage",
+      cmd: npx("tsx", "scripts/update-ability-fire.ts", "--from", out),
+      after: "suite",
+    },
+    { name: "format:check", cmd: ["npm", "run", "format:check"] },
+    { name: "lint", cmd: ["npm", "run", "lint"] },
+    { name: "typecheck", cmd: ["npm", "run", "typecheck"] },
+    { name: "typecheck:tests", cmd: ["npm", "run", "typecheck:tests"] },
+    { name: "knip", cmd: ["npm", "run", "knip"] },
+  ];
+}
+
+const isGenerated = (file) => GENERATED.some((dir) => file.startsWith(dir));
+
+function changedBetween(cwd, from, to) {
+  if (from === to) return [];
+  return git(cwd, ["diff", "--name-only", from, to])
+    .split("\n")
+    .filter(Boolean);
+}
+
+/**
+ * Runs the steps in `cwd` and records the result. A step whose `after` step
+ * failed is skipped. Returns the record.
+ */
+export function runGate({ cwd, steps, log = (line) => console.log(line) }) {
+  const dir = recordDir(cwd);
+  mkdirSync(dir, { recursive: true });
+  const commit = git(cwd, ["rev-parse", "HEAD"]);
+  const source = worktreeTree(cwd);
+  const logFile = join(dir, `${source}.log`);
+  writeFileSync(logFile, "");
+  log(
+    `Push gate at ${commit.slice(0, 12)}, tree ${source.slice(0, 12)}. Full output: ${logFile}`,
+  );
+  const results = [];
+  for (const step of steps) {
+    const blocked =
+      step.after &&
+      results.find((r) => r.name === step.after)?.status !== "pass";
+    if (blocked) {
+      results.push({ name: step.name, status: "skipped", seconds: 0 });
+      log(`- ${step.name}: skipped (${step.after} did not pass)`);
+      continue;
+    }
+    const started = Date.now();
+    writeFileSync(logFile, `\n===== ${step.name}: ${step.cmd.join(" ")}\n`, {
+      flag: "a",
+    });
+    const kept = (step.restore ?? []).map((rel) => {
+      const file = join(cwd, rel);
+      return { file, bytes: existsSync(file) ? readFileSync(file) : null };
+    });
+    const fd = openSync(logFile, "a");
+    const run = spawnSync(step.cmd[0], step.cmd.slice(1), {
+      cwd,
+      env: { ...process.env, ...step.env },
+      stdio: ["ignore", fd, fd],
+    });
+    closeSync(fd);
+    for (const { file, bytes } of kept)
+      if (bytes) writeFileSync(file, bytes);
+      else rmSync(file, { force: true });
+    const seconds = Math.round((Date.now() - started) / 1000);
+    const status = run.status === 0 ? "pass" : "fail";
+    results.push({ name: step.name, status, seconds });
+    log(`- ${step.name}: ${status} (${seconds}s)`);
+    if (status === "fail") {
+      const tail = readFileSync(logFile, "utf8")
+        .trimEnd()
+        .split("\n")
+        .slice(-30);
+      for (const line of tail) log(`    ${line}`);
+    }
+  }
+  const tree = worktreeTree(cwd);
+  const changed = changedBetween(cwd, source, tree);
+  const regenerated = changed.filter(isGenerated);
+  const unexpected = changed.filter((f) => !isGenerated(f));
+  const passed =
+    unexpected.length === 0 && results.every((r) => r.status === "pass");
+  const record = {
+    commit,
+    source,
+    tree,
+    passed,
+    steps: results,
+    regenerated,
+    unexpected,
+    at: new Date().toISOString(),
+    log: logFile,
+  };
+  const json = `${JSON.stringify(record, null, 2)}\n`;
+  writeFileSync(join(dir, `${source}.json`), json);
+  if (passed && tree !== source) writeFileSync(join(dir, `${tree}.json`), json);
+  return record;
+}
+
+/** What the end of a run says, and its exit code. */
+export function verdict(record) {
+  const failed = record.steps
+    .filter((s) => s.status !== "pass")
+    .map((s) => `${s.name} (${s.status})`);
+  if (record.unexpected.length > 0)
+    return {
+      code: 1,
+      text: `Push gate: not recorded as passed. Files outside ${GENERATED.join(", ")} changed during the run: ${record.unexpected.join(", ")}. Do not edit the worktree while the gate runs; run it again.`,
+    };
+  if (!record.passed)
+    return {
+      code: 1,
+      text: `Push gate: FAILED: ${failed.join(", ")}. Fix them, then run it again. Log: ${record.log}`,
+    };
+  if (record.regenerated.length > 0)
+    return {
+      code: 1,
+      text: `Push gate: passed, but it regenerated ${record.regenerated.join(", ")}. Commit them as they are (git add ${record.regenerated.join(" ")}); that commit may be pushed with no second run.`,
+    };
+  return {
+    code: 0,
+    text: `Push gate: passed. A commit with tree ${record.tree.slice(0, 12)} may be pushed.`,
+  };
+}
+
+function readRecord(cwd, tree) {
+  const file = join(recordDir(cwd), `${tree}.json`);
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Why `rev` may be pushed with no run, or null: it differs from origin/master
+ * only in Markdown outside tests/ (a docs push), or only in the version
+ * field of package.json and package-lock.json (a release).
+ */
+export function exemption(cwd, rev) {
+  const base = tryGit(cwd, ["merge-base", "origin/master", rev]);
+  if (!base) return null;
+  const files = git(cwd, ["diff", "--name-only", base, rev])
+    .split("\n")
+    .filter(Boolean);
+  if (files.length === 0) return "it has no change from origin/master";
+  if (files.every((f) => f.endsWith(".md") && !f.startsWith("tests/"))) {
+    // Some tests read Markdown (README.md's layout map, docs/cr-glossary.md),
+    // and a new file can add a top-level folder the README must name. So a
+    // file is free only when it already exists and no test or script names it.
+    const added = git(cwd, [
+      "diff",
+      "--name-only",
+      "--diff-filter=A",
+      base,
+      rev,
+    ])
+      .split("\n")
+      .filter(Boolean);
+    const read = files.filter((f) =>
+      tryGit(cwd, [
+        "grep",
+        "-l",
+        "-F",
+        "-e",
+        basename(f),
+        rev,
+        "--",
+        "tests",
+        "scripts",
+        "stryker",
+      ]),
+    );
+    if (added.length === 0 && read.length === 0)
+      return "it changes only Markdown outside tests/ that no test reads, from origin/master";
+  }
+  const release = ["package.json", "package-lock.json"];
+  if (files.every((f) => release.includes(f))) {
+    const lines = git(cwd, ["diff", "-U0", base, rev, "--", ...release])
+      .split("\n")
+      .filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l));
+    if (lines.every((l) => /^[+-]\s*"version": "[^"]+",?$/.test(l)))
+      return "it changes only the release version from origin/master";
+  }
+  return null;
+}
+
+/** Whether `rev` may be pushed: `{ allow, reason }`. */
+export function checkPush(cwd, rev = "HEAD") {
+  const commit = tryGit(cwd, [
+    "rev-parse",
+    "--verify",
+    "--quiet",
+    `${rev}^{commit}`,
+  ]);
+  if (!commit)
+    return {
+      allow: true,
+      reason: `${rev} is not a commit here; nothing to check.`,
+    };
+  const free = exemption(cwd, commit);
+  if (free) return { allow: true, reason: `No push gate run needed: ${free}.` };
+  const tree = git(cwd, ["rev-parse", `${commit}^{tree}`]);
+  const record = readRecord(cwd, tree);
+  const short = commit.slice(0, 12);
+  if (!record)
+    return {
+      allow: false,
+      reason: `No push gate run has passed at ${short} (tree ${tree.slice(0, 12)}). Run the full suite, the generated tables and the repo checks on this machine first, from the engine worktree: \`${RUN}\` with run_in_background (or through watch.sh). It takes as long as the suite; when it passes, push again.`,
+    };
+  if (!record.passed) {
+    const failed = record.steps
+      .filter((s) => s.status !== "pass")
+      .map((s) => `${s.name} (${s.status})`);
+    const why = record.unexpected.length
+      ? `files changed during the run: ${record.unexpected.join(", ")}`
+      : failed.join(", ");
+    return {
+      allow: false,
+      reason: `The push gate failed at ${short}'s tree: ${why}. Log: ${record.log}. Fix it and run \`${RUN}\` again.`,
+    };
+  }
+  if (record.tree !== tree)
+    return {
+      allow: false,
+      reason: `The push gate passed at ${short}'s tree but regenerated ${record.regenerated.join(", ")}, which this commit has stale. Commit them as the gate left them, then push; no second run is needed.`,
+    };
+  return {
+    allow: true,
+    reason: `The push gate passed at this tree (${record.at}).`,
+  };
+}
+
+if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const cwd = process.cwd();
+  if (args[0] === "--check") {
+    // Exit 1 only for a refusal: the hook lets a push through on any other code.
+    try {
+      const { allow, reason } = checkPush(cwd, args[1]);
+      console.log(reason);
+      process.exit(allow ? 0 : 1);
+    } catch (error) {
+      console.error(
+        `push gate check failed: ${error instanceof Error ? error.message : error}`,
+      );
+      process.exit(2);
+    }
+  }
+  if (args.length > 0) {
+    console.error("usage: node scripts/push-gate.mjs [--check [<rev>]]");
+    process.exit(2);
+  }
+  const out = mkdtempSync(join(tmpdir(), "push-gate-ability-fire-"));
+  try {
+    const record = runGate({ cwd, steps: defaultSteps(out) });
+    const { code, text } = verdict(record);
+    console.log(text);
+    process.exitCode = code;
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+}
