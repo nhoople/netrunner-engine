@@ -1404,7 +1404,7 @@
       "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds 2 Letheia Nisei and an Ice Wall. Corp turn 1: it installs Letheia Nisei #1 in a new remote's root, Letheia Nisei #2 in the same root, and Ice Wall protecting that remote. The Corp's credits are set to 10, and it rezzes Letheia Nisei #1 only (Letheia #2 and the Ice Wall are unrezzed). The Corp's turn ends. Runner turn 1: the Runner runs that remote; there are no breakers.",
       "steps": [
         {
-          "label": "approach",
+          "label": "approach the server",
           "do": "The Runner passes the unrezzed Ice Wall and approaches the server, triggering Letheia #1's Psi Game."
         },
         {
