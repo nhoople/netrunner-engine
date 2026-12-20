@@ -1,0 +1,1920 @@
+{
+  "batch": "tl-rulings-2a",
+  "reader": {
+    "model": "claude-fable-5-2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.9"
+  },
+  "cases": [
+    {
+      "id": "tlr2-bellona-1",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10",
+        "1.16.10b",
+        "1.16.10c",
+        "1.16.2b",
+        "1.17.1"
+      ],
+      "cards": [
+        "Bellona",
+        "GameNET: Where Dreams are Real"
+      ],
+      "position": "Corp identity GameNET: Where Dreams are Real (the Corp's identity); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Bellona (plus the default HQ card). Runner's grip contains Marjanah. No ice anywhere.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "On turn 1 the Corp installs Bellona in a new remote server (not advanced, not scored)."
+        },
+        {
+          "label": "end-corp-turn",
+          "do": "The Corp takes no further action that matters: its unspent clicks are used to gain 1 credit each and its turn ends."
+        },
+        {
+          "label": "run",
+          "do": "On the Runner's turn 1 (Runner has 5 credits), the Runner makes a run on Bellona's remote server and accesses Bellona."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner steals Bellona, paying whatever cost to steal it carries."
+        }
+      ],
+      "expect": [
+        {
+          "at": "end-corp-turn",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "5 starting credits; installing Bellona in a new remote server with no ice costs nothing; the 2 unspent clicks gain 1 credit each."
+        },
+        {
+          "at": "end-corp-turn",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The Runner starts with 5 credits and has done nothing yet."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Bellona: \"As an additional cost to steal this agenda, the Runner must pay 5[credit].\" CR 1.16.10: a player must pay all additional costs to initiate the effect. 5 - 5 = 0. The run itself costs only a click."
+        },
+        {
+          "at": "steal",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "7 + 1 from GameNET: \"Whenever a Corp card ability causes the Runner to spend or lose at least 1[credit] during a run, gain 1[credit].\" Bellona's additional cost is a Corp card ability, the 5 credits are spent during the run (the breach is part of the run), and the trigger is seen at the checkpoint after the cost is paid (CR 1.16.10c). One payment of 5 is one instance (CR 1.16.2b example with GameNET). The ruling of 2020-04-14 on Bellona says the same."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Bellona)",
+          "equals": "runner-score",
+          "why": "The cost is paid, so the steal is carried out: the agenda goes to the Runner's score area."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "Bellona is worth 3 agenda points (CR 1.17.1)."
+        },
+        {
+          "at": "steal",
+          "observe": "gamenet.gains",
+          "equals": 1,
+          "why": "Not a README key: the number of times GameNET's ability resolves for this steal. One payment of 5 credits caused by one Corp ability meets the trigger once (CR 1.16.2b example: 1 payment of 6 credits meets the trigger for 1 instance of GameNET's ability)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-bellona-1-b",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.10",
+        "1.16.10b",
+        "1.16.10c",
+        "1.16.2b",
+        "9.6.4b",
+        "1.17.1"
+      ],
+      "cards": [
+        "Bellona",
+        "NAPD Cordon",
+        "GameNET: Where Dreams are Real"
+      ],
+      "position": "Corp identity GameNET: Where Dreams are Real; Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. Corp starts with its credits set to 20. HQ contains Bellona and NAPD Cordon (plus the default HQ card). No ice anywhere.",
+      "steps": [
+        {
+          "label": "install-advance",
+          "do": "On Corp turn 1 the Corp installs Bellona in a new remote server (click 1) and advances it twice (clicks 2 and 3), so it has 2 advancement counters and is not scored. The Corp's turn ends."
+        },
+        {
+          "label": "runner-turn-1",
+          "do": "The Runner's turn 1 passes with the Runner only gaining credits with its clicks."
+        },
+        {
+          "label": "play-cordon",
+          "do": "On Corp turn 2 the Corp plays NAPD Cordon. The Corp's turn ends with its unspent clicks used to gain credits."
+        },
+        {
+          "label": "run",
+          "do": "On Runner turn 2 the Runner has 20 credits. The Runner makes a run on Bellona's remote server and accesses Bellona."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner steals Bellona, paying every cost to steal it that applies. If the Runner is asked to choose anything while paying, it picks the first option offered."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 20,
+          "why": "Given in the step."
+        },
+        {
+          "at": "run",
+          "observe": "corp.credits",
+          "equals": 20,
+          "why": "20 on turn 1, less 1 credit for each of the 2 advance actions = 18. Turn 2: NAPD Cordon has play cost 0 (click 1), then the 2 unspent clicks gain 1 credit each = 20."
+        },
+        {
+          "at": "steal",
+          "observe": "steal.totalPaid",
+          "equals": 13,
+          "why": "Not a README key: credits the Runner pays to steal. Bellona: 5. NAPD Cordon: \"the Runner must pay 4[credit] plus 2[credit] for each advancement counter on that agenda\" = 4 + 2 x 2 = 8 (one aggregate cost, CR 1.16.2b). 5 + 8 = 13."
+        },
+        {
+          "at": "steal",
+          "observe": "steal.paidSimultaneously",
+          "equals": true,
+          "why": "Not a README key. CR 1.16.10b: \"A player must pay all additional costs simultaneously with the cost that is being added to, even if multiple cards or abilities are adding separate additional costs.\" The two costs are paid at the same time, not one after the other."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "20 - 13."
+        },
+        {
+          "at": "steal",
+          "observe": "gamenet.gains",
+          "equals": 2,
+          "why": "Not a README key: the number of times GameNET's ability resolves for this steal. Reading chosen: twice, once for the 5 credits Bellona's ability made the Runner spend and once for the 8 credits NAPD Cordon's ability made the Runner spend. CR 1.16.2b: \"additional costs (section 1.16.11) are not aggregated with other costs\", so paying them at the same time (CR 1.16.10b) is still two payments, each caused by a different Corp card ability; the CR 1.16.10b example says abilities trigger \"from the paying of any of those costs\"; and a trigger met twice between checkpoints gives two instances (CR 9.6.4b). Reading rejected: the ruling of 2020-04-23 (Uprising release notes, not verified by the rules team) says GameNET triggers only once because 8 and 5 are paid simultaneously as a single 13, which would give the Corp 1 credit (21)."
+        },
+        {
+          "at": "steal",
+          "observe": "corp.credits",
+          "equals": 22,
+          "why": "20 + 2, one credit for each of the two GameNET instances (see gamenet.gains). Under the 2020-04-23 ruling's reading this would be 21."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Bellona)",
+          "equals": "runner-score",
+          "why": "All costs to steal are paid, so Bellona is stolen and added to the Runner's score area."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-divested-trust-1",
+      "confidence": "inferred",
+      "rules": [
+        "8.2.5",
+        "1.12.1",
+        "1.12.6",
+        "1.17.1",
+        "10.8.4",
+        "10.3.1c"
+      ],
+      "cards": [
+        "Divested Trust",
+        "Priority Requisition",
+        "Punitive Counterstrike",
+        "Public Sympathy"
+      ],
+      "position": "Corp identity Haas-Bioroid: Stronger Together; Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. Corp credits set to 20 on turn 1. HQ contains Divested Trust and Punitive Counterstrike (plus the default HQ card). R&D, top first, is made up of Hedge Fund x3 then Priority Requisition (then more Hedge Funds). The Runner's grip contains Public Sympathy and 6 Sure Gambles (plus Marjanah). On Runner turn 1 the Runner installs Public Sympathy. The Corp then installs Divested Trust in a new remote server and advances it over as many turns as needed (the Runner passes its turns gaining credits) until the Corp scores it. At the Runner's action of the next Runner turn the Runner has 7 cards in the grip, Priority Requisition is the top card of R&D, and Divested Trust is in the Corp's score area. The Runner has 0 agenda points and no tags.",
+      "steps": [
+        {
+          "label": "steal-1",
+          "do": "The Runner makes a run on R&D (no ice), accesses Priority Requisition and steals it."
+        },
+        {
+          "label": "divested",
+          "do": "The Corp uses Divested Trust's ability on that steal (the Corp chooses to forfeit it to take the stolen agenda back)."
+        },
+        {
+          "label": "steal-2",
+          "do": "On the same Runner turn the Runner (with clicks remaining) makes a run on HQ, accesses Priority Requisition there and steals it."
+        },
+        {
+          "label": "corp-turn",
+          "do": "The Runner's turn ends. On the Corp's next turn the Corp has the credits it needs and plays Punitive Counterstrike. The Runner does not boost its link strength (it is 0) and the Corp does not boost the trace; the Runner accepts the damage."
+        }
+      ],
+      "expect": [
+        {
+          "at": "divested",
+          "observe": "zone(Priority Requisition)",
+          "equals": "hq",
+          "why": "Divested Trust: \"you may forfeit this agenda to gain 5[credit] and add the stolen agenda to HQ.\""
+        },
+        {
+          "at": "divested",
+          "observe": "zone(Divested Trust)",
+          "equals": "removed",
+          "why": "It is no longer in the Corp's score area. CR 8.2.5: \"To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.\""
+        },
+        {
+          "at": "divested",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "Divested Trust was the Corp's only scored agenda (1 point) and has been forfeited (CR 8.2.5: its points no longer contribute)."
+        },
+        {
+          "at": "divested",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Priority Requisition has left the Runner's score area for HQ, and no other agenda is there."
+        },
+        {
+          "at": "steal-2",
+          "observe": "zone(Priority Requisition)",
+          "equals": "runner-score",
+          "why": "The Runner accesses it in HQ and steals it; Divested Trust is gone, so nothing takes it back."
+        },
+        {
+          "at": "steal-2",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "Priority Requisition is worth 3 agenda points."
+        },
+        {
+          "at": "steal-2",
+          "observe": "runner.grip",
+          "equals": 7,
+          "why": "Given: 7 cards in the grip; the Runner only ran. With Public Sympathy the maximum hand size is 7, so nothing is discarded at end of turn. This is the grip size before Punitive Counterstrike."
+        },
+        {
+          "at": "corp-turn",
+          "observe": "punitive.X",
+          "equals": 6,
+          "why": "Not a README key: the sum of printed agenda points Punitive Counterstrike counts (\"the sum of the printed agenda points on all agendas the Runner stole during their last turn\"). Reading chosen: 6. The Runner stole an agenda twice last turn. Each time the card changes zone it becomes a new object (CR 1.12.1), and an ability that looks back counts \"each distinct ... object\" in the game history even if it no longer exists (CR 1.12.6 and its Bravado example). The agenda stolen from R&D and the agenda later stolen from HQ are two distinct stolen objects, each with 3 printed agenda points. Reading rejected: one physical card is one agenda however often it was stolen, giving X = 3 (grip 4 afterwards). The Divested Trust ruling's follow-up on Punitive Counterstrike is cut off in the lookup, so no ruling was read on this."
+        },
+        {
+          "at": "corp-turn",
+          "observe": "damage.amount",
+          "equals": 6,
+          "why": "Not a README key: damage the Runner suffers. Trace[5] against link 0 with no boosts is successful (CR 10.8.4: trace strength exceeds link strength), so \"do X meat damage\" with X = 6."
+        },
+        {
+          "at": "corp-turn",
+          "observe": "damage.kind",
+          "equals": "meat",
+          "why": "Punitive Counterstrike: \"do X meat damage.\""
+        },
+        {
+          "at": "corp-turn",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "7 - 6 cards trashed at random for 6 meat damage. The Runner is not flatlined (7 cards cover 6 damage)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-project-vacheron-1",
+      "confidence": "derived",
+      "rules": [
+        "9.9.9c",
+        "1.17.1"
+      ],
+      "cards": [
+        "Project Vacheron",
+        "Game Over"
+      ],
+      "position": "Corp identity Haas-Bioroid: Stronger Together; Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. Corp credits set to 20 on turn 1. HQ contains Game Over and Punitive Counterstrike (plus the default HQ card). R&D, top first: Hedge Fund (drawn by the Corp on turn 1), then Project Vacheron, then more Hedge Funds, so Project Vacheron is the top card of R&D by the Runner's turn 1. The Runner's grip contains 4 Sure Gambles (plus Marjanah). The Corp takes no actions on turn 1 except gaining credits with its clicks. The Runner has 0 agenda points and no tags.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "On Runner turn 1 the Runner makes a run on R&D (no ice), accesses Project Vacheron and steals it. The Runner gains credits with its other clicks and ends its turn."
+        },
+        {
+          "label": "corp-turn",
+          "do": "The Corp's turn 2 begins and the Corp has its action. The Corp has at least 20 credits."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Project Vacheron's printed text: stolen from anywhere except Archives, it is added to the Runner's score area with 4 agenda counters, and it is worth 0 agenda points while it has agenda counters."
+        },
+        {
+          "at": "steal",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 4,
+          "why": "Printed text: 4 agenda counters are placed as it is added to the score area. One is removed only when the Runner's turn begins, which has not happened yet."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Project Vacheron)",
+          "equals": "runner-score",
+          "why": "CR 9.9.9c example: \"The Runner will still steal Project Vacheron, but they will do so by adding it to their score area with hosted agenda counters.\""
+        },
+        {
+          "at": "corp-turn",
+          "observe": "offered(Game Over)",
+          "equals": true,
+          "why": "Not a README key: whether the Corp is offered to play Game Over from HQ at its first action. Game Over: \"Play only if the Runner stole an agenda during their last turn.\" The Runner stole Project Vacheron last turn (CR 9.9.9c example: with the replacement the Runner \"will still steal Project Vacheron\"); its being worth 0 points now does not matter. The Corp has the 4 credits and a click."
+        },
+        {
+          "at": "corp-turn",
+          "observe": "corp.credits",
+          "equals": 23,
+          "why": "20 on turn 1 plus 1 credit for each of the 3 clicks; nothing is gained at the start of turn 2."
+        },
+        {
+          "at": "corp-turn",
+          "observe": "stolenLastTurn.printedAgendaPoints",
+          "equals": 3,
+          "why": "Not a README key: the sum of printed agenda points on agendas the Runner stole last turn. One agenda, Project Vacheron, printed 3. (It currently contributes 0 to the Runner's score, and still has 4 counters because none is removed until the Runner's turn begins.)"
+        }
+      ]
+    },
+    {
+      "id": "tlr2-project-vacheron-1-b",
+      "confidence": "derived",
+      "rules": [
+        "9.9.9c",
+        "1.17.1",
+        "10.8.4"
+      ],
+      "cards": [
+        "Project Vacheron",
+        "Punitive Counterstrike"
+      ],
+      "position": "Corp identity Haas-Bioroid: Stronger Together; Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. Corp credits set to 20 on turn 1. HQ contains Game Over and Punitive Counterstrike (plus the default HQ card). R&D, top first: Hedge Fund (drawn by the Corp on turn 1), then Project Vacheron, then more Hedge Funds, so Project Vacheron is the top card of R&D by the Runner's turn 1. The Runner's grip contains 4 Sure Gambles (plus Marjanah). The Corp takes no actions on turn 1 except gaining credits with its clicks. The Runner has 0 agenda points and no tags.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "On Runner turn 1 the Runner makes a run on R&D (no ice), accesses Project Vacheron and steals it. The Runner gains credits with its other clicks and ends its turn."
+        },
+        {
+          "label": "punitive",
+          "do": "On the Corp's turn 2 the Corp plays Punitive Counterstrike. The Runner does not boost its link strength (it is 0) and the Corp does not boost the trace; the Runner accepts any damage."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Project Vacheron's printed text: stolen from anywhere except Archives, it is added to the Runner's score area with 4 agenda counters, and it is worth 0 agenda points while it has agenda counters."
+        },
+        {
+          "at": "steal",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 4,
+          "why": "Printed text: 4 agenda counters are placed as it is added to the score area. One is removed only when the Runner's turn begins, which has not happened yet."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Project Vacheron)",
+          "equals": "runner-score",
+          "why": "CR 9.9.9c example: \"The Runner will still steal Project Vacheron, but they will do so by adding it to their score area with hosted agenda counters.\""
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "4 Sure Gambles and Marjanah; the Runner only ran and gained credits. This is the grip size before Punitive Counterstrike."
+        },
+        {
+          "at": "punitive",
+          "observe": "trace.successful",
+          "equals": true,
+          "why": "Not a README key. Trace[5] against link 0 with no boosts: CR 10.8.4, \"If the trace strength exceeds the link strength, the trace attempt is successful\"."
+        },
+        {
+          "at": "punitive",
+          "observe": "punitive.X",
+          "equals": 3,
+          "why": "Not a README key: what Punitive Counterstrike counts. \"X is equal to the sum of the printed agenda points on all agendas the Runner stole during their last turn.\" The Runner stole Project Vacheron (CR 9.9.9c example), and its printed agenda points are 3, whatever it is worth now."
+        },
+        {
+          "at": "punitive",
+          "observe": "damage.amount",
+          "equals": 3,
+          "why": "Not a README key: damage the Runner suffers. \"If successful, do X meat damage\", X = 3."
+        },
+        {
+          "at": "punitive",
+          "observe": "damage.kind",
+          "equals": "meat",
+          "why": "Punitive Counterstrike: \"do X meat damage.\""
+        },
+        {
+          "at": "punitive",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "5 - 3."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-armored-servers-1",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10",
+        "1.16.10b",
+        "1.16.1"
+      ],
+      "cards": [
+        "Armored Servers",
+        "Spiderweb",
+        "Cleaver"
+      ],
+      "position": "Corp identity Haas-Bioroid: Stronger Together; Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. Corp credits set to 30 on turn 1. HQ contains Armored Servers and Spiderweb (plus the default HQ card). The Runner's grip contains Cleaver and 3 Sure Gambles (plus Marjanah, 5 cards in all). Corp turn 1: the Corp installs Spiderweb, unrezzed, protecting HQ (outermost, the only ice). On Runner turn 1 the Runner installs Cleaver and passes with credits. The Corp then installs Armored Servers in a new remote server and advances it over as many turns as needed (the Runner passes its turns gaining credits) until the Corp scores it, and declines any optional ability on scoring. Armored Servers is in the Corp's score area. It is the Runner's turn: the Runner runs HQ and is approaching Spiderweb (the first and only ice); the Corp rezzes Spiderweb and, in the next paid ability window, uses Armored Servers' ability. Cleaver is installed; the Runner has enough credits for its costs.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "Reach the position described above; nothing further is done yet."
+        },
+        {
+          "label": "break-1",
+          "do": "The Runner uses Cleaver to break Spiderweb's first subroutine, paying whatever the break costs. If the Runner is asked to choose cards to pay with, it picks the first options offered."
+        },
+        {
+          "label": "break-2",
+          "do": "Within the same encounter, the Runner uses the same Cleaver (already used once) to break Spiderweb's second subroutine, again picking the first options offered if asked to choose."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "5 cards (Cleaver, 3 Sure Gambles, Marjanah) less Cleaver, installed. The Runner drew and played nothing."
+        },
+        {
+          "at": "break-2",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Each of the two uses of Cleaver breaks one subroutine and carries the additional cost of 1 card: 4 - 1 - 1."
+        },
+        {
+          "at": "break-2",
+          "observe": "armoredServers.cardsPaid",
+          "equals": 2,
+          "why": "Not a README key: cards trashed from the grip as Armored Servers' additional cost. One per use of Cleaver to break a subroutine, two uses. Armored Servers: \"For the remainder of this run, the Runner must trash 1 card from the grip as an additional cost to jack out or break a subroutine.\" The Runner pays it each time it uses an ability to break a subroutine, at the same time as Cleaver's 1 credit (CR 1.16.10b: additional costs are paid simultaneously with the cost being added to), so before the subroutine is broken. The Runner chooses the card, as it is the Runner's cost."
+        },
+        {
+          "at": "break-2",
+          "observe": "armoredServers.costPerBreak",
+          "equals": "1 card trashed from the grip, paid together with Cleaver's 1 credit when the break ability is used",
+          "why": "Not a README key. Armored Servers: \"For the remainder of this run, the Runner must trash 1 card from the grip as an additional cost to jack out or break a subroutine.\" The Runner pays it each time it uses an ability to break a subroutine, at the same time as Cleaver's 1 credit (CR 1.16.10b: additional costs are paid simultaneously with the cost being added to), so before the subroutine is broken. The Runner chooses the card, as it is the Runner's cost. The ruling of 2017-05-02 confirms the cost exists per use and stacks across copies. (A single use of Cleaver breaking 2 subroutines is not played here.)"
+        }
+      ]
+    },
+    {
+      "id": "tlr2-armored-servers-1-b",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10",
+        "1.16.10b",
+        "1.16.1"
+      ],
+      "cards": [
+        "Armored Servers",
+        "Spiderweb",
+        "Cleaver"
+      ],
+      "position": "Corp identity Haas-Bioroid: Stronger Together; Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. Corp credits set to 30 on turn 1. HQ contains Armored Servers and Spiderweb (plus the default HQ card). The Runner's grip contains Cleaver and 3 Sure Gambles (plus Marjanah, 5 cards in all). Corp turn 1: the Corp installs Spiderweb, unrezzed, protecting HQ (outermost, the only ice). On Runner turn 1 the Runner installs Cleaver and passes with credits. The Corp then installs Armored Servers in a new remote server and advances it over as many turns as needed (the Runner passes its turns gaining credits) until the Corp scores it, and declines any optional ability on scoring. Armored Servers is in the Corp's score area. It is the Runner's turn: the Runner runs HQ and is approaching Spiderweb (the first and only ice); the Corp rezzes Spiderweb and, in the next paid ability window, uses Armored Servers' ability. Cleaver is installed; the Runner has enough credits for its costs.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "Reach the position described above; nothing further is done yet."
+        },
+        {
+          "label": "break-1",
+          "do": "The Runner uses Cleaver to break Spiderweb's first subroutine, paying whatever the break costs. If the Runner is asked to choose cards to pay with, it picks the first options offered."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "5 cards (Cleaver, 3 Sure Gambles, Marjanah) less Cleaver, installed. The Runner drew and played nothing."
+        },
+        {
+          "at": "break-1",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "One use of Cleaver to break one subroutine carries the additional cost of 1 card: 4 - 1."
+        },
+        {
+          "at": "break-1",
+          "observe": "armoredServers.cardsPaid",
+          "equals": 1,
+          "why": "Not a README key: cards trashed from the grip as Armored Servers' additional cost. Armored Servers: \"For the remainder of this run, the Runner must trash 1 card from the grip as an additional cost to jack out or break a subroutine.\" The Runner pays it each time it uses an ability to break a subroutine, at the same time as Cleaver's 1 credit (CR 1.16.10b: additional costs are paid simultaneously with the cost being added to), so before the subroutine is broken. The Runner chooses the card, as it is the Runner's cost."
+        },
+        {
+          "at": "break-1",
+          "observe": "armoredServers.costPerBreak",
+          "equals": "1 card trashed from the grip, paid together with Cleaver's 1 credit when the break ability is used",
+          "why": "Not a README key. Armored Servers: \"For the remainder of this run, the Runner must trash 1 card from the grip as an additional cost to jack out or break a subroutine.\" The Runner pays it each time it uses an ability to break a subroutine, at the same time as Cleaver's 1 credit (CR 1.16.10b: additional costs are paid simultaneously with the cost being added to), so before the subroutine is broken. The Runner chooses the card, as it is the Runner's cost."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-flower-sermon-1",
+      "confidence": "derived",
+      "rules": [
+        "8.4.2",
+        "8.4.3a",
+        "8.4.5a",
+        "8.4.5c",
+        "9.9.3d",
+        "9.2.9f"
+      ],
+      "cards": [
+        "Flower Sermon",
+        "Daily Business Show"
+      ],
+      "position": "Corp identity Haas-Bioroid: Stronger Together; Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. Corp credits set to 30 on turn 1. HQ contains Flower Sermon and Daily Business Show (plus the default HQ card). R&D contains only Hedge Funds. The Corp installs Daily Business Show in a new remote server, then installs Flower Sermon in another new remote server and advances it over as many turns as needed (the Runner passes its turns gaining credits) and scores it. Flower Sermon is in the Corp's score area. In the Corp turn it was scored, after the Corp's draws for the turn are done, the Corp rezzes Daily Business Show. The Corp's turn ends. On the Runner's turn the Runner takes the basic action to gain 1 credit. No card has been drawn by the Corp since it rezzed Daily Business Show. In the first paid ability window after the Runner's action, the Corp has priority. Reader's note on the numbers: with the shortest schedule (turn 1: install Daily Business Show, install Flower Sermon, advance once; turn 2: advance three times and score) HQ holds 2 cards at the step (the default card and the Hedge Fund drawn on turn 2). If the Corp takes more turns, HQ is larger by one card per extra turn; the change in the step is the same.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "Reach the position described above; nothing further is done yet."
+        },
+        {
+          "label": "use",
+          "do": "The Corp uses Flower Sermon's ability. Whenever a choice opens, the Corp picks the first option offered (about Daily Business Show, which card goes to the bottom of R&D, and the like)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Default card plus the turn-2 mandatory draw; Daily Business Show and Flower Sermon left HQ when installed (see the note in the position about the schedule)."
+        },
+        {
+          "at": "setup",
+          "observe": "rd.top3",
+          "equals": [
+            "Hedge Fund",
+            "Hedge Fund",
+            "Hedge Fund"
+          ],
+          "why": "Not a README key: the top 3 cards of R&D, top first. R&D contains only Hedge Funds."
+        },
+        {
+          "at": "use",
+          "observe": "dailyBusinessShow.applied",
+          "equals": true,
+          "why": "Not a README key. Daily Business Show: \"The first time each turn you would draw any number of cards, increase the number of cards you will draw by 1.\" It is the Runner's turn and the Corp has drawn nothing this turn, so Flower Sermon's \"Draw 2 cards\" is the first time; the interrupt has no \"may\", so it is mandatory (CR 9.2.9f) and is relevant by its \"would\" condition (CR 9.9.3d)."
+        },
+        {
+          "at": "use",
+          "observe": "cardsLookedAt",
+          "equals": 3,
+          "why": "Not a README key: cards the Corp sees from R&D. Flower Sermon reveals the top card, then the draw of 2 becomes 3: the top 3 are set aside as drawn and can be looked at by the Corp (CR 8.4.5a). The revealed card is one of the 3."
+        },
+        {
+          "at": "use",
+          "observe": "cardsToBottomOfRd",
+          "equals": 1,
+          "why": "Not a README key. Daily Business Show: \"When you draw those cards, add 1 of them to the bottom of R&D.\" The printed text is followed; the ruling of 2020-04-10 (not verified) describes the same result in older wording (look at 3, 1 to the bottom, draw the other 2)."
+        },
+        {
+          "at": "use",
+          "observe": "cardsDrawnIntoHq",
+          "equals": 2,
+          "why": "Not a README key: cards added to HQ by the draw. 3 are set aside as drawn; the one moved to the bottom \"is no longer considered drawn and remains in its new location\" (CR 8.4.3a); the other 2 are added to HQ (CR 8.4.5c)."
+        },
+        {
+          "at": "use",
+          "observe": "rd.bottomCard",
+          "equals": "Hedge Fund",
+          "why": "Not a README key: the card on the bottom of R&D after the step. All three drawn cards are Hedge Funds, so whichever is chosen is a Hedge Fund."
+        },
+        {
+          "at": "use",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "2 + 2 drawn - 1 for Flower Sermon's last instruction, \"Add 1 card from HQ to the top of R&D.\" Net change +1 from the HQ size before the step."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-estelle-moon-1",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "9.12.2",
+        "1.8.4a"
+      ],
+      "cards": [
+        "Estelle Moon",
+        "PAD Campaign"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Estelle Moon and PAD Campaign x3 (plus the default HQ card). R&D has Hedge Fund x5 on top. Corp turn 1: the Corp installs Estelle Moon in a new remote server, rezzes it, then installs PAD Campaign (1) in a new remote server and PAD Campaign (2) in another new remote server. The Corp's turn ends, the Runner's turn 1 passes, and on Corp turn 2 the Corp (after its draw) installs PAD Campaign (3) in a new remote server. It is now the paid ability window after that install action. Estelle Moon is rezzed.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "Reach the position described above; nothing further is done yet."
+        },
+        {
+          "label": "use",
+          "do": "The Corp uses Estelle Moon's ability and play goes on until the Corp's next action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "counters(Estelle Moon,power)",
+          "equals": 3,
+          "why": "\"Whenever you install a card in the root of a remote server, place 1 power counter on this asset.\" Three PAD Campaigns were installed in remote roots while Estelle Moon was rezzed. Her own install does not count: she was not yet installed and rezzed, so the ability was not active."
+        },
+        {
+          "at": "setup",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 - 2 to rez Estelle Moon. Installs in empty remotes cost nothing, and the Corp took no credit action."
+        },
+        {
+          "at": "setup",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "Turn 1: 5 cards (Estelle Moon, 3 PAD Campaigns, default) less 3 installed = 2. Turn 2: +1 mandatory draw, -1 PAD Campaign installed = 2."
+        },
+        {
+          "at": "use",
+          "observe": "estelleMoon.countersCounted",
+          "equals": 3,
+          "why": "Not a README key: the number of power counters the ability counts. The trash cost uninstalls the source, so its hosted counters are set aside as the cost is paid and \"are still considered hosted for purposes of this ability\" (CR 9.5.5 and its Fermenter example). All 3 are counted."
+        },
+        {
+          "at": "use",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "\"For each power counter on this asset, gain 2[credit] and draw 1 card\": 3 + 2 x 3. The ruling of 2017-05-02 gives the same numbers for 3 counters (draw 3, gain 6)."
+        },
+        {
+          "at": "use",
+          "observe": "corp.hq",
+          "equals": 5,
+          "why": "2 + 3 cards drawn (Hedge Funds)."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Estelle Moon)",
+          "equals": "archives",
+          "why": "The [trash] cost moves her to Archives (faceup, as she was rezzed)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-bioroid-work-crew-1",
+      "confidence": "derived",
+      "rules": [
+        "5.6.2",
+        "5.6.2a",
+        "5.6.2b",
+        "5.6.2c",
+        "9.2.7",
+        "8.6.7"
+      ],
+      "cards": [
+        "Bioroid Work Crew",
+        "Hedge Fund"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Bioroid Work Crew, Hedge Fund and PAD Campaign (plus the default HQ card). Corp turn 1: the Corp installs Bioroid Work Crew in a new remote server (click 1) and rezzes it. The Corp's credits are then 10 and the Corp has 2 clicks left.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Hedge Fund (click 2). It resolves."
+        },
+        {
+          "label": "window-1",
+          "do": "The Corp has priority in the next paid ability window."
+        },
+        {
+          "label": "gain",
+          "do": "The Corp takes the basic action to gain 1 credit (click 3). It resolves."
+        },
+        {
+          "label": "window-2",
+          "do": "The Corp has priority in the next paid ability window after that action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "A played operation is trashed to Archives once it has resolved (CR 8.6.7). Credits are then 10 - 5 + 9 = 14."
+        },
+        {
+          "at": "window-1",
+          "observe": "offered(Bioroid Work Crew)",
+          "equals": true,
+          "why": "Not a README key: whether the Corp is offered Bioroid Work Crew's [trash] ability. \"Use this ability only during the next paid ability window after playing and resolving an operation.\" After the play action the turn returns to step 5.6.2a (CR 5.6.2c), which is that window, and HQ holds a card to install."
+        },
+        {
+          "at": "window-2",
+          "observe": "timingStep",
+          "equals": "5.6.2a",
+          "why": "Not a README key: the timing step. After the gain-a-credit action (5.6.2b) the action phase returns to 5.6.2a (CR 5.6.2c), the Corp's paid ability window; the Corp has 0 clicks left, so no action follows it."
+        },
+        {
+          "at": "window-2",
+          "observe": "offered(Bioroid Work Crew)",
+          "equals": false,
+          "why": "This is the second paid ability window since Hedge Fund resolved, and the action between them was not playing an operation. The printed restriction allows only \"the next paid ability window after playing and resolving an operation\"."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-prana-condenser-1",
+      "confidence": "derived",
+      "rules": [
+        "9.9.6b",
+        "9.9.7a",
+        "9.9.7f",
+        "9.9.3a",
+        "9.9.3b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.9.7d"
+      ],
+      "cards": [
+        "Prāna Condenser",
+        "Bio-Ethics Association",
+        "Feedback Filter"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Prāna Condenser and Bio-Ethics Association (plus the default HQ card). The Runner's grip contains Feedback Filter and 2 Sure Gambles (plus Marjanah). Corp credits are set to 10 on turn 1. Corp turn 1: the Corp installs and rezzes Prāna Condenser in one new remote server, and installs and rezzes Bio-Ethics Association in another new remote server. The Corp's turn ends. On Runner turn 1 the Runner has 10 credits and installs Feedback Filter and ends its turn. The Corp's turn 2 begins and Bio-Ethics Association's ability will do 1 net damage. At that moment the Corp is offered Prāna Condenser's ability to prevent net damage, and the Runner has priority options too, including Feedback Filter's prevention. Reader's note on the numbers: the Corp's credits are 10 - 1 - 1 = 8 if its third click on turn 1 was not spent on a credit (9 if it was); the Runner's are 10 - 2 = 8 if its other clicks on turn 1 were not spent on credits.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "Reach the position described above; nothing further is done yet."
+        },
+        {
+          "label": "corp-prevent",
+          "do": "The Corp, being the active player, uses Prāna Condenser's ability to prevent the net damage."
+        },
+        {
+          "label": "runner-prevent",
+          "do": "The Runner tries to use Feedback Filter to prevent net damage after that."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "10, less 1 to rez Prāna Condenser and 1 to rez Bio-Ethics Association (see the note in the position about the third click)."
+        },
+        {
+          "at": "setup",
+          "observe": "counters(Prāna Condenser,power)",
+          "equals": 0,
+          "why": "It has prevented nothing yet."
+        },
+        {
+          "at": "setup",
+          "observe": "usable(Feedback Filter)",
+          "equals": true,
+          "why": "Not a README key: whether Feedback Filter's \"3[credit]: Prevent 1 net damage\" is relevant to the imminent 1 net damage and payable by the Runner. It is (CR 9.9.3a, CR 9.2.9d; the Runner has at least 3 credits). The Corp, as active player, has priority first (CR 9.2.9c), so the Runner can use it only once the Corp passes or has acted."
+        },
+        {
+          "at": "corp-prevent",
+          "observe": "counters(Prāna Condenser,power)",
+          "equals": 1,
+          "why": "\"you may prevent 1 net damage. If you do, place 1 power counter on this asset and gain 3[credit].\""
+        },
+        {
+          "at": "corp-prevent",
+          "observe": "corp.credits",
+          "equals": 11,
+          "why": "8 + 3."
+        },
+        {
+          "at": "corp-prevent",
+          "observe": "netDamage.expected",
+          "equals": 0,
+          "why": "Not a README key: the amount of net damage the imminent instruction is expected to do. 1 - 1 = 0. The damage effect is still part of the expected effects with value 0; it is not removed, because Prāna Condenser prevents \"1 net damage\", not all of it (CR 9.9.7b is about \"all damage\")."
+        },
+        {
+          "at": "corp-prevent",
+          "observe": "legal(runner-prevent)",
+          "equals": true,
+          "why": "CR 9.9.7a: \"Values 0 or lower can still be modified by other interrupt abilities while the instruction remains imminent.\" Its Mr. Stone example takes the value to -1 and back, and the CR 9.9.7f example says a 0 value \"can still be modified\". Feedback Filter's prevention is such an interrupt (CR 9.9.3a, 9.9.3b), so the Runner may still use it when it receives priority, though it changes nothing here. The ruling of 2020-04-10 on Prāna Condenser (not verified by the rules team) says otherwise: \"Once the expected amount of damage is 0 or less, any further interrupt abilities preventing damage are not relevant and can no longer be triggered.\" The CR text is followed."
+        },
+        {
+          "at": "runner-prevent",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "8 - 3 for Feedback Filter's trigger cost (see the note in the position). The expected damage becomes -1."
+        },
+        {
+          "at": "runner-prevent",
+          "observe": "netDamage.suffered",
+          "equals": 0,
+          "why": "Not a README key: net damage the Runner suffers from Bio-Ethics Association. The value is 0 or less when the instruction resolves, so no damage is done (CR 9.9.6b, CR 9.9.7d). The same holds if the Runner does not use Feedback Filter."
+        },
+        {
+          "at": "runner-prevent",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "2 Sure Gambles and Marjanah; no damage is suffered."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-prana-condenser-1-b",
+      "confidence": "derived",
+      "rules": [
+        "9.9.5a",
+        "9.5.5",
+        "9.9.4b",
+        "1.8.4a"
+      ],
+      "cards": [
+        "Prāna Condenser",
+        "Neural EMP",
+        "No One Home"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Prāna Condenser and Neural EMP (plus the default HQ card). The Runner's grip contains No One Home and 2 Sure Gambles (plus Marjanah). Corp credits are set to 10 on turn 1. Corp turn 1: the Corp installs and rezzes Prāna Condenser in a new remote server, and its turn ends. On Runner turn 1 the Runner installs No One Home and makes a run on Archives, which completes. The Corp's turn 2: the Corp's credits are set to 10, the Corp plays Neural EMP, and uses Prāna Condenser's ability to prevent the net damage (the Runner does not use No One Home against that damage and accepts what is left). Prāna Condenser has 1 power counter. It is still Corp turn 2.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "Reach the position described above; nothing further is done yet."
+        },
+        {
+          "label": "discharge",
+          "do": "The Corp uses Prāna Condenser's ability that spends its power counter to do net damage to the Runner. Whenever a Corp choice opens the Corp picks 'decline' if offered, otherwise the first option. The Runner passes priority unless No One Home is usable."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "4 cards (No One Home, 2 Sure Gambles, Marjanah) less No One Home, installed. Neural EMP's 1 net damage was prevented by Prāna Condenser, so no card was lost."
+        },
+        {
+          "at": "setup",
+          "observe": "counters(Prāna Condenser,power)",
+          "equals": 1,
+          "why": "Given: one prevention on Corp turn 2 placed 1 power counter."
+        },
+        {
+          "at": "discharge",
+          "observe": "netDamage.ordinalThisTurn",
+          "equals": 2,
+          "why": "Not a README key: which time this turn the Runner would suffer net damage. Neural EMP's damage earlier this Corp turn was the first, even though it was prevented. CR 9.9.5a: such abilities \"look for the appropriate number of times that effect becomes imminent, not whether the effect actually resolves. Preventing or replacing an effect does not allow these abilities to meet their trigger conditions again in the same time period\" (Tori Hanzō example)."
+        },
+        {
+          "at": "discharge",
+          "observe": "offered(No One Home)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner is offered No One Home's interrupt. \"The first time each turn you would take tags or suffer net damage\" was Neural EMP's damage; this is the second time (CR 9.9.5a)."
+        },
+        {
+          "at": "discharge",
+          "observe": "zone(No One Home)",
+          "equals": "rig",
+          "why": "It was not used, so it stays installed."
+        },
+        {
+          "at": "discharge",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "\"[click][click],[trash]: Do 1 net damage for each hosted power counter\": 1 counter (set aside as the cost is paid and still counted, CR 9.5.5), so 1 net damage. Prāna Condenser is in Archives and cannot prevent its own damage. 3 - 1 = 2."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-prana-condenser-1-c",
+      "confidence": "derived",
+      "rules": [
+        "9.9.5a",
+        "9.5.5",
+        "9.9.4b",
+        "10.8.4",
+        "9.9.7b"
+      ],
+      "cards": [
+        "Prāna Condenser",
+        "Neural EMP",
+        "No One Home"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Prāna Condenser and Neural EMP (plus the default HQ card). The Runner's grip contains No One Home and 2 Sure Gambles (plus Marjanah). Corp credits are set to 10 on turn 1. Corp turn 1: the Corp installs and rezzes Prāna Condenser in a new remote server, and its turn ends. On Runner turn 1 the Runner installs No One Home and makes a run on Archives, which completes. The Corp's turn 2: the Corp's credits are set to 10, the Corp plays Neural EMP, and uses Prāna Condenser's ability to prevent the net damage (the Runner does not use No One Home against that damage and accepts what is left). Prāna Condenser has 1 power counter. The Corp's turn 2 ends, the Runner's turn 2 passes, and it is the Corp's turn 3. Reader's note: the expectations assume the Runner's turn 2 leaves the grip at 3 cards, and that neither player spends credits on the trace[0] from No One Home.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "Reach the position described above; nothing further is done yet."
+        },
+        {
+          "label": "discharge",
+          "do": "The Corp uses Prāna Condenser's ability that spends its power counter to do net damage to the Runner. Whenever a Corp choice opens the Corp picks 'decline' if offered, otherwise the first option. The Runner passes priority unless No One Home is usable."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "4 cards (No One Home, 2 Sure Gambles, Marjanah) less No One Home, installed. Neural EMP's 1 net damage was prevented by Prāna Condenser, so no card was lost."
+        },
+        {
+          "at": "setup",
+          "observe": "counters(Prāna Condenser,power)",
+          "equals": 1,
+          "why": "Given: one prevention on Corp turn 2 placed 1 power counter."
+        },
+        {
+          "at": "discharge",
+          "observe": "netDamage.ordinalThisTurn",
+          "equals": 1,
+          "why": "Not a README key: which time this turn the Runner would suffer net damage. It is a new turn (Corp turn 3) and no net damage has become imminent in it; Neural EMP was on Corp turn 2."
+        },
+        {
+          "at": "discharge",
+          "observe": "offered(No One Home)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner is offered No One Home's interrupt. \"The first time each turn you would take tags or suffer net damage, you may trash this resource to have the Corp trace[0].\" This is the first time this turn (CR 9.9.5a), and the ability was active when the interrupt window opened (CR 9.9.4b)."
+        },
+        {
+          "at": "discharge",
+          "observe": "zone(No One Home)",
+          "equals": "heap",
+          "why": "The Runner uses it, and trashing it is part of using it."
+        },
+        {
+          "at": "discharge",
+          "observe": "trace.successful",
+          "equals": false,
+          "why": "Not a README key. Trace[0] against link 0 with no boosts: CR 10.8.4, \"If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful\"."
+        },
+        {
+          "at": "discharge",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "\"If unsuccessful, prevent all tags or all net damage\": the 1 net damage is removed from the expected effects (CR 9.9.7b). No card is lost."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-fumiko-yamamori-1",
+      "confidence": "inferred",
+      "rules": [
+        "10.14.5",
+        "10.3.4",
+        "10.3.2",
+        "9.11.3",
+        "9.1.2",
+        "9.1.2a",
+        "6.9.6"
+      ],
+      "cards": [
+        "Fumiko Yamamori",
+        "Caprice Nisei",
+        "Ice Wall"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Fumiko Yamamori, Caprice Nisei and Ice Wall (plus the default HQ card). The Runner's grip contains 2 Sure Gambles (plus Marjanah, 3 cards in all). Corp credits are set to 10 on turn 1. Corp turn 1: the Corp installs and rezzes Fumiko Yamamori in a new remote server; installs Caprice Nisei in the root of HQ and rezzes it; installs Ice Wall protecting HQ and leaves it unrezzed (the Corp never rezzes it). The Corp's turn ends. On Runner turn 1 the Runner makes a run on HQ, passes the unrezzed Ice Wall, and the run reaches HQ where Caprice Nisei's psi game starts.",
+      "steps": [
+        {
+          "label": "runner-bid",
+          "do": "The Runner bids 1 credit in the psi game."
+        },
+        {
+          "label": "corp-bid",
+          "do": "The Corp bids 0 credits."
+        },
+        {
+          "label": "after",
+          "do": "Play goes on; the Runner accepts any damage."
+        }
+      ],
+      "expect": [
+        {
+          "at": "corp-bid",
+          "observe": "bidsDiffer",
+          "equals": true,
+          "why": "Not a README key. The Runner spent 1 and the Corp 0."
+        },
+        {
+          "at": "corp-bid",
+          "observe": "psi.loser",
+          "equals": "runner",
+          "why": "Not a README key: who loses the contest. Caprice Nisei: \"If you and the Runner spent a different number of credits, end the run.\" The bids differ, so the outcome goes against the Runner. The Runner has paid 1 credit (4 left)."
+        },
+        {
+          "at": "after",
+          "observe": "order",
+          "equals": [
+            "Fumiko Yamamori: 1 meat damage",
+            "Caprice Nisei: end the run"
+          ],
+          "why": "Not a README key: the order of the two events. Reading chosen: the meat damage comes first. Fumiko Yamamori's trigger (\"Whenever you and the Runner reveal secretly spent credits\") is \"met at the next checkpoint after bids are revealed and paid for\" (CR 10.14.5). Caprice Nisei's \"Reveal spent credits.\" and \"If you and the Runner spent a different number of credits, end the run.\" are consecutive instructions with a checkpoint between them (CR 9.1.2), and an ability that meets its condition while another is resolving fully resolves \"before the next instruction of the original ability\" (CR 9.1.2a). Reading rejected: the ruling of 2017-04-14 on Fumiko Yamamori (not verified by the rules team) says the damage is done after the run ends, treating the end of the run as part of the reveal."
+        },
+        {
+          "at": "after",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 - 1: \"do 1 meat damage if you and the Runner spent a different number of credits.\""
+        },
+        {
+          "at": "after",
+          "observe": "damage.kind",
+          "equals": "meat",
+          "why": "Not a README key. Fumiko Yamamori does meat damage."
+        },
+        {
+          "at": "after",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Caprice Nisei ends the run."
+        },
+        {
+          "at": "after",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "The run is ended before the Success Phase, so it is declared unsuccessful in the Run Ends Phase (CR 6.9.6)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-aryabhata-tech-1",
+      "confidence": "derived",
+      "rules": [
+        "9.2.8d",
+        "10.8.5",
+        "10.8.4",
+        "10.8.6",
+        "1.10.3b",
+        "9.2.9d"
+      ],
+      "cards": [
+        "Aryabhata Tech",
+        "Virgo",
+        "New Angeles City Hall"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Aryabhata Tech and Virgo (plus the default HQ card). The Runner's grip contains New Angeles City Hall (plus Marjanah). Corp credits are set to 10 on turn 1. Corp turn 1: the Corp installs Aryabhata Tech in a new remote server and rezzes it; installs Virgo protecting HQ (the only ice). The Corp's turn ends. On Runner turn 1 the Runner has 10 credits, installs New Angeles City Hall, then makes a run on HQ. The Corp rezzes Virgo as the Runner approaches, and the Runner is now encountering Virgo. At that point the Runner has exactly 2 credits. The Corp's credits at that point are recorded. The Runner has no breaker in use and breaks no subroutine. Neither player boosts any trace.",
+      "steps": [
+        {
+          "label": "trace",
+          "do": "The encounter goes on: Virgo's subroutine that starts a trace resolves; neither player spends credits to boost it."
+        },
+        {
+          "label": "order",
+          "do": "If the Corp is asked to order its pending abilities, it resolves Virgo's ability first."
+        },
+        {
+          "label": "avoid",
+          "do": "Whenever the Runner is offered a way to avoid the tag with New Angeles City Hall, the Runner uses it. Otherwise play goes on until the run is over."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trace",
+          "observe": "trace.successful",
+          "equals": true,
+          "why": "Not a README key. Trace[2] against link 0 with no boosts: trace strength exceeds link strength (CR 10.8.4)."
+        },
+        {
+          "at": "trace",
+          "observe": "pendingAbilities",
+          "equals": [
+            "corp: Virgo, \"If successful, give the Runner 1 tag\"",
+            "corp: Aryabhata Tech, \"gain 1[credit] and the Runner loses 1[credit]\""
+          ],
+          "why": "Not a README key: the conditional abilities that become pending, and whose they are. CR 10.8.5: \"If successful\" effects after the Trace indicator \"are conditional abilities tied to the results of the trace\"; CR 10.8.4: when the trace is successful they \"meet their trigger conditions\". Virgo's second sentence (\"If your trace strength is 5 or greater\") gives nothing at strength 2. Aryabhata Tech's \"Whenever there is a successful trace\" is met by the same event, so both are pending for the Corp in the same reaction window."
+        },
+        {
+          "at": "order",
+          "observe": "corp.askedToOrder",
+          "equals": true,
+          "why": "Not a README key: whether the Corp has two pending abilities to order. Both are the Corp's and pending in one reaction window."
+        },
+        {
+          "at": "order",
+          "observe": "chooser(order)",
+          "equals": "corp",
+          "why": "CR 9.2.8d: \"The player with priority during a reaction window may trigger their pending abilities in any order\". The ruling of 2017-05-02 on Aryabhata Tech (not verified by the rules team) says otherwise: it treats \"if successful\" effects as resolving first, so the Runner always meets the tag before losing the credit. CR 10.8.5 and 9.2.8d are followed."
+        },
+        {
+          "at": "avoid",
+          "observe": "offered(New Angeles City Hall)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner is offered \"2[credit]: Prevent 1 tag\". Virgo's tag is resolved first, while the Runner still has 2 credits, so the interrupt is relevant and payable (CR 9.2.9d)."
+        },
+        {
+          "at": "avoid",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "New Angeles City Hall prevents the 1 tag."
+        },
+        {
+          "at": "avoid",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "2 - 2 for New Angeles City Hall. Aryabhata Tech then makes the Runner lose 1 credit, but the Runner has none to lose (CR 1.10.3b)."
+        },
+        {
+          "at": "avoid",
+          "observe": "corp.credits.change",
+          "equals": 1,
+          "why": "Not a README key: Corp credits now minus the recorded amount. Aryabhata Tech: \"gain 1[credit]\"."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-aryabhata-tech-1-b",
+      "confidence": "derived",
+      "rules": [
+        "9.2.8d",
+        "10.8.5",
+        "10.8.4",
+        "10.8.6",
+        "1.16.1",
+        "9.2.9d"
+      ],
+      "cards": [
+        "Aryabhata Tech",
+        "Virgo",
+        "New Angeles City Hall"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Aryabhata Tech and Virgo (plus the default HQ card). The Runner's grip contains New Angeles City Hall (plus Marjanah). Corp credits are set to 10 on turn 1. Corp turn 1: the Corp installs Aryabhata Tech in a new remote server and rezzes it; installs Virgo protecting HQ (the only ice). The Corp's turn ends. On Runner turn 1 the Runner has 10 credits, installs New Angeles City Hall, then makes a run on HQ. The Corp rezzes Virgo as the Runner approaches, and the Runner is now encountering Virgo. At that point the Runner has exactly 2 credits. The Corp's credits at that point are recorded. The Runner has no breaker in use and breaks no subroutine. Neither player boosts any trace.",
+      "steps": [
+        {
+          "label": "trace",
+          "do": "The encounter goes on: Virgo's subroutine that starts a trace resolves; neither player spends credits to boost it."
+        },
+        {
+          "label": "order",
+          "do": "If the Corp is asked to order its pending abilities, it resolves Aryabhata Tech's ability first."
+        },
+        {
+          "label": "avoid",
+          "do": "Whenever the Runner is offered a way to avoid the tag with New Angeles City Hall, the Runner uses it. Otherwise play goes on until the run is over."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trace",
+          "observe": "trace.successful",
+          "equals": true,
+          "why": "Not a README key. Trace[2] against link 0 with no boosts: trace strength exceeds link strength (CR 10.8.4)."
+        },
+        {
+          "at": "trace",
+          "observe": "pendingAbilities",
+          "equals": [
+            "corp: Virgo, \"If successful, give the Runner 1 tag\"",
+            "corp: Aryabhata Tech, \"gain 1[credit] and the Runner loses 1[credit]\""
+          ],
+          "why": "Not a README key: the conditional abilities that become pending, and whose they are. CR 10.8.5: \"If successful\" effects after the Trace indicator \"are conditional abilities tied to the results of the trace\"; CR 10.8.4: when the trace is successful they \"meet their trigger conditions\". Virgo's second sentence (\"If your trace strength is 5 or greater\") gives nothing at strength 2. Aryabhata Tech's \"Whenever there is a successful trace\" is met by the same event, so both are pending for the Corp in the same reaction window."
+        },
+        {
+          "at": "order",
+          "observe": "corp.askedToOrder",
+          "equals": true,
+          "why": "Not a README key: whether the Corp has two pending abilities to order. Both are the Corp's and pending in one reaction window."
+        },
+        {
+          "at": "order",
+          "observe": "chooser(order)",
+          "equals": "corp",
+          "why": "CR 9.2.8d: \"The player with priority during a reaction window may trigger their pending abilities in any order\". The ruling of 2017-05-02 on Aryabhata Tech (not verified by the rules team) says otherwise: it treats \"if successful\" effects as resolving first, so the Runner always meets the tag before losing the credit. CR 10.8.5 and 9.2.8d are followed."
+        },
+        {
+          "at": "avoid",
+          "observe": "offered(New Angeles City Hall)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner is offered \"2[credit]: Prevent 1 tag\". Aryabhata Tech resolved first and the Runner has 1 credit when the tag becomes imminent, so the 2-credit cost cannot be paid (CR 1.16.1) and the ability cannot be used. The 2017-05-02 ruling would have the Runner avoid the tag instead."
+        },
+        {
+          "at": "avoid",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Virgo's tag is not prevented."
+        },
+        {
+          "at": "avoid",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "2 - 1 lost to Aryabhata Tech; New Angeles City Hall is not paid for."
+        },
+        {
+          "at": "avoid",
+          "observe": "corp.credits.change",
+          "equals": 1,
+          "why": "Not a README key: Corp credits now minus the recorded amount. Aryabhata Tech: \"gain 1[credit]\"."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-aryabhata-tech-1-c",
+      "confidence": "derived",
+      "rules": [
+        "9.2.8d",
+        "10.8.5",
+        "10.8.4",
+        "1.8.4a",
+        "9.2.9d"
+      ],
+      "cards": [
+        "Virgo",
+        "New Angeles City Hall",
+        "Aryabhata Tech"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Aryabhata Tech and Virgo (plus the default HQ card). The Runner's grip contains New Angeles City Hall (plus Marjanah). Corp credits are set to 10 on turn 1. Corp turn 1: the Corp installs Aryabhata Tech in a new remote server and leaves it unrezzed; installs Virgo protecting HQ (the only ice). The Corp's turn ends. On Runner turn 1 the Runner has 10 credits, installs New Angeles City Hall, then makes a run on HQ. The Corp rezzes Virgo as the Runner approaches, and the Runner is now encountering Virgo. At that point the Runner has exactly 2 credits. The Corp's credits at that point are recorded. The Runner has no breaker in use and breaks no subroutine. Neither player boosts any trace.",
+      "steps": [
+        {
+          "label": "trace",
+          "do": "The encounter goes on: Virgo's subroutine that starts a trace resolves; neither player spends credits to boost it."
+        },
+        {
+          "label": "order",
+          "do": "The Corp resolves whatever is pending."
+        },
+        {
+          "label": "avoid",
+          "do": "Whenever the Runner is offered a way to avoid the tag with New Angeles City Hall, the Runner uses it. Otherwise play goes on until the run is over."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trace",
+          "observe": "trace.successful",
+          "equals": true,
+          "why": "Not a README key. Trace[2] against link 0 with no boosts: trace strength exceeds link strength (CR 10.8.4)."
+        },
+        {
+          "at": "trace",
+          "observe": "pendingAbilities",
+          "equals": [
+            "corp: Virgo, \"If successful, give the Runner 1 tag\""
+          ],
+          "why": "Not a README key: the conditional abilities that become pending, and whose they are. CR 10.8.5: \"If successful\" effects after the Trace indicator \"are conditional abilities tied to the results of the trace\"; CR 10.8.4: when the trace is successful they \"meet their trigger conditions\". Virgo's second sentence (\"If your trace strength is 5 or greater\") gives nothing at strength 2. Aryabhata Tech is unrezzed, so it is not active and its ability does not become pending."
+        },
+        {
+          "at": "order",
+          "observe": "corp.askedToOrder",
+          "equals": false,
+          "why": "Not a README key: whether the Corp has two pending abilities to order. Only Virgo's ability is pending, so there is nothing to order (had there been two, the Corp would choose, CR 9.2.8d)."
+        },
+        {
+          "at": "avoid",
+          "observe": "offered(New Angeles City Hall)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner is offered \"2[credit]: Prevent 1 tag\". The Runner has 2 credits when the tag becomes imminent (CR 9.2.9d)."
+        },
+        {
+          "at": "avoid",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "New Angeles City Hall prevents the 1 tag."
+        },
+        {
+          "at": "avoid",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "2 - 2 for New Angeles City Hall."
+        },
+        {
+          "at": "avoid",
+          "observe": "corp.credits.change",
+          "equals": 0,
+          "why": "Not a README key: Corp credits now minus the recorded amount. Aryabhata Tech is unrezzed and does nothing."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-raman-rai-1",
+      "confidence": "derived",
+      "rules": [
+        "8.8.4a",
+        "1.21.6",
+        "8.4.3b",
+        "4.4.6c",
+        "8.8.4"
+      ],
+      "cards": [
+        "Raman Rai"
+      ],
+      "position": "Default identities. HQ (dealt): Raman Rai, Hedge Fund x4, Hostile Takeover (call it HT-1). R&D, top first: Ice Wall, Hostile Takeover (HT-2), Hedge Fund, Hedge Fund. Corp turn 1: the mandatory draw takes Ice Wall into HQ. Click 1: the Corp installs Raman Rai in a new remote server and rezzes it (cost 1). Clicks 2 and 3: the Corp gains 1 credit each. At the end of the turn the Corp discards HT-1 to the hand size limit. On Runner turn 1 the Runner gains 4 credits (clicks used on the basic credit action). Corp turn 2 begins. Reader's note: with the default identity Haas-Bioroid: Precision Design (\"You get +1 maximum hand size\") the Corp holds 6 cards at the end of turn 1 and is at its limit of 6, so the rules do not force the discard of HT-1. The position is read as given (HT-1 is in Archives, facedown, when turn 2 begins); the expectations below do not depend on why it is there.",
+      "steps": [
+        {
+          "label": "draw",
+          "do": "On Corp turn 2 the Corp's mandatory draw takes HT-2. Raman Rai's ability triggers."
+        },
+        {
+          "label": "raman",
+          "do": "The Corp uses Raman Rai: it loses 1 click, reveals HT-2 and the same-type card in Archives (HT-1), and swaps them."
+        }
+      ],
+      "expect": [
+        {
+          "at": "raman",
+          "observe": "zone(Hostile Takeover HT-1)",
+          "equals": "hq",
+          "why": "\"reveal that card and 1 card in Archives of the same type. Swap those cards.\" The card swapped into the set-aside zone \"is now considered drawn ... and will be added to the hand with the other drawn cards\" (CR 8.4.3b, whose subject is this swap)."
+        },
+        {
+          "at": "raman",
+          "observe": "zone(Hostile Takeover HT-2)",
+          "equals": "archives",
+          "why": "It is swapped with HT-1 and moves to Archives at the same time (CR 8.8.4)."
+        },
+        {
+          "at": "raman",
+          "observe": "faceup(Hostile Takeover HT-2)",
+          "equals": true,
+          "why": "CR 8.8.4a: \"A card swapped into Archives enters Archives facedown unless it was visible to the Runner at the time of the swap\". Raman Rai's ability revealed HT-2, and a revealed card \"remains visible to the relevant player(s) until the entire ability is finished resolving or the card moves to a different location\" (CR 1.21.6), so it is visible to the Runner at the time of the swap and enters faceup. The ruling of 2021-09-13 on Raman Rai (not verified by the rules team) says otherwise, that the card enters Archives facedown. The CR text is followed."
+        },
+        {
+          "at": "raman",
+          "observe": "runnerMaySee(Hostile Takeover HT-2)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner may look at HT-2 in Archives. It is faceup there, and faceup cards in Archives are open to both players (CR 4.4.6c)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-khan-1",
+      "confidence": "inferred",
+      "rules": [
+        "6.9.4a",
+        "6.2.7c",
+        "8.5.10",
+        "6.2.4",
+        "6.2.7e",
+        "6.6.2",
+        "6.1.3e"
+      ],
+      "cards": [
+        "Khan: Savvy Skiptracer",
+        "Aimor"
+      ],
+      "position": "Runner identity: Khan: Savvy Skiptracer. Corp: the Corp's default identity (the engine default, Haas-Bioroid: Precision Design). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Aimor (plus the default HQ card). The Runner's grip contains Gordian Blade (plus Marjanah), not installed; the stack has 4 Sure Gambles on top. Corp turn 1: the Corp installs Aimor protecting HQ (the only ice). The Corp's turn ends. On Runner turn 1 the Runner (5 credits, no programs installed) makes a run on HQ; the Corp rezzes Aimor on approach and the Runner is encountering it.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "Reach the position described above; nothing further is done yet."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner uses no breaker and breaks no subroutine. Priority is passed until the run ends or a choice opens, so Aimor's subroutines resolve."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "zone(Aimor)",
+          "equals": "archives",
+          "why": "Aimor's subroutine: \"Trash the top 3 cards of the stack. Trash Aimor.\""
+        },
+        {
+          "at": "encounter",
+          "observe": "runner.stack.change",
+          "equals": -3,
+          "why": "Not a README key: stack size after the step minus before. The subroutine trashes the top 3 cards (3 Sure Gambles) to the heap; a stack of exactly 4 becomes 1."
+        },
+        {
+          "at": "encounter",
+          "observe": "passed(Aimor)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner passes the ice Aimor. Reading chosen: no. CR 8.5.10: when ice is uninstalled while being encountered, the encounter ends and \"The Runner passes the position the uninstalled ice had occupied, and the run continues\", which names the position, not the ice. CR 6.9.4a: \"If the Runner's position corresponds to a piece of ice, the Runner passes that ice. Conditions related to passing ice are met\", and the position no longer holds ice (it persists empty while the Runner is in it, CR 6.2.4). The CR keeps the two apart elsewhere (CR 6.2.7e example: the Runner \"has still passed their position (but has not passed the new ice occupying that position)\"; CR 6.1.3e example: \"the ice is not passed\"). Reading rejected: the ruling of 2017-04-12 on Khan (not verified by the rules team), \"Ice that is uninstalled while it is being approached or encountered is immediately passed\", supported by the wording of CR 6.6.2 (\"the Runner passes the ice in their position\")."
+        },
+        {
+          "at": "encounter",
+          "observe": "offered(Khan: Savvy Skiptracer)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner is offered Khan's install. \"The first time you pass a piece of ice each turn\": no piece of ice was passed (see passed(Aimor)), so the condition is not met. Under the rejected reading (ruling of 2017-04-12) Khan would trigger and offer Gordian Blade at 3 or Marjanah at 0."
+        },
+        {
+          "at": "encounter",
+          "observe": "run.position",
+          "equals": "Movement Phase in Aimor's former position (no ice in it); then no position, approaching HQ",
+          "why": "Not a README key: where the run is. CR 6.2.7c: \"If a piece of ice is uninstalled or derezzed while it is being encountered, the Encounter Phase ends and the run continues to the Movement Phase.\" The position continues to exist until the Runner moves (CR 6.2.4); with no jack-out the Runner moves inward, has no position (no other ice), approaches HQ and the run goes on to the Success Phase."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-khan-1-b",
+      "confidence": "derived",
+      "rules": [
+        "6.9.4a",
+        "6.6.2",
+        "1.16.2a",
+        "9.6.9"
+      ],
+      "cards": [
+        "Khan: Savvy Skiptracer",
+        "Ice Wall",
+        "Corroder"
+      ],
+      "position": "Runner identity: Khan: Savvy Skiptracer. Corp: the Corp's default identity (the engine default, Haas-Bioroid: Precision Design). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Ice Wall (plus the default HQ card). The Runner's grip contains Corroder and Gordian Blade (plus Marjanah). Corp turn 1: the Corp installs Ice Wall protecting HQ. The Corp's turn ends. On Runner turn 1 the Runner (5 credits) installs Corroder, then makes a run on HQ; the Corp rezzes Ice Wall on approach and the Runner is encountering it.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner uses Corroder to break Ice Wall's subroutine."
+        },
+        {
+          "label": "pass",
+          "do": "Priority is passed until the run moves on or a choice opens."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "5 - 2 to install Corroder - 1 for \"1[credit]: Break 1 barrier subroutine\". Corroder's strength 2 is at least Ice Wall's 1, so no strength is bought."
+        },
+        {
+          "at": "pass",
+          "observe": "passed(Ice Wall)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner passes Ice Wall. The encounter ends with the subroutine broken and the run reaches the Movement Phase from the Encounter Ice Phase: CR 6.9.4a, \"If the Runner's position corresponds to a piece of ice, the Runner passes that ice.\""
+        },
+        {
+          "at": "pass",
+          "observe": "offered(Khan: Savvy Skiptracer)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner is offered Khan's install. \"The first time you pass a piece of ice each turn, you may install an icebreaker from your hand, lowering the install cost by 1.\" This is the first ice passed this turn (CR 6.9.4a: \"Conditions related to passing ice are met\"). With 2 credits the Runner can install Marjanah (0, not lowered below 0, CR 1.16.2a) but not Gordian Blade (4 - 1 = 3)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-guru-davinder-1",
+      "confidence": "derived",
+      "rules": [
+        "9.2.9e",
+        "9.2.9f",
+        "9.9.7a",
+        "9.9.7b",
+        "9.9.7f",
+        "9.9.3a",
+        "9.9.4c"
+      ],
+      "cards": [
+        "Guru Davinder",
+        "Net Shield",
+        "Shock!"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Shock! (plus the default HQ card). The Runner's grip contains Guru Davinder, Net Shield and 2 Sure Gambles (plus Marjanah). The Corp's turn 1 passes (Corp gains credits with its clicks). On Runner turn 1 the Runner installs Guru Davinder and Net Shield. The Runner then makes a run on HQ with no ice and reaches the breach of HQ. The Runner's credits and grip size are recorded.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner accesses a card in HQ (the card the engine lists first; Shock! is the one that matters). Net damage is about to be suffered, and the Runner has priority with Guru Davinder's ability and Net Shield's ability both possibly usable."
+        },
+        {
+          "label": "shield",
+          "do": "The Runner tries to use Net Shield's prevention first, before Guru Davinder."
+        },
+        {
+          "label": "rest",
+          "do": "The Runner then accepts any remaining damage; play goes on to the end of the run."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "offered(Net Shield)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner is offered Net Shield's prevention while Guru Davinder's interrupt is pending. Shock!'s 1 net damage is imminent; it is the first time this turn the Runner would suffer net damage and the Runner has 1 credit to pay (2 left after installing Guru Davinder for 1 and Net Shield for 2), so Net Shield is relevant (CR 9.9.3a)."
+        },
+        {
+          "at": "shield",
+          "observe": "legal(shield)",
+          "equals": true,
+          "why": "CR 9.2.9e: \"The player with priority during an interrupt window may trigger their abilities in any order until they decide to pass. They do not need to trigger mandatory abilities before optional abilities\". The Runner may resolve Net Shield before Guru Davinder. The ruling of 2017-05-02 on Guru Davinder (not verified by the rules team) says otherwise: \"Guru Davinder prevents all net or meat damage, leaving nothing left for the Runner to use Net Shield on.\" The CR text is followed."
+        },
+        {
+          "at": "rest",
+          "observe": "prevented(Net Shield)",
+          "equals": 1,
+          "why": "Not a README key: damage prevented by Net Shield. \"you may pay 1[credit] to prevent 1 net damage\": the expected damage goes from 1 to 0."
+        },
+        {
+          "at": "rest",
+          "observe": "prevented(Guru Davinder)",
+          "equals": 0,
+          "why": "Not a README key: damage prevented by Guru Davinder. Its mandatory interrupt is still relevant to the 0-value damage effect and must resolve before the Runner can pass (CR 9.2.9f); it removes the damage effect (CR 9.9.7b) but prevents no points of damage. CR 9.9.7f example (Plascrete Carapace, then Guru Davinder): \"Since the value for the damage was 0, Guru Davinder's second ability does not meet its trigger condition\"."
+        },
+        {
+          "at": "rest",
+          "observe": "zone(Guru Davinder)",
+          "equals": "rig",
+          "why": "\"Whenever this resource prevents 1 or more damage, trash it unless you pay 4[credit]\" is not triggered (CR 9.9.7f: the value must be greater than 0 when its interrupt resolves), so it stays installed and nothing is paid."
+        },
+        {
+          "at": "rest",
+          "observe": "runner.credits.change",
+          "equals": -1,
+          "why": "Not a README key: credits now minus the recorded amount. Only Net Shield's 1 credit is paid (2 becomes 1), assuming the Runner pays to trash nothing it accesses."
+        },
+        {
+          "at": "rest",
+          "observe": "runner.grip.change",
+          "equals": 0,
+          "why": "Not a README key: grip size now minus the recorded size. No damage is suffered (grip stays at 3)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-direct-access-1",
+      "confidence": "stated",
+      "rules": [
+        "6.3.2a",
+        "9.1.2b",
+        "1.2.1"
+      ],
+      "cards": [
+        "Direct Access",
+        "Jinteki: Replicating Perfection",
+        "PAD Campaign"
+      ],
+      "position": "Corp identity Jinteki: Replicating Perfection; Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains PAD Campaign (plus the default HQ card). The Runner's grip contains Direct Access (plus Marjanah). Corp turn 1: the Corp installs PAD Campaign in a new remote server. The Corp's turn ends. It is the Runner's turn 1 action: the Runner has 5 credits, 4 clicks, and has made no run this turn.",
+      "steps": [
+        {
+          "label": "basic",
+          "do": "The Runner tries to make a basic-action run on PAD Campaign's remote server."
+        },
+        {
+          "label": "direct",
+          "do": "The Runner tries to play Direct Access, choosing PAD Campaign's remote server as the run's target."
+        }
+      ],
+      "expect": [
+        {
+          "at": "basic",
+          "observe": "legal(basic)",
+          "equals": false,
+          "why": "Jinteki: Replicating Perfection: \"The Runner cannot run on remote servers. Ignore this ability until the end of the turn whenever the Runner runs on a central server.\" No central server has been run this turn. CR 6.3.2a: \"cannot run on\" forbids announcing that server as the attacked server."
+        },
+        {
+          "at": "direct",
+          "observe": "legal(direct)",
+          "equals": true,
+          "why": "Direct Access: \"While you are resolving this event, each player's identity loses all abilities. Run any server.\" Ruling of 2019-04-27 (Downfall release notes), asked this exact question: \"Yes. The identities lose their abilities as soon as Direct Access becomes active, before the run begins and the attacked server is declared.\" CR 9.1.2b: an event is resolving throughout its resolution step."
+        },
+        {
+          "at": "direct",
+          "observe": "run.server",
+          "equals": "remote",
+          "why": "Not a README key: the attacked server of the run Direct Access starts. It is the remote server holding PAD Campaign, as the Runner chose (\"Run any server\")."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-direct-access-2",
+      "confidence": "derived",
+      "rules": [
+        "6.3.2a",
+        "9.1.2b"
+      ],
+      "cards": [
+        "Direct Access",
+        "Jinteki: Replicating Perfection",
+        "PAD Campaign"
+      ],
+      "position": "Corp identity Jinteki: Replicating Perfection; Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains PAD Campaign (plus the default HQ card). The Runner's grip contains Direct Access (plus Marjanah). Corp turn 1: the Corp installs PAD Campaign in a new remote server. The Corp's turn ends. It is the Runner's turn 1 action: the Runner has 5 credits, 4 clicks, no run made this turn. Reader's note: the expectations assume PAD Campaign is still installed after the Direct Access run (the Runner does not pay to trash it), so that the remote server still exists for the later steps.",
+      "steps": [
+        {
+          "label": "direct",
+          "do": "The Runner plays Direct Access targeting PAD Campaign's remote server. The run is played through passively (the Runner accesses what it can; if it is asked to choose, it picks the first option each time) until it ends."
+        },
+        {
+          "label": "try-remote",
+          "do": "Still on the same Runner turn, the Runner tries to make a basic-action run on that remote server."
+        },
+        {
+          "label": "central",
+          "do": "The Runner makes a basic-action run on Archives, played through passively until it ends."
+        },
+        {
+          "label": "try-remote-2",
+          "do": "Still on the same Runner turn, the Runner tries again to make a basic-action run on that remote server."
+        }
+      ],
+      "expect": [
+        {
+          "at": "direct",
+          "observe": "runsThisTurn",
+          "equals": 1,
+          "why": "Not a README key: runs the Runner has made this turn. One, the run from Direct Access."
+        },
+        {
+          "at": "direct",
+          "observe": "runsThisTurn.servers",
+          "equals": [
+            "remote"
+          ],
+          "why": "Not a README key: the servers of those runs. The Direct Access run was on PAD Campaign's remote server; no central server has been run."
+        },
+        {
+          "at": "try-remote",
+          "observe": "legal(try-remote)",
+          "equals": false,
+          "why": "Direct Access has finished resolving, so Replicating Perfection has its ability again: \"The Runner cannot run on remote servers. Ignore this ability until the end of the turn whenever the Runner runs on a central server.\" The only run this turn was on a remote server, so the ability is not ignored. Ruling of 2019-12-27 on Direct Access: \"Yes. Replicating Perfection must register a central server run when they regain their ability, before a remote server can be attacked.\""
+        },
+        {
+          "at": "try-remote-2",
+          "observe": "legal(try-remote-2)",
+          "equals": true,
+          "why": "The Runner has now run on Archives, a central server, so Replicating Perfection's restriction is ignored \"until the end of the turn\". The Runner has a click left (Direct Access and the Archives run used 2 of 4)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-cold-read-1",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4b",
+        "1.10.4c",
+        "1.10.4d",
+        "9.1.6",
+        "9.1.6a",
+        "9.1.6c"
+      ],
+      "cards": [
+        "Cold Read",
+        "Cloak",
+        "Marjanah",
+        "Ice Wall"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains Ice Wall (plus the default HQ card). The Runner's grip contains Cloak and Cold Read (plus Marjanah). Corp turn 1: the Corp installs Ice Wall protecting HQ. The Corp's turn ends. On Runner turn 1 the Corp has 10 credits (to rez Ice Wall). The Runner installs Marjanah, then has exactly 1 credit and installs Cloak, ending with 0 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Cold Read targeting HQ. The Corp rezzes Ice Wall on approach and the Runner is encountering it."
+        },
+        {
+          "label": "break",
+          "do": "The Runner uses Marjanah to break Ice Wall's subroutine, paying the break cost with Cloak's recurring credit and credits from Cold Read."
+        },
+        {
+          "label": "end",
+          "do": "The run continues until it ends. Whenever the Runner is asked to choose and Cloak is among the options, it chooses Cloak; otherwise the first option."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "counters(Cloak,credit)",
+          "equals": 0,
+          "why": "Cloak's 1 recurring credit (\"Use this credit to pay for using icebreakers\") is spent on Marjanah's break ability."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Cold Read,credit)",
+          "equals": 3,
+          "why": "4 placed by Cold Read, 1 spent (\"You can spend hosted credits during that run\", CR 1.10.4c)."
+        },
+        {
+          "at": "break",
+          "observe": "spentOn",
+          "equals": "Marjanah's break ability, cost 2: 1 credit from Cloak and 1 from Cold Read",
+          "why": "Not a README key: what each credit paid for. Marjanah: \"2[credit]: Break 1 barrier subroutine. If you made a successful run this turn, this ability costs 1[credit] less to use.\" No successful run has been made this turn, so the cost is 2. Marjanah's strength 1 matches Ice Wall's 1. The Runner's credit pool stays at 0."
+        },
+        {
+          "at": "end",
+          "observe": "coldRead.trashChoices",
+          "equals": [
+            "Marjanah",
+            "Cloak"
+          ],
+          "why": "Not a README key: the programs the Runner may choose between for \"When that run ends, trash 1 installed program you used during that run.\" Marjanah was used by paying its ability's cost (CR 9.1.6a). Cloak was used because its credit was spent (CR 1.10.4d: \"Spending credits from a card is considered using the card that allowed those credits to be spent\"; CR 9.1.6c and its Cyberfeeder and Mimic example). Cold Read asks for exactly 1 of them."
+        },
+        {
+          "at": "end",
+          "observe": "mayTrash(Cloak)",
+          "equals": true,
+          "why": "Not a README key: whether Cloak is a legal choice. Ruling of 2017-04-18 on Cold Read: \"Yes. Spending recurring credits from a card is considered using that card, so trashing Cloak for Cold Read is allowed.\" CR 1.10.4d says the same."
+        },
+        {
+          "at": "end",
+          "observe": "zone(Cloak)",
+          "equals": "heap",
+          "why": "The Runner chooses Cloak; \"Trashing a program this way cannot be prevented.\""
+        },
+        {
+          "at": "end",
+          "observe": "zone(Marjanah)",
+          "equals": "rig",
+          "why": "Only 1 program is trashed, and it is Cloak."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-khusyuk-1",
+      "confidence": "inferred",
+      "rules": [
+        "10.8.4",
+        "10.8.5",
+        "6.7.4",
+        "6.7.4b",
+        "7.3.1",
+        "7.3.5",
+        "4.8.6"
+      ],
+      "cards": [
+        "Khusyuk",
+        "SYNC BRE",
+        "Corroder",
+        "Hostile Takeover"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. HQ contains SYNC BRE (plus the default HQ card). R&D, top first: Hedge Fund (drawn on Corp turn 1), then Hostile Takeover, Hostile Takeover, then more cards. The Runner's grip contains Khusyuk and Corroder (plus Marjanah). Corp turn 1: the Corp installs SYNC BRE protecting R&D (the only ice). The Corp's turn ends. On Runner turn 1 the Corp has 10 credits (to rez SYNC BRE). The Runner has 5 credits, installs Corroder, and has exactly 3 credits left to play Khusyuk. Runner link strength is 0, the Runner has no tags and 0 agenda points. Reader's note: the Runner's only installed card is Corroder (printed install cost 2), so X is 1 if the install cost chosen for Khusyuk is 2 and 0 for any other cost. The expectations for step rest assume the cost chosen is 2; with any other cost no card is set aside or accessed and the Runner's score area stays empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Khusyuk targeting R&D, choosing the first offered option for Khusyuk's choices."
+        },
+        {
+          "label": "encounter",
+          "do": "The Corp rezzes SYNC BRE on approach. The Runner breaks no subroutine; all its subroutines resolve. Neither player boosts either trace; whenever a trace is resolved against link 0 the traces resolve at their base strength."
+        },
+        {
+          "label": "rest",
+          "do": "The run goes on; the Runner accesses and steals whatever it is offered."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "trace1.successful",
+          "equals": true,
+          "why": "Not a README key: SYNC BRE's first subroutine, Trace[4] against link 0 with no boosts, is successful (CR 10.8.4). \"If successful, give the Runner 1 tag.\""
+        },
+        {
+          "at": "encounter",
+          "observe": "trace2.successful",
+          "equals": true,
+          "why": "Not a README key: the second subroutine, Trace[2] against link 0, is successful (CR 10.8.4). It creates the effect \"whenever the Runner breaches a server for the remainder of this run, they access 1 fewer card.\""
+        },
+        {
+          "at": "encounter",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "From the first subroutine; the Runner has nothing that prevents it."
+        },
+        {
+          "at": "rest",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Nothing else gives or removes a tag."
+        },
+        {
+          "at": "rest",
+          "observe": "breach.occurs",
+          "equals": false,
+          "why": "Not a README key: whether R&D is breached in this run. Khusyuk: \"If successful, instead of breaching R&D, choose an install cost...\" replaces the breach the rules allow for the run (CR 6.7.4b), so no breach takes place; the set-aside cards are reached only through Khusyuk's own \"Access 1 of the set-aside cards.\""
+        },
+        {
+          "at": "rest",
+          "observe": "accessed",
+          "equals": [
+            "Hostile Takeover"
+          ],
+          "why": "With install cost 2 chosen, X = 1: the Corp sets aside the top card of R&D faceup (Hostile Takeover; the Hedge Fund above it was drawn on Corp turn 1) and the Runner accesses it. Reading chosen: SYNC BRE's reduction does not apply, because its printed text works \"whenever the Runner breaches a server\" and Khusyuk's access is made instead of a breach (CR 7.3.1 separates accesses in a breach from other accesses; the access limit rules of CR 7.3.5 are for breaches). Reading rejected: \"access 1 fewer card\" lowers any access in the run, so the Runner would access 0 of the set-aside cards. The Khusyuk ruling of 2019-04-27 has a follow-up on SYNC BRE whose answer is cut off in the lookup and was not read; it predates SYNC BRE's present wording."
+        },
+        {
+          "at": "rest",
+          "observe": "runner.score",
+          "equals": 1,
+          "why": "The Runner steals the accessed Hostile Takeover (1 agenda point). Its only ability works when the Corp scores it."
+        },
+        {
+          "at": "rest",
+          "observe": "runnerScoreArea",
+          "equals": [
+            "Hostile Takeover"
+          ],
+          "why": "Not a README key: titles in the Runner's score area. One copy of Hostile Takeover, stolen from the set-aside cards; the second copy stays in R&D."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-rejig-1",
+      "confidence": "derived",
+      "rules": [
+        "3.9.3c",
+        "1.16.3",
+        "1.16.10b",
+        "10.3.1e",
+        "1.20.2",
+        "1.16.2a"
+      ],
+      "cards": [
+        "Rejig",
+        "Astrolabe",
+        "Self-modifying Code",
+        "Corroder",
+        "Marjanah",
+        "Desperado"
+      ],
+      "position": "the Corp's default identity (the engine default, Haas-Bioroid: Precision Design); Runner: the Runner's default identity (the engine default, The Catalyst: Convention Breaker). Start of the game: both players have 5 credits, the Corp has 3 clicks and the Runner 4 on their own turns; both starting hands are kept; the Corp's turn-1 mandatory draw is done; it is the Corp's first action of turn 1. The Corp's default starting HQ card and the Runner's default starting grip card (Marjanah) are in their hands in addition to the cards listed. R&D has 3 Hedge Funds on top. The Runner's grip contains Astrolabe, Self-modifying Code, Corroder x2, Rejig, Desperado (plus Marjanah). Runner turn 1: the Runner has 20 credits and uses all 4 clicks to install Astrolabe, Self-modifying Code, Corroder (1) and Marjanah. The Corp's turn 2 passes. On Runner turn 2 the Runner installs Corroder (2) with its first click. Installed programs now take 2 MU (Self-modifying Code) + 1 (Corroder 1) + 1 (Marjanah) + 1 (Corroder 2) = 5 MU; Astrolabe is installed (+1 MU); the base MU is 4, so the memory limit is 5. It is still Runner turn 2 with 3 clicks left; Rejig and Desperado are in the grip.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Rejig. The Runner chooses Astrolabe as the installed card to add to the grip."
+        },
+        {
+          "label": "trash",
+          "do": "If the Runner is asked to choose programs to trash for memory, it chooses Self-modifying Code."
+        },
+        {
+          "label": "install",
+          "do": "The Runner chooses to install Desperado from the grip with Rejig."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "zone(Astrolabe)",
+          "equals": "grip",
+          "why": "Rejig: \"As an additional cost to play this event, add 1 installed program or piece of hardware to your grip.\""
+        },
+        {
+          "at": "play",
+          "observe": "runner.memoryLimit",
+          "equals": 4,
+          "why": "Astrolabe's +1 MU is gone; the base limit is 4 (CR 1.20.2)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.memoryUsed",
+          "equals": 5,
+          "why": "Read as the cost has been paid and before the checkpoint that follows it (CR 1.16.3): Self-modifying Code 2 + Corroder 1 + Marjanah 1 + Corroder 1. If the engine has already carried out the trash at this point, read the value at step trash instead."
+        },
+        {
+          "at": "trash",
+          "observe": "forcedTrash",
+          "equals": true,
+          "why": "Not a README key: whether the Runner must trash programs. CR 3.9.3c: \"If the Runner's memory limit decreases below the total memory cost of installed programs ... the Runner must trash one or more installed programs ... This occurs during the next checkpoint after the memory limit is exceeded.\" A checkpoint follows the payment of the cost (CR 1.16.3), before Rejig resolves. The ruling of 2019-04-27 on Rejig says the same: \"they must trash programs down to their new memory limit before continuing to resolve Rejig.\" The Runner chooses the set (CR 10.3.1e); Self-modifying Code alone (2 MU) is an appropriate set."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Self-modifying Code)",
+          "equals": "heap",
+          "why": "The Runner's choice at the checkpoint."
+        },
+        {
+          "at": "trash",
+          "observe": "installedPrograms",
+          "equals": [
+            "Corroder",
+            "Corroder",
+            "Marjanah"
+          ],
+          "why": "Not a README key: titles of installed programs, in any order. Only Self-modifying Code is trashed; 3 MU of 4 is legal, so nothing more goes (CR 10.3.1e: no object can be removed from an appropriate set)."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.memoryUsed",
+          "equals": 3,
+          "why": "1 + 1 + 1."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 15,
+          "why": "20 on turn 1, less Astrolabe 1 and Corroder 2 (Self-modifying Code and Marjanah cost 0) = 17; turn 2: Corroder 2 = 15. Rejig costs 0. This is the amount before the install."
+        },
+        {
+          "at": "install",
+          "observe": "rejig.installCost(Desperado)",
+          "equals": 2,
+          "why": "Not a README key: what the Runner pays to install Desperado. \"Install 1 program or piece of hardware from your grip, paying X[credit] less. X is equal to the printed install cost of the card you added to your grip.\" Astrolabe's printed install cost is 1; Desperado's is 3; 3 - 1 = 2."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Desperado)",
+          "equals": "rig",
+          "why": "Rejig's install is still carried out after the checkpoint trash. Astrolabe is in the grip, so Desperado is the only console installed."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 13,
+          "why": "15 - 2."
+        },
+        {
+          "at": "install",
+          "observe": "runner.memoryLimit",
+          "equals": 5,
+          "why": "4 + 1 from Desperado. MU used stays 3."
+        }
+      ]
+    }
+  ]
+}
